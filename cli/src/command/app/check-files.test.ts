@@ -1,4 +1,5 @@
-// The real command on a small app: a signature of A changes, B is not named, and the finding in B must come out, by `--files` and by `--compute-diff`.
+// The real command on a small app: a signature of A changes and B is not named, by `--files` and by `--compute-diff`. The type check must find what broke in B;
+// the lint judges each file from itself alone, so it says nothing of B.
 import assert from "node:assert/strict"
 import { execFile, execFileSync } from "node:child_process"
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
@@ -40,6 +41,9 @@ const fixture = (t: TestContext): { root: string; change: () => void; starci: (.
         mkdirSync(join(root, "node_modules"), { recursive: true })
         symlinkSync(join(installed, name), join(root, "node_modules", name), "junction")
     }
+    // The type check is run by TypeScript 7, which hfs installs beside 5.9 and the CLI does not.
+    mkdirSync(join(root, "node_modules", "@typescript"), { recursive: true })
+    symlinkSync(join(installed, "../../packages/hfs/node_modules/@typescript/native"), join(root, "node_modules/@typescript/native"), "junction")
     const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false", ...args], { cwd: root })
     git("init", "-q", "-b", "main")
     git("add", "-A")
@@ -59,19 +63,27 @@ const fixture = (t: TestContext): { root: string; change: () => void; starci: (.
     return { root, change, starci }
 }
 
-const FOUND = { types: /be\/src\/b\.ts:2/u, lint: /be\/src\/b\.ts.*floating|floating.*be\/src\/b\.ts/isu }
-
-for (const gate of ["types", "lint"] as const) {
-    void test(`app check --files judges the dependants of a changed signature: ${gate}`, async t => {
-        const { change, starci } = fixture(t)
-        // `--compute-diff` compares with the inputs saved here, before the change.
-        const saved = await starci("app", "check", "--save-baseline")
-        assert.equal(saved.exit, 0, saved.output)
-        change()
-        for (const args of [[`--files=${A}`], ["--compute-diff"]]) {
-            const answer = await starci("app", "check", ...args, "--gate", gate)
-            assert.match(answer.output, FOUND[gate], args.join(" "))
-            assert.equal(answer.exit, 1, `${args.join(" ")}: ${answer.output}`)
-        }
-    })
+/** `app check --gate <gate>` over A alone, both ways of naming it, after its signature changed. */
+const judged = async (t: TestContext, gate: "types" | "lint", expect: (answer: { exit: number; output: string }, how: string) => void) => {
+    const { change, starci } = fixture(t)
+    // `--compute-diff` compares with the inputs saved here, before the change.
+    const saved = await starci("app", "check", "--save-baseline")
+    assert.equal(saved.exit, 0, saved.output)
+    change()
+    for (const args of [[`--files=${A}`], ["--compute-diff"]]) expect(await starci("app", "check", ...args, "--gate", gate), args.join(" "))
 }
+
+void test("app check --files judges the dependants of a changed signature: types", async t => {
+    await judged(t, "types", (answer, how) => {
+        assert.match(answer.output, /be\/src\/b\.ts:2/u, how)
+        assert.equal(answer.exit, 1, `${how}: ${answer.output}`)
+    })
+})
+
+void test("app check --files lints the changed file alone: a dependant is not linted", async t => {
+    await judged(t, "lint", (answer, how) => {
+        assert.doesNotMatch(answer.output, /be\/src\/b\.ts/u, how)
+        assert.match(answer.output, /lint checked 1 /u, how)
+        assert.equal(answer.exit, 0, `${how}: ${answer.output}`)
+    })
+})

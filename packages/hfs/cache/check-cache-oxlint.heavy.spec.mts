@@ -106,6 +106,8 @@ test('a spec is free of the rules of style, a comment for ESLint switches nothin
     'be/src/loop.spec.ts': `import { expect, it } from '@jest/globals';\n${COMMON}it('runs', async () => { for (const one of list) expect(await later()).toBe(one); later(); });\n`,
     'be/src/off.ts': `/* ${['eslint', '-disable'].join('')} */\n${FAULTS['eslint/no-console'] ?? ''}`,
     'be/.oxlintrc.json': '{"rules":{"no-console":"off"}}\n',
+    // This package installs no Jest: without the types the runner's names are untyped, and the rules of unsafe values would speak of the spec.
+    'be/src/jest.d.ts': "declare module '@jest/globals' {\n  export const it: (name: string, run: () => void | Promise<void>) => void;\n  export const expect: (value: unknown) => { toBe: (other: unknown) => void };\n}\n",
   };
   const root = app(t, files);
   fs.writeFileSync(path.join(root, '.oxlintrc.json'), '{"rules":{"no-console":"off"}}\n');

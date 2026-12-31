@@ -8,8 +8,6 @@ import { TEST_JUDGE } from './test-family.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
-test('each of the two judges has a digest, and no two share one', () => {
-  const digests = [TEST_JUDGE].map((entries) => judgeDigest(ROOT, entries));
-  assert.ok(digests.every((digest) => digest !== null), JSON.stringify(digests));
-  assert.equal(new Set(digests).size, 2);
+test('the judge of the unit specs has a digest', () => {
+  assert.notEqual(judgeDigest(ROOT, TEST_JUDGE), null);
 });

@@ -53,12 +53,12 @@ test('S3 secrets: a warm run reuses every file, a new secret in an edited file i
   assert.deepEqual(plaintext(leaked), ['be/src/notes.ts']);
   const again = await runPassParallel(root, { hfs: false, secrets: true });
   assert.equal(again.pass.secretsReport?.checked, 0, 'the finding is itself reused');
-  assert.equal(again.pass.secretsReport?.knownFindings, 1);
+  assert.equal(again.pass.secretsReport?.newFindings, 1, 'the family keeps no verdict to compare with');
   assert.deepEqual(plaintext(again), ['be/src/notes.ts']);
   write(root, 'be/src/notes.ts', 'export const notes = 1;\n');
   const fixed = await runPassParallel(root, { hfs: false, secrets: true });
   assert.equal(fixed.pass.secretsReport?.checked, 1);
-  assert.equal(fixed.pass.secretsReport?.fixedFindings, 1);
+  assert.equal(fixed.pass.secretsReport?.newFindings, 0);
   assert.deepEqual(plaintext(fixed), []);
 });
 

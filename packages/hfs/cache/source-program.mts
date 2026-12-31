@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TypeScript from 'typescript';
-import { dependantsOf, type Selection } from './exported-types.mjs';
 
 export const comparable = (file: string): string => {
   const resolved = path.resolve(file).split(path.sep).join('/');
@@ -156,32 +155,4 @@ export function keptProgram(ts: typeof TypeScript, config: string, options: Type
       return program;
     },
   };
-}
-
-// Preserve ambient declarations, path mappings and references. Only request diagnostics for selected sources and the dependants their exported types reach
-// (exported-types.mts); the added ones are written to `judged.json` beside the selection. Without a selection file the whole program is judged.
-export function checkSources(ts: typeof TypeScript, system: TypeScript.System, config: string, selection: string, resident = false) {
-  const selected = fs.existsSync(selection) ? JSON.parse(fs.readFileSync(selection, 'utf8')) as Selection : undefined;
-  const options = ts.getParsedCommandLineOfConfigFile(path.resolve(config), { noEmit: true }, {
-    ...system, onUnRecoverableConfigFileDiagnostic: item => { throw new Error(ts.flattenDiagnosticMessageText(item.messageText, '\n')); },
-  });
-  if (!options) throw new Error('Cannot parse ' + config);
-  const program = keptProgram(ts, config, options.options, resident).build(options);
-  const diagnostics = [...options.errors, ...program.getOptionsDiagnostics(), ...program.getGlobalDiagnostics()];
-  const added = selected ? dependantsOf({ ts, program, parsed: options, config, key: comparable }, selected) : [];
-  if (selected) fs.writeFileSync(path.join(path.dirname(selection), 'judged.json'), JSON.stringify(added));
-  if (selected?.only === 'dependants') return { stdout: '', status: 0 };
-  const names = selected && new Set([...selected.files, ...added].map(comparable));
-  const loaded: string[] = [];
-  for (const source of program.getSourceFiles()) {
-    loaded.push(path.resolve(source.fileName));
-    if (names && !names.has(comparable(source.fileName))) continue;
-    diagnostics.push(...program.getSyntacticDiagnostics(source), ...program.getSemanticDiagnostics(source));
-    if (options.options.declaration || options.options.composite) diagnostics.push(...program.getDeclarationDiagnostics(source));
-  }
-  const report = ts.formatDiagnostics(ts.sortAndDeduplicateDiagnostics(diagnostics), {
-    getCanonicalFileName: file => system.useCaseSensitiveFileNames ? file : file.toLowerCase(),
-    getCurrentDirectory: system.getCurrentDirectory, getNewLine: () => '\n',
-  });
-  return { stdout: report + loaded.join('\n') + '\n', status: diagnostics.some(item => item.category === ts.DiagnosticCategory.Error) ? 1 : 0 };
 }
