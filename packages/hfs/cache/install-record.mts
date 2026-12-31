@@ -2,6 +2,7 @@
 // on the lock file while the tools read node_modules: judged on an install that is behind, it would stand after `npm ci` put the other package in.
 import fs from 'node:fs';
 import path from 'node:path';
+import { readJson, sourceOf } from './lockfile.mjs';
 
 interface Place { readonly version?: string; readonly integrity?: string; readonly resolved?: string; readonly link?: boolean; readonly optional?: boolean; readonly devOptional?: boolean }
 
@@ -95,6 +96,31 @@ export function installElsewhere(root: string): string | null {
     const led = real(path.join(root, place));
     const own = real(path.join(root, entry.resolved));
     if (led !== undefined && own !== undefined && path.relative(own, led) !== '') return `${place} leads to ${led}, not to ${entry.resolved} of this app`;
+  }
+  return null;
+}
+
+/**
+ * The first installed package whose code the lockfile does not name: a link that leads out of the app (`npm link`), or a package of ours copied into the install with
+ * neither an integrity nor a digest of its source. Its files can change and no lockfile, manifest or hash of the app says so. Null when there is none.
+ */
+export function foreignPackage(root: string): string | null {
+  const home = real(root);
+  if (home === undefined) return null;
+  const locked = places(path.join(root, 'package-lock.json')) ?? new Map<string, Place>();
+  const installs = new Set(['node_modules', ...[...locked.keys()].map((place) => place.slice(0, place.indexOf('node_modules/') + 'node_modules'.length))]);
+  const entriesOf = (place: string): fs.Dirent[] => { try { return fs.readdirSync(path.join(root, place), { withFileTypes: true }); } catch { return []; } };
+  for (const install of [...installs].sort()) {
+    const packages = entriesOf(install).flatMap((entry) => (entry.name.startsWith('@') ? entriesOf(`${install}/${entry.name}`).map((inner) => [`${install}/${entry.name}/${inner.name}`, inner] as const) : [[`${install}/${entry.name}`, entry] as const]));
+    for (const [place, entry] of packages) {
+      if (entry.isSymbolicLink()) {
+        const led = real(path.join(root, place));
+        const within = led === undefined ? '' : path.relative(home, led);
+        if (within.startsWith('..') || path.isAbsolute(within)) return `${place} is a link to ${String(led)}`;
+      } else if (/(?:^|\/)node_modules\/@starci\/[^/]+$/u.test(place) && locked.get(place)?.integrity === undefined && sourceOf(readJson(path.join(root, place, 'package.json'))) === undefined) {
+        return `${place} was copied into the install`;
+      }
+    }
   }
   return null;
 }

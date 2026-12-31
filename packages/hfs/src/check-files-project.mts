@@ -76,7 +76,7 @@ function predictions(input: ProjectFiles, lcov: string): { lines: string[]; coun
         changed[file] = instrumented
         coverage[file] = { instrumented, covered: points.filter(([, hits]) => hits > 0).map(([line]) => Number(line)) }
     }
-    const metrics = predict({ changed, coverage, measured, baseCoverage: undefined, clones: [],
+    const metrics = predict({ changed, coverage, measured, clones: [],
         gate: readSonarGate(fs.readFileSync(path.join(skillRoot, "knowledge", "sonar-gate.yaml"), "utf8")),
         targets: readCodecovTargets(read("codecov.yml")) })
     const selected = metrics.filter(entry => entry.provider === gate && entry.metric.endsWith("coverage"))

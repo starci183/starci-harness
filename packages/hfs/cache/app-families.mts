@@ -14,10 +14,14 @@ import { coverageFrom } from '../runtime/scripts/hfs/coverage-from.mjs';
 import { readWhy, type CheckFinding } from '../runtime/scripts/hfs/check.mjs';
 import { withWhy } from '../runtime/scripts/hfs/check-results.mjs';
 import { createJestEnvironment, installedSpecMerge, runTestFamily, shardArgs, type TestFamilyResult } from './test-family.mjs';
+import { createSpecStore, specStoreFolder, type SpecStore } from './spec-store.mjs';
+import { inCi } from './distribution-checks.mjs';
+import { foreignPackage, installElsewhere } from './install-record.mjs';
+import { toolCacheDir } from './run-log.mjs';
 import { builtPackagesOf, programsDependingOn, workspacesReadBy } from './built-packages.mjs';
 import type { Prepared } from './prepare.mjs';
 import { createProgramRun, distinctFindings, runTypesFamily, type ProgramRun, type TypesFamilyResult, type TypesProgram } from './types-family.mjs';
-import { changedLinesFromDiff, gitRunner, lineCoverageOf, recordsAtCommit, runQualityFamily, type ChangedLines, type QualityFamilyResult } from './quality-baselines.mjs';
+import { changedLinesFromDiff, gitRunner, lineCoverageOf, runQualityFamily, type ChangedLines, type QualityFamilyResult } from './quality-baselines.mjs';
 import { CACHE_DIR, type CheckSession, type Finding } from './types.mjs';
 
 const asFinding = (found: Finding, code: string, level: string, engine: string): CheckFinding => ({ code, level, engine, path: found.path, line: found.line || undefined, column: found.column || undefined, message: `${found.path}${found.line ? `:${found.line}` : ''}: ${found.message}` });
@@ -97,13 +101,21 @@ export async function checkTypesOfFiles({ repoRoot, tracked, files, execute, run
   return { findings: distinctFindings(verdicts).map(typesFinding), expanded: reached.map((program) => program.tsconfig).filter((file) => !files.includes(file)), checked: reached.length };
 }
 
-/** `--test`: the unit specs of the back end through the app's own Jest, reused by closure key; the merged total is judged by `@starci/hfs` (the coverage proof). */
-export async function runTestForApp(session: CheckSession, { repoRoot, tracked, execute }: { repoRoot: string; tracked: readonly string[]; execute?: HeavyNodeRun | undefined }): Promise<{ result: TestFamilyResult | null; findings: CheckFinding[] }> {
+/** The kept records of the app's unit specs, or why this run neither reads nor writes any: CI, and an install whose code the lockfile does not name. */
+export function specStoreOf(repoRoot: string, env: NodeJS.ProcessEnv): SpecStore | string {
+  if (inCi(env)) return 'CI runs every spec';
+  const foreign = installElsewhere(repoRoot) ?? foreignPackage(repoRoot);
+  return foreign === null ? createSpecStore(specStoreFolder(repoRoot, env)) : `nothing is kept: ${foreign}`;
+}
+
+/** `--test`: the unit specs of the back end through the app's own Jest, those a kept record answers for left out; the merged total is judged by `@starci/hfs` (the coverage proof). */
+export async function runTestForApp(session: CheckSession, { repoRoot, tracked, execute, env, fresh }: { repoRoot: string; tracked: readonly string[]; execute?: HeavyNodeRun | undefined; env: NodeJS.ProcessEnv; fresh: boolean }): Promise<{ result: TestFamilyResult | null; findings: CheckFinding[] }> {
   if (!tracked.includes('be/package.json') && !tracked.some((file) => file.startsWith('be/'))) return { result: null, findings: [] };
   const jest = await createJestEnvironment({ appRoot: repoRoot, side: 'be', execute });
   let judged: CheckFinding[] = [];
   const result = await runTestFamily({
-    session, jest, side: 'be', merge: installedSpecMerge(repoRoot),
+    session, jest, side: 'be', merge: installedSpecMerge(repoRoot), store: specStoreOf(repoRoot, env), fresh,
+    mergeNote: inCi(env) ? undefined : path.join(toolCacheDir(repoRoot, env), 'merged-coverage.json'),
     judge: (lcovPath) => {
       const report = coverageFrom({ repoRoot, lcov: fs.readFileSync(lcovPath, 'utf8'), files: [...tracked] }) as { ok: boolean; findings: CheckFinding[] };
       judged = report.findings.length === 0 ? [] : withWhy(report.findings, readWhy(skillRoot, [...new Set(report.findings.map((found) => found.code))])) as CheckFinding[];
@@ -142,21 +154,20 @@ export function newCodeSince(repoRoot: string): { base: string; changed: Changed
   return { base, changed: changedLinesFromDiff(diff ?? ''), git };
 }
 
-/** `--sonar`: the Sonar and Codecov baselines and the predictions from the merged coverage records; they never pass or fail a run (a branch profile judges the new-code coverage prediction itself, cache/new-code.mts). */
-export function runSonarForApp(session: CheckSession, { repoRoot, since = newCodeSince(repoRoot) }: { repoRoot: string; since?: ReturnType<typeof newCodeSince> }): QualityFamilyResult | null {
+/** `--sonar`: the Sonar and Codecov baselines and the predictions from the merged coverage `lcov` of this run; they never pass or fail a run (a branch profile judges the new-code coverage prediction itself, cache/new-code.mts). */
+export function runSonarForApp(session: CheckSession, { repoRoot, lcov, since = newCodeSince(repoRoot) }: { repoRoot: string; lcov: string | undefined; since?: ReturnType<typeof newCodeSince> }): QualityFamilyResult | null {
   const read = (file: string): string | undefined => { try { return fs.readFileSync(path.join(repoRoot, file), 'utf8'); } catch { return undefined; } };
   const properties = read('sonar-project.properties');
   const codecov = read('codecov.yml');
   if (properties === undefined || codecov === undefined) return null;
   const gateYaml = fs.readFileSync(path.join(skillRoot, 'knowledge', 'sonar-gate.yaml'), 'utf8');
   const { base, changed, git } = since;
-  const baseRecords = recordsAtCommit(base, git);
   // The managed coverage scope is shared by Sonar and Codecov. Duplication has its own exclusions.
   const props = propertiesOf(properties);
   const measured = coverageTargetOf(coverageScopeOf(props));
   const analysed = coverageTargetOf(coverageScopeOf({ ...props, 'sonar.coverage.exclusions': props['sonar.cpd.exclusions'] }));
   return runQualityFamily({
     session, sources: { baseCommit: base, baseContent: baseContent(git, base), sonarGateYaml: gateYaml, sonarProperties: properties, codecovYaml: codecov },
-    changed, measured, analysed, clones: [], baseCoverage: baseRecords.length > 0 ? lineCoverageOf(baseRecords) : undefined,
+    changed, measured, analysed, clones: [], coverage: lcov === undefined ? {} : lineCoverageOf(fs.readFileSync(lcov, 'utf8')),
   });
 }

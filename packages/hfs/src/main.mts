@@ -816,7 +816,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   });
   if (session !== undefined && selected.has('test')) {
     reader('test', async (step) => {
-      tests = await runTestForApp(session, { repoRoot, tracked, execute: step.execute });
+      tests = await runTestForApp(session, { repoRoot, tracked, execute: step.execute, env: io.env, fresh: full?.has('test') === true });
       found.set('test', tests.findings);
       return red(tests.findings);
     });
@@ -833,7 +833,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   });
   if (session !== undefined && selected.has('sonar')) {
     bodies.set('sonar', async () => {
-      const quality = runSonarForApp(session, { repoRoot, ...(since === undefined ? {} : { since }) });
+      const quality = runSonarForApp(session, { repoRoot, lcov: tests?.result?.lcov, ...(since === undefined ? {} : { since }) });
       said.set('sonar', [...(quality?.lines ?? [])]);
       if (quality !== null && profile.profile !== null && modes.sonar === 'report') found.set('sonar', withWhy(newCodeCoverageFindings(quality.predictions, branchName) as Dynamic[], readWhy(skillRoot, [COVERAGE_NEW_CODE])));
       return red(found.get('sonar'));
