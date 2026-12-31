@@ -139,8 +139,8 @@ jobs:
       # serves with other content, RELEASE_DEPENDENCY_SKEW and RELEASE_DEPENDENCY_UNPUBLISHED a due package against its siblings
       # (the CLI requires a sibling npm serves; the CLI phase judges it at its stack pins). A due package then
       # publishes only when every `gate (repo)` job of the ci run is green and the `package` job of each folder of its build order
-      # (itself and the siblings it needs) that the change affects is green, or the plan names it as proven by a record of its trusted base; an
-      # affected package that has neither, like any other due package, is held, and named.
+      # (itself and the siblings it needs) that the change affects is green; an
+      # affected package without one, like any other due package, is held, and named.
       - name: Judge the plan and the jobs of the ci run
         if: steps.plan.outputs.go == 'true'
         id: due
@@ -267,7 +267,7 @@ jobs:
           git rebase origin/main || { git rebase --abort; echo "::error::main moved and the cli-follow commit does not rebase onto it; move the CLI onto its pins by hand"; exit 1; }
           git push origin HEAD:main
 
-  # main comes back into dev after every publish run of main, published or not (CONTRIBUTING.md): the release record
+  # main comes back into dev after every publish run of main, published or not (CONTRIBUTING.md): a settled check
   # and the cli-follow commit main holds reach dev, so main stays an ancestor of dev and the next train (promote.yml) can fast-forward main again. It runs
   # when main's ci failed too (main then holds a commit dev lacks, and only dev's fix can move main), and never for a ci run a newer push cancelled. The push
   # of dev is made with HARNESS_BOT_TOKEN, which may push a range that changes .github/workflows, and starts no run: the next train waits for main to be

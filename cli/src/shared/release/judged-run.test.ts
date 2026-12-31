@@ -65,7 +65,7 @@ const REFUSED: readonly (readonly [string, string, Shape])[] = [
     ["of another branch", "CI_RUN_WORKFLOW", { run: { head_branch: "lane/x" } }],
     ["of a fork whose branch is called dev", "CI_RUN_WORKFLOW", { run: { head_repository: { full_name: "someone/starci-harness" } } }],
     ["of a fork that is gone", "CI_RUN_WORKFLOW", { run: { head_repository: null } }],
-    ["of another workflow", "CI_RUN_WORKFLOW", { run: { path: ".github/workflows/cache-verify.yml" } }],
+    ["of another workflow", "CI_RUN_WORKFLOW", { run: { path: ".github/workflows/promote.yml" } }],
     ["that is another one than the one asked for", "CI_RUN_UNREADABLE", { run: { id: 8 } }],
     ["GitHub does not describe", "CI_RUN_UNREADABLE", { run: { id: "7" } }],
     ["with a plan of another commit", "CI_RUN_SHA_MISMATCH", { plan: { ...PLAN, sha: "b".repeat(40) } }],
