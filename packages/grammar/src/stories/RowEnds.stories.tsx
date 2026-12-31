@@ -1,0 +1,30 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import * as G from '../common/index.js';
+import { BellGlyph, noop } from './fixtures.js';
+
+/**
+ * THE END OF A ROW. Under 30rem of list width the title and the description keep the row's width: a badge with words, and a `meta` longer than a time or a date, stand
+ * under the words; a short `meta` and a count badge stay at the end.
+ */
+const meta: Meta = { title: 'Surfaces/Row ends', parameters: { layout: 'padded' } };
+export default meta;
+type Story = StoryObj;
+
+const NARROW: readonly G.SectionRow[] = [
+  { id: 'a', title: 'Review the quarterly report', description: 'Two figures differ from the ledger', leading: { icon: BellGlyph }, meta: { text: 'Updated 08:10 yesterday' }, badges: [{ label: '2 need review', tone: 'warning' }], onPress: noop },
+  { id: 'b', title: 'Publish the release notes', description: 'On every tag, or 08:00 every day', leading: { icon: BellGlyph }, meta: { text: 'Updated 10:36 yesterday' }, onPress: noop },
+  { id: 'c', title: 'Maria Garcia', description: 'Weekly summary, waiting for the second reviewer', leading: { avatar: { name: 'Maria Garcia' } }, meta: { text: '08:57' }, badges: [{ label: 'Waiting for a reviewer', tone: 'neutral' }], onPress: noop },
+  { id: 'd', title: 'Alex Chen', description: 'Can we move the call to the afternoon?', leading: { avatar: { name: 'Alex Chen' } }, meta: { text: '09:00' }, badges: [{ label: '1', tone: 'danger' }], onPress: noop },
+  { id: 'e', title: 'Three comments', description: 'Read before merging', leading: { icon: BellGlyph }, meta: { text: 'Updated 10:21 yesterday' }, badges: [{ label: '3', tone: 'danger' }], onPress: noop },
+];
+
+/** A phone's width: long facts and worded chips under the words, a time and a count at the end. */
+export const NarrowFacts: Story = {
+  render: () => (
+    <div style={{ maxWidth: '22rem' }}>
+      <G.SurfaceCard>
+        <G.Section kind="list" ariaLabel="Open work" items={NARROW} empty={<G.EmptyNotice message="Nothing here." />} />
+      </G.SurfaceCard>
+    </div>
+  ),
+};

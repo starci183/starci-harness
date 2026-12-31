@@ -3,6 +3,7 @@
 Earlier release notes are in Git at `85624cbbe`.
 
 ## 0.64.143 - Look, Core: Core is HeroUI. `core/theme.css` sets only the brand accent pair, the font and the Terminal tokens: every grey, status hue, shadow and field token is HeroUI's own, light and dark.
+- Look, Core: in a narrow list (a phone) a `ListRow` with no command keeps its width for the title and the description: a badge with words, and a `meta` longer than a time or a date, stand under the words; a short `meta` and a count badge stay at the end.
 - Look, Core: a plain button (`border` Button and IconButton) and a field follow the ground they stand on. On white (card, white pane, dialog, drawer, popover, white list card) a field is white and the button clear (HeroUI's `outline`), both with one thin `--border` line, so a hovered or selected row shows through the button; a floating button stays white; on grey (page, top bar, bare side column) grey with no line; on a grey fill inside white the button is one ink step darker than its ground. A field is HeroUI's default variant, painted by the `--starci-core-` ground properties; no HeroUI token is reassigned. `dna.grounds` gains `line`. Offset Pop, filled buttons, choices, tabs and chips are unchanged.
 - App: nothing to change, except that a style keyed on `data-grammar-on-fill` or on `input--secondary` (neither is stamped now) goes.
 - Look: in an inline form a field's message no longer moves the button beside it off the control.
