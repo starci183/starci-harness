@@ -313,3 +313,11 @@ test('which of a folder\'s files git ignores is held by the tracked names of tha
   const other = await readsOf(t, "import { spawnSync } from 'node:child_process'; spawnSync('git', ['check-ignore', '-q', 'a.ts']);\n");
   assert.ok('unstable' in other.reads);
 });
+
+test('a kept entry that names a module the checker no longer has is a miss, not a failed step', (t) => {
+  const root = mkdtemp(t, 'starci-gone-'), files = { 'package.json': '{}' };
+  write(root, files);
+  const session = createFakeSession({ root, files }), kept = ['code\thfs\truntime/scripts/lib/gone.mjs'];
+  assert.equal(keyOfMarks(session, 'base', kept), keyOfMarks(session, 'base', kept), 'the key stands still');
+  assert.notEqual(keyOfMarks(session, 'base', kept), keyOfMarks(session, 'base', ['code\thfs\tcache/recorded-reads.mjs']));
+});

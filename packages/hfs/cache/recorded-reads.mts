@@ -293,7 +293,8 @@ class Tree {
       }
       case 'install': return this.#packages.packageDigest(first);
       case 'dependency': { const manifest = readJson(path.join(HFS, 'node_modules', first, 'package.json')); return manifest === null ? 'absent' : String(manifest['version']); }
-      case 'code': return codeText(this.#typescript(), path.join(this.#folderOf(first), second));
+      // A module the checker no longer has: the mark is a miss, and the entry is judged again.
+      case 'code': { const file = path.join(this.#folderOf(first), second); return fs.existsSync(file) ? codeText(this.#typescript(), file) : 'absent'; }
       case 'declared': { const file = path.join(this.#folderOf(first), second); return fs.existsSync(file) ? declaredText(this.#typescript(), file) : 'absent'; }
       case 'data': return hashFile(path.join(this.#folderOf(first), second)) ?? 'absent';
       case 'workspace-entry': {
