@@ -4,8 +4,5 @@ data:
   code: "BE_WEBHOOK_SCOPE"
   failureCodes: ["BE_WEBHOOK_SCOPE"]
   enforcers:
-    - {kind: eslint-be, id: webhook-scope}
-    - {kind: eslint-be, id: webhook-inbox-key}
     - {kind: hfs, id: webhook-signature-scope, at: scripts/hfs/tree/rules/be-doors-webhooks.mjs}
-  covers: split/be-webhook-scope
-  split: HFS checks where signed metadata and public webhook routes stand. ESLint checks what a webhook intake does in its receipt transaction.
+  covers: repo/be-webhook-scope

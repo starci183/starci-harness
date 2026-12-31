@@ -5,6 +5,5 @@ data:
   code: "BE_THIRD_PARTY_OWNER"
   failureCodes: ["BE_THIRD_PARTY_OWNER"]
   enforcers:
-    - {kind: eslint-be, id: third-party-import-owner}
-    - {kind: hfs, id: be-compose-owners, at: scripts/hfs/tree/rules/be-compose-owners.mjs}
-  covers: code/be-third-party-owner
+    - {kind: hfs, id: be-third-party-owner, at: scripts/hfs/tree/rules/be-compose-owners.mjs}
+  covers: repo/be-third-party-owner

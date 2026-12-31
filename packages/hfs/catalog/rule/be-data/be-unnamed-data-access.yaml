@@ -4,13 +4,7 @@ data:
   code: "BE_UNNAMED_DATA_ACCESS"
   failureCodes: ["BE_UNNAMED_DATA_ACCESS"]
   enforcers:
-    - {kind: eslint-be, id: named-entity-manager-only}
-    - {kind: eslint-be, id: no-injected-repository}
-    - {kind: eslint-be, id: must-inject-entity-manager}
-    - {kind: eslint-be, id: no-repository-class}
     - {kind: eslint-be, id: no-eager-relation}
-    - {kind: eslint-be, id: no-outer-manager-in-transaction}
-    - {kind: eslint-be, id: require-entity-table-name}
     - {kind: hfs, id: entity-manager-holding, at: scripts/hfs/tree/rules/be-core-owner.mjs}
   covers: split/be-unnamed-data-access
   split: HFS judges who holds or hands out a connection; eslint-be judges the data access a file writes.

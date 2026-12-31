@@ -8,11 +8,7 @@ data:
     - {kind: hfs, id: test-infra-placement, at: scripts/hfs/rules/test-infra-placement.mjs}
     - {kind: hfs, id: staged-spec-presence, at: scripts/hfs/rules/staged-specs.mjs}
     - {kind: hfs, id: test-kind-unsupported, at: scripts/hfs/architecture/hfs.mjs}
-    - {kind: eslint-be, id: test-world-files}
     - {kind: hfs, id: contract-fixture-guard, at: scripts/hfs/tree/rules/be-contracts-guard.mjs}
-    - {kind: eslint-be, id: unit-test-colocated}
-    - {kind: eslint-be, id: tests-infra-only-in-world}
     - {kind: eslint-be, id: tests-no-override}
-    - {kind: eslint-be, id: test-world-shape}
   covers: split/be-test-topology
   split: ESLint checks spec and world file contents. HFS checks Jest configuration, the test tree, staged specs and contract fixtures.

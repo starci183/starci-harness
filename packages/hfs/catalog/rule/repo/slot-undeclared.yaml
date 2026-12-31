@@ -6,7 +6,6 @@ data:
   enforcers:
     - {kind: hfs, id: slot-undeclared, at: scripts/hfs/check.mjs}
     - {kind: eslint-be, id: slot-undeclared}
-    - {kind: eslint-fe, id: slot-undeclared}
     - {kind: hfs, id: repository-tree-layout, at: scripts/hfs/architecture/hfs.mjs}
     - {kind: runtime, id: runtime-tree, at: scripts/hfs/runtime-check.mjs}
   covers: split/hfs-slot-undeclared

@@ -11,4 +11,4 @@ data:
   tests: none
   coverage: none
   composedBy: [api]
-  rules: [BE_INPUT_BOUNDED]
+  rules: []

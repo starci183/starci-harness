@@ -4,6 +4,5 @@ data:
   code: "BE_REALTIME_WRITES"
   failureCodes: ["BE_REALTIME_WRITES"]
   enforcers:
-    - {kind: eslint-be, id: realtime-read-only}
-    - {kind: hfs, id: be-doors-classes, at: scripts/hfs/tree/rules/be-doors-classes.mjs}
-  covers: code/be-realtime-writes
+    - {kind: hfs, id: be-realtime-writes, at: scripts/hfs/tree/rules/be-doors-classes.mjs}
+  covers: repo/be-realtime-writes

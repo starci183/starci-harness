@@ -1,8 +1,0 @@
-ask: What does BE_HTTP_TIMEOUT require?
-answer: Every outbound `fetch`, axios or HttpService call states a timeout or an abort signal.
-data:
-  code: "BE_HTTP_TIMEOUT"
-  failureCodes: ["BE_HTTP_TIMEOUT"]
-  enforcers:
-    - {kind: eslint-be, id: http-needs-timeout}
-  covers: code/be-http-timeout

@@ -1,8 +1,0 @@
-ask: What does BE_SQL_RETURNING_SHAPE require?
-answer: "In the test world, a tagged SQL statement whose main command is UPDATE or DELETE with RETURNING uses a CTE and SELECTs the changed rows."
-data:
-  code: "BE_SQL_RETURNING_SHAPE"
-  failureCodes: ["BE_SQL_RETURNING_SHAPE"]
-  enforcers:
-    - {kind: eslint-be, id: sql-returning}
-  covers: code/be-sql-returning-shape

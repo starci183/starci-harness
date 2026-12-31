@@ -5,6 +5,5 @@ data:
   code: "FE_CONTROL_HEIGHT"
   failureCodes: ["FE_CONTROL_HEIGHT", "FE_NAVBAR_CONTROL_SIZE"]
   enforcers:
-    - {kind: eslint-fe, id: control-height}
     - {kind: eslint-grammar, id: navbar-control-size}
   covers: code/fe-control-height

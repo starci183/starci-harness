@@ -5,8 +5,5 @@ data:
   failureCodes: ["BE_APP_ENV_REQUIRED", "BE_APP_MODULE_LIST_INLINE"]
   enforcers:
     - {kind: hfs, id: app-env-required, at: scripts/hfs/rules/app-env-required.mjs}
-    - {kind: eslint-be, id: app-env-required}
-    - {kind: eslint-be, id: app-module-list-inline}
     - {kind: hfs, id: app-env-reader, at: scripts/hfs/tree/rules/be-core-app.mjs}
-  covers: split/be-app-env-required
-  split: hfs judges that the app env file exists and who reads it; eslint-be judges its shape and the inline module list.
+  covers: repo/be-app-env-required

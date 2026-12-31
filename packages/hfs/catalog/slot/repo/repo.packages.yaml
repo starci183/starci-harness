@@ -10,4 +10,4 @@ data:
   requires: [package.json, src/index.ts, tsconfig.json]
   tests: unit-beside
   coverage: none
-  rules: [FE_PACKAGE_SHAPE, HFS_UNUSED_EXPORT]
+  rules: [FE_PACKAGE_SHAPE]

@@ -15,4 +15,4 @@ data:
   tests: unit-beside
   coverage: required
   budget: {indexExports: 60}
-  rules: [BE_TIER_DIRECTION, ARCH_OWNER_CYCLE, BE_MODULE_SHAPE, BE_INFRA_OWNER]
+  rules: [BE_TIER_DIRECTION, BE_MODULE_SHAPE, BE_INFRA_OWNER]

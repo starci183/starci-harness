@@ -12,4 +12,4 @@ data:
   allows: [index.ts, "<name>.module.ts", "<name>.module-definition.ts", "<name>.options.ts", "<name>.projection.ts", "<name>.contracts.ts", persistence/]
   tests: unit-beside # a measured slot: <name>.projection.spec.ts beside its projection is legal (the file owes its coverage bar per file; a spec of its own is optional)
   coverage: required
-  rules: [BE_PROJECTION_WRITE_OWNER, BE_PROJECTION_SHAPE, BE_TIER_DIRECTION, BE_CONTEXT_COUPLING]
+  rules: [BE_PROJECTION_SHAPE, BE_TIER_DIRECTION, BE_CONTEXT_COUPLING]

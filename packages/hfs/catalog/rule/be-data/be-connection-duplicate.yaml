@@ -4,8 +4,6 @@ data:
   code: "BE_CONNECTION_DUPLICATE"
   failureCodes: ["BE_CONNECTION_DUPLICATE"]
   enforcers:
-    - {kind: eslint-be, id: one-connection-per-database}
-    - {kind: eslint-be, id: connection-map}
-    - {kind: hfs, id: be-compose-connections, at: scripts/hfs/tree/rules/be-compose-connections.mjs}
-    - {kind: hfs, id: be-core-connection, at: scripts/hfs/tree/rules/be-core-connection.mjs}
-  covers: code/be-connection-duplicate
+    - {kind: hfs, id: be-connection-duplicate-be-compose-connections, at: scripts/hfs/tree/rules/be-compose-connections.mjs}
+    - {kind: hfs, id: be-connection-duplicate-be-core-connection, at: scripts/hfs/tree/rules/be-core-connection.mjs}
+  covers: repo/be-connection-duplicate

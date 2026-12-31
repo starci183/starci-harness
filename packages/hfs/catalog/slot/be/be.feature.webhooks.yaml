@@ -17,4 +17,4 @@ data:
   allows: [index.ts, transport/]
   tests: none
   coverage: none
-  rules: [BE_KIND_ISOLATION, BE_FEATURE_IMPORTS_FEATURE, BE_FEATURE_NOT_COMPOSED]
+  rules: [BE_KIND_ISOLATION, BE_FEATURE_IMPORTS_FEATURE]

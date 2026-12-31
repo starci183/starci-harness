@@ -4,7 +4,5 @@ data:
   code: "BE_KIND_ISOLATION"
   failureCodes: ["BE_KIND_ISOLATION"]
   enforcers:
-    - {kind: eslint-be, id: kind-isolation}
-    - {kind: hfs, id: tiers, at: scripts/hfs/tree/rules/tiers.mjs}
-  covers: split/be-kind-isolation
-  split: HFS checks kind isolation over the import graph. APP CHECK reports architecture findings in HFS. Standalone ESLint can show the same findings in the editor.
+    - {kind: hfs, id: be-kind-isolation, at: scripts/hfs/tree/rules/tiers.mjs}
+  covers: repo/be-kind-isolation

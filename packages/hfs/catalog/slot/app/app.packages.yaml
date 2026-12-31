@@ -11,4 +11,4 @@ data:
   tier: none
   requires: [package.json, tsconfig.json, src/index.ts]
   tests: unit-beside
-  rules: [HFS_UNUSED_EXPORT]
+  rules: []

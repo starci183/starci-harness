@@ -20,4 +20,4 @@ data:
   tests: none
   coverage: none
   budget: {files: 250, indexExports: 60} # a feature above 250 source files must be split by product capability
-  rules: [BE_FEATURE_SHAPE, BE_FEATURE_IMPORTS_FEATURE, BE_PUBLIC_SURFACE, BE_FEATURE_NOT_COMPOSED]
+  rules: [BE_FEATURE_SHAPE, BE_FEATURE_IMPORTS_FEATURE, BE_PUBLIC_SURFACE]

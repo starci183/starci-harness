@@ -4,12 +4,8 @@ data:
   code: "FE_VENDOR_BOUNDARY"
   failureCodes: ["FE_VENDOR_BOUNDARY", "ARCH_GRAMMAR_CONTRACT_INVALID", "ARCH_GRAMMAR_EXPORT_BYPASS"]
   enforcers:
-    - {kind: eslint-grammar, id: no-vendor-icon-outside-icon-leaf}
-    - {kind: eslint-grammar, id: heroicons-is-the-glyph-vendor}
     - {kind: eslint-grammar, id: no-icon-size-class}
     - {kind: eslint-grammar, id: destructive-menu-entry-needs-danger-tone}
-    - {kind: eslint-grammar, id: vendor-primitive-has-named-owner}
-    - {kind: eslint-fe, id: grammar-entry}
     - {kind: hfs, id: grammar, at: scripts/hfs/architecture/frontend-grammar.mjs}
   covers: split/fe-vendor-boundary
   split: Grammar and ESLint check vendor use in individual files. HFS checks the app's Grammar package contract and entry imports. APP CHECK reports architecture findings in HFS. Standalone ESLint can show the same findings in the editor.

@@ -5,6 +5,4 @@ data:
   failureCodes: ["BE_SPEC_PLACEMENT"]
   enforcers:
     - {kind: hfs, id: spec-placement, at: scripts/hfs/rules/spec-placement.mjs}
-    - {kind: eslint-be, id: spec-placement}
-  covers: split/be-spec-placement
-  split: HFS checks spec placement across the tree. APP CHECK reports architecture findings in HFS. Standalone ESLint can show the same findings in the editor.
+  covers: repo/be-spec-placement

@@ -4,6 +4,5 @@ data:
   code: "BE_CLI_OWNER"
   failureCodes: ["BE_CLI_OWNER"]
   enforcers:
-    - {kind: eslint-be, id: cli-owner}
-    - {kind: hfs, id: be-doors-imports, at: scripts/hfs/tree/rules/be-doors-imports.mjs}
-  covers: code/be-cli-owner
+    - {kind: hfs, id: be-cli-owner, at: scripts/hfs/tree/rules/be-doors-imports.mjs}
+  covers: repo/be-cli-owner

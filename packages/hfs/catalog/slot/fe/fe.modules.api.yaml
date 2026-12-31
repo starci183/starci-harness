@@ -19,4 +19,4 @@ data:
   # A hook imports its one operation file directly (one file per operation), never through a barrel of every operation.
   entries: ["graphql/queries/query-*.ts", "graphql/queries/types/*.ts", "graphql/mutations/mutation-*.ts", "graphql/mutations/types/*.ts", "graphql/subscriptions/subscription-*.ts", "graphql/subscriptions/types/*.ts", "sse/*/stream-*.ts"]
   tests: none
-  rules: [FE_TRANSPORT_OWNER, FE_HTTP_STATUS_COLLAPSE, FE_WIRE_GENERATED]
+  rules: [FE_TRANSPORT_OWNER, FE_WIRE_GENERATED]

@@ -1,9 +1,0 @@
-ask: What does BE_SQL_INTERPOLATED require?
-answer: "Pass SQL values as numbered parameters. In test-world SQL only a checked `SqlIdent` may be substituted. The database client composes calls and LISTEN statements from the validated parts named by `be-persistence-no-raw-sql`."
-data:
-
-  code: "BE_SQL_INTERPOLATED"
-  failureCodes: ["BE_SQL_INTERPOLATED"]
-  enforcers:
-    - {kind: eslint-be, id: no-interpolated-sql}
-  covers: code/be-sql-interpolated

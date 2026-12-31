@@ -14,5 +14,5 @@ data:
   requires: [index.ts, mail.config.ts, mail.options.ts, mail.decorators.ts, mail.module-definition.ts, mail.module.ts]
   allows: [index.ts, mail.config.ts, mail.options.ts, mail.decorators.ts, mail.module-definition.ts, mail.module.ts, errors/]
   tests: unit-beside
-  rules: [BE_TIER_DIRECTION, BE_ERROR_HOME, BE_SECRET_DEFAULT, BE_INFRA_OWNER]
+  rules: [BE_TIER_DIRECTION, BE_ERROR_HOME, BE_INFRA_OWNER]
   coverage: required

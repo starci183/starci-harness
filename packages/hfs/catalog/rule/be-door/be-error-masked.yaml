@@ -4,6 +4,5 @@ data:
   code: "BE_ERROR_MASKED"
   failureCodes: ["BE_ERROR_MASKED"]
   enforcers:
-    - {kind: eslint-be, id: error-masked}
-    - {kind: hfs, id: be-compose-app, at: scripts/hfs/tree/rules/be-compose-app.mjs}
-  covers: code/be-error-masked
+    - {kind: hfs, id: be-error-masked, at: scripts/hfs/tree/rules/be-compose-app.mjs}
+  covers: repo/be-error-masked

@@ -4,6 +4,5 @@ data:
   code: "BE_SCHEMA_OWNER"
   failureCodes: ["BE_SCHEMA_OWNER"]
   enforcers:
-    - {kind: eslint-be, id: schema-owner}
-    - {kind: hfs, id: be-compose-contexts, at: scripts/hfs/tree/rules/be-compose-contexts.mjs}
-  covers: code/be-schema-owner
+    - {kind: hfs, id: be-schema-owner, at: scripts/hfs/tree/rules/be-compose-contexts.mjs}
+  covers: repo/be-schema-owner

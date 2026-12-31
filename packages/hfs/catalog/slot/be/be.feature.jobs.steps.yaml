@@ -19,4 +19,4 @@ data:
       require: [run]
       extra: {public: []}
       inject: {must: [InjectJobClaims]}
-  rules: [BE_JOB_SHAPE, BE_JOB_EFFECT_PIECE]
+  rules: [BE_JOB_SHAPE]

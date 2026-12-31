@@ -3,11 +3,8 @@ answer: "`hooks/` holds hooks only, in its declared sub-folders, and a product h
 data:
 
   code: "FE_HOOKS_ARE_HOOKS"
-  failureCodes: ["FE_HOOKS_ARE_HOOKS", "FE_CUSTOM_HOOK_LOCATION", "FE_BLOCK_PRODUCT_HOOK_DEFINITION", "FE_COMPONENT_DEEP_HOOK_IMPORT"]
+  failureCodes: ["FE_HOOKS_ARE_HOOKS", "FE_CUSTOM_HOOK_LOCATION", "FE_COMPONENT_DEEP_HOOK_IMPORT"]
   enforcers:
-    - {kind: eslint-fe, id: hooks-folder-holds-hooks-only}
-    - {kind: eslint-fe, id: hooks-are-hooks}
-    - {kind: eslint-fe, id: hook-location}
-    - {kind: hfs, id: fe-hooks, at: scripts/hfs/tree/rules/fe-hooks.mjs}
-    - {kind: hfs, id: fe-components, at: scripts/hfs/tree/rules/fe-components.mjs}
-  covers: code/fe-hooks-are-hooks
+    - {kind: hfs, id: fe-hooks-are-hooks-fe-hooks, at: scripts/hfs/tree/rules/fe-hooks.mjs}
+    - {kind: hfs, id: fe-hooks-are-hooks-fe-components, at: scripts/hfs/tree/rules/fe-components.mjs}
+  covers: repo/fe-hooks-are-hooks

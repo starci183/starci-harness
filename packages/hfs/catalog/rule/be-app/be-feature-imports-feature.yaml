@@ -4,6 +4,5 @@ data:
   code: "BE_FEATURE_IMPORTS_FEATURE"
   failureCodes: ["BE_FEATURE_IMPORTS_FEATURE"]
   enforcers:
-    - {kind: eslint-be, id: feature-imports-feature}
-    - {kind: hfs, id: tiers, at: scripts/hfs/tree/rules/tiers.mjs}
-  covers: code/be-feature-imports-feature
+    - {kind: hfs, id: be-feature-imports-feature, at: scripts/hfs/tree/rules/tiers.mjs}
+  covers: repo/be-feature-imports-feature

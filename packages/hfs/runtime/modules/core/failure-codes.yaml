@@ -97,16 +97,6 @@ ARCH_NO_SOURCE:
   nextStep_vi: "Sửa cấu hình hoặc thêm mã rồi chạy lại."
   kind: check-finding
 
-ARCH_OWNER_CYCLE:
-  title: "Owner import cycle"
-  title_vi: "Vòng import giữa các đơn vị sở hữu"
-  meaning_vi: "Các đơn vị sở hữu (feature, module domain, platform, gói...) import lẫn nhau thành vòng khép kín, kể cả bằng import chỉ kiểu. Vòng làm hai đơn vị không thể hiểu, kiểm thử hay thay thế riêng lẻ; bộ kiểm tra báo kèm đường đi của vòng."
-  causes_vi:
-    - "Hai module domain dùng chung một kiểu và import kiểu của nhau"
-    - "Một module gọi ngược lại module đã gọi nó thay vì nhận qua tham số hoặc sự kiện"
-  nextStep_vi: "Cắt vòng: chuyển phần chung sang một đơn vị thấp hơn hoặc đảo phụ thuộc."
-  kind: check-finding
-
 ARCH_OWNER_EXPORT_BYPASS:
   title: "Owner public export bypassed"
   title_vi: "Bỏ qua cổng xuất công khai của module"
@@ -122,24 +112,6 @@ ARCH_OWNER_EXPORT_STAR:
   meaning_vi: "Cổng xuất công khai của module dùng export * nên lộ mọi thứ bên trong."
   causes_vi:
     - "Viết export * from trong tệp index công khai"
-  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
-
-ARCH_PACKAGE_EXPORT_BYPASS:
-  title: "Package export bypassed"
-  title_vi: "Bỏ qua cổng xuất của gói"
-  meaning_vi: "Import giữa các gói không dùng tên gói và export đã khai báo."
-  causes_vi:
-    - "Import đường dẫn tương đối sang gói khác"
-  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
-
-ARCH_PACKAGE_IMPORTS_APP:
-  title: "Package depends on an app"
-  title_vi: "Gói dùng chung phụ thuộc vào ứng dụng"
-  meaning_vi: "Một gói dùng chung lại import mã của ứng dụng cụ thể."
-  causes_vi:
-    - "Đặt mã dùng chung nhưng lấy phụ thuộc từ app"
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
@@ -332,24 +304,6 @@ BE_APP_OPTIONS_COMPOSITION:
   nextStep_vi: "Chuyển danh sách vào `apps/<app>/src/compose/<area>.ts` (mỗi khu vực một nhóm, xuất mảng module của khu vực đó) và spread nhóm trong `app.module.ts`; sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
-BE_ASYNC_NO_AWAIT:
-  title: "Empty async function"
-  title_vi: "Hàm async rỗng"
-  meaning_vi: "Thân hàm rỗng không có thao tác bất đồng bộ. Hàm trả về promise hợp lệ có thể chuyển tiếp trực tiếp."
-  causes_vi:
-    - "Hàm khai báo async nhưng chưa có phần thực thi"
-  nextStep_vi: "Bỏ async nếu hàm đồng bộ hoặc trả về promise theo hợp đồng của hàm."
-  kind: check-finding
-
-BE_BACKGROUND_UNOWNED:
-  title: "Every sweep, outbox or retry has a job or consumer run by a worker app"
-  title_vi: "Việc nền không có ai chạy"
-  meaning_vi: "`<method>` là việc nền nhưng không có job/consumer nào chạy nó — 'khôi phục bền' này không bao giờ chạy."
-  causes_vi:
-    - "Vi phạm luật `be-background-unowned`: Công việc nền (outbox, sweep, reconcile, retry) là `transport/schedule/*.job.ts` hoặc `transport/message/*.consumer.ts`, được app `worker` compose; job/consumer không app `worker` nào compose, hoặc `@Cron`/`@Interval`/`setInterval` ngoài `platform/scheduling`, hoặc method `sweep*\\|deliver*\\|reconcile*\\|retry*` không có job/consumer đã compose chạm tới = đỏ."
-  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra và mục của luật trong tiêu chuẩn HFS; nợ cũ cần quyết định thiết kế nên không thêm ngoại lệ, chỉ tách hoặc chuyển về đúng chủ."
-  kind: check-finding
-
 BE_BOOT_ENTRY_FAILED:
   title: "A declared back-end boot entry does not compose"
   title_vi: "Điểm khởi động back-end đã khai báo không ghép nối được"
@@ -490,26 +444,6 @@ BE_CONTEXT_OWNER:
   nextStep_vi: "Chỉ đăng ký các kết nối mà app là owner; dữ liệu của ngữ cảnh khác lấy qua API công khai của app chủ hoặc qua sự kiện (bản sao cục bộ, projection). Với app migrate/cli, đăng ký đủ mọi kết nối đã khai báo. Sửa theo thông báo của bộ kiểm tra và mục của luật trong BE-CONVENTION; không thêm ngoại lệ, không tắt luật."
   kind: check-finding
 
-BE_CONTEXT_PLATFORM_TABLES:
-  title: "A per-connection platform capability has no tables on a connection that uses it"
-  title_vi: "Năng lực nền tảng theo kết nối chưa có bảng trên kết nối đang dùng nó"
-  meaning_vi: "Outbox của event bus, inbox, bảng job và cửa sổ rate limit của http-security là trạng thái hạ tầng riêng của từng service, tồn tại trên mỗi kết nối dùng chúng, trong cơ sở dữ liệu miền của chính service đó (manifest liệt kê chúng trong perConnection của slot be.persistence: event-bus, inbox, jobs, http-security). Bộ kiểm tra thấy một lời gọi truyền EntityManager của kết nối C vào năng lực đó, nhưng mảng entity và migration của năng lực chưa được đăng ký trên C, nên dòng ghi ra không có bảng trong cơ sở dữ liệu của ngữ cảnh đó."
-  causes_vi:
-    - "Thêm ngữ cảnh mới phát sự kiện nhưng quên đăng ký entity/migration của event-bus trên kết nối của nó"
-    - "Handler gọi eventBus.publish(event, manager) với manager của kết nối chưa có bảng outbox"
-  nextStep_vi: "Đăng ký entity và migration của năng lực nền tảng đó trên kết nối của ngữ cảnh (app chủ và cli migrate), để mỗi cơ sở dữ liệu có bảng riêng của nó trong cùng giao dịch với thay đổi nghiệp vụ. Sửa theo thông báo của bộ kiểm tra và mục của luật trong BE-CONVENTION; không thêm ngoại lệ, không tắt luật."
-  kind: check-finding
-
-BE_CONTEXT_TRANSACTION:
-  title: "One transaction spans more than one context"
-  title_vi: "Một giao dịch trải qua nhiều hơn một ngữ cảnh"
-  meaning_vi: "Một giao dịch chỉ được chạm kết nối của một ngữ cảnh. Bên trong callback của transaction trên EntityManager của kết nối C, bộ kiểm tra thấy dùng EntityManager của kết nối khác (nhận ra qua InjectEntityManagerOf(\"<tên>\")) hoặc gọi một service của năng lực thuộc ngữ cảnh khác (service đó ghi bằng kết nối riêng của nó nên không thể cùng một giao dịch)."
-  causes_vi:
-    - "Trong giao dịch của order gọi identityService.update(...)"
-    - "Giao dịch trên kết nối order dùng this.billingManager để ghi bảng của billing"
-  nextStep_vi: "Chia thành một giao dịch cho mỗi ngữ cảnh, nối với nhau bằng sự kiện qua event bus (saga có bù trừ cho từng bước); đừng cố gom nhiều ngữ cảnh vào một commit. Sửa theo thông báo của bộ kiểm tra và mục của luật trong BE-CONVENTION; không thêm ngoại lệ, không tắt luật."
-  kind: check-finding
-
 BE_CONTRACT_BREAKING:
   title: "An event contract changed in a breaking way"
   title_vi: "Hợp đồng sự kiện bị đổi theo cách phá vỡ tương thích"
@@ -529,17 +463,6 @@ BE_CONTRACT_UNGUARDED:
     - "Fake có fixture payload nhưng chưa có thư mục contract/<provider>/ hay spec nào"
     - "Contract spec có nhưng không so hình dạng (shapeOf) của payload thật với fixture, hoặc không đọc fixture của đúng nhà cung cấp, hoặc tự định nghĩa shapeOf thay vì import từ world"
   nextStep_vi: "Thêm `src/tests/contract/<provider>/<provider>.contract-spec.ts` dùng contract helper của world (`sandbox.describe(...)`, tự bỏ qua khi thiếu cấu hình sandbox) và khẳng định `expect(shapeOf(thật)).toEqual(shapeOf(fixture))`. Sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
-
-BE_COOKIE_ATTRIBUTES:
-  title: "A cookie a door writes leaves its attributes to the defaults"
-  title_vi: "Cookie do cửa backend ghi ra không nêu rõ thuộc tính"
-  meaning_vi: "Một lời gọi `cookie` hoặc `setCookie` trên phản hồi của Express hay Fastify ở `<file>` không nêu `httpOnly: true`, `secure: true` hoặc `sameSite` là `lax`/`strict` bằng giá trị cố định, hoặc `Set-Cookie` được ghi tay thành header; cookie đó khi đó đọc được từ script của trang, đi qua HTTP thường hoặc đi theo request chéo trang."
-  causes_vi:
-    - "Vi phạm luật `be-cookie-attributes`: gọi `res.cookie(name, value)` không có options, hoặc options thiếu một trong ba thuộc tính"
-    - "`sameSite: \"none\"`, `secure: false` hoặc `httpOnly` lấy từ một biến boolean không cố định"
-    - "Ghi header `Set-Cookie` bằng `setHeader`, `append` hoặc `header`"
-  nextStep_vi: "Khai báo một hằng số options `as const` trong module sở hữu cookie với `httpOnly: true`, `secure: true` và `sameSite: \"lax\"` hoặc `\"strict\"`, rồi truyền nó vào mọi lần `res.cookie`; bỏ mọi header `Set-Cookie` viết tay. Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
 BE_CORS_ALLOWLIST:
@@ -612,17 +535,6 @@ BE_ENTRYPOINT_ONLY_IN_APPS:
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
   kind: check-finding
 
-BE_ERROR_CAUSE_DROPPED:
-  title: "A catch replaces the failure without carrying it"
-  title_vi: "Catch thay lỗi mà không giữ lỗi gốc"
-  meaning_vi: "Một `throw` thoát ra khỏi `catch` (hoặc handler `.catch`) ở `<file>` ném một lỗi mới mà không ném lại giá trị đã bắt và không mang nó theo; lỗi gốc cùng stack của nó mất hẳn. Lỗi thay thế phải nhận đúng giá trị đã bắt làm `cause` (luật `be-error-cause-dropped`, contexts/code/be.md)."
-  causes_vi:
-    - "catch (error) { throw new PlanError({ code: PlanErrorCode.Failed }) } thiếu `cause: error`"
-    - "Chỉ đọc `error.message` rồi dựng lỗi mới từ chuỗi đó"
-    - "catch { throw new PlanError(...) } không đặt tên cho giá trị đã bắt"
-  nextStep_vi: "Đặt tên cho giá trị bắt được (`catch (error)`) và truyền đúng nó làm `cause` của lỗi capability (`new <C>Error({ code, cause: error })`), hoặc ném lại chính nó. Sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
-
 BE_ERROR_HOME:
   title: "Error declared outside its capability"
   title_vi: "Lỗi không nằm ở capability sở hữu"
@@ -687,18 +599,6 @@ BE_FEATURE_LAYOUT_INVALID:
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
-BE_FEATURE_NOT_COMPOSED:
-  title: "Feature or capability module not composed into any app"
-  title_vi: "Feature hoặc module năng lực không được lắp vào ứng dụng nào"
-  meaning_vi: "Một feature backend, hoặc một module domain, integrations hay platform, không có đường import chạy thật (không tính import chỉ-kiểu) từ tệp gốc của bất kỳ ứng dụng nào (app.module.ts hoặc main.ts), kể cả qua các module khác đã được lắp. Không tiến trình nào nạp nó nên code này không bao giờ được phục vụ."
-  causes_vi:
-    - "Quên thêm module của feature vào app.module.ts của ứng dụng"
-    - "Chỉ import kiểu (import type) từ ứng dụng, nên feature không thật sự được lắp vào"
-    - "Feature đã bị bỏ dở hoặc thay bằng feature khác nhưng thư mục cũ vẫn còn"
-    - "Module năng lực được viết sẵn nhưng chưa feature nào import nó, hoặc feature từng dùng nó đã bị xoá"
-  nextStep_vi: "Lắp module của feature vào ứng dụng phù hợp hoặc xoá feature không dùng."
-  kind: check-finding
-
 BE_FEATURE_SHAPE:
   title: "Feature root is `index.ts`, module, `application/`, `transport/<protocol>/`"
   title_vi: "Feature sai hình dạng"
@@ -720,16 +620,6 @@ BE_FEATURE_THIN:
   nextStep_vi: "Chuyển phần logic vào service/policy/mapper thuộc modules/** (domain hoặc platform tùy loại), viết unit spec đạt 100% từng tệp ở đó, rồi để tệp feature chỉ gọi đúng một phương thức. Điều phối nhiều bước chuyển vào platform/* (saga, jobs, event-bus, queue). Sửa theo thông báo của bộ kiểm tra và contexts/code/be.md; không thêm ngoại lệ, không tắt luật."
   kind: check-finding
 
-BE_HAND_ROLLED_RETRY:
-  title: "Hand-rolled retry loop"
-  title_vi: "Tự viết vòng lặp thử lại thay vì dùng bộ trợ giúp chung"
-  meaning_vi: "Một vòng lặp bắt lỗi (catch hoặc .catch) rồi chờ trước khi thử lại được viết tay tại chỗ; chờ nghĩa là gọi setTimeout, hàm của node:timers/promises, hoặc một hàm khai báo ngoài platform/retry mà thân hàm chờ, dù tên hàm là gì. Vòng lặp như vậy không có giới hạn số lần thử mà bộ kiểm tra nhìn thấy được, không có jitter, và không có cách nào tôn trọng một abort signal."
-  causes_vi:
-    - "for (let i = 0; i < max; i++) { try { return await fn() } catch (e) { await sleep(backoffMs(i)) } }"
-    - "while (true) { try { return await fn() } catch (e) { await new Promise((r) => setTimeout(r, delayMs)) } }"
-  nextStep_vi: "Thử lại qua bộ trợ giúp chung platform/retry (giới hạn số lần thử, backoff theo cấp số nhân có jitter, nhận abort signal) thay vì viết vòng lặp tại chỗ; sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
-
 BE_HEALTH_SIGNALS:
   title: "API does not expose both live and ready health signals"
   title_vi: "API chưa cung cấp đủ tín hiệu live và ready"
@@ -737,28 +627,6 @@ BE_HEALTH_SIGNALS:
   causes_vi:
     - "Thiếu route live hoặc ready hoặc controller chưa được đăng ký trong module của API"
   nextStep_vi: "Đăng ký controller live và ready trong đồ thị module được API compose."
-  kind: check-finding
-
-BE_HTTP_TIMEOUT:
-  title: "Outbound HTTP call without a timeout"
-  title_vi: "Gọi HTTP ra ngoài không có timeout"
-  meaning_vi: "Một lời gọi fetch, axios hoặc HttpService không nêu timeout hay signal huỷ, nên một bên ngoài im lặng giữ yêu cầu, socket và một chỗ worker vô hạn."
-  causes_vi:
-    - "fetch(url) không có { signal }"
-    - "axios.get hoặc post không có timeout"
-    - "axios.create không có timeout"
-  nextStep_vi: "Thêm signal: AbortSignal.timeout(<ms có tên>) cho fetch, hoặc timeout: <ms có tên> cho axios và HttpService. Sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
-
-BE_INBOX_DEDUPE_MISSING:
-  title: "Webhook or consumer with no inbox dedupe"
-  title_vi: "Thiếu chống trùng lặp qua inbox"
-  meaning_vi: "Một handler của consumer (tệp *.consumer.ts trong transport/message) hoặc một handler mang @Public({ reason: PublicReason.SignedWebhook }) không bắt đầu bằng await inbox.claim(source, eventId) trên một receiver có kiểu Inbox của platform/inbox, hoặc có claim nhưng không return sớm khi claim trả false, nên khi bên gửi gửi lại (webhook không thấy phản hồi kịp, hàng đợi giao lại một thông điệp chưa được xác nhận) hành động sẽ chạy lại lần nữa thay vì là một no-op."
-  causes_vi:
-    - "@Public({ reason: PublicReason.SignedWebhook }) handle() { return this.service.charge() }"
-    - "class PaymentCapturedConsumer { handle() { return this.service.capture() } }"
-    - "await this.inbox.claim(source, id) rồi chạy tiếp mà không kiểm tra kết quả"
-  nextStep_vi: "Gọi await this.inbox.claim(source, eventId) trước mọi await khác và return khi nó trả false (if (!(await this.inbox.claim(source, eventId))) return), để một lượt giao lại trở thành no-op; sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
 BE_INFRA_OWNER:
@@ -771,37 +639,6 @@ BE_INFRA_OWNER:
     - "Dùng dayjs trong miền"
     - "Gọi cổng HttpClient của platform/http ngoài một năng lực integrations, ví dụ service miền gọi thẳng endpoint token hay admin của Keycloak hoặc API gửi thư"
   nextStep_vi: "Gọi qua cổng của năng lực sở hữu (HttpClient, Cache, MessagePublisher, Clock, Logger) được tiêm bằng Inject*(). Sửa theo thông báo của bộ kiểm tra và mục của luật trong BE-CONVENTION; không thêm ngoại lệ, không tắt luật."
-  kind: check-finding
-
-BE_INPUT_BOUNDED:
-  title: "Bounded input, depth limits, rate limits"
-  title_vi: "Input không giới hạn"
-  meaning_vi: "Một thuộc tính của lớp input ở `<file>` không có class-validator đúng với kiểu của nó (string thiếu @MaxLength, enum thiếu @IsEnum, mảng thiếu @ArrayMaxSize, object lồng thiếu @ValidateNested cùng @Type trỏ tới class có validator, object tự do thiếu @IsObject cùng @MaxJsonBytes hoặc lại mang @ValidateNested), hoặc phân trang bằng skip, offset, OFFSET hay số trang thay vì cursor."
-  causes_vi:
-    - "Thuộc tính của lớp input không có decorator class-validator nào, hoặc thiếu ràng buộc mà kiểu của nó đòi hỏi"
-    - "skip hoặc offset trong tùy chọn find*, OFFSET trong câu SQL, hoặc trường page, pageNumber, offset trong DTO"
-    - "Cửa mở bằng PublicReason.AuthHandshake hoặc PublicReason.SignedWebhook (đăng nhập, đăng ký, đặt lại mật khẩu, callback, webhook) không có @RateLimit(RateTier.Strict) của platform/http-security trên phương thức hay lớp của nó"
-  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra và mục của luật trong tiêu chuẩn HFS; nợ cũ cần quyết định thiết kế nên không thêm ngoại lệ, chỉ tách hoặc chuyển về đúng chủ."
-  kind: check-finding
-
-BE_JOB_FENCE_REQUIRED:
-  title: "Every write to a claimed job carries its required fencing token"
-  title_vi: "Ghi vào job đã claim không bắt buộc fencing token"
-  meaning_vi: "Một phương thức của `JobClaims` nhận job mà kiểu tham số không bắt buộc `expectedFencingToken: number`, một lời gọi dùng `as`, `!` hoặc type assertion để lách, hoặc một `catch` quanh lệnh ghi có guard nuốt lỗi `JobFencedOut`."
-  causes_vi:
-    - "Vi phạm luật `be-job-fence-required`: lease hết hạn chỉ cho phép claimant mới, không dừng được tiến trình cũ; chỉ token đơn điệu được kiểm tra nguyên tử tại nơi nhận lệnh ghi mới từ chối worker zombie, nên token phải là bắt buộc trong kiểu."
-    - "Token để optional, ép kiểu `as number`, hoặc `catch` ghi log rồi tiếp tục làm worker cũ vẫn gây tác dụng sau khi bị fence."
-  nextStep_vi: "Khai báo `expectedFencingToken: number` bắt buộc trong kiểu, truyền đúng token trả về từ claim không ép kiểu, và để `FencedProcessor` xử lý lỗi (không `catch` quanh lệnh ghi trong step hay processor)."
-  kind: check-finding
-
-BE_JOB_EFFECT_PIECE:
-  title: "An outside call of a job goes through the effects piece"
-  title_vi: "Lời gọi ra ngoài của job không đi qua effects piece"
-  meaning_vi: "Một lời gọi tới integration trong `steps/<step>.step.ts`, hoặc trong hàm nhận `ClaimedJob`, không nằm trong `act` hay `confirm` của một lời gọi `Effects.once` của `@starci/jobs`, và cổng đó không khai thành viên này là việc đọc (`OutsideReads<'member'>` của `@starci/jobs`)."
-  causes_vi:
-    - "Vi phạm luật `be-job-effect-piece`: một tác dụng ra ngoài cơ sở dữ liệu chỉ an toàn khi dòng intent được commit trước khi làm và kết quả được ghi sau; nếu worker chết giữa chừng, effects piece xử lý kết quả chưa rõ theo khai báo của effect (`repeatable`, `confirm` hoặc `person`) thay vì làm lại mù quáng."
-    - "Step hoặc phương thức domain gọi thẳng cổng integration."
-  nextStep_vi: "Bọc lời gọi trong `effects.once(key, effect, { act, confirm? })`, khai effect trong `defineJob`; nếu thành viên chỉ ĐỌC bên ngoài (không tạo, không đổi gì), cổng khai nó trong `OutsideReads<'member'>` của `@starci/jobs`."
   kind: check-finding
 
 BE_JOB_PROGRESS_SHAPE:
@@ -821,36 +658,6 @@ BE_JOB_SHAPE:
     - "Vi phạm luật `be-job-shape`: lớp cơ sở `FencedProcessor` claim job với token được tăng và kết thúc job qua các lệnh ghi có guard; một processor không kế thừa nó không có fence."
     - "Processor hoặc step được đặt cạnh handler hay nơi khác, làm loại jobs không còn một chỗ duy nhất."
   nextStep_vi: "Đặt `<job>.processor.ts` trong `features/jobs/<job>/transport/queue/` với class extends `FencedProcessor`, và mỗi step trong `steps/<step>.step.ts` implements `JobStep`."
-  kind: check-finding
-
-BE_JOB_WRITE_OUTSIDE_OWNER:
-  title: "The job row is written only by platform/jobs"
-  title_vi: "Dòng job bị ghi ngoài platform/jobs"
-  meaning_vi: "Một lời gọi `update`, `increment`, `save`, `insert`, `delete` hoặc query builder ghi vào entity của job nằm ngoài `platform/jobs`."
-  causes_vi:
-    - "Vi phạm luật `be-job-write-outside-owner`: fencing token và trạng thái của job chỉ đổi qua `JobClaims` (claim, advance, complete, fail), mỗi hàm đều bắt buộc `expectedFencingToken`; ghi thẳng cho phép một worker zombie ghi đè job mà worker mới đang sở hữu."
-    - "Một handler, step hoặc domain service tự `manager.update(JobEntity, ...)` để tiện thay vì gọi cổng `JobClaims`."
-  nextStep_vi: "Bỏ lệnh ghi trực tiếp, gọi `JobClaims.advance`, `complete` hoặc `fail` với `expectedFencingToken` của lần claim; việc chỉ đọc thì không bị cấm."
-  kind: check-finding
-
-BE_JSON_PARSE_UNGUARDED:
-  title: "JSON.parse outside a try"
-  title_vi: "JSON.parse không nằm trong try"
-  meaning_vi: "Một lời gọi JSON.parse không nằm trong try trong cùng hàm, nên văn bản hỏng từ cơ sở dữ liệu, webhook hoặc nhà cung cấp gây ngoại lệ không được che và trả về 500."
-  causes_vi:
-    - "JSON.parse cột văn bản đã lưu"
-    - "JSON.parse thân webhook hay phản hồi nhà cung cấp"
-  nextStep_vi: "Bọc trong try và trả outcome có kiểu (hoặc DomainError) nêu rõ đang phân tích cái gì. Sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
-
-BE_JWT_ALG_PINNED:
-  title: "JWT verification has no pinned asymmetric algorithm policy"
-  title_vi: "Xác minh JWT thiếu chính sách thuật toán bất đối xứng cố định"
-  meaning_vi: "Bộ xác minh chưa cố định thuật toán an toàn, nguồn cấu hình của issuer hoặc vai trò authenticated của principal."
-  causes_vi:
-    - "Danh sách algorithms rỗng, động hoặc chứa none hay HS256"
-    - "Issuer viết trực tiếp hoặc principal chấp nhận vai trò khác authenticated"
-  nextStep_vi: "Dùng danh sách literal gồm ES256, RS256 hoặc EdDSA, lấy issuer từ cấu hình và từ chối vai trò khác authenticated sau xác minh."
   kind: check-finding
 
 BE_KIND_DECLARATION:
@@ -937,18 +744,6 @@ BE_LOGGER_REQUIRED:
   nextStep_vi: "Ném lại lỗi, ghi log bằng logger của platform/logging, hoặc trả outcome có kiểu mang cause; code nghiệp vụ chỉ throw, filter toàn cục và base handler ghi log một lần; sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
-BE_LOG_SECRET:
-  title: "Secret or personal data in a log call"
-  title_vi: "Bí mật hoặc dữ liệu cá nhân bị ghi vào log"
-  meaning_vi: "Một lời gọi trên cổng Logger của platform/logging truyền vào một giá trị có kiểu Secret (platform/config) hoặc Pii (identity), hay đọc ra từ một giá trị như vậy; hoặc một đối số có tên là thông tin xác thực (password, secret, token, apiKey, authorization, cookie, otp) hay định danh cá nhân (email, phone, fullName, idCard, birthDate), nên giá trị đó tồn tại lâu hơn yêu cầu và bị sao chép sang bên thứ ba."
-  causes_vi:
-    - "Ghi một giá trị kiểu Secret hoặc Pii, dù đặt tên là gì"
-    - "Ghi token hoặc mật khẩu vào log để gỡ lỗi"
-    - "Ghi email hoặc số điện thoại vào thông điệp lỗi"
-    - "Tạo một lỗi (lớp kế thừa Error, kể cả DomainError) mang giá trị kiểu Secret hoặc chuỗi có tên là thông tin xác thực (token, mật khẩu, authorization, clientSecret) trong thông điệp hay params"
-  nextStep_vi: "Ghi id của chủ sở hữu, độ dài, cờ có hay không, hoặc dạng đã che qua mask(...), không ghi giá trị thật. Sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
-
 BE_MEMBER_DOC_MISSING:
   title: "A public member has no doc block"
   title_vi: "Thành viên công khai không có JSDoc"
@@ -969,25 +764,6 @@ BE_MODULE_DEFINITION_MISSING:
     - "Lớp module không kế thừa ConfigurableModuleClass lấy từ ./<x>.module-definition"
     - "Module sản phẩm nằm trong mảng imports (hoặc nhóm compose của app) như một tên lớp trần thay vì XModule.register({...})"
   nextStep_vi: "Tạo <x>.module-definition.ts (export const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN, OPTIONS_TYPE } = defineConfigurableModule<XOptions>() từ @starci/nest-kit; capability dùng defineCapabilityModule) và <x>.options.ts (export type XOptions = Record<string, never> nếu chưa có tùy chọn), cho lớp kế thừa ConfigurableModuleClass, và đăng ký bằng XModule.register({}); sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
-
-BE_MODULE_HANDLER_REGISTRATION:
-  title: "Handler not registered exactly once"
-  title_vi: "Handler chưa đăng ký đúng một lần"
-  meaning_vi: "Một handler không được đăng ký trực tiếp đúng một lần trong module Nest."
-  causes_vi:
-    - "Quên đăng ký vào providers"
-    - "Đăng ký ở nhiều module"
-  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
-
-BE_MODULE_PROVIDER_REREGISTRATION:
-  title: "Provider re-registered"
-  title_vi: "Provider bị đăng ký lại"
-  meaning_vi: "Một provider đã có nơi đăng ký lại bị đăng ký thêm ở module khác."
-  causes_vi:
-    - "Khai báo cùng provider ở hai module"
-  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
 BE_MODULE_SHAPE:
@@ -1020,28 +796,6 @@ BE_MUTATION_IDEMPOTENT:
   nextStep_vi: "Khai báo pattern idempotency, giữ khóa bắt buộc đã được kiểm tra, chuyển nguyên khóa vào miền, trả về giao dịch miền và runClient với manager của callback; không tắt luật."
   kind: check-finding
 
-BE_OPERATION_CONTRACT:
-  title: "A versioned operation has no typed contract"
-  title_vi: "Thao tác có phiên bản không có hợp đồng kiểu"
-  meaning_vi: "Mỗi thao tác `<tên>@<phiên bản>` của một app được khai báo đúng một lần trong bảng thao tác có kiểu `apps/<app>/src/operations.ts` (`OperationContract<Input, Output, RefusalCode>` đăng ký bằng `defineOperations`), với schema zod có chặn trên cho đầu vào và đầu ra, xuất từ tệp `*.schema.ts` của chính chủ sở hữu (`be-schema-place` và `be-schema-bounded`). Bộ kiểm tra thấy một mục thiếu schema có tên, hoặc kiểu suy ra là `any`, `unknown`, `Record<string, unknown>`, kiểu generic chưa gán, hàm hoặc `Date`; mã từ chối không phải hợp các chuỗi literal đóng; hoặc route phục vụ bảng không nhận `OperationRequest<Table>` và trả `Promise<OperationReply<Table>>` của cùng một bảng, hoặc body của route chưa gắn `OperationValidationPolicy` dựng từ đúng bảng đó nên pipe toàn cục không có lớp nào để kiểm."
-  causes_vi:
-    - "Đầu vào hoặc kết quả của thao tác khai báo là `unknown` nên client phải tự gõ kiểu tay"
-    - "Mã từ chối khai báo là `string` thay vì hợp các literal như `\"DENIED\" | \"INVALID\"`"
-    - "Route nhận `@Body() body: unknown` hoặc chỉ dùng một nửa `OperationRequest` / `OperationReply`"
-    - "Body của route chỉ gõ bằng `OperationRequest<Table>` mà không có `@Body(new OperationValidationPolicy(OPERATIONS))` của cùng bảng, nên không ai kiểm giá trị lúc chạy"
-  nextStep_vi: "Khai báo schema zod có tên và có chặn trên cho đầu vào và đầu ra của từng thao tác trong tệp `*.schema.ts`, liệt kê mã từ chối bằng hợp literal, và cho route nhận `@Body(new OperationValidationPolicy(OPERATIONS)) request: OperationRequest<typeof OPERATIONS>` và trả `Promise<OperationReply<typeof OPERATIONS>>`; chạy `starci app emit` để sinh `contracts/<app>/openapi.json`. Sửa theo thông báo của bộ kiểm tra và mục contexts/code/be.md; không thêm ngoại lệ, không tắt luật."
-  kind: check-finding
-
-BE_OUTBOX_WRITE_TX:
-  title: "The outbox is written by a domain service inside its transaction"
-  title_vi: "Outbox bị ghi ngoài domain hoặc không trong transaction"
-  meaning_vi: "`eventBus.publish(event, tx)` hoặc `enqueueX(payload, tx)` của một queue được gọi ngoài `modules/domain`, hoặc đối số `tx` không phải manager của transaction đang chạy (manager dùng chung được inject, một bí danh, manager ở ngoài hoặc thiếu đối số)."
-  causes_vi:
-    - "Vi phạm luật `be-outbox-write-tx`: một sự kiện hoặc job là hệ quả của thay đổi miền; dòng outbox phải cùng commit hoặc cùng rollback với thay đổi đó, nên chỉ domain service ghi và chỉ trong transaction của nó."
-    - "Handler, consumer, integration hoặc platform tự phát sự kiện, hoặc gọi `publish` bằng manager ngoài transaction làm sự kiện bị mất hoặc phát dù giao dịch đã rollback."
-  nextStep_vi: "Đưa việc phát sự kiện vào domain service, gọi trong `this.entityManager.transaction(async (manager) => { ... })` và truyền đúng `manager` đó; handler hay consumer chỉ gọi domain service."
-  kind: check-finding
-
 BE_PATTERN_SPEC_MISSING:
   title: "A declared pattern has its proof scenarios on the test world"
   title_vi: "Pattern đã khai báo thiếu kịch bản chứng minh trên test world"
@@ -1059,16 +813,6 @@ BE_PROJECTION_SHAPE:
     - "Vi phạm luật `be-projection-shape`: projection chỉ làm hai việc, tính lại bảng từ sự kiện nguồn hoặc đọc nó; entity không được lộ để nơi khác không phụ thuộc hình dạng bảng; api chỉ đọc, còn reactor hoặc job giữ bảng luôn mới."
     - "Thêm một phương thức `set` hay `update` vào projection, hoặc export entity qua index để tiện đọc."
   nextStep_vi: "Đổi tên phương thức theo `recompute*`/`get*` (hoặc chuyển logic về domain service), bỏ export entity khỏi `index.ts`, và để reactor hoặc job gọi `recompute*`."
-  kind: check-finding
-
-BE_PROJECTION_WRITE_OWNER:
-  title: "A read-model table is written only by its own projection"
-  title_vi: "Bảng read model bị ghi ngoài projection của nó"
-  meaning_vi: "Một lệnh ghi vào entity của projection nằm ngoài tệp `<name>.projection.ts` cùng thư mục."
-  causes_vi:
-    - "Vi phạm luật `be-projection-write-owner`: read model chỉ có một người ghi là `recompute*` của projection, idempotent và có thể replay từ sự kiện nguồn; ghi từ nơi khác làm bảng lệch khỏi nguồn mà replay không sửa được."
-    - "Một domain service hoặc handler cập nhật thẳng bảng projection để nhanh."
-  nextStep_vi: "Bỏ lệnh ghi, để reactor hoặc job gọi `recompute*` của projection, và đọc qua `get*`."
   kind: check-finding
 
 BE_PUBLIC_CONTRACT_FORM:
@@ -1101,16 +845,6 @@ BE_PUBLIC_SURFACE:
   nextStep_vi: "Import owner khác qua index.ts của nó, import cùng owner bằng đường dẫn tương đối tới tệp khai báo, mỗi owner chỉ một index.ts ở gốc và liệt kê tường minh những gì owner cung cấp; sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
-BE_QUERY_IN_LOOP:
-  title: "Query inside a loop (N+1)"
-  title_vi: "Truy vấn chạy trong vòng lặp (N+1)"
-  meaning_vi: "Một lệnh đọc trên EntityManager (find, findOne, count, exists...) chạy một lần cho mỗi phần tử của vòng lặp for hoặc của map, forEach, flatMap, nên số lượt gọi cơ sở dữ liệu tăng theo đầu vào và một yêu cầu lớn giữ kết nối rất lâu."
-  causes_vi:
-    - "for (const id of ids) { await manager.findOne(...) }"
-    - "Promise.all(ids.map((id) => manager.findOneBy(Entity, { id })))"
-  nextStep_vi: "Đọc một lần trước vòng lặp bằng find({ where: { khóa: In(danhSachKhoa) }, take }) hoặc WHERE khóa = ANY($1), dựng Map theo khóa rồi tra trong vòng lặp; sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
-
 BE_QUERY_UNBOUNDED:
   title: "Read without a row bound"
   title_vi: "Truy vấn đọc không có giới hạn số dòng"
@@ -1120,15 +854,6 @@ BE_QUERY_UNBOUNDED:
     - "findBy không thể mang giới hạn"
     - "Tùy chọn find là biến, không viết take ngay tại chỗ gọi"
   nextStep_vi: "Viết take với hằng có tên ngay trong đối tượng tùy chọn (manager.find(Entity, { where, take: LIST_ROWS_MAX })), hoặc phân trang theo con trỏ; câu SELECT thô do máy kiểm tra `be-sql-table-owner` xét; việc cần đủ mọi dòng (batch, xuất) lặp theo trang keyset chứ không cắt cụt kết quả âm thầm. Sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
-
-BE_QUEUE_PRODUCER_SHAPE:
-  title: "A queue producer writes the outbox with its own tx parameter"
-  title_vi: "Producer của queue ghi outbox không bằng tham số tx của nó"
-  meaning_vi: "Một hàm hoặc phương thức export trong `<queue>.queue.ts` ghi vào `QueueOutbox` mà không khai báo tham số `tx: EntityManager` hoặc không truyền chính tham số đó làm đối số đầu."
-  causes_vi:
-    - "Vi phạm luật `be-queue-producer-shape`: job được enqueue trong transaction của người gọi (`enqueueX(payload, tx)`), nếu không job có thể chạy dù giao dịch rollback hoặc mất khi commit thành công."
-  nextStep_vi: "Thêm tham số `tx: EntityManager` vào producer và gọi `outbox.write(tx, ...)`."
   kind: check-finding
 
 BE_WORKER_STALL_LIMIT:
@@ -1185,17 +910,6 @@ BE_REALTIME_SHAPE:
     - "Resolver của subscription chứa thêm @Query hoặc @Mutation"
     - "Gateway và subscription bị trộn trong một tệp"
   nextStep_vi: "Tách thành đúng một cửa cho mỗi tệp và đặt tên theo vai trò (.gateway.ts cho socket, .subscription.ts cho GraphQL subscription); chuyển query, mutation hoặc route REST sang một feature api. Sửa theo thông báo của bộ kiểm tra và contexts/code/be.md; không thêm ngoại lệ, không tắt luật."
-  kind: check-finding
-
-BE_REALTIME_TOPIC_SCOPE:
-  title: "A realtime topic is not scoped to the principal"
-  title_vi: "Chủ đề realtime không gắn với chủ thể đăng nhập"
-  meaning_vi: "Chủ đề mà handler realtime truyền cho `RealtimeHub.subscribe` phải được dựng từ tham số `@CurrentPrincipal()` của domain/identity, để một client chỉ nghe được kênh thuộc về chủ thể của nó. Chủ đề lấy hoàn toàn từ đầu vào client là lỗ hổng rò rỉ dữ liệu của người khác."
-  causes_vi:
-    - "Chủ đề là một chuỗi cố định dùng chung cho mọi client"
-    - "Chủ đề chỉ ghép từ tham số do client gửi"
-    - "Handler không nhận @CurrentPrincipal() hoặc dùng decorator trùng tên của owner khác"
-  nextStep_vi: "Thêm tham số `@CurrentPrincipal() principal` vào handler và dựng chủ đề từ principal.id (cộng với mã đã kiểm tra quyền sở hữu nếu cần). Sửa theo thông báo của bộ kiểm tra và contexts/code/be.md; không thêm ngoại lệ, không tắt luật."
   kind: check-finding
 
 BE_REALTIME_WRITES:
@@ -1284,17 +998,6 @@ BE_SCHEMA_PLACE:
   nextStep_vi: "Chuyển schema sang `<name>.schema.ts` cạnh bộ đọc trong chủ sở hữu domain, platform hoặc integrations, để bộ đọc import schema (và kiểu suy ra) từ đó và ánh xạ lỗi parse sang họ lỗi của chủ sở hữu; đầu vào của cửa transport dùng class-validator. Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
-BE_SECRET_DEFAULT:
-  title: "Literal default for a secret or URL"
-  title_vi: "Giá trị mặc định cố định cho bí mật hoặc URL"
-  meaning_vi: "Một giá trị kiểu Secret hoặc Url của platform/config có giá trị mặc định: đối số mặc định cho env.secret/url/host, toán tử ??, || hay ??= trên giá trị đó, hoặc chuỗi mặc định (\"\", localhost, 127.0.0.1, 0.0.0.0, http(s)://...) đưa vào hàm đọc trả về Secret hay Url. Thiếu biến thì app phải dừng khi boot, nêu tên khóa."
-  causes_vi:
-    - "env.secret(\"K\", \"dev\") hoặc env.url(\"K\", \"http://localhost\")"
-    - "secret ?? new Secret(\"dev\") hoặc url || \"http://localhost:3000\""
-    - "Hàm đọc trả về Secret hay Url được gọi với giá trị mặc định viết sẵn"
-  nextStep_vi: "Bỏ giá trị mặc định, để phần kiểm tra cấu hình báo lỗi nêu tên khóa khi thiếu; sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
-
 BE_SECURITY_HEADERS:
   title: "API security headers are missing or x-powered-by is enabled"
   title_vi: "API thiếu header bảo mật hoặc còn bật x-powered-by"
@@ -1362,39 +1065,6 @@ BE_SPEC_QUALITY:
   nextStep_vi: "Chuyển luật kiến trúc sang lint hoặc bộ kiểm tra; khẳng định kết quả hoặc trạng thái; e2e vào bằng transport thật, chờ bằng waitFor và dựng thế giới ở src/tests/e2e/setup. Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
-BE_SQL_INTERPOLATED:
-  title: "SQL text built from a runtime value"
-  title_vi: "Giá trị chạy lúc chạy bị ghép vào chuỗi SQL"
-  meaning_vi: "Một phép thế trong thẻ sql không có kiểu SqlIdent, hoặc một lời gọi .query(...) có chuỗi SQL dựng bằng template hoặc phép cộng chuỗi, nên đầu vào có thể trở thành câu lệnh (SQL injection) và kế hoạch truy vấn không được dùng lại."
-  causes_vi:
-    - "Template literal có ${biến} trong câu SQL"
-    - "Ghép chuỗi SQL bằng dấu +"
-    - "Thẻ sql nhận một phép thế không có kiểu SqlIdent (một chuỗi thường, một số)"
-  nextStep_vi: "Truyền giá trị bằng tham số đánh số ($1, $2) ở mảng đối số; tên cột hoặc bảng động đi qua ident(tên, danhSáchChoPhép), phép thế duy nhất thẻ sql chấp nhận; chỉ dùng thẻ sql để thăm dò trong src/tests/world/. Trong ứng dụng, dùng entity hoặc callDbFunction. Sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
-
-BE_SQL_RETURNING_SHAPE:
-  title: "UPDATE or DELETE with RETURNING is not wrapped in a SELECT"
-  title_vi: "UPDATE hoặc DELETE có RETURNING chưa được bọc trong SELECT"
-  meaning_vi: "EntityManager.query của TypeORM trả về câu UPDATE hoặc DELETE có RETURNING dưới dạng [các dòng, số dòng bị ảnh hưởng] chứ không phải danh sách dòng, nên nơi gọi đọc kết quả như danh sách dòng sẽ đọc sai mà unit spec giả lập SQL không thấy được (saga kẹt, kho không được trả). Bộ kiểm tra đọc SQL có thẻ sql trong src/tests/world/ và từ chối câu có lệnh chính là UPDATE hoặc DELETE mà có RETURNING ở cấp ngoài cùng; INSERT ... RETURNING và RETURNING nằm trong CTE đã bọc thì hợp lệ."
-  causes_vi:
-    - "UPDATE stock SET ... WHERE ... RETURNING id, qty chạy thẳng bằng manager.query rồi đọc rows[0]"
-    - "DELETE ... RETURNING id trả về [rows, count]"
-  nextStep_vi: "Viết lại thành WITH changed AS (UPDATE ... RETURNING ...) SELECT ... FROM changed để kết quả luôn là danh sách dòng, và thêm một spec e2e chạy câu lệnh trên cơ sở dữ liệu thật. Sửa theo thông báo của bộ kiểm tra và mục của luật trong BE-CONVENTION; không thêm ngoại lệ, không tắt luật."
-  kind: check-finding
-
-BE_SQL_TABLE_OWNER:
-  title: "SQL touches a table outside its capability or context, or reads unbounded"
-  title_vi: "SQL ghi bảng ngoài năng lực, đọc bảng ngoài ngữ cảnh hoặc đọc không giới hạn"
-  meaning_vi: "Khi dùng EntityManager được tiêm hoặc manager trong transaction của nó, hãy gọi dịch vụ của chủ bảng thay vì truyền lớp entity của năng lực khác. Với SQL trong persistence, bộ kiểm tra phân tích từng hằng SqlText: câu lệnh ghi (INSERT, UPDATE, DELETE) chỉ được chạm bảng của entity thuộc chính năng lực đó; câu đọc (FROM, JOIN, USING, truy vấn con) chỉ được chạm bảng của chính ngữ cảnh của nó (ngữ cảnh là kết nối mà mảng entity của năng lực được đăng ký), tức bảng của năng lực mình hoặc của năng lực cùng ngữ cảnh mà chủ sở hữu được phép import; một bảng của ngữ cảnh khác, kể cả khi JOIN, bị từ chối vì dữ liệu giữa các ngữ cảnh chỉ đi bằng sự kiện (bản sao cục bộ do reactor cập nhật hoặc projection). SELECT nhiều dòng phải có LIMIT trừ khi lọc theo khóa chính hoặc khóa duy nhất hoặc chỉ tính tổng."
-  causes_vi:
-    - "Service của năng lực A cập nhật bảng của năng lực B"
-    - "JOIN hoặc truy vấn con sang bảng của ngữ cảnh khác (ví dụ order đọc bảng của identity)"
-    - "Truy vấn danh sách quên LIMIT"
-    - "Bảng chưa có entity khai báo ở năng lực sở hữu"
-  nextStep_vi: "Chuyển câu ghi về năng lực sở hữu bảng và gọi qua API công khai của năng lực đó. Với dữ liệu của ngữ cảnh khác: giữ bản sao cục bộ trong ngữ cảnh của mình do reactor cập nhật từ sự kiện, hoặc đọc một projection, rồi JOIN trên bảng cục bộ đó. Dùng entity với take hoặc truy vấn phân trang qua QueryBuilder. Sửa theo thông báo của bộ kiểm tra và mục của luật trong BE-CONVENTION; không thêm ngoại lệ, không tắt luật."
-  kind: check-finding
-
 
 
 BE_TEST_BUILDER_ARRANGES:
@@ -1405,38 +1075,6 @@ BE_TEST_BUILDER_ARRANGES:
     - "expect, jest hoặc mô tả test được dùng trong tệp builder"
     - "Date.now(), new Date() không tham số, Math.random(), randomUUID() hoặc crypto.random* trong builder"
   nextStep_vi: "Trả về đối tượng hoặc dòng và để spec khẳng định; dùng id cố định hoặc fakeIds() và ngày cố định. Sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
-
-BE_TEST_BUILDER_HOME:
-  title: "A test data builder is outside the builders folder"
-  title_vi: "Builder dữ liệu test nằm ngoài thư mục builders"
-  meaning_vi: "Mọi hàm dựng dữ liệu test (hàm được export và tạo dòng trong cơ sở dữ liệu qua EntityManager, DataSource hoặc QueryRunner) chỉ được nằm trong src/tests/fixtures/builders/<khu>.builder.ts. Một mô-đun khác của cây test làm việc này là builder đặt sai chỗ, dù tên nó là gì."
-  causes_vi:
-    - "Mô-đun trong src/tests/world hoặc src/tests/fixtures (ngoài builders/) export hàm gọi save, insert hoặc upsert, hoặc chạy INSERT, qua EntityManager"
-    - "Hàm seed hoặc anOrder viết ngay cạnh spec thay vì trong builders/"
-    - "Tên tệp *.repository.ts, *.factory.ts hoặc *.fixture.ts trong src/tests (bị BE_SOURCE_FORM chặn cùng lúc)"
-  nextStep_vi: "Chuyển hàm sang src/tests/fixtures/builders/<khu>.builder.ts, dùng EntityManager của test world để ghi qua entity và sửa import trong spec. Sửa theo thông báo của bộ kiểm tra; không thêm ngoại lệ, không tắt luật."
-  kind: check-finding
-
-BE_TEST_CONSTRAINTS_ON:
-  title: "A test switches database constraints off"
-  title_vi: "Test tắt hoặc gỡ ràng buộc cơ sở dữ liệu"
-  meaning_vi: "Cây src/tests luôn chạy với ràng buộc bật: không tắt khóa ngoại, trigger hay ràng buộc, không hoãn ràng buộc. Builder tạo đủ chuỗi cha thay vì bỏ qua khóa ngoại."
-  causes_vi:
-    - "session_replication_role, SET CONSTRAINTS ... DEFERRED, DEFERRABLE INITIALLY DEFERRED, ALTER TABLE ... DISABLE hoặc DISABLE TRIGGER trong một câu SQL của cây test"
-    - "DROP CONSTRAINT trong SQL, hoặc QueryRunner.dropForeignKey(s), dropCheckConstraint(s), dropUniqueConstraint(s)"
-  nextStep_vi: "Bỏ câu lệnh tắt ràng buộc và tạo đủ dòng cha bằng builder. Sửa theo thông báo của bộ kiểm tra; không thêm ngoại lệ."
-  kind: check-finding
-
-BE_TEST_ROW_BY_BUILDER:
-  title: "A spec hand-builds rows instead of using a builder"
-  title_vi: "Spec tự dựng dòng dữ liệu thay vì dùng builder"
-  meaning_vi: "Spec đơn vị, integration hoặc e2e không tự chèn hay ghi dòng: không có INSERT/UPDATE/DELETE thô, không gọi save, insert, upsert, update, delete, remove trên EntityManager, DataSource hoặc QueryRunner, và không dựng cùng một entity bằng object literal nhiều hơn một lần. Dòng dữ liệu đến từ builder của khu vực đó."
-  causes_vi:
-    - "em.query với chuỗi INSERT INTO ... hoặc chuỗi INSERT/UPDATE/DELETE được truyền vào query trong spec"
-    - "em.save({...}), em.insert(...) hoặc upsert trong spec"
-    - "Cùng một entity được viết thành object literal từ lần thứ hai trở đi trong một spec"
-  nextStep_vi: "Thêm hoặc mở rộng builder của khu vực (orderRow(overrides) cho spec đơn vị, orderBuilder(db).pending().build(overrides) cho integration và e2e) rồi gọi nó trong spec. Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
 BE_TEST_TOPOLOGY:
@@ -1481,16 +1119,6 @@ BE_TIER_DIRECTION:
   nextStep_vi: "Đưa phần dùng chung xuống đúng tầng (domain hoặc platform) rồi cho cả hai bên import từ đó."
   kind: check-finding
 
-BE_TRANSACTION_EXTERNAL_CALL:
-  title: "Transaction spans an external call"
-  title_vi: "Giao dịch cơ sở dữ liệu bao trùm một lệnh gọi ra ngoài"
-  meaning_vi: "Một lệnh gọi fetch, HTTP client hoặc SDK tích hợp chạy bên trong .transaction(async (tx) => ...), nên giao dịch giữ kết nối mở trong suốt thời gian lệnh gọi ra ngoài chạy; nếu lệnh gọi thất bại sau khi giao dịch đã ghi một phần, hoặc thành công nhưng giao dịch sau đó rollback, hai hệ thống lệch nhau và không có đường quay lại."
-  causes_vi:
-    - "this.manager.transaction(async (tx) => { await tx.save(Entity, row); await fetch(url) })"
-    - "this.manager.transaction(async (tx) => { await this.paymentSdk.charge(id) })"
-  nextStep_vi: "Commit giao dịch trước rồi mới gọi ra ngoài, hoặc ghi một thông điệp outbox bên trong giao dịch để một worker gửi đi sau khi commit; sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
-
 BE_TRANSPORT_SHAPE:
   title: "Transport does more than map and dispatch"
   title_vi: "Tầng giao tiếp làm nhiều hơn chuyển lệnh"
@@ -1509,17 +1137,6 @@ BE_TRUST_PROXY:
   causes_vi:
     - "Thiếu trust proxy hoặc dùng true hay giá trị động chưa được giới hạn"
   nextStep_vi: "Khai báo số hop nguyên không âm phù hợp với ingress trong cấu hình khởi động API."
-  kind: check-finding
-
-BE_TYPE_ESCAPE:
-  title: "Type escape: cast, non-null assertion, any, Function or eval"
-  title_vi: "Thoát kiểu: ép kiểu, non-null, any, Function hoặc eval"
-  meaning_vi: "Có x as T (kể cả as never, as unknown as T), <T>x, x!, any, kiểu Function hoặc eval trong bất kỳ tệp nào, kể cả spec, nên trình biên dịch ngừng kiểm tra một giá trị mà thực tế có thể sai kiểu hoặc vắng mặt. Ép kiểu, x! và any do các luật mượn của typescript-eslint mà nhà máy cấu hình bật; Function và eval do luật no-function-or-eval của canon chặn."
-  causes_vi:
-    - "as never hoặc as unknown as X để lọt kiểm tra tham số, trong mã sản phẩm hay trong spec"
-    - "x! thay cho việc kiểm tra tồn tại"
-    - "Kiểu Function, eval hoặc new Function thay cho chữ ký có kiểu"
-  nextStep_vi: "Cho giá trị đúng kiểu tham số cần (mock<T>() cho double trong spec), thu hẹp bằng guard trả về hoặc ném lỗi có kiểu, hoặc sửa chữ ký để sự vắng mặt không thể xảy ra. Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
 BE_UNIT_SPEC_NOT_STAGED:
@@ -1556,17 +1173,6 @@ BE_UPLOAD_BUFFERED:
   nextStep_vi: "Dùng thao tác GraphQL để cấp yêu cầu lưu trữ có chữ ký, ràng buộc người dùng, khóa, thời hạn, loại nội dung và số byte; trình duyệt gửi trực tiếp đến kho."
   kind: check-finding
 
-BE_USER_COPY_LITERAL:
-  title: "User-facing copy written in source"
-  title_vi: "Chữ hiển thị cho người dùng viết thẳng trong mã nguồn"
-  meaning_vi: "Một chuỗi chữ cố định xuất hiện ở nơi người dùng đọc được nó - tham số message của một *Error/*Exception, thuộc tính subject/title/body/text/message truyền vào notify/send/publish, hoặc thuộc tính message/description/title của một object trả về trong tầng transport - thay vì được tra theo khóa từ bộ danh mục messages theo từng capability qua cổng MessageCatalog kiểu platform/i18n."
-  causes_vi:
-    - "throw new PlanNotFoundError('Plan not found for this account')"
-    - "this.notifier.send({ subject: 'Your plan has changed', templateId: 'plan-x' })"
-    - "return { message: 'Plan updated successfully' }"
-  nextStep_vi: "Thêm khóa vào catalog messages (vi và en) của capability hoặc feature liên quan, rồi gọi qua cổng MessageCatalog (messages.get('<khóa>', { ...tham số })) thay vì viết chuỗi tại chỗ; sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
-
 BE_WEBHOOK_SCOPE:
   title: "Public webhook traffic bypasses the webhook door"
   title_vi: "Lưu lượng webhook công khai đi ngoài cửa webhook"
@@ -1587,18 +1193,6 @@ BE_WEBHOOK_SHAPE:
     - "The POST returns an inline object, computed value, input-derived constant or another feature's PROVIDER_ACK"
     - "The door declares two POST routes, more than one GET, or a GET that echoes anything except its declared domain verifier result"
   nextStep_vi: "Đưa mọi quyết định và mọi lần ghi vào một phương thức nhận của service trong modules/domain: verify first, then call one domain recordProviderDelivery-style method that claims the shared Inbox and records the receipt with its outbox event in one transaction. Let a reactor or job consume the durable receipt and dispatch the command. POST may return the unchanged result of its declared combined verifier, nothing or the own-feature exported literal PROVIDER_ACK; one optional GET echoes only its first declared domain verifier result. Keep the signed-webhook public reason and strict rate tier; follow contexts/code/be.md."
-  kind: check-finding
-
-BE_WEBHOOK_UNVERIFIED:
-  title: "A webhook handler runs code before its declared delivery or challenge proof"
-  title_vi: "Handler webhook chạy mã trước khi xác thực giao hàng"
-  meaning_vi: "Câu lệnh đầu tiên của handler webhook: The first statement of a webhook POST is an unconditional verification call to `WebhookSignatureService.verify` or a domain verifier, awaited when async, with no data access or other call before proof. A domain verifier is a method on a domain service whose declared class name ends in `Verifier` or `verify`, or a domain service method declared by symbol in the adjacent HTTP module's exported `webhookVerifiers` array. A domain method may verify with per-connection secrets before intake in the same call; invalid proof throws before intake. A fixed PROVIDER_ACK never replaces proof. The optional GET challenge handler starts with a declared domain verifier call (directly returned or bound to a const and then returned), awaited when async, and echoes only its exact result."
-  causes_vi:
-    - "The handler reads or assigns data before its first unconditional proof call"
-    - "Proof is conditional, unawaited when async, or a call nested around other work"
-    - "The verifier is a local lookalike or lacks a resolved domain service or declared verification method symbol"
-    - "The GET returns the unverified challenge field or transforms its verifier result"
-  nextStep_vi: "Đặt `this.<signature>.verify({ rawBody, signature, timestamp })` làm câu lệnh đầu tiên của handler, không điều kiện, dùng WebhookSignatureService của platform/http-security và thân yêu cầu thô (không phải bản đã serialize lại). POST must start with WebhookSignatureService.verify or the declared domain verifier, awaited when async; a combined proof and intake must refuse invalid proof before recording. GET must start with its declared domain challenge verifier and echo exactly that call result. Returning PROVIDER_ACK after POST intake never removes this first-statement requirement; follow contexts/code/be.md."
   kind: check-finding
 
 BOOT_PROOF_TIMEOUT:
@@ -1900,16 +1494,6 @@ FE_APP_ISOLATION:
   nextStep_vi: "Chuyển phần dùng chung vào một gói packages/<pkg> hoặc nhân bản có chủ đích; nếu cần ô gói mới thì người bảo trì HFS thêm ô vào bảng kê."
   kind: check-finding
 
-FE_BLOCK_PRODUCT_HOOK_DEFINITION:
-  title: "Block defines a product hook"
-  title_vi: "Khối giao diện tự định nghĩa hook sản phẩm"
-  meaning_vi: "Một block định nghĩa luôn vòng đời dữ liệu của sản phẩm, trong khi block chỉ được gọi hook có sẵn từ thư mục hooks."
-  causes_vi:
-    - "Viết hook dữ liệu ngay trong file block"
-    - "Trộn logic thế giới sản phẩm vào block"
-  nextStep_vi: "Chuyển hook sang thư mục hooks và để block chỉ gọi nó."
-  kind: check-finding
-
 FE_BUTTON_INTENT:
   title: "Button uses an unsupported variant or repeats a primary action"
   title_vi: "Kiểu nút không hợp lệ hoặc lặp hành động chính"
@@ -1930,16 +1514,6 @@ FE_CLIENT_BOUNDARY:
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
-FE_CLIENT_REACHES_SERVER:
-  title: "Client module reaches a server-only import"
-  title_vi: "Mô-đun client với tới import chỉ dành cho máy chủ"
-  meaning_vi: "Một mô-đun có chỉ thị `\"use client\"` với tới, qua chuỗi import chạy thật (nhiều bước, không tính import chỉ-kiểu), một mô-đun import `server-only`, `next/headers`, `next/server`, `next-intl/server`, `node:*` hoặc `fs`. Lời nhắn nêu client đầu vào và cả chuỗi import."
-  causes_vi:
-    - "Hook hoặc module dùng chung được client component import gián tiếp lại đọc request ở máy chủ"
-    - "Module chỉ chạy ở máy chủ bị import từ đường đi của một client component"
-  nextStep_vi: "Đọc dữ liệu qua hook SWR gọi `modules/api`, hoặc đưa import ra khỏi đồ thị client theo lời nhắn; không thêm ngoại lệ."
-  kind: check-finding
-
 FE_ENTRY_REACHES_CLIENT:
   title: "A server-safe package entry reaches client code"
   title_vi: "Entry an toàn cho máy chủ với tới mã client"
@@ -1948,15 +1522,6 @@ FE_ENTRY_REACHES_CLIENT:
     - "Entry re-export một composite hoặc frame dùng hook, nên Server Component import entry kéo mã hook vào đồ thị máy chủ"
     - "Entry re-export từ barrel gốc `src/index.ts`, nơi có mọi composite dùng hook"
   nextStep_vi: "Chỉ re-export các mô-đun thuần (hàm, hằng, kiểu, component render được ở máy chủ) và để phần dùng hook ở barrel gốc; không thêm ngoại lệ."
-  kind: check-finding
-
-FE_CLIENT_SERVER_IMPORT:
-  title: "A client component imports nothing server-only"
-  title_vi: "Client component nhập mã chỉ chạy ở server"
-  meaning_vi: "Tệp `\"use client\"` ở `<file>` nhập `<what>` (`server-only`, `next/headers`, module Node), thứ chỉ tồn tại ở server."
-  causes_vi:
-    - "Vi phạm luật `fe-client-boundary`: Client component không nhập `server-only`, `next/headers` hay module Node; dữ liệu đến từ hook SWR trong `hooks/swr` gọi `modules/api`."
-  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra; chia phần nợ cũ thành các lane sửa cơ học. Không thêm ngoại lệ hoặc tắt luật."
   kind: check-finding
 
 FE_COMPONENT_API:
@@ -1988,25 +1553,6 @@ FE_COMPONENT_WORLD_OWNERSHIP:
     - "Gọi hook điều hướng hoặc ngôn ngữ trong thành phần thuần"
     - "Đặt vòng đời dữ liệu ở tầng sai"
   nextStep_vi: "Chuyển phần này lên thành phần kết nối (index.tsx) của tầng sở hữu."
-  kind: check-finding
-
-FE_CONNECTED_BLOCK_RENDER_PAIR:
-  title: "Connected block lacks pure render twin"
-  title_vi: "Khối kết nối thiếu bản render thuần đi kèm"
-  meaning_vi: "Block kết nối (index.tsx) không giao mọi đường render cho hàm thuần trong component.tsx cùng cấp."
-  causes_vi:
-    - "Viết JSX trực tiếp trong index.tsx"
-    - "Chưa có bản thuần trong component.tsx"
-  nextStep_vi: "Tách phần hiển thị sang component.tsx và để index.tsx chỉ nối dữ liệu."
-  kind: check-finding
-
-FE_CONSOLE_CALL:
-  title: "No console in product source"
-  title_vi: "console.* trong mã sản phẩm"
-  meaning_vi: "`console.<method>` ở `<file>` không đi vào pipeline log nào, lộ chi tiết nội bộ trong devtools của người dùng và che mất việc xử lý thật."
-  causes_vi:
-    - "Vi phạm luật `fe-size-and-state-budget`: Không `console.*` trong mã sản phẩm; trả outcome có kiểu, hiển thị trạng thái lỗi, hoặc để lỗi tới `error.tsx`."
-  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra; chia phần nợ cũ thành các lane sửa cơ học. Không thêm ngoại lệ hoặc tắt luật."
   kind: check-finding
 
 FE_GRAMMAR_TIER_DIRECTION:
@@ -2044,16 +1590,6 @@ FE_CONTROL_HEIGHT:
     - "Truyền size lg hoặc xl cho nút, công tắc, ô nhập ngoài khu hero của trang landing."
     - "Trộn size sm với cỡ mặc định trong cùng một thanh công cụ hoặc hàng."
   nextStep_vi: "Bỏ size để Grammar vẽ đúng một chiều cao điều khiển, 40px trên máy bàn và 44px trên điện thoại (`starci-fe/control-height`)."
-  kind: check-finding
-
-FE_COOKIE_ATTRIBUTES:
-  title: "A written cookie leaves its attributes to the defaults"
-  title_vi: "Cookie được ghi mà không nêu rõ thuộc tính"
-  meaning_vi: "Một lời gọi `set` trên cookie phản hồi của Next (`response.cookies.set`, `cookies().set`) ở `<file>` không nêu `httpOnly` bằng một giá trị cố định, thiếu `secure`, hoặc có `sameSite` khác `lax`/`strict`; cookie phiên khi đó đọc được từ script của trang hoặc đi theo request chéo trang."
-  causes_vi:
-    - "Vi phạm luật `fe-cookie-attributes`: ghi cookie phiên bằng `set(name, value)` không có options, hoặc options thiếu `httpOnly: true`"
-    - "`sameSite: \"none\"`, `secure: false` hoặc `httpOnly` lấy từ một biến boolean không cố định"
-  nextStep_vi: "Khai báo một hằng số options `as const` trong module sở hữu cookie với `httpOnly: true` (chỉ `false` cho cookie tùy chọn mà script của trang cần đọc), `secure` lấy từ `modules/config` và `sameSite: \"lax\"` hoặc `\"strict\"`, rồi truyền nó vào mọi lần `set`. Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
 FE_COPY_IN_CALL:
@@ -2095,33 +1631,6 @@ FE_DANGEROUS_HTML:
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra; chia phần nợ cũ thành các lane sửa cơ học. Không thêm ngoại lệ hoặc tắt luật."
   kind: check-finding
 
-FE_DIVIDER_FULL_BLEED:
-  title: "Horizontal Grammar divider is inset by wrapper padding"
-  title_vi: "Divider bị padding ngang của wrapper làm thụt vào"
-  meaning_vi: "Divider ngang của Grammar phải dài hết chiều ngang và sát viền surface."
-  causes_vi:
-    - "Wrapper chứa Divider có padding ngang"
-  nextStep_vi: "Chuyển padding vào các band nội dung cạnh Divider."
-  kind: "check-finding"
-
-FE_EFFECT_CLEANUP:
-  title: "What an effect starts, its cleanup releases"
-  title_vi: "Effect khởi động thứ không được dọn"
-  meaning_vi: "`<what>` ở `<file>` (timer, frame, listener, observer, socket hoặc subscription) do effect hoặc `subscribe` khởi động, nhưng cleanup trả về không giải phóng đúng handle, target và listener đó; nó chạy tiếp sau khi component đã gỡ và set state vào chỗ không còn."
-  causes_vi:
-    - "Vi phạm luật `fe-size-and-state-budget`: mọi thứ effect hoặc `subscribe` khởi động được cleanup trả về giải phóng cùng handle, target và listener (`clearTimeout(id)`, `cancelAnimationFrame(id)`, `removeEventListener` cùng type và listener, `.disconnect()`, `.close()`, `.unsubscribe()`)."
-  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra; chia phần nợ cũ thành các lane sửa cơ học. Không thêm ngoại lệ hoặc tắt luật."
-  kind: check-finding
-
-FE_EFFECT_FETCH:
-  title: "No data loading inside useEffect"
-  title_vi: "Tải dữ liệu trong useEffect"
-  meaning_vi: "`useEffect` ở `<file>` gọi `await`, `fetch` hoặc `.then`. Effect không có cache, không gộp request, không có trạng thái loading/lỗi và không huỷ được."
-  causes_vi:
-    - "Vi phạm luật `fe-transport-owner`: Đọc dữ liệu bằng hook SWR trong `hooks/swr` gọi operation của `modules/api`; component chỉ gọi hook."
-  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra; chia phần nợ cũ thành các lane sửa cơ học. Không thêm ngoại lệ hoặc tắt luật."
-  kind: check-finding
-
 FE_ENV_OWNER:
   title: "Only `modules/config` reads the environment; no localhost fallback"
   title_vi: "Đọc biến môi trường ngoài modules/config"
@@ -2142,15 +1651,6 @@ FE_ERROR_BOUNDARY_MISSING:
   nextStep_vi: "Thêm tệp còn thiếu vào đúng src/app hoặc src/app/[locale]; giao diện của các trang này do người thiết kế duyệt."
   kind: check-finding
 
-FE_GRAMMAR_LAYOUT_ONLY:
-  title: "App surface paint violates layout-only composition"
-  title_vi: "Ứng dụng tự tô surface thay vì chỉ viết CSS bố cục"
-  meaning_vi: "Ứng dụng thêm lớp bg-surface thay vì dùng surface có nền của Grammar."
-  causes_vi:
-    - "Thêm lớp bg-surface vào phần tử do ứng dụng dựng"
-  nextStep_vi: "Giữ CSS ứng dụng chỉ lo bố cục và dùng SurfaceCard hoặc surface có nền khác của Grammar."
-  kind: "check-finding"
-
 FE_GRAPHQL_CONTRACT:
   title: "A front-end GraphQL document is one its back end serves"
   title_vi: "Tài liệu GraphQL của front end không khớp hợp đồng của back end"
@@ -2167,17 +1667,6 @@ FE_HOOKS_ARE_HOOKS:
   causes_vi:
     - "Vi phạm luật `fe-hooks-are-hooks`: `hooks/` chỉ chứa hook: `hooks/swr` (mỗi operation của `modules/api` một hook SWR), `hooks/rhf`, `hooks/zustand/<store>`, `hooks/socketio`, `hooks/effects`, `hooks/reuseables` và `hooks/<domain>/` với một `<domain>.shared.ts` cho helper dùng chung."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
-  kind: check-finding
-
-FE_HREF_RESOLVES:
-  title: "Link points to a route that does not exist"
-  title_vi: "Liên kết trỏ tới đường dẫn không tồn tại"
-  meaning_vi: "Một liên kết viết thẳng trong code (href, redirect hoặc router.push) trỏ tới đường dẫn mà không tệp page.tsx hay route.ts nào của ứng dụng phục vụ. Người dùng bấm vào sẽ gặp trang 404."
-  causes_vi:
-    - "Gõ sai đường dẫn hoặc đổi tên route mà quên sửa liên kết"
-    - "Route đã bị xoá hoặc chưa được tạo"
-    - "Thiếu một tham số động trong đường dẫn so với cấu trúc thư mục route"
-  nextStep_vi: "Sửa liên kết cho khớp route thật hoặc tạo route còn thiếu."
   kind: check-finding
 
 FE_HTTP_STATUS_COLLAPSE:
@@ -2208,24 +1697,6 @@ FE_I18N_LOCALE_MISSING:
   nextStep_vi: "Viết catalog cho locale khai báo với đủ key như các locale khác, hoặc bỏ locale khỏi `defineI18n`; xóa catalog của locale không khai báo."
   kind: check-finding
   localOnly: true
-
-FE_I18N_FORMATTER:
-  title: "Numbers, money and dates through the next-intl formatter"
-  title_vi: "Định dạng số, tiền, ngày ngoài formatter của next-intl"
-  meaning_vi: "`<file>` định dạng bằng `<what>` (`toLocale*String`, `new Intl.*`, `toFixed` hiển thị, ký hiệu tiền dán vào template hoặc thư viện ngày) thay vì formatter của next-intl, nên locale và múi giờ lệch giữa server và trình duyệt."
-  causes_vi:
-    - "Vi phạm luật `fe-i18n-placement`: Số, tiền, ngày dùng `useFormatter()` / `getFormatter()` của next-intl; định dạng dùng chung khai báo một lần trong `modules/i18n`."
-  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra; chia phần nợ cũ thành các lane sửa cơ học. Không thêm ngoại lệ hoặc tắt luật."
-  kind: check-finding
-
-FE_I18N_KEYS:
-  title: "Catalog keys and the source that reads them agree"
-  title_vi: "Khóa catalog và mã nguồn đọc chúng không khớp"
-  meaning_vi: "Mã nguồn đọc khóa `<key>` mà một locale không có, hoặc catalog `<f>` giữ khóa `<key>` mà không đoạn mã nào của app hay của package dùng chung đọc tới."
-  causes_vi:
-    - "Vi phạm luật `fe-i18n-keys`: khóa đọc bằng literal qua `next-intl` (`t`, `t.rich`, `t.raw`, `t.markup`) phải có trong mọi locale; khóa của catalog mà không chuỗi nào trong mã nguồn có thể đang đọc thì phải xóa."
-  nextStep_vi: "Thêm khóa vào mọi catalog của app hoặc đọc khóa có thật; xóa khóa chết khỏi mọi catalog; không thêm ngoại lệ."
-  kind: check-finding
 
 FE_I18N_LITERAL:
   title: "No display text at any tier, no escape comment"
@@ -2272,16 +1743,6 @@ FE_LIST_KEY:
     - "Vi phạm luật `fe-size-and-state-budget`: Phần tử trong `.map` có `key` lấy từ id của dữ liệu (không dùng index, `Math.random`, `Date.now`), và không truyền object/array literal cho component trong danh sách; hằng số được nâng ra ngoài."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra; chia phần nợ cũ thành các lane sửa cơ học. Không thêm ngoại lệ hoặc tắt luật."
   kind: check-finding
-
-FE_LIST_PANEL_PADDING:
-  title: "Panel list wrapper stacks horizontal content padding"
-  title_vi: "Phần tử bọc danh sách trong panel cộng dồn padding ngang"
-  meaning_vi: "Ứng dụng thêm padding ngang vào phần tử bọc ListBox của Grammar hoặc nhãn nhóm bên trong surface có nền, khiến nội dung lệch khỏi mép panel."
-  causes_vi:
-    - "Bọc ListBox bằng phần tử có padding ngang"
-    - "Thêm padding ngang quanh nhãn nhóm của danh sách"
-  nextStep_vi: "Bỏ padding của phần tử bọc và dùng ListBox inset=\"panel\" để các hàng và nhãn nhóm thẳng mép nội dung của panel."
-  kind: "check-finding"
 
 FE_NATIVE_FORM_CONTROL:
   title: "No raw form controls, native images or raw structural tags in product tiers; the grammar renders them"
@@ -2383,16 +1844,6 @@ FE_NAVBAR_CONTROL_SIZE:
   nextStep_vi: "Đặt size=\"control\" trên từng điều khiển trong thanh (`fe-control-height`; contexts/code/fe.md; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
-FE_NESTED_VARIANT:
-  title: "App variants bypass Grammar surface context"
-  title_vi: "Variant ứng dụng vượt qua context surface của Grammar"
-  meaning_vi: "Ứng dụng đặt variant tĩnh cho trường Grammar trên bất kỳ lớp nào, hoặc ép Tabs dùng primary trong surface có nền."
-  causes_vi:
-    - "Truyền variant tĩnh cho trường Grammar"
-    - "Ép Tabs dùng primary bên trong surface có nền"
-  nextStep_vi: "Bỏ variant để Grammar tự cấp mặc định theo context surface."
-  kind: "check-finding"
-
 FE_NEXT_CONVENTIONS:
   title: "A Next convention of HFS is broken"
   title_vi: "Vi phạm quy ước Next của HFS"
@@ -2404,25 +1855,6 @@ FE_NEXT_CONVENTIONS:
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
-FE_NO_ALERT:
-  title: "The front end calls a browser alert"
-  title_vi: "Front end gọi hộp thoại alert của trình duyệt"
-  meaning_vi: "Tệp <file> gọi alert() hoặc biến thể toàn cục của nó, tạo hộp thoại trình duyệt ngoài hệ thống thông báo của sản phẩm."
-  causes_vi:
-    - "Dùng alert() để báo lỗi hoặc báo thao tác hoàn tất"
-    - "Gọi window.alert hoặc globalThis.alert thay cho toast"
-  nextStep_vi: "Dùng mô-đun toast của sản phẩm hoặc overlay được khai báo, với chữ hiển thị lấy từ catalog next-intl."
-  kind: check-finding
-
-FE_NO_COMMIT_IN_COLLECTION_ITEM:
-  title: "A collection item repeats a commit"
-  title_vi: "Phần tử danh sách lặp lại lệnh commit"
-  meaning_vi: "Một phần tử collection hoặc callback map tại <file> hiển thị nút commit."
-  causes_vi:
-    - "Mỗi hàng giành vai trò hành động chính của toàn màn hình."
-  nextStep_vi: "Dùng alternative cho hành động tiếp theo của hàng và giữ commit ở quyết định của màn hình."
-  kind: check-finding
-
 FE_NO_TESTS:
   title: "Front end holds a test file, test tooling or a test dependency"
   title_vi: "Front end có tệp test, công cụ test hoặc thư viện test"
@@ -2432,27 +1864,6 @@ FE_NO_TESTS:
     - "Thêm vitest, Playwright, jest, testing-library hoặc axe vào package.json"
     - "Thêm script test hoặc cấu hình test vào repository front end"
   nextStep_vi: "Kiểm tra hàm thuần bằng cách so đầu ra với kết quả mong đợi trong chương trình của dự án ở ext/rules/project/ và khai báo trong ext/manifest.json. Đưa hành trình trình duyệt về cấp ứng dụng. Gỡ tệp, cấu hình, script và thư viện test khỏi fe/."
-  kind: check-finding
-
-FE_OP_OUTSIDE_SWR_HOOK:
-  title: "An API operation is used outside its SWR wrapper hook"
-  title_vi: "Operation API được dùng ngoài hook bọc SWR"
-  meaning_vi: "Tệp <file> import hoặc gọi operation của modules/api trực tiếp ở component, feature hoặc hook miền, bỏ qua hook bọc trong hooks/swr. Ngoài hook bọc, chỉ tệp hooks/<miền>/<tên>.server.ts được đọc query, với tư cách khách, và chỉ để làm phần head và ảnh xem trước của trang."
-  causes_vi:
-    - "Hook miền import operation API trực tiếp"
-    - "Component hoặc trang máy chủ gọi operation thay vì dùng hook bọc"
-    - "Tệp .server.ts gọi mutation hay subscription, đọc cookie, token hoặc phiên, ném lỗi ra ngoài, hoặc thiếu import \"server-only\" ở dòng đầu"
-    - "Block, component, thân trang hoặc hook import tệp .server.ts"
-  nextStep_vi: "Đặt import và lời gọi operation trong hook bọc tương ứng ở hooks/swr; các tệp tiêu thụ chỉ dùng hook đó. Nếu chỉ cần cho tiêu đề hoặc ảnh xem trước của trang, đặt trong hooks/<miền>/<tên>.server.ts và gọi từ hàm <x>Metadata hoặc opengraph-image, twitter-image."
-  kind: check-finding
-
-FE_OUTCOME_KIND_UNHANDLED:
-  title: "A switch over an Outcome names every kind"
-  title_vi: "Switch trên Outcome thiếu nhánh"
-  meaning_vi: "`switch` trên `kind` ở `<file>` có nhánh `ok` nhưng thiếu `<kinds>`. Mỗi kind là một màn người dùng có thể gặp: refused, invalid, not-found, unavailable."
-  causes_vi:
-    - "Vi phạm luật `fe-http-status-collapse`: Mọi `switch` trên `Outcome<T>` liệt kê đủ `ok`, `refused`, `invalid`, `not-found`, `unavailable`; không dựa vào `default`."
-  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra; chia phần nợ cũ thành các lane sửa cơ học. Không thêm ngoại lệ hoặc tắt luật."
   kind: check-finding
 
 FE_OWNER_REACHABLE:
@@ -2553,16 +1964,6 @@ FE_ROUTE_CLIENT_BOUNDARY:
   nextStep_vi: "Bỏ chỉ thị client khỏi page.tsx và đặt nó ở thành phần được mount."
   kind: check-finding
 
-FE_ROUTE_CLIENT_HOOK:
-  title: "Server route imports a client hook"
-  title_vi: "Route máy chủ nhập hook phía client"
-  meaning_vi: "Tệp page.tsx phía máy chủ nhập hook chỉ dùng được ở phía client."
-  causes_vi:
-    - "Dùng useX ngay trong page.tsx"
-    - "Nhập hook vào route thay vì thành phần"
-  nextStep_vi: "Chuyển hook sang thành phần được page.tsx mount."
-  kind: check-finding
-
 FE_ROUTE_DEFAULT_EXPORT:
   title: "Page has no single default export"
   title_vi: "Trang route thiếu một export mặc định duy nhất"
@@ -2571,16 +1972,6 @@ FE_ROUTE_DEFAULT_EXPORT:
     - "Thiếu export default"
     - "Export mặc định là thứ khác hàm route"
   nextStep_vi: "Khai báo const Page và kết thúc bằng export default Page."
-  kind: check-finding
-
-FE_ROUTE_DRAWING_DECISION:
-  title: "Route makes a visual composition choice"
-  title_vi: "Route tự quyết định bố cục hiển thị"
-  meaning_vi: "Tệp route chọn hoặc bỏ phần bố cục hình ảnh, việc chỉ redirect hoặc notFound mới được làm."
-  causes_vi:
-    - "Có điều kiện chọn giao diện ngay trong page.tsx"
-    - "Trộn logic hiển thị vào route"
-  nextStep_vi: "Đưa quyết định bố cục vào thành phần trang, route chỉ còn redirect hoặc notFound."
   kind: check-finding
 
 FE_ROUTE_FILES_THIN:
@@ -2610,16 +2001,6 @@ FE_ROUTE_HARDCODED:
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra; chia phần nợ cũ thành các lane sửa cơ học. Không thêm ngoại lệ hoặc tắt luật."
   kind: check-finding
 
-FE_ROUTE_ONE_PAGE:
-  title: "Route must mount exactly one page"
-  title_vi: "Route phải mount đúng một thành phần trang"
-  meaning_vi: "Tệp page.tsx phải mount đúng một thành phần cấp trang, hoặc chỉ redirect và notFound không có JSX."
-  causes_vi:
-    - "Mount nhiều thành phần hoặc thành phần sai tầng"
-    - "Vừa có JSX vừa redirect"
-  nextStep_vi: "Sửa route để chỉ mount một thành phần trang."
-  kind: check-finding
-
 FE_ROUTE_PAGE_OUTSIDE_PAGE:
   title: "A page owner draws something outside its Page"
   title_vi: "Trang vẽ nội dung nằm ngoài Page"
@@ -2647,15 +2028,6 @@ FE_SERVER_ONLY_MARK:
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra; chia phần nợ cũ thành các lane sửa cơ học. Không thêm ngoại lệ hoặc tắt luật."
   kind: check-finding
 
-
-FE_SINGLE_COMMIT_PER_RENDER:
-  title: "One active view contains multiple primary actions"
-  title_vi: "Một màn hình đang hoạt động có nhiều hành động chính"
-  meaning_vi: "Màn hình hoặc hộp thoại tại <file> có nhiều nút primary cùng lúc. Nút mở hộp thoại thuộc màn hình chứa nó."
-  causes_vi:
-    - "Nhiều lệnh cùng nhận thứ hạng hành động tiếp theo."
-  nextStep_vi: "Giữ một nút primary cho mỗi màn hình hoặc hộp thoại (`ui/structure/action/primary-count`)."
-  kind: check-finding
 
 FE_SIZE_AND_STATE_BUDGET:
   title: "Hook and state budgets; no hand-written poll loop"
@@ -2724,15 +2096,6 @@ FE_STACK_UNLISTED:
   nextStep_vi: "Dùng thư viện chuẩn hoặc khai báo tên và lý do trong sides.fe.extraPackages. Dependency bị cấm vẫn gây FE_STACK_FORBIDDEN; với @dicebear/*, dùng prop seed trên Grammar Avatar, AvatarButton hoặc thành viên AvatarGroup và gỡ dependency trực tiếp."
   kind: check-finding
 
-FE_STORAGE_OUTSIDE_MODULES:
-  title: "Web storage only inside modules"
-  title_vi: "Dùng localStorage/sessionStorage ngoài modules/"
-  meaning_vi: "`<file>` đọc hoặc ghi `localStorage`/`sessionStorage` ngoài `modules/`. Storage không tồn tại ở server và ném lỗi khi đầy hạn mức, nên render server và hydrate lệch nhau."
-  causes_vi:
-    - "Vi phạm luật `fe-client-boundary`: Chỉ `modules/**` được chạm web storage, sau một hook hoặc module có bảo vệ (`typeof window`, try/catch); block gọi hook đó."
-  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra; chia phần nợ cũ thành các lane sửa cơ học. Không thêm ngoại lệ hoặc tắt luật."
-  kind: check-finding
-
 FE_STYLE_SOURCE_UNRESOLVED:
   title: "Tailwind @source path does not resolve"
   title_vi: "Đường dẫn @source của Tailwind không tồn tại"
@@ -2776,35 +2139,6 @@ FE_SUSPENSE_NULL_FALLBACK:
   causes_vi:
     - "Vi phạm luật `fe-error-boundary-missing`: `Suspense fallback={null}` bị cấm; fallback là trạng thái loading (skeleton) của đúng thứ đang tải."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra; chia phần nợ cũ thành các lane sửa cơ học. Không thêm ngoại lệ hoặc tắt luật."
-  kind: check-finding
-
-FE_SWALLOWED_ERROR:
-  title: "No empty catch"
-  title_vi: "catch rỗng nuốt lỗi"
-  meaning_vi: "`catch` hoặc `.catch(() => {})` ở `<file>` không làm gì: lỗi biến mất, người dùng không thấy thông báo, đội không có dấu vết."
-  causes_vi:
-    - "Vi phạm luật `fe-size-and-state-budget`: Mỗi `catch` trả một outcome có kiểu mang nguyên nhân, hiển thị trạng thái lỗi hoặc ném lại."
-  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra; chia phần nợ cũ thành các lane sửa cơ học. Không thêm ngoại lệ hoặc tắt luật."
-  kind: check-finding
-
-FE_SWR_KEY_IDENTITY:
-  title: "SWR key misses an identity"
-  title_vi: "Khóa SWR thiếu thông tin định danh"
-  meaning_vi: "Hook SWR không dùng null khi thiếu đầu vào hoặc khóa chưa chứa đủ định danh của kết quả."
-  causes_vi:
-    - "Khóa thiếu định danh người xem hoặc tham số"
-    - "Không trả null khi thiếu đầu vào"
-  nextStep_vi: "Sửa khóa để chứa đủ định danh và dùng null khi thiếu đầu vào."
-  kind: check-finding
-
-FE_SWR_MUTATION_RESOURCE_IDENTITY:
-  title: "SWR mutation not tied to resource"
-  title_vi: "Thao tác ghi SWR chưa gắn với tài nguyên"
-  meaning_vi: "Thao tác thay đổi dữ liệu của hook SWR không giữ định danh tài nguyên mà nó tác động."
-  causes_vi:
-    - "Mutation dùng khóa chung không chỉ tài nguyên"
-    - "Thiếu định danh tài nguyên khi làm mới"
-  nextStep_vi: "Gắn định danh tài nguyên vào khóa của thao tác ghi."
   kind: check-finding
 
 FE_SWR_OUTSIDE_FAMILY:
@@ -2865,16 +2199,6 @@ FE_WIRE_GENERATED:
   causes_vi:
     - "Vi phạm luật `fe-wire-generated`: Kiểu wire do graphql-codegen sinh từ `be/contracts/<app>/schema.graphql` (đọc tại chỗ, không chép) vào `modules/api/graphql/__generated__`; kiểu request/response của mỗi operation re-export kiểu sinh; cấm ép kiểu phản hồi; enum wire không phải `string`."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra và mục của luật trong tiêu chuẩn HFS; nợ cũ cần quyết định thiết kế nên không thêm ngoại lệ, chỉ tách hoặc chuyển về đúng chủ."
-  kind: check-finding
-
-FE_WORLD_OWNER_RENDER_BOUNDARY:
-  title: "World-state owner renders inline"
-  title_vi: "Nơi giữ trạng thái sản phẩm tự render trực tiếp"
-  meaning_vi: "Thành phần đọc trạng thái sản phẩm không giao mọi đường render cho hàm hoặc thành phần thuần đã xác định."
-  causes_vi:
-    - "Viết JSX trực tiếp trong thành phần đọc dữ liệu"
-    - "Chưa có thành phần thuần tương ứng"
-  nextStep_vi: "Tách phần hiển thị sang thành phần thuần và giao cho nó."
   kind: check-finding
 
 HFS_AGENT_DATA_TRACKED:
@@ -4531,28 +3855,6 @@ HFS_UNTRACKED_ROOT_ENTRY:
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
   kind: check-finding
 
-HFS_UNUSED_EXPORT:
-  title: "Public export that nothing outside the module uses"
-  title_vi: "Tên xuất công khai mà không nơi nào bên ngoài dùng"
-  meaning_vi: "Cửa vào công khai (index.ts) của một module, tính năng hoặc gói đang xuất ra một tên mà không tệp sản xuất nào nằm ngoài module đó import. Tệp kiểm thử không được tính là nơi dùng. Tên thừa ở cửa vào làm bề mặt công khai phình to, khiến người sau tưởng có thể dựa vào nó và làm việc thay đổi module khó hơn."
-  causes_vi:
-    - "Xuất thêm kiểu, hằng số hoặc hàm 'phòng khi cần' nhưng chưa có nơi nào dùng"
-    - "Nơi từng dùng tên này đã bị xoá hoặc chuyển vào cùng module, còn dòng xuất ở cửa vào bị bỏ sót"
-    - "Tên chỉ được dùng trong tệp kiểm thử, nên với bộ kiểm tra nó vẫn là thừa"
-  nextStep_vi: "Xoá tên khỏi cửa vào (hoặc bỏ luôn phần khai báo nếu không còn ai dùng); nếu tên thực sự cần cho một nơi ngoài module thì nơi đó phải import nó qua cửa vào."
-  kind: check-finding
-
-HFS_UNUSED_FILE:
-  title: "Production file that nothing reaches"
-  title_vi: "Tệp mã sản xuất không ai chạm tới"
-  meaning_vi: "Một tệp mã sản xuất không được nối tới từ bất kỳ gốc nào: không phải main.ts hay app.module.ts của một ứng dụng, không phải tệp route, không phải cửa vào của một gói, và không tệp sản xuất nào import nó (kể cả import chỉ kiểu). Tệp kiểm thử không được tính; tệp chỉ có spec dùng vẫn là chết. Không tiến trình nào chạy tệp này."
-  causes_vi:
-    - "Nơi từng import tệp đã bị xoá hoặc chuyển đi, còn tệp bị bỏ sót"
-    - "Tệp được thêm nhưng chưa nối vào module hay cửa vào nào"
-    - "Tệp chỉ được spec dùng"
-  nextStep_vi: "Xoá tệp, hoặc nối nó vào nơi thật sự dùng; không thêm ngoại lệ."
-  kind: check-finding
-
 HFS_WORKFLOW_CONTEXT:
   title: "Workflow expressions use contexts available at their key"
   title_vi: "Biểu thức workflow dùng ngữ cảnh không được phép"
@@ -4583,18 +3885,6 @@ RIGHTS_PUSH_NOT_RELEASE:
     - "Đẩy thẻ v* không phải thẻ annotated"
   nextStep_vi: "Gỡ hoặc mã hóa ứng viên bí mật, fetch main rồi đẩy lại bằng starci app release push; thẻ thì tạo bằng git tag -a trên commit đã lên main."
   kind: verb-refusal
-
-SCAN_SMELL:
-  title: "Code carries a smell SonarCloud measures"
-  title_vi: "Mã mang một mùi mã mà SonarCloud đo"
-  meaning_vi: "Tệp `<file>` có một đoạn mã mà SonarCloud sẽ báo thành code smell: `await` trong vòng lặp, `charCodeAt`, chuỗi chỉ thoát dấu gạch chéo ngược, biểu thức điều kiện lồng nhau, `void` trên giá trị không phải lời gọi, import không dùng, import chỉ để chuyển tiếp, prop khai báo mà component không đọc, API đã deprecated, đối tượng bị ép thành chuỗi hoặc hàm `async` không `await`; luật bắt ở máy trước khi bản quét đến."
-  causes_vi:
-    - "Vi phạm luật `scan-smell`: một vòng lặp `await` từng bước mà không gọi tên thứ tự"
-    - "Import còn sót sau khi mã dùng nó đã bị xóa"
-    - "Vi phạm luật `scan-smell`: tệp chứa ký tự U+2028, U+2029 hoặc U+0085 thô (thay bằng dạng thoát hoặc xóa), làm bộ quét Sonar dừng với `Line n is out of range`"
-    - "Dùng API next-intl `requestLocale` hay `setRequestLocale` đã bị thay bằng `next/root-params`"
-  nextStep_vi: "Sửa đúng dòng được chỉ: chạy các bước độc lập bằng `Promise.all`, gọi tên thứ tự bằng `eachInOrder` của `platform/primitives`, bỏ import thừa, viết lại biểu thức lồng thành câu lệnh riêng, đọc locale qua `next/root-params`, trả `Promise.resolve(...)` thay vì `async` không `await`. Sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
 
 # --- HFS rule catalog (packages/hfs/catalog/rule): one code per rule, from `slot-undeclared` up ---
 

@@ -4,6 +4,5 @@ data:
   code: "BE_COMPOSITION_UNTYPED"
   failureCodes: ["BE_COMPOSITION_UNTYPED"]
   enforcers:
-    - {kind: eslint-be, id: app-composition-typed}
-    - {kind: hfs, id: be-core-app, at: scripts/hfs/tree/rules/be-core-app.mjs}
-  covers: code/be-composition-untyped
+    - {kind: hfs, id: be-composition-untyped, at: scripts/hfs/tree/rules/be-core-app.mjs}
+  covers: repo/be-composition-untyped

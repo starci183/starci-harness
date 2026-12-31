@@ -4,6 +4,5 @@ data:
   code: "BE_ENTRYPOINT_ONLY_IN_APPS"
   failureCodes: ["BE_ENTRYPOINT_ONLY_IN_APPS"]
   enforcers:
-    - {kind: eslint-be, id: entrypoint-only-in-apps}
-    - {kind: hfs, id: be-compose-app, at: scripts/hfs/tree/rules/be-compose-app.mjs}
-  covers: code/be-entrypoint-only-in-apps
+    - {kind: hfs, id: be-entrypoint-only-in-apps, at: scripts/hfs/tree/rules/be-compose-app.mjs}
+  covers: repo/be-entrypoint-only-in-apps

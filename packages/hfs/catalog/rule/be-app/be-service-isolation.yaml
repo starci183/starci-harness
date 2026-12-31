@@ -4,7 +4,6 @@ data:
   code: "BE_SERVICE_ISOLATION"
   failureCodes: ["BE_SERVICE_ISOLATION"]
   enforcers:
-    - {kind: eslint-be, id: service-isolation}
-    - {kind: hfs, id: be-core-owner, at: scripts/hfs/tree/rules/be-core-owner.mjs}
-    - {kind: hfs, id: tiers, at: scripts/hfs/tree/rules/tiers.mjs}
-  covers: code/be-service-isolation
+    - {kind: hfs, id: be-service-isolation-be-core-owner, at: scripts/hfs/tree/rules/be-core-owner.mjs}
+    - {kind: hfs, id: be-service-isolation-tiers, at: scripts/hfs/tree/rules/tiers.mjs}
+  covers: repo/be-service-isolation

@@ -3,15 +3,9 @@ answer: Server first; `"use client"` only where allowed; a package's server-safe
 data:
 
   code: "FE_CLIENT_BOUNDARY"
-  failureCodes: ["FE_CLIENT_BOUNDARY", "FE_CLIENT_SERVER_IMPORT", "FE_CLIENT_REACHES_SERVER", "FE_ENTRY_REACHES_CLIENT", "FE_SERVER_ONLY_MARK", "FE_STORAGE_OUTSIDE_MODULES", "FE_DANGEROUS_HTML"]
+  failureCodes: ["FE_CLIENT_BOUNDARY", "FE_ENTRY_REACHES_CLIENT", "FE_SERVER_ONLY_MARK", "FE_DANGEROUS_HTML"]
   enforcers:
-    - {kind: eslint-fe, id: use-client-only-at-boundary}
-    - {kind: eslint-fe, id: client-no-server-import}
-    - {kind: eslint-fe, id: client-imports-server-module}
-    - {kind: eslint-fe, id: server-module-marks-server-only}
-    - {kind: eslint-fe, id: web-storage-only-in-modules}
     - {kind: eslint-fe, id: no-dangerous-html}
-    - {kind: eslint-fe, id: client-reaches-server}
-    - {kind: eslint-fe, id: server-safe-entry}
-    - {kind: hfs, id: fe-client, at: scripts/hfs/tree/rules/fe-client.mjs}
-  covers: code/fe-client-boundary
+    - {kind: hfs, id: fe-client-boundary, at: scripts/hfs/tree/rules/fe-client.mjs}
+  covers: split/fe-client-boundary
+  split: ESLint judges what stands inside one file. hfs judges the place, the name and the imports of the files.

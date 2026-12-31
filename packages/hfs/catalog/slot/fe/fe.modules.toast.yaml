@@ -13,4 +13,4 @@ data:
   allows: [index.ts, api.ts, hooks.ts]
   roles: {entry: index.ts, hooks: hooks.ts} # hooks.ts: the use*WithToast hooks of the toast module
   tests: none
-  rules: [FE_I18N_LITERAL, FE_HOOKS_ARE_HOOKS, FE_HTTP_STATUS_COLLAPSE]
+  rules: [FE_I18N_LITERAL, FE_HOOKS_ARE_HOOKS]

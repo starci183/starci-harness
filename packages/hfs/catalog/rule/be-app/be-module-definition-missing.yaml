@@ -4,6 +4,5 @@ data:
   code: "BE_MODULE_DEFINITION_MISSING"
   failureCodes: ["BE_MODULE_DEFINITION_MISSING"]
   enforcers:
-    - {kind: eslint-be, id: module-definition-required}
-    - {kind: hfs, id: be-compose-modules, at: scripts/hfs/tree/rules/be-compose-modules.mjs}
-  covers: code/be-module-definition-missing
+    - {kind: hfs, id: be-module-definition-missing, at: scripts/hfs/tree/rules/be-compose-modules.mjs}
+  covers: repo/be-module-definition-missing

@@ -4,6 +4,5 @@ data:
   code: "BE_UPLOAD_BUFFERED"
   failureCodes: ["BE_UPLOAD_BUFFERED"]
   enforcers:
-    - {kind: eslint-be, id: no-buffered-upload}
-    - {kind: hfs, id: be-doors-imports, at: scripts/hfs/tree/rules/be-doors-imports.mjs}
-  covers: code/be-upload-buffered
+    - {kind: hfs, id: be-upload-buffered, at: scripts/hfs/tree/rules/be-doors-imports.mjs}
+  covers: repo/be-upload-buffered

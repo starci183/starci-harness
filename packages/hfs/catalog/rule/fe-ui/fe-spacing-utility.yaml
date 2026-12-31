@@ -5,6 +5,5 @@ data:
   code: "FE_SPACING_UTILITY"
   failureCodes: ["FE_SPACING_UTILITY", "FE_SPACING_OFF_SCALE"]
   enforcers:
-    - {kind: eslint-fe, id: no-spacing-utility}
     - {kind: stylelint, id: spacing-scale}
   covers: code/fe-spacing-utility

@@ -6,7 +6,5 @@ data:
   failureCodes: ["FE_FONT_LOAD"]
   enforcers:
     - {kind: hfs, id: font-load, at: runtime/scripts/hfs/rules/font-load.mjs}
-    - {kind: eslint-fe, id: next-font-owner}
-    - {kind: hfs, id: fe-owners, at: scripts/hfs/tree/rules/fe-owners.mjs}
-  covers: split/fe-font-load
-  split: "eslint-fe judges which file imports `next/font`; hfs font-load reads the whole front end: the Google Fonts URLs, the subsets beside the app's languages and the policy beside its use of `next/font`."
+    - {kind: hfs, id: fe-font-load, at: scripts/hfs/tree/rules/fe-owners.mjs}
+  covers: repo/fe-font-load

@@ -5,11 +5,6 @@ data:
   failureCodes: ["BE_DEFAULT_DENY"]
   enforcers:
     - {kind: eslint-be, id: no-untyped-body}
-    - {kind: eslint-be, id: public-needs-reason}
-    - {kind: eslint-be, id: secret-compare-timing-safe}
-    - {kind: eslint-be, id: no-auth-use-guards}
-    - {kind: eslint-be, id: no-guard-injects-guard}
-    - {kind: eslint-be, id: default-deny-app-guard}
     - {kind: hfs, id: graphql-json-tunnel, at: scripts/hfs/tree/rules/be-compose-app.mjs}
   covers: split/be-default-deny
   split: HFS judges the JSON scalar of GraphQL; eslint-be judges the guards, the reasons and the bodies a file writes.

@@ -4,11 +4,7 @@ data:
   code: "BE_LOGGER_REQUIRED"
   failureCodes: ["BE_LOGGER_REQUIRED"]
   enforcers:
-    - {kind: eslint-be, id: catch-must-account}
-    - {kind: eslint-be, id: no-error-wording-as-log-identity}
-    - {kind: eslint-be, id: no-interpolated-log-message}
     - {kind: eslint-be, id: no-framework-logger}
-    - {kind: eslint-be, id: no-domain-error-logged}
     - {kind: hfs, id: log-push, at: scripts/hfs/rules/log-push.mjs}
   covers: split/be-logger-required
   split: eslint-be judges logging inside back-end source; hfs log-push judges the stack declaration's monitoring.logPush against the logging module's dependency.

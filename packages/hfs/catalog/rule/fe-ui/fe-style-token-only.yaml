@@ -18,8 +18,5 @@ data:
     - {kind: stylelint, id: fragment-scope}
     - {kind: stylelint, id: breakpoint-scale}
     - {kind: stylelint, id: source-resolves}
-    - {kind: eslint-fe, id: no-raw-brand-value}
     - {kind: eslint-grammar, id: no-fractional-step}
-    - {kind: eslint-fe, id: no-arbitrary-value}
-    - {kind: eslint-grammar, id: no-unresolved-token-class}
   covers: code/fe-style-token-only

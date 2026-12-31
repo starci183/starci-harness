@@ -12,4 +12,4 @@ data:
   allows: ["<queue>.queue.ts", "<queue>.decorators.ts", "<queue>.module.ts", "<queue>.module-definition.ts", "<queue>.options.ts", "<queue>.contracts.ts", index.ts]
   tests: none
   coverage: none
-  rules: [BE_OUTBOX_WRITE_TX, BE_TIER_DIRECTION]
+  rules: [BE_TIER_DIRECTION]

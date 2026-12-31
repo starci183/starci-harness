@@ -12,4 +12,4 @@ data:
   tests: unit-beside # the door's own spec beside the door (a gateway has no service of its own)
   coverage: none
   composedBy: [api]
-  rules: [BE_REALTIME_SHAPE, BE_REALTIME_WRITES, BE_REALTIME_TOPIC_SCOPE, BE_DEFAULT_DENY]
+  rules: [BE_REALTIME_SHAPE, BE_REALTIME_WRITES, BE_DEFAULT_DENY]

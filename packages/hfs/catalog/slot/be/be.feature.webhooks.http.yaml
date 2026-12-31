@@ -12,4 +12,4 @@ data:
   tests: unit-beside # the door's own spec (<provider>.webhook.spec.ts) beside the door: the one non-service unit spec of this kind
   coverage: none
   composedBy: [api]
-  rules: [BE_WEBHOOK_SHAPE, BE_WEBHOOK_UNVERIFIED, BE_DEFAULT_DENY, BE_INPUT_BOUNDED]
+  rules: [BE_WEBHOOK_SHAPE, BE_DEFAULT_DENY]

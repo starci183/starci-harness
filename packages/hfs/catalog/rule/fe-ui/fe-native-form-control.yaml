@@ -4,7 +4,5 @@ data:
   code: "FE_NATIVE_FORM_CONTROL"
   failureCodes: ["FE_NATIVE_FORM_CONTROL", "FE_NATIVE_IMAGE"]
   enforcers:
-    - {kind: eslint-fe, id: no-native-form-control}
     - {kind: eslint-grammar, id: no-raw-structural-element}
-    - {kind: eslint-fe, id: image-has-size}
   covers: code/fe-native-form-control

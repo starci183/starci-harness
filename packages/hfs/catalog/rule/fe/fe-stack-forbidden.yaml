@@ -5,6 +5,4 @@ data:
   failureCodes: ["FE_STACK_FORBIDDEN"]
   enforcers:
     - {kind: hfs, id: fe-stack, at: scripts/hfs/rules/fe-stack.mjs}
-    - {kind: eslint-fe, id: fe-stack-import}
-  covers: split/fe-stack-forbidden
-  split: eslint-fe refuses an import of a library outside the stack in source; hfs fe-stack judges the dependencies of package.json.
+  covers: repo/fe-stack-forbidden

@@ -4,12 +4,7 @@ data:
   code: "HFS_DUPLICATE_CODE"
   failureCodes: ["HFS_DUPLICATE_CODE", "HFS_DUPLICATE_SYMBOL", "FE_CROSS_APP_DUPLICATE"]
   enforcers:
-    - {kind: eslint-be, id: duplicate-code}
-    - {kind: eslint-fe, id: duplicate-code}
-    - {kind: eslint-be, id: duplicate-symbol}
-    - {kind: eslint-fe, id: duplicate-symbol}
-    - {kind: eslint-fe, id: cross-app-duplicate}
     - {kind: sonar, id: duplicated-lines-density, at: knowledge/sonar-gate.yaml}
-    - {kind: hfs, id: copies, at: scripts/hfs/tree/rules/copies.mjs}
-    - {kind: hfs, id: symbols, at: scripts/hfs/tree/rules/symbols.mjs}
-  covers: code+quality/hfs-duplicate-code
+    - {kind: hfs, id: duplicate-code-copies, at: scripts/hfs/tree/rules/copies.mjs}
+    - {kind: hfs, id: duplicate-code-symbols, at: scripts/hfs/tree/rules/symbols.mjs}
+  covers: quality+repo/hfs-duplicate-code

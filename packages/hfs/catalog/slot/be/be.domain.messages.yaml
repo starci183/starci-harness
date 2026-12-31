@@ -9,4 +9,4 @@ data:
   allows: ["<capability>.messages.ts"] # one keyed catalog per capability, vi and en, read through the platform/i18n MessageCatalog port
   tests: none
   coverage: none
-  rules: [BE_USER_COPY_LITERAL]
+  rules: []

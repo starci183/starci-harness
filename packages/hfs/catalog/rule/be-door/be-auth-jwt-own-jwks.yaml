@@ -6,6 +6,4 @@ data:
   failureCodes: ["BE_AUTH_JWT_OWN_JWKS"]
   enforcers:
     - {kind: hfs, id: own-jwks-principal, at: scripts/hfs/tree/rules/be-compose-owners.mjs}
-    - {kind: eslint-be, id: own-jwks-only}
-  covers: split/be-auth-jwt-own-jwks
-  split: eslint-be own-jwks-only reads one source file; hfs own-jwks-principal judges which library an app imports for its tokens.
+  covers: repo/be-auth-jwt-own-jwks

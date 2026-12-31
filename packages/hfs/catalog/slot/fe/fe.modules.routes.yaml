@@ -8,4 +8,4 @@ data:
   tier: foundation
   tests: none
   why: every href builder; FE_HREF_RESOLVES checks each against app/
-  rules: [FE_HREF_RESOLVES, FE_ROUTE_HARDCODED]
+  rules: [FE_ROUTE_HARDCODED]

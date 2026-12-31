@@ -6,6 +6,5 @@ data:
   failureCodes: ["FE_I18N_LITERAL"]
   enforcers:
     - {kind: eslint-fe, id: no-hardcoded-copy}
-    - {kind: eslint-fe, id: html-lang-from-locale}
     - {kind: eslint-fe, id: no-copy-resolution-below-block}
   covers: code/fe-i18n-literal

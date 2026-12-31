@@ -5,7 +5,5 @@ data:
   code: "BE_ENTITY_IN_CONTRACT"
   failureCodes: ["BE_ENTITY_IN_CONTRACT"]
   enforcers:
-    - {kind: eslint-be, id: no-entity-in-contract}
     - {kind: hfs, id: entity-file-imports, at: scripts/hfs/tree/rules/be-core-schema.mjs}
-  covers: split/be-entity-in-contract
-  split: HFS judges what imports an entity file; eslint-be judges the types a boundary reaches.
+  covers: repo/be-entity-in-contract

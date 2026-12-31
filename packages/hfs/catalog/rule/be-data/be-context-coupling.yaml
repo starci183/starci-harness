@@ -4,6 +4,5 @@ data:
   code: "BE_CONTEXT_COUPLING"
   failureCodes: ["BE_CONTEXT_COUPLING"]
   enforcers:
-    - {kind: eslint-be, id: context-coupling}
-    - {kind: hfs, id: be-compose-contexts, at: scripts/hfs/tree/rules/be-compose-contexts.mjs}
-  covers: code/be-context-coupling
+    - {kind: hfs, id: be-context-coupling, at: scripts/hfs/tree/rules/be-compose-contexts.mjs}
+  covers: repo/be-context-coupling

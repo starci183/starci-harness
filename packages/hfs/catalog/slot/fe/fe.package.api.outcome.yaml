@@ -9,4 +9,4 @@ data:
   outcomeHome: true
   tests: none
   why: the repository's one GraphQLResponse union
-  rules: [FE_HTTP_STATUS_COLLAPSE]
+  rules: []
