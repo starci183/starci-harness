@@ -36,4 +36,4 @@ Each fault is mended at the first of these that can hold it, and the task is run
 3. a line in a page of `contexts/`, when only judgement can tell;
 4. nothing, when an agent without the harness does it right as well: then the line that is there goes.
 
-Results lie in `benchmarks/results/`, one folder per run. Git ignores it: they show the inside of an app, and this repository is public.
+Results lie in `results/`, one file per run, named by its day and item. They say what was asked, what came out and what was mended, and never name an app or its customers: this repository is public, so Git ignores pictures there.
