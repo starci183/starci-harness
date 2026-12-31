@@ -9,7 +9,7 @@ test("a file directly in a kind folder is no feature: neither a required folder 
             "src/features/api/parcels/notes.ts": "export {}\n",
         },
     }))
-    const of = (path: string): string[] => report.violations.filter((item: { ruleId: string; path: string }) => ["HFS_REQUIRED_FILE_MISSING", "BE_FEATURE_SHAPE"].includes(item.ruleId) && item.path.startsWith(path)).map((item: { ruleId: string }) => item.ruleId)
+    const of = (path: string): string[] => report.violations.filter((item) => ["HFS_REQUIRED_FILE_MISSING", "BE_FEATURE_SHAPE"].includes(item.ruleId) && item.path?.startsWith(path)).map((item) => item.ruleId)
     assert.deepEqual(of("src/features/api/parcel-homes.spec.ts"), [])
     assert.ok(of("src/features/api/parcels/").includes("HFS_REQUIRED_FILE_MISSING"), "a feature folder still owes its files")
     assert.ok(of("src/features/api/parcels/notes.ts").includes("BE_FEATURE_SHAPE"), "and its shape")
