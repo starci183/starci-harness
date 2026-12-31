@@ -43,8 +43,6 @@ A new component ships whole: folder, CSS, stories, `Use when` line, parity entry
 ## Look
 
 - A component's look stands in its own CSS section only. A child that differs inside a parent paints itself from a context the parent provides; a portal resets it. The parent writes only where the child stands.
-- Margins: centring a capped container, placing an absolute marker, a vendor offset. Otherwise gaps.
-- A tab strip, a section heading and the body under them start on the x of the box below; only a card's inset steps in.
 - A custom property of one component starts `--_` and is declared on that component's root.
 - Meaning tones never follow the accent. The soft pair of a tone is derived by `tones-soft.css`, never set by a family or an app. There is no per-component theme hook; a family gives other defaults for the public tokens, never new names.
 - A family's default theme reaches 4.5:1 for text and 3:1 for large text, needed edges and soft status pairs, on composed pixels in every theme and state.

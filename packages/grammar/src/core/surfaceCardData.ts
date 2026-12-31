@@ -66,7 +66,7 @@ export type ItemAction = Pick<ButtonProps, "isPending"> & {
 
 /** The commands of an item beyond its one visible action. */
 export type ItemMenu = {
-    /** The accessible name of the menu button: it says whose menu it is ("Actions for Lan"), so the rows are told apart by ear. */
+    /** The accessible name of the menu button. */
     readonly label: string
     readonly entries: readonly DropdownMenuEntry[]
 }
