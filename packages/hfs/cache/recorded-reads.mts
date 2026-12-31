@@ -60,8 +60,8 @@ const SOURCE = /\.(?:[cm]?[jt]sx?|json)$/u;
 /** What a module loader and the compiler ask a manifest: how the package is entered. */
 const ENTRY_FIELDS = ['name', 'type', 'main', 'types', 'typings', 'typesVersions', 'imports', 'exports'] as const;
 
-/** An untraced run can use a wider key. A changed input, or an answer of git no key holds, rules out even that verdict. */
-export type RunReads = { readonly marks: readonly string[] } | { readonly untraced: string; readonly unstable?: true };
+/** An untraced run can use a wider key, which holds what was seen of it besides. A changed input, or an answer of git no key holds, rules out even that verdict. */
+export type RunReads = { readonly marks: readonly string[] } | { readonly untraced: string; readonly unstable?: true; readonly seen?: readonly string[] };
 
 /** What the key of a run holds besides its reads: the files that need no mark, the folders whose names need none, the commands of git, and where they ran, whose answer it already carries. */
 export interface Covered {
@@ -72,6 +72,8 @@ export interface Covered {
   readonly declarations?: boolean;
   /** The machine includes the parsed root declaration in its own key. */
   readonly slotDeclaration?: boolean;
+  /** The run of a check that declares what it reads: a listed folder holds its new files of any name too, and a run that opened a connection is never kept. */
+  readonly strict?: boolean;
 }
 
 const posix = (file: string): string => file.split(path.sep).join('/');
@@ -376,7 +378,11 @@ class Tree {
       case 'built': return hashText(index.paths.filter((file) => file.startsWith(`${first}/`)).map((file) => `${file}\0${index.hashOf(file) ?? 'absent'}`).join('\n'));
       case 'names': return hashText(this.#names(first).join('\n'));
       case 'tracked': return hashText(index.paths.filter((file) => first === '.' || file === first || file.startsWith(`${first}/`)).map((file) => `${file}\0${String(index.hashOf(file) === undefined)}`).join('\n'));
-      case 'new': return hashText(newFilesOf(path.join(root, first)).sort().join('\n'));
+      case 'new': {
+        // git is asked in the folder itself: one that is not there, or is a file, holds no new file
+        const at = path.join(root, first), stat = fs.statSync(at, { throwIfNoEntry: false });
+        return hashText(stat?.isDirectory() === true ? newFilesOf(at).sort().join('\n') : stat === undefined ? 'absent' : 'a file');
+      }
       case 'there': return String(this.#names('.').includes(first));
       case 'scope': {
         const above: string[] = [];
@@ -429,7 +435,7 @@ class Tree {
       if ((asked === 'probe' || asked === 'list') && leftovers.has(at)) return [];
       if (asked === 'unpinned' || asked === 'unmeasured') return [`${asked}\t${at}`];
       if (asked === 'manifest') return [`scope\t${path.posix.dirname(at)}`];
-      if (asked === 'list') return [`names\t${at}`];
+      if (asked === 'list') return covered.strict === true ? [`names\t${at}`, `new\t${at}`] : [`names\t${at}`];
       if (asked === 'probe' && path.posix.dirname(at) === '.') return at === '.' ? [] : [`there\t${at}`, ...(path.posix.extname(at) === '' ? [`names\t${at}`] : [])];
       if (asked === 'probe') return [`names\t${path.posix.dirname(at)}`, ...(path.posix.extname(at) === '' ? [`names\t${at}`] : [])];
       return [`file\t${at}`, ...(asked === 'module' ? [`scope\t${path.posix.dirname(at)}`] : [])];
@@ -530,6 +536,8 @@ export class Recording {
     const leftovers = tree.leftovers(processes.flatMap((reads) => [...reads.probes, ...reads.folders]));
     for (const reads of processes) {
       gap ??= reads.opaque[0];
+      // what another side answered is in no key
+      if (covered.strict === true && reads.opaque.includes('the network')) question ??= 'the network';
       for (const one of reads.git) {
         const asked = JSON.parse(one) as { args: string[]; cwd: string };
         const [cwd, args] = asked.args[0] === '-C' ? [path.resolve(asked.cwd, asked.args[1] ?? ''), asked.args.slice(2)] : [asked.cwd, asked.args];
@@ -566,7 +574,7 @@ export class Recording {
       return { untraced: `changed during the run: ${target}`, unstable: true };
     }
     if (question !== undefined) return { untraced: question, unstable: true };
-    return gap === undefined ? { marks: [...marks].sort() } : { untraced: gap };
+    return gap === undefined ? { marks: [...marks].sort() } : { untraced: gap, seen: [...marks].sort() };
   }
 
   end(): void { fs.rmSync(this.#folder, { recursive: true, force: true }); }

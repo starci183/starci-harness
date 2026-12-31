@@ -1,6 +1,7 @@
 // read-recorder.mts - the preload that writes down what a child of the check reads (contexts/work/lane.md), so its verdict can be keyed on that and on
 // nothing else (recorded-reads.mts). It notes every module node resolves, every file the process opens to read, every path it asks about, every folder it lists and every
-// child it starts. What it cannot follow (another program, a worker thread, a glob, the network, a file read and then written) it names as opaque: such a run has no reads.
+// child it starts. A recursive listing stands as a listing of every folder it walks, and node's glob reads through the patched calls. What it cannot follow (another program,
+// a worker thread, the network, a file read and then written, a tree listed for a callback) it names as opaque: such a run has no reads.
 // Environment, clock and host facts are not reads of a file and are not noted: a check whose verdict hangs on them must not be keyed on its reads.
 // It is loaded by `--import=<this file>?to=<folder>&entry=<program>` in NODE_OPTIONS. The programs in between (npm, the governor's own launcher) load it too and are left
 // alone: it records the process whose program is `entry` and the node children that process starts.
@@ -46,7 +47,9 @@ const WRITES = ['writeFile', 'writeFileSync', 'createWriteStream', 'truncate', '
 const CHANGES = ['appendFile', 'appendFileSync'];
 const COPIES = ['copyFile', 'copyFileSync', 'cp', 'cpSync'];
 const MOVES = ['rename', 'renameSync', 'link', 'linkSync', 'symlink', 'symlinkSync'];
-const UNFOLLOWED = ['glob', 'globSync', 'watch', 'watchFile'];
+const UNFOLLOWED = ['watch', 'watchFile'];
+/** Node's glob takes the calls of `fs` as they stand when it is first loaded: one loaded before this file is reached by no patch. */
+const GLOBS = ['glob', 'globSync'], GLOB_MODULE = 'NativeModule internal/fs/glob';
 /** The compiler's own reader of a manifest, by the names of its functions. */
 const RESOLVES = /PackageJsonInfo[^\n]*[\\/]typescript[\\/]lib[\\/]/u;
 /** Where the @starci packages lie: the installed ones, and the one this file belongs to. */
@@ -63,7 +66,8 @@ function record(to: string): void {
   const modules = new Set<string>(), files = new Set<string>(), manifests = new Set<string>(), unpinned = new Set<string>(), unmeasured = new Set<string>(), probes = new Set<string>(), folders = new Set<string>(), git = new Set<string>(), opaque = new Set<string>();
   const slotDeclarations = new Set<string>();
   const written = new Set<string>(), made: string[] = [];
-  const own = { mkdirSync: fs.mkdirSync, writeFileSync: fs.writeFileSync, existsSync: fs.existsSync, readFileSync: fs.readFileSync };
+  const own = { mkdirSync: fs.mkdirSync, writeFileSync: fs.writeFileSync, existsSync: fs.existsSync, readFileSync: fs.readFileSync, readdirSync: fs.readdirSync, realpathSync: fs.realpathSync, statSync: fs.statSync };
+  const unfollowed = (process as unknown as { moduleLoadList: readonly string[] }).moduleLoadList.includes(GLOB_MODULE) ? [...UNFOLLOWED, ...GLOBS] : UNFOLLOWED;
   const absolute = (value: unknown): string | null => {
     if (value instanceof URL) return value.protocol === 'file:' ? fileURLToPath(value) : null;
     if (typeof value === 'string') return path.resolve(value);
@@ -80,6 +84,21 @@ function record(to: string): void {
   const into = (set: Set<string>) => (value: unknown): void => { const file = absolute(value); if (file !== null && !isOwn(file)) set.add(folded(file)); };
   const ask = into(probes), list = into(folders), readFile = into(files), readManifest = into(manifests), readUnpinned = into(unpinned), readUnmeasured = into(unmeasured);
   const readSlots = into(slotDeclarations);
+  /** Lists every folder a recursive listing walks: node's walk goes into a link to a folder too, and not round a loop of them. */
+  const listBelow = (folder: string, above: ReadonlySet<string> = new Set()): void => {
+    let real: string, entries: fs.Dirent[];
+    try {
+      real = own.realpathSync(folder);
+      entries = own.readdirSync(folder, { withFileTypes: true });
+    } catch { return; /* the call itself says what is wrong with it */ }
+    if (above.has(real)) return;
+    list(folder);
+    const within = new Set([...above, real]);
+    for (const entry of entries) {
+      const at = path.join(folder, entry.name);
+      if (entry.isDirectory() || (entry.isSymbolicLink() && own.statSync(at, { throwIfNoEntry: false })?.isDirectory() === true)) listBelow(at, within);
+    }
+  };
   const callers = (keepFs = false): string[] => {
     const limit = Error.stackTraceLimit;
     Error.stackTraceLimit = 20;
@@ -140,13 +159,20 @@ function record(to: string): void {
   for (const target of [fs as unknown as Loose, fs.promises as unknown as Loose]) {
     for (const name of READS) wrap(target, name, (args) => { read(args[0]); });
     for (const name of PROBES) wrap(target, name, (args) => { probe(args[0]); });
-    for (const name of FOLDERS) wrap(target, name, (args) => { list(args[0]); if ((args[1] as { recursive?: unknown } | null | undefined)?.recursive === true) opaque.add(`a whole tree listed: ${String(args[0])}`); });
+    for (const name of FOLDERS) wrap(target, name, (args) => {
+      list(args[0]);
+      if ((args[1] as { recursive?: unknown } | null | undefined)?.recursive !== true) return;
+      const folder = absolute(args[0]);
+      // The callback form answers after the call, when the tree may be another: it is not followed.
+      if (folder === null || (target === (fs as unknown as Loose) && !name.endsWith('Sync'))) opaque.add(`a whole tree listed: ${String(args[0])}`);
+      else listBelow(folder);
+    });
     for (const name of WRITES) wrap(target, name, (args) => { write(args[0]); });
     for (const name of CHANGES) wrap(target, name, (args) => { change(args[0]); });
     for (const name of COPIES) wrap(target, name, (args) => { if (name.startsWith('cp')) opaque.add(`a tree copied: ${String(args[0])}`); read(args[0]); write(args[1]); });
     for (const name of MOVES) wrap(target, name, (args) => { if (name.startsWith('rename')) read(args[0]); write(args[1]); });
     for (const name of ['open', 'openSync']) wrap(target, name, opened);
-    for (const name of UNFOLLOWED) wrap(target, name, () => { opaque.add(`fs.${name}`); });
+    for (const name of unfollowed) wrap(target, name, () => { opaque.add(`fs.${name}`); });
   }
   // The name a temporary folder gets is random: only its answer says which folder the process made.
   wrap(fs as unknown as Loose, 'mkdtempSync', () => undefined, makes);
