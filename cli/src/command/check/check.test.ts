@@ -111,7 +111,7 @@ void test("the gate names what is to run before its first step starts, with the 
 
 void test("the light gates are the list of ci.yml's gates job itself, and a workflow without one is refused, never an empty list", () => {
     const listed = ciLightGates(readFileSync(new URL("../../../../.github/workflows/ci.yml", import.meta.url), "utf8")).map((args) => args.join(" "))
-    for (const known of ["check heavy-sites", "check secrets --all", "contexts anatomy"]) assert.ok(listed.includes(known), known)
+    for (const known of ["check heavy-sites", "check secrets --all", "check catalog"]) assert.ok(listed.includes(known), known)
     const jobs = ciGateJobs(readFileSync(new URL("../../../../.github/workflows/ci.yml", import.meta.url), "utf8"))
     assert.equal(jobs.length, listed.length)
     assert.ok(jobs.includes("gate (repo) loosening (cli/data/loosening.yaml)"), "each by the name its job has in a run")

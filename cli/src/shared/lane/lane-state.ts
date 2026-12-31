@@ -1,4 +1,3 @@
-import type { ChangeList } from "../change-list.js"
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { Refusal } from "../errors.js"
@@ -34,8 +33,6 @@ export interface LaneStatus {
     readonly reason?: string
     /** Migration files the lane added, to apply once landed. */
     readonly migrations?: readonly string[]
-    /** Each changed file with its flows, and what the change adds: what whoever reviews it asks "where from?" of. */
-    readonly changes?: ChangeList
     /** The GitHub CI verdict of the dev commit that carries it, written by the watcher the landing started (shared/lane/dev-ci-watch.ts). */
     readonly ci?: DevCiVerdict
 }

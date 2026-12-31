@@ -167,7 +167,6 @@ void test("a batch of three ready lanes, one of them bad: the two good lanes lan
         assert.match(gitIn(origin, "log", "-1", "--format=%B", own), new RegExp(`Landed-lane: ${name} [0-9a-f]{40}`, "u"))
         const status = JSON.parse(readFileSync(join(landPaths(dir).status, `${name}.json`), "utf8")) as { state: string; sha: string; laneSha: string; changes: { files: { file: string }[] } }
         assert.deepEqual([status.state, status.sha, status.laneSha], ["landed", own, lane?.head])
-        assert.deepEqual(status.changes.files.map(({ file }) => file).filter((file) => file.endsWith(".txt")), [`${name}.txt`], "each lane's status lists what that lane changed, not the batch")
         assert.ok(said.some((line) => line.startsWith(`${name}: `) && line.endsWith(`${name}.txt`)), "and the batch says it")
     }
     assert.equal(captureGitSync(["merge-base", "--is-ancestor", ordered[2]?.head ?? "", dev], origin).exitCode, 1, "the bad lane is not on dev")

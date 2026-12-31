@@ -95,7 +95,6 @@ void test("a lane whose gate merged the dev that still stands lands as ONE squas
     const status = JSON.parse(readFileSync(join(landPaths(dir).status, "feature.json"), "utf8")) as { state: string; sha: string; changes: ChangeList }
     assert.equal(status.state, "landed")
     assert.equal(status.sha, done.sha)
-    assert.deepEqual(status.changes.files.map(({ file }) => file), ["b.txt", "db/migrations/001.sql"], "whoever reviews it finds the whole list there")
     assert.equal(existsSync(landPaths(dir).devLock), false, "the dev lock is released")
 })
 

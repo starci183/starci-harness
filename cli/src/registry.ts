@@ -30,6 +30,7 @@ import { appSecretVerb } from "./command/app/secret.js"
 import { appStackVerb } from "./command/app/stack.js"
 import { appSlotVerb } from "./command/app/slot.js"
 import { testWorldVerb } from "./command/test/world.js"
+import { checkCatalogVerb } from "./command/check/catalog.js"
 import { checkLooseningVerb } from "./command/check/loosening.js"
 import { checkSecretsVerb } from "./command/check/secrets.js"
 import { checkShapeVerb } from "./command/check/shape.js"
@@ -43,7 +44,6 @@ import { laneGcVerb } from "./command/lane/gc.js"
 import { testUatVerb } from "./command/test/uat.js"
 import { testLiveVerb } from "./command/test/live.js"
 import { testContractVerb, testE2eVerb, testIntegrationVerb } from "./command/test/suites.js"
-import { contextsAnatomyVerb } from "./command/contexts/anatomy.js"
 import { contextsAnchorVerb } from "./command/contexts/anchor.js"
 import { contextsComponentsVerb } from "./command/contexts/components.js"
 import { hostTelegramVerb } from "./command/host/telegram.js"
@@ -135,6 +135,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     appSlotVerb,
     appStackVerb,
     testWorldVerb,
+    checkCatalogVerb,
     checkLooseningVerb,
     checkSecretsVerb,
     checkShapeVerb,
@@ -149,7 +150,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     testIntegrationVerb,
     testE2eVerb,
     testContractVerb,
-    contextsAnatomyVerb,
     contextsAnchorVerb,
     contextsComponentsVerb,
     hostTelegramVerb,

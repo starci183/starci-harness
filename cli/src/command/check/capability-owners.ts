@@ -5,13 +5,11 @@ import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 
 /**
- * One capability, one owner (contexts/work/lane.md): the `data` of cli/data/capabilities.yaml names each capability of
+ * One capability, one owner: the `data` of cli/data/capabilities.yaml names each capability of
  * the harness, the module that owns it and the text that marks an implementation of it. A file outside the owners that holds a mark
  * reimplements the capability instead of calling its owner; a `known` entry is a reimplementation still to be folded into its owner, and the
  * list only shrinks.
  */
-export const CAPABILITIES_FILE = join("harness", "capabilities.yaml")
-
 const registrySchema = z.object({
     data: z.array(
         z.object({

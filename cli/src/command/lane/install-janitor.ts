@@ -160,19 +160,13 @@ export const liveContext = async (root: string, rules: LaneRules): Promise<LiveC
 /** The minutes a worktree counts as in use after its last touch, when .config/lanes.yaml names none. */
 export const TOUCHED_MINUTES = 60
 
-/**
- * The generated files of a harness worktree: AGENTS.md, which `contexts anatomy --execute` writes whole.
- * They are rewritten from the tree by the next gate, so a landed worktree that holds a stale copy loses nothing by being removed. Pure.
- */
-export const isGeneratedContextsFile = (path: string): boolean => path.replaceAll("\\", "/").startsWith("AGENTS.md")
-
 /** The uncommitted work of a worktree: what `git status` lists outside the janitor's own folders (a safe install's trash is not work). Empty when clean or unreadable. */
 export const uncommittedWork = (worktree: string, dirs: readonly string[], cacheIsNotWork = false): string[] => {
     const run = captureGitSync(["status", "--porcelain", "--untracked-files=normal"], worktree)
     if (run.exitCode !== 0) return []
     return run.stdout.split(/\r?\n/).flatMap((line) => {
         const path = line.trim().replace(/^[^ ]+ +/u, "").replace(/^"|"$/gu, "")
-        return path === "" || isInstallEntry(path, dirs) || (cacheIsNotWork && (path.startsWith(CHECK_CACHE_DIR) || isGeneratedContextsFile(path))) ? [] : [path]
+        return path === "" || isInstallEntry(path, dirs) || (cacheIsNotWork && path.startsWith(CHECK_CACHE_DIR)) ? [] : [path]
     })
 }
 

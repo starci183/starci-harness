@@ -23,7 +23,7 @@ const world = (files: Readonly<Record<string, string>>): { readonly kinds: strin
             mkdirSync(dirname(join(root, path)), { recursive: true })
             writeFileSync(join(root, path), text)
         }
-        const gaps = capabilityGaps(root, join(root, "contexts", "harness", "capabilities.yaml"))
+        const gaps = capabilityGaps(root, join(root, "cli", "data", "capabilities.yaml"))
         return { kinds: gaps.map((one) => one.kind), subjects: gaps.map((one) => one.subject) }
     } finally {
         rmSync(root, { recursive: true, force: true })

@@ -49,7 +49,7 @@ const gate = (jobs: readonly { readonly name: string; readonly conclusion: strin
 const GREEN = [
     { name: "plan", conclusion: "success" },
     { name: "gate (repo) secret scan", conclusion: "success" },
-    { name: "gate (harness) anatomy", conclusion: "success" },
+    { name: "gate (harness) catalog", conclusion: "success" },
     { name: "package (@starci/seed)", conclusion: "success" },
     { name: "harness", conclusion: "success" },
     { name: "sonar", conclusion: "success" },

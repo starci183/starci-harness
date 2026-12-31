@@ -188,9 +188,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - gate: anatomy (the form of contexts/, flows/ and hooks/, and AGENTS.md as generated)
+          - gate: catalog (the rules and slots of packages/hfs/catalog, the capability owners and the Grammar contract)
             scope: harness
-            run: contexts anatomy
+            run: check catalog
           - gate: loosening (cli/data/loosening.yaml)
             scope: repo
             run: check loosening
@@ -209,7 +209,7 @@ jobs:
           - gate: heavy spawn sites (every heavy command through run() of cli/src/shared/heavy/index.ts)
             scope: harness
             run: check heavy-sites
-          - gate: contexts anchors (one place per anchor, no dangling link)
+          - gate: contexts anchor (the pages of contexts/, their length, links and commands)
             scope: harness
             run: contexts anchor
     # publish.yml reads the `repo` gates by this name's prefix.

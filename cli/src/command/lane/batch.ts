@@ -4,7 +4,6 @@ import { basename, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
-import { sayChanges } from "../../shared/change-list.js"
 import { gitOutcome as gitOut, isAncestor, mainCheckout, mergeOrAbort, nulPaths, repositoryRoot, trackedWorkChanges } from "../../shared/git.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { assertPosixSh } from "../../shared/posix-sh.js"
@@ -15,12 +14,11 @@ import { devSyncForRepo, laneBatchOf, loadDevSettings, machinesFile } from "../.
 import type { LaneBatchSettings } from "../../shared/config/machines.js"
 import { skipCiOf, skipsCi, withSkipCi } from "../../shared/skip-ci.js"
 import { cleanupLanded } from "./land-cleanup.js"
-import { commitGenerated } from "./lane-generated.js"
 import { UNCHECKED, fullGateReason, mayLandUnchecked, withoutHooks } from "./unchecked.js"
 import { OWED_TRAILER, owedAt, settledTrailer } from "../../shared/lane/owed-check.js"
 import { removeWorktreeFolder } from "./land-checkout.js"
 import type { LandCleanup } from "./land-cleanup.js"
-import { LAND_PUSH_TRIES, changesBetween, realLandDeps, recheckMoved } from "./land-direct.js"
+import { LAND_PUSH_TRIES, realLandDeps, recheckMoved } from "./land-direct.js"
 import type { LandDeps } from "./land-direct.js"
 import { landInto } from "./gate.js"
 import { PUBLISHED_DIR, changelogOf, commonPrefix, foldChangelog, isolate, nextBatchName, planBumps, selectLanes } from "./batch-plan.js"
@@ -314,7 +312,6 @@ const rebuildGroup = async (group: BatchGroup, base: string, into: string, say: 
     }
     if (done.leftOut.length > 0) say(`${group.branch}: ${remote} ${base.slice(0, 10)} conflicts with ${conflicts}: dropped from the landing, the rest rebuilt without it`)
     const bumps = await bumpOnce(group.worktree, base, group.branch, done.merged.map((each) => each.lane.lane), quiet)
-    if (group.unchecked !== true) await commitGenerated(group.worktree, say)
     say(`${group.branch} rebuilt on ${remote} ${base.slice(0, 10)}: ${String(done.merged.length)} lane merge(s)${bumps.length === 0 ? "" : `, ${bumps.map((bump) => `${bump.name} ${bump.from} -> ${bump.to}`).join(", ")}`}`)
     return { group: { ...group, lanes: done.merged, bumps }, dropped: done.leftOut }
 }
@@ -404,9 +401,7 @@ const afterLanding = async (group: BatchGroup, landed: GroupLanded, given: { rea
     const onDev = into === "dev"
     for (const each of group.lanes) {
         const migrations = (await gitOut(group.worktree, ["diff", "--name-only", "--diff-filter=A", `${each.merge}^1`, each.merge, "--", MIGRATIONS_FOLDER])).out.split("\n").filter((file) => file !== "")
-        const changes = await changesBetween(group.worktree, `${each.merge}^1`, each.merge, profile)
-        writeStatus(given.dir, { lane: each.lane.lane, state: "landed", sha: each.merge, laneSha: each.lane.head, branch: each.lane.branch, ...(onDev ? {} : { into }), migrations, ...(changes === null ? {} : { changes }), reason: `landed by lane batch ${group.branch}${group.unchecked === true ? " before its full check, which is owed" : ""}` })
-        if (changes !== null) for (const line of sayChanges(changes, statusFile(given.dir, each.lane.lane))) say(`${each.lane.lane}: ${line}`)
+        writeStatus(given.dir, { lane: each.lane.lane, state: "landed", sha: each.merge, laneSha: each.lane.head, branch: each.lane.branch, ...(onDev ? {} : { into }), migrations, reason: `landed by lane batch ${group.branch}${group.unchecked === true ? " before its full check, which is owed" : ""}` })
     }
     const names = group.lanes.map((each) => each.lane.lane)
     if (onDev) {

@@ -1,51 +1,31 @@
 import { existsSync, readFileSync } from "node:fs"
-import { join, posix } from "node:path"
+import { join } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
+import { slugOf } from "../../shared/contributing.js"
 import { Refusal } from "../../shared/errors.js"
-import { readHfsRules } from "../../shared/hfs-source.js"
-import { slotRuleGaps } from "./anatomy-render.js"
-import { CAPABILITIES_FILE, capabilityGaps } from "./capability-owners.js"
-import { judgeContract, judgeDnaIds, judgeLookPlaces, judgeUiFamilies } from "./knowledge-gates.js"
-import type { KnowledgeFinding } from "./knowledge-gates.js"
-import { judgeIndex } from "./truth-index.js"
-import { judgeTruths } from "./truth-gate.js"
-import { readFlowTree } from "../../shared/flow-tree.js"
-import { readTruthTree } from "../../shared/truth-tree.js"
-import type { AnyVerb } from "../../shared/verb.js"
+import { readHfsRules, readHfsSlots } from "../../shared/hfs-source.js"
+import { contractDir, readContractTree } from "../../shared/truth-tree.js"
+import { capabilityGaps } from "./capability-owners.js"
+import { unknownRoles } from "./dna-rules.js"
 
 /** The finding code of each gap. */
 export const GAP_CODES = {
-    "slot-rule-unknown": "ANATOMY_SLOT_RULE_UNKNOWN",
-    "enforcer-kind-unknown": "ANATOMY_ENFORCER_KIND_UNKNOWN",
-    "law-path-unresolved": "ANATOMY_LAW_PATH_UNRESOLVED",
-    "ui-names-family": "ANATOMY_UI_NAMES_FAMILY",
-    "truth-form": "ANATOMY_TRUTH_FORM",
-    "truth-twice": "ANATOMY_TRUTH_TWICE",
-    "truth-long": "ANATOMY_TRUTH_LONG",
-    "truth-see": "ANATOMY_TRUTH_SEE",
-    "page-by-hand": "ANATOMY_PAGE_BY_HAND",
-    "family-dna": "ANATOMY_FAMILY_DNA",
-    index: "ANATOMY_INDEX",
-    flow: "ANATOMY_FLOW",
-    "command-unknown": "ANATOMY_COMMAND_UNKNOWN",
-    "command-unnamed": "ANATOMY_COMMAND_UNNAMED",
-    "command-in-truth": "ANATOMY_COMMAND_IN_TRUTH",
-    "rule-covers-missing": "ANATOMY_RULE_COVERS_MISSING",
-    "rule-covers-duplicate": "ANATOMY_RULE_COVERS_DUPLICATE",
-    "rule-engine-mismatch": "ANATOMY_RULE_ENGINE_MISMATCH",
-    "code-two-rules": "ANATOMY_CODE_TWO_RULES",
-    "enforcer-two-rules": "ANATOMY_ENFORCER_TWO_RULES",
-    "capability-reimplemented": "ANATOMY_CAPABILITY_REIMPLEMENTED",
-    "capability-known-stale": "ANATOMY_CAPABILITY_KNOWN_STALE",
-    contract: "ANATOMY_CONTRACT",
-    "look-place": "ANATOMY_LOOK_PLACE",
-    "look-long": "ANATOMY_LOOK_LONG",
-    "dna-id-unknown": "ANATOMY_DNA_ID_UNKNOWN",
+    "slot-rule-unknown": "CATALOG_SLOT_RULE_UNKNOWN",
+    "enforcer-kind-unknown": "CATALOG_ENFORCER_KIND_UNKNOWN",
+    "law-path-unresolved": "CATALOG_LAW_PATH_UNRESOLVED",
+    "rule-covers-missing": "CATALOG_RULE_COVERS_MISSING",
+    "rule-covers-duplicate": "CATALOG_RULE_COVERS_DUPLICATE",
+    "rule-engine-mismatch": "CATALOG_RULE_ENGINE_MISMATCH",
+    "code-two-rules": "CATALOG_CODE_TWO_RULES",
+    "enforcer-two-rules": "CATALOG_ENFORCER_TWO_RULES",
+    "capability-reimplemented": "CATALOG_CAPABILITY_REIMPLEMENTED",
+    "capability-known-stale": "CATALOG_CAPABILITY_KNOWN_STALE",
+    contract: "CATALOG_CONTRACT",
 } as const
 type GapKind = keyof typeof GAP_CODES
 
-/** One gap between a slot, a rule and its enforcers. */
+/** One gap between a slot, a rule, its enforcers and the data they read. */
 export interface Gap {
     readonly code: (typeof GAP_CODES)[GapKind]
     readonly kind: GapKind
@@ -60,7 +40,7 @@ export interface PlannedRule {
     readonly enforcers: readonly string[]
 }
 
-/** The gate's answer: the gaps that make its dry run red, and the rules judged only by planned enforcers. */
+/** The gate's answer: the gaps that make it red, and the rules judged only by planned enforcers. */
 export interface GateVerdict {
     readonly red: readonly Gap[]
     readonly planned: readonly PlannedRule[]
@@ -84,6 +64,8 @@ const catalogSchema = z.object({
 type Catalog = z.infer<typeof catalogSchema>
 type CatalogRule = Catalog["rules"][number]
 
+const slotsSchema = z.object({ slots: z.array(z.object({ id: z.string(), rules: z.array(z.string()).optional() })) })
+
 /** The engine of an enforcer kind: the lint engines judge code inside one file, hfs and the machine the repository, Sonar its gate. */
 const engineOf = (kind: string): "code" | "repo" | "quality" => (/^(?:eslint-|stylelint$|grammar-lint$)/.test(kind) ? "code" : kind === "sonar" ? "quality" : "repo")
 
@@ -95,10 +77,12 @@ export const engineOfRule = (rule: Pick<CatalogRule, "enforcers">): string => {
     return [...engines].sort((a, b) => a.localeCompare(b)).join("+")
 }
 
+const gap = (kind: GapKind, subject: string, detail: string): Gap => ({ code: GAP_CODES[kind], kind, subject, detail })
+
 /**
- * The one-owner gaps of the catalog (contexts/work/lane.md): every rule declares the condition it covers and the engine that
- * owns it, no two rules cover one condition or carry one failure code, a rule two engines judge says how they split it, and an enforcer serves
- * one rule unless `sharedEnforcers` says why it serves several.
+ * The one-owner gaps of the catalog: every rule declares the condition it covers and the engine that owns it, no two rules cover one
+ * condition or carry one failure code, a rule two engines judge says how they split it, and an enforcer serves one rule unless
+ * `sharedEnforcers` says why it serves several.
  */
 export const oneOwnerGaps = (catalog: Pick<Catalog, "rules" | "sharedEnforcers">): Gap[] => {
     const red: Gap[] = []
@@ -138,33 +122,34 @@ export const oneOwnerGaps = (catalog: Pick<Catalog, "rules" | "sharedEnforcers">
 
 const validated = <T>(file: string, raw: unknown, schema: z.ZodType<T>): T => {
     const result = schema.safeParse(raw)
-    if (!result.success) throw new Refusal("KNOWLEDGE_INVALID", `${file} is invalid: ${z.prettifyError(result.error)}`)
+    if (!result.success) throw new Refusal("CATALOG_INVALID", `${file} is invalid: ${z.prettifyError(result.error)}`)
     return result.data
 }
 
-const gap = (kind: GapKind, subject: string, detail: string): Gap => ({ code: GAP_CODES[kind], kind, subject, detail })
+const codeMatcher = (code: string): RegExp => new RegExp(`^${code.split("*").map((part) => part.replace(/[.+?^${}()|[\]\\]/g, String.raw`\$&`)).join(".*")}$`)
 
-// A path a law cites: under contexts/, packages/ or infra/ of the harness, with an optional `#anchor`.
-const LAW_PATH = /\b((?:contexts|packages|infra)\/[\w./-]*[\w/])(#[\w-]+)?/g
+/** The rule codes slots name that no rule carries as its code or a failure code, each with the slots that name it. */
+const slotRuleGaps = (slots: z.infer<typeof slotsSchema>["slots"], rules: readonly CatalogRule[]): Gap[] => {
+    const carried = rules.flatMap((rule) => [rule.code, ...(rule.failureCodes ?? [])])
+    const named = new Map<string, string[]>()
+    for (const slot of slots)
+        for (const code of slot.rules ?? []) {
+            const matcher = codeMatcher(code)
+            if (!carried.some((one) => matcher.test(one))) named.set(code, [...(named.get(code) ?? []), slot.id])
+        }
+    return [...named].sort(([left], [right]) => Number(left > right) - Number(left < right)).map(([code, ids]) => {
+        const by = ids.length === 1 ? `slot ${ids.join("")} names` : `slots ${ids.join(", ")} name`
+        return gap("slot-rule-unknown", code, `${by} ${code}, which no rule of the catalog carries as its code or a failure code: name a code that one carries, or add the rule`)
+    })
+}
 
-/** The paths a rule's law cites, as written (`cli/data/pins.yaml#peers`). */
-const lawPaths = (law: string): string[] => [...new Set([...law.matchAll(LAW_PATH)].map((match) => match[0]))]
+// A path a law cites: a page or a file of the harness, with an optional `#anchor`.
+const LAW_PATH = /\b((?:contexts|cli|packages|infra)\/[\w./-]*[\w/])(#[\w-]+)?/g
 
-/** A GitHub-style heading anchor. */
-const slug = (heading: string): string =>
-    heading
-        .toLowerCase()
-        .replace(/[^a-z0-9 _-]/g, "")
-        .trim()
-        .replace(/\s+/g, "-")
-
-/**
- * Why a cited path does not resolve, or undefined when it does: a `contexts/` path is read in the knowledge folder, any other
- * in the runtime root; an anchor names a top-level key of a yaml file or a heading of a Markdown file.
- */
-const unresolvedPath = (knowledge: string, cited: string): string | undefined => {
+/** Why a cited path does not resolve, or undefined when it does; an anchor names a top-level key of a yaml file or a heading of a page. */
+const unresolvedPath = (root: string, cited: string): string | undefined => {
     const [path = "", anchor] = cited.split("#")
-    const file = path.startsWith("contexts/") ? join(knowledge, path.slice("contexts/".length)) : join(knowledge, "..", path)
+    const file = join(root, path)
     if (!existsSync(file)) return "does not exist"
     if (anchor === undefined) return undefined
     const text = readFileSync(file, "utf8").replaceAll("\r\n", "\n")
@@ -172,49 +157,40 @@ const unresolvedPath = (knowledge: string, cited: string): string | undefined =>
         const doc: unknown = parse(text)
         return typeof doc === "object" && doc !== null && anchor in doc ? undefined : `has no top-level key ${anchor}`
     }
-    // The text after the `#` run and one blank; slug trims the rest.
     const headings = text.split("\n").flatMap((line) => /^#{1,6}\s(.*)$/.exec(line)?.[1] ?? [])
-    return headings.some((heading) => slug(heading) === anchor) ? undefined : `has no heading #${anchor}`
+    return headings.some((heading) => slugOf(heading) === anchor) ? undefined : `has no heading #${anchor}`
 }
 
-/** The gaps of the truths (command/contexts/truth-gate.ts), its generated pages told apart from the ones a hand wrote. */
-const truthGaps = (knowledge: string, verbs: readonly AnyVerb[], rules: ReadonlySet<string>): Gap[] => {
-    const tree = readTruthTree(knowledge)
-    const flows = readFlowTree(join(knowledge, ".."))
-    return [...judgeTruths(knowledge, tree, { flows, verbs, isRule: (id) => rules.has(id) }), ...judgeIndex(tree, flows)].map((found) => {
-        const file = found.file === "" ? "contexts" : posix.join("contexts", found.file)
-        return gap(found.kind, file, `${file} ${found.detail}`)
-    })
+/** What is wrong with the Grammar's contract of the harness at `root`: a file that is not its form, and a law that names a role the contract lacks. */
+const contractGaps = (root: string): Gap[] => {
+    const { truths, faults } = readContractTree(contractDir(root))
+    const found = [...faults.map((fault) => ({ file: fault.file, detail: fault.detail })), ...unknownRoles(truths).map(({ file, role }) => ({ file, detail: `names the role ${role}, and role/ has no such file` }))]
+    return found.map(({ file, detail }) => gap("contract", `packages/grammar/contract/${file}`, `packages/grammar/contract/${file}: ${detail}`))
 }
 
 /**
- * The completeness gate of `contexts anatomy` (its dry run): every slot rule code resolves to a rule, every enforcer a rule names is of
- * a declared kind and every path its law cites resolves, and every rule is named by a page of the living knowledge. A rule may name no
- * enforcer (it is held by review); `verbs` is the registry of this build, against which the commands the truths name are judged; a rule whose every enforcer is `status: planned` is not a gap either: it is listed in `planned`.
+ * The gate of `starci check catalog` over the harness at `root`: every slot rule code resolves to a rule, every enforcer a rule names is
+ * of a declared kind, every path its law cites resolves, one condition has one rule, one capability one owner, and the Grammar's contract
+ * is in its form. A rule whose every enforcer is `status: planned` is listed in `planned`, never red.
  */
-export const judgeAnatomy = (knowledge: string, verbs: readonly AnyVerb[] = []): GateVerdict => {
-    const catalog = validated(join(knowledge, "hfs", "rule"), readHfsRules(knowledge), catalogSchema)
-    const red: Gap[] = []
+export const judgeCatalog = (root: string): GateVerdict => {
+    const catalog = validated("the rules of packages/hfs/catalog", readHfsRules(root), catalogSchema)
+    const { slots } = validated("the slots of packages/hfs/catalog", readHfsSlots(root), slotsSchema)
+    const red = slotRuleGaps(slots, catalog.rules)
     const planned: PlannedRule[] = []
-    for (const [code, slots] of slotRuleGaps(knowledge)) {
-        const named = slots.length === 1 ? `slot ${slots.join("")} names` : `slots ${slots.join(", ")} name`
-        red.push(gap("slot-rule-unknown", code, `${named} ${code}, which no rule of hfs/rule carries as its code or a failure code`))
-    }
     for (const rule of catalog.rules) {
         const enforcers = rule.enforcers ?? []
         if (enforcers.length > 0 && enforcers.every((enforcer) => enforcer.status === "planned")) planned.push({ id: rule.id, code: rule.code, enforcers: enforcers.map((enforcer) => `${enforcer.kind} ${enforcer.id}`) })
         for (const enforcer of enforcers.filter((item) => !(item.kind in catalog.enforcerKinds))) {
             red.push(gap("enforcer-kind-unknown", rule.id, `${rule.id} names enforcer ${enforcer.id} of kind ${enforcer.kind}, which enforcerKinds does not declare`))
         }
-        for (const cited of lawPaths(rule.law ?? "")) {
-            const why = unresolvedPath(knowledge, cited)
+        for (const cited of new Set([...(rule.law ?? "").matchAll(LAW_PATH)].map((match) => match[0]))) {
+            const why = unresolvedPath(root, cited)
             if (why !== undefined) red.push(gap("law-path-unresolved", rule.id, `${rule.id}'s law cites ${cited}, which ${why}`))
         }
     }
     red.push(...oneOwnerGaps(catalog))
-    red.push(...capabilityGaps(join(knowledge, ".."), join(knowledge, CAPABILITIES_FILE)).map((found) => gap(found.kind, found.subject, found.detail)))
-    const knowledgeFindings: KnowledgeFinding[] = [...judgeLookPlaces(knowledge), ...judgeUiFamilies(knowledge), ...judgeContract(knowledge), ...judgeDnaIds(knowledge)]
-    red.push(...knowledgeFindings.map((finding) => gap(finding.kind, finding.subject, finding.detail)))
-    red.push(...truthGaps(knowledge, verbs, new Set(catalog.rules.map((rule) => rule.id))))
+    red.push(...capabilityGaps(root, join(root, "cli", "data", "capabilities.yaml")).map((found) => gap(found.kind, found.subject, found.detail)))
+    red.push(...contractGaps(root))
     return { red, planned }
 }
