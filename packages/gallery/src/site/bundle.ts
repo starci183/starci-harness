@@ -7,7 +7,7 @@ import type { InlineConfig, Plugin } from "vite"
 import type { GalleryConfig } from "../config.ts"
 import { facesOf, fontClasses, fontStub, fontsOf } from "./fonts.ts"
 import { aliasesOf, appFiles, definesOf, sourceFolders, sourcesOf } from "./project.ts"
-import type { AppFiles, Project } from "./project.ts"
+import type { Alias, AppFiles, Project } from "./project.ts"
 import { pagesRoot } from "./routes.ts"
 import { writeStubs } from "./stubs.ts"
 
@@ -89,6 +89,12 @@ async function styleOf(files: AppFiles): Promise<string> {
 const html = (locale: string, classes: string, base: string, jobs: string): string =>
     `<!doctype html><html lang="${locale}" data-jobs="${jobs}" data-theme="light" class="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="connect-src 'self'; img-src 'self' data: blob:"><link rel="icon" href="data:,"><link rel="stylesheet" href="${base}app.css"></head><body class="${classes}"><div id="root"></div><script type="module" src="./entry.js"></script></body></html>\n`
 
+/** React by its folder in the app: the gallery's own install may hold a second copy, and the dev server would bundle that one for the frames. */
+function reactOf(files: AppFiles): Alias[] {
+    const fromApp = createRequire(`${files.dir}/package.json`)
+    return ["react", "react-dom"].map((name) => ({ find: new RegExp(`^${name}(?=/|$)`, "u"), replacement: path.dirname(fromApp.resolve(`${name}/package.json`)).replaceAll("\\", "/") }))
+}
+
 /** Everything the frames of an app are built from. `out` receives the faces; `drawn` names the pages and layouts, asked each time the module is written. */
 export async function framesOf(project: Project, app: string, config: GalleryConfig, cache: string, out: string, drawn: () => Drawn): Promise<Frames> {
     const files = appFiles(project, app, config)
@@ -106,7 +112,7 @@ export async function framesOf(project: Project, app: string, config: GalleryCon
         app,
         files,
         work,
-        css: async () => `${fonts}\n${STILL_CSS}\n${await styleOf(files)}`,
+        css: async () => [fonts, STILL_CSS, await styleOf(files), ...files.sheets.map((file) => fs.readFileSync(file, "utf8"))].join("\n"),
         vite: {
             configFile: false,
             root: work,
@@ -116,7 +122,7 @@ export async function framesOf(project: Project, app: string, config: GalleryCon
             logLevel: "warn",
             base,
             plugins: [appModule(project, files, config, drawn)],
-            resolve: { alias: [...stubs, ...aliasesOf(project, app)] },
+            resolve: { alias: [...stubs, ...reactOf(files), ...aliasesOf(project, app)] },
             define: definesOf(sources, config),
             esbuild: { jsx: "automatic", keepNames: true, legalComments: "none" },
             css: { postcss: {} },

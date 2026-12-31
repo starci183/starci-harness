@@ -33,10 +33,10 @@ function userOf(config: GalleryConfig, answers: Readonly<Record<string, unknown>
     return { id: read(me?.userId, NOBODY.id), email: read(me?.email, NOBODY.email), name: read(member?.displayName, NOBODY.name) }
 }
 
-/** The top-level names of the apps' `public/` folders, copied to the site's root; a service worker and a manifest are left out. */
-/** Whether a file of a `public/` folder goes into the built one: no dot file, and no link that could lead out of the folder. */
-export const isPublicFile = (file: string): boolean => !path.basename(file).startsWith(".") && !fs.lstatSync(file).isSymbolicLink()
+/** Whether a file of a `public/` folder or of `statics/` goes into the built one: no dot file, no prompt a picture was drawn from, and no link that could lead out of the folder. */
+export const isPublicFile = (file: string): boolean => !/^\.|\.prompt\.yaml$/u.test(path.basename(file)) && !fs.lstatSync(file).isSymbolicLink()
 
+/** The top-level names of the apps' `public/` folders, copied to the site's root, and `statics`, the media of the repository; a service worker and a manifest are left out. */
 export function publicNames(project: Project): ReadonlyMap<string, string> {
     const found = new Map<string, string>()
     for (const app of project.apps) {
@@ -44,6 +44,8 @@ export function publicNames(project: Project): ReadonlyMap<string, string> {
         if (!fs.existsSync(dir)) continue
         for (const name of fs.readdirSync(dir)) if (!found.has(name) && isPublicFile(path.join(dir, name)) && !/^(?:sw\.js|manifest\..*|index\.html|data|frames|font|assets)$/u.test(name)) found.set(name, path.join(dir, name))
     }
+    const statics = `${project.root}/statics`
+    if (!found.has("statics") && fs.existsSync(statics)) found.set("statics", statics)
     return found
 }
 

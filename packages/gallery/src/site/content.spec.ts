@@ -8,7 +8,7 @@ import { bookData } from "./book.ts"
 import { leaksOf } from "./build.ts"
 import { brokenOf, contentOf, isPublicFile, publicNames } from "./content.ts"
 import type { LoadedShapes } from "../shape.ts"
-import { definesOf, projectOf, workspaceAliases } from "./project.ts"
+import { appFiles, definesOf, projectOf, workspaceAliases } from "./project.ts"
 
 const tree = (files: Record<string, string>): string => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "starci-content-"))
@@ -105,5 +105,25 @@ test("a dot file or a link of an app's public folder never reaches the built fol
     const root = tree({ "package.json": "{}", "fe/apps/web/src/app/page.tsx": "", "fe/apps/web/public/logo.svg": "", "fe/apps/web/public/.env": "A=1", "fe/apps/web/public/.well-known/x": "", "fe/apps/web/public/brand/.hidden": "" })
     assert.deepEqual([...publicNames(projectOf(path.join(root, "fe", "gallery"))).keys()].sort(), ["brand", "logo.svg"])
     assert.deepEqual(["brand", "brand/.hidden"].map((file) => isPublicFile(path.join(root, "fe/apps/web/public", file))), [true, false])
+    fs.rmSync(root, { recursive: true, force: true })
+})
+
+test("the media of the repository and the sheets of the root layout reach the frames, the prompts do not", () => {
+    const root = tree({
+        "package.json": "{}",
+        "statics/vendors/a.png": "x",
+        "statics/vendors/a.prompt.yaml": "x: 1",
+        "fe/apps/web/src/app/globals.css": "",
+        "fe/apps/web/src/app/site.fragment.css": ".a{}",
+        "fe/apps/web/src/app/[locale]/layout.tsx": 'import "../globals.css"\nimport "../site.fragment.css"\nexport default () => null',
+        "fe/apps/web/src/modules/i18n/messages/vi.json": "{}",
+        "fe/gallery/gallery.config.ts": "",
+    })
+    const project = projectOf(path.join(root, "fe", "gallery"))
+    assert.deepEqual([...publicNames(project).keys()], ["statics"])
+    assert.deepEqual(["a.png", "a.prompt.yaml"].map((file) => isPublicFile(path.join(root, "statics/vendors", file))), [true, false])
+    const config = { title: "Demo", locale: "vi" }
+    assert.deepEqual(appFiles(project, "web", config).sheets.map((file) => path.basename(file)), ["site.fragment.css"])
+    assert.equal(definesOf(["process.env.NEXT_PUBLIC_STATICS_URL"], config)["process.env.NEXT_PUBLIC_STATICS_URL"], '"/statics"')
     fs.rmSync(root, { recursive: true, force: true })
 })

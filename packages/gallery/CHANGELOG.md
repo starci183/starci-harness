@@ -6,6 +6,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 - Added: `storage` in shape.json, what the browser remembers when the app starts. A frame reads no other frame's memory.
 - Fixed: a picture of a dialog keeps its dimmed ground, it is no more black.
+- Fixed: a frame gets the media of `statics/` and the sheets of the root layout, holds one React, and reads code marked `server-only`.
 - Changed: uses @starci/grammar 0.64.143; a frame that fails to load shows what the build said; texts name the pages of 2.0.0.
   App follow-up: find `git grep -n "@starci/gallery" -- "*package.json"`; raise it with the Grammar, by hand.
 
