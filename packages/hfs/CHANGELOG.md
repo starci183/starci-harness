@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## Unreleased
+
+- Changed: the check cache keys a unit spec on the files its names come from, not on the barrel they are imported through, as `@starci/jest-preset` loads them: a change behind a barrel runs only the specs that use it. A spec with a mock keeps the barrel in its key. The report names a spec that is green only in an environment of its own.
+  App follow-up: none; it needs the `@starci/jest-preset` of the same release.
+
 ## 6.18.136 - 2026-12-31
 
 - Fixed: a project check that declares `reads` is not reused over a change it was seen to read: what an unfollowed run did read, the files git does not track yet under `reads`, and what it found at an untracked path it only asked about, are in its key; nothing is kept of a run during which a file git does not track came, left or changed, or in which Node itself opened a connection, asked a name or sent a datagram. What another program asks of the network is not seen. App follow-up: a declared check that needs the network through another program leaves out `reads`; every declared check is judged once after the raise.
