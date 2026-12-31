@@ -5,12 +5,12 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { FORGED, gatherFiles, recordFile, writeRecords } from "../../shared/release/check-cache.js"
+import { FORGED, gatherFiles, recordFile } from "../../shared/release/check-cache.js"
 import { fakeRunner, fullPlan, harnessLike, scriptsIn } from "../../shared/release/check-cache-fixture.js"
 import type { FakeRun, Repo } from "../../shared/release/check-cache-fixture.js"
 import { openGateCache, runGateSteps, runHarnessGate } from "../../shared/release/harness-gate.js"
 import type { HarnessGate } from "../../shared/release/harness-gate.js"
-import { jobRecords, jobSteps } from "./job.js"
+import { jobSteps, writeJobRecords } from "./job.js"
 import type { CiJob } from "./job.js"
 
 const ICONS = "packages/heroicons"
@@ -32,7 +32,7 @@ const jobOn = async (repo: Repo, job: (typeof JOBS)[number], records: string, op
     const runner = fakeRunner(options)
     const steps = jobSteps(plan, scriptsIn(repo), job)
     const gate = await runGateSteps(repo.root, plan, steps, scriptsIn(repo), (root, step, given) => runner.run(root, step, { ...given, ...(job.specs === undefined ? {} : { specs: job.specs }) }), () => undefined, cache, () => undefined, true)
-    if (gate.verdict === "green") await writeRecords(records, jobRecords(await cache.kept(), job.node))
+    await writeJobRecords(records, gate.verdict, cache, job.node)
     return { gate, ran: runner.ran }
 }
 

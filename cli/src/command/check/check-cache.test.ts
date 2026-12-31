@@ -270,6 +270,31 @@ void test("a step that looked into a package nobody had built stands where nobod
     }
 })
 
+void test("a lint that asked for a built file of a package nobody had built keeps no record either: it judged what it could not resolve as nothing", async () => {
+    const step = "lint packages/heroicons"
+    const reads = { [step]: ["r packages/heroicons/src/index.ts", "s packages/gallery/dist/index.d.ts"] }
+    const repo = harnessLike()
+    try {
+        repo.commit({ "packages/heroicons/package.json": manifest("@starci/heroicons", { build: "tsc", lint: "eslint .", test: 'node --test "src/**/*.spec.ts"' }) })
+        await gateOnce(repo, { reads })
+        const record = join(repo.root, recordFile("lint", "packages/heroicons"))
+        assert.ok(existsSync(record), "with the other package built, the lint keeps its record")
+        unbuild(repo)
+        rmSync(join(repo.root, recordFile("build", "packages/gallery")))
+        rmSync(record)
+        const plan = await fullPlan(repo)
+        const cache = await openGateCache(repo.root, plan, false, false, plan.head, scriptsIn(repo))
+        const steps = harnessGateSteps(plan, scriptsIn(repo), []).filter(({ dir }) => dir === "packages/heroicons")
+        const runner = fakeRunner({ reads })
+        await runGateSteps(repo.root, plan, steps, scriptsIn(repo), runner.run, () => undefined, cache)
+        await cache.record()
+        assert.ok(runner.ran.includes(step), runner.ran.join(", "))
+        assert.ok(!existsSync(record))
+    } finally {
+        repo.done()
+    }
+})
+
 void test("a test that asked for a built file of a package nobody had built keeps no record: it may have skipped itself, and it runs again where that package is not built either", async () => {
     const skips = "packages/heroicons/src/names.spec.ts"
     const reads = { [skips]: [`r ${skips}`, "s packages/gallery/dist/index.js"] }

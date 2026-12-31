@@ -10,6 +10,7 @@ import type { HarnessRecord } from "../../shared/release/check-cache.js"
 import { CLI_DIR, findingLines, runStep } from "../../shared/release/check-steps.js"
 import type { GateStep, StepRunner } from "../../shared/release/check-steps.js"
 import { ESM_DIST, harnessGateSteps, openGateCache, runGateSteps } from "../../shared/release/harness-gate.js"
+import type { GateCache, HarnessGate } from "../../shared/release/harness-gate.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import { listPackages } from "../../shared/workspace.js"
 
@@ -46,6 +47,10 @@ const runnerOf = (part: string | undefined): StepRunner => (part === undefined ?
  */
 export const jobRecords = (kept: readonly HarnessRecord[], node: string): HarnessRecord[] => kept.filter((record) => record.path === node || record.step === CACHED_STEPS.build)
 
+/** Writes into `folder` the records a job hands on, and answers their files: a job that is not green hands on none, whatever its green steps kept. */
+export const writeJobRecords = async (folder: string, verdict: HarnessGate["verdict"], cache: Pick<GateCache, "kept">, node: string): Promise<string[]> =>
+    verdict === "green" ? writeRecords(folder, jobRecords(await cache.kept(), node)) : []
+
 /**
  * `starci check job`: the part of the harness gate one job of CI takes (.github/workflows/ci.yml), run as the gate runs it and watched by its recorder, so a green job leaves the records of
  * what it judged, and of the builds it was judged on, which those name. A red one writes none. It believes no record of the commit it judges; `--cache-base` names the trusted commit whose records may stand.
@@ -77,7 +82,7 @@ export const checkJobVerb = defineVerb({
         const given = base === "" ? undefined : { files: await readRevFiles(root, base), from: base.slice(0, 10) }
         const cache = await openGateCache(root, plan, false, true, plan.head, scriptsOf, undefined, undefined, given, part !== undefined)
         const gate = await runGateSteps(root, plan, jobSteps(plan, scriptsOf, job), scriptsOf, runnerOf(part), context.progress, cache, recordPlan, true)
-        const files = gate.verdict === "green" ? await writeRecords(flags.records, jobRecords(await cache.kept(), job.node)) : []
+        const files = await writeJobRecords(flags.records, gate.verdict, cache, job.node)
         const line = `job ${job.node} ${gate.verdict}: ${String(files.length)} record file(s) written`
         return { data: { ...gate, records: files, line }, message: [line, ...gate.findings.flatMap(findingLines)].join("\n"), exitCode: gate.verdict === "green" ? 0 : 1 }
     },

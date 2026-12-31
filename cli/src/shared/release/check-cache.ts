@@ -449,8 +449,9 @@ const readId = (inputs: readonly string[], unit: Unit): string => sha(JSON.strin
 const UNBUILT = "not built"
 
 /**
- * Whether a unit asked by name for a file that only a build of a package brings, where that package was not built. A test may skip itself for want of it and end green all the same:
- * its record would stand wherever nothing is built, a release among them, and the test would run nowhere. A look at the names in the package is no such question.
+ * Whether a unit asked by name for a file that only a build of a package brings, where that package was not built. A test may skip itself for want of it, and a typed lint
+ * judges what it cannot resolve as nothing, and both end green all the same: the record would stand wherever nothing is built, a release among them, and the step would
+ * judge it nowhere. A look at the names in the package is no such question.
  */
 const isMissingBuilt = (inputs: readonly string[], built: Readonly<Record<string, string>>): boolean =>
     inputs.some((input) => input.startsWith("Of ") && built[nodeOf(input.slice("Of ".length)) ?? "."] === UNBUILT)
@@ -640,7 +641,7 @@ class Judging implements Judge {
             const all = [...new Set([...own, ...read])]
             const inputs = (asked.step === BUILD ? this.#ofBuild(asked.dir, all) : all).toSorted((left, right) => (left < right ? -1 : 1))
             const built = this.#builtIds(inputs, known)
-            if (asked.step === "test" && isMissingBuilt(inputs, built)) units.delete(name)
+            if ((asked.step === "test" || asked.step === CACHED_STEPS.lint) && isMissingBuilt(inputs, built)) units.delete(name)
             else units.set(name, { inputs, own: this.#ownId(inputs), built })
         }
         return units.size === 0 ? undefined : this.#green(asked, units)
