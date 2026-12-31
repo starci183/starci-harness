@@ -83,8 +83,8 @@ test('workspace preparation rejects manual suites before spawning npm and ignore
     for (const file of [ui, source]) fs.writeFileSync(path.join(root, file), files[file] as string);
     const findings: string[] = [];
     const order: string[] = [];
-    const result = await buildPackages({ session: createFakeSession({ root, files }), repoRoot: root, built: builtPackagesOf(root, tracked),
-      toolCacheDir: path.join(root, '.tool'), env: {}, run: builder(root, order) });
+    const result = await buildPackages({ repoRoot: root, built: builtPackagesOf(root, tracked),
+      env: {}, run: builder(root, order) });
     assert.deepEqual(order, ['fe/packages/i18n'], hook);
     assert.equal(result.failed.length, 1);
     assert.match(result.failed[0]?.message ?? '', /HFS_E2E_IN_AUTOMATIC_GATE/u);
@@ -93,28 +93,45 @@ test('workspace preparation rejects manual suites before spawning npm and ignore
   }
 });
 
-test('buildPackages builds dependencies first, skips an unchanged package whose output is present, and rebuilds one whose source changed or whose output is gone', async () => {
+test('buildPackages builds every package on every run, each once those it needs are built and beside the others', async () => {
   const { root, files, tracked } = app();
-  const found = builtPackagesOf(root, tracked);
-  const toolCacheDir = path.join(root, '.tool');
+  files['fe/packages/icons/package.json'] = built('@app/icons');
+  fs.mkdirSync(path.join(root, 'fe/packages/icons'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'fe/packages/icons/package.json'), files['fe/packages/icons/package.json']);
+  const found = builtPackagesOf(root, [...tracked, 'fe/packages/icons/package.json'].sort());
+  const order: string[] = [], started: string[] = [];
+  const build = builder(root, order);
+  const run: CommandRun = async (request) => {
+    started.push(path.basename(request.cwd));
+    // i18n ends only once the package that needs nothing of it has started.
+    while (request.cwd.endsWith('i18n') && !started.includes('icons')) await new Promise<void>((resolve) => setImmediate(resolve));
+    return build(request);
+  };
+  for (const _ of [1, 2]) {
+    order.length = 0;
+    started.length = 0;
+    const result = await buildPackages({ repoRoot: root, built: found, env: {}, run });
+    assert.deepEqual([...result.built].sort(), ['@app/i18n', '@app/icons', '@app/ui'], 'an unchanged package too');
+    assert.ok(order.indexOf('fe/packages/i18n') < started.length && started.indexOf('ui') > started.indexOf('i18n') && order.at(-1) === 'fe/packages/ui', `${started.join(' ')} | ${order.join(' ')}`);
+  }
+});
+
+test('two packages that need each other are built in the order of their folders', async () => {
+  const { root, files, tracked } = app();
+  const ui = 'fe/packages/i18n/package.json';
+  files[ui] = built('@app/i18n', { dependencies: { '@app/ui': '0.0.0' } });
+  fs.writeFileSync(path.join(root, ui), files[ui]);
   const order: string[] = [];
-  const run = (changes: Record<string, string> = {}): ReturnType<typeof buildPackages> => buildPackages({ session: createFakeSession({ files: { ...files, ...changes } }), repoRoot: root, built: found, toolCacheDir, env: {}, run: builder(root, order) });
-  assert.deepEqual((await run()).built, ['@app/i18n', '@app/ui']);
-  assert.deepEqual(order, ['fe/packages/i18n', 'fe/packages/ui']);
-  order.length = 0;
-  assert.deepEqual((await run()).skipped, ['@app/i18n', '@app/ui']);
-  assert.deepEqual(order, []);
-  const edit = { 'fe/packages/i18n/src/index.ts': 'export const t = 2;\n' };
-  assert.deepEqual((await run(edit)).built, ['@app/i18n', '@app/ui'], 'ui depends on i18n, so it rebuilds with it');
-  fs.rmSync(path.join(root, 'fe/packages/ui/dist'), { recursive: true });
-  assert.deepEqual((await run(edit)).built, ['@app/ui'], 'a missing output rebuilds its package alone');
+  const result = await buildPackages({ repoRoot: root, built: builtPackagesOf(root, tracked), env: {}, run: builder(root, order) });
+  assert.deepEqual(result.failed, []);
+  assert.equal(order.length, 2);
 });
 
 const CLEAN: ProgramVerdict = { files: 1, findings: [] };
 
 /** The types step after the `prepare` step, as the plan of the check runs them, and what each of the two found. */
 const typesAfterPrepare = async (session: CheckSession, { run, tsc, env, ...input }: { readonly repoRoot: string; readonly tracked: readonly string[]; readonly env: NodeJS.ProcessEnv; readonly run: CommandRun; readonly tsc: (program: TypesProgram) => ProgramVerdict }): Promise<Awaited<ReturnType<typeof runTypesForApp>> & { readonly failed: ReturnType<typeof prepareFindings> }> => {
-  const prepared = await prepareInputs({ session, repoRoot: input.repoRoot, tracked: input.tracked, env, run });
+  const prepared = await prepareInputs({ repoRoot: input.repoRoot, tracked: input.tracked, env, run });
   return { ...await runTypesForApp(session, { ...input, prepared, run: (program) => Promise.resolve(tsc(program)) }), failed: prepareFindings(prepared) };
 };
 
@@ -143,7 +160,7 @@ test('a lint of one side builds only what that side reads: a front end that cann
     const order: string[] = [];
     fs.rmSync(path.join(root, '.home'), { recursive: true, force: true });
     for (const dir of ['fe/packages/ui', 'fe/packages/i18n', 'packages/sdk']) fs.rmSync(path.join(root, dir, 'dist'), { recursive: true, force: true });
-    const prepared = await prepareInputs({ session: createFakeSession({ files }), repoRoot: root, tracked, env: { STARCI_CACHE_HOME: path.join(root, '.home') }, run: builder(root, order, new Set(['fe/packages/i18n'])), side });
+    const prepared = await prepareInputs({ repoRoot: root, tracked, env: { STARCI_CACHE_HOME: path.join(root, '.home') }, run: builder(root, order, new Set(['fe/packages/i18n'])), side });
     return { order, failed: prepareFindings(prepared).map((found) => found.path) };
   };
   assert.deepEqual(await prepare('be'), { order: ['packages/sdk'], failed: [] });
@@ -191,22 +208,20 @@ function generator(root: string, calls: string[], failCodegen = false): CommandR
   };
 }
 
-test('the prepare step runs the app codegen before the first tsc, skips it while its inputs and outputs are unchanged, and runs it again when an input changed', async () => {
+test('the prepare step runs the app codegen before the first tsc, on every run', async () => {
   const { root, files } = appWithCodegen();
   const tracked = Object.keys(files).sort();
   const calls: string[] = [];
   const env = { STARCI_CACHE_HOME: path.join(root, '.home') };
   const seen: boolean[] = [];
   const tsc = (): ProgramVerdict => { seen.push(fs.existsSync(path.join(root, 'fe/apps/web/src/__generated__/graphql.ts'))); return CLEAN; };
-  const step = (changes: Record<string, string> = {}): ReturnType<typeof typesAfterPrepare> => typesAfterPrepare(createFakeSession({ files: { ...files, ...changes } }), { repoRoot: root, tracked, env, run: generator(root, calls), tsc });
+  const step = (): ReturnType<typeof typesAfterPrepare> => typesAfterPrepare(createFakeSession({ files }), { repoRoot: root, tracked, env, run: generator(root, calls), tsc });
   await step();
   assert.equal(calls[0], 'codegen', 'codegen runs before the package builds and the first tsc');
   assert.ok(seen.length > 0 && seen.every(Boolean), 'every program ran with the generated file present');
   calls.length = 0;
   await step();
-  assert.ok(!calls.includes('codegen'), 'unchanged inputs and present outputs skip it');
-  await step({ 'be/contracts/schema.graphql': 'type Q { a: Int }\n' });
-  assert.equal(calls.filter((call) => call === 'codegen').length, 1, 'a changed schema runs it again');
+  assert.equal(calls.filter((call) => call === 'codegen').length, 1, 'the same tree generates again');
   assert.ok(generatedInputs(root, 'fe/apps/web/').includes('fe/apps/web/src/__generated__/graphql.ts'));
 });
 

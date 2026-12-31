@@ -319,7 +319,7 @@ export function computeFingerprint({ root, tracked, hfsDir = fileURLToPath(new U
   const add = (name: string, value: string): void => void parts.push({ name, sha256: hashText(value) });
   add('cache-format', JSON.stringify(RECORD_SHAPE));
   for (const family of ['lint', 'hfs']) add(`cache-format:${family}`, 'architecture-in-hfs-v1');
-  for (const family of ['types', 'test', 'wiring']) add(`cache-format:${family}`, JSON.stringify(READS_SHAPE));
+  for (const family of ['types', 'test']) add(`cache-format:${family}`, JSON.stringify(READS_SHAPE));
   add('node', nodeVersion.split('.')[0] ?? nodeVersion);
   const hfsManifest = readJson(path.join(hfsDir, 'package.json'));
   const hfsParts = sourcePartsOf(hfsManifest);
@@ -407,7 +407,7 @@ export function differencesByFamily(differences: readonly string[]): Map<FamilyI
   return byFamily;
 }
 
-/** The family whose records a cache folder holds (`check/<family>`, the CI build's verdicts in `check/build` among them, `lint/<side>`, `test-coverage`, the Sonar and Codecov baselines). */
+/** The family whose records a cache folder holds (`check/<family>`, `lint/<side>`, `test-coverage`, the Sonar and Codecov baselines). */
 export function familyOfFolder(folder: string): FamilyId | null {
   const [head, second] = folder.split('/');
   if (head === 'check') return (FAMILIES as readonly string[]).includes(second ?? '') && !RECORDLESS.has(second as FamilyId) ? (second as FamilyId) : null;

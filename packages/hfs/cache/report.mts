@@ -5,7 +5,6 @@ import { RECORDLESS, type Finding, type FamilyReport, type FamilyId, type RunMod
 const JUDGED_AGAIN: Partial<Record<FamilyId, string>> = {
   types: 'a file of the side moved or a project holds no record',
   test: 'an input of the spec moved or it holds no record',
-  wiring: 'an input of the proof moved or it holds no record',
 };
 
 /** `hfs: diff (against the cache at 1a2b3c4d5e6f), checked 12, reused 3400; findings 1 new, 4 known, 0 fixed` */

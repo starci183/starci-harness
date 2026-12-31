@@ -51,16 +51,16 @@ test('the build command is the managed build:modules script, and its step render
 
   const bare = ciWorkflowCommands({ files: [] }, 'be/coverage/lcov.info', undefined, { packages: true });
   assert.equal(bare.ciPackagesBuild, packagesBuildStep(true), 'an app with fe packages (dist-only exports) builds them through build:modules');
-  assert.match(bare.ciLintSteps ?? '', /run: npm run build:modules --silent && npm run codegen --silent\n/);
+  assert.doesNotMatch(bare.ciLintSteps ?? '', /build:modules|codegen/, 'the check builds what its lint reads');
 
   const built = ciWorkflowCommands({ files: [] }, 'be/coverage/lcov.info', { ...qualityServices({}), sonar: { token: 'SONAR_TOKEN', hostVar: 'SONAR_HOST_URL' } }, { packages: true, rootPackages: true });
   assert.equal(built.ciPackagesBuild, packagesBuildStep(true));
-  assert.match(built.ciLintSteps ?? '', /- name: build the lint inputs\n {8}run: npm run build:modules --silent && npm run codegen --silent\n/);
+  assert.doesNotMatch(built.ciLintSteps ?? '', /build:modules|codegen/);
   const sonar = built.sonarJob ?? '';
   assert.ok(sonar.indexOf('build:modules') > 0 && sonar.indexOf('build:modules') < sonar.indexOf('SonarSource/sonarqube-scan-action'), 'the scan resolves the packages it imports, built');
 });
 
-test('an app with root packages builds them before its boot proof, on every lint side, before the scan and before the nightly verify; `ci-standard` accepts the render', (t) => {
+test('an app with root packages builds them before its boot proof and before the scan, and lints them as a side of its own; `ci-standard` accepts the render', (t) => {
   const root = app(t, true);
   const { ci, verify } = workflows(root);
   const doc = parseWorkflow(ci);
@@ -68,12 +68,10 @@ test('an app with root packages builds them before its boot proof, on every lint
   assert.ok(fast.indexOf('build the workspace packages') >= 0 && fast.indexOf('build the workspace packages') < fast.indexOf('boot proof'), fast.join(' | '));
   assert.ok(fast.indexOf('boot proof') < fast.indexOf('typecheck'), 'the boot proof still runs before the typecheck');
   assert.match(ci, /^ {8}side: \[be, fe, packages\]$/m);
-  assert.match(ci, /- name: build the lint inputs\n {8}run: npm run build:modules --silent && npm run codegen --silent/);
   const sonar = stepNames(doc, 'sonar');
   assert.ok(sonar.indexOf('build the workspace packages') >= 0 && sonar.indexOf('build the workspace packages') < sonar.findIndex((name) => name.startsWith('SonarSource/sonarqube-scan-action@')), sonar.join(' | '));
   assert.deepEqual(ciStandardFindings({ doc, file: '.github/workflows/ci.yml', scope: 'app-ci' }), []);
-  const nightly = stepNames(parseWorkflow(verify), 'verify');
-  assert.ok(nightly.indexOf('build the workspace packages') >= 0 && nightly.indexOf('build the workspace packages') < nightly.indexOf('verify the committed cache'), nightly.join(' | '));
+  assert.ok(!stepNames(parseWorkflow(verify), 'verify').includes('build the workspace packages'), 'the check of a shard builds them itself');
 });
 
 test('an app without root packages renders no package build and no build:modules anywhere in its CI', (t) => {

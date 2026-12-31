@@ -13,10 +13,10 @@ import { makeReport } from './report.mjs';
 import { analyseStructure, type PassInput, type PassResult, type StructureAnalyses } from './hfs-family.mjs';
 import { unmadeOf, type Prepared } from './prepare.mjs';
 import { judgeStructureApart } from './structure-judge.mjs';
-import { APP_CHECK_FAMILIES, type CheckSession, type FamilyId, type FamilyReport } from './types.mjs';
+import { FAMILIES, type CheckSession, type FamilyId, type FamilyReport } from './types.mjs';
 
 /** The families of a run with no selector. Families a work package adds register in `extraFamilies`. */
-export const DEFAULT_FAMILIES: readonly FamilyId[] = APP_CHECK_FAMILIES.filter((family) => family !== 'audit');
+export const DEFAULT_FAMILIES: readonly FamilyId[] = FAMILIES.filter((family) => family !== 'audit');
 
 export interface AppRunInput {
   readonly repoRoot: string;

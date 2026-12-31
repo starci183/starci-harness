@@ -52,7 +52,7 @@ async function step(root: string, home: string, options: { fail?: boolean } = {}
     write(root, 'packages/lib/dist/index.js', 'export {};\n');
     return { status: 0, stdout: '', stderr: '' };
   };
-  const prepared = await prepareInputs({ session, repoRoot: root, tracked, env: { STARCI_CACHE_HOME: home }, run: command });
+  const prepared = await prepareInputs({ repoRoot: root, tracked, env: { STARCI_CACHE_HOME: home }, run: command });
   parts.pass = await structurePass(session, { repoRoot: root, tracked, hfs: true, secrets: false, presets: bundledPresets(), harness: { version: '0.0.0' }, execute: analysisNode(), unmade: unmadeOf(prepared), machine: diskMachine(root, seen) });
   const flushed = session.flush();
   if (flushed.warnings.length > 0) throw new Error(flushed.warnings.join('; '));
@@ -96,15 +96,13 @@ function lib(t: TestContext): { root: string; home: string } {
   return { root: appRepo(t, WITH_LIB), home: cacheHome(t) };
 }
 
-test('the structure step builds the packages a side reads before the machine judges it, and not again while their stamp holds', async (t) => {
+test('the structure step builds the packages a side reads before the machine judges it', async (t) => {
   const { root, home } = lib(t);
   assert.ok(!fs.existsSync(path.join(root, DIST)), 'a fresh tree holds no build output');
   const first = await step(root, home);
   assert.equal(first.calls.filter((call) => call === 'packages/lib: npm run build').length, 1, 'the library is built first');
   assert.deepEqual(first.seen, [true], 'the machine judged the back end with the declarations present');
   assert.ok(machineRecord(root)?.includes('"details":[]'), 'the record holds the coverage of the built program');
-  const second = await step(root, home);
-  assert.deepEqual(second.calls, [], 'a fresh stamp and present outputs build nothing');
 });
 
 test('two runs on one tree write byte-identical records: one on a fresh tree, one after the packages were built (the warm round and the gate)', async (t) => {
@@ -114,11 +112,11 @@ test('two runs on one tree write byte-identical records: one on a fresh tree, on
   // The warm round's later `types` step builds the library (whatever the structure step did), so the gate finds its declarations on disk.
   write(root, DIST, 'export interface Payload { readonly id: string }\n');
   write(root, 'packages/lib/dist/index.js', 'export {};\n');
-  // The gate: the same tree, the packages built, and every record recomputed (a new cache home has no stamps; the records are removed).
+  // The gate: the same tree, the packages built, and every record recomputed.
   fs.rmSync(path.join(root, '.starcistacks'), { recursive: true, force: true });
   await step(root, cacheHome(t));
   assert.deepEqual(differing(warm, recordBytes(root)), [], 'the warm round and the gate write the same bytes');
-  // And the reverse order: a stale or absent dist at the warm round is rebuilt from the tracked sources first.
+  // And the reverse order: an absent dist at the warm round is built from the tracked sources first.
   fs.rmSync(path.join(root, 'packages', 'lib', 'dist'), { recursive: true, force: true });
   fs.rmSync(path.join(root, '.starcistacks'), { recursive: true, force: true });
   await step(root, warmHome);

@@ -1,8 +1,8 @@
 // The committed check cache is a function of the commit (contexts/work/lane.md): two checkouts of one commit write
 // byte-identical records into .starcistacks/cache whatever each built or fetched. One checkout is clean; the other has what a framework build leaves (a
 // git-ignored environment declaration that imports the build folder's route types, the types themselves, one of them ill-typed, and a `node_modules` folder below the
-// root that holds nothing but the state of a tool) and remote refs that moved (origin/dev and origin/main at another commit). Both run the structure pass, the types family with the real tsc and a project
-// check that names a ref, then their committed caches are compared byte for byte; the ref-keyed verdicts are kept machine-local in the tool cache.
+// root that holds nothing but the state of a tool) and remote refs that moved (origin/dev and origin/main at another commit). Both run the structure pass and the types family with the
+// real tsc, then their committed caches are compared byte for byte.
 import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,8 +14,6 @@ import { silentProgress } from './progress.mjs';
 import { createDiskSession } from './session.mjs';
 import { runTypesForApp } from './app-families.mjs';
 import { createProgramRun, nativeCompiler } from './types-family.mjs';
-import { runProjectChecks } from './project-checks.mjs';
-import { VERDICT_FOLDER } from './check-verdicts.mjs';
 import { sideKey, untrackedProgramInputs } from './side-key.mjs';
 import { hashFile } from './hash.mjs';
 import { CACHE_DIR } from './types.mjs';
@@ -39,8 +37,6 @@ const FILES: Readonly<Record<string, string>> = {
   'fe/apps/web/tsconfig.json': JSON.stringify(WEB_TSCONFIG),
   'fe/apps/web/src/page.ts': 'import type { SourceFile } from "typescript";\nimport { generated } from "./__generated__/graphql";\nexport const page: number = generated;\nexport type Page = SourceFile;\n',
   'db/migrations/0001_init.sql': 'create table public.notes (id uuid primary key default gen_random_uuid(), body text not null);\n',
-  'ext/manifest.json': JSON.stringify({ schema: 'starci/project-ext', api: 1, checks: [{ id: 'published-seed', run: 'ext/checks/published.mts', why: 'compares with the published seed', reads: ['db'], refs: ['origin/dev:db'] }] }),
-  'ext/checks/published.mts': 'process.exit(0);\n',
 };
 /** Generated code the declared codegen writes: an untracked input every checkout has alike. */
 const GENERATED = 'fe/apps/web/src/__generated__/graphql.ts';
@@ -98,7 +94,6 @@ async function check(root: string): Promise<{ written: readonly string[]; remove
   const session = createDiskSession({ root, tracked, env, progress: silentProgress, journalRoot: false, fingerprint: PORTABLE });
   await structurePass(session, { repoRoot: root, tracked, hfs: true, secrets: false, presets: bundledPresets(), machine, execute: analysisNode(), harness: { version: '0.0.0' } });
   const types = await runTypesForApp(session, { repoRoot: root, tracked, run: createProgramRun({ appRoot: root, execute: nativeTestNode, compiler: NATIVE }) });
-  await runProjectChecks({ repoRoot: root, env, session, run: async () => ({ status: 0, stdout: '', stderr: '' }) });
   const flushed = session.flush();
   assert.deepEqual(flushed.warnings, []);
   return { written: flushed.written, removed: flushed.removed, typeFindings: types.result.findings.length, reports: session.reports.map((r) => `${r.family} ${r.mode} ${r.reason}`) };
@@ -131,8 +126,6 @@ test('a checkout of the cache-warm commit with build artifacts and moved remote 
   const files = [...committedCache(clean).keys()];
   assert.ok(files.length > 0, 'the run recorded what it keeps');
   assert.ok(!files.some((file) => file.startsWith('check/types/')), 'the type check keeps nothing');
-  const verdicts = [...committedCache(clean)].filter(([file]) => file.startsWith(`${VERDICT_FOLDER}/`)).map(([, text]) => text).join('');
-  assert.ok(!verdicts.includes('project-check/published-seed'), 'a verdict keyed on a ref is machine-local, never committed');
 
   // Another checkout of that commit, after a framework build and with other remote refs fetched.
   const built = checkout(t, clean);

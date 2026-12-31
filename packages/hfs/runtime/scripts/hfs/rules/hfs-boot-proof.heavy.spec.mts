@@ -318,30 +318,3 @@ test('the admitted boot path refuses a missing governor only when a real app nee
   const context = fixture(t, { [APP_MODULE]: passingModule });
   await assert.rejects(appWiringAsync(context), /HFS_NODE_GOVERNOR_MISSING/u);
 });
-
-test('the worker names what the compiler took in, not only what it loaded, and a proof of one app proves that app', (t) => {
-  const entries = {
-    [APP_MODULE]: `import { Module } from '@nestjs/common';
-import type { Shape } from '../../../src/shape';
-export const shape: Shape | null = null;
-@Module({}) export class AppModule {}`,
-    'src/shape.ts': 'export interface Shape { a: number }\n',
-    'src/unused.ts': 'export const unused = 1;\n',
-    'apps/jobs/src/app.module.ts': passingModule,
-  };
-  const context = fixture(t, entries);
-  const report = appWiring({ ...context, only: ['api'] });
-  assert.equal(report.ok, true, JSON.stringify(report.findings));
-  assert.deepEqual(report.apps, ['api']);
-  const loaded = (report.loaded ?? []).map((file) => path.relative(context.repoRoot, file).split(path.sep).join('/'));
-  assert.ok(loaded.includes('src/shape.ts'), 'a type-only import shapes what the compiler emits');
-  assert.ok(loaded.includes('tsconfig.json'), 'the config it read');
-  assert.ok(!loaded.includes('src/unused.ts'));
-});
-
-test('a large app: what the boot loaded is longer than a child\'s default output, and the proof still answers', t => {
-  const many = `for (let i = 0; i < 12000; i += 1) { const file = __dirname + '/' + 'x'.repeat(80) + i + '.js'; require.cache[file] = { id: file, filename: file, loaded: true, exports: {}, children: [], paths: [] } as never; }`;
-  const report = appWiring(fixture(t, { [APP_MODULE]: `${passingModule}\n${many}` }));
-  assert.deepEqual(report.findings, []);
-  assert.ok((report.loaded ?? []).length > 12000);
-});

@@ -36,7 +36,6 @@ function takers(text: string): string[] {
 }
 
 const ALLOWED: Readonly<Record<string, string>> = {
-  'built-store.mts installedState x1': 'what npm installed of the packages a build loads',
   'declared-packages.mts DeclaredPackages x1': 'two installs of one version are one package to the compiler: it stands in no key of a raise of ours but for a nested install',
   'fingerprint.mts computeFingerprint x2': 'only for a package of ours that carries no digest of its content; every published one does',
   'fingerprint.mts packageDigests x1': 'a package from elsewhere, whose version npm never changes the content of; one of ours stands by its content digest',

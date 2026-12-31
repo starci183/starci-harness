@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { main, USAGE } from '../src/main.mjs';
-import { APP_CHECK_FAMILIES as FAMILIES, type FamilyId } from './types.mjs';
+import { FAMILIES, type FamilyId } from './types.mjs';
 import { DEFAULT_FAMILIES } from './run.mjs';
 
 /** What a plain run selects on a person's computer: every family but the audit, which asks an outside service (cache/outside-gates.mts). */

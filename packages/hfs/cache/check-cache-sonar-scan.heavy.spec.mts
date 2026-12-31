@@ -7,9 +7,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { tempRoot } from '../runtime/engine/temp-root.mjs';
-import { GATE_FAILED, SCAN_FAILED, SCAN_SKIPPED, localBranchOf, localKeyOf, propertiesOf, runSonarScan, scanKey } from './sonar-scan-family.mjs';
+import { GATE_FAILED, SCAN_FAILED, SCAN_SKIPPED, localBranchOf, localKeyOf, propertiesOf, runSonarScan } from './sonar-scan-family.mjs';
 import type { CommandRun } from './steps.mjs';
-import type { ContentIndex } from './types.mjs';
 
 const TOKEN = 'fixture-analysis-token-value';
 const HOST = 'https://quality.example.invalid';
@@ -54,9 +53,7 @@ const app = (t: TestContext, { properties = 'sonar.projectKey=product:key\nsonar
   return root;
 };
 
-const index: ContentIndex = { paths: ['be/a.ts', '.starcistacks/cache/fingerprint.jsonl'], hashOf: (file) => `hash-${file}` };
-
-interface Server { edition?: string; projects?: Set<string>; mainForbidden?: boolean; gateUnreadable?: boolean; createStatus?: number; selectStatus?: number; gate?: 'OK' | 'ERROR'; down?: boolean; version?: string; profiles?: string; log: string[] }
+interface Server { edition?: string; projects?: Set<string>; mainForbidden?: boolean; gateUnreadable?: boolean; createStatus?: number; selectStatus?: number; gate?: 'OK' | 'ERROR'; down?: boolean; log: string[] }
 /** A SonarQube server: status, edition, projects with their gate binding, the compute-engine task and the quality gate verdict. */
 const server = (state: Server) => async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
   const url = new URL(String(input));
@@ -65,8 +62,7 @@ const server = (state: Server) => async (input: string | URL | Request, init?: R
   const reply = (status: number, body: unknown = {}): Response => new Response(status === 204 ? null : JSON.stringify(body), { status });
   if (state.down) throw new Error('connect ECONNREFUSED');
   switch (url.pathname) {
-    case '/api/system/status': return reply(200, { status: 'UP', version: state.version });
-    case '/api/qualityprofiles/search': return reply(200, { profiles: [{ key: 'ts', rulesUpdatedAt: state.profiles }] });
+    case '/api/system/status': return reply(200, { status: 'UP' });
     case '/api/navigation/global': return reply(200, state.edition === undefined ? {} : { edition: state.edition });
     case '/api/components/show': {
       const key = url.searchParams.get('component') ?? '';
@@ -91,13 +87,13 @@ const scanner = (root: string, seen: Scanned[], result: { status: number; stdout
   return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '' };
 };
 
-const scan = (_t: TestContext, root: string, state: Server, run: CommandRun, { fresh = false, sealed = true }: { fresh?: boolean; sealed?: boolean } = {}) => {
+const scan = (_t: TestContext, root: string, state: Server, run: CommandRun, { sealed = true }: { sealed?: boolean } = {}) => {
   const cache = path.join(root, '.tool-cache');
   const lintWrites = { count: 0 };
   return {
     lintWrites,
     result: runSonarScan({
-      repoRoot: root, env: { USERNAME: 'Dev User', STARCI_CACHE_HOME: cache }, platform: 'linux', index, run, fresh,
+      repoRoot: root, env: { USERNAME: 'Dev User', STARCI_CACHE_HOME: cache }, platform: 'linux', run,
       io: { cwd: root, env: {}, stackIo: { fetch: server(state), now: () => 1000, sleep: () => Promise.resolve(), spawn: () => ({ status: 1, stdout: '', stderr: '' }) },
         sops: { decrypt: () => { if (!sealed) throw new Error('no age identity'); return { SONAR_TOKEN: TOKEN }; } } },
       writeLintReport: () => { lintWrites.count += 1; },
@@ -177,16 +173,6 @@ test('a derived project the token can analyse is scanned as it is: the main proj
   assert.ok(state.log.every((call) => !/component=product%3Akey(&|$)/u.test(call) && !call.includes('/api/projects/create') && !call.includes('/api/qualitygates/select') && !/project=product%3Akey$/u.test(call)), `the main project is not touched: ${state.log.join(', ')}`);
 });
 
-test('a derived project whose gate conditions the token reads keeps its verdict by the gate state', async (t) => {
-  const root = app(t);
-  const seen: Scanned[] = [];
-  const state: Server = { edition: 'community', projects: new Set(['product:key-local']), mainForbidden: true, log: [] };
-  await scan(t, root, state, scanner(root, seen)).result;
-  const again = await scan(t, root, state, scanner(root, seen)).result;
-  assert.equal(seen.length, 1, 'the second run reuses the verdict');
-  assert.match(again.lines.join('\n'), /reused/u);
-});
-
 test('a derived project that is missing, with a token that cannot read the main project, is a clear skip', async (t) => {
   const root = app(t);
   const seen: Scanned[] = [];
@@ -240,46 +226,10 @@ test('a red quality gate is an error naming the failed conditions', async (t) =>
   assert.match(done.findings[0]?.message ?? '', /new_coverage LT 80 \(actual 12\)/u);
 });
 
-test('a green scan is kept by the scanned content: the same tree is not scanned again, a changed file, --fresh or a failure is', async (t) => {
+test('the same tree is scanned on every run', async (t) => {
   const root = app(t);
   const seen: Scanned[] = [];
   const state: Server = { edition: 'developer', projects: new Set(['product:key']), log: [] };
-  await scan(t, root, state, scanner(root, seen)).result;
-  const again = await scan(t, root, state, scanner(root, seen)).result;
-  assert.equal(seen.length, 1, 'the second run reuses the verdict');
-  assert.match(again.lines.join('\n'), /reused/u);
-  await scan(t, root, state, scanner(root, seen), { fresh: true }).result;
-  assert.equal(seen.length, 2, '--fresh scans again');
-  const edited = { ...index, hashOf: (file: string) => `changed-${file}` };
-  await runSonarScan({ repoRoot: root, env: { USERNAME: 'Dev User', STARCI_CACHE_HOME: path.join(root, '.tool-cache') }, platform: 'linux', index: edited, run: scanner(root, seen), fresh: false, writeLintReport: () => undefined,
-    io: { cwd: root, env: {}, stackIo: { fetch: server(state), now: () => 1000, sleep: () => Promise.resolve() }, sops: { decrypt: () => ({ SONAR_TOKEN: TOKEN }) } } });
-  assert.equal(seen.length, 3, 'a changed file is scanned');
-});
-
-test('the scan key follows the content it scans and ignores the committed cache folder', () => {
-  const base = { repoRoot: tempRoot(), properties: {}, propertiesText: 'a=b', target: 'k@@h', gateDigest: 'g', scanner: '@sonar/scan@4.3.0', command: ['sonar'], judge: 'j', server: '10.1', profiles: 'p' };
-  const key = scanKey({ ...base, index });
-  assert.equal(key, scanKey({ ...base, index: { ...index, hashOf: (file) => (file.startsWith('.starcistacks/cache/') ? 'moved' : `hash-${file}`) } }));
-  assert.notEqual(key, scanKey({ ...base, index, gateDigest: 'other' }));
-  assert.notEqual(key, scanKey({ ...base, index, target: 'k-local@@h' }));
-  assert.notEqual(key, scanKey({ ...base, index, propertiesText: 'a=c' }));
-});
-
-test('a kept green verdict stands on the scanner command, the judge, the server and its quality profiles, never on the token', async (t) => {
-  const root = app(t);
-  const state: Server = { log: [], edition: 'developer', version: '10.1', profiles: '2026-01-01' };
-  const seen: Scanned[] = [];
-  const runs = async (): Promise<number> => { seen.length = 0; await scan(t, root, state, scanner(root, seen)).result; return seen.length; };
-  assert.equal(await runs(), 1);
-  assert.equal(await runs(), 0, 'nothing moved');
-  state.version = '10.2';
-  assert.equal(await runs(), 1, 'the server was upgraded');
-  state.profiles = '2026-02-02';
-  assert.equal(await runs(), 1, 'a quality profile changed');
-});
-
-test('the key of a scan holds the scanner command and the code that judges', () => {
-  const base = { index, repoRoot: '.', properties: {}, propertiesText: '', target: 't', gateDigest: 'g', scanner: 's', command: ['sonar'], judge: 'j', server: '10.1', profiles: 'p' };
-  assert.notEqual(scanKey(base), scanKey({ ...base, command: ['sonar', '-Dsonar.exclusions=be/**'] }));
-  assert.notEqual(scanKey(base), scanKey({ ...base, judge: 'k' }));
+  for (const _ of [1, 2]) assert.deepEqual((await scan(t, root, state, scanner(root, seen)).result).findings, []);
+  assert.equal(seen.length, 2);
 });
