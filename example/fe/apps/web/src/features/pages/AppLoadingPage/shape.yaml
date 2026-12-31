@@ -1,0 +1,17 @@
+title: Loading page
+area: frame
+at: /
+purpose: A reader waits here while a route resolves.
+parts:
+  spinner:
+    title: The announced wait
+    place: open
+    component: Spinner
+    why: The route is not known yet, so only the wait can be said
+shapes:
+  waiting:
+    title: Waiting
+    has: [spinner]
+    loading: false
+considered: []
+review: null

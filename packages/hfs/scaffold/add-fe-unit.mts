@@ -1,4 +1,4 @@
-// starci app add <block|frame|composite|branch|leaf> <name> - one front-end unit, already in the shape-slot pattern.
+// starci app add <block|frame|composite|branch|leaf> <name> - one front-end unit, already in the shape-slot pattern; a block comes with its `shape.yaml`.
 //
 // The bodies are templates/fe/units/<tier>/; this module only fills them and places them (contexts/code/fe.md).
 //
@@ -275,6 +275,20 @@ function blockVars({ Name, nameCamel, nameKebab, Read, shapes, title, ui }: Bloc
   };
 }
 
+/**
+ * The record of a new block (contexts/app/brand.md): the card and the value it reads, and for a block with shapes one part of its own for each, since two shapes made of the
+ * same parts are one. It is shown at `/` until a page mounts the block.
+ */
+function blockRecord({ nameKebab, title, shapes }: { nameKebab: string, title: string, shapes: readonly string[] }): string {
+  const ids = shapes.map((shape) => words(shape).join('-'));
+  const rows = ids.length === 0 ? [{ id: 'ready', title: 'Read', has: 'card, value' }] : ids.map((id) => ({ id, title: humanOf(id), has: `card, value, ${id}-mark` }));
+  return fill('block/shape.yaml.tpl', {
+    title, area: nameKebab,
+    shapeParts: ids.map((id) => `  ${id}-mark:\n    title: "What only ${humanOf(id)} draws"\n    component: Text\n`).join(''),
+    shapeRows: rows.map((row, index) => `  ${row.id}:\n    title: "${row.title}"\n    has: [${row.has}]\n${index === 0 ? '    loading: true\n' : ''}`).join(''),
+  });
+}
+
 /** Writes one block: its two halves (the pure one with its shapes, when it has them), its stories and its copy. */
 function addBlock({ created, place, names, options }: { created: string[], place: Place, names: BlockNames, options: FeUnitOptions }): void {
   const shapes = shapesOf(options.shapes);
@@ -289,6 +303,7 @@ function addBlock({ created, place, names, options }: { created: string[], place
   ensureSlotOwners(created, place);
   writeNew(created, place.repoRoot, `${folder}/index.tsx`, fill('block/index.tsx.tpl', vars));
   writeNew(created, place.repoRoot, `${folder}/component.tsx`, fill('block/component.tsx.tpl', vars));
+  writeNew(created, place.repoRoot, `${folder}/shape.yaml`, blockRecord({ nameKebab: names.nameKebab, title: humanOf(names.Name), shapes }));
   writeNew(created, place.repoRoot, stories, fill('block/stories.tsx.tpl', vars));
   addCatalogKeys(created, place, { nameCamel: names.nameCamel, title: humanOf(names.Name), shapes });
 }

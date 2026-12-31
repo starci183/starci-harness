@@ -12,7 +12,7 @@
 // current path, so the server owner passes no state and no handler. The
 // owner also exports the route's loading view, the same page drawn with `isLoading`, and
 // `<Name>ErrorPage` keeps the page and puts one negative Alert where the first region would be. The bodies are
-// templates/fe/units/page/; the stories pair the page with its loading view for the DNA gate.
+// templates/fe/units/page/, each page folder with its `shape.yaml`; the stories pair the page with its loading view for the DNA gate.
 import fs from 'node:fs';
 import path from 'node:path';
 import { ScaffoldError, camelOf, pascalOf } from './service.mjs';
@@ -144,6 +144,15 @@ export function addFePage({ repoRoot, route, options = {} }: { repoRoot: string,
   writeNew(created, repoRoot, `${appBase}/src/features/pages/${Name}/component.tsx`, fill('page/component.tsx.tpl', pageVars));
   writeNew(created, repoRoot, `${appBase}/src/features/pages/${vars.ErrorName}/index.tsx`, fill('page/error-index.tsx.tpl', vars));
   writeNew(created, repoRoot, `${appBase}/src/features/pages/${vars.ErrorName}/component.tsx`, fill('page/error-component.tsx.tpl', vars));
+  // Every page has its record from its first commit, the error page too (contexts/app/brand.md).
+  const record = {
+    ...vars, area: segments[0]!,
+    contentTitle: empty ? 'The sentence of an empty page' : blocks.map((block) => humanOf(block)).join(', '),
+    contentComponent: empty ? 'EmptyNotice' : 'SurfaceCard',
+    contentWhy: empty ? 'Nothing is drawn here yet, and the reader is told so' : 'This is what the reader came for',
+  };
+  writeNew(created, repoRoot, `${appBase}/src/features/pages/${Name}/shape.yaml`, fill('page/shape.yaml.tpl', record));
+  writeNew(created, repoRoot, `${appBase}/src/features/pages/${vars.ErrorName}/shape.yaml`, fill('page/error-shape.yaml.tpl', record));
   writeNew(created, repoRoot, `${appBase}/stories/pages/${Name}.stories.tsx`, fill('page/stories.tsx.tpl', pageVars));
   addCatalogNamespaces(created, { repoRoot, appBase }, (locale) => {
     const copy = PAGE_COPY[locale] ?? PAGE_COPY.en;

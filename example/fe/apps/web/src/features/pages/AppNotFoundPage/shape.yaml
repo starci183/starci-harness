@@ -1,0 +1,18 @@
+title: Missing page
+area: frame
+at: /missing
+purpose: A reader asked for an address the product does not have and goes back to the front door.
+parts:
+  notice:
+    title: The picture, the words and the way home
+    place: open
+    actions: [Back to home]
+    component: EmptyNotice
+    why: The reader needs to know the address is wrong and needs one way back
+shapes:
+  page:
+    title: The missing page
+    has: [notice]
+    loading: false
+considered: []
+review: null
