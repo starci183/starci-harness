@@ -22,6 +22,7 @@ test('a named type is a contract, inside wrappers, as an alias of a union, and t
     'export const first = (role?: Role, ids?: readonly string[]): Promise<ReadonlyArray<View>> => [];',
     'export const flag = (on: true | false, name: \'a\' | string, when: Date): Map<string, View> => new Map();',
     'export const made = factory();',
+    'export const held = (role: Role | null, id?: string | undefined): Promise<View | null> => null;',
     'const hidden = (input: { a: 1 }): void => {};',
   ]))), []);
 });
@@ -29,7 +30,7 @@ test('a named type is a contract, inside wrappers, as an alias of a union, and t
 test('a shape written in place of a name is refused, as input and as output', (t) => {
   const findings = judged(t, PUBLIC_CONTRACT_RULES, app([
     "export const byUnion = (role: 'owner' | 'guest'): boolean => true;",
-    'export const byMixed = (role: Role | null): boolean => true;',
+    'export const byMixed = (role: Role | View): boolean => true;',
     'export const byObject = (input: { readonly role: Role }): boolean => true;',
     'export const toRecord = (role: Role): Record<string, Role> => ({ role });',
     'export const toLater = async (role: Role): Promise<[Role]> => [role];',

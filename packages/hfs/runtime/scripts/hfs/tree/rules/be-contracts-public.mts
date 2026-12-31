@@ -23,8 +23,8 @@ const isInlineUnion = (judging: Judging, rel: string, parts: readonly Written[],
   const flat = (list: readonly Written[]): readonly Written[] => list.flatMap(part => (part.is === 'union' ? flat(part.parts) : [part]));
   const all = flat(parts);
   if (all.some(part => isBasic(part, 'any') || isBasic(part, 'unknown'))) return false;
-  // `string` takes in every literal of its kind, and `never` adds nothing.
-  const left = all.filter(part => !isBasic(part, 'never') && !(part.is === 'literal' && all.some(other => isBasic(other, typeof part.value))));
+  // `string` takes in every literal of its kind, `never` adds nothing, and `null` or `undefined` beside a type says it may be absent, which is no shape.
+  const left = all.filter(part => !['never', 'null', 'undefined'].some(name => isBasic(part, name)) && !(part.is === 'literal' && part.value === null) && !(part.is === 'literal' && all.some(other => isBasic(other, typeof part.value))));
   const [first] = left;
   if (left.length < 2) return first !== undefined && isInline(judging, rel, first, seen);
   return !left.every(part => part.is === 'literal' && typeof part.value === 'boolean');
