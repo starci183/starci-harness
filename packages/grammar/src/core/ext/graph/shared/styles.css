@@ -48,6 +48,11 @@
         --xy-background-color-default: transparent;
     }
 
+    /* The strip of the zoom buttons (`CONTROLS_ROOM`) holds nothing else: a drawing longer than the canvas ends above it and is panned there. */
+    .starci-graph-canvas[data-controls] .react-flow__renderer {
+        clip-path: inset(0 0 4rem 0);
+    }
+
     .starci-graph-empty {
         margin: 0;
         padding: 2rem 0.75rem;

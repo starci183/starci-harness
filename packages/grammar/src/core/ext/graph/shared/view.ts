@@ -56,11 +56,12 @@ const across = (line: Axis, focus: { readonly start: number; readonly size: numb
 }
 
 /** How a graph opens: the least zoom it fits to (`LEAST_FIT` by default), and whether it fits its width only (a tall flow then scrolls down from its focus);
- * `leastWide` lets a graph too wide for `least` open under it, whole in width, down to that zoom. */
+ * `leastWide` lets a graph too wide for `least` open under it, whole in width, down to that zoom, and `leastWhole` one that is then whole both ways. */
 export interface OpenFit {
     readonly least?: number
     readonly widthOnly?: boolean
     readonly leastWide?: number
+    readonly leastWhole?: number
 }
 
 /**
@@ -72,8 +73,10 @@ export const openView = (frame: { readonly width: number; readonly height: numbe
     const wide = (frame.width - insets.left - insets.right) / Math.max(1, bounds.width)
     const tall = (frame.height - insets.top - insets.bottom) / Math.max(1, bounds.height)
     const least = fit.least ?? LEAST_FIT
-    const floor = wide < least && wide >= (fit.leastWide ?? least) ? wide : least
-    const zoom = Math.max(floor, Math.min(1, fit.widthOnly === true ? wide : Math.min(wide, tall)))
+    const whole = Math.min(wide, tall)
+    const isNear = whole < least && whole >= (fit.leastWhole ?? least)
+    const floor = isNear ? whole : wide < least && wide >= (fit.leastWide ?? least) ? wide : least
+    const zoom = Math.max(floor, Math.min(1, fit.widthOnly === true ? wide : whole))
     const scaled = (value: number): number => value * zoom
     return {
         x: across(
