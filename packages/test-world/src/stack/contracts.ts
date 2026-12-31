@@ -17,12 +17,6 @@ export interface Namespace {
     readonly root: string
 }
 
-/** How the machine-wide state of the stack is stored: one directory under the home of the user (`~/.starci/test-stack/`). */
-export interface StackHome {
-    /** The directory. */
-    readonly dir: string
-}
-
 /** One infrastructure image to keep warm. */
 export interface StackImageRequest {
     readonly service: InfraName

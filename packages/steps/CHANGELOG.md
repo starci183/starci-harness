@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Removed: names of the entry that no app and no package imports: the defaults and system classes behind its helpers. Everything the README names stays.
+
 ## 0.1.1 - 2026-12-26
 
 - New: ordered steps of one run on one machine, kept in a file. A step says how it is proven done (`machine`, `journal`, `none`), what a cut in it means (`repeatable`, `confirm`, `person`) and by which ladder it is tried again; a run that was killed goes on where it stood.

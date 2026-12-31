@@ -10,39 +10,14 @@ if (version.failed) throw new Error("The command failed")
 const ready = runSync(process.execPath, ["--version"]).exitCode === 0
 ```
 
-## NestJS
-
-Import `ExecaModule` once in the module that owns the process adapter. The optional `@starci/execa/nest` entry uses the application's NestJS 11 installation. Standalone callers use the package root.
-
-```ts
-import { Injectable, Module } from "@nestjs/common"
-import { ExecaModule, InjectExeca, type Execa } from "@starci/execa/nest"
-
-@Injectable()
-class ProcessAdapter {
-    constructor(@InjectExeca() private readonly execa: Execa) {}
-
-    async version(): Promise<string> {
-        const result = await this.execa.run(process.execPath, ["--version"], { timeout: 5_000 })
-        if (result.failed) throw new Error("Node version unavailable")
-        return result.stdout
-    }
-}
-
-@Module({ imports: [ExecaModule], providers: [ProcessAdapter], exports: [ProcessAdapter] })
-export class ProcessModule {}
-```
-
-Import `EXECA` from the same Nest entry to replace the provider in tests with `.overrideProvider(EXECA).useValue(fake)`. For a long-running job keep streaming, cancellation, its stop schedule and the interpretation of exit codes in the process adapter.
-
 ## Executable lookup
 
-When a job distinguishes a missing program from exit code 1, call `resolveExecutable` before `run` or `runSync`. The Nest client provides the same method. Direct calls still use execa's own lookup. The helper searches the supplied PATH, or the parent PATH if no environment was supplied. Windows matches environment keys without case and uses PATHEXT. POSIX requires an executable file. Use an explicit path for the current directory. An unavailable program returns `undefined`. A file can still change between lookup and launch, so check the final result.
+When a job distinguishes a missing program from exit code 1, call `resolveExecutable` before `run` or `runSync`. Direct calls still use execa's own lookup. The helper searches the supplied PATH, or the parent PATH if no environment was supplied. Windows matches environment keys without case and uses PATHEXT. POSIX requires an executable file. Use an explicit path for the current directory. An unavailable program returns `undefined`. A file can still change between lookup and launch, so check the final result.
 
 ```ts
-const file = this.execa.resolveExecutable(job.command, { cwd: job.cwd, env: job.env })
+const file = resolveExecutable(job.command, { cwd: job.cwd, env: job.env })
 if (!file) return { code: null, stopped: false, forced: false, unavailable: true }
-const result = await this.execa.run(file, job.args, { cwd: job.cwd, env: { ...job.env } })
+const result = await run(file, job.args, { cwd: job.cwd, env: { ...job.env } })
 ```
 
 ## Native child handles

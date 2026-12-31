@@ -10,11 +10,9 @@ export const createObjectStorage = (options: ObjectStorageOptions): ObjectStorag
 export { ObjectStorageModule } from "./object-storage.module.ts"
 export type { ObjectStorageModuleExtras, ObjectStorageRegisterAsyncOptions, ObjectStorageRegisterOptions } from "./object-storage.module.ts"
 export { OBJECT_STORAGE } from "./tokens.ts"
-export { OBJECT_STORAGE_ERROR_CODES, OBJECT_STORAGE_ERROR_KINDS, ObjectStorageError } from "./errors.ts"
+export { OBJECT_STORAGE_ERROR_CODES, ObjectStorageError } from "./errors.ts"
 export type { ObjectStorageErrorCode, ObjectStorageErrorKind } from "./errors.ts"
-export { DEFAULT_EXPIRES_IN_SECONDS, DEFAULT_TIMEOUT_MS, MAX_EXPIRES_IN_SECONDS } from "./options.ts"
 export type { ObjectStorageOptions, SecretInput, StorageClock, UploadLimits } from "./options.ts"
-export { admitsContentType, isValidBucketName, isValidObjectKey } from "./policy.ts"
 export type {
     ListedKey,
     ListedKeysPage,
@@ -26,5 +24,4 @@ export type {
     PresignedRequest,
     StoredObject,
 } from "./port.ts"
-export { ObjectStorageService } from "./service.ts"
 export type { S3Transport, SignRequest } from "./transport.ts"

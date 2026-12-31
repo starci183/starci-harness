@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## Unreleased
+
+- Removed: names of the entry that no app and no package imports: `assertJobsSchema`, `JOBS_SCHEMA_VERSION`, `DEFAULT_RETENTION`, `QUEUE_WORKER_REGISTRY`, `PARKED_JOBS_SWEEP_JOB`. Everything the README names stays.
+
 ## 0.1.8 - 2026-12-31
 
 - Changed: requires @starci/nest-kit 0.2.12. The code is as it was.

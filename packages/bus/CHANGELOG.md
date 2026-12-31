@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## Unreleased
+
+- Removed: names of the entry that no app and no package imports: the validators, defaults and `runManagedDelivery`. Everything the README names stays.
+
 ## 0.3.0 - 2026-12-31
 
 - Changed: the relay refuses an outbox row that names no consumer (`BUS_NO_CONSUMER`): the row stays pending, `onFailing` is told once and `onError` at every pass, and the rows beside it are sent.

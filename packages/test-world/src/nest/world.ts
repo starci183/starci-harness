@@ -807,6 +807,3 @@ export class World {
         return NestFactory.createApplicationContext(TestModulesRoot.register([...base.base(wiring), ...spec.modules.map((factory) => factory(wiring))]), { logger, abortOnError: false })
     }
 }
-
-/** The infra of a run context, for tests of the library. */
-export type RunInfraOf = RunInfra

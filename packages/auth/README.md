@@ -1,6 +1,6 @@
 # @starci/auth
 
-The sign-in of a StarCi app: one package, eight entries. An app issues its own identity (`./server`); `./oidc` verifies the tokens
+The sign-in of a StarCi app: one package, six entries. An app issues its own identity (`./server`); `./oidc` verifies the tokens
 of an external identity provider. Every provider and issuer lives here, so a new one is one file.
 
 | entry | holds |
@@ -8,8 +8,6 @@ of an external identity provider. Every provider and issuer lives here, so a new
 | `@starci/auth/server` | the NestJS module (`AuthModule.register` / `registerAsync`), the token signer and verifier (EdDSA, multi-key JWKS), rotating sessions, the sign-in budget, the refresh cookie, the passport flows, the sign-in providers (`google`, `github`, `defineProvider`) and the doors that run them, and the API-key strategy (`ApiKeyVerifier`, `issueApiKey`, `registerApiKey`) |
 | `@starci/auth/oidc` | `OidcModule.register` / `registerAsync` (also `createOidc` without Nest): issuer discovery, the provider's JWKS with caching and rotation, the token verifier, `OidcPrincipalVerifier`, role mapping, `OidcClient` (authorization code flow with PKCE, state and nonce), `OidcTokenClient`, `OidcAdminClient`, `OidcBroker`, and the issuer presets (`keycloakIssuer`, `googleIssuer`, `githubActionsIssuer`, `createIssuerVerifier`) |
 | `@starci/auth/client` | `createAuthClient`: access token in memory, one shared refresh, signed out only on 401 or 403, a time limit on the refresh and the session read |
-| `@starci/auth/client/oidc` | `createOidcClient`: the browser half of a public OIDC client (PKCE redirect, callback, one shared refresh, the token in memory) |
-| `@starci/auth/client/react` | `AuthProvider`, `useAuthSession`, `useAuthClient`, `useWhenSignedIn`, `useCooldown` (context and hooks over the client; no visual) |
 | `@starci/auth/contracts` | door paths, wire codes, claim names and answer shapes both sides read, and the OIDC contract (algorithms, codes, claims, principal) |
 | `@starci/auth/testing` | test keys, a fake clock, in-memory stores, `testAuthOptions`, and `FakeOidcIssuer` (discovery, JWKS, token, revocation and admin endpoints, in memory or on a socket) |
 | `@starci/auth/migrations/*` | the session tables (`identity-sessions.sql`, `identity-refresh-raced-successors.sql`) |
@@ -205,15 +203,12 @@ inside `integrations/keycloak`; there is no separate integration for it.
 ```ts
 // modules/auth/client.ts: the one instance
 export const auth = createAuthClient({ apiOrigin: () => apiOrigin() })
-export const auth = createOidcClient({ issuer: () => issuer(), clientId: "web", redirectUri: () => `${origin()}/auth/callback`, postLogoutRedirectUri: () => origin() }) // against an external OIDC provider instead
 ```
-
-The OIDC client's `signIn()` redirects to the provider; the callback page calls `completeSignIn(window.location.href)`; `restore()` signs in again without a page after a reload; `accessToken()`, `renew()`, `headers()`, `subscribe`, `getSnapshot`, `watch` and `signOut()` have the shape of the session surface.
 
 ## Tests
 
 `npm test` typechecks (the OIDC tree also under `--isolatedDeclarations`, `tsconfig.isolated.json`), lints and runs the `node:test` specs
-under 90% line coverage, including the assignability of the OIDC verifier and client to the interfaces (`src/oidc/compat.spec.ts`).
+under 90% line coverage, including the assignability of the OIDC verifier to the interface (`src/oidc/compat.spec.ts`).
 
 ```ts
 const issuer = await FakeOidcIssuer.create({ audience: "api" })

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Removed: the entry `@starci/execa/nest`. No app imports it; the process adapter of the app calls `run` of the root.
+  App follow-up: find `git grep -n "execa/nest"`.
+
 ## 0.1.0 - 2026-12-29
 
 - Fixed: startProcess reports a start the system refuses, such as an argument that is too long, with error and close. App follow-up: none.

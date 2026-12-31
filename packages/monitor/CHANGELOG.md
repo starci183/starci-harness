@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## Unreleased
+
+- Removed: names of the entry that no app and no package imports: `MONITOR_ERROR_KINDS`. Everything the README names stays.
+
 ## 0.1.4 - 2026-12-29
 
 - Added: the server entry point exports `scrubText`, the bounded scrubber the error reports already use.

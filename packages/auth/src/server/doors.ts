@@ -12,9 +12,6 @@ export const SEE_OTHER = 303
 /** The log event of a failed sign-in through one provider (`auth.github-sign-in-failed`). */
 export const providerSignInFailedEvent = (provider: string): string => `auth.${provider}-sign-in-failed`
 
-/** The log event of a failed Google sign-in. */
-export const GOOGLE_SIGN_IN_FAILED_EVENT = providerSignInFailedEvent(GOOGLE_PROVIDER_ID)
-
 /** The body a sign-in, refresh or session door answers. */
 export const accessOf = (tokens: RefreshedTokens): AccessGrant => ({
     accessToken: tokens.accessToken,

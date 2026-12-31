@@ -1,4 +1,3 @@
-import { connect } from "node:net"
 import { TestWorldErrorCode, worldError } from "../errors"
 
 /** Sleeps for `ms`; injected so pollers and lock loops are unit-testable without real time. */
@@ -39,19 +38,6 @@ export const waitUntil = async (label: string, check: () => Promise<boolean>, op
         await pause(options.intervalMs)
     }
 }
-
-/** Whether a TCP connection to the port opens within `timeoutMs`. */
-export const tcpOpen = (host: string, port: number, timeoutMs = 2000): Promise<boolean> =>
-    new Promise<boolean>((resolve) => {
-        const socket = connect({ host, port })
-        const finish = (ok: boolean): void => {
-            socket.destroy()
-            resolve(ok)
-        }
-        socket.setTimeout(timeoutMs, () => finish(false))
-        socket.once("connect", () => finish(true))
-        socket.once("error", () => finish(false))
-    })
 
 /** Whether an HTTP GET answers a 2xx status. */
 export const httpOk = async (fetchImpl: FetchLike, url: string): Promise<boolean> => {
