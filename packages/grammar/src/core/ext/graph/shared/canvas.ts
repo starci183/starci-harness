@@ -81,6 +81,8 @@ export interface CanvasInput extends GraphCanvasProps {
     readonly openLeast?: number
     /** On a computer: a graph too wide for `openLeast` opens under it, whole in width, down to this zoom. */
     readonly openLeastWide?: number
+    /** On a computer: a graph that needs a little less than `openLeast` to stand whole opens whole, down to this zoom. */
+    readonly openLeastWhole?: number
     /**
      * Measure, don't guess: once the cards are drawn, where each handle really stands (xyflow's handle bounds) is read back, and when a port the layout was
      * given stands more than a pixel off it, the graph is laid out once more with the measured ports, so every edge leaves exactly from its row's dot.
@@ -398,7 +400,7 @@ const Canvas = (props: CanvasInput): ReactElement => {
 
     const merged = { ...ready.positions, ...known(moved, sizes), ...live }
     const openLeast = props.openLeast ?? props.leastZoom
-    const openFit: OpenFit = { ...(openLeast === undefined ? {} : { least: openLeast }), ...(props.openLeastWide === undefined ? {} : { leastWide: props.openLeastWide }), ...(props.fitWidth === true ? { widthOnly: true } : {}) }
+    const openFit: OpenFit = { ...(openLeast === undefined ? {} : { least: openLeast }), ...(props.openLeastWide === undefined ? {} : { leastWide: props.openLeastWide }), ...(props.openLeastWhole === undefined ? {} : { leastWhole: props.openLeastWhole }), ...(props.fitWidth === true ? { widthOnly: true } : {}) }
     // While every node stands where ELK put it the edges run on the routes ELK gave them; once a person moves one, they are drawn between the handles.
     const arranged = Object.keys(known(moved, sizes)).length === 0 && Object.keys(live).length === 0
     const nodes = makeNodes({ positions: merged, boxes: ready.boxes, ports: ready.ports, ...(arranged && ready.bars !== undefined ? { bars: ready.bars } : {}) }, selected).map((node) => ({ ...node, draggable: editable }))
@@ -416,7 +418,7 @@ const Canvas = (props: CanvasInput): ReactElement => {
         { ...frame, ...frameHeight, "data-editable": editable ? "true" : undefined, onKeyDown },
         h(
             "div",
-            { className: "starci-graph-canvas", ...canvasHeight },
+            { className: "starci-graph-canvas", "data-controls": controls === null ? undefined : "true", ...canvasHeight },
             h(
                 ReactFlow,
                 {
