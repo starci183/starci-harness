@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 3.28.42 - 2026-12-31
+
+- Changed: `no-version-in-name` is an error (it was a warning) and judges files, folders, media keys and declared keys too. A vendor's own paths, models and SDK names pass, and so does the version of a vendor the app marks in `statics/vendors/`.
+  App follow-up: find `starci app check --gate lint`; rename each. A key or route already in use needs its own migration. No command mends it.
+
 ## 3.28.41 - 2026-12-31
 
 - Fixed: what a rule keeps of another file is read again when that file changes, so a resident lint worker answers for the tree as it is.

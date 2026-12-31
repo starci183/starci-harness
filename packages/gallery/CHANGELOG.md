@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.1.92 - 2026-12-31
+
+- Changed: uses @starci/grammar 0.64.143; a frame that fails to load shows what the build said; texts name the pages of 2.0.0.
+  App follow-up: find `git grep -n "@starci/gallery" -- "*package.json"`; raise it with the Grammar, by hand.
+
 ## 0.1.91 - 2026-12-31
 
 - Changed: the README says that a gallery is written when somebody asks for one. The code is as it was.

@@ -5,8 +5,8 @@ Earlier release notes are in Git at `85624cbbe`.
 ## 0.64.28 - 2026-12-31
 
 - Added: `fragment-reason-form` also accepts `own: <the thing only this page has>`, once a page.
-- Removed: `layout-two-axis`; how cards are arranged is free.
-  App follow-up: drop any mention of the removed rule from the app's own lint setup.
+- Removed: `layout-two-axis`, `no-primary-tabs-misuse`, `pane-children`, `no-pane-section-padding`, `no-label-in-grid`, `surface-card-kind`; how a screen is arranged is free.
+  App follow-up: find `git grep -nE "starci-grammar/(layout-two-axis|no-primary-tabs-misuse|pane-children|no-pane-section-padding|no-label-in-grid|surface-card-kind)"` and delete the mentions. No command mends it.
 
 ## 0.64.27 - 2026-12-31
 

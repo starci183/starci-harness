@@ -2,6 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 9.22.36 - 2026-12-31
+
+- Added: `no-version-in-name`, at error.
+- Removed: `no-hand-built-panes`, `no-fill-command-in-header`, `no-heading-above-card`, `no-table-in-card`.
+  App follow-up: find `git grep -nE "starci-fe/(no-hand-built-panes|no-fill-command-in-header|no-heading-above-card|no-table-in-card)"` and delete the mentions; then `starci app check --gate lint` and rename what carries a version. No command mends it.
+
 ## 9.22.35 - 2026-12-31
 
 - Fixed: what a rule keeps of another file is read again when that file changes, so a resident lint worker answers for the tree as it is.

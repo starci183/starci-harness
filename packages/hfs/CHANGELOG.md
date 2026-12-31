@@ -2,6 +2,14 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.135 - 2026-12-31
+
+- Changed: the slot manifest, rule catalog and params are published from the package's own catalog; pins, comments and messages name the pages of 2.0.0.
+- Changed: what the shape does not declare is refused by the general path and layout rules; the special refusals for the Work folder, the one-level `.starcistacks` layout, the primary database and the commit hook are gone, with their codes. Twenty rules about how a front end is laid out are gone; `fe-pane-grid` holds what three pane rules held; `capability-wiring` replaces the rule `starciwork-forbidden`.
+- Removed: `database.adopt.legacyHistory` and the move of the shared ledger `supabase_migrations.schema_migrations` in `app db adopt`; a database with tables records its history in its own ledger or is refused.
+- Changed: the templates mirror statics and media with `Cache-Control: no-cache`; their comments changed, so managed files differ.
+  App follow-up: the list under 2.0.0 of the harness's CHANGELOG.md, steps 1, 4, 5, 6, 9 and 10. Start with step 1 (the shared ledger), before raising.
+
 ## 6.18.134 - 2026-12-31
 
 - Changed: the gallery and its shape records are optional. A front end without a gallery, and a block, page, layout, overlay or route without a record, is no finding; a record that exists is judged as before. The `uiaudit` gate of the app check and its reminders are gone, and a new app gets no gallery site (contexts/media/gallery/adopt.yaml says how to ask for one).
