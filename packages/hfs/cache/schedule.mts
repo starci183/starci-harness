@@ -37,14 +37,14 @@ export const CHECK_GRAPH: readonly StepSpec[] = [
   { id: 'test', after: ['prepare'], priority: 90, cache: 'one file a spec on this computer (spec-store.mts)' },
   { id: 'types', after: ['prepare'], priority: 60, cache: 'none (every program, every run)' },
   { id: 'oxlint', after: ['prepare'], priority: 60, cache: 'none (every file, every run)' },
-  { id: 'lint', after: ['prepare'], priority: 80, cache: '.starcistacks/cache/lint' },
+  { id: 'lint', after: ['prepare'], priority: 80, cache: 'none (every file, every run)' },
   { id: 'hfs', after: ['prepare'], priority: 70, cache: 'none (every file, every run)' },
   { id: 'format', after: [], priority: 40, cache: 'none (never cached)' },
   { id: 'checks', after: ['prepare', ...READERS], priority: 33, cache: 'none (never cached)' },
   { id: 'audit', after: [], priority: 30, cache: 'none (never cached)' },
   { id: 'coverage', after: ['test'], priority: 25, cache: 'none (reads the merged lcov)' },
   { id: 'sonar', after: ['test'], priority: 20, cache: '.starcistacks/cache/sonar-baseline, codecov-baseline' },
-  { id: 'ratchet', after: ['prepare', 'lint'], priority: 15, cache: 'none (reads the lint records)' },
+  { id: 'ratchet', after: ['prepare', 'lint'], priority: 15, cache: 'none (both versions of the touched files)' },
   { id: 'sonar-scan', after: ['prepare', 'test', 'types', 'oxlint', 'lint', 'hfs', 'format', 'checks', 'audit', 'coverage', 'sonar'], priority: 10, cache: 'none (never cached)' },
 ];
 

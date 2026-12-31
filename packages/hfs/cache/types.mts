@@ -11,7 +11,7 @@ export const CACHE_DIR = '.starcistacks/cache';
 /** The families of `starci app check`, its explicit external audit among them. The builds of an app and its boot proof are CI's. */
 export const FAMILIES = ['hfs', 'format', 'secrets', 'types', 'oxlint', 'lint', 'test', 'sonar', 'audit'] as const;
 /** The families that keep no record in the committed cache: every run judges what it selects. What the unit specs keep lies outside git (spec-store.mts). */
-export const RECORDLESS: ReadonlySet<(typeof FAMILIES)[number]> = new Set(['hfs', 'format', 'secrets', 'types', 'oxlint', 'test']);
+export const RECORDLESS: ReadonlySet<(typeof FAMILIES)[number]> = new Set(['hfs', 'format', 'secrets', 'types', 'oxlint', 'lint', 'test']);
 export type FamilyId = (typeof FAMILIES)[number];
 
 /** Whether a family judged everything (`full`) or only what differs from the trusted cache (`diff`). */

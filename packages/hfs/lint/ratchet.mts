@@ -1,20 +1,14 @@
 // ratchet.mts - the lint ratchet (`lint-ratchet-raised` LINT_RATCHET_RAISED) of a branch whose profile runs lint as `report`: a commit there never adds lint findings to the
 // files it touches. Each touched source file has no more ESLint error findings than at the base, and a new file has none; the findings it already
-// carried stay report-only. Both versions of each touched file are linted in ONE ESLint child per scope, as texts in place of the file (lintText with the
-// file's path: lint/eslint-list.cts), through the side's installed config, so the typed rules judge the base text against the same program. Only the
-// touched files are linted, so the ratchet costs one typed program per side the change touches. A ratchet violation is an error finding, so it turns the gate red (gate-verdict.mts).
+// carried stay report-only. Both versions of each touched file are linted as texts in place of the file (lintText with the file's path: lint/eslint-list.cts),
+// through the side's installed config. A ratchet violation is an error finding, so it turns the gate red (gate-verdict.mts).
 //   staged   `starci app check --ratchet`, asked by hand: the staged files (index content) against HEAD, the parent of the commit to be; in a merge only those that also differ from MERGE_HEAD
 //   range    the pre-push hook and CI (the lint family of `starci app check` under the profile): the files the commits since the base touched (HEAD content)
 //            against the base, the merge-base of HEAD with STARCI_BASE_REF (CI's pushed range), else with origin/<branch>, else HEAD^
-import path from 'node:path';
 import { runGit } from '../runtime/scripts/api/git/lib.mjs';
-import type { DiskSession } from '../cache/session.mjs';
-import { installDifference, installElsewhere } from '../cache/install-record.mjs';
-import { loadSlotManifest, readRepoDeclaration, SIDES } from '../runtime/scripts/hfs/slots.mjs';
-import { PACKAGES, cachedLinters, canonScope, installedLintConfig, packagesConfig, runLinter, type LintText, type LinterRunner } from './run.mjs';
-import { hashText } from '../cache/hash.mjs';
-import { parseRecords } from '../cache/jsonl.mjs';
-import type { CacheRecord } from '../cache/types.mjs';
+import { allChildren } from '../runtime/scripts/api/node/run-node.mjs';
+import { SIDES } from '../runtime/scripts/hfs/slots.mjs';
+import { PACKAGES, PART_FILES, lintScopeOf, runLinter, type LintScope, type LintText, type LinterRunner } from './run.mjs';
 
 export const LINT_RATCHET_RAISED = 'LINT_RATCHET_RAISED';
 
@@ -23,7 +17,7 @@ export interface TouchedFile { file: string; base: string | null; current: strin
 /** A ratchet finding: one touched file whose error count rose. */
 export type RatchetFinding = { code: typeof LINT_RATCHET_RAISED; level: 'error'; path: string; message: string; rules: string[] };
 /** The ratchet's answer: its findings, the files it compared and every tool error (a scope it could not lint: the check then exits 2). */
-export interface RatchetResult { findings: RatchetFinding[]; compared: number; errors: string[]; fromCache: number; linted: number }
+export interface RatchetResult { findings: RatchetFinding[]; compared: number; errors: string[] }
 
 // reason: ESLint's json results come from the child and carry the message fields this module reads
 type EslintResultJson = { messages?: { ruleId?: string | null; severity?: number; fatal?: boolean }[] };
@@ -93,46 +87,6 @@ export function stagedTouched(repoRoot: string): TouchedFile[] {
   });
 }
 
-/** Per side, the ESLint findings by rule that a set of lint records holds for a file at the content hash it had: `counts(side, file, hash)`, undefined when none. */
-export interface RecordedCounts { counts(side: string, file: string, hash: string): Map<string, number> | undefined }
-
-const LINT_CACHE = '.starcistacks/cache/lint';
-const countsOf = (records: readonly CacheRecord[]): Map<string, Map<string, number>> => {
-  const out = new Map<string, Map<string, number>>();
-  for (const record of records) {
-    if (record.step !== 'eslint') continue;
-    const counts = new Map<string, number>();
-    for (const finding of record.findings) counts.set(finding.rule, (counts.get(finding.rule) ?? 0) + 1);
-    out.set(`${record.path}\0${record.hash}`, counts);
-  }
-  return out;
-};
-
-/** The lint records the committed cache holds at `rev` (the base commit's own `.starcistacks/cache/lint/<side>/` files), read from git; an empty set when it has none. */
-export function committedLintCounts(repoRoot: string, rev: string | null): RecordedCounts {
-  const bySide = new Map<string, Map<string, Map<string, number>>>();
-  if (rev !== null) {
-    for (const side of SIDES as readonly string[]) {
-      const files = lines(git(repoRoot, ['ls-tree', '-r', '--name-only', rev, '--', `${LINT_CACHE}/${side}`])).filter((file) => file.endsWith('.jsonl'));
-      const records = files.flatMap((file) => parseRecords(textAt(repoRoot, rev, file) ?? '').records);
-      bySide.set(side, countsOf(records));
-    }
-  }
-  return { counts: (side, file, hash) => bySide.get(side)?.get(`${file}\0${hash}`) };
-}
-
-/** The lint records of this run (the lint family's records of each side, read from the session after it linted). */
-export function sessionLintCounts(records: (folder: string) => readonly CacheRecord[]): RecordedCounts {
-  const bySide = new Map((SIDES as readonly string[]).map((side) => [side, countsOf(records(`lint/${side}`))] as const));
-  return { counts: (side, file, hash) => bySide.get(side)?.get(`${file}\0${hash}`) };
-}
-
-/** True when no rule has more findings in `now` than in `before`: then no error rule can have risen, whatever severity each rule has. */
-const noRuleRose = (before: Map<string, number>, now: Map<string, number>): boolean => [...now].every(([rule, count]) => count <= (before.get(rule) ?? 0));
-
-/** The most texts one ratchet child lints: the touched files of a large range are linted in bounded chunks, never all in one heap. */
-export const RATCHET_TEXTS_PER_CHILD = 600;
-
 /** The error findings of one result, by rule. */
 function errorsByRule(result: EslintResultJson | undefined): Map<string, number> {
   const counts = new Map<string, number>();
@@ -152,93 +106,57 @@ function scopeOf(file: string): { scope: string; relative: string } | null {
   return file.startsWith(`${PACKAGES}/`) ? { scope: PACKAGES, relative: file } : null;
 }
 
-/** Only a completely unchanged, installed side can certify a clean staged text.
- * The other parent need not be clean: zero errors cannot increase its count. */
-async function cleanIndex(session: DiskSession, scope: string, branch: string): Promise<Map<string, string>> {
-  const repoRoot = session.root;
-  const eligible = (): boolean => session.writes && scope !== PACKAGES && session.index.hashOf('package-lock.json') !== undefined
-    && git(repoRoot, ['branch', '--show-current'])?.trim() === branch
-    && git(repoRoot, ['diff', '--quiet', '--no-ext-diff', '--']) === ''
-    && git(repoRoot, ['ls-files', '--others', '--exclude-standard', '-z'])?.split('\0').every((file) => !file || file.startsWith('.starcistacks/cache/')) === true
-    && installElsewhere(repoRoot) === null && installDifference(repoRoot) === null;
-  try {
-    if (!eligible() || session.decide('lint', scope).mode !== 'diff') return new Map();
-    const index = git(repoRoot, ['ls-files', '--stage', '-z']);
-    if (!index) return new Map();
-    const clean = new Map<string, string>();
-    await cachedLinters({ repoRoot, app: readRepoDeclaration(loadSlotManifest(), repoRoot), side: scope, session, clean });
-    if (eligible() && index === git(repoRoot, ['ls-files', '--stage', '-z'])) return clean;
-  } catch { /* uncertain proof: compare the two texts */ }
-  return new Map();
-}
-
 /**
- * The ratchet over `touched`: per scope (limited to `side` when given), the files the installed config selects, both texts linted in one child,
- * a finding for each file whose error count rose. `branch` names the profile in the message.
+ * The ratchet over `touched`: per scope (limited to `side` when given) the files the installed config selects, both texts of each linted, and a finding for
+ * each file whose error count rose. `branch` names the profile in the message.
  */
-export async function ratchetFindings({ repoRoot, touched, side, branch, run = runLinter, base, now, staged }: {
-  staged?: DiskSession | undefined;
+export async function ratchetFindings({ repoRoot, touched, side, branch, run = runLinter }: {
   repoRoot: string; touched: readonly TouchedFile[]; side?: string | undefined; branch: string; run?: LinterRunner | undefined;
-  /** The lint records of the base (the committed cache at the base commit) and of this run: a file both hold, with no rule risen, needs no lint. */
-  base?: RecordedCounts | undefined; now?: RecordedCounts | undefined;
 }): Promise<RatchetResult> {
-  const result: RatchetResult = { findings: [], compared: 0, errors: [], fromCache: 0, linted: 0 };
-  const byScope = new Map<string, { file: TouchedFile; relative: string }[]>();
+  const byScope = new Map<string, Placed[]>();
   for (const file of touched) {
     const placed = scopeOf(file.file);
     if (placed === null || (side !== undefined && placed.scope !== side)) continue;
-    byScope.set(placed.scope, [...(byScope.get(placed.scope) ?? []), { file, relative: placed.relative }]);
+    byScope.set(placed.scope, [...(byScope.get(placed.scope) ?? []), { ...file, relative: placed.relative }]);
   }
-  for (const [scope, files] of byScope) {
-    const cwd = scope === PACKAGES ? repoRoot : path.join(repoRoot, scope);
-    let selected: typeof files;
-    try {
-      const config = scope === PACKAGES ? await packagesConfig(repoRoot) : await installedLintConfig({ repoRoot, cwd, side: scope });
-      const lintScope = canonScope(config);
-      selected = files.filter(({ relative }) => !lintScope.ignored(relative) && lintScope.source(relative));
-    } catch (error) { result.errors.push(`the lint ratchet cannot read the lint scope of ${scope}/: ${String((error as Error | undefined)?.message ?? error)}`); continue; }
-    // The trusted records first (the committed cache at the base, this run's lint records now): a file whose recorded findings rose by no rule
-    // is settled without a child; only the rest, a file the records lack or one they say rose, is linted, so a first push is not a whole-side lint twice.
-    const clean = staged === undefined || selected.length === 0 ? undefined : await cleanIndex(staged, scope, branch);
-    const unsettled = selected.filter(({ file, relative }) => {
-      if (clean !== undefined && clean.get(relative) === hashText(file.current)) { result.compared += 1; result.fromCache += 1; return false; }
-      const current = now?.counts(scope, relative, hashText(file.current));
-      const before = file.base === null ? new Map<string, number>() : base?.counts(scope, relative, hashText(file.base));
-      if (current === undefined || before === undefined || !noRuleRose(before, current)) return true;
-      result.compared += 1;
-      result.fromCache += 1;
-      return false;
-    });
-    // Each file is two texts (the base and the current one).
-    const step = Math.floor(RATCHET_TEXTS_PER_CHILD / 2);
-    for (let start = 0; start < unsettled.length; start += step) {
-      const chunk = unsettled.slice(start, start + step);
-      if (!(await judgeChunk({ chunk, cwd, scope, branch, repoRoot, run, result }))) break;
-    }
-  }
-  return result;
+  const answers = await allChildren([...byScope].map(([scope, files]) => async (): Promise<RatchetResult> => {
+    let lintScope: LintScope;
+    try { lintScope = await lintScopeOf({ repoRoot, side: scope }); }
+    catch (error) { return { findings: [], compared: 0, errors: [`the lint ratchet cannot read the lint scope of ${scope}/: ${String((error as Error | undefined)?.message ?? error)}`] }; }
+    const selected = files.filter(({ relative }) => lintScope.selects(relative));
+    // each file is two texts, the base and the current one
+    const step = PART_FILES / 2;
+    const parts = Array.from({ length: Math.ceil(selected.length / step) }, (_, at) => selected.slice(at * step, (at + 1) * step));
+    return folded(await allChildren(parts.map((part) => () => judgePart({ files: part, cwd: lintScope.cwd, scope, branch, run }))));
+  }));
+  return folded(answers);
 }
 
-/** One bounded chunk of the ratchet: both texts of each file linted in one child, a finding for each file whose error count rose; false on a tool error. */
-async function judgeChunk({ chunk, cwd, scope, branch, repoRoot, run, result }: { chunk: readonly { file: TouchedFile; relative: string }[]; cwd: string; scope: string; branch: string; repoRoot: string; run: LinterRunner; result: RatchetResult }): Promise<boolean> {
-  {
-    const selected = chunk;
-    const texts: LintText[] = selected.flatMap(({ file, relative }) => [...(file.base === null ? [] : [{ file: relative, text: file.base }]), { file: relative, text: file.current }]);
-    const linted = await run({ cwd, pkg: 'eslint', bin: 'eslint', args: ['--format', 'json'], texts, bound: repoRoot });
-    const results = (linted.results ?? []) as EslintResultJson[];
-    if (linted.error !== undefined || results.length !== texts.length) { result.errors.push(`the lint ratchet could not lint ${scope}/: ${linted.error ?? `${String(results.length)} results for ${String(texts.length)} texts`}`); return false; }
-    result.linted += selected.length;
-    let at = 0;
-    for (const { file } of selected) {
-      const before = file.base === null ? new Map<string, number>() : errorsByRule(results[at++]);
-      const now = errorsByRule(results[at++]);
-      result.compared += 1;
-      if (total(now) <= total(before)) continue;
-      const rules = [...now].filter(([rule, count]) => count > (before.get(rule) ?? 0)).map(([rule]) => rule).sort();
-      const was = file.base === null ? 'it is new, so it carries none' : `${String(total(before))} at the base`;
-      result.findings.push({ code: LINT_RATCHET_RAISED, level: 'error', path: file.file, rules,
-        message: `${file.file}: ${String(total(now))} lint error finding(s), ${was}; on branch ${branch} lint reports, but a commit never adds lint findings to a file it touches (raised: ${rules.join(', ')})` });
-    }
+const folded = (answers: readonly RatchetResult[]): RatchetResult => ({
+  findings: answers.flatMap(({ findings }) => findings), errors: answers.flatMap(({ errors }) => errors), compared: answers.reduce((sum, { compared }) => sum + compared, 0),
+});
+
+/** A touched file with its path relative to the folder its scope is linted from. */
+type Placed = TouchedFile & { relative: string };
+
+/** Both texts of each file linted in one child, and a finding for each file whose error count rose. */
+async function judgePart({ files, cwd, scope, branch, run }: { files: readonly Placed[]; cwd: string; scope: string; branch: string; run: LinterRunner }): Promise<RatchetResult> {
+  const texts: LintText[] = files.flatMap(({ relative, base, current }) => [...(base === null ? [] : [{ file: relative, text: base }]), { file: relative, text: current }]);
+  const linted = await run({ linter: 'eslint', cwd, files: [], texts, part: 'ratchet' });
+  const results = (linted.results ?? []) as EslintResultJson[];
+  if (linted.error !== undefined || results.length !== texts.length) {
+    return { findings: [], compared: 0, errors: [`the lint ratchet could not lint ${scope}/: ${linted.error ?? `${String(results.length)} results for ${String(texts.length)} texts`}`] };
   }
-  return true;
+  const findings: RatchetFinding[] = [];
+  let at = 0;
+  for (const { file, base } of files) {
+    const before = base === null ? new Map<string, number>() : errorsByRule(results[at++]);
+    const now = errorsByRule(results[at++]);
+    if (total(now) <= total(before)) continue;
+    const rules = [...now].filter(([rule, count]) => count > (before.get(rule) ?? 0)).map(([rule]) => rule).sort();
+    const was = base === null ? 'it is new, so it carries none' : `${String(total(before))} at the base`;
+    findings.push({ code: LINT_RATCHET_RAISED, level: 'error', path: file, rules,
+      message: `${file}: ${String(total(now))} lint error finding(s), ${was}; on branch ${branch} lint reports, but a commit never adds lint findings to a file it touches (raised: ${rules.join(', ')})` });
+  }
+  return { findings, compared: files.length, errors: [] };
 }

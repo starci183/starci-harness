@@ -12,8 +12,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { combineHashes, hashFile, hashText } from './hash.mjs';
 import { lockEntries, manifestShape, packageDigests, readJson, resolvedOnThisMachine, sourceOf, workspaceMemberOf, type LockEntry } from './lockfile.mjs';
-import { codeDigest } from './rule-digest.mjs';
-import { typescriptOf } from './app-typescript.mjs';
 import { RECORD_SHAPE, FAMILIES, RECORDLESS, type FamilyId, type FingerprintPart } from './types.mjs';
 
 /**
@@ -87,16 +85,9 @@ export function familiesOfPart(name: string): readonly FamilyId[] {
  * - types: `pkg:@starci/tsconfig` and every tsconfig file: `#settings` (`programSettings`: the resolved compiler options, references and file list, whatever
  *   file of the `extends` chain sets them; a tsconfig under the program's folders is also a tracked file of the key). What a shared package ships as
  *   declarations is in the record's reads.
- * - lint (its record of a side; a moved field judges the rules and files it reaches, lint-family.mts): `hfs` and the canons: the code each rule reaches, the slot
- *   view it asks and the frame of the config (rule-digest.mts), with the project graph built again and compared; `pkg:@starci/stylelint-canon`: `style`;
- *   `hfs.json`: the slot view, the graph, and `declaration` for a rule that opens it itself; `pkg:@starci/tsconfig` and every tsconfig file: `compilers` (the
- *   settings each one comes to through what it extends and refers to; the parser asks the project service, which reads no other name); a manifest:
- *   `manifests` (how it decides what an import resolves to), the inputs a rule declares, and `dependencies` and `scripts` for a rule that opens it itself.
- *   Held by none, so the side is judged whole: `lock:lint`, the config modules of ESLint and stylelint, the app's own rules (`ext/`), and `judge:lint`.
  */
 const HELD_BY_KEY: Partial<Record<FamilyId, RegExp>> = {
   types: /^(?:pkg:@starci\/tsconfig|file:(?:.*\/)?tsconfig[^/]*)$/u,
-  lint: /^(?:hfs|pkg:@starci\/(?:hfs|eslint-canon-be|eslint-canon-fe|eslint-grammar|stylelint-canon|tsconfig)|shape:.*|scripts:.*|file:hfs\.json|file:(?:.*\/)?tsconfig[^/]*\.json)$/u,
 };
 
 export function familiesReading(name: string): readonly FamilyId[] {
@@ -105,7 +96,6 @@ export function familiesReading(name: string): readonly FamilyId[] {
     const owner = FAMILIES.find((family) => name === `cache-format:${family}`);
     return owner === undefined ? FAMILIES : [owner];
   }
-  if (name === LINT_JUDGE) return ['lint'];
   if (name === 'hfs' || name === 'pkg:@starci/hfs') return ['lint', 'sonar'];
   for (const [part, families] of Object.entries(SPLIT_PARTS)) if (name === `hfs:${part}` || name === `pkg:@starci/hfs:${part}`) return families;
   if (name === 'node') return ['lint', 'sonar'];
@@ -142,16 +132,6 @@ export function lintSidesOfPart(name: string): readonly LintSide[] {
   if (file === undefined || file.startsWith('be/contracts/')) return LINT_SIDES;
   const own = LINT_SIDES.find((side) => file.startsWith(`${side}/`));
   return own === undefined ? LINT_SIDES : [own];
-}
-
-/** The part that stands for the code of @starci/hfs that runs the lint, decides what is judged again and makes the records. */
-const LINT_JUDGE = 'judge:lint';
-
-/** By statement, so a raise of hfs that leaves this code alone leaves the part alone; the source digest of hfs where the code cannot be read (then every raise judges whole). */
-function lintJudge(root: string, hfsDir: string, source: string): string {
-  const ts = typescriptOf(root, 'be') ?? typescriptOf(root, 'fe');
-  if (ts === null) return `hfs ${source}`;
-  try { return codeDigest({ ts, hfs: hfsDir, starts: { 'lint/run.mjs': ['cachedLinters'] }, runs: ['lint/eslint-list.cjs', 'lint/bound-sys.cjs'] }); } catch { return `hfs ${source}`; }
 }
 
 /** The fingerprint of a run: its parts, and whether it is portable (and if not, why). */
@@ -216,7 +196,6 @@ export function computeFingerprint({ root, tracked, hfsDir = fileURLToPath(new U
   const hfsParts = sourcePartsOf(hfsManifest);
   const hfsSource = hfsParts?.['core'] ?? sourceOf(hfsManifest) ?? String(hfsManifest?.['version'] ?? 'unknown');
   add('hfs', hfsSource);
-  add(LINT_JUDGE, lintJudge(root, hfsDir, hfsSource));
   for (const part of Object.keys(SPLIT_PARTS)) if (hfsParts?.[part] !== undefined) add(`hfs:${part}`, hfsParts[part] as string);
   if (!installedUnderNodeModules(hfsDir)) { localReasons.push(`@starci/hfs runs from a local folder (${path.basename(path.resolve(hfsDir))})`); registryOnly = false; }
   const lock = lockEntries(root);

@@ -128,7 +128,7 @@ import { PROFILE_GATES } from '../runtime/scripts/lib/stack-declaration.mjs';
 import { HfsSlotsError, SIDES, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { branchHygieneFindings, indexedApp, runWorkHygiene } from '../managed/hygiene.mjs';
 import { managedFileFindings } from '../managed/managed.mjs';
-import { STYLE_GLOB, ManagedError, bundledPresets } from '../managed/index.mjs';
+import { ManagedError, bundledPresets } from '../managed/index.mjs';
 import { emitContractsAsync } from '../emit/contracts.mjs';
 import { ScaffoldError, newService, newSpec } from '../scaffold/service.mjs';
 import { ScaffoldRefusal } from '../scaffold/scaffold-gate.mjs';
@@ -140,13 +140,13 @@ import { PROJECT_SIDES, isProjectSide, type ProjectSide } from '../runtime/scrip
 import { CONTRACT_KINDS, type ContractKind } from '../runtime/scripts/hfs/contract-kind.mjs';
 import { SideRefusal, addNounSides, requireSides } from '../runtime/scripts/hfs/side-gate.mjs';
 import { newImages } from '../scaffold/image.mjs';
-import { PACKAGES, cachedLinters, eslintRepository, lintSelectedFiles, runLinter as nativeLinter, type CachedLinters } from "../lint/run.mjs"
+import { PACKAGES, lintRepository, runLinter as nativeLinter, type LintAnswer } from "../lint/run.mjs"
 import { devBranchFinding } from '../runtime/scripts/hfs/dev-branch.mjs';
 import { changedSince, regionLostFindings } from '../runtime/scripts/hfs/rules/gallery-coupling.mjs';
 import { liveStateFindings } from '../stack/local-live-checks.mjs';
 import { stackContext } from '../stack/context.mjs';
 import { COVERAGE_NEW_CODE, LINT_NEW_CODE, newCodeCoverageFindings, newCodeLintFinding, onChangedLine } from '../cache/new-code.mjs';
-import { committedLintCounts, landingBase, rangeTouched, ratchetBase, ratchetFindings, sessionLintCounts, stagedTouched } from '../lint/ratchet.mjs';
+import { landingBase, rangeTouched, ratchetBase, ratchetFindings, stagedTouched } from '../lint/ratchet.mjs';
 import { checkTypesOfFiles, newCodeSince, runSonarForApp, runTestForApp, runTestShard, runTypesForApp } from '../cache/app-families.mjs';
 import { oxlintFiles, runOxlintForApp } from '../cache/oxlint-family.mjs';
 import { asksOutside } from '../cache/outside-gates.mjs';
@@ -627,13 +627,6 @@ function familyOf(finding: { code?: string | null; engine?: string; family?: Fam
 /** What a lint-gate run keeps besides its findings: the raw linter results, which the Sonar document of `--out` is built from. */
 interface LinterRaw { eslint: Dynamic[]; stylelint: Dynamic[] }
 
-/** The linters with --fix before the check judges the tree: ESLint through the shared execution, stylelint over the fe stylesheets. What they still find is the check's to report. */
-async function fixLint({ repoRoot, side, run }: { repoRoot: string; side: string | undefined; run: LinterRunner | undefined }): Promise<void> {
-  const app = readRepoDeclaration(loadSlotManifest(), repoRoot);
-  await eslintRepository({ repoRoot, app, opts: { ...(side === undefined ? {} : { side }), fix: true }, run });
-  if (side === undefined || side === 'fe') await (run ?? nativeLinter)({ cwd: path.join(repoRoot, 'fe'), pkg: 'stylelint', bin: 'stylelint', args: [STYLE_GLOB, '--formatter', 'json', '--fix'] });
-}
-
 /** The `prepare` step for a lint that is no step of the check's plan: it reads the generated code and the built packages as that one does. */
 async function prepareAlone(io: AppIo, run: CommandRun, side?: string): Promise<Prepared> {
   return prepareInputs({ repoRoot: io.cwd, tracked: trackedFiles(io.cwd), env: io.env, run, side });
@@ -675,7 +668,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   if (fix) await asOneStep(io.orchestrate, 'lint --fix', async (execute, run) => {
     // Nothing is rewritten without what the typed rules read; the check then reports what could not be made.
     if (io.checkApp === undefined && unmadeOf(await prepareAlone(io, run, side)) !== undefined) return;
-    await fixLint({ repoRoot, side, run: linterOf(io, execute) });
+    await lintRepository({ repoRoot, side, fix: true, run: linterOf(io, execute) });
   });
   // What the steps used to keep in the commit goes before anything reads the folder; CI writes nothing in the tree it judges.
   const old = io.checkApp === undefined && !inCi(io.env) ? removeOldCache(repoRoot) : 0;
@@ -686,7 +679,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   const unjudged = io.checkApp === undefined ? untrackedFiles(repoRoot).filter((file) => !file.startsWith(`${CACHE_DIR}/`)) : [];
   const session = io.checkApp === undefined ? openSession({ repoRoot, tracked, io, full, use, planned: tracked.length * Math.max(1, selected.size) }) : undefined;
   const raw: LinterRaw = { eslint: [], stylelint: [] };
-  let eslint: CachedLinters['eslint'] | null = null;
+  let eslint: LintAnswer['eslint'] | null = null;
   let packagesLint: string[] = [];
   let style: { results: Dynamic[]; errors: string[] } = { results: [], errors: [] };
   // What each step found, folded in graph order after every step ended, whatever order they ended in.
@@ -776,15 +769,12 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   if (selected.has('lint')) {
     reader('lint', async (step) => {
       const run = linterOf(io, step.execute);
-      if (session !== undefined) {
-        const app = readRepoDeclaration(loadSlotManifest(), repoRoot);
-        const linted = await cachedLinters({ repoRoot, app, side, run, session });
-        if (modes.lint === 'blocking' && linted.eslint.errors.length === 0) {
-          packagesLint = linted.packagesLint;
-        }
-        eslint = linted.eslint;
-        style = linted.stylelint;
-      } else eslint = await eslintRepository({ repoRoot, opts: side === undefined ? {} : { side }, changed: null, existing: [], run });
+      const linted = await lintRepository({ repoRoot, side, run });
+      if (modes.lint === 'blocking' && linted.eslint.errors.length === 0) packagesLint = linted.packagesLint;
+      eslint = linted.eslint;
+      style = linted.stylelint;
+      const count = eslint.findings.length + stylelintFindings(style.results, repoRoot).length;
+      session?.report({ family: 'lint', mode: 'full', reason: 'every file, every run', checked: eslint.raw.length + style.results.length, reused: 0, newFindings: count, knownFindings: 0, fixedFindings: 0 });
       raw.eslint = eslint.raw;
       raw.stylelint = style.results;
       return { findings: lintRed() };
@@ -855,18 +845,15 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   if (selected.has('lint') && modes.lint === 'report' && profile.profile !== null) {
     reader('ratchet', async (step) => {
       const { base, source: baseSource } = ratchetBase(repoRoot, io.env, profile.branch);
-      // The committed cache at the base and this run's lint records settle every touched file whose findings rose by no rule (warm-cache-push trusts
-      // them as every family does); only the rest is linted, in bounded chunks.
-      const ratchet = await ratchetFindings({ repoRoot, touched: rangeTouched(repoRoot, base), side, branch: branchName, run: linterOf(io, step.execute),
-        base: committedLintCounts(repoRoot, base), now: session === undefined ? undefined : sessionLintCounts((folder) => session.records(folder)) });
-      said.set('ratchet', [`  lint ratchet: ${String(ratchet.compared)} touched file(s) against ${baseSource}; ${String(ratchet.fromCache)} settled by the lint records, ${String(ratchet.linted)} linted`]);
+      const ratchet = await ratchetFindings({ repoRoot, touched: rangeTouched(repoRoot, base), side, branch: branchName, run: linterOf(io, step.execute) });
+      said.set('ratchet', [`  lint ratchet: ${String(ratchet.compared)} touched file(s) against ${baseSource}`]);
       found.set('ratchet', withWhy(ratchet.findings, readWhy(skillRoot, ratchet.findings.length > 0 ? ['LINT_RATCHET_RAISED'] : [])));
       ratchetErrors.push(...ratchet.errors);
       return { findings: [...ratchet.errors, ...ratchet.findings] };
     });
   }
   const runs = await runPlan(orchestratorOf(io.orchestrate), { bodies });
-  const linted = eslint as CachedLinters['eslint'] | null;
+  const linted = eslint as LintAnswer['eslint'] | null;
   const failed = brokenSteps(runs);
   brokenIn(failed.map(({ id, error }) => stepFailed(id, familyLeftBy(id), error)));
   // Said on stderr too: a caller that reads the report by code still tells a run whose heap ran out from one that judged the tree red.
@@ -1029,17 +1016,11 @@ async function stagedRatchet(io: AppIo): Promise<number> {
   const ratchet = await asOneStep(io.orchestrate, 'lint ratchet', async (execute, run) => {
     const failed = behind === null ? prepareFindings(await prepareAlone(io, run)) : [];
     if (failed.length > 0) return { findings: [], errors: failed.map((finding) => `${finding.code}: ${String(finding.message)}`), compared: 0 };
-    const touched = stagedTouched(io.cwd);
-    const staged = behind === null && touched.length > 0 ? createDiskSession({ root: io.cwd, tracked: trackedFiles(io.cwd), env: io.env, progress: silentProgress, journalRoot: false }) : undefined;
-    return ratchetFindings({ repoRoot: io.cwd, touched, branch: profile.branch ?? String(profile.profile), run: linterOf(io, execute), staged });
+    return ratchetFindings({ repoRoot: io.cwd, touched: stagedTouched(io.cwd), branch: profile.branch ?? String(profile.profile), run: linterOf(io, execute) });
   });
   for (const error of ratchet.errors) io.stdout(`lint ratchet tool error: ${error}\n`);
   for (const finding of ratchet.findings) io.stdout(`[ERROR] LINT_RATCHET_RAISED ${finding.message}\n`);
   io.stdout(`lint ratchet on branch ${profile.branch ?? profile.profile} (${profileLabel(profile)}): ${String(ratchet.compared)} staged file(s) compared with HEAD, ${String(ratchet.findings.length)} raised\n`);
-  if ('fromCache' in ratchet) {
-    const reason = ratchet.linted > 0 ? ' (no matching clean record for the index and current inputs)' : '';
-    io.stdout(`lint ratchet: ${String(ratchet.fromCache)} settled by the lint records, ${String(ratchet.linted)} linted${reason}\n`);
-  }
   if (behind !== null) {
     io.stdout(`CHECK_INSTALL_BEHIND: the install is not the one package-lock.json names (${behind}): this ratchet built nothing, kept nothing and stops no commit; ${installRemedy(io.cwd)}\n`);
     return 0;
@@ -1086,12 +1067,16 @@ async function fileDiagnostics(io: AppIo, execute: HeavyNodeRun, run: CommandRun
         return { checked, findings, expanded: [] }
     }
     if (gate === "lint") {
-        const result = await lintSelectedFiles(repoRoot, files, linterOf(io, execute), explain)
-        const findings = [...result.eslint, ...stylelintFindings(result.stylelint, repoRoot)].map(item => ({
+        const { eslint, stylelint } = await lintRepository({ repoRoot, files, run: linterOf(io, execute) })
+        const errors = [...eslint.errors, ...stylelint.errors]
+        if (errors.length > 0) throw new Error(errors.join("; "))
+        const checked = eslint.raw.length + stylelint.results.length
+        if (checked === 0) explain("The linters judge none of the selected paths.")
+        const findings = [...eslint.findings, ...stylelintFindings(stylelint.results, repoRoot)].map(item => ({
             ...item, code: item.code ?? item.rule, level: "error", path: item.path ?? undefined,
             line: item.line ?? undefined, column: item.column ?? undefined
         }))
-        return { checked: result.checked, findings, expanded: [] }
+        return { checked, findings, expanded: [] }
     }
     if (gate === "hfs" || gate === "secrets") {
         const result = checkSelectedStructure(repoRoot, gate, files, tracked, explain)

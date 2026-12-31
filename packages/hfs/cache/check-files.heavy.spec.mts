@@ -173,9 +173,9 @@ test("repeated gates judge only the named files with Prettier, ESLint, stylelint
             check: (_text, options) => { formatted.push(String(options.filepath)); return false }
         },
         runLinter: async spec => {
-            const paths = spec.pkg === "eslint" ? (spec.list ?? []) : spec.args.filter(arg => arg.endsWith(".css"))
+            const paths = spec.files
             linted.push(...paths.map(file => path.join(spec.cwd, file)))
-            return { results: paths.map(file => spec.pkg === "eslint"
+            return { results: paths.map(file => spec.linter === "eslint"
                 ? { filePath: path.join(spec.cwd, file), messages: [{ ruleId: "app/file", severity: 2, message: "source issue" }] }
                 : { source: path.join(spec.cwd, file), warnings: [{ rule: "app/style", text: "style issue" }] }) }
         }
@@ -270,8 +270,8 @@ test("selected lint judges the named files alone, whatever their exported types 
         await main(["check", "--gate=lint", "--files", a, "--json"], {
             cwd, env: {}, orchestrate: orchestrateWith(nativeCommand, []), stdout: text => { output += text }, stderr: () => {},
             runLinter: async spec => {
-                linted.push(...(spec.list ?? []))
-                return { results: (spec.list ?? []).map(file => ({ filePath: path.join(spec.cwd, file), messages: [] })) }
+                linted.push(...spec.files)
+                return { results: spec.files.map(file => ({ filePath: path.join(spec.cwd, file), messages: [] })) }
             }
         })
         const data = JSON.parse(output) as { expanded: string[], reports: { checked: number }[] }

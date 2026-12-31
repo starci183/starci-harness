@@ -7,8 +7,8 @@ import { CACHE_DIR } from './types.mjs';
 /** The entries of the folder that stay, by name. */
 const STAYS: ReadonlySet<string> = new Set([
   'sonar-baseline', 'codecov-baseline',
-  // The lint still writes its records, with the parts of the fingerprint beside them.
-  'lint', 'fingerprint.jsonl',
+  // The parts those numbers were taken under.
+  'fingerprint.jsonl',
 ]);
 
 /** The files under `folder`, counted for the line that says what is gone. */
