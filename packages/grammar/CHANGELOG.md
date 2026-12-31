@@ -5,7 +5,7 @@ Earlier release notes are in Git at `85624cbbe`.
 ## 0.64.143 - Look, Core: Core is HeroUI. `core/theme.css` sets only the brand accent pair, the font and the Terminal tokens: every grey, status hue, shadow and field token is HeroUI's own, light and dark.
 - Fixed, both families: in a step graph laid by `layoutSteps` the road into a step that wears an edit tag is long enough for its "+" to stand clear of the tag. The boxes say it (`stepCardBox`, `stepShapeSize`, `loopNodeBox` give `hasTag` from the props they are given).
 - Added: `PlacedGraph` takes `fitWidth`: the first view fits the frame's width, so a tall flow opens at up to 1 and runs on below. Off unless asked, as the canvas is.
-- Fixed, both families: on a narrow `PaneHeader` with one button beside its "..." the name stays on one line while the whole row can hold it, and the two go under it together before it wraps. Core: the arrow back stands on the pane's inset.
+- Fixed, both families: on a phone a `PaneHeader` with one button beside its "..." keeps both beside the name: the name takes up to two lines, broken between words, and the line under it is one line; only a word wider than its room sends them under. Core: the arrow back stands on the pane's inset.
 - Fixed, both families: `Section` lists with `trail="aligned"` that stand together in one column share their end columns, so a list without commands puts its times where the list above puts them.
 - Fixed, Core: the close button (and every bordered button) of a `Drawer`, `Dialog` or `Popover` opened from a `PaneHeader`, a `TopBar` or another bar keeps its line; it no longer draws as that bar's bare button.
 - Look, both families: the name of a `ListBox` row takes up to two lines at every width before it is cut, as a `ListRow` title does.

@@ -4892,8 +4892,11 @@
         .starci-core-pane-header-lead:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary:only-child [data-component="Button"]) { flex: 9999 1 auto; }
         .starci-core-pane-header-lead + .starci-core-pane-header-actions > .starci-core-pane-header-primary:only-child:has([data-component="Button"]) { flex-basis: auto; }
 
-        /* One Button beside the "...": both stand on the title's row, in the order of a wide head, while the name fits whole beside them; else they go under it together. */
-        .starci-core-pane-header-lead:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary:not(:only-child) [data-component="Button"]):not(:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary [data-component="Button"] ~ [data-component="Button"])) { flex: 9999 1 auto; }
+        /* One Button beside the "...": both stand on the title's row, in the order of a wide head. */
+        /* On a phone the lead asks for no more than its longest word: the name takes a second line beside them, and only a word wider than its room sends them under. */
+        @media (max-width: 47.999rem) {
+            .starci-core-pane-header-lead:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary:not(:only-child) [data-component="Button"]):not(:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary [data-component="Button"] ~ [data-component="Button"])) { flex: 9999 1 auto; inline-size: min-content; }
+        }
         .starci-core-pane-header-actions:has(> .starci-core-pane-header-primary:not(:only-child) [data-component="Button"]):not(:has(> .starci-core-pane-header-primary [data-component="Button"] ~ [data-component="Button"])) { display: inline-flex; }
         .starci-core-pane-header-actions > .starci-core-pane-header-primary:not(:only-child):has([data-component="Button"]):not(:has([data-component="Button"] ~ [data-component="Button"])) { flex: none; order: 0; }
         .starci-core-pane-header-actions:has(> .starci-core-pane-header-primary:not(:only-child) [data-component="Button"]):not(:has(> .starci-core-pane-header-primary [data-component="Button"] ~ [data-component="Button"])) > .starci-core-pane-header-secondary { order: 1; }
@@ -9472,6 +9475,25 @@
             -webkit-box-orient: vertical;
             -webkit-line-clamp: 2;
             white-space: normal !important;
+        }
+    }
+
+    /* One Button beside the "...", on a phone: the name breaks between words, never inside one, and its supporting line is one line, so the head stays low. */
+    @media (max-width: 47.999rem) {
+        @container (max-width: 36rem) {
+            /* @grammar-owner: Heading */
+            .starci-core-pane-header-lead:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary:not(:only-child) [data-component="Button"]):not(:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary [data-component="Button"] ~ [data-component="Button"])) [data-component="Heading"][data-grammar-in-pane-header] { overflow-wrap: normal !important; }
+
+            /* @grammar-owner: PaneHeader */
+            .starci-core-pane-header-lead:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary:not(:only-child) [data-component="Button"]):not(:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary [data-component="Button"] ~ [data-component="Button"])) { --_pane-head-lines: 1; }
+
+            /* @grammar-owner: Text */
+            [data-component="Text"][data-grammar-in-pane-header] {
+                display: -webkit-box;
+                overflow: hidden;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: var(--_pane-head-lines);
+            }
         }
     }
     /* @grammar-owner: PaneGrid, Pane, PaneDrawerOpener */
