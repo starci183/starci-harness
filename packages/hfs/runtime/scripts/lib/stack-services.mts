@@ -4,6 +4,7 @@ import { parseYaml } from '../../engine/yaml.mjs';
 import { words } from './dockerfile.mjs';
 import { asList } from './list.mjs';
 import { declaredUnits, resolveUnit } from './stack-units.mjs';
+import { unmeasuredStacks } from './unmeasured-stacks.mjs';
 
 /**
  * The services of a repository's own stack definition, read from `.starcistacks/application-stacks.yaml` and the compose
@@ -186,7 +187,7 @@ const composeServices = (file: string, seen: Set<string> = new Set()): ComposeSe
 export function readStack({ root, environment = DEFAULT_ENVIRONMENT }: { root: string; environment?: string }): StackReport | null {
   const stacksFile = path.join(root, STACKS_DIRECTORY, STACKS_FILE);
   if (!fs.existsSync(stacksFile)) return null;
-  const declaration = readYaml(stacksFile);
+  const declaration: YamlDocument = parseYaml(unmeasuredStacks(stacksFile)) ?? {};
   let unit: string;
   try { unit = resolveUnit(declaredUnits(declaration), environment); } catch { return null; }
   const env = declaration.environments?.[unit];

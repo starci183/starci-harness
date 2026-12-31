@@ -321,7 +321,7 @@ const projectRoot = (cwd: string): string | undefined => {
 
 const declarationOf = (root: string): string => join(root, ".starcistacks", "application-stacks.yaml")
 
-/** Publish learned budgets only at the end of an editable local check, and never from inside another run. Never rewrite other stack declarations. */
+/** Publish learned budgets only before an editable local check reads the tree, so it judges the declaration it leaves, and never from inside another run. Never rewrite other stack declarations. */
 export const syncBudgets = (cwd: string, margin: number): void => {
     const root = process.env[parentKey] === undefined ? projectRoot(cwd) : undefined
     if (root === undefined) return

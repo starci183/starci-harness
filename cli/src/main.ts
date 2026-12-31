@@ -86,11 +86,12 @@ const run = async ({ verb, options, flags }: CommandLine, verbs: readonly AnyVer
             return
         }
         await primed
+        // What earlier runs measured is written before this one reads the tree: written after it, the declaration this run judged would be another one and its records would not hold.
+        if (label === "app check" && editableCheck(process.argv)) syncBudgets(cwd, heavyRules().safetyFactor)
         const perform = (): ReturnType<AnyVerb["run"]> => verb.run(context, flags)
         // What `app check` judges runs in children, which book themselves; this is its own process, until a measured figure says it needs none.
         const ownMb = key === "app check" ? Math.max(heavyRules().checkMb, check?.parentMb ?? 0) : undefined
         const result = await (profile ? coordinate({ kind: profile, label, cwd, ownMb }, perform) : perform())
-        if (label === "app check" && editableCheck(process.argv)) syncBudgets(cwd, heavyRules().safetyFactor)
         printResult(mode, verb.schema, result)
         if (result.exitCode !== undefined) process.exitCode = result.exitCode
     } catch (error: unknown) {

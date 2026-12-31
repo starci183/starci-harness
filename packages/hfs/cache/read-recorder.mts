@@ -23,6 +23,8 @@ export interface ProcessReads {
   readonly manifests: readonly string[];
   /** The manifests it read without the versions they pin (runtime/scripts/lib/unpinned-manifest.mts). */
   readonly unpinned: readonly string[];
+  /** The stack declarations it read without the memory figures the check writes there (runtime/scripts/lib/unmeasured-stacks.mts). */
+  readonly unmeasured: readonly string[];
   /** The paths it asked about without reading them, whether or not they were there. */
   readonly probes: readonly string[];
   readonly folders: readonly string[];
@@ -52,11 +54,13 @@ const STARCI = `${path.sep}node_modules${path.sep}@starci${path.sep}`;
 const HERE = path.dirname(path.dirname(fileURLToPath(new URL(import.meta.url.replace(/\?.*$/u, '')))));
 /** The one reader of a manifest that gives its caller no version. */
 const UNPINNED = /unpinnedManifest.*unpinned-manifest\.mjs/u;
+/** The one reader of the stack declaration that gives its caller no memory figure. */
+const UNMEASURED = /unmeasuredStacks.*unmeasured-stacks\.mjs/u;
 const SLOT_READER = 'at readRepoDeclaration (' + new URL('../runtime/scripts/hfs/slots.mjs', import.meta.url).href + ':';
 const GIT = /^git(?:\.exe)?$/iu;
 
 function record(to: string): void {
-  const modules = new Set<string>(), files = new Set<string>(), manifests = new Set<string>(), unpinned = new Set<string>(), probes = new Set<string>(), folders = new Set<string>(), git = new Set<string>(), opaque = new Set<string>();
+  const modules = new Set<string>(), files = new Set<string>(), manifests = new Set<string>(), unpinned = new Set<string>(), unmeasured = new Set<string>(), probes = new Set<string>(), folders = new Set<string>(), git = new Set<string>(), opaque = new Set<string>();
   const slotDeclarations = new Set<string>();
   const written = new Set<string>(), made: string[] = [];
   const own = { mkdirSync: fs.mkdirSync, writeFileSync: fs.writeFileSync, existsSync: fs.existsSync, readFileSync: fs.readFileSync };
@@ -74,7 +78,7 @@ function record(to: string): void {
   /** Whether the process made the path itself: what it reads there is its own output. */
   const isOwn = (file: string): boolean => written.has(file) || made.some((folder) => file === folder || file.startsWith(folder + path.sep));
   const into = (set: Set<string>) => (value: unknown): void => { const file = absolute(value); if (file !== null && !isOwn(file)) set.add(folded(file)); };
-  const ask = into(probes), list = into(folders), readFile = into(files), readManifest = into(manifests), readUnpinned = into(unpinned);
+  const ask = into(probes), list = into(folders), readFile = into(files), readManifest = into(manifests), readUnpinned = into(unpinned), readUnmeasured = into(unmeasured);
   const readSlots = into(slotDeclarations);
   const callers = (keepFs = false): string[] => {
     const limit = Error.stackTraceLimit;
@@ -94,13 +98,14 @@ function record(to: string): void {
     // Node's own loader reading a module it resolved: the module is noted already, and by its code.
     if (file !== null && modules.has(file) && /node:internal\/modules/u.test(callers()[0] ?? '')) return;
     if (file !== null && path.basename(file) === 'hfs.json' && callers()[0]?.trim().startsWith(SLOT_READER)) return readSlots(value);
+    if (file !== null && path.basename(file) === 'application-stacks.yaml' && UNMEASURED.test(callers()[0] ?? '')) return readUnmeasured(value);
     const from = file?.endsWith('package.json') === true ? callers() : [];
     (from.some((line) => RESOLVES.test(line)) ? readManifest : UNPINNED.test(from[0] ?? '') ? readUnpinned : readFile)(value);
   };
   const write = (value: unknown): void => {
     const file = absolute(value);
     if (file === null || isOwn(file)) return;
-    if (files.has(file) || slotDeclarations.has(file)) opaque.add(`read and then written: ${file}`);
+    if (files.has(file) || slotDeclarations.has(file) || unmeasured.has(file)) opaque.add(`read and then written: ${file}`);
     written.add(file);
   };
   const change = (value: unknown): void => { read(value); write(value); };
@@ -252,7 +257,7 @@ function record(to: string): void {
   own.mkdirSync(to, { recursive: true });
   own.writeFileSync(`${name}.start`, '');
   process.on('exit', () => {
-    const reads: ProcessReads = { modules: [...modules], files: [...files], slotDeclarations: [...slotDeclarations], manifests: [...manifests], unpinned: [...unpinned], probes: [...probes], folders: [...folders], git: [...git], opaque: [...opaque] };
+    const reads: ProcessReads = { modules: [...modules], files: [...files], slotDeclarations: [...slotDeclarations], manifests: [...manifests], unpinned: [...unpinned], unmeasured: [...unmeasured], probes: [...probes], folders: [...folders], git: [...git], opaque: [...opaque] };
     own.writeFileSync(`${name}.json`, JSON.stringify(reads));
   });
 }
