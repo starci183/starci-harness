@@ -14,7 +14,7 @@ const steps = (keys: readonly string[]): string[] => keys.filter((key) => !key.e
 /** The default app after its cold pass, a copy for each case that starts there. */
 const warmApp = warmed((t) => appRepo(t), async (root) => {
   const { calls, hfs, pass } = await runPass(root);
-  return { calls, hfs, mode: pass.report?.mode, findings: pass.result.findings };
+  return { calls, hfs, mode: pass.report?.mode };
 });
 
 test('S1 cold run records every step of both sides, the side with untracked generated inputs included', async (t) => {
@@ -26,7 +26,9 @@ test('S1 cold run records every step of both sides, the side with untracked gene
 });
 
 test('S1 warm unchanged run reuses every step (checked 0) and finds what the cold run found', async (t) => {
-  const { root, first: cold } = await warmApp(t);
+  // Both passes in one folder, so no copy of the warmed app: with no origin remote the folder's name is the app's name, and findings that show expected text carry it.
+  const root = appRepo(t);
+  const cold = await runPass(root);
   const warm = await runPass(root);
   assert.deepEqual(warm.calls, [], 'neither machine ran');
   assert.equal(warm.pass.report?.mode, 'diff');
@@ -35,7 +37,7 @@ test('S1 warm unchanged run reuses every step (checked 0) and finds what the col
   assert.deepEqual(steps(changed(cold.hfs, warm.hfs)), [], 'no step record was rewritten');
   // The first run wrote the cache folder, which the fixture neither tracks nor ignores (a real app does), so the untracked-entry rule sees it from the second run on.
   const render = (findings: readonly { code: string }[]): string[] => findings.filter((finding) => finding.code !== 'HFS_UNTRACKED_ROOT_ENTRY').map((finding) => JSON.stringify(finding, Object.keys(finding).sort())).sort();
-  assert.deepEqual(render(warm.pass.result.findings), render(cold.findings), 'a reused pass finds exactly what a full pass finds');
+  assert.deepEqual(render(warm.pass.result.findings), render(cold.pass.result.findings), 'a reused pass finds exactly what a full pass finds');
 });
 
 test('S1 a generated (untracked) input changing re-runs that side\'s whole-program steps and only that side\'s', async (t) => {

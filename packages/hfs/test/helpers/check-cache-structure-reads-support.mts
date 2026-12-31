@@ -27,6 +27,7 @@ export const runPass = (root: string, options: RunOptions = {}): ReturnType<type
 /**
  * The app `make` writes, after one `first` pass, a copy of its own (files, times, git and cache) for each case that asks, with what that pass answered. The pass runs
  * once, for the first case that asks; a failure to make it fails each that asks. Call it at the top of a spec file: the app goes when the file's run ends.
+ * A copy lies in a folder of another name, which is the app's name to the check (no origin remote): compare no findings across copies.
  */
 export function warmed<T>(make: (t: TestContext) => string, first: (root: string) => Promise<T>): (t: TestContext) => Promise<{ root: string; first: T }> {
   const cleanups: (() => unknown)[] = [];
