@@ -26,7 +26,7 @@ You compose it from the Grammar. How it is arranged, what is large and what beco
 4. The Grammar cannot do it: ask it of the Grammar, or draw it in one Fragment whose reason begins with `own:`. Never flatten the idea.
 5. A value the screen shows is computed, filtered or sorted in a `.ts` file, not in the component: then [code/fe](../code/fe.md) is yours too.
 6. A `shape.yaml` that stands for it changes with it.
-7. `starci npm exec -- eslint <files>` and `-- tsc --noEmit -p apps/<app>` in `fe/`, `starci check shape-pick` in the root where shapes stand. Only what you touched.
+7. `starci npm exec -- eslint <files>` and `-- tsc --noEmit -p apps/<app>` in `fe/`, `starci check shape-pick` in the root where shapes stand.
 8. **Fresh eyes judge the sketches and the built page, not you.** An agent that knows nothing of the work gets only the pictures, shuffled, not told which is new or what figure you need:
    - What does the eye land on first, and is it what the reader came for?
    - Which is best, by how much, and what does it lack that another has?
