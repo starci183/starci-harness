@@ -2,8 +2,6 @@
 // through the real fingerprint and the session's `decide`, and each gate has one change that must turn a file red with the records in place.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -11,13 +9,11 @@ import prettier from 'prettier';
 import { computeFingerprint, familiesOfPart } from './fingerprint.mjs';
 import { createDiskSession } from './session.mjs';
 import { silentProgress } from './progress.mjs';
-import { runTypesFamily } from './types-family.mjs';
 import { runFormatFamily } from './format-family.mjs';
 import { jestSettingsHash } from './test-family.mjs';
 import type { Prettier } from '../managed/format.mjs';
 import type { FamilyId } from './types.mjs';
 
-const TSC = path.join(path.dirname(createRequire(import.meta.url).resolve('typescript/package.json')), 'bin', 'tsc');
 const json = (value: unknown): string => `${JSON.stringify(value)}\n`;
 const STARCI = ['hfs', 'tsconfig', 'prettier-config', 'jest-preset', 'test-world'];
 const MANIFEST = { name: 'be', scripts: { test: 'jest', start: 'node main.js' } };
@@ -54,7 +50,7 @@ function app(t: { after(fn: () => void): void }): string {
   return root;
 }
 
-const FOLDERS = [['types', 'check/types'], ['format', 'check/format'], ['test', 'test-coverage/be']] as const;
+const FOLDERS = [['format', 'check/format'], ['test', 'test-coverage/be']] as const;
 const open = (root: string) => createDiskSession({ root, tracked: TRACKED, env: {}, progress: silentProgress, journalRoot: false, fingerprint: computeFingerprint({ root, tracked: TRACKED, hfsDir: path.join(root, 'node_modules', '@starci', 'hfs') }) });
 
 /** A tree whose three gates hold records of the fingerprint as it is now. */
@@ -69,12 +65,12 @@ function judged(t: { after(fn: () => void): void }): string {
 
 const modes = (root: string): Record<string, string> => {
   const session = open(root);
-  return Object.fromEntries(['types', 'format', 'test'].map((family) => [family, session.decide(family as FamilyId).mode]));
+  return Object.fromEntries(['format', 'test'].map((family) => [family, session.decide(family as FamilyId).mode]));
 };
 
 const HELD: ReadonlyArray<readonly [string, string, string, ReadonlyArray<string>]> = [
-  ['a raised @starci/tsconfig', 'node_modules/@starci/tsconfig/package.json', installed('tsconfig', 'two'), ['types', 'test']],
-  ['a tsconfig file', 'tsconfig.base.json', json({ compilerOptions: { strict: false } }), ['types', 'test']],
+  ['a raised @starci/tsconfig', 'node_modules/@starci/tsconfig/package.json', installed('tsconfig', 'two'), ['test']],
+  ['a tsconfig file', 'tsconfig.base.json', json({ compilerOptions: { strict: false } }), ['test']],
   ['a raised @starci/prettier-config', 'node_modules/@starci/prettier-config/package.json', installed('prettier-config', 'two'), ['format']],
   ['a raised prettier', 'package-lock.json', lock({ prettier: '3.9.7' }), ['format']],
   ['the prettier config', '.prettierrc', '{"singleQuote":false}\n', ['format']],
@@ -82,14 +78,14 @@ const HELD: ReadonlyArray<readonly [string, string, string, ReadonlyArray<string
   ['a raised jest preset', 'node_modules/@starci/jest-preset/package.json', installed('jest-preset', 'two'), ['test']],
   ['a raised test world', 'node_modules/@starci/test-world/package.json', installed('test-world', 'two'), ['test']],
   ['the jest config of the back end', 'be/jest.config.js', 'module.exports = { clearMocks: true };\n', ['test']],
-  ['a script of a manifest', 'be/package.json', json({ ...MANIFEST, scripts: { test: 'jest --ci' } }), ['types', 'format', 'test']],
+  ['a script of a manifest', 'be/package.json', json({ ...MANIFEST, scripts: { test: 'jest --ci' } }), ['format', 'test']],
   ['the dependencies of a manifest, for format', 'be/package.json', json({ ...MANIFEST, dependencies: { x: '1.0.0' } }), ['format']],
 ];
 
 for (const [name, file, text, families] of HELD) {
   test(`${name} voids nothing of ${families.join(', ')}`, (t) => {
     const root = judged(t);
-    assert.deepEqual(modes(root), { types: 'diff', format: 'diff', test: 'diff' }, 'the records stand before the change');
+    assert.deepEqual(modes(root), { format: 'diff', test: 'diff' }, 'the records stand before the change');
     put(root, file, text);
     for (const family of families) assert.equal(modes(root)[family], 'diff', family);
   });
@@ -97,8 +93,8 @@ for (const [name, file, text, families] of HELD) {
 
 const VOIDED: ReadonlyArray<readonly [string, string, string, ReadonlyArray<string>]> = [
   ['the test runner', 'package-lock.json', lock({ jest: '30.1.0' }), ['test']],
-  ['the dependencies of a manifest', 'be/package.json', json({ ...MANIFEST, dependencies: { x: '1.0.0' } }), ['types', 'test']],
-  ['the type of a manifest', 'be/package.json', json({ ...MANIFEST, type: 'module' }), ['types', 'test']],
+  ['the dependencies of a manifest', 'be/package.json', json({ ...MANIFEST, dependencies: { x: '1.0.0' } }), ['test']],
+  ['the type of a manifest', 'be/package.json', json({ ...MANIFEST, type: 'module' }), ['test']],
   ['a jest config outside the back end', 'fe/jest.config.js', 'module.exports = { clearMocks: true };\n', ['test']],
 ];
 
@@ -116,28 +112,6 @@ test('a script of a manifest voids no lint record, whose side record holds it, a
   // what the lint judges again for it: check-cache-lint-door.heavy.spec.mts
   assert.equal(open(root).decide('lint', 'be').mode, 'diff');
   assert.deepEqual(familiesOfPart('scripts:be/package.json'), ['sonar']);
-});
-
-test('types: a setting of an extended config that makes a file red is found with the records in place', async (t) => {
-  const root = judged(t);
-  const run = (_program: unknown, buildInfo: string) => {
-    const out = spawnSync(process.execPath, [TSC, '-p', 'be/tsconfig.json', '--noEmit', '--incremental', '--tsBuildInfoFile', buildInfo, '--pretty', 'false', '--listFiles'], { cwd: root, encoding: 'utf8' });
-    const lines = out.stdout.split(/\r?\n/u).filter(Boolean);
-    return { status: out.status ?? 1, output: lines.filter((line) => !path.isAbsolute(line)).join('\n'), files: lines.filter((line) => path.isAbsolute(line) && line.includes(path.basename(root))) };
-  };
-  const judge = async () => {
-    const session = open(root);
-    const result = await runTypesFamily({ session, programs: [{ name: 'be', tsconfig: 'be/tsconfig.json', reads: ['be'] }], run, toolCacheDir: path.join(root, '.tools'), judge: () => 'judge' });
-    session.flush();
-    return result;
-  };
-  assert.deepEqual((await judge()).findings, []);
-  const same = await judge();
-  assert.deepEqual([same.report.checked, same.report.reused], [0, 1]);
-  put(root, 'tsconfig.base.json', json({ compilerOptions: { strict: true, types: [], skipLibCheck: true, noUnusedLocals: true } }));
-  assert.equal(open(root).decide('types').mode, 'diff');
-  const after = await judge();
-  assert.equal(after.findings.length, 1, JSON.stringify(after.findings));
 });
 
 test('format: a changed option of the config that makes a file unformatted is found with the records in place', async (t) => {

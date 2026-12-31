@@ -5,6 +5,13 @@ import type TypeScript from 'typescript';
 
 type Ts = typeof TypeScript;
 
+/** The TypeScript the code of `folder` resolves, else the one beside this package. */
+export function typescriptFrom(folder: string): Ts {
+  const own = createRequire(path.join(folder, 'package.json'));
+  try { own.resolve('typescript'); } catch { return createRequire(import.meta.url)('typescript') as Ts; }
+  return own('typescript') as Ts;
+}
+
 /** The app's TypeScript (resolved from the front-end app, then the app root), or null when none is installed. */
 export function typescriptOf(repoRoot: string, appDir: string): Ts | null {
   for (const from of [path.join(repoRoot, ...appDir.split('/'), 'package.json'), path.join(repoRoot, 'package.json')]) {

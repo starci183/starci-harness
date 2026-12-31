@@ -9,8 +9,6 @@ import { appRepo, FILES, write, recordFs } from "../test/helpers/check-cache-str
 import { toolCacheDir } from "../cache/run-log.mjs"
 import { main, residentCheck } from "./main.mjs"
 import { nativeOrchestrate } from "../test/fixtures/orchestrate.mts"
-import { checkProgramFiles } from "./check-files-programs.mjs"
-import { nativeTestNode } from "../test/fixtures/heavy-node.mts"
 import { createArchitectureWatcher, selectedArchitecture } from "../cache/architecture-index.mjs"
 import { residentLint } from "./check-resident.mjs"
 import ts from "typescript"
@@ -234,72 +232,6 @@ test("resident lint separates BE and FE and never widens literal file names", as
     assert.deepEqual((await check(fe, be)).findings.map(item => item.path), [be])
     assert.deepEqual((await check(fe)).findings, [])
     assert.deepEqual((await check(sibling)).findings.map(item => item.path), [sibling])
-})
-
-test("a resident compiler sees edits to selected sources and their imports without a saved verdict", async t => {
-    const source = "be/src/other.ts"
-    const cwd = appRepo(t, { ...FILES, "package.json": "{}", [source]: "import { notes } from './notes'\nexport const n: number = notes\n" })
-    const check = async () => (await residentCheck(cwd, "types", [source], Object.keys(FILES))).findings.map(item => item.code)
-    assert.deepEqual(await check(), [])
-    write(cwd, "be/src/notes.ts", "export const notes = 'changed'\n")
-    assert.deepEqual(await check(), ["TS_DIAGNOSTIC"])
-    write(cwd, source, "import { notes } from './notes'\nexport const n: string = notes\n")
-    assert.deepEqual(await check(), [])
-    await assert.rejects(residentCheck(cwd, "types", ["../outside.ts"], ["../outside.ts"]))
-    await assert.rejects(residentCheck(cwd, "audit", [source], [source]))
-})
-
-test("the resident and the cold compiler judge the same dependants of a changed signature", async t => {
-    const a = "be/src/notes.ts", b = "be/src/other.ts"
-    const files = { ...FILES, "package.json": "{}", [b]: "import { notes } from './notes'\nexport const n: number = notes\n" }
-    const cwd = appRepo(t, files)
-    write(cwd, a, "export const notes = 'changed'\n")
-    const warm = await residentCheck(cwd, "types", [a], Object.keys(files))
-    const again = await residentCheck(cwd, "types", [a], Object.keys(files))
-    const cold = await checkProgramFiles({ gate: "types", repoRoot: cwd, files: [a], tracked: Object.keys(files), env: process.env,
-        execute: nativeTestNode, run: () => { throw new Error("no build") }, explain: () => undefined })
-    assert.deepEqual(cold.findings.map(item => item.path), [b])
-    for (const answer of [warm, again]) {
-        assert.deepEqual(answer.findings, cold.findings)
-        assert.deepEqual(answer.expanded, cold.expanded)
-    }
-})
-
-test("the resident lint judges the dependants the cold one judges", async t => {
-    const a = "be/src/notes.ts", b = "be/src/other.ts"
-    const files = { ...FILES, "package.json": "{}", [b]: "import { notes } from './notes'\nexport const n = notes\n" }
-    const cwd = appRepo(t, files)
-    const moduleFile = (name: string, content: string) => {
-        write(cwd, "node_modules/" + name + "/package.json", JSON.stringify({ name, version: "1.0.0", main: "index.js" }))
-        write(cwd, "node_modules/" + name + "/index.js", content)
-    }
-    moduleFile("@starci/eslint-canon-be", "exports.loadHfs = () => ({}); exports.starciBeConfig = () => [{ files: ['src/**/*.ts'] }]")
-    moduleFile("eslint", `const path = require('node:path')
-        exports.ESLint = class {
-            constructor(options) { this.options = options }
-            async lintFiles(names) { return names.map(name => ({ filePath: path.resolve(this.options.cwd, name), messages: [{ ruleId: 'demo', severity: 2, message: 'seen' }] })) }
-        }`)
-    write(cwd, a, "export const notes = 'changed'\n")
-    const answer = await residentCheck(cwd, "lint", [a], Object.keys(files))
-    assert.deepEqual(answer.findings.map(item => item.path).sort(), [a, b])
-    assert.deepEqual(answer.expanded, [b])
-    assert.equal(answer.checked, 2)
-})
-
-test("a resident check of a program that reads a built package judges that whole program", async t => {
-    const source = "be/packages/tools/src/index.ts", wrong = "be/src/wrong.ts"
-    const files = {
-        ...FILES,
-        "package.json": JSON.stringify({ workspaces: ["be", "be/packages/tools"] }),
-        "be/package.json": JSON.stringify({ name: "@demo/be", dependencies: { "@demo/tools": "*" } }),
-        "be/packages/tools/package.json": JSON.stringify({ name: "@demo/tools", main: "dist/index.js", types: "dist/index.d.ts", scripts: { build: "tsc" } }),
-        "be/packages/tools/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true }, include: ["src/**/*.ts"] }),
-        [source]: "export const tool = 1\n",
-        [wrong]: "export const wrong: string = 1\n"
-    }
-    const cwd = appRepo(t, files)
-    const answer = await residentCheck(cwd, "types", [source], Object.keys(files))
-    assert.deepEqual(answer.findings.map(item => item.path), [wrong])
 })
 
 /** The app's Jest reduced to what the two paths call. A spec "loads" what it imports, fails when its text says so, and each path records that it ran. */

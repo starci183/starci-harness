@@ -36,8 +36,6 @@ function takers(text: string): string[] {
 }
 
 const ALLOWED: Readonly<Record<string, string>> = {
-  'build-info.mts globalFiles x1': 'the hash tsc wrote per file of a build info, which it names version: compared, in no key',
-  'build-info.mts usable x1': 'the same per-file hash of tsc',
   'built-store.mts installedState x1': 'what npm installed of the packages a build loads',
   'declared-packages.mts DeclaredPackages x1': 'two installs of one version are one package to the compiler: it stands in no key of a raise of ours but for a nested install',
   'fingerprint.mts computeFingerprint x2': 'only for a package of ours that carries no digest of its content; every published one does',

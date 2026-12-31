@@ -109,7 +109,7 @@ import { pathToFileURL } from 'node:url';
 import { isMain } from '../runtime/scripts/lib/is-main.mjs';
 import { checkSelectedStructure, explainPath, readWhy, trackedFiles, untrackedFiles, withCheckProofs, type CheckFinding } from "../runtime/scripts/hfs/check.mjs"
 import { selectedArchitecture } from "../cache/architecture-index.mjs"
-import { checkProgramFiles, dependantFiles } from "./check-files-programs.mjs"
+import { checkProgramFiles } from "./check-files-programs.mjs"
 import { checkProjectFiles, selectedCoverage } from "./check-files-project.mjs"
 import { containedPath } from "../runtime/scripts/lib/path-key.mjs"
 import { inputDiff, readBaseline, saveBaseline } from "../cache/input-diff.mjs"
@@ -123,7 +123,7 @@ import { formatCoverageReport } from '../runtime/scripts/hfs/coverage-from.mjs';
 import { gateVerdict } from '../runtime/scripts/hfs/gate-verdict.mjs';
 import { activeProfile, familyModes, offLine, profileLabel, profileNotices, selectedModes, type ActiveProfile } from "../runtime/scripts/hfs/branch-profile.mjs"
 import { PROFILE_GATES } from '../runtime/scripts/lib/stack-declaration.mjs';
-import {  HfsSlotsError, SIDES, declaredAppSides, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
+import { HfsSlotsError, SIDES, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { branchHygieneFindings, indexedApp, runWorkHygiene } from '../managed/hygiene.mjs';
 import { managedFileFindings } from '../managed/managed.mjs';
 import { STYLE_GLOB, ManagedError, bundledPresets } from '../managed/index.mjs';
@@ -145,9 +145,8 @@ import { liveStateFindings } from '../stack/local-live-checks.mjs';
 import { stackContext } from '../stack/context.mjs';
 import { COVERAGE_NEW_CODE, LINT_NEW_CODE, newCodeCoverageFindings, newCodeLintFinding, onChangedLine } from '../cache/new-code.mjs';
 import { committedLintCounts, landingBase, rangeTouched, ratchetBase, ratchetFindings, sessionLintCounts, stagedTouched } from '../lint/ratchet.mjs';
-import { newCodeSince, runSonarForApp, runTestForApp, runTestShard, runTypesForApp } from '../cache/app-families.mjs';
+import { checkTypesOfFiles, newCodeSince, runSonarForApp, runTestForApp, runTestShard, runTypesForApp } from '../cache/app-families.mjs';
 import { asksOutside } from '../cache/outside-gates.mjs';
-import type { EslintResult } from "../cache/lint-family.mjs"
 import { cacheStatus, createDiskSession, type DiskSession } from '../cache/session.mjs';
 import { type InstalledManifests, installDifference, installElsewhere, installRemedy } from '../cache/install-record.mjs';
 import { freshnessFindings } from '../cache/freshness.mjs';
@@ -808,7 +807,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   if (session !== undefined && selected.has('types')) bodies.set('types', async (step) => {
     step.require('prepare');
     // A program that reads nothing `prepare` could not make is judged all the same.
-    const typed = await runTypesForApp(session, { repoRoot, tracked, env: io.env, execute: step.execute, prepared });
+    const typed = await runTypesForApp(session, { repoRoot, tracked, execute: step.execute, prepared });
     notJudged.push(...typed.unread.map((program) => `types ${program}`));
     found.set('types', typed.findings);
     return red(found.get('types'));
@@ -1085,7 +1084,7 @@ type FileGate = Exclude<typeof CHECK_GATES[number], "wiring" | "build">
 
 /** Only the admitted local worker calls this. No arbitrary executable or compiler arguments cross the channel. */
 export async function residentCheck(cwd: string, name: string, requested: string[], tracked: string[]) {
-    if (name !== "types" && name !== "lint" && name !== "test" && name !== "hfs") throw new Error("Unsupported diagnostic")
+    if (name !== "lint" && name !== "test" && name !== "hfs") throw new Error("Unsupported diagnostic")
     const files = checkTargets(cwd, requested, tracked)
     if (!files.length || !files.every(file => /\.[cm]?[jt]sx?$/u.test(file))) throw new Error("Expected source files")
     const { residentNode, residentLint, residentScopes, architectureWatcher, residentResolver, RESIDENT_SPEC_LIMIT } = await import("./check-resident.mjs")
@@ -1101,24 +1100,6 @@ export async function residentCheck(cwd: string, name: string, requested: string
     return { ...result, reasons }
 }
 
-/**
- * What the lint records answer for `files` in this very tree: the results the lint gate would reuse (cachedLinters `held`). Records are read alone, never written: a partial
- * run proves nothing for a gate. A file no record holds for is not in the answer, nor is any when the records cannot be read.
- */
-async function recordedLint(io: AppIo, tracked: readonly string[], files: readonly string[]) {
-    const answer: Map<string, EslintResult> = new Map()
-    const app = readRepoDeclaration(loadSlotManifest(), io.cwd)
-    const sides = declaredAppSides(app).filter((side: string) => files.some(file => file.startsWith(side + "/")))
-    if (!sides.length || installElsewhere(io.cwd) !== null) return answer
-    try {
-        const held: Map<string, EslintResult> = new Map()
-        const session = createDiskSession({ root: io.cwd, tracked: [...tracked], env: io.env, progress: silentProgress, journalRoot: false, hfsDir: io.hfsDir })
-        for (const side of sides) await cachedLinters({ repoRoot: io.cwd, app, side, session, held })
-        for (const file of files) { const result = held.get(file); if (result) answer.set(file, result) }
-    } catch { answer.clear() }
-    return answer
-}
-
 interface FileDiagnostics {
     checked: number
     findings: CheckFinding[]
@@ -1132,7 +1113,7 @@ async function fileDiagnostics(io: AppIo, execute: HeavyNodeRun, run: CommandRun
     const { cwd: repoRoot, env } = io
     const input = { repoRoot, tracked, files, env, execute, run, explain }
     let selected: string[] | undefined
-    if (io.resident && !coverage && ["lint", "types", "test", "hfs"].includes(gate) && files.every(file => /\.[cm]?[jt]sx?$/u.test(file))) {
+    if (io.resident && !coverage && ["lint", "test", "hfs"].includes(gate) && files.every(file => /\.[cm]?[jt]sx?$/u.test(file))) {
         const report = await io.resident(gate, files, tracked)
         if (report) {
             for (const reason of report.reasons) explain(reason)
@@ -1141,26 +1122,20 @@ async function fileDiagnostics(io: AppIo, execute: HeavyNodeRun, run: CommandRun
         }
     }
     if (coverage && (gate === "test" || gate === "sonar" || gate === "codecov")) return coverage({ ...input, gate })
-    if (gate === "types" || gate === "test") return checkProgramFiles({ ...input, gate, ...(selected ? { selected } : {}) })
+    if (gate === "types") return checkTypesOfFiles({ repoRoot, tracked, files, execute, explain })
+    if (gate === "test") return checkProgramFiles({ ...input, gate, ...(selected ? { selected } : {}) })
     if (gate === "format") {
         let checked = 0
         const findings = await checkBatch({ repoRoot, files, prettier: io.prettier ?? loadPrettier(repoRoot), onCheck: () => { checked += 1 } })
         return { checked, findings, expanded: [] }
     }
     if (gate === "lint") {
-        // A type-aware rule in an importer can newly report when a named file's exported types change.
-        const dependants = await dependantFiles(input)
-        const recorded = await recordedLint(io, tracked, dependants)
-        const asked = [...files, ...dependants.filter(file => !recorded.has(file))]
-        const result = await lintSelectedFiles(repoRoot, asked, linterOf(io, execute), explain, io.lintScopes, io.structureResolver?.repo, recorded)
-        const linted = result.linted.filter(file => !files.includes(file)), expanded = [...linted, ...recorded.keys()]
-        if (linted.length) explain(`Changed exported types reach ${linted.length} dependent files: ESLint judges them too, with every rule of their config.`)
-        if (recorded.size) explain(`Changed exported types reach ${recorded.size} dependent files that the lint gate judged as they stand: their recorded findings are given, ESLint does not judge them again.`)
+        const result = await lintSelectedFiles(repoRoot, files, linterOf(io, execute), explain, io.lintScopes, io.structureResolver?.repo)
         const findings = [...result.eslint, ...stylelintFindings(result.stylelint, repoRoot)].map(item => ({
             ...item, code: item.code ?? item.rule, level: "error", path: item.path ?? undefined,
             line: item.line ?? undefined, column: item.column ?? undefined
         }))
-        return { checked: result.checked, findings, expanded }
+        return { checked: result.checked, findings, expanded: [] }
     }
     if (gate === "hfs" || gate === "secrets") {
         const result = checkSelectedStructure(repoRoot, gate, files, tracked, explain, io.structureResolver)
