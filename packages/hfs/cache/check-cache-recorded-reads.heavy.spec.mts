@@ -20,12 +20,16 @@ function write(root: string, files: Readonly<Record<string, string>>): void {
   }
 }
 
+/** A file written in the very millisecond a recording starts counts as changed during the run: the recording starts in a later one. */
+const nextTick = (): Promise<void> => new Promise((resolve) => { setTimeout(resolve, 5); });
+
 /** Runs `program` in an app of `files`, of which `tracked` are tracked, and answers what it read. */
 async function readsOf(t: TestContext, program: string, files: Record<string, string> = {}, covered: Covered = {}, preload?: string): Promise<{ reads: RunReads; root: string }> {
   const root = mkdtemp(t, 'starci-reads-');
   const tracked = { 'run.mjs': program, ...files };
   write(root, tracked);
   const session = createFakeSession({ root, files: tracked });
+  await nextTick();
   const reads = await withRecording(async (recording) => {
     const env = preload === undefined ? process.env : { ...process.env, NODE_OPTIONS: `${process.env['NODE_OPTIONS'] ?? ''} --import=data:text/javascript,${encodeURIComponent(preload)}`.trim() };
     const ran = spawnSync(process.execPath, ['run.mjs'], { cwd: root, env: recording.env(env, path.join(root, 'run.mjs')), encoding: 'utf8' });
@@ -94,6 +98,7 @@ test('a file of a package, or one git does not track, that is removed or written
     const past = new Date(Date.now() - 60_000);
     for (const at of [`${kit}/index.js`, `${kit}/data.yaml`, `${kit}/package.json`, kit, '.']) fs.utimesSync(path.join(root, at), past, past);
     const session = createFakeSession({ root, files: { 'run.mjs': tracked['run.mjs'] } });
+    await nextTick();
     return withRecording(async (recording) => {
       const ran = spawnSync(process.execPath, ['run.mjs'], { cwd: root, env: recording.env(process.env, path.join(root, 'run.mjs')), encoding: 'utf8' });
       assert.equal(ran.status, 0, ran.stderr);
@@ -125,6 +130,7 @@ test('a child that did not end by itself, or that never ran, has no reads', asyn
   const root = mkdtemp(t, 'starci-reads-');
   write(root, { 'run.mjs': 'process.kill(process.pid, "SIGKILL"); setInterval(() => undefined, 50);\n' });
   const session = createFakeSession({ root, files: {} });
+  await nextTick();
   await withRecording(async (recording) => {
     assert.deepEqual(recording.reads(session, {}), { untraced: 'no child wrote its reads' });
     spawnSync(process.execPath, ['run.mjs'], { cwd: root, env: recording.env(process.env, path.join(root, 'run.mjs')) });
@@ -156,6 +162,7 @@ test('an installed manifest removed after an unpinned read cannot stand for a mi
   const tracked = { 'run.mjs': `import { unpinnedManifest } from ${JSON.stringify(helper.href)}; unpinnedManifest('${file}');` };
   write(root, { ...tracked, [file]: '{}' });
   const session = createFakeSession({ root, files: tracked });
+  await nextTick();
   const reads = await withRecording(async (recording) => {
     const ran = spawnSync(process.execPath, ['run.mjs'], { cwd: root, env: recording.env(process.env, path.join(root, 'run.mjs')), encoding: 'utf8' });
     assert.equal(ran.status, 0, ran.stderr);
@@ -292,6 +299,7 @@ test('a package a run asked for and did not find is one of its reads: installing
     const before = { [run]: program, ...lock({}) };
     write(root, before);
     const session = createFakeSession({ root, files: before });
+    await nextTick();
     const reads = await withRecording(async (recording) => {
       const ran = spawnSync(process.execPath, [run], { cwd: root, env: recording.env(process.env, path.join(root, ...run.split('/'))), encoding: 'utf8' });
       assert.equal(ran.status, 0, ran.stderr);
@@ -319,6 +327,7 @@ test('probing a workspace entry sees its candidates but only listing it sees an 
     const tracked = { ...files, 'run.mjs': "import fs from 'node:fs'; " + action + '\n' };
     write(root, tracked);
     const session = () => createFakeSession({ root, files: tracked });
+    await nextTick();
     const marks = await withRecording(async (recording) => {
       const ran = spawnSync(process.execPath, ['run.mjs'], { cwd: root, env: recording.env(process.env, path.join(root, 'run.mjs')), encoding: 'utf8' });
       assert.equal(ran.status, 0, ran.stderr);
@@ -374,6 +383,7 @@ test('a tree whose node_modules is a link into another tree names none of its pa
   const files = { 'run.mjs': "import 'dep';\n", 'package-lock.json': JSON.stringify({ lockfileVersion: 3, packages: { '': {}, 'node_modules/dep': { version: '1.0.0' } } }) };
   write(root, files);
   fs.symlinkSync(path.join(other, 'node_modules'), path.join(root, 'node_modules'), 'junction');
+  await nextTick();
   const reads = await withRecording(async (recording) => {
     const ran = spawnSync(process.execPath, ['run.mjs'], { cwd: root, env: recording.env(process.env, path.join(root, 'run.mjs')), encoding: 'utf8' });
     assert.equal(ran.status, 0, ran.stderr);
@@ -519,6 +529,7 @@ test('a glob node loaded before the preload stays unfollowed: no patch reaches i
   const root = mkdtemp(t, 'starci-reads-');
   write(root, { 'run.mjs': "import fs from 'node:fs'; fs.globSync('*.txt');\n" });
   const early = "import fs from 'node:fs'; fs.globSync('*.txt');";
+  await nextTick();
   await withRecording(async (recording) => {
     const env = recording.env(process.env, path.join(root, 'run.mjs'));
     env['NODE_OPTIONS'] = `--import=data:text/javascript,${encodeURIComponent(early)} ${env['NODE_OPTIONS'] ?? ''}`;
