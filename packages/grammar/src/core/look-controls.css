@@ -183,7 +183,7 @@
      * A SWITCH ON A GREY GROUND: a soft bubble, a card inside a white surface, an inset. Its off track is the ground's own grey there, so it is mixed from the ink.
      */
     /* @grammar-owner: Switch */
-    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-message-bubble:is([data-grammar-bubble-side="outgoing"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body, :is(.starci-core-surface, .starci-core-dialog, .starci-core-drawer:not([data-grammar-drawer-chat]), .starci-core-popover) .starci-core-surface:not([data-grammar-surface-highlight], [data-grammar-surface-ground], [data-grammar-surface-featured]), .starci-core-inset:not(.starci-core-message-bubble-body *)) [data-component="Switch"]:not([data-selected="true"]) [data-grammar-switch-track]:not(.starci-core-message-bubble-body .starci-core-inset *) {
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body, :is(.starci-core-surface, .starci-core-dialog, .starci-core-drawer:not([data-grammar-drawer-chat]), .starci-core-popover) .starci-core-surface:not([data-grammar-surface-highlight], [data-grammar-surface-ground], [data-grammar-surface-featured]), .starci-core-inset:not(.starci-core-message-bubble-body *)) [data-component="Switch"]:not([data-selected="true"]) [data-grammar-switch-track]:not(.starci-core-message-bubble-body .starci-core-inset *) {
         background: var(--starci-core-switch-track-off, color-mix(in oklab, var(--default), var(--foreground) 12%)) !important;
     }
 

@@ -3,6 +3,7 @@
 Earlier release notes are in Git at `85624cbbe`.
 
 ## 0.64.143 - Look, Core: Core is HeroUI. `core/theme.css` sets only the brand accent pair, the font and the Terminal tokens: every grey, status hue, shadow and field token is HeroUI's own, light and dark.
+- Look, Core: a message card (`MessageBubble content="card"`, `CardKeyboard`, `ChoiceCard`) is a white card with one thin line, not a grey block; its keys and choices are bordered buttons inside it, its title weight 500.
 - Fixed, both families: on a narrow `DescriptionList` a command composed after a value follows its last word instead of taking a line of its own.
 - Look, Core: on a narrow container a `DescriptionList` puts each label over its value, both at the start; only in a side pane does the value still stand at the line's end.
 - Fixed, both families: on a phone the `summary` of an `Accordion` row with a mark stands under its title, in the text column, not under the mark.
