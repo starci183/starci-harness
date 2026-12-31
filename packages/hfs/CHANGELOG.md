@@ -5,7 +5,7 @@ Earlier release notes are in Git at `85624cbbe`.
 ## 6.18.135 - 2026-12-31
 
 - Fixed: the check of a nivoos package calls `nivoos build <entry> --check --out <out>`, the verb the CLI has now; a CLI that refuses the call is reported as that, with the side to raise, and no verdict of the old call is reused. App follow-up: a nivoos CLI that knows `nivoos build --check`.
-- Fixed: `HFS_DOC_PATH_MISSING` no longer takes a path in a source sample, the tail of an address, a build folder, a bare file name a tracked file bears, or the layout a published package describes for its reader, for a path of the repository. App follow-up: a README that cites a file of the harness links to it.
+- Fixed: `HFS_DOC_PATH_MISSING` no longer takes a path the text gives to the harness (harness `charts/<name>/README.md`), a path in a source sample, the tail of an address, a build folder, a bare file name a tracked file bears, or the layout a published package describes for its reader, for a path of the repository. App follow-up: a README that cites a file of the harness links to it.
 - Fixed: `HFS_SLOT_REQUIRED_MISSING`, `HFS_REQUIRED_FILE_MISSING` and `BE_FEATURE_SHAPE` no longer take a file that lies beside the folders of a slot for one of them; the file is judged for its place alone. App follow-up: none.
 - Fixed: `BE_SPEC_WORLD_MISSING` and `BE_TEST_TOPOLOGY` report a spec of `be/` once, with its side. App follow-up: none.
 - Fixed: `HFS_SERVICE_PLACEMENT` leaves a manifest that starts nothing and is data: of a test fixture, or of a folder a root package lists in its `files`. App follow-up: none.

@@ -23,6 +23,8 @@ const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i;
 const PLACEHOLDER = /[<>{}*$]/;
 /** The tail of an address (`.../reference/orders`), written so because its head stands before it. */
 const ADDRESS_TAIL = /^\.{3}\//;
+/** The word that names whose file a code span after it is: `the agent keeps the monitor's contract (harness `charts/monitor/README.md`)`. */
+const OF_THE_HARNESS = /\bharness(?:'s)?\s+$/i;
 /** A folder a build writes: git ignores it, so that it is not tracked says nothing. */
 const OUTPUT_FOLDER = /^(.+)\/(?:dist|coverage|\.next)\/?$/;
 const SOURCE_FENCE = /^(?:[cm]?[jt]sx?|typescript|javascript)$/i;
@@ -94,6 +96,7 @@ function pathReferences(line: string) {
   const masked = line.replace(/\]\([^)]*\)/g, ']');
   for (const match of masked.matchAll(/`([^`]+)`/g)) {
     const target = match[1];
+    if (OF_THE_HARNESS.test(masked.slice(0, match.index))) continue;
     if (target!.includes('/') || /\.(?:md|mdx|json|ya?ml|[cm]?[jt]sx?|sh|env|toml|sql|graphql|enc)$/.test(target!)) refs.push({ target, link: false });
   }
   // Unquoted prose paths need a slash; dotted words and API routes are not file citations.

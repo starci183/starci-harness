@@ -107,6 +107,13 @@ test(`HFS_DOC_PATH_MISSING@a harness truth is no path of an app; a link to one, 
   assert.deepEqual(own.map((finding) => finding.reference), ['contexts/app/stack.md']);
 });
 
+test(`HFS_DOC_PATH_MISSING@a path the text gives to the harness is no path of an app; the same path given to nobody, or linked, is`, (t) => {
+  const missing = (text: string) => docFreshFindings(fixture(t, { ...manifests, 'charts/shop/README.md': text })).map((finding) => finding.reference);
+  assert.deepEqual(missing('It pushes under the ingest contract (harness `charts/probe/README.md`), see the harness\'s `charts/probe/values.yaml`.'), []);
+  assert.deepEqual(missing('It pushes under the ingest contract (`charts/probe/README.md`). The harness reads `charts/gone/README.md`.'), ['charts/probe/README.md', 'charts/gone/README.md']);
+  assert.deepEqual(missing('The harness [contract](charts/probe/README.md).'), ['charts/probe/README.md']);
+});
+
 test(`HFS_DOC_PATH_MISSING@a path in running text ends before its bracket, quote, comma or full stop; brackets of its own stay`, (t) => {
   const kept = { ...manifests, 'docs/guide.md': '# Guide', 'fe/app/(shop)/[id]/page.tsx': 'x' };
   const around = ['(docs/guide.md)', '(see docs/guide.md).', '[docs/guide.md]', '"docs/guide.md"', "'docs/guide.md',", 'docs/guide.md, then', 'docs/guide.md.', 'fe/app/(shop)/[id]/page.tsx.', '(fe/app/(shop)/[id])', '(fe/app/(shop))'];
