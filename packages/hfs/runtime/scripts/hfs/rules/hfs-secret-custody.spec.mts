@@ -568,6 +568,19 @@ test("assigned-secret ignores identifiers and types in TypeScript source (DI tok
   assert.ok(secretHits(".env", "DB_PASSWORD=hunter2hunter2hunter2").includes("assigned-secret"));
 });
 
+test("assigned-secret leaves a value that only names a field, a code of its own key or an end-to-end stand-in; a literal beside it or in its place is refused", () => {
+  const literal = ["Zk3pQ9vL2m", "X8aR5tY7uN"].join(""), file = "src/connect.ts";
+  for (const line of ['signingSecretField: "signingSecret",', 'const TOKEN_FIELD = "refresh_token"', 'const CODES = { client_credentials: "client_credentials_refused", token_exchange: "token_exchange_refused" }', '{ credential: "e2e-shop-token" }'])
+    assert.deepEqual(secretHits(file, line), [], line);
+  assert.deepEqual(secretHits("src/orders.integration-spec.ts", 'password: "a long enough one"'), [], "an integration spec is a spec");
+  for (const line of [`signingSecretField: "${literal}",`, `{ client_credentials: "client_credentials_refused", api_secret: "${literal}" }`, `{ signingSecretField: "signingSecret", apiSecret: "${literal}" }`,
+    `client_credentials: "client_credentials_${literal}"`, '{ secret: "superSecretKey" }', 'password: "password_password"', 'credential: "e2e-shop-token-7f3a91"'])
+    assert.ok(secretHits(file, line).includes("assigned-secret"), line);
+  // Outside source the same text stays a candidate, and the strict judgement admits no name.
+  assert.ok(secretHits("infra/stack.yaml", 'signingSecretField: "signingSecret"').includes("assigned-secret"));
+  assert.ok(secretPatternHits(file, 'signingSecretField: "signingSecret"').includes("assigned-secret"));
+});
+
 test("assigned-secret judges source embedded in a JSON string as source: a declared name is a reference, a quoted literal is still a leak", () => {
   const seed = "packages/templates/seed/templates@0.1.0.json";
   const line = (text: string): string => `        "text": ${JSON.stringify(text)},`;
