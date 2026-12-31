@@ -117,7 +117,7 @@ test('a green app-check row is the verdict of every row it covers: they run no c
 
 test('the printed plan says which rows reuse the app-check verdict and which run, and how', async (t) => {
   const { ctx, plain, governed } = world(t);
-  const result = await releaseGate(ctx(), configOf(), { platform: 'linux', readLock: () => ({ state: 'open', line: 'cache verify   none' }) });
+  const result = await releaseGate(ctx(), configOf(), { platform: 'linux' });
   assert.equal(result.ok, true);
   const text = result.lines!.join('\n');
   for (const name of COVERED_ROWS) assert.match(text, new RegExp(`^  ${name.padEnd(17)} .*\\[reuses the app-check verdict, runs no command`, 'mu'), name);
@@ -137,19 +137,6 @@ test('--fresh runs the app-check row as --fresh and the covered rows still reuse
   assert.deepEqual(governed.map((call) => [call.kind, call.argv.join(' ')]), DIRECT_CALLS);
   assert.match(result.lines!.join('\n'), /fresh \(--fresh\): the app-check row runs `app check --env prod --fresh`[^\n]*covers reuse that verdict/u);
   assert.equal(recordOf(result).gates.filter((row) => row.reused).length, COVERED_ROWS.length);
-  assert.deepEqual((recordOf(result) as unknown as { cache: unknown }).cache, { use: 'fresh', because: 'asked', verify: null }, 'the L4 record says the release ran fresh and why');
-});
-
-test('a red cache verify runs the release fresh instead of refusing it; a green one keeps the diff-only run', async (t) => {
-  const red = world(t);
-  const locked = await releaseGate(red.ctx(), configOf(), { execute: true, platform: 'linux', readLock: () => ({ state: 'locked', line: 'HFS_CHECK_CACHE_VERIFY_LOCKED: red' }) });
-  assert.equal(locked.ok, true, locked.lines!.join('\n'));
-  assert.deepEqual(children(red.plain), ['npx starci app check --env prod --fresh', AUDIT, DRIFT]);
-  assert.equal((recordOf(locked) as unknown as { cache: { because: string } }).cache.because, 'verify-locked');
-  const green = world(t);
-  const kept = await releaseGate(green.ctx(), configOf(), { execute: true, platform: 'linux', readLock: () => ({ state: 'open', line: 'cache verify   green' }) });
-  assert.equal(kept.ok, true, kept.lines!.join('\n'));
-  assert.deepEqual(children(green.plain), ['npx starci app check --env prod', AUDIT, DRIFT]);
 });
 
 test('a red app-check row stops the gate: no covered row runs or is reused, no world layer, no record, no tag', async (t) => {

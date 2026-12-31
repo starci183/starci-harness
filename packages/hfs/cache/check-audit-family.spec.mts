@@ -53,7 +53,7 @@ test('an audit that fails is CI_PARITY_STEP_FAILED naming the job, the step and 
   assert.deepEqual(calls, [{ kind: 'install', env: { PATH: 'x', AUDIT_REGISTRY: 'https://registry.example.invalid' } }]);
   assert.deepEqual(red.findings.map((finding) => [finding.code, finding.level]), [['CI_PARITY_STEP_FAILED', 'error']]);
   assert.match(String(red.findings[0]?.message), /fast \/ production dependency audit .*exit 1.*AUDIT_HIGH: left-pad \| raise it/u);
-  assert.deepEqual([red.report.family, red.report.checked, red.report.reused, red.report.newFindings], ['audit', 1, 0, 1]);
+  assert.deepEqual([red.report.family, red.report.checked, red.report.reused, red.report.findings], ['audit', 1, 0, 1]);
   answer = { status: 0, stdout: '', stderr: '' };
   assert.deepEqual((await once()).findings, []);
   assert.equal(calls.length, 2);

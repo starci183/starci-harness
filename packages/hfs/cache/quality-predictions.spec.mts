@@ -51,7 +51,6 @@ test('new code counts tracked edits', (t) => {
   assert.notEqual(git(['add', 'first.ts', 'second.ts']), undefined);
   assert.deepEqual(newCodeSince(root), expected);
 });
-  fs.writeFileSync(path.join(folder, 'src.jsonl'), '{}\n');
 
 test('Sonar and Codecov use the managed coverage scope while duplication has separate exclusions', (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'quality-scope-'));

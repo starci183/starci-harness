@@ -84,7 +84,7 @@ test('the checks step runs every declared check from the app root: exit 0 is one
   assert.match(String(result.findings[1]?.message), /runs ext\/checks\/gone\.mts, which the app does not hold: restore the file or remove the check from ext\/manifest\.json checks/u);
 });
 
-test('an app that declares no check runs none and says so in one line; the checks step is never cached', async (t) => {
+test('an app that declares no check runs none and says so in one line', async (t) => {
   const root = appWith(t, { 'hfs.json': JSON.stringify(DECLARATION) });
   const { run, asked } = recordingRun();
   assert.deepEqual(await runProjectChecks({ repoRoot: root, run, env: process.env }), { findings: [], lines: ['  project checks: none declared (ext/manifest.json checks)'] });
@@ -92,7 +92,6 @@ test('an app that declares no check runs none and says so in one line; the check
   assert.deepEqual(declaredChecks(appWith(t, { 'hfs.json': JSON.stringify(DECLARATION), 'ext/manifest.json': '{' })), [], 'an unreadable manifest is the extension check\'s (`ext-invalid`), not this step\'s');
   const step = CHECK_GRAPH.find((spec) => spec.id === 'checks');
   assert.ok(step?.after.includes('prepare') && step.after.includes('lint'), 'project checks use generated inputs and the lint report');
-  assert.match(step?.cache ?? '', /^none \(never cached/u);
   assert.ok(CHECK_GRAPH.find((spec) => spec.id === 'sonar-scan')?.after.includes('checks'), 'the Sonar scan waits for the project checks like every other finding');
 });
 

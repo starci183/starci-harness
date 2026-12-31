@@ -22,8 +22,7 @@ function predictions(t: Parameters<typeof mkdtemp>[0], covered: readonly number[
   fs.writeFileSync(path.join(root, 'codecov.yml'), 'coverage:\n  status:\n    project:\n      default:\n        target: 90%\n    patch:\n      default:\n        target: 95%\n');
   const lcov = path.join(root, 'lcov.info');
   fs.writeFileSync(lcov, lcovOf('src/a.service.ts', 6, covered));
-  const since = { base: 'a'.repeat(40), changed: { 'be/src/a.service.ts': [...changed] }, git: () => undefined };
-  return runSonarForApp(createFakeSession({}), { repoRoot: root, lcov, since })?.predictions ?? [];
+  return runSonarForApp(createFakeSession({}), { repoRoot: root, lcov, changed: { 'be/src/a.service.ts': [...changed] } })?.predictions ?? [];
 }
 
 test('new-code coverage below the minimum main\'s Sonar gate holds is a blocking finding on a branch profile', t => {

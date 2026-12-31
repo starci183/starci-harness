@@ -180,7 +180,7 @@ test('the first run runs every spec and keeps one file a spec; the total is judg
   assert.deepEqual(fs.readdirSync(scratch), [], 'every coverage file was turned into its record and removed');
   assert.equal(result.ok, true, JSON.stringify(result.threshold));
   assert.deepEqual(result.threshold?.findings, []);
-  assert.deepEqual([result.report.checked, result.report.reused, result.report.mode, result.report.reason], [2, 0, 'diff', 'against the records of this computer']);
+  assert.deepEqual([result.report.checked, result.report.reused, result.report.reason], [2, 0, 'against the records of this computer']);
 });
 
 test('a warm run runs no spec, writes nothing and comes to the same total', async () => {
@@ -391,7 +391,7 @@ test('the threshold is judged on the merged total: a file no single spec covers 
   const below = await check(w, newStore());
   assert.equal(below.result.ok, false);
   assert.deepEqual(below.result.threshold?.findings.map((finding) => [finding.code, finding.path]), [['BE_COVERAGE_BELOW', 'be/src/a.service.ts']]);
-  assert.equal(below.result.report.newFindings, 1);
+  assert.equal(below.result.report.findings, 1);
 });
 
 test('a failed spec keeps nothing; the others do, and the threshold waits for a total with every spec', async () => {
@@ -442,7 +442,7 @@ test('a kept spec whose closure changes while another spec runs is refused, and 
   judge.seen.length = 0;
   const { result } = await check(w, store, { root });
   assert.deepEqual([result.ran, result.reused, result.failed, result.ok, result.threshold], [[B], [], [A], false, undefined]);
-  assert.deepEqual([judge.seen.length, result.report.reused, result.report.newFindings], [0, 0, 1]);
+  assert.deepEqual([judge.seen.length, result.report.reused, result.report.findings], [0, 0, 1]);
   // Its record tells the truth of the files it names: with those back, it answers again.
   delete w.duringRun;
   await check(w, store, { root });
@@ -454,7 +454,7 @@ test('--fresh runs every spec; a kept record it speaks against goes and is named
   await check(w, store);
   const same = await check(w, store, { fresh: true });
   assert.deepEqual(w.ran, [[A, B]]);
-  assert.deepEqual([same.result.report.mode, same.result.report.reason], ['full', '--fresh']);
+  assert.equal(same.result.report.reason, '--fresh');
   assert.deepEqual(specsOf(store), [A, B]);
   w.failing.add(A);
   const { result } = await check(w, store, { fresh: true });
@@ -493,7 +493,7 @@ test('a runner that dies of its heap is one failure of the run: the specs it nev
   assert.deepEqual(died.result.died, { line: 'FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory', unreported: 1 });
   assert.equal(died.result.threshold, undefined, 'a short total is never judged');
   assert.deepEqual(specsOf(store), [A], 'the spec that reported keeps its record');
-  assert.equal(died.result.report.newFindings, 1);
+  assert.equal(died.result.report.findings, 1);
   const failing = await check({ ...world(), diesAfter: 1, failing: new Set([A]) }, newStore());
   assert.deepEqual(failing.result.failed, [A], 'a spec that reported its failure stays a failed spec');
   assert.equal(failing.result.died?.unreported, 1);
@@ -536,7 +536,7 @@ test('CI reads and writes no record, nor does a run over code the lockfile does 
   const w = world();
   w.lock = { 'node_modules/@starci/heroicons': '1.0.0' };
   const { result } = await check(w, 'CI runs every spec', { root });
-  assert.deepEqual([w.ran, result.ok, result.report.mode, result.report.reason], [[[A, B]], true, 'full', 'CI runs every spec']);
+  assert.deepEqual([w.ran, result.ok, result.report.reason], [[[A, B]], true, 'CI runs every spec']);
   assert.deepEqual(fs.readdirSync(home), []);
 
   writeFiles(root, { 'node_modules/@starci/copied/package.json': '{"name":"@starci/copied","version":"1.0.0"}' });

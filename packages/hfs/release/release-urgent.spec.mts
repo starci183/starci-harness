@@ -1,12 +1,11 @@
 // The urgent release path, on a real git repository and a bare remote: `app release push --urgent` runs the
 // fast local checks (typecheck and the build), tags and pushes atomically and writes the URGENT record; `release gate --backfill <tag>` runs the full gate on that commit,
 // promoting the record to L4 when green and opening a fix ticket when red; a file a declared dev server rewrites never makes the tree dirty; a gate that
-// writes only check cache records is refused as a release commit without a warm cache.
+// writes into the tree is refused.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import type { VerifyLock } from './cache-verify-lock.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { tempRoot } from '../runtime/engine/temp-root.mjs';
@@ -25,9 +24,6 @@ const git = (cwd: string, ...args: string[]): string => {
 interface CheckRow { name: string; pass: boolean; reused?: boolean }
 
 const GATES = (red: string[] = []) => ['typecheck', 'build-be', 'app-check', 'lint', 'test'].map((name) => ({ name, command: ['node', red.includes(name) ? 'fail.mjs' : 'ok.mjs'] }));
-
-/** The nightly cache verify of the gate, as an app with no finished verify run yet answers it. */
-const openLock = (): VerifyLock => ({ state: 'open', line: 'cache verify   no finished cache-verify.yml run yet' });
 
 /** An app repository at version 1.0.0 with a bare origin; `red` names the gates that fail. Returns { root, remote, head, config, ctx }. */
 function app(t: TestContext, red: string[] = []) {
@@ -123,7 +119,7 @@ test('a red fast check refuses the urgent release: nothing tagged, nothing pushe
 
 test('a green row the gate recorded for HEAD is reused, not run again', async (t) => {
   const { ctx, config, root } = app(t, ['test']);
-  await releaseGate(ctx, config, { execute: true, platform: process.platform, readLock: openLock });
+  await releaseGate(ctx, config, { execute: true, platform: process.platform });
   const result = await releaseUrgentPush(ctx, config, { execute: true, reason: 'gate red on test only' });
   assert.equal(result.ok, true, result.lines!.join('\n'));
   assert.ok(readUrgent(common(root), git(root, 'rev-parse', 'HEAD')).checks.every((row: CheckRow) => row.reused === true));
@@ -133,14 +129,14 @@ test('back-fill green promotes the urgent record to L4 with no new tag and no pu
   const { ctx, config, root, remote, head } = app(t);
   await releaseUrgentPush(ctx, config, { execute: true, reason: 'tonight' });
   const before = git(remote, 'for-each-ref');
-  const result = await releaseGate(ctx, config, { execute: true, backfill: 'v1.0.0', platform: process.platform, readLock: openLock, openTicket: () => assert.fail('no ticket on green') });
+  const result = await releaseGate(ctx, config, { execute: true, backfill: 'v1.0.0', platform: process.platform, openTicket: () => assert.fail('no ticket on green') });
   assert.equal(result.ok, true, result.lines!.join('\n'));
   assert.equal(result.data!.promoted, true);
   const l4 = JSON.parse(fs.readFileSync(path.join(common(root), `${head}.l4.json`), 'utf8'));
   assert.equal(l4.promotedFrom.reason, 'tonight');
   assert.equal(readUrgent(common(root), head).backfill.state, 'promoted');
   assert.equal(git(remote, 'for-each-ref'), before, 'the remote is untouched');
-  const again = await releaseGate(ctx, config, { execute: true, backfill: 'v1.0.0', platform: process.platform, readLock: openLock });
+  const again = await releaseGate(ctx, config, { execute: true, backfill: 'v1.0.0', platform: process.platform });
   assert.equal(again.data!.promoted, true);
   assert.equal(again.data!.executed, false, 'a promoted release is not judged twice');
 });
@@ -149,7 +145,7 @@ test('back-fill red opens one fix ticket and changes nothing else', async (t) =>
   const { ctx, config, root, head } = app(t, ['lint']);
   await releaseUrgentPush(ctx, config, { execute: true, reason: 'tonight' });
   const tickets: Array<{ code: string; title: string }> = [];
-  const result = await releaseGate(ctx, config, { execute: true, backfill: 'v1.0.0', platform: process.platform, readLock: openLock, openTicket: (input: { code: string; title: string }) => { tickets.push(input); return 'tk-000000000001'; } });
+  const result = await releaseGate(ctx, config, { execute: true, backfill: 'v1.0.0', platform: process.platform, openTicket: (input: { code: string; title: string }) => { tickets.push(input); return 'tk-000000000001'; } });
   assert.equal(result.ok, false);
   assert.equal(tickets.length, 1);
   assert.equal(tickets[0]!.code, 'RELEASE_BACKFILL_RED');
@@ -161,7 +157,7 @@ test('back-fill red opens one fix ticket and changes nothing else', async (t) =>
 test('back-fill refuses a tag that is not HEAD or not an urgent release', async (t) => {
   const { ctx, config } = app(t);
   await assert.rejects(releaseGate(ctx, config, { execute: true, backfill: 'v9.9.9' }), (error: { code?: string }) => error.code === 'RELEASE_BACKFILL_TAG_UNKNOWN');
-  const gated = await releaseGate(ctx, config, { execute: true, platform: process.platform, readLock: openLock });
+  const gated = await releaseGate(ctx, config, { execute: true, platform: process.platform });
   assert.equal(gated.ok, true, gated.lines!.join('\n'));
   await assert.rejects(releaseGate(ctx, config, { execute: true, backfill: 'v1.0.0' }), (error: { code?: string }) => error.code === 'RELEASE_BACKFILL_NOT_URGENT');
 });
@@ -178,14 +174,14 @@ test('an untracked AGENTS.md next dev rewrote in an fe app is no dirt; any other
   assert.deepEqual(dirtyPaths(ctx), ['?? fe/apps/web/NOTES.md']);
 });
 
-test('a gate that writes only check cache records is refused as an unwarmed release commit: no record, no tag', async (t) => {
+test('a gate that writes into the tree is refused: no record, no tag', async (t) => {
   const { ctx, root, config } = app(t);
-  fs.writeFileSync(path.join(root, 'warm.mjs'), "import fs from 'node:fs'; fs.mkdirSync('.starcistacks/cache/check/hfs', { recursive: true }); fs.writeFileSync('.starcistacks/cache/check/hfs/a.jsonl', '{}');\n");
-  git(root, 'add', 'warm.mjs');
-  git(root, 'commit', '-q', '-m', 'a gate that warms the cache');
-  const warming = { ...config, gates: [{ name: 'app-check', command: ['node', 'warm.mjs'], summary: null, env: {} }] };
-  await assert.rejects(releaseGate(ctx, warming, { execute: true, platform: process.platform, readLock: openLock }), (error: { code?: string; message?: string }) =>
-    error.code === 'RELEASE_TREE_DIRTY' && /does not carry a warm check cache/u.test(error.message ?? '') && /\.starcistacks\/cache\/check\/hfs\/a\.jsonl/u.test(error.message ?? ''));
+  fs.writeFileSync(path.join(root, 'writes.mjs'), "import fs from 'node:fs'; fs.writeFileSync('left-behind.txt', 'x');\n");
+  git(root, 'add', 'writes.mjs');
+  git(root, 'commit', '-q', '-m', 'a gate that writes');
+  const writing = { ...config, gates: [{ name: 'app-check', command: ['node', 'writes.mjs'], summary: null, env: {} }] };
+  await assert.rejects(releaseGate(ctx, writing, { execute: true, platform: process.platform }), (error: { code?: string; message?: string }) =>
+    error.code === 'RELEASE_TREE_DIRTY' && /left-behind\.txt/u.test(error.message ?? ''));
   assert.equal(git(root, 'tag', '--list'), '');
   assert.equal(fs.existsSync(path.join(common(root), `${git(root, 'rev-parse', 'HEAD')}.l4.json`)), false);
 });

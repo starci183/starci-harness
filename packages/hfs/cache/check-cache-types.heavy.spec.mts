@@ -123,7 +123,6 @@ test('all programs are asked for at once, what two of them say of one file is to
   assert.equal(most, 3);
   assert.deepEqual(result.ran, ['c', 'a', 'b']);
   assert.deepEqual(result.findings.map((each) => each.path), ['a.ts', 'b.ts', 'c.ts', 'shared.ts']);
-  assert.equal(session.replaced.size, 0, 'the step records nothing');
   assert.equal(distinctFindings([]).length, 0);
 });
 

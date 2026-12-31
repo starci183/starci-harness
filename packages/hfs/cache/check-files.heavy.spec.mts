@@ -2,7 +2,6 @@ import assert from "node:assert/strict"
 import fs from "node:fs"
 import path from "node:path"
 import test from "node:test"
-import { CACHE_DIR } from "./types.mjs"
 import { MANAGED_CI } from "../runtime/scripts/lib/bypass-markers.mjs"
 import { checkSelectedStructure } from "../runtime/scripts/hfs/check.mjs"
 import { activeProfile, selectedModes } from "../runtime/scripts/hfs/branch-profile.mjs"
@@ -22,12 +21,11 @@ async function check(cwd: string, argv: string[], env: NodeJS.ProcessEnv = {}) {
 }
 
 
-test("local HFS forces unchanged tracked files, expands the source owner and keeps the check cache intact", async t => {
+test("local HFS forces unchanged tracked files, expands the source owner and writes nothing", async t => {
     const source = "be/src/modules/domain/order/a.ts"
     const cleanPath = ".starcistacks/tech-debt/.gitkeep"
     const cwd = appRepo(t, { ...FILES, "package.json": "{}", [source]: "export {}\n", "unrelated.bad": "", "selected.bad": "", [cleanPath]: "" })
-    const sentinel = path.join(CACHE_DIR, "sentinel")
-    write(cwd, sentinel, "unchanged")
+    const before = git(cwd, ["status", "--porcelain"])
     const result = await check(cwd, ["--gate=hfs", "--files", `${source},selected.bad`, "--files=./selected.bad", "--json"])
     assert.equal(result.code, 1, result.error)
     const data = JSON.parse(result.output) as {
@@ -44,8 +42,7 @@ test("local HFS forces unchanged tracked files, expands the source owner and kee
     assert.ok(data.findings.some(finding => finding.path === "selected.bad" && finding.code === "HFS_SLOT_UNDECLARED"))
     assert.ok(data.findings.some(finding => finding.path === "be/src/modules/domain/order/index.ts"))
     assert.ok(data.findings.every(finding => finding.path !== "unrelated.bad"))
-    assert.deepEqual(fs.readdirSync(path.join(cwd, CACHE_DIR)), ["sentinel"])
-    assert.equal(fs.readFileSync(path.join(cwd, sentinel), "utf8"), "unchanged")
+    assert.equal(git(cwd, ["status", "--porcelain"]), before)
     const text = await check(cwd, ["--gate", "hfs", "--env=local", "--files=README.md"])
     assert.equal(text.code, 1, text.error)
     assert.match(text.output, /^PARTIAL.*README\.md/u)
@@ -59,7 +56,7 @@ test("local HFS forces unchanged tracked files, expands the source owner and kee
     assert.match(USAGE, /--files/u)
 })
 
-test("the secrets gate over two named files never reads a third file or a cached record", async t => {
+test("the secrets gate over two named files never reads a third file", async t => {
     const selected = ["be/src/notes.ts", "be/src/other.ts"]
     const files = { ...FILES, "be/src/unrelated.ts": "export const unrelated = 1", "fe/src/unrelated.ts": "", "be/tsconfig.json": "broken" }
     const cwd = appRepo(t, files)
@@ -70,7 +67,6 @@ test("the secrets gate over two named files never reads a third file or a cached
     const inputs = [...filesOf(accessed)].filter(name => name !== "hfs.json")
     assert.deepEqual(inputs.sort(), [...selected].sort())
     assert.ok(![...accessed].some(entry => /^(?:readdirSync|opendirSync) /u.test(entry)))
-    assert.equal(fs.existsSync(path.join(cwd, CACHE_DIR)), false)
 })
 
 test("a file on an undeclared side cannot be counted as checked", async t => {
@@ -105,7 +101,6 @@ test("a malformed, unavailable or unsafe selection cannot become a full or empty
         assert.match(result.error, /--files/u)
         assert.equal(result.output, "")
     }
-    assert.equal(fs.existsSync(path.join(cwd, CACHE_DIR)), false)
 })
 
 test("a tracked path that now leads outside the root through a linked directory is refused", async t => {
@@ -122,7 +117,7 @@ test("a tracked path that now leads outside the root through a linked directory 
 test("file debugging requires an explicit gate and cannot supply another operation or official evidence", async t => {
     const cwd = appRepo(t)
     for (const args of [[], ["--gate=wrong"], ...[
-        "--fresh", "--fresh-gate=hfs", "--verdict=answer", "--out=report", "--fix", "--side=be", "--profile",
+        "--fresh", "--out=report", "--fix", "--side=be", "--profile",
         "--staged", "--ratchet", "--env=prod", "--shard=1/1", "--coverage-from=coverage", "--release"
     ].map(flag => ["--gate=hfs", flag])]) {
         const result = await check(cwd, [...args, "--files=README.md"])
@@ -134,7 +129,7 @@ test("file debugging requires an explicit gate and cannot supply another operati
         assert.equal(result.code, 2)
         assert.match(result.error, /local/u)
     }
-    for (const file of [CACHE_DIR, "answer", "report"]) assert.equal(fs.existsSync(path.join(cwd, file)), false)
+    assert.equal(fs.existsSync(path.join(cwd, "report")), false)
 })
 
 test("file mode keeps install checks and the same gate modes even when the branch is irrelevant", async t => {
@@ -192,7 +187,6 @@ test("repeated gates judge only the named files with Prettier, ESLint, stylelint
     assert.ok(data.reports.every(report => report.checked === 2 && report.elapsedMs >= 0 && data.elapsedMs >= report.elapsedMs))
     for (const id of ["HFS_PLAINTEXT_SECRET", "HFS_FORMAT", "app/file", "app/style"]) assert.ok(data.findings.some(item => item.code === id), id)
     assert.ok(!output.includes(FAKE_KEY))
-    assert.equal(fs.existsSync(path.join(cwd, CACHE_DIR)), false)
 })
 
 test("a requested gate that judged no applicable input reports it and cannot return a clean result", async t => {
@@ -201,7 +195,6 @@ test("a requested gate that judged no applicable input reports it and cannot ret
     assert.equal(result.code, 2)
     assert.match(result.output, /PARTIAL/u)
     assert.match(result.output, /not judged/u)
-    assert.equal(fs.existsSync(path.join(cwd, CACHE_DIR)), false)
 })
 
 
@@ -254,7 +247,6 @@ test("each public gate has a separate PARTIAL report, including the two coverage
     assert.equal(data.status, "PARTIAL")
     assert.deepEqual(data.reports.map(report => report.gate), gates)
     assert.ok(data.reports.every(report => report.checked > 0 || report.reasons.some(line => line.includes("not judged"))))
-    assert.equal(fs.existsSync(path.join(cwd, CACHE_DIR)), false)
 })
 
 test("selected lint judges the named files alone, whatever their exported types became", async t => {

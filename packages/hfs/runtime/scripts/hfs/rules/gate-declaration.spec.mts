@@ -20,7 +20,7 @@ import { supplyChainFindings } from './supply-chain.mjs';
 import { ciCustodyFindings } from './ci-custody.mjs';
 import { judge as hygieneJudge } from '../../../../managed/hygiene.mjs';
 import { spawnSync } from 'node:child_process';
-import { ciWorkflowCommands, offStep, verifyShards } from '../../../../managed/ci-commands.mjs';
+import { ciWorkflowCommands, offStep } from '../../../../managed/ci-commands.mjs';
 import { offRows } from '../../../../release/gate.mjs';
 import { parseWorkflow } from '../runtime-rules/workflow-source.mjs';
 import { renderTargets } from '../../../../managed/index.mjs';
@@ -138,9 +138,6 @@ test('CI: a declared-off gate renders as one echo line that says so, a job whose
   assert.equal(all['verdictSonarNeed'], '');
   assert.match(all['codecovSteps'] ?? '', /codecov disabled/u);
   assert.match(all['ciLintSteps'] ?? '', /off \(declared:/u);
-  assert.equal(verifyShards(['be'], { lint: 'x', test: 'x', types: 'x' }).includes('--gate lint'), false);
-  assert.equal(verifyShards(['be'], {}).includes('--gate test'), false, 'the unit specs keep nothing in a commit');
-  assert.ok(verifyShards(['be'], {}).includes('--gate hfs') && verifyShards(['be'], {}).includes('--gate lint --side be'));
   assert.equal(JSON.parse(offStep('lint', "it's \"odd\": x")), "echo 'lint: off (declared: it'\\''s \"odd\": x)'");
   const source = { files: [], read: read(declaration(ALL_OFF)), stack: { images: [], passEnv: [], imageEnvironments: {}, environments: [{ name: 'prod/app', auto: true, approval: 'none', platforms: ['linux/amd64'] }], imageCache: 'gha' }, hasImage: () => true } as unknown as NonNullable<NonNullable<Parameters<typeof renderTargets>[2]>['source']>;
   const text = renderTargets({ ...structuredClone(APP) }, PRESETS, { source }).find((target) => target.path === '.github/workflows/ci.yml')?.content ?? '';
