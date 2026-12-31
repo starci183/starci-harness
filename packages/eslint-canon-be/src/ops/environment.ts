@@ -3,7 +3,7 @@
  * its `<app>.env.ts`, and every other file receives typed options. The other right way, a variable read where it is needed, is not ours: a missing key then
  * shows when that line runs and not when the app starts.
  *
- * Specs and the test world are left out. The import of `env` from `node:process` is @starci/hfs's to judge (`BE_CONFIG_OWNER`).
+ * Specs and the test world are left out. `env` imported from `node:process` is the same read: an app's `main.ts` and `<app>.env.ts` may take it.
  *
  * WHAT IT LETS THROUGH: `env` read from `process` under another name.
  */
@@ -29,7 +29,14 @@ export const appEnvRequired: RuleModule = {
         const hfs = hfsOf(context)
         const { filename } = context
         if (isSpecFile(filename) || !JUDGED_TIERS.has(hfs.tierOf(filename) ?? null) || isOwnedBy(hfs, filename, "platform", "config")) return {}
+        const isEntry = hfs.tierOf(filename) === "app" && /(?:^|\/)(?:main|[^/]+\.env)\.ts$/.test(hfs.relative(filename))
         return {
+            ImportDeclaration(node) {
+                if (isEntry || (node.source.value !== "process" && node.source.value !== "node:process")) return
+                for (const item of node.specifiers) {
+                    if (item.type === "ImportSpecifier" && item.imported.type === "Identifier" && item.imported.name === "env") context.report({ node: item, messageId: "env" })
+                }
+            },
             MemberExpression(node) {
                 if (memberName(node) === "env" && isGlobalName(context, node.object, "process")) context.report({ node, messageId: "env" })
             },
