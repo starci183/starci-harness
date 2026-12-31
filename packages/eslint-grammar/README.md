@@ -42,5 +42,4 @@ way to write it. The list of the rules is `Object.keys(rules)`.
 
 ## Fragment
 
-`<Fragment reason="...">` of `@starci/grammar` is the one region where an app writes any markup: no rule reports in it, but those that judge the region itself
-(`docs/fragment.md`).
+`<Fragment reason="...">` of `@starci/grammar` is the one region where an app writes any markup: no rule reports in it, but those that judge the region itself.

@@ -2,7 +2,7 @@ import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { isGrammarFragment } from "../../shared/fragment.ts"
 import { isProductSource } from "../../shared/scope.ts"
-import { defineFamilyRules, defineRule } from "../../lib/rule-contract.ts"
+import { defineRule } from "../../lib/rule-contract.ts"
 
 /**
  * The Fragment reason-form law (Discipline 6):
@@ -92,6 +92,3 @@ export const fragmentReasonForm: Rule.RuleModule = defineRule({
 export const rules: Record<string, Rule.RuleModule> = {
   "fragment-reason-form": fragmentReasonForm,
 }
-
-defineFamilyRules(rules, "contexts/ui/screen.md")
-

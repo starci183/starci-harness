@@ -1,7 +1,7 @@
 import type { Rule } from "eslint"
 import { isGrammarFragment } from "../../shared/fragment.ts"
 import { globalReferences, isProductSource } from "../../shared/scope.ts"
-import { defineFamilyRules, defineRule } from "../../lib/rule-contract.ts"
+import { defineRule } from "../../lib/rule-contract.ts"
 import type { Node } from "../../lib/types.ts"
 /**
  * `fragment-css-import`: the stylesheet of a region, `<name>.fragment.css`, is loaded by the module that renders the `<Fragment>`, or, for the one sheet
@@ -84,6 +84,3 @@ export const fragmentCssImport: Rule.RuleModule = defineRule({
 export const rules: Record<string, Rule.RuleModule> = {
   "fragment-css-import": fragmentCssImport,
 }
-
-defineFamilyRules(rules, "contexts/ui/screen.md")
-

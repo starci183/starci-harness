@@ -1,7 +1,7 @@
 import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../../shared/scope.ts"
-import { defineFamilyRules, defineRule } from "../../lib/rule-contract.ts"
+import { defineRule } from "../../lib/rule-contract.ts"
 import { attributeOf, descendants, elementOf, grammarBindings, isListRow, keyName, literalAttribute, propertyOf } from "../../lib/row-context.ts"
 import { leavesFragments } from "../../lib/leaves-fragments.ts"
 
@@ -117,6 +117,3 @@ export const tableCellType: Rule.RuleModule = defineRule({
 export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "table-cell-type": tableCellType,
 })
-
-defineFamilyRules(rules, "packages/eslint-grammar/docs/table-cell-type.md")
-

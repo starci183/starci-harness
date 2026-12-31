@@ -2,7 +2,7 @@ import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../../shared/scope.ts"
 import { attributeOf, elementNameOf, grammarName, hasSpread, nameOf, renderedChildren, stringProp } from "../../lib/grammar-jsx.ts"
-import { defineFamilyRules, defineRule } from "../../lib/rule-contract.ts"
+import { defineRule } from "../../lib/rule-contract.ts"
 import { isSiteFile } from "../../lib/site-scope.ts"
 import type { Context, Node } from "../../lib/types.ts"
 import { leavesFragments } from "../../lib/leaves-fragments.ts"
@@ -189,6 +189,3 @@ export const cardIsObject: Rule.RuleModule = defineRule({
 export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "card-is-object": cardIsObject,
 })
-
-defineFamilyRules(rules, "packages/eslint-grammar/docs/card-is-object.md")
-

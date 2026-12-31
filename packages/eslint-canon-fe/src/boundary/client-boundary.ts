@@ -7,8 +7,6 @@ import type { TSESTree } from "@typescript-eslint/utils"
 import type { FunctionNode } from "../lib/bindings.ts"
 import { defineRule, type Node, type Recommended, type Rules } from "../lib/rule.ts"
 
-// -- contexts/code/fe.md (`fe-server-action-forbidden` FE_SERVER_ACTION_FORBIDDEN) -------------------
-
 /**
  * The front end serves no API: no `"use server"` directive, at the top of a module or as the first statement of a function.
  * Reads and writes reach the back end through the operations of `modules/api` and the SWR hooks; a write that must run on a
@@ -42,8 +40,6 @@ export const noServerAction = defineRule({
     }
   },
 })
-
-// -- packages/hfs/catalog/rule/fe/fe-client-boundary.yaml -----------------------------------------------------------------
 
 /** Raw HTML is set only on a `<script>`, where the framework has no other way to inline JSON-LD or the theme bootstrap. */
 export const noDangerousHtml = defineRule({

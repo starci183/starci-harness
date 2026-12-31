@@ -1,5 +1,5 @@
 import type { Rule } from "eslint"
-import { defineFamilyRules, defineRule } from "../../lib/rule-contract.ts"
+import { defineRule } from "../../lib/rule-contract.ts"
 import type { FunctionNode, Node, ReaderContext, SourceView } from "../../lib/types.ts"
 /**
  * The rules that hold `contexts/ui/screen.md`.
@@ -36,8 +36,6 @@ const isEntryOf = (context: ReaderContext, { kind, owner }: { readonly kind: str
 
 /** True when this file owns glyphs: the icon leaf, which owns the meaning-to-glyph map. */
 const isIconLeafFile = (context: ReaderContext): boolean => isEntryOf(context, ICON_LEAF)
-
-// -- contexts/ui/screen.md ---------------------------------------------------------------
 
 /** A size utility on the class of a glyph: `size-5`, `w-4`, `h-6`, `min-w-4`. */
 const SIZE_UTILITY = /(?:^|\s)(?:size|w|h|min-w|min-h|max-w|max-h)-\S+/
@@ -101,7 +99,7 @@ const inDeclaredBrandMark = (sourceCode: SourceView, node: Node): boolean => {
 export const noInlineSvgOutsideBrandMarkLeaf: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "FE_ICON_INLINE_SVG: inline SVG is drawn only by an exported leaf entry component with a @brand-mark JSDoc declaration.", url: "packages/hfs/catalog/rule/fe/fe-copy-in-call.yaml" },
+    docs: { description: "FE_ICON_INLINE_SVG: inline SVG is drawn only by an exported leaf entry component with a @brand-mark JSDoc declaration." },
     schema: [],
     messages: {
       inlineSvg:
@@ -136,6 +134,3 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-icon-size-class": noIconSizeClass,
   "no-inline-svg-outside-brand-mark-leaf": noInlineSvgOutsideBrandMarkLeaf,
 })
-
-defineFamilyRules(rules, "packages/hfs/catalog/rule/fe-ui/fe-vendor-boundary.yaml")
-

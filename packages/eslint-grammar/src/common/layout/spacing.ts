@@ -9,7 +9,6 @@ import { defineRule } from "../../shared/rule.ts"
 import type { Rule as EslintRule } from "eslint"
 import { eslintRules } from "../../shared/eslint-boundary.ts"
 import { exemptFragmentRules } from "../../shared/fragment.ts"
-import { defineFamilyRules } from "../../lib/rule-contract.ts"
 
 /** The spacing utility families: padding, margin, gap and the space-between utilities, each side and axis (valid Tailwind spacing values only, never prose slugs like `my-project`). */
 const SPACING_UTILITY = /^-?(?:p|px|py|pt|pb|ps|pe|pl|pr|m|mx|my|mt|mb|ms|me|ml|mr|gap|gap-x|gap-y|space-x|space-y)-(\d+(?:\.\d+)?|px|auto|reverse|\[.+\]|\(--[^)]+\))$/
@@ -79,4 +78,4 @@ export const noSpacingUtility = defineRule({
 })
 
 /** The rules of the spacing law. */
-export const rules: Readonly<Record<string, EslintRule.RuleModule>> = defineFamilyRules(eslintRules(exemptFragmentRules({ "no-spacing-utility": noSpacingUtility })), "contexts/code/fe.md")
+export const rules: Readonly<Record<string, EslintRule.RuleModule>> = eslintRules(exemptFragmentRules({ "no-spacing-utility": noSpacingUtility }))

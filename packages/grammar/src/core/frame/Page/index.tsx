@@ -143,7 +143,7 @@ const isPaneGridElement = (child: ReactNode): boolean => {
  * below it. Page is the single owner of the page inset and the page's vertical rhythm; layout frames (WorkspaceShell,
  * Grid, PaneGrid) only place regions and never wrap a page in a measure of their own. PageHeader, PageContainer and
  * Breadcrumbs are Page's internals: an app reaches them only through `header`, `measure` and `header.breadcrumbs`. Page tabs are the
- * header's `tabs`, never a Tabs at the top of the body (lint `page-tabs-in-header`). `chrome="bleed"` is the app surface: the body fills the region edge to
+ * header's `tabs`, never a Tabs at the top of the body. `chrome="bleed"` is the app surface: the body fills the region edge to
  * edge, under the trail alone or under a band. `chrome="document"` is the scrolling document (a public site page): the body is as tall as its content and
  * never clips, with no gutter and no block padding, and a page with no header draws no box of its own, so it lays out as the same children with no Page.
  *

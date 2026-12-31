@@ -9,7 +9,6 @@ import { isComponentFile, roleOfFile } from "../../shared/scope.ts"
 import type { Rule as EslintRule } from "eslint"
 import { eslintRules } from "../../shared/eslint-boundary.ts"
 import { exemptFragmentRules } from "../../shared/fragment.ts"
-import { defineFamilyRules } from "../../lib/rule-contract.ts"
 
 /** The owner a cn call may sit in, and the exports that publish one. */
 const FUNCTION_OWNERS = new Set(["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression"])
@@ -135,7 +134,7 @@ export const cnArgumentsAreSingleTokens = defineRule({
 })
 
 /** Every rule this law publishes. */
-export const rules: Readonly<Record<string, EslintRule.RuleModule>> = defineFamilyRules(eslintRules(exemptFragmentRules({
+export const rules: Readonly<Record<string, EslintRule.RuleModule>> = eslintRules(exemptFragmentRules({
   "no-inline-class-name": noInlineClassName,
   "cn-arguments-are-single-tokens": cnArgumentsAreSingleTokens,
-})), "contexts/code/fe.md")
+}))

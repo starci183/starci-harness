@@ -1,5 +1,5 @@
 import type { Rule } from "eslint"
-import { defineFamilyRules, defineRule } from "../../lib/rule-contract.ts"
+import { defineRule } from "../../lib/rule-contract.ts"
 import type { ReaderContext } from "../../lib/types.ts"
 /**
  * The boundary between product code and `@starci/grammar`.
@@ -103,6 +103,3 @@ export const noRawStructuralElement: Rule.RuleModule = defineRule({
 export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-raw-structural-element": noRawStructuralElement,
 })
-
-defineFamilyRules(rules, "contexts/ui/screen.md")
-

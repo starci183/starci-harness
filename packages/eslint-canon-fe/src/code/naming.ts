@@ -35,8 +35,6 @@ const overloadNameOf = (statement: TSESTree.ProgramStatement): string | null => 
 const isAssertsPredicate = (node: TSESTree.FunctionDeclaration): boolean =>
   node.returnType?.typeAnnotation.type === "TSTypePredicate" && node.returnType.typeAnnotation.asserts === true
 
-// -- contexts/code/be.md ----------------------------------------------
-
 /** A module-level function is an arrow const, so nothing exists before the line that declares it. */
 export const preferArrowExport = defineRule({
   meta: {
@@ -71,8 +69,6 @@ export const preferArrowExport = defineRule({
     }
   },
 })
-
-// -- contexts/code/fe.md ---------------------------------------------------
 
 /** Something a reader triggers is named `onX`, so the name survives being passed. */
 export const handlerOnPrefix = defineRule({

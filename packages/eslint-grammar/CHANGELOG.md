@@ -6,6 +6,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 - Joined: `no-native-form-control`, `no-native-anchor`, `no-raw-media` into `no-raw-structural-element`; `control-height`, `navbar-control-size` into `one-control-size`; `no-raw-font` into `no-raw-type-size`; `no-fractional-step` into `no-arbitrary-value`; `no-app-inline-style`, `brand-theme-props` into `no-raw-brand-value`; `card-one-content` into `card-is-object`; `no-label-description` into `no-card-lead-description`; `page-tabs-in-header` into `tabs-in-well`; `fragment-has-reason` into `fragment-reason-form`; `slot-status-through-slotview` into `starci-fe/region-reads-through-slot`.
 - Changed: `no-raw-brand-value` judges a `style`, a hex and a colour function inside a `<Fragment>` too; `no-arbitrary-value` judges sizes only.
+- Removed: the folder `docs/` and the citations in `meta.docs`; the message of a rule and `why` say it. App follow-up: none.
 - Removed: `image-has-size`, `illustration-asset-slot-required`, `link-look`, `no-raw-spacing-style`; the exports `fragmentInventory`, `fragmentUsesOf`, `formatFragmentInventory`, `isFragmentStylesheet`.
 
 ## 0.65.0 - 2027-01-01

@@ -5,7 +5,6 @@
  * WHAT IT LETS THROUGH: a gap, a padding and a margin, which `no-spacing-utility` refuses whole, and a class string the reader cannot follow.
  */
 import type { Rule as EslintRule } from "eslint"
-import { defineFamilyRules } from "../../lib/rule-contract.ts"
 import { classTextVisitors } from "../../shared/class-text.ts"
 import { eslintRules } from "../../shared/eslint-boundary.ts"
 import { exemptFragmentRules } from "../../shared/fragment.ts"
@@ -32,4 +31,4 @@ export const noArbitraryValue = defineRule({
 })
 
 /** The rules of this file, by name. */
-export const rules: Readonly<Record<string, EslintRule.RuleModule>> = defineFamilyRules(eslintRules(exemptFragmentRules({ "no-arbitrary-value": noArbitraryValue })), "contexts/code/fe.md")
+export const rules: Readonly<Record<string, EslintRule.RuleModule>> = eslintRules(exemptFragmentRules({ "no-arbitrary-value": noArbitraryValue }))

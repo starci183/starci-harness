@@ -1,7 +1,7 @@
 import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../../shared/scope.ts"
-import { defineFamilyRules, defineRule } from "../../lib/rule-contract.ts"
+import { defineRule } from "../../lib/rule-contract.ts"
 import { leavesFragments } from "../../lib/leaves-fragments.ts"
 /**
  * The Tabs laws: where the pill stands, and how many
@@ -72,7 +72,6 @@ export const tabsSwitchZone: Rule.RuleModule = defineRule({
     type: "problem",
     docs: {
       description: "A pill (Tabs appearance=\"primary\") stands only as the `action` of a Section or as the value of a row `control`; written in JSX anywhere else it is a finding.",
-      url: "packages/eslint-grammar/docs/tabs.md",
     },
     schema: [],
     messages: {
@@ -118,7 +117,6 @@ export const tabsDepth: Rule.RuleModule = defineRule({
     type: "problem",
     docs: {
       description: "A page stacks at most two underline Tabs layers (page tabs and one region set).",
-      url: "packages/eslint-grammar/docs/tabs.md",
     },
     schema: [],
     messages: {
@@ -198,7 +196,6 @@ export const tabsInWell: Rule.RuleModule = defineRule({
     type: "problem",
     docs: {
       description: "An underline Tabs stands in the header band (Page header.subTabs) or, kind=\"filter\", a Section's filter row or, the views of a pane, directly after its PaneHeader; never loose in the page body or a pane body.",
-      url: "packages/grammar/contract/role/tabs.yaml",
     },
     schema: [],
     messages: {
@@ -236,6 +233,3 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "tabs-depth": tabsDepth,
   "tabs-in-well": tabsInWell,
 })
-
-defineFamilyRules(rules, "packages/eslint-grammar/docs/tabs.md")
-

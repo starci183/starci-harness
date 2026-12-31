@@ -39,8 +39,6 @@ const URL_TEXT = /^(?:https?:)?\/\/\S+/i
 /** Variable names whose value is an address: a default for one is a hole in a deployment. */
 const ADDRESS_NAME = /(?:URL|URI|HOST|ENDPOINT|ORIGIN)$/i
 
-// -- contexts/code/fe.md ---------------------------------------------------------
-
 /** A fallback never stands in for a deployment address or secret. */
 export const noHardcodedEndpointFallback = defineRule({
   meta: {

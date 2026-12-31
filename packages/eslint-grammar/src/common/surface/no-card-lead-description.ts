@@ -2,7 +2,7 @@ import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../../shared/scope.ts"
 import { attributeOf, elementNameOf, grammarName, renderedChildren, stringProp } from "../../lib/grammar-jsx.ts"
-import { defineFamilyRules, defineRule } from "../../lib/rule-contract.ts"
+import { defineRule } from "../../lib/rule-contract.ts"
 import type { Context, Node } from "../../lib/types.ts"
 import { leavesFragments } from "../../lib/leaves-fragments.ts"
 
@@ -63,6 +63,3 @@ export const noCardLeadDescription: Rule.RuleModule = defineRule({
 export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-card-lead-description": noCardLeadDescription,
 })
-
-defineFamilyRules(rules, "packages/eslint-grammar/docs/no-card-lead-description.md")
-

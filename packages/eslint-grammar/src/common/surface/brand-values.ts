@@ -11,7 +11,6 @@
  */
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { Rule as EslintRule } from "eslint"
-import { defineFamilyRules } from "../../lib/rule-contract.ts"
 import { eslintRules } from "../../shared/eslint-boundary.ts"
 import { inFragment } from "../../shared/fragment.ts"
 import { isGlobalName, keyText, memberName, unwrapped } from "../../shared/names.ts"
@@ -131,6 +130,6 @@ export const noRawBrandValue = defineRule({
 })
 
 /** Not wrapped: a style and a raw colour are judged inside a Fragment region too, and the rule itself leaves the rest of a region alone. */
-export const rules: Readonly<Record<string, EslintRule.RuleModule>> = defineFamilyRules(eslintRules({
+export const rules: Readonly<Record<string, EslintRule.RuleModule>> = eslintRules({
   "no-raw-brand-value": noRawBrandValue,
-}), "packages/eslint-grammar/docs/brand-values.md")
+})
