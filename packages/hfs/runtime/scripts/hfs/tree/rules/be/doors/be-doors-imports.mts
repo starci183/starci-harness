@@ -9,7 +9,6 @@ import { declaredClasses, fileRule, isOwner, isPackage, slotName, spelled, writt
 const CQRS = '@nestjs/cqrs';
 const CLIENT_CLI_SLOTS = ['be.app.client-cli', 'be.client-cli'];
 const CLI_OWNER_SLOTS = ['be.app.cli', 'be.cli', ...CLIENT_CLI_SLOTS];
-const CAPABILITY_TIERS = ['domain', 'platform', 'integrations'];
 const SERVER_TIERS = ['domain', 'events', 'queues', 'projections'];
 const DATABASE_LIBRARIES = ['typeorm', '@nestjs/typeorm', 'pg'];
 const FRAMEWORK_LOGGERS = ['Logger', 'ConsoleLogger'];
@@ -49,10 +48,6 @@ const isOutsideLogging = ({ judging, file }: Place): boolean => !isOwner(judging
 
 const FIXED: readonly Forbidden[] = [
   {
-    code: 'BE_AUTH_JWT_OWN_JWKS', module: exactly('jose'), names: named('createRemoteJWKSet', 'decodeJwt', 'decodeProtectedHeader', 'jwtVerify'), isStatementOnly: true, isNamedOnly: true,
-    message: name => `\`${name}\` of jose reads or verifies a token in the app. \`@starci/auth\` verifies the app's own access tokens.`,
-  },
-  {
     code: 'BE_LOGGER_REQUIRED', module: exactly('@nestjs/common'), names: named(...FRAMEWORK_LOGGERS), holds: isOutsideLogging, isStatementOnly: true,
     message: name => `\`${name}\` from \`@nestjs/common\` bypasses the \`Logger\` port of \`platform/logging\`.`,
   },
@@ -80,8 +75,6 @@ const FIXED: readonly Forbidden[] = [
 ];
 
 const uploadMessage = (what: string): string => `\`${what}\` accepts multipart files in the API. Return a short-lived presigned PUT and send the file directly to storage.`;
-const busMessage = (name: string): string => `\`${name}\` is an in-process event mechanism. Publish an event with \`eventBus.publish(event, tx)\` in the transaction instead.`;
-
 /** The names an import or re-export takes: its bindings, else the members a namespace is asked for. */
 const taken = (use: Use): readonly Binding[] => (use.names ?? []).flatMap(item => (item.name === '*' ? (use.members ?? []).map(name => ({ name, as: name, at: item.at })) : [item]));
 
@@ -93,30 +86,18 @@ const sayRow = (place: Place, row: Forbidden, use: Use): void => {
   else for (const binding of row.isNamedOnly ? use.names ?? [] : taken(use)) if (row.names(binding)) report(binding.at, binding.name);
 };
 
-/** The uploads and the event mechanisms: one finding for the specifier of the first, one for each name of the second. */
-const judgeUploadsAndBus = (place: Place, use: Use): void => {
+/** The uploads: one finding for each specifier. */
+const judgeUploads = (place: Place, use: Use): void => {
   const { judging, file } = place;
   if (use.form === 'import-type') return;
   const names = taken(use).map(item => item.name);
   const upload = under(use.specifier, UPLOAD_PACKAGES) ? use.specifier
     : names.filter(name => Object.entries(NEST_UPLOADS).some(([pkg, list]) => under(use.specifier, [pkg]) && list.includes(name))).join(', ');
   if (upload) judging.report('BE_UPLOAD_BUFFERED', file.rel, use.at, uploadMessage(upload));
-  const banned = judging.ask.params?.['eventBus']?.imports as Readonly<Record<string, readonly string[]>> | undefined;
-  const members = banned && Object.hasOwn(banned, use.specifier) ? banned[use.specifier] : undefined;
-  if (members === undefined) return;
-  for (const name of members.length === 0 ? [use.specifier] : names.filter(item => members.includes(item))) judging.report('BE_CQRS_SHAPE', file.rel, members.length === 0 ? use.at : use.from, busMessage(name));
 };
 
 /** The file of the side an import leads to, else what its spelling says. */
 const targetOf = ({ judging, file }: Place, use: Use): string | null => judging.tree.lead(file.rel, use.specifier) ?? spelled(file.rel, use.specifier);
-
-const judgeCapability = (place: Place, use: Use): void => {
-  const { judging, file } = place;
-  const tier = judging.ask.tierOf(file.rel);
-  if (!CAPABILITY_TIERS.includes(tier ?? '')) return;
-  const target = targetOf(place, use);
-  if (target !== null && judging.ask.tierOf(target) === 'feature') judging.report('BE_TRANSPORT_SHAPE', file.rel, use.at, `\`${use.specifier}\` resolves into a feature, and this file is in tier \`${String(tier)}\`. A capability is called by a door and stays ignorant of who calls it.`);
-};
 
 const judgeClientCli = (place: Place, use: Use): void => {
   const { judging, file, slot } = place;
@@ -144,8 +125,7 @@ const judgeActorImport = (place: Place, use: Use): void => {
   }
 };
 
-const IMPORT_CODES = ['BE_AUTH_JWT_OWN_JWKS', 'BE_LOGGER_REQUIRED', 'BE_SPEC_QUALITY', 'BE_CLI_OWNER', 'BE_AI_GATEWAY_CLIENT', 'BE_UPLOAD_BUFFERED', 'BE_CQRS_SHAPE',
-  'BE_TRANSPORT_SHAPE', 'BE_CLI_CLIENT_BOUNDARY'];
+const IMPORT_CODES = ['BE_LOGGER_REQUIRED', 'BE_SPEC_QUALITY', 'BE_CLI_OWNER', 'BE_AI_GATEWAY_CLIENT', 'BE_UPLOAD_BUFFERED', 'BE_CLI_CLIENT_BOUNDARY'];
 
 const importRule: TreeRule = {
   codes: IMPORT_CODES, sides: ['be'],
@@ -154,8 +134,7 @@ const importRule: TreeRule = {
       const place: Place = { judging, file, slot: slotName(file), isE2e: file.rel.endsWith('.e2e-spec.ts') };
       for (const use of file.skeleton.uses) {
         for (const row of FIXED) sayRow(place, row, use);
-        judgeUploadsAndBus(place, use);
-        judgeCapability(place, use);
+        judgeUploads(place, use);
         judgeClientCli(place, use);
         judgeActorImport(place, use);
       }
@@ -169,6 +148,8 @@ const busClasses = (judging: Judging): Readonly<Record<string, readonly string[]
 /** A class stands on neither the framework logger nor an event bus. */
 const loggerBase = fileRule('BE_LOGGER_REQUIRED', ({ ask, file, say }) => {
   if (isOwner(ask, file.rel, 'platform', 'logging')) return;
+  // the import already has the line
+  if (file.skeleton.uses.some(use => use.form === 'import' && use.specifier === '@nestjs/common' && use.names?.some(item => FRAMEWORK_LOGGERS.includes(item.name)))) return;
   const isLogger = (written: string | null): boolean => {
     const origin = written === null ? null : ask.origin(file.rel, written);
     return origin?.module === '@nestjs/common' && FRAMEWORK_LOGGERS.includes(origin.name);
@@ -182,20 +163,29 @@ const loggerBase = fileRule('BE_LOGGER_REQUIRED', ({ ask, file, say }) => {
   }
 });
 
-const busBase = fileRule('BE_CQRS_SHAPE', (judging) => {
+/** The one judge of an in-process event bus, once per file: at the import of the CQRS bus, else where a bus class is first extended or constructed. */
+const busBase = fileRule('BE_EVENT_IN_PROCESS', (judging) => {
   const { ask, file, say } = judging;
   const classes = busClasses(judging);
+  const banned = (judging.ask.params?.['eventBus']?.imports ?? {}) as Readonly<Record<string, readonly string[]>>;
+  for (const use of file.skeleton.uses) {
+    if (use.form === 'import-type') continue;
+    const members = Object.hasOwn(banned, use.specifier) ? banned[use.specifier] : undefined;
+    // a package with no member listed is refused whole by BE_INFRA_OWNER
+    const name = members && taken(use).find(item => members.includes(item.name))?.name;
+    if (name) { say(use.from, `\`${name}\` is an in-process event mechanism. Publish an event with \`eventBus.publish(event, tx)\` in the transaction instead.`); return; }
+  }
   const isBus = (written: string | null): boolean => {
     const origin = written === null ? null : ask.origin(file.rel, written);
     return origin?.module != null && classes[origin.module]?.includes(origin.name) === true;
   };
   for (const { item } of declaredClasses(file.skeleton)) {
     const written = item.extends ? calledName(item.extends.value) : null;
-    if (item.extends && isBus(written)) say(item.extends.value.at, `\`${String(written)}\` is extended here as an in-process event bus. Publish an event with \`eventBus.publish(event, tx)\` in the transaction instead.`);
+    if (item.extends && isBus(written)) { say(item.extends.value.at, `\`${String(written)}\` is extended here as an in-process event bus. Publish an event with \`eventBus.publish(event, tx)\` in the transaction instead.`); return; }
   }
   for (const value of writtenValues(file.skeleton)) {
     const written = value.is === 'new' ? calledName(value.of) : null;
-    if (isBus(written)) say(value.at, `\`${String(written)}\` is constructed here as an in-process event bus.`);
+    if (isBus(written)) { say(value.at, `\`${String(written)}\` is constructed here as an in-process event bus.`); return; }
   }
 });
 

@@ -4,7 +4,9 @@ import path from 'node:path';
 import { decoratorNamed, lastName, type Ask } from '../../../ask.mjs';
 import type { Judging, TreeRule } from '../../../rule.mjs';
 import type { TreeFile } from '../../../side-tree.mjs';
-import type { At, Declaration, Member, Value, Written } from '../../../skeleton.mjs';
+import { atOf, nameAtOf, type At, type Class, type Decorator, type Declaration, type Member, type Skeleton, type Value, type Written } from '../../../skeleton.mjs';
+import { below } from '../contracts/be-contracts-shared.mjs';
+import { slotAdmitsFile } from '../../../../slot/allows.mjs';
 import { firstStatement, isDeclarationPath, judgedFiles, walkValues } from './be-core-shared.mjs';
 
 const ENV_ROLE = '<app>.env.ts';
@@ -164,7 +166,8 @@ const judgeGroups = ({ ask, tree, report }: Judging, { rel, skeleton }: TreeFile
     const { type, isFunction }: Group = item ? groupOf(ask, file, item, new Set([item])) : { isFunction: false };
     const reading: Reading = { ask, rel: file, seen: new Set() };
     const list = elementsOf(reading, type);
-    if (isFunction && type && !list && !composes(reading, type)) report('BE_APP_BUSINESS_ROLE', rel, at, BUSINESS);
+    // a file whose role the app folder judge already names says nothing more
+    if (isFunction && type && !list && !composes(reading, type)) { if (!roleIn(skeleton)) report(ROLE, rel, at, BUSINESS); }
     else if (!list || !list.parts.every(part => composes(list.reading, part))) report('BE_COMPOSITION_UNTYPED', rel, at, UNTYPED_GROUP);
   };
   const named = (at: At, name: string): void => {
@@ -190,6 +193,46 @@ const judgeGroups = ({ ask, tree, report }: Judging, { rel, skeleton }: TreeFile
   }
 };
 
+// -- the app folder holds composition alone --------------------------------------------------------------------
+
+const ROLE = 'BE_APP_BUSINESS_ROLE';
+const COMPOSITION = 'BE_APP_COMPOSITION_ONLY';
+const ROLE_FILE = /(?:^|\.)(?:service|provider|providers|resolver|controller|handler|repository|entity|use-case|command|query|listener|consumer|processor)\.[cm]?[jt]sx?$/iu;
+const ROLE_NAME = /(?:Service|Provider|Resolver|Controller|Handler|Repository|Entity|UseCase|Command|Query|Listener|Consumer|Processor)$/u;
+const ROLE_DECORATORS: ReadonlySet<string> = new Set(['Controller', 'Resolver', 'Injectable', 'Processor', 'WebSocketGateway']);
+
+/** The first decorator or declared name of a file that says a business role, in the order of the text. */
+const roleIn = (skeleton: Skeleton): { at: At; detail: string } | null => {
+  const marked = (decorators: readonly Decorator[] | undefined): { at: At; detail: string } | null => {
+    const found = decorators?.find(item => ROLE_DECORATORS.has(lastName(item.name)));
+    return found ? { at: found.at, detail: `@${lastName(found.name)}` } : null;
+  };
+  const inClass = (item: Class, name: string | null, at: At): { at: At; detail: string } | null => marked(item.decorators)
+    ?? (name !== null && ROLE_NAME.test(name) ? { at, detail: name } : null)
+    ?? item.members.map(member => marked(member.decorators) ?? marked((member.parameters ?? []).flatMap(parameter => parameter.decorators ?? []))).find(Boolean) ?? null;
+  for (const item of skeleton.declarations) {
+    let found: { at: At; detail: string } | null = null;
+    if (item.is === 'class') found = inClass(item.class, item.class.name, nameAtOf(item));
+    else if (item.is === 'function') found = ROLE_NAME.test(item.name) ? { at: nameAtOf(item), detail: item.name } : null;
+    else if (item.is === 'variable' && item.value?.is === 'class') found = inClass(item.value.class, null, item.value.at);
+    if (found) return found;
+  }
+  return null;
+};
+
+const judgeApp = (judging: Judging, { rel, skeleton }: TreeFile): void => {
+  const inApp = below(rel, judging.tree.config.backend.apps)?.split('/') ?? [];
+  if (!inApp.includes('src')) return;
+  const role = roleIn(skeleton);
+  if (role) {
+    judging.report(ROLE, rel, role.at, `Application composition source contains measurable business/provider role ${role.detail}. Move that role under src/features or src/modules.`);
+    return;
+  }
+  if (slotAdmitsFile(judging.tree.config.hfs, rel) !== true) {
+    judging.report(ROLE_FILE.test(path.posix.basename(rel)) ? ROLE : COMPOSITION, rel, atOf(1, 1), `Application source ${inApp.slice(inApp.indexOf('src') + 1).join('/')} is not a file its app slot requires or allows (main.ts, app.module.ts, <app>.env.ts, <app>.options.ts, compose/<area>.ts).`);
+  }
+};
+
 // -- the typed env reader ----------------------------------------------------------------------------------------
 
 const judgeEnvReader = ({ ask, tree, report }: Judging, { rel, skeleton }: TreeFile): void => {
@@ -210,8 +253,9 @@ const judgeEnvReader = ({ ask, tree, report }: Judging, { rel, skeleton }: TreeF
 };
 
 export const BE_CORE_APP_RULES: readonly TreeRule[] = [{
-  codes: ['BE_APP_OPTIONS_COMPOSITION', 'BE_APP_MODULE_LIST_INLINE', 'BE_APP_ENV_REQUIRED', 'BE_COMPOSITION_UNTYPED', 'BE_APP_BUSINESS_ROLE'], sides: ['be'],
+  codes: ['BE_APP_OPTIONS_COMPOSITION', 'BE_APP_MODULE_LIST_INLINE', 'BE_APP_ENV_REQUIRED', 'BE_COMPOSITION_UNTYPED', ROLE, COMPOSITION], sides: ['be'],
   judge(judging) {
+    for (const file of judging.tree.files.values()) judgeApp(judging, file);
     for (const file of judgedFiles(judging.tree)) {
       const role = isDeclarationPath(file.rel) ? undefined : judging.ask.appRole(file.rel)?.entry;
       if (role === OPTIONS_ROLE || role === ENV_ROLE) judgeOptions(judging, file, role);

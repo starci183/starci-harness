@@ -26,8 +26,17 @@ test('a feature imports no feature of its kind and none of another, and the seco
     'src/features/api/orders/local.ts': 'export const local = 1;\n',
     'src/features/api/payments/index.ts': 'export const pay = 1;\n',
   } });
-  assert.deepEqual(only('BE_', findings), ['BE_FEATURE_IMPORTS_FEATURE src/features/api/orders/index.ts:1', 'BE_KIND_ISOLATION src/features/jobs/send/steps/mail.step.ts:1']);
-  assert.match(findings.find(item => item.ruleId === 'BE_KIND_ISOLATION')?.message ?? '', /a jobs feature imports a reactors feature\. .*a job, a realtime publication or a declared event bus\.$/u);
+  assert.deepEqual(only('BE_', findings), ['BE_FEATURE_IMPORTS_FEATURE src/features/api/orders/index.ts:1', 'BE_FEATURE_IMPORTS_FEATURE src/features/jobs/send/steps/mail.step.ts:1']);
+  assert.match(findings.find(item => item.path?.endsWith('mail.step.ts'))?.message ?? '', /a jobs feature imports a reactors feature\. .*a job, a realtime publication or a declared event bus\./u);
+});
+
+test('a service app imports no sibling, and the message says the ways across', (t) => {
+  const findings = judged(t, TIER_RULES, { apps: [{ name: 'core', kind: 'api' }, { name: 'mail', kind: 'api' }], files: {
+    'apps/mail/src/app.module.ts': 'export class MailModule {}\n',
+    'apps/core/src/main.ts': "import { MailModule } from '../../mail/src/app.module';\n",
+  } });
+  assert.deepEqual(only('BE_', findings), ['BE_SERVICE_ISOLATION apps/core/src/main.ts:1']);
+  assert.match(findings.find(item => item.ruleId === 'BE_SERVICE_ISOLATION')?.message ?? '', /API client or consume its events/u);
 });
 
 test('an app of the front end imports no other app, and a component only the layers after it', (t) => {

@@ -214,11 +214,6 @@ BE_COMPOSITION_UNTYPED:
   meaning_vi: "Danh sách hoặc map module, provider, queue hay scheduler được đặt trong main, env hoặc options, hoặc nhóm compose không khai báo kiểu mảng hay kiểu trả về tường minh. Kiểm tra dựa trên kiểu đã phân giải, không dựa trên tên lớp hoặc hàm."
   nextStep_vi: "Chuyển danh sách sang compose/<area>.ts, khai báo kiểu mảng hoặc kiểu trả về như Array<DynamicModule | Type<unknown>>, rồi spread nhóm trong app.module.ts; chỉ để giá trị môi trường và ràng buộc cổng trong options."
 
-BE_CONFIG_OWNER:
-  title: "Environment read outside platform/config"
-  title_vi: "Đọc biến môi trường ngoài platform/config"
-  meaning_vi: "Một tệp đọc process.env (truy cập, destructuring, Reflect.get hay import env của node:process), import @nestjs/config hoặc dotenv, gọi một hàm đọc cấu hình của <capability>.config.ts ngoài main.ts (tệp config, spec của nó hoặc test world), hoặc ghép đường dẫn từ process.cwd() với src hay .starcistacks, ngoài tệp khai báo lớp EnvSource của platform/config, nên cấu hình của capability không đi qua bộ đọc có kiểu duy nhất."
-  nextStep_vi: "Thêm khóa vào <capability>.config.ts (parse<C>Config(env: EnvSource)) và lấy giá trị qua <capability>.options.ts; sửa theo thông báo của bộ kiểm tra."
 
 BE_CONNECTION_DUPLICATE:
   title: "One database reached through more than one connection or injector"
@@ -307,7 +302,7 @@ BE_EVENT_CONSUMER_SHAPE:
 BE_FEATURE_IMPORTS_FEATURE:
   title: "A feature never imports a feature"
   title_vi: "Feature import feature khác"
-  meaning_vi: "Một feature import feature khác. Khi cả hai đã biết loại kích hoạt và khác loại, mã lỗi là BE_KIND_ISOLATION."
+  meaning_vi: "Một feature import feature khác. Phần dùng chung đưa về modules/domain."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra và mục của luật trong tiêu chuẩn HFS; nợ cũ cần quyết định thiết kế nên không thêm ngoại lệ, chỉ tách hoặc chuyển về đúng chủ."
 
 BE_FEATURE_SHAPE:
@@ -364,11 +359,6 @@ BE_KIND_TRANSPORT:
   meaning_vi: "Một thư mục `transport/<giao thức>/` của feature chứa giao thức mà loại feature đó không nhận (ví dụ `sse` trong feature api, `http` trong job)."
   nextStep_vi: "Chuyển cửa vào loại có transport đó (SSE vào một kênh `realtime`) hoặc đổi sang transport mà loại nhận."
 
-BE_KIND_ISOLATION:
-  title: "No feature kind imports another kind"
-  title_vi: "Một loại feature import trực tiếp loại feature khác"
-  meaning_vi: "Hai feature thuộc hai loại kích hoạt khác nhau phụ thuộc trực tiếp vào nhau, kể cả khi chỉ import kiểu."
-  nextStep_vi: "Đưa logic chung vào domain service. Chọn job, thông báo realtime hoặc event bus đã khai báo."
 
 BE_PROOF_LANE_MISSING:
   title: "A back end declares a pattern without an integration proof lane"
@@ -442,11 +432,6 @@ BE_REST_DOOR_EVIDENCE:
   meaning_vi: "Mỗi route REST phải chứng minh mục đích được phép của chính phương thức: probe, bắt tay xác thực, webhook đã ký, luồng byte thật hoặc bảng thao tác công khai có phiên bản. Import StreamableFile hoặc lý do ở cấp lớp không chứng minh route trả JSON."
   nextStep_vi: "Chuyển thao tác dữ liệu sang GraphQL hoặc khai báo bằng chứng hợp lệ ngay tại route; với API công khai có phiên bản, phục vụ bảng defineOperations có kiểu."
 
-BE_REST_ROUTE_UNDECLARED:
-  title: "A public REST route is absent from the operation table"
-  title_vi: "Route REST công khai chưa thuộc bảng thao tác"
-  meaning_vi: "Route REST công khai phải nhận OperationRequest và trả OperationReply của cùng một bảng defineOperations có thao tác đã khai báo. Một bảng rỗng, bảng không liên quan hoặc chỉ một nửa kiểu hợp đồng không đăng ký route."
-  nextStep_vi: "Khai báo thao tác có kiểu trong bảng của ứng dụng và cho route nhận OperationRequest<typeof TABLE>, trả Promise<OperationReply<typeof TABLE>> của chính bảng đó."
 
 BE_SCHEMA_AUTHORITY:
   title: "Schema defined at runtime"
@@ -2177,11 +2162,6 @@ DB_MIGRATION_PATH:
   meaning_vi: "`<path>` là tệp của thư mục supabase/, một tệp SQL ngoài db/ (trừ mục sql của các cấp seed trong `.starcistacks/`), hoặc một tệp SQL trong db/ không phải migration, archive, bootstrap hay tệp quyền `db/grants/<tên>.sql`."
   nextStep_vi: "Chuyển migration sang db/migrations (giữ nguyên stamp), seed sang `.starcistacks/seeds/sql/`, types sang db/types/; xoá supabase/."
 
-BE_PERSISTENCE_NO_RAW_SQL:
-  title: "TypeScript runs or holds SQL text outside the test world"
-  title_vi: "TypeScript của app chạy hoặc chứa văn bản SQL ngoài test world"
-  meaning_vi: "File `<path>` gọi `.query(`, dùng template `sql`, là file `*.sql.ts`, import `sql`/`ident`/`SqlText`/`SqlIdent` ngoài src/tests/world (trừ bộ soạn câu lệnh của platform/database/database.client.ts và file có tên trong ruleParams.be.sqlPassThrough hay hfs.json sides.be.sqlPassThrough), gọi callDbFunction với một hàm không có trong ruleParams.be.dbFunctions hay hfs.json sides.be.dbFunctions, hoặc trong test world viết SQL thô cho điều entity hoặc hàm đã khai báo diễn đạt được (gọi hàm, ghi bảng ứng dụng)."
-  nextStep_vi: "Đọc/ghi bằng entity trên EntityManager hoặc createQueryBuilder với tham số có tên (trong test là world.db.<connection>); hàm database thì gọi qua callDbFunction với hàm đã khai kèm lý do; file chỉ chuyển tiếp văn bản SQL không phải của app thì khai trong hfs.json sides.be.sqlPassThrough kèm lý do; thăm dò chỉ test world mới được viết SQL thô."
 
 BE_EVENT_BUS_SHAPE:
   title: "An event payload without dedupeKey, or a subscription that is not static"
@@ -2900,3 +2880,13 @@ BE_SPEC_INDEX_MISSING:
   title_vi: "Thiếu index.yaml của nhóm spec"
   meaning_vi: "Nhóm spec thiếu hoặc sai index.yaml: `<detail>`."
   nextStep_vi: "Thêm hoặc sửa index.yaml cạnh các spec, mỗi spec một mục."
+BE_EVENT_IN_PROCESS:
+  title: "In-process event bus"
+  title_vi: "Bus sự kiện trong tiến trình"
+  meaning_vi: "Mã dùng cơ chế sự kiện trong tiến trình (EventBus của @nestjs/cqrs, EventEmitter, Subject), nên sự kiện mất khi tiến trình dừng."
+  nextStep_vi: "Phát sự kiện bằng eventBus.publish(event, tx) của platform/event-bus trong cùng transaction."
+BE_LOG_PUSH_MISSING:
+  title: "Declared log push sends nothing"
+  title_vi: "Khai đẩy log nhưng không gì được gửi"
+  meaning_vi: "application-stacks.yaml khai monitoring.logPush nhưng platform/logging không nạp winston-loki, nên log của dịch vụ không tới kho nào."
+  nextStep_vi: "Đưa platform/logging sang adapter Winston có transport Loki, hoặc bỏ logPush."

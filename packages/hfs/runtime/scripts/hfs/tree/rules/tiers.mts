@@ -71,18 +71,19 @@ const judgeLink = (judging: Judging, link: Link): void => {
   const toKind = isFeatures ? triggerOf(judging, link.to) : null;
   const typeOnly = link.runtime ? '' : ' (type-only imports count)';
   if (fromKind !== null && toKind !== null && fromKind !== toKind) {
-    report('BE_KIND_ISOLATION', link.from, link.at, `${link.from} -> ${link.to}: a ${fromKind} feature imports a ${toKind} feature${typeOnly}. Move shared logic to a domain service. Hand off work through a job, a realtime publication or a declared event bus.`);
+    report('BE_FEATURE_IMPORTS_FEATURE', link.from, link.at, `${link.from} -> ${link.to}: a ${fromKind} feature imports a ${toKind} feature${typeOnly}. Move the shared code to modules/domain; hand off work through a job, a realtime publication or a declared event bus.`);
     return;
   }
   const appCode = isBackend ? 'BE_SERVICE_ISOLATION' : 'FE_APP_ISOLATION';
   const tierCode = isBackend ? 'BE_TIER_DIRECTION' : 'FE_TIER_DIRECTION';
   const code = verdict.reason === 'crossApp' ? appCode : tierCode;
-  report(isFeatures ? 'BE_FEATURE_IMPORTS_FEATURE' : code, link.from, link.at, `${link.from} -> ${link.to}: ${words(verdict)}${typeOnly}.`);
+  const next = isFeatures ? ' Move the shared code to modules/domain.' : code === 'BE_SERVICE_ISOLATION' ? ' Call the sibling through its API client or consume its events.' : '';
+  report(isFeatures ? 'BE_FEATURE_IMPORTS_FEATURE' : code, link.from, link.at, `${link.from} -> ${link.to}: ${words(verdict)}${typeOnly}.${next}`);
 };
 
 export const TIER_RULES: readonly TreeRule[] = [
   {
-    codes: ['BE_TIER_DIRECTION', 'BE_FEATURE_IMPORTS_FEATURE', 'BE_KIND_ISOLATION', 'BE_SERVICE_ISOLATION', 'FE_TIER_DIRECTION', 'FE_APP_ISOLATION'], sides: ['be', 'fe'],
+    codes: ['BE_TIER_DIRECTION', 'BE_FEATURE_IMPORTS_FEATURE', 'BE_SERVICE_ISOLATION', 'FE_TIER_DIRECTION', 'FE_APP_ISOLATION'], sides: ['be', 'fe'],
     judge(judging) { for (const link of judging.tree.links) judgeLink(judging, link); },
   },
 ];
