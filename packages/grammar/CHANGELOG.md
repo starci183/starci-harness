@@ -3,6 +3,7 @@
 Earlier release notes are in Git at `85624cbbe`.
 
 ## 0.64.143 - Look, Core: Core is HeroUI. `core/theme.css` sets only the brand accent pair, the font and the Terminal tokens: every grey, status hue, shadow and field token is HeroUI's own, light and dark.
+- Look, Core: on a phone a tab has 8 each side and its count stands 4 after its words, so a strip of four counted filters fits its line.
 - Fixed, both families: in a column `CheckboxGroup` (and plain `RadioGroup`) the label stands as far from the first row as the rows stand from each other.
 - Fixed, both families: on a narrow `PaneHeader` a `status` beside a name takes the next line instead of squeezing a name that fits into two.
 - Added: `Drawer` takes `tools`, the head's own controls on the title's line before the close, on a phone too.
