@@ -4,7 +4,7 @@
 
 1. **The work changes no code, data, server or design?** Do it as you would anywhere. The hard rules below still hold.
 2. **Read the page of your job, whole**, and the page of each other job you touch. A page holds what no check tells you, and its commands in their order. What it does not say is yours: look at the code beside, then decide.
-3. **Learn what the thing is about in its own repository**: `.starcistacks/` (its concepts, stacks and secrets by name), `hfs.json`, then the code.
+3. **Learn what the thing is about in its own repository, before its code**: `.starcistacks/concepts/README.md` and each concept your work touches, `.starcistacks/brand/brand.md` when people see it. Then `hfs.json`, and the code from the route down to where its data comes from. You are done when you can say who uses it, what they came for, and what each thing on it means.
 4. **Do it. Call the CLI where the page names it**; `--help` says the flags. A refusal says what is wrong and what is expected: mend the cause, never the check.
 5. **Report** what stands and where it runs, what you saw working, what nobody looked at, what you decided yourself, and what only the owner can choose.
 
