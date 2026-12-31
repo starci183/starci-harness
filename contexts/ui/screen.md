@@ -17,15 +17,15 @@ You compose it from the Grammar. How it is arranged, what is large and what beco
 
 ## In this order
 
-1. Look at the page as it runs, and list what it does, before the first edit. Then arrange it from what the reader came for, as if it were new: that decides how good it gets, polishing the old arrangement does not.
-2. **Sketch before code, and go round until the sketch is good.** Three static pages outside the repository, at 1440 and 390, that differ in what leads and what becomes a picture, not in spacing or colour. They hold only what the code can build: the data and actions the page has, and the parts of the installed Grammar with the markup and CSS of the running page. Its doc comments say when to take which: `node_modules/@starci/grammar/dist/core/<tier>/<Component>/index.d.ts` (Offset Pop: `dist/offset-pop/`). Name on the sketch what the Grammar lacks. Two fresh agents (step 8) see them beside the page of today.
-   - Below 8 from either: another arrangement drawn from what they missed, not a polish, and two new agents.
+1. Look at the page as it runs, and list what it does, before the first edit. Then arrange it from what the reader came for, as if it were new: polishing the old arrangement does not make it good.
+2. **Sketch before code, and go round until the sketch is good.** See first how three shipped products do this same job, on the web, and say what you take from each: the way it works, never its look. Then three static pages outside the repository, at 1440 and 390, that differ in what leads and what becomes a picture, not in spacing or colour. They hold only what the code can build: the data and actions the page has, and the parts of the installed Grammar with the markup and CSS of the running page. Its doc comments say when to take which: `node_modules/@starci/grammar/dist/core/<tier>/<Component>/index.d.ts` (Offset Pop: `dist/offset-pop/`). Name on the sketch what the Grammar lacks. Two fresh agents (step 8) see them beside the page of today.
+   - Below 8 from either: the figures rise, go on with it; they stand still, take another arrangement. Two new agents each time.
    - 8 or more from both: build that one.
-   - Five rounds without it: build the best, and say its figures and what was missed.
+   - Five rounds without it: build the best of all rounds, not the last, and say its figures.
 3. `starci app add <kind> <name>` lays down a new part (page, layout, overlay, block, composite, branch, leaf); `starci app slot <path>` says where any other file lies.
-4. The Grammar cannot do it: ask it of the Grammar, or draw it in one Fragment whose reason begins with `own:`. Never flatten the idea, never copy a component.
+4. The Grammar cannot do it: ask it of the Grammar, or draw it in one Fragment whose reason begins with `own:`. Never flatten the idea.
 5. A value the screen shows is computed, filtered or sorted in a `.ts` file, not in the component: then [code/fe](../code/fe.md) is yours too.
-6. A `shape.yaml` that stands for what you change is changed with it.
+6. A `shape.yaml` that stands for it changes with it.
 7. `starci npm exec -- eslint <files>` and `-- tsc --noEmit -p apps/<app>` in `fe/`, `starci check shape-pick` in the root where shapes stand. Only what you touched.
 8. **Fresh eyes judge the sketches and the built page, not you.** An agent that knows nothing of the work gets only the pictures, shuffled, not told which is new or what figure you need:
    - What does the eye land on first, and is it what the reader came for?
@@ -33,5 +33,5 @@ You compose it from the Grammar. How it is arranged, what is large and what beco
    - What is its one worst thing?
    - How beautiful is each, 1 to 10? 5 is ordinary admin software, 8 one would show in a portfolio, 10 the best of its kind.
 
-   Where the built page falls below its sketch, mend the build. Small points are advice.
+   Where the built page falls below its sketch, mend the build.
 9. After the landing see each route and state it reaches: `starci test look --env <dev unit> --paths <route,...>`. The owner's word on what dev shows ends it.
