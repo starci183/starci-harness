@@ -11,7 +11,6 @@
 - Can everybody reach and read every control? `contexts/ui/judge/accessibility/targets.yaml`
 
 - Which fault is mended without asking? `contexts/ui/judge/ask-first.yaml`
-- Is a redrawn page good enough to be shown to the owner? `contexts/ui/judge/beside-model.yaml`
 - What else do I look at for each kind of picture? `contexts/ui/judge/by-kind.yaml`
 - When is a scored lens valid? `contexts/ui/judge/calibration.yaml`
 - What does a good finding look like? `contexts/ui/judge/example.yaml`

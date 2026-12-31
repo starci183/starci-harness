@@ -5,7 +5,7 @@ do:
   - "Who opened it? Read the words, the row or the line again: they leave this very thing to you. A rule cited for what it does not say is a `no`."
   - "What is it made of? Each name, number, state, picture, component, field, setting and claim has its place in the prompt, the project, `contexts/` or a document read now, with its address and date, or is worked
     out from those, the sum or the rule beside it. Your memory and another app are no place."
-  - "What else would have kept every rule, and which fact decided? Nothing else: it is a rule and belongs to `strict`. No fact, or one that does not hold when you look: it is taste. In words, data and behaviour what the app does now stays; in how a page looks the pictures decide (`ui/judge/beside-model`), and that it is so today is no reason."
+  - "What else would have kept every rule, and which fact decided? Nothing else: it is a rule and belongs to `strict`. No fact, or one that does not hold when you look: it is taste: words, data and behaviour stay as they are, and a look is chosen on the pictures (`creative/page-layout`)."
 never:
   - "`usual`, `standard` or `best practice` as the fact"
 held: [review]

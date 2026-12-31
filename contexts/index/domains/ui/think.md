@@ -13,7 +13,6 @@
 - What do I do when the Grammar has no component or prop for it? `contexts/ui/think/missing-capability.yaml`
 - Is a page good when every check is green? `contexts/ui/think/not-enough.yaml`
 - How do I cut a request into parts? `contexts/ui/think/noun-or-question.yaml`
-- What does this page have that no other page has? `contexts/ui/think/only-here.yaml`
 - What does a component promise before a word is read? `contexts/ui/think/promise.yaml`
 - Whom do I think of before I draw a screen? `contexts/ui/think/reader.yaml`
 - Who decides what on a screen? `contexts/ui/think/three-layers.yaml`

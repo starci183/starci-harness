@@ -1,8 +1,0 @@
-ask: Which size does the one line that leads a working page take?
-answer: "The role `display.section`, 32 on a computer: the verdict or the figure the reader came for, in at most six words, with one muted line under it. Everything else in the region
-  is `body` or less, so the step is seen from across the room. A page has one."
-never:
-  - "a boxed notice for what the whole page is about; a notice is for what interrupts it"
-  - "the name of the page again (`ui/structure/rank/one-title`)"
-held: [review]
-see: [ui/think/leads, ui/structure/rank/focal-point, ui/structure/rank/key-figure]

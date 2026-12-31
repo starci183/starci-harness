@@ -9,7 +9,6 @@
 - May an app draw its own status circle? `contexts/ui/use/identity-mark/hand-drawn-status.yaml`
 - How does an `AvatarGroup` stand? `contexts/ui/use/identity-mark/identity-mark.choose.group.yaml`
 - What is a mark beside a name for? `contexts/ui/use/identity-mark/job.yaml`
-- How big is a logo in a list of products? `contexts/ui/use/identity-mark/logo-in-list.yaml`
 - How is a logo asked for? `contexts/ui/use/identity-mark/logo-names.yaml`
 - What shows numbered stages the reader only reads? `contexts/ui/use/identity-mark/numbered-stages.yaml`
 - When does a product carry its logo? `contexts/ui/use/identity-mark/product-logo.yaml`
