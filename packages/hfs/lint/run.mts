@@ -124,7 +124,7 @@ const inside = (root: string, file: string): boolean => { const rel = path.relat
 /**
  * The lint scope a flat config declares: `ignored(file)` for its global ignores (a block holding only `ignores` and `name`), which prune
  * the walk, and `source(file)` for a file some block's `files` select while that block's own `ignores` do not (standard flat-config
- * semantics: the Sonar-way block of the canons narrows itself to the scanned files). A `files` entry that is a list of globs selects a file all of them match (the
+ * semantics). A `files` entry that is a list of globs selects a file all of them match (the
  * packages config narrows a declared slot to its script files so). Negated or non-string selectors cannot prove a scope and are refused.
  */
 export function canonScope(config: readonly Dynamic[]): { ignored: (file: string) => boolean; source: (file: string) => boolean } {

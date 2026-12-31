@@ -1,10 +1,10 @@
 # @starci/tsconfig
 
-Seven TypeScript configs, all strict, all with `noImplicitAny`, and every strictness flag in `base.json` so that no preset (back end, front end, overlay) is looser than another. Install it from the npm registry at the exact version in the StarCi runtime's `cli/data/pins.yaml` (see [`packages/README.md`](../README.md)).
+Seven TypeScript configs, all strict, and every strictness flag in `base.json` so that no preset (back end, front end, overlay) is looser than another. Install it from the npm registry at the exact version in the StarCi runtime's `cli/data/pins.yaml` (see [`packages/README.md`](../README.md)).
 
 | File | For | Adds to `base.json` |
 |---|---|---|
-| `base.json` | anything | `strict`, `noImplicitAny`, `strictNullChecks`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `noImplicitReturns`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noUnusedLocals`, `noUnusedParameters`, `allowUnusedLabels: false`, `isolatedModules`, `esModuleInterop`, `resolveJsonModule`, `skipLibCheck` |
+| `base.json` | anything | `strict`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `noImplicitReturns`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noUnusedLocals`, `noUnusedParameters`, `allowUnusedLabels: false`, `isolatedModules`, `esModuleInterop`, `resolveJsonModule`, `skipLibCheck` |
 | `be.json` | back end | `allowJs: false`, decorators and decorator metadata, `nodenext` module and resolution (CommonJS output, since a back end has no `"type": "module"`), ES2023, `noEmit` |
 | `build.json` | back-end emit | `be.json` with `noEmit: false` |
 | `next.json` | front-end app | `esnext` + `bundler`, `react-jsx`, DOM libs, `noEmit`, the `next` plugin |
