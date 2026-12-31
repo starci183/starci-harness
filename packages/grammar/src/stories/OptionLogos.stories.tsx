@@ -152,3 +152,7 @@ export const Registry: Story = {
     }
   },
 };
+
+export const People: Story = {
+  render: () => <G.RadioGroup label="Vào vai khách" defaultValue="an" options={['An', 'Bình', 'Chi', 'Dũng', 'Em'].map((name) => ({ value: name.toLowerCase(), label: name, avatar: { name: `Nguyễn ${name}` } }))} />,
+};

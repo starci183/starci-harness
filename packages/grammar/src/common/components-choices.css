@@ -94,13 +94,27 @@
         }
     }
 
+    /* People: the round face of each, the short name under it, at the text's size of a caption. */
+    [data-grammar-radio-appearance="people"] > .starci-core-choice-group-options,
+    .starci-core-field-skeleton-control[data-shape="people"] {
+        display: flex;
+        flex-flow: row wrap;
+        gap: var(--grammar-inset-card);
+    }
+    [data-grammar-radio-appearance="people"] .starci-core-choice-content {
+        flex-direction: column;
+        align-items: center;
+        gap: calc(2 * var(--grammar-ring-width) + var(--grammar-hairline)) !important;
+    }
+    [data-grammar-radio-appearance="people"] .starci-core-choice-control { display: none; }
+
     [data-grammar-radio-appearance="swatches"] > .starci-core-choice-group-options {
         display: flex;
         flex-flow: row wrap;
         gap: var(--grammar-item-gap);
     }
 
-    :is([data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="swatches"], [data-grammar-radio-appearance="logos"]) .starci-core-choice-row {
+    :is([data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="swatches"], [data-grammar-radio-appearance="people"], [data-grammar-radio-appearance="logos"]) .starci-core-choice-row {
         position: relative;
         display: flex;
         min-inline-size: 0;
@@ -178,15 +192,16 @@
     }
 
     /* An option of these shapes is one box, its words inside it. */
-    :is([data-shape="tiles"], [data-shape="amounts"], [data-shape="swatches"], [data-shape="logos"]) > .starci-core-field-skeleton-choice { display: block !important; }
-    :is([data-shape="tiles"], [data-shape="amounts"], [data-shape="swatches"], [data-shape="logos"]) > .starci-core-field-skeleton-choice > :not([data-part="line"]) { display: none; }
-    :is([data-shape="tiles"], [data-shape="amounts"], [data-shape="swatches"], [data-shape="logos"]) > .starci-core-field-skeleton-choice > [data-part="line"] { margin-block: 0; }
+    :is([data-shape="tiles"], [data-shape="amounts"], [data-shape="swatches"], [data-shape="people"], [data-shape="logos"]) > .starci-core-field-skeleton-choice { display: block !important; }
+    :is([data-shape="tiles"], [data-shape="amounts"], [data-shape="swatches"], [data-shape="people"], [data-shape="logos"]) > .starci-core-field-skeleton-choice > :not([data-part="line"]) { display: none; }
+    :is([data-shape="tiles"], [data-shape="amounts"], [data-shape="swatches"], [data-shape="people"], [data-shape="logos"]) > .starci-core-field-skeleton-choice > [data-part="line"] { margin-block: 0; }
     .starci-core-field-skeleton-control[data-shape="swatches"] { padding: var(--grammar-identity-gap); }
 
     [data-shape="tiles"] > .starci-core-field-skeleton-choice > [data-part="line"] { inline-size: 6.5rem; block-size: 9.375rem; }
     [data-shape="amounts"] > .starci-core-field-skeleton-choice > [data-part="line"] { inline-size: 6.5rem; block-size: 4.125rem; }
     [data-shape="logos"] > .starci-core-field-skeleton-choice > [data-part="line"] { inline-size: 100%; block-size: 3rem; }
     [data-shape="swatches"] > .starci-core-field-skeleton-choice > [data-part="line"] { inline-size: 2.875rem; block-size: 2.875rem; }
+    [data-shape="people"] > .starci-core-field-skeleton-choice > [data-part="line"] { inline-size: 2.5rem; block-size: 3.75rem; }
 
     /* @grammar-owner: FileDropzone */
     /*
@@ -363,4 +378,22 @@
     .starci-core-choice .starci-core-choice-content [data-grammar-field-label]::after {
         content: none !important;
     }
+    /* @grammar-owner: RadioGroup */
+    /* The chosen face wears a ring round a gap, an outline, so forced colours keep it; its name is in full ink. */
+    [data-grammar-radio-appearance="people"] .starci-core-choice-logo { border-radius: var(--grammar-radius-round) !important; }
+    [data-grammar-radio-appearance="people"] .starci-core-choice-row[data-selected="true"] .starci-core-choice-logo {
+        outline: var(--grammar-ring-width) solid var(--foreground) !important;
+        outline-offset: var(--grammar-ring-width) !important;
+    }
+    [data-grammar-radio-appearance="people"] .starci-core-choice-row:has([data-focus-visible="true"]) .starci-core-choice-logo {
+        outline: var(--grammar-ring-width) solid var(--focus) !important;
+        outline-offset: var(--grammar-ring-width) !important;
+    }
+    [data-grammar-radio-appearance="people"] .starci-core-choice-row [data-grammar-field-label] {
+        color: var(--muted) !important;
+        font-size: var(--grammar-type-caption-size) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-type-caption-line) !important;
+    }
+    [data-grammar-radio-appearance="people"] .starci-core-choice-row[data-selected="true"] [data-grammar-field-label] { color: var(--foreground) !important; }
 }

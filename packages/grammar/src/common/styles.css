@@ -5625,7 +5625,7 @@
     .starci-core-list-option > .starci-core-option-logo { margin-inline-end: 0; }
     .starci-core-select .select__value:has(> .starci-core-option-logo) { display: flex; align-items: center; }
     .starci-core-select .select__value > .starci-core-option-logo ~ * { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-    .starci-core-option-logo > .starci-core-brand-mark { inline-size: var(--grammar-tile-item-size); block-size: var(--grammar-tile-item-size); }
+    .starci-core-option-logo > :is(.starci-core-brand-mark, .starci-core-icon) { inline-size: var(--grammar-tile-item-size); block-size: var(--grammar-tile-item-size); }
 
     /* Avatar tone="accent": the initials as text on the accent soft pair, sized by the avatar step. */
     .starci-core-avatar[data-grammar-avatar-tone="accent"] [data-grammar-avatar-fallback="true"] {

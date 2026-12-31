@@ -35,6 +35,7 @@ import {
     buildResponsivePaneGridModels,
     paneBreakpoints,
     parseAreas,
+    columnsToCss,
     trackToCss,
     type PaneBreakpoint,
     type PaneEdges,
@@ -369,7 +370,7 @@ const gridVars = (models: Models, hasTrigger: (breakpoint: PaneBreakpoint) => bo
     for (const breakpoint of paneBreakpoints) {
         const model = models[breakpoint]
         vars[`--starci-core-pane-grid-areas-${breakpoint}`] = model.areas.map((row) => `"${row}"`).join(" ")
-        vars[`--starci-core-pane-grid-columns-${breakpoint}`] = model.columns.map(trackToCss).join(" ")
+        vars[`--starci-core-pane-grid-columns-${breakpoint}`] = columnsToCss(model.columns)
         vars[`--starci-core-pane-grid-rows-${breakpoint}`] = model.rows.map(trackToCss).join(" ")
         vars[`--starci-core-pane-grid-triggers-${breakpoint}`] = hasTrigger(breakpoint) ? "flex" : "none"
     }
