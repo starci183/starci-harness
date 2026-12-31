@@ -7,7 +7,7 @@ import { findStackDeclaration, readDeclaration } from '../../../lib/stack-declar
 import { isInside } from '../../../lib/walk.mjs';
 import { composeIncludePaths, swarmInventoryIssues, swarmModelIssues } from '../../../lib/swarm-stack.mjs';
 import { isUnitId, UNIT_PATH_SOURCE, unitOfPath } from '../../../lib/stack-units.mjs';
-import { found, readText } from '../read.mjs';
+import { found } from '../read.mjs';
 import type { Finding, Parsed } from '../rule-types.mjs';
 
 const CODE = 'HFS_STACKS_SHAPE';

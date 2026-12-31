@@ -47,7 +47,7 @@ const WEBHOOK = 'be/src/features/webhooks/gateway/transport/http/gateway.webhook
 const WITH_WEBHOOKS = { ...APP, sides: { ...APP.sides, be: { ...APP.sides.be, patterns: ['webhooks'] } } };
 
 test(`app check refuses a path no slot owns and accepts an owned path`, () => {
-  assert.deepEqual(withCode(appFindings(['be/src/stray/thing.ts']), 'HFS_SLOT_UNDECLARED'), ['be/src/stray/thing.ts']);
+  assert.deepEqual(withCode(appFindings(['be/src/stray/thing.ts', 'be/src/stray/other.ts']), 'HFS_SLOT_UNDECLARED'), ['be/src/stray/']);
   assert.deepEqual(withCode(appFindings(['be/src/modules/domain/stock/index.ts']), 'HFS_SLOT_UNDECLARED'), []);
 });
 
@@ -57,8 +57,11 @@ test(`app check refuses a path two slots own equally and accepts the shipped man
   assert.deepEqual(withCode(appFindings(['twin/one/a.json']), 'HFS_SLOT_AMBIGUOUS'), []);
 });
 
-test(`app check refuses a path of an opt-in slot nobody declared and accepts a declared one`, () => {
-  assert.deepEqual(withCode(appFindings([WEBHOOK]), 'HFS_SLOT_NOT_ENABLED'), [WEBHOOK]);
+test(`app check refuses a path of an opt-in slot nobody declared and accepts a declared one; a kind's slot is said once, on hfs.json`, () => {
+  const platform = 'be/src/modules/events/sales/order-placed.event.ts';
+  assert.deepEqual(withCode(appFindings([platform]), 'HFS_SLOT_NOT_ENABLED'), [platform]);
+  assert.deepEqual(withCode(appFindings([WEBHOOK]), 'HFS_SLOT_NOT_ENABLED'), []);
+  assert.equal(appFindings([WEBHOOK]).filter((finding) => finding.code === 'BE_KIND_DECLARATION' && /webhooks/u.test(String((finding as { message?: unknown }).message))).length, 1);
   assert.deepEqual(withCode(appFindings([WEBHOOK], APP_MANIFEST, WITH_WEBHOOKS), 'HFS_SLOT_NOT_ENABLED'), []);
 });
 
@@ -73,13 +76,13 @@ test(`app check refuses a tracked e2e workflow (slot app.ci-e2e is forbidden: no
 
 test(`app check accepts the delivery scripts of the app root and refuses an unowned file beside them`, () => {
   assert.deepEqual(withCode(appFindings(['scripts/env-sync.mts', 'scripts/with-secrets.mts']), 'HFS_SLOT_UNDECLARED'), []);
-  assert.deepEqual(withCode(appFindings(['scripts/notes/unowned.txt']), 'HFS_SLOT_UNDECLARED'), ['scripts/notes/unowned.txt']);
+  assert.deepEqual(withCode(appFindings(['scripts/notes/unowned.txt']), 'HFS_SLOT_UNDECLARED'), ['scripts/notes/']);
 });
 
 test(`app check accepts the integration test-support scripts and refuses what is not a script of that folder`, () => {
   assert.deepEqual(withCode(appFindings(['scripts/integration/queue-cutover-sandbox.mts']), 'HFS_SLOT_UNDECLARED'), []);
   const refused = ['scripts/integration/notes.txt', 'scripts/integration/nested/sandbox.mts', 'scripts/test/sandbox.mts'];
-  assert.deepEqual(withCode(appFindings(refused), 'HFS_SLOT_UNDECLARED'), refused);
+  assert.deepEqual(withCode(appFindings(refused), 'HFS_SLOT_UNDECLARED'), ['scripts/integration/notes.txt', 'scripts/integration/nested/', 'scripts/test/']);
 });
 
 test(`app check refuses a tracked path of an ignored slot and accepts a tracked one`, () => {

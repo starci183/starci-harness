@@ -126,10 +126,13 @@ function emptyInstanceFindings(sources: Parsed) {
   return findings;
 }
 
-function undeclaredKindFindings(present: Parsed, declared: Parsed) {
+function undeclaredKindFindings(present: Parsed, declared: Parsed, { kindPatterns, patterns }: { kindPatterns: Parsed; patterns: Parsed }) {
   const findings = [];
   for (const kind of [...present].sort(byCodeUnit)) {
-    if (!declared.has(kind)) findings.push(found(KIND_DECLARATION, 'hfs.json', `add "${kind}" to sides.be.kinds of hfs.json; ${FEATURES}${kind}/ uses it.`, { kind }));
+    if (declared.has(kind)) continue;
+    const missing = (kindPatterns[kind] ?? []).filter((pattern: string) => !patterns.has(pattern)).map((pattern: string) => `"${pattern}"`);
+    const also = missing.length > 0 ? ` and ${missing.join(', ')} to sides.be.patterns` : '';
+    findings.push(found(KIND_DECLARATION, 'hfs.json', `add "${kind}" to sides.be.kinds${also} of hfs.json; ${FEATURES}${kind}/ uses it.`, { kind }));
   }
   return findings;
 }
@@ -169,6 +172,6 @@ export function kindFindings({ files, repo }: { files: string[]; repo: Repo }) {
   const present = new Set([...instances.keys(), ...roots]);
   const declared = new Set(be.kinds ?? []);
   const patterns = new Set(be.patterns ?? []);
-  findings.push(...undeclaredKindFindings(present, declared), ...declaredKindFindings({ declared, present, kindPatterns, patterns, platform, tracked }));
+  findings.push(...undeclaredKindFindings(present, declared, { kindPatterns, patterns }), ...declaredKindFindings({ declared, present, kindPatterns, patterns, platform, tracked }));
   return findings;
 }
