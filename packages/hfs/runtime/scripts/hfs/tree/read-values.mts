@@ -113,7 +113,8 @@ export function valueReader(ts: TypeScriptApi, source: SourceFile, word: (text: 
   };
 
   function value(node: Expression): Value {
-    if (ts.isParenthesizedExpression(node) || ts.isNonNullExpression(node) || ts.isSatisfiesExpression(node) || ts.isAsExpression(node)) return value(node.expression);
+    if (ts.isParenthesizedExpression(node)) return value(node.expression);
+    if (ts.isNonNullExpression(node) || ts.isSatisfiesExpression(node) || ts.isAsExpression(node)) return { ...value(node.expression), cast: true };
     const literal = literalOf(node);
     if (literal !== undefined) return { is: 'literal', value: literal, at: at(node) };
     const name = path(node);

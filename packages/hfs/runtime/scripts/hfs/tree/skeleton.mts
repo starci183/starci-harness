@@ -26,8 +26,8 @@ export type Written =
   /** `keyof T`, `T[K]`, a mapped, conditional or template type: the types written in it. */
   | { readonly is: 'other'; readonly syntax: string; readonly parts: readonly Written[] };
 
-/** An expression written outside a function body. Parentheses, `!`, `satisfies` and `as` are left out. */
-export type Value = { readonly at: At } & (
+/** An expression written outside a function body. Parentheses are left out, and `!`, `satisfies` and `as` leave `cast`. */
+export type Value = { readonly at: At; readonly cast?: true } & (
   | { readonly is: 'name'; readonly name: Path }
   | { readonly is: 'literal'; readonly value: string | number | boolean | null }
   | { readonly is: 'call' | 'new'; readonly of: Value; readonly args: readonly Value[]; readonly types?: readonly Written[] }
@@ -141,8 +141,8 @@ export interface Use {
   readonly members?: readonly string[];
 }
 
-/** A name the file exports by a list: `export { a as b }`; `export default a` is `{name: 'a', as: 'default'}`. */
-export type Listed = Binding;
+/** A name the file exports by a list: `export { a as b }`; `export default a` is `{name: 'a', as: 'default', whole: true}`. */
+export interface Listed extends Binding { readonly whole?: true }
 
 export interface Skeleton {
   /** Where the first token stands: the place of a finding about the whole file. */
@@ -163,12 +163,18 @@ export interface Skeleton {
   readonly errors?: readonly { readonly message: string; readonly at: At }[];
   /** It imports and exports nothing: what it declares is known everywhere. */
   readonly script?: true;
+  /** What its code reads, wherever it stands: each name the file imports or declares with what is asked of it (`Status.open`, `Status['open']` the same, `Status[key]` as `Status`),
+   *  and each string without a blank. What only declares, passes on or types is left out: imports, exports, enums, types, tables of errors. */
+  readonly reads?: readonly Path[];
+  readonly texts?: readonly string[];
   /** Lines of the file. */
   readonly lines: number;
 }
 
 const SOURCE = /\.[cm]?[jt]sx?$/iu;
 const DECLARED = /\.d(?:\.[^./]+)?\.[cm]?ts$/iu;
+const TEST = /(?:\.(?:spec|test|stories)|-spec)\.[cm]?[jt]sx?$/iu;
+export const isTestName = (file: string): boolean => TEST.test(file);
 export const isSourceName = (file: string): boolean => SOURCE.test(file);
 export const isDeclarationName = (file: string): boolean => DECLARED.test(file);
 

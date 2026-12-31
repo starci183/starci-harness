@@ -5,7 +5,7 @@ import type { ModuleResolutionCache } from 'typescript';
 import { isInside, slash } from '../architecture/config.mjs';
 import type { ArchitectureConfig, TypeScriptApi } from '../architecture/config.mjs';
 import { crossesSide } from '../architecture/side-boundary.mjs';
-import { ASSET_EXTENSION, assetFileSpecifiers, isProductionFile, packageExported, pathAliasMatches, rootPackageEntries, rootPackageEntryDeclared, rootPackageOf, workspaceMetadata, workspaceOf, workspaceSourceEntry } from '../architecture/typescript.mjs';
+import { ASSET_EXTENSION, assetFileSpecifiers, isProductionFile, packageExported, pathAliasMatches, rootPackageEntries, rootPackageEntryDeclared, rootPackageOf, workspaceExportSources, workspaceMetadata, workspaceOf, workspaceSourceEntry } from '../architecture/typescript.mjs';
 import type { ArchitectureError, WorkspaceRecord } from '../architecture/typescript.mjs';
 import { resolveTypeScriptModule } from '../typescript-programs.mjs';
 import { sameOrUnder } from '../../lib/path-key.mjs';
@@ -38,6 +38,8 @@ export interface SideReading {
   readonly links: ReadonlyMap<string, readonly Link[]>;
   /** The file of the side a specifier written in `from` leads to, or null: a package, a data file, nothing. */
   lead(from: string, specifier: string): string | null;
+  /** The source files the `exports` of the workspace package at a folder of the side map. */
+  packageEntries(folder: string): readonly string[];
   readonly errors: readonly ArchitectureError[];
 }
 
@@ -249,6 +251,7 @@ export function readSide(input: LeadsInput): SideReading {
   return {
     projects, files, links, errors,
     beside: new Map([...byRel].filter(([rel]) => !files.has(rel)).map(([rel, file]) => [rel, file.skeleton])),
+    packageEntries: folder => workspaces.records.filter(item => item.relative === folder).flatMap(item => workspaceExportSources(ts, item)).map(file => slash(path.relative(config.root, file))),
     lead(from, specifier) {
       const file = knownOf(from);
       const found = file ? target(file, specifier) : null;

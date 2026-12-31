@@ -3,9 +3,15 @@ import path from 'node:path';
 import type { JsxText, Node, SourceFile } from 'typescript';
 import type { TypeScriptApi } from './config.mjs';
 import { isNextConfig } from './clones.mjs';
-import type { ArchitectureViolation, GraphFile, HfsGraph } from './hfs-graph.mjs';
+import type { ArchitectureViolation, HfsGraph } from './hfs-graph.mjs';
 
 type SyntaxKinds = TypeScriptApi['SyntaxKind'];
+
+/** The files to compare, and the slots they lie in. */
+interface Compared {
+  readonly files: ReadonlyMap<string, { readonly rel: string; readonly sourceFile: SourceFile }>;
+  readonly resolver: HfsGraph['resolver'];
+}
 
 /** One comparable file: its repository-relative path and the app that holds it. */
 interface AppFile {
@@ -34,7 +40,7 @@ const SOURCE = /\.[cm]?tsx?$/u;
 /** The app a file belongs to: the slot binding when a slot owns it, else the declared app whose directory holds it. */
 const appOf = (resolver: HfsGraph['resolver'], declaredApps: string[], rel: string): string | null => resolver.classifyPath(rel).bindings?.app ?? declaredApps.find(name => rel.startsWith(`apps/${name}/`)) ?? null;
 
-const onlyModuleEdges = (ts: TypeScriptApi, file: GraphFile): boolean => file.sourceFile.statements.every(statement => ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)
+const onlyModuleEdges = (ts: TypeScriptApi, file: { readonly sourceFile: SourceFile }): boolean => file.sourceFile.statements.every(statement => ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)
   || (ts.isExportAssignment(statement) && ts.isIdentifier(statement.expression)));
 
 const leafText = (SyntaxKind: SyntaxKinds, node: Node, sourceFile: SourceFile): string => (node.kind === SyntaxKind.JsxText ? node.getText(sourceFile).replace(/\s+/gu, ' ').trim() : node.getText(sourceFile));
@@ -57,7 +63,7 @@ const tokenText = (SyntaxKind: SyntaxKinds, sourceFile: SourceFile): string => {
 };
 
 /** Groups the comparable files by the hash of their token text; returns the groups and the number of files compared. */
-function groupByContent(graph: HfsGraph, ts: TypeScriptApi, declaredApps: string[]): { groups: Map<string, AppFile[]>; files: number } {
+function groupByContent(graph: Compared, ts: TypeScriptApi, declaredApps: string[]): { groups: Map<string, AppFile[]>; files: number } {
   const groups = new Map<string, AppFile[]>();
   let files = 0;
   for (const file of graph.files.values()) {
@@ -81,7 +87,7 @@ const duplicateViolation = (group: AppFile[], item: AppFile): ArchitectureViolat
   };
 };
 
-export function checkCrossAppDuplicate({ graph, context }: { graph: HfsGraph; context: { ts: TypeScriptApi } }): { violations: ArchitectureViolation[]; coverage: { status: string; files: number; duplicatedGroups: number } } {
+export function checkCrossAppDuplicate({ graph, context }: { graph: Compared; context: { ts: TypeScriptApi } }): { violations: ArchitectureViolation[]; coverage: { status: string; files: number; duplicatedGroups: number } } {
   const ts = context.ts;
   const declaredApps = graph.resolver.repo.apps.map((app: { name: string }) => app.name);
   const { groups, files } = groupByContent(graph, ts, declaredApps);

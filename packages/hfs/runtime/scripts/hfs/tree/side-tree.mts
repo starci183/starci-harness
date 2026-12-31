@@ -3,7 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { ArchitectureConfig, TypeScriptApi } from '../architecture/config.mjs';
 import type { OwnerRoot } from '../architecture/hfs-graph.mjs';
+import { canonCloneNodes } from '../architecture/canon-clones.mjs';
+import { tokenize } from '../architecture/clones.mjs';
+import type { TokenizedFile } from '../architecture/clones.mjs';
 import { newFilesOf, treeOf } from '../architecture/required-files.mjs';
+import { isProductionFile } from '../architecture/typescript.mjs';
 import type { ArchitectureError } from '../architecture/typescript.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import { isLinted } from '../../lib/lint-files.mjs';
@@ -29,6 +33,8 @@ export interface TreeFile {
 }
 
 export interface SideTree {
+  /** The compiler of the app, for a rule that reads a file again. */
+  readonly ts: TypeScriptApi;
   readonly config: ArchitectureConfig;
   readonly profile: string;
   /** The source the machine judges. */
@@ -42,7 +48,10 @@ export interface SideTree {
   readonly from: ReadonlyMap<string, readonly Link[]>;
   readonly to: ReadonlyMap<string, readonly Link[]>;
   readonly names: Names;
+  /** The tokens of a file of `files`, names and values left out: what the search for repeated code compares. */
+  tokens(rel: string): TokenizedFile | null;
   lead: SideReading['lead'];
+  packageEntries: SideReading['packageEntries'];
   /** `<slot>:<root>` of the owner of a file, else of its slot instance. */
   unit(rel: string): string | null;
   /** Every owner that holds a file, by its unit. */
@@ -69,7 +78,7 @@ const readSources = (config: ArchitectureConfig, reading: SideReading, files: Re
   return sources;
 };
 
-const joinSide = (config: ArchitectureConfig, reading: SideReading, skeletonOf: (absolute: string) => Skeleton): SideTree => {
+const joinSide = (ts: TypeScriptApi, config: ArchitectureConfig, reading: SideReading, skeletonOf: (absolute: string) => Skeleton, tokens: ReadonlyMap<string, TokenizedFile>): SideTree => {
   const resolver = config.hfs;
   const files = new Map<string, TreeFile>();
   const ownerRoots = new Map<string, OwnerRoot>();
@@ -94,9 +103,10 @@ const joinSide = (config: ArchitectureConfig, reading: SideReading, skeletonOf: 
   }
   const sources = readSources(config, reading, files, place, skeletonOf);
   return {
-    config, profile: resolver.repo.profile, files, sources, beside: reading.beside, links, from: reading.links, to, ownerRoots, errors: reading.errors, lead: reading.lead,
+    ts, config, profile: resolver.repo.profile, files, sources, beside: reading.beside, links, from: reading.links, to, ownerRoots, errors: reading.errors, lead: reading.lead, packageEntries: reading.packageEntries,
     names: joinNames(file => reading.files.get(file) ?? reading.beside.get(file) ?? sources.get(file)?.skeleton, reading.lead),
     unit: rel => units.get(rel) ?? null,
+    tokens: rel => tokens.get(path.join(config.root, rel)) ?? null,
   };
 };
 
@@ -106,15 +116,24 @@ export function treeReader(ts: TypeScriptApi): TreeReader {
   const readSkeleton = skeletonReader(ts);
   const skeletons = new Map<string, Skeleton>();
   const read = { files: 0, characters: 0 };
-  const skeletonOf = (absolute: string): Skeleton => {
+  const reader = (config: ArchitectureConfig, tokens: Map<string, TokenizedFile>) => (absolute: string): Skeleton => {
     let known = skeletons.get(absolute);
     if (!known) {
       const text = fs.readFileSync(absolute, 'utf8');
       read.files += 1;
       read.characters += text.length;
-      skeletons.set(absolute, known = readSkeleton(absolute, text));
+      skeletons.set(absolute, known = readSkeleton(absolute, text, (source) => {
+        if (isProductionFile(config.root, absolute)) tokens.set(path.normalize(absolute), tokenize(ts, source, { excluded: canonCloneNodes(ts, source, config.hfs.repo.profile) }));
+      }));
     }
     return known;
   };
-  return { read, side: config => joinSide(config, readSide({ ts, config, disk, skeletonOf }), skeletonOf) };
+  return {
+    read,
+    side(config) {
+      const tokens = new Map<string, TokenizedFile>();
+      const skeletonOf = reader(config, tokens);
+      return joinSide(ts, config, readSide({ ts, config, disk, skeletonOf }), skeletonOf, tokens);
+    },
+  };
 }

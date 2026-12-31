@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ArchitectureConfig } from './config.mjs';
-import type { ArchitectureViolation, HfsGraph } from './hfs-graph.mjs';
+import type { ArchitectureViolation } from './hfs-graph.mjs';
 import type { CheckResult } from './context-map.mjs';
 import { treeOf } from './required-files.mjs';
 import { documentLanguageHits, isDocument, isLocalizedDataFile } from '../../lib/language.mjs';
@@ -22,7 +22,7 @@ const RULE = 'HFS_DOC_NOT_ENGLISH';
 /** The top-level folders whose documents this check reads. */
 const DOCUMENT_ROOTS = Object.freeze(['knowledge', 'docs', 'src', 'apps']);
 
-export function checkDocLanguage({ config, graph }: { config: ArchitectureConfig; graph: HfsGraph }): CheckResult {
+export function checkDocLanguage({ config, graph }: { config: ArchitectureConfig; graph: { readonly resolver: ArchitectureConfig['hfs'] } }): CheckResult {
   const resolver = graph.resolver;
   const tree = treeOf(config.root);
   const violations: ArchitectureViolation[] = [];

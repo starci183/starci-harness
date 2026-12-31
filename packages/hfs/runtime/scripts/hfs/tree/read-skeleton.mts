@@ -2,8 +2,9 @@
 import type { BindingName, CallExpression, Diagnostic, EnumMember, ExportDeclaration, Expression, ImportDeclaration, Node, SourceFile, Statement } from 'typescript';
 import type { TypeScriptApi } from '../architecture/config.mjs';
 import { valueReader, type ValueReader } from './read-values.mjs';
-import { atOf } from './skeleton.mjs';
-import type { At, Binding, Declaration, Skeleton, Use } from './skeleton.mjs';
+import { atOf, isTestName } from './skeleton.mjs';
+import { readsOf } from './read-reads.mjs';
+import type { At, Binding, Declaration, Listed, Skeleton, Use } from './skeleton.mjs';
 
 /** Data files a template import can take in. Code never is: nobody wrote that graph down. */
 const DATA_TAIL = /^\.(?:css|scss|sass|less|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|eot|ya?ml|json)$/iu;
@@ -15,7 +16,7 @@ interface Reading {
   readonly word: (text: string) => string;
   readonly uses: Use[];
   readonly declarations: Declaration[];
-  readonly lists: Binding[];
+  readonly lists: Listed[];
   readonly folders: { head: string; tail: string; at: At; from: At }[];
   readonly unproven: { kind: string; at: At }[];
   /** The namespace imports and what each is asked for; null once it is handed on whole. */
@@ -79,6 +80,25 @@ const readModuleStatement = (reading: Reading, node: Node): boolean => {
   return true;
 };
 
+/** The members a pattern takes out of what it is given, or null when it may take any. */
+const patternMembers = (ts: TypeScriptApi, name: BindingName): readonly string[] | null => {
+  if (!ts.isObjectBindingPattern(name)) return null;
+  const members = name.elements.map(item => {
+    const key = item.propertyName ?? item.name;
+    return item.dotDotDotToken || item.initializer || !(ts.isIdentifier(key) || ts.isStringLiteralLike(key)) ? null : key.text;
+  });
+  return members.includes(null) ? null : members as string[];
+};
+
+/** What one use of a namespace import asks it for: the name of the namespace, the members, and what is left to read. */
+const namespaceAsked = ({ ts, namespaces }: Reading, node: Node): { readonly name: string; readonly members: readonly string[] } | null => {
+  const asked = (left: Node | undefined, members: readonly string[] | null) => (left && members && ts.isIdentifier(left) && namespaces.has(left.text) ? { name: left.text, members } : null);
+  if (ts.isPropertyAccessExpression(node)) return asked(node.expression, [node.name.text]);
+  if (ts.isQualifiedName(node)) return asked(node.left, [node.right.text]);
+  if (ts.isElementAccessExpression(node)) return asked(node.expression, ts.isStringLiteralLike(node.argumentExpression) ? [node.argumentExpression.text] : null);
+  return ts.isVariableDeclaration(node) ? asked(node.initializer, patternMembers(ts, node.name)) : null;
+};
+
 /** What a node inside a statement names; true when nothing below it is left to read. */
 const readInner = (reading: Reading, node: Node, hasOwnRequire: boolean): boolean => {
   const { ts, read, word, uses, unproven, namespaces } = reading;
@@ -89,12 +109,12 @@ const readInner = (reading: Reading, node: Node, hasOwnRequire: boolean): boolea
     else unproven.push({ kind: 'TypeScript import type', at: read.at(node) });
   } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) readCall(reading, node, 'dynamic');
   else if (ts.isCallExpression(node) && !hasOwnRequire && ts.isIdentifier(node.expression) && node.expression.text === 'require') readCall(reading, node, 'require');
-  else if (namespaces.size > 0 && (ts.isPropertyAccessExpression(node) || ts.isQualifiedName(node))) {
-    const [left, right] = ts.isQualifiedName(node) ? [node.left, node.right] : [node.expression, node.name];
-    if (!ts.isIdentifier(left) || !namespaces.has(left.text)) return false;
-    namespaces.get(left.text)?.add(word(right.text));
-    return true;
-  } else if (namespaces.size > 0 && ts.isIdentifier(node) && namespaces.has(node.text)) namespaces.set(node.text, null);
+  else if (namespaces.size > 0) {
+    const asked = namespaceAsked(reading, node);
+    for (const member of asked?.members ?? []) namespaces.get(asked?.name ?? '')?.add(word(member));
+    if (asked) return true;
+    if (ts.isIdentifier(node) && namespaces.has(node.text)) namespaces.set(node.text, null);
+  }
   return false;
 };
 
@@ -173,7 +193,7 @@ const readStatement = (reading: Reading, node: Statement): void => {
 };
 
 const readDefault = (reading: Reading, expression: Expression, at: At): void => {
-  if (reading.ts.isIdentifier(expression)) reading.lists.push({ name: reading.word(expression.text), as: 'default', at });
+  if (reading.ts.isIdentifier(expression)) reading.lists.push({ name: reading.word(expression.text), as: 'default', at, whole: true });
   else reading.gives = { ...reading.read.value(expression), at };
 };
 
@@ -198,8 +218,8 @@ const settledUses = ({ uses, namespaces }: Reading): Use[] => uses.map(use => {
   return asked ? { ...use, members: [...asked] } : use;
 });
 
-/** A reader for many files: equal texts are one string, and no string holds on to the text of its file. */
-export function skeletonReader(ts: TypeScriptApi): (file: string, text: string) => Skeleton {
+/** A reader for many files: equal texts are one string, and no string holds on to the text of its file. `parsed` may look at the parse before it is dropped. */
+export function skeletonReader(ts: TypeScriptApi): (file: string, text: string, parsed?: (source: SourceFile) => void) => Skeleton {
   const words = new Map<string, string>();
   const word = (text: string): string => {
     const known = words.get(text);
@@ -210,12 +230,15 @@ export function skeletonReader(ts: TypeScriptApi): (file: string, text: string) 
     return own;
   };
   const options = { languageVersion: ts.ScriptTarget.Latest, jsDocParsingMode: ts.JSDocParsingMode.ParseNone };
-  return (file, text) => {
+  return (file, text, parsed) => {
     const source = ts.createSourceFile(file, text, options, false) as SourceFile & { parseDiagnostics?: readonly Diagnostic[] };
+    parsed?.(source);
     const read = valueReader(ts, source, word);
     const reading: Reading = { ts, source, read, word, uses: [], declarations: [], lists: [], folders: [], unproven: [], namespaces: new Map() };
     for (const statement of source.statements) readStatement(reading, statement);
     walk(reading, reading.declarations.some(item => item.name === 'require'));
+    const known = isTestName(file) ? null : new Set([...reading.declarations.map(item => item.name), ...reading.uses.flatMap(use => (use.form === 'import' || use.form === 'import-equals' ? use.names ?? [] : []).map(item => item.as))]);
+    const { reads, texts } = known ? readsOf(ts, source, known, read.path) : { reads: [], texts: [] };
     const placeOfError = (start: number): At => {
       const place = source.getLineAndCharacterOfPosition(start);
       return atOf(place.line + 1, place.character + 1);
@@ -223,7 +246,7 @@ export function skeletonReader(ts: TypeScriptApi): (file: string, text: string) 
     return {
       start: read.at(source.statements[0] ?? source.endOfFileToken), uses: settledUses(reading), declarations: reading.declarations, lines: source.getLineStarts().length,
       ...filled('directives', directivesOf(ts, source).map(word)), ...filled('lists', reading.lists), ...(reading.gives ? { gives: reading.gives } : {}),
-      ...filled('folders', reading.folders), ...filled('unproven', reading.unproven), ...filled('references', source.referencedFiles.map(item => word(item.fileName))),
+      ...filled('reads', reads.map(word)), ...filled('texts', texts.map(word)), ...filled('folders', reading.folders), ...filled('unproven', reading.unproven), ...filled('references', source.referencedFiles.map(item => word(item.fileName))),
       ...filled('errors', (source.parseDiagnostics ?? []).map(item => ({ message: ts.flattenDiagnosticMessageText(item.messageText, '\n'), at: placeOfError(item.start ?? 0) }))),
       ...(ts.isExternalModule(source) ? {} : { script: true as const }),
     };
