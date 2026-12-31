@@ -152,50 +152,35 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-file-tree:is([role="tree"], [data-loading="true"]):not(:is(.starci-core-surface, .starci-core-pane:where(:not([data-grammar-pane-ground="page"])), .starci-core-pane-section:where(:not([data-grammar-pane-ground="page"] *)), .starci-core-split-region, .starci-core-vault-frame, .starci-core-side-panel, .starci-core-sidebar, .starci-core-chat-frame, .starci-core-generic-accordion-body, .starci-core-list-row-detail, .starci-core-data-table-detail, .starci-core-docs-frame-navigation:where([data-grammar-docs-place="beside"]), [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *) > .starci-core-file-tree-row { margin-inline: 0; }
 
     /* @grammar-owner: DataTable */
-    /* HeroUI's table: a secondary tray (radius 24) holding a white body with 16 corners. */
+    /* HeroUI's secondary table as it is: a header band and rows on whatever holds them, no tray and no sheet of its own. Core sets its width and insets only. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table {
         inline-size: 100% !important;
         margin-inline: 0 !important;
-    }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table[data-grammar-table-list="false"][data-grammar-table-cards="false"] {
-        padding: 0 0.25rem 0.25rem !important;
-        border-radius: var(--grammar-radius-surface) !important;
-        background-color: var(--surface-secondary) !important;
     }
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .starci-core-data-table-column { padding: 0.75rem var(--grammar-inset-card) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .starci-core-data-table-cell { padding: 0.75rem var(--grammar-inset-card) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__column::after { display: block !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .starci-core-data-table-column[data-allows-sorting="true"]:is(:hover, [data-hovered="true"]) { color: var(--foreground) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .starci-core-data-table-footer { padding: 0.75rem var(--grammar-inset-card) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-list-row:not(:is(.starci-core-surface, [data-grammar-overlay-surface], .starci-core-generic-accordion-body) *) { padding-inline: var(--grammar-inset-card) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-list-row:not(:is(.starci-core-pane:where(:not([data-grammar-pane-ground="page"])), .starci-core-pane-section:where(:not([data-grammar-pane-ground="page"] *)), .starci-core-surface, [data-grammar-overlay-surface], .starci-core-generic-accordion-body) *) { padding-inline: var(--grammar-inset-card) !important; }
     /* Inside an accordion body the list has no surface of its own: its rows start and end with the body's words, only the dividers between them. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-generic-accordion-body .starci-core-data-table-list-row { padding-inline: 0 !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-generic-accordion-body .starci-core-data-table[data-grammar-table-list="true"] { padding: 0 !important; border-radius: 0 !important; background-color: transparent !important; overflow: visible !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table[data-grammar-table-sticky="true"] .table__column { background-color: var(--surface-secondary) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__body .table__row:not([data-ground-tone], [data-grammar-selected="true"], .starci-core-data-table-totals-row) .table__cell:not(.starci-core-data-table-group-cell) { background-color: var(--surface) !important; }
-    @media (hover: hover) {
-        .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__body .table__row[data-grammar-table-row-pressable="true"]:not([data-ground-tone], [data-grammar-selected="true"], .starci-core-data-table-totals-row):hover .table__cell:not(.starci-core-data-table-group-cell) { background-color: color-mix(in oklab, var(--surface) 40%, transparent) !important; }
-    }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__body .table__row.starci-core-data-table-totals-row .table__cell { background-color: var(--surface) !important; }
-    /* An empty or failed table keeps its white body. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__body td:has(.starci-core-data-table-placeholder) { background-color: var(--surface) !important; border-radius: var(--grammar-radius-item) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__body tr:first-child > :first-child { border-start-start-radius: var(--grammar-radius-item) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__body tr:first-child > :last-child { border-start-end-radius: var(--grammar-radius-item) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__body tr:last-child > :first-child { border-end-start-radius: var(--grammar-radius-item) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__body tr:last-child > :last-child { border-end-end-radius: var(--grammar-radius-item) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__body .table__row.starci-core-data-table-totals-row .table__cell { background-color: var(--surface-secondary) !important; }
     @media (forced-colors: none) {
         .grammar-common-root[data-grammar-family="core"] .starci-core-data-table :is(.table__header, .table__column) { border-block-end-width: 0 !important; }
         .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__row .table__cell { border-block-end-color: color-mix(in oklab, var(--separator-tertiary, var(--separator)) 50%, transparent) !important; }
     }
-    /* Phone layouts on the page: the list is one white card, stacked row cards are raised, not edged. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-list:not(:is(.starci-core-surface, [data-grammar-overlay-surface], .starci-core-generic-accordion-body) *) {
+    /* Phone layouts on the desk: the list is one sheet and stacked row cards are raised, as lists are there. On a white ground they stand flat. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-list:not(:is(.starci-core-pane:where(:not([data-grammar-pane-ground="page"])), .starci-core-pane-section:where(:not([data-grammar-pane-ground="page"] *)), .starci-core-surface, [data-grammar-overlay-surface], .starci-core-generic-accordion-body) *) {
         border-radius: var(--grammar-radius-surface) !important;
         background-color: var(--surface) !important;
         box-shadow: var(--surface-shadow) !important;
     }
     @media (forced-colors: none) {
-        .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-card:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) { border-width: 0 !important; box-shadow: var(--surface-shadow) !important; }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-card[data-edge-tone]:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) { box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--_row-edge-color), var(--surface-shadow) !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-card:not(:is(.starci-core-pane:where(:not([data-grammar-pane-ground="page"])), .starci-core-pane-section:where(:not([data-grammar-pane-ground="page"] *)), .starci-core-surface, [data-grammar-overlay-surface]) *) { border-width: 0 !important; box-shadow: var(--surface-shadow) !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-card[data-edge-tone]:not(:is(.starci-core-pane:where(:not([data-grammar-pane-ground="page"])), .starci-core-pane-section:where(:not([data-grammar-pane-ground="page"] *)), .starci-core-surface, [data-grammar-overlay-surface]) *) { box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--_row-edge-color), var(--surface-shadow) !important; }
     }
 
     /* @grammar-owner: ListRow */

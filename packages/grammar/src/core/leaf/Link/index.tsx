@@ -30,7 +30,8 @@ export type LinkVariant = "inline" | "head" | "plain"
 type TextLinkContent = {
     readonly children: string
     readonly media?: never
-    readonly label?: never
+    /** The accessible name, where the visible words repeat down a page (`See details`): it starts with those words and adds what they point at. */
+    readonly label?: string
 }
 
 type MediaLinkContent = NoChildren & {
@@ -94,7 +95,7 @@ const LinkInner = ({
             ...(media.height === undefined ? {} : { "--starci-core-link-media-height": `${media.height}px` }),
         } as CSSProperties,
     }
-    const destinationLabel = media === undefined ? undefined : external && externalHint !== undefined ? `${label} ${externalHint}` : label
+    const destinationLabel = label === undefined ? undefined : external && externalHint !== undefined ? `${label} ${externalHint}` : label
     return (
         <HeroLink
             {...(destinationLabel === undefined ? {} : { "aria-label": destinationLabel })}

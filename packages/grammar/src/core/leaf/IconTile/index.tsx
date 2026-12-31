@@ -87,7 +87,7 @@ export type TileActivity = (typeof TILE_ACTIVITIES)[number]
 /** The plate tone of a subject tile: a built-in tone's soft pair, or `pink`, Grammar's own pair for a question (common/tones-soft.css). */
 export type TileActivityTone = "neutral" | "info" | "warning" | "pink" | "success" | "danger"
 /**
- * The one motion a subject tile may carry: the pulse of `needsYou`, else none. A running tile stands still: its status beside it (an inline status, a
+ * The motion a subject tile carries: none today (`needsYou` stands still); `pulse` stays in the type for a caller that reads it. A running tile stands still: its status beside it (an inline status, a
  * node's chip) is the one glyph that turns (identity-mark "One motion per running thing").
  */
 export type TileActivityMotion = "pulse" | "none"

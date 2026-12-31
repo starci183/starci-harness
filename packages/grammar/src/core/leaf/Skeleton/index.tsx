@@ -45,6 +45,7 @@ const clampLines = (lines: number) => Math.min(12, Math.max(1, Math.floor(Number
  * Always `aria-hidden`: the region that is loading owns `aria-busy`; a skeleton never announces.
  * Shape geometry and the reduced-motion rule (shimmer removed, static tint kept) are SHIPPED by
  * `.starci-core-skeleton` in `src/common/components-overlays.css`.
+ * A component's own `isLoading` paints over the slots you pass: a slot left empty while loading draws nothing, so pass its stand-in content.
  * Use for unresolved content that no component's `isLoading` covers, timed with `useSkeletonGate` of `@starci/next-data` so a fast read never flashes; not for work the reader started: `Spinner`.
  */
 export const Skeleton = ({ shape = "text", lines = 1, ratio = "landscape", size = "md", width, height, radius, kind = "compact" }: SkeletonProps) => {
@@ -122,7 +123,8 @@ const PLACEHOLDER_CLASS_NAME = skeletonVariants({ animationType: "shimmer" }).ba
  * Internal - skeleton parity for a slot whose ready content is known while it loads (a title, an action, a leading mark).
  * The content is laid out exactly as the ready slot lays it out, unseen and inert, and the shimmer paints over its box,
  * so the loading slot has the ready slot's size by construction. `text` is a run of copy (one line box per line),
- * `block` a control or mark, `circle` a round mark, `region` a block-level body (a code block). Empty text takes a default bar width.
+ * `block` a control or mark, `circle` a round mark, `region` a block-level body (a code block). Empty text takes a default bar width; an empty
+ * `block`, `circle` or `region` has no box and draws nothing, so a loading slot passes its stand-in content (or uses `Skeleton`).
  */
 export const SkeletonPlaceholder = ({ children, shape = "text" }: { readonly children?: ReactNode; readonly shape?: "text" | "block" | "circle" | "region" }) => {
     const framedGround = useFramedGround()

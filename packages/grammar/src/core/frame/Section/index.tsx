@@ -216,7 +216,7 @@ const ListBody = ({ list, isLoading, error }: { readonly list: ListSection; read
  * (0.43.1). `kind="list"` is THE list, wherever it stands (the page canvas, a card body, a
  * drawer, a pane): rows divided by hairlines, bare, or in one surface where the list is pressed on the page. Typed `items`, an optional `layout`, an optional `filter` and a required `empty` state; its title owns the list heading and
  * accessible name.
- * `kind="figures"` is the one strip of key figures: separate soft-grey tiles with no border and no line between them, wherever it stands, never a bordered card; a required `ariaLabel`
+ * `kind="figures"` is the one strip of key figures: flat, with no tile, ground or border round a figure or the strip and a hairline between two figures, wherever it stands, never a bordered card; a required `ariaLabel`
  * keeps an already-headed strip headless, while `title` gives a strip its own visible heading. Those forms cannot be mixed.
  * A table is never a card either: a `Section` (its head, its `filter`) over a flat `DataTable` whose `footer` holds the pager.
  */

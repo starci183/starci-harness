@@ -30,7 +30,7 @@ import { TabsLineHost } from "../../zoneContext.js"
 import { VerticalScrollRegionPart } from "../VerticalScrollRegion/index.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { useOverlayContainer } from "../../overlayScope.js"
-import { PaneContext, PaneHeadRowContext, PaneHostContext, PaneOpenerContext, usePageChrome, usePaneContext, usePaneHeadRow, type PaneContextValue, type PaneHeadRowMode, type PaneInset, type PaneOpenerValue } from "../../paneContext.js"
+import { PaneContext, PaneHeadRowContext, PaneHostContext, PaneOpenerContext, usePageChrome, usePaneContext, usePaneHeadRow, type PaneContextValue, type PaneHeadRowMode, type PaneInset, type PaneOpenerValue, InPaneSectionContext } from "../../paneContext.js"
 import {
     buildResponsivePaneGridModels,
     paneBreakpoints,
@@ -211,7 +211,10 @@ const usePaneRegistry = (area: string, inset: PaneInset, checks: boolean): PaneC
  *
  * One pane of a PaneGrid, placed by `area`. Panes sit flush. The pane in area `main`, `room`, `thread` or
  * `chat` is the white sheet (`--surface`); the others stand on the desk (`--background`). Columns have no line between them; panes stacked in rows
- * keep one. The pane owns its content inset:
+ * keep one. A list on a bare pane (`rail`, `aside`, `list`, any other name)
+ * that can be pressed (a link, button or control in it, or its skeleton) stands in one white sheet there; a read-only list stays bare. A white pane
+ * ends where its content ends, unless something in the grid really scrolls (a chat frame, a scrolling section, a pane footer):
+ * then the panes fill the height. The pane owns its content inset:
  * it never pads itself, it publishes the inline and block insets (and whether its block end is the grid's outer edge or
  * a divider) to its PaneSections, so dividers and scrollbars stay full-bleed. A pane takes no app class.
  */
@@ -318,7 +321,11 @@ export type PaneGridProps = Omit<AriaAttributes, "aria-label"> & {
     readonly areas: PaneResponsive<ReadonlyArray<string>>
     /** Column tracks, left to right (also per breakpoint); a missing track is `fill`. */
     readonly columns?: PaneResponsive<ReadonlyArray<PaneTrack>>
-    /** Row tracks, top to bottom (also per breakpoint); a missing track is `fill`. */
+    /**
+     * Row tracks, top to bottom (also per breakpoint); a missing track is `fill`. The grid is the height of the page, so `auto` is a row as tall as
+     * its content only beside a `fill` row: rows that are all `auto` share the whole height between them (a white pane in one still ends at its content
+     * when nothing in the grid scrolls).
+     */
     readonly rows?: PaneResponsive<ReadonlyArray<PaneTrack>>
     /** `Pane` elements as direct children (`null`, `false` and arrays of Panes are legal; anything else throws, in production too). A `Pane` built in a server component is recognised. */
     readonly children?: ReactNode
@@ -619,6 +626,10 @@ export const PaneGrid = (props: PaneGridProps) => {
     const flat = Children.toArray(children)
     const parent = usePaneContext()
     useEffect(() => parent?.register(), [parent])
+    const isInSection = useContext(InPaneSectionContext)
+    useEffect(() => {
+        if (isDevelopment && isInSection) console.error(`PANE_GRID_IN_SECTION: ${label}: a PaneGrid stands in a Pane, never inside a PaneSection`)
+    }, [isInSection, label])
     // A child that is not a Pane is refused in production too: dropping it would draw an empty grid with no sign of why.
     const stray = flat.find((child) => !isPane(child))
     if (stray !== undefined) throw new Error(`PANE_GRID_CHILD_NOT_PANE: ${childTypeName(stray)}`)

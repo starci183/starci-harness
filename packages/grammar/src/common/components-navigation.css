@@ -2100,8 +2100,7 @@
      * THE FLAT FIGURES (0.64.71): the one look of a strip of key figures
      * (`Section kind="figures"`, `data-grammar-description-layout="stat-strip"`), wherever it stands (the page, a pane, a drawer). Each figure is a
      * small `--muted` label over a large `--foreground` value in tabular numerals, an optional soft delta chip right after the value; there is NO
-     * tile, no ground, no border, no shadow and no line, on a figure or on the strip: the figures are parted by whitespace only (the column gap,
-     * twice the card inset, 32; the row gap the card inset, 16). The strip is its own container and answers its own width: one row from 40rem,
+     * tile, no ground, no border and no shadow, on a figure or on the strip: the figures are parted by inner hairlines and their padding. The strip is its own container and answers its own width: one row from 40rem,
      * 2 x 2 from 18rem (a phone), one column below. Three figures take one row from 30rem, and on a phone when their words fit, else one column. Five figures take one row
      * from 52rem, 3 + 2 from 30rem, 2 + 2 + 1 below. The strip is a grid whose figures share their rows (a subgrid, below), so the values of one row stand on one line even when a label wraps. The label is the label.group role (muted, beside an optional neutral IconTile), the
      * value tabular with its unit muted on the same baseline, the meta muted. Loading keeps the same figures.

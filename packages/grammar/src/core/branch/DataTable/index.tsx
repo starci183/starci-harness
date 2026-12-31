@@ -415,8 +415,8 @@ const SelectionCheckbox = ({ label }: { readonly label: string | undefined }) =>
 /**
  * Tabular data with sortable columns (`aria-sort`), row selection (`aria-selected`,
  * `data-grammar-selected`), empty and loading states, an optional sticky header, and its own
- * horizontal scroll so a wide table never widens a 360px page. It has one flat look and is never a card: it stands under its
- * `Section` (head, `filter` row, caption) with its pager in `footer`.
+ * horizontal scroll so a wide table never widens a 360px page. It is HeroUI's secondary table: no tray and no sheet of its own, flat on whatever holds it
+ * (only its phone `list` and `cards` take a sheet on the desk, as lists do there). It stands under its `Section` (head, `filter` row, caption) with its pager in `footer`.
  * Use when records are compared across columns; not for rows of a title and a line: `Section kind="list"` or `ListBox`.
  */
 export const DataTable = <Row extends DataTableRow>({

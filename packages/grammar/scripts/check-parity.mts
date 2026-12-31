@@ -70,6 +70,16 @@ const styles = walk(srcRoot, (name) => name.endsWith(".css")).map((full) => ({
     text: readFileSync(full, "utf8"),
 }))
 
+// The DNA is read as built: a missing or older `dist` is said in words, never compared.
+const unbuilt = ["core/dna", "offset-pop/dna"].filter((name) => {
+    const built = join(packageRoot, "dist", `${name}.js`)
+    return !existsSync(built) || statSync(built).mtimeMs < statSync(join(srcRoot, `${name}.ts`)).mtimeMs
+})
+if (unbuilt.length > 0) {
+    console.error(`check:parity reads dist, which is missing or older than the source for ${unbuilt.join(", ")}: run \`npm run build\` first`)
+    process.exit(1)
+}
+
 const { STARCI_CORE_DNA } = (await import(pathToFileURL(join(packageRoot, "dist/core/dna.js")).href)) as {
     readonly STARCI_CORE_DNA: Record<string, unknown>
 }

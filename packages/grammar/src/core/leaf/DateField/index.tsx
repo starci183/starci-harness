@@ -56,15 +56,17 @@ export const DateSegments = ({ slot }: { readonly slot?: "start" | "end" }) => {
 /**
  * The field box around a standalone date or time input. A plain element with the vendor's group
  * paint, NOT the vendor `Group`: the date input already renders the one labelled `role="group"`,
- * and a second vendor Group would take the same id and name from the field context.
+ * and a second vendor Group would take the same id and name from the field context. It wears the vendor's secondary class where fields do.
  */
 export const DateFieldBox = ({ children, isInvalid, isDisabled }: {
     readonly children: ReactNode
     readonly isInvalid: boolean
     readonly isDisabled: boolean
-}) => (
+}) => {
+    const variant = useFieldVariant()
+    return (
     <div
-        className={DATE_GROUP_CLASS}
+        className={variant === "secondary" ? DATE_GROUP_CLASS.replace("date-input-group--primary", "date-input-group--secondary") : DATE_GROUP_CLASS}
         data-slot="date-input-group"
         data-grammar-field-control="true"
         {...(isInvalid ? { "data-invalid": "true" } : {})}
@@ -72,7 +74,8 @@ export const DateFieldBox = ({ children, isInvalid, isDisabled }: {
     >
         {children}
     </div>
-)
+    )
+}
 
 /*
  * Consumer hook: `starci-core-date-field` names this control's root for a consumer or family
@@ -99,9 +102,8 @@ const DateFieldControl = ({
     granularity = "day",
     ...field
 }: Omit<DateFieldProps, "isLoading">) => {
-    const fieldVariant = useFieldVariant()
     return (
-        <HeroDateField variant={fieldVariant}
+        <HeroDateField
             data-tier="leaf"
             data-component="DateField"
             className="starci-core-field starci-core-date-field"

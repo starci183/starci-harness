@@ -7,14 +7,8 @@
     /* Common locks these fills, which flattened HeroUI's hover. */
     @media (hover: hover) {
         /* @grammar-owner: SearchField */
-        .grammar-common-root[data-grammar-family="core"] .starci-core-input-control .input-group:not(.input-group--secondary):hover:not(:focus-within, [data-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *),
-        .grammar-common-root[data-grammar-family="core"] .starci-core-search-field-group:where(:not(.search-field--secondary *)):hover:not(:focus-within, [data-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *),
         .grammar-common-root[data-grammar-family="core"] .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea):hover:not(:focus) {
             background-color: var(--field-hover) !important;
-        }
-        /* @grammar-owner: Select */
-        .grammar-common-root[data-grammar-family="core"] .starci-core-select:where(:not(.select--secondary)):is([data-grammar-select-appearance="pill"], [data-grammar-select-appearance="compact"]) .starci-core-select-trigger:hover {
-            background: var(--starci-core-plate, var(--field-hover)) !important;
         }
     }
 
@@ -40,10 +34,6 @@
 
     /* @grammar-owner: Select */
     /* A pill or compact filter trigger is the same field frame as the rest; its offset focus ring is restated because the shadow is locked. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-select:where(:not(.select--secondary)):not([data-invalid="true"], [data-grammar-invalid="true"]):is([data-grammar-select-appearance="pill"], [data-grammar-select-appearance="compact"]) .starci-core-select-trigger {
-        background: var(--starci-core-plate, var(--field-background)) !important;
-        box-shadow: var(--field-shadow) !important;
-    }
     .grammar-common-root[data-grammar-family="core"] .starci-core-select:not([data-invalid="true"], [data-grammar-invalid="true"]):is([data-grammar-select-appearance="pill"], [data-grammar-select-appearance="compact"]) .starci-core-select-trigger:is(:focus-visible, [data-focus-visible="true"]) {
         box-shadow: 0 0 0 var(--grammar-ring-width) var(--background), 0 0 0 calc(var(--grammar-ring-width) * 2) var(--focus) !important;
     }

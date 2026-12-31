@@ -2,7 +2,7 @@
 
 import { createElement, useEffect, type ReactNode } from "react"
 import { VerticalScrollRegionPart } from "../VerticalScrollRegion/index.js"
-import { PaneGrowContext, PaneHostContext, usePageChrome, usePaneContext, usePaneHeadRow, usePaneHost } from "../../paneContext.js"
+import { InPaneSectionContext, PaneGrowContext, PaneHostContext, usePageChrome, usePaneContext, usePaneHeadRow, usePaneHost } from "../../paneContext.js"
 import { ErrorView, type ErrorData } from "../../loadingState.js"
 import { LoadingScope, useIsLoading } from "../../regionScope.js"
 import { useStanding } from "../../standingContext.js"
@@ -60,7 +60,7 @@ export const PaneSection = ({ children: content, grow = false, scroll, align = "
     const { isInPane } = useStanding()
     const isLoading = useIsLoading(ownLoading)
     const childHost = paneHost === "pane-head-slot-filter" ? "pane-head-slot-filter" : "pane-section"
-    const body = !isLoading && error !== undefined ? <ErrorView error={error} /> : <LoadingScope isLoading={isLoading}>{content}</LoadingScope>
+    const body = <InPaneSectionContext.Provider value>{!isLoading && error !== undefined ? <ErrorView error={error} /> : <LoadingScope isLoading={isLoading}>{content}</LoadingScope>}</InPaneSectionContext.Provider>
     const children = (
         <PaneGrowContext.Provider value={grow || scroll !== undefined}>
             <PaneHostContext.Provider value={childHost}>{body}</PaneHostContext.Provider>

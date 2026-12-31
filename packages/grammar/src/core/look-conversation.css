@@ -332,6 +332,17 @@
         }
     }
 
+    /*
+     * A white pane ends where its content ends, and scrolls from the height of the page on (a `Pane scroll` too). It fills the height only where something
+     * needs it (a chat frame, a scrolling section, a footer) or where a page-level empty notice centres itself in it. 1rem is the raised pane's own block margin.
+     */
+    @container starci-core-pane-grid (min-width: 48rem) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-pane-grid:not([data-grammar-pane-stacked="grow"]) > .starci-core-pane-grid-tracks:not(:has(.starci-core-chat-frame, [data-grammar-pane-section-scroll="true"], [data-grammar-pane-footer="true"], [data-grammar-empty-scope="page"])) > .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not(:has(.starci-core-pane-grid), [data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"], .starci-core-surface *) {
+            align-self: start;
+            max-block-size: calc(100% - 1rem);
+        }
+    }
+
     /* The surface shadow is the raised pane's edge; forced colors keep Common's lines. */
     @media (forced-colors: none) {
         @container starci-core-pane-grid (min-width: 48rem) {

@@ -1475,7 +1475,7 @@
         border-color: var(--field-border) !important;
     }
     /* A secondary field keeps HeroUI's own focus fill. */
-    :is(.starci-core-input-field, .starci-core-combo-box-input, .starci-core-textarea-control):is(:focus, [data-focused="true"]):not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *):where(:not(.input--secondary, .textarea--secondary)) {
+    :is(.starci-core-input-field, .starci-core-combo-box-input, .starci-core-textarea-control):is(:focus, [data-focused="true"]):not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *):where(:not([data-grammar-family="core"] *)) {
         background-color: var(--field-background) !important;
     }
     .starci-core-combo-box-group:focus-within {

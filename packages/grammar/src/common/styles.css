@@ -1748,6 +1748,8 @@
         /* A card or panel title: the title.section role (0.54.0, 16 / 24 / 500). */
     }
     /* @grammar-owner: SurfaceCard */
+    /* The command at the end of a card's label is one line. */
+    .starci-core-surface-label-end:has(> :is(.starci-core-link, .starci-core-button[data-grammar-variant="link"])) { white-space: nowrap; }
 
     .starci-core-surface {
         position: relative;
@@ -6550,19 +6552,11 @@
     /*
      * Every subject tile is ROUND, at every size (20, 40, 48), and positions its own ring: the tile is the
      * containing block (`position: relative`, its fixed size). A running tile stands still on the info pair (its status beside it is the one glyph that
-     * turns); `needsYou` pulses gently; `expired` is dimmed. Under reduced motion the pulse stops.
+     * turns); `needsYou` is still too; `expired` is dimmed.
      */
     .starci-core-icon-tile[data-grammar-activity] {
         position: relative;
         overflow: visible;
-    }
-
-    .starci-core-icon-tile[data-grammar-motion="pulse"] {
-        animation: starci-core-pulse var(--grammar-loop-pulse) var(--grammar-loop-pulse-easing) infinite;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .starci-core-icon-tile[data-grammar-motion="pulse"] { animation: none; }
     }
 
     /*
@@ -7953,7 +7947,7 @@
     }
 
     /* A secondary search field keeps HeroUI's own fill and no shadow. */
-    .starci-core-search-field-group:where(:not(.search-field--secondary *)) {
+    .starci-core-search-field-group:where(:not([data-grammar-family="core"] *)) {
         background-color: var(--field-background) !important;
         box-shadow: var(--field-shadow) !important;
     }
@@ -9353,6 +9347,11 @@
         border-block-end: var(--starci-core-tabs-line-width) solid var(--separator) !important;
     }
 
+    /* A switch or filter strip with nothing after it in its pane draws no line under itself. */
+    .starci-core-pane-stack > .starci-core-pane-section:last-child:has(> .starci-core-tabs-frame:is([data-grammar-tabs-kind="switch"], [data-grammar-tabs-kind="filter"]):last-child:not([data-grammar-tabs-variant="primary"])){
+        border-block-end: 0 !important;
+    }
+
     .starci-core-pane-section:is(header, :has(> .starci-core-pane-header)):has(~ .starci-core-pane-section[data-grammar-pane-section-scroll="true"]){
         border-block-end: 1px solid var(--separator) !important;
     }
@@ -10255,7 +10254,7 @@
         white-space: nowrap !important;
     }
 
-    .starci-core-input-control .input-group:where(:not(.input-group--secondary)){
+    .starci-core-input-control .input-group:where(:not([data-grammar-family="core"] *)){
         background-color: var(--field-background) !important;
     }
 
@@ -10271,7 +10270,7 @@
         outline-offset: 0 !important;
     }
 
-    .starci-core-input-control .input-group:focus-within:not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *):where(:not(.input-group--secondary)){
+    .starci-core-input-control .input-group:focus-within:not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *):where(:not([data-grammar-family="core"] *)){
         background-color: var(--field-background) !important;
     }
 

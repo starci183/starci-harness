@@ -21,6 +21,8 @@ export type AlertUrgency = "polite" | "assertive"
 /**
  * What the band is: `"notice"` (default) is a live status announcement (`role="status"` or `role="alert"`) with a tone glyph;
  * `"callout"` is a static contextual or editorial note (`role="note"`, no live announcement, no default status glyph unless `leading` is supplied).
+ * A callout also has no tint (the band is HeroUI's plain surface), so without `leading` its `tone` shows nowhere and on a white ground it reads as
+ * plain words: give it a `leading` mark where it must be seen, or use a `notice`.
  */
 export type AlertKind = "notice" | "callout"
 
