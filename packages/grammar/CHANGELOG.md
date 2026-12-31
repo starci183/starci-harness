@@ -3,6 +3,7 @@
 Earlier release notes are in Git at `85624cbbe`.
 
 ## 0.64.143 - Look, Core: Core is HeroUI. `core/theme.css` sets only the brand accent pair, the font and the Terminal tokens: every grey, status hue, shadow and field token is HeroUI's own, light and dark.
+- Look, both families: in a step graph on a wide screen the columns of a fork grow, together, until the name and the line of each card stand on one line beside what ends its row, up to the width of a step on the main road (`stepRowWidth`; the boxes give `oneLine`). A phone keeps the stacked cards.
 - Fixed, both families: in a step graph laid by `layoutSteps` the road into a step that wears an edit tag is long enough for its "+" to stand clear of the tag. The boxes say it (`stepCardBox`, `stepShapeSize`, `loopNodeBox` give `hasTag` from the props they are given).
 - Added: `PlacedGraph` takes `fitWidth`: the first view fits the frame's width, so a tall flow opens at up to 1 and runs on below. Off unless asked, as the canvas is.
 - Fixed, both families: on a phone a `PaneHeader` with one button beside its "..." keeps both beside the name: the name takes up to two lines, broken between words, and the line under it is one line; only a word wider than its room sends them under. Core: the arrow back stands on the pane's inset.

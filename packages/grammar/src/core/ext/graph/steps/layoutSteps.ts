@@ -17,7 +17,7 @@ import { STEP_END } from "./stepShapeSize.js"
 export interface StepNode {
     readonly id: string
     readonly kind?: "step" | "if" | "bar" | "end"
-    readonly box: (width: number, isStacked?: boolean) => Box & { readonly isStacked?: boolean; readonly hasTag?: boolean }
+    readonly box: (width: number, isStacked?: boolean) => Box & { readonly isStacked?: boolean; readonly hasTag?: boolean; readonly oneLine?: number }
 }
 
 export interface StepsOptions<L extends LinkEnds> {
@@ -140,6 +140,19 @@ const isWide = <L>(shape: Shape<L>): boolean => shape.across >= STEP_CARD.width
 /** The width of one of `count` columns. */
 const columnOf = <L>(shape: Shape<L>, count: number): number =>
     isWide(shape) ? (count === 2 ? STEP_CARD.branch : STEP_CARD.narrow) : Math.max(STEP_CARD.least, Math.min(STEP_CARD.branch, Math.floor((shape.across - GAP.column) / 2)))
+/** The widest a step of the way that begins at `id` needs to say its words on one line each: the steps of its own run, up to where it forks again or meets another road. */
+const wantedOf = <L>(shape: Shape<L>, id: string): number => {
+    if ((shape.into.get(id) ?? []).length > 1) return 0
+    const own = shape.nodes.get(id)?.box(STEP_CARD.width).oneLine ?? 0
+    const [next, other] = shape.out.get(id) ?? []
+    return next === undefined || other !== undefined ? own : Math.max(own, wantedOf(shape, next.target))
+}
+/** The width the columns of one fork share: their own, grown on a wide screen to what their words need, never past a step on the main road. */
+const sharedColumnOf = <L>(shape: Shape<L>, roads: readonly Road<L>[]): number => {
+    const column = columnOf(shape, roads.length)
+    if (!isWide(shape) || roads.length < 2) return column
+    return Math.min(STEP_CARD.width, Math.max(column, ...roads.map((road) => wantedOf(shape, road.target))))
+}
 const kindOf = <L>(shape: Shape<L>, id: string): NonNullable<StepNode["kind"]> => shape.nodes.get(id)?.kind ?? "step"
 /** Whether a road is the only one into its target, so its target hangs under it. */
 const isOwn = <L>(shape: Shape<L>, road: Road<L>): boolean => (shape.into.get(road.target) ?? []).length === 1
@@ -367,7 +380,7 @@ const layPart = <L>(shape: Shape<L>, id: string, width: number, depth: number, s
     const node = shape.nodes.get(id)
     const roads = shape.out.get(id) ?? []
     const isBar = kindOf(shape, id) === "bar"
-    const column = columnOf(shape, roads.length)
+    const column = sharedColumnOf(shape, roads)
     const [first, second] = roads
     const isAlone = roads.length === 1 && first !== undefined
     const isRow = !isAlone && roads.length > 0
