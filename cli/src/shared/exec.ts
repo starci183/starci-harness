@@ -1,3 +1,4 @@
+import { NODE_FLAGS } from "@starci/hfs/runtime/scripts/lib/node-flags.mjs"
 import { allocation, parentKey } from "./allocation.js"
 import { spawn, spawnSync } from "node:child_process"
 import type { ChildProcess, ChildProcessByStdio } from "node:child_process"
@@ -163,6 +164,9 @@ const startFailureOf = (error: unknown): string => {
     return typeof code === "string" ? code : "spawn failed"
 }
 
+/** The argv a child starts with: this Node's own takes NODE_FLAGS before everything, so it can exit once its work is done. */
+const childArgv = (tool: string, args: readonly string[]): string[] => (tool === process.execPath ? [...NODE_FLAGS, ...args] : [...args])
+
 const execute = (tool: string, args: readonly string[], cwd: string, options: RunOptions): Promise<Finished> =>
     new Promise((settle) => {
         assertCaptureBytes(options.captureBytes)
@@ -186,8 +190,8 @@ const execute = (tool: string, args: readonly string[], cwd: string, options: Ru
         try {
             child =
                 options.input === undefined
-                    ? spawn(tool, [...args], { cwd, env, windowsHide: true, detached, stdio: ["ignore", "pipe", "pipe"] })
-                    : spawn(tool, [...args], { cwd, env, windowsHide: true, detached, stdio: ["pipe", "pipe", "pipe"] })
+                    ? spawn(tool, childArgv(tool, args), { cwd, env, windowsHide: true, detached, stdio: ["ignore", "pipe", "pipe"] })
+                    : spawn(tool, childArgv(tool, args), { cwd, env, windowsHide: true, detached, stdio: ["pipe", "pipe", "pipe"] })
         } catch (error: unknown) {
             // Windows refuses a .cmd or .bat synchronously (spawn EINVAL), before any process exists.
             settle({ exitCode: 1, stdout: "", stderr: error instanceof Error ? error.message : String(error), notStarted: startFailureOf(error), timedOut: false })

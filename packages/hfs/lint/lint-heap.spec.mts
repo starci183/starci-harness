@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { tempRoot } from '../runtime/engine/temp-root.mjs';
 import { runLinter } from './run.mjs';
+import { NODE_FLAGS } from '../runtime/scripts/lib/node-flags.mjs';
 
 /** A side folder whose installed `eslint` is a stand-in reporting the node flags it was started with. */
 function side(t: TestContext) {
@@ -28,7 +29,7 @@ test('the child is named by its file: no heap of the check, and the preload of a
   const linted = await runLinter({ cwd, pkg: 'eslint', bin: 'eslint', bound: cwd, args: ['--format', 'json', '.'] }, async (request) => { asked.push(request); return nativeTestNode(request); });
   const [request] = asked;
   assert.ok(path.isAbsolute(request?.args[0] ?? ''), 'the first word is the file node runs');
-  assert.equal(linted.results?.[0].messages[0].message, '', 'the child was started with no flag of its own');
+  assert.equal(linted.results?.[0].messages[0].message, NODE_FLAGS.join(' '), 'the child was started with no flag beyond those of every Node child');
   assert.match(String(request?.env?.['NODE_OPTIONS']), /--require "[^"\\]+bound-sys\.cjs"$/u);
   assert.equal(request?.env?.['STARCI_LINT_BOUND'], cwd);
 });

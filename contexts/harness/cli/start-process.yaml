@@ -1,3 +1,3 @@
 ask: How does code of the CLI start a process?
-answer: "Without a shell, through `cli/src/shared/exec.ts`; git through the one runner in `cli/src/shared/git.ts`; a heavy one through `cli/src/shared/heavy` (`harness/cli/heavy-child`)."
-held: ["the lint of `cli/`", review]
+answer: "Without a shell, through `cli/src/shared/exec.ts`; git through the one runner in `cli/src/shared/git.ts`; a heavy one through `cli/src/shared/heavy` (`harness/cli/heavy-child`). A child that is this Node takes first the V8 flags of `packages/hfs/runtime/scripts/lib/node-flags.mts`, as every child of the hfs runtime runner does: without them Node 24 may never exit (nodejs/node#64274)."
+held: ["the lint of `cli/`", "`cli/src/shared/exec.test.ts`", "`packages/hfs/runtime/scripts/api/node/lib.spec.mts`", review]
