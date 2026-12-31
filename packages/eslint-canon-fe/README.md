@@ -37,7 +37,7 @@ and its configs stand at the root.
 | --- | --- |
 | `boundary/` | client and server edges, module directives, env access, Next.js conventions, renderer and presentational splits |
 | `boundary/project-graph/` | the rules that read the project graph, and their specs |
-| `code/` | source form: naming, comments, types, imports, size budgets, hygiene, Sonar parity |
+| `code/` | source form: naming (arrow exports, `onX` handlers, no version in a name, a file, a media key or a declared key: `no-version-in-name`), comments, types, imports, size budgets, hygiene, Sonar parity |
 | `data/` | transport, SWR and loading state |
 | `i18n/` | translated copy and the served locale |
 | `ui/` | how components are drawn: props and slots, shapes, controls, surfaces, spacing, type and tokens |

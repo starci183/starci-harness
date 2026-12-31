@@ -57,7 +57,6 @@ export const STYLE: Readonly<Record<string, string>> = Object.freeze({
     "starci-be/require-enum-member-jsdoc": "a missing JSDoc on an enum member changes no behaviour; it is documentation form",
     "starci-be/require-public-member-jsdoc": "a missing JSDoc on a public member changes no behaviour; it is documentation form",
     "starci-be/no-restated-name-jsdoc": "a JSDoc that restates the name is weak prose, not a defect",
-    "starci-be/no-version-in-name": "a version in a name is naming form; the import graph and behaviour are the same",
     "starci-be/no-default-export": "a default export is import form; module-layering and explicit-surface hold what the module exposes",
 })
 

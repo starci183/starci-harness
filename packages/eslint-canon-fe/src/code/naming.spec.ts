@@ -11,7 +11,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, slotTester } from "../../fixtures/typed/tester.ts"
-import { handlerOnPrefix, noDirectConstAlias, preferArrowExport, rules } from "./naming.ts"
+import { handlerOnPrefix, noDirectConstAlias, noVersionInName, preferArrowExport, rules } from "./naming.ts"
 
 const tester = slotTester()
 
@@ -119,6 +119,22 @@ test("machine-only: a const introduces a value instead of renaming one identifie
       { filename: COMPONENT, code: "export const metadata = shared", errors: [{ messageId: "alias" }] },
       // a file named like a segment file outside slot fe.route is an ordinary file
       { filename: at("apps/web/src/modules/routes/page.ts"), code: "export const metadata = shared", errors: [{ messageId: "alias" }] },
+    ],
+  }))
+})
+
+test("a version does not go in a name, a file or a key the app declares", () => {
+  assert.doesNotThrow(() => tester.run("no-version-in-name", noVersionInName, {
+    valid: [
+      "export const Card = () => null",
+      "export const SITE_KEY_URL = 'https://www.google.com/recaptcha/api/v3'",
+      { filename: at("apps/web/src/components/ip-v4.ts"), code: "export const isIpv4 = 1" },
+    ],
+    invalid: [
+      { code: "export const CardV2 = () => null", errors: [{ messageId: "versioned" }] },
+      { code: "export const STORAGE_KEY = 'theme-v2'", errors: [{ messageId: "versioned" }] },
+      { code: "export const E = () => <img src='customers-v2.png' />", filename: at("apps/web/src/components/E.tsx"), errors: [{ messageId: "versioned" }] },
+      { filename: at("apps/web/src/app/home-v2/page.tsx"), code: "export default () => null", errors: [{ messageId: "versioned" }] },
     ],
   }))
 })
