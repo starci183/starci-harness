@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from "node:fs"
-import { join } from "node:path"
+import { join, posix, relative, sep } from "node:path"
 import { captureNpm } from "../exec.js"
 import { captureGit, repositoryRoot, resolveSha } from "../git.js"
 import { NPMJS_FLAGS } from "../local-refs.js"
@@ -16,17 +16,29 @@ const HARNESS_FILES = ["hfs.json", "AGENTS.md"]
 const SKIPPED = new Set(["node_modules", "dist", "coverage", ".git", ".next", ".turbo"])
 const TEXT = /\.(?:[cm]?[jt]sx?|json|ya?ml|toml|md|css|tpl|properties)$/
 const MAX_BYTES = 1_000_000
+/** A spec file: only its own package's job runs it, so what it reads is no need of a job that only builds the package or loads its sources. */
+const SPEC_FILE = /\.(?:spec|test|proof|long)\.[cm]?[jt]sx?$/
+/** A text nothing executes: what it names is read by no job of a dependant. */
+const PROSE = /\.(?:md|tpl)$/
 
-/** One CI node with the text of its files: `own` outside its bundled runtime/ copies, `all` including them. */
+/** A file of a node: its path below the node's folder, with `/`, and its text. */
+interface SourceFile {
+    readonly file: string
+    readonly text: string
+}
+
+/** One CI node with the text of its files: `own` outside its bundled runtime/ copies, `all` including them; `files` are those of `own` with their paths. */
 interface Node {
     readonly pkg: WorkspacePackage
     readonly own: readonly string[]
     readonly all: readonly string[]
+    readonly files: readonly SourceFile[]
 }
 
-const textsOf = (dir: string): { readonly own: string[]; readonly all: string[] } => {
+const textsOf = (dir: string): Pick<Node, "own" | "all" | "files"> => {
     const own: string[] = []
     const all: string[] = []
+    const files: SourceFile[] = []
     const visit = (folder: string, bundled: boolean): void => {
         for (const entry of readdirSync(folder, { withFileTypes: true })) {
             if (SKIPPED.has(entry.name)) continue
@@ -35,56 +47,110 @@ const textsOf = (dir: string): { readonly own: string[]; readonly all: string[] 
             else if (TEXT.test(entry.name) && statSync(path).size <= MAX_BYTES) {
                 const text = readFileSync(path, "utf8")
                 all.push(text)
-                if (!bundled) own.push(text)
+                if (!bundled) {
+                    own.push(text)
+                    files.push({ file: relative(dir, path).split(sep).join("/"), text })
+                }
             }
         }
     }
     visit(dir, false)
-    return { own, all }
+    return { own, all, files }
 }
 
 const parentOf = (dir: string): string => (dir.includes("/") ? dir.slice(0, dir.lastIndexOf("/")) : "")
 const baseOf = (dir: string): string => dir.slice(dir.lastIndexOf("/") + 1)
 
 /** The siblings a node needs, by folder, in the strengths that matter to a build order. */
-interface Needs {
+interface OrderNeeds {
     /** Siblings it installs or builds against: its `requires` and `file:` dependencies. A build must follow these. */
     readonly hard: ReadonlySet<string>
-    /** Siblings whose built output (`../<sibling>/dist`) its own files import: its build typechecks against them, so they build first. */
+    /** Siblings whose built output (`../<sibling>/dist`) its files import: they build first where no cycle forbids it. */
     readonly built: ReadonlySet<string>
-    /** Every sibling its own files read by relative path (`../<sibling>/`, or path segments `"..", "<sibling>"`), outside its bundled runtime/ copies; `built` is a subset. */
+    /** Every sibling its files read by relative path; `built` is a subset. */
     readonly soft: ReadonlySet<string>
+}
+
+/** What a node needs, for the two questions asked of it: what a change affects (`soft`, wide) and what its job installs and builds (`read`, `carried`). */
+export interface Needs extends OrderNeeds {
+    /** Every sibling a text of its own names by relative path (`../<sibling>/`, or path segments `"..", "<sibling>"`), outside its bundled runtime/ copies. */
+    readonly soft: ReadonlySet<string>
+    /** Those of `soft` its own job installs and builds: all but a path that, from the file that writes it, is a file or folder of the node itself. */
+    readonly read: OrderNeeds
+    /** Those of `read` the job of a dependant installs and builds too: read by code that is no spec file, which the dependant can build or load. */
+    readonly carried: OrderNeeds
+}
+
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
+
+/** A relative path of one text that holds `../<base>/`. */
+const pathsTo = (text: string, base: string): string[] =>
+    text.match(new RegExp(String.raw`[^\s"'\`()<>\[\]{},;=:|]*\.\./${escapeRegExp(base)}/[^\s"'\`()<>\[\]{},;=:|]*`, "g")) ?? []
+
+/**
+ * Whether `path`, written in `file`, is a file or folder of the node itself (`../auth/door.ts` from `src/x/` is `src/auth/`, no sibling
+ * `auth`). A compiled ending names its source. A path that leaves the node, starts with anything but `./` or `../` or names nothing the node has is not.
+ */
+const isOwn = (path: string, file: string, files: readonly SourceFile[]): boolean => {
+    if (!/^\.{1,2}\//.test(path)) return false
+    const target = posix.join(posix.dirname(file), path).replace(/\/$/, "")
+    if (target === ".." || target.startsWith("../")) return false
+    const names = [target, target.replace(/\.([cm]?)js(x?)$/, ".$1ts$2")]
+    return files.some((other) => names.some((name) => other.file === name || other.file.startsWith(`${name}/`)))
+}
+
+/** The relative reads of a node's files that reach the sibling folder named `base`, apart by what they name. */
+const readsOf = (files: readonly SourceFile[], base: string): { readonly any: readonly string[]; readonly dist: readonly string[] } => {
+    const segments = new RegExp(String.raw`["']\.\.["'],\s*(?:["']\.\.["'],\s*)*["']${escapeRegExp(base)}["']`)
+    const any: string[] = []
+    const dist: string[] = []
+    for (const { file, text } of files) {
+        const paths = pathsTo(text, base).filter((path) => !isOwn(path, file, files))
+        if (paths.length > 0 || segments.test(text)) any.push(file)
+        if (paths.some((path) => path.includes(`../${base}/dist`))) dist.push(file)
+    }
+    return { any, dist }
 }
 
 /**
  * The siblings a node needs, by folder: the siblings it requires (`dependencies`, `peerDependencies`, the graph `release publish`
  * orders by) and the folders its `file:` dependencies install (`hard`), and the siblings its own files read by relative path
- * (`soft`), those among them whose `dist/` they import apart (`built`).
+ * (`soft`), those among them whose `dist/` they import apart (`built`). `soft` answers what a change affects, so it takes every text
+ * that names a sibling; `read` and `carried` answer what a job builds, so they leave out what cannot reach that job.
  */
-const needsOf = (node: Node, nodes: readonly Node[]): Needs => {
+export const needsOf = (node: Node, nodes: readonly Node[]): Needs => {
     const hard = new Set<string>()
     const built = new Set<string>()
     const soft = new Set<string>()
+    const read = { hard, built: new Set<string>(), soft: new Set<string>() }
+    const carried = { hard, built: new Set<string>(), soft: new Set<string>() }
     for (const name of Object.keys(node.pkg.requires)) {
         const sibling = nodes.find((other) => other.pkg.name === name)
         if (sibling !== undefined) hard.add(sibling.pkg.relativeDir)
     }
     for (const dir of node.pkg.fileDependencies) if (nodes.some((other) => other.pkg.relativeDir === dir)) hard.add(dir)
+    const carries = (file: string): boolean => !SPEC_FILE.test(file) && !PROSE.test(file)
     for (const other of nodes) {
         const dir = other.pkg.relativeDir
         if (dir === node.pkg.relativeDir || parentOf(dir) !== parentOf(node.pkg.relativeDir)) continue
-        const segments = new RegExp(String.raw`["']\.\.["'],\s*(?:["']\.\.["'],\s*)*["']${baseOf(dir)}["']`)
-        if (node.own.some((text) => text.includes(`../${baseOf(dir)}/`) || segments.test(text))) soft.add(dir)
-        if (node.own.some((text) => text.includes(`../${baseOf(dir)}/dist`))) built.add(dir)
+        const base = baseOf(dir)
+        const segments = new RegExp(String.raw`["']\.\.["'],\s*(?:["']\.\.["'],\s*)*["']${base}["']`)
+        if (node.own.some((text) => text.includes(`../${base}/`) || segments.test(text))) soft.add(dir)
+        if (node.own.some((text) => text.includes(`../${base}/dist`))) built.add(dir)
+        const reads = readsOf(node.files, base)
+        if (reads.any.length > 0) read.soft.add(dir)
+        if (reads.dist.length > 0) read.built.add(dir)
+        if (reads.any.some(carries)) carried.soft.add(dir)
+        if (reads.dist.some(carries)) carried.built.add(dir)
     }
-    for (const set of [hard, built, soft]) set.delete(node.pkg.relativeDir)
-    return { hard, built, soft }
+    for (const set of [hard, built, soft, read.built, read.soft, carried.built, carried.soft]) set.delete(node.pkg.relativeDir)
+    return { hard, built, soft, read, carried }
 }
 
 /** Every node `needs` can name, whichever strength: what makes a node affected when a sibling it needs is. */
-const anyNeeds = (needs: Needs): Set<string> => new Set([...needs.hard, ...needs.soft])
+const anyNeeds = (needs: Pick<Needs, "hard" | "soft">): Set<string> => new Set([...needs.hard, ...needs.soft])
 
-type NeedsOf = ReadonlyMap<string, { readonly hard: ReadonlySet<string>; readonly built: ReadonlySet<string>; readonly soft: ReadonlySet<string> }>
+type NeedsOf = ReadonlyMap<string, OrderNeeds>
 
 /**
  * The edges a build order follows: every hard need; then the needs whose `dist/` a node imports, then the other relative reads,
@@ -129,6 +195,15 @@ export const buildOrder = (start: string, edges: ReadonlyMap<string, ReadonlySet
 }
 
 /**
+ * The build order of one job: what `start` itself reads (`read`) and, of every sibling in it, only what reaches a dependant (`carried`).
+ * A sibling's specs run in the sibling's job, so what only they read is neither built here nor carried on.
+ */
+export const jobOrder = (start: string, needs: ReadonlyMap<string, Pick<Needs, "read" | "carried">>): string[] => {
+    const own = new Map([...needs].map(([dir, need]) => [dir, dir === start ? need.read : need.carried]))
+    return buildOrder(start, buildEdges(own), own.get(start)?.soft ?? [])
+}
+
+/**
  * One CI node as the harness check cache keys it (contexts/work/lane.md): `needs` are the sibling nodes whose files can reach its
  * steps' result (every sibling it requires, installs by `file:`, reads by relative path or names by repository path, in any strength, cycles allowed:
  * the key takes the closure), `reads` the repository's top-level entries outside packages/ its own files name by a relative path that climbs to the root
@@ -142,8 +217,6 @@ export interface GraphNode {
 
 /** The top-level entries the CLI reads at run time, beyond what its text names: every tree its verbs and tests open from the repository root. */
 export const CLI_READS = ["contexts", "infra", "skills", "hfs.json", "README.md", "CONTRIBUTING.md", "AGENTS.md", "CHANGELOG.md", ".github"]
-
-const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
 
 /**
  * The top-level entries `node`'s own files name by a path that climbs to the repository root: `<../ per depth><top>` or the segment form
@@ -230,7 +303,7 @@ const changedBetween = async (root: string, base: string, head: string): Promise
 }
 
 /** Adds, until nothing grows, each node that needs an affected one. */
-const addNeeders = (hit: Set<string>, needs: ReadonlyMap<string, ReturnType<typeof needsOf>>): void => {
+const addNeeders = (hit: Set<string>, needs: ReadonlyMap<string, Needs>): void => {
     let grew = true
     while (grew) {
         grew = false
@@ -257,7 +330,7 @@ const addFileHits = (root: string, hit: Set<string>, nodes: readonly Node[], fil
 }
 
 /** The folders of every node a diff affects: the nodes owning a changed file, then each node that needs an affected one. */
-const hitSet = (root: string, nodes: readonly Node[], needs: ReadonlyMap<string, ReturnType<typeof needsOf>>, full: boolean, files: readonly string[]): Set<string> => {
+const hitSet = (root: string, nodes: readonly Node[], needs: ReadonlyMap<string, Needs>, full: boolean, files: readonly string[]): Set<string> => {
     const hit = new Set<string>(full ? nodes.map((node) => node.pkg.relativeDir) : [])
     for (const file of files) {
         addFileHits(root, hit, nodes, file)
@@ -290,18 +363,17 @@ export const affectedBy = async (cwd: string, baseFlag: string | undefined, head
     const done = !full && (await isDoneFollow(root, base, head, changed))
     const hit = hitSet(root, nodes, needs, full, full || done ? [] : changed)
     const packageOnly = (dirs: ReadonlySet<string>): Set<string> => new Set([...dirs].filter((need) => need.startsWith("packages/")))
-    const packageNeeds = new Map([...needs].map(([dir, needed]) => [dir, { hard: packageOnly(needed.hard), built: packageOnly(needed.built), soft: packageOnly(needed.soft) }]))
-    const edges = buildEdges(packageNeeds)
-    const orderOf = (dir: string): string[] => buildOrder(dir, edges, packageNeeds.get(dir)?.soft ?? [])
+    const packagesOf = (needed: OrderNeeds): OrderNeeds => ({ hard: packageOnly(needed.hard), built: packageOnly(needed.built), soft: packageOnly(needed.soft) })
+    const packageNeeds = new Map([...needs].map(([dir, needed]) => [dir, { read: packagesOf(needed.read), carried: packagesOf(needed.carried) }]))
     const packages = nodes
         .filter((node) => node.pkg.relativeDir.startsWith("packages/") && hit.has(node.pkg.relativeDir))
-        .map((node) => ({ name: node.pkg.name, dir: node.pkg.relativeDir, build: orderOf(node.pkg.relativeDir) }))
+        .map((node) => ({ name: node.pkg.name, dir: node.pkg.relativeDir, build: jobOrder(node.pkg.relativeDir, packageNeeds) }))
     const harness = hit.has("cli")
     const tops = readdirSync(root).filter((entry) => entry !== "node_modules" && entry !== ".git" && entry !== ".cache" && entry !== ".runtime")
     const graph: GraphNode[] = nodes.map((node) => {
         const dir = node.pkg.relativeDir
         const named = nodes.filter((other) => other !== node && node.own.some((text) => text.includes(`${other.pkg.relativeDir}/`))).map((other) => other.pkg.relativeDir)
-        const needed = [...new Set([...anyNeeds(needs.get(dir) ?? { hard: new Set(), built: new Set(), soft: new Set() }), ...named])].filter((other) => other !== dir).toSorted((left, right) => left.localeCompare(right))
+        const needed = [...new Set([...anyNeeds(needs.get(dir) ?? { hard: new Set(), soft: new Set() }), ...named])].filter((other) => other !== dir).toSorted((left, right) => left.localeCompare(right))
         // A node whose files climb to the repository root from below its own folder can read anything there (a spec that resolves the root and joins
         // `packages/grammar` and `cli` to judge them): its key takes every node and every top-level tree, since what it reads cannot be listed.
         if (climbsToRoot(dir, node.own)) return { dir, needs: nodes.map((other) => other.pkg.relativeDir).filter((other) => other !== dir).toSorted((left, right) => left.localeCompare(right)), reads: tops.filter((top) => top !== "packages").toSorted((left, right) => left.localeCompare(right)) }
