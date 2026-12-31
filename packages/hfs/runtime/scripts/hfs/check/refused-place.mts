@@ -18,7 +18,6 @@ const GENERAL = ['HFS_SLOT_UNDECLARED', 'HFS_FORBIDDEN_PRESENT'];
 /** The rules that say why a path is refused, and what else each silences on that path. */
 const NAMED: Readonly<Record<string, readonly string[]>> = {
   HFS_PLAINTEXT_SECRET: [...GENERAL, 'ENV_EXAMPLE_DRIFT'],
-  HFS_AGE_KEY_CUSTODY: GENERAL,
   HFS_SECRET_CUSTODY: GENERAL,
   HFS_REPO_LOCAL_CHECK: GENERAL,
   HFS_LINT_SUPPRESSION_FILE: GENERAL,
@@ -43,7 +42,7 @@ const PLACE = ['HFS_STACKS_IN_SIDE', 'HFS_ROOT_SRC_FORBIDDEN_FE', 'BE_KIND_UNKNO
 const FOLDER = new Set(['BE_KIND_UNKNOWN', 'BE_KIND_TRANSPORT', 'HFS_STACKS_IN_SIDE', 'HFS_ROOT_SRC_FORBIDDEN_FE']);
 
 /** Never dropped: a secret is its own fact wherever it lies. */
-const KEPT = new Set(['HFS_PLAINTEXT_SECRET', 'HFS_AGE_KEY_CUSTODY', 'HFS_SECRET_CUSTODY', 'DB_VAULT_WRITE']);
+const KEPT = new Set(['HFS_PLAINTEXT_SECRET', 'HFS_SECRET_CUSTODY', 'DB_VAULT_WRITE']);
 
 const bare = (path: string): string => path.replace(/\/+$/u, '');
 

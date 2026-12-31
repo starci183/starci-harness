@@ -14,7 +14,7 @@ import { braceVariants, globExpression } from '../../../lib/glob.mjs';
 import { declaredStack, findStackDeclaration, readBranchProfiles, readGateDeclarations, STACK_ROOT, text } from '../../../lib/stack-declaration.mjs';
 import { found } from '../read.mjs';
 import { declaredUnits, ENVIRONMENT_LEVELS, undeclaredEnvironmentKeys, undeclaredStackMessage, undeclaredPathOf, UNIT_SOURCE } from '../../../lib/stack-units.mjs';
-import { hostCrontabFindings, stacksRuntimeFindings } from './stacks-runtime.mjs';
+import { stacksRuntimeFindings } from './stacks-runtime.mjs';
 import type { Parsed, Resolver } from '../rule-types.mjs';
 
 const STACKS_SHAPE = 'HFS_STACKS_SHAPE';
@@ -46,8 +46,9 @@ function treeFindings(files: string[], allowed: Parsed, prefix: string) {
     const rel = file.slice(prefix.length);
     const outside = undeclaredPathOf(file, RESERVED_STACK_FOLDERS);
     if (outside !== null) { undeclared.add(outside); continue; }
-    if (/\.enc(?:\.yaml)?$/.test(rel) && !INSIDE_SECRETS.test(rel)) findings.push(shapeFinding(file, `${file} is a sealed secret outside <env>/<stack>/secrets/<slug>.enc.yaml; move it to .starcistacks/<env>/<stack>/secrets/`));
-    else if (!allowed.some((expression: Parsed) => expression.test(rel))) findings.push(shapeFinding(file, `${file} is not part of the standard .starcistacks shape (application-stacks.yaml, master-plan.yaml, images/<name>/ and <env>/<stack>/{README.md, environment.json, infra, runtime/{config,env}, secrets/<slug>.enc.yaml} with <env> one of dev, staging, prod, and the seed levels seeds/ and <env>/<stack>/seeds/ with their seeds.yaml, sql/, data/ and files/); move or delete it`));
+    // a sealed file out of its home is HFS_SECRET_CUSTODY's line (rules/secret/secret-custody.mts)
+    if (/\.enc(?:\.yaml)?$/.test(rel) && !INSIDE_SECRETS.test(rel)) continue;
+    if (!allowed.some((expression: Parsed) => expression.test(rel))) findings.push(shapeFinding(file, `${file} is not part of the standard .starcistacks shape (application-stacks.yaml, master-plan.yaml, images/<name>/ and <env>/<stack>/{README.md, environment.json, infra, runtime/{config,env}, secrets/<slug>.enc.yaml} with <env> one of dev, staging, prod, and the seed levels seeds/ and <env>/<stack>/seeds/ with their seeds.yaml, sql/, data/ and files/); move or delete it`));
   }
   for (const outside of undeclared) findings.push(shapeFinding(outside, undeclaredStackMessage(outside)));
   return findings;
@@ -105,7 +106,6 @@ export function stacksFindings({ repoRoot, files, resolver }: { repoRoot: string
     ...treeFindings(files, allowedExpressions(slot.allows ?? []), prefix),
     ...workFolderFindings(files, resolver, prefix),
     ...declarationFindings(files, prefix, declaration),
-    ...hostCrontabFindings({ repoRoot, files }),
     ...(declaration.doc ? stacksRuntimeFindings({ repoRoot, files, doc: declaration.doc }) : []),
   ];
 }

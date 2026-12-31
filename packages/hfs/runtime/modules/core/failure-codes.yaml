@@ -978,12 +978,6 @@ FE_WIRE_GENERATED:
   meaning_vi: "`<file>` tự gõ kiểu wire/ép kiểu phản hồi, hoặc kiểu sinh ra cũ hơn ảnh chụp hợp đồng. Dùng kiểu do graphql-codegen sinh từ `be/contracts/<app>/schema.graphql`."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra và mục của luật trong tiêu chuẩn HFS; nợ cũ cần quyết định thiết kế nên không thêm ngoại lệ, chỉ tách hoặc chuyển về đúng chủ."
 
-HFS_AGE_KEY_CUSTODY:
-  title: "A tracked file holds the sops/age identity"
-  title_vi: "Khoá age/sops bị commit trong kho"
-  meaning_vi: "`<path>` là tệp định danh sops/age được track (`.claude/secret.env`, `keys.txt`, `*.agekey`). Khoá age chỉ nằm trong `.claude/secret.env` nội bộ của host hoặc `keys.txt` của sops, không bao giờ trong kho."
-  nextStep_vi: "Không đọc và không in giá trị khoá. Gỡ tệp khỏi index (git rm), đặt khoá vào `.claude/secret.env` hoặc `keys.txt` của sops ngoài kho, rồi xoay identity vì nó đã lộ trong lịch sử."
-
 HFS_ALIAS_REEXPORT:
   title: "A declaration re-exported under a second name"
   title_vi: "Xuất lại một khai báo dưới tên thứ hai"
@@ -1592,12 +1586,6 @@ HFS_PACKAGE_SECRET_RECIPIENT:
   title_vi: "Tệp bí mật của package không khớp recipient age của package"
   meaning_vi: "`<path>` là tài liệu sops nhưng khối `sops` không có recipient age, hoặc recipient khác với recipient mà `packages/<pkg>/.sops.yaml` khai cho đường dẫn đó (hoặc package không có `.sops.yaml`)."
   nextStep_vi: "Sửa `packages/<pkg>/.sops.yaml` cho đúng recipient rồi chạy `sops updatekeys` trên tệp, hoặc niêm phong lại tệp bằng recipient của package."
-
-HFS_SECRET_PLAINTEXT_FILE:
-  title: "A tracked plaintext secret file is refused"
-  title_vi: "Tệp bí mật dạng rõ bị track trong kho"
-  meaning_vi: "`<path>` là tệp bí mật dạng rõ được track (`secrets.env`, `*.env` không dấu chấm chứa khoá bí mật, hoặc tệp trong thư mục `secrets/`). Bí mật chỉ được commit dưới dạng sops envelope tại `.starcistacks/<env>/<stack>/secrets/**.enc`."
-  nextStep_vi: "Không đọc và không in giá trị. Niêm phong giá trị bằng `starci app secret set` vào `.starcistacks/<env>/<stack>/secrets/<slug>.enc` rồi gỡ tệp plaintext khỏi index; xoay secret nếu nó đã lộ."
 
 HFS_SEED_PII:
   title: "Seed SQL contains no real email or phone literals"
