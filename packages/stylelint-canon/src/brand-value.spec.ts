@@ -1,5 +1,5 @@
 /**
- * The notion of a raw brand value is shared with `@starci/eslint-canon-fe` `no-raw-brand-value`. This twin test reads
+ * The notion of a raw brand value is shared with `@starci/eslint-grammar` `no-raw-brand-value`. This twin test reads
  * that rule's source and fails when any of the three patterns differs from ours, so the two cannot drift.
  */
 import assert from "node:assert/strict"
@@ -11,9 +11,9 @@ import { COLOR_FUNCTION, HEX_COLOR, NAMED_COLORS, PIXEL_LENGTH, findRawBrandValu
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 /** The rule of the TypeScript half, in the package beside this one. */
-const ESLINT_RULE = path.resolve(here, "..", "..", "eslint-canon-fe", "src", "ui", "brand-values.ts")
+const ESLINT_RULE = path.resolve(here, "..", "..", "eslint-grammar", "src", "common", "surface", "brand-values.ts")
 
-test("HEX_COLOR, COLOR_FUNCTION and PIXEL_LENGTH equal eslint-canon-fe's",
+test("HEX_COLOR, COLOR_FUNCTION and PIXEL_LENGTH equal eslint-grammar's",
   () => {
     const source = fs.readFileSync(ESLINT_RULE, "utf8")
     const literal = (name: string): string => {

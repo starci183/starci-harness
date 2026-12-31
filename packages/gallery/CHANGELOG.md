@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.1.93 - 2027-01-01
+
+- Changed: requires `@starci/grammar` 0.65.0. App follow-up: none.
+
 ## 0.1.92 - 2026-12-31
 
 - Fixed: the live server bundles its parts again when an installed `@starci` package changes; it showed new styles with old scripts.

@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { ArchitectureConfig } from './config.mjs';
 import type { ArchitectureViolation } from './hfs-graph.mjs';
-import type { CheckResult } from './context-map.mjs';
 import { treeOf } from './required-files.mjs';
 import { documentLanguageHits, isDocument, isLocalizedDataFile } from '../../lib/language.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
@@ -19,6 +18,12 @@ import { byCodeUnit } from '../../lib/list.mjs';
 export const DOC_LANGUAGE_RULE_IDS = ['HFS_DOC_NOT_ENGLISH'];
 
 const RULE = 'HFS_DOC_NOT_ENGLISH';
+/** What a check returns: its findings and how much it could judge. */
+export interface CheckResult {
+  violations: ArchitectureViolation[];
+  coverage: { status: string; [detail: string]: unknown };
+}
+
 /** The top-level folders whose documents this check reads. */
 const DOCUMENT_ROOTS = Object.freeze(['knowledge', 'docs', 'src', 'apps']);
 
