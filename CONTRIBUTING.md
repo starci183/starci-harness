@@ -15,6 +15,20 @@ node cli/dist/main.js check loosening     # nothing weakens a check
 node cli/dist/main.js check secrets       # nothing secret lies in the tree
 ```
 
+## One way
+
+Where a job has several right ways, the harness writes down **one**, and everybody takes it. What is plainly wrong is never written: no page, no rule and no check of ours says it.
+
+| | Several right ways: write the one | Plainly wrong: say nothing |
+| --- | --- | --- |
+| Reading a row | a repository, a query builder or the entity manager: **the entity manager** | SQL glued together from input |
+| A button | a `<button>` with classes or the component: **the Grammar's `Button`** | a button that does nothing |
+| Where a command is handled | a service, a controller or a handler: **`<name>.handler.ts` with one `process`** | a handler that computes the wrong sum |
+
+The test: could a good engineer argue for the other way? Then choose, once, in one home, and give the form to write, not the reasons. Nobody could? Then it is a fault: `tsc`, oxlint and the tests of the app find it, or whoever wrote it mends it.
+
+The one home of a choice: folders, names, class form and imports in hfs; a pattern inside a file in our ESLint rules; what a screen is made of in the Grammar; the rest is one sentence of `contexts/`. Never in two of them.
+
 ## Why is it needed?
 
 Ask it of every component, prop, sentence, rule, check, command, flag, package and page before you add it. The first row that holds decides.
@@ -23,17 +37,17 @@ Ask it of every component, prop, sentence, rule, check, command, flag, package a
 | --- | --- |
 | It exists, or something that exists can take it as one more option | use that, or widen it |
 | A type, a component or a check refuses the wrong form already | add nothing |
-| A sentence any good model knows, or one that says how to think or what is beautiful | add nothing |
+| It is plainly wrong, any good model knows it, or it says how to think or what is beautiful | add nothing |
 | It answers one fault, seen once | mend the place that made it |
 | No app needs it now | add nothing |
-| Without it the wrong thing was chosen, and no check saw it | one sentence, in the one home of its subject |
+| Several ways are right, and people took different ones | choose one, in its one home |
 | None of these | add it, and take out what it replaces |
 
-Your report names, for each thing added, what you searched and the wrong choice it prevents. The same question is asked of what stands already: you cannot name its wrong choice, it goes.
+Your report names, for each thing added, what you searched and the other right way it settles. The same question is asked of what stands already: you cannot name the other way, it goes.
 
 ## Ask the owner first
 
-- a new check or lint rule: only for a broad class of bug, met in more than one place, that no check there can be widened to hold
+- a new check or lint rule: only to hold one chosen way, taken differently in more than one place, that no check there can be widened to hold
 - another structure of the CLI, a new dependency, a slot or a budget of the app manifest
 - a removal that takes from an app something it does today
 - of the Grammar, with a picture: a base colour, a typeface, a corner, a new component
@@ -54,7 +68,7 @@ A command does one thing; a flag carries only what differs from call to call, in
 
 ### A rule or a check
 
-It judges a pattern of the code, never business. Its message is for the agent that meets it: the file, what is wrong, what is expected. Before it lands, judge a clean copy of each app's `dev`, and say in the commit which codes turn red.
+It holds one chosen way in a pattern of the code, never business and never a plain fault. Its message is for the agent that meets it: the file, what is wrong, what is expected. Before it lands, judge a clean copy of each app's `dev`, and say in the commit which codes turn red.
 
 ### What running copies share
 
@@ -68,7 +82,7 @@ Other copies of the CLI run beside yours, and you cannot change them.
 
 One page for each job, named in the table of [AGENTS.md](AGENTS.md), and no other file. An agent reads the page whole before it works.
 
-- A sentence stands there only when a good engineer would choose wrong without it and nothing refuses that choice. Say the choice and what it costs, not how to think.
+- A sentence stands there only when several ways are right and nothing else holds the one we chose. Say the way, not how to think.
 - A page has an order only where the order matters. What loses data, money or a customer when it is done out of order is refused by the command as well.
 - 700 words at most, 900 for release and server. At the limit something goes out before something comes in.
 - A rule was there and was missed: rewrite that sentence, or let code hold it. Never a second sentence, never a note of lessons.
