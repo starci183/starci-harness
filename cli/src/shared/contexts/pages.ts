@@ -5,7 +5,7 @@ import { Refusal } from "../errors.js"
 
 /**
  * The pages of the harness and the check over them (`contexts anchor`): contexts/ holds exactly the pages the table of AGENTS.md
- * names, each short; a relative link of a page or of a document round them names something; a command they give is one the CLI has.
+ * names, each short, and the models a Grammar page names; a relative link of a page or of a document round them names something; a command they give is one the CLI has.
  */
 
 /** What the check needs of a verb of the registry. */
@@ -17,7 +17,7 @@ export interface KnownVerb {
 }
 
 export interface PageFinding {
-    readonly code: "PAGE_UNKNOWN" | "PAGE_MISSING" | "PAGE_LONG" | "LINK_DEAD" | "COMMAND_UNKNOWN"
+    readonly code: "PAGE_UNKNOWN" | "PAGE_MISSING" | "PAGE_LONG" | "MODEL_UNNAMED" | "MODEL_PART" | "MODEL_MANY" | "LINK_DEAD" | "COMMAND_UNKNOWN"
     readonly file: string
     readonly line?: number
     readonly detail: string
@@ -31,6 +31,11 @@ export interface PageReport {
 const PAGE_WORDS = 700
 /** The pages whose job takes more. */
 const LONGER: Readonly<Record<string, number>> = { "contexts/work/release.md": 900, "contexts/machine/server.md": 900 }
+/** A model page of a Grammar: its two pictures and the page they were taken of, named in a table of `contexts/grammar/<family>.md`. */
+const MODEL = /^contexts\/grammar\/([a-z-]+)\/models\/([a-z0-9-]+)\.(1440\.webp|390\.webp|html)$/
+const MODEL_PARTS = ["1440.webp", "390.webp", "html"]
+/** More than these and nobody finds the nearest one: a new model takes the place of an old one. */
+const MODELS = 15
 /** The documents beside the pages whose links are judged too; skills/ is added whole. */
 const DOCUMENTS = ["AGENTS.md", "CONTRIBUTING.md", "README.md", "cli/README.md", "packages/README.md"]
 /** The documents whose commands are judged, beside the pages. */
@@ -119,13 +124,35 @@ const commandFaults = (said: string, verbs: ReadonlyMap<string, KnownVerb>): str
     })
 }
 
+/** The models of the Grammars against the tables that name them. */
+const modelFindings = (root: string, files: readonly string[]): PageFinding[] => {
+    const there = files.flatMap((file) => {
+        const match = MODEL.exec(file)
+        return match === null ? [] : [{ folder: dirname(file), page: `contexts/grammar/${match[1] ?? ""}.md`, name: match[2] ?? "" }]
+    })
+    const pages = files.filter((file) => /^contexts\/grammar\/[a-z-]+\.md$/.test(file))
+    return pages.flatMap((page) => {
+        const named = new Set([...read(root, page).matchAll(/^\|.*\|\s*([a-z0-9-]+)\s*\|$/gm)].flatMap((match) => (/[a-z]/.test(match[1] ?? "") ? [match[1] ?? ""] : [])))
+        const folder = page.replace(/\.md$/, "/models")
+        const drawn = new Set(there.filter((one) => one.page === page).map((one) => one.name))
+        const many = drawn.size > MODELS ? [{ code: "MODEL_MANY" as const, file: page, detail: `has ${String(drawn.size)} models and may have ${String(MODELS)}: a new one takes the place of an old one` }] : []
+        const unnamed = [...drawn].filter((name) => !named.has(name)).map((name) => ({ code: "MODEL_UNNAMED" as const, file: `${folder}/${name}.html`, detail: `is in no row of the table of ${page}, so nobody finds it` }))
+        const parts = [...new Set([...drawn, ...(drawn.size === 0 ? [] : named)])]
+            .flatMap((name) => MODEL_PARTS.map((part) => `${folder}/${name}.${part}`))
+            .filter((file) => !existsSync(join(root, file)))
+            .map((file) => ({ code: "MODEL_PART" as const, file, detail: "is not there: a model is a page and its two pictures" }))
+        return [...many, ...unnamed, ...parts]
+    })
+}
+
 /** Judges the harness at `root` against the verbs of the CLI. */
 export const judgePages = (root: string, verbs: readonly KnownVerb[]): PageReport => {
     const named = tablePages(root)
     const byPath = new Map(verbs.map((verb) => [verb.path.join(" "), verb]))
     const pages = filesUnder(root, "contexts")
     const findings: PageFinding[] = []
-    for (const file of pages) if (!named.has(file)) findings.push({ code: "PAGE_UNKNOWN", file, detail: "is no page of the table of AGENTS.md: contexts/ holds those pages alone, so move it to its reader or name it in the table" })
+    for (const file of pages) if (!named.has(file) && !MODEL.test(file)) findings.push({ code: "PAGE_UNKNOWN", file, detail: "is no page of the table of AGENTS.md: contexts/ holds those pages alone, so move it to its reader or name it in the table" })
+    findings.push(...modelFindings(root, pages))
     for (const file of named) if (!existsSync(join(root, file))) findings.push({ code: "PAGE_MISSING", file, detail: "the table of AGENTS.md names it and it is not there" })
     for (const file of pages.filter((one) => named.has(one))) {
         const count = read(root, file).split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length

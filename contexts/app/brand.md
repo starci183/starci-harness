@@ -4,8 +4,6 @@
 
 `.starcistacks/brand/` is what every design and picture starts from: read all of it first, shots and references included. `brand.md` names colour tokens, never values; `illustration.yaml` is the art direction, the one sheet with colour values (quote them: ` #` starts a YAML comment). The product's colours live once, in `modules/brand/brand.css`.
 
-`references/pages/` holds the pages the owner approved, each as `<page>.1440.webp` and `<page>.390.webp` with sample data only. They are the measure of every page drawn after them. One enters or is replaced on the owner's word alone, and a picture of one app never lies in the repository of another.
-
 A changed brand is the owner's choice, and reaches further than the file:
 
 - raise the `version` of the base: every picture of an older version is drawn again;

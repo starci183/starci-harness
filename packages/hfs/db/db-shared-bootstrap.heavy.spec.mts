@@ -184,6 +184,17 @@ test('two databases in one PostgreSQL database: bootstrap once as the superuser,
   const again = await cli(['db', 'migrate', '--database', 'billing', '--execute'], root, environment);
   assert.equal(again.code, 0, again.err + again.out);
 
+  // A right a migration took from the readonly login stays taken; a table it left alone stays readable.
+  const readable = (table: string): string => sql(name, `select has_table_privilege('billing_readonly', '${table}', 'select')::text`);
+  assert.equal(readable('billing.items'), 'true');
+  fs.writeFileSync(path.join(root, 'db', 'migrations', 'billing', '20261214000000_secrets.sql'), 'create table billing.secrets (id uuid primary key);\nrevoke all on billing.secrets from billing_readonly;\n');
+  const taken = await cli(['db', 'migrate', '--database', 'billing', '--execute'], root, environment);
+  assert.equal(taken.code, 0, taken.err + taken.out);
+  const third = await cli(['db', 'bootstrap', '--db-url-env', 'ADMIN_DB_URL', '--database', 'billing', '--execute'], root, environment);
+  assert.equal(third.code, 0, third.err + third.out);
+  assert.equal(readable('billing.secrets'), 'false');
+  assert.equal(readable('billing.items'), 'true');
+
   // Nothing was created for a database that was not selected.
   fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'boot', databases: { shop: { schema: 'shop', apps: ['api'] }, billing: { schema: 'billing', apps: ['api'] }, core: { schema: 'public', apps: ['api'] } } }));
   const refused = await cli(['db', 'bootstrap', '--db-url-env', 'ADMIN_DB_URL', '--execute'], root, { ...environment, CORE_DB_URL: `postgresql://core_migrator@elsewhere:5432/postgres` });
