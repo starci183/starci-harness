@@ -141,9 +141,17 @@ export interface ModuleUse {
 }
 
 /** `import(\`../messages/${locale}.json\`)`: every file below `head` whose name ends in `tail` (`leads` lists them; with none it is unproven). */
-export interface ModuleFolder { readonly head: string; readonly tail: string; readonly at: Place }
+export interface ModuleFolder {
+  readonly head: string;
+  readonly tail: string;
+  /** Where the template starts, the place of each reference, and where the `import()` starts, the place of the unproven dependency. */
+  readonly at: Place;
+  readonly call: Place;
+}
 
 export interface ModulesSection {
+  /** Where the first token stands: the place of a finding about the file as a whole. */
+  readonly start: Place;
   readonly uses: readonly ModuleUse[];
   readonly folders?: readonly ModuleFolder[];
   /** A dependency with no literal name: its kind in the words of the finding, and where the expression starts. */
@@ -161,8 +169,10 @@ export type DeclarationKind = 'function' | 'class' | 'variable' | 'binding' | 'e
 
 /** One name declared by a statement of the file itself, never inside a function or a block, in the order of the text: merged declarations and overloads are a row each. */
 export interface DeclarationRow {
-  /** `default` for a default export without a name. */
+  /** `default` for whatever carries `export default`, as the compiler names it. */
   readonly name: string;
+  /** The name the file itself knows it by, when `name` is `default` and it has one: `Foo` of `export default function Foo`. */
+  readonly local?: string;
   readonly kind: DeclarationKind;
   /** Where the declaration starts: the `VariableDeclaration` for a variable and for the names of its pattern, the statement with its modifiers for the rest. */
   readonly at: Place;
@@ -189,7 +199,7 @@ export type ExportRow = {
   /** Where the declaration, the element of the list, or the statement (`default`, `* as`) starts. */
   readonly at: Place;
 } & (
-  /** `export const a`, `export default function b`: `local` is the name of its declaration row. */
+  /** `export const a`, `export default function b`: `local` is the `name` of its declaration row. */
   | { readonly by: 'declaration'; readonly local: string }
   /** `export { a }`, `export { a as b }`; `export default a` with a bare name, whose `by` is `default`. */
   | { readonly by: 'list' | 'default'; readonly local: string }
@@ -288,6 +298,7 @@ export interface MemberShape {
 
 /** What every declaration of the file has. `in` is the nearest declaration around it that is a function or a class; absent at the top and in a block of the top. */
 interface Declared {
+  /** Null when it has none; `default` for the function or class of an `export default` without a name. */
   readonly name: string | null;
   readonly at: Place;
   readonly in?: number;
@@ -387,9 +398,11 @@ export interface ShapesSection {
   readonly declarations: readonly DeclarationShape[];
   /** In the order of the text, outer before inner. */
   readonly calls: readonly CallShape[];
+  /** The expression of `export default <expression>`. */
+  readonly default?: Expr;
 }
 
-/** The declarations of the file itself under one name: what a `Declaration` of the name graph is in `shapes`. */
+/** The declarations of the file itself under one name (of a default export its `local`): what a `NamedDeclaration` of the name graph is in `shapes`. */
 export const topShapes = (shapes: ShapesSection, name: string): number[] => shapes.declarations.flatMap((item, index) => (item.top && item.name === name ? [index] : []));
 
 /** The module and the name an expression is imported by, when it is a name an import binds or `ns.name` of a namespace import; `module` is the specifier as written. */
