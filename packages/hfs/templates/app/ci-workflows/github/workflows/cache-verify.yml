@@ -80,11 +80,6 @@ jobs:
           echo "$sha  archive" | sha256sum --check -
           tar -xf archive --strip-components=1 shellcheck-v0.12.0/shellcheck
           echo "$tools" >> "$GITHUB_PATH"
-{{ciPackagesBuild}}
-{{ciVerifyCodegen}}
-      - name: build the lint inputs
-        if: ${{ startsWith(matrix.args, '--gate lint') }}
-        run: {{ciLintInputs}}
       - name: verify the committed cache
         run: npx --no-install starci app check --env prod --fresh ${{ matrix.args }} --verdict "${{ runner.temp }}/verify-verdict.json"
         env:

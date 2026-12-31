@@ -101,7 +101,7 @@ test('a run killed after a family finished keeps its records: the next plain run
   assert.equal(decision.mode, 'diff');
   assert.match(decision.reason, /interrupted run/u);
   assert.deepEqual(next.records('check/format').map((record) => record.path), ['a.ts', 'b.ts']);
-  assert.equal(next.decide('wiring').mode, 'full', 'a family the killed run never reached still runs in full');
+  assert.equal(next.decide('sonar').mode, 'full', 'a family the killed run never reached still runs in full');
 });
 
 test('a run killed in the middle of a family keeps what it had judged, and the half-written line is ignored', (t) => {

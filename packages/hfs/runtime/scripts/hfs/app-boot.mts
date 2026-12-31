@@ -3,7 +3,7 @@
 // of `be-app-boot-proof-missing` compiles the AppModule with fixture options and doubles; this one runs the composition a command of the app boots (a seed, a job, the
 // server), so a provider a module injects and another module does not export, which the doubles and the type check both pass, fails the gate
 // instead of the bring-up. Lifecycle hooks (onModuleInit and the rest) never run and the network is shut, so only the wiring is judged; the child
-// gets NODE_ENV=test and the declared stub env, never the host's. CI uses cache/boot-entry-check.mts without a cache session. A Nest wiring exception is BE_BOOT_ENTRY_FAILED with Nest's own message
+// gets NODE_ENV=test and the declared stub env, never the host's. `starci app ci boot` runs it (cache/boot-entry-check.mts). A Nest wiring exception is BE_BOOT_ENTRY_FAILED with Nest's own message
 // (redacted: the declared values masked, URL credentials and secret-named pairs blanked); any other failure (an import that throws, a config
 // parser the stub env does not satisfy) is the warning BE_BOOT_ENTRY_UNJUDGED naming it, since it says nothing of the wiring.
 import fs from 'node:fs';
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { isMain } from '../lib/is-main.mjs';
 import { maskValues } from '../lib/error-tail.mjs';
 import { redactText } from '../lib/redact.mjs';
-import { blockNetwork, BOOT_PROOF_TIMEOUT, loadedModules, sourceLoader, workerBudget, type WiringFinding } from './app-wiring.mjs';
+import { blockNetwork, BOOT_PROOF_TIMEOUT, sourceLoader, WORKER_OUTPUT_BYTES, workerBudget, type WiringFinding } from './app-wiring.mjs';
 
 export const BOOT_ENTRY_FAILED = 'BE_BOOT_ENTRY_FAILED';
 export const BOOT_ENTRY_UNJUDGED = 'BE_BOOT_ENTRY_UNJUDGED';
@@ -31,8 +31,8 @@ const WIRING_MESSAGE = /Nest (?:can't|cannot|could not) (?:resolve dependencies|
 export interface BootEntry { readonly app: string; readonly module: string; readonly export: string; readonly factory: string | undefined; readonly env: Readonly<Record<string, string>>; readonly timeoutMs: number }
 /** The repository fields the boot check reads. */
 export interface BootRepo { sides?: { be?: { apps?: readonly { name: string; boot?: unknown }[] | undefined } | undefined } | undefined }
-/** What a run of the boot check answers: its findings, the apps it ran with the state of each, and what its workers loaded (null when a worker reported nothing). */
-export interface BootResult { ok: boolean; status: string; findings: WiringFinding[]; apps: string[]; loaded: string[] | null; states: { app: string; state: 'green' | 'red' | 'not judged' }[] }
+/** What a run of the boot check answers: its findings and the apps it ran with the state of each. */
+export interface BootResult { ok: boolean; status: string; findings: WiringFinding[]; apps: string[]; states: { app: string; state: 'green' | 'red' | 'not judged' }[] }
 
 /** The default module file of an app's boot entry, relative to the back-end root. */
 export const defaultBootModule = (app: string): string => `apps/${app}/src/app.module.ts`;
@@ -57,11 +57,8 @@ async function within<T>(work: Promise<T>, timeout: number): Promise<T> {
   try { return await Promise.race([work, expired]); } finally { clearTimeout(deadline); }
 }
 
-/** The most a worker may answer: the list of what a large app loads passes one megabyte. */
-const ANSWER_BYTES = 64 * 1024 * 1024;
-
 interface WorkerInput { repoRoot: string; module: string; export: string; factory: string | undefined; timeout: number }
-interface WorkerAnswer { ok: boolean; wiring?: boolean; name?: string; message?: string; loaded: string[] }
+interface WorkerAnswer { ok: boolean; wiring?: boolean; name?: string; message?: string }
 
 /** Writes the worker's one answer and ends the process once it is flushed: a handle the app left open must not hold the check. */
 const reply = (text: string): void => { process.stdout.write(text, () => process.exit(0)); };
@@ -74,7 +71,6 @@ async function bootWorker({ repoRoot, module, export: exportName, factory, timeo
   const require = sourceLoader(repoRoot, entry, null, true);
   const Nest = require('@nestjs/core');
   for (const hook of HOOKS) if (typeof Nest.NestApplicationContext?.prototype?.[hook] === 'function') Nest.NestApplicationContext.prototype[hook] = async () => undefined;
-  const loaded = (): string[] => loadedModules(Object.keys(require.cache));
   try {
     const exported = require(entry);
     const compose = async (): Promise<{ close(): Promise<void> }> => {
@@ -86,12 +82,12 @@ async function bootWorker({ repoRoot, module, export: exportName, factory, timeo
     };
     const context = await within<{ close(): Promise<void> }>(compose(), timeout);
     await within(context.close(), timeout);
-    reply(JSON.stringify({ ok: true, loaded: loaded() } satisfies WorkerAnswer));
+    reply(JSON.stringify({ ok: true } satisfies WorkerAnswer));
   } catch (error) {
     const cause = error as { constructor?: { name?: string }; name?: string; message?: unknown } | null;
     const name = String(cause?.constructor?.name ?? cause?.name ?? 'Error');
     const message = String(cause?.message ?? error);
-    reply(JSON.stringify({ ok: false, wiring: WIRING_ERRORS.has(name) || WIRING_MESSAGE.test(message), name: name === 'Error' ? String(cause?.name ?? name) : name, message, loaded: loaded() } satisfies WorkerAnswer));
+    reply(JSON.stringify({ ok: false, wiring: WIRING_ERRORS.has(name) || WIRING_MESSAGE.test(message), name: name === 'Error' ? String(cause?.name ?? name) : name, message } satisfies WorkerAnswer));
   }
 }
 
@@ -111,10 +107,10 @@ function findingOf(entry: BootEntry, prefix: string, answer: WorkerAnswer | null
   return [finding(entry, prefix, BOOT_ENTRY_UNJUDGED, 'warning', 'boot failed outside the wiring', `${where}: the boot entry of the ${entry.app} app failed before its wiring was judged (${answer.name ?? 'Error'}: ${message}); stub what it reads in hfs.json sides.be.apps[].boot.env, or fix the import`)];
 }
 
-/** Runs every declared boot entry in its own child (the heavy governor admits each) and answers the findings and what the children loaded. */
+/** Runs every declared boot entry in its own child (the heavy governor admits each) and answers the findings. */
 export async function appBootAsync({ repoRoot, repo, execute, timeout }: { repoRoot: string; repo: BootRepo; execute?: HeavyNodeRun | undefined; timeout?: number }): Promise<BootResult> {
   const entries = bootEntries(repo);
-  if (entries.length === 0) return { ok: true, status: 'skipped', findings: [], apps: [], loaded: [], states: [] };
+  if (entries.length === 0) return { ok: true, status: 'skipped', findings: [], apps: [], states: [] };
   const appRoot = Boolean(repo.sides);
   const beRoot = appRoot ? path.join(repoRoot, 'be') : repoRoot;
   const prefix = appRoot ? 'be/' : '';
@@ -122,7 +118,6 @@ export async function appBootAsync({ repoRoot, repo, execute, timeout }: { repoR
   const states: BootResult['states'] = [];
   /** Records the state of `entry` from the findings its run added. */
   const settle = (entry: BootEntry, added: readonly WiringFinding[]): void => { states.push({ app: entry.app, state: added.some((item) => item.level === 'error') ? 'red' : added.length > 0 ? 'not judged' : 'green' }); };
-  let loaded: Set<string> | null = new Set();
   const children = childrenInTurn();
   for (const entry of entries) {
     if (!fs.existsSync(path.join(beRoot, entry.module))) {
@@ -134,7 +129,7 @@ export async function appBootAsync({ repoRoot, repo, execute, timeout }: { repoR
     const budget = workerBudget(limit);
     const args = [WORKER, '--worker', JSON.stringify({ repoRoot: beRoot, module: entry.module, export: entry.export, factory: entry.factory, timeout: limit } satisfies WorkerInput)];
     const env = { NODE_ENV: 'test', ...entry.env };
-    const run = async () => runHeavyNode(execute, { kind: 'test', label: 'ci boot entry', workers: 1, args, cwd: beRoot, env, timeoutMs: budget, maxBuffer: ANSWER_BYTES });
+    const run = async () => runHeavyNode(execute, { kind: 'test', label: 'ci boot entry', workers: 1, args, cwd: beRoot, env, timeoutMs: budget, maxBuffer: WORKER_OUTPUT_BYTES });
     let result = await children.of(run);
     if (result === undefined) continue;
     if (result?.error?.code === 'ETIMEDOUT') result = await children.of(run);
@@ -142,7 +137,6 @@ export async function appBootAsync({ repoRoot, repo, execute, timeout }: { repoR
     if (result?.error?.code === 'ETIMEDOUT') {
       findings.push(finding(entry, prefix, BOOT_PROOF_TIMEOUT, 'warning', 'proof worker timed out', `${prefix}${entry.module}: the boot entry check reached no verdict: its worker ran out of its ${Math.round(budget / 1000)} s budget twice (the host is loaded); rerun starci app ci boot when the host is quieter`));
       settle(entry, findings.slice(-1));
-      loaded = null;
       continue;
     }
     let answer: WorkerAnswer | null = null;
@@ -151,12 +145,11 @@ export async function appBootAsync({ repoRoot, repo, execute, timeout }: { repoR
     const added = findingOf(entry, prefix, answer, result?.status === 0);
     findings.push(...added);
     settle(entry, added);
-    loaded = loaded === null || !Array.isArray(answer?.loaded) ? null : new Set([...loaded, ...answer.loaded]);
   }
   children.end();
-  return { ok: findings.every((item) => item.level !== 'error'), status: 'checked', apps: entries.map((entry) => entry.app), findings, loaded: loaded === null ? null : [...loaded].sort(), states };
+  return { ok: findings.every((item) => item.level !== 'error'), status: 'checked', apps: entries.map((entry) => entry.app), findings, states };
 }
 
 if (isMain(import.meta.url) && process.argv[2] === '--worker') {
-  try { await bootWorker(JSON.parse(process.argv[3] as string) as WorkerInput); } catch (error) { reply(JSON.stringify({ ok: false, wiring: false, name: 'BootWorker', message: String((error as Error)?.message ?? error), loaded: [] } satisfies WorkerAnswer)); }
+  try { await bootWorker(JSON.parse(process.argv[3] as string) as WorkerInput); } catch (error) { reply(JSON.stringify({ ok: false, wiring: false, name: 'BootWorker', message: String((error as Error)?.message ?? error) } satisfies WorkerAnswer)); }
 }

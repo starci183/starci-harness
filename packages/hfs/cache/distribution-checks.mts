@@ -18,20 +18,14 @@
 // where an unrun check would be a green nobody earned. A tool that exits non-zero is HFS_DIST_CHECK_FAILED with its exit and last lines; a name or an image outside the
 // declarations is HFS_DIST_DRIFT. An app without a distribution runs none of it.
 //
-// A green verdict is kept in the store of this machine (machine-store.mts), one per chart, per terraform root and for the install scripts, keyed on the digest of this code
-// (judge-digest.mts), the version the tool prints and the content of every file it reads (distribution-inputs.mts). A red one is not kept, and nothing is in CI. What a tool
-// fetches is in the key only through the lock or digest that pins it; a part that fetches something unpinned runs every time and its line says why. For a chart the
-// record holds what helm rendered: the drift is computed from it on every run (it reads the declarations). kubeconform takes its schemas from one commit (KUBERNETES_SCHEMAS),
-// never from a branch, so its green verdict over one render is kept too, and a schema published overnight turns no check red.
+// Nothing is kept of a verdict: every part runs on every run. The charts, the terraform roots and the scripts are judged side by side, each kind in turn: a helm dependency build and a
+// terraform init write a download cache of their own that two of them may not share. kubeconform takes its schemas from one commit (KUBERNETES_SCHEMAS), never from a branch, so a schema
+// published overnight turns no check red.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
-import { childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
-import { chartInputs, shellInputs, terraformConfigDigest, terraformInputs, type DistInputs } from './distribution-inputs.mjs';
-import { combineHashes, hashText } from './hash.mjs';
-import { judgeDigest } from './judge-digest.mjs';
-import type { MachineStore } from './machine-store.mjs';
+import { allChildren, childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
 import type { CommandRun } from './steps.mjs';
 import { isUnitId } from '../runtime/scripts/lib/stack-units.mjs';
@@ -210,16 +204,9 @@ export function driftOf({ chart, label = chart, rendered, stacks, keys }: { char
   return findings;
 }
 
-/** The kind of the family's entries in the machine store. */
-export const DIST_STORE = 'distribution';
-
 /** The ports the family needs: the governed run, the host's PATH and the files the drift reads. */
 export interface DistributionPorts {
   readonly repoRoot: string; readonly tracked: readonly string[]; readonly run: CommandRun; readonly env: NodeJS.ProcessEnv; readonly which?: (tool: string, env: NodeJS.ProcessEnv) => string | null; readonly platform?: NodeJS.Platform;
-  /** The store the green verdicts are kept in; without one nothing is reused or kept. It is never read in CI. */
-  readonly store?: MachineStore | undefined;
-  /** `--fresh`: kept verdicts are not read (they are written again). */
-  readonly fresh?: boolean | undefined;
 }
 
 /** Runs the family: its findings and one line per check. An app that tracks no distribution gets none of either. */
@@ -231,78 +218,41 @@ export async function runDistributionChecks(ports: DistributionPorts): Promise<{
   if (found.charts.length + found.modules.length + found.scripts.length === 0) return { findings, lines };
   const which = ports.which ?? onPath;
   const ci = inCi(env);
-  const missing = new Set<DistTool>();
-  /** True when `tool` is on this machine; a missing one is reported once. */
-  const have = (tool: DistTool, why: string, file: string): boolean => {
-    if (which(tool, env) !== null) return true;
-    if (!missing.has(tool)) {
-      missing.add(tool);
-      findings.push({ code: DIST_TOOL_MISSING, level: ci ? 'error' : 'warning', path: file, message: `${tool} is not installed here, so ${why} was not run${ci ? ' (in CI an unrun distribution check is an error: install it in the job)' : '; CI runs it'}. Install it: ${installCommand(tool, ports.platform ?? process.platform)}` });
-    }
-    lines.push(`  distribution ${why}: not run, ${tool} is not installed`);
-    return false;
-  };
-  /** One tool command: green on exit 0, HFS_DIST_CHECK_FAILED with the exit and the last lines otherwise; the result, for a caller that reads stdout. */
-  const children = childrenInTurn();
-  const exec = async (label: string, cwd: string, argv: readonly string[], file: string, kind: 'build' | 'install' = 'build') => {
-    const result = await children.of(() => run({ kind, label: `app check distribution ${label}`, cwd, argv, env }));
-    if (result === undefined) return { green: false, stdout: '' };
-    const exit = result.error === undefined ? `exit ${String(result.status)}` : result.error.message;
-    const green = result.status === 0 && result.error === undefined;
-    if (green) lines.push(`  distribution ${label}: green`);
-    else {
-      const output = tailOf(`${result.stdout}\n${result.stderr}`);
-      findings.push({ code: DIST_CHECK_FAILED, level: 'error', path: file, message: `${argv.join(' ')} failed (${exit}) in ${path.relative(repoRoot, cwd) || '.'}${output === '' ? '' : `\n${output}`}` });
-      lines.push(`  distribution ${label}: red (${exit})`);
-    }
-    return { green, stdout: result.stdout };
-  };
   const read = (file: string): string => { try { return fs.readFileSync(path.join(repoRoot, file), 'utf8'); } catch { return ''; } };
   const stacks = read(APPLICATION_STACKS);
   const keys = rosterFiles(stacks).map(read).join('\n');
 
-  const store = ci ? undefined : ports.store;
-  let judge: string | null | undefined;
-  const versions = new Map<DistTool, Promise<string | null>>();
-  /** The first line the tool prints of itself; null when it does not say. */
-  const versionOf = (tool: DistTool): Promise<string | null> => {
-    let known = versions.get(tool);
-    if (known === undefined) {
-      const argv = tool === 'helm' ? ['helm', 'version', '--short'] : tool === 'shellcheck' ? ['shellcheck', '--version'] : tool === 'kubeconform' ? ['kubeconform', '-v'] : [tool, 'version'];
-      known = children.of(() => run({ kind: 'build', label: `app check distribution ${tool} version`, cwd: repoRoot, argv, env })).then((result) => {
-        if (result === undefined || result.status !== 0 || result.error !== undefined) return null;
-        // shellcheck names itself on the first line and its version on the second
-        const lines = result.stdout.split(/\r?\n/u).map((line) => line.trim()).filter(Boolean);
-        const line = tool === 'shellcheck' ? lines.find((entry) => entry.startsWith('version:')) : lines[0];
-        // a kubeconform built from source calls itself `development`, which names no version
-        return line === undefined || line === 'development' ? null : line;
-      });
-      versions.set(tool, known);
+  const children = childrenInTurn();
+  /** What one kind of the distribution reports, folded in one order whatever order the kinds ended in. */
+  interface Part { readonly findings: CheckFinding[]; readonly lines: string[]; readonly missing: { readonly tool: DistTool; readonly finding: CheckFinding }[] }
+
+  /** True when `tool` is on this machine; a missing one is noted. */
+  const have = (part: Part, tool: DistTool, why: string, file: string): boolean => {
+    if (which(tool, env) !== null) return true;
+    part.missing.push({ tool, finding: { code: DIST_TOOL_MISSING, level: ci ? 'error' : 'warning', path: file, message: `${tool} is not installed here, so ${why} was not run${ci ? ' (in CI an unrun distribution check is an error: install it in the job)' : '; CI runs it'}. Install it: ${installCommand(tool, ports.platform ?? process.platform)}` } });
+    part.lines.push(`  distribution ${why}: not run, ${tool} is not installed`);
+    return false;
+  };
+  /** One tool command: green on exit 0, HFS_DIST_CHECK_FAILED with the exit and the last lines otherwise; the result, for a caller that reads stdout. */
+  const exec = async (part: Part, label: string, cwd: string, argv: readonly string[], file: string, kind: 'build' | 'install' = 'build') => {
+    const result = await children.of(() => run({ kind, label: `app check distribution ${label}`, cwd, argv, env }));
+    if (result === undefined) return { green: false, stdout: '' };
+    const exit = result.error === undefined ? `exit ${String(result.status)}` : result.error.message;
+    const green = result.status === 0 && result.error === undefined;
+    if (green) part.lines.push(`  distribution ${label}: green`);
+    else {
+      const output = tailOf(`${result.stdout}\n${result.stderr}`);
+      part.findings.push({ code: DIST_CHECK_FAILED, level: 'error', path: file, message: `${argv.join(' ')} failed (${exit}) in ${path.relative(repoRoot, cwd) || '.'}${output === '' ? '' : `\n${output}`}` });
+      part.lines.push(`  distribution ${label}: red (${exit})`);
     }
-    return known;
-  };
-  /** The key of a part and how to tell that nothing it read moved while it ran; null when it is not to be kept, which the line says. */
-  const keyOf = async (part: string, tool: DistTool, inputs: () => DistInputs, extra: Readonly<Record<string, string>>): Promise<{ key: string; same(): boolean } | null> => {
-    if (store === undefined) return null;
-    const first = inputs();
-    if ('reason' in first) { lines.push(`  distribution ${part}: runs every time, ${first.reason}`); return null; }
-    judge ??= judgeDigest(repoRoot, [new URL('./distribution-checks.mjs', import.meta.url)]);
-    const version = await versionOf(tool);
-    if (judge === null || version === null) { lines.push(`  distribution ${part}: runs every time, ${judge === null ? 'the code that judges could not be read' : `${tool} did not say its version`}`); return null; }
-    const made = (files: Readonly<Record<string, string>>): string => combineHashes({ ...Object.fromEntries(Object.entries(files).map(([file, hash]) => [`file:${file}`, hash])), ...extra, '#part': part, '#judge': judge as string, '#tool': version, '#platform': `${process.platform}-${process.arch}` });
-    const key = made(first.files);
-    return { key, same: () => { const now = inputs(); return 'files' in now && made(now.files) === key; } };
-  };
-  const held = (key: string | undefined): Record<string, unknown> | undefined => {
-    const value = key === undefined || ports.fresh === true ? undefined : store?.read(DIST_STORE, key);
-    return value !== null && typeof value === 'object' ? value as Record<string, unknown> : undefined;
+    return { green, stdout: result.stdout };
   };
 
   /**
    * The folder a chart is judged from: the chart itself when it declares no dependencies, else a temporary copy of the tracked charts/ tree whose chart
    * `helm dependency build` filled from its Chart.lock (null when that failed: HFS_DIST_DEPS_FAILED, offline or a broken lock).
    */
-  const judgedChart = async (chart: string, scratch: string): Promise<string | null> => {
+  const judgedChart = async (part: Part, chart: string, scratch: string): Promise<string | null> => {
     if (!declaresDependencies(read(`${chart}/Chart.yaml`))) return chart;
     const copy = path.join(scratch, 'tree');
     for (const file of ports.tracked.filter((tracked) => tracked.startsWith('charts/'))) {
@@ -314,101 +264,83 @@ export async function runDistributionChecks(ports: DistributionPorts): Promise<{
     const label = `helm dependency build ${chart}`;
     const result = await children.of(() => run({ kind: 'install', label: `app check distribution ${label}`, cwd: folder, argv: ['helm', 'dependency', 'build', '.'], env }));
     if (result === undefined) return null;
-    if (result.status === 0 && result.error === undefined) { lines.push(`  distribution ${label}: green`); return folder; }
+    if (result.status === 0 && result.error === undefined) { part.lines.push(`  distribution ${label}: green`); return folder; }
     const exit = result.error === undefined ? `exit ${String(result.status)}` : result.error.message;
     const output = tailOf(`${result.stdout}\n${result.stderr}`);
     const offline = dependencyFailureOf(`${output}\n${exit}`) === 'offline';
     const lock = ports.tracked.includes(`${chart}/Chart.lock`) ? `${chart}/Chart.lock` : `${chart}/Chart.yaml (no Chart.lock is tracked)`;
-    findings.push({
+    part.findings.push({
       code: DIST_DEPS_FAILED, level: offline && !ci ? 'warning' : 'error', path: chart,
       message: offline
         ? `helm dependency build of ${chart} could not reach a chart repository (${exit}), so the chart was not linted or rendered${ci ? ' (in CI an unrun distribution check is an error: give the job network access to the repositories of Chart.lock)' : '; CI runs it'}${output === '' ? '' : `\n${output}`}`
         : `helm dependency build of ${chart} failed (${exit}): the dependencies of ${lock} cannot be built. Run \`helm dependency update ${chart}\` and commit its Chart.lock when it is out of sync with Chart.yaml, or pin a version the repository serves${output === '' ? '' : `\n${output}`}`,
     });
-    lines.push(`  distribution ${label}: ${offline ? 'not run, offline' : `red (${exit})`}`);
+    part.lines.push(`  distribution ${label}: ${offline ? 'not run, offline' : `red (${exit})`}`);
     return null;
   };
 
   /** kubeconform and the drift over one render. */
-  const judgeRender = async (chart: string, label: string, manifestText: string): Promise<void> => {
-    const schema = have('kubeconform', `the schema check of ${label}`, chart)
-      ? { kept: await keyOf(`kubeconform ${label}`, 'kubeconform', () => ({ files: { 'rendered.yaml': hashText(manifestText) } }), {}) }
-      : null;
-    if (schema !== null && held(schema.kept?.key)?.['green'] === true) lines.push(`  distribution kubeconform ${label}: green (reused)`);
-    else if (schema !== null) {
+  const judgeRender = async (part: Part, chart: string, label: string, manifestText: string): Promise<void> => {
+    if (have(part, 'kubeconform', `the schema check of ${label}`, chart)) {
       const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-dist-'));
       const manifest = path.join(folder, 'rendered.yaml');
       try {
         fs.writeFileSync(manifest, manifestText);
-        const judged = await exec(`kubeconform ${label}`, repoRoot, ['kubeconform', '-strict', '-ignore-missing-schemas', '-schema-location', KUBERNETES_SCHEMAS, '-summary', manifest], chart);
-        if (judged.green && schema.kept !== null) store?.write(DIST_STORE, schema.kept.key, { green: true });
+        await exec(part, `kubeconform ${label}`, repoRoot, ['kubeconform', '-strict', '-ignore-missing-schemas', '-schema-location', KUBERNETES_SCHEMAS, '-summary', manifest], chart);
       } finally { fs.rmSync(folder, { recursive: true, force: true }); }
     }
-    if (stacks === '') lines.push(`  distribution drift ${label}: not judged, ${APPLICATION_STACKS} is missing`);
+    if (stacks === '') part.lines.push(`  distribution drift ${label}: not judged, ${APPLICATION_STACKS} is missing`);
     else {
       const drift = driftOf({ chart, label, rendered: manifestText, stacks, keys });
-      findings.push(...drift);
-      lines.push(`  distribution drift ${label}: ${drift.length === 0 ? 'green' : `red (${drift.length})`}`);
+      part.findings.push(...drift);
+      part.lines.push(`  distribution drift ${label}: ${drift.length === 0 ? 'green' : `red (${drift.length})`}`);
     }
   };
 
-  for (const chart of found.charts) {
-    if (!have('helm', `helm lint and helm template of ${chart}`, chart)) continue;
-    const renders = chartRenders(chart, ports.tracked, stacks);
-    const labelOf = (name: string): string => `${chart}${name === '' ? '' : ` (${name})`}`;
-    const kept = await keyOf(chart, 'helm', () => chartInputs(repoRoot, chart, ports.tracked, renders.flatMap((render) => render.values)), { '#renders': JSON.stringify(renders) });
-    const record = held(kept?.key)?.['renders'];
-    if (Array.isArray(record) && record.length === renders.length && record.every((entry) => typeof entry === 'string')) {
-      for (const [at, { name }] of renders.entries()) {
-        lines.push(`  distribution helm lint ${labelOf(name)}: green (reused)`, `  distribution helm template ${labelOf(name)}: green (reused)`);
-        await judgeRender(chart, labelOf(name), record[at] as string);
-      }
-      continue;
+  const charts = async (part: Part): Promise<void> => {
+    for (const chart of found.charts) {
+      if (!have(part, 'helm', `helm lint and helm template of ${chart}`, chart)) continue;
+      const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-chart-'));
+      try {
+        const judged = await judgedChart(part, chart, scratch);
+        if (judged === null) continue;
+        for (const { name, values } of chartRenders(chart, ports.tracked, stacks)) {
+          const flags = values.flatMap((file) => ['-f', judged === chart ? file : path.join(repoRoot, file)]);
+          const label = `${chart}${name === '' ? '' : ` (${name})`}`;
+          await exec(part, `helm lint ${label}`, repoRoot, ['helm', 'lint', judged, ...flags], chart);
+          const rendered = await exec(part, `helm template ${label}`, repoRoot, ['helm', 'template', 'release', judged, ...flags], chart);
+          if (rendered.green) await judgeRender(part, chart, label, rendered.stdout);
+        }
+      } finally { fs.rmSync(scratch, { recursive: true, force: true }); }
     }
-    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-chart-'));
-    try {
-      const judged = await judgedChart(chart, scratch);
-      if (judged === null) continue;
-      const manifests: string[] = [];
-      for (const { name, values } of renders) {
-        const flags = values.flatMap((file) => ['-f', judged === chart ? file : path.join(repoRoot, file)]);
-        const label = labelOf(name);
-        const linted = await exec(`helm lint ${label}`, repoRoot, ['helm', 'lint', judged, ...flags], chart);
-        const rendered = await exec(`helm template ${label}`, repoRoot, ['helm', 'template', 'release', judged, ...flags], chart);
-        if (!rendered.green) continue;
-        if (linted.green) manifests.push(rendered.stdout);
-        await judgeRender(chart, label, rendered.stdout);
-      }
-      if (kept !== null && manifests.length === renders.length && kept.same()) store?.write(DIST_STORE, kept.key, { renders: manifests });
-    } finally { fs.rmSync(scratch, { recursive: true, force: true }); }
-  }
+  };
 
-  for (const module of found.modules) {
-    if (!have('terraform', `terraform fmt and validate of ${module}`, module)) continue;
-    const cwd = path.join(repoRoot, module);
-    const lock = `${module}/.terraform.lock.hcl`;
-    const kept = await keyOf(module, 'terraform', () => terraformInputs(repoRoot), { '#config': terraformConfigDigest(env) });
-    if (held(kept?.key)?.['green'] === true) {
-      lines.push(...['fmt', 'init', 'validate'].map((verb) => `  distribution terraform ${verb} ${module}: green (reused)`));
-      continue;
+  const modules = async (part: Part): Promise<void> => {
+    for (const module of found.modules) {
+      if (!have(part, 'terraform', `terraform fmt and validate of ${module}`, module)) continue;
+      const cwd = path.join(repoRoot, module);
+      await exec(part, `terraform fmt ${module}`, cwd, ['terraform', 'fmt', '-check', '-diff', '-no-color'], module);
+      const init = await exec(part, `terraform init ${module}`, cwd, ['terraform', 'init', '-backend=false', '-input=false', '-no-color'], module, 'install');
+      if (init.green) await exec(part, `terraform validate ${module}`, cwd, ['terraform', 'validate', '-no-color'], module);
     }
-    const format = await exec(`terraform fmt ${module}`, cwd, ['terraform', 'fmt', '-check', '-diff', '-no-color'], module);
-    const init = await exec(`terraform init ${module}`, cwd, ['terraform', 'init', '-backend=false', '-input=false', '-no-color'], module, 'install');
-    const validated = init.green ? await exec(`terraform validate ${module}`, cwd, ['terraform', 'validate', '-no-color'], module) : { green: false };
-    if (kept === null || !format.green || !init.green || !validated.green) continue;
-    // Providers are pinned by the tracked lock alone: an init that wrote or changed it resolved something nothing had pinned.
-    if (!kept.same() || (fs.existsSync(path.join(repoRoot, lock)) && !ports.tracked.includes(lock))) lines.push(`  distribution ${module}: not kept, terraform init resolved providers that no tracked .terraform.lock.hcl pins`);
-    else store?.write(DIST_STORE, kept.key, { green: true });
-  }
+  };
 
-  if (found.scripts.length > 0 && have('shellcheck', `shellcheck of ${found.scripts.join(', ')}`, found.scripts[0] as string)) {
-    const kept = await keyOf('deploy/k3s', 'shellcheck', () => shellInputs(repoRoot, found.scripts, ports.tracked, env), { '#scripts': found.scripts.join('\0'), '#options': env['SHELLCHECK_OPTS'] ?? '' });
-    if (held(kept?.key)?.['green'] === true) lines.push('  distribution shellcheck deploy/k3s: green (reused)');
-    else {
-      const checked = await exec('shellcheck deploy/k3s', repoRoot, ['shellcheck', '-x', ...found.scripts], found.scripts[0] as string);
-      if (kept !== null && checked.green && kept.same()) store?.write(DIST_STORE, kept.key, { green: true });
-    }
-  }
+  const scripts = async (part: Part): Promise<void> => {
+    if (found.scripts.length > 0 && have(part, 'shellcheck', `shellcheck of ${found.scripts.join(', ')}`, found.scripts[0] as string)) await exec(part, 'shellcheck deploy/k3s', repoRoot, ['shellcheck', '-x', ...found.scripts], found.scripts[0] as string);
+  };
+
+  const reported = new Set<DistTool>();
+  const parts = await allChildren([charts, modules, scripts].map((judge) => async () => {
+    const part: Part = { findings: [], lines: [], missing: [] };
+    await judge(part);
+    return part;
+  }));
   children.end();
+  for (const part of parts) {
+    // A missing tool is reported once, where it is first needed.
+    for (const { tool, finding } of part.missing) if (!reported.has(tool)) { reported.add(tool); findings.push(finding); }
+    findings.push(...part.findings);
+    lines.push(...part.lines);
+  }
   return { findings, lines };
 }

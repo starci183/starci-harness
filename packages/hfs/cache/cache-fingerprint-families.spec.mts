@@ -88,7 +88,7 @@ test('changing or deleting a project ESLint rule or manifest invalidates cached 
 test('a cache folder belongs to the family that writes it', () => {
   assert.equal(familyOfFolder('check/hfs'), 'hfs');
   assert.equal(familyOfFolder('check/secrets'), 'secrets');
-  assert.equal(familyOfFolder('check/build'), 'build');
+  assert.equal(familyOfFolder('check/build'), null, 'a folder of a family that is gone');
   assert.equal(familyOfFolder('check/other'), null);
   assert.equal(familyOfFolder('lint/be'), 'lint');
   assert.equal(familyOfFolder('test-coverage'), 'test');

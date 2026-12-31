@@ -11,11 +11,9 @@ export const READS_SHAPE = {
 /** Where the committed cache lives, app-relative and posix. */
 export const CACHE_DIR = '.starcistacks/cache';
 
-/** Record identifiers, including CI families that may still have stored results. */
-export const FAMILIES = ['hfs', 'format', 'secrets', 'wiring', 'types', 'lint', 'test', 'sonar', 'build', 'audit'] as const;
+/** The families of `starci app check`, its explicit external audit among them. The builds of an app and its boot proof are CI's. */
+export const FAMILIES = ['hfs', 'format', 'secrets', 'types', 'lint', 'test', 'sonar', 'audit'] as const;
 export type FamilyId = (typeof FAMILIES)[number];
-/** The only families selectable by app check, including its explicit external audit. */
-export const APP_CHECK_FAMILIES: readonly FamilyId[] = FAMILIES.filter((family) => family !== 'build' && family !== 'wiring');
 
 /** Whether a family judged everything (`full`) or only what differs from the trusted cache (`diff`). */
 export type RunMode = 'full' | 'diff';

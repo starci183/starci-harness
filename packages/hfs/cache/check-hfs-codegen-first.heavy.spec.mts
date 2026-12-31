@@ -1,6 +1,6 @@
 // The app's wire types are generated before the hfs rules judge them (FE_WIRE_GENERATED, `fe-wire-generated`): the generated output is gitignored, so the first check in a fresh worktree
-// would be red for a tree whose code is right. The `prepare` step (cache/prepare.mts) runs the declared `codegen` when its stamp is
-// stale or an output is absent, skips it otherwise, and leaves a failed generation to the `types` step.
+// would be red for a tree whose code is right. The `prepare` step (cache/prepare.mts) runs the declared `codegen` on every
+// run that reads what it writes, and a failed one is its own finding.
 import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -37,14 +37,14 @@ async function step(root: string, home: string, options: { fail?: boolean } = {}
     fs.writeFileSync(path.join(root, GENERATED), 'export const generated = 1;\n');
     return { status: 0, stdout: '', stderr: '' };
   };
-  const input: AppRunInput = { repoRoot: root, tracked, session, selected: new Set(['hfs']), presets: bundledPresets(), harness: { version: '0.0.0' }, execute: analyses, prepared: await prepareInputs({ session, repoRoot: root, tracked, env: { STARCI_CACHE_HOME: home }, run: command }) };
+  const input: AppRunInput = { repoRoot: root, tracked, session, selected: new Set(['hfs']), presets: bundledPresets(), harness: { version: '0.0.0' }, execute: analyses, prepared: await prepareInputs({ repoRoot: root, tracked, env: { STARCI_CACHE_HOME: home }, run: command }) };
   await runStructureStep(input, await runAnalysesStep(input), parts);
   return { calls, before, parts };
 }
 
 // Each test has an app of its own.
 describe('the codegen before the structure pass', { concurrency: 3 }, () => {
-  test('the structure step runs the app codegen first when the generated output is absent, and not again while stamp and outputs hold', async (t) => {
+  test('the structure step runs the app codegen first', async (t) => {
     const root = appRepo(t, WITH_CODEGEN);
     const home = path.join(root, '.home');
     fs.rmSync(path.join(root, GENERATED));
@@ -53,20 +53,14 @@ describe('the codegen before the structure pass', { concurrency: 3 }, () => {
     assert.deepEqual(first.before, [true], 'it ran before the structure pass produced anything');
     assert.ok(fs.existsSync(path.join(root, GENERATED)), 'the rules then judge the real disk, which holds the output');
     assert.ok(first.parts.pass !== undefined);
-    const second = await step(root, home);
-    assert.deepEqual(second.calls, [], 'a fresh stamp and present outputs skip it');
-    fs.rmSync(path.join(root, GENERATED));
-    assert.deepEqual((await step(root, home)).calls, ['codegen'], 'an absent output runs it again');
+    assert.deepEqual((await step(root, home)).calls, ['codegen'], 'and on every run after it');
   });
 
-  test('a stale stamp (a changed schema input) runs the codegen again; a failed one does not stop the pass', async (t) => {
+  test('a failed codegen does not stop the pass', async (t) => {
     const root = appRepo(t, WITH_CODEGEN);
-    const home = path.join(root, '.home');
-    await step(root, home);
-    fs.writeFileSync(path.join(root, 'package.json'), `${JSON.stringify({ name: 'demo', scripts: { codegen: 'node codegen.mjs --changed' } })}\n`);
-    const stale = await step(root, home, { fail: true });
-    assert.deepEqual(stale.calls, ['codegen'], 'a changed input re-runs the generation');
-    assert.ok(stale.parts.pass !== undefined, 'a failed generation is the types step to report; the structure pass still ran');
+    const failed = await step(root, path.join(root, '.home'), { fail: true });
+    assert.deepEqual(failed.calls, ['codegen']);
+    assert.ok(failed.parts.pass !== undefined, 'a failed generation is the prepare step to report; the structure pass still ran');
   });
 
   test('an app that declares no codegen runs none', async (t) => {

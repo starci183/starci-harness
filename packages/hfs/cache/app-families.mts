@@ -80,7 +80,7 @@ export async function runTypesForApp(session: CheckSession, { repoRoot, tracked,
     .filter((file) => readsOf(program).some((folder) => file === folder || file.startsWith(`${folder}/`)));
   const generated = prepared?.generated;
   const failedBuilds = prepared?.builds?.failed ?? [];
-  const ready = new Set([...(prepared?.builds?.built ?? []), ...(prepared?.builds?.skipped ?? [])]);
+  const ready = new Set(prepared?.builds?.built ?? []);
   const preparedDirs = new Set(built.filter((pkg) => ready.has(pkg.name)).map((pkg) => pkg.dir));
   const blocked = new Set(generated?.state === 'failed' ? programs.map((program) => program.name) : programsDependingOn(programs, built, new Set(failedBuilds.map((failed) => failed.pkg.name)), repoRoot));
   const result = await runTypesFamily({

@@ -5,9 +5,6 @@
 // The proof worker has its own budget, counted from its spawn: STARCI_BOOT_PROOF_TIMEOUT_MS, which the starci CLI sets from .config/heavy.yaml
 // (bootProofTimeoutSeconds). A worker that runs out of it reached no verdict: it is retried once, and a second timeout is reported as
 // BOOT_PROOF_TIMEOUT (a warning: the host was too loaded to judge), never as the proof failing (BE_APP_BOOT_PROOF_MISSING).
-// The worker reports what the boot loaded (its CommonJS module cache: the root folder of each installed package, every other file, absolute), which the check
-// cache keys the proof on (cache/wiring-family.mts); a worker that reports no list leaves the run's `loaded` null. The list holds, too, every source the compiler's
-// program took in (a type-only import shapes the emitted metadata without being loaded) and every config file of the project it read.
 // `be-di-ring`: before it compiles, the worker scans the same registered root for provider rings (di-ring.mts). A ring is reported as BE_DI_RING,
 // one finding per elementary ring naming each provider, its module and its file, and the compile is not started: Nest would wait on a
 // ring of three or more forever.
@@ -70,8 +67,6 @@ export interface WiringRepo { profile?: string | undefined; kind?: string | unde
 /** The shape of an appWiring run. */
 export interface WiringResult {
   ok: boolean; status: string; findings: WiringFinding[]; apps: string[];
-  /** What every proof worker of the run loaded (absolute paths, sorted), or null when a worker reported no list (it did not run or did not answer). */
-  loaded: string[] | null;
 }
 
 /** One boot-proof finding: a refusal (error) or a timeout (warning). */
@@ -108,8 +103,8 @@ const ringFinding = (moduleFile: string, app: string, prefix: string, ring: Prov
 const timedOut = (file: string, budget: number): WiringFinding => ({ code: BOOT_PROOF_TIMEOUT, level: 'warning', path: file, reason: 'proof worker timed out',
   message: `${file}: the boot proof reached no verdict: its worker ran out of its ${Math.round(budget / 1000)} s budget twice (the host is loaded); this is no failure of the proof, rerun starci app ci boot when the host is quieter` });
 
-/** What a worker may answer with: its list of what the boot loaded passes 1 MiB on a large app, and a child cut off there is told as one that ran out of time. */
-const PROOF_ANSWER_BYTES = 64 * 1024 * 1024;
+/** The most a worker may print: its one answer, and what the app's own source printed before it. */
+export const WORKER_OUTPUT_BYTES = 1024 * 1024;
 
 /** The worker's budget in ms, from its spawn: the CLI's STARCI_BOOT_PROOF_TIMEOUT_MS, else four compile deadlines (at least a minute). */
 export function workerBudget(timeout: number, env: NodeJS.ProcessEnv = process.env): number {
@@ -234,14 +229,12 @@ async function withinDeadline<T>(work: Promise<T>, timeout: number): Promise<T> 
  * seconds; the boot-entry check (`be-boot-entry-failed`) judges wiring, not types, and runs this way.
  */
 // reason: returns the app's own CommonJS require, whose modules are untyped.
-export function sourceLoader(repoRoot: string, entry: string, fixture: string | null, transpileOnly = false, read?: (files: readonly string[]) => void): NodeJS.Require {
+export function sourceLoader(repoRoot: string, entry: string, fixture: string | null, transpileOnly = false): NodeJS.Require {
   const require = createRequire(path.join(repoRoot, 'package.json'));
   const ts = require('typescript') as typeof import('typescript'); // reason: the app's installed compiler, not this package's
-  const configs = new Set<string>();
   const config = ts.getParsedCommandLineOfConfigFile(path.join(repoRoot, 'tsconfig.json'), {},
     // Only the options of the answer are used, so the project's file list is not walked: a walk would read every folder of the back end.
-    { ...ts.sys, readDirectory: () => [entry], readFile: (file: string) => { configs.add(path.resolve(file)); return ts.sys.readFile(file); }, onUnRecoverableConfigFileDiagnostic: () => { throw new ProofRefusal('invalid TypeScript project'); } });
-  read?.([...configs]);
+    { ...ts.sys, readDirectory: () => [entry], onUnRecoverableConfigFileDiagnostic: () => { throw new ProofRefusal('invalid TypeScript project'); } });
   if (!config || config.errors.length) throw new ProofRefusal('invalid TypeScript project');
   const options = { ...config.options, module: ts.ModuleKind.CommonJS, moduleResolution: ts.ModuleResolutionKind.Node10,
     experimentalDecorators: true, emitDecoratorMetadata: true, noEmit: false, noEmitOnError: false,
@@ -250,7 +243,6 @@ export function sourceLoader(repoRoot: string, entry: string, fixture: string | 
   const outputs = new Map<string, string>();
   if (!transpileOnly) {
     const program = ts.createProgram({ rootNames: [entry, ...(fixture ? [fixture] : [])], options });
-    read?.(program.getSourceFiles().filter((source) => !program.isSourceFileDefaultLibrary(source)).map((source) => path.resolve(source.fileName)));
     if (program.getSyntacticDiagnostics().length) throw new ProofRefusal('invalid TypeScript source');
     program.emit(undefined, (file, text, _bom, _error, sources) => {
       if (file.endsWith('.js')) for (const source of sources ?? []) outputs.set(path.resolve(source.fileName), text);
@@ -299,11 +291,11 @@ export function blockNetwork(): void {
 }
 
 /** The worker's proof: the provider rings of the root (the compile is not started when there is one), or none once the root compiled. */
-async function wiringWorker({ repoRoot, app, fixture, timeout }: WorkerInput, read: (files: readonly string[]) => void): Promise<ProviderRing[]> {
+async function wiringWorker({ repoRoot, app, fixture, timeout }: WorkerInput): Promise<ProviderRing[]> {
   blockNetwork();
   const entry = path.join(repoRoot, modulePath(app));
   const fixtureFile = fixture ? path.join(repoRoot, fixture) : null;
-  const require = sourceLoader(repoRoot, entry, fixtureFile, false, read);
+  const require = sourceLoader(repoRoot, entry, fixtureFile);
   const { AppModule } = require(entry);
   const proof = fixtureFile ? await require(fixtureFile).buildWiringProof(AppModule) : {};
   if (!proof || typeof proof !== 'object') throw new ProofRefusal('invalid wiring fixture');
@@ -314,12 +306,6 @@ async function wiringWorker({ repoRoot, app, fixture, timeout }: WorkerInput, re
   await compileAppModule({ root, overrides: proof.overrides, request: proof.request,
     Test: require('@nestjs/testing').Test, Nest: require('@nestjs/core'), timeout });
   return [];
-}
-
-/** The back-end apps a proof of this repository proves. */
-export function wiringAppsOf(repo: WiringRepo, files: readonly string[] | undefined): string[] {
-  if (repo.kind === 'runtime' || repo.profile === 'fe' || repo.kind === 'fe') return [];
-  return wiringApps(repo, files, repo.sides ? 'be/' : '');
 }
 
 function wiringApps(repo: WiringRepo, files: readonly string[] | undefined, prefix: string): string[] {
@@ -333,66 +319,47 @@ function wiringApps(repo: WiringRepo, files: readonly string[] | undefined, pref
 
 interface FindingInput { repoRoot: string; beRoot: string; prefix: string; app: string; files: string[] | undefined; fixtures: Record<string, string>; timeout: number }
 
-interface WorkerCommand { args: string[]; options: { cwd: string; encoding: 'utf8'; env: NodeJS.ProcessEnv; windowsHide: boolean; timeout: number; maxBuffer: number } }
+interface WorkerCommand { args: string[]; options: { cwd: string; encoding: 'utf8'; env: NodeJS.ProcessEnv; windowsHide: boolean; timeout: number } }
 
-/** What the worker's module cache held: the root folder of each installed package (through its last `node_modules/<name>` or `node_modules/@scope/name`) and every other file, absolute, sorted. */
-export function loadedModules(paths: Iterable<string>): string[] {
-  const out = new Set<string>();
-  for (const file of paths) {
-    if (!path.isAbsolute(file)) continue;
-    const parts = file.split(/[\\/]/u);
-    const at = parts.lastIndexOf('node_modules');
-    out.add(at < 0 ? file : parts.slice(0, at + ((parts[at + 1] ?? '').startsWith('@') ? 3 : 2)).join(path.sep));
-  }
-  return [...out].sort();
-}
-
-/** One app's proof: its findings (none when it booted) and what its worker loaded (null when the worker reported nothing). */
-interface AppProof { findings: WiringFinding[]; loaded: string[] | null }
-
-function* appWiringFinding({ repoRoot, beRoot, prefix, app, files, fixtures, timeout }: FindingInput): Generator<WorkerCommand, AppProof, WorkerResult> {
+function* appWiringFinding({ repoRoot, beRoot, prefix, app, files, fixtures, timeout }: FindingInput): Generator<WorkerCommand, WiringFinding[], WorkerResult> {
   const file = `${prefix}${modulePath(app)}`;
   if (!/^[a-z][a-z0-9-]*$/.test(app) || !fs.existsSync(path.join(repoRoot, file)) || (files && !files.includes(file))) {
-    return { findings: [refusal(file, 'app module is missing')], loaded: [] };
+    return [refusal(file, 'app module is missing')];
   }
   const fixture = fixtures[app] ?? wiringFixturePath(app);
   const fixtureExists = fs.existsSync(path.join(beRoot, fixture)) && (!files || files.includes(`${prefix}${fixture}`));
   const args = [WORKER, '--worker', JSON.stringify({ repoRoot: beRoot, app, fixture: fixtureExists ? fixture : null, timeout })];
   const budget = workerBudget(timeout);
-  const options = { cwd: beRoot, encoding: 'utf8' as const, env: {}, windowsHide: true, timeout: budget, maxBuffer: PROOF_ANSWER_BYTES };
+  const options = { cwd: beRoot, encoding: 'utf8' as const, env: {}, windowsHide: true, timeout: budget };
   let result = yield { args, options };
   if (isTimeout(result)) result = yield { args, options };
-  if (isTimeout(result)) return { findings: [timedOut(file, budget)], loaded: null };
-  let proof: { ok?: boolean; reason?: string; detail?: unknown; rings?: unknown; loaded?: unknown } | undefined;
+  if (isTimeout(result)) return [timedOut(file, budget)];
+  let proof: { ok?: boolean; reason?: string; detail?: unknown; rings?: unknown } | undefined;
   try { proof = JSON.parse(result?.stdout ?? ''); } catch { /* Output from app source cannot serve as a proof. */ }
-  const loaded = Array.isArray(proof?.loaded) && proof.loaded.every((entry) => typeof entry === 'string') ? proof.loaded as string[] : null;
   const rings = result?.status === 0 && proof?.reason === RING_REASON ? safeRings(proof.rings) : null;
-  if (rings) return { findings: rings.map((ring) => ringFinding(file, app, prefix, ring)), loaded };
+  if (rings) return rings.map((ring) => ringFinding(file, app, prefix, ring));
   if (result?.status !== 0 || proof?.ok !== true) {
     const reason = SAFE_REASONS.has(proof?.reason as string) ? (proof?.reason as string) : WORKER_FAILURE;
     const todo = isOwn(reason) ? `${OWN_REFUSALS[reason]} (app ${app}, fixture ${prefix}${wiringFixturePath(app)})` : '';
-    return { findings: [refusal(file, reason, detailText(safeDetail(proof?.detail), prefix), todo)], loaded };
+    return [refusal(file, reason, detailText(safeDetail(proof?.detail), prefix), todo)];
   }
-  return { findings: [], loaded };
+  return [];
 }
 
 /** Synchronous check seam for the dispatcher and content finder. Paths in findings are relative to repoRoot. */
-export interface AppWiringInput { repoRoot: string; repo?: WiringRepo; files?: string[]; fixtures?: Record<string, string>; timeout?: number; run?: WorkerRun; only?: readonly string[] | undefined }
+export interface AppWiringInput { repoRoot: string; repo?: WiringRepo; files?: string[]; fixtures?: Record<string, string>; timeout?: number; run?: WorkerRun }
 
-function* wiringProgram({ repoRoot, repo = readJson(repoRoot, 'hfs.json'), files, fixtures = {}, timeout = DEFAULT_TIMEOUT, only }: AppWiringInput): Generator<WorkerCommand, WiringResult, WorkerResult> {
-  if (!repo || repo.kind === 'runtime' || repo.profile === 'fe' || repo.kind === 'fe') return { ok: true, status: 'skipped', findings: [], apps: [], loaded: [] };
+function* wiringProgram({ repoRoot, repo = readJson(repoRoot, 'hfs.json'), files, fixtures = {}, timeout = DEFAULT_TIMEOUT }: AppWiringInput): Generator<WorkerCommand, WiringResult, WorkerResult> {
+  if (!repo || repo.kind === 'runtime' || repo.profile === 'fe' || repo.kind === 'fe') return { ok: true, status: 'skipped', findings: [], apps: [] };
   const appRoot = Boolean(repo.sides);
   const beRoot = appRoot ? path.join(repoRoot, 'be') : repoRoot;
   const prefix = appRoot ? 'be/' : '';
-  const apps = wiringApps(repo, files, prefix).filter((app) => only === undefined || only.includes(app));
+  const apps = wiringApps(repo, files, prefix);
   const findings: WiringFinding[] = [];
-  let loaded: Set<string> | null = new Set();
   for (const app of apps) {
-    const proof = yield* appWiringFinding({ repoRoot, beRoot, prefix, app, files, fixtures, timeout });
-    findings.push(...proof.findings);
-    loaded = loaded === null || proof.loaded === null ? null : new Set([...loaded, ...proof.loaded]);
+    findings.push(...yield* appWiringFinding({ repoRoot, beRoot, prefix, app, files, fixtures, timeout }));
   }
-  return { ok: findings.length === 0, status: 'checked', apps, findings, loaded: loaded === null ? null : [...loaded].sort() };
+  return { ok: findings.length === 0, status: 'checked', apps, findings };
 }
 
 /** The synchronous finder and its existing worker doubles drive the same proof program as CI. */
@@ -413,7 +380,7 @@ export async function appWiringAsync(input: Omit<AppWiringInput, 'run'> & { exec
   let step = program.next();
   while (!step.done) {
     const { args, options } = step.value;
-    const result = await children.of(() => runHeavyNode(input.execute, { kind: 'test', label: 'ci boot wiring proof', workers: 1, args, cwd: options.cwd, env: options.env, timeoutMs: options.timeout, maxBuffer: options.maxBuffer }));
+    const result = await children.of(() => runHeavyNode(input.execute, { kind: 'test', label: 'ci boot wiring proof', workers: 1, args, cwd: options.cwd, env: options.env, timeoutMs: options.timeout, maxBuffer: WORKER_OUTPUT_BYTES }));
     // A worker that was only measured proved nothing: the program goes on to the next app, and the refusal below drops what it answers for this one.
     step = program.next(result ?? { status: null, stdout: '' });
   }
@@ -423,16 +390,14 @@ export async function appWiringAsync(input: Omit<AppWiringInput, 'run'> & { exec
 
 if (isMain(import.meta.url)) {
   if (process.argv[2] === '--worker') {
-    const compiled: string[] = [];
-    const loaded = (): string[] => loadedModules([...Object.keys(createRequire(import.meta.url).cache), ...compiled]);
     let root = process.cwd();
     try {
       const input = JSON.parse(process.argv[3] as string) as WorkerInput;
       root = input.repoRoot;
-      const rings = await wiringWorker(input, (files) => { compiled.push(...files); });
-      process.stdout.write(JSON.stringify(rings.length > 0 ? { ok: false, reason: RING_REASON, rings, loaded: loaded() } : { ok: true, loaded: loaded() }));
+      const rings = await wiringWorker(input);
+      process.stdout.write(JSON.stringify(rings.length > 0 ? { ok: false, reason: RING_REASON, rings } : { ok: true }));
     }
-    catch (error) { process.stdout.write(JSON.stringify({ ok: false, reason: failureReason(error), detail: error instanceof ProofRefusal ? {} : failureDetail(error, root), loaded: loaded() })); }
+    catch (error) { process.stdout.write(JSON.stringify({ ok: false, reason: failureReason(error), detail: error instanceof ProofRefusal ? {} : failureDetail(error, root) })); }
   } else {
     process.stderr.write('Run starci app ci boot through the CLI.\n');
     process.exitCode = 2;

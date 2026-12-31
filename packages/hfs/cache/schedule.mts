@@ -34,19 +34,19 @@ const READERS = ['test', 'types', 'lint', 'analyses', 'hfs', 'ratchet'] as const
  *   - sonar-scan uploads the findings and the lint report of every step but the ratchet and runs only when they are green: after all of them.
  */
 export const CHECK_GRAPH: readonly StepSpec[] = [
-  { id: 'prepare', after: [], priority: 100, cache: 'tool cache codegen, built-packages (stamps)' },
+  { id: 'prepare', after: [], priority: 100, cache: 'none (the generated code and the built packages are made on every run)' },
   { id: 'test', after: ['prepare'], priority: 90, cache: '.starcistacks/cache/test-coverage' },
   { id: 'types', after: ['prepare'], priority: 60, cache: '.starcistacks/cache/check/types' },
   { id: 'lint', after: ['prepare'], priority: 80, cache: '.starcistacks/cache/lint' },
   { id: 'analyses', after: ['prepare'], priority: 70, cache: '.starcistacks/cache/check/hfs' },
   { id: 'hfs', after: ['prepare', 'analyses', 'lint'], priority: 70, cache: '.starcistacks/cache/check/hfs, check/secrets' },
   { id: 'format', after: [], priority: 40, cache: '.starcistacks/cache/check/format' },
-  { id: 'checks', after: ['prepare', ...READERS], priority: 33, cache: 'none (never cached unless the check declares reads: a project check reads what it reads; one that declares reads and refs, or has a file git does not track yet under its reads, is a machine-local record, tool cache local-records/check/build; a run in which Node itself used the network is never kept, and what another program asks of it is not seen)' },
+  { id: 'checks', after: ['prepare', ...READERS], priority: 33, cache: 'none (never cached)' },
   { id: 'audit', after: [], priority: 30, cache: 'none (never cached)' },
   { id: 'coverage', after: ['test'], priority: 25, cache: 'none (reads the merged lcov)' },
   { id: 'sonar', after: ['test'], priority: 20, cache: '.starcistacks/cache/sonar-baseline, codecov-baseline' },
   { id: 'ratchet', after: ['prepare', 'lint'], priority: 15, cache: 'none (reads the lint records)' },
-  { id: 'sonar-scan', after: ['prepare', 'test', 'types', 'lint', 'analyses', 'hfs', 'format', 'checks', 'audit', 'coverage', 'sonar'], priority: 10, cache: 'tool cache sonar-scan' },
+  { id: 'sonar-scan', after: ['prepare', 'test', 'types', 'lint', 'analyses', 'hfs', 'format', 'checks', 'audit', 'coverage', 'sonar'], priority: 10, cache: 'none (never cached)' },
 ];
 
 /** The steps that read what `prepare` makes: it runs wherever one of them does. */

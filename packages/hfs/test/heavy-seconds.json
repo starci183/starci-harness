@@ -6,7 +6,6 @@
   "cache/check-cache-lint-door.heavy.spec.mts": 11,
   "cache/check-cache-lint-eslint.heavy.spec.mts": 16,
   "cache/check-cache-lint-rules.heavy.spec.mts": 7,
-  "cache/check-cache-precise-keys.heavy.spec.mts": 5,
   "cache/check-cache-record-layout.heavy.spec.mts": 14,
   "cache/check-cache-recorded-reads.heavy.spec.mts": 13,
   "cache/check-cache-secret-records.heavy.spec.mts": 5,
