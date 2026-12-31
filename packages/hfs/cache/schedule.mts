@@ -1,7 +1,7 @@
 // schedule.mts - the plan of `starci app check` (contexts/work/lane.md): the steps of the run, what each waits for and its priority, declared once below.
 // `app check` is an orchestrator: it hands this plan to the CLI (steps.mts), which starts every step as soon as the steps it is `after` have ended, whatever they came to, so a
-// red family never stops another and one run reports every finding. Each step is a judge: it reads and decides, and every child it needs (a tsc program, an ESLint chunk, the jest
-// run, a project check) is a CLI command it asks for, all it needs at once. How many children run together, and what a waiting row of another check may take first,
+// red family never stops another and one run reports every finding. Each step is a judge: it reads and decides, and every child it needs (a tsc program, an ESLint child, the jest
+// run, a project check) is a CLI command it asks for, all it needs at once, but for the typed ESLint children of one side, each asked for when the one before has ended. How many children run together, and what a waiting row of another check may take first,
 // is the one pool's of the host to decide; the priority only orders the children of this run. The records each step writes stay its family's own folders (one writer each); the
 // fingerprint is taken once before the steps, the flush once after, and what the steps found is folded in the order of this list, whatever order they ended in.
 import { HEAVY_MEASURED, childrenInTurn, isDeferred, isMeasured, judgedRun, type HeavyNodeRun, type HeavyRunFacts } from '../runtime/scripts/api/node/run-node.mjs';

@@ -1,5 +1,5 @@
 // memory-plan.ts - the memory plan of `starci app check` (RAM-SIZING): before the families run, indexed source and cache records are measured,
-// and the check's own heap and the lint chunk are taken from that scope and the constants of .config/heavy.yaml `plan`. The plan reaches
+// and the check's own heap is taken from that scope and the constants of .config/heavy.yaml `plan`. The plan reaches
 // @starci/hfs through STARCI_MEMORY_PLAN. A heavy command's heap is its cap (`caps`, `testRun`) and a test run's workers come from the RAM free
 // at its admission (shared/heavy/rules.ts `testRunSizing`). The host governor accounts for process memory independently.
 import { readdirSync, statSync } from "node:fs"
@@ -29,9 +29,6 @@ export interface Scope {
 export interface MemoryPlan {
     readonly scope: Scope
     readonly parentMb: number
-    readonly lintChunk: number
-    readonly lintReferenceHeapMb: number
-    readonly lintSourceKiBPerFile: number
 }
 
 const MB = 1_048_576
@@ -78,18 +75,18 @@ export const appRootOf = (cwd: string): string => checkoutOfSync(cwd)?.top ?? cw
 
 /** The plan for `scope` under the constants of `rules.plan`. */
 export const planMemory = (scope: Scope, rules: Pick<HeavyRules, "plan" | "bytesPerLine">): MemoryPlan => {
-    const { parent, lintChunk } = rules.plan
+    const { parent } = rules.plan
     const kloc = (scope.source?.bytes ?? 0) / rules.bytesPerLine / 1000
     const structureMb = (scope.source?.files ?? 0) * parent.perFileMb + kloc * parent.perKlocMb
     const parentMb = ceil512(clamp(parent.baseMb + parent.perRecordMb * scope.recordMb + structureMb, parent.minMb, parent.maxMb))
-    return { scope, parentMb, lintChunk: lintChunk.files, lintReferenceHeapMb: lintChunk.referenceHeapMb, lintSourceKiBPerFile: lintChunk.sourceKiBPerFile }
+    return { scope, parentMb }
 }
 
 /** The plan in one line per part, as `app check --explain` names it, and the test run's fixed sizing (`testRunSizing`). */
 export const formatPlan = (plan: MemoryPlan, rules: HeavyRules, cores: number): string[] => {
     const run = testRunSizing(rules, cores)
     return [
-        `memory plan: ${String(plan.scope.source?.files ?? 0)} source files, ${String(plan.scope.source?.bytes ?? 0)} bytes, records ${plan.scope.recordMb.toFixed(1)} MB (coverage ${plan.scope.coverageMb.toFixed(1)} MB, largest file ${plan.scope.largestMb.toFixed(1)} MB); parent heap ${String(plan.parentMb)} MB; lint chunk ${String(plan.lintChunk)} files at ${String(plan.lintReferenceHeapMb)} MB, ${String(plan.lintSourceKiBPerFile)} KiB per file`,
+        `memory plan: ${String(plan.scope.source?.files ?? 0)} source files, ${String(plan.scope.source?.bytes ?? 0)} bytes, records ${plan.scope.recordMb.toFixed(1)} MB (coverage ${plan.scope.coverageMb.toFixed(1)} MB, largest file ${plan.scope.largestMb.toFixed(1)} MB); parent heap ${String(plan.parentMb)} MB`,
         `memory plan: a test run: parent ${String(run.parentMb)} MB, ${String(run.workers)} workers at ${String(run.workerMb)} MB`,
     ]
 }

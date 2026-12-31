@@ -14,7 +14,6 @@ import { loadSlotManifest, readRepoDeclaration, SIDES } from '../runtime/scripts
 import { PACKAGES, cachedLinters, canonScope, installedLintConfig, packagesConfig, runLinter, type LintText, type LinterRunner } from './run.mjs';
 import { hashText } from '../cache/hash.mjs';
 import { parseRecords } from '../cache/jsonl.mjs';
-import { lintChunkOf } from '../runtime/scripts/api/node/memory-plan.mjs';
 import type { CacheRecord } from '../cache/types.mjs';
 
 export const LINT_RATCHET_RAISED = 'LINT_RATCHET_RAISED';
@@ -210,8 +209,8 @@ export async function ratchetFindings({ repoRoot, touched, side, branch, run = r
       result.fromCache += 1;
       return false;
     });
-    // The memory plan's lint chunk when one is in force (memory-plan.mts), else the fixed bound.
-    const step = Math.max(1, Math.floor(lintChunkOf(RATCHET_TEXTS_PER_CHILD) / 2));
+    // Each file is two texts (the base and the current one).
+    const step = Math.floor(RATCHET_TEXTS_PER_CHILD / 2);
     for (let start = 0; start < unsettled.length; start += step) {
       const chunk = unsettled.slice(start, start + step);
       if (!(await judgeChunk({ chunk, cwd, scope, branch, repoRoot, run, result }))) break;
