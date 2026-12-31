@@ -61,6 +61,14 @@ test(`BE_FAILURE_CLASS_BY_TEXT@ accepts an explicit failureClass, a comment, a s
   assert.deepEqual(failureClassFindings({ repoRoot: root, files }), []);
 });
 
+test(`BE_FAILURE_CLASS_BY_TEXT@ leaves the test world, which raises a fault by its code, and still reads a capability named tests`, (t) => {
+  const { root, files } = tree(t, {
+    'src/tests/world/parcel-cut.ts': 'export const cut = { table: "parcels", sqlstate: "57P01" }\n',
+    'src/modules/domain/tests/tests.service.ts': 'export const again = (error: { code?: string }) => error.code === "57P01"\n',
+  });
+  assert.deepEqual(failureClassFindings({ repoRoot: root, files }).map(({ path: file }) => file), ['src/modules/domain/tests/tests.service.ts']);
+});
+
 test(`HFS_CONCEPT_CONVENTIONS_MISSING@ refuses an app without the conventions concept or its catalog row`, (t) => {
   const { root, files } = tree(t, { '.starcistacks/concepts/README.md': '| Concept | Read when you touch (folders) | One line |\n| --- | --- | --- |\n| [orders](orders.md) | `be/src/` | Orders. |\n', '.starcistacks/concepts/orders.md': '# Orders\n' });
   assert.deepEqual(conceptConventionsFindings({ repoRoot: root, files }).map(({ path: file }) => file), ['.starcistacks/concepts/conventions.md', '.starcistacks/concepts/README.md']);
