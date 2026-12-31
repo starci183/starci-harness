@@ -749,12 +749,6 @@ FE_COMPONENT_API:
   meaning_vi: "Component phải có props và slot có kiểu được đặt tên, mỗi khối kết nối có bản trình bày tương ứng, trạng thái đi qua slot view, không mở cửa className hay thuộc tính CSS, không có bản sao trạng thái nghỉ hay prop placeholder, tên lớp nằm ở tệp đi kèm."
   nextStep_vi: "Sửa chữ ký component theo luật drawing và tách phần trình bày; sửa theo thông báo của bộ kiểm tra (`fe-component-api`; contexts/code/fe.md; packages/eslint/grammar-core/README.md)."
 
-FE_COMPONENT_DEEP_HOOK_IMPORT:
-  title: "Component imports a hook too deeply"
-  title_vi: "Thành phần nhập hook quá sâu"
-  meaning_vi: "Thành phần giao diện nhập hook dữ liệu không qua cửa (barrel) của thư mục hooks."
-  nextStep_vi: "Đổi sang nhập qua barrel hooks của nơi sở hữu."
-
 FE_COMPONENT_WORLD_OWNERSHIP:
   title: "Component owns product-world state"
   title_vi: "Thành phần nắm trạng thái của thế giới sản phẩm"
