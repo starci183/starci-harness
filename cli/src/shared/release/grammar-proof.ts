@@ -12,7 +12,7 @@ import { join } from "node:path"
 const GRAMMAR_SRC = "packages/grammar/src/"
 const STORIES = `${GRAMMAR_SRC}stories/`
 /** The records every grammar shares: its contract; a family adds its page of contexts/grammar/. */
-const SHARED = /^packages\/grammar\/contract\//
+const SHARED = "packages/grammar/contract/"
 const FAMILIES = ["common", "core", "offset-pop"] as const
 const TIERS = new Set(["leaf", "branch", "composite", "frame", "ext"])
 /** A component's own files: its markup and its stylesheet. A helper module (`*.ts`) moves no look of its own. */
@@ -52,7 +52,7 @@ export const grammarProofNotices = (changed: readonly string[], read: (file: str
     }
     if (units.size === 0) return []
     const stories = changed.filter((file) => file.startsWith(STORIES) && file.endsWith(".tsx")).map((file) => read(file) ?? "")
-    const shared = changed.some((file) => SHARED.test(file))
+    const shared = changed.some((file) => file.startsWith(SHARED))
     const notices: string[] = []
     for (const unit of units.values()) {
         const story = unit.named ? stories.some((text) => new RegExp(`\\b${unit.name}\\b`).test(text)) : stories.length > 0

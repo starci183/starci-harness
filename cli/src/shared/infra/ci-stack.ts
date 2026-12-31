@@ -333,5 +333,5 @@ export const ciUpPlan = (policy: VpsPolicy, target: CiTarget, render: CiRender, 
 }
 
 /** The images of the selected components, pinned by cli/data/pins.yaml. */
-export const ciImages = (components: Readonly<Record<string, CiComponent>>, selected: readonly string[], infraDir: string): Record<string, string> =>
-    resolveImages(Object.fromEntries(selected.map((name) => [name, componentOf(components, name).image])), infraDir)
+export const ciImages = (components: Readonly<Record<string, CiComponent>>, selected: readonly string[]): Record<string, string> =>
+    resolveImages(Object.fromEntries(selected.map((name) => [name, componentOf(components, name).image])))

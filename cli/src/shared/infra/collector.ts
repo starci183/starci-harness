@@ -84,8 +84,8 @@ const fill = (template: string, tokens: Readonly<Record<string, string>>, name: 
  * Fills the templates for a server: its id, the centre's door (`monitor.door`, else the service's), the edge it scrapes (`monitor.edge`,
  * else the edge stack's proxy) and the edge network.
  */
-export const renderCollector = (policy: VpsPolicy, server: ManagedServer, service: CollectorService, infraDir: string): CollectorRender => {
-    const images = resolveImages(Object.fromEntries(COLLECTOR_SERVICES.map((name) => [name, service.services[name].image])), infraDir)
+export const renderCollector = (policy: VpsPolicy, server: ManagedServer, service: CollectorService): CollectorRender => {
+    const images = resolveImages(Object.fromEntries(COLLECTOR_SERVICES.map((name) => [name, service.services[name].image])))
     const tokens: Record<string, string> = {
         project: service.project,
         network: service.network,

@@ -11,7 +11,7 @@ import { resolveImages } from "../../shared/infra/policy.js"
 
 const catalog = defaultCatalog()
 const infraDir = locateInfra()
-const pinned = resolveImages(Object.fromEntries(Object.values(catalog.entries).flatMap((entryValue) => pinsOf(entryValue)).map((ref) => [ref.pin, ref])), infraDir)
+const pinned = resolveImages(Object.fromEntries(Object.values(catalog.entries).flatMap((entryValue) => pinsOf(entryValue)).map((ref) => [ref.pin, ref])))
 
 void test("the catalog: 12 categories, each with tools; every entry's platforms, limits and pins resolve to digests", () => {
     assert.equal(CATEGORIES.length, 12)

@@ -18,7 +18,7 @@ const server = parseServer(policy, { ...(parse(readFileSync(exampleFile, "utf8")
 const components = loadCiComponents(policy, infraDir)
 const selected = selectComponents(components)
 const render = (target: { readonly kind: "server"; readonly server: typeof server } | { readonly kind: "local" }): ReturnType<typeof renderCi> =>
-    renderCi(policy, ciDir(policy, infraDir), components, selected, ciImages(components, selected, infraDir), target)
+    renderCi(policy, ciDir(policy, infraDir), components, selected, ciImages(components, selected), target)
 
 void test("the CI stack names its own stack, network and folder", () => {
     assert.deepEqual([policy.ci.stack, policy.ci.network, policy.ci.components], ["starci-ci", "starci-ci", "vps/ci/components.yaml"])

@@ -34,7 +34,7 @@ export const renderUp = (scope: Scope, acknowledgeReindex: boolean): RenderedUp 
     const selected = selectServiceComponents(service, choice?.components ?? {})
     const model = chooseModel(service, choice?.model, acknowledgeReindex)
     const budget = serviceBudget(service, selected, model)
-    const images = serviceImages(service, selected, scope.infraDir)
+    const images = serviceImages(service, selected)
     const render = renderService(service, selected, images, model)
     const base = target.kind === "local" ? join(stateBase(), "services", service.name, "stack").replaceAll("\\", "/") : `/opt/starci/services/${service.name}`
     return { selected, model, budget, images, render, base, plan: serviceUpPlan(service, target, render, budget, model, base) }

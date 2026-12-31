@@ -36,7 +36,7 @@ export const scopeOf = (id: string): VpsScope => {
 }
 
 /** The policy's pins of a scope. */
-export const pinsOf = (scope: VpsScope): VpsPins => resolvePins(scope.policy, scope.infraDir)
+export const pinsOf = (scope: VpsScope): VpsPins => resolvePins(scope.policy)
 
 /** Refuses an action operand the verb does not take. */
 export const requireAction = <A extends string>(action: string, actions: readonly A[], verb: string): A => {

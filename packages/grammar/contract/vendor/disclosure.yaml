@@ -17,3 +17,4 @@ data:
         - kind: style
           target: "Disclosure.Indicator:margin"
           reason: "disclosure chevron aligns at the end of the trigger row"
+        - { kind: style, target: "Disclosure.Body:padding", reason: "what a row opens stands on the edges of the row, in the column of the fields above and under it" }
