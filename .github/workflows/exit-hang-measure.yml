@@ -1,0 +1,42 @@
+# Throw-away measurement of nodejs/node#64274 on GitHub's runners; lives on this lane branch only.
+name: exit-hang measure
+on:
+  push:
+    branches: [lane/node-exit-hang]
+    paths: [.github/workflows/exit-hang-measure.yml]
+permissions:
+  contents: read
+jobs:
+  rate:
+    name: ${{ matrix.case }} ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [version, project, mid, spec]
+        name: [without, with]
+        include:
+          - { name: without, flags: none }
+          - { name: with, flags: "--no-concurrent-sparkplug,--no-maglev-build-code-on-background,--no-maglev-deopt-data-on-background" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ts"
+          (cd "$RUNNER_TEMP/ts" && npm install --no-audit --no-fund typescript@5.9 @types/node@24)
+          sudo ln -s "$RUNNER_TEMP/ts/node_modules/typescript" /ts
+          sudo ln -s "$RUNNER_TEMP/ts/node_modules/@types" /types
+          sudo ln -s "$GITHUB_WORKSPACE/.github/exit-hang" /x
+          gcc -O2 -o /tmp/stacks /x/stacks.c
+          sudo sysctl -w kernel.yama.ptrace_scope=0
+          node -v; nproc
+      - name: Mechanism, forced trigger
+        if: matrix.case == 'version'
+        run: MINUTES=10 taskset -c 0,1 node /x/run.mjs forced ${{ matrix.flags }} 5 1
+      - name: Rate on two CPUs
+        run: MINUTES=40 taskset -c 0,1 node /x/run.mjs ${{ matrix.case }} ${{ matrix.flags }} 40000 3
