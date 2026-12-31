@@ -3,6 +3,7 @@
 Earlier release notes are in Git at `85624cbbe`.
 
 ## 0.64.143 - Look, Core: Core is HeroUI. `core/theme.css` sets only the brand accent pair, the font and the Terminal tokens: every grey, status hue, shadow and field token is HeroUI's own, light and dark.
+- Fixed, both families: a long placeholder or value of a `ComboBox` ran under its chevron; it is cut before it.
 - Look, both families: the focus ring round a `Disclosure` row's head has 8 inside it on both sides; the words stay on their column and the ring is drawn on the head's edge.
 - Look, both families: in a wide list where only some rows have a "...", the last visible command of every row ends at the same edge as the head's; the "..." stands before the command, and a row without one keeps no empty place.
 - Fixed, both families: the edge fade of a scrolling body (drawer, dialog, popover, table, sidebar) faded the first line at the top and not the last under a blanket `animation-duration: 0s !important` (a reduced-motion reset, a picture run). The fade is now timed by the scroll alone.

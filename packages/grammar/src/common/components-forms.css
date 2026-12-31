@@ -1111,6 +1111,9 @@
      * matter. It is a MINIMUM (`min-*-size`), which the vendor never sets, so no paint changes and no
      * `!important` is owed. The slider thumb keeps its drawn size and grows an invisible hit area.
      */
+    /* The words and the hint of a ComboBox end before its chevron, whose button is one control wide at the field's end. */
+    .starci-core-combo-box-group > .starci-core-combo-box-input { padding-inline-end: var(--starci-core-control-min-size) !important; }
+
     @media (pointer: coarse), (max-width: 40rem) {
         .starci-core-select-trigger,
         .starci-core-combo-box-group,
