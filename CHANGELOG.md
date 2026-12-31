@@ -8,6 +8,8 @@ Earlier release notes are in Git at `85624cbbe`.
 - Changed: nothing stands in two versions side by side; the old form of everything below is gone, not deprecated.
 - Removed: `starci contexts anatomy`. Added: `starci check catalog` (the harness's own).
 - Changed: `starci check shape-pick` asks a part for its component, not for a choice and row; an old `pick` field is read by nothing and said in a notice.
+- Fixed: `starci app check` writes the measured memory figures before it judges, so the records of a run fit the tree it leaves and the next run judges nothing again.
+- Changed: `starci app check` asks npm about the packages of a lockfile side by side, each version once, while the check loads.
 - Changed: requires @starci/hfs 6.18.135 and @starci/seed 0.3.7 (moved by the publish run once npm serves them).
 
 App follow-up: the whole work list of an app taking 2.0.0, in this order. Run each find at the app's root. No command edits an app, except where one is named.
