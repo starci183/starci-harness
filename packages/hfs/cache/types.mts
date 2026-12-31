@@ -1,20 +1,17 @@
 // types.mts - the vocabulary of the committed app check cache (contexts/work/lane.md). Every family, step and spec of
 // the cache speaks these types; nothing here reads the disk or the network.
 
-/** The on-disk contracts. Readers and the fingerprint use these same fields. */
+/** The on-disk contract. Readers and the fingerprint use these same fields. */
 export const RECORD_SHAPE = {
   path: 'string', step: 'string', hash: 'string', findings: 'array', data: 'json?', under: 'string?',
 } as const satisfies Record<keyof CacheRecord, string>;
-export const READS_SHAPE = {
-  packages: 'string[]', files: 'string[]', entries: 'map<string[]>',
-} as const satisfies Record<keyof import('./package-closure.mjs').ToolReads, string>;
 /** Where the committed cache lives, app-relative and posix. */
 export const CACHE_DIR = '.starcistacks/cache';
 
 /** The families of `starci app check`, its explicit external audit among them. The builds of an app and its boot proof are CI's. */
 export const FAMILIES = ['hfs', 'format', 'secrets', 'types', 'oxlint', 'lint', 'test', 'sonar', 'audit'] as const;
-/** The families that keep no records: every run judges what it selects, and a `check/<family>` folder an app still commits is removed at the next write (prune.mts). */
-export const RECORDLESS: ReadonlySet<(typeof FAMILIES)[number]> = new Set(['format', 'secrets', 'types', 'oxlint']);
+/** The families that keep no record in the committed cache: every run judges what it selects. What the unit specs keep lies outside git (spec-store.mts). */
+export const RECORDLESS: ReadonlySet<(typeof FAMILIES)[number]> = new Set(['format', 'secrets', 'types', 'oxlint', 'test']);
 export type FamilyId = (typeof FAMILIES)[number];
 
 /** Whether a family judged everything (`full`) or only what differs from the trusted cache (`diff`). */
@@ -119,7 +116,7 @@ export interface CheckSession {
   /** Whether the family may read the cache this run, and why not when it may not (no cache, `--fresh`, fingerprint, release). */
   /** `side` asks for one side's lint records alone (`lint/<side>`): a part of the other side does not void them. */
   decide(family: FamilyId, side?: string): FamilyDecision;
-  /** The trusted records of a folder (`lint/be`, `check/types`, `test-coverage`), unfiltered: the step compares hashes itself. */
+  /** The trusted records of a folder (`lint/be`, `check/hfs`), unfiltered: the step compares hashes itself. */
   records(folder: string): readonly CacheRecord[];
   /** Replaces every record of a folder with `records`; written on `flush`. `depth` is how many folders of a path name its area file (default 2). */
   replace(folder: string, records: readonly CacheRecord[], options?: { readonly depth?: number }): void;

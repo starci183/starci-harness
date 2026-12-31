@@ -35,7 +35,7 @@ const READERS = ['test', 'types', 'oxlint', 'lint', 'analyses', 'hfs', 'ratchet'
  */
 export const CHECK_GRAPH: readonly StepSpec[] = [
   { id: 'prepare', after: [], priority: 100, cache: 'none (the generated code and the built packages are made on every run)' },
-  { id: 'test', after: ['prepare'], priority: 90, cache: '.starcistacks/cache/test-coverage' },
+  { id: 'test', after: ['prepare'], priority: 90, cache: 'one file a spec on this computer (spec-store.mts)' },
   { id: 'types', after: ['prepare'], priority: 60, cache: 'none (every program, every run)' },
   { id: 'oxlint', after: ['prepare'], priority: 60, cache: 'none (every file, every run)' },
   { id: 'lint', after: ['prepare'], priority: 80, cache: '.starcistacks/cache/lint' },

@@ -6,8 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { tempRoot } from '../runtime/engine/temp-root.mjs';
-import { FAMILIES } from '../cache/types.mjs';
-import { checkVerdictOf, FAMILY_READS, parseCheckVerdict, partialTrust, shardFamily, type CheckVerdict, type VerifyJob } from './cache-verify-verdict.mjs';
+import { checkVerdictOf, parseCheckVerdict, partialTrust, shardFamily, type CheckVerdict, type VerifyJob } from './cache-verify-verdict.mjs';
 import { lockOf, refineLock, type VerifyRun } from './cache-verify-lock.mjs';
 import { cachePlan, rowCommand, APP_CHECK_COMMAND } from './gate.mjs';
 import { writeCheckVerdict } from '../src/main.mjs';
@@ -32,17 +31,9 @@ test('red by a failed check: every other family is reused, the failed one runs f
   const found = trust(['hfs']);
   assert.deepEqual(found.families, ['hfs']);
   assert.match((found as { line: string }).line, /red only because the hfs check failed, with no forged or rewritten record$/u);
-  assert.deepEqual(trust(['test', 'types']).families, ['types', 'test', 'sonar'], 'two red families, in family order, and the family that reads the test records');
+  assert.deepEqual(trust(['test', 'types']).families, ['types', 'test'], 'two red families, in family order');
   const lint = partialTrust(SHA, [job('verify (--gate lint --side be)', 'failure'), job('verify (--gate lint --side fe)'), job('verdict', 'failure')], [verdict('lint', { ok: false, side: 'be' }), verdict('lint', { side: 'fe' })]);
   assert.deepEqual(lint.families, ['lint'], 'a lint side that failed distrusts the lint family, never a guess at one side');
-});
-
-test('a family that reads another family records is distrusted with its source (the quality baselines read the test records)', () => {
-  assert.deepEqual(FAMILY_READS, { sonar: ['test'] });
-  const found = partialTrust(SHA, [shard('test', 'failure'), shard('sonar'), job('verdict', 'failure')], [verdict('test', { ok: false }), verdict('sonar')]);
-  assert.deepEqual(found.families, ['test', 'sonar']);
-  assert.match((found as { line: string }).line, /the test check failed.*\(sonar reads their records\)/u);
-  assert.deepEqual(partialTrust(SHA, [shard('types', 'failure'), shard('sonar'), job('verdict', 'failure')], [verdict('types', { ok: false }), verdict('sonar')]).families, ['types'], 'a family nothing reads takes no reader');
 });
 
 test('red by a forged or rewritten record: nothing is reused', () => {
@@ -66,8 +57,8 @@ test('a missing or unreadable verdict, jobs, or anything unexpected reuses nothi
   assert.equal(trust(['test'], (r) => ({ ...r, jobs: [...r.jobs, job('publish', 'failure')] })).families, undefined, 'another job that failed');
   assert.equal(trust([]).families, undefined, 'a red run no shard explains');
   assert.equal(partialTrust(SHA, [], []).families, undefined, 'no shard job at all');
-  assert.equal(trust(['test'], (r) => ({ ...r, jobs: [...r.jobs, job('image-verify (x)', 'failure')] })).families?.join(), 'test,sonar', 'an image proof judges image keys, not the check cache');
-  assert.equal(trust(['test'], (r) => ({ ...r, jobs: [...r.jobs, job('image-pins', 'failure')] })).families?.join(), 'test,sonar', 'a gone pin says nothing of the check cache');
+  assert.equal(trust(['test'], (r) => ({ ...r, jobs: [...r.jobs, job('image-verify (x)', 'failure')] })).families?.join(), 'test', 'an image proof judges image keys, not the check cache');
+  assert.equal(trust(['test'], (r) => ({ ...r, jobs: [...r.jobs, job('image-pins', 'failure')] })).families?.join(), 'test', 'a gone pin says nothing of the check cache');
 });
 
 test('shard names and verdict files are read strictly', () => {
@@ -77,32 +68,6 @@ test('shard names and verdict files are read strictly', () => {
   const ok = verdict('test');
   assert.ok(parseCheckVerdict(ok));
   for (const bad of [JSON.stringify({ ...JSON.parse(ok), forged: -1 }), JSON.stringify({ ...JSON.parse(ok), forged: 1.5 }), JSON.stringify({ ...JSON.parse(ok), ok: 'yes' }), JSON.stringify({ ...JSON.parse(ok), head: '' }), JSON.stringify({ ...JSON.parse(ok), families: [] }), JSON.stringify({ ...JSON.parse(ok), families: ['nope'] }), JSON.stringify({ ...JSON.parse(ok), side: 3 }), '[]', 'null']) assert.equal(parseCheckVerdict(bad), undefined, bad);
-});
-
-test('every module of the cache that reads another family folder is named in FAMILY_READS', () => {
-  const dir = path.join(import.meta.dirname, '..', 'cache');
-  const folders = new Map<string, string>();
-  for (const file of fs.readdirSync(dir).filter((name) => name.endsWith('.mts') && !name.endsWith('.d.mts') && !name.endsWith('.spec.mts'))) {
-    const text = fs.readFileSync(path.join(dir, file), 'utf8');
-    for (const match of text.matchAll(/export const (\w+_FOLDER) = ['"`]([^'"`]+)['"`]/gu)) folders.set(match[1] as string, match[2] as string);
-  }
-  // Each module may read its own family's folders; the readers of a folder another family writes are the only cross-family reads.
-  const own: Record<string, readonly string[]> = {
-    'recorded-reads.mts': ['PRINTED_FOLDER'], 'hfs-family.mts': ['HFS_FOLDER'], 'test-family.mts': ['TEST_FOLDER'],
-    'quality-baselines.mts': ['SONAR_FOLDER', 'CODECOV_FOLDER', 'TEST_FOLDER'],
-  };
-  const reads: string[] = [];
-  for (const file of fs.readdirSync(dir).filter((name) => name.endsWith('.mts') && !name.endsWith('.d.mts') && !name.endsWith('.spec.mts'))) {
-    const text = fs.readFileSync(path.join(dir, file), 'utf8');
-    for (const match of text.matchAll(/(?:session\.records|localRecordsOf)\((?:session, )?(\w+)\)/gu)) {
-      const folder = match[1] as string;
-      if (/^[A-Z_]+_FOLDER$/u.test(folder) && !(own[file] ?? []).includes(folder) && file !== 'lint-family.mts') reads.push(`${file} reads ${folder}`);
-    }
-  }
-  assert.deepEqual(reads, [], 'a module reads a folder this spec does not list for it: if another family writes it, add the reader to FAMILY_READS and to this list');
-  assert.equal(folders.get('TEST_FOLDER') !== undefined, true);
-  assert.deepEqual(Object.entries(FAMILY_READS).flatMap(([reader, sources]) => (sources ?? []).map((source) => `${reader}<-${source}`)), ['sonar<-test'], 'quality-baselines reads the test records and is the only cross-family read');
-  assert.ok(FAMILIES.includes('sonar'));
 });
 
 /** A context whose gh answers the jobs and the verdict download of run 9, and nothing else. */
@@ -131,8 +96,8 @@ test('a locked verify becomes partial through the jobs and verdicts gh gives; an
   const made = run(['test']);
   const partial = refineLock(ghContext(t, { jobs: made.jobs, verdicts: made.verdicts }), locked);
   assert.equal(partial.state, 'partial');
-  assert.deepEqual(partial.distrust, ['test', 'sonar']);
-  assert.match(partial.line, /reuses every other family and runs test, sonar fresh/u);
+  assert.deepEqual(partial.distrust, ['test']);
+  assert.match(partial.line, /reuses every other family and runs test fresh/u);
   assert.equal(refineLock(ghContext(t, { jobs: made.jobs, verdicts: 'fail' }), locked).state, 'locked', 'no verdict could be fetched');
   assert.equal(refineLock(ghContext(t, { jobs: 'fail', verdicts: made.verdicts }), locked).state, 'locked', 'no jobs could be read');
   const forged = refineLock(ghContext(t, { jobs: made.jobs, verdicts: [...made.verdicts, verdict('types', { forged: 1 })] }), locked);
@@ -162,11 +127,11 @@ test('a partial verify plans a diff-only release whose app-check row recomputes 
   const ctx = ghContext(t, { jobs: [], verdicts: [] });
   const plan = cachePlan(ctx, 'main', SHA, { readLock: () => refineLock(ctx, lockOf([redRun], [], SHA), { jobs: () => made.jobs, verdicts: () => made.verdicts }) });
   assert.equal(plan.fresh, false);
-  assert.deepEqual(plan.freshFamilies, ['types', 'test', 'sonar']);
+  assert.deepEqual(plan.freshFamilies, ['types', 'test']);
   assert.equal(plan.cache.use, 'partial');
   assert.equal(plan.cache.because, 'verify-partial');
-  assert.deepEqual(plan.cache.families, ['types', 'test', 'sonar']);
-  assert.match(plan.line, /diff-only against the committed cache except types, test, sonar, which run fresh/u);
+  assert.deepEqual(plan.cache.families, ['types', 'test']);
+  assert.match(plan.line, /diff-only against the committed cache except types, test, which run fresh/u);
   assert.deepEqual(rowCommand(APP_CHECK_COMMAND, false, ['types', 'test']), [...APP_CHECK_COMMAND, '--fresh-gate', 'types', '--fresh-gate', 'test']);
   assert.deepEqual(rowCommand(APP_CHECK_COMMAND, false, []), APP_CHECK_COMMAND);
   assert.deepEqual(rowCommand(APP_CHECK_COMMAND, true, ['types']), [...APP_CHECK_COMMAND, '--fresh'], 'a fresh run needs no family list');

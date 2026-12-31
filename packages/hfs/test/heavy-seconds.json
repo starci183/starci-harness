@@ -8,7 +8,6 @@
   "cache/check-cache-record-layout.heavy.spec.mts": 14,
   "cache/check-cache-recorded-reads.heavy.spec.mts": 13,
   "cache/check-cache-sonar-scan.heavy.spec.mts": 2,
-  "cache/check-cache-streaming.heavy.spec.mts": 7,
   "cache/check-cache-structure-declaration.heavy.spec.mts": 24,
   "cache/check-cache-structure-inputs.heavy.spec.mts": 18,
   "cache/check-cache-structure-judge.heavy.spec.mts": 10,

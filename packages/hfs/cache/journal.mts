@@ -83,8 +83,8 @@ export function journalFiles(dir: string, kind: JournalKind, fp: string, ctx?: s
 }
 
 /** The records of the `rec` files of `dir` under `fp`, later runs after earlier ones; a torn or foreign line is dropped, never thrown on. */
-export function journaledRecords(dir: string, fp: string, lazy: boolean): CacheRecord[] {
-  return journalFiles(dir, 'rec', fp).flatMap((file) => parseRecords(file.lines.join('\n'), { lazy }).records);
+export function journaledRecords(dir: string, fp: string): CacheRecord[] {
+  return journalFiles(dir, 'rec', fp).flatMap((file) => parseRecords(file.lines.join('\n')).records);
 }
 
 /** The parsed lines of the `raw` files of `dir` under `fp` and `ctx`, later after earlier; a torn line is dropped. */

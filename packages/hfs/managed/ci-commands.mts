@@ -317,12 +317,12 @@ function ciJobSettings(declaration: Declaration, source: CiSource | undefined, s
 
 /**
  * The shards of the cache verify (cache-verify.yml), as the block list of the `args` of its matrix (the lines Prettier keeps for a list this long): one `starci app check --fresh` job per family the committed cache holds records of
- * (the families `app check` caches; tsc, oxlint, the audit and the Sonar scan keep no record), the lint family once per side of the lint matrix of ci.yml. Each job recomputes its
+ * (hfs and lint; every other family keeps none in a commit), the lint family once per side of the lint matrix of ci.yml. Each job recomputes its
  * family from scratch and fails when the committed records are not the ones it produced.
  */
 export function verifyShards(scopes: readonly string[], off: Partial<Record<ProfileGate, string>> = {}): string {
   // A gate the app declares off writes no records, so the nightly verify has no shard for it.
-  const gates = ['hfs', 'secrets', 'format', 'test'].filter((gate) => off[gate as ProfileGate] === undefined);
+  const gates = ['hfs'].filter((gate) => off[gate as ProfileGate] === undefined);
   return [...gates.map((gate) => `--gate ${gate}`), ...(off.lint === undefined ? scopes.map((side) => `--gate lint --side ${side}`) : [])].map((args) => `          - ${JSON.stringify(args)}`).join(String.fromCharCode(10));
 }
 

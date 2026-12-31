@@ -11,8 +11,6 @@ import { resolveTrust, readCacheAt, verifyCommitted, FORGED, STALE, MISSING } fr
 import { hashText } from './hash.mjs';
 import { git } from './git.mjs';
 import { toolCacheDir } from './run-log.mjs';
-import { SPEC_STEP, specKey } from './test-family.mjs';
-import { recordLine, toLazyRecord } from './jsonl.mjs';
 import type { CacheRecord, FingerprintPart } from './types.mjs';
 
 const PORTABLE = { parts: [{ name: 'hfs', sha256: 'h1' }] as FingerprintPart[], portable: true, localReasons: [] };
@@ -58,38 +56,38 @@ test('a foreign row among current records discards the folder across all shards'
 test('a format mismatch discards all incompatible shards even if a different gate runs first', (t) => {
   const root = repo({ 'a.ts': 'x', 'src/b.ts': 'y' });
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const open = (shared: string, types: string) => createDiskSession(options(root, ['a.ts', 'src/b.ts'], {
-    fingerprint: { ...PORTABLE, parts: [{ name: 'cache-format', sha256: shared }, { name: 'cache-format:types', sha256: types }] },
+  const open = (shared: string, hfs: string) => createDiskSession(options(root, ['a.ts', 'src/b.ts'], {
+    fingerprint: { ...PORTABLE, parts: [{ name: 'cache-format', sha256: shared }, { name: 'cache-format:hfs', sha256: hfs }] },
   }));
   const first = open('app', 'old');
-  first.replace('check/types', [rec('a.ts', 'x'), rec('src/b.ts', 'y')]);
+  first.replace('check/hfs', [rec('a.ts', 'x'), rec('src/b.ts', 'y')]);
   first.replace('check/format', [rec('a.ts', 'x')]);
-  first.replace('test-coverage', [rec('a.ts', 'x')]);
+  first.replace('lint/be', [rec('a.ts', 'x')]);
   first.replace('sonar-baseline', [rec('a.ts', 'x')]);
-  const shards = first.flush().written.filter((file) => file.includes('/check/types/'));
+  const shards = first.flush().written.filter((file) => file.includes('/check/hfs/'));
   assert.ok(shards.length >= 2);
   const changed = open('app', 'new');
-  assert.equal(changed.decide('types').mode, 'full');
-  assert.deepEqual(changed.records('check/types'), []);
+  assert.equal(changed.decide('hfs').mode, 'full');
+  assert.deepEqual(changed.records('check/hfs'), []);
   assert.equal(changed.decide('format').mode, 'diff');
-  assert.equal(changed.records('test-coverage').length, 1);
+  assert.equal(changed.records('lint/be').length, 1);
   changed.replace('check/format', changed.records('check/format'));
   const dropped = changed.flush();
   assert.deepEqual([...dropped.removed].sort(), shards.sort());
-  assert.equal(fs.existsSync(path.join(root, '.starcistacks/cache/check/types/made-under.parts')), false);
+  assert.equal(fs.existsSync(path.join(root, '.starcistacks/cache/check/hfs/made-under.parts')), false);
   const restored = open('app', 'old');
-  assert.deepEqual(restored.records('check/types'), [], 'switching back must not resurrect old records');
+  assert.deepEqual(restored.records('check/hfs'), [], 'switching back must not resurrect old records');
   const all = open('next', 'new');
-  assert.deepEqual(all.records('test-coverage'), []);
+  assert.deepEqual(all.records('lint/be'), []);
   assert.equal(all.decide('format').mode, 'full');
   all.flush();
   const after = open('next', 'new');
   assert.deepEqual(after.records('check/format'), []);
-  assert.deepEqual(after.records('test-coverage'), []);
+  assert.deepEqual(after.records('lint/be'), []);
   assert.equal(after.records('sonar-baseline').length, 1, 'a baseline is not a check result');
-  after.replace('check/types', [rec('a.ts', 'x')]);
+  after.replace('check/hfs', [rec('a.ts', 'x')]);
   after.flush();
-  assert.equal(open('next', 'new').records('check/types').length, 1);
+  assert.equal(open('next', 'new').records('check/hfs').length, 1);
 });
 
 test('a tree with no cache runs full, writes the records byte-stably and the next run is diff', (t) => {
@@ -184,78 +182,6 @@ test('a file edited while the run read it gets no record', (t) => {
   session.flush();
   const text = fs.readFileSync(path.join(root, '.starcistacks/cache/check/format/root.jsonl'), 'utf8');
   assert.ok(text.includes('"b.ts"') && !text.includes('"a.ts"') && !text.includes('"c.ts"'));
-});
-
-test('flush retains a stable tracked spec under its composite key and drops it when the spec changes', (t) => {
-  const spec = 'be/src/a.service.spec.ts';
-  const root = repo({ [spec]: 'test("a", () => {});\n', 'be/src/a.service.ts': 'export const a = 1;\n' });
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const tracked = [spec, 'be/src/a.service.ts'];
-  const first = createDiskSession(options(root, tracked));
-  const hash = specKey({ spec, closure: ['be/src/a.service.ts'], configHash: 'config-1', hashOf: first.index.hashOf });
-  const record: CacheRecord = { path: spec, step: SPEC_STEP, hash, findings: [], data: { sources: {} } };
-  assert.notEqual(hash, first.index.hashOf(spec));
-  first.replace('test-coverage', [record]);
-  assert.deepEqual(first.flush().warnings, []);
-  const second = createDiskSession(options(root, tracked));
-  assert.deepEqual(bare(second.records('test-coverage')), [record]);
-  second.replace('test-coverage', second.records('test-coverage'));
-  assert.deepEqual(second.flush().written, []);
-  fs.appendFileSync(path.join(root, spec), '// edited during the run\n');
-  second.flush();
-  assert.deepEqual(createDiskSession(options(root, tracked)).records('test-coverage'), []);
-});
-
-test('stamping coverage keeps its data lazy and its full line current through flush and reload', (t) => {
-  const spec = 'be/src/a.service.spec.ts';
-  const root = repo({ [spec]: 'test("a", () => {});\n' });
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const open = () => createDiskSession(options(root, [spec]));
-  const session = open();
-  const record: CacheRecord = {
-    path: spec, step: SPEC_STEP, hash: hashText('composite'),
-    findings: [{ path: spec, line: 1, column: 2, rule: 'coverage', message: 'measured' }],
-    data: { reads: { files: ['example.ts'], packages: [] }, sources: { 'a.ts': { s: [[1, 2, 3]] } } },
-  };
-  const folder = 'test-coverage';
-  session.replace(folder, [toLazyRecord(record)]);
-  const [held] = session.records(folder);
-  assert.ok(held?.under);
-  assert.equal(typeof Object.getOwnPropertyDescriptor(held, 'data')?.get, 'function');
-  const expected = { ...record, under: held.under };
-  assert.deepEqual(held, expected);
-  assert.equal(recordLine(held), recordLine(expected));
-  session.replace(folder, [toLazyRecord({ ...record, under: 'wrong' })]);
-  const [updated] = session.records(folder);
-  assert.ok(updated);
-  assert.equal(typeof Object.getOwnPropertyDescriptor(updated, 'data')?.get, 'function');
-  assert.equal(recordLine(updated), recordLine(expected));
-  const file = session.flush().written.find((entry) => entry.startsWith('.starcistacks/cache/test-coverage/'));
-  assert.ok(file);
-  assert.equal(fs.readFileSync(path.join(root, file), 'utf8'), recordLine(expected) + '\n');
-  assert.deepEqual(open().records(folder), [expected]);
-});
-
-test('CI still compares composite spec records with the trusted result and rejects forged findings', (t) => {
-  const spec = 'be/src/a.service.spec.ts';
-  const root = repo({ [spec]: 'test("a", () => {});\n' });
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const seed = createDiskSession(options(root, [spec]));
-  const hash = specKey({ spec, closure: [], configHash: 'config-1', hashOf: seed.index.hashOf });
-  const record: CacheRecord = { path: spec, step: SPEC_STEP, hash, findings: [{ path: spec, line: 1, column: 1, rule: 'result', message: 'computed finding' }] };
-  seed.replace('test-coverage', [record]);
-  const file = seed.flush().written.find((entry) => entry.startsWith('.starcistacks/cache/test-coverage/'));
-  assert.ok(file);
-  const base = commit(root, 'trusted spec result');
-  const written = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8')) as CacheRecord;
-  fs.writeFileSync(path.join(root, file), JSON.stringify({ ...written, findings: [] }) + '\n');
-  commit(root, 'edited result');
-  const ci = createDiskSession(options(root, [spec], { env: { CI: 'true', GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/heads/main' } }));
-  assert.equal(ci.trust.base, base);
-  assert.deepEqual(bare(ci.records('test-coverage')), [record]);
-  ci.replace('test-coverage', [record]);
-  assert.deepEqual(ci.flush().written, []);
-  assert.deepEqual(ci.verdicts().map((verdict) => [verdict.code, verdict.level, verdict.path]), [[FORGED, 'error', spec]]);
 });
 
 test('a union-merged fingerprint with two digests for one part never matches', () => {

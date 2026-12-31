@@ -113,7 +113,7 @@ test('records a run on the local build wrote are reused warm after the restore t
   assert.equal(first.writes, true);
   first.flush();
   const warm = createDiskSession(options({ ...restored, portable: true, localReasons: [] }));
-  for (const family of ['hfs', 'format', 'lint', 'test', 'types'] as const) assert.equal(warm.decide(family).mode, 'diff', `${family} reuses the records after the restore`);
+  for (const family of ['hfs', 'format', 'lint', 'types'] as const) assert.equal(warm.decide(family).mode, 'diff', `${family} reuses the records after the restore`);
   assert.equal(warm.records('check/format').length, 1);
   const files = readCacheDir(root);
   const trust = { kind: 'base' as const, reason: 'the cache at abc', base: 'abc', files: (): ReadonlyMap<string, string> => files };

@@ -39,7 +39,6 @@ const ALLOWED: Readonly<Record<string, string>> = {
   'declared-packages.mts DeclaredPackages x1': 'two installs of one version are one package to the compiler: it stands in no key of a raise of ours but for a nested install',
   'fingerprint.mts computeFingerprint x2': 'only for a package of ours that carries no digest of its content; every published one does',
   'image-inputs.mts versionlessId x2': 'it takes the version OUT of a manifest',
-  'install-record.mts installedManifest x2': 'holds the installed version for comparison with the lockfile. The in-memory lookup key is the path and file stamp',
   'install-record.mts same x2': 'compares installs with the lockfile and groups duplicate installs by equality, keeping the numbers out of keys',
   'install-record.mts versionOf x1': 'a message',
   'installed-state.mts said x1': 'what npm installed, beside its integrity',
@@ -51,8 +50,9 @@ const ALLOWED: Readonly<Record<string, string>> = {
   'recorded-reads.mts printerOf x1': 'the compiler that prints a module without its comments, in the machine-local record of what it printed: another one prints again and judges nothing',
   'rule-digest.mts outsideDigest x1': 'a package from elsewhere a rule reaches',
   'rule-digest.mts portable x1': 'a plugin object of the lint config, by the name and version it gives itself',
-  'sonar-scan-family.mts runSonarScan x1': 'the version of the Sonar server that judges',
   'structure-memo.mts createStructureMemo x1': 'the installed TypeScript',
+  'test-family.mts jestSettingsHash x1': 'the Node a spec runs on, whose behaviour the spec can see',
+  'test-family.mts mergeOnce x1': 'the Node that merges the coverage, in a note of this computer',
 };
 
 test('no key of the cache holds a version number: whoever takes one is named with the reason', () => {

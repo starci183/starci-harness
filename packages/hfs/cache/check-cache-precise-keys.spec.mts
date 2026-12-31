@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { installOf, keyWithReads, lockClosure, readsContext, readsOfPaths } from './package-closure.mjs';
+import { installOf, keyWithReads, readsContext, readsOfPaths } from './package-closure.mjs';
 import { mkdtemp } from '../test/helpers/tmpdir.mjs';
 
 type Install = { version: string; dependencies?: Record<string, string> };
@@ -44,18 +44,6 @@ test('reads reduce paths to installs and app files, and a key moves with a read 
   const second = key();
   write(root, { 'packages/ui/index.ts': 'ui 2\n' });
   assert.notEqual(key(), second, 'a file it read');
-});
-
-test('the lockfile closure of manifests follows dependencies transitively and leaves the rest out', (t) => {
-  const root = app(t, { 'package.json': JSON.stringify({ devDependencies: { turbo: '2' } }), 'be/package.json': JSON.stringify({ dependencies: { '@nestjs/core': '11' }, devDependencies: { typescript: '5' } }) }, {
-    'node_modules/turbo': { version: '2.0.0' },
-    'node_modules/@nestjs/core': { version: '11.0.0', dependencies: { tslib: '^2' } },
-    'node_modules/tslib': { version: '2.8.1' },
-    'node_modules/typescript': { version: '5.9.3' },
-    'node_modules/react': { version: '19.0.0' },
-  });
-  assert.deepEqual(lockClosure(root, ['be/package.json']), ['node_modules/@nestjs/core', 'node_modules/tslib', 'node_modules/typescript']);
-  assert.deepEqual(lockClosure(root, ['package.json', 'be/package.json']).length, 4);
 });
 
 test('a package loaded from outside the app makes the reads unknown', (t) => {

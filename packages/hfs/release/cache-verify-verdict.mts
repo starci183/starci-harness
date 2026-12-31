@@ -50,13 +50,6 @@ export function parseCheckVerdict(text: string): CheckVerdict | undefined {
   return { schema: CHECK_VERDICT_SCHEMA, head: found['head'], families: families as FamilyId[], side, ok: found['ok'], forged, recordsChanged: changed };
 }
 
-/**
- * The families whose records read another family's records, so a distrusted family takes its readers with it. Only the quality baselines (the `sonar` family, which
- * `--gate codecov` selects too) read another family's folder: the line coverage of the `test` records. A spec reads every cache module for such a read and fails when
- * one is not named here (release-cache-verify-verdict.spec.mts). Every other family's key is its own inputs alone.
- */
-export const FAMILY_READS: Readonly<Partial<Record<FamilyId, readonly FamilyId[]>>> = { sonar: ['test'] };
-
 /** One job of a run as `gh run view --json jobs` lists it. */
 export interface VerifyJob { readonly name?: string; readonly status?: string; readonly conclusion?: string }
 
@@ -105,9 +98,5 @@ export function partialTrust(headSha: string, jobs: readonly VerifyJob[] | null,
   const failed = new Set(parsed.filter((verdict) => !verdict.ok).flatMap((verdict) => verdict.families));
   for (const family of new Set(red)) if (!failed.has(family)) return none(`its ${family} shard is red and no verdict says its check failed`);
   const failedFamilies = FAMILIES.filter((family) => red.includes(family));
-  const distrust = new Set<FamilyId>(failedFamilies);
-  for (const [reader, reads] of Object.entries(FAMILY_READS)) if ((reads ?? []).some((family) => distrust.has(family))) distrust.add(reader as FamilyId);
-  const families = FAMILIES.filter((family) => distrust.has(family));
-  const readers = families.filter((family) => !failedFamilies.includes(family));
-  return { families, line: `red only because the ${failedFamilies.join(', ')} check${failedFamilies.length === 1 ? '' : 's'} failed, with no forged or rewritten record${readers.length === 0 ? '' : ` (${readers.join(', ')} read${readers.length === 1 ? 's' : ''} their records)`}` };
+  return { families: failedFamilies, line: `red only because the ${failedFamilies.join(', ')} check${failedFamilies.length === 1 ? '' : 's'} failed, with no forged or rewritten record` };
 }

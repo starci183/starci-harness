@@ -21,7 +21,7 @@ const lockedOk = (root: string): LockResult => {
   return { ok: true };
 };
 
-const GATES = ['hfs', 'secrets', 'format', 'test'];
+const GATES = ['hfs'];
 const listed = (block: string | undefined): string[] => (block ?? '').split(String.fromCharCode(10)).map((line) => JSON.parse(line.replace(/^ +- /u, '')) as string);
 const shardsOf = (sides: readonly string[]): string[] => [...GATES.map((gate) => `--gate ${gate}`), ...sides.map((side) => `--gate lint --side ${side}`)];
 

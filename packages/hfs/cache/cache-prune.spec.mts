@@ -31,7 +31,7 @@ test('a record file of a folder no family writes is removed; one of a family kee
   const mixed = pruneVerdict('check/hfs/root.jsonl', serializeRecords([rec('a.ts'), rec('gone.ts')]), tree);
   assert.equal(mixed.action, 'rewrite');
   assert.equal(mixed.action === 'rewrite' ? mixed.text : '', serializeRecords([rec('a.ts')]));
-  assert.equal(pruneVerdict('check/types/root.jsonl', serializeRecords([rec('some-program')]), tree).action, 'keep', 'a family keyed by a name of its own is never judged by path');
+  assert.equal(pruneVerdict('test-coverage/be/root.jsonl', serializeRecords([rec('be/x.ts')]), tree).action, 'remove', 'the unit specs keep theirs outside git');
   assert.equal(pruneVerdict('sonar-baseline/x.jsonl', serializeRecords([rec('whatever')]), tree).action, 'keep');
   assert.equal(pruneVerdict('lint/packages.jsonl', serializeRecords([rec('../packages/x/a.ts', 'imports')]), tree).action, 'remove', 'a lint record outside the folder of a side is read by nobody');
   assert.equal(pruneVerdict('lint/be/.beside/packages.jsonl', serializeRecords([rec('../packages/x/a.ts', 'imports')]), tree).action, 'keep');

@@ -8,7 +8,7 @@ import path from 'node:path';
 import { lockEntries, lockPackageName, packageDigests, platformOwners, sourceOf } from './lockfile.mjs';
 import { combineHashes, hashFile } from './hash.mjs';
 import { contentDigestOf } from './package-content.mjs';
-import { READS_SHAPE, type CacheRecord, type CheckSession, type JsonValue } from './types.mjs';
+import type { CheckSession } from './types.mjs';
 
 /** What a result read: installed packages by install path (`node_modules/x`, `be/node_modules/@s/y`) and app files, app-relative posix, sorted. */
 export interface ToolReads {
@@ -18,7 +18,6 @@ export interface ToolReads {
   readonly entries?: Readonly<Record<string, readonly string[]>>;
 }
 
-const DEPENDENCY_FIELDS = ['dependencies', 'peerDependencies', 'optionalDependencies'] as const;
 const posix = (file: string): string => file.split(path.sep).join('/');
 
 /** The install path of the package a path lies in (its last `node_modules/<name>` or `node_modules/@scope/name`), or null for a path outside `node_modules`. */
@@ -67,40 +66,6 @@ export function readsOfPaths(root: string, paths: Iterable<string>, covered: (fi
   return { packages: [...packages].sort(), files: [...files].sort(), ...(entries.size ? { entries: packed } : {}) };
 }
 
-/** The reads a record carries in `data.reads`, or null when it carries none (a record no reads were taken for is never reused). */
-export function readsOfData(data: JsonValue | undefined): ToolReads | null {
-  const reads = data !== null && typeof data === 'object' && !Array.isArray(data) ? (data as { readonly [key: string]: JsonValue })['reads'] : undefined;
-  if (reads === null || typeof reads !== 'object' || Array.isArray(reads)) return null;
-  if (Object.keys(reads).some((key) => !Object.hasOwn(READS_SHAPE, key))) return null;
-  const { packages, files, entries } = reads as { readonly [key: string]: JsonValue };
-  const list = (value: JsonValue | undefined): string[] | null => (Array.isArray(value) && value.every((item) => typeof item === 'string') ? (value as string[]) : null);
-  const p = list(packages);
-  const f = list(files);
-  if (p === null || f === null) return null;
-  if (entries === null || typeof entries !== 'object' || Array.isArray(entries)) return null;
-  const packed: Record<string, string[]> = {};
-  for (const [key, value] of Object.entries(entries)) {
-    const paths = list(value);
-    if (!p.includes(key) || !lockPackageName(key)?.startsWith('@starci/') || !paths?.length) return null;
-    packed[key] = paths;
-  }
-  return { packages: p, files: f, entries: packed };
-}
-
-/** A mixture of read schemas cannot prove which inputs the gate tracked. Start with an empty index. */
-export function indexToolReads(records: readonly CacheRecord[], step: string): ReadonlyMap<string, { record: CacheRecord; reads: ToolReads; probes: Readonly<Record<string, string>> }> {
-  const index = new Map<string, { record: CacheRecord; reads: ToolReads; probes: Readonly<Record<string, string>> }>();
-  for (const record of records) {
-    if (record.step !== step) continue;
-    // The data of a lazy record is parsed on every read (jsonl.mts): it is read once here, for all that is kept of it.
-    const data = record.data;
-    const reads = readsOfData(data);
-    if (reads === null) return new Map();
-    index.set(record.path, { record, reads, probes: (data as { probes?: Record<string, string> } | undefined)?.probes ?? {} });
-  }
-  return index;
-}
-
 /** How the reads of a record are judged now: the lockfile digest of each installed package name and the hash of each app file. */
 export interface ReadsContext {
   /** The digest of every install of the package `name` as the lockfile resolves it; an unlocked install stands for the version its manifest on disk names. */
@@ -146,60 +111,8 @@ export function keyWithReads(base: string, reads: ToolReads, context: ReadsConte
   return combineHashes(parts);
 }
 
-/** `reads` as the JSON a record stores. */
-export const readsJson = (reads: ToolReads): JsonValue => ({ packages: reads.packages, files: reads.files, entries: reads.entries ?? {} });
-
 /** No key when a package promised a table that does not match the installed files. */
 export function checkedKey(base: string, reads: ToolReads, resolve: (reads: ToolReads) => ReadsContext | null): string | null {
   const context = resolve(reads);
   return context === null ? null : keyWithReads(base, reads, context);
-}
-
-/**
- * The installs a build resolves from `manifests` (app-relative `package.json` paths): every dependency, dev dependency included, each manifest declares, and
- * what their installs depend on, transitively, as the lockfile records them; a linked workspace install follows its target's entry. Install paths, sorted.
- */
-export function lockClosure(root: string, manifests: readonly string[]): string[] {
-  const names: string[] = [];
-  for (const file of manifests) {
-    let manifest: Record<string, unknown> = {};
-    try { manifest = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8')) as Record<string, unknown>; } catch { /* a manifest that cannot be read declares nothing */ }
-    for (const field of [...DEPENDENCY_FIELDS, 'devDependencies'] as const) {
-      const value = manifest[field];
-      if (value !== null && typeof value === 'object') names.push(...Object.keys(value));
-    }
-  }
-  return lockClosureOf(root, names);
-}
-
-/** The installs of the packages `names` and of what they depend on, transitively, as the lockfile records them (a linked workspace follows its target). Install paths, sorted. */
-export function lockClosureOf(root: string, names: readonly string[]): string[] {
-  const entries = lockEntries(root);
-  const byName = new Map<string, string[]>();
-  for (const key of Object.keys(entries)) {
-    const name = lockPackageName(key);
-    if (name !== null) byName.set(name, [...(byName.get(name) ?? []), key]);
-  }
-  const reached = new Set<string>();
-  const installs = new Set<string>();
-  const queue: string[] = [];
-  const reach = (name: string): void => { if (!reached.has(name)) { reached.add(name); queue.push(name); } };
-  for (const name of names) reach(name);
-  const dependenciesOf = (key: string, seen: Set<string> = new Set()): string[] => {
-    const entry = entries[key];
-    if (entry === undefined || seen.has(key)) return [];
-    seen.add(key);
-    const own = DEPENDENCY_FIELDS.flatMap((field) => {
-      const value = entry[field];
-      return value !== null && typeof value === 'object' ? Object.keys(value) : [];
-    });
-    return entry.link === true && typeof entry.resolved === 'string' ? [...own, ...dependenciesOf(entry.resolved, seen)] : own;
-  };
-  while (queue.length > 0) {
-    for (const key of byName.get(queue.pop() as string) ?? []) {
-      installs.add(key);
-      for (const name of dependenciesOf(key)) reach(name);
-    }
-  }
-  return [...installs].sort();
 }
