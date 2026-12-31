@@ -1,6 +1,5 @@
-// proves: HFS_AGE_KEY_CUSTODY
+// proves: HFS_PLAINTEXT_SECRET
 // proves: HFS_CANON_COPY_DRIFT
-// proves: HFS_SECRET_PLAINTEXT_FILE
 // proves: HFS_SECRET_OUTSIDE_ENC
 // proves: HFS_PACKAGE_SECRET_NOT_SEALED
 // proves: HFS_PACKAGE_SECRET_RECIPIENT
@@ -20,7 +19,6 @@ import {
   secretPatternHits,
 } from "../../../lib/secret-patterns.mjs";
 import {
-  ageKeyCustodyFindings,
   secretFileFindings,
 } from "./secrets.mjs";
 import { canonCopyDriftFindings } from "../ci/canon-copy-drift.mjs";
@@ -223,26 +221,14 @@ test("`plaintext-secret` pre-commit scanner refuses widened names from the index
   assert.ok(!JSON.stringify(staged).includes(value));
 });
 
-test(`HFS_AGE_KEY_CUSTODY: tracked identity files are refused`, (t) => {
+/** The one plaintext judge over files of the tree, as `plaintext-secret` reads them. */
+const plain = (root: string, files: string[]) => files.flatMap((file) => secretFileFindings({ file, text: fs.readFileSync(path.join(root, file), "utf8") }));
+
+test(`HFS_PLAINTEXT_SECRET: tracked age identity files are refused, one line each`, (t) => {
   const { root } = app(t);
   const files = [".claude/secret.env", "sops/keys.txt", "deploy/master.agekey"];
   for (const file of files) write(root, file);
-  const findings = ageKeyCustodyFindings(ctx(root, files));
-  assert.deepEqual(codes(findings), [
-    "HFS_AGE_KEY_CUSTODY",
-    "HFS_AGE_KEY_CUSTODY",
-    "HFS_AGE_KEY_CUSTODY",
-  ]);
-});
-
-test(`HFS_AGE_KEY_CUSTODY: an untracked host identity and ordinary source files pass`, (t) => {
-  const { root } = app(t);
-  write(root, ".claude/secret.env", `SOPS_AGE_KEY=${PRIVATE_KEY}\n`);
-  write(root, "src/index.ts");
-  assert.deepEqual(
-    ageKeyCustodyFindings(ctx(root, ["src/index.ts"])),
-    [],
-  );
+  assert.deepEqual(codes(plain(root, files)), Array(3).fill("HFS_PLAINTEXT_SECRET"));
 });
 
 test(`HFS_CANON_COPY_DRIFT: a byte-equal canon copy and a drifted one`, (t) => {
@@ -272,7 +258,7 @@ test(`HFS_CANON_COPY_DRIFT: untouched canon copies and unrelated files pass`, (t
   );
 });
 
-test(`HFS_SECRET_PLAINTEXT_FILE: every plaintext secret-file form is refused`, (t) => {
+test(`HFS_PLAINTEXT_SECRET: every plaintext secret-file form is refused`, (t) => {
   const { root } = app(t);
   write(root, "secrets.env");
   write(root, "nested/secret.env");
@@ -286,36 +272,28 @@ test(`HFS_SECRET_PLAINTEXT_FILE: every plaintext secret-file form is refused`, (
     "config/app.env.local",
     "secrets/app.yaml",
   ];
-  const findings = secretCustodyOnlyFindings(ctx(root, files));
-  assert.deepEqual(codes(findings), [
-    "HFS_SECRET_PLAINTEXT_FILE",
-    "HFS_SECRET_PLAINTEXT_FILE",
-    "HFS_SECRET_PLAINTEXT_FILE",
-    "HFS_SECRET_PLAINTEXT_FILE",
-    "HFS_SECRET_PLAINTEXT_FILE",
-  ]);
+  const findings = plain(root, files);
+  assert.deepEqual(findings.map((finding) => [finding.path, finding.code]), files.map((file) => [file, "HFS_PLAINTEXT_SECRET"]));
 });
 
-test(`HFS_SECRET_PLAINTEXT_FILE: sealed custody, examples and config-only env files pass`, (t) => {
+test(`HFS_PLAINTEXT_SECRET: sealed custody, examples and config-only env files pass`, (t) => {
   const { root } = app(t);
   write(root, ".starcistacks/dev/app/secrets/app.enc", sealedDotenv(["TOKEN"]));
   write(root, "deploy/prod.env.example", "DB_PASSWORD=replace-me\n");
   write(root, "deploy/prod.env", "PORT=3000\nPASSWORD_MIN_LENGTH=16\n");
-  write(root, ".starcistacks/dev/app/secrets/app.yaml", "token: x\n");
   write(root, "docs/readme.md");
   const files = [
     ".starcistacks/dev/app/secrets/app.enc",
     "deploy/prod.env.example",
     "deploy/prod.env",
-    ".starcistacks/dev/app/secrets/app.yaml",
     "docs/readme.md",
   ];
   assert.deepEqual(
-    secretCustodyOnlyFindings(ctx(root, files)),
+    plain(root, files),
     [],
     `clean tree`,
   );
-  // The invalid named-.enc still belongs to `plaintext-secret`: this rule judges custody paths only.
+  // The invalid named-.enc still belongs to `plaintext-secret`: a custody path is not what is judged here.
   const findings = secretFileFindings({ file: "x/bad.enc", text: "plain\n" });
   assert.deepEqual(codes(findings), ["HFS_PLAINTEXT_SECRET"]);
 });
@@ -371,17 +349,17 @@ test(`HFS_PACKAGE_SECRET_RECIPIENT: no recipient, a different recipient or no pa
   assert.deepEqual(codes(secretCustodyOnlyFindings(ctx(root, files))), Array(4).fill("HFS_PACKAGE_SECRET_RECIPIENT"));
 });
 
-test(`HFS_SECRET_PLAINTEXT_FILE: other plaintext members of a package secrets/ directory stay refused`, (t) => {
+test(`HFS_PLAINTEXT_SECRET: other plaintext members of a package secrets/ directory stay refused`, (t) => {
   const { root } = app(t);
   write(root, "packages/shop/secrets/dev.yaml", "token: hunter2hunter2hunter2\n");
   write(root, "packages/shop/secrets/dev.env", "OPENAI_API_KEY=hunter2hunter2hunter2\n");
   write(root, "packages/shop/secrets/notes.txt", "x\n");
   write(root, "packages/shop/dev.secrets.env", "OPENAI_API_KEY=hunter2hunter2hunter2\n");
   const files = ["packages/shop/secrets/dev.yaml", "packages/shop/secrets/dev.env", "packages/shop/secrets/notes.txt", "packages/shop/dev.secrets.env"];
-  assert.deepEqual(codes(secretCustodyOnlyFindings(ctx(root, files))), Array(4).fill("HFS_SECRET_PLAINTEXT_FILE"));
+  assert.deepEqual(codes(plain(root, files)), Array(4).fill("HFS_PLAINTEXT_SECRET"));
 });
 
-test("HFS_SECRET_OUTSIDE_ENC: an off-home .enc is already HFS_SECRET_CUSTODY, so `secret-plaintext-file` stays silent", (t) => {
+test("HFS_SECRET_OUTSIDE_ENC: an off-home .enc is already HFS_SECRET_CUSTODY, so the package judge stays silent", (t) => {
   const { root } = app(t);
   write(root, "x/app.enc", sealedDotenv(["TOKEN"]));
   assert.deepEqual(

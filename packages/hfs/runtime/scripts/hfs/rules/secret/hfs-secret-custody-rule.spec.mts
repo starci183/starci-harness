@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { checkRepo } from '../../check/check.mjs';
-import { sealedSecretCustodyFindings, sealedSecretFindings } from './secret-custody.mjs';
+import { sealedSecretCustodyFindings } from './secret-custody.mjs';
 import { secretFindings, untrackedSecretFindings } from './secrets.mjs';
 
 const tree = (t: TestContext, files: Record<string, string>) => {
@@ -74,19 +74,13 @@ test('the untracked custody warning applies only to the app root, with no warnin
   assert.deepEqual(untrackedSecretFindings({ ...input, files: ['secrets.env'], repo: app() }), []);
 });
 
-test('HFS_SECRET_CUSTODY: root env/custody entries and sealed files outside the starcistacks secret home are refused', t => {
+test('HFS_SECRET_CUSTODY: a sealed file outside the starcistacks secret home is refused; root env and custody names are `plaintext-secret`\'s', t => {
   const files = ['.env.example', 'secrets.env', '.secrets/ci.key', 'backup.enc', '.starcistacks/dev/app/secrets/app.enc'];
   const root = tree(t, Object.fromEntries(files.map(file => [file, 'fixture'])));
-  const findings = sealedSecretCustodyFindings({ repoRoot: root, files, repo: app() });
-  assert.deepEqual(findings.map(item => item.path).sort((left, right) => left.localeCompare(right)), ['.env.example', '.secrets/ci.key', 'backup.enc', 'secrets.env']);
-  assert.ok(findings.every(item => item.code === 'HFS_SECRET_CUSTODY' && item.level === 'error'));
-});
-
-test('a root .env or .secrets/ file is refused once: `plaintext-secret` owns the path, the custody rule adds no second finding', t => {
-  const files = ['.env', '.secrets/ci.key'];
-  const root = tree(t, Object.fromEntries(files.map(file => [file, 'fixture'])));
-  const findings = sealedSecretFindings({ repoRoot: root, files, repo: app(), resolver });
-  for (const file of files) assert.deepEqual(findings.filter(item => item.path === file).map(item => item.code), ['HFS_PLAINTEXT_SECRET'], file);
+  assert.deepEqual(sealedSecretCustodyFindings({ files, repo: app() }).map(item => [item.path, item.code]), [['backup.enc', 'HFS_SECRET_CUSTODY']]);
+  const plaintext = secretFindings({ repoRoot: root, files, resolver });
+  // .env.example is refused by its path, from the slot manifest (app.plaintext-env): the case is in check/refused-place.spec.mts and the app check's specs
+  for (const file of ['secrets.env', '.secrets/ci.key']) assert.deepEqual(plaintext.filter(item => item.path === file).map(item => item.code), ['HFS_PLAINTEXT_SECRET'], file);
 });
 
 test('HFS_SECRET_CUSTODY: direct sealed stack members and ordinary source files pass', t => {
@@ -101,37 +95,31 @@ test('HFS_SECRET_CUSTODY: direct sealed stack members and ordinary source files 
   assert.deepEqual(secretFindings(input), [], 'the fixture also satisfies the generic sealed-envelope contract');
 });
 
-test('HFS_SECRET_CUSTODY: Supabase tokens, long eyJ service material and password-bearing connection strings under fe/ are refused', t => {
+test('HFS_PLAINTEXT_SECRET: Supabase tokens, signed JWTs and password-bearing connection strings are refused in every tree', t => {
   const source = [
     `export const publishable = 'sbp_${'A'.repeat(24)}'`,
-    `export const secret = 'sb_secret_${'B'.repeat(24)}'`,
+    `export const b = 'sb_secret_${'B'.repeat(24)}'`,
     `export const service = '${jwtFixture}'`,
     `export const database = 'postgresql://app:${'p'.repeat(12)}@db.invalid/product'`,
   ].join('\n');
-  const root = tree(t, { 'apps/web/src/modules/config/generated.ts': source });
-  const findings = sealedSecretCustodyFindings({ repoRoot: root, files: ['apps/web/src/modules/config/generated.ts'], repo: fe() });
-  assert.deepEqual(findings.map(item => item.pattern as string).sort((left, right) => left.localeCompare(right)), [
-    'password-connection-string', 'signed-jwt', 'supabase-personal-access-token', 'supabase-secret-token',
-  ]);
-  assert.ok(findings.every(item => !item.message.includes('postgresql://') && !item.message.includes('sb_secret_')), 'a finding never prints the captured value');
+  const files = ['fe/apps/web/src/modules/config/generated.ts', 'be/src/modules/platform/config/copied.ts'];
+  const root = tree(t, Object.fromEntries(files.map(file => [file, source])));
+  const findings = secretFindings({ repoRoot: root, files, resolver });
+  for (const file of files) {
+    const patterns = findings.filter(item => item.path === file).map(item => item.pattern as string);
+    for (const pattern of ['password-connection-string', 'jwt', 'supabase-personal-access-token', 'supabase-secret-token']) assert.ok(patterns.includes(pattern), `${file}: ${pattern}`);
+  }
+  assert.ok(findings.every(item => item.code === 'HFS_PLAINTEXT_SECRET' && !item.message.includes('postgresql://') && !item.message.includes('sb_secret_')), 'a finding never prints the captured value');
 });
 
-test('HFS_SECRET_CUSTODY: comments, token-family names, passwordless/env-derived URLs and lockfiles pass', t => {
+test('HFS_PLAINTEXT_SECRET: comments, token-family names, passwordless and env-derived URLs and lockfiles pass', t => {
   const harmless = `
 // sbp_ and sb_secret_ are provider prefixes; eyJ is a header prefix.
 export const names=['sbp_example','sb_secret_example','eyJshort'];
 export const passwordless='postgresql://db.invalid/product';
 export const injected='postgresql://app:\${DATABASE_PASSWORD}@db.invalid/product';
 `;
-  const files = ['apps/web/src/modules/config/index.ts', 'package-lock.json'];
+  const files = ['fe/apps/web/src/modules/config/index.ts', 'package-lock.json'];
   const root = tree(t, { [files[0]!]: harmless, [files[1]!]: `{"note":"sbp_${'Z'.repeat(30)}"}` });
-  assert.deepEqual(sealedSecretCustodyFindings({ repoRoot: root, files, repo: fe() }), []);
-});
-
-test('the extended scanner emits one specific L17 finding instead of duplicate `plaintext-secret`/L17 findings for a complete JWT', t => {
-  const file = 'db/config.ts';
-  const root = tree(t, { [file]: `export const copied = '${jwtFixture}'\n` });
-  const found = sealedSecretFindings({ repoRoot: root, files: [file], repo: app(), resolver });
-  assert.equal(found.length, 1, JSON.stringify(found, null, 2));
-  assert.equal(found[0]!.code, 'HFS_SECRET_CUSTODY');
+  assert.deepEqual(secretFindings({ repoRoot: root, files, resolver }), []);
 });

@@ -37,7 +37,9 @@ test(`HFS_ASSET_OVERSIZE: ruleParams.be.assets.bytes and extensions govern other
 });
 
 test(`HFS_ASSET_KIND: ordinary media elsewhere in the back end, music and video are refused`, (t) => {
-  const files = { 'src/modules/domain/catalog/photo.PNG': 'image', 'src/tests/fixtures/sample.mp4': 'video', 'docs/demo.mp3': 'audio', 'src/assets/audio/sound.ogg': 'audio' };
+  // a picture or a video beside the code is HFS_STATIC_ASSET_OUTSIDE_STATICS's line, not a second one here
+  assert.deepEqual(judge(t, { 'src/modules/domain/catalog/photo.PNG': 'image', 'src/tests/fixtures/sample.mp4': 'video' }), []);
+  const files = { 'docs/demo.mp3': 'audio', 'src/assets/audio/sound.ogg': 'audio' };
   const findings = judge(t, files);
   assert.deepEqual(findings.map((finding) => [finding.code, finding.path]), Object.keys(files).map((file) => ['HFS_ASSET_KIND', file]));
   assert.ok(findings.every((finding) => finding.level === 'error'));
@@ -70,7 +72,7 @@ test(`HFS_ASSET_KIND: an extension override cannot permit user media, model weig
 });
 
 test(`HFS_ASSET_OVERSIZE HFS_ASSET_KIND: only files and inScope paths are judged, without root or FE duplicates`, (t) => {
-  const files = { 'src/assets/fonts/large.ttf': DEFAULT_ASSET_BYTES + 1, 'src/media/video.mp4': 'media' };
+  const files = { 'src/assets/fonts/large.ttf': DEFAULT_ASSET_BYTES + 1, 'src/media/video.mp3': 'media' };
   const repoRoot = tree(t, files);
   const context = { repoRoot, files: Object.keys(files), repo: { profile: 'be' } };
   assert.deepEqual(assetsFindings({ ...context, files: [] }), []);
@@ -78,7 +80,7 @@ test(`HFS_ASSET_OVERSIZE HFS_ASSET_KIND: only files and inScope paths are judged
   assert.deepEqual(assetsFindings({ ...context, files: ['src/assets/fonts/missing.ttf'] }), []);
   assert.deepEqual(assetsFindings({ ...context, repo: { profile: 'app' }, isRoot: true }), []);
   assert.deepEqual(assetsFindings({ ...context, repo: { profile: 'fe' } }), []);
-  assert.deepEqual(assetsFindings({ ...context, inScope: (file: string) => file.endsWith('.mp4') }).map((finding) => finding.code), ['HFS_ASSET_KIND']);
+  assert.deepEqual(assetsFindings({ ...context, inScope: (file: string) => file.endsWith('.mp3') }).map((finding) => finding.code), ['HFS_ASSET_KIND']);
 });
 
 test('HFS_ASSET_OVERSIZE: maxBytes is supported', (t) => {
@@ -88,8 +90,8 @@ test('HFS_ASSET_OVERSIZE: maxBytes is supported', (t) => {
 });
 
 test('HFS_ASSET_KIND: backslash paths and uppercase media extensions are normalized', (t) => {
-  const findings = assetsFindings({ repoRoot: tree(t, {}), files: ['src\\media\\clip.MP4'], repo: { profile: 'be' } });
-  assert.deepEqual(findings.map((finding) => [finding.code, finding.path]), [['HFS_ASSET_KIND', 'src/media/clip.MP4']]);
+  const findings = assetsFindings({ repoRoot: tree(t, {}), files: ['src\\media\\clip.MP3'], repo: { profile: 'be' } });
+  assert.deepEqual(findings.map((finding) => [finding.code, finding.path]), [['HFS_ASSET_KIND', 'src/media/clip.MP3']]);
 });
 
 test(`HFS_ASSET_KIND: a package fixture holds its own media`, (t) => {

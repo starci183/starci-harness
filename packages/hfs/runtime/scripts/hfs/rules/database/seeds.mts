@@ -85,7 +85,7 @@ function shapeFinding(file: string, environments: Map<string, string> | null): F
 /** The manifest findings of one level: its problems, and every file of its kind folders that no entry covers. */
 function manifestFindings(repoRoot: string, level: SeedLevel, files: string[]): Finding[] {
   const manifest = `${level.dir}/${SEEDS_MANIFEST}`;
-  const own = files.filter((file) => file.startsWith(`${level.dir}/`) && file !== manifest);
+  const own = files.filter((file) => file.startsWith(`${level.dir}/`) && file !== manifest && !CUSTODY.test(file));
   if (own.length > 0 && !files.includes(manifest)) return [found(HFS_SEEDS_SHAPE, manifest, `${level.dir} holds seed files but no ${SEEDS_MANIFEST}; every seed is an entry of its level's manifest`)];
   const covered = new Set(level.entries.flatMap((entry) => entryFiles(path.join(repoRoot, level.dir), entry).map((file) => `${level.dir}/${file}`)));
   return [

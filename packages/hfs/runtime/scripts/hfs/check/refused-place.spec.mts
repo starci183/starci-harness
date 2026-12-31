@@ -16,6 +16,10 @@ test('a refused file gets no further line, and a secret line is never dropped', 
     ['BE_FEATURE_SHAPE', 'HFS_PLAINTEXT_SECRET']);
 });
 
+test('a script under a folder nobody owns keeps its secret lines', () => {
+  assert.deepEqual(codes([{ code: 'HFS_SLOT_UNDECLARED', path: 'be/scripts/' }, { code: 'HFS_SCRIPT_XTRACE', path: 'be/scripts/task.sh' }]), ['HFS_SLOT_UNDECLARED', 'HFS_SCRIPT_XTRACE']);
+});
+
 test('a refused folder silences everything below it', () => {
   assert.deepEqual(codes([{ code: 'HFS_SLOT_UNDECLARED', path: 'be/src/misc/' }, { code: 'BE_SOURCE_FORM', path: 'be/src/misc/a.ts' }]), ['HFS_SLOT_UNDECLARED']);
 });

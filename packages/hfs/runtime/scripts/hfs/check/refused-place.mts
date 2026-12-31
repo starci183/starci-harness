@@ -4,6 +4,8 @@
 //   2. The line that then refuses the place of a file (or of a folder: its path ends in `/`) silences everything else below that path.
 // A line about a secret is never dropped, and a path that lost lines keeps the line that refuses it, so nothing passes that failed before.
 
+import { SECRET_CODES } from '../../lib/secret-codes.mjs';
+
 /** A finding as far as this file reads it. */
 interface Placed {
   readonly code: string;
@@ -41,8 +43,9 @@ const PLACE = ['HFS_STACKS_IN_SIDE', 'HFS_ROOT_SRC_FORBIDDEN_FE', 'BE_KIND_UNKNO
 /** Folders these refuse whole even where the path is written without its slash. */
 const FOLDER = new Set(['BE_KIND_UNKNOWN', 'BE_KIND_TRANSPORT', 'HFS_STACKS_IN_SIDE', 'HFS_ROOT_SRC_FORBIDDEN_FE']);
 
-/** Never dropped: a secret is its own fact wherever it lies. */
-const KEPT = new Set(['HFS_PLAINTEXT_SECRET', 'HFS_SECRET_CUSTODY', 'DB_VAULT_WRITE']);
+/** Never dropped: what guards a secret, customer data or a server is its own fact wherever the file lies. */
+const KEPT: ReadonlySet<string> = new Set([...SECRET_CODES, 'HFS_SCRIPT_XTRACE', 'HFS_PACKAGE_SECRET_NOT_SEALED', 'HFS_PACKAGE_SECRET_RECIPIENT', 'DB_VAULT_WRITE', 'HFS_SEED_PII',
+  'HFS_HOST_CRON', 'HFS_DB_DEPLOY_UNGUARDED', 'HFS_WORKFLOW_PIN', 'STACK_TOOLING_REIMPLEMENTED']);
 
 const bare = (path: string): string => path.replace(/\/+$/u, '');
 
