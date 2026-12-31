@@ -3,6 +3,24 @@
 Earlier release notes are in Git at `85624cbbe`.
 
 ## 0.64.143 - Look, Core: Core is HeroUI. `core/theme.css` sets only the brand accent pair, the font and the Terminal tokens: every grey, status hue, shadow and field token is HeroUI's own, light and dark.
+- Fixed, Core: on a narrow list, when one row's `meta` is too long for the row's end every row's `meta` stands under its words, before its chips; one list, one place.
+- Fixed, both families: on a narrow list a row's `Select` in the `pill` or `compact` look keeps its own width under the text, the chevron beside its words; a `field` one still takes the width.
+- Look, Core: on a phone a tab has 8 each side and its count stands 4 after its words, so a strip of four counted filters fits its line.
+- Fixed, both families: in a column `CheckboxGroup` (and plain `RadioGroup`) the label stands as far from the first row as the rows stand from each other.
+- Fixed, both families: on a narrow `PaneHeader` a `status` beside a name takes the next line instead of squeezing a name that fits into two.
+- Added: `Drawer` takes `tools`, the head's own controls on the title's line before the close, on a phone too.
+- Fixed, Core: a step `Progress` in the `success` tone tells the step in hand from the done ones (blue after green), as the default tone does.
+- Look, Core: a message card (`MessageBubble content="card"`, `CardKeyboard`, `ChoiceCard`) is a white card with one thin line, not a grey block; its keys and choices are bordered buttons inside it, its title weight 500.
+- Fixed, both families: on a narrow `DescriptionList` a command composed after a value follows its last word instead of taking a line of its own.
+- Look, Core: on a narrow container a `DescriptionList` puts each label over its value, both at the start; only in a side pane does the value still stand at the line's end.
+- Fixed, both families: on a phone the `summary` of an `Accordion` row with a mark stands under its title, in the text column, not under the mark.
+- Fixed, both families: a `FileButton` with a description or an error at the end of a wide row keeps its button at the row's edge, the words under it ending there; the words no longer push the button out of the column.
+- Look, both families: on a phone a chat composer whose words run over one line gives them its whole width and stands its commands on a row under them; empty or short it stays one row.
+- Fixed, both families: a long placeholder or value of a `ComboBox` ran under its chevron; it is cut before it.
+- Look, both families: the focus ring round a `Disclosure` row's head has 8 inside it on both sides; the words stay on their column and the ring is drawn on the head's edge.
+- Look, both families: in a wide list on a screen with a pointer, the "..." that shows on hover stands before the row's command (and is met first by the keyboard where the browser has `reading-flow`), so the last visible command of every row ends at the same edge as the head's. Narrow lists and touch screens keep the "..." last.
+- Fixed, both families: the edge fade of a scrolling body (drawer, dialog, popover, table, sidebar) faded the first line at the top and not the last under a blanket `animation-duration: 0s !important` (a reduced-motion reset, a picture run). The fade is now timed by the scroll alone.
+- Look, Core: in a narrow list (a phone) a `ListRow` with no command keeps its width for the title and the description: a badge with words, and a `meta` longer than a time or a date, stand under the words; a short `meta` and a count badge stay at the end.
 - Look, Core: a plain button (`border` Button and IconButton) and a field follow the ground they stand on. On white (card, white pane, dialog, drawer, popover, white list card) a field is white and the button clear (HeroUI's `outline`), both with one thin `--border` line, so a hovered or selected row shows through the button; a floating button stays white; on grey (page, top bar, bare side column) grey with no line; on a grey fill inside white the button is one ink step darker than its ground. A field is HeroUI's default variant, painted by the `--starci-core-` ground properties; no HeroUI token is reassigned. `dna.grounds` gains `line`. Offset Pop, filled buttons, choices, tabs and chips are unchanged.
 - App: nothing to change, except that a style keyed on `data-grammar-on-fill` or on `input--secondary` (neither is stamped now) goes.
 - Look: in an inline form a field's message no longer moves the button beside it off the control.

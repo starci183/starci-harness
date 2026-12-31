@@ -20,8 +20,8 @@ export type Standing = {
     readonly isInPane?: boolean
     readonly isInVaultPane?: boolean
     readonly bubble?: BubbleStanding | undefined
-    /** A row of a list section: the section's layout. */
-    readonly list?: { readonly layout: string } | undefined
+    /** A row of a list section: the section's layout, and whether a narrow list sends every row's `meta` under its words (one row's is too long for the end). */
+    readonly list?: { readonly layout: string; readonly isMetaUnder?: boolean } | undefined
     /** A place of a navigation (a tab, a sidebar item, a bottom bar place) and whether it is the current one. */
     readonly nav?: { readonly kind: "tab" | "sidebar" | "bottom-nav"; readonly isCurrent?: boolean } | undefined
     /** The step whose marker this is. */

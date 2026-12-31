@@ -58,26 +58,37 @@
     /* One sender's messages stand together; a new sender starts further off. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-chat-frame-thread-content > .starci-core-message-bubble:is([data-grammar-bubble-group="single"], [data-grammar-bubble-group="first"]):not(:first-child) { margin-block-start: calc(var(--grammar-section-gap) - var(--grammar-inline-gap)) !important; }
 
-    /* A card in the conversation is one soft fill; the hairlines inside are mixed from the ink so they show on it. */
+    /* A card in the conversation is a card like any other: white, one thin line, its answers bordered buttons standing inside it. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-content="card"] .starci-core-message-bubble-body {
-        --starci-core-control-face: color-mix(in oklab, var(--default), var(--foreground) 6%); --starci-core-field-face: var(--fill); --starci-core-control-line: transparent;
-        --separator: color-mix(in oklab, var(--foreground) 10%, transparent);
-        --muted: color-mix(in oklab, var(--foreground) 65%, var(--surface));
-
-        background-color: var(--default) !important;
+        --starci-core-control-face: transparent; --starci-core-field-face: var(--surface); --starci-core-control-line: var(--border);
+        --_card-face-inset: calc(var(--spacing) * 3) !important;
     }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-content="card"] .starci-core-message-bubble-body :is(h3, h4) { font-weight: var(--grammar-type-label-item-weight) !important; }
     /* @grammar-owner: CardKeyboard */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-card-keyboard[data-grammar-in-bubble][data-grammar-bubble-card="true"] {
-        --starci-core-control-face: color-mix(in oklab, var(--default), var(--foreground) 6%); --starci-core-field-face: var(--fill); --starci-core-control-line: transparent;
-        --separator: color-mix(in oklab, var(--foreground) 10%, transparent);
-        --muted: color-mix(in oklab, var(--foreground) 65%, var(--surface));
-
-        background-color: var(--default) !important;
+    .grammar-common-root[data-grammar-family="core"] .starci-core-card-keyboard[data-grammar-in-bubble][data-grammar-bubble-card="true"] { --starci-core-control-face: transparent; --starci-core-field-face: var(--surface); --starci-core-control-line: var(--border); }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-card-keyboard[data-grammar-in-bubble][data-grammar-bubble-card="true"]:is([data-grammar-keyboard-kind="rows"], [data-grammar-keyboard-kind="list"]) { gap: var(--grammar-inline-gap) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-card-keyboard[data-grammar-in-bubble][data-grammar-bubble-card="true"][data-grammar-keyboard-placement="inside"]:is([data-grammar-keyboard-kind="rows"], [data-grammar-keyboard-kind="list"]) {
+        margin: var(--_card-face-inset) 0 0 !important;
+        border: 0 !important;
+        overflow: visible;
     }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-card-keyboard[data-grammar-in-bubble][data-grammar-bubble-card="true"][data-grammar-keyboard-placement="attached"] { margin-block-start: var(--grammar-inline-gap) !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; overflow: visible; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-card-keyboard[data-grammar-in-bubble][data-grammar-bubble-card="true"] .starci-core-card-keyboard-row { gap: var(--grammar-inline-gap) !important; border: 0 !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-card-keyboard[data-grammar-in-bubble][data-grammar-bubble-card="true"] .starci-core-card-keyboard-key { border: 0 !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-card-keyboard[data-grammar-in-bubble][data-grammar-bubble-card="true"]:is([data-grammar-keyboard-kind="rows"], [data-grammar-keyboard-kind="list"]) { --_key-edge: var(--grammar-hairline) solid var(--border); }
+    /* @grammar-owner: ChoiceCard */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-choice-card-question { padding: calc(var(--spacing) * 3) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-choice-card-grid { gap: var(--grammar-inline-gap) !important; padding: 0 calc(var(--spacing) * 3) calc(var(--spacing) * 3) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-choice-card .starci-core-choice-card-cell { border: var(--grammar-hairline) solid var(--border) !important; border-radius: var(--grammar-radius-pill) !important; }
+    /* @grammar-owner: Button */
+    /* A key is a pill standing on the card, and draws the edge its keyboard names. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-in-key] { border: var(--_key-edge) !important; border-radius: var(--grammar-radius-pill) !important; }
     /* @grammar-owner: MessageBubble */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-content="card"] .starci-core-message-bubble-face > .starci-core-message-bubble-body[data-grammar-card-reply="true"] { border-end-start-radius: var(--grammar-bubble-radius) !important; border-end-end-radius: var(--grammar-bubble-radius) !important; }
 
     /* Parts that stood out on a white face by a grey fill are white on the grey one. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble:is([data-grammar-bubble-side="incoming"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body :is(code, kbd, [data-grammar-none][data-grammar-none]) {
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="incoming"]:not([data-grammar-bubble-content="card"]) .starci-core-message-bubble-body :is(code, kbd, [data-grammar-none][data-grammar-none]) {
         background: var(--surface) !important;
     }
     /* @grammar-owner: Inset */
@@ -93,14 +104,8 @@
     /* @grammar-owner: MessageBubble */
 
     @media (forced-colors: none) {
-        .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble:is([data-grammar-bubble-side="incoming"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="incoming"]:not([data-grammar-bubble-content="card"]) .starci-core-message-bubble-body {
             border: 0 !important;
-        }
-        /* @grammar-owner: CardKeyboard */
-
-        .grammar-common-root[data-grammar-family="core"] .starci-core-card-keyboard[data-grammar-keyboard-placement="attached"][data-grammar-in-bubble] {
-            border: 0 !important;
-            border-block-start: var(--grammar-hairline) solid var(--separator) !important;
         }
         /* @grammar-owner: MessageBubble */
 

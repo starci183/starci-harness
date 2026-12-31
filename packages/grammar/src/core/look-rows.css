@@ -48,6 +48,27 @@
         .grammar-common-root[data-grammar-family="core"] .starci-core-section-list:not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-row-commands]) > :is(.starci-core-list-row-value, .starci-core-list-row-trail) { grid-column: auto; justify-content: flex-end; }
     }
 
+    /*
+     * The title and the description keep a narrow row's width. A badge with words, and a `meta` longer than a time or a date, stand under the words, on their edge;
+     * a short meta and a count stay at the row's end. `data-grammar-trail-under` (ListRow) names what goes under.
+     */
+    @container starci-core-surface (max-width: 30rem) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-section-list:not([data-grammar-list-layout]) > .starci-core-list-row.starci-core-list-row[data-grammar-row]:not([data-grammar-row-commands])[data-grammar-trail-under] {
+            --_row-track-trail: ;
+
+            grid-template-columns: var(--_row-track-leading) minmax(0, 1fr) var(--_row-track-value) auto;
+        }
+
+        .grammar-common-root[data-grammar-family="core"] .starci-core-section-list:not([data-grammar-list-layout]) > .starci-core-list-row.starci-core-list-row[data-grammar-row]:not([data-grammar-row-commands])[data-grammar-trail-under] > .starci-core-list-row-leading { grid-row: 1 / span 2; align-self: start; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-section-list:not([data-grammar-list-layout]) > .starci-core-list-row.starci-core-list-row[data-grammar-row]:not([data-grammar-row-commands])[data-grammar-trail-under] > .starci-core-list-row-copy { grid-row: 1; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-section-list:not([data-grammar-list-layout]) > .starci-core-list-row.starci-core-list-row[data-grammar-row]:not([data-grammar-row-commands])[data-grammar-trail-under][data-grammar-trail-under="all"] > .starci-core-list-row-trail { grid-row: 2; grid-column: var(--_row-copy-line) / -1; justify-content: flex-start; text-align: start; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-section-list:not([data-grammar-list-layout]) > .starci-core-list-row.starci-core-list-row[data-grammar-row]:not([data-grammar-row-commands])[data-grammar-trail-under]:not([data-grammar-trail-under="all"]) > .starci-core-list-row-trail { display: contents; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-section-list:not([data-grammar-list-layout]) > .starci-core-list-row.starci-core-list-row[data-grammar-row]:not([data-grammar-row-commands])[data-grammar-trail-under][data-grammar-trail-under="badges"] > .starci-core-list-row-trail > .starci-core-list-row-meta,
+        .grammar-common-root[data-grammar-family="core"] .starci-core-section-list:not([data-grammar-list-layout]) > .starci-core-list-row.starci-core-list-row[data-grammar-row]:not([data-grammar-row-commands])[data-grammar-trail-under][data-grammar-trail-under="meta"] > .starci-core-list-row-trail > .starci-core-list-row-badges { grid-row: 1; grid-column: -2; justify-self: end; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-section-list:not([data-grammar-list-layout]) > .starci-core-list-row.starci-core-list-row[data-grammar-row]:not([data-grammar-row-commands])[data-grammar-trail-under][data-grammar-trail-under="badges"] > .starci-core-list-row-trail > :is(.starci-core-list-row-badges, .starci-core-list-row-skeleton-badge),
+        .grammar-common-root[data-grammar-family="core"] .starci-core-section-list:not([data-grammar-list-layout]) > .starci-core-list-row.starci-core-list-row[data-grammar-row]:not([data-grammar-row-commands])[data-grammar-trail-under][data-grammar-trail-under="meta"] > .starci-core-list-row-trail > .starci-core-list-row-meta { grid-row: 2; grid-column: var(--_row-copy-line) / -1; justify-self: start; }
+    }
+
     /* In a narrow list what a row holds stands 12 under its words: its buttons begin where the words begin, anything else (a bar of steps) takes the row's whole width from under its mark. */
     @container starci-core-surface (max-width: 30rem) {
         .grammar-common-root[data-grammar-family="core"] .starci-core-section-list:not([data-grammar-list-layout]) > .starci-core-list-row.starci-core-list-row[data-grammar-row] > .starci-core-list-row-detail { margin-block-start: var(--grammar-identity-gap); }
@@ -78,7 +99,7 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-link[data-grammar-link-variant="head"] > .starci-core-link-arrow { display: none; }
 
     /* @grammar-owner: Progress */
-    /* A run by its steps: what is done is green and the one at hand blue, so how far it is reads without the words. A tone the caller names colours the done ones alone. */
+    /* A run by its steps: what is done is green and the one at hand blue, so how far it is reads without the words. Green is the colour of done, so a bar asked for in `success` says the same; any other tone the caller names colours the done ones alone. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-progress[data-grammar-progress-mode="steps"][data-grammar-progress-tone="accent"] { --_bar-fill: var(--success); }
 
     /* @grammar-owner: PaneSection, Tabs */
@@ -91,9 +112,10 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-pane-header-copy { gap: 0; }
 
     /* @grammar-owner: DescriptionList */
-    /* Facts in a side pane: the term at the start, small, and its value at the end of the line. A wide list keeps its two columns. */
+    /* Narrow facts: the label over its value, both at the start. In a side pane the facts are short: the term at the start and its value at the end of the line. A wide list keeps its two columns. */
     @container starci-core-description-list (min-width: 16rem) and (max-width: 28rem) {
-        .grammar-common-root[data-grammar-family="core"] .starci-core-description-list[data-grammar-description-layout="columns"]:not([data-grammar-in-header-meta="true"]) .starci-core-description-pair { grid-template-columns: auto minmax(0, 1fr); }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-description-list[data-grammar-description-layout="columns"]:not([data-grammar-in-header-meta="true"]) .starci-core-description-pair { grid-template-columns: minmax(0, 1fr); gap: var(--grammar-identity-gap); }
+        .grammar-common-root[data-grammar-family="core"] :is(.starci-core-pane:not([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]), .starci-core-rail-region, .starci-core-vault-pane, .starci-core-sidenotes-side, .starci-core-docs-frame-aside, .starci-core-side-panel-body, .starci-core-pane-drawer-scroll:not([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"])) .starci-core-description-list[data-grammar-description-layout="columns"]:not([data-grammar-in-header-meta="true"]) .starci-core-description-pair { grid-template-columns: auto minmax(0, 1fr); gap: var(--grammar-item-gap); }
     }
 
     .grammar-common-root[data-grammar-family="core"] .starci-core-description-list[data-grammar-description-layout="stat-strip"] { --_figure-pad-inline: 0.5rem; }
@@ -123,7 +145,7 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-button-reference="true"]:not([data-loading="true"]) { padding-inline: var(--grammar-inset) var(--grammar-inline-gap) !important; border-color: transparent !important; background: var(--default) !important; }
 
     /* @grammar-owner: Progress */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-progress[data-grammar-progress-mode="steps"][data-grammar-progress-tone="accent"] .starci-core-progress-step[data-grammar-progress-step="current"] { background: var(--info) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-progress[data-grammar-progress-mode="steps"]:is([data-grammar-progress-tone="accent"], [data-grammar-progress-tone="success"]) .starci-core-progress-step[data-grammar-progress-step="current"] { background: var(--info) !important; }
 
     /* @grammar-owner: ListBox */
     .grammar-common-root[data-grammar-family="core"] .starci-core-list-box [data-grammar-list-section-header] { font-weight: var(--grammar-weight-regular) !important; }
@@ -142,7 +164,7 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-description-term { font-size: var(--grammar-text-xs) !important; }
 
     @container starci-core-description-list (min-width: 16rem) and (max-width: 28rem) {
-        .grammar-common-root[data-grammar-family="core"] .starci-core-description-list[data-grammar-description-layout="columns"]:not([data-grammar-in-header-meta="true"]) .starci-core-description-value { text-align: end !important; }
+        .grammar-common-root[data-grammar-family="core"] :is(.starci-core-pane:not([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]), .starci-core-rail-region, .starci-core-vault-pane, .starci-core-sidenotes-side, .starci-core-docs-frame-aside, .starci-core-side-panel-body, .starci-core-pane-drawer-scroll:not([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"])) .starci-core-description-list[data-grammar-description-layout="columns"]:not([data-grammar-in-header-meta="true"]) .starci-core-description-value { text-align: end !important; }
     }
 
     /* Key figures side by side are parted by room alone. */

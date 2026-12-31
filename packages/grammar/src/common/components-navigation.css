@@ -2028,6 +2028,15 @@
         }
     }
 
+    /* On a narrow list a value made of words and a command reads as one line of text: the command follows the last word, never alone under the value. */
+    @container starci-core-description-list (max-width: 28rem) {
+        .starci-core-description-value > .starci-core-cluster { display: block; }
+        .starci-core-description-value > .starci-core-cluster > * { display: inline-flex; vertical-align: baseline; }
+        .starci-core-description-value > .starci-core-cluster > .starci-core-text { display: inline; }
+        .starci-core-description-value > .starci-core-cluster > .starci-core-cluster { vertical-align: middle; }
+        .starci-core-description-value > .starci-core-cluster > :not(:last-child) { margin-inline-end: var(--grammar-inline-gap); }
+    }
+
     /* grid (0.48.0): a block of facts, each a label over its value, wrapping into as many columns as the width fits, no dividers. */
     .starci-core-description-list[data-grammar-description-layout="grid"] {
         display: grid;
@@ -2572,7 +2581,16 @@
 
     /* The steps of one list read one way on a phone: what a step says of itself is always the line under its name, however short. */
     @media (max-width: 30rem) {
-        .starci-core-generic-accordion-leading ~ .starci-core-generic-accordion-summary { flex-basis: 100%; }
+        /* Beside a mark the two lines are one column: the summary stands under the title, never under the mark, and the mark stands level with both. */
+        .starci-core-generic-accordion-trigger:has(> .starci-core-generic-accordion-leading):has(> .starci-core-generic-accordion-summary) {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            justify-items: start;
+        }
+
+        .starci-core-generic-accordion-trigger:has(> .starci-core-generic-accordion-summary) > .starci-core-generic-accordion-leading { grid-row: 1 / span 2; grid-column: 1; }
+        .starci-core-generic-accordion-leading ~ .starci-core-generic-accordion-title:has(+ .starci-core-generic-accordion-summary) { grid-column: 2; max-inline-size: 100%; }
+        .starci-core-generic-accordion-leading ~ .starci-core-generic-accordion-summary { grid-column: 2; }
     }
 
     .starci-core-generic-accordion-summary ~ .starci-core-generic-accordion-indicator {
@@ -2617,6 +2635,24 @@
     .starci-core-generic-accordion-item:has(.starci-core-generic-accordion-title .starci-core-icon-tile[data-size="item"]) .starci-core-generic-accordion-body {
         padding-inline-start: calc(var(--grammar-tile-item-size) + var(--grammar-mark-gap));
     }
+
+    /*
+     * A frame round the head of a row (the focus ring) has room inside it, as round any framed part: the head reaches past its column by that room on both sides, so
+     * the words stay on the column, and the ring is drawn on the head's own edge.
+     */
+    .starci-core-disclosure[data-grammar-disclosure-kind="row"] .starci-core-disclosure-trigger {
+        width: calc(100% + 2 * var(--grammar-inline-gap));
+        margin-inline: calc(-1 * var(--grammar-inline-gap));
+        padding-inline: var(--grammar-inline-gap) !important;
+        border-radius: var(--grammar-radius-item);
+    }
+
+    .starci-core-disclosure[data-grammar-disclosure-kind="row"] .starci-core-disclosure-trigger:focus-visible,
+    .starci-core-disclosure[data-grammar-disclosure-kind="row"] .starci-core-disclosure-trigger[data-focus-visible="true"] { outline-offset: calc(-1 * var(--grammar-ring-width)) !important; }
+
+    .starci-core-disclosure[data-grammar-disclosure-kind="row"] .starci-core-disclosure-trigger:has(> .starci-core-disclosure-summary) { padding-inline-end: calc(var(--grammar-icon-control) + 2 * var(--grammar-inline-gap)) !important; }
+
+    .starci-core-disclosure[data-grammar-disclosure-kind="row"] .starci-core-disclosure-summary ~ .starci-core-disclosure-indicator { inset-inline-end: var(--grammar-inline-gap); }
 
     /*
      * kind="quiet": a small muted line (the secondary text colour, never the link or the accent), its caret the size of its words; its

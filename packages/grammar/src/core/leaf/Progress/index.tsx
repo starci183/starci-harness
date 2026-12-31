@@ -28,8 +28,9 @@ export type ProgressProps = NoChildren & {
     /** Initial unresolved-content geometry, not a zero-valued measurement. */
     readonly isLoading?: boolean
     /**
-     * Step mode for a wizard: one segment per step at the bar's own height, the finished and current steps filled.
-     * `completed` counts filled segments (current step included); `value` is ignored in this mode.
+     * Step mode: one segment per step at the bar's own height. `completed` counts the filled segments; `value` is ignored in this mode.
+     * In Core, in the `accent` (default) or `success` tone, the filled ones are green and the one after them is the step in hand, blue: a run at
+     * step 2 of 4 passes `completed: 1`.
      */
     readonly steps?: { readonly total: number; readonly completed: number }
     /**

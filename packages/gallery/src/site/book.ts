@@ -7,6 +7,7 @@ import type { GalleryConfig } from "../config.ts"
 import { galleryLocale } from "../labels.ts"
 import type { LoadedShapes } from "../shape.ts"
 import { own } from "./bundle.ts"
+import { viteCacheOf } from "./cache.ts"
 
 const VIRTUAL_DATA = "virtual:starci-gallery/data"
 
@@ -48,7 +49,7 @@ export function bookVite(cache: string, config: GalleryConfig, things: () => rea
         configFile: false,
         root: work,
         envDir: work,
-        cacheDir: `${cache}/vite/book`,
+        cacheDir: viteCacheOf(cache, "book", path.dirname(own("app/main"))),
         publicDir: false,
         logLevel: "warn",
         base: "/",

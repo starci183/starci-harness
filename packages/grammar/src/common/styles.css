@@ -291,6 +291,9 @@
             --_scroll-fade-size: 2rem;
             animation: grammar-scroll-fade var(--starci-core-motion-duration) var(--grammar-loop-easing) both;
             animation-timeline: scroll(self);
+            /* The scroll is the clock: under an app's or a tool's blanket `animation-duration: 0s !important` it would stand at its end, the top faded and the bottom not. */
+            animation-duration: auto !important;
+            animation-delay: 0s !important;
             mask-image: linear-gradient(to bottom, transparent, var(--foreground) var(--grammar-fade-start), var(--foreground) calc(100% - var(--grammar-fade-end)), transparent);
         }
 
@@ -2955,11 +2958,20 @@
     }
 
     /*
-     * A list where some rows carry a "..." beside their command and some do not: the commands stand in one column, the menu's place kept at the end of a row without one.
+     * ONE RIGHT EDGE. A "..." hidden until the pointer comes keeps its place, so it stands before the command in every list and the last visible command of a row ends
+     * where the head's does; the keyboard meets it first too (`reading-flow`, where the browser has it). A "..." always in view (a touch screen, a narrow list) stays
+     * last, and a touch screen's list where only some rows carry one keeps its place at the end of a row without one, so the commands stand in one column.
      */
     @container starci-core-surface (min-width: 30.001rem) {
-        [data-grammar-list]:not([data-grammar-list-trail="aligned"]):has(> .starci-core-list-row[data-grammar-actions-multi="true"][data-grammar-row-menu="true"]) > .starci-core-list-row[data-grammar-row-commands]:not([data-grammar-row-menu="true"]) > .starci-core-list-row-actions {
-            margin-inline-end: calc(var(--starci-core-control-min-size) + var(--grammar-inline-gap));
+        @media not (hover: none) {
+            [data-grammar-list] > .starci-core-list-row[data-grammar-row-menu="true"]:not([data-grammar-action-placement="foot"]) > .starci-core-list-row-actions { reading-flow: flex-visual; }
+            [data-grammar-list] > .starci-core-list-row[data-grammar-row-menu="true"]:not([data-grammar-action-placement="foot"]) > .starci-core-list-row-actions > :is(.starci-core-row-more, [data-grammar-skeleton-more]) { order: -1; }
+        }
+
+        @media (hover: none) {
+            [data-grammar-list]:not([data-grammar-list-trail="aligned"]):has(> .starci-core-list-row[data-grammar-actions-multi="true"][data-grammar-row-menu="true"]) > .starci-core-list-row[data-grammar-row-commands]:not([data-grammar-row-menu="true"]) > .starci-core-list-row-actions {
+                margin-inline-end: calc(var(--starci-core-control-min-size) + var(--grammar-inline-gap));
+            }
         }
     }
 
@@ -3025,6 +3037,10 @@
         [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > .starci-core-list-row-actions > .starci-core-list-row-control:has(:is([data-component="Select"], [data-component="ComboBox"], [data-component="NumberField"], [data-component="SearchField"], [data-component="Slider"], [data-component="Button"] ~ [data-component="Button"], input:not([type="checkbox"], [type="radio"]), textarea)) { justify-self: stretch; }
         [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > .starci-core-list-row-actions > .starci-core-list-row-control:has(:is([data-component="Select"], [data-component="ComboBox"], [data-component="NumberField"], [data-component="SearchField"], [data-component="Slider"], [data-component="Button"] ~ [data-component="Button"], input:not([type="checkbox"], [type="radio"]), textarea)) > :not([data-component="Button"], [data-component="IconButton"]) { flex: 1 1 auto; min-inline-size: 0; max-inline-size: 100%; }
         [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > .starci-core-list-row-actions > .starci-core-list-row-control:has(:is([data-component="Select"], [data-component="ComboBox"], [data-component="NumberField"], [data-component="SearchField"], [data-component="Slider"], [data-component="Button"] ~ [data-component="Button"], input:not([type="checkbox"], [type="radio"]), textarea)) > .starci-core-skeleton-placeholder > :not([data-component="Button"], [data-component="IconButton"]) { flex: 1 1 auto; min-inline-size: 0; max-inline-size: 100%; }
+
+        /* A picker that reads as words keeps its own width: its words on the copy's edge and the chevron beside them. */
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > .starci-core-list-row-actions > .starci-core-list-row-control:has([data-grammar-select-appearance="pill"][data-grammar-select-appearance], [data-grammar-select-appearance="compact"][data-grammar-select-appearance]) { justify-self: start; margin-inline-start: calc(-1 * var(--grammar-control-padding-inline-md)); }
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > .starci-core-list-row-actions > .starci-core-list-row-control:has([data-grammar-select-appearance="pill"][data-grammar-select-appearance], [data-grammar-select-appearance="compact"][data-grammar-select-appearance]) > * { flex: 0 1 auto; inline-size: auto; }
     }
 
     /*
@@ -4920,6 +4936,11 @@
         overflow: hidden;
     }
 
+    /* A narrow head keeps the name whole: the state beside it takes the next line before it costs the name its own. */
+    @container (max-width: 36rem) {
+        .starci-core-pane-header-title-line { flex-wrap: wrap; row-gap: var(--grammar-identity-gap); }
+    }
+
     .starci-core-pane-header-status { display: inline-flex; flex: none; }
 
     /* The way back belongs to a grid that shows one pane at a time; from 48rem the list is beside the pane. */
@@ -5614,6 +5635,10 @@
 
     /* A file picker with a note: the control, then one line of guidance or refusal under it. */
     .starci-core-file-button[data-grammar-file-button-note] { display: inline-flex; flex-direction: column; align-items: flex-start; gap: var(--grammar-identity-gap); }
+    /* At the end of a wide row the button keeps the row's edge: its note, however long, stands under it and ends there. */
+    @container starci-core-surface (min-width: 30.001rem) {
+        .starci-core-list-row-control .starci-core-file-button[data-grammar-file-button-note] { align-items: flex-end; text-align: end; }
+    }
 
     /* The words before a Select's value ("Position:"): muted, one line, never squeezed. */
     /* 0.47.1: the glyph at the start of a Select trigger: muted, one 16px box, a gap before the value, never squeezed. */
@@ -7685,6 +7710,14 @@
     .starci-core-textarea-box[data-grammar-composer-box="own"] > .starci-core-textarea-control { padding-inline: calc(var(--grammar-inset-card) - var(--starci-core-composer-inset)) var(--grammar-identity-gap); }
     .starci-core-textarea-box[data-grammar-composer-box="own"] > .starci-core-icon-button + .starci-core-textarea-control { padding-inline-start: var(--grammar-identity-gap); }
     .starci-core-textarea-end { display: flex; flex: none; align-items: flex-end; gap: var(--grammar-identity-gap); }
+
+    /* On a phone, words that run over one line take the composer's width; its commands stand on a row under them, the start one at the start, the others at the end. */
+    @media (max-width: 40rem) {
+        .starci-core-textarea-box[data-grammar-composer-stacked] { flex-wrap: wrap; }
+        .starci-core-textarea-box[data-grammar-composer-stacked] > .starci-core-textarea-control { order: -1; flex-basis: 100%; }
+        .starci-core-textarea-box[data-grammar-composer-box="own"][data-grammar-composer-stacked] > .starci-core-textarea-control { padding-inline: calc(var(--grammar-inset-card) - var(--starci-core-composer-inset)); }
+        .starci-core-textarea-box[data-grammar-composer-stacked] > :is(.starci-core-textarea-end, .starci-core-textarea-control ~ .starci-core-icon-button:not(.starci-core-textarea-end ~ *)) { margin-inline-start: auto; }
+    }
 
     /*
      * The eye of a secret (`Textarea kind="secret"`): the in-field action of an `Input`, in the box's top end corner, one control size square, so a finger has

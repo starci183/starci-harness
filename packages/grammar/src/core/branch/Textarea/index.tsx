@@ -320,17 +320,35 @@ const TextareaControl = ({
         control.style.blockSize = "auto"
         control.style.blockSize = `${control.scrollHeight + control.offsetHeight - control.clientHeight}px`
     }, [isComposer, controlId, value, length])
-    // A composer grows with its text: the box takes its content height between the 1-line floor (the control height) and the 6-line ceiling.
+    // A composer grows with its text: the box takes its content height between the 1-line floor (the control height) and the 6-line ceiling. Words that run over
+    // one line beside the commands are marked (`data-grammar-composer-stacked`): the sheet gives them the box's width on a phone, the commands on a row under them.
     useEffect(() => {
         if (!isComposer) return
         const control = document.getElementById(controlId)
         if (!(control instanceof HTMLTextAreaElement)) return
-        const style = getComputedStyle(control)
-        const line = Number.parseFloat(style.lineHeight) || Number.parseFloat(style.fontSize) * 1.5
-        const chrome = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom) + Number.parseFloat(style.borderTopWidth) + Number.parseFloat(style.borderBottomWidth)
-        control.style.blockSize = "auto"
-        const fit = Math.min(Math.max(control.scrollHeight + (style.boxSizing === "border-box" ? Number.parseFloat(style.borderTopWidth) + Number.parseFloat(style.borderBottomWidth) : 0), COMPOSER_MIN_ROWS * line + chrome), COMPOSER_MAX_ROWS * line + chrome)
-        control.style.blockSize = `${fit}px`
+        const box = control.parentElement
+        const fit = () => {
+            const style = getComputedStyle(control)
+            const line = Number.parseFloat(style.lineHeight) || Number.parseFloat(style.fontSize) * 1.5
+            const padding = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom)
+            const border = Number.parseFloat(style.borderTopWidth) + Number.parseFloat(style.borderBottomWidth)
+            // Asked in the one-row form every time, so the answer never depends on the answer before.
+            box?.removeAttribute("data-grammar-composer-stacked")
+            control.style.blockSize = "auto"
+            if (control.value !== "" && control.scrollHeight - padding > line * 1.5) box?.setAttribute("data-grammar-composer-stacked", "")
+            const height = control.scrollHeight + (style.boxSizing === "border-box" ? border : 0)
+            control.style.blockSize = `${Math.min(Math.max(height, COMPOSER_MIN_ROWS * line + padding + border), COMPOSER_MAX_ROWS * line + padding + border)}px`
+        }
+        fit()
+        if (box === null || typeof ResizeObserver === "undefined") return
+        let width = box.clientWidth
+        const observer = new ResizeObserver(() => {
+            if (box.clientWidth === width) return
+            width = box.clientWidth
+            fit()
+        })
+        observer.observe(box)
+        return () => observer.disconnect()
     }, [isComposer, controlId, value, length])
 
     const activeId = isOpen ? `${listId}-${suggestions[active]?.id ?? ""}` : undefined

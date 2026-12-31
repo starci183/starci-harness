@@ -189,3 +189,13 @@ const FirstVisit = () => {
 
 /** The first visit, taller than the frame: it is the `empty` slot, so it opens at its beginning and stands at the width of the column. */
 export const ReadingColumnFirstVisit: Story = { render: () => <FirstVisit /> };
+
+/** On a phone, words over one line take the composer's width and its commands stand on a row under them; an empty or short one stays one row. */
+export const LongDraft: Story = {
+  render: () => (
+    <G.Stack gap="row">
+      <Composer placeholder="Write a message" />
+      <G.Textarea label="Message" isLabelHidden defaultValue="Could you add the figures for the second quarter to the summary before the meeting?" onSubmitShortcut={noop} startAction={{ glyph: 'attach', label: 'Attach a file', onPress: noop }} send={{ label: 'Send', onPress: noop }} />
+    </G.Stack>
+  ),
+};
