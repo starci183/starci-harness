@@ -8,6 +8,8 @@ Earlier release notes are in Git at `85624cbbe`.
 - Removed: the kept verdicts of the project checks, the nivoos packages, the distribution charts, the generated code, the built workspace packages and the Sonar scan: each runs on every run that asks for it, those that can side by side. The machine store of built packages is gone. App follow-up: none.
 - Removed: `reads` and `refs` of `checks` in `ext/manifest.json`, which only decided when a verdict was reused; an entry that has them is refused with one line. App follow-up: delete both keys from every entry.
 - Changed: the CI workflows restore npm downloads and Jest's transform cache, nothing else; every job installs, and the lint job and the verify shards no longer generate code and build packages before the check does it. App follow-up: `starci app sync` renders the workflows again.
+- Changed: the check cache keys a unit spec on the files its names come from, not on the barrel they are imported through, as `@starci/jest-preset` loads them: a change behind a barrel runs only the specs that use it. A spec with a mock keeps the barrel in its key. The report names a spec that is green only in an environment of its own.
+  App follow-up: none; it needs the `@starci/jest-preset` of the same release.
 
 ## 6.18.136 - 2026-12-31
 

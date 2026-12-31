@@ -561,6 +561,9 @@ function realApp(scope: object = SCOPE, extra: Record<string, string> = {}): str
   fs.cpSync(path.join(presetRoot, 'node_modules'), path.join(app, 'node_modules'), { recursive: true });
   fs.cpSync(path.join(presetRoot, 'dist'), path.join(app, 'preset', 'dist'), { recursive: true });
   fs.copyFileSync(path.join(presetRoot, 'package.json'), path.join(app, 'preset', 'package.json'));
+  // `@starci/jest-preset/straight-imports`, which the family asks the app for, leads to that build.
+  fs.mkdirSync(path.join(app, 'node_modules/@starci/jest-preset'), { recursive: true });
+  fs.writeFileSync(path.join(app, 'node_modules/@starci/jest-preset/straight-imports.js'), 'module.exports = require("../../../preset/dist/straight-imports.js")\n');
   fs.writeFileSync(path.join(app, 'package.json'), '{}');
   fs.writeFileSync(path.join(app, 'be', 'jest.config.js'), `const config = require(${JSON.stringify(path.join(app, 'preset', 'dist', 'index.js'))}).starciJestConfig(${JSON.stringify(scope)})
 for (const project of config.projects) {
@@ -666,6 +669,57 @@ test('with a real Jest: closures come from its resolver and mapper, warm runs re
     assert.deepEqual(broken.result.failed, [env.specs[2]]);
     assert.ok(!(broken.replaced.get(TEST_FOLDER) ?? []).some((record) => record.path === env.specs[2]));
     assert.equal(broken.result.threshold, undefined);
+  } finally {
+    fs.rmSync(app, { recursive: true, force: true });
+  }
+});
+
+/** A module behind a barrel: the cart asks the barrel for the price alone. */
+const BARREL = 'be/src/modules/domain/shop/index.ts';
+const BARREL_SOURCES: Record<string, string> = {
+  [BARREL]: 'export { priceOf } from "./price";\nexport { report } from "./report";\n',
+  'be/src/modules/domain/shop/price.ts': 'export const priceOf = (): number => 1;\n',
+  'be/src/modules/domain/shop/report.ts': 'export const report = (): string => "all";\n',
+  'be/src/modules/domain/cart/cart.service.ts': 'import { priceOf } from "@modules/domain/shop";\nexport class CartService {\n  total(count: number): number {\n    return count * priceOf();\n  }\n}\n',
+  'be/src/modules/domain/cart/cart.service.spec.ts': 'import { CartService } from "./cart.service";\ntest("total", () => expect(new CartService().total(2)).toBeGreaterThan(0));\n',
+  'be/src/modules/domain/cart/mocked.spec.ts': 'import { CartService } from "./cart.service";\njest.mock("./cart.helper", () => ({}), { virtual: true });\ntest("total", () => expect(new CartService().total(2)).toBeGreaterThan(0));\n',
+};
+
+test('with a real Jest: the key of a spec holds the file a name comes from, not the barrel, and a spec with a mock holds the barrel', { skip: presetBuilt ? false : 'jest-preset is not built or installed' }, async () => {
+  const app = realApp(SCOPE, BARREL_SOURCES);
+  try {
+    const keysNow = async (): Promise<string[]> => {
+      const env = await createJestEnvironment({ appRoot: app, side: 'be', jestFrom: path.join(app, 'package.json'), execute: nativeTestNode });
+      const hashOf = (file: string): string | undefined => (fs.existsSync(path.join(app, file)) ? fs.readFileSync(path.join(app, file), 'utf8') : undefined);
+      return ['cart.service', 'mocked'].map((name) => {
+        const spec = `be/src/modules/domain/cart/${name}.spec.ts`;
+        return specKey({ spec, closure: env.closureOf(spec), configHash: env.configHash, imports: env.importsOf?.(spec), hashOf });
+      });
+    };
+    const env = await createJestEnvironment({ appRoot: app, side: 'be', jestFrom: path.join(app, 'package.json'), execute: nativeTestNode });
+    const shop = (name: string): string[] => env.closureOf(`be/src/modules/domain/cart/${name}.spec.ts`).filter((file) => inModule(file, 'shop')).map((file) => path.posix.basename(file));
+    assert.deepEqual(shop('cart.service'), ['price.ts']);
+    assert.deepEqual(shop('mocked'), ['index.ts', 'price.ts', 'report.ts']);
+
+    const [plain, mocked] = await keysNow();
+    fs.appendFileSync(path.join(app, 'be/src/modules/domain/shop/report.ts'), '// touched\n');
+    const [plainAfter, mockedAfter] = await keysNow();
+    assert.equal(plainAfter, plain, 'a neighbour behind the barrel is not what the spec loads');
+    assert.notEqual(mockedAfter, mocked);
+
+    fs.writeFileSync(path.join(app, 'be/src/modules/domain/shop/other.ts'), 'export const priceOf = (): number => 2;\n');
+    fs.writeFileSync(path.join(app, BARREL), 'export { priceOf } from "./other";\nexport { report } from "./report";\n');
+    assert.notEqual((await keysNow())[0], plain, 'the barrel hands the name on from another file');
+
+    const files = Object.fromEntries(Object.keys({ ...SOURCES, ...BARREL_SOURCES }).map((file) => [file, fs.readFileSync(path.join(app, file), 'utf8')]));
+    const fresh = await createJestEnvironment({ appRoot: app, side: 'be', jestFrom: path.join(app, 'package.json'), execute: nativeTestNode });
+    const session = createFakeSession({ files, records: {} });
+    const result = await runTestFamily({ session: { ...session, root: app }, jest: fresh, side: 'be', merge: installedSpecMerge(app, path.join(app, 'preset', 'package.json')), judge: () => ({ ok: true, findings: [] }) });
+    assert.deepEqual(result.failed, []);
+    const record = session.replaced.get(TEST_FOLDER)?.find((entry) => entry.path.endsWith('cart.service.spec.ts'));
+    const loaded = JSON.stringify(record?.data);
+    assert.ok(record !== undefined, 'the spec leaves a record');
+    assert.doesNotMatch(loaded, /shop\/(?:index|report)\.ts/u, 'and the run itself loaded neither the barrel nor the neighbour');
   } finally {
     fs.rmSync(app, { recursive: true, force: true });
   }
