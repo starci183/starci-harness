@@ -70,6 +70,8 @@ const scaleOf = (rows: readonly IntervalChartRow[]): { readonly min: number; rea
 }
 
 /**
+ * Use when each row has a low, a high and a best value read against one another; not when a row is one value: the ext `BarChart`.
+ *
  * Ranges on one scale: a row per label with its range as a bar, the best reading as a mark inside it and, when one row is the
  * reference, a dashed line through every row at that row's point. The value of each row is real text at the end, the scale ends
  * are text under the plots, and a chart narrower than 33rem stacks each row (label and value over the plot). A list for

@@ -1,5 +1,5 @@
 // unfollowed.mts - the runs whose reads could not be recorded (recorded-reads.mts). Their verdict stands on the wide key, so any change of a package of the install or of the code of the
-// harness judges them again. The output of a check names each with its reason and its seconds: what that rule costs is read there, not guessed (contexts/lane/cache/invalidated-by.yaml).
+// harness judges them again. The output of a check names each with its reason and its seconds: what that rule costs is read there, not guessed (contexts/work/lane.md).
 import type { HeavyRunFacts } from '../runtime/scripts/api/node/run-node.mjs';
 
 /** One run that was judged: its name, why its verdict stands on more than it read, and how long it took. */

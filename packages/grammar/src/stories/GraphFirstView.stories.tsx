@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
-import { FlowGraph, PlacedGraph, STEP_CARD, StepCard, StepPort, StepWire, type FlowNode, type FlowStatusLabels, type GraphEdge, type PlacedGraphNode } from '../core/ext/graph/index.js';
+import { FlowGraph, PlacedGraph, STEP_CARD, StepCard, stepCardFrame, StepPort, StepWire, type FlowNode, type FlowStatusLabels, type GraphEdge, type PlacedGraphNode } from '../core/ext/graph/index.js';
 import '../core/ext/graph/styles.css';
 
 /**
@@ -39,7 +39,7 @@ export const FiveBranches: Story = { render: () => <Flow width={5} depth={5} /> 
 
 const placed = (id: string, x: number, y: number): PlacedGraphNode => ({
   id, kind: 'step', position: { x, y }, width: STEP_CARD.width, height: STEP_CARD.height,
-  render: () => <div><StepPort port={{ id: 'in', side: 'NORTH' }} /><StepCard kind="action" kindLabel="Việc" title={id} subtitle="Phiếu mượn" /><StepPort port={{ id: 'out', side: 'SOUTH' }} /></div>,
+  render: () => <div><StepPort port={{ id: 'in', side: 'NORTH' }} /><div {...stepCardFrame()}><StepCard kind="action" title={id} subtitle="Phiếu mượn" /></div><StepPort port={{ id: 'out', side: 'SOUTH' }} /></div>,
 });
 
 /** The same flow placed by its caller, its spine off the middle: one branch on the left, `right` on the right. */

@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.13.0 - 2026-12-31
+
+- Changed: a stored health record that lacks a field or holds a wrong one is refused (`AiRouterError`, class `config`) instead of filled in; `toHealthRecord` returns a record or throws.
+  App follow-up: find `git grep -nE "toHealthRecord|parseHealthRecord|StateStore"`. A store of your own writes every field of `HealthRecord`. A refused record is deleted from the state store by hand; its message names the key.
+
 ## 0.12.0 - 2026-12-29
 
 - Added: keys that change while the app runs. `createLiveRouter` takes `replace(pool)`, `followPool` keeps it equal to a `PoolSource`, and `AiRouterModule` accepts `source` with `onReloadError` in place of `providers`, `defaults` and `profiles`. Taking a key out always takes effect: what still names its provider is cut from the profiles and defaults, and a new pool that is refused still takes out every provider and key alias it does not name. A gateway over a live router follows the pool at each request. App follow-up: none for a static pool, except that a type that reads `providers` off `AiRouterModuleOptions` becomes `AiRouterStaticOptions`; an app that made a router again after a key change registers the live form instead.

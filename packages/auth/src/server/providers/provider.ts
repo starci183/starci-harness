@@ -13,7 +13,7 @@ export interface ProviderCodes {
     readonly rejected: AuthErrorCode
 }
 
-/** The codes of every provider but Google, which keeps the codes 0.5.0 answered with. */
+/** The codes of every provider but Google, which has its own. */
 export const PROVIDER_CODES: ProviderCodes = {
     unavailable: AUTH_ERROR_CODES.ProviderUnavailable,
     stateInvalid: AUTH_ERROR_CODES.ProviderStateInvalid,

@@ -39,6 +39,8 @@ export type FileButtonProps = NoChildren & FileButtonMark & {
 }
 
 /**
+ * Use when picking a file is one action among others (a composer, a toolbar); not when the reader aims a file at an area: `Dropzone`.
+ *
  * The control that opens the browser's file picker, as large as an `IconButton` (it is one, over a native file input). For a place
  * that takes a file as one action among others (a composer, a toolbar, a row); a drop area the reader aims a file at is
  * `FileDropzone`. The input is the browser's, so picking, the dialog and the files are native; it is cleared after each pick, so

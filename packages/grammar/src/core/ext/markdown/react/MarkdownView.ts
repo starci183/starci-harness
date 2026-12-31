@@ -418,6 +418,8 @@ const blockNode = (node: Block, context: Context): ReactNode => {
 }
 
 /**
+ * Use when a long document has directives, passages to highlight or figures drawn ahead (`tree` from `parse` or `prepare`); not for plain markdown: the core `Markdown`.
+ *
  * Draws a pre-parsed `MarkdownTree` from `@starci/grammar/core/ext/markdown` (`parse()` / `prepare()` with directives and Shiki tokens)
  * using Grammar core parts: Heading and Text roles for headings, paragraphs and lists, Code for inline code, Link, Image, Divider,
  * CodeBlock (for fenced code and diff blocks: Grammar's header, line numbers, highlighted lines, diff signs, language Badge, Copy

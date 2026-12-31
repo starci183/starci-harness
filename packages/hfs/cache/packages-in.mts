@@ -1,4 +1,4 @@
-// packages-in.mts - which packages lie in a `node_modules` folder (contexts/lane/cache/install-layout.yaml). npm leaves the folder empty when it hoisted the last package out
+// packages-in.mts - which packages lie in a `node_modules` folder (contexts/work/lane.md). npm leaves the folder empty when it hoisted the last package out
 // of it, and tools keep their own state there (`.cache`, `.bin`). Such a folder answers no import, so it says the same as one that is not there: a record must
 // not hold which of the two a worktree has.
 import fs from 'node:fs';

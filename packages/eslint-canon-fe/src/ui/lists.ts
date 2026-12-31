@@ -77,7 +77,7 @@ const isPositional = (call: TSESTree.CallExpression, callback: Callback): boolea
   return item !== undefined && item.type === "Identifier" && item.name.startsWith("_")
 }
 
-// -- contexts/hfs/rule/fe/fe-size-and-state-budget.yaml -----------------------------------------------------------------
+// -- packages/hfs/catalog/rule/fe/fe-size-and-state-budget.yaml -----------------------------------------------------------------
 
 /** Every element a `.map` callback returns carries a `key`. */
 export const listItemHasKey = defineRule({
@@ -109,7 +109,7 @@ export const listItemHasKey = defineRule({
   },
 })
 
-// -- contexts/hfs/rule/fe/fe-size-and-state-budget.yaml -----------------------------------------------------------------
+// -- packages/hfs/catalog/rule/fe/fe-size-and-state-budget.yaml -----------------------------------------------------------------
 
 /** The key is never the position, and never made up on every render. */
 export const noIndexKey = defineRule({

@@ -1,6 +1,6 @@
 # App shell
 
-Owner: contexts/ui/structure/shell/bar-controls.yaml
+
 
 `navbar-control-size` requires the shared control height of each bar control through its published API: `Button` and
 `IconButton` at `md` (their default), `Switch` as `kind="toggle"` (a stated `kind` wins and the Grammar ignores `size` beside it;
@@ -15,5 +15,3 @@ client owner. Its trigger is checked; drawer bodies and footers retain their nor
 | `navbar-control-size` | A navbar `IconButton` uses `size="sm"`; the theme `Switch` is `kind="compact"`. | The `IconButton` keeps `md`; the theme `Switch` is `kind="toggle"`. |
 
 The rule is an error in the gathered FE canon and runs through the ordinary application gate.
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

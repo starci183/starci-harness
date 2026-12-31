@@ -2,6 +2,27 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.135 - 2026-12-31
+
+- Fixed: the check of a nivoos package calls `nivoos build <entry> --check --out <out>`, the verb the CLI has now; a CLI that refuses the call is reported as that, with the side to raise, and no verdict of the old call is reused. App follow-up: a nivoos CLI that knows `nivoos build --check`.
+- Fixed: `HFS_DOC_PATH_MISSING` no longer takes a path the text gives to the harness (harness `charts/<name>/README.md`), a path in a source sample, the tail of an address, a build folder, a bare file name a tracked file bears, or the layout a published package describes for its reader, for a path of the repository. App follow-up: a README that cites a file of the harness links to it.
+- Fixed: `HFS_SLOT_REQUIRED_MISSING`, `HFS_REQUIRED_FILE_MISSING` and `BE_FEATURE_SHAPE` no longer take a file that lies beside the folders of a slot for one of them; the file is judged for its place alone. App follow-up: none.
+- Fixed: `BE_SPEC_WORLD_MISSING` and `BE_TEST_TOPOLOGY` report a spec of `be/` once, with its side. App follow-up: none.
+- Fixed: `HFS_SERVICE_PLACEMENT` leaves a manifest that starts nothing and is data: of a test fixture, or of a folder a root package lists in its `files`. App follow-up: none.
+- Fixed: `HFS_PLAINTEXT_SECRET` leaves the `secret` of `reach.hmacEquals`, which names a sealed field of the account. App follow-up: none.
+- Fixed: slot `fe.gallery-source` holds the modules `gallery.config.ts` names for an app: `words.ts`, `words-<app>.ts`, `providers.tsx`, `providers-<app>.tsx`. App follow-up: none.
+- Fixed: `HFS_BYPASS_MARKER` judges a file named after approvals or exceptions by its content where the product keeps data and words (`fe/gallery/shared/`, `src/`), read from the app or from a side; anywhere else the name still says it. App follow-up: none.
+- Fixed: `BE_FAILURE_CLASS_BY_TEXT` leaves `src/tests/`, where a test world raises a fault by its code. App follow-up: none.
+- Fixed: `FE_GRAPHQL_CONTRACT` reads a fragment an operation takes from another file by a relative import or re-export; it was reported as unresolved. App follow-up: none.
+- Fixed: `HFS_UNUSED_FILE` roots `apps/<app>/src/openapi.ts` of a `rest` app, which `app emit` reads. App follow-up: none.
+- Fixed: `STACKS_CODE_BIND_MOUNT` takes a volume of one container path (`/data`) for the anonymous volume it is. App follow-up: none.
+- Fixed: `starci app db bootstrap` gives the readonly login the standing tables the first time only; a table a migration took from it was given back by every later bootstrap. App follow-up: none.
+- Changed: the slot manifest, rule catalog and params are published from the package's own catalog; pins, comments and messages name the pages of 2.0.0.
+- Changed: what the shape does not declare is refused by the general path and layout rules; the special refusals for the Work folder, the one-level `.starcistacks` layout, the primary database and the commit hook are gone, with their codes. Twenty rules about how a front end is laid out are gone; `fe-pane-grid` holds what two of the pane rules held; `capability-wiring` replaces the rule `starciwork-forbidden`.
+- Removed: `database.adopt.legacyHistory` and the move of the shared ledger `supabase_migrations.schema_migrations` in `app db adopt`; a database with tables records its history in its own ledger or is refused.
+- Changed: the templates mirror statics and media with `Cache-Control: no-cache`; their comments changed, so managed files differ.
+  App follow-up: the list under 2.0.0 of the harness's CHANGELOG.md, steps 1, 4, 5, 6, 9 and 10. Start with step 1 (the shared ledger), before raising.
+
 ## 6.18.134 - 2026-12-31
 
 - Changed: the gallery and its shape records are optional. A front end without a gallery, and a block, page, layout, overlay or route without a record, is no finding; a record that exists is judged as before. The `uiaudit` gate of the app check and its reminders are gone, and a new app gets no gallery site (contexts/media/gallery/adopt.yaml says how to ask for one).

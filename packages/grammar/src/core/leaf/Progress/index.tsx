@@ -9,7 +9,7 @@ import type { NoChildren } from "../../tier.js"
 
 /**
  * The colour of the fill: the meaning of what is measured. `accent` is the default; `foreground` is HeroUI's text colour,
- * a bar that spends no accent beside a screen's one commit (contexts/ui/structure/accent/meter-beside-primary.yaml). HeroUI's palette tones, and any tone the app declared
+ * a bar that spends no accent beside a screen's one commit. HeroUI's palette tones, and any tone the app declared
  * in `GrammarToneRegistry`.
  */
 export type ProgressTone = "accent" | "foreground" | "info" | "success" | "warning" | "danger" | CustomTone
@@ -79,7 +79,7 @@ const ProgressInner = ({ label, value = 0, isIndeterminate = false, isLoading = 
                             key={index}
                             className="starci-core-progress-step"
                             isFilled={index < completed}
-                            dataAttrs={{ "data-grammar-progress-step": index < completed ? "done" : "todo" }}
+                            dataAttrs={{ "data-grammar-progress-step": index < completed ? "done" : index === completed ? "current" : "todo" }}
                         />
                     ))}
                 </ProgressBar.Track>
@@ -93,7 +93,7 @@ const ProgressInner = ({ label, value = 0, isIndeterminate = false, isLoading = 
                 data-component="Progress"
                 data-loading="true"
                 aria-hidden
-                // Fluid width matches contexts/ui/structure/width/region-size.yaml. The resting bar's 0.5rem height is a fixed
+                // Fluid width. The resting bar's 0.5rem height is a fixed
                 // height.
                 className={SKELETON_CLASS_NAME}
             />
@@ -113,7 +113,7 @@ const ProgressInner = ({ label, value = 0, isIndeterminate = false, isLoading = 
             ref={custom.ref as never}
             {...custom.attrs}
             size="sm"
-            // Fluid width matches contexts/ui/structure/width/region-size.yaml.
+            // Fluid width.
             className="starci-core-progress"
         >
             <ProgressBar.Track>
@@ -123,5 +123,8 @@ const ProgressInner = ({ label, value = 0, isIndeterminate = false, isLoading = 
     )
 }
 
-/** Accessible, full-width completion bar with an inert initial-loading shape. */
+/**
+ * Accessible, full-width completion bar with an inert initial-loading shape.
+ * Use for work that ends, as a share, counted `steps` or unknown; not for a level against a limit: `Meter`; named stages: `Stepper`. Full only once the system confirmed success.
+ */
 export const Progress = withRegionLoading(ProgressInner)

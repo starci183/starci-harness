@@ -1,8 +1,8 @@
-// nivoos-side.mts - the nivoos packages a project declares (contexts/project/business-repo/declare.yaml, `nivoos-package-missing`): hfs.json `sides.nivoos` holds
+// nivoos-side.mts - the nivoos packages a project declares (contexts/app/stack.md, `nivoos-package-missing`): hfs.json `sides.nivoos` holds
 //   "nivoos": { "packages": [ { "name": "nivo-web", "entry": "src/nivo-web.package.ts", "out": "seed" } ] }
 // one entry per business package authored with the nivoos SDK (agents, workflows, cells, steps, brain, accounts and the seed document they build).
 // Each package is a root workspace package at `packages/<name>/` (slot app.nivoos-package): its source is judged by the SDK authoring lint
-// profile (@starci/eslint-canon-be, `lintProfile: nivoos`) and the package itself by `nivoos package check` (cache/nivoos-package-check.mts).
+// profile (@starci/eslint-canon-be, `lintProfile: nivoos`) and the package itself by `nivoos build --check` (cache/nivoos-package-check.mts).
 // `nivoos` is a declaration side of the packages folder, not a folder of its own: a project that declares it also has the root packages side.
 // Pure and dependency-free: the declaration shape, the defaults and the test of "this manifest imports the SDK".
 import { isPlainObject } from '../../engine/plain-object.mjs';
@@ -13,7 +13,7 @@ export const NIVOOS_SIDE = 'nivoos';
 export const NIVOOS_PACKAGE_SLOT = 'app.nivoos-package';
 /** The lint profile the slot hands the canon: the SDK authoring profile of @starci/eslint-canon-be. */
 export const NIVOOS_LINT_PROFILE = 'nivoos';
-/** The entry of a package when its declaration names none: `src/<name>.package.ts`, the file `nivoos package build` takes. */
+/** The entry of a package when its declaration names none: `src/<name>.package.ts`, the file `nivoos build` takes. */
 export const defaultEntry = (name: string): string => `src/${name}.package.ts`;
 /** The folder a package's seed document is built into when its declaration names none. */
 export const DEFAULT_OUT = 'seed';

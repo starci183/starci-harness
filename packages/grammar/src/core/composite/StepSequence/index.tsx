@@ -90,6 +90,8 @@ export type StepSequenceProps = NoChildren & StepSequenceSteps & {
 const PLACEHOLDERS = 3
 
 /**
+ * Use when numbered stages are only read, with no time; not when a run or a form is in progress: `Stepper`.
+ *
  * An ordered sequence of numbered steps that optionally connects stages (`relation="chained"`, with the holes between them
  * stated by each stage's `gap`) or closes into a repeating cycle (`relation="cycle"`). A step may name its owner (`avatar`), and a narrated
  * sequence (`currentStepId`) lights the step the reader is on and fades the others. Composes `IconTile` (`step` arm) via `StepHostContext`

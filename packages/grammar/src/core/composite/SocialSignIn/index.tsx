@@ -27,6 +27,8 @@ export type SocialSignInProps = NoChildren & {
 const isBrand = (id: string): id is BrandMarkName => id === "google" || id === "github"
 
 /**
+ * Use when a sign-in offers identity providers above its fields; not as a hand-built row of brand buttons.
+ *
  * COMPOSITE - `SocialSignIn`: sign in with an identity provider, the one block every app uses. A full-width border `Button` per provider with the provider's
  * logo at its start (`startBrand`: Google's four-colour "G", GitHub's monochrome mark) and the app's label; the pressed provider shows a spinner and the app's
  * `pendingLabel`, and every button is disabled while one is pending; then the labelled divider that leads to the credential form. All words come from the app.

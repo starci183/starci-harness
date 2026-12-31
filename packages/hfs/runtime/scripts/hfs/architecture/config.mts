@@ -76,7 +76,7 @@ export interface ArchitectureConfig {
   workspaces: string[];
   /** The app's own root workspace packages (empty at the app root itself, whose workspaces already hold them). */
   rootPackages?: RootPackage[];
-  apps: { name: string; kind: string; transports?: readonly string[] }[];
+  apps: { name: string; kind: string; contract?: string; transports?: readonly string[] }[];
   hfs: ReturnType<typeof openHfs>;
   owners: OwnerRecord[];
   backend: {
@@ -426,7 +426,7 @@ function derivedGrammar(root: string, packageRoot: string, workspaces: string[],
 }
 
 /**
- * Resolve the layout contract from hfs.json and the slot manifest (contexts/hfs/slot). A repository carries only hfs.json. Owners, roots and the tier of every path come from slots; the contract
+ * Resolve the layout contract from hfs.json and the slot manifest (packages/hfs/catalog/slot). A repository carries only hfs.json. Owners, roots and the tier of every path come from slots; the contract
  * has no ignore, waiver or baseline field.
  */
 export function loadArchitectureConfig(repositoryRoot: string, { hfs }: { hfs?: ArchitectureConfig['hfs'] | undefined } = {}): ArchitectureConfig {
@@ -469,7 +469,7 @@ export function loadArchitectureConfig(repositoryRoot: string, { hfs }: { hfs?: 
     projects,
     workspaces,
     rootPackages: rootPackageRecords(root, packageRoot, side, opened),
-    apps: apps.map(app => ({ name: app.name, kind: app.kind, ...(app.transports === undefined ? {} : { transports: app.transports }) })),
+    apps: apps.map(app => ({ name: app.name, kind: app.kind, ...(app.contract === undefined ? {} : { contract: app.contract }), ...(app.transports === undefined ? {} : { transports: app.transports }) })),
     hfs: opened,
     owners: derivedOwners(root, opened),
     backend,

@@ -217,6 +217,8 @@ const ListBody = ({ label, query, onQueryChange, placeholder, clearLabel, empty,
 }
 
 /**
+ * Use when the app's one search reaches several kinds of things or runs commands, or a vault switches notes; not to narrow the list on this page: `SearchField`.
+ *
  * FRAME - `CommandPalette` (0.46.0): the one search of the whole app, a dialog over the page that takes a query and lists what matches, grouped,
  * to go to or to run. It is a `Dialog` holding a `SearchField` and a sectioned `ListBox` joined by React Aria's autocomplete: the caret stays in the
  * field and the arrows, Home and End move through the results, Enter chooses, Escape closes (the vendor's). A result is a destination (`href`) or a command (`onAction`).

@@ -1,6 +1,6 @@
 // server-key.mts - `starci app secret server-key --env <env> [--rotate] [--execute]`: the deploy
 // server's own age identity, made ON the server and never leaving it, and the environment sealed to it
-// (contexts/project/secrets/ci-member-key.yaml).
+// (contexts/app/secret.md).
 //   (none)     the server keeps SERVER_AGE_IDENTITY when it exists, else age-keygen makes it there (umask 077, mode 600, owner
 //              root); only `age-keygen -y` (the public recipient) comes back. Locally the recipient joins the environment's rule
 //              beside the owner key, is recorded as deploy.remote.serverRecipient, and every member is wrapped again (sops
@@ -51,7 +51,7 @@ export const SERVER_AGE_IDENTITY = '/root/.config/sops/age/keys.txt';
 const RECIPIENT = /^age1[a-z0-9]+$/u;
 /**
  * A command that runs the script on stdin as root: directly when the login is root, over passwordless sudo when the login has it, else
- * `otherwise` (a project's deploy user has the docker group and no sudo, contexts/machine/server.yaml).
+ * `otherwise` (a project's deploy user has the docker group and no sudo, contexts/machine/server.md).
  */
 export const asRootOr = (otherwise: string): string => `if [ "$(id -u)" -eq 0 ]; then sh -s; elif sudo -n true 2>/dev/null; then sudo -n sh -s; else ${otherwise}; fi`;
 /** A command run as root: directly when the login is root, else over passwordless sudo (whose own refusal is the answer without it). */

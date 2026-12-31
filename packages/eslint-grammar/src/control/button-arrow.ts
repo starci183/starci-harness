@@ -147,7 +147,7 @@ export const buttonArrow: Rule.RuleModule = defineRule({
  * No typed arrow or check mark in ANY rendered text (`FE_NO_TYPED_ARROW`). In product source, JSX text, a string or template literal
  * rendered as a child (and the branches of a conditional), and a string attribute that is rendered text (`label`, `title`, `aria-label`,
  * `description`, ...) holding an arrow or a check or cross character is an error: direction is the Grammar's arrow or link icon, `Link`'s own
- * arrow or `Button endArrow`; a check or a cross is the Heroicons outline check or x through the Grammar (an `InlineStatus`, an `Icon`). i18n message values are JSON the lint does not read; the content concept (contexts/ui/words/typed-marks.yaml) holds them.
+ * arrow or `Button endArrow`; a check or a cross is the Heroicons outline check or x through the Grammar (an `InlineStatus`, an `Icon`). i18n message values are JSON the lint does not read; the content concept (contexts/ui/screen.md) holds them.
  */
 export const noTypedArrow: Rule.RuleModule = defineRule({
   meta: {
@@ -186,7 +186,7 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-typed-arrow": noTypedArrow,
 })
 
-defineFamilyRules(rules, "contexts/grammar/role/button.yaml")
+defineFamilyRules(rules, "packages/grammar/contract/role/button.yaml")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

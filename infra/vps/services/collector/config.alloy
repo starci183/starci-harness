@@ -195,7 +195,7 @@ loki.source.api "apps" {
   forward_to = [loki.process.fields.receiver]
 }
 
-// Nothing leaves with a customer's data: only what is known is let through (contexts/code/be/logging/database-rows.yaml is the same rule at
+// Nothing leaves with a customer's data: only what is known is let through (contexts/code/be.md is the same rule at
 // the source). A JSON line is rebuilt from the listed fields, each a plain token, the stack reduced to its frames; `message` and every other
 // field stay on this host. The ids that find a customer's case pass only as a UUID; of a proxy's access line the method, status, duration
 // and router name, never the path or the client address. A text line of an app passes only when it is a stack frame. A text line of a database, cache or proxy passes

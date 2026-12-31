@@ -17,6 +17,8 @@ export type SparklineProps<Row extends ChartRow> = NoChildren & Pick<ChartBasePr
 const hasTrend = <Row extends ChartRow>(data: readonly Row[], yKey: keyof Row & string): boolean => data.some((row) => readY(row, yKey) !== 0)
 
 /**
+ * Use when a trend stands under its own number with no axis; not when its values are read: `LineChart`.
+ *
  * EXT - `Sparkline`: a bare trend line with no axes, grid or tooltip, a fixed small height, always the neutral muted ink (a line is
  * never a status colour: the words beside it carry the direction and the status). No data, or a series of zeros only, draws nothing at
  * all, not even its box; loading draws a Skeleton of the box.

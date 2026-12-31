@@ -41,7 +41,7 @@ export const AllTypographyHosts: Story = {
       <PaneHeader
         title="Chi tiết quy trình xử lý đơn đổi địa chỉ"
         headingLevel={2}
-        description="Heading tự nhận title.section qua PaneHostContext"
+        description="Heading tự nhận title.section qua PaneHostContext; trong pane trắng là cỡ tiêu đề trang"
       />
 
       <SurfaceCard

@@ -102,5 +102,6 @@ const ExpandableInner = ({
  * on press ("Xem thêm" / "Thu gọn"), drawing no toggle when the text already fits. For hidden optional sections or technical
  * details, use `Disclosure kind="quiet"` instead. The trigger is HeroUI's link on a native button with `aria-expanded` and
  * `aria-controls`; nothing animates (no motion to reduce).
+ * Use when long prose is cut to a few lines; not for an optional section: `Disclosure`.
  */
 export const Expandable = withRegionInert(ExpandableInner)

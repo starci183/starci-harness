@@ -14,10 +14,20 @@ type CollectionItemPresentation = {
 
 const CollectionItemContext = createContext<CollectionItemPresentation>(STARCI_CORE_DNA.collectionItem)
 
+/** HeroUI's `variant` of a choice mark. */
+export type ChoiceVariant = "primary" | "secondary"
+
+const ChoiceVariantContext = createContext<ChoiceVariant>("secondary")
+
+/** The HeroUI variant of a checkbox and a radio: `secondary` in Core, `primary` in Offset Pop. A field takes no variant: CSS paints it by its ground. */
+export const useChoiceVariant = (): ChoiceVariant => useContext(ChoiceVariantContext)
+
 /** Each Grammar root selects its family's item typography and the face of the reader's own message, including inside nested family scopes. */
 export const CollectionItemFamilyProvider = ({ family, children }: { readonly family?: string | undefined; readonly children: ReactNode }) => (
     <CollectionItemContext.Provider value={family === "offset-pop" ? OFFSET_POP_DNA.collectionItem : STARCI_CORE_DNA.collectionItem}>
-        <OwnMessageFaceContext.Provider value={family === "core" ? "soft" : "accent"}>{children}</OwnMessageFaceContext.Provider>
+        <ChoiceVariantContext.Provider value={family === "offset-pop" ? "primary" : "secondary"}>
+            <OwnMessageFaceContext.Provider value={family === "core" ? "soft" : "accent"}>{children}</OwnMessageFaceContext.Provider>
+        </ChoiceVariantContext.Provider>
     </CollectionItemContext.Provider>
 )
 

@@ -1,4 +1,4 @@
-// The book of shapes (contexts/media/shape/shots.yaml): a menu that is the filter, the wall of the place chosen, and one thing with its shapes drawn live and its notes. Every place, thing
+// The book of shapes (contexts/app/brand.md): a menu that is the filter, the wall of the place chosen, and one thing with its shapes drawn live and its notes. Every place, thing
 // and shape has its own address: `#/shapes/<kind>s/<Name>/<shape>`.
 import {
     ArrowsRightLeftIcon,

@@ -28,7 +28,7 @@ import { leavesFragments } from "../lib/leaves-fragments.ts"
  * WHERE IT APPLIES. Product source (`isProductSource`).
  */
 
-/** The segment boundary owners of contexts/code/fe/boundaries/boundary-files.yaml: they stand in for whichever page failed or waits. */
+/** The segment boundary owners of contexts/code/fe.md: they stand in for whichever page failed or waits. */
 const BOUNDARY_OWNER = /\/features\/pages\/[^/]*(?:ErrorPage|LoadingPage|NotFoundPage)\//
 
 /** True when the file draws console pages (see the header comment). */
@@ -97,7 +97,7 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "page-breadcrumbs": pageBreadcrumbs,
 })
 
-defineFamilyRules(rules, "contexts/ui/use/page-header/job.yaml")
+defineFamilyRules(rules, "packages/eslint-grammar/docs/page-breadcrumbs.md")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

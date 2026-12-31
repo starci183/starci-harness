@@ -87,5 +87,9 @@ const PlaceholderSlotInner = (props: PlaceholderSlotProps) => {
     )
 }
 
-/** Marks an unfilled example slot with a dashed boundary and an explicit example badge. */
+/**
+ * Use when an example slot must be told apart from live data; not when something is empty or loading: `EmptyNotice`, `isLoading`.
+ *
+ * Marks an unfilled example slot with a dashed boundary and an explicit example badge.
+ */
 export const PlaceholderSlot = withRegionLoading(PlaceholderSlotInner)

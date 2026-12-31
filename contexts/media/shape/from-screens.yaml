@@ -1,6 +1,0 @@
-ask: How is a gallery of screens turned into shapes, when somebody asks for it?
-do:
-  - "No command converts it (harness/cli/app-code), and nothing asks for it: an app may keep its screens."
-  - "For each screen wanted as a shape, write `shape.yaml` beside the component: parts from the regions of the screens' `explain.md`, one shape for each state seen, `review: null`."
-  - "Move the samples (`screens/<area>/<screen>.state.json`) into the `shape.json` of the record (`media/shape/data`), a fixture that several use into `fe/gallery/shared/`, and delete the screen folder."
-  - "A screen nobody wants drawn is deleted; a skeleton or failed read is no shape. The old audit stays in git history."

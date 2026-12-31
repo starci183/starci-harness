@@ -23,6 +23,7 @@ const NarrationInner = ({ children, isLoading = false }: NarrationProps) => (
 
 /**
  * FRAME - `Narration` (Offset Pop): what is too long or too structured for a bubble, standing on the ground at the full column width, unrotated and unboxed.
- * It follows the `SpeechBubble` that holds its first sentence (`splitSpeech`). An assistant's steps are not narration: they are a `Journey`.
+ * It follows the `SpeechBubble` that holds its first sentence (`splitSpeech`), under the speaker's `SpeakerTag`; the facts of a card message stand here
+ * too. An assistant's steps are not narration: they are a `Journey`.
  */
 export const Narration = withRegionLoading(NarrationInner)

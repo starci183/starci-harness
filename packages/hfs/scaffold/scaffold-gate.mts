@@ -13,13 +13,13 @@ export class ScaffoldRefusal extends Error {
 }
 
 /**
- * The refusal of a pattern noun whose topic carries an `adapter` (`starciwork-forbidden`) and no templates in this package: generating the topic's
- * general file tree would write paths its adapter does not have. The pattern is written by hand, from the truths of its topic, until
+ * The refusal of a pattern noun whose topic carries an `adapter` (`capability-wiring`) and no templates in this package: generating the topic's
+ * general file tree would write paths its adapter does not have. The pattern is written by hand, as contexts/code/be.md says, until
  * the package carries its templates.
  */
 export class AdapterRefusal extends ScaffoldRefusal {
   constructor(command: string, topics: readonly string[]) {
-    super(command, `${command}: the package carries no templates for ${topics.join(', ')}; write its files by hand, as contexts/code/be/${topics[0]}/ says`);
+    super(command, `${command}: the package carries no templates for ${topics.join(', ')}; write its files by hand, as contexts/code/be.md says`);
     this.name = 'AdapterRefusal';
   }
 }

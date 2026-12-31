@@ -1,5 +1,5 @@
 /**
- * The rule that keeps the broker from ending a job (catalog `be-worker-stall-limit` `BE_WORKER_STALL_LIMIT`, `contexts/code/be/jobs/start-count.yaml`).
+ * The rule that keeps the broker from ending a job (catalog `be-worker-stall-limit` `BE_WORKER_STALL_LIMIT`, `contexts/code/jobs.md`).
  *
  * The row of a job counts its starts and is parked after the last one. BullMQ keeps a count of its own, `maxStalledCount`: how often a job whose worker stopped is handed out again, over
  * the whole life of the job. Past it BullMQ ends the job in Redis alone, so the row stays `running` and nobody is told. Every worker `platform/queue` starts therefore names
@@ -122,9 +122,9 @@ export const workerStallLimit: RuleModule = {
         schema: [],
         messages: {
             noLimitNamed:
-                "BullMQ ends this queue's jobs by itself: the worker options do not end with `maxStalledCount: MAX_STALLED`. A job whose worker stopped too often then ends in Redis alone: its row stays `running` and nobody is told. The row counts the starts and parks the job. Write `maxStalledCount: MAX_STALLED` in the options of this call, after every spread, and import `MAX_STALLED` from `./queue.policy`; no number of your own, no other constant (contexts/code/be/jobs/start-count.yaml).",
+                "BullMQ ends this queue's jobs by itself: the worker options do not end with `maxStalledCount: MAX_STALLED`. A job whose worker stopped too often then ends in Redis alone: its row stays `running` and nobody is told. The row counts the starts and parks the job. Write `maxStalledCount: MAX_STALLED` in the options of this call, after every spread, and import `MAX_STALLED` from `./queue.policy`; no number of your own, no other constant (contexts/code/jobs.md).",
             limited:
-                "`MAX_STALLED` is a limit here, and past it BullMQ ends a job in Redis alone: its row stays `running` and nobody is told. Write `export const MAX_STALLED = Number.MAX_SAFE_INTEGER`; how many starts a job gets is `ATTEMPTS`, counted on its row (contexts/code/be/jobs/start-count.yaml).",
+                "`MAX_STALLED` is a limit here, and past it BullMQ ends a job in Redis alone: its row stays `running` and nobody is told. Write `export const MAX_STALLED = Number.MAX_SAFE_INTEGER`; how many starts a job gets is `ATTEMPTS`, counted on its row (contexts/code/jobs.md).",
         },
     },
     create(context) {

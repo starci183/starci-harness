@@ -312,7 +312,7 @@ describe("arrange helpers, session guest mode, and CLI arg parsing", () => {
     })
 })
 
-describe("the places of a screen (contexts/media/screen-record/places.yaml)", () => {
+describe("the places of a screen (contexts/app/brand.md)", () => {
     test("a schema 2 screen is placed and carries its exemptions; a screen.yaml of another number is outdated and nothing else of it is read", () => {
         const root = makeTempRepo()
         try {

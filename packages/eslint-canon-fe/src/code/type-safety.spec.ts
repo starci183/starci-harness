@@ -24,7 +24,7 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("contexts/code/shared/typing/no-escape.yaml: a cast through unknown erases what the compiler knew", () => {
+test("contexts/code/be.md: a cast through unknown erases what the compiler knew", () => {
   assert.doesNotThrow(() => tester.run("no-double-cast", noDoubleCast, {
     valid: [
       // a single cast is not this rule's business: `no-type-assertion` judges it
@@ -50,7 +50,7 @@ test("contexts/code/shared/typing/no-escape.yaml: a cast through unknown erases 
   }))
 })
 
-test("contexts/code/shared/typing/no-escape.yaml: an assertion is a claim the compiler cannot check", () => {
+test("contexts/code/be.md: an assertion is a claim the compiler cannot check", () => {
   assert.doesNotThrow(() => tester.run("no-type-assertion", noTypeAssertion, {
     valid: [
       { filename: SOURCE, code: "const tones = ['a', 'b'] as const" },
@@ -77,7 +77,7 @@ test("contexts/code/shared/typing/no-escape.yaml: an assertion is a claim the co
   }))
 })
 
-test("contexts/code/shared/typing/no-escape.yaml: a non-null assertion proves nothing", () => {
+test("contexts/code/be.md: a non-null assertion proves nothing", () => {
   assert.doesNotThrow(() => tester.run("no-non-null-assertion", noNonNullAssertion, {
     valid: [
       { filename: SOURCE, code: "const first = rows[0] ?? fallback" },
@@ -91,7 +91,7 @@ test("contexts/code/shared/typing/no-escape.yaml: a non-null assertion proves no
   }))
 })
 
-test("contexts/code/shared/typing/no-escape.yaml: any turns checking off", () => {
+test("contexts/code/be.md: any turns checking off", () => {
   assert.doesNotThrow(() => tester.run("no-explicit-any", noExplicitAny, {
     valid: [
       { filename: SOURCE, code: "const x: unknown = 1" },

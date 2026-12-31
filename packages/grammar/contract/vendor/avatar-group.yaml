@@ -1,0 +1,21 @@
+ask: What does the Grammar keep and change of HeroUI's AvatarGroup?
+data:
+  component: AvatarGroup
+  keep:
+    - 'the members and their count'
+  mayChange:
+    - 'the seam between two members and how far they overlap: at 24 an eighth of a face behind 1.5px, so two initials stay whole'
+    - 'the inset of a covered fallback, as the initials shift into the part that shows'
+    - 'the type size of the count at 24, which fits its disc'
+  wrappers:
+    - file: core/composite/AvatarGroup/index.tsx
+      wraps: [ AvatarGroup ]
+      overrides:
+        - kind: style
+          target: "Avatar.Root:block-size"
+          reason: "a group identity is one composite at one size, so each grid cell is filled by its member"
+        - kind: style
+          target: "Avatar.Root:radius"
+          reason: "the group identity is round and its member cells are square crops"
+        - { kind: style, target: "AvatarGroup.Count:shadow", reason: "logo avatar inside group suppresses drop shadow" }
+        - { kind: style, target: "AvatarGroup.Count:position", reason: "avatar status ring establishes positioning context" }

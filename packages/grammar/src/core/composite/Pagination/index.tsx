@@ -114,6 +114,8 @@ const PaginationInner = ({
 }
 
 /**
+ * Use when the total of an ordered result is known; not when it is read by a cursor: a `border` `Button` with `isPending` under the rows.
+ *
  * Page-by-page navigation over one ordered result set.
  *
  * The current page carries `aria-current="page"`. Below 30rem the previous/next labels and the

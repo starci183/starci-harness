@@ -16,7 +16,7 @@ export interface GrammarRouting {
 const isAppPath = (href: string): boolean => href.startsWith("/") && !href.startsWith("//")
 
 /**
- * The app's router as the Grammar's root takes it (contexts/code/fe/i18n/navigation.yaml): the `href` of every component goes through it, so
+ * The app's router as the Grammar's root takes it: the `href` of every component goes through it, so
  * code hands a component the plain path of modules/routes, never one with a locale in front.
  */
 export const useGrammarRouting = (): GrammarRouting => {

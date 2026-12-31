@@ -1,4 +1,4 @@
-/* Offset Pop, who speaks and how: SpeechBubble, SpeakerTag, Narration, ReplyTray, ChatFrame. Laws: contexts/grammar/offset-pop/why, contexts/grammar/offset-pop/why/material to contexts/grammar/offset-pop/why/phone.places. */
+/* Offset Pop, who speaks and how: SpeechBubble, SpeakerTag, Narration, ReplyTray, ChatFrame. */
 @layer starci-grammar-offset-pop {
     /* SpeechBubble. The paint of a voice is two variables: the fill of the path and the ink of the words. */
 
@@ -140,7 +140,7 @@
         margin-block-end: var(--grammar-inset-wide);
     }
 
-    /* The burst stands tilted; the words in it stay straight (contexts/grammar/offset-pop/why/turn). Only an outline ever moves. */
+    /* The burst stands tilted; the words in it stay straight. Only an outline ever moves. */
 
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-voice="shout"] .starci-offset-pop-speech-outline {
         rotate: -2deg;
@@ -261,7 +261,7 @@
         inline-size: 8rem;
     }
 
-    /* Narration: long words on the ground, the full column, no box (contexts/grammar/offset-pop/why/shape, contexts/grammar/offset-pop/why/turn). */
+    /* Narration: long words on the ground, the full column, no box. */
 
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-narration {
         display: flex;
@@ -465,7 +465,7 @@
         border-end-end-radius: var(--offset-pop-radius-xs) !important;
     }
 
-    /* A wrong answer is yellow, its edge torn into dashes and its words struck; red stays for destroying (contexts/grammar/offset-pop/why/shape). */
+    /* A wrong answer is yellow, its edge torn into dashes and its words struck; red stays for destroying. */
 
     /* @grammar-owner: RadioGroup */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray [data-component="RadioGroup"] .starci-core-choice-row[data-disabled] {

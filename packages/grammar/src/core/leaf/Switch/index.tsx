@@ -53,7 +53,7 @@ export type SwitchProps = NoChildren & Omit<FieldControlProps, "description" | "
     /** The thumb glyph while on (a sun/moon theme switch passes the moon here). Needs `thumbIcon`; without one it is ignored. */
     readonly selectedThumbIcon?: IconSource
     /**
-     * Initial unresolved content (contexts/ui/state/loading-real-parts.yaml): the label, the control box and the description are inert Skeleton shapes,
+     * Initial unresolved content: the label, the control box and the description are inert Skeleton shapes,
      * with no words, value or mark, and the loading field keeps the ready box. Nothing is invalid or pending while it loads.
      */
     readonly isLoading?: boolean
@@ -141,5 +141,6 @@ const SwitchTrack = ({ thumbIcon, selectedThumbIcon }: { readonly look: SwitchSi
 /**
  * An immediate on/off setting (`role="switch"`). Use Checkbox for a choice that only takes effect
  * on submit. The label is part of the hit area; Space toggles.
+ * Use when an on or off setting takes effect when pressed; not when it waits for a submit: `Checkbox`.
  */
 export const Switch = withRegionLoading(SwitchInner)

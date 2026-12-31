@@ -1,5 +1,5 @@
 /**
- * The rules that hold `contexts/code/shared/comment/`.
+ * The rules that hold `contexts/code/be.md`.
  *
  * Both reach further than their names suggest, and deliberately. An emoji rule that read only JSX
  * would miss the one in a log message, so it walks comments, identifiers, string literals, template
@@ -80,7 +80,7 @@ const declaredId = (declaration: Node): Node | null | undefined => {
   return declaration.type === "VariableDeclaration" ? declaration.declarations[0]?.id : undefined
 }
 
-// -- contexts/code/shared/comment/export-docblock.yaml ---------------------------------------------
+// -- contexts/code/be.md ---------------------------------------------
 
 /** Every export opens with a documentation block. */
 export const requireExportJsdoc = defineRule({
@@ -108,7 +108,7 @@ export const requireExportJsdoc = defineRule({
   },
 })
 
-// -- contexts/code/shared/comment/english-source.yaml ----------------------------------------------
+// -- contexts/code/be.md ----------------------------------------------
 
 /** No Unicode emoji in source: stable product reactions use attributed checked-in SVG artwork. */
 export const noEmojiInSource = defineRule({
@@ -129,7 +129,7 @@ export const noEmojiInSource = defineRule({
   },
 })
 
-// -- contexts/code/shared/comment/english-source.yaml ----------------------------------------------
+// -- contexts/code/be.md ----------------------------------------------
 
 /** Source prose is English: no Vietnamese letter in an identifier, string, comment, JSX text or test title. */
 export const noVietnameseInSource = defineRule({

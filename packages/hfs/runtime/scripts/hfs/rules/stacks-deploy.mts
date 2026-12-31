@@ -14,7 +14,7 @@ import type { Parsed, Repo } from './rule-types.mjs';
 import { UNIT_ID } from '../../lib/stack-units.mjs';
 
 const DECLARATION = `${STACK_ROOT}/application-stacks.yaml`;
-/** An environments key judged here: a unit id `<env>/<stack>` (a key that is no unit id is the one-level layout, refused by the shape rule). */
+/** An environments key judged here: a unit id `<env>/<stack>` (a key that is no unit id is refused by the shape rule). */
 const ENV_NAME = UNIT_ID;
 const mapping = (value: Parsed) => (plain(value) ? value : {});
 
@@ -77,7 +77,7 @@ function environmentFindings({ repoRoot, project, environment, spec, imagesRegis
   const envDir = path.join(repoRoot, STACK_ROOT, environment);
   const probe = { ...probeOf(envDir, spec), repoExists: (relative: string) => fs.existsSync(path.join(repoRoot, relative)) };
   const k3s = spec.runtime === 'k3s';
-  // runtime k3s and deploy.kind k3s go together (contexts/release/target/k3s-declare.yaml): one without the other is a finding, and the block is then judged as the runtime says.
+  // runtime k3s and deploy.kind k3s go together (contexts/work/release.md): one without the other is a finding, and the block is then judged as the runtime says.
   const kindMismatch = k3s !== (spec.deploy?.kind === 'k3s') ? [found('STACKS_K3S_KIND_MISMATCH', DECLARATION, `environments.${environment}: runtime ${spec.runtime} and deploy.kind ${spec.deploy?.kind ?? 'swarm'} must agree: a k3s environment declares both runtime: k3s and deploy.kind: k3s`)] : [];
   const { config, problems } = normalizeDeploy(spec.deploy, { project, probe, imagesRegistry });
   return [...problems.map((problem: Parsed) => found(

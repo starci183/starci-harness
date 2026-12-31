@@ -1,2 +1,0 @@
-holds: the message bundles, the language of a text
-slots: [be.domain, be.errors, be.feature.messages]

@@ -40,7 +40,7 @@ export type AccordionProps = NoChildren & {
     readonly items: ReadonlyArray<AccordionItem>
     /**
      * `faq`: every title is the question a reader arrives with, so a closed row needs no `summary`. Every other accordion says its answer in each
-     * closed row (contexts/ui/structure/fold/closed-row.yaml, lint `fold-shape`).
+     * closed row (lint `fold-shape`).
      */
     readonly kind?: "faq"
     /** Controlled open sections. Omit for uncontrolled use with `defaultExpandedIds`. */
@@ -158,5 +158,6 @@ const AccordionInner = ({
  * A generic, unframed stack of disclosures (FAQ, setup steps, settings groups); a section of them is `Section` + `Accordion`, never a card.
  * Up/Down/Home/End move between section triggers; each section exposes
  * `data-grammar-disclosure-state`. Pass `allowsMultipleExpanded` for independent open/close sections.
+ * Use for several sections that open in place; not for one: `Disclosure`; not to switch views: `Tabs`.
  */
 export const Accordion = withRegionInert(AccordionInner)

@@ -1,4 +1,0 @@
-ask: What are the words of a status?
-answer: "Use the status name set by its authority, with case as in `hfs/rule/fe-ui/fe-chip-label-case`. A dot without text has those words as its `aria-label` and in its tooltip."
-held: [hfs/rule/fe-ui/fe-chip-label-case]
-see: ['ui/pick/state/chip.choose.repeat:no-room']

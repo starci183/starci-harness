@@ -1,6 +1,0 @@
-ask: How is the data block of application-stacks.yaml declared?
-data:
-  stores: "{id, kind, level, component, adapter: {module, command}}"
-  derived: "{component, from?, rebuild}"
-  sets: "{id, purpose, stores, environments, to: [{driver, repository}]}; standard: commit, force; backup: everyMinutes, maxAgeMinutes"
-held: ['hfs/rule/stack/data-set-invalid: DATA_SET_INVALID', 'hfs/rule/stack/data-store-invalid: DATA_STORE_INVALID']

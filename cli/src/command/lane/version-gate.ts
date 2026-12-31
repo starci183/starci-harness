@@ -13,7 +13,7 @@ import type { PlanRow, PublishQuestions } from "../../shared/release/version-que
 
 /**
  * The version comparison of a harness lane, run by `lane gate` right after its merge and by the re-check of a landing whose branch moved
- * (contexts/lane/check/harness-gate.yaml). A landing before its full check never runs it: the train judges the same before main moves. The rule is the release train's own (version-questions.ts planOf, the version step of judgePlan), asked before the
+ * (contexts/work/lane.md). A landing before its full check never runs it: the train judges the same before main moves. The rule is the release train's own (version-questions.ts planOf, the version step of judgePlan), asked before the
  * landing instead of after it, when one slip already blocks every release. What it adds is whose slip it is: a package the lane changed refuses, one that dev
  * already held unraised is a reminder, so one lane's slip never stops the others.
  */
@@ -157,7 +157,7 @@ export const assertLaneVersions = async (given: { readonly root: string; readonl
         const rows = await planOf(withLandBranch(questions, root, fork, onto, packages), mine)
         const blocked = rows.filter((row) => row.action === "refused")
         if (blocked.length > 0) {
-            throw new Refusal("RELEASE_VERSION_NOT_BUMPED", `the lane changes a published package under a number that is already taken: ${blocked.map((row) => blockedLine(row, changed.get(row.package) ?? [])).join("; ")}. Raise each version in its package.json, add its CHANGELOG entry, commit, then run lane gate again (a README counts: npm serves it). How: contexts/update/harness/change-code.yaml`)
+            throw new Refusal("RELEASE_VERSION_NOT_BUMPED", `the lane changes a published package under a number that is already taken: ${blocked.map((row) => blockedLine(row, changed.get(row.package) ?? [])).join("; ")}. Raise each version in its package.json, add its CHANGELOG entry, commit, then run lane gate again (a README counts: npm serves it). How: CONTRIBUTING.md#every-change`)
         }
     } catch (error) {
         if (!isUnreachable(error)) throw error

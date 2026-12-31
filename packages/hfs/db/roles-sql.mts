@@ -18,7 +18,7 @@ import type { DatabaseRoles, RoleKind } from '../runtime/scripts/hfs/db-roles.mj
 /** A password the bootstrap may carry into a statement: letters, digits, dash and underscore, at least 8 (the generated password kind). */
 export const SAFE_ROLE_PASSWORD = /^[A-Za-z0-9_-]{8,}$/u;
 const ATTRIBUTES: Readonly<Record<RoleKind, string>> = Object.freeze({
-  // The owner cannot log in and only SECURITY DEFINER functions and migrations under SET ROLE use it, so BYPASSRLS is safe: under FORCE ROW LEVEL SECURITY a definer function would otherwise see no row (contexts/code/be/database/row-security.yaml).
+  // The owner cannot log in and only SECURITY DEFINER functions and migrations under SET ROLE use it, so BYPASSRLS is safe: under FORCE ROW LEVEL SECURITY a definer function would otherwise see no row (contexts/code/data.md).
   owner: 'NOLOGIN INHERIT BYPASSRLS',
   migrator: 'LOGIN INHERIT',
   app: 'LOGIN NOINHERIT',
@@ -82,6 +82,20 @@ export function ownershipSql(schema: string, owner: string): string {
   ].join('\n');
 }
 
+/**
+ * The readonly login reads the tables that stand before the first bootstrap; later tables come through the default privilege. That privilege is the mark
+ * that the first bootstrap ran: a table a migration has since taken from the login is not given back.
+ */
+function firstReadSql(schema: string, roles: DatabaseRoles): string {
+  return [
+    'DO $do$ BEGIN',
+    `  IF NOT EXISTS (SELECT 1 FROM pg_default_acl d JOIN pg_namespace n ON n.oid = d.defaclnamespace, aclexplode(d.defaclacl) a WHERE n.nspname = ${lit(schema)} AND d.defaclobjtype = 'r' AND pg_get_userbyid(d.defaclrole) = ${lit(roles.owner)} AND pg_get_userbyid(a.grantee) = ${lit(roles.readonly)}) THEN`,
+    `    GRANT SELECT ON ALL TABLES IN SCHEMA ${q(schema)} TO ${q(roles.readonly)};`,
+    '  END IF;',
+    'END $do$',
+  ].join('\n');
+}
+
 /** The whole bootstrap of one database as one transaction; throws for a name or password the statement may not carry. */
 export function rolesBootstrapSql(input: RolesBootstrap): string {
   const { roles, schema } = input;
@@ -113,7 +127,7 @@ export function rolesBootstrapSql(input: RolesBootstrap): string {
   statements.push(
     `GRANT USAGE ON SCHEMA ${s} TO ${q(roles.app)}, ${q(roles.readonly)}`,
     ...(input.cdc ? [`GRANT USAGE ON SCHEMA ${s} TO ${q(input.cdc.role)}`, `DO $do$ BEGIN EXECUTE format('GRANT CONNECT ON DATABASE %I TO ${q(input.cdc.role)}', current_database()); END $do$`, cdcGrantsSql(input.cdc)] : []),
-    `GRANT SELECT ON ALL TABLES IN SCHEMA ${s} TO ${q(roles.readonly)}`,
+    firstReadSql(schema, roles),
     `ALTER DEFAULT PRIVILEGES FOR ROLE ${q(roles.owner)} IN SCHEMA ${s} GRANT SELECT ON TABLES TO ${q(roles.readonly)}`,
     `ALTER DEFAULT PRIVILEGES FOR ROLE ${q(roles.owner)} IN SCHEMA ${s} GRANT USAGE, SELECT ON SEQUENCES TO ${q(roles.app)}`,
   );

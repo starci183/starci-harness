@@ -43,3 +43,24 @@ test(`FE_GRAPHQL_CONTRACT: a document omitting a required argument is refused`, 
 test(`FE_GRAPHQL_CONTRACT: a document matching its serving contract passes`, (t) => {
   assert.deepEqual(check(t, 'query Product($id: ID!) { product(id: $id) { id name } }'), []);
 });
+
+test(`FE_GRAPHQL_CONTRACT: a fragment a gql template imports from a sibling file, directly or re-exported, is read there`, (t) => {
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-document-fragment-'));
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  const folder = 'fe/apps/web/src/modules/api/graphql';
+  const entries: Record<string, string> = {
+    [CONTRACT]: SCHEMA,
+    [`${folder}/fields.ts`]: 'import { gql } from "graphql-tag"\nconst ID = gql`fragment Id on Product { id }`\nexport { ID as ID_FIELDS }\n',
+    [`${folder}/board.ts`]: 'import { gql } from "graphql-tag"\nimport { ID_FIELDS } from "./fields"\nexport const FIELDS = gql`fragment Fields on Product { ...Id name } ${ID_FIELDS}`\n',
+    [`${folder}/again.ts`]: 'export { FIELDS as PRODUCT_FIELDS } from "./board"\n',
+    [`${folder}/product.ts`]: 'import { gql } from "graphql-tag"\nimport { PRODUCT_FIELDS } from "./again"\nexport const q = gql`query Product($id: ID!) { product(id: $id) { ...Fields } } ${PRODUCT_FIELDS}`\n',
+  };
+  for (const [file, text] of Object.entries(entries)) {
+    fs.mkdirSync(path.dirname(path.join(repoRoot, file)), { recursive: true });
+    fs.writeFileSync(path.join(repoRoot, file), text);
+  }
+  const findings = () => feContractFindings({ repoRoot, files: Object.keys(entries) }).map(({ message }) => message);
+  assert.deepEqual(findings(), []);
+  fs.writeFileSync(path.join(repoRoot, `${folder}/again.ts`), 'export const other = 1\n');
+  assert.match(findings().join('\n'), /cannot be resolved/);
+});

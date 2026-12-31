@@ -29,6 +29,8 @@ export type LegendProps = NoChildren & {
 const PLACEHOLDERS = 3
 
 /**
+ * Use when a view colours its entries and draws no key of its own; not when a press filters: `Tabs kind="filter"`.
+ *
  * A one-line key that maps each tone to its words: a small mark then the label, in a row that wraps onto the next line when the
  * container is narrow (a phone). A list for assistive technology, each item reading its label. It draws nothing when it holds no
  * key. It explains a tone; it never filters or toggles, so it takes no press.

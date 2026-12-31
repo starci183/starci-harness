@@ -7,12 +7,12 @@
  *
  *   - `catch-must-account` refuses a `catch` (and a promise `.catch`) that swallows. A handler passes when it rethrows,
  *     returns an outcome carrying the caught error, or calls a method on a receiver typed `Logger` from `platform/logging`.
- *     A failure is logged once, where it is answered (contexts/code/be/error/log.yaml): outside the owners that answer failures (`platform/errors`,
+ *     A failure is logged once, where it is answered (contexts/code/be.md): outside the owners that answer failures (`platform/errors`,
  *     `platform/logging`, and the handler bases of `platform/cqrs` and `platform/jobs`) a handler that logs through the `Logger`
  *     and also lets a throw escape is refused as a double log, since the base or the global filter logs it again.
  *   - `replacement-throw-carries-cause` (`be-error-cause-dropped` `BE_ERROR_CAUSE_DROPPED`) refuses a `throw` that escapes a `catch` (or a
  *     promise `.catch` handler) and neither rethrows the caught value nor carries it: the replacement capability error
- *     takes the exact caught value as `cause` (contexts/code/be/error/catch.yaml). A value the rule cannot see through (a parameter, a call that
+ *     takes the exact caught value as `cause` (contexts/code/be.md). A value the rule cannot see through (a parameter, a call that
  *     is handed the caught value) counts as carrying, so a kept cause is never reported.
  *   - `throw-domain-error` refuses a `throw` whose type does not derive from `DomainError` (`throw new Error`, the Nest
  *     `HttpException` family, a thrown string or object), and a domain owner that throws a platform error outward. A rejection is
@@ -20,6 +20,8 @@
  *     the same way, so the one form that also satisfies Sonar S7746 (`throw` in an async function) and S6671 (an Error rejects)
  *     is `throw new <C>Error(...)`. A value caught by a `catch` clause or by the rejection handler of `.catch(onRejected)` or `.then(onFulfilled, onRejected)` is rethrown as it is,
  *     and so is the one an axios interceptor is handed (`use(onFulfilled, onRejected)`, by the declaration of `use`): axios runs it in its own promise chain.
+ *     The `error` of an answer of the nivoos SDK (`const { error } = reach.call(...)`, `written.error`) is thrown on as it is: the engine reads that
+ *     very object as the refusal of the callee, and an error around it would lose its code.
  *
  * The error base of every file is `DomainError` as `@starci/common` declares it: both rules ask the type checker where the class is declared,
  * so a family of an app (which imports it through the re-export of `platform/errors`), of a root workspace package and of a `@starci` package
@@ -28,6 +30,7 @@
 import { keyName, some, walk } from "../lib/ast.ts"
 import { derives, derivesFromBuiltinError, derivesFromErrorBase, isOwnedBy, isOwnedType, partsOf, typeOf } from "../lib/declared.ts"
 import { hfsOf } from "../lib/hfs.ts"
+import { hasSdkMembers } from "../lib/nivoos-sdk.ts"
 import { normalizePath } from "../lib/path.ts"
 import { typed } from "../lib/types.ts"
 import { isNode } from "../lib/rule.ts"
@@ -35,6 +38,9 @@ import type ts from "typescript"
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
 import { declarationsOf, signatureDeclarationOf, sourceFileOf } from "../lib/foreign.ts"
+
+/** The member of an SDK answer that holds the refusal of the callee. */
+const ERROR_MEMBER = "error"
 
 /** A function that can be a promise `.catch` handler. */
 type Handler = TSESTree.ArrowFunctionExpression | TSESTree.FunctionExpression
@@ -73,7 +79,7 @@ export const catchMustAccount: RuleModule = {
             swallowed:
                 "This `catch` neither rethrows, logs through the `Logger` of `platform/logging`, nor returns an outcome carrying the caught error, so the failure leaves no trace. Rethrow it, log it through the `Logger`, or return a typed outcome with `cause`.",
             loggedAndThrown:
-                "This `catch` logs the failure through the `Logger` and then throws, so it is logged twice: the handler base or the global errors filter logs what escapes (contexts/code/be/error/log.yaml). Throw without logging here (carry the caught value as `cause`), or handle it here without throwing.",
+                "This `catch` logs the failure through the `Logger` and then throws, so it is logged twice: the handler base or the global errors filter logs what escapes (contexts/code/be.md). Throw without logging here (carry the caught value as `cause`), or handle it here without throwing.",
         },
     },
     create(context) {
@@ -175,7 +181,7 @@ const throwCarriesCaught = (sourceCode: Readonly<TSESLint.SourceCode>, argument:
     return false
 }
 
-/** A catch that replaces the caught failure passes the caught value on as the replacement's `cause` (contexts/code/be/error/catch.yaml). */
+/** A catch that replaces the caught failure passes the caught value on as the replacement's `cause` (contexts/code/be.md). */
 export const replacementThrowCarriesCause: RuleModule = {
     meta: {
         type: "problem",
@@ -255,6 +261,26 @@ const isCaughtValue = (context: Context, identifier: TSESTree.Identifier): boole
         })
     }
     return false
+}
+
+/** The expression whose `error` member a thrown value is: `written` of `written.error`, or the initializer of the `const { error }` a thrown name comes from. */
+const answerOf = (context: Context, thrown: TSESTree.Node): TSESTree.Expression | null => {
+    if (thrown.type === "MemberExpression") return !thrown.computed && keyName(thrown.property) === ERROR_MEMBER ? thrown.object : null
+    if (thrown.type !== "Identifier") return null
+    for (let scope: TSESLint.Scope.Scope | null = context.sourceCode.getScope(thrown); scope; scope = scope.upper) {
+        const [definition, ...others] = scope.set.get(thrown.name)?.defs ?? []
+        if (definition === undefined) continue
+        if (others.length > 0 || definition.type !== "Variable" || definition.parent.kind !== "const" || definition.node.id.type !== "ObjectPattern") return null
+        const taken = definition.node.id.properties.find((property) => property.type === "Property" && property.value === definition.name)
+        return taken?.type === "Property" && !taken.computed && keyName(taken.key) === ERROR_MEMBER ? definition.node.init : null
+    }
+    return null
+}
+
+/** The thrown value is the refusal in an answer of the nivoos SDK, `{ result, error }`. */
+const isSdkRefusal = (context: Context, thrown: TSESTree.Node): boolean => {
+    const answer = answerOf(context, thrown)
+    return answer !== null && hasSdkMembers(context, answer, "result", ERROR_MEMBER)
 }
 
 /** The call is `Promise.reject(...)`. */
@@ -338,6 +364,7 @@ export const throwDomainError: RuleModule = {
         /** Judges the value a statement throws or a call rejects with; a rejection that is no domain error has its own message. */
         const judge = (thrown: TSESTree.Node, rejection: boolean): void => {
             if (thrown.type === "Identifier" && isCaughtValue(context, thrown)) return
+            if (!rejection && isSdkRefusal(context, thrown)) return
             const type = typeOf(context, thrown)
             const parts = partsOf(type)
             const foreign = parts.find((part) => !derivesFromErrorBase(context, part) && (rejection || !isSignal(part)))

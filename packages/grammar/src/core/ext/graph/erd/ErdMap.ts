@@ -5,7 +5,7 @@ import { createElement as h, useEffect, useMemo, useRef, useState, type Keyboard
 import { Badge, Icon, IconTile, Link, Text } from "../../../index.js"
 import { GraphSkeleton, measureLabel, openView, roundedPath, type ViewRect } from "../shared/index.js"
 import { isPhoneScreen, PHONE_LEAST_OPEN, useLayoutDirection } from "../shared/phone.js"
-import { PHONE_CONTROLS_ROOM } from "../shared/canvas.js"
+import { CONTROLS_ROOM } from "../shared/canvas.js"
 import { FlowZoom, zoomWords } from "../shared/zoom.js"
 import { useGraphScheme } from "../shared/scheme.js"
 import { useGraphInPane } from "../shared/pane.js"
@@ -20,12 +20,10 @@ import { FILE_GLYPHS } from "../../../fileGlyph.js"
 const CORNER = 12
 /** The first view's room round the map: even, so the map stands in the middle of its frame. */
 const OPEN_INSETS = { top: 16, right: 16, bottom: 16, left: 16 } as const
-/** The room when something of the map would stand under the zoom controls at the bottom left: theirs is added at the left. */
-const CONTROLS_INSETS = { ...OPEN_INSETS, left: 72 } as const
+/** The room when something of the map would stand under the zoom controls at the bottom right: theirs is added at the foot. */
+const CONTROLS_INSETS = { ...OPEN_INSETS, bottom: CONTROLS_ROOM } as const
 /** The least zoom a map opens at, the readable size of every graph: a map opens whole down to it, and one that needs less is panned from its start. */
 const LEAST_OPEN = PHONE_LEAST_OPEN
-/** On a phone the controls stand along the top, so the room is above the map. */
-const PHONE_OPEN_INSETS = { top: PHONE_CONTROLS_ROOM, right: 16, bottom: 16, left: 16 } as const
 
 interface Lit {
     readonly edge: string | undefined
@@ -211,7 +209,7 @@ const CONTROLS_GAP = 16
 
 /**
  * The box of the entity the first view is centred on: the app's `focusId`. Left out, a map larger than its frame opens at its top-left corner, where its reading
- * starts, past the zoom controls (so they cover nothing).
+ * starts.
  */
 const focusOf = (model: ErdModel, layout: ErdLayout, focusId: string | undefined): ViewRect | undefined => {
     const node = model.nodes.find((each) => each.id === focusId)
@@ -220,9 +218,9 @@ const focusOf = (model: ErdModel, layout: ErdLayout, focusId: string | undefined
 }
 
 /**
- * The view of the map and its zoom controls. A screen opens on the whole map, centred, at 100% or as much under it as the map needs, never under the readable size (`LEAST_OPEN`): a larger map opens there from its start, past the zoom controls, or on the focus (a phone: its one column fits the width, never under the readable zoom, on the focus or the selected entity, else from the top), and
+ * The view of the map and its zoom controls. A screen opens on the whole map, centred, at 100% or as much under it as the map needs, never under the readable size (`LEAST_OPEN`): a larger map opens there from its start, or on the focus (a phone: its one column fits the width, never under the readable zoom, on the focus or the selected entity, else from the top), and
  * the person drags it and pinches to zoom. The fit button shows the whole map, however small: it fits `bounds` (and, when something of the graph would stand under the controls, fits again with their room added at
- * the left, or above on a phone, a few passes at most since the zoom changes with each).
+ * the foot, a few passes at most since the zoom changes with each).
  */
 const Viewport = ({ bounds, focus, shapes, token, words }: { readonly bounds: Rect; readonly focus: ViewRect | undefined; readonly shapes: readonly Rect[]; readonly token: string; readonly words: ReturnType<typeof zoomWords> }): ReactElement => {
     const flow = useReactFlow()
@@ -242,14 +240,13 @@ const Viewport = ({ bounds, focus, shapes, token, words }: { readonly bounds: Re
         })
     }
     const fit = async (): Promise<void> => {
-        const isPhone = isPhoneScreen()
         let extra = 0
         for (let pass = 0; pass < 4; pass += 1) {
-            await flow.fitBounds(isPhone ? { ...bounds, y: bounds.y - extra, height: bounds.height + extra } : { ...bounds, x: bounds.x - extra, width: bounds.width + extra }, { padding: 0.06, duration: 0 })
+            await flow.fitBounds({ ...bounds, height: bounds.height + extra }, { padding: 0.06, duration: 0 })
             const view = flow.getViewport()
             const { controls, frame } = parts()
             if (controls === undefined || frame === undefined || !meetsControls(view)) return
-            extra = ((isPhone ? controls.bottom - frame.top : controls.right - frame.left) + CONTROLS_GAP * 2) / view.zoom
+            extra = (frame.bottom - controls.top + CONTROLS_GAP * 2) / view.zoom
         }
     }
     useEffect(() => {
@@ -257,7 +254,7 @@ const Viewport = ({ bounds, focus, shapes, token, words }: { readonly bounds: Re
         if (frame === undefined) return
         // Never under the readable size (`openView`): the whole map centred when it fits, else read from its start; on a phone the width of its one column, from the top.
         if (isPhoneScreen()) {
-            void flow.setViewport(openView(frame, bounds, focus, PHONE_OPEN_INSETS, { least: PHONE_LEAST_OPEN, widthOnly: true }))
+            void flow.setViewport(openView(frame, bounds, focus, CONTROLS_INSETS, { least: PHONE_LEAST_OPEN, widthOnly: true }))
             return
         }
         const even = openView(frame, bounds, focus, OPEN_INSETS, { least: LEAST_OPEN })
@@ -362,8 +359,8 @@ const Canvas = (props: ErdMapProps): ReactElement => {
     }
     const bounds = erdBounds(model, ready)
     const hugs = props.phoneHeight === "content" && direction === "DOWN" && frameWidth > 0
-    const hugZoom = Math.max(PHONE_LEAST_OPEN, Math.min(1, (frameWidth - PHONE_OPEN_INSETS.left - PHONE_OPEN_INSETS.right) / Math.max(1, bounds.width)))
-    const hugHeight = Math.ceil(bounds.height * hugZoom) + PHONE_OPEN_INSETS.top + PHONE_OPEN_INSETS.bottom
+    const hugZoom = Math.max(PHONE_LEAST_OPEN, Math.min(1, (frameWidth - CONTROLS_INSETS.left - CONTROLS_INSETS.right) / Math.max(1, bounds.width)))
+    const hugHeight = Math.ceil(bounds.height * hugZoom) + CONTROLS_INSETS.top + CONTROLS_INSETS.bottom
     return h(
         "div",
         { ...outer, onKeyDown, ...(hugs ? { style: { blockSize: hugHeight } } : {}) },
@@ -424,6 +421,8 @@ const Canvas = (props: ErdMapProps): ReactElement => {
 const NODE_TYPES: NodeTypes = { erd: EntityView }
 
 /**
+ * Use when a relation starts at a field or says one or many; not when it only says two kinds are linked: `SchemaMap`.
+ *
  * The map of the records of an app: a box per entity (a round tile, its name and record count, a row per field with its plain type, a port on each side of every row)
  * and a line per relation, from the field that points to the head of the entity it points at, laid out by ELK (left to right) and, on a phone, in one column with the relations in lanes at its right, with a crow's foot
  * where many stand and two bars where one stands. Pressing an entity calls `onOpen`; hovering a relation or an entity lights both ends. Render it inside a Grammar `Fragment`.

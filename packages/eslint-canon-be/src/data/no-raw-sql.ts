@@ -1,5 +1,5 @@
 /**
- * The persistence law (catalog `be-persistence-no-raw-sql` `BE_PERSISTENCE_NO_RAW_SQL`; contexts/code/be/persistence/read-write.yaml):
+ * The persistence law (catalog `be-persistence-no-raw-sql` `BE_PERSISTENCE_NO_RAW_SQL`; contexts/code/data.md):
  * TypeScript holds no SQL text outside the test world. A table is read and written through its TypeORM entity on an
  * EntityManager (`find`, `save`, `update`, `delete`, `upsert`, a pessimistic `lock` option, `createQueryBuilder(Entity, "alias")`
  * with named parameters); anything else is a database function called through `callDbFunction` of `platform/database`.
@@ -9,7 +9,8 @@
  *     `sides.be.sqlPassThrough` lists with a reason, while its first argument is not a template literal or a `+` expression;
  *     (4) the `*.spec.ts` beside such a file. `platform/database` has no blanket exemption.
  *     The nivoos SDK's typed object read is not SQL: `reach.objects(Type).query({ where, sort, limit })` is a call on the result of an
- *     `.objects(...)` call in a file that imports `@starci/nivoos-sdk`; it passes, and any other `.query(` in that file is still refused.
+ *     `.objects(...)` call in a file that imports `@starci/nivoos-sdk`, or whose `objects` the SDK declares (its own cells import it by a
+ *     relative path); it passes, and any other `.query(` in that file is still refused.
  *   - `template`: a `sql` tagged template outside the world. Which files may hold SQL text (`*.sql.ts`) and import the tag's
  *     names is HFS's (`sql-text-files`).
  *   - `worldCallHelper`, `worldTableWrite`: a `sql` template inside the world that only calls a listed function (it is
@@ -24,6 +25,7 @@
  */
 import { staticText } from "../lib/ast.ts"
 import { hfsOf } from "../lib/hfs.ts"
+import { hasSdkMembers } from "../lib/nivoos-sdk.ts"
 import { baseNameOf, inDatabaseCapability } from "../lib/persistence.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { RuleModule, Recommended, Rules } from "../lib/rule.ts"
@@ -48,10 +50,10 @@ const TABLE_WRITE = /^\s*(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM)\s+(?:public|be_a
 const namesEntity = (argument: TSESTree.CallExpressionArgument | undefined): boolean =>
     argument !== undefined && argument.type !== "TemplateLiteral" && !(argument.type === "Literal" && typeof argument.value === "string")
 
-/** True when a `.query(` receiver is `<reach>.objects(Type)`, the SDK's typed object handle. */
-const isObjectHandle = (receiver: TSESTree.Expression): boolean =>
+/** The `<reach>` of a `.query(` receiver `<reach>.objects(Type)`, the form of the SDK's typed object handle, or null for any other receiver. */
+const reachOf = (receiver: TSESTree.Expression): TSESTree.Expression | null =>
     receiver.type === "CallExpression" && receiver.callee.type === "MemberExpression" && !receiver.callee.computed &&
-    receiver.callee.property.type === "Identifier" && receiver.callee.property.name === OBJECTS_DOOR
+    receiver.callee.property.type === "Identifier" && receiver.callee.property.name === OBJECTS_DOOR ? receiver.callee.object : null
 
 /** The text of a template literal, each substitution standing as `?`. */
 const templateText = (template: TSESTree.TemplateLiteral): string =>
@@ -106,7 +108,8 @@ export const noRawSql: RuleModule = {
                 const method = callee.property.name
                 if (method === "query") {
                     if (inWorld || passThroughSpec) return
-                    if (importsSdk && isObjectHandle(callee.object)) return
+                    const reach = reachOf(callee.object)
+                    if (reach !== null && (importsSdk || hasSdkMembers(context, reach, OBJECTS_DOOR))) return
                     const first = node.arguments[0]
                     if (isComposer && first?.type === "TemplateLiteral") return
                     const built = first?.type === "TemplateLiteral" || (first?.type === "BinaryExpression" && first.operator === "+")

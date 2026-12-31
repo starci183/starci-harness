@@ -75,7 +75,7 @@ export const schemaBounded: RuleModule = {
         messages: {
             string: "`z.{{name}}()` has no `.max(n)` or `.length(n)`, so a string of any length is accepted. Bound it: `z.{{name}}().max(200)`.",
             counted: "`z.{{name}}(...)` has no `.max(n)`, `.length(n)` or `.size(n)`, so a collection of any count is accepted (and every failing element allocates an issue). Bound it: `z.{{name}}(item).max(100)`.",
-            refined: "`z.{{name}}(...)` has no bound on its entry count. Key it by a `z.enum` so its size is closed (the one bound a nivoos package schema can state: its check refuses a `.refine` as code), or add `.refine((entries) => Object.keys(entries).length <= N)` outside a package (a `Map`: `.size`).",
+            refined: "`z.{{name}}(...)` has no bound on its entry count. Where the keys are known, key it by a `z.enum`. Where they are open, bound the count: `.check(maxEntries(100))` with `maxEntries` of `@starci/nivoos-sdk` in a nivoos package, whose check refuses a `.refine` as code; `.refine((entries) => Object.keys(entries).length <= N)` anywhere else (a `Map`: `.size`).",
             open: "`z.{{name}}()` accepts any value, so nothing is validated. Describe the shape: an object of bounded fields, or a bounded union.",
             bound: "`.{{name}}()` here is no bound (a missing, non-positive or infinite argument). Give a finite positive count.",
         },

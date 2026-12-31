@@ -37,7 +37,7 @@ type VerifyDone = (error: Error | null, verifier?: unknown, context?: unknown) =
  * `state`), the code verifier and the landing path travel in a signed, httpOnly cookie that only the provider's door path receives,
  * and the handle is compared on return. The landing path is a same-site path only, so the callback can never redirect off the web
  * origin. The signed value is `{ w: handle, u: verifier, r: landing, e: expiry, p: provider }` under the HMAC key `AuthTokens.signState`
- * derives, so Google's cookie is the one 0.5.0 wrote, byte for byte in shape.
+ * derives.
  */
 export class OAuthStateClient {
     readonly #tokens: AuthTokens

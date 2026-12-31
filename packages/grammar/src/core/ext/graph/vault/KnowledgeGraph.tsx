@@ -6,16 +6,14 @@ import { Focusable } from "react-aria-components"
 import { Icon, IconButton, IconTile, Popover, Tooltip } from "../../../index.js"
 import {
     HeroAdjustmentsHorizontal,
-    HeroArrowsPointingOut,
     HeroCircleStack,
     HeroDocument,
     HeroDocumentText,
-    HeroMinus,
-    HeroPlus,
 } from "../../../leaf/Icon/heroicons.js"
 import { lengthPx } from "../../../lengthPx.js"
 import { useGraphScheme } from "../shared/scheme.js"
-import { PHONE_CONTROLS_ROOM } from "../shared/canvas.js"
+import { CONTROLS_ROOM } from "../shared/canvas.js"
+import { ZoomButtons } from "../shared/zoom.js"
 import { isPhoneScreen } from "../shared/phone.js"
 import { useGraphInPane } from "../shared/pane.js"
 import { SettingsPanel, type GraphViewLabels } from "./GraphView.js"
@@ -159,7 +157,7 @@ const boundsOf = (bounds: GraphViewBounds, nodes: readonly KnowledgeGraphNode[])
 }
 
 /**
- * The view that puts `bounds` in the middle of the pane above `foot` and under `head` (the room the zoom buttons keep: at the bottom of a compact canvas, at the top on a phone), as large as fits and never
+ * The view that puts `bounds` in the middle of the pane above `foot` (the room the zoom buttons keep on a phone), as large as fits and never
  * above 100%.
  */
 const boundsView = (
@@ -168,11 +166,10 @@ const boundsView = (
     foot = 0,
     least = FIT_MIN_ZOOM,
     focus: { readonly x: number; readonly y: number } | null = null,
-    head = 0,
 ): { readonly x: number; readonly y: number; readonly zoom: number } => {
     const width = Math.max(bounds.width, 1)
     const height = Math.max(bounds.height, 1)
-    const room = Math.max(pane.height - head - foot, 1)
+    const room = Math.max(pane.height - foot, 1)
     const fits = Math.min((pane.width / width) * FIT_MARGIN, (room / height) * FIT_MARGIN)
     const zoom = Math.min(FIT_MAX_ZOOM, Math.max(least, fits))
     // an axis the graph fits is centred on the graph; one it is too big for at real size has the current note (else the middle) in the middle, the rest panned to
@@ -180,7 +177,7 @@ const boundsView = (
         x: focus !== null && width * zoom > pane.width ? focus.x : bounds.left + width / 2,
         y: focus !== null && height * zoom > room ? focus.y : bounds.top + height / 2,
     }
-    return { zoom, x: pane.width / 2 - centre.x * zoom, y: head + room / 2 - centre.y * zoom }
+    return { zoom, x: pane.width / 2 - centre.x * zoom, y: room / 2 - centre.y * zoom }
 }
 
 /** The least gap kept between two boxes drawn closer on a phone, in graph units. */
@@ -250,7 +247,7 @@ const FitOnLoad = ({ bounds, nodeKey, hasControls, least, focus, moved, onFit }:
         const fit = (): void => {
             moved.current = false
             const { width, height } = store.getState()
-            if (width > 0 && height > 0) void flow.setViewport(boundsView(bounds, { width, height }, 0, least, focus, hasControls && isPhoneScreen() ? PHONE_CONTROLS_ROOM : 0))
+            if (width > 0 && height > 0) void flow.setViewport(boundsView(bounds, { width, height }, hasControls && isPhoneScreen() ? CONTROLS_ROOM : 0, least, focus))
         }
         onFit(fit)
         if (paneWidth <= 0 || paneHeight <= 0) return
@@ -272,12 +269,8 @@ const LabelZoom = ({ threshold, onHidden }: { readonly threshold: number | undef
 const ZoomControls = ({ labels, onZoom, onFit }: { readonly labels: KnowledgeGraphLabels; readonly onZoom: () => void; readonly onFit: () => void }): ReactElement => {
     const flow = useReactFlow()
     return (
-        <Panel position="bottom-left" className="starci-graph-zoom-panel">
-            <div className="starci-graph-zoom" role="group" aria-label={labels.fit}>
-                <IconButton source={HeroPlus} label={labels.zoomIn} onPress={() => { onZoom(); void flow.zoomIn() }} />
-                <IconButton source={HeroMinus} label={labels.zoomOut} onPress={() => { onZoom(); void flow.zoomOut() }} />
-                <IconButton source={HeroArrowsPointingOut} label={labels.fit} onPress={onFit} />
-            </div>
+        <Panel position="bottom-right" className="starci-graph-zoom-panel">
+            <ZoomButtons words={labels} onZoomIn={() => { onZoom(); void flow.zoomIn() }} onZoomOut={() => { onZoom(); void flow.zoomOut() }} onFit={onFit} />
         </Panel>
     )
 }
@@ -286,7 +279,7 @@ const ZoomControls = ({ labels, onZoom, onFit }: { readonly labels: KnowledgeGra
 const Overview = ({ nodes }: { readonly nodes: ReadonlyArray<KnowledgeGraphNode> }): ReactElement | null => {
     const isCut = useStore(({ transform: [x, y, zoom], width, height }) =>
         width > 0 && nodes.some((node) => (node.x - node.width / 2) * zoom + x < -1 || (node.x + node.width / 2) * zoom + x > width + 1 || (node.y - node.height / 2) * zoom + y < -1 || (node.y + node.height / 2) * zoom + y > height + 1))
-    return isCut ? <MiniMap pannable zoomable className="starci-graph-minimap" nodeBorderRadius={4} /> : null
+    return isCut ? <MiniMap position="bottom-left" pannable zoomable className="starci-graph-minimap" nodeBorderRadius={4} /> : null
 }
 
 const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: given, onSettingsChange, onOpen, compact = false }: KnowledgeGraphProps): ReactElement => {
@@ -326,7 +319,7 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
     // The compact canvas has no panel: it draws the nodes at their own size.
     const scale = compact ? 1 : settings.nodeSize
     const sized = useMemo(() => sizeNodes(titled.nodes, scale), [titled, scale])
-    const arranged = useMemo(() => (!compact && isPhoneScreen() ? phoneArrange(sized, { width: pane.width, height: pane.height - PHONE_CONTROLS_ROOM }) : undefined), [compact, sized, pane])
+    const arranged = useMemo(() => (!compact && isPhoneScreen() ? phoneArrange(sized, { width: pane.width, height: pane.height - CONTROLS_ROOM }) : undefined), [compact, sized, pane])
     const nodes = arranged?.nodes ?? sized
     const bounds = useMemo(() => arranged?.bounds ?? boundsOf(servedBounds, sized), [arranged, sized, servedBounds])
 
@@ -466,6 +459,8 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
 }
 
 /**
+ * Use when the notes of a vault and their links are drawn where the server placed them; not for steps: `FlowGraph`.
+ *
  * EXT (graph) - `KnowledgeGraph` (0.64.46): the graph of a vault's notes and records on the xyflow canvas the step graphs use, each node drawn
  * EXACTLY at the box the server laid out (`x`, `y` its centre, `width` and `height` its size; the server keeps every box apart, the canvas never
  * lays out nor moves a node). A note is a small card (the surface, the hairline border, the md radius): the round 20 file IconTile, then the
@@ -474,7 +469,7 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
  * of the settings tints a node with its soft pair. Links are 1.5px lines in the strong separator colour that start and end ON the node borders
  * (the floating rule, `knowledgeEdgeLine`), arrowed only with `showArrows`. Pointing at a node dims everything but it and its neighbours.
  *
- * Pan and zoom, the zoom buttons at the bottom start (in, out, fit), the overview map at the bottom end while something is out of view; the graph opens fitted and centred in its pane, and stays so while the pane settles;
+ * Pan and zoom, the zoom buttons at the bottom end (out, in, fit), the overview map at the bottom start while something is out of view; the graph opens fitted and centred in its pane, and stays so while the pane settles;
  * nodes are never draggable (graph canvases are laid out by an algorithm). The settings (filters, colour groups, display,
  * forces: GraphView's own panel) open in a Popover from the settings button at the top end. The node size scales every card as one piece and pushes
  * apart the cards that would meet; the forces are only reported (`onSettingsChange`), the app asks the server for a new layout. `compact`: no settings, no map, no zoom buttons; the graph takes the whole canvas.

@@ -13,7 +13,7 @@ export const isSide = (value: unknown): value is Side => (PROFILES as readonly u
 export const APP_SCOPE = 'app';
 export const SCOPES: string[] = [APP_SCOPE, ...PROFILES];
 
-/** Shape problems of a parsed manifest, in the words of modules/schemas/hfs-slots.schema.yaml. */
+/** Shape problems of a parsed manifest. */
 function checkCoreManifestFields(m: Parsed, bad: string[]) {
   const allowed = new Set(['schema', 'kind', 'version', 'presenceValues', 'trackedValues', 'testValues', 'sides', 'appKinds', 'triggerKinds', 'tiers', 'ruleParams', 'crossOwner', 'crossApp', 'slots', 'naming']);
   for (const key of Object.keys(m)) if (!allowed.has(key)) bad.push(`unknown top-level key ${key}`);

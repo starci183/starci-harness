@@ -81,7 +81,7 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "field-label": fieldLabel,
 })
 
-defineFamilyRules(rules, "contexts/grammar/role/input.yaml")
+defineFamilyRules(rules, "packages/grammar/contract/role/input.yaml")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

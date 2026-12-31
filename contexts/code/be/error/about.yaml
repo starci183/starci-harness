@@ -1,2 +1,0 @@
-holds: a capability's errors, throw or Outcome, catch, what a client receives
-slots: [be.feature.application, be.domain, be.errors]

@@ -2,9 +2,6 @@ import { PassportStrategy } from "@nestjs/passport"
 import { Strategy as LocalStrategy } from "passport-local"
 import type { AuthAuthenticator, AuthSubject } from "./ports.ts"
 
-/** The Google strategy and its profile mapping live with the Google provider; named here as 0.5.0 did. */
-export { PassportGoogleStrategy, googleProfileOf } from "./providers/google.ts"
-
 /** The email and password strategy; the app decides whether the pair is right. */
 export class PassportLocalStrategy extends PassportStrategy(LocalStrategy, "local") {
     readonly #authenticator: AuthAuthenticator

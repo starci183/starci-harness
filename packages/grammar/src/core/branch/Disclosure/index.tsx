@@ -114,5 +114,6 @@ const DisclosureInner = ({
  * One show/hide section (the generic, unframed disclosure; a stack of them is `Accordion`, never a card).
  * The trigger is a real button inside a heading with `aria-expanded`/`aria-controls`;
  * `data-grammar-disclosure-state` mirrors the open state for the stylesheet.
+ * Use for one optional section folded away; not for a stack: `Accordion`; long prose cut short: `Expandable`.
  */
 export const Disclosure = withRegionInert(DisclosureInner)

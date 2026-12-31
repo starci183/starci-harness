@@ -43,7 +43,7 @@ type IconTileShared = NoChildren & {
 }
 
 /**
- * The tiles of the icon table, picked by one question (contexts/grammar/rule/size/tile.size): can the
+ * The tiles of the icon table, picked by one question: can the
  * reader press what it leads? `head` 48: the identity beside a page title or in an empty state. `row` 40: a row pressed or selected in a list
  * (an accordion section's head, a navigation row). `item` 20: a mark riding one line of content the reader only reads (a procedure's steps, a
  * run's stages, conditions, what a lesson teaches, the parts of an open row). Pressable 40, read only 20, page head 48.
@@ -87,7 +87,7 @@ export type TileActivity = (typeof TILE_ACTIVITIES)[number]
 /** The plate tone of a subject tile: a built-in tone's soft pair, or `pink`, Grammar's own pair for a question (common/tones-soft.css). */
 export type TileActivityTone = "neutral" | "info" | "warning" | "pink" | "success" | "danger"
 /**
- * The one motion a subject tile may carry: the pulse of `needsYou`, else none. A running tile stands still: its status beside it (an inline status, a
+ * The motion a subject tile carries: none today (`needsYou` stands still); `pulse` stays in the type for a caller that reads it. A running tile stands still: its status beside it (an inline status, a
  * node's chip) is the one glyph that turns (identity-mark "One motion per running thing").
  */
 export type TileActivityMotion = "pulse" | "none"
@@ -158,7 +158,7 @@ const stepNumber = (step: number): number => (Number.isFinite(step) ? Math.min(9
 /*
  * Plate size, corner and tone pair are SHIPPED by `.starci-core-icon-tile` in
  * `src/common/styles.css`, selected by the `data-size`, `data-tone`, `data-artwork` and
- * `data-loading` attributes this element already emits. The corner is the round role (`--grammar-radius-round`, contexts/ui/structure/surface/corner.yaml):
+ * `data-loading` attributes this element already emits. The corner is the round role (`--grammar-radius-round`):
  * every tile is a circle, whatever its size, never a corner of the theme radius ramp.
  */
 
@@ -166,8 +166,9 @@ const SKELETON_CLASS_NAME = skeletonVariants({ animationType: "shimmer" }).base(
 
 /**
  * Soft-tone icon tile: an outline icon on a round `row` (40) or `head` (48) plate (the icon table; round since 2026-11-29), with its tone pair and loading geometry.
- * With `state` it is a status mark, with `activity` the subject tile (contexts/ui/use/identity-mark/status-marks.yaml);
+ * With `state` it is a status mark, with `activity` the subject tile;
  * with `step` the step tile (D), its number on the identity plate.
+ * Use when a glyph on a plate leads a row, a head or an empty state, or says a state, activity or step; not for a person or a product's logo: `Avatar`; not a glyph chosen item by item for stored data.
  */
 export const IconTile = (props: IconTileProps) => {
     const stepHostSize = useContext(StepHostContext)

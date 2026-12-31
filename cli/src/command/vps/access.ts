@@ -22,7 +22,7 @@ import { LOCAL } from "../../shared/config/machines.js"
 
 /**
  * `starci vps add <name> --host <addr> --user <user> [--port] [--ssh-key <path>] --roles <r1,r2>`: registers a machine in this host's settings.yaml
- * (never pushed, contexts/machine/settings/writer.yaml), with no question asked; `--import <file>` (or the inventory file of the same name, when
+ * (never pushed, contexts/machine/computer.md), with no question asked; `--import <file>` (or the inventory file of the same name, when
  * it exists and no --host is given) takes its address from a .config/vps/servers/<id>.yaml and keeps its sealed login.
  *
  * `starci vps add <id> --host <ip> --os <os> --provider <name> [...] [--execute]` (no --roles): adds a server to the managed inventory. Its key is never a
@@ -111,7 +111,7 @@ export const vpsAddVerb = defineVerb({
         }
         mkdirSync(dir, { recursive: true })
         store.write(server.sealedFile, { [SERVER_KEYS.user]: user, [SERVER_KEYS.privateKey]: privateKey, [SERVER_KEYS.knownHosts]: knownHosts })
-        writeFileSync(file, `# Written by \`starci vps add\`; gitignored (contexts/machine/server.yaml).\n${stringify(document)}`)
+        writeFileSync(file, `# Written by \`starci vps add\`; gitignored (contexts/machine/server.md).\n${stringify(document)}`)
         const lines = [`added ${flags.id}: ${file}, its keys sealed in ${server.sealedFile}`]
         if (flags["generate-key"]) {
             lines.push(`add this public key to ${user}'s ~/.ssh/authorized_keys at the provider (console or panel), then \`starci vps doctor ${flags.id}\`:`, `  ${publicKey}`)
@@ -146,12 +146,12 @@ const APP_AND_ENV = {
 
 /**
  * `starci vps grant <id> --app <path> --env <env> [--execute]`: a deploy user of that project and environment on the server, with a
- * key made here, sealed into the app's `.starcistacks/<env>/<stack>/secrets/vps.enc.yaml` through `starci app secret set` (contexts/project/secrets/deploy-transport.yaml:
+ * key made here, sealed into the app's `.starcistacks/<env>/<stack>/secrets/vps.enc.yaml` through `starci app secret set` (contexts/app/secret.md:
  * VPS_HOST, VPS_USER, privateKey, knownHosts). A second grant replaces the key.
  */
 export const vpsGrantVerb = defineVerb({
     path: ["vps", "grant"],
-    summary: "give one app environment deploy access to a managed server: a per-project deploy user (docker group, no sudo, no password) with a key made here, sealed into the app's .starcistacks/<env>/<stack>/secrets/vps.enc.yaml through `app secret set` (contexts/project/secrets/deploy-transport.yaml); a grant again rotates the key; with --service <name>: seal that shared service's key into the environment's member through `app secret set` instead, which reaches no server (the environment opts in with `services.<name>`); a dry run until --execute",
+    summary: "give one app environment deploy access to a managed server: a per-project deploy user (docker group, no sudo, no password) with a key made here, sealed into the app's .starcistacks/<env>/<stack>/secrets/vps.enc.yaml through `app secret set` (contexts/app/secret.md); a grant again rotates the key; with --service <name>: seal that shared service's key into the environment's member through `app secret set` instead, which reaches no server (the environment opts in with `services.<name>`); a dry run until --execute",
     effect: "remote",
     roles: OWNER,
     schema: "starci/vps-grant",

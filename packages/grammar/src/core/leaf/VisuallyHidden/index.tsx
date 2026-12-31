@@ -17,6 +17,7 @@ export type VisuallyHiddenProps = {
  * LEAF - `VisuallyHidden`: accessible screen-reader-only text, clipped to a 1px off-flow box in Common CSS
  * (`.starci-core-visually-hidden`) so assistive technology reads it while visual layout stays untouched.
  * Replaces direct use of `.starci-core-visually-hidden` in app code.
+ * Use for words only a screen reader needs; not to hide a field's label: `isLabelHidden`.
  */
 export const VisuallyHidden = ({ children, as = "span", id, live }: VisuallyHiddenProps) => {
     const liveProps = live === undefined ? {} : { "aria-live": live, ...(live === "off" ? {} : { "aria-atomic": "true" as const }) }

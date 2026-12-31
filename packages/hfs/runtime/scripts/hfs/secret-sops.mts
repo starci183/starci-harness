@@ -47,7 +47,7 @@ export interface SecretSops {
   requireIdentity: (file: string) => void;
   requireOpens: (file: string) => void;
   decrypt: (file: string, format: string) => Record<string, string>;
-  /** The whole decrypted YAML document of a sealed target file (nested mappings), in memory only; a target file may nest its keys (contexts/project/secrets/outside-stack.yaml, `--ext`). */
+  /** The whole decrypted YAML document of a sealed target file (nested mappings), in memory only; a target file may nest its keys (contexts/app/secret.md, `--ext`). */
   decryptTree?: (file: string) => unknown;
   decryptBinary: (file: string) => string;
   updateKeys: (file: string) => void;

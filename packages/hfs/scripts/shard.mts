@@ -1,4 +1,4 @@
-// shard.mts - which spec files one part of the package's spec run takes. CI deals each group to machines of its own: the heavy ones (`*.heavy.spec.mts`, contexts/update/rule/proof.yaml)
+// shard.mts - which spec files one part of the package's spec run takes. CI deals each group to machines of its own: the heavy ones (`*.heavy.spec.mts`, CONTRIBUTING.md#prove-it)
 // by the seconds they took there (test/heavy-seconds.json), so that every machine is done at about the same time, the light ones evenly in the order of their names. Every file lies in
 // exactly one part, whatever the table knows of it.
 

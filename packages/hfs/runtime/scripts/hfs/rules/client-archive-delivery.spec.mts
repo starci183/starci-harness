@@ -1,5 +1,5 @@
 // proves: BE_CLI_CLIENT
-// The packer `be-cli-client` orders must itself pass the slot rule and the runtime command rule (`starciwork-forbidden`): an app cannot be green otherwise.
+// The packer `be-cli-client` orders must itself pass the slot rule and the runtime command rule (`capability-wiring`): an app cannot be green otherwise.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

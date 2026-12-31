@@ -17,6 +17,8 @@ export type NavLandmarkProps = Omit<AriaAttributes, "aria-label" | "aria-labelle
 }
 
 /**
+ * Use when a row of links is a navigation of its own; not when `TopBar` or `Page` already draws it.
+ *
  * A named navigation landmark: a real `<nav>` that holds a row of links and draws no surface of its own.
  * Use `TopBar` (its `navigation` and `subnavigation`) or `Page` (its `header.breadcrumbs`) when the navigation has its own anatomy.
  */

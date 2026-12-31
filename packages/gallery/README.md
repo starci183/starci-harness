@@ -1,6 +1,6 @@
 # `@starci/gallery`
 
-The screenshot gallery of a StarCi app ([contexts/media/gallery/](../../contexts/media/gallery)) as one Vite config. The app's `gallery/`
+The screenshot gallery of a StarCi app as one Vite config. The app's `gallery/`
 folder holds the pages (`pages/<area>/<screen>/` with the shots, `screen.yaml`, `links.json`) and `flows.json`; this package reads them with the
 design canvas (`.starcistacks/canvas`: `design.json` and the fragments of `pages/`) and shows each screen.
 
@@ -28,14 +28,14 @@ export default defineGallery({ app: "shop", locale: "vi", allowedHosts: [] })
 - The top bar: counts ("127 màn · 0 khớp · 6 đã code chưa ghi duyệt · 121 chưa code", which add up), the width switch (1440, 390), the three views (Bản vẽ, Đối chiếu, Ảnh thật) and a legend of the dots. Đối chiếu compares the approved design frame and the real shot side by side, with a slider, as an onion skin or as a difference (a shape that differs lights up); a view that needs the missing side is disabled with its reason. A canvas page with no shot yet (drafted, or approved and not coded) shows read-only with its note. The flow map is a second view.
 - The tree: areas and screens, each with the dot of its status in `design.json`: matches green, built but differs amber, stale red (the shots are not the recorded
   sha256, or an approved screen still records shots), not built grey.
-- The states of a page: sibling screens named with the state suffixes of `contexts/media/canvas/states.yaml` (`-detail`, `-empty`, `-first-visit`, `-loading`, `-error`,
+- The states of a page: sibling screens named with the state suffixes (`-detail`, `-empty`, `-first-visit`, `-loading`, `-error`,
   `-no-match`, `-editing`) are chips over the viewer.
 - The explanation: the screen's `screen.yaml` (sections, the options considered and the UI audit table) (or the note of its canvas fragment when it has no folder yet), the overview as rows, each region with
   its `Vì sao`, `Luật` and `Grammar` lines, the flags `CHƯA RÕ` and `SAI`.
 
 ## The gallery by shape: drawn live from the code
 
-The states of an app's components ([media/shape/record](../../contexts/media/shape/record.yaml): `shape.yaml` and `shape.json` beside each component under
+The states of an app's components (`shape.yaml` and `shape.json` beside each component under
 `fe/`) are no pictures. The book draws every shape in a frame from the app's own code, with the sample's answers, without a server or an API of the app.
 It lives in `fe/gallery/`, whose `package.json` names this package as its only dependency:
 
@@ -64,7 +64,8 @@ export default defineGallery({ title: "Shop", locale: "vi", timeZone: "Europe/Pa
 
 **What a frame answers.** `fe/gallery/shared/answers.json` (`{ "<operation or /path>": <answer> }`) lies under every shape; the record's `shared`, the shape's
 `mock` and then its `patch` lie over it. Nothing is taken from another record. An answer nobody gives is a warning on the shape; an event stream stays open and
-silent; no request leaves the frame. A path key is `/<path>` or `<METHOD> /<path>`, a regular expression over the whole path.
+silent; no request leaves the frame. `storage` (`{ "<key>": <value> }`) is what the browser remembers when the app starts; a frame reads no other's memory, and an
+action never reloads the page. A path key is `/<path>` or `<METHOD> /<path>`, a regular expression over the whole path.
 
 **What a shape holds.** A page is what the page itself draws; a layout is the window with a striped place for its page; a block is itself with a small margin; an
 overlay is itself alone.

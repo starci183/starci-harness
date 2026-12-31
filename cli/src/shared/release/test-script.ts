@@ -75,7 +75,7 @@ export const testCommands = (split: TestSplit, dir: string, files: readonly stri
     return commands.map((names) => split.rest.replace(`"${String(split.specs)}"`, () => names))
 }
 
-/** A spec file that takes long (contexts/update/rule/proof.yaml). */
+/** A spec file that takes long (CONTRIBUTING.md#prove-it). */
 const HEAVY = /\.heavy\.spec\.[cm]?[jt]s$/u
 /** The machines the light spec files of one package are dealt out to, at most. */
 const LIGHT_PARTS = 3

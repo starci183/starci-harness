@@ -13,16 +13,10 @@ export type StandingSlot = "dropzone-actions" | "dropzone-name" | "row-action-sk
  * A fact set here holds for the whole subtree; an overlay starts again from nothing (`StandingReset`), as its portal leaves the DOM around its trigger.
  */
 export type Standing = {
-    /** Inside a card, dialog, drawer or popover: a white host, so a card here is the second one on white. */
-    readonly isOnHost?: boolean
     /** Inside a dialog, drawer or popover. */
     readonly isInOverlay?: boolean
     /** Inside something that draws on the white surface (a card, a list section, a table, a Board card, a dialog): a seam ring is the surface's colour. */
     readonly isRaised?: boolean
-    /** On a grey fill (a soft bubble, a second card, an inset), where a quiet control of the same grey loses its shape. */
-    readonly isOnFill?: boolean
-    /** Inside an inset of a bubble body, which has its own ground again: `isOnFill` does not count. */
-    readonly isFillRefused?: boolean
     readonly isInPane?: boolean
     readonly isInVaultPane?: boolean
     readonly bubble?: BubbleStanding | undefined
@@ -33,6 +27,10 @@ export type Standing = {
     /** The step whose marker this is. */
     readonly step?: { readonly state: string; readonly mark: string } | undefined
     readonly slot?: StandingSlot | undefined
+    /** The words or mark whose press opens a menu. */
+    readonly isMenuTrigger?: boolean | undefined
+    /** A place of the app's bar: the brand at its start, the commands at its end. */
+    readonly bar?: "brand" | "actions" | undefined
 }
 
 const NOWHERE: Standing = {}

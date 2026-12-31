@@ -1,5 +1,5 @@
 // proves: HFS_APP_GALLERY_DESIGN_MANIFEST
-// `app-gallery-invalid`, the drawings of the design canvas (rules/gallery-design.mts; contexts/media/canvas/manifest.yaml): .starcistacks/canvas/design.json records each screen's design status
+// `app-gallery-invalid`, the drawings of the design canvas (rules/gallery-design.mts; contexts/app/brand.md): .starcistacks/canvas/design.json records each screen's design status
 // (drafted, approved, built, matches). Only the manifest's own shape is judged: no page, record, shot or critique is owed to it.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
@@ -15,7 +15,7 @@ import { loadSlotManifest } from '../slots.mjs';
 
 const BOARD = 'https://claude.ai/artifact/0123abcd';
 const APPROVED = '2026-11-17T09:30:00+07:00';
-const EXPLAIN = (area: string): string => `---\ntitle: Khách hàng\nroute: /customers\narea: ${area}\n---\nChủ shop tìm lại một khách trong 5 giây.\n\n## Danh sách\nVì sao: tìm theo tên hoặc số điện thoại.\nLuật: contexts/media/gallery/explain-regions.yaml\nGrammar: \`List\`\n`;
+const EXPLAIN = (area: string): string => `---\ntitle: Khách hàng\nroute: /customers\narea: ${area}\n---\nChủ shop tìm lại một khách trong 5 giây.\n\n## Danh sách\nVì sao: tìm theo tên hoặc số điện thoại.\nLuật: contexts/app/brand.md\nGrammar: \`List\`\n`;
 const SHOTS = { '1440': 'a'.repeat(64), '390': 'b'.repeat(64) };
 
 const write = (root: string, file: string, body: string | Buffer): void => {

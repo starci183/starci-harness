@@ -9,13 +9,13 @@ import { leavesFragments } from "../lib/leaves-fragments.ts"
 /**
  * ONE OBJECT PER CARD (CARD-ONE-CONTENT). A `SurfaceCard` is ONE object (a customer, an agent, a plan, a message): its name, its facts and its commands
  * (`actions`). A second collection, form or graph is not part of the object: it stands flat in its own `Section`. Items of the same kind stay in one list. A card
- * inside a card is `no-raised-surface-in-surface` (`fe-raised-surface-in-surface`); a card whose ONLY content is a collection is `card-is-object`. A label has no description under it:
- * the description is a caption under the card (`Section caption`, `SurfaceCard note`).
+ * inside a card is `no-raised-surface-in-surface` (`fe-raised-surface-in-surface`); a card whose ONLY content is a collection is `card-is-object`. A card's label has no description
+ * under it: that line is the card's `note`. A `Section` has both: `description` is read before its body, `caption` after it.
  *
  * WHAT IT READS.
  *   - `card-one-content`: a `SurfaceCard` whose body (any depth, through layout wrappers) holds more than one content component (a list, a description
  *     list, a table, a graph, a chart, a timeline, a figures strip, a form group).
- *   - `no-label-description`: a `Section` with a `description`, and a labelled `SurfaceCard` (not a tile) with a `description`.
+ *   - `no-label-description`: a labelled `SurfaceCard` (not a tile) with a `description`.
  *
  * WHAT IT LEAVES ALONE. A card with one content, a tile (its description is its content), other components, and non-product source.
  */
@@ -85,10 +85,9 @@ export const cardOneContent: Rule.RuleModule = defineRule({
 export const noLabelDescription: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "CARD-ONE-CONTENT: a Section or a card label has no description under it; the description is a caption under the card or list." },
+    docs: { description: "CARD-ONE-CONTENT: the label of a card has no description under it; that line is the note under the card." },
     schema: [],
     messages: {
-      section: "A `Section` with a `description`: a head is one row and holds no description. Write the line as `caption`, drawn under the card or list.",
       card: "A labelled `SurfaceCard` with a `description`: the label has no description under it. Put the line under the card as its `note`.",
     },
   },
@@ -96,14 +95,9 @@ export const noLabelDescription: Rule.RuleModule = defineRule({
     if (!isProductSource(context)) return {}
     return {
       JSXOpeningElement(opening: TSESTree.JSXOpeningElement) {
-        const name = grammarName(context, opening)
-        if (name === "Section") {
-          const description = attributeOf(opening, "description")
-          if (description !== undefined) context.report({ node: description as never, messageId: "section" })
-        } else if (name === "SurfaceCard" && stringProp(opening, "kind") !== "tile") {
-          const description = attributeOf(opening, "description")
-          if (description !== undefined && attributeOf(opening, "label") !== undefined) context.report({ node: description as never, messageId: "card" })
-        }
+        if (grammarName(context, opening) !== "SurfaceCard" || stringProp(opening, "kind") === "tile") return
+        const description = attributeOf(opening, "description")
+        if (description !== undefined && attributeOf(opening, "label") !== undefined) context.report({ node: description as never, messageId: "card" })
       },
     }
   },
@@ -115,7 +109,7 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-label-description": noLabelDescription,
 })
 
-defineFamilyRules(rules, "contexts/ui/use/card/content.yaml")
+defineFamilyRules(rules, "packages/eslint-grammar/docs/card-content.md")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

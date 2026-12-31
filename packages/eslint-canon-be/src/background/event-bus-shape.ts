@@ -1,5 +1,5 @@
 /**
- * The event-bus law (catalog `be-event-bus-shape` `BE_EVENT_BUS_SHAPE`; contexts/code/be/event-bus/loop.yaml): delivery on pgmq is at
+ * The event-bus law (catalog `be-event-bus-shape` `BE_EVENT_BUS_SHAPE`; contexts/code/jobs.md): delivery on pgmq is at
  * least once and unordered, so every event carries a business dedupe key and every consumer is a static subscription.
  *
  *   - `event-subscription-static` refuses a `subscribe(queue, consumer, options?)` call of a file that imports platform/event-bus whose

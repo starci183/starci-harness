@@ -2,8 +2,7 @@
  * The one door between the front-end lint rules and the fe-stack catalog (`knowledge/hfs/fe-stack.yaml`): for each common
  * front-end concern the ONE canonical library, its HFS home and the alternatives a front end never imports.
  *
- * The catalog is read from this package's `runtime/` copy, the same way the slot manifest and the canon pins are (a byte copy
- * of the runtime's knowledge file, refreshed by `scripts/hfs/sync-runtime.mjs`), so a rule in a product repository judges
+ * The catalog is read from the `runtime/` of the installed `@starci/hfs`, the same way the slot manifest and the canon pins are, so a rule in a product repository judges
  * against the catalog of the canon version it installed. A rule that needs the catalog and finds none stops the lint run
  * with an error naming the fix: a rule must not guess which libraries are forbidden.
  */
@@ -69,7 +68,7 @@ export const feStack = (): FeStack => {
   try {
     text = readFileSync(CATALOG, "utf8")
   } catch (error) {
-    throw new Error(`@starci/eslint-canon-fe reads the fe-stack catalog from runtime/knowledge/hfs/fe-stack.yaml and it is missing (${String(reasonOf(error))}): regenerate the runtime copy (scripts/hfs/sync-runtime.mjs)`)
+    throw new Error(`@starci/eslint-canon-fe reads the fe-stack catalog from runtime/knowledge/hfs/fe-stack.yaml and it is missing (${String(reasonOf(error))}): install @starci/hfs again`)
   }
   const concerns: unknown = concernsOf(parseYaml(text))
   if (!Array.isArray(concerns) || concerns.length === 0) throw new Error("runtime/knowledge/hfs/fe-stack.yaml declares no concerns: the fe-stack catalog is malformed")

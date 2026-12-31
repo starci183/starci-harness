@@ -59,7 +59,7 @@ export type CheckListProps = NoChildren & {
      */
     readonly tone?: CheckListTone
     /**
-     * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): preserves known item boxes unseen under a shimmer and draws matching shimmer discs;
+     * Skeleton parity: preserves known item boxes unseen under a shimmer and draws matching shimmer discs;
      * with no items yet, renders three placeholder rows. Marks the list `aria-busy`.
      */
     readonly isLoading?: boolean
@@ -146,4 +146,5 @@ const CheckListInner = ({ label, items, tone = "accent", isLoading = false }: Ch
     return slides ? <div className="starci-core-checklist-view" data-grammar-in-bento="">{list}</div> : list
 }
 
+/** Use when short points are only read, each included, excluded or led by the glyph of its subject; not when the reader answers: `CheckboxGroup`. */
 export const CheckList = withRegionLoading(CheckListInner)

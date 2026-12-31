@@ -298,7 +298,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "no-component-reach": noComponentReach,
 }
 
-defineFamilyRules(rules, "contexts/code/fe/ui/compose-grammar.yaml")
+defineFamilyRules(rules, "contexts/ui/screen.md")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(

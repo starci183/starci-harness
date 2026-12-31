@@ -60,7 +60,7 @@ export interface CheckPorts {
     readonly say: (line: string) => void
     /**
      * The line naming the standing hotfix pass that covers this push (shared/lane/hotfix-pass.ts: `starci lane hotfix` writes it for its one commit to dev, alive only
-     * with that process), else undefined. A covered push is the one push of the sanctioned hotfix path and is not judged (contexts/lane/hotfix/what.yaml).
+     * with that process), else undefined. A covered push is the one push of the sanctioned hotfix path and is not judged (contexts/work/lane.md).
      */
     readonly hotfix?: (pushRefs: string | undefined) => string | undefined
     /** Refuses LAND_CHECK_OWED when `sha`, pushed to `ref`, holds a landing whose full check is owed (shared/lane/owed-check.ts). */

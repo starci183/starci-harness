@@ -50,6 +50,8 @@ export type DrawerProps = OverlayOpenState & {
 }
 
 /**
+ * Use when a side task keeps the page in view or is too long for a dialog; not for a large form or a thing with its own address: a `Page`.
+ *
  * FRAME - `Drawer`: a side sheet or mobile bottom sheet holding a secondary task.
  *
  * Same modal rules as `Dialog` (focus trap and return, Escape/outside dismiss, scroll lock, inert
@@ -104,7 +106,7 @@ export const Drawer = ({
                 >
                     {({ close }) => (
                         <>
-                        <LoadingScope isLoading={false}><SurfaceNesting host="overlay"><Stand {...(chatCount > 0 ? {} : { isOnHost: true, isInOverlay: true })} isRaised>
+                        <LoadingScope isLoading={false}><SurfaceNesting host="overlay"><Stand {...(chatCount > 0 ? {} : { isInOverlay: true })} isRaised>
                             {hasHandle ? <HeroDrawer.Handle data-grammar-drawer-handle="true" className="starci-core-drawer-handle" /> : null}
                             <HeroDrawer.Header className="starci-core-overlay-header">
                                 {leading === undefined ? null : <span className="starci-core-overlay-leading" data-grammar-overlay-leading="true">{leading}</span>}

@@ -16,6 +16,8 @@ export type StackProps = {
 }
 
 /**
+ * Use when blocks follow one another with one relation between them; not for items on a line: `Cluster`.
+ *
  * Blocks one after another in the block axis, the distance between them named by their relation (`gap`). The app
  * says which relation its blocks have; the Grammar owns the number. A stack holding two relations is two stacks.
  */

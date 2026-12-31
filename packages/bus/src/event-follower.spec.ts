@@ -90,9 +90,9 @@ describe("an event its consumer is owed", () => {
         assert.equal((await owed.take(new Date(), 100)).length, 1, "it was taken during the outage")
     })
 
-    it("follows nothing an older build wrote without consumers", async () => {
+    it("refuses a row that names no consumer and follows nothing of its batch", async () => {
         const { owed, follower } = await following()
-        await follower.open([rowOf("e1", [])])
+        await assert.rejects(follower.open([rowOf("e0"), rowOf("e1", [])]), (error: unknown) => (error as { code?: string }).code === "BUS_NO_CONSUMER")
         assert.deepEqual(await owed.close(), [])
     })
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 
-/** The width (px) under which a graph is laid out top-down so it fits a phone width (contexts/grammar/rule/ext/graph.phone): the Grammar's 30rem phone step. */
+/** The width (px) under which a graph is laid out top-down so it fits a phone width: the Grammar's 30rem phone step. */
 export const PHONE_LAYOUT_WIDTH = 480
 
 const QUERY = `(max-width: ${String(PHONE_LAYOUT_WIDTH - 0.02)}px)`
@@ -30,3 +30,25 @@ export const useLayoutDirection = <D extends string>(asked: D, down: D): D => {
 
 /** The least zoom the first view of a graph opens at on a phone: under it the words cannot be read, so the graph is panned from its focus instead. */
 export const PHONE_LEAST_OPEN = 0.85
+
+/** The room a graph keeps on either side of a phone's screen, in px. */
+const PHONE_INSET = 16
+
+/**
+ * The room across a step graph has on this screen, for `layoutSteps` (`across`): a phone's width less its insets, so its cards read at their real size and the
+ * page scrolls down; undefined on a wider screen, where the graph takes the width it needs.
+ */
+export const useStepsAcross = (): number | undefined => {
+    const [across, setAcross] = useState<number | undefined>(undefined)
+    useEffect(() => {
+        const update = (): void => {
+            setAcross(isPhoneScreen() ? window.innerWidth - 2 * PHONE_INSET : undefined)
+        }
+        update()
+        window.addEventListener("resize", update)
+        return () => {
+            window.removeEventListener("resize", update)
+        }
+    }, [])
+    return across
+}

@@ -10,7 +10,7 @@ import { stepStateTone } from "./stateRules.js"
 
 /**
  * The run view's state of a step shape, a loop node or a round: a step-mark state (`done`, `running`, `waiting`, `error`, `skipped`, `notRun`) or a run
- * state of the subject tile (`needsYou`, `ask`, `pending`, `expired`, `stopped`, `idle`), and the app's words for it ("Vòng 3/5 · Đang đợi"). The chip on
+ * state of the subject tile (`needsYou`, `ask`, `pending`, `expired`, `stopped`, `idle`), and the app's words for it ("Round 3/5 · Waiting"). The chip on
  * the top edge says the words after the state's glyph (`InlineStatus`); the outline takes the state's tone.
  */
 export interface StepRunStatus {
@@ -19,26 +19,30 @@ export interface StepRunStatus {
 }
 
 /**
- * The status pill on a step's top edge (final): the core's InlineStatus (the state's glyph and the app's words, "Xong · <1s") in a
- * bordered pill seated on the edge, the surface fill and a 1px border in the state's tone (`stepStateTone`), the look of the edge-label pills. The step
- * moves its content down so its tile keeps 4px clear of it.
+ * The run's state on a step's top edge: the state's glyph and the app's words ("Done · 12s") as a chip in the state's soft pair, ringed in the surface so the
+ * wire into the step ends at it.
  */
 export const stateChip = (status: StepRunStatus): ReactElement =>
     h(
         "span",
         { className: "starci-step-state starci-type-caption", "data-slot": "top", "data-tone": stepStateTone(status.state), "data-state": status.state },
-        h(EdgeSlotContext.Provider, { value: true }, h(InlineStatus, { state: status.state, label: status.label })),
+        h(InlineStatus, { state: status.state, label: status.label }),
     )
 
 /**
- * The setup slots every step shape and loop node shares with `StepCard`: the mode badge (`auto` none, `ask` amber, `studio` purple, `manual` grey, the
- * same `.starci-step-card-mode` look) and one muted line of how many items wait at the step ("3 đang chờ"), both the app's words.
+ * One short state at the end of a step's row, the app's words: with a `tone` a soft chip, for what asks something of the reader ("1 waiting for you"); with none
+ * a plain muted count ("12 today").
  */
+export interface StepRowState {
+    readonly label: string
+    readonly tone?: "info" | "success" | "warning" | "danger"
+}
+
+/** What every step says of itself beside its name: how it runs (`auto` or left out draws nothing) and one short state. */
 export interface StepSetupSlots {
     readonly mode?: StepCardMode
     readonly modeLabels?: StepCardModeLabels
-    /** One muted line under the step's words: how many items wait at it, in the app's words. */
-    readonly waiting?: string
+    readonly state?: StepRowState
 }
 
 const MODE_TONE: Readonly<Record<Exclude<StepCardMode, "auto">, BadgeTone>> = {
@@ -54,8 +58,9 @@ export const modeChip = (mode: Exclude<StepCardMode, "auto">, words: string): Re
 export const modeBadge = ({ mode, modeLabels }: StepSetupSlots): ReactElement | null =>
     mode === undefined || mode === "auto" || modeLabels === undefined ? null : modeChip(mode, modeLabels[mode])
 
-export const waitingLine = ({ waiting }: StepSetupSlots): ReactElement | null =>
-    waiting === undefined || waiting === "" ? null : h("span", { className: "starci-step-waiting starci-type-caption" }, waiting)
+/** The element of a step's short state: a soft chip in its tone, or plain muted words. */
+export const rowState = ({ state }: StepSetupSlots): ReactElement | null =>
+    state === undefined || state.label === "" ? null : state.tone === undefined ? h("span", { className: "starci-step-count starci-type-caption" }, state.label) : h("span", { className: "starci-step-chip" }, h(Badge, { tone: state.tone }, state.label))
 
 /**
  * The top slot's element: the status chip (`stateChip`, `InlineStatus` unchanged: the state's glyph and tone, then the words) or the edit tag chip (the

@@ -1,9 +1,13 @@
 "use client"
 
-import { Panel, useReactFlow, useStore, type FitViewOptions } from "@xyflow/react"
+import { Panel, useReactFlow, type FitViewOptions } from "@xyflow/react"
 import { createElement as h, type ReactElement } from "react"
-import { Button, IconButton } from "../../../index.js"
-import { HeroArrowPath, HeroArrowsPointingOut, HeroMinus, HeroPlus } from "../../../leaf/Icon/heroicons.js"
+import { IconButton } from "../../../index.js"
+import { heroicon, HeroArrowPath, HeroArrowsPointingOut } from "../../../leaf/Icon/heroicons.js"
+
+/** Heroicons `magnifying-glass-minus` and `magnifying-glass-plus`: see more of it, see it larger. */
+const HeroMagnifyingGlassMinus = heroicon(["m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM13.5 10.5h-6"])
+const HeroMagnifyingGlassPlus = heroicon(["m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6"])
 
 /** The words of the zoom buttons, in the app's language. */
 export interface ZoomWords {
@@ -28,23 +32,23 @@ export interface ZoomButtonsProps {
     readonly reset?: { readonly label: string; readonly onPress: () => void }
 }
 
-/** The zoom of every graph mode: Grammar's 40px IconButtons in a column (zoom in, zoom out, fit, and reset while editable). */
+/** The zoom of every graph mode: ghost icon buttons in one row, zoom out, zoom in, fit, and reset while editable. */
 export const ZoomButtons = ({ words, onZoomIn, onZoomOut, onFit, reset }: ZoomButtonsProps): ReactElement =>
     h(
         "div",
-        { className: "starci-graph-zoom", role: "group" },
-        h(IconButton, { key: "in", source: HeroPlus, label: words.zoomIn, onPress: onZoomIn }),
-        h(IconButton, { key: "out", source: HeroMinus, label: words.zoomOut, onPress: onZoomOut }),
-        h(IconButton, { key: "fit", source: HeroArrowsPointingOut, label: words.fit, onPress: onFit }),
-        reset === undefined ? null : h(IconButton, { key: "reset", source: HeroArrowPath, label: reset.label, onPress: reset.onPress }),
+        { className: "starci-graph-zoom", role: "group", "aria-label": words.fit },
+        h(IconButton, { key: "out", source: HeroMagnifyingGlassMinus, label: words.zoomOut, variant: "link", onPress: onZoomOut }),
+        h(IconButton, { key: "in", source: HeroMagnifyingGlassPlus, label: words.zoomIn, variant: "link", onPress: onZoomIn }),
+        h(IconButton, { key: "fit", source: HeroArrowsPointingOut, label: words.fit, variant: "link", onPress: onFit }),
+        reset === undefined ? null : h(IconButton, { key: "reset", source: HeroArrowPath, label: reset.label, variant: "link", onPress: reset.onPress }),
     )
 
-/** The zoom buttons of an xyflow canvas, at its bottom left; `onFit` replaces xyflow's own fit (a graph that keeps clear of the buttons). */
+/** The zoom buttons of an xyflow canvas, at its bottom right; `onFit` replaces xyflow's own fit (a graph that keeps clear of the buttons). */
 export const FlowZoom = ({ words, onFit, fitOptions, reset }: { readonly words: ZoomWords; readonly onFit?: () => void; readonly fitOptions?: FitViewOptions; readonly reset?: ZoomButtonsProps["reset"] }): ReactElement => {
     const flow = useReactFlow()
     return h(
         Panel,
-        { position: "bottom-left", className: "starci-graph-zoom-panel" },
+        { position: "bottom-right", className: "starci-graph-zoom-panel" },
         h(ZoomButtons, {
             words,
             onZoomIn: () => void flow.zoomIn(),
@@ -52,37 +56,5 @@ export const FlowZoom = ({ words, onFit, fitOptions, reset }: { readonly words: 
             onFit: onFit ?? (() => void flow.fitView(fitOptions)),
             ...(reset === undefined ? {} : { reset }),
         }),
-    )
-}
-
-export interface ZoomBarProps {
-    /** The words: zoom in, zoom out, and the fit button's word ("Vừa khung"), which the bar follows with the zoom in percent ("Vừa khung · 76%"). */
-    readonly words: ZoomWords
-    /** How the fit button fits (the canvas's own fit options: the whole graph in the frame). */
-    readonly fitOptions?: FitViewOptions
-    /** Replaces xyflow's fit (a canvas that fits clear of its own controls). */
-    readonly onFit?: () => void
-    /** A last button that puts every moved node back (an editable graph), with its words. */
-    readonly reset?: ZoomButtonsProps["reset"]
-}
-
-/** The zoom as a whole percent, read from the canvas so the bar follows the wheel, the pinch and the fit. */
-const zoomPercent = (state: { readonly transform: readonly [number, number, number] }): number => Math.round(state.transform[2] * 100)
-
-/**
- * The zoom bar of a workflow graph (the approved canvas, 2026-11-27): one row at the bottom left inside the frame, "+", "−" and the fit button that names
- * the zoom ("Vừa khung · 76%"), every part whole (the row takes its content's width, never cut by the frame). It reads xyflow's store, so it stands inside
- * a `ReactFlow` (in a `Panel`, or the app's own controls group).
- */
-export const ZoomBar = ({ words, fitOptions, onFit, reset }: ZoomBarProps): ReactElement => {
-    const flow = useReactFlow()
-    const percent = useStore(zoomPercent)
-    return h(
-        "div",
-        { className: "starci-graph-zoom-bar", role: "group", "aria-label": words.fit },
-        h(IconButton, { key: "in", source: HeroPlus, label: words.zoomIn, onPress: () => void flow.zoomIn() }),
-        h(IconButton, { key: "out", source: HeroMinus, label: words.zoomOut, onPress: () => void flow.zoomOut() }),
-        h(Button, { key: "fit", onPress: onFit ?? (() => void flow.fitView(fitOptions)), children: `${words.fit} · ${String(percent)}%` }),
-        reset === undefined ? null : h(IconButton, { key: "reset", source: HeroArrowPath, label: reset.label, onPress: reset.onPress }),
     )
 }

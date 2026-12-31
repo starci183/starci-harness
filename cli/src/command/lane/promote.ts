@@ -16,7 +16,7 @@ import { requestDevSync } from "./pull-runner.js"
 import { inAppWorktree } from "../../shared/lane/app-worktree.js"
 
 /**
- * `starci lane promote`: dev takes the integration branch its lanes land into (contexts/lane/branch/integration-branch.yaml), only when the owner asks.
+ * `starci lane promote`: dev takes the integration branch its lanes land into (contexts/work/lane.md), only when the owner asks.
  * Under the repository's dev lock it fast-forwards dev to origin/<from>, or, when dev holds commits the branch lacks (a hotfix, a back-merge), makes ONE
  * merge commit of the two, never forced, pushes dev and marks the lane pull once; on the harness it then publishes the dev line as a landing does. Dry
  * until --execute: it prints the lanes (Landed-lane trailers) that would arrive on dev.

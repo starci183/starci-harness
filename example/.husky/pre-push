@@ -1,6 +1,6 @@
 # Managed by @starci/hfs: starci app check compares this file with its template.
 # Push gate: fast-forward main on dev with a clean secret scan, annotated v* tags, a dev that contains main, and bounded ref input
-# (contexts/lane/branch/app-branches.yaml). The bundled gate owns the policy; backups and lane refs use the same policy as the runtime. Then the harness refuses a
+# The bundled gate owns the policy; backups and lane refs use the same policy as the runtime. Then the harness refuses a
 # committed @starci pin npm cannot install, or a local package copy ahead of npm (the deps gate of `app check --push-refs`). Every push carries the warm check
 # cache a real run on its tree writes, so CI re-checks only the diff: `app check --env prod`: the verdict a push needs, where every finding blocks, the cache is portable
 # and the pins are the ones npm serves (a developer's own runs default to `--env local`). There is one check and every push runs it, a push of dev or a lane branch
@@ -8,13 +8,13 @@
 # A push of main or of a release tag is judged as main (STARCI_JUDGED_BRANCH), whatever branch is checked out. Other pushes use the active profile,
 # normally the checked-out branch (.starcistacks/application-stacks.yaml branches). A gate it reports runs and records but never counts, the lint of a line the branch changed since main
 # and the predicted coverage of the changed lines still block, and where lint reports the lint ratchet still refuses a pushed commit that adds a lint finding to a file it touches.
-# Gates the app declares off for every branch (`gates` of the declaration, contexts/lane/lint/gate-off.yaml) are skipped by `app check`, each printed `off (declared: <reason>)`; the deps gate
+# Gates the app declares off for every branch (`gates` of the declaration) are skipped by `app check`, each printed `off (declared: <reason>)`; the deps gate
 # is one of them, except on a push of main or a release tag, which always runs it: a pin npm cannot serve breaks the release build. It is handed the pushed refs: a push
 # whose every ref is dev or a lane branch, of an app declaring hfs.json deps.devAllowsLocalRegistry, may carry local-registry pins (dev only).
 set -e
 refs=$(cat)
 # A repository that lands before its full check (`land.unchecked`) has this `unjudged`: a push of `dev` is judged by nobody, the hook drops its line. Main, a tag and every
-# other ref are judged as always (contexts/lane/land/unchecked.yaml).
+# other ref are judged as always.
 if [ "judged" = unjudged ]; then
   refs=$(printf '%s\n' "$refs" | awk '$3 != "refs/heads/dev"')
 fi

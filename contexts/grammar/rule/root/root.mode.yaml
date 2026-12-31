@@ -1,3 +1,0 @@
-ask: Who sets light or dark?
-answer: The app, with the class `.dark` on `html`. The root stamps no mode and declares no theme token. An app that follows the system calls `useSystemColorScheme` once instead of writing it.
-held: [review]

@@ -1,4 +1,4 @@
-// cli.mts - `starci app desktop <init|doctor|build|dev|keygen>`: the desktop app of a project (hfs.json `sides.desktop`, runtime/scripts/hfs/desktop-side.mts, contexts/project/desktop/declare.yaml).
+// cli.mts - `starci app desktop <init|doctor|build|dev|keygen>`: the desktop app of a project (hfs.json `sides.desktop`, runtime/scripts/hfs/desktop-side.mts, contexts/app/stack.md).
 //   init     declares the desktop app (hfs.json sides.desktop and the CI secret names its release workflow reads), then writes the desktop files that do not exist yet.
 //   doctor   says whether this machine can build the installers: the Rust toolchain and the Tauri CLI. A machine without Rust is not an error anywhere else: the checks never run cargo.
 //   build    builds the installers on this machine (`cargo tauri build`), for this machine's operating system; the release builds every system in CI.
@@ -100,7 +100,7 @@ function readDeclaration(root: string): { text: string; json: Record<string, any
 /** The declared desktop app, or the refusal of a verb whose side the project does not declare. */
 function requireDesktop(root: string, what: string): DesktopDeclaration {
   const declaration = desktopOf(readDeclaration(root).json.sides);
-  if (declaration === undefined) throw new SideRefusal(`${what} works on the desktop side, which hfs.json does not declare; \`starci app desktop init --name ... --identifier ... --origin https://...\` declares it (contexts/project/desktop/declare.yaml)`);
+  if (declaration === undefined) throw new SideRefusal(`${what} works on the desktop side, which hfs.json does not declare; \`starci app desktop init --name ... --identifier ... --origin https://...\` declares it (contexts/app/stack.md)`);
   return declaration;
 }
 
@@ -201,7 +201,7 @@ async function initMain(argv: readonly string[], io: DesktopIo, seam: DesktopSea
     `  owner step: make the icons: \`cargo tauri icon <1024px-source.png>\` in ${TAURI_DIR} (writes ${TAURI_DIR}/icons/), then commit them`,
     '  owner step: for updates, `starci app desktop keygen --out <file outside the repo>`, put the public key in sides.desktop.updater.pubkey and set TAURI_SIGNING_PRIVATE_KEY with `starci app ci secret set TAURI_SIGNING_PRIVATE_KEY --execute`',
     '  owner step: to sign the macOS app, set APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_ID, APPLE_PASSWORD and APPLE_TEAM_ID the same way (an unset one builds an unsigned app)',
-    `  then: tag v<version of package.json> and the desktop-release workflow builds every system (contexts/project/desktop/declare.yaml)\n`,
+    `  then: tag v<version of package.json> and the desktop-release workflow builds every system (contexts/app/stack.md)\n`,
   ].join('\n'));
   return 0;
 }

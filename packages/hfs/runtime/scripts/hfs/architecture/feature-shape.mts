@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { treeOf } from './required-files.mjs';
+import { liesBesideInstances, treeOf } from './required-files.mjs';
 import { allowsFile } from '../allows.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import type { ArchitectureConfig } from './config.mjs';
@@ -64,7 +64,7 @@ export function checkFeatureShape({ config, graph }: { config: ArchitectureConfi
   const report = (file: string, message: string, extra: Record<string, string> = {}) => violations.push({ ruleId: RULE, path: file, line: 1, column: 1, message, ...extra });
   for (const file of [...tree.files].sort(byCodeUnit)) {
     const owner = resolver.ownerOf(file);
-    if (!owner || resolver.slot(owner.slot)?.tier !== 'feature') continue;
+    if (!owner || resolver.slot(owner.slot)?.tier !== 'feature' || liesBesideInstances(resolver, file, owner.slot, owner.root)) continue;
     features.add(owner.root);
     files += 1;
     const verdict: AllowsVerdict | null = allowsFile(resolver, file);

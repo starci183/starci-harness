@@ -78,4 +78,4 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "site-type-role": siteTypeRole,
 })
 
-defineFamilyRules(rules, "contexts/grammar/rule/type/type.role.yaml")
+defineFamilyRules(rules, "packages/eslint-grammar/docs/site-type-role.md")

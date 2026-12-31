@@ -1,0 +1,10 @@
+ask: What does BE_KIND_ISOLATION require?
+answer: A feature never imports another trigger kind, even for a type. A domain service hands off the work through a job, a realtime publication or a declared event bus.
+data:
+  code: "BE_KIND_ISOLATION"
+  failureCodes: ["BE_KIND_ISOLATION"]
+  enforcers:
+    - {kind: eslint-be, id: kind-isolation}
+    - {kind: machine, id: tiers, at: scripts/hfs/architecture/tiers.mjs}
+  covers: split/be-kind-isolation
+  split: HFS checks kind isolation over the import graph. APP CHECK reports architecture findings in HFS. Standalone ESLint can show the same findings in the editor.

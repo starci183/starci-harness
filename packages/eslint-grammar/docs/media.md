@@ -40,5 +40,3 @@ stands for:
 ```
 
 **Finding code:** `FE_RAW_MEDIA_ELEMENT`
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

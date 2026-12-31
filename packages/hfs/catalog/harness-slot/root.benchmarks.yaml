@@ -1,0 +1,9 @@
+ask: What does harness slot root.benchmarks hold?
+data:
+  order: 227
+  path:
+    - "benchmarks/*.md"
+    - "benchmarks/results/*.md"
+  presence: optional
+  holds: the items a run of an agent is read by, one a file, and their results as text
+  rule: CONTRIBUTING.md#every-change

@@ -41,7 +41,7 @@ const machineSchema = z.strictObject({
 })
 
 /**
- * The settings of this host as a machine (contexts/machine/settings/files.yaml): the one place every CLI copy on the machine (the harness checkout,
+ * The settings of this host as a machine (contexts/machine/computer.md): the one place every CLI copy on the machine (the harness checkout,
  * its lane worktrees, a CLI installed in an app's node_modules) reads them from, fresh at each use (shared/config/host-settings.ts).
  */
 const hostSettingsSchema = z.strictObject({
@@ -52,8 +52,8 @@ const hostSettingsSchema = z.strictObject({
 })
 
 /**
- * A branch a lane may land into (contexts/lane/branch/integration-branch.yaml): `dev`, or an integration branch a repository's lanes land into
- * instead (`dev2`), which reaches `dev` only by `starci lane promote`. Never `main`, which moves only by a release (contexts/lane/branch/main-moves.yaml).
+ * A branch a lane may land into (contexts/work/lane.md): `dev`, or an integration branch a repository's lanes land into
+ * instead (`dev2`), which reaches `dev` only by `starci lane promote`. Never `main`, which moves only by a release (contexts/work/lane.md).
  */
 export const landBranchSchema = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]*(?:\/[A-Za-z0-9._-]+)*$/u, "a branch name").refine((name) => name !== "main" && !name.startsWith("lane/"), "main moves only by a release and lane/* are the lanes' own branches")
 
@@ -350,7 +350,7 @@ const storeSettings = (file: string, content: string): void => {
     }
 }
 
-const SETTINGS_HEADER = "# The machines and dev settings of this harness host (contexts/machine/settings/writer.yaml).\n# Never pushed: it holds addresses, users, ports, key paths and devSync/ciWatch settings. No secret is ever written here.\n"
+const SETTINGS_HEADER = "# The machines and dev settings of this harness host (contexts/machine/computer.md).\n# Never pushed: it holds addresses, users, ports, key paths and devSync/ciWatch settings. No secret is ever written here.\n"
 
 /** The call that changes one value of a machine, as a message tells it: `starci host config set settings.machines.box-1.roles +ci`. */
 export const machineSettingCall = (name: string, key: string, value: string): string => `starci host config set settings.machines.${name}.${key} ${value}`

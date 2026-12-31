@@ -1,5 +1,5 @@
 /**
- * Twin tests for the label law (contexts/ui/use/card/sublabel.yaml): a section has one Label; nested groups use a Sublabel.
+ * Twin tests for the label law (contexts/ui/screen.md): a section has one Label; nested groups use a Sublabel.
  *
  *   node --test src/control/no-nested-label.spec.ts
  */
@@ -18,7 +18,7 @@ test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(recommended, { "starci-grammar/no-nested-label": "error" })
 })
 
-test("contexts/ui/use/card/sublabel.yaml: groups inside a labelled section take a sublabel", () => {
+test("contexts/ui/screen.md: groups inside a labelled section take a sublabel", () => {
   slotTester().run("no-nested-label", noNestedLabel, {
     valid: [
       { filename: BLOCK, code: code("<Section title=\"What the assistant knows\"><SurfaceCard sublabel=\"Allowed\" kind=\"select\" /><SurfaceCard sublabel=\"Ask first\" kind=\"select\" /></Section>") },

@@ -41,7 +41,7 @@ const ViewerCacheBinding = (): null => {
 }
 
 /**
- * Each viewer gets their own SWR cache (contexts/code/fe/boundaries/providers.yaml): a change of person remounts the config on a fresh Map, and
+ * Each viewer gets their own SWR cache (contexts/code/fe.md): a change of person remounts the config on a fresh Map, and
  * `viewerSwrConfig` lists pollingRestart so a read whose refreshInterval stopped at 0 polls again for newer data.
  */
 const renderViewerScope = (viewerId: ViewerId, children: ReactNode): ReactNode => (

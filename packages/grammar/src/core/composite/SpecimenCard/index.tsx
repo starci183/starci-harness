@@ -95,5 +95,9 @@ const SpecimenCardInner = (props: SpecimenCardProps) => {
     )
 }
 
-/** Displays a brand artwork lockup on its approved ground or a typography specimen with sample text and marks. */
+/**
+ * Use when a brand mark or a typeface is shown as a specimen; not for a picture: `Image`.
+ *
+ * Displays a brand artwork lockup on its approved ground or a typography specimen with sample text and marks.
+ */
 export const SpecimenCard = withRegionLoading(SpecimenCardInner)

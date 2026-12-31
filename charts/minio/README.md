@@ -67,7 +67,7 @@ minio:
         prefix: web
         path: /app/out
         remove: true
-        cacheControl: public, max-age=31536000, immutable
+        cacheControl: no-cache   # the names stay when a file changes: ask again (ETag)
         image:
           registry: registry.starci.org
           repository: nivo/web

@@ -1,5 +1,5 @@
 # The files of this topic and their slots. `starci app add webhook` lays platform/event-bus down from templates/be/inbox; the rest is written by hand.
-# How the code is written is in contexts/code/be/event-bus/.
+# How the code is written is in contexts/code/jobs.md.
 pattern: event-bus
 adapter: true
 files:

@@ -28,25 +28,20 @@ export interface StepWireProps {
     readonly toward?: InlineStatusState
     /** `timeout`: a wait ran out, or an until loop hit its limit (`exhausted`), kept as `data-road`; the look is the plain line, its words say it. */
     readonly road?: "timeout"
-    /** The case's or branch's words, the app's ("Khách VIP", "quá hạn"), in a pill centred on the line; on a taken wire bold after a check. */
+    /** The case's or branch's words, the app's ("Regular guest", "overdue"), in a pill centred on the line; on a taken wire bold after a check. */
     readonly label?: string
     /**
      * The middle of the words' box where the layout put it (an inline ELK label, `Route.label`): the pill is centred there, in the room ELK reserved for it.
      * Left out, the pill stands on the middle of the first segment long enough to hold it.
      */
     readonly labelAt?: Point
-    /**
-     * `false`: the wire joins a trunk (`Route.end` `join`, a step graph's edges into one in-port) and draws no V of its own; the trunk's first wire
-     * carries the one arrow. Default `true`.
-     */
-    readonly arrow?: boolean
     /** The wire's id (the app's edge id), given back by `onInsert`. */
     readonly id?: string
-    /** The edit view: the "+" insert button at the middle of the line. Left out, read-only: no button. */
+    /** The edit view: the dot of the port it leaves and the "+" insert button at the middle of the line. Left out, read-only: the line alone. */
     readonly editable?: boolean
     /** Fires with the wire's `id` when its "+" is pressed (click, Enter or Space): the app inserts a step on this wire. */
     readonly onInsert?: (edgeId: string) => void
-    /** The insert button's words for assistive technology, the app's ("Thêm bước vào đây"). */
+    /** The insert button's words for assistive technology, the app's ("Add a step here"). */
     readonly insertLabel?: string
 }
 
@@ -81,72 +76,61 @@ const pillSize = (words: string, taken: boolean): { readonly width: number; read
     return { width: drawn + 2 * pad + (taken ? check + gap : 0), height, text: drawn }
 }
 
-/**
- * Where a wire's pill and insert button stand: the pill on the middle of the first segment long enough to hold it (its extent along the segment and
- * `WIRE.room` each side), else of the longest; the button on the middle of the longest other segment that holds it, else on the pill's segment half way
- * between the pill's far end and the segment's end (or its middle when the wire has no words).
- */
-const placesOf = (points: readonly Point[], pill: { readonly width: number; readonly height: number } | undefined): { readonly pill?: Point; readonly insert?: Point } => {
-    const segments = segmentsOf(points)
-    const extent = (segment: Segment, box: { readonly width: number; readonly height: number }): number => (segment.across ? box.width : box.height)
-    const pillAt = pill === undefined ? undefined : (segments.find((segment) => segment.length >= extent(segment, pill) + 2 * WIRE.room) ?? longest(segments))
-    const free = longest(segments.filter((segment) => segment !== pillAt && segment.length >= WIRE.insert + 2 * WIRE.room))
-    const host = free ?? pillAt ?? longest(segments)
-    const insert =
-        host === undefined
-            ? undefined
-            : host !== pillAt || pill === undefined
-              ? along(host, 0.5)
-              : // The pill holds the middle of the segment; the button stands half way between the pill's far end and the segment's end.
-                along(host, (0.5 + extent(host, pill) / 2 / host.length + 1) / 2)
-    return { ...(pillAt === undefined ? {} : { pill: along(pillAt, 0.5) }), ...(insert === undefined ? {} : { insert }) }
+/** The parts of a segment (0 to 1 along it) that a box centred on `at` leaves free, a little clear of it. */
+const freeOf = (segment: Segment, at: Point | undefined, box: { readonly width: number; readonly height: number } | undefined): readonly (readonly [number, number])[] => {
+    if (at === undefined || box === undefined) return [[0, 1]]
+    const { from, to, length, across } = segment
+    const isOff = across ? Math.abs(at.y - from.y) > box.height / 2 : Math.abs(at.x - from.x) > box.width / 2
+    if (isOff) return [[0, 1]]
+    const middle = across ? (at.x - from.x) / (to.x - from.x) : (at.y - from.y) / (to.y - from.y)
+    const half = ((across ? box.width : box.height) / 2 + 2) / length
+    return [[0, Math.min(1, middle - half)], [Math.max(0, middle + half), 1]]
 }
 
 /**
- * One wire, as SVG inside an xyflow edge (or any SVG): the rounded orthogonal line, the hollow start dot centred on the source's border and the open V
- * whose point touches the target's border. The line stops where the V's stroke starts, so the two never overlap into a blob. Its words are a pill on the
- * line; an editable wire adds its "+" insert button.
+ * Where a wire's words and insert button stand: the words where the layout put them, else on the middle of the first segment long enough to hold them (their
+ * extent along it and `WIRE.room` each side), else of the longest; the button in the middle of the longest run the words leave free.
  */
-export const StepWire = ({ points, tone, run, toward, road, label, labelAt, arrow = true, id, editable, onInsert, insertLabel }: StepWireProps): ReactElement | null => {
+const placesOf = (points: readonly Point[], pill: { readonly width: number; readonly height: number } | undefined, labelAt: Point | undefined): { readonly pill?: Point; readonly insert?: Point } => {
+    const segments = segmentsOf(points)
+    const extent = (segment: Segment, box: { readonly width: number; readonly height: number }): number => (segment.across ? box.width : box.height)
+    const host = pill === undefined ? undefined : (segments.find((segment) => segment.length >= extent(segment, pill) + 2 * WIRE.room) ?? longest(segments))
+    const pillAt = pill === undefined ? undefined : (labelAt ?? (host === undefined ? undefined : along(host, 0.5)))
+    const runs = segments.flatMap((segment) => freeOf(segment, pillAt, pill).filter(([a, b]) => b > a).map(([a, b]) => ({ at: along(segment, (a + b) / 2), length: (b - a) * segment.length })))
+    const free = runs.reduce<(typeof runs)[number] | undefined>((best, run) => (best === undefined || run.length > best.length ? run : best), undefined)
+    return { ...(pillAt === undefined ? {} : { pill: pillAt }), ...(free === undefined ? {} : { insert: free.at }) }
+}
+
+/**
+ * One road of a step graph, as SVG inside an xyflow edge (or any SVG): the solid orthogonal line with rounded corners from the source's border to the target's,
+ * its words on the line. It carries no mark at its ends; the edit view adds the dot of its port and its "+" insert button.
+ */
+export const StepWire = ({ points, tone, run, toward, road, label, labelAt, id, editable, onInsert, insertLabel }: StepWireProps): ReactElement | null => {
     const first = points[0]
-    const end = points[points.length - 1]
-    const before = [...points].reverse().find((point) => end !== undefined && (point.x !== end.x || point.y !== end.y))
-    if (first === undefined || end === undefined || before === undefined) return null
-    const dir = { x: Math.sign(end.x - before.x), y: Math.sign(end.y - before.y) }
-    // The V's point sits half its stroke short of the border, so the drawn point (a round join) touches it; the line ends there too.
-    // An editable arrival carries its port's dot, in front: the V ends at the dot's outer edge.
-    const port = editable === true ? WIRE.dot + WIRE.width / 2 : 0
-    const inset = arrow ? WIRE.width / 2 + port : 0
-    const tip = { x: end.x - dir.x * inset, y: end.y - dir.y * inset }
-    const line = [...points.slice(0, -1), tip].map((point) => [point.x, point.y] as const)
-    // Every wire is solid; only a road the run did not take is dashed. The stroke stays the stylesheet's (`--_graph-wire-stroke`): the line colour or the run's.
+    if (first === undefined || points.every((point) => point.x === first.x && point.y === first.y)) return null
+    const line = points.map((point) => [point.x, point.y] as const)
+    // Every wire is solid; only a road the run did not take is dashed. The stroke stays the stylesheet's: the line colour or the run's.
     const style = run === "untaken" ? { strokeDasharray: STEP_CARD_DASH } : undefined
     const words = label === undefined || label === "" ? null : label
     // A taken case's words follow the Heroicons check (a 12px path, never a typed character) inside the pill.
     const taken = words !== null && run === "taken"
     const size = words === null ? undefined : pillSize(words, taken)
     const canInsert = editable === true && id !== undefined
-    const places = placesOf(points, size)
-    const angle = (Math.atan2(dir.y, dir.x) * 180) / Math.PI
+    const places = placesOf(points, size, labelAt)
     const insert = (): void => {
         if (id !== undefined) onInsert?.(id)
     }
     return h(
         "g",
         { className: "starci-graph-wire", "data-tone": tone, "data-run": run, "data-toward": run === "taken" && toward !== undefined ? stepStateTone(toward) : undefined, "data-road": road, "data-wire": id },
-        h("path", { className: "starci-graph-wire-line", d: roundedPath(line, WIRE.corner), ...(style === undefined ? {} : { style }) }),
-        h(PortDot, {
-            line: { className: "starci-graph-wire", "data-tone": tone, "data-run": run, "data-toward": run === "taken" && toward !== undefined ? stepStateTone(toward) : undefined },
-            dot: { className: "starci-graph-wire-dot", cx: first.x, cy: first.y, r: WIRE.dot },
-        }),
-        arrow
-            ? h(
-                  "g",
-                  { transform: `translate(${String(tip.x)} ${String(tip.y)}) rotate(${String(angle)})` },
-                  h("path", { className: "starci-graph-wire-arrow", d: `M${String(-WIRE.arrow)} ${String(-WIRE.arrow / 2)}L0 0L${String(-WIRE.arrow)} ${String(WIRE.arrow / 2)}` }),
-              )
+        h("path", { className: "starci-graph-wire-line", d: roundedPath(line, WIRE.corner, WIRE.trunk), ...(style === undefined ? {} : { style }) }),
+        editable === true
+            ? h(PortDot, {
+                  line: { className: "starci-graph-wire", "data-tone": tone, "data-run": run, "data-toward": run === "taken" && toward !== undefined ? stepStateTone(toward) : undefined },
+                  dot: { className: "starci-graph-wire-dot", cx: first.x, cy: first.y, r: WIRE.dot },
+              })
             : null,
-        words === null || size === undefined || (labelAt ?? places.pill) === undefined ? null : wirePill(words, taken, size, labelAt ?? places.pill ?? first),
+        words === null || size === undefined || places.pill === undefined ? null : wirePill(words, taken, size, places.pill),
         !canInsert || places.insert === undefined
             ? null
             : h(
@@ -175,7 +159,7 @@ export const StepWire = ({ points, tone, run, toward, road, label, labelAt, arro
     )
 }
 
-/** A wire's pill centred on `at`: the surface fill and a 1px border round the words, the check before them on a taken wire. */
+/** A wire's words centred on `at`: the surface behind them, so the line breaks there, and the check before them on a taken wire. */
 const wirePill = (words: string, taken: boolean, size: { readonly width: number; readonly height: number; readonly text: number }, at: Point): ReactElement => {
     const { pad, check, gap } = WIRE.pill
     const left = at.x - size.width / 2
@@ -183,7 +167,7 @@ const wirePill = (words: string, taken: boolean, size: { readonly width: number;
     return h(
         "g",
         { className: "starci-graph-wire-words" },
-        h("rect", { className: "starci-graph-wire-pill", x: left, y: at.y - size.height / 2, width: size.width, height: size.height, rx: size.height / 2, ry: size.height / 2 }),
+        h("rect", { className: "starci-graph-wire-pill", x: left, y: at.y - size.height / 2, width: size.width, height: size.height }),
         taken ? h("path", { className: "starci-graph-wire-check", d: "m4.5 12.75 6 6 9-13.5", transform: `translate(${String(left + pad)} ${String(at.y - check / 2)}) scale(0.5)` }) : null,
         h("text", { className: "starci-graph-wire-label", x: textX, y: at.y }, words),
     )

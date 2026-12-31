@@ -7,7 +7,7 @@
 /**
  * A track size by role. `fill`, `fill-2` and `fill-3` share the free space in proportion 1, 2 and 3 (1fr, 2fr, 3fr);
  * `compact`, `standard` and `wide` are the grammar's rail widths; `auto` is the content's size. 0.37.5: `standard` (the aside) is clamp(320px, 26%, 420px) of the grid and
- * `list` (a list pane beside a thread) is clamp(280px, 28%, 360px); the main pane is `fill`.
+ * `list` (a list pane beside a thread) is clamp(280px, 28%, 360px); the main pane is `fill`. In Core a list is 264 of a window of 1440 beside two panes and 300 beside one.
  */
 export type PaneTrack = "auto" | "fill" | "fill-2" | "fill-3" | "compact" | "standard" | "wide" | "list"
 
@@ -23,6 +23,10 @@ const trackCss: Readonly<Record<PaneTrack, string>> = {
 }
 
 export const trackToCss = (track: PaneTrack): string => trackCss[track]
+
+/** The tracks of the columns: a list that shares the grid with one pane alone has more room than one of three. */
+export const columnsToCss = (columns: ReadonlyArray<PaneTrack>): string =>
+    columns.map((track) => track === "list" && columns.length < 3 ? "var(--starci-core-pane-list-pair-track)" : trackToCss(track)).join(" ")
 
 const tracks: ReadonlySet<string> = new Set<PaneTrack>(["auto", "fill", "fill-2", "fill-3", "compact", "standard", "wide", "list"])
 export const isPaneTrack = (value: string): value is PaneTrack => tracks.has(value)

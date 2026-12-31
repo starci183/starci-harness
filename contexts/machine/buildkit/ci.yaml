@@ -1,6 +1,0 @@
-ask: How does a pull request or a shared image job use the remote builder?
-answer: >-
-  A pull request builds on the hosted runner with no remote builder credentials. Production application images stay on the declared VPS CI runner (release/image/builder).
-  For shared images outside pull requests the project can select `ci.imageBuilder: remote` in `application-stacks.yaml` (default `runner`).
-  An image job makes the builder `starci-remote` over SSH and gives it 60 seconds to start. If it cannot start or the architecture differs, the job builds on the runner.
-held: [review]

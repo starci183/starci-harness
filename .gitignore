@@ -24,3 +24,5 @@ cli/cli/
 cli/CONTRIBUTING.md
 cli/LICENSE
 *.tgz
+/benchmarks/results/**/*.png
+/benchmarks/results/**/*.webp

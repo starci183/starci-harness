@@ -1,9 +1,0 @@
-ask: Which part of a drawn screen's note is which part of explain.md?
-answer: "The gallery reads the `<div class=\"note\">` of a fragment line for line as the note of that screen."
-rows:
-  - { when: "`<div class=\"fm\">title: … · route: … · area: …</div>`", then: "the front matter `title`, `route`, `area`" }
-  - { when: "`<p class=\"intro\">`", then: "the introduction, before the first `## `" }
-  - { when: "`<h4>`", then: "a `## <region>`" }
-  - { when: "the `<p>` lines under it", then: "its `Vì sao:`, `Luật:` and `Grammar:` lines; `Grammar:` names the element, its kind and its slot" }
-held: [packages/gallery/src/explain.ts]
-see: [media/gallery/explain-regions]

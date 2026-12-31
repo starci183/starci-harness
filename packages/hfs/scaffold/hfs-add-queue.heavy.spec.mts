@@ -1,4 +1,4 @@
-// hfs-add-queue.heavy.spec.mts - `starci app add queue|job` in an app (`starciwork-forbidden`): the queue is the BullMQ adapter
+// hfs-add-queue.heavy.spec.mts - `starci app add queue|job` in an app (`capability-wiring`): the queue is the BullMQ adapter
 // on the declared Redis, so the verb writes its trees with a Supabase migration in place of the TypeORM schema files, declares
 // redis in sides.be.backing with @starci/jobs, and renders the one persisted Redis into every docker-swarm environment of the
 // stack while keeping the owner's comments. The scaffolded app judged after the verb gains only the scenario proofs it owes.

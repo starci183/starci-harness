@@ -4,7 +4,7 @@ import * as G from "../common/index.js"
 import { BellGlyph, FilterGlyph, SettingsGlyph, UploadGlyph, noop } from "./fixtures.js"
 
 /**
- * THE CONTROL SIZE ON A PHONE (contexts/grammar/token/size.yaml): on a touch screen, or at most 40rem wide, every control is 44 tall, and an icon button 44
+ * THE CONTROL SIZE ON A PHONE: on a touch screen, or at most 40rem wide, every control is 44 tall, and an icon button 44
  * square; on a desk it is 40. Each story is one place where controls stand together, opened on a phone of 390. The last ones hold the parts whose drawing
  * stays small and whose room grows: that room takes empty space alone, so a neighbour's own drawing always answers.
  */

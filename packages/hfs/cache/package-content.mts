@@ -121,7 +121,7 @@ export function packageInputs(folder: string, name: string): Record<string, stri
   return { ...table as Record<string, string>, 'package.json': metadata };
 }
 
-/** Undefined means a legacy install. A missing or corrupt promised table gives no proof. */
+/** Undefined means the package carries no table. A missing or corrupt promised table gives no proof. */
 function packedDigest(folder: string, name: string, places: readonly string[]): PackedDigest | undefined {
   try {
     const raw = fs.readFileSync(path.join(folder, 'package.json'));

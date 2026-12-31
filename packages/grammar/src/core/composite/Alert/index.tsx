@@ -21,6 +21,8 @@ export type AlertUrgency = "polite" | "assertive"
 /**
  * What the band is: `"notice"` (default) is a live status announcement (`role="status"` or `role="alert"`) with a tone glyph;
  * `"callout"` is a static contextual or editorial note (`role="note"`, no live announcement, no default status glyph unless `leading` is supplied).
+ * A callout also has no tint (the band is HeroUI's plain surface), so without `leading` its `tone` shows nowhere and on a white ground it reads as
+ * plain words: give it a `leading` mark where it must be seen, or use a `notice`.
  */
 export type AlertKind = "notice" | "callout"
 
@@ -43,6 +45,8 @@ export type AlertAction = AlertPress & {
      * The page already has its own main act, so this one is not it: a negative banner's way out stays the quiet pill of the other actions instead of the solid one.
      */
     readonly isSecondary?: boolean
+    /** The press is being carried out: the button keeps its words, spins and takes no second press. */
+    readonly isPending?: boolean
     /**
      * `button` (default): a pill button at the end. `row`: the whole banner is the one press target (an invisible button over the row,
      * a chevron at its end, the action's `label` as its name), for a banner that opens what it announces ("3 to approve").
@@ -88,7 +92,7 @@ type AlertBase = {
      */
     readonly urgency?: AlertUrgency
     /**
-     * Unresolved banner (contexts/ui/state/skeleton-plain.yaml): the same anatomy in the neutral tone, not announced (no status role), its
+     * Unresolved banner: the same anatomy in the neutral tone, not announced (no status role), its
      * glyph, title, description and actions laid out unseen under shimmers, so it keeps the ready box (skeleton parity).
      */
     readonly isLoading?: boolean
@@ -142,8 +146,8 @@ const pressOf = (item: AlertPress): { readonly href: string } | { readonly onPre
 /**
  * COMPOSITE - `Alert`: an inline, in-flow banner about the region it sits in.
  *
- * Its one look is the tone's soft pair: the background is `--<tone>-soft` at full strength, the
- * bare 24px Heroicons glyph, title and description are `--<tone>-soft-foreground`, with no shadow and no border. Tones map to the pair
+ * Core: a white sheet with one thin line on white and none on grey; only the mark, a round disc, has the tone. Offset Pop: the tone's soft pair, `--<tone>-soft` under
+ * `--<tone>-soft-foreground`. Tones map to the pair
  * as informative -> info (accent where the theme has no info pair), affirmative -> success, cautionary -> warning, negative -> danger, and neutral, pending and
  * unavailable -> default.
  *
@@ -152,7 +156,7 @@ const pressOf = (item: AlertPress): { readonly href: string } | { readonly onPre
  * `data-grammar-tone`; the vendor status supplies the default glyph, `pending` swaps it for a spinner.
  * Its buttons take the banner's tone (0.55.1): a fill one step stronger than the soft background, the tone's strong text at weight 500, Grammar's pill;
  * none is primary, `isDestructive` is `danger`. Several equal actions go in `actions`.
- * Below 30rem a `button` action stacks under the text, full width, in that same look; a dismiss stays beside the text.
+ * Below 30rem a `button` action goes under the text: at its own width on Core, full width on Offset Pop; a dismiss stays beside the text.
  */
 /** The mark of a meaning, drawn as Heroicons ships it: 24 by 24, its own outline stroke, in the banner's ink. */
 const AlertGlyph = ({ meaning }: { readonly meaning: Exclude<PresentationState, "pending"> }) => {
@@ -229,7 +233,7 @@ const AlertInner = (props: AlertProps) => {
                             <HeroChevronRight aria-hidden="true" className="starci-core-alert-chevron" />
                         </>
                     ) : (
-                        <Button isLoading={isLoading} width="fill-narrow" variant={alertActionVariant(action.isDestructive === true, isLoading)} {...pressOf(action)}>{action.label}</Button>
+                        <Button isLoading={isLoading} width="fill-narrow" variant={alertActionVariant(action.isDestructive === true, isLoading)} {...(action.isPending === undefined ? {} : { isPending: action.isPending })} {...pressOf(action)}>{action.label}</Button>
                     )}
                     {props.dismissLabel === undefined ? null : (
                         isLoading
@@ -244,10 +248,12 @@ const AlertInner = (props: AlertProps) => {
 }
 
 /**
+ * Use when something a reload would still find true (broken, unpaid, blocked, stale) or the verdict a page is opened for must be told in place; not when it only answers a press: `Toast`.
+ *
  * COMPOSITE - `Alert`: an inline, in-flow banner about the region it sits in.
  *
- * Its one look is the tone's soft pair: the background is `--<tone>-soft` at full strength, the
- * bare 24px Heroicons glyph, title and description are `--<tone>-soft-foreground`, with no shadow and no border. Tones map to the pair
+ * Core: a white sheet with one thin line on white and none on grey; only the mark, a round disc, has the tone. Offset Pop: the tone's soft pair, `--<tone>-soft` under
+ * `--<tone>-soft-foreground`. Tones map to the pair
  * as informative -> info (accent where the theme has no info pair), affirmative -> success, cautionary -> warning, negative -> danger, and neutral, pending and
  * unavailable -> default.
  *
@@ -256,6 +262,6 @@ const AlertInner = (props: AlertProps) => {
  * `data-grammar-tone`; the vendor status supplies the default glyph, `pending` swaps it for a spinner.
  * Its buttons take the banner's tone (0.55.1): a fill one step stronger than the soft background, the tone's strong text at weight 500, Grammar's pill;
  * none is primary, `isDestructive` is `danger`. Several equal actions go in `actions`.
- * Below 30rem a `button` action stacks under the text, full width, in that same look; a dismiss stays beside the text.
+ * Below 30rem a `button` action goes under the text: at its own width on Core, full width on Offset Pop; a dismiss stays beside the text.
  */
 export const Alert = withRegionLoading(AlertInner)

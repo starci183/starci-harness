@@ -102,7 +102,11 @@ export type WorkspaceShellProps = (ShellOwnedMain | CallerOwnedMain) & (WithNavi
     readonly align?: "start" | "stretch"
 }
 
-/** Shared product workspace anatomy; connected apps supply every route and business slot. */
+/**
+ * Use when a bar, places and a page frame every screen of an app or site; not on the way in: `EntryFrame`.
+ *
+ * Shared product workspace anatomy; connected apps supply every route and business slot.
+ */
 export const WorkspaceShell = (props: WorkspaceShellProps) => {
     const hasHeader = props.header != null && typeof props.header !== "boolean"
     const drawerSpec = props.navigation === undefined ? undefined : props.navigationDrawer

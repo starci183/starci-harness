@@ -1,8 +1,8 @@
 // failure-class.mts - BE_FAILURE_CLASS_BY_TEXT (`be-failure-class-by-text`): whether a failure is transient or permanent is decided by one judge only,
-// `classifyFailure` of @starci/nest-kit, which reads an explicit `failureClass` the error carries first (contexts/code/be/resilience/failure-class.yaml).
+// `classifyFailure` of @starci/nest-kit, which reads an explicit `failureClass` the error carries first (contexts/code/be.md).
 // App code that needs another class sets `failureClass` on the error it throws; it never matches the code or the message
 // of an error against the texts a dropped connection, a timeout or a lock conflict carries, since a second list drifts from the judge's and a
-// message is no contract. The check reads the back end's source (`src/**`, not a spec, a declaration or a test folder) for a string or
+// message is no contract. The check reads the back end's source (`src/**`, not a spec, a declaration, a test folder or the test world of `src/tests/`, which raises these faults on purpose) for a string or
 // template literal that is one of those codes, or a regular expression literal that names one; each is a finding at its line. The codes are
 // the judge's own list (`TRANSIENT_CODES` of packages/nest-kit/src/failure.ts) and the other system and driver codes of the same failures.
 import { found, readText } from './read.mjs';
@@ -24,7 +24,7 @@ const PATTERN = new RegExp(String.raw`(?:^|[(=,:!&|?{;]\s*)\/(?![/*])(?:\\.|[^/\
 
 /** A back-end source file the check reads: TypeScript under src/, not a spec, a declaration or a test-support file. */
 const isSource = (file: string): boolean => /^src\/.+\.[cm]?ts$/u.test(file) && !/\.d\.[cm]?ts$/u.test(file)
-  && !/(?:\.|-)spec\.[cm]?ts$/u.test(file) && !/(?:^|\/)(?:test|test-support|__tests__)\//u.test(file);
+  && !/(?:\.|-)spec\.[cm]?ts$/u.test(file) && !/^src\/tests\/|(?:^|\/)(?:test|test-support|__tests__)\//u.test(file);
 
 /** The text of one line without its `//` comment, and a line that only continues a block comment as empty. */
 const codeOf = (line: string): string => (/^\s*(?:\*|\/\*)/u.test(line) ? '' : line.replace(/(^|[^:"'`\\])\/\/.*$/u, '$1'));

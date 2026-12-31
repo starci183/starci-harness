@@ -2,6 +2,82 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.64.143 - Look, Core: Core is HeroUI. `core/theme.css` sets only the brand accent pair, the font and the Terminal tokens: every grey, status hue, shadow and field token is HeroUI's own, light and dark.
+- Look, Core: a plain button (`border` Button and IconButton) and a field follow the ground they stand on. On white (card, white pane, dialog, drawer, popover, white list card) a field is white and the button clear (HeroUI's `outline`), both with one thin `--border` line, so a hovered or selected row shows through the button; a floating button stays white; on grey (page, top bar, bare side column) grey with no line; on a grey fill inside white the button is one ink step darker than its ground. A field is HeroUI's default variant, painted by the `--starci-core-` ground properties; no HeroUI token is reassigned. `dna.grounds` gains `line`. Offset Pop, filled buttons, choices, tabs and chips are unchanged.
+- App: nothing to change, except that a style keyed on `data-grammar-on-fill` or on `input--secondary` (neither is stamped now) goes.
+- Look: in an inline form a field's message no longer moves the button beside it off the control.
+- Look, Core: below 48rem a `SurfaceCard` that is a sheet of a standard page runs from edge to edge, square, with no side line or shadow; its label and note stand the page inset in. A card inside a pane, overlay, grid of cards, cluster or another frame is unchanged.
+- Look, Core: the soft pair of success, warning, danger, info and pink is clear and fresh (`core/tones-soft.css`): the hue is the app's tone, the lightness and chroma are Core's, so a deep red no longer gives a brownish ground. Chips, notices, toned rows and tiles follow. The solid tones, the accent pair and Offset Pop are unchanged.
+- Look, Core: `Alert` is one white sheet: one thin line on white, none on grey; the tone is only in its mark, a 40 disc. On a phone its buttons keep their own width and begin under the words.
+- Look, Core: a line stands only between rows that each carry their own command or control, on white. A row that is itself pressed, one that is only read, the options of a `ListBox` and any list on the grey have none.
+- Added: `Avatar size="xs"` (16, a logo or a glyph mark; the default stays `md`); `dna.grounds` (ground, sheet, field, quiet) in both families.
+- Fixed: Core's `dna` equals HeroUI's default theme with the brand accent, and `check:parity` refuses a HeroUI token in Core's `theme.css`.
+- Fixed: the fill of a current or hovered `ListRow` in a flush list (in a `SurfaceCard`, a pane) is one shape in one colour; its reach at both sides was a shade paler.
+- Look, Core: the rows of a list are flush with their group's title, its first row 4 under it, title and second line touching. The second line, a value and the end facts are 12 grey. A row that opens wears no chevron, and on a phone keeps one line: words, then its state.
+- Look, Core: how many a `Section` holds is a round grey chip after its name, in the red pair with `isAttention` (both families: it was the accent). A `Tabs` count is plain grey figures, red only with attention; the count on an `IconButton` is red.
+- Look, Core: the `Sidebar` is 248 wide, its rows 38 with no gap, 32 in a menu of more than 20 lines, icons 20; no line before "more". Both families: the fold button stands at the rail's foot, so the first place is level with the page.
+- Look, Core: under the app's bar the white pane begins at the bar's foot.
+- Look, Core: the `TopBar` search is 280 wide and its keys are plain grey words. A `Link variant="head"` is 12 grey with no arrow.
+- Added: `IdentityLockup kind="person"`, the account of a `TopBar`; as the trigger of a `DropdownMenu` an `IdentityLockup` draws its own caret, fills the brand's place over the sidebar, and a person is the mark alone on a phone. App: drop a hand-drawn caret and an `Avatar` in a `PlainPressable` there.
+- Look: an `Avatar` with no image is one of six solid grounds with white letters of weight 500; the letters skip a Vietnamese word of address before a name of two words or more. Core: 32 beside a message and in the app's bar; Zalo's badge is readable.
+- Look, Core: a `DescriptionList` in a side pane has the term at the start and the value at the line's end, terms 12. Key figures have no line between them.
+- Look, Core: the commands of a `SurfaceCard` have no line over them; the author and time of the reader's own `MessageBubble` stand under it.
+- Look: a `ListBox` item with `meta`, a description and `trailing` puts the trailing at the end of the second line, under the meta.
+- Look, Core: `Progress steps` is green for the done, blue for the one at hand.
+- Added: `Alert` `action.isPending`. Fixed: a second button of a negative `Alert` was solid accent too when one of the two was a link.
+- Fixed, Core: on a phone a list in a side pane under the white one stands bare on the grey, as it does beside it.
+- Look, both families: a chat composer (a `Textarea` with `onSubmitShortcut`, `send` or an action) is one box that holds the words and every command. Send is a round accent icon button with an arrow up at every width; its label is its name. Added: `Textarea endActions`, the composer's other `IconButton`s before send. App: move the buttons beside a composer into it.
+- Look, both families: `MessageActions` floats over the message's top end corner on a small sheet; no room is kept beside a message, so words run the thread's width.
+- Look, Core: a `MessageBubble measure="wide"` reaches the thread's width less 24.
+- Look, Core: the words of a pane beside the white one stand 16 from its outer side and 8 from its inner one; an aside is 352 and a list 264 wide at 1440.
+- Look, Core: in a narrow list a `ListRow` `detail` (buttons, a bar of steps) stands 12 under its words: buttons begin where the words begin, a bar of steps takes the row's whole width from under its mark.
+- Look, Core: no line between two sections of a `ListBox`; a short strip of `Tabs` in a side pane fills it.
+- Added: a `border` `Button` takes `startContent` when it also has `endContent`: a thing named in a talk, with its state.
+- Look, both families: the icon buttons of a `PaneHeader` (back, "...", close, its own) are bare, without a ring. On a phone one `Button` in `actions` stands on the title's row beside the "..." while 9rem are left for the title.
+- Look, both families: a `ListRow` with `actionsAtRest: "hidden"` keeps no room for its commands; they stand over the title's end on hover or focus. A touch screen shows them as before.
+- Look, Core: `Tabs` that head a side pane stand 12 from its top and 24 over the first section. A neutral count on tabs has no pill of its own.
+- Look, both families: the words of a labelled `Divider` (the day in a talk) are 12. In a `ListBox` the count under the time stands 4 from the last message.
+- CodeBlock: without line numbers it wraps, so a command is read whole. In Core it is one grey block with Copy inside it, no edge, no line under its head.
+- Section: `description` stands under the title, before the body. A note on where the content comes from is `caption`, under the body: move it there.
+- Section: `connection` draws the two ends of a connection beside the title and the line between them, whole when open, dashed when not. In Core the one filter ends the line of the title.
+- Section `layout="suggestions"`: a row may carry a `control`; on a ground each row is a grey block (Core).
+- Grid `kind="form"`: `labels="beside"` puts the names in one column and their controls in the next, also for a field inside a Stack.
+- Timeline: `waiting` is a dashed empty circle with its title in full ink (Core), and the line between two steps is pale.
+- IconTile: an `artwork` in the 40 size stands on the grey disc (Core); give a logo of 20.
+- Accordion: rows 56 high, a line over the first one under other content of a pane (Core); draw no Divider beside it.
+- PaneHeader: tabs in `actions` take a line of their own on a phone, and one Button stays before the "..." however many commands that holds.
+- PaneGrid: the panes beside a white one hold bare lists also where a phone shows them alone.
+- ListRow: the line between rows with buttons also shows when they have a menu (Core).
+- Cluster: `wrap={false}` holds for a search field too.
+- ErrorView: a failed read in a band of a pane is the alert's white sheet in Core, its tone only in the mark; its description is the caption (12) in every family.
+- ListRow `titleNote`: a few muted words beside the title (who answers for it).
+- ListRow: a row that is itself pressed takes no line, also when an icon button ends it.
+- Timeline `onPress` on an item: the whole entry opens what it tells.
+- PaneHeader: on a phone, views that stand beside icon buttons take the line under the title whole.
+- ListBox (Core): an option led by a bare `Icon` is a row of 40 as in the menu, its icon 20, its words regular until it is the open one.
+- Stories, Page examples/Core: overview, people, inbox, office, settings, log, connect and app settings are the approved pages, composed of the components alone.
+- RadioGroup: options that all carry a person's `avatar` stand as round faces with the short name under each, the chosen one ringed.
+- Select: an option may carry an `icon` the app draws, where the Grammar has no logo of it.
+- PaneGrid (Core): a `list` beside one other column is 300 in a window of 1440; beside two it stays 264.
+- Alert in a MessageBubble: its one button stays at the end of the row at every width, centred on the mark and the words; from 48rem the card is as wide as its words need.
+- ListRow (Core): the line between rows with a command of their own stands on the white only; on the grey there is none.
+- Look, Core: words of somebody else (`Quote`, a quote in `Markdown` or a rich note, `ReplyStrip`) stand behind one thin neutral line, without a mark or a block, in the body's type and colour; the line of a reply keeps its author's tone.
+- 2026-12-31
+- Look, Core, every width, light and dark: the console has four type sizes (24, 18, 14, 12) and two weights (400, 500). `title.page` is 18 / 26 (was 22) and `label.field` 12 (was 13): table heads, graph card subtitles and counts, Markdown labels, the code block's path. `title.section` is 14 / 500 (was 16) where it heads a group: `Section`, `SurfaceCard` label, `Label`, `Heading` 2 and 3, a side pane's `PaneHeader`, `Wizard` step, `Board` column, `PlaceholderSlot`, an empty state in a section or card; in the white pane a `PaneHeader`, an opening `Heading` and an empty state are 18. The title of `Dialog`, `AlertDialog` and `Drawer` is 18 (was 16), of `PageHeader` 18 (was 24; `titleScale="title"` stays 24). The `amounts` `RadioGroup` label and a `FunnelChart` step count are 14 (were 16), the letters of a large `Avatar` 18. The current name of `BottomNav` is 500 (was 600). `Footer`, articles, code, the reading and site roles and Offset Pop are unchanged.
+- Look, Core: the white pane keeps its full size however little it holds, and reaches the foot of the window, on a phone too and with no `Page` round the grid.
+- Added: `Pane content="narrow"` (both families), one column of 560 in the middle of the pane, for few rows, settings or an empty state.
+- Look, Core: the form of `EntryFrame layout="centred"` is 424 wide; a `SurfaceCard` in it stands 32 in, and below 48rem runs from edge to edge, square, with no shadow.
+
+- Added: `FileDropzone` `image.size="sm"`, a frame of 96 for an optional picture beside other fields: its words stand beside it at every width and take the place of the pill.
+- Added: `ProportionBar` tones `ink` and `muted`; with `neutral` they are three greys, dark to pale, for a whole of many parts of which none is good or bad.
+  App follow-up: `<Text role="title.section">` that heads a page, a pane or an open item becomes `role="title.page"`. A white `Pane` of few rows, settings or an empty state takes `content="narrow"`, and its own CSS for that width or centring goes. A sign-in is `EntryFrame layout="centred"` with one `SurfaceCard` and no `measure`, headed `Heading level={1} scale="title"`. Where the pane already says `content="cards"`, drop it for `narrow`. CSS an app wrote to stretch or shorten a pane goes.
+- Look, Core: a step of a workflow graph is one row of 60: a 40 round tile, its name (14/500) over a muted line, and at its end one short state and the people. It is up to 432 wide on a straight run and 212 to 238 in a branch. If, switch, parallel, wait, loop and end keep their shapes. Roads are solid 2px soft grey with their words on the line; no arrowhead, no dotted ground and no port dot outside the editing view, and no frame inside a white pane. A phone puts the branches under each other at full size. Zoom stands at the bottom right.
+- Added: `mark` and `people` on `StepCard`, `StepShape` (a wait), `LoopNode`, `FlowNode` and its `card`: the provider's logo in place of the glyph (a channel's name, a node, or a picture's address), and who the step is given to: three faces, then "+n" that opens the list with `peopleLabel` over it, or `{ placeholder }` while nobody is known. `AvatarGroup` takes `faces`, `listTitle` and a `line` per item; two initials that overlap stay whole.
+- Fixed: a `FlowGraph` step moved past a loop's frame no longer lands on its neighbour, and a road never shows through a state's pill.
+- Fixed, step graphs: on a phone what the ways of a stack lead to stands on the axis again, inside the screen (it hung under the right edge); the words of a join are clear of its road and of the next step's state; an end has room for a longer reason (200, was 160); the edit tag stands over the port dot on the same edge.
+- App follow-up, step graphs: `kindLabel` goes; `waiting` is `state={{ label, tone }}`. `layoutSteps(nodes, links, { across, measure, jumpWidth })` takes each node as `{ id, kind, box: (width) => box }` and gives `{ layout, links, jumps }`; draw every node at the width of its laid box and pass that `width` to its card, shape, loop or jump. On a phone `across` is `useStepsAcross()`. `StepJump` takes `label` ("Back to: Check the stock") for `title`, `icon`, `times`, `backLabel` and `side`. `StepBar look` is `fork` or `join`, and `stepBarSize(count, width)` takes no look. Gone: `LoopNode exits`, `StepWire arrow`, `ZoomBar`, `straightenSteps`, `splitJumps`, `placeJumps`, `stepCardLines`, `stepShapeBody`, `hasTriggersPill`, `loopNodeFrame`, `LOOP_NODE_FOOT`, `STEP_CARD_KIND_TONE`, `STEP_CHIP_RISE`, `FlowLayout.asides` and `LayoutSettings.cycles`: remove their use.
+- Look, step graphs: the steps of one row take one form: as soon as one has to put its words under its tile, those beside it do. A flow wider than its frame at the readable zoom opens whole in width, down to half size; a phone is unchanged. One a little too tall for it (down to 0.65) opens whole too, and on every graph with zoom buttons their strip at the foot stays free of the drawing. App: `layoutSteps` asks `box(width, isStacked)` and gives `stacked`, the steps whose words stand under; pass `isStacked` to `stepCardBox`, `loopNodeBox` and `stepShapeSize`, and `isStacked={stacked.has(id)}` to the card, the shape and the loop.
+
 ## 0.64.142 - 2026-12-30
 
 - Look: unchanged in both families at every width and in both modes.

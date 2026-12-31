@@ -115,5 +115,8 @@ const RelativeTimeInner = ({ dateTime, locale, mode = "relative", format = "rela
     )
 }
 
-/** Accessible live time; all leaves subscribe to the same clock and own no interval or wall-clock read. */
+/**
+ * Accessible live time; all leaves subscribe to the same clock and own no interval or wall-clock read.
+ * Use when a time reads as how long ago or how long left; not for a fixed date: `Text`.
+ */
 export const RelativeTime = withRegionGeometry(RelativeTimeInner, "text")

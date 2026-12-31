@@ -8,7 +8,7 @@ import { runtimeRoot } from "../../shared/state/ledger.js"
 /** The first words a landing says when it takes this road, and the last ones its result says. */
 export const UNCHECKED = "landed unchecked, full check owed"
 
-/** Why a landing runs its full gate, or undefined when it lands before it: on dev, not asked for --full, and a switch on (contexts/lane/land/unchecked.yaml). */
+/** Why a landing runs its full gate, or undefined when it lands before it: on dev, not asked for --full, and a switch on (contexts/work/lane.md). */
 export const fullGateReason = (given: { readonly root: string; readonly profile: LandProfileName; readonly into: string; readonly full: boolean }): string | undefined => {
     if (given.full) return "asked for (--full)"
     if (given.into !== "dev") return `only dev takes a landing before its full check, not ${given.into}`

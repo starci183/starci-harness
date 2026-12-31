@@ -27,6 +27,7 @@
  *
  * Paths are asked of the slot manifest (`lib/unit-spec.mjs`), a name is judged by the import that binds it, never by its spelling.
  */
+import ts from "typescript"
 import { hfsOf } from "../lib/hfs.ts"
 import { keyName, memberKeyValue, nameOrValue, walk } from "../lib/ast.ts"
 import { importOf, isImportedFrom } from "../lib/import-source.ts"
@@ -524,9 +525,24 @@ const originsOfToken = (context: Context, token: Node) => {
     return typeOrigins(context, value)
 }
 
+/**
+ * Whether a token is a class of the repository outside its platform: a collaborator the subject calls, whatever its name spells
+ * (a `...HoldService` is no lock). The table names ports by their token; a class from a package (`EntityManager`) stays with it.
+ */
+const isOwnCollaborator = (context: Context, hfs: HfsView, token: Node) => {
+    if (token.type !== "Identifier") return false
+    const { checker, toTs } = typed(context)
+    const target = resolvedSymbol(checker, checker.getSymbolAtLocation(toTs(token)))
+    const declaration = declarationsOf(target).find(ts.isClassDeclaration)
+    if (declaration === undefined) return false
+    const file = normalizePath(sourceFileOf(declaration).fileName)
+    return file.includes("/src/modules/") && hfs.tierOf(file) !== "platform"
+}
+
 /** Inbox is the platform port; a service or producer whose name contains Inbox remains an ordinary collaborator. */
 const providerDoubleEntry = (context: Context, hfs: HfsView, table: DoubleTable, token: Node, normalised: string) => {
     const named = (name: unknown, from?: Node): KitDouble | undefined => table.entries.find((entry) => entryApplies(context, entry, screamingSnake(name), from)) ?? table.fallback
+    if (isOwnCollaborator(context, hfs, token)) return table.fallback
     const lexical = named(normalised, token)
     const inbox = named("INBOX")
     const origins = originsOfToken(context, token)

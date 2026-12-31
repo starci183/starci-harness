@@ -1,6 +1,8 @@
 import type { AriaLabelConfig } from "@xyflow/react"
 import type { ComponentType, ReactNode } from "react"
-import type { StepCardActivity, StepCardKind, StepCardMode, StepCardModeLabels, StepCardRow } from "./StepCard.js"
+import type { StepCardActivity, StepCardKind, StepCardRow } from "./StepCard.js"
+import type { StepGiven } from "./steps/given.js"
+import type { StepSetupSlots } from "./steps/state.js"
 
 /**
  * Where a node of a workflow run stands, exactly six states: `done`, `running` (the only active one on a path: blue (info), a spinner, its outgoing edge flows),
@@ -36,7 +38,7 @@ export type FlowKind = "event" | "action" | "condition" | "switch" | "ask" | "wa
 
 /**
  * The outline of a node. `card` a rounded rectangle (an action, the default); `diamond` a decision (an if: its label inside, yes out of the bottom vertex,
- * no out of the right one); `hexagon` a flat hexagon (a switch: its count badge, one exit into a hollow split bar); `pill` round-ended (a wait, with a clock
+ * no out of the right one); `hexagon` a flat hexagon (a switch: its count badge, one exit into a thin split bar); `pill` round-ended (a wait, with a clock
  * when it has no icon of its own); `end` a state machine's final state (a filled dark dot in a ring, its reason as small words beside or
  * under it; every end step takes it, in every layout); `rect` a square-cornered rectangle (a parallel step, with solid fork and join bars);
  * `call` a hexagon with a dashed outline (a step that runs another workflow). The spine layout reads the shape from the kind when it is left out; ports
@@ -89,27 +91,23 @@ export interface FlowWait {
 }
 
 /**
- * A step drawn as the workflow step card (0.64.2, `StepCard`): its kind's glyph on the neutral tile (or the run state's, `activity`), the mode badge, and a
- * control step's ways out as rows (`rows`, with their `state` in a run: the taken row lit, the others dimmed; a parallel branch's own mark). The run
- * status stays on the card's top edge.
+ * A step drawn as the workflow step card (0.64.2, `StepCard`): its provider's logo (the node's `mark`) or its kind's glyph on the neutral tile (or the
+ * run state's, `activity`), its short state, the mode badge, its people, and a control step's ways out as rows (`rows`, with their `state` in a run: the taken
+ * row lit, the others dimmed; a parallel branch's own mark). The run status stays on the card's top edge. Its `mark` and `people` win over the node's.
  */
-export interface FlowStepCard {
+export interface FlowStepCard extends StepSetupSlots, StepGiven {
     readonly kind: StepCardKind
     /** Where the run is at this step: the tile takes the state's soft pair (`StepCardProps.activity`); left out, neutral. */
     readonly activity?: StepCardActivity
-    /** The small kind line over the name, in the app's words ("Hành động", "Chờ sự kiện"). */
-    readonly kindLabel?: string
     readonly subtitle?: string
-    /** How many automatic triggers point at this step: above 0, the triggers pill on the bottom edge (`StepCardProps.triggers`). */
+    /** How many automatic triggers point at this step: above 0, said at the end of its row (`StepCardProps.triggers`). */
     readonly triggers?: number
-    /** The triggers pill's words for the count, the app's ("3 trigger"). */
+    /** The words for that count, the app's ("3 triggers"). */
     readonly triggerLabel?: (count: number) => string
-    readonly mode?: StepCardMode
-    readonly modeLabels?: StepCardModeLabels
     readonly rows?: readonly StepCardRow[]
 }
 
-export interface FlowNode {
+export interface FlowNode extends StepGiven {
     readonly id: string
     readonly label: string
     /** A small line under the label. */
@@ -153,18 +151,18 @@ export interface FlowNode {
 export type GraphEdgeVariant = "taken" | "fallback" | "skipped" | "back"
 
 /**
- * What an edge means in the flow, which sets its look and where it attaches (the spine layout): the run state (`variant`, or the states of its ends) still
+ * What an edge means in the flow, which sets where it attaches (the spine layout) and its icon; every road is the same solid soft grey line until a run is on it: the run state (`variant`, or the states of its ends) still
  * says how far the run went, the kind says which road it is.
  *
- * - `ok`: the plain next step (solid, neutral). Leaves by the bottom-mid of its source, enters the top-mid of its target.
- * - `yes`: the main answer of a decision (solid success green, stronger). Bottom-mid out, straight down the column.
- * - `no`: the other answer of a decision (dotted grey). Right-mid out, into a column on the right.
- * - `loop`: returns to an earlier step (dashed accent, the Heroicons arrow-path before its words). Left-mid out, up a lane on the left, into left-mid.
- * - `timeout`: the road taken when a wait runs out (round amber dots). Right-mid out.
- * - `refused`, `declined`: a person or a service said no (thin red dashes). Right-mid out.
- * - `parallel`: one of the branches that run at the same time (solid neutral, from a fork bar to a join bar).
- * - `case`: one case of a switch (solid neutral, from the switch's hollow split bar straight down its column; the case the run took bold, with a check).
- * - `default`: the switch's case when none matches (grey dots, the rightmost column).
+ * - `ok`: the plain next step. Leaves by the bottom-mid of its source, enters the top-mid of its target.
+ * - `yes`: the main answer of a decision. Bottom-mid out, straight down the column.
+ * - `no`: the other answer of a decision. Right-mid out, into a column on the right.
+ * - `loop`: returns to an earlier step (the Heroicons arrow-path before its words). Left-mid out, up a lane on the left, into left-mid.
+ * - `timeout`: the road taken when a wait runs out. Right-mid out.
+ * - `refused`, `declined`: a person or a service said no. Right-mid out.
+ * - `parallel`: one of the branches that run at the same time (from a fork bar to a join bar).
+ * - `case`: one case of a switch (from the switch down its column; the case the run took bold, with a check).
+ * - `default`: the switch's case when none matches (the rightmost column).
  *
  * Left out, the kind is read from the edge: `variant: "back"` is `loop`, `variant: "fallback"` is `timeout`, the first port of a decision `yes` and its
  * others `no`, out of a switch `case` (its `isDefault` port `default`), two or more plain edges out of one step that is not a decision `parallel`, anything

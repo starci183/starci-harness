@@ -9,7 +9,7 @@ import type { Strategy } from "passport"
 import { AUTH_ERROR_CODES, providerCallbackDoor, providerDoor } from "../../contracts/index.ts"
 import { testAuthOptions } from "../../testing/index.ts"
 import { AuthModule } from "../auth.module.ts"
-import { AUTH_DOORS_SERVICE, AUTH_GOOGLE_STRATEGY, AUTH_PROVIDERS } from "../auth.tokens.ts"
+import { AUTH_DOORS_SERVICE, AUTH_PROVIDERS } from "../auth.tokens.ts"
 import type { AuthDoors } from "../doors.ts"
 import { AuthError } from "../errors.ts"
 import { AuthFlows } from "../flows.ts"
@@ -134,8 +134,8 @@ const boot = async (providers: Parameters<typeof testAuthOptions>[0], withProvid
 }
 
 describe("sign-in providers: the registry", () => {
-    it("lists Google from the 0.5.0 option first, then the providers in order, each with its door, its state cookie and its codes", () => {
-        const listed = providersOf({ google: GOOGLE, providers: [github(GITHUB), stub({ authorizeUrl: "https://stub.test/authorize" })] })
+    it("lists the providers in order, each with its door, its state cookie and its codes", () => {
+        const listed = providersOf({ providers: [google(GOOGLE), github(GITHUB), stub({ authorizeUrl: "https://stub.test/authorize" })] })
         assert.deepEqual(listed.map((provider) => provider.id), ["google", "github", "stub"])
         assert.deepEqual(listed.map((provider) => [provider.stateCookie, provider.statePath]), [
             ["auth_google_state", "/auth/google"],
@@ -144,15 +144,13 @@ describe("sign-in providers: the registry", () => {
         ])
         assert.deepEqual(listed.map((provider) => provider.codes), [GOOGLE_CODES, PROVIDER_CODES, PROVIDER_CODES])
         assert.deepEqual(must(listed[0]).authorizeParams, { prompt: "select_account" })
-        assert.deepEqual(providersOf({ google: null }), [])
         assert.deepEqual(providersOf({}), [])
         assert.equal(providerDoor("github"), "/auth/github")
         assert.equal(providerCallbackDoor("github"), "/auth/github/callback")
     })
 
-    it("refuses Google named both ways, two providers with one id and an id that cannot be a door path", () => {
+    it("refuses two providers with one id and an id that cannot be a door path", () => {
         const invalid = (error: unknown) => error instanceof AuthError && error.code === AUTH_ERROR_CODES.ProvidersInvalid
-        assert.throws(() => providersOf({ google: GOOGLE, providers: [google(GOOGLE)] }), invalid)
         assert.throws(() => providersOf({ providers: [github(GITHUB), github(GITHUB)] }), invalid)
         for (const id of ["GitHub", "a/b", "", "-x", "x".repeat(40)]) assert.throws(() => defineProvider({ id, options: {}, profileOf: () => ({ provider: id, subject: "s", email: null, emailVerified: false, name: null, picture: null }), strategy: () => ({ authenticate: () => undefined }) }), invalid, id)
         assert.equal(google({ ...GOOGLE, stateCookie: "g_state" }).stateCookie, "g_state")
@@ -177,18 +175,17 @@ describe("sign-in providers: the registry", () => {
     it("answers an unregistered provider with its unavailable code: Google's own, and the neutral one for any other", async () => {
         const flows = new AuthFlows({ providers: [github(GITHUB)] })
         assert.deepEqual(flows.providers, ["github"])
-        await assert.rejects(flows.beginGoogle(exchange().exchange), (error: unknown) => error instanceof AuthError && error.code === AUTH_ERROR_CODES.GoogleUnavailable)
+        await assert.rejects(flows.begin("google", exchange().exchange), (error: unknown) => error instanceof AuthError && error.code === AUTH_ERROR_CODES.GoogleUnavailable)
         await assert.rejects(flows.begin("facebook", exchange().exchange), (error: unknown) => error instanceof AuthError && error.code === AUTH_ERROR_CODES.ProviderUnavailable)
         await assert.rejects(flows.complete("facebook", exchange().exchange), (error: unknown) => error instanceof AuthError && error.code === AUTH_ERROR_CODES.ProviderUnavailable)
     })
 })
 
 describe("sign-in providers: the module runs each one", () => {
-    it("builds a strategy and a state store per provider, registered under its id, and keeps AUTH_GOOGLE_STRATEGY", async () => {
-        const { moduleRef } = await boot({ google: GOOGLE, providers: [github(GITHUB), stub({ authorizeUrl: "https://stub.test/authorize" })] })
+    it("builds a strategy and a state store per provider, registered under its id", async () => {
+        const { moduleRef } = await boot({ providers: [google(GOOGLE), github(GITHUB), stub({ authorizeUrl: "https://stub.test/authorize" })] })
         const entries = moduleRef.get<ReadonlyMap<string, ProviderEntry>>(AUTH_PROVIDERS)
         assert.deepEqual([...entries.keys()], ["google", "github", "stub"])
-        assert.equal(moduleRef.get(AUTH_GOOGLE_STRATEGY), must(entries.get("google")).strategy)
         assert.deepEqual([...entries.values()].map((entry) => [entry.state.provider, entry.state.cookieName]), [
             ["google", "auth_google_state"],
             ["github", "auth_github_state"],
@@ -196,7 +193,7 @@ describe("sign-in providers: the module runs each one", () => {
         ])
         await moduleRef.close()
         const without = await boot({ providers: [github(GITHUB)] })
-        assert.equal(without.moduleRef.get(AUTH_GOOGLE_STRATEGY), null)
+        assert.equal(without.moduleRef.get<ReadonlyMap<string, ProviderEntry>>(AUTH_PROVIDERS).has("google"), false)
         await without.moduleRef.close()
     })
 

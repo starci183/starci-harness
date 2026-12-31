@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 3.0.4 - 2026-12-31
+
+- Changed: a hidden read is noted by its kind only (the `!child` marker is gone); comments name the pages of 2.0.0.
+  App follow-up: none.
+
 ## 3.0.3 - 2026-12-30
 
 - Changed: The coverage and test clock documentation now names each HFS rule.

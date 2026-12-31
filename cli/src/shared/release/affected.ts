@@ -129,7 +129,7 @@ export const buildOrder = (start: string, edges: ReadonlyMap<string, ReadonlySet
 }
 
 /**
- * One CI node as the harness check cache keys it (contexts/lane/cache/harness.yaml): `needs` are the sibling nodes whose files can reach its
+ * One CI node as the harness check cache keys it (contexts/work/lane.md): `needs` are the sibling nodes whose files can reach its
  * steps' result (every sibling it requires, installs by `file:`, reads by relative path or names by repository path, in any strength, cycles allowed:
  * the key takes the closure), `reads` the repository's top-level entries outside packages/ its own files name by a relative path that climbs to the root
  * (`../../../packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml` from a package's spec), whose whole tracked tree joins its key.
@@ -141,7 +141,7 @@ export interface GraphNode {
 }
 
 /** The top-level entries the CLI reads at run time, beyond what its text names: every tree its verbs and tests open from the repository root. */
-export const CLI_READS = ["contexts", "flows", "hooks", "infra", "skills", "hfs.json", "README.md", "CONTRIBUTING.md", "AGENTS.md", "CHANGELOG.md", ".github"]
+export const CLI_READS = ["contexts", "infra", "skills", "hfs.json", "README.md", "CONTRIBUTING.md", "AGENTS.md", "CHANGELOG.md", ".github"]
 
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
 

@@ -1,4 +1,4 @@
-/** StarCi scale and theme-token choices; ownership follows contexts/code/fe/ownership/placement.yaml. */
+/** StarCi scale and theme-token choices; ownership follows contexts/code/fe.md. */
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import type { Rule } from "eslint"
@@ -113,7 +113,7 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-unresolved-token-class": noUnresolvedTokenClass,
 })
 
-defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-style-token-only.yaml")
+defineFamilyRules(rules, "packages/hfs/catalog/rule/fe-ui/fe-style-token-only.yaml")
 
 /** Every family scale rule is mandatory. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

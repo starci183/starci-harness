@@ -11,9 +11,9 @@ const DATA = schemaOf('gallery-shape-data');
 
 /** What a missing key is for, said beside its name. */
 const MISSING: Readonly<Record<string, string>> = Object.freeze({
-  purpose: 'needs purpose: one sentence on what it is for and who comes to it, written before the code (contexts/media/shape/record.yaml)',
+  purpose: 'needs purpose: one sentence on what it is for and who comes to it, written before the code (contexts/app/brand.md)',
   area: 'needs area, the part of the product it belongs to, in kebab case',
-  review: 'needs review: null until somebody has looked (contexts/media/shape/review-record.yaml)',
+  review: 'needs review: null until somebody has looked (contexts/app/brand.md)',
 });
 
 /** A pattern of the schema, in words. */

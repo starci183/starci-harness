@@ -1,6 +1,0 @@
-ask: When a screen's source changes, what else changes?
-answer: >-
-  Only a record somebody wrote for it (`screen.yaml` or `explain.md`): edit what the change made untrue, or delete a record nobody wants. No new
-  shot is owed, and no check judges this. The source of a screen is the route's `page.tsx` and the files under `features/pages/<Name>/` it imports; a
-  route with several screens is current when any of them is touched.
-held: [review]

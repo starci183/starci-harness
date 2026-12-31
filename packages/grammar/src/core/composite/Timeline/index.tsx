@@ -26,7 +26,7 @@ export type TimelineItem = {
     /**
      * The step's status (0.64.64, the step-progress design): ONE round 20 tile per step, never a ring inside a tile. `done` the
      * success soft plate with a small check; `running` a small dot with a thin arc turning round it in the running tone (info) (still under reduced
-     * motion); `waiting`, `skipped` and `notRun` a small grey dot only, no plate and no ring, the title muted; `error` the danger soft plate with a
+     * motion); `waiting` the step that comes next, an empty dashed circle in Core; `skipped` and `notRun` a small grey dot only, no plate and no ring, the title muted; `error` the danger soft plate with a
      * small x. The `title` names the step; the meta line under it (time, duration or detail) never repeats the status in words.
      */
     readonly status?: MarkState
@@ -37,6 +37,8 @@ export type TimelineItem = {
      * the marker. The tone follows `state` (negative danger, affirmative success, informative accent, otherwise warning).
      */
     readonly isAttention?: boolean
+    /** The whole entry opens what it tells (a run, a step's result): its title is the one control and names it, so it takes no link or button in `title`. */
+    readonly onPress?: () => void
 }
 
 export type TimelineProps = NoChildren & {
@@ -44,7 +46,7 @@ export type TimelineProps = NoChildren & {
     readonly label: string
     readonly items: ReadonlyArray<TimelineItem>
     /**
-     * The first read has no data yet (contexts/ui/state/loading-and-failed.yaml). The list draws one skeleton entry per item it was given (a static marker,
+     * The first read has no data yet. The list draws one skeleton entry per item it was given (a static marker,
      * a title line, and a time and a description line where that item has them), or a default few when it has none, in the same
      * named list, which is `aria-busy`. A refresh that has data is not loading. Loading comes first, then `error`.
      */
@@ -76,6 +78,8 @@ const TimelineMark = ({ mark }: { readonly mark: MarkState }) => <IconTile state
 const DEFAULT_ENTRIES: ReadonlyArray<TimelineItem> = Array.from({ length: LOADING_ROWS }, (_, index) => ({ id: String(index), title: " ", timeLabel: " ", description: " " }))
 
 /**
+ * Use when events happened in order, or one run's steps have results; not when entries last from a start to an end: `ScheduleGrid`, or branch: `FlowGraph`.
+ *
  * An ordered history of events. Each entry exposes `data-grammar-timeline-state` from the Common
  * presentation states and `data-grammar-current`; the connector line is drawn by the stylesheet.
  * Each marker is one round 20 tile (0.64.64, the step-progress design): a check, an x, the turning info dot or a grey dot; the 2px connector
@@ -129,7 +133,7 @@ export const Timeline = ({ label, items, isLoading: ownLoading, error }: Timelin
                         </MarkerContext.Provider>
                     </span>
                     <div className="starci-core-timeline-copy">
-                        <p className="starci-core-timeline-title">{item.title}</p>
+                        <p className="starci-core-timeline-title">{item.onPress === undefined ? item.title : <button type="button" className="starci-core-timeline-press" onClick={item.onPress}>{item.title}</button>}</p>
                         {item.timeLabel === undefined && item.description === undefined ? null : (
                             <div className="starci-core-timeline-meta" data-grammar-timeline-meta="true" data-grammar-timeline-stacked={isStacked ? "true" : undefined}>
                                 {item.timeLabel === undefined ? null : (

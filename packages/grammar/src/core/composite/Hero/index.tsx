@@ -57,7 +57,7 @@ export type HeroProps = NoChildren & {
     readonly supporting?: ReactNode
     /** Optional visual or product stage beside the copy. When omitted, `Hero` automatically centres its copy column. */
     readonly media?: ReactNode
-    /** The hero content is unresolved (contexts/ui/state/nothing-jumps.yaml): keeps the ready box under a shimmer; a loading region is inherited. */
+    /** The hero content is unresolved: keeps the ready box under a shimmer; a loading region is inherited. */
     readonly isLoading?: boolean
 }
 
@@ -80,6 +80,8 @@ const renderAction = (action: HeroAction, variant: "primary" | "border", isLoadi
 }
 
 /**
+ * Use when a site page opens or closes on what is offered; not when it names a console page: `Page` `header`.
+ *
  * The opening or closing hero of a page: a display headline, supporting copy and actions, paired with optional
  * media in a responsive split or centred automatically when no media is present.
  */

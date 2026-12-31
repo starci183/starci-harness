@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { isHeavy } from './shard.mjs';
 
-/** A light spec file takes under 5 s in CI (contexts/update/rule/proof.yaml). */
+/** A light spec file takes under 5 s in CI (CONTRIBUTING.md#prove-it). */
 const LIGHT_LIMIT_MS = 5 * 60_000;
 /** A heavy one runs real builds and test runs: 15 minutes on Linux. Windows starts each of their git and node processes far slower, and four of the door mold specs
  * run side by side there were still at work after 15 minutes, so it has an hour. */

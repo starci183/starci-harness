@@ -3,7 +3,6 @@
 // (scripts/hfs/project-graph.mjs) runs it over the same tree and serves the findings on a TypeScript file as ESLint reports.
 //   HFS_SLOT_UNDECLARED / HFS_SLOT_AMBIGUOUS / HFS_SLOT_NOT_ENABLED / HFS_FORBIDDEN_PRESENT / HFS_TOOL_CONFIG_LOCAL / HFS_TRACKED_MUST_BE_IGNORED (`slot-undeclared`, `tool-config-local`)
 //   BE_SOURCE_FORM (`be-source-form`, the file name), BE_SPEC_PLACEMENT (`be-spec-placement`)
-import fs from 'node:fs';
 import path from 'node:path';
 import { allowsFile } from './allows.mjs';
 import { isFeTestPath } from './rules/fe-no-tests.mjs';
@@ -11,7 +10,6 @@ import { slotOwnsSecrets } from './rules/secrets.mjs';
 import { specPlacementFindings } from './rules/spec-placement.mjs';
 import { APP_SCOPE } from './slots.mjs';
 import type { Resolver } from './slots.mjs';
-import { isLegacyWorkPath, LEGACY_WORK_CODE, LEGACY_WORK_DIR, legacyWorkFolderOf, legacyWorkMessage } from '../lib/legacy-work.mjs';
 import type { PlacedPath } from './slot-classify.mjs';
 import type { RuleParams, Slot } from './manifest-shape.mjs';
 
@@ -126,20 +124,9 @@ function pathStatusFinding(file: string, resolver: Resolver): PathFinding | null
   return null;
 }
 
-/** The one finding of a repository that still has the retired Work folder (`starciwork-forbidden`): `at` is the folder, its message the command that moves it. */
-export const legacyWorkFinding = (at: string = LEGACY_WORK_DIR): PathFinding => ({ code: LEGACY_WORK_CODE, level: 'error', path: at, message: legacyWorkMessage(at) });
-
-/** A local leftover of the retired folder no commit holds (evidence of an old run, a folder a checkout kept): the same one finding. */
-export function legacyWorkTreeFindings(repoRoot: string, tracked: readonly string[]): PathFinding[] {
-  if (tracked.some((file) => legacyWorkFolderOf(file) === LEGACY_WORK_DIR) || !fs.existsSync(path.join(repoRoot, LEGACY_WORK_DIR))) return [];
-  return [legacyWorkFinding()];
-}
-
 /** The findings of the slot manifest over `files` (repository-relative tracked paths) of a repository of `profile`. */
-export function pathFindings({ files: tracked, resolver, profile }: { files: string[]; resolver: Resolver; profile: string }): PathFinding[] {
-  // A retired Work folder is one finding, however many files it holds: its files are judged where the migration puts them.
-  const findings: PathFinding[] = [...new Set(tracked.map(legacyWorkFolderOf))].filter((at) => at !== null).map((at) => legacyWorkFinding(at));
-  const files = tracked.filter((file) => !isLegacyWorkPath(file));
+export function pathFindings({ files, resolver, profile }: { files: string[]; resolver: Resolver; profile: string }): PathFinding[] {
+  const findings: PathFinding[] = [];
   for (const file of files) {
     if (profile === 'fe' && isFeTestPath(file)) continue;   // a test path of a front end is FE_NO_TESTS's, the one finding of that file
     const finding = pathStatusFinding(file, resolver);

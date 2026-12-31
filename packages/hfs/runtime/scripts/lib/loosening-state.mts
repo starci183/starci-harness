@@ -21,7 +21,7 @@
 // new digest there, so it shows in review. The library is pure: the caller hands the tracked files, a reader, the canon's derivations and the pins.
 import { bypassFileKind, bypassesIn } from './bypass-markers.mjs';
 import { loadRuleCatalog, type RuleCatalog } from '../hfs/rule-catalog.mjs';
-import { LIST, configKindOf, configRecords, coreOf, exceptionEntries, isAnyDepth, isExceptionFile, maybeTsconfig } from './loosening-config.mjs';
+import { LIST, configKindOf, configRecords, coreOf, exceptionEntries, holdsExceptions, isAnyDepth, isExceptionFile, maybeTsconfig } from './loosening-config.mjs';
 import type { ConfigKind, ListRecord, NumberRecord, SettingRecord } from './loosening-config.mjs';
 import { braceVariants, globExpression } from './glob.mjs';
 import { byCodeUnit, list as asArray } from './list.mjs';
@@ -76,7 +76,7 @@ const MANIFEST = 'knowledge/hfs/design-truths.yaml';
 const LISTS = new Set<string>(Object.values(LIST));
 const RELAXING: Readonly<Record<string, string>> = Object.freeze({ require_ci_to_pass: 'false', informational: 'true', passWithNoTests: 'true', requireCi: 'false', if_ci_failed: 'success', status: 'off', 'sonar.qualitygate.wait': 'false', 'yaml-alias': 'true' });
 
-/** What a citation names: an hfs rule (`bypass-marker`) or the file of a truth (contexts/code/shared/loosening/wrong-rule.yaml). */
+/** What a citation names: an hfs rule (`bypass-marker`) or the file of a truth (contexts/code/be.md). */
 let catalog: RuleCatalog | undefined;
 const namesRule = (name: string): boolean => /^contexts(?:\/[a-z0-9][a-z0-9.-]*)+\.yaml$/.test(name) || (catalog ??= loadRuleCatalog()).rule(name) !== null;
 /** True for the one citation form, `cite: {rule: <rule>}`, and nothing beside the rule. */
@@ -251,7 +251,7 @@ function fileFindings(file: string, text: string, truths: TruthsRead, canon: Can
   const found = bypassesIn(file, text).map((hit) => finding('bypass', file, hit.line, hit.label));
   const kind = configKindOf(file, text);
   if (kind) found.push(...configFindings(file, kind, text, truths, canon, withLists));
-  if (isExceptionFile(file)) found.push(...exceptionFileFindings(file, text, truths));
+  if (isExceptionFile(file) && holdsExceptions(file, text)) found.push(...exceptionFileFindings(file, text, truths));
   if (truths.limits?.file === file) found.push(...limitFindings(file, text, truths.limits));
   for (const pin of truths.budgets.filter((entry) => entry.file === file)) found.push(...budgetRecords(text, pin).map((detail) => finding('budget', file, 1, detail)));
   if (bypassFileKind(file, text) === 'code' && !PACKAGE_SPEC.test(file) && FIXTURE_IMPORT.test(text)) found.push(finding('fixture-misuse', file, 1, 'only a spec of packages/hfs may import the fixtures of the loosening check'));

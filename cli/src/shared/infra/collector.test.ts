@@ -1,4 +1,4 @@
-// The host collector of the monitoring (contexts/machine/monitoring/collector.yaml) rendered without a server: a compose project, never a
+// The host collector of the monitoring (contexts/machine/server.md) rendered without a server: a compose project, never a
 // Swarm stack; only the socket proxy holds the Docker socket; it publishes no port; everything leaves through the one door with the host's
 // token, which reaches the server on the step's stdin only. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
@@ -19,7 +19,7 @@ const service = loadCollector(infraDir)
 interface Service { image: string; volumes?: string[]; ports?: unknown[]; mem_limit: string }
 
 void test("the collector is one compose project: four capped services, no port, the socket in the proxy alone", () => {
-    const rendered = renderCollector(policy, serverOf(), service, infraDir)
+    const rendered = renderCollector(policy, serverOf(), service)
     const compose = parse(rendered.compose) as { name: string; services: Record<string, Service>; networks: Record<string, { external?: boolean; name?: string }> }
     assert.equal(compose.name, "collector")
     assert.deepEqual(Object.keys(compose.services), ["socket-proxy", "node-exporter", "cadvisor", "alloy"])
@@ -34,17 +34,17 @@ void test("the collector is one compose project: four capped services, no port, 
 })
 
 void test("it pushes to the door's public name with the host's token, and a server may name another door and edge", () => {
-    const own = renderCollector(policy, serverOf(), service, infraDir)
+    const own = renderCollector(policy, serverOf(), service)
     assert.match(own.config, /url\s+= "https:\/\/ingest\.monitor\.starci\.org\/api\/v1\/write"/u)
     assert.match(own.config, /url\s+= "https:\/\/ingest\.monitor\.starci\.org\/loki\/api\/v1\/push"/u)
     assert.match(own.config, /bearer_token_file = "\/run\/secrets\/push-token"/u)
-    const named = renderCollector(policy, serverOf({ door: "ingest.example.com", edge: "edge-traefik" }), service, infraDir)
+    const named = renderCollector(policy, serverOf({ door: "ingest.example.com", edge: "edge-traefik" }), service)
     assert.match(named.config, /https:\/\/ingest\.example\.com\/api\/v1\/write/u)
     assert.match(named.config, /names = \["edge-traefik"\]/u)
 })
 
 void test("the plan writes the files, takes the token on stdin and never holds it", () => {
-    const rendered = renderCollector(policy, serverOf(), service, infraDir)
+    const rendered = renderCollector(policy, serverOf(), service)
     const plan = collectorUpPlan(service, rendered, policy.swarm.network, "sv-example")
     assert.deepEqual(plan.steps.map((step) => step.id), ["collector-networks", "collector"])
     assert.deepEqual(plan.steps[1]?.secrets, ["MONITOR_PUSH_TOKEN"])

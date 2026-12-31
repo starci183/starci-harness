@@ -13,6 +13,27 @@ export function fixedDate(real: DateConstructor, instant: number): DateConstruct
     } as DateConstructor
 }
 
+/** What a browser remembers, of one frame alone: the frames of the gallery share an origin, and one would read what another left. */
+export function memoryOf(kept: Readonly<Record<string, unknown>>): Storage {
+    const held = new Map(Object.entries(kept).map(([key, value]) => [key, typeof value === "string" ? value : JSON.stringify(value)]))
+    return {
+        get length() {
+            return held.size
+        },
+        clear: () => {
+            held.clear()
+        },
+        getItem: (key) => held.get(key) ?? null,
+        key: (index) => [...held.keys()][index] ?? null,
+        removeItem: (key) => {
+            held.delete(key)
+        },
+        setItem: (key, value) => {
+            held.set(key, value)
+        },
+    }
+}
+
 /** What a media query is forced to say; null leaves it to the browser. */
 export const forced = (query: string): boolean | null => (/prefers-reduced-motion:\s*reduce/u.test(query) ? true : /prefers-color-scheme:\s*dark/u.test(query) ? false : null)
 

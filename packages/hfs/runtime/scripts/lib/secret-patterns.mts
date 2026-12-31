@@ -70,7 +70,8 @@ const SQL_STATEMENT = /[^;\r\n]+/g;
 const SQL_PASSWORD_WORD = /\bPASSWORD\s+/gi;
 const PSQL_PASSWORD_REFERENCE = /:(?:'[A-Za-z_]\w*'|"[A-Za-z_]\w*")/y;
 const SQL_PASSWORD_QUOTED = /'([^'\r\n]{12,})'/y;
-const ASSIGNED_PLACEHOLDER = /fixture|stub|fake|dummy|placeholder|example|sample|changeme|redacted|mock/i;
+// An end-to-end test's `e2e-page-token`, words alone, names itself a stand-in too; with a digit in it, it is a candidate.
+const ASSIGNED_PLACEHOLDER = /fixture|stub|fake|dummy|placeholder|example|sample|changeme|redacted|mock|^e2e(?:-[a-z]+)+$/i;
 const SQL_PASSWORD_RULE: Pick<SecretPattern, 'name' | 'sourceCode'> = { name: 'assigned-secret' };
 
 /** Read only password tokens in role statements; sticky value readers never retry at later character positions. */
@@ -136,12 +137,12 @@ export const SECRET_PATTERNS: SecretPattern[] = [
   // form password and a mocked accessToken once refused a push): the heuristic skips spec files too.
   // A SCREAMING_SNAKE quoted value in source is a public code (an enum member whose value is an upper-case code), not a credential.
   { name: 'assigned-secret', re: ASSIGNED_QUOTED, sourceCode: /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$/, placeholder: ASSIGNED_PLACEHOLDER,
-    skipFile: /\.(?:spec|test|e2e-spec)\.[cm]?[jt]sx?$/ },
+    skipFile: /\.(?:spec|test|e2e-spec|integration-spec)\.[cm]?[jt]sx?$/ },
   // An unquoted value in TypeScript or JavaScript source is an identifier or a type (`token: InjectionToken`,
   // `MODULE_OPTIONS_TOKEN: DATABASE_OPTIONS_TOKEN`), never a literal; the unquoted form is the dotenv, compose and toml shape.
   // A `-- name: prose` comment line of a SQL file is a sentence, never a dotenv or compose assignment (`-- drop-identity-password-tokens: forward-only;`).
   { name: 'assigned-secret', re: ASSIGNED_UNQUOTED, placeholder: ASSIGNED_PLACEHOLDER, skipSqlComments: true,
-    skipFile: /\.(?:spec|test|e2e-spec)\.[cm]?[jt]sx?$|\.[cm]?[jt]sx?$/ },
+    skipFile: /\.(?:spec|test|e2e-spec|integration-spec)\.[cm]?[jt]sx?$|\.[cm]?[jt]sx?$/ },
 ];
 
 
@@ -178,15 +179,31 @@ function assignmentTexts(file: string | null | undefined, text: string): Assignm
   return [{ text: structure }, ...texts];
 }
 
+const SOURCE_FILE = /\.[cm]?[jt]sx?$/;
+const ASSIGNED_NAME = /^[A-Za-z_$][A-Za-z0-9_$]*/;
+
+/** A call of a nivoos cell's `reach`, still open: its `secret` is the name of a sealed field of the account, the engine alone reads the value. Known gap: a call broken over lines is read a line at a time and stays a candidate. */
+const SECRET_FIELD_CALL = /\breach\.(?:hmacEquals|hmacSign|digestEquals)\([^)]*$/;
+
+/**
+ * True when a quoted value in source only names something: `clientSecretField: "clientSecret"` (the key says that its value is the name of a field), or a code that
+ * repeats its key of two words or more, `token_exchange: "token_exchange_rejected"`, or the `secret` of a cell's signature call (`before` is the line up to the assignment). Letters alone. `{ secret: "someWord" }` stays a candidate: a weak signing key is written so.
+ */
+function onlyNames(assignment: string, value: string, before: string): boolean {
+  const name = ASSIGNED_NAME.exec(assignment)?.[0] ?? '';
+  if (/(?:Field|_FIELD|_field)$/.test(name) || (name === 'secret' && SECRET_FIELD_CALL.test(before))) return /^[a-z]+(?:[A-Z][a-z]+)*$|^[a-z]+(?:_[a-z]+)*$/.test(value);
+  return /^[a-z]+(?:_[a-z]+)+$/.test(name) && value.startsWith(`${name}_`) && /^[a-z]+(?:_[a-z]+)+$/.test(value);
+}
+
 /** The first match of `re` in `text` whose captured value is no binding the text declares; null when every match is one. */
-function firstLiteral(re: RegExp, { text, declares }: AssignmentText): RegExpExecArray | null {
-  if (!declares) return re.exec(text);
-  for (const hit of text.matchAll(new RegExp(re.source, `${re.flags.replace('g', '')}g`))) if (!declares(hit[1] ?? '')) return hit as RegExpExecArray;
+function firstLiteral(re: RegExp, { text, declares }: AssignmentText, isName?: (assignment: string, value: string, before: string) => boolean): RegExpExecArray | null {
+  if (!declares && !isName) return re.exec(text);
+  for (const hit of text.matchAll(new RegExp(re.source, `${re.flags.replace('g', '')}g`))) if (declares?.(hit[1] ?? '') !== true && isName?.(hit[0], hit[1] ?? '', text.slice(0, hit.index)) !== true) return hit as RegExpExecArray;
   return null;
 }
 
 /** Matched pattern metadata stays private; callers receive pattern names, never credential values. */
-function matchingSecretPatterns(file: string | null | undefined, text: string): { rule: Pick<SecretPattern, 'name' | 'sourceCode'>; value: string }[] {
+function matchingSecretPatterns(file: string | null | undefined, text: string, isName?: (assignment: string, value: string, before: string) => boolean): { rule: Pick<SecretPattern, 'name' | 'sourceCode'>; value: string }[] {
   const matches: { rule: Pick<SecretPattern, 'name' | 'sourceCode'>; value: string }[] = [];
   const sql = sqlPasswordParts(file, text);
   const assignments = maskedReferences(text, sql.references);
@@ -199,7 +216,7 @@ function matchingSecretPatterns(file: string | null | undefined, text: string): 
     }
     const scanned = rule.skipSqlComments === true && /\.sql(?:\.tpl)?$/i.test(file ?? '') ? withoutSqlComments(assignments) : assignments;
     for (const candidate of assignmentTexts(file, scanned)) {
-      const hit = firstLiteral(rule.re, candidate);
+      const hit = firstLiteral(rule.re, candidate, isName);
       if (hit && !rule.placeholder?.test(hit[1] ?? '')) { matches.push({ rule, value: hit[1] ?? '' }); break; }
     }
   }
@@ -219,7 +236,7 @@ const STACK_DECLARATION_FILE = /(?:^|[/])\.starcistacks[/]application-stacks\.ya
  * The source judgement also admits public SCREAMING_SNAKE codes, and the stack declaration the key names it assigns (`pushSecret: {password: REGISTRY_TOKEN}`);
  * every provider shape remains refused.
  */
-export const secretHits = (file: string | null | undefined, text: string): string[] => matchingSecretPatterns(file, text)
+export const secretHits = (file: string | null | undefined, text: string): string[] => matchingSecretPatterns(file, text, SOURCE_FILE.test(file ?? '') ? onlyNames : undefined)
   .filter(({ rule, value }) => !(rule.sourceCode?.test(value) && /\.[cm]?[jt]sx?$/.test(file ?? '')))
   .filter(({ rule, value }) => !(rule.name === 'assigned-secret' && STACK_DECLARATION_FILE.test(file ?? '') && KEY_NAME_VALUE.test(value)))
   .map(({ rule }) => rule.name);

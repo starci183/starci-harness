@@ -1,0 +1,11 @@
+ask: What does DB_DEFINER_SAFE require?
+answer: >-
+  A `SECURITY DEFINER` function pins `search_path`, restricts execution and quotes dynamic identifiers and literals with `format` using `%I` and `%L`.
+  `DB_STORAGE_POLICY` requires a literal bucket id, an explicit public flag (true only for an id ending in `_public`), file size and MIME type limits,
+  and a `storage.objects` policy for that bucket in the same migration.
+data:
+  code: "DB_DEFINER_SAFE"
+  failureCodes: ["DB_DEFINER_SAFE", "DB_STORAGE_POLICY"]
+  enforcers:
+    - {kind: hfs, id: db-privileged-objects, at: scripts/hfs/rules/database.mjs}
+  covers: repo/db-definer-safe

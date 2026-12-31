@@ -84,12 +84,12 @@ test("family rules and universal rules have distinct owners and retain behaviora
   for (const name of Object.keys(why)) assert.ok(rules[name], `${name} has guidance without a rule`)
 })
 
-/** A cited file: a truth of this repository (the lint's laws), else the knowledge of the installed @starci/hfs runtime. */
-const citedFile = (file: string): string => file.startsWith("contexts/")
+/** A cited file: a page, a catalog rule or a Grammar contract file of this repository, else the knowledge of the installed @starci/hfs runtime. */
+const citedFile = (file: string): string => file.startsWith("contexts/") || file.startsWith("packages/")
   ? fileURLToPath(new URL(`../../../${file}`, import.meta.url))
   : join(dirname(createRequire(import.meta.url).resolve("@starci/hfs/package.json")), "runtime", file)
 
-test("published family citations resolve to a truth of contexts/ or an hfs knowledge file and a declared anchor", () => {
+test("published family citations resolve to a page of contexts/, a file of the catalog or of the Grammar contract, a doc of the rule or an hfs knowledge file and a declared anchor", () => {
   const declares = (value: unknown, anchor: string): boolean => value !== null && typeof value === "object" &&
     ("id" in value && value.id === anchor || Object.values(value as Record<string, unknown>).some((child) => declares(child, anchor)))
   for (const [name, rule] of Object.entries(rules)) {
@@ -97,10 +97,11 @@ test("published family citations resolve to a truth of contexts/ or an hfs knowl
     assert.equal(citations.url, citations.knowledge, `${name} publishes two behavioral sources`)
     for (const citation of [citations.knowledge, citations.ownership]) {
       assert.ok(typeof citation === "string", `${name} cites nothing`)
-      assert.match(citation, /^(?:contexts\/[A-Za-z0-9/._-]+\.yaml|knowledge\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.yaml(?:#[a-zA-Z0-9-]+)?)$/, `${name}: ${citation}`)
+      assert.match(citation, /^(?:contexts\/[a-z]+\/[a-z-]+\.md|packages\/(?:grammar\/contract|hfs\/catalog)\/[A-Za-z0-9/._-]+\.yaml|knowledge\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.yaml(?:#[a-zA-Z0-9-]+)?|packages\/eslint-grammar\/docs\/[a-z0-9-]+\.md)$/, `${name}: ${citation}`)
       const [file = "", anchor] = citation.split("#")
       const text = readFileSync(citedFile(file), "utf8")
-      if (file.startsWith("contexts/")) assert.match(text, /^ask: /m, `${name}: ${citation} answers no question`)
+      if (file.endsWith(".md")) assert.ok(text.startsWith("# "), `${name}: ${citation} has no title`)
+      else if (file.startsWith("contexts/") || file.startsWith("packages/")) assert.match(text, /^ask: /m, `${name}: ${citation} answers no question`)
       else if (anchor !== undefined) assert.ok(declares(parseYaml(text), anchor), `${name}: ${citation} does not declare its anchor`)
     }
   }

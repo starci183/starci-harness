@@ -105,6 +105,8 @@ const sectionKey = (id: string) => `sidebar-section:${id}`
 type SidebarTooltipItem = { readonly target: Element; readonly id: string; readonly label: string }
 
 /**
+ * Use when a signed-in app's places fall in groups or are too many for one line, as the `navigation` of `WorkspaceShell`; not on a public site: `TopBar` or `SiteHeader`.
+ *
  * Shared grouped sidebar renderer; apps own route, permission, copy and persistence policy.
  *
  * Geometry is owned by `.starci-core-sidebar*` in the packaged stylesheet, and the collapsed and
@@ -135,6 +137,8 @@ export const Sidebar = ({
     const focusedItem = useRef<SidebarTooltipItem | null>(null)
     const [tooltip, setTooltip] = useState<SidebarTooltipItem | null>(null)
     const orderedGroups = [...groups.filter((group) => group.placement !== "end"), ...groups.filter((group) => group.placement === "end")]
+    /** A menu that would not fit a laptop's height on the common rows: 16 places in three groups do, 20 and more do not. */
+    const isLong = orderedGroups.reduce((rows, group) => rows + group.items.length + (group.label === undefined ? 0 : 1), more === undefined ? 0 : 1) > 20
     const updateTooltip = () => {
         const item = hoveredItem.current ?? focusedItem.current
         setTooltip(item)
@@ -190,20 +194,9 @@ export const Sidebar = ({
             data-grammar-nesting="surface"
             data-presentation={presentation}
             data-collapsed={collapsed ? "true" : "false"}
+            data-grammar-sidebar-long={isLong ? "true" : undefined}
             className={sidebarClassName}
         >
-            {canToggle ? (
-                <div className={sidebarToggleClassName}>
-                    <IconButton
-                        source={toggleSource}
-                        label={toggleLabel}
-                        isActive={collapsed}
-                        aria-expanded={!collapsed}
-                        aria-controls={listId}
-                        onPress={() => { hideTooltip(); onCollapsedChange(!collapsed) }}
-                    />
-                </div>
-            ) : null}
             {collapsed || header == null ? null : <div className={sidebarHeaderClassName}>{header}</div>}
             <ListBox
                 id={listId}
@@ -305,6 +298,18 @@ export const Sidebar = ({
                     />
                 </div>
             )}
+            {canToggle ? (
+                <div className={sidebarToggleClassName}>
+                    <IconButton
+                        source={toggleSource}
+                        label={toggleLabel}
+                        isActive={collapsed}
+                        aria-expanded={!collapsed}
+                        aria-controls={listId}
+                        onPress={() => { hideTooltip(); onCollapsedChange(!collapsed) }}
+                    />
+                </div>
+            ) : null}
             {collapsed || footer == null ? null : <div className={sidebarFooterClassName}>{footer}</div>}
         </div>
         <AnchoredTooltip id={tooltipId} target={tooltip?.target ?? null} content={tooltip?.label} isOpen={collapsed && tooltip !== null} />

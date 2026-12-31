@@ -172,6 +172,8 @@ const clamp01 = (value: number): number => {
 const positive = (value: number, fallback: number): number => (Number.isFinite(value) && value > 0 ? value : fallback)
 
 /**
+ * Use when a product walkthrough plays by script over real screens; not as a recording of them.
+ *
  * Bounded coordinate-space frame for choreographed product demonstrations (Remotion reels and interactive walkthroughs),
  * hosting camera framing, scene cross-fades, spotlights, pointers, connector beams and stage toasts without raw app styles.
  */

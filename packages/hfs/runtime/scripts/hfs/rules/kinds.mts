@@ -136,7 +136,7 @@ function sseDoorFindings(files: string[], repoRoot: string | undefined) {
   for (const file of files) {
     if (!BE_SOURCE.test(file) || /\.spec\.[cm]?ts$/.test(file) || file.startsWith('be/src/tests/') || SSE_DIR.test(file)) continue;
     const text = readText(repoRoot, file);
-    if (text !== null && SSE_DOOR.test(withoutComments(text))) findings.push(found(SSE_PLACEMENT, file, `${file} opens a server-sent event stream (\`@Sse(\` or a text/event-stream content type) outside ${FEATURES}realtime/<channel>/transport/sse/: an SSE door is the one \`@Sse\` method of \`<channel>.controller.ts\` there; move the stream into a realtime channel, whose files are written by hand as contexts/code/be/realtime/channel.yaml says.`));
+    if (text !== null && SSE_DOOR.test(withoutComments(text))) findings.push(found(SSE_PLACEMENT, file, `${file} opens a server-sent event stream (\`@Sse(\` or a text/event-stream content type) outside ${FEATURES}realtime/<channel>/transport/sse/: an SSE door is the one \`@Sse\` method of \`<channel>.controller.ts\` there; move the stream into a realtime channel, whose files are written by hand as contexts/code/be.md says.`));
   }
   return findings;
 }
@@ -174,7 +174,7 @@ function emptyInstanceFindings(sources: Parsed) {
 function undeclaredKindFindings(present: Parsed, declared: Parsed) {
   const findings = [];
   for (const kind of [...present].sort(byCodeUnit)) {
-    if (!declared.has(kind)) findings.push(found(KIND_DECLARATION, 'hfs.json', `hfs.json sides.be.kinds does not declare the kind \`${kind}\`, which ${FEATURES}${kind}/ uses; the change that adds the first feature of a kind declares it (contexts/code/be/folder/feature.yaml).`, { kind }));
+    if (!declared.has(kind)) findings.push(found(KIND_DECLARATION, 'hfs.json', `hfs.json sides.be.kinds does not declare the kind \`${kind}\`, which ${FEATURES}${kind}/ uses; the change that adds the first feature of a kind declares it (contexts/code/be.md).`, { kind }));
   }
   return findings;
 }

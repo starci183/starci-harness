@@ -30,7 +30,7 @@ test("every rule this law declares is a rule", () => {
 const unreleased = [{ messageId: "unreleased" }]
 const orphan = [{ messageId: "orphan" }]
 
-test("contexts/hfs/rule/fe/fe-size-and-state-budget.yaml: timers and frames", () => {
+test("packages/hfs/catalog/rule/fe/fe-size-and-state-budget.yaml: timers and frames", () => {
   assert.doesNotThrow(() => {
   typed.run("effect-subscription-needs-cleanup", effectSubscriptionNeedsCleanup, {
     valid: [
@@ -96,7 +96,7 @@ test("contexts/hfs/rule/fe/fe-size-and-state-budget.yaml: timers and frames", ()
   })
 })
 
-test("contexts/hfs/rule/fe/fe-size-and-state-budget.yaml: listeners", () => {
+test("packages/hfs/catalog/rule/fe/fe-size-and-state-budget.yaml: listeners", () => {
   assert.doesNotThrow(() => {
   typed.run("effect-subscription-needs-cleanup", effectSubscriptionNeedsCleanup, {
     valid: [
@@ -137,7 +137,7 @@ test("contexts/hfs/rule/fe/fe-size-and-state-budget.yaml: listeners", () => {
   })
 })
 
-test("contexts/hfs/rule/fe/fe-size-and-state-budget.yaml: observers, sockets and subscriptions", () => {
+test("packages/hfs/catalog/rule/fe/fe-size-and-state-budget.yaml: observers, sockets and subscriptions", () => {
   assert.doesNotThrow(() => {
   typed.run("effect-subscription-needs-cleanup", effectSubscriptionNeedsCleanup, {
     valid: [
@@ -179,7 +179,7 @@ test("contexts/hfs/rule/fe/fe-size-and-state-budget.yaml: observers, sockets and
   })
 })
 
-test("contexts/code/fe/data/read-hook.yaml: an effect does not start a load", () => {
+test("contexts/code/fe.md: an effect does not start a load", () => {
   assert.doesNotThrow(() => {
   typed.run("no-data-fetch-in-effect", noDataFetchInEffect, {
     valid: [
@@ -229,7 +229,7 @@ test("contexts/code/fe/data/read-hook.yaml: an effect does not start a load", ()
   })
 })
 
-test("contexts/code/shared/loosening/no-suppression.yaml: a catch that does nothing hides the failure", () => {
+test("contexts/code/be.md: a catch that does nothing hides the failure", () => {
   assert.doesNotThrow(() => {
   syntaxTester.run("no-empty-catch", noEmptyCatch, {
     valid: [
@@ -249,7 +249,7 @@ test("contexts/code/shared/loosening/no-suppression.yaml: a catch that does noth
   })
 })
 
-test("contexts/code/fe/error/hard-stop.yaml: no console in product source", () => {
+test("contexts/code/fe.md: no console in product source", () => {
   assert.doesNotThrow(() => {
   syntaxTester.run("no-console", noConsole, {
     valid: [

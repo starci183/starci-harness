@@ -1,4 +1,4 @@
-// declarations.mts - what each gate of `starci app check` and of `starci check` decides reuse on: one declaration a gate (the owner's standard, contexts/lane/cache/what-is-reused.yaml).
+// declarations.mts - what each gate of `starci app check` and of `starci check` decides reuse on: one declaration a gate (the owner's standard, contexts/work/lane.md).
 // It describes what the gate computes today and drives nothing. A gate whose key changes changes its entry in the same commit.
 import type { StepId } from './schedule.mjs';
 import type { FamilyId } from './types.mjs';

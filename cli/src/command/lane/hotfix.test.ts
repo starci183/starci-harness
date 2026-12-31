@@ -1,4 +1,4 @@
-// `starci lane hotfix` (contexts/lane/hotfix/limits.yaml): the scope guard (the owner's two limits and the refusal "quá lớn cho hotfix (N file / M dòng), mở lane"), the
+// `starci lane hotfix` (contexts/work/lane.md): the scope guard (the owner's two limits and the refusal "quá lớn cho hotfix (N file / M dòng), mở lane"), the
 // one `Hotfix:` commit on dev, the pass that lets that one push through the pre-push gate, the restart (light, or the full sync steps), the refusals that put the edit back,
 // It runs real git against a bare origin in a scratch folder and fake restart, health and CI-watch seams. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
@@ -101,7 +101,7 @@ const land = (world: World, deps: HotfixDeps, extra: { readonly healthUrl?: stri
 
 const refusedWith = (code: string, text = "") => (error: unknown): boolean => error instanceof Error && "code" in error && error.code === code && error.message.includes(text)
 
-void test("contexts/lane/data/hotfix.yaml holds the owner's limits: 5 files and 200 changed lines", () => {
+void test("cli/data/hotfix.yaml holds the owner's limits: 5 files and 200 changed lines", () => {
     const rules = loadHotfixRules()
     assert.equal(rules.maxFiles, 5)
     assert.equal(rules.maxLines, 200)
@@ -116,7 +116,7 @@ void test("scope: five files or 200 lines pass, one more of either is over; a bi
     assert.equal(scopeOf([{ path: "logo.png", added: 0, deleted: 0, binary: true }], RULES).ok, false)
     const over = scopeOf(["a", "b", "c", "d", "e", "f"].map((name) => text(name, 2)), RULES)
     assert.equal(tooBigMessage(over, RULES).split("\n")[0], "quá lớn cho hotfix (6 file / 12 dòng), mở lane")
-    assert.match(tooBigMessage(over, RULES), /contexts\/lane\/worktree\/move-edit\.yaml$/u, "the edit is kept before it leaves the checkout")
+    assert.match(tooBigMessage(over, RULES), /contexts\/work\/lane\.md$/u, "the edit is kept before it leaves the checkout")
 })
 
 void test("what makes the restart full: a lockfile or manifest, a migration, a schema or a workspace package; code alone is light", () => {
@@ -333,16 +333,16 @@ const HARNESS = fileURLToPath(new URL("../../../../", import.meta.url))
 void test("the packages a harness hotfix changes are read from its files: packages/hfs/stack/local-edge.mts is @starci/hfs, a contexts or docs file is none", () => {
     const nodes = devNodes(listPackages(HARNESS))
     assert.deepEqual(consumedPackages(nodes, ["packages/hfs/stack/local-edge.mts"]), ["@starci/hfs"], "hfs is published: the edge probe fix reaches the apps through its dev build")
-    assert.deepEqual(consumedPackages(nodes, ["contexts/code/be/cli/client.yaml"]), [], "a rule's wording restarts and syncs no app, though the CLI's tarball carries contexts/")
-    assert.deepEqual(consumedPackages(nodes, ["contexts/code/fe/folder/about.yaml", "flows/be.yaml", "hooks/worktree.yaml", "skills/starci/SKILL.md", "packages/hfs/README.md", "README.md"]), [])
-    assert.deepEqual(consumedPackages(nodes, ["contexts/hfs/rule/be-app/be-kind-isolation.yaml"]), ["@starci/hfs"], "hfs ships the catalog it is built from, so the apps get a changed rule")
-    assert.deepEqual(consumedPackages(nodes, ["cli/src/main.ts", "contexts/code/be/cli/client.yaml"]), ["starci-harness"], "a CLI change still names the CLI beside a docs file")
+    assert.deepEqual(consumedPackages(nodes, ["contexts/code/be.md"]), [], "a rule's wording restarts and syncs no app, though the CLI's tarball carries contexts/")
+    assert.deepEqual(consumedPackages(nodes, ["contexts/code/fe.md", "skills/starci/SKILL.md", "packages/hfs/README.md", "README.md"]), [])
+    assert.deepEqual(consumedPackages(nodes, ["packages/hfs/catalog/rule/be-app/be-kind-isolation.yaml"]), ["@starci/hfs", "starci-harness"], "hfs and the CLI both ship the catalog, so the apps get a changed rule")
+    assert.deepEqual(consumedPackages(nodes, ["cli/src/main.ts", "contexts/code/be.md"]), ["starci-harness"], "a CLI change still names the CLI beside a docs file")
 })
 
 void test("a harness hotfix of docs or contexts only publishes nothing, restarts and syncs no app and says so; it never claims a FULL restart", async (t) => {
     const world = scratch(t)
-    mkdirSync(join(world.checkout, "contexts", "code", "be", "cli"), { recursive: true })
-    writeFileSync(join(world.checkout, "contexts", "code", "be", "cli", "client.yaml"), "# cli\n")
+    mkdirSync(join(world.checkout, "contexts", "code"), { recursive: true })
+    writeFileSync(join(world.checkout, "contexts", "code", "be.md"), "# cli\n")
     writeFileSync(join(world.checkout, "package-lock.json"), "{}\n")
     gitIn(world.checkout, "add", ".")
     gitIn(world.checkout, "commit", "-q", "-m", "docs")
@@ -355,7 +355,7 @@ void test("a harness hotfix of docs or contexts only publishes nothing, restarts
     gitIn(world.pusher, "add", ".")
     gitIn(world.pusher, "commit", "-q", "-m", "someone else's landing")
     gitIn(world.pusher, "push", "-q", "origin", "dev")
-    writeFileSync(join(world.checkout, "contexts", "code", "be", "cli", "client.yaml"), "# cli\n\nA client cli is scoped.\n")
+    writeFileSync(join(world.checkout, "contexts", "code", "be.md"), "# cli\n\nA client cli is scoped.\n")
     const seen = seenOf()
     const lines: string[] = []
     const asked: string[][] = []
@@ -370,8 +370,8 @@ void test("a harness hotfix of docs or contexts only publishes nothing, restarts
         },
         syncTargets: () => Promise.resolve(["D:/app-one"]),
     })
-    const done = await hotfixLand({ root: world.checkout, dir: world.dir, profile: "harness", message: "cli rule wording", rules: RULES, only: ["contexts/code/be/cli/client.yaml"], say: (line) => lines.push(line) }, deps)
-    assert.deepEqual(asked, [["contexts/code/be/cli/client.yaml"]], "the hotfix's own files decide, never the commits the rebase brought in")
+    const done = await hotfixLand({ root: world.checkout, dir: world.dir, profile: "harness", message: "cli rule wording", rules: RULES, only: ["contexts/code/be.md"], say: (line) => lines.push(line) }, deps)
+    assert.deepEqual(asked, [["contexts/code/be.md"]], "the hotfix's own files decide, never the commits the rebase brought in")
     assert.equal(seen.log.includes("publish"), false, "no dev publish runs")
     assert.deepEqual(seen.restarts, [], "no app restarts or syncs")
     assert.deepEqual(done.escalation, [], "the harness has no FULL restart")
@@ -424,7 +424,7 @@ void test("tracked changes outside --only stop the hotfix, a named path with no 
 
 void test("the CLI copy: rebuilt only when the hotfix touches what the CLI is built from; a failed build leaves _cli-current alone; the junction is repointed whole", async (t) => {
     assert.equal(cliCopyNeeded(["cli/src/a.ts"]), true)
-    for (const read of ["contexts/lane/land/landing.yaml", "flows/be.yaml", "hooks/worktree.yaml"]) assert.equal(cliCopyNeeded([read]), true, read)
+    for (const read of ["contexts/work/lane.md"]) assert.equal(cliCopyNeeded([read]), true, read)
     assert.equal(cliCopyNeeded(["packages/grammar/src/a.ts", "README.md"]), false)
     const base = realpathSync(mkdtempSync(join(tmpdir(), "starci-cli-copy-")))
     t.after(() => {

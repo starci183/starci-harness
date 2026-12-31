@@ -1,5 +1,6 @@
 "use client"
 
+import { useChoiceVariant } from "../../collectionItem.js"
 import { keepUnit, textLength } from "../../textMeasure.js"
 import { useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react"
 import { withRegionLoading } from "../../regionScope.js"
@@ -37,7 +38,7 @@ export type RadioOptionLead =
 
 /**
  * One option of a `RadioGroup`: a `ChoiceOption` with the facts that say WHAT is being chosen. The group draws itself from them
- * (a fact in, a look out: contexts/update/grammar); the app never names a shape.
+ * (a fact in, a look out: CONTRIBUTING.md); the app never names a shape.
  */
 export type RadioOption = ChoiceOption & RadioOptionLead & {
     /** Content shown under the description only while the option is selected (a people picker under "Only the people chosen"). */
@@ -101,22 +102,25 @@ export type RadioGroupProps = NoChildren & FieldControlProps & {
      * picked colour goes to `onValueChange` as `#rrggbb`; a `value` that is no option's and starts with `#` is shown in it.
      */
     readonly ownColor?: { readonly label: string }
-    /** Initial unresolved content (contexts/ui/state/loading-and-failed.yaml): the same anatomy, inert, its control painted as a Skeleton. */
+    /** Initial unresolved content: the same anatomy, inert, its control painted as a Skeleton. */
     readonly isLoading?: boolean
 }
 
 /** What a group draws as, from what is chosen. `rows` and `plain` are the text looks `appearance` may force. */
-export type RadioGroupShape = RadioGroupAppearance | "tiles" | "swatches" | "amounts" | "logos" | "segments"
+export type RadioGroupShape = RadioGroupAppearance | "tiles" | "swatches" | "amounts" | "people" | "logos" | "segments"
 
 /** The characters a detail holds on the one line of a narrow amount tile; a longer one takes the wider tile. */
 const AMOUNT_TILE_LINE = 12
+
+/** A round face with nobody but a person in it: a workspace's letter tile, an agent or a logo is no face. */
+const isPerson = (avatar: AvatarData | undefined): boolean => avatar !== undefined && (avatar.kind ?? "person") === "person" && avatar.shape !== "rounded"
 
 /** The most characters a label may hold and still count as a short word of a segmented choice. */
 export const RADIO_GROUP_SEGMENT_MAX = 16
 
 /**
  * The shape of a group, one rule: a `color` makes swatches, a `preview` picture tiles, a `detail` amount tiles; else `appearance`
- * when the app names it; else a sentence (`description`, `reveal`, `disabledReason`) makes the cards, a `logo` the logo tiles, two or
+ * when the app names it; else a sentence (`description`, `reveal`, `disabledReason`) makes the cards, a person's `avatar` on every option their round faces, a `logo` the logo tiles, two or
  * three short words the segmented control, anything else bare radios.
  */
 export const radioGroupShapeOf = (options: ReadonlyArray<RadioOption>, appearance?: RadioGroupAppearance): RadioGroupShape => {
@@ -125,6 +129,7 @@ export const radioGroupShapeOf = (options: ReadonlyArray<RadioOption>, appearanc
     if (options.some((option) => option.detail !== undefined)) return "amounts"
     const text = radioGroupAppearanceOf(options, appearance)
     if (appearance !== undefined || text === "rows") return text
+    if (options.length > 0 && options.every((option) => isPerson(option.avatar))) return "people"
     if (options.some((option) => option.logo !== undefined || option.icon !== undefined || option.avatar !== undefined)) return "logos"
     const isShort = options.length >= 2 && options.length <= 3 && options.every((option) => typeof option.label === "string" && option.label.length <= RADIO_GROUP_SEGMENT_MAX)
     return isShort ? "segments" : "plain"
@@ -143,7 +148,7 @@ export const radioGroupShapeOf = (options: ReadonlyArray<RadioOption>, appearanc
  */
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity: `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const RadioGroupInner = ({ isLoading = false, ...props }: RadioGroupProps) => isLoading
@@ -173,6 +178,7 @@ const RadioGroupControl = ({
     isDataLoading = false,
     ...field
 }: Omit<RadioGroupProps, "isLoading"> & { readonly isDataLoading?: boolean }) => {
+    const choiceVariant = useChoiceVariant()
     const look = radioGroupShapeOf(options, appearance)
     const isTextLook = look === "rows" || look === "plain"
     // `segments` keeps the app's orientation, so a family without that drawing shows the same plain radios as before.
@@ -197,7 +203,7 @@ const RadioGroupControl = ({
     }
     const isOwnColor = look === "swatches" && typeof current === "string" && current.startsWith("#") && !options.some((option) => option.value === current)
     return (
-        <HeroRadioGroup
+        <HeroRadioGroup variant={choiceVariant}
             data-tier="composite"
             data-component="RadioGroup"
             data-grammar-orientation={layout}
@@ -249,12 +255,12 @@ const RadioGroupControl = ({
                                         <span className="starci-core-choice-logo" aria-hidden="true">
                                             {option.logo !== undefined ? look === "rows" ? <IconTile artwork={<BrandMark name={option.logo} />} /> : <BrandMark name={option.logo} />
                                                 : option.icon !== undefined ? look === "rows" ? <IconTile source={option.icon} /> : <Icon source={option.icon} usage="control" />
-                                                    : <Avatar {...option.avatar as AvatarData} size={look === "rows" ? "md" : "sm"} isDecorative />}
+                                                    : <Avatar {...option.avatar as AvatarData} size={look === "rows" || look === "people" ? "md" : "sm"} isDecorative />}
                                         </span>
                                     )}
                                     <FieldLabel>{isDataLoading ? <SkeletonPlaceholder>{label}</SkeletonPlaceholder> : label}</FieldLabel>
                                     {verdict === undefined ? null : <span className="starci-core-choice-verdict" data-grammar-choice-verdict={verdict}>{words[verdict]}</span>}
-                                    {look === "plain" || look === "segments" ? null : <span className="starci-core-choice-check" aria-hidden="true"><HeroCheck /></span>}
+                                    {look === "plain" || look === "segments" || look === "people" ? null : <span className="starci-core-choice-check" aria-hidden="true"><HeroCheck /></span>}
                                 </HeroRadio.Content>
                                 <FieldDescription>{isDataLoading && line != null ? <SkeletonPlaceholder>{line}</SkeletonPlaceholder> : line}</FieldDescription>
                                 {extra == null ? null : <FieldDescription>{isDataLoading ? <SkeletonPlaceholder>{extra}</SkeletonPlaceholder> : extra}</FieldDescription>}
@@ -290,7 +296,9 @@ const RadioGroupControl = ({
 }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
+ * Use when a form keeps one of a few options; not when the answer is graded: `GradedChoice`, or posted at once in a chat: `ChoiceCard`.
+ *
+ * Skeleton parity: `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 export const RadioGroup = withRegionLoading(RadioGroupInner)

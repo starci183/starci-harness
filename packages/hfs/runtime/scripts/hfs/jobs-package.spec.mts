@@ -37,7 +37,7 @@ test('the test world imports the test entry, and the glue and the app code do no
 
 test('the stack and the scaffold pin @starci/jobs, bullmq and ioredis at what the package declares', () => {
   const declared = JSON.parse(text(PACKAGE, 'package.json')); // reason: parsed package.json
-  const stack = parseYaml(text(REPOSITORY, 'contexts', 'package', 'stack', 'pins.yaml')).pins;
+  const stack = parseYaml(text(REPOSITORY, 'cli', 'data', 'pins.yaml')).pins;
   assert.equal(stack['@starci/jobs'].version, declared.version);
   assert.equal(bundledPins()['@starci/jobs']!.version, declared.version);
   for (const client of ['bullmq', 'ioredis']) assert.equal(stack[client].version, declared.dependencies[client], client);

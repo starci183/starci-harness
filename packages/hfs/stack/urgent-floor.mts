@@ -3,7 +3,7 @@
 // Nature: a deploy's safety steps run where the data is, whichever path triggered the deploy. So the floor adds only what an urgent release lacks
 // (its record and a rollback target) and then runs the deploy's own database phases (db-phases.mts), seed step and contract pass, in the same
 // place and with the same guarantees as the automatic path; its one difference is that the backup is never skipped (alwaysBackup):
-//   record     the commit carries a pushed URGENT record (release/urgent.mts)                     STACK_URGENT_NO_RECORD, STACK_URGENT_NOT_PUSHED
+//   record     the commit carries a pushed URGENT record (stack/urgent-release.mts)                     STACK_URGENT_NO_RECORD, STACK_URGENT_NOT_PUSHED
 //   render     the release renders locally (deploy.mts inspectRendered)                           its own STACKS_/STACK_DEPLOY_ refusal
 //   rollback   an accepted previous release exists, so a red deploy has somewhere to go back to    STACK_URGENT_NO_ROLLBACK_TARGET
 //   preview    db migrate preview (inside the database container for database.target: stack)      STACK_DEPLOY_MIGRATE_PREVIEW_RED, STACK_DEPLOY_DB_FOREIGN_CHAIN

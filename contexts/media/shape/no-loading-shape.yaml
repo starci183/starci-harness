@@ -1,7 +1,0 @@
-ask: Is loading or a failed read a shape?
-answer: >-
-  Neither. Loading is a flag that draws a shape as its skeleton (`ui/state/loading-and-failed`), written `loading: true` on the one shape it borrows
-  and never shown on the shelf; a change that touches a skeleton compares it with that
-  shape (same parts). A failed read is a mark the page puts in the slot. An id ending in `loading`, `skeleton`, `error`, `failed`, `offline` or
-  `not-found` is refused.
-held: [HFS_APP_GALLERY_SHAPE_INVALID]

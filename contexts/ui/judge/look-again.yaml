@@ -1,8 +1,0 @@
-ask: When is a screen judged a second time?
-answer: A shape record only when the owner asks; a screen with an audit as `media/screen-record/rounds` says.
-rows:
-  - { when: "it is judged again", then: "take the new pictures as if they were the first, then go through the findings before and what the change touched; nothing else is new, except a fault that was missed and costs the reader the job" }
-  - { when: "a finding was mended", then: "the builder looks at its own mend; that opens no second look" }
-why: A screen that is judged afresh each time never ends.
-held: [review]
-see: [media/shape/review]

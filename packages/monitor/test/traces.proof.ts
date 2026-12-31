@@ -8,7 +8,7 @@ import { docker, network, start, sweep, until } from "./containers.ts"
 import { startShop } from "./shop.ts"
 import type { Shop } from "./shop.ts"
 
-/** The pin of `contexts/package/stack/pins.yaml`. */
+/** The pin of `cli/data/pins.yaml`. */
 const TEMPO = "grafana/tempo:2.9.5@sha256:785fd6c81d7f26ff0973208cd7093ac6030e13946c288612ff32f02416941d3a"
 
 interface Span { readonly name: string; readonly kind: string; readonly traceId: string; readonly spanId: string; readonly parentSpanId?: string }

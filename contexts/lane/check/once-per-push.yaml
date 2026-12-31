@@ -1,8 +1,0 @@
-ask: "What does a push reuse after the gate of the lane?"
-answer: >-
-  Except for the push a standing pass covers, the hook runs the whole check under the active profile. Main and release tags use the main profile.
-  Each gate reuses every result whose inputs still match.
-  A clean Git tree can lose a generated file or gain a new import target. The install, current inputs and any work with incomplete evidence
-  must still be checked, including when the landing commit has the same tree.
-held: ["`cli/src/command/app/check-run.ts`"]
-see: [lane/hotfix/gate, lane/check/levels, lane/cache/what-is-reused]

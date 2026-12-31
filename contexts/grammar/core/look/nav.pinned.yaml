@@ -1,4 +1,0 @@
-ask: What does a `PinnedActionBar` stand on?
-rows:
-  - { when: "it is pinned to the foot of a page", then: "the ground it covers, under its hairline: never a white patch on the grey page" }
-  - { when: "it is the `footer` of a `Pane`", then: "the pane's own ground and inset, with no line: what scrolls under it fades into the pane" }

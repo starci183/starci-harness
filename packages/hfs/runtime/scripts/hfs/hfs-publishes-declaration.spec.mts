@@ -1,4 +1,4 @@
-/** An app declares the workspace packages it publishes to the local registry in hfs.json `publishes` (`starci npm publish-local`; contexts/package/registry/route.yaml). */
+/** An app declares the workspace packages it publishes to the local registry in hfs.json `publishes` (`starci npm publish-local`; contexts/work/package.md). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { declarationShapeProblems } from './declaration-shape.mjs';

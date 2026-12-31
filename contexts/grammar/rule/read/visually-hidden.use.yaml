@@ -1,3 +1,0 @@
-ask: How does an app write words only a screen reader reads?
-answer: With `VisuallyHidden`, never with the Grammar's class.
-held: [ DNA-COMMON-VISUALLY-HIDDEN-CLIP ]

@@ -1,6 +1,6 @@
 // unit-folders.mts - the unit folders present on disk below an app's .starcistacks: `.starcistacks/<env>/<stack>/` with <env> one of dev, staging,
 // prod and <stack> a stack name (scripts/lib/stack-units.mts). Every other top folder (cache, brand, canvas, security, images, seeds, hosts) is
-// no unit and is never listed; the one-level layout is refused by the shape rule and never read here. Imports nothing of the kernel.
+// no unit and is never listed; a path outside the two levels is refused by the shape rule and never read here. Imports nothing of the kernel.
 import fs from 'node:fs';
 import path from 'node:path';
 import { ENVIRONMENT_LEVELS, STACK_NAME } from './stack-units.mjs';

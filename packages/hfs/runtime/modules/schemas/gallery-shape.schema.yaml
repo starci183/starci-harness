@@ -2,7 +2,7 @@ $schema: https://json-schema.org/draft/2020-12/schema
 $id: starci/gallery-shape
 title: Shape record
 description: >-
-  The form of `shape.yaml`, the record beside a component in `fe/` (contexts/media/shape/record.yaml). The place of a record says which kind it is, what
+  The form of `shape.yaml`, the record beside a component in `fe/` (contexts/app/brand.md). The place of a record says which kind it is, what
   draws it and which app it belongs to, so a record writes none of that and no schema line. The gallery check (`app-gallery-invalid`) judges a record by this file; what a
   schema cannot say stands in code: a path, part, shape or shared data that must exist, what a part drawn here must name, the form of a `pick`, a `kept`
   finding with its `why`, an ISO instant, and where a review stands.

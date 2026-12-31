@@ -7,20 +7,19 @@ import { layoutSpine } from "./spine.js"
 import { layoutLayered } from "./layered.js"
 import { foldFlow, type FlowCollapse } from "./collapse.js"
 import type { CanvasLayout } from "./shared/canvas.js"
-import { Badge, IconTile, InlineStatus, Text, type IconSource } from "../../index.js"
+import { Badge, IconTile, Text, type IconSource } from "../../index.js"
 import { HeroClock } from "../../leaf/Icon/heroicons.js"
 import { EdgeSlotContext } from "../../edgeSlotContext.js"
 import { focusStep } from "./shared/status.js"
 import { useLayoutDirection } from "./shared/phone.js"
 import { GraphCanvas, type Placement } from "./shared/canvas.js"
 import { FlowLegend } from "./shared/legend.js"
-import { PORT_COLUMN, PORT_ROW_TB, entrySide, resolveFlow, shapeOf, type FlowLayoutMode, type ResolvedPort } from "./model.js"
-import type { FlowLayout, LinkEnds, SizedNode } from "./layout.js"
-import type { LayoutSettings } from "./layout.js"
-import { STEP_CHIP_RISE } from "./steps/straighten.js"
+import { PORT_COLUMN, PORT_ROW_TB, entrySide, resolveFlow, type FlowLayoutMode, type ResolvedPort } from "./model.js"
 import { StepEdge } from "./shared/StepEdge.js"
 import { StepCard } from "./StepCard.js"
 import { STEP_CARD_GLYPHS } from "./stepCardLook.js"
+import { markedTile, stepPeople, type StepGiven } from "./steps/given.js"
+import { stateChip } from "./steps/state.js"
 import { badgeTone, findConcurrentRunning, markState, nodeClassName, statusTone } from "./shared/status.js"
 import type { FlowChip, FlowKindTones, FlowLegendItem, FlowNode, FlowStatus, FlowStatusLabels, GraphCanvasProps, GraphEdge, GraphLinkComponent } from "./types.js"
 import { FLOW_READABLE_ZOOM } from "./readableZoom.js"
@@ -75,22 +74,29 @@ const hexagon = (width: number, height: number): ReactElement => {
     return h("svg", { className: "starci-graph-shape-outline", viewBox: `0 0 ${String(width)} ${String(height)}`, "aria-hidden": true }, h("polygon", { points }))
 }
 
-const nodeMark = (status: FlowStatus, icon: ReactNode | IconSource): ReactElement => {
+const nodeMark = (status: FlowStatus, icon: ReactNode | IconSource, mark: StepGiven["mark"]): ReactElement => {
     const state = markState(status)
-    // A node with no icon of its own shows the neutral default glyph, never the state's: a running node's one motion is its chip's glyph.
-    if (icon === undefined || icon === null) return h(IconTile, { state, source: STEP_CARD_GLYPHS.action })
-    if (typeof icon === "function") return h(IconTile, { state, source: icon as IconSource })
-    if (isValidElement(icon) && typeof icon.type !== "string") return h(IconTile, { state, source: icon.type as IconSource })
-    return h(IconTile, { state, artwork: icon })
+    return markedTile(mark, (logo) => {
+        if (logo !== undefined) return h(IconTile, { state, source: logo })
+        // A node with no icon of its own shows the neutral default glyph, never the state's: a running node's one motion is its chip's glyph.
+        if (icon === undefined || icon === null) return h(IconTile, { state, source: STEP_CARD_GLYPHS.action })
+        if (typeof icon === "function") return h(IconTile, { state, source: icon as IconSource })
+        if (isValidElement(icon) && typeof icon.type !== "string") return h(IconTile, { state, source: icon.type as IconSource })
+        return h(IconTile, { state, artwork: icon })
+    })
 }
 
-/** The status on the card's top edge: the core's InlineStatus in a caption line (the chip size: a 20px glyph and 12px words, the owner's icon rule), on the surface so the edge never crosses it. */
-const statusChip = (status: FlowStatus, word: string): ReactElement =>
-    h(
-        "span",
-        { className: "starci-graph-status starci-type-caption", "data-slot": "top", "data-status": status },
-        h(EdgeSlotContext.Provider, { value: true }, h(InlineStatus, { state: markState(status), label: word })),
-    )
+/** The people a node is given to: the card's own over the node's. */
+const givenOf = (node: FlowNode): StepGiven => {
+    const mark = node.card?.mark ?? node.mark
+    const people = node.card?.people ?? node.people
+    const peopleLabel = node.card?.peopleLabel ?? node.peopleLabel
+    const morePeopleLabel = node.card?.morePeopleLabel ?? node.morePeopleLabel
+    return { ...(mark === undefined ? {} : { mark }), ...(people === undefined ? {} : { people }), ...(peopleLabel === undefined ? {} : { peopleLabel }), ...(morePeopleLabel === undefined ? {} : { morePeopleLabel }) }
+}
+
+/** The status on the card's top edge: the chip every step of a graph says its state in. */
+const statusChip = (status: FlowStatus, word: string): ReactElement => stateChip({ state: markState(status), label: word })
 
 /**
  * The node's ONE badge slot, centred on its top border (rule 7; a diamond's top vertex): the run status, or, on a node with a `tag` and no
@@ -104,32 +110,6 @@ const topSlot = (data: FlowRfNode["data"]): ReactElement =>
               h(EdgeSlotContext.Provider, { value: true }, h(Badge, { tone: badgeTone(statusTone(data.status)) }, data.node.tag)),
           )
         : statusChip(data.status, data.statusWord)
-
-/** The rise of a node's top chip in graph units: every node but an end draws one (the run status or its tag), 18 tall and centred on its top border. */
-const GRAPH_CHIP_RISE = STEP_CHIP_RISE
-
-/**
- * A layout whose wires into a node's top end on the top of the node's chip (rule 7: the incoming wire always ends at the top of whichever chip is shown),
- * never under it: a route whose last run comes straight down onto a top-level node's top edge is cut short by the chip's rise. A join or a bar end keeps its
- * point, and an end dot (no chip) is entered at its ring.
- */
-const withChipRise =
-    (run: CanvasLayout, chipped: ReadonlySet<string>): CanvasLayout =>
-    async (sizes: readonly SizedNode[], links: readonly LinkEnds[], settings: LayoutSettings): Promise<FlowLayout> => {
-        const laid = await run(sizes, links, settings)
-        const top = new Set(sizes.flatMap((size) => (size.parentId === undefined ? [size.id] : [])))
-        const routes = { ...laid.routes }
-        for (const link of links) {
-            const route = link.id === undefined ? undefined : routes[link.id]
-            const at = laid.positions[link.target]
-            if (link.id === undefined || route === undefined || at === undefined || route.end === "join" || route.end === "bar" || !chipped.has(link.target) || !top.has(link.target)) continue
-            const last = route.points.at(-1)
-            const before = route.points.at(-2)
-            if (last === undefined || before === undefined || Math.abs(last[1] - at.y) > 1 || Math.abs(before[0] - last[0]) > 1 || before[1] >= last[1]) continue
-            routes[link.id] = { ...route, points: [...route.points.slice(0, -1), [last[0], last[1] - GRAPH_CHIP_RISE] as const] }
-        }
-        return { ...laid, routes }
-    }
 
 const chips = (items: readonly FlowChip[] | undefined): ReactElement | null => {
     if (items === undefined || items.length === 0) return null
@@ -195,22 +175,23 @@ const makeNodeTypes = (Link: ElementType | undefined): NodeTypes => {
             "span",
             { className: "starci-graph-node-head" },
             // The core's status mark (B): the node's own icon (or the default glyph) on its state's plate, still; the chip's glyph is what turns.
-            h("span", { className: "starci-graph-node-icon", "data-status": data.status }, nodeMark(data.status, icon)),
+            h("span", { className: "starci-graph-node-icon", "data-status": data.status }, nodeMark(data.status, icon, node.mark)),
             h(
                 "span",
                 { className: "starci-graph-node-text" },
-                h(Text, { role: "label.item", overflow: "truncate" }, node.label),
-                sub === undefined ? null : h(Text, { role: "label.field", tone: "muted", overflow: "truncate" }, sub),
+                h(Text, { role: "label.item", overflow: "clamp-2" }, node.label),
+                sub === undefined ? null : h(Text, { role: "caption", tone: "muted", overflow: "truncate" }, sub),
             ),
             node.count === undefined || node.count === ""
                 ? null
-                : h("span", { className: "starci-graph-node-count" }, badgeCount ? h(Badge, { tone: "neutral" }, String(node.count)) : h(Text, { role: "label.field", tabular: true }, String(node.count))),
+                : h("span", { className: "starci-graph-node-count" }, badgeCount ? h(Badge, { tone: "neutral" }, String(node.count)) : h(Text, { role: "caption", tone: "muted", tabular: true }, String(node.count))),
+            stepPeople(node),
         )
     }
 
     /**
      * An end: a state machine's final state, a filled dark dot inside a ring (`FLOW_END`), entered at the ring, its reason (the node's
-     * label: "Xong", "Bị từ chối") as small words under it top-down or after it across. No chip, no card, no pill: an end does not run.
+     * label: "Done", "Refused") as small words under it top-down or after it across. No chip, no card, no pill: an end does not run.
      */
     const endView = (data: FlowRfNode["data"], sourcePosition: Position | undefined, targetPosition: Position | undefined): ReactElement => {
         const { node } = data
@@ -242,7 +223,9 @@ const makeNodeTypes = (Link: ElementType | undefined): NodeTypes => {
                 ...(cardSub === undefined ? {} : { subtitle: cardSub }),
                 ...(icon === undefined ? {} : { icon }),
                 ...(card.mode === undefined ? {} : { mode: card.mode }),
-                ...(card.kindLabel === undefined ? {} : { kindLabel: card.kindLabel }),
+                ...givenOf(node),
+                ...(card.state === undefined ? {} : { state: card.state }),
+                width: data.width,
                 ...(card.modeLabels === undefined ? {} : { modeLabels: card.modeLabels }),
                 ...(card.triggers === undefined ? {} : { triggers: card.triggers }),
                 ...(card.triggerLabel === undefined ? {} : { triggerLabel: card.triggerLabel }),
@@ -304,22 +287,19 @@ const makeNodeTypes = (Link: ElementType | undefined): NodeTypes => {
     }
 
     /**
-     * A fork or merge bar: a thick neutral line across the gap. A merge bar also draws the one arrow from its middle down into its target's top-mid, so
-     * the edges that drop into it end on it with no mark of their own.
+     * A fork or merge bar: a thick neutral line across the gap. A merge bar also draws the one line from its middle down into its target's top-mid.
      */
     const BarView = ({ data }: NodeProps<BarRfNode>): ReactElement => {
         const stem = data.stem
-        const arrow = 10
         return h(
             "div",
             { className: "starci-graph-bar", "data-look": data.look, "aria-hidden": true, style: { inlineSize: data.width, blockSize: data.thickness } },
-            stem === undefined || stem.length <= arrow
+            stem === undefined || stem.length <= 0
                 ? null
                 : h(
                       "svg",
                       { className: "starci-graph-bar-stem", width: 12, height: stem.length, viewBox: `0 0 12 ${String(stem.length)}`, style: { insetInlineStart: stem.x - 6, insetBlockStart: data.thickness / 2 } },
-                      h("path", { className: "starci-graph-bar-stem-line", d: `M6 0V${String(stem.length - arrow)}` }),
-                      h("path", { className: "starci-graph-edge-arrow", d: `M6 ${String(stem.length)}L1 ${String(stem.length - arrow)}L11 ${String(stem.length - arrow)}Z` }),
+                      h("path", { className: "starci-graph-bar-stem-line", d: `M6 0V${String(stem.length)}` }),
                   ),
         )
     }
@@ -343,6 +323,8 @@ const portOfHandle = (handle: string): string | undefined => (handle.startsWith(
 const isProduction = (): boolean => typeof process !== "undefined" && process.env.NODE_ENV === "production"
 
 /**
+ * Use when a node is a step of a run or workflow, with branches or loops (give the parent a height); not when stages are a straight line with no branch: `Timeline` or `StepSequence`.
+ *
  * The graph of one workflow run: laid out on its spine (`layout`, default `spine`: a straight centred main column, side roads to its right, midpoint
  * ports, the fewest bends, a look per edge kind; or ELK's `layered`), panned and zoomed, fitted on load; read-only unless `editable`. Shapes: cards (kind, tag, chips,
  * agent, ports, count, link), decision diamonds, containers (groups and loops). A decision draws every branch: the taken one solid, the others faded
@@ -353,7 +335,7 @@ const isProduction = (): boolean => typeof process !== "undefined" && process.en
 export const FlowGraph = (props: FlowGraphProps): ReactElement => {
     const { statusLabels, skippedLabel, kindTones, legend, linkComponent, onNodePress, onNodeOpen, collapse } = props
     const layout = props.layout ?? "spine"
-    // On a phone the flow is laid out top-down, so it fits the width (contexts/grammar/rule/ext/graph.phone); the spine always runs top-down.
+    // On a phone the flow is laid out top-down, so it fits the width; the spine always runs top-down.
     const phoneDirection = useLayoutDirection(props.direction ?? "LR", "TB")
     const direction = layout === "spine" ? "TB" : phoneDirection
     // A long flow folds its untaken side roads behind pills; the roads a person opened stay open.
@@ -378,9 +360,6 @@ export const FlowGraph = (props: FlowGraphProps): ReactElement => {
         if (isProduction()) return
         for (const [from, to] of findConcurrentRunning(nodes, edges)) globalThis.console.warn(`@starci/grammar/core/ext/graph: "${from}" and "${to}" are both running on one path; a path has one active node, so check the states the app passes.`)
     }, [nodes, edges])
-    // Every node but an end draws its top chip, so a wire into it ends on the chip's top.
-    const chipped = useMemo(() => new Set(nodes.filter((node) => shapeOf(node, layout) !== "end").map((node) => node.id)), [nodes, layout])
-    const layouts = useMemo(() => ({ spine: withChipRise(SPINE_LAYOUT, chipped), steps: withChipRise(STEPS_LAYOUT, chipped), layered: withChipRise(LAYERED_LAYOUT, chipped) }), [chipped])
     const footer = legend === undefined || legend.length === 0 ? undefined : h(FlowLegend, { items: legend, ...(kindTones === undefined ? {} : { kindTones }) })
     const press = (id: string): void => {
         // A fold pill is no step: pressing it unfolds its road.
@@ -402,7 +381,7 @@ export const FlowGraph = (props: FlowGraphProps): ReactElement => {
         nodeTypes,
         edgeTypes: EDGE_TYPES,
         onNodePress: press,
-        ...(layout === "spine" ? { runLayout: layouts.spine, routed: true, leastZoom: FLOW_READABLE_ZOOM, fitWidth: true } : { runLayout: nodes.length > 0 && nodes.every((node) => node.card !== undefined) ? layouts.steps : layouts.layered, routed: true, portOf: portOfHandle }),
+        ...(layout === "spine" ? { runLayout: SPINE_LAYOUT, routed: true, leastZoom: FLOW_READABLE_ZOOM, fitWidth: true } : { runLayout: nodes.length > 0 && nodes.every((node) => node.card !== undefined) ? STEPS_LAYOUT : LAYERED_LAYOUT, routed: true, portOf: portOfHandle }),
         ...(footer === undefined ? {} : { footer }),
     })
 }

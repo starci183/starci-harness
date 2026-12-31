@@ -4,7 +4,7 @@
  *   node --test src/data/loading.spec.ts
  *
  * The case that decides whether these rules are liveable is the `null` arm. A control that has
- * nowhere to go YET is drawn as nothing on purpose - contexts/ui/state/absent.yaml - and a rule that read that as a
+ * nowhere to go YET is drawn as nothing on purpose - contexts/ui/screen.md - and a rule that read that as a
  * second tree would fire on the correct shape, which is how a rule earns a blanket disable.
  */
 import assert from "node:assert/strict"
@@ -24,7 +24,7 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("contexts/ui/state/loading.choose.shape.yaml: no component exists to mirror another one's shape", () => {
+test("contexts/ui/screen.md: no component exists to mirror another one's shape", () => {
   assert.doesNotThrow(() => {
   tester.run("no-resting-twin-component", noRestingTwinComponent, {
     valid: [
@@ -46,7 +46,7 @@ test("contexts/ui/state/loading.choose.shape.yaml: no component exists to mirror
   })
 })
 
-test("contexts/ui/state/loading.choose.shape.yaml: a ready-made resting shape is not handed", () => {
+test("contexts/ui/screen.md: a ready-made resting shape is not handed", () => {
   assert.doesNotThrow(() => {
   tester.run("no-placeholder-prop", noPlaceholderProp, {
     valid: [
@@ -73,7 +73,7 @@ test("contexts/ui/state/loading.choose.shape.yaml: a ready-made resting shape is
   })
 })
 
-test("contexts/ui/state/loading.choose.shape.yaml: a waiting flag never picks between two different components", () => {
+test("contexts/ui/screen.md: a waiting flag never picks between two different components", () => {
   assert.doesNotThrow(() => {
   tester.run("no-resting-branch-at-call-site", noRestingBranchAtCallSite, {
     valid: [
@@ -81,7 +81,7 @@ test("contexts/ui/state/loading.choose.shape.yaml: a waiting flag never picks be
       { filename: BLOCK, code: "const E = () => <Avatar props={{ name }} isLoading={isLoading} />" },
       // the same component on both sides is the honest form
       { filename: BLOCK, code: "const E = () => isLoading ? <Row props={a} /> : <Row props={b} />" },
-      // contexts/ui/state/absent.yaml: a control with nowhere to go yet is drawn as nothing, on purpose
+      // contexts/ui/screen.md: a control with nowhere to go yet is drawn as nothing, on purpose
       { filename: BLOCK, code: "const E = () => isLoading ? null : <SeeMoreLink props={p} />" },
       // a flag that is not about waiting is not this rule's business
       { filename: BLOCK, code: "const E = () => isOwnRow ? <Mine /> : <Theirs />" },

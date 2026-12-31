@@ -1,5 +1,0 @@
-ask: "Which tests does a lane write and run?"
-rows:
-  - { when: a unit spec, then: "the one a changed file owes (`code/be/test/unit-owed`), no other; the existing ones stay green" }
-  - { when: "integration, e2e and contract suites", then: "run on request (`e2e-in-automatic-gate`). Map changes to cases and fill the missing proofs as in `code/be/test/scenarios`" }
-see: [code/be/test/run, code/be/test/unit-owed, lane/check/while-you-edit, lane/lint/lint-or-test]

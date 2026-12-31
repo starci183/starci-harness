@@ -4,14 +4,13 @@ import { ScrollShadow } from "@heroui/react"
 /**
  * Which overflow answer this region gives for its one axis.
  *
- * `always` is the region standing on its own: the block axis scrolls, full stop (contexts/ui/structure/width/overflow.yaml).
- * `needed` is that same one axis scrolling only where the content actually overflows (contexts/ui/structure/width/overflow.yaml).
+ * `always` is the region standing on its own: the block axis scrolls, full stop.
+ * `needed` is that same one axis scrolling only where the content actually overflows.
  */
 export type VerticalScrollRegionOverflow = "always" | "needed"
 
 /**
- * @deprecated Since 0.64.18 (full white) the region never paints a tone: it shows the one white ground it stands on, and `background` is
- * accepted and draws exactly like `surface`. Drop the prop.
+ * @deprecated The region paints no ground in either value: it shows what it stands on. Drop the prop.
  */
 export type VerticalScrollRegionTone = "surface" | "background"
 
@@ -42,7 +41,7 @@ export type VerticalScrollRegionProps = AriaAttributes & {
     readonly hideScrollBar?: boolean
     /** The region's own overflow answer; the stamp and the render both follow it. */
     readonly overflow?: VerticalScrollRegionOverflow
-    /** @deprecated Since 0.64.18 it paints nothing in either value (full white); kept so no app breaks. */
+    /** @deprecated It paints nothing in either value; kept so no app breaks. */
     readonly tone?: VerticalScrollRegionTone
 }
 
@@ -81,7 +80,11 @@ export const VerticalScrollRegionPart = (props: VerticalScrollRegionPartProps) =
         : createElement(Element, { ...regionProps, "data-component": component, "data-tier": tier }, children)
 }
 
-/** Use HeroUI's Vertical ScrollShadow without making consumers own its DOM contract. */
+/**
+ * Use when a region of the app's own scrolls; not inside a `Drawer`, `Dialog` or `PaneSection scroll`, which scroll by themselves.
+ *
+ * Use HeroUI's Vertical ScrollShadow without making consumers own its DOM contract.
+ */
 export const VerticalScrollRegion = (props: VerticalScrollRegionProps) => (
     <VerticalScrollRegionPart {...props} data-component="VerticalScrollRegion" data-tier="frame" />
 )

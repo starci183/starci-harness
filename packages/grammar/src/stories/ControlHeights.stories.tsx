@@ -18,7 +18,7 @@ const planOptions = [
     { id: "team", label: "Team" },
 ]
 
-/** One row, every standalone control at its default: all of them draw the one control height (contexts/grammar/token/size.yaml). */
+/** One row, every standalone control at its default: all of them draw the one control height. */
 const ControlRow = () => {
     const [tab, setTab] = useState("all")
     return (
@@ -54,7 +54,7 @@ export const OneRowAtOneHeight: Story = {
     ),
 }
 
-/** No smaller step (0.64.49, contexts/grammar/token/size.yaml): a control nested in an item is as tall as any other; `lg` (48px) is only the landing hero call to action. */
+/** No smaller step (0.64.49): a control nested in an item is as tall as any other; `lg` (48px) is only the landing hero call to action. */
 export const NestedAndHeroSteps: Story = {
     render: () => (
         <Matrix>

@@ -27,6 +27,14 @@ const workspaceGlobs = (manifest: Manifest): string[] => {
     return Array.isArray(list) ? list.filter((each): each is string => typeof each === "string") : []
 }
 
+/** The test for a folder (a path below the manifest's own) being a workspace of `manifest`: a glob matches it and no `!` glob does. */
+export const workspaceTest = (manifest: Manifest): ((folder: string) => boolean) => {
+    const globs = workspaceGlobs(manifest)
+    const included = globs.filter((glob) => !glob.startsWith("!")).map(globExpression)
+    const excluded = globs.filter((glob) => glob.startsWith("!")).map((glob) => globExpression(glob.slice(1)))
+    return (folder) => included.some((glob) => glob.test(folder)) && !excluded.some((glob) => glob.test(folder))
+}
+
 /**
  * The workspace members of the repository as committed at `revision`: the folders the root package.json `workspaces` globs match
  * (a `!` glob excludes) that hold a manifest with a name and version. Names are read from the manifests, never guessed.
@@ -34,13 +42,11 @@ const workspaceGlobs = (manifest: Manifest): string[] => {
 export const committedWorkspaceMembers = async (root: string, revision: string): Promise<WorkspaceMember[]> => {
     const files = nulPaths(await git(root, ["ls-tree", "-r", "-z", "--name-only", revision])).filter(isManifest)
     if (!files.includes("package.json")) return []
-    const globs = workspaceGlobs(parseManifest(await git(root, ["show", `${revision}:package.json`]), `${revision}:package.json`))
-    const included = globs.filter((glob) => !glob.startsWith("!")).map(globExpression)
-    const excluded = globs.filter((glob) => glob.startsWith("!")).map((glob) => globExpression(glob.slice(1)))
+    const isMember = workspaceTest(parseManifest(await git(root, ["show", `${revision}:package.json`]), `${revision}:package.json`))
     const members: WorkspaceMember[] = []
     for (const file of files) {
         const folder = posix.dirname(file)
-        if (folder === "." || !included.some((glob) => glob.test(folder)) || excluded.some((glob) => glob.test(folder))) continue
+        if (folder === "." || !isMember(folder)) continue
         const manifest = parseManifest(await git(root, ["show", `${revision}:${file}`]), `${revision}:${file}`)
         if (typeof manifest.name === "string" && typeof manifest.version === "string") members.push({ name: manifest.name, version: manifest.version, folder })
     }

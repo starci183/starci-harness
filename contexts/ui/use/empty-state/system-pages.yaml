@@ -1,7 +1,0 @@
-ask: How are the 404, the 500 and the last failure of an app drawn?
-answer: The template ships all three; an app edits their words and art and never drops one. Each has a title, a description and the way home.
-rows:
-  - { when: "the 404, and the last failure, where the whole app is gone with its frame (`global-error`)", then: "`EmptyNotice scope=\"page\"` with an `illustration` and its `systemPage`; \"Try again\" (the boundary's reset) is the `secondary` of the last failure" }
-  - { when: "one page failed and the frame round it stands (a route's `error.tsx`)", then: "`EmptyNotice scope=\"page\" isError reason=\"failed\"`: an icon and no picture, \"Try again\" first and the way home as the `secondary`" }
-held: [hfs/rule/fe/fe-error-boundary-missing FE_ERROR_BOUNDARY_MISSING, hfs/rule/fe-ui/fe-state-page-not-shared]
-see: [code/fe/ui/state-pages]

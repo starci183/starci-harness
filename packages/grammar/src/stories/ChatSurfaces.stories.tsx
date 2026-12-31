@@ -4,10 +4,9 @@ import * as G from '../common/index.js';
 import { noop } from './fixtures.js';
 
 /**
- * THE CHAT SURFACES (contexts/grammar/rule/talk/message.faces.yaml). Every chat (team chat, an agent's chat, an inbox thread, the assistant) draws the same three faces: the
- * thread on the one white ground (`--background`, which is `--surface` since 0.64.18, the `ChatFrame` thread), a message of someone else (MessageBubble incoming or content="card") one flat look (`--surface`, no
- * border, no shadow), and the reader's own message `--accent` with `--accent-foreground`. The replies a card offers are one flat list, a pressable plain-text row
- * per reply with a chevron (`Section kind="list" layout="suggestions"`, contexts/ui/use/message-bubble/replies.yaml); the pills by the composer stay `Button size="sm"`.
+ * THE CHAT SURFACES. Every chat (team chat, an agent's chat, an inbox thread, the assistant) draws the same faces on its host's ground: in Core a
+ * message of someone else is plain words, the reader's own a neutral fill, a card message a white sheet. The replies a card offers are one flat
+ * list (`Section kind="list" layout="suggestions"`).
  */
 const meta: Meta = { title: 'Navigation & Data/Chat surfaces', parameters: { layout: 'fullscreen' } };
 export default meta;
@@ -89,7 +88,7 @@ const ChatPage = () => (
   </div>
 );
 
-/** The thread on the white ground, flat incoming messages and card, the accent own message, the card's replies as a flat list. */
+/** The thread in a pane, with the card's replies as a flat list. */
 export const ChatPane: Story = {
   render: () => <ChatPage />,
 };

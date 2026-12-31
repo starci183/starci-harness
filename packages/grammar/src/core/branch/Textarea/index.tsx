@@ -3,8 +3,8 @@
 import { withRegionLoading } from "../../regionScope.js"
 import { useInComposer } from "../../composerContext.js"
 import { TextArea as HeroTextArea, TextField as HeroTextField } from "@heroui/react"
-import { useEffect, useId, useMemo, useState, type ClipboardEvent, type CSSProperties, type KeyboardEvent } from "react"
-import { Button } from "../../leaf/Button/index.js"
+import { useEffect, useId, useMemo, useState, type ClipboardEvent, type CSSProperties, type KeyboardEvent, type ReactNode } from "react"
+import { GroundScope } from "../../groundContext.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import type { GlyphName } from "../../leaf/Icon/glyphs.js"
 import type { IconSource } from "../../leaf/Icon/index.js"
@@ -44,12 +44,11 @@ export type TextareaMentions = {
 }
 
 /**
- * The send action of a chat composer: its own control-height commit Button beside the box, 12px (the item gap) after it,
- * bottom-aligned so it stays level with the last line as the box grows. From a wide viewport it shows the send glyph and `label`;
- * on a compact viewport (below 48rem) it is the round icon button with `label` as its accessible name.
+ * The send action of a chat composer: a round accent icon button at the end of the box, after `endActions`, level with the last line as the box grows. The glyph is
+ * the look at every width; `label` is its name.
  */
 export type TextareaSend = {
-    /** The words of the button and its accessible name, e.g. "Send". */
+    /** The accessible name, e.g. "Send". */
     readonly label: string
     readonly onPress: () => void
     readonly isDisabled?: boolean
@@ -57,15 +56,15 @@ export type TextareaSend = {
     /** The page has its own main act beside the talk, so sending is not it: the button stays a quiet one in every state. */
     readonly isSecondary?: boolean
     /**
-     * The glyph of the action: `send` (default), or `stop` while an answer the reader asked for is still streaming, so the same button stops it
+     * The glyph of the action: `send` (default, an arrow up), or `stop` while an answer the reader asked for is still streaming, so the same button stops it
      * (`label` then names the stop, e.g. "Stop"). The button keeps its place, size and look.
      */
     readonly glyph?: "send" | "stop"
 }
 
 /**
- * One action inside the box at its start, before the text: an attach, an emoji picker. A real button (an `sm` ghost IconButton
- * nested in the field) with its own accessible name; it stays at the bottom start as the box grows. The glyph is one of Grammar's
+ * One action inside the box at its start, before the text: an attach, an emoji picker. A bare icon button with its own accessible name;
+ * it stays at the bottom start as the box grows. The glyph is one of Grammar's
  * (`glyph`, e.g. `attach`) or the app's own icon (`source`).
  */
 export type TextareaStartAction = {
@@ -97,7 +96,7 @@ type TextareaBaseProps = NoChildren & {
      */
     readonly rows?: number
     /**
-     * Initial unresolved content (contexts/ui/state/loading-and-failed.yaml), with skeleton parity: the ready anatomy at the same props (label,
+     * Initial unresolved content, with skeleton parity: the ready anatomy at the same props (label,
      * description, control box, options) inside an inert, `aria-busy` scope, its control box painted as a Skeleton and its
      * value or mark not drawn, so the loading field keeps the ready box. Nothing is invalid or pending while it loads.
      */
@@ -136,12 +135,14 @@ type TextTextareaProps = TextareaBaseProps & FieldControlProps & {
      */
     readonly onSubmitShortcut?: () => void
     /**
-     * Chat composer send action: its own commit Button 12px after the box (the item gap), level with the box's bottom
-     * (icon only on a compact viewport). Use it with `onSubmitShortcut`; the same `onPress` should run for both.
+     * Chat composer send action, inside the box at its end. Use it with `onSubmitShortcut`; the same `onPress` should run for both. The app keeps the draft; a press
+     * never empties it unsent.
      */
     readonly send?: TextareaSend
     /** One action inside the box at its start (attach, emoji). The text starts after it; the mention list is unaffected. */
     readonly startAction?: TextareaStartAction
+    /** The composer's other commands, inside the box before its send: `IconButton`s (attach, voice, a "more" menu's trigger). They stand bare, 4 apart, level with the last line. */
+    readonly endActions?: ReactNode
     readonly mentions?: TextareaMentions
 }
 
@@ -167,6 +168,7 @@ export type SecretTextareaProps = TextareaBaseProps & Omit<FieldControlProps, "n
     readonly onSubmitShortcut?: never
     readonly send?: never
     readonly startAction?: never
+    readonly endActions?: never
     readonly mentions?: never
 }
 
@@ -201,13 +203,17 @@ export const filterMentionOptions = (options: ReadonlyArray<TextareaMentionOptio
 
 const rowsOf = ({ rows, isCode, kind }: { readonly [K in "rows" | "isCode" | "kind"]?: TextareaProps[K] | undefined }): number => rows ?? (isCode === true || kind === "secret" ? DEFAULT_BLOCK_ROWS : DEFAULT_ROWS)
 
-/** The box a loading text area holds: its own lines, or the one line of a composer, which is higher where it holds a start action or its send. */
-const loadingBoxOf = (props: TextareaProps): FieldSkeletonControl => props.onSubmitShortcut === undefined
-    ? rowsOf(props) === 1 ? { kind: "field" } : { kind: "field", rows: rowsOf(props) }
-    : { kind: "field", composer: props.startAction !== undefined ? "start" : props.send !== undefined ? "send" : "line" }
+/** A chat composer: what is written is sent, or the box holds commands of its own. */
+const isComposerOf = (props: Pick<TextareaProps, "onSubmitShortcut" | "send" | "startAction" | "endActions">): boolean =>
+    props.onSubmitShortcut !== undefined || props.send !== undefined || props.startAction !== undefined || props.endActions !== undefined
+
+/** The box a loading text area holds: its own lines, or the one line of a composer with its commands. */
+const loadingBoxOf = (props: TextareaProps): FieldSkeletonControl => isComposerOf(props)
+    ? { kind: "field", isComposer: true }
+    : rowsOf(props) === 1 ? { kind: "field" } : { kind: "field", rows: rowsOf(props) }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity: `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const TextareaInner = ({ isLoading = false, ...props }: TextareaProps) => isLoading
@@ -227,6 +233,7 @@ const TextareaControl = ({
     rows: givenRows,
     send,
     startAction,
+    endActions,
     maxLength,
     isCountShown = false,
     minLength,
@@ -303,7 +310,7 @@ const TextareaControl = ({
         }
     }
 
-    const isComposer = onSubmitShortcut !== undefined
+    const isComposer = isComposerOf({ onSubmitShortcut, send, startAction, endActions } as Pick<TextareaProps, "onSubmitShortcut" | "send" | "startAction" | "endActions">)
     const rows = rowsOf({ rows: givenRows, isCode })
     // A text area is as tall as its words by the sheet (`field-sizing`); a browser that lacks it gets the height here.
     useEffect(() => {
@@ -329,12 +336,11 @@ const TextareaControl = ({
     const activeId = isOpen ? `${listId}-${suggestions[active]?.id ?? ""}` : undefined
     const inComposer = useInComposer()
 
-
     return (
         <HeroTextField
             data-tier="branch"
             data-component="Textarea"
-            {...(inComposer ? { "data-grammar-in-composer": "" } : {})}
+            {...(inComposer || isComposer ? { "data-grammar-in-composer": "" } : {})}
             className="starci-core-field starci-core-textarea"
             fullWidth
             {...vendorFieldProps(field)}
@@ -355,20 +361,17 @@ const TextareaControl = ({
             }}
         >
             <FieldLabel isHidden={field.isLabelHidden} isRequired={field.isRequired}>{field.label}</FieldLabel>
-            <div className="starci-core-textarea-anchor" {...(send === undefined ? {} : { "data-grammar-composer-row": "true" })}>
-                <div className="starci-core-textarea-box" {...(startAction === undefined ? {} : { "data-grammar-textarea-start": "true" })}>
+            <div className="starci-core-textarea-anchor">
+                <div className="starci-core-textarea-box" {...(isComposer ? { "data-grammar-composer-box": inComposer ? "hosted" : "own" } : {})}>
                     {startAction === undefined ? null : (
-                        <span className="starci-core-textarea-start" data-grammar-textarea-start-action="true">
-                            <>
-                                <IconButton
-                                    {...(startAction.glyph === undefined ? { source: startAction.source } : { glyph: startAction.glyph })}
-                                    variant="link"
-                                    label={startAction.label}
-                                    onPress={startAction.onPress}
-                                    {...(startAction.isDisabled === undefined ? {} : { isDisabled: startAction.isDisabled })}
-                                />
-                            </>
-                        </span>
+                        <GroundScope value={{ kind: "band" }}>
+                            <IconButton
+                                {...(startAction.glyph === undefined ? { source: startAction.source } : { glyph: startAction.glyph })}
+                                label={startAction.label}
+                                onPress={startAction.onPress}
+                                {...(startAction.isDisabled === undefined ? {} : { isDisabled: startAction.isDisabled })}
+                            />
+                        </GroundScope>
                     )}
                     <HeroTextArea
                         id={controlId}
@@ -421,29 +424,18 @@ const TextareaControl = ({
                             ))}
                         </ul>
                     )}
+                    {endActions === undefined ? null : <GroundScope value={{ kind: "band" }}><span className="starci-core-textarea-end">{endActions}</span></GroundScope>}
+                    {send === undefined ? null : (
+                        <IconButton
+                            glyph={send.glyph === "stop" ? "stop" : "arrow-up"}
+                            variant={send.isSecondary === true ? "border" : "primary"}
+                            label={send.label}
+                            onPress={send.onPress}
+                            {...(send.isDisabled === undefined ? {} : { isDisabled: send.isDisabled })}
+                            {...(send.isPending === undefined ? {} : { isPending: send.isPending })}
+                        />
+                    )}
                 </div>
-                {send === undefined ? null : (
-                    <span className="starci-core-textarea-send" data-grammar-composer-send="true">
-                        <span className="starci-core-textarea-send-wide">
-                            <Button
-                                {...(send.isSecondary === true ? { variant: "border" as const } : { variant: "primary" as const, startGlyph: send.glyph ?? "send" })}
-                                onPress={send.onPress}
-                                {...(send.isDisabled === undefined ? {} : { isDisabled: send.isDisabled })}
-                                {...(send.isPending === undefined ? {} : { isPending: send.isPending })}
-                            >{send.label}</Button>
-                        </span>
-                        <span className="starci-core-textarea-send-compact">
-                            <IconButton
-                                glyph={send.glyph ?? "send"}
-                                variant={send.isSecondary === true ? "border" : "primary"}
-                                label={send.label}
-                                onPress={send.onPress}
-                                {...(send.isDisabled === undefined ? {} : { isDisabled: send.isDisabled })}
-                                {...(send.isPending === undefined ? {} : { isPending: send.isPending })}
-                            />
-                        </span>
-                    </span>
-                )}
             </div>
             {field.description == null && !showsCount ? null : (
                 <div className="starci-core-field-meta">
@@ -465,7 +457,8 @@ const TextareaControl = ({
 }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity: `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
+ * Use for a value that may run over lines, or a secret of several lines; not for one line: `Input`.
  */
 export const Textarea = withRegionLoading(TextareaInner)

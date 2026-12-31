@@ -99,12 +99,19 @@ test(`HFS_DOC_PATH_MISSING@current paths, relative links, directories, URLs and 
 });
 
 test(`HFS_DOC_PATH_MISSING@a harness truth is no path of an app; a link to one, and a repository with contexts/ of its own, are still judged`, (t) => {
-  const text = 'The verbs (`contexts/project/dev-stack/dev-verbs.yaml`, contexts/media/gallery/app.yaml), a truth in contexts/ (or in contexts/media/).';
+  const text = 'The verbs (`contexts/app/stack.md`, contexts/app/brand.md), a truth in contexts/ (or in contexts/app/brand.md).';
   assert.deepEqual(docFreshFindings(fixture(t, { ...manifests, 'README.md': text })), []);
-  const linked = docFreshFindings(fixture(t, { ...manifests, 'README.md': '[verbs](contexts/project/dev-stack/dev-verbs.yaml)' }));
+  const linked = docFreshFindings(fixture(t, { ...manifests, 'README.md': '[verbs](contexts/app/stack.md)' }));
   assert.deepEqual(linked.map((finding) => finding.code), ['HFS_DOC_PATH_MISSING']);
-  const own = docFreshFindings(fixture(t, { ...manifests, 'contexts/media/gallery/app.yaml': 'ask: x', 'README.md': text }));
-  assert.deepEqual(own.map((finding) => finding.reference), ['contexts/project/dev-stack/dev-verbs.yaml']);
+  const own = docFreshFindings(fixture(t, { ...manifests, 'contexts/app/brand.md': 'ask: x', 'README.md': text }));
+  assert.deepEqual(own.map((finding) => finding.reference), ['contexts/app/stack.md']);
+});
+
+test(`HFS_DOC_PATH_MISSING@a path the text gives to the harness is no path of an app; the same path given to nobody, or linked, is`, (t) => {
+  const missing = (text: string) => docFreshFindings(fixture(t, { ...manifests, 'charts/shop/README.md': text })).map((finding) => finding.reference);
+  assert.deepEqual(missing('It pushes under the ingest contract (harness `charts/probe/README.md`), see the harness\'s `charts/probe/values.yaml`.'), []);
+  assert.deepEqual(missing('It pushes under the ingest contract (`charts/probe/README.md`). The harness reads `charts/gone/README.md`.'), ['charts/probe/README.md', 'charts/gone/README.md']);
+  assert.deepEqual(missing('The harness [contract](charts/probe/README.md).'), ['charts/probe/README.md']);
 });
 
 test(`HFS_DOC_PATH_MISSING@a path in running text ends before its bracket, quote, comma or full stop; brackets of its own stay`, (t) => {
@@ -114,6 +121,38 @@ test(`HFS_DOC_PATH_MISSING@a path in running text ends before its bracket, quote
   for (const text of ['(docs/gone.md)', '[docs/gone.md].', '"docs/gone.md"', 'docs/gone.md,', 'docs/gone.md.']) {
     assert.deepEqual(docFreshFindings(fixture(t, { ...kept, 'README.md': text })).map((finding) => finding.reference), ['docs/gone.md'], text);
   }
+});
+
+const missingPaths = (context: DocContext) => docFreshFindings(context).filter((finding) => finding.code === 'HFS_DOC_PATH_MISSING').map((finding) => finding.reference);
+
+test(`HFS_DOC_PATH_MISSING@a source sample, the tail of an address, a kind of file and a build folder cite no path; a dead path beside them does`, (t) => {
+  const context = fixture(t, { ...manifests,
+    'be/apps/api/src/orders/shape.yaml': 'parts: []',
+    'README.md': [
+      'Every part has a `shape.yaml` beside it, `ghost.yaml` has none. The build writes `be/dist` and be/apps/api/dist/, never `be/gone/dist`.',
+      'The fields: https://vendor.example/reference/orders, .../refunds and `.../reference/rooms/`.',
+      '```ts',
+      'import { Order } from "../order.ts"',
+      '```',
+      '```sh',
+      'cat be/src/retired.sh',
+      '```',
+      'Then `be/src/after.ts`.',
+    ].join('\n'),
+  });
+  assert.deepEqual(missingPaths(context), ['ghost.yaml', 'be/gone/dist', 'be/src/retired.sh', 'be/src/after.ts']);
+});
+
+test(`HFS_DOC_PATH_MISSING@the README of a package npm serves shows its reader's project; a link and a path from the repository root are judged`, (t) => {
+  const readme = [
+    'The keys stand in `src/keys.ts`, the first flow under `src/flows/daily/`. The vendor says so under `guide/orders/`.',
+    'It is tried by `be/src/retired.spec.ts` and `packages/kit/src/gone.ts`. [Guide](./guide.md), [Index](./src/index.ts).',
+  ].join('\n');
+  const tree = (manifest: object) => fixture(t, { ...manifests, 'packages/kit/package.json': manifest, 'packages/kit/src/index.ts': 'export {}', 'packages/kit/README.md': readme });
+  const dead = ['./guide.md', 'be/src/retired.spec.ts', 'packages/kit/src/gone.ts'];
+  assert.deepEqual(missingPaths(tree({ name: '@demo/kit', version: '1.0.0' })), dead);
+  // a package of the app alone has no other reader: its paths are this repository's
+  assert.deepEqual(missingPaths(tree({ name: '@demo/kit', version: '1.0.0', private: true })), ['src/keys.ts', 'src/flows/daily/', 'guide/orders/', ...dead]);
 });
 
 test(`HFS_DOC_PATH_MISSING@environment API expressions pass while file citations remain checked`, (t) => {
@@ -195,13 +234,13 @@ test(`HFS_DOC_RULE_UNKNOWN@nonexistent rule references fail`, (t) => {
 });
 
 test('HFS_DOC_RULE_UNKNOWN checks the topic and name only in rule paths', (t) => {
-  const context = fixture(t, { ...manifests, 'README.md': 'absent-rule, hfs/rule/repo/absent-rule and contexts/hfs/rule/fe/plaintext-secret.yaml.' });
+  const context = fixture(t, { ...manifests, 'README.md': 'absent-rule, hfs/rule/repo/absent-rule and hfs/rule/fe/plaintext-secret.yaml.' });
   const hits = docFreshFindings(context).filter((finding) => finding.code === 'HFS_DOC_RULE_UNKNOWN');
-  assert.deepEqual(hits.map((hit) => hit.reference), ['hfs/rule/repo/absent-rule', 'contexts/hfs/rule/fe/plaintext-secret.yaml']);
+  assert.deepEqual(hits.map((hit) => hit.reference), ['hfs/rule/repo/absent-rule', 'hfs/rule/fe/plaintext-secret.yaml']);
 });
 
 test(`HFS_DOC_RULE_UNKNOWN@current catalog rule ids resolve`, (t) => {
-  const context = fixture(t, { ...manifests, 'README.md': 'Follow `hfs/rule/repo/plaintext-secret` and `contexts/hfs/rule/fe/fe-server-action-forbidden.yaml`.' });
+  const context = fixture(t, { ...manifests, 'README.md': 'Follow `hfs/rule/repo/plaintext-secret` and `hfs/rule/fe/fe-server-action-forbidden.yaml`.' });
   assert.deepEqual(docFreshFindings(context).filter((finding) => finding.code === 'HFS_DOC_RULE_UNKNOWN'), []);
 });
 

@@ -5,7 +5,7 @@ import { captureGit, nulPaths } from "../git.js"
 import { buildCachePath } from "../state/ledger.js"
 
 /**
- * The built files of the harness's own packages, kept on this machine (contexts/lane/cache/harness.yaml), so an equal build of any checkout takes them instead of running.
+ * The built files of the harness's own packages, kept on this machine (contexts/work/lane.md), so an equal build of any checkout takes them instead of running.
  * The key names the build by what it read (the judge's id of its standing record), since two builds that read the same wrote the same. An entry is a folder
  * `<node slug>.<sha256>` under the store holding `manifest.json` (every output by repository path, with its digest) and the outputs under `files/`.
  */

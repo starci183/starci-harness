@@ -9,7 +9,7 @@ import { leavesFragments } from "../lib/leaves-fragments.ts"
  * ONE CONTROL SIZE (ONE-CONTROL-SIZE). Every Grammar control has ONE height, the field height (`--starci-core-field-min-height`: 40 on a desk, 44
  * on a phone), wherever it stands: a page head, a toolbar, a form, a card, a drawer, a pane head. There is no smaller Button, IconButton or field. Since
  * @starci/grammar 0.64.49 the deprecated `size="sm"` renders exactly as the default; this rule asks the call site to drop it, so no new small
- * control is written. The truth is contexts/grammar/token/size.yaml.
+ * control is written. The truth is packages/grammar/contract/token/size.yaml.
  *
  * WHAT IT READS. A Grammar `Button`, `IconButton`, `Input`, `Select`, `ComboBox`, `SearchField` or `NumberField` in product source with a literal
  * `size` of `sm` or `xs` (message `small`). The fix removes the attribute (the default is the one size).
@@ -62,7 +62,7 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "one-control-size": oneControlSize,
 })
 
-defineFamilyRules(rules, "contexts/grammar/token/size.yaml")
+defineFamilyRules(rules, "packages/grammar/contract/token/size.yaml")
 
 /** Controls below the one control size are an error. */
 export const recommended: Record<string, "error"> = { "starci-grammar/one-control-size": "error" }

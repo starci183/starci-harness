@@ -4,9 +4,22 @@ Law module: `boundary/fragment.ts` (the three rules), `lib/fragment-inventory.ts
 
 Fragment is Common's: the law holds in every grammar, so all of it is in this package. The stylesheet half of the law, stylelint `starci/fragment-scope` (what a `*.fragment.css` file may hold), runs in `@starci/stylelint-canon`, the one stylelint package.
 
-`<Fragment reason="...">` from `@starci/grammar` is the escape hatch: a region where any markup, any class name and any library may be used because no Grammar component fits. See `contexts/ui/use/fragment/write.yaml`.
+`<Fragment reason="...">` from `@starci/grammar` is the escape hatch: a region where any markup, any class name and any library may be used because no Grammar component fits.
 
 Every rule below is an error in `grammarConfig`; none can be switched off or suppressed inline.
+
+## `starci-grammar/fragment-reason-form`
+
+Law module: `boundary/fragment-reason-form.ts`. The `reason` of a Grammar `<Fragment>` is a static string literal of one of two forms:
+
+- `external: <product>`: another company's product is depicted (`external: Zalo`), or a third-party editor is embedded (`external: Monaco`);
+- `own: <the thing only this page has>`: the one drawing no other page has. `own:` once a page; a second page that needs it asks the Grammar for a component.
+
+`"needs Grammar"`, a description of another shape, a blank, a computed or a spread reason is a finding. The rule reads one file: that `own:` stands once a page is read in review.
+
+```tsx
+<Fragment reason="own: seat map of the hall"><SeatMap /></Fragment>
+```
 
 ## `starci-grammar/fragment-has-reason`
 
@@ -26,7 +39,7 @@ export const A = () => <Fragment reason="workflow graph editor"><Canvas /></Frag
 
 ## `starci-grammar/fragment-css-import`
 
-A Fragment stylesheet, `<kebab-name>.fragment.css`, holds the app's own CSS of a Grammar `<Fragment reason>` region (`contexts/grammar/rule` "Fragment"). It is imported (static
+A Fragment stylesheet, `<kebab-name>.fragment.css`, holds the app's own CSS of a Grammar `<Fragment reason>` region. It is imported (static
 import, side-effect import, re-export, `import()` or `require`; a `?query` is ignored) only by a module that renders a Grammar `Fragment` (the `Fragment` export of `@starci/grammar`,
 its alias or `<G.Fragment>`; React's Fragment and `<>` do not count), or by the root-segment layout (`src/app/layout.tsx`, `src/app/[locale]/layout.tsx`) for a sheet that sits in `src/app/`
 beside `globals.css` (`./site.fragment.css`, `../site.fragment.css` or `@/app/site.fragment.css`). The rule verifies that the importing module renders a Fragment; it does not verify

@@ -8,6 +8,8 @@ export type MarqueeProps = {
 }
 
 /**
+ * Use when a strip of logos or names loops with no start or end; not when something arrives once: `Reveal`.
+ *
  * An endless horizontal strip (0.47.3): the items drift toward the start and loop with no seam, pausing while the pointer rests on the strip or focus is inside it.
  * The content is drawn twice so the loop closes; the second run is `aria-hidden` and `inert`, so assistive technology and the keyboard meet each item once.
  * Under reduced motion nothing drifts and nothing is drawn twice: the one run wraps onto as many lines as it needs.

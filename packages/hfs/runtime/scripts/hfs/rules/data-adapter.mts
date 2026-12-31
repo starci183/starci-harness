@@ -1,5 +1,5 @@
 // data-adapter.mts - `data-adapter-drift`: a seed-standard that keeps its authored material in raw/ and an adapter/ is, byte for byte, what the adapter writes
-// from raw/ (contexts/project/data/raw-adapter.yaml). One format for every project: the
+// from raw/ (contexts/code/data.md). One format for every project: the
 // committed output stays manifest.json, data/, blobs/ and index/; raw/ is what people author, adapter/ converts it through the git driver of
 // @starci/seed (renderStandard, runStandardAdapter). Judged in the copy repository's commit hook and CI (`starci app check --staged`,
 // managed/hygiene.mts) over what the index holds, and by the bring-up's seed step over a pinned commit (stack/standard-gate.mts):
@@ -46,7 +46,7 @@ export const blobId = (bytes: Buffer): string => crypto.createHash('sha1').updat
 /** One adapter run: every output file it wrote with its blob id, or why it did not run. */
 export type Rendered = { ok: true; files: ReadonlyMap<string, string> } | { ok: false; reason: string };
 
-const unguarded = (file: string, message: string): Finding => found('HFS_DATA_ADAPTER_DRIFT', file, `${message}; \`starci app data-standard init --adapter\` writes it (contexts/project/data/adapter-guard.yaml)`);
+const unguarded = (file: string, message: string): Finding => found('HFS_DATA_ADAPTER_DRIFT', file, `${message}; \`starci app data-standard init --adapter\` writes it (contexts/code/data.md)`);
 
 /** HFS_DATA_ADAPTER_DRIFT: the entry, the package, the hook and the workflow an adapter repository cannot be without. `read` answers a tracked file's text (null: absent). */
 export function adapterGuardFindings({ files, read }: { files: readonly string[]; read: (file: string) => string | null }): Finding[] {
@@ -63,7 +63,7 @@ export function adapterGuardFindings({ files, read }: { files: readonly string[]
   return findings;
 }
 
-const drift = (file: string, message: string): Finding => found('HFS_DATA_ADAPTER_DRIFT', file, `${message} (\`data-adapter-drift\`, contexts/project/data/adapter-guard.yaml)`);
+const drift = (file: string, message: string): Finding => found('HFS_DATA_ADAPTER_DRIFT', file, `${message} (\`data-adapter-drift\`, contexts/code/data.md)`);
 
 /**
  * HFS_DATA_ADAPTER_DRIFT from two runs of the adapter over the same raw/ and the committed outputs (`committed`: output file -> blob id).

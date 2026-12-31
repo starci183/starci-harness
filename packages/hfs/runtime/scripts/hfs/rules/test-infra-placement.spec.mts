@@ -1,6 +1,6 @@
 // proves: BE_TEST_TOPOLOGY
 // proves: BE_SPEC_WORLD_MISSING
-// `be-test-topology` / contexts/code/be/test/no-own-world.yaml: test infrastructure lives only in src/tests/world/, no test overrides a provider, and every integration or
+// `be-test-topology` / contexts/code/test.md: test infrastructure lives only in src/tests/world/, no test overrides a provider, and every integration or
 // e2e spec gets its world from useTestWorld of src/tests/world/use-test-world. Apps carry e2e flows too (useTestWorld({ apps })).
 import test from 'node:test';
 import type { TestContext } from 'node:test';
@@ -123,4 +123,15 @@ test('an app accepts an e2e flow and a test:e2e script, and the check reports th
   assert.deepEqual(findings.filter((finding) => finding.code === 'HFS_FORBIDDEN_PRESENT' && String(finding.path).includes('tests/e2e')), []);
   assert.ok(findings.some((finding) => finding.code === 'BE_SPEC_WORLD_MISSING'));
   assert.ok(findings.some((finding) => finding.code === 'BE_TEST_TOPOLOGY' && finding.path === 'src/tests/fixtures/e2e/world.ts'));
+});
+
+test('a homemade world of the back end is one finding of the app check, and one outside the sides is judged too', (t) => {
+  const spec = "import { createServer } from 'node:http';\ncreateServer().listen(0);\n";
+  const files = { 'be/src/tests/integration/parcel/send.integration-spec.ts': spec, 'packages/kit/src/tests/integration/kit.integration-spec.ts': spec };
+  const root = repoWith(t, files);
+  const declaration = { hfs: 3, kind: 'app', project: 'demo', sides: { be: { apps: [{ name: 'api', kind: 'api' }] } } };
+  const findings = checkRepo({ repoRoot: root, pins: specPins(), declaration, files: Object.keys(files), tree: false }).findings;
+  const at = (code: string) => findings.filter((finding) => finding.code === code && String(finding.path).endsWith('.integration-spec.ts')).map((finding) => finding.path).sort();
+  assert.deepEqual(at('BE_SPEC_WORLD_MISSING'), Object.keys(files));
+  assert.deepEqual(at('BE_TEST_TOPOLOGY'), Object.keys(files));
 });

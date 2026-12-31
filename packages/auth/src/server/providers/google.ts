@@ -3,12 +3,10 @@ import { Strategy as GoogleStrategy } from "passport-google-oauth20"
 import type { Profile } from "passport-google-oauth20"
 import { AUTH_DOORS, AUTH_ERROR_CODES } from "../../contracts/index.ts"
 import { AuthError } from "../errors.ts"
-import type { AuthOptions } from "../options.ts"
-import type { AuthAuthenticator, AuthClock, AuthIds, AuthSubject, GoogleProfile } from "../ports.ts"
+import type { AuthAuthenticator, AuthSubject, GoogleProfile } from "../ports.ts"
 import { revealed } from "../primitives.ts"
 import type { SecretInput } from "../primitives.ts"
-import type { AuthTokens } from "../tokens.ts"
-import { OAUTH_STATE_TTL_MS, OAuthStateClient } from "./oauth-state.ts"
+import type { OAuthStateClient } from "./oauth-state.ts"
 import { defineProvider } from "./provider.ts"
 import type { ProviderCodes, SignInProvider } from "./provider.ts"
 
@@ -18,10 +16,8 @@ export const GOOGLE_PROVIDER_ID = "google"
 export const DEFAULT_GOOGLE_STATE_COOKIE = "auth_google_state"
 /** The only path the state cookie is sent to. */
 export const GOOGLE_STATE_PATH = AUTH_DOORS.google
-/** How long a Google round trip may take, in milliseconds. */
-export const GOOGLE_STATE_TTL_MS = OAUTH_STATE_TTL_MS
 
-/** The codes the Google doors refuse with: the ones 0.5.0 answered, so a front end maps them as before. */
+/** The codes the Google doors refuse with. */
 export const GOOGLE_CODES: ProviderCodes = {
     unavailable: AUTH_ERROR_CODES.GoogleUnavailable,
     stateInvalid: AUTH_ERROR_CODES.GoogleStateInvalid,
@@ -38,31 +34,6 @@ export interface GoogleOptions {
     readonly callbackUrl: string
     /** The name of the cookie that carries one Google round trip. */
     readonly stateCookie?: string | undefined
-}
-
-/**
- * The state store of the Google round trip: the provider-neutral store with Google's cookie (`auth_google_state` on `/auth/google`) and
- * purpose (`p: "google"`), built from the options as in 0.5.0.
- */
-export class GoogleStateClient extends OAuthStateClient {
-    constructor(deps: {
-        readonly tokens: AuthTokens
-        readonly clock: AuthClock
-        readonly ids: AuthIds
-        readonly options: Pick<AuthOptions, "returnOrigin" | "google">
-    }) {
-        super({
-            tokens: deps.tokens,
-            clock: deps.clock,
-            ids: deps.ids,
-            state: {
-                provider: GOOGLE_PROVIDER_ID,
-                cookie: deps.options.google?.stateCookie ?? DEFAULT_GOOGLE_STATE_COOKIE,
-                path: GOOGLE_STATE_PATH,
-                returnOrigin: deps.options.returnOrigin,
-            },
-        })
-    }
 }
 
 const verifiedOf = (profile: Profile): boolean => {
@@ -106,7 +77,7 @@ export class PassportGoogleStrategy extends PassportStrategy(GoogleStrategy, GOO
     }
 }
 
-/** The Google provider: `AuthModule.register({ providers: [google({ clientId, clientSecret, callbackUrl })] })`, or the `google` option of 0.5.0. */
+/** The Google provider: `AuthModule.register({ providers: [google({ clientId, clientSecret, callbackUrl })] })`. */
 export const google = (options: GoogleOptions): SignInProvider<GoogleOptions, Profile> =>
     defineProvider({
         id: GOOGLE_PROVIDER_ID,

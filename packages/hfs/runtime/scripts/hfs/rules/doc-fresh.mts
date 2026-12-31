@@ -3,6 +3,8 @@
 // names are inspected. A page of a documentation site the app declares (hfs.json docs.sites, `docs/<site>/`, `docs-site-undeclared`) teaches the reader's
 // own package: its fenced code blocks and inline code are samples of that package, not citations of this repository, so they are not read;
 // its markdown links and prose still are, and a link to a sibling page resolves to the page file `<target>.md` or `<target>.mdx`.
+// The README of a package that npm serves teaches the project of whoever installs it: there only a link, and a path that starts at a
+// folder of the repository root, cites this repository. A source sample (a fence of TypeScript or JavaScript) cites nothing anywhere.
 import path from 'node:path';
 import { CATALOG } from '../../../packages/cli/src/catalog.generated.mjs';
 import { checkCommand, extractCommands } from '../doc-commands.mjs';
@@ -19,8 +21,15 @@ const RULE_UNKNOWN = 'HFS_DOC_RULE_UNKNOWN';
 const DOCUMENT = /(?:^|\/)README\.md$|(?:^|\/)docs\/.+\.mdx?$/i;
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i;
 const PLACEHOLDER = /[<>{}*$]/;
-/** A truth of the harness (`contexts/<area>/…/<name>.yaml`) or a folder of truths (`contexts/`): it stands in the harness, never in an app. */
-const HARNESS_TRUTH = /^contexts\/(?:[\w.-]+\/)*(?:[\w.-]+\.yaml)?$/;
+/** The tail of an address (`.../reference/orders`), written so because its head stands before it. */
+const ADDRESS_TAIL = /^\.{3}\//;
+/** The word that names whose file a code span after it is: `the agent keeps the monitor's contract (harness `charts/monitor/README.md`)`. */
+const OF_THE_HARNESS = /\bharness(?:'s)?\s+$/i;
+/** A folder a build writes: git ignores it, so that it is not tracked says nothing. */
+const OUTPUT_FOLDER = /^(.+)\/(?:dist|coverage|\.next)\/?$/;
+const SOURCE_FENCE = /^(?:[cm]?[jt]sx?|typescript|javascript)$/i;
+/** A file of the harness under `contexts/` (a page `contexts/<domain>/<page>.md`, a data file, or the folder itself): it stands in the harness, never in an app. */
+const HARNESS_TRUTH = /^contexts\/(?:[\w.-]+\/)*(?:[\w.-]+\.(?:yaml|md))?$/;
 const RULE_PATH = /\b(?:contexts\/)?hfs\/rule\/([\w-]+)\/([a-z0-9-]+(?:\.(?!yaml\b)[a-z0-9-]+)*)(?:\.yaml)?\b/;
 const PATH_TOKEN = /^(?:\.\.?\/)?[\w@.-]+(?:\/[\w@.()[\]-]+)*\/?$/;
 let runtimeCatalogs;
@@ -87,6 +96,7 @@ function pathReferences(line: string) {
   const masked = line.replace(/\]\([^)]*\)/g, ']');
   for (const match of masked.matchAll(/`([^`]+)`/g)) {
     const target = match[1];
+    if (OF_THE_HARNESS.test(masked.slice(0, match.index))) continue;
     if (target!.includes('/') || /\.(?:md|mdx|json|ya?ml|[cm]?[jt]sx?|sh|env|toml|sql|graphql|enc)$/.test(target!)) refs.push({ target, link: false });
   }
   // Unquoted prose paths need a slash; dotted words and API routes are not file citations.
@@ -97,10 +107,16 @@ function pathReferences(line: string) {
   return refs;
 }
 
-/** A cited host location (the untracked custody file `.claude/secret.env`, `~/...`) or a prose pair (`expand/contract`: no extension and no tracked top-level folder of that name) is no repository path. So is a harness truth, in a repository that has no `contexts/` of its own. */
+/** A file name without a folder that files of the tree bear: it names their kind (`shape.yaml beside the component`), not one path. */
+const namesKind = (target: string, tracked: Parsed): boolean => !target.includes('/') && [...tracked].some((file) => file.endsWith(`/${target}`));
+
+/** A cited host location (the untracked custody file `.claude/secret.env`, `~/...`) or a prose pair (`expand/contract`: no extension and no tracked top-level folder of that name) is no repository path. So is a file of the harness, in a repository that has no `contexts/` of its own. */
 function hostOrProse(target: Parsed, tracked: Parsed, link: Parsed, roots: Parsed) {
   if (!link && (target === 'process.env' || target === 'import.meta.env')) return true;
   if (!link && HARNESS_TRUTH.test(target) && !trackedPath('contexts', tracked)) return true;
+  if (!link && (ADDRESS_TAIL.test(target) || namesKind(target, tracked))) return true;
+  const output = link ? null : OUTPUT_FOLDER.exec(target)?.[1];
+  if (output && roots.some((root: string) => trackedPath(path.posix.join(root, output), tracked))) return true;
   if (target === '.claude/secret.env' || /^(?:~\/|\/)/.test(target)) return true;
   if (link || /\.[A-Za-z0-9]+$/.test(target) || target.endsWith('/') || target.startsWith('.')) return false;
   const top = target.split('/')[0];
@@ -108,10 +124,12 @@ function hostOrProse(target: Parsed, tracked: Parsed, link: Parsed, roots: Parse
 }
 
 function pathFindings(repoRoot: string, file: string, lines: string[], tracked: Parsed, generated: Parsed, sitePage = false) {
+  const published = inPublishedPackage(repoRoot, file, tracked);
   const findings = [];
   const roots = codePathRoots(file, tracked);
   for (const [index, line] of lines.entries()) {
     for (const { target, link } of pathReferences(line)) {
+      if (published && !link && !trackedPath(target!.split('/')[0]!, tracked)) continue;
       if (RULE_PATH.exec(target ?? '')?.[0] === target || hostOrProse(target, tracked, link, roots)) continue;
       if (!resolvedPath(target, file, tracked, link, generated, roots, sitePage)) {
         const ignored = candidatesOf(cleanPath(target)!, file, link, roots, sitePage).map((candidate) => ignoredMessage(repoRoot, candidate)).find((message) => message !== null);
@@ -123,19 +141,22 @@ function pathFindings(repoRoot: string, file: string, lines: string[], tracked: 
 }
 
 /** A docs-site page without its code: every line of a fenced block (``` or ~~~) and every inline code span blanked, the line count kept. */
-function withoutCode(text: string): string {
+const withoutCode = (text: string): string => withoutFences(text, () => true).split('\n').map((line) => line.replace(/(`+)[^`]*?\1/g, '')).join('\n');
+
+/** A text without the fences (``` or ~~~) whose language `skipped` names: their lines blanked, the line count kept. */
+function withoutFences(text: string, skipped: (language: string) => boolean): string {
   let fence: string | null = null;
+  let blank = false;
   return text.split(/\r?\n/).map((line) => {
-    const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
+    const [, marker, language = ''] = /^\s*(`{3,}|~{3,})\s*([\w-]*)/.exec(line) ?? [];
     if (fence !== null) {
       if (marker !== undefined && marker[0] === fence[0] && marker.length >= fence.length) fence = null;
-      return '';
+      return blank ? '' : line;
     }
-    if (marker !== undefined) {
-      fence = marker;
-      return '';
-    }
-    return line.replace(/(`+)[^`]*?\1/g, '');
+    if (marker === undefined) return line;
+    fence = marker;
+    blank = skipped(language);
+    return blank ? '' : line;
   }).join('\n');
 }
 
@@ -160,6 +181,14 @@ function packageDirectory(file: string, tracked: Parsed) {
     if (dir === '.') return '';
     dir = path.posix.dirname(dir);
   }
+}
+
+/** Whether a document lies in a package of `packages/` that npm serves (its manifest has a version and is not private). */
+function inPublishedPackage(repoRoot: string, file: string, tracked: Parsed): boolean {
+  const directory = packageDirectory(file, tracked);
+  if (!/^packages\/[^/]+$/.test(directory)) return false;
+  const manifest = readJson(repoRoot, `${directory}/package.json`);
+  return typeof manifest?.version === 'string' && manifest.private !== true;
 }
 
 function workspaceManifests(repoRoot: string, directory: string, tracked: Parsed) {
@@ -236,7 +265,8 @@ export function docFreshFindings({ repoRoot, files = [], all = files, repo, reso
     const sitePage = sites.some((folder) => file.startsWith(folder));
     const text = sitePage ? withoutCode(read) : read;
     const lines = text.split(/\r?\n/);
-    findings.push(...pathFindings(repoRoot, file, lines, tracked, generated, sitePage), ...commandFindings(repoRoot, file, text, tracked, commands), ...ruleFindings(file, lines, rules));
+    const cited = withoutFences(text, (language) => SOURCE_FENCE.test(language)).split(/\r?\n/);
+    findings.push(...pathFindings(repoRoot, file, cited, tracked, generated, sitePage), ...commandFindings(repoRoot, file, text, tracked, commands), ...ruleFindings(file, lines, rules));
   }
   const seen = new Set();
   return findings.filter((finding) => {

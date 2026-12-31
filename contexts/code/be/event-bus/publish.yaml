@@ -1,9 +1,0 @@
-ask: How is an event published?
-answer: With `eventBus.publish(event, manager, correlationId)`, only in `modules/domain` and with the manager of the transaction that makes the
-  change. It writes the outbox of that connection; the relay of the bus sends it after the commit. No app writes a relay of its own.
-rows:
-  - { when: a unit spec, then: the recording fake of `@starci/bus/testing` }
-why: "A change that was rolled back then never sends, and a committed one is sent once the transport is there, and followed until every consumer has handled it:
-  `code/be/event-bus/follow`."
-held: [ "outbox-write-tx: `be-outbox-write-tx`", "infra-import-owner: `be-infra-owner`", "no-raw-sql: `be-persistence-no-raw-sql`", "db-queue-cron: `db-pgmq-declared`" ]
-see: [ code/be/persistence/follow-up-work, code/be/infra/library-owner ]

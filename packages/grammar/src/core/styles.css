@@ -1,6 +1,9 @@
 @import "../common/styles.css";
+@import "./tones-soft.css";
+@import "./ramps.css";
 @import "./look-controls.css";
 @import "./look-surfaces.css";
+@import "./look-rows.css";
 @import "./look-navigation.css";
 @import "./look-fields.css";
 @import "./look-choices.css";

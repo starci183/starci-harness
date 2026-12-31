@@ -49,12 +49,15 @@ const alone = (keep: readonly Element[]): void => {
 
 const isPainted = (colour: string): boolean => colour !== "transparent" && colour !== "rgba(0, 0, 0, 0)"
 
+/** The dimmed layer behind a dialog: laid on every element behind the block it would add up to black. */
+const isSeeThrough = (colour: string): boolean => /^rgba\(|\/ /u.test(colour) && !/(?:, |\/ )1\)$/u.test(colour)
+
 /** A block's margin can reach past the pane it stands in: all that stands behind the block takes the nearest ground, without edge or shadow. */
 function onGround(block: Element): void {
     const behind: HTMLElement[] = []
     for (let at = block.parentElement; at !== null; at = at.parentElement) behind.push(at)
     const ground = behind.map((one) => getComputedStyle(one).backgroundColor).find(isPainted)
-    if (ground === undefined) return
+    if (ground === undefined || isSeeThrough(ground)) return
     for (const one of behind) {
         one.style.setProperty("background", ground, "important")
         one.style.setProperty("box-shadow", "none", "important")

@@ -1,0 +1,10 @@
+ask: "What belongs to CheckList in every family?"
+data:
+  title: CheckList
+  renderers: [ CheckList ]
+  variants:
+    kind: { chosenBy: "app, from the fact: the plan has the point or not" }
+    tone: { chosenBy: "app" }
+    item gap: { chosenBy: "context: tighter inside a card" }
+  states: [ ready, loading, empty (draws nothing) ]
+  grammarMayChange: [ "the paint of the disc, through the tone tokens" ]

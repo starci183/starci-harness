@@ -5,7 +5,7 @@
 //                              a version named in the step is the starci-harness pin,
 //                              the version of the CLI that runs the check (canon-pins.mts; an installed one is pinned by the pin check, `canon-pin-drift`)
 //   (the push hook is no lint or typecheck step: it checks the release gate, scripts/hfs/runtime-rules/hook-shape.mts keeps its shape)
-// An app whose stack declaration switches the lint gate off (contexts/lane/lint/gate-off.yaml) renders no lint step and is not required one; one that drops the step
+// An app whose stack declaration switches the lint gate off (contexts/work/lane.md) renders no lint step and is not required one; one that drops the step
 // without the declaration is refused.
 // A missing file is the slot manifest's finding (HFS_SLOT_REQUIRED_MISSING); a file that is present and lacks the step is this rule's.
 // The redirect of `core.hooksPath` away from husky is the architecture machine's (HFS_HOOKS_PATH_REDIRECTED).

@@ -3,7 +3,7 @@
 The CSS half of the StarCi lint canon (HFS `fe-style-token-only` `FE_STYLE_TOKEN_ONLY`). The TypeScript half is
 `starci-fe/no-raw-brand-value` in `@starci/eslint-canon-fe`; both use one definition of a *raw brand value*
 (`src/lib/brand-value.ts`: a hex colour, a colour function such as `rgb`/`hsl`/`oklch`/`color-mix`, or a `px` length).
-Rule ownership follows `contexts/code/fe/ownership/placement.yaml`; the selected Grammar's lint package owns its component and token API checks.
+The selected Grammar's lint package owns its component and token API checks.
 
 A repository's `stylelint.config.mjs` is the managed one-liner (`starci app check` compares it, `managed-file-drift`/`rule-off-without-replacement`):
 
@@ -13,7 +13,7 @@ import { loadAppTokens, starciStylelintConfig } from "@starci/stylelint-canon"
 export default starciStylelintConfig({ appTokens: loadAppTokens(import.meta.url) })
 ```
 
-Peers: `stylelint` (17) and `postcss-value-parser`; exact versions are in `contexts/package/stack/pins.yaml`.
+Peers: `stylelint` (17) and `postcss-value-parser`; exact versions are in `cli/data/pins.yaml`.
 
 ## No rule is off
 
@@ -25,7 +25,7 @@ turns a rule off, downgrades it, omits it, ignores a file or honours inline disa
 
 ## Fragment stylesheets
 
-A `*.fragment.css` file is the app's own CSS of a Grammar `<Fragment reason>` region (`contexts/ui/use/fragment/write.yaml`); nothing of it goes into `globals.css`.
+A `*.fragment.css` file is the app's own CSS of a Grammar `<Fragment reason>` region; nothing of it goes into `globals.css`.
 On it the **look rules do not run** (`token-only`, `raw-brand-value`, `no-apply-raw`, `radius-role`, `breakpoint-scale`, `spacing-scale`, `no-class-selector`), and
 the **integrity rules do** (`no-important`, `no-inline-lint-config`, `no-token-redefinition`, `no-grammar-private-token`, `source-resolves`, `no-css-module`), plus
 `starci/fragment-scope`, which keeps the file inside its region by name. `globals.css` keeps its shape (`globals-shape`). The Grammar names it refuses (the `[data-grammar-*]`, `[data-starci-*]`, `[data-slot]` stamps, the `.starci-*`, `.grammar-*`, `.offset-pop-*` classes) and the family token prefixes of the vocabulary are read from the family registry of `@starci/eslint-grammar/families`, the one list the Fragment region detection reads too.

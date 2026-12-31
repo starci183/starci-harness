@@ -1,0 +1,17 @@
+ask: "What does a TableOfContents become in a narrow layout?"
+answer: "In a collapsed layout the outline is the contents bar: it sticks, its list is folded, and its title is said in the bar, before the place, not over it."
+data:
+  role: sticky-aside-and-anchor-nav
+  measure:
+    kind: style
+    context: { widths: [ 390 ] }
+    op: "="
+    cases:
+      - select: '[data-component="PrimaryRailLayout"] .starci-core-rail-region:has([data-grammar-toc-collapses="true"])'
+        metric: position
+        value: sticky
+      - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-bar', metric: display, value: flex }
+      - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-title', metric: display, value: none }
+      - select: '[data-grammar-toc-collapses="true"][data-grammar-toc-open="false"] > .starci-core-toc-fold'
+        metric: display
+        value: none

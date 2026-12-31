@@ -28,7 +28,7 @@ export type NumberFieldProps = NoChildren & FieldControlProps & FieldSizeProps &
     /** Hides the stepper buttons; arrow keys, Page Up/Down and Home/End still step. */
     readonly hideSteppers?: boolean
     /**
-     * Initial unresolved content (contexts/ui/state/loading-real-parts.yaml): the label, the control box and the description are inert Skeleton shapes,
+     * Initial unresolved content: the label, the control box and the description are inert Skeleton shapes,
      * with no words, value or mark, and the loading field keeps the ready box. Nothing is invalid or pending while it loads.
      */
     readonly isLoading?: boolean
@@ -41,7 +41,7 @@ export type NumberFieldProps = NoChildren & FieldControlProps & FieldSizeProps &
  */
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * Skeleton parity: `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
  * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 const NumberFieldInner = ({ isLoading = false, ...props }: NumberFieldProps) => isLoading
@@ -97,7 +97,8 @@ const NumberFieldControl = ({
 }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * Skeleton parity: `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
  * description as inert Skeleton shapes, so the loading field keeps the ready box.
+ * Use for a number one could add to (a count, money); not for a code that may start with 0: `OtpInput`, or `Input kind="code"`.
  */
 export const NumberField = withRegionLoading(NumberFieldInner)

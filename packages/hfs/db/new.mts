@@ -1,7 +1,7 @@
 // new.mts - `starci app db new [--contract] [--database <name>] <kebab-name>`: creates the next migration db/migrations/<database>/<ts14>_<kebab-name>.sql
 // (slot app.db.migrations), stamped with the current UTC instant and strictly after every committed active migration, so DB_MIGRATION_SHAPE holds from birth.
 // With --contract the file is <ts14>_contract_<kebab-name>.sql, the name of a migration a deploy applies only after the release is accepted. It is an offer:
-// no check asks what a migration drops, nor what it is called (contexts/release/migration/shape.yaml).
+// no check asks what a migration drops, nor what it is called (contexts/code/data.md).
 import fs from 'node:fs';
 import path from 'node:path';
 import { byCodeUnit } from '../runtime/engine/by-code-unit.mjs';

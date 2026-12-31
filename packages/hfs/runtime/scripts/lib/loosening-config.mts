@@ -87,6 +87,31 @@ export function isExceptionFile(file: string): boolean {
   return stem.split(/[._-]/).some((word) => EXCEPTION_WORDS.has(word)) || EXCEPTION_PAIRS.some((pair) => stem.includes(pair));
 }
 
+/** Where an app keeps data and words of its product: the samples of its gallery and the source of a side or a package. A name there speaks of the product, so the content is judged. A path is read from the repository root or, by a check of one side, from that side's folder. */
+const PRODUCT_DATA = /^(?:(?:fe\/)?gallery\/shared|(?:be\/|(?:fe\/)?(?:apps|packages)\/[^/]+\/)?src)\//;
+/** What an exception names, whatever its list is called: a source file, a finding code, a rule of a linter or an advisory. */
+const GATE_SUBJECTS = [
+  /^(?:[\w@.()[\]*-]+\/)+[\w.*()[\]-]*(?:\*\*|\.(?:[cm]?[jt]sx?|css|sql|ya?ml))$/,
+  /^(?:HFS|FE|BE|DB|CI|STACKS|DEPS)_[A-Z0-9_]+$/,
+  /^(?:starci-[a-z-]+|@typescript-eslint|@next\/next|sonarjs|unicorn|import|react(?:-hooks)?)\/[a-z0-9-]+$/,
+  /^(?:GHSA|CVE)-[\w-]+$/,
+  /^(?:typescript|javascript|css):S\d+$/,
+];
+const GATE_KEYS = new Set(['ruleid', 'advisory']);
+
+const namesGateSubject = (value: unknown): boolean => {
+  if (typeof value === 'string') return GATE_SUBJECTS.some((subject) => subject.test(value.trim()));
+  if (value === null || typeof value !== 'object') return false;
+  return Object.entries(value).some(([key, held]) => (!Array.isArray(value) && (GATE_KEYS.has(key.toLowerCase()) || namesGateSubject(key))) || namesGateSubject(held));
+};
+
+/** Whether a file of such a name holds exceptions: always, but for the product's own data and words, which do when an entry names what a gate judges. */
+export function holdsExceptions(file: string, text: string): boolean {
+  if (!PRODUCT_DATA.test(file)) return true;
+  if (!/\.(?:ya?ml|json)$/i.test(file)) return splitLines(text).some((line) => line.split(/[\s,;]+/).some(namesGateSubject));
+  try { return namesGateSubject(file.toLowerCase().endsWith('.json') ? JSON.parse(text) : parseYaml(text)); } catch { return true; }
+}
+
 const METADATA_KEYS = new Set(['schema', 'version', 'id', 'title', 'purpose', 'description']);
 
 /** The entries a parsed exception document holds: the size of every array or map section, one for any other value. */

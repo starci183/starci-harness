@@ -7,7 +7,7 @@ import type { Context } from "../lib/types.ts"
 import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
- * THE TYPE NESTING LAW (TYPE-NESTING, contexts/grammar/rule/type; DNA-COMMON-TYPE-NESTED-NOT-LARGER and
+ * THE TYPE NESTING LAW (TYPE-NESTING; DNA-COMMON-TYPE-NESTED-NOT-LARGER and
  * DNA-COMMON-TYPE-LEAD-PAGE-ONLY). Type steps down, or stays equal, as blocks nest: text inside a block is never larger than the
  * block's own heading, and the reading and lead sizes are the page's own narration, never a nested block's.
  *
@@ -96,4 +96,4 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "type-nesting": typeNesting,
 })
 
-defineFamilyRules(rules, "contexts/grammar/rule/type/type.role.yaml")
+defineFamilyRules(rules, "packages/eslint-grammar/docs/type-nesting.md")

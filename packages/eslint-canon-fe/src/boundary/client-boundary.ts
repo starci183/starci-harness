@@ -16,7 +16,7 @@ const clientDirective = (program: TSESTree.Program): TSESTree.ProgramStatement |
     (statement) => statement.type === "ExpressionStatement" && statement.directive === "use client",
   ) ?? null
 
-// -- contexts/code/fe/boundaries/client-files.yaml -------------------------------------------------
+// -- contexts/code/fe.md -------------------------------------------------
 
 /** Node built-ins a browser bundle cannot carry. */
 const NODE_BUILTINS = /^(?:node:.+|fs|fs\/promises|path|os|net|tls|http|https|http2|child_process|cluster|crypto|stream|zlib|dns|worker_threads)$/
@@ -59,7 +59,7 @@ export const clientNoServerImport = defineRule({
   },
 })
 
-// -- contexts/code/fe/architecture/no-api.yaml (`fe-server-action-forbidden` FE_SERVER_ACTION_FORBIDDEN) -------------------
+// -- contexts/code/fe.md (`fe-server-action-forbidden` FE_SERVER_ACTION_FORBIDDEN) -------------------
 
 /**
  * The front end serves no API: no `"use server"` directive, at the top of a module or as the first statement of a function.
@@ -95,7 +95,7 @@ export const noServerAction = defineRule({
   },
 })
 
-// -- contexts/hfs/rule/fe/fe-client-boundary.yaml -----------------------------------------------------------------
+// -- packages/hfs/catalog/rule/fe/fe-client-boundary.yaml -----------------------------------------------------------------
 
 /** Raw HTML is set only on a `<script>`, where the framework has no other way to inline JSON-LD or the theme bootstrap. */
 export const noDangerousHtml = defineRule({
@@ -120,7 +120,7 @@ export const noDangerousHtml = defineRule({
   },
 })
 
-// -- contexts/code/fe/boundaries/cookie.yaml (`fe-cookie-attributes` FE_COOKIE_ATTRIBUTES) ---------------------------
+// -- contexts/code/fe.md (`fe-cookie-attributes` FE_COOKIE_ATTRIBUTES) ---------------------------
 
 /** Forward-slash file name of a declaration, and the package a `node_modules/<pkg>/` (or `@scope/<pkg>`) file belongs to. */
 const packageOfDeclaration = (declaration: ts.Node): string | null => {

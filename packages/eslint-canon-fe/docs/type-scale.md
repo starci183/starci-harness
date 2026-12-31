@@ -1,6 +1,6 @@
 # Type scale: no raw font in an app
 
-Grammar owns the console type scale (`contexts/grammar/rule/type/`), as type roles. An app gets them through components (`Text`, `Heading`, `Section`, list and row parts), so it never sets a size, weight, style or case.
+Grammar owns the console type scale, as type roles. An app gets them through components (`Text`, `Heading`, `Section`, list and row parts), so it never sets a size, weight, style or case.
 
 `starci-fe/no-raw-font` reports:
 

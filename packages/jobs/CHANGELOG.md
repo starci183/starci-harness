@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.1.8 - 2026-12-31
+
+- Changed: requires @starci/nest-kit 0.2.12. The code is as it was.
+  App follow-up: none.
+
 ## 0.1.7 - 2026-12-30
 
 - Changed: Jobs uses @starci/nest-kit 0.2.11.

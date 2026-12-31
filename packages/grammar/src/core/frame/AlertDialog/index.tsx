@@ -59,6 +59,8 @@ const SafeAction = ({ children }: { readonly children: ReactNode }) => {
 }
 
 /**
+ * Use when a press deletes stored data, cannot be undone or reaches many people at once; not when it is harmless or undone: do it and tell the result, or it takes fields: `Dialog`.
+ *
  * FRAME - `AlertDialog`: an interrupting confirmation (`role="alertdialog"`).
  *
  * Dismiss rules differ from `Dialog` on purpose: an outside press never dismisses (the decision must
@@ -121,7 +123,7 @@ export const AlertDialog = ({
                         }
                         return (
                             <>
-                            <SurfaceNesting host="overlay"><Stand isOnHost isInOverlay isRaised>
+                            <SurfaceNesting host="overlay"><Stand isInOverlay isRaised>
                                 <HeroAlertDialog.Header className="starci-core-overlay-header">
                                     <HeroAlertDialog.Icon status={vendorStatusFor(tone)} className="starci-core-alert-dialog-icon">{inlineGlyph(TONE_GLYPH[tone], {}, "row")}</HeroAlertDialog.Icon>
                                     <div className="starci-core-overlay-heading-group">

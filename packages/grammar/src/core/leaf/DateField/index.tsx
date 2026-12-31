@@ -18,7 +18,7 @@ import type { NoChildren } from "../../tier.js"
 export type DateGranularity = "day" | "hour" | "minute" | "second"
 
 export type DateFieldProps = NoChildren & FieldControlProps & {
-    /** Unresolved (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
+    /** Unresolved: the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
     readonly isLoading?: boolean
     readonly value?: DateValue | null
     readonly defaultValue?: DateValue | null
@@ -55,13 +55,14 @@ export const DateSegments = ({ slot }: { readonly slot?: "start" | "end" }) => {
 /**
  * The field box around a standalone date or time input. A plain element with the vendor's group
  * paint, NOT the vendor `Group`: the date input already renders the one labelled `role="group"`,
- * and a second vendor Group would take the same id and name from the field context.
+ * and a second vendor Group would take the same id and name from the field context. It wears the vendor's secondary class where fields do.
  */
 export const DateFieldBox = ({ children, isInvalid, isDisabled }: {
     readonly children: ReactNode
     readonly isInvalid: boolean
     readonly isDisabled: boolean
-}) => (
+}) => {
+    return (
     <div
         className={DATE_GROUP_CLASS}
         data-slot="date-input-group"
@@ -71,7 +72,8 @@ export const DateFieldBox = ({ children, isInvalid, isDisabled }: {
     >
         {children}
     </div>
-)
+    )
+}
 
 /*
  * Consumer hook: `starci-core-date-field` names this control's root for a consumer or family
@@ -130,4 +132,5 @@ const DateFieldRegion = ({ isLoading = false, ...props }: DateFieldProps) => isL
     ? <FieldSkeletonScope component="DateField" field={props} control={{ kind: "field" }} />
     : <DateFieldControl {...props} />
 
+/** Use when the reader knows the date by heart or reads it off a paper; not when weekdays or free days decide: `DatePicker` or `Calendar`. */
 export const DateField = withRegionLoading(DateFieldRegion)

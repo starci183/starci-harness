@@ -1,4 +1,4 @@
-// The lint rules of the CLI's structure (contexts/harness/cli/imports.yaml, contexts/harness/cli/tool-or-orchestrator.yaml, contexts/harness/cli/one-name.yaml), judged with the rules cli/eslint.config.ts gives each
+// The lint rules of the CLI's structure (CONTRIBUTING.md, CONTRIBUTING.md, CONTRIBUTING.md), judged with the rules cli/eslint.config.ts gives each
 // path, so a rule that is switched off or no longer covers a folder turns these specs red. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
@@ -31,7 +31,7 @@ const one = async (file: string, text: string, expected: RegExp, root?: string):
     assert.match(messages[0] ?? "", expected)
 }
 
-void test("contexts/harness/cli/imports.yaml: a group never names another group's file, whatever carries the path", async () => {
+void test("CONTRIBUTING.md: a group never names another group's file, whatever carries the path", async () => {
     for (const text of [
         'import { npmCi } from "../npm/ci.js"',
         'import type { Plan } from "../npm/ci.js"',
@@ -44,27 +44,27 @@ void test("contexts/harness/cli/imports.yaml: a group never names another group'
         'type Ci = typeof import("../npm/ci.js")',
         'import { npmCi } from "./../npm/ci.js"',
         'import { npmCi } from "../../command/npm/ci.js"',
-    ]) await one("command/docker/build.ts", text, /^contexts\/harness\/cli\/imports\.yaml: the group docker never imports a file of the group npm .*Call the command as a step through shared\/orchestrate/)
-    await one("command/version.ts", 'import { npmCi } from "./npm/ci.js"', /^contexts\/harness\/cli\/imports\.yaml: the group version never imports a file of the group npm/)
+    ]) await one("command/docker/build.ts", text, /^CONTRIBUTING\.md: the group docker never imports a file of the group npm .*Call the command as a step through shared\/orchestrate/)
+    await one("command/version.ts", 'import { npmCi } from "./npm/ci.js"', /^CONTRIBUTING\.md: the group version never imports a file of the group npm/)
 })
 
-void test("contexts/harness/cli/imports.yaml: a command imports shared/, its own files and packages", async () => {
+void test("CONTRIBUTING.md: a command imports shared/, its own files and packages", async () => {
     assert.deepEqual(await lint("command/docker/build.ts", ['import { run } from "../../shared/heavy/index.js"', 'import { words } from "./words.js"', 'import { parse } from "yaml"', 'const text = "../npm is a folder"', 'await import("@starci/hfs")'].join("\n")), [])
 })
 
-void test("contexts/harness/cli/imports.yaml: a command takes the registry from its context; a spec may read it", async () => {
-    await one("command/host/up.ts", 'import { ALL_VERBS } from "../../registry.js"', /^contexts\/harness\/cli\/imports\.yaml: a command never imports registry\.js\. The verbs of this build are context\.verbs/)
+void test("CONTRIBUTING.md: a command takes the registry from its context; a spec may read it", async () => {
+    await one("command/host/up.ts", 'import { ALL_VERBS } from "../../registry.js"', /^CONTRIBUTING\.md: a command never imports registry\.js\. The verbs of this build are context\.verbs/)
     assert.deepEqual(await lint("command/check/registry.test.ts", 'import { ALL_VERBS } from "../../registry.js"'), [])
 })
 
-void test("contexts/harness/cli/imports.yaml: shared/ never imports command/, the registry or main", async () => {
+void test("CONTRIBUTING.md: shared/ never imports command/, the registry or main", async () => {
     for (const [text, other] of [
         ['import { npmCi } from "../command/npm/ci.js"', "command"],
         ['export * from "../command/lane/gate.js"', "command"],
         ['await import("../registry.js")', "registry"],
         ['import "../main.js"', "main"],
-    ] as const) await one("shared/exec.ts", text, new RegExp(`^contexts/harness/cli/imports.yaml: shared/ never imports ${other} .*move the shared part into shared/`))
-    await one("shared/heavy/index.ts", 'import { gateLines } from "../../command/lane/gate.js"', /^contexts\/harness\/cli\/imports\.yaml: shared\/ never imports command/)
+    ] as const) await one("shared/exec.ts", text, new RegExp(`^CONTRIBUTING.md: shared/ never imports ${other} .*move the shared part into shared/`))
+    await one("shared/heavy/index.ts", 'import { gateLines } from "../../command/lane/gate.js"', /^CONTRIBUTING\.md: shared\/ never imports command/)
     assert.deepEqual(await lint("shared/heavy/index.ts", 'import { runTool } from "../exec.js"\nimport { open } from "./ledger.js"'), [])
 })
 
@@ -78,12 +78,12 @@ export const checkVerb = defineVerb({
 })
 `
 
-void test("contexts/harness/cli/tool-or-orchestrator.yaml: an orchestrator that names steps, reads and judges is allowed", async () => {
+void test("CONTRIBUTING.md: an orchestrator that names steps, reads and judges is allowed", async () => {
     const head = ['import { existsSync, readFileSync } from "node:fs"', 'import { join } from "node:path"', 'import { changedFiles, repositoryRoot } from "../../shared/git.js"', 'import type { ToolRun } from "../../shared/exec.js"', 'import { stderrTail } from "../../shared/exec.js"'].join("\n")
     assert.deepEqual(await lint("command/app/check.ts", orchestrator(head, 'async (more) => existsSync("a") ? more([{ id: "again", command: "npm run", args: ["build"] }]) : JSON.parse(readFileSync("a", "utf8"))')), [])
 })
 
-void test("contexts/harness/cli/tool-or-orchestrator.yaml: every way to start a process or to write is caught, in the plan and in a judge step alike", async () => {
+void test("CONTRIBUTING.md: every way to start a process or to write is caught, in the plan and in a judge step alike", async () => {
     for (const [head, what] of [
         ['import { spawn } from "node:child_process"', "takes spawn from node:child_process"],
         ['import { spawn as start } from "child_process"', "takes spawn from child_process"],
@@ -103,13 +103,13 @@ void test("contexts/harness/cli/tool-or-orchestrator.yaml: every way to start a 
     ] as const) {
         const messages = await lint("command/app/check.ts", orchestrator(head))
         assert.equal(messages.length, 1, `${head}\n${messages.join("\n")}`)
-        assert.ok(messages[0]?.startsWith(`contexts/harness/cli/tool-or-orchestrator.yaml: an orchestrator starts no process and writes no file, and this one ${what}. Name the command that does it as a step`), messages[0])
+        assert.ok(messages[0]?.startsWith(`CONTRIBUTING.md: an orchestrator starts no process and writes no file, and this one ${what}. Name the command that does it as a step`), messages[0])
     }
-    await one("command/app/check.ts", orchestrator("", 'async () => (await import("node:child_process")).spawn("tsc")'), /^contexts\/harness\/cli\/tool-or-orchestrator\.yaml: .* loads node:child_process/)
-    await one("command/app/check.ts", orchestrator("", 'async () => (await import("node:fs")).writeFileSync("a", "b")'), /^contexts\/harness\/cli\/tool-or-orchestrator\.yaml: .* loads node:fs/)
+    await one("command/app/check.ts", orchestrator("", 'async () => (await import("node:child_process")).spawn("tsc")'), /^CONTRIBUTING\.md: .* loads node:child_process/)
+    await one("command/app/check.ts", orchestrator("", 'async () => (await import("node:fs")).writeFileSync("a", "b")'), /^CONTRIBUTING\.md: .* loads node:fs/)
 })
 
-void test("contexts/harness/cli/tool-or-orchestrator.yaml: a helper of the same folder that does the work is caught at the import that leads to it", async () => {
+void test("CONTRIBUTING.md: a helper of the same folder that does the work is caught at the import that leads to it", async () => {
     const root = join(mkdtempSync(join(tmpdir(), "starci-structure-")), "cli")
     try {
         const put = (file: string, text: string): void => {
@@ -126,18 +126,18 @@ void test("contexts/harness/cli/tool-or-orchestrator.yaml: a helper of the same 
     }
 })
 
-void test("contexts/harness/cli/tool-or-orchestrator.yaml: a tool may spawn and write; a command that calls steps must say it is an orchestrator", async () => {
+void test("CONTRIBUTING.md: a tool may spawn and write; a command that calls steps must say it is an orchestrator", async () => {
     const tool = (head: string): string => `import { defineVerb } from "../../shared/verb.js"\n${head}\nexport const buildVerb = defineVerb({ path: ["docker", "build"], run: async () => Promise.resolve() })\n`
     assert.deepEqual(await lint("command/docker/build.ts", tool('import { writeFileSync } from "node:fs"\nimport { run } from "../../shared/heavy/index.js"')), [])
-    await one("command/docker/build.ts", tool('import { orchestrate } from "../../shared/orchestrate/index.js"'), /^contexts\/harness\/cli\/tool-or-orchestrator\.yaml: this command calls steps through shared\/orchestrate, so it is an orchestrator\. Say so in its definition: orchestrator: true/)
+    await one("command/docker/build.ts", tool('import { orchestrate } from "../../shared/orchestrate/index.js"'), /^CONTRIBUTING\.md: this command calls steps through shared\/orchestrate, so it is an orchestrator\. Say so in its definition: orchestrator: true/)
 })
 
-void test("contexts/harness/cli/one-name.yaml: main.ts gives no command a second name", async () => {
-    await one("main.ts", 'program.command("check").alias("gate")', /^contexts\/harness\/cli\/one-name\.yaml: a command has one name/)
+void test("CONTRIBUTING.md: main.ts gives no command a second name", async () => {
+    await one("main.ts", 'program.command("check").alias("gate")', /^CONTRIBUTING\.md: a command has one name/)
     assert.deepEqual(await lint("main.ts", 'program.command("check").description("alias")'), [])
 })
 
-/** What contexts/harness/cli/array-callback.yaml finds in each line of `lines`, typed as cli/src is: the text it reports, or nothing. */
+/** What CONTRIBUTING.md finds in each line of `lines`, typed as cli/src is: the text it reports, or nothing. */
 const callbacks = async (declared: readonly string[], lines: readonly string[]): Promise<Record<string, string[]>> => {
     const root = mkdtempSync(join(tmpdir(), "structure-types-"))
     try {
@@ -172,7 +172,7 @@ const DECLARED = [
     "class Named { constructor(readonly step: Step) {} }",
 ]
 
-void test("contexts/harness/cli/array-callback.yaml: a function that takes more than the value is not passed to an array method by its name", async () => {
+void test("CONTRIBUTING.md: a function that takes more than the value is not passed to an array method by its name", async () => {
     const found = await callbacks(DECLARED, [
         "steps.filter(comes)",
         "steps.map(short)",
@@ -187,10 +187,10 @@ void test("contexts/harness/cli/array-callback.yaml: a function that takes more 
         "steps.map(Named)",
     ])
     for (const [line, messages] of Object.entries(found)) assert.equal(messages.length, 1, line)
-    assert.match(found["steps.filter(comes)"]?.[0] ?? "", /^contexts\/harness\/cli\/array-callback\.yaml: filter hands comes the index and the array as well.*\.filter\(\(one\) => comes\(one\)\)$/)
+    assert.match(found["steps.filter(comes)"]?.[0] ?? "", /^CONTRIBUTING\.md: filter hands comes the index and the array as well.*\.filter\(\(one\) => comes\(one\)\)$/)
 })
 
-void test("contexts/harness/cli/array-callback.yaml: a function that takes the value alone passes by its name, and so does one written in the call", async () => {
+void test("CONTRIBUTING.md: a function that takes the value alone passes by its name, and so does one written in the call", async () => {
     const found = await callbacks(DECLARED, [
         "steps.filter(plain)",
         "steps.filter(tools.plain)",

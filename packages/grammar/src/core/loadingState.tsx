@@ -13,7 +13,7 @@ import { Text } from "./leaf/Text/index.js"
 import { Stand } from "./standingContext.js"
 
 /**
- * The four states of a region, and who owns them (contexts/ui/state/read-states.yaml).
+ * The four states of a region, and who owns them.
  *
  * - **loading**: a first read with no data. The component draws its ready structure as geometry. A refresh that already has
  *   data is not loading: the content stays still.
@@ -96,7 +96,7 @@ export const RETRY_VARIANT = "border" as const
 
 /**
  * How many placeholder rows a list draws when it was given no row to measure. The Grammar's choice; an app never passes a
- * count. A block that gives same-shape placeholder rows (contexts/ui/state/placeholder.yaml) sets both the count and the shape of the skeleton.
+ * count. A block that gives same-shape placeholder rows sets both the count and the shape of the skeleton.
  */
 export const LOADING_ROWS = 3
 
@@ -106,7 +106,7 @@ export { LoadingScope, useIsLoading, useRegionOwnsBusy, withRegionGeometry, with
  * A failed read, in the place the data would have been. It is a live `alert` with a warning mark, so it never looks like
  * the empty line: the message is the title (what happened), the description the way out, and the retry the one next step
  * as an alternative (outlined) command, since a failure is not the page's commit. In a pane's own band it draws as a
- * soft danger band that spans the band (`data-grammar-error-layout="band"`: mark, copy and retry in one row); inside a
+ * band that spans the pane's (the alert's white sheet in Core, soft danger in Offset Pop; `data-grammar-error-layout="band"`: mark, copy and retry in one row); inside a
  * card, a dialog, on the page or straight in a growing band of a pane it is the centred notice (`"notice"`). Built from leaves only, so a branch may draw it too.
  */
 export const ErrorView = ({ error }: { readonly error: ErrorData }) => {
@@ -136,7 +136,7 @@ export const ErrorView = ({ error }: { readonly error: ErrorData }) => {
             </Stand>
             <div className="starci-core-notice-copy">
                 <Text role={!isNotice ? "label.item" : error.scope === "page" ? "title.page" : "title.section"}>{error.message}</Text>
-                {error.description === undefined ? null : <Text role="body" tone="muted">{error.description}</Text>}
+                {error.description === undefined ? null : <Text role={isNotice ? "body" : "caption"} tone="muted">{error.description}</Text>}
                 {isNotice || error.code === undefined ? null : <ErrorCodeLine code={error.code} />}
             </div>
             {error.actionLabel === undefined && error.back === undefined ? null : (

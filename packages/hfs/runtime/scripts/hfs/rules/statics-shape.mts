@@ -1,4 +1,4 @@
-// statics-shape.mts - `statics-file-kind`: the shape of statics/, the repo-owned media of an app (contexts/media/statics/home.yaml), over the tracked
+// statics-shape.mts - `statics-file-kind`: the shape of statics/, the repo-owned media of an app (contexts/app/brand.md), over the tracked
 // files under statics/ at the app root. The folder is mirrored into the project's own object store by storage-init (dev) or the app's static-assets job, so
 // a file there is a public object: it is named for a URL, sized for a download and kinded for a browser.
 //   HFS_STATICS_FILE_KIND         a file that is not media (png jpg jpeg webp avif gif svg mp4 webm), a prompt sidecar (<name>.prompt.yaml) or the
@@ -24,7 +24,7 @@ const CAPTIONS = /^(?<film>.+)\.[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*\.vtt$/u;
 const FILMS = ['webm', 'mp4'];
 
 const MIB = 1024 * 1024;
-const WHY = '(contexts/media/statics/home.yaml)';
+const WHY = '(contexts/app/brand.md)';
 
 function sizeOf(repoRoot: string, file: string): number | null {
   readText(repoRoot, file); // records the read for the result cache: the size is a function of the file's bytes

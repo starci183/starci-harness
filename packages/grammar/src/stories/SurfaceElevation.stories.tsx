@@ -2,9 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 
 /**
- * One look for a list (0.43.0): a `Section kind="list"` is plain rows on whatever it stands on, the page body or an aside, one white ground since 0.64.18:
- * no frame, fill, radius or shadow, the rows divided by hairlines and their text on the section title's edge. A card draws its 1px
- * `--border` edge and no shadow on every ground (see `Surfaces/Pane footer and white-ground cards`).
+ * A list by the ground it stands on: in Core a list the reader can press stands on the grey page in a white card; one that is only read, and any
+ * list inside a card, pane or overlay, is flat.
  */
 const meta: Meta = { title: 'Surfaces/Surface elevation' };
 export default meta;

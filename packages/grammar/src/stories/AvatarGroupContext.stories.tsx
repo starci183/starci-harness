@@ -4,17 +4,16 @@ import { Matrix, State, familyScope } from './fixtures.js';
 
 type AssertTrue<T extends true> = T;
 type AssertNoKey<T, K extends string> = K extends keyof T ? false : true;
-type AssertNoXsSize = 'xs' extends NonNullable<G.AvatarProps['size']> ? false : true;
 
 /**
  * Compile-time proof (checked by `tsc -p tsconfig.stories.json`):
- * - `Avatar` has zero look props (`ring`, `stacked`) and keeps its size ramp (`sm` | `md` | `lg`, no `xs`).
+ * - `Avatar` has zero look props (`ring`, `stacked`) and keeps its size ramp (`xs` marks only | `sm` | `md` | `lg`).
  * - `AvatarGroup` varies `Avatar` strictly through `AvatarGroupContext`.
  */
 export type AvatarGroupContextContractProof = readonly [
   AssertTrue<AssertNoKey<G.AvatarProps, 'ring'>>,
   AssertTrue<AssertNoKey<G.AvatarProps, 'stacked'>>,
-  AssertTrue<AssertNoXsSize>,
+
 ];
 
 const meta: Meta = {

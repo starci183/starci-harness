@@ -1,5 +1,6 @@
 import { isPlainRecord } from "@starci/common"
 import type { DisabledReason, MaybePromise } from "./types.ts"
+import { AiRouterError } from "./errors.ts"
 
 /**
  * The shared health of one key, one provider or one key and model ("lane"). Every field is a JSON number, string or
@@ -73,61 +74,58 @@ export const EMPTY_RECORD: HealthRecord = Object.freeze({
     spendMonthCost: 0,
 })
 
-function num(value: unknown, fallback: number): number {
-    return typeof value === "number" && Number.isFinite(value) ? value : fallback
+const isNumber = (value: unknown): boolean => typeof value === "number" && Number.isFinite(value)
+const isNumberOrNull = (value: unknown): boolean => value === null || isNumber(value)
+const isString = (value: unknown): boolean => typeof value === "string"
+const isStringOrNull = (value: unknown): boolean => value === null || isString(value)
+
+/** What each field of a stored record must be. */
+const FIELDS: Readonly<Record<keyof HealthRecord, (value: unknown) => boolean>> = {
+    breaker: (value) => value === "open" || value === "closed",
+    failures: isNumber,
+    openUntil: isNumber,
+    cooldownMs: isNumber,
+    disabledUntil: isNumber,
+    disabledReason: (value) => value === null || value === "auth" || value === "missing" || value === "quota",
+    disabledCode: isStringOrNull,
+    fingerprint: isStringOrNull,
+    remainingRequests: isNumberOrNull,
+    requestsResetAt: isNumber,
+    remainingTokens: isNumberOrNull,
+    tokensResetAt: isNumber,
+    cooldownUntil: isNumber,
+    spendDay: isString,
+    spendDayCost: isNumber,
+    spendMonth: isString,
+    spendMonthCost: isNumber,
 }
 
-function numOrNull(value: unknown): number | null {
-    return typeof value === "number" && Number.isFinite(value) ? value : null
-}
-
-function str(value: unknown, fallback: string): string {
-    return typeof value === "string" ? value : fallback
-}
-
-function strOrNull(value: unknown): string | null {
-    return typeof value === "string" ? value : null
-}
-
-function reason(value: unknown): DisabledReason | null {
-    return value === "auth" || value === "missing" || value === "quota" ? value : null
+function refused(where: string, what: string): AiRouterError {
+    return new AiRouterError({ errorClass: "config", message: `the stored health record${where} ${what}; delete it from the state store` })
 }
 
 /**
- * Reads a stored record field by field, filling what an older version did not write with the empty record's value; a
- * value that is not a record at all reads as undefined. Durable adapters parse their JSON through it.
+ * Reads a stored record. It holds every field of `HealthRecord`; anything else is refused, for a guessed field would forget a
+ * blacklisted key or money already spent. `key` names the record in the refusal. Durable adapters parse their JSON through it.
  */
-export function toHealthRecord(value: unknown): HealthRecord | undefined {
-    if (!isPlainRecord(value)) return undefined
-    return {
-        breaker: value.breaker === "open" ? "open" : "closed",
-        failures: num(value.failures, 0),
-        openUntil: num(value.openUntil, 0),
-        cooldownMs: num(value.cooldownMs, 0),
-        disabledUntil: num(value.disabledUntil, 0),
-        disabledReason: reason(value.disabledReason),
-        disabledCode: strOrNull(value.disabledCode),
-        fingerprint: strOrNull(value.fingerprint),
-        remainingRequests: numOrNull(value.remainingRequests),
-        requestsResetAt: num(value.requestsResetAt, 0),
-        remainingTokens: numOrNull(value.remainingTokens),
-        tokensResetAt: num(value.tokensResetAt, 0),
-        cooldownUntil: num(value.cooldownUntil, 0),
-        spendDay: str(value.spendDay, ""),
-        spendDayCost: num(value.spendDayCost, 0),
-        spendMonth: str(value.spendMonth, ""),
-        spendMonthCost: num(value.spendMonthCost, 0),
-    }
+export function toHealthRecord(value: unknown, key?: string): HealthRecord {
+    const where = key === undefined ? "" : ` at ${key}`
+    if (!isPlainRecord(value)) throw refused(where, "is not an object")
+    const wrong = Object.entries(FIELDS).filter(([name, holds]) => !holds(value[name]))
+    if (wrong.length > 0) throw refused(where, `has no valid ${wrong.map(([name]) => name).join(", ")}`)
+    return Object.fromEntries(Object.keys(FIELDS).map((name) => [name, value[name]])) as unknown as HealthRecord
 }
 
-/** Parses a record a durable adapter stored as JSON; unreadable text reads as undefined. */
-export function parseHealthRecord(text: string | null | undefined): HealthRecord | undefined {
+/** Parses a record a durable adapter stored as JSON; no text reads as undefined, text that is no record is refused. */
+export function parseHealthRecord(text: string | null | undefined, key?: string): HealthRecord | undefined {
     if (text === null || text === undefined) return undefined
+    let value: unknown
     try {
-        return toHealthRecord(JSON.parse(text))
+        value = JSON.parse(text)
     } catch {
-        return undefined
+        throw refused(key === undefined ? "" : ` at ${key}`, "is not JSON")
     }
+    return toHealthRecord(value, key)
 }
 
 /** The default store: one process's memory. A restart forgets every blacklist; use a durable store in production. */

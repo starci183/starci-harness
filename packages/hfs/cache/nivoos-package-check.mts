@@ -1,17 +1,20 @@
-// nivoos-package-check.mts - the nivoos package check of `starci app check` (`nivoos-package-missing`, contexts/project/business-repo/declare.yaml): for each package
-// hfs.json `sides.nivoos.packages` declares, `nivoos package check <entry> --out <out>` run from the package folder with this Node, through the heavy governor
+// nivoos-package-check.mts - the check of the nivoos packages in `starci app check` (`nivoos-package-missing`, contexts/app/stack.md): for each package
+// hfs.json `sides.nivoos.packages` declares, `nivoos build <entry> --check --out <out>` run from the package folder with this Node, through the heavy governor
 // (a `build` child of the step's parity port). The nivoos CLI type-checks the entry under the package's own tsconfig, loads it, builds the seed document in memory and
 // fails when the committed seed document or secrets template differs from that fresh build. It runs inside the `checks` step, beside the project checks
 // (cache/project-checks.mts), wherever the hfs gate runs. The check includes the version guard (a cell, graph or agent whose content changed under the same version as the seed on origin/dev is refused,
 // the instance's CELLS_VERSION_IMMUTABLE), so it must be what `build:modules` would say. Its verdict is scoped and cached per package (cache/check-verdicts.mts): keyed on the tracked files of the package, of every
-// workspace package it and the CLI depend on (the SDK) and the built output of those (dist, untracked), the CLI's version when it is installed from the registry, and the seed the published ref holds for the package
-// (`origin/dev:packages/<name>/<out>`). An unchanged key reuses the verdict; a run where the ref cannot be named (not fetched) runs the check and stores nothing. The ref moves with
+// workspace package it and the CLI depend on (the SDK) and the built output of those (dist, untracked), the CLI's version when it is installed from the registry, and the seed the published commit holds for the package
+// (`<where HEAD meets origin/dev>:packages/<name>/<out>`, what the CLI compares with) and the form of the call (callOf). An unchanged key reuses the verdict; a run where the ref cannot be named (not fetched) runs the check and stores nothing. The ref moves with
 // each fetch and the built output with each build, so the verdict is machine-local (the untracked tool cache, CheckSession.localRecords), never a committed record: two checkouts of one
 // commit commit the same cache whatever each fetched or built.
 // The CLI is the package's own dev dependency (`@starci/nivoos-cli`, or the package `nivoos`): resolved from packages/<name>/node_modules, then the app root's, by the `bin` its manifest names. When it is not
 // installed the finding says how to add it, and nothing is run.
+// Only this one form of the call is made. A CLI that refuses the call itself (refusedCall) has judged nothing: the finding says that the CLI and this harness do not speak the same verbs and
+// which of the two to raise, never that the seed differs.
 import fs from 'node:fs';
 import path from 'node:path';
+import { mergeBase } from '../runtime/scripts/api/git/merge-base.mjs';
 import { childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
 import { nivoosPackagesOf, type NivoosPackage } from '../runtime/scripts/hfs/nivoos-side.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
@@ -28,7 +31,7 @@ import type { CommandRun } from './steps.mjs';
 export const NIVOOS_PACKAGE_CHECK = 'HFS_NIVOOS_PACKAGE_CHECK';
 /** The step of a nivoos package's verdict in the records of check/build. */
 export const NIVOOS_PACKAGE_STEP = 'nivoos-package';
-/** The ref whose committed seeds count as published: the default of `nivoos package check --published`. */
+/** The ref whose committed seeds count as published: `nivoos build --check` compares with where HEAD meets it. */
 export const NIVOOS_PUBLISHED_REF = 'origin/dev';
 /** The most lines of a red check's output its finding carries. */
 const TAIL_LINES = 20;
@@ -70,8 +73,27 @@ export function nivoosCli(repoRoot: string, name: string): string | null {
 /** The Node warnings a `.ts` entry in a package without `"type": "module"` makes the CLI print: noise around the verdict, never part of it. */
 const NODE_NOISE = /^(?:\(node:\d+\) |Reparsing as ES module|To eliminate this warning|\(Use `node --trace-warnings)/u;
 
-/** The last TAIL_LINES non-empty lines of a check's output, less the Node warnings, joined. */
-const tailOf = (text: string): string => text.split(/\r?\n/u).map((line) => line.trimEnd()).filter((line) => line.trim() !== '' && !NODE_NOISE.test(line)).slice(-TAIL_LINES).join('\n');
+/** The non-empty lines of a check's output, less the Node warnings. */
+const linesOf = (text: string): string[] => text.split(/\r?\n/u).map((line) => line.trimEnd()).filter((line) => line.trim() !== '' && !NODE_NOISE.test(line));
+
+/** The last TAIL_LINES of those lines, joined. */
+const tailOf = (text: string): string => linesOf(text).slice(-TAIL_LINES).join('\n');
+
+/** The arguments of the check of one package, as `nivoos` takes them. */
+const callOf = (entry: NivoosPackage): readonly string[] => ['build', entry.entry, '--check', '--out', entry.out];
+
+/** The exit of a `nivoos` whose command line it does not know (an unknown command or flag, a flag without its value); its first line says what. A package it judged exits 0 or 1. */
+const USAGE_EXIT = 2;
+/** The one line a `nivoos` prints, with exit 1, for a verb it has renamed. */
+const RENAMED_VERB = /^nivoos \S.* is now `[^`]+`$/u;
+
+/** Why the CLI refused the call itself and which side to raise, or null when it judged the package. */
+function refusedCall({ status, stdout, stderr }: { readonly status: number | null; readonly stdout: string; readonly stderr: string }): { readonly said: string; readonly raise: string } | null {
+  const [said = '', ...more] = linesOf(`${stderr}\n${stdout}`);
+  if (status === USAGE_EXIT) return { said, raise: 'the CLI does not know this call: raise @starci/nivoos-cli (a workspace CLI: bring in the commit that knows it)' };
+  if (status === 1 && more.length === 0 && RENAMED_VERB.test(said)) return { said, raise: 'the CLI has renamed the verb this harness calls: raise @starci/hfs' };
+  return null;
+}
 
 const posix = (file: string): string => file.split(path.sep).join('/');
 
@@ -178,14 +200,14 @@ ${result.stderr}`)}`}` });
 export function nivoosPackageKey(session: CheckSession, repoRoot: string, entry: NivoosPackage, cli: string): { key: VerdictKey; complete: boolean } {
   const folder = `packages/${entry.name}`;
   const owners = workspaceClosure(repoRoot, folder, NIVOOS_CLI_PACKAGES);
-  const extra: Record<string, string> = { '#cli': hashFile(cli) ?? 'absent', '#entry': `${entry.entry}|${entry.out}` };
+  const extra: Record<string, string> = { '#cli': hashFile(cli) ?? 'absent', '#call': callOf(entry).join('\0') };
   // What an installed (registry) CLI or SDK is: its content, since its files are no part of the tracked tree. A workspace one is judged by its tracked files and its built output.
   for (const name of [...NIVOOS_CLI_PACKAGES, '@starci/nivoos-sdk']) {
     const installed = path.join(repoRoot, 'node_modules', ...name.split('/'));
     if (fs.existsSync(path.join(installed, 'package.json')) && workspaceFolderOf(repoRoot, repoRoot, name) === null) extra[`pkg:${name}`] = contentOfPackage(installed);
   }
   for (const owner of owners) for (const file of filesBelow(repoRoot, path.join(repoRoot, owner, 'dist'))) extra[`built:${file}`] = hashFile(path.join(repoRoot, file)) ?? 'absent';
-  const published = revisionSha(repoRoot, `${NIVOOS_PUBLISHED_REF}:${folder}/${entry.out}`);
+  const published = revisionSha(repoRoot, `${mergeBase(repoRoot, 'HEAD', NIVOOS_PUBLISHED_REF) ?? NIVOOS_PUBLISHED_REF}:${folder}/${entry.out}`);
   extra[`ref:${NIVOOS_PUBLISHED_REF}`] = published ?? 'unresolved';
   return { key: verdictKey(session, owners, extra), complete: published !== null };
 }
@@ -202,7 +224,7 @@ export async function buildNivoosTools({ session, repoRoot, run, env, packages }
   return result.failed.map(({ pkg, message }) => ({ pkg: pkg.dir, message }));
 }
 
-/** Runs the check of every declared nivoos package: its findings (one per red package) and one line per package, `nivoos package check <name>: green|red (exit n)`. */
+/** Runs the check of every declared nivoos package: its findings (one per red package) and one line per package, `nivoos build --check <name>: green|red (exit n)`. */
 export async function runNivoosPackageChecks({ repoRoot, run, env, session }: { repoRoot: string; run: CommandRun; env: NodeJS.ProcessEnv; session?: CheckSession | undefined }): Promise<{ findings: CheckFinding[]; lines: string[] }> {
   const findings: CheckFinding[] = [];
   const lines: string[] = [];
@@ -222,16 +244,16 @@ export async function runNivoosPackageChecks({ repoRoot, run, env, session }: { 
     const folder = `packages/${entry.name}`;
     const cli = nivoosCli(repoRoot, entry.name);
     if (cli === null) {
-      findings.push({ code: NIVOOS_PACKAGE_CHECK, level: 'error', path: `${folder}/package.json`, message: `the nivoos CLI is not installed for ${folder}: add "@starci/nivoos-cli" to the devDependencies of ${folder}/package.json (with the nivoos SDK it authors with) and run npm install, then \`nivoos package check ${entry.entry} --out ${entry.out}\` runs here (contexts/project/business-repo/app-check.yaml)` });
-      lines.push(`  nivoos package check ${entry.name}: red, the nivoos CLI is not installed`);
+      findings.push({ code: NIVOOS_PACKAGE_CHECK, level: 'error', path: `${folder}/package.json`, message: `the nivoos CLI is not installed for ${folder}: add "@starci/nivoos-cli" to the devDependencies of ${folder}/package.json (with the nivoos SDK it authors with) and run npm install, then \`nivoos ${callOf(entry).join(' ')}\` runs here (contexts/app/stack.md)` });
+      lines.push(`  nivoos build --check ${entry.name}: red, the nivoos CLI is not installed`);
       continue;
     }
     const notInstalled = await children.of(() => ensureWorkbenchInstalls({ repoRoot, name: entry.name, run, env }));
     if (notInstalled === undefined) continue;
     if (notInstalled.length > 0) {
       // No verdict is judged or stored on a missing install: it would be a false red that the cache then keeps.
-      for (const { folder: workbench, message } of notInstalled) findings.push({ code: NIVOOS_PACKAGE_CHECK, level: 'error', path: `${workbench}/package.json`, message: `the dependencies of the workbench ${workbench} could not be installed, so nivoos package check ${entry.name} was not judged (nothing is recorded): ${message}` });
-      lines.push(`  nivoos package check ${entry.name}: red, the workbench install failed (not judged, not recorded)`);
+      for (const { folder: workbench, message } of notInstalled) findings.push({ code: NIVOOS_PACKAGE_CHECK, level: 'error', path: `${workbench}/package.json`, message: `the dependencies of the workbench ${workbench} could not be installed, so nivoos build --check ${entry.name} was not judged (nothing is recorded): ${message}` });
+      lines.push(`  nivoos build --check ${entry.name}: red, the workbench install failed (not judged, not recorded)`);
       continue;
     }
     const keyed = session === undefined ? undefined : nivoosPackageKey(session, repoRoot, entry, cli);
@@ -240,31 +262,39 @@ export async function runNivoosPackageChecks({ repoRoot, run, env, session }: { 
     book?.dropCommitted(recordId);
     const held = keyed?.complete === true ? book?.held(recordId, keyed.key, true) : undefined;
     if (held !== undefined) {
-      if (!held.red) lines.push(`  nivoos package check ${entry.name}: green (reused, nothing it reads changed)`);
+      if (!held.red) lines.push(`  nivoos build --check ${entry.name}: green (reused, nothing it reads changed)`);
       else {
         findings.push({ code: NIVOOS_PACKAGE_CHECK, level: 'error', path: `${folder}/${entry.entry}`, message: `${held.message} (the verdict recorded for this tree)` });
-        lines.push(`  nivoos package check ${entry.name}: red (reused, nothing it reads changed)`);
+        lines.push(`  nivoos build --check ${entry.name}: red (reused, nothing it reads changed)`);
       }
       continue;
     }
-    const ran = await children.of(() => timed(() => run({ kind: 'build', label: `app check nivoos package check ${entry.name}`, cwd: path.join(repoRoot, folder), argv: [process.execPath, cli, 'package', 'check', entry.entry, '--out', entry.out], env }), (facts) => facts));
+    const ran = await children.of(() => timed(() => run({ kind: 'build', label: `app check nivoos build --check ${entry.name}`, cwd: path.join(repoRoot, folder), argv: [process.execPath, cli, ...callOf(entry)], env }), (facts) => facts));
     if (ran === undefined) continue;
     const { result, seconds } = ran;
     if (keyed?.complete === true) unfollowed.push({ name: entry.name, why: 'the nivoos CLI starts programs of its own', seconds });
     else unkept.push({ name: entry.name, why: `${NIVOOS_PUBLISHED_REF} holds no ${entry.out} of it`, seconds });
+    const refused = result.error === undefined ? refusedCall(result) : null;
+    if (refused !== null) {
+      // The CLI judged nothing, so nothing is recorded.
+      book?.forget(recordId);
+      findings.push({ code: NIVOOS_PACKAGE_CHECK, level: 'error', path: `${folder}/package.json`, message: `the nivoos CLI and this harness do not speak the same verbs, so ${folder} was not judged: \`nivoos ${callOf(entry).join(' ')}\` was refused (exit ${String(result.status)}: ${refused.said}); ${refused.raise}` });
+      lines.push(`  nivoos build --check ${entry.name}: red, the nivoos CLI refused the call (not judged, not recorded)`);
+      continue;
+    }
     const output = tailOf(`${result.stdout}\n${result.stderr}`);
     const exit = result.error === undefined ? `exit ${String(result.status)}` : result.error.message;
     const green = result.status === 0 && result.error === undefined;
-    const message = `nivoos package check ${entry.name} failed (${exit}): the package does not type-check or build, its committed ${entry.out}/ differs from a fresh build (\`npm run build\` in ${folder}, then commit the seed), or a cell, graph or agent changed content under a version the published seed already holds (raise the version)${output === '' ? '' : `\n${output}`}`;
+    const message = `nivoos build --check ${entry.name} failed (${exit}): the package does not type-check or build, its committed ${entry.out}/ differs from a fresh build (\`npm run build\` in ${folder}, then commit the seed), or a cell, graph or agent changed content under a version the published seed already holds (raise the version)${output === '' ? '' : `\n${output}`}`;
     // Nobody follows the programs the CLI starts, so its red may be the end of a killed one and not a verdict: only a green is kept.
     if (keyed?.complete === true && green && judgedByItself(result)) book?.put(recordId, keyed.key, { red: false, message }, true);
     else book?.forget(recordId);
     if (green) {
-      lines.push(`  nivoos package check ${entry.name}: green (exit 0)${output === '' ? '' : `: ${output.split('\n').at(-1) ?? ''}`}`);
+      lines.push(`  nivoos build --check ${entry.name}: green (exit 0)${output === '' ? '' : `: ${output.split('\n').at(-1) ?? ''}`}`);
       continue;
     }
     findings.push({ code: NIVOOS_PACKAGE_CHECK, level: 'error', path: `${folder}/${entry.entry}`, message });
-    lines.push(`  nivoos package check ${entry.name}: red (${exit})`);
+    lines.push(`  nivoos build --check ${entry.name}: red (${exit})`);
   }
   book?.finish();
   children.end();

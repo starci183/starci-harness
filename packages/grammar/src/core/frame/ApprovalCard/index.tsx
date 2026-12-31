@@ -57,6 +57,8 @@ export type ApprovalCardProps = NoChildren & {
 }
 
 /**
+ * Use when a request waits for a yes and its facts are the fields of a schema; not when the facts are written by hand: `SurfaceCard` with `actions`, or the form is to be filled: `SchemaForm`.
+ *
  * FRAME - `ApprovalCard`: one request that waits for a yes, as the card of an approval (`SurfaceCard`): its title and deadline in the head, the facts of the request as a card of
  * facts drawn from a schema (`SchemaForm layout="kv" readOnly`), and at the foot the one solid action, the way into the full editor and the commands beyond. A quick edit opens only
  * the `editable` fields as controls with Save and Cancel; the approval waits until the edit is saved or dropped. The words, the facts and the actions are the app's; the card owns the

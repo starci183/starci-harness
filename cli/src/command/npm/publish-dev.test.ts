@@ -25,7 +25,7 @@ const NODES: DevNode[] = [
     node("grammar", "packages/grammar", "0.55.0"),
     node("gallery", "packages/gallery", "0.1.20", ["grammar"]),
     node("jest-preset", "packages/jest-preset", "2.12.0"),
-    { name: "starci-harness", dir: "cli", version: "1.1.0-alpha.194", requires: new Set(["@starci/hfs", "@starci/seed"]), builtFrom: ["contexts", "flows", "hooks"] },
+    { name: "starci-harness", dir: "cli", version: "1.1.0-alpha.194", requires: new Set(["@starci/hfs", "@starci/seed"]), builtFrom: ["contexts", "packages/hfs/catalog"] },
 ]
 const ORDER = NODES.map((one) => one.dir)
 
@@ -41,11 +41,11 @@ void test("the closure of a change is the changed packages and every package tha
 
 void test("a changed file names its package, and a tree the CLI's tarball carries names the CLI", () => {
     assert.deepEqual([...changedNodes(NODES, ["packages/grammar/src/a.ts", "packages/hfs/README.md"])].toSorted((left, right) => left.localeCompare(right)), ["@starci/grammar", "@starci/hfs"])
-    for (const read of ["contexts/release/ci/events.yaml", "flows/be.yaml", "hooks/worktree.yaml"]) assert.deepEqual([...changedNodes(NODES, [read])], ["starci-harness"], read)
+    for (const read of ["contexts/work/release.md"]) assert.deepEqual([...changedNodes(NODES, [read])], ["starci-harness"], read)
     assert.equal(changedNodes(NODES, [".github/workflows/ci.yml"]).size, 0)
-    const built = NODES.map((one) => (one.dir === "packages/hfs" ? { ...one, builtFrom: ["contexts/hfs"] } : one))
-    assert.deepEqual([...changedNodes(built, ["contexts/hfs/slot/app/a.yaml"])].toSorted((left, right) => left.localeCompare(right)), ["@starci/hfs", "starci-harness"])
-    assert.deepEqual(consumedPackages(built, ["contexts/hfs/slot/app/a.yaml", "packages/hfs/src/a.mts", "contexts/hfsx/a.yaml"]), ["@starci/hfs"], "a truth hfs is built from reaches the apps, one beside it does not")
+    const built = NODES.map((one) => (one.dir === "packages/hfs" ? { ...one, builtFrom: ["packages/hfs/catalog"] } : one))
+    assert.deepEqual([...changedNodes(built, ["packages/hfs/catalog/slot/app/a.yaml"])].toSorted((left, right) => left.localeCompare(right)), ["@starci/hfs", "starci-harness"])
+    assert.deepEqual(consumedPackages(built, ["packages/hfs/catalog/slot/app/a.yaml", "packages/hfs/src/a.mts", "contexts/hfsx/a.yaml"]), ["@starci/hfs", "starci-harness"], "the catalog hfs and the CLI are built from reaches the apps")
 })
 
 void test("a dev build is the next release with a monotonic dev number", () => {

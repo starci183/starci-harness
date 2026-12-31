@@ -1,6 +1,6 @@
 {
   "name": "@starci/hfs",
-  "version": "6.18.134",
+  "version": "6.18.135",
   "description": "The StarCi app command implementation for scaffolding, linting, checking and synchronizing one product repository.",
   "type": "module",
   "license": "MIT",
@@ -15,13 +15,6 @@
     "url": "https://github.com/starci183/starci-harness/issues"
   },
   "private": false,
-  "starci": {
-    "builtFrom": [
-      "contexts/hfs",
-      "contexts/code/fe/folder/framework-pinned.yaml",
-      "contexts/package/stack/fe.yaml"
-    ]
-  },
   "exports": {
     ".": {
       "types": "./src/main.d.mts",
@@ -43,7 +36,7 @@
     "./runtime/*": "./runtime/*"
   },
   "dependencies": {
-    "@starci/seed": "0.3.6",
+    "@starci/seed": "0.3.7",
     "libpg-query": "18.1.5",
     "smol-toml": "1.9.0"
   },

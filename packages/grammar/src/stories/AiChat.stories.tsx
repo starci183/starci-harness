@@ -82,7 +82,7 @@ const Frame = ({ children }: { readonly children: ReactNode }) => (
   <div style={{ blockSize: '100vh', minBlockSize: '40rem' }}>{children}</div>
 );
 
-const header = <Text role="title.section">Trợ lý bước “Chào khách mới”</Text>;
+const header = <Text role="title.page">Trợ lý bước “Chào khách mới”</Text>;
 
 export const Empty: Story = {
   render: () => <Frame><Chat messages={[]} isRunning={false} onSend={noop} labels={labels} header={header} /></Frame>,

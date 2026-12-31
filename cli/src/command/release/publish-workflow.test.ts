@@ -1,4 +1,4 @@
-// The guard of contexts/harness/publish/order.yaml: nothing publishes unless the whole ci run of the commit is green, including the Sonar quality gate
+// The guard of CONTRIBUTING.md: nothing publishes unless the whole ci run of the commit is green, including the Sonar quality gate
 // (2026-11-17: a red Sonar let three packages out). publish.yml starts only on a successful ci run, and publish-gate.mts holds every
 // package and the CLI when any job of the run it reads is not green.
 import assert from "node:assert/strict"
@@ -49,7 +49,7 @@ const gate = (jobs: readonly { readonly name: string; readonly conclusion: strin
 const GREEN = [
     { name: "plan", conclusion: "success" },
     { name: "gate (repo) secret scan", conclusion: "success" },
-    { name: "gate (harness) anatomy", conclusion: "success" },
+    { name: "gate (harness) catalog", conclusion: "success" },
     { name: "package (@starci/seed)", conclusion: "success" },
     { name: "harness", conclusion: "success" },
     { name: "sonar", conclusion: "success" },

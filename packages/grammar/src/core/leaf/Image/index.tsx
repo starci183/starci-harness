@@ -193,4 +193,5 @@ const ImageInner = ({
     )
 }
 
+/** Use when the picture is the information; not for decorative art: `Illustration`; a mark of who: `Avatar`; a collection of files: `MediaGrid`. */
 export const Image = withRegionGeometry(ImageInner)

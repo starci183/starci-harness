@@ -143,7 +143,7 @@ const freePort = (): Promise<number> => new Promise((resolve, reject) => {
 });
 
 /**
- * The Grammar root of a new app stands around the chrome and the routed body with the app's router (contexts/code/fe/i18n/navigation.yaml). The built
+ * The Grammar root of a new app stands around the chrome and the routed body with the app's router (contexts/code/fe.md). The built
  * app shows it: on a page of a prefixed language every internal address, the wordmark's too, leads with that language; a root without `useHref`, or a
  * chrome outside the root, leaves the bare path.
  */
@@ -206,7 +206,9 @@ async function checkApp(t: TestContext): Promise<void> {
       }));
     }),
   ]);
-  assert.deepEqual(failures.filter((failure) => failure !== null), []);
+  // The compiler's own lines, whole: a compared list is cut to a few words by the reporter.
+  const broken = failures.filter((failure) => failure !== null);
+  assert.ok(broken.length === 0, broken.join('\n\n'));
 }
 
 describe('a fresh app type-checks and builds on every side', { concurrency: 2 }, () => {

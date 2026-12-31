@@ -1,7 +1,7 @@
 // grammar-vendor-parity.mjs - GRAMMAR_VENDOR_PARITY: a Grammar component that wraps HeroUI keeps HeroUI's anatomy and defaults.
 //
-// Grammar is a wrapper of HeroUI. The vendor reference (knowledge/vendor/heroui/<dir>.yaml, measured from the installed @heroui packages by
-// scripts/work/ui/vendor-heroui.mjs) states what HeroUI draws; the wrapper rows (`data.wrappers` of contexts/grammar/vendor/<component>.yaml) state what each
+// Grammar is a wrapper of HeroUI. The vendor reference (measured from the installed @heroui packages by
+// packages/grammar/scripts/vendor-heroui.mts) states what HeroUI draws; the wrapper rows (`data.wrappers` of packages/grammar/contract/vendor/<component>.yaml) state what each
 // Grammar file wraps, which parts it hands to its caller (`delegates`) and which vendor slots it restyles on purpose (`overrides`, empty by
 // default). This library is pure: the caller hands the parsed
 // reference, the parsed rows, the Grammar sources and stylesheets.
@@ -205,7 +205,7 @@ function defaultFindings({ file, name, reference, mine, allowed }: { file: strin
 function wrapperFindings({ file, text, row, references, byName, allowed, strict }: { file: string; text: string; row: Doc; references: Record<string, Doc>; byName: ReadonlyMap<string, string>; allowed: Allowed; strict: boolean }): ParityFinding[] {
   const aliases = importAliases(text);
   const components = [...new Set([...aliases.values()].filter((name) => byName.has(name)))].sort(byCodeUnit);
-  if (!row) return components.length ? [finding('undeclared', file, 1, `wraps ${components.join(', ')} but contexts/grammar/vendor has no row for it`)] : [];
+  if (!row) return components.length ? [finding('undeclared', file, 1, `wraps ${components.join(', ')} but packages/grammar/contract/vendor has no row for it`)] : [];
   const found: ParityFinding[] = [];
   const declared = [...(row.wraps ?? [])].sort(byCodeUnit);
   if (components.join(',') !== declared.join(',')) found.push(finding('undeclared', file, 1, `wraps ${components.join(', ') || 'nothing'} but its wrapper row declares ${declared.join(', ') || 'nothing'}`));
@@ -437,7 +437,7 @@ function cssFindings({ styles, references, stamps, allowed, grammarFor }: { styl
 /**
  * Every GRAMMAR_VENDOR_PARITY finding.
  *   references  { <dir>: parsed vendor reference }
- *   wrappers    the parsed rows of contexts/grammar/vendor/*.yaml ([{file, wraps, delegates, overrides}])
+ *   wrappers    the parsed rows of packages/grammar/contract/vendor/*.yaml ([{file, wraps, delegates, overrides}])
  *   grammars    source DNA declarations ({id, paths, vendor, arrangement}), loaded separately from the rows
  *   sources     [{file, text}] Grammar .ts/.tsx (stories excluded), file relative to packages/grammar/src
  *   styles      [{file, text}] every Grammar .css; a sheet is judged only when its Grammar declares `parity: strict`

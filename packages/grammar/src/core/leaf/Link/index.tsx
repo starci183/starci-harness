@@ -30,7 +30,8 @@ export type LinkVariant = "inline" | "head" | "plain"
 type TextLinkContent = {
     readonly children: string
     readonly media?: never
-    readonly label?: never
+    /** The accessible name, where the visible words repeat down a page (`See details`): it starts with those words and adds what they point at. */
+    readonly label?: string
 }
 
 type MediaLinkContent = NoChildren & {
@@ -94,7 +95,7 @@ const LinkInner = ({
             ...(media.height === undefined ? {} : { "--starci-core-link-media-height": `${media.height}px` }),
         } as CSSProperties,
     }
-    const destinationLabel = media === undefined ? undefined : external && externalHint !== undefined ? `${label} ${externalHint}` : label
+    const destinationLabel = label === undefined ? undefined : external && externalHint !== undefined ? `${label} ${externalHint}` : label
     return (
         <HeroLink
             {...(destinationLabel === undefined ? {} : { "aria-label": destinationLabel })}
@@ -131,5 +132,6 @@ const LinkInner = ({
  * It is always a real anchor (middle-click, copy-link and the `link` role come from the platform).
  * `TextAction` owns action-shaped links; `Link` owns prose and directory links, including the
  * visited and current destination states that action chrome does not draw.
+ * Use when words or one picture go to an address; not when the press runs a command: `TextAction` or `Button`.
  */
 export const Link = withRegionInert(LinkInner)

@@ -13,7 +13,7 @@ import { iconButtonBadgeText } from "../../leaf/IconButton/index.js"
 import { KbdChord } from "../../leaf/Kbd/KbdChord.js"
 import type { NavigationBadgeTone } from "../../navigationBadgeTone.js"
 import type { NoChildren } from "../../tier.js"
-import { StandingReset } from "../../standingContext.js"
+import { Stand, StandingReset } from "../../standingContext.js"
 
 export type DropdownMenuItemTone = "neutral" | "danger"
 
@@ -98,7 +98,7 @@ export type DropdownMenuPlacement = "bottom start" | "bottom end" | "top start" 
 export type DropdownMenuProps = NoChildren & OverlayOpenState & {
     /**
      * A Common `Button`/`IconButton` (any React Aria pressable) that opens the menu. It also NAMES the
-     * menu (`aria-labelledby`, the WAI-ARIA menu-button pattern), so give an icon trigger its label.
+     * menu (`aria-labelledby`, the WAI-ARIA menu-button pattern), so give an icon trigger its label, naming the thing where rows repeat it.
      */
     readonly trigger: ReactNode
     readonly entries: readonly DropdownMenuEntry[]
@@ -130,6 +130,7 @@ const collectItems = (entries: readonly DropdownMenuEntry[], into = new Map<stri
  * React Aria owns the keyboard model (arrow keys, Home/End, typeahead, Enter/Space, ArrowRight into
  * a submenu, Escape and outside press dismiss, focus returns to the trigger). The menu and every
  * submenu portal into the nearest Grammar root so the family scope still applies.
+ * Use when a button opens commands, links or several values of a filter; not to keep one value: `Select`; not for the app's places or the one main action.
  */
 export const DropdownMenu = ({
     trigger,
@@ -288,7 +289,7 @@ export const DropdownMenu = ({
 
     return (
         <HeroDropdown {...overlayOpenProps(openState)}>
-            {trigger}
+            <Stand isMenuTrigger>{trigger}</Stand>
             {anchor}
             {container === null ? null : (
                 <HeroDropdown.Popover

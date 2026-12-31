@@ -1,6 +1,6 @@
 /*
  * Offset Pop, what a finger touches: Button, IconButton, Switch, Checkbox, RadioGroup, ChoiceCard, GradedChoice, Input, Textarea, SearchField,
- * NumberField, Badge; PickRow, TokenBank, CheckBar. Laws: contexts/grammar/offset-pop/why, contexts/grammar/offset-pop/why/material to contexts/grammar/offset-pop/why/phone.places. Three materials: what is pressed stands
+ * NumberField, Badge; PickRow, TokenBank, CheckBar. Three materials: what is pressed stands
  * on a wall, what is filled is carved, what is read is flat. Everything stands in the family lock layer, over Common's and the older family rules.
  */
 @layer starci-grammar-lock-offset-pop {
@@ -253,6 +253,18 @@
         outline-offset: 2px !important;
         box-shadow: var(--offset-pop-dent) !important;
     }
+    /* A chat composer is one box round the words and its commands. */
+    /* @grammar-owner: Textarea */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-textarea-box[data-grammar-composer-box="own"] {
+        border: var(--offset-pop-line) solid var(--foreground) !important;
+        background: var(--surface) !important;
+        box-shadow: var(--offset-pop-dent) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-textarea-box[data-grammar-composer-box="own"]:has(> .starci-core-textarea-control:focus) {
+        outline: 3px solid var(--focus) !important;
+        outline-offset: 2px !important;
+        box-shadow: var(--offset-pop-dent) !important;
+    }
     /* @grammar-owner: SearchField */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="SearchField"] .starci-core-search-field-input {
         border: 0 !important;
@@ -444,12 +456,6 @@
         block-size: 3.5rem !important;
         margin-block-end: var(--offset-pop-wall) !important;
     }
-    /* A composer's one line, and its send key with the wall under it. */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-field-skeleton-bone[data-part="composer-line"] { block-size: calc(var(--starci-core-control-min-size) + var(--offset-pop-line)) !important; }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-field-skeleton-bone[data-part="composer-send"] { block-size: calc(var(--offset-pop-touch) + var(--offset-pop-wall)) !important; }
-    @media (min-width: 40rem) {
-        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-field-skeleton-bone[data-part="composer-send"] { block-size: calc(var(--offset-pop-touch) + var(--offset-pop-wall-main)) !important; }
-    }
     /* The stamp and the lever at their own size. */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) .starci-core-field-skeleton-bone[data-part="check"] { inline-size: 2.25rem !important; block-size: 2.25rem !important; }
     .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-core-field-skeleton[data-row="check"], .starci-core-field-skeleton-choice) {
@@ -478,7 +484,7 @@
         block-size: var(--starci-core-skeleton-line) !important;
         border-radius: var(--grammar-radius-item) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-field-skeleton-bone:is([data-part="field"], [data-part^="composer-"], [data-part="area"], [data-part="check"], [data-part="switch-toggle"], [data-part="switch-compact"]) {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-field-skeleton-bone:is([data-part="field"], [data-part="composer"], [data-part="area"], [data-part="check"], [data-part="switch-toggle"], [data-part="switch-compact"]) {
         border: var(--offset-pop-line) dashed var(--muted) !important;
     }
 

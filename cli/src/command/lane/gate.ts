@@ -6,11 +6,9 @@ import { Refusal } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { captureGitSync, currentBranch, mainCheckout, repositoryRoot, trackedWorkChanges, gitOutcome as gitOut, mergeOrAbort } from "../../shared/git.js"
-import { sayChanges } from "../../shared/change-list.js"
-import type { ChangeList } from "../../shared/change-list.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { assertPosixSh } from "../../shared/posix-sh.js"
-import { blockingFindings, isOutOfMemory, lanesDir, statusFile } from "../../shared/lane/lane-state.js"
+import { blockingFindings, isOutOfMemory, lanesDir } from "../../shared/lane/lane-state.js"
 import type { LaneFinding } from "../../shared/lane/lane-state.js"
 import { gateLock, withLock } from "../../shared/state/locks.js"
 import { lanesRoot } from "../../shared/config/lanes.js"
@@ -21,12 +19,12 @@ import { landBranchSchema, landIntoForRepo } from "../../shared/config/machines.
 import { devSyncCheckoutOf, installWorktree } from "../../shared/lane/lane-install.js"
 import { laneHolder, waitSeconds } from "../../shared/lane/holder.js"
 import { PREPARE_SCRIPTS, prepareTree } from "../../shared/packages/prepare-tree.js"
-import { changesBetween, landLane } from "./land-direct.js"
+import { landLane } from "./land-direct.js"
 import { assertLaneVersions } from "./version-gate.js"
 import { UNCHECKED, fullGateReason, mayLandUnchecked, withoutHooks } from "./unchecked.js"
 import type { LaneLanded } from "./land-direct.js"
 import { diskWarningLines } from "./disk-warning.js"
-import { assertCleanAfterGate, commitCacheRecords, commitGenerated, settleCacheRecords } from "./lane-generated.js"
+import { assertCleanAfterGate, commitCacheRecords, settleCacheRecords } from "./lane-records.js"
 import { findingLines } from "../../shared/release/check-steps.js"
 import { noticesOf } from "../../shared/release/grammar-proof.js"
 import { z } from "zod"
@@ -70,10 +68,6 @@ export interface LaneGate {
     readonly landed: LaneLanded | null
     /** --land: what became of the lane's worktree after the landing (command/lane/land-cleanup.ts); null when nothing landed. */
     readonly cleanup: (LandCleanup & { readonly earlier: readonly SweptMarker[] }) | null
-    /** Each changed file with its flows and what the change adds; null where it cannot be told. It decides nothing. */
-    readonly changes: ChangeList | null
-    /** The file that holds the whole of `changes`: the status of a landed lane, else one in the git folder of its worktree. */
-    readonly changesAt: string
 }
 
 
@@ -85,7 +79,7 @@ export const landInto = (flag: string | undefined, repo: string): string => {
     return parsed.data
 }
 
-/** The app's own pinned CLI: a lane is judged with the harness its app pins (contexts/lane/worktree/which-cli.yaml), never a global one. */
+/** The app's own pinned CLI: a lane is judged with the harness its app pins (contexts/work/lane.md), never a global one. */
 const appCli = (root: string): string => join(root, "node_modules", "starci-harness", "dist", "main.js")
 
 /**
@@ -158,18 +152,10 @@ const keepOutput = async (root: string, run: Pick<ToolRun, "stdout" | "stderr">)
     return file
 }
 
-/** Keeps the whole list of a lane's changes there too, for whoever reads the counts. */
-const keepChanges = async (root: string, changes: ChangeList | null): Promise<string> => {
-    const file = resolve(root, (await gitOut(root, ["rev-parse", "--git-path", "starci-lane-changes.json"])).out)
-    writeFileSync(file, `${JSON.stringify(changes, null, 4)}\n`)
-    return file
-}
-
 /** The report lines of one gate. Pure. */
 export const gateLines = (data: LaneGate): string[] => [
     `${data.lane}: ${data.mode} ${data.verdict}${data.profile === "app" && data.mode === "check" && data.verdict === "green" && data.landed === null ? " (the cache records it wrote are left in the tree; --push commits them)" : ""}`,
     ...data.findings.slice(0, 20).flatMap((finding) => findingLines(finding)),
-    ...(data.changes === null ? ["what this lane changes could not be listed"] : sayChanges(data.changes, data.changesAt)),
     ...(data.landed === null ? [] : [`${data.landed.unchecked ? `${UNCHECKED}: ` : ""}landed on ${data.landed.into} as ${data.landed.sha.slice(0, 10)}${data.landed.rechecked ? ` (re-checked: ${data.landed.into} had moved)` : ""}${data.landed.publishNote === undefined ? "" : `; ${data.landed.publishNote}`}; lane pull ${data.landed.syncs.length === 0 ? "not requested" : `marked for ${data.landed.syncs.join(", ")}`}`]),
     ...(data.cleanup === null ? [] : [data.cleanup.line, ...describeSweep(data.cleanup.earlier)]),
     ...(data.timings.length === 0 ? [] : [`timings: ${data.timings.map((each) => `${each.phase} ${String(each.seconds)}s`).join(", ")}${data.installSource === "none" ? "" : ` (node_modules: ${data.installSource})`}`]),
@@ -185,17 +171,17 @@ interface HarnessGated {
 
 /**
  * How far the CLI that runs this gate is behind `base`, the harness dev it gates against: the commits of `base` its checkout lacks that change
- * the harness's own judge (cli/, infra/, contexts/lane/data/), or undefined when it lacks none or is no checkout of the same repository (an installed CLI).
+ * the harness's own judge (cli/, infra/, cli/data/), or undefined when it lacks none or is no checkout of the same repository (an installed CLI).
  * A stale CLI judges a lane by rules dev no longer holds, so the gate says so loudly at its start and in its result.
  */
 export const staleCli = async (root: string, cliRoot: string, base: string): Promise<string | undefined> => {
     const head = await gitOut(cliRoot, ["rev-parse", "HEAD"])
     if (!head.ok || head.out === base) return undefined
-    const behind = await gitOut(root, ["rev-list", "--count", `${head.out}..${base}`, "--", "cli", "infra", "contexts/lane/data"])
+    const behind = await gitOut(root, ["rev-list", "--count", `${head.out}..${base}`, "--", "cli", "infra", "cli/data"])
     const count = Number(behind.out)
     if (!behind.ok || !Number.isFinite(count) || count === 0) return undefined
     const sha = head.out
-    return `the CLI running this gate (${cliRoot}, at ${sha.slice(0, 10)}) lacks ${String(count)} commit(s) of ${base.slice(0, 10)} that change cli/, infra/ or contexts/lane/data/: it judges the lane by rules dev no longer holds; build a CLI from dev (git worktree add --detach <lanes>/_cli-<sha> origin/dev, npm ci and npm run build in its cli/) and gate with it`
+    return `the CLI running this gate (${cliRoot}, at ${sha.slice(0, 10)}) lacks ${String(count)} commit(s) of ${base.slice(0, 10)} that change cli/, infra/ or cli/data/: it judges the lane by rules dev no longer holds; build a CLI from dev (git worktree add --detach <lanes>/_cli-<sha> origin/dev, npm ci and npm run build in its cli/) and gate with it`
 }
 
 /** The verdict of a gate's run: out of memory says nothing of the tree, and neither does a report nobody could read. */
@@ -221,8 +207,6 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
     const { root, lane, branch, ref, push, slots, wait, say } = given
     const base = (await gitOut(root, ["rev-parse", given.merging ? ref : "HEAD"])).out
     const profile = harnessProfile(join(runningCliRoot(), "dist", "main.js"))
-    // The generated contexts files (contexts/index/) are regenerated on the lane's tree and committed with it, so the gate judges, and dev receives, a tree whose generated files are not stale.
-    await commitGenerated(root, say)
     const stale = await staleCli(root, runningCliRoot(), base)
     if (stale !== undefined) say(`WARNING: ${stale}`)
     const command = profile.gate(root)
@@ -233,7 +217,7 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
     const { findings, unread } = await reportOf(root, profile.gateLabel, run)
     for (const notice of noticesOf(run.stdout)) say(`NOTICE: ${notice}`)
     const verdict = verdictOf(isOutOfMemory(run.exitCode, run.stderr), unread, findings)
-    // The records the gate wrote into .cache/ ride with the lane's code (contexts/lane/cache/harness.yaml), so the landing carries them to dev: committed after every finished run (a red or
+    // The records the gate wrote into .cache/ ride with the lane's code (contexts/work/lane.md), so the landing carries them to dev: committed after every finished run (a red or
     // a check-only gate too), so the worktree is never left modified for the next gate's merge to trip on, and the last step proves the tree is clean (LANE_GATE_DIRTY_AFTER).
     if (verdict !== "oom" && verdict !== "no-verdict") await commitCacheRecords(root, "harness", say)
     try {
@@ -250,7 +234,7 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
 }
 
 /**
- * `starci lane gate [lane]`: the local gate a lane runs before it lands (hooks/worktree.yaml). It merges the base ref
+ * `starci lane gate [lane]`: the local gate a lane runs before it lands (contexts/work/lane.md). It merges the base ref
  * (origin/dev), installs when the merge changed a manifest or lockfile, runs codegen (and build:modules after an
  * install), then, under the lane's gate lock, the app's own `app check --env prod` or, with --push, `app push origin
  * HEAD:<branch>`, whose pre-push hook verifies the inputs of each cached result. A new gate of the same lane cancels the lane's running one (command/lane/supersede.ts). --land then lands the
@@ -288,7 +272,7 @@ export const laneGateVerb = defineVerb({
         if (branch === undefined) throw new Refusal("LANE_GATE_DETACHED", "the worktree is on no branch")
         const merging = !flags["skip-merge"]
         const profileName = profileNameFor(root, flags.profile)
-        // The branch the lane merges and lands into: --into, else the repository's landInto of the local settings, else dev (contexts/lane/branch/integration-branch.yaml).
+        // The branch the lane merges and lands into: --into, else the repository's landInto of the local settings, else dev (contexts/work/lane.md).
         const into = landInto(flags.into, await mainCheckout(root))
         const ref = flags.ref ?? `origin/${into}`
         // A landing before its full check starts no hook, in the commits and the merge it makes before the push too.
@@ -313,7 +297,7 @@ export const laneGateVerb = defineVerb({
         const landLabel = `lane land ${lane}`
         recordPlan([{ id: "gate", label: gate, kind: gate === "app check" ? "check" : "gate" }, ...(flags.land ? [{ id: "land", label: landLabel, kind: "land" }] : [])])
         const merged = merging ? await mergeRef(root, ref, say, quiet) : null
-        // A switch on: the lane lands with no check at all and its full check is owed (contexts/lane/land/unchecked.yaml). Read from the merged tree, the one that lands.
+        // A switch on: the lane lands with no check at all and its full check is owed (contexts/work/lane.md). Read from the merged tree, the one that lands.
         const fullGate = flags.land ? fullGateReason({ root, profile: profileName, into, full: flags.full }) : undefined
         const unchecked = flags.land && fullGate === undefined
         if (flags.land) say(unchecked ? "landing before the full check: no check and no git hook now, the full check owed (land.unchecked is on; --full asks for the full gate)" : `full gate: ${fullGate ?? ""}`)
@@ -322,12 +306,9 @@ export const laneGateVerb = defineVerb({
         // The harness only: a published package the lane changed under a number already taken is refused here, seconds in (RELEASE_VERSION_NOT_BUMPED). A landing before its
         // full check leaves that to the train, which judges it before main moves (command/release/push.ts).
         if (!unchecked) await assertLaneVersions({ root, profile: profileName, onto: ref, say })
-        const changes = await changesBetween(root, ref, "HEAD", profileName)
-        const kept = await keepChanges(root, changes)
-        const changesAt = (landed: LaneLanded | null): string => (landed === null ? kept : statusFile(lanesDir(flags.dir), lane))
         // The commit the gate judged the lane on: --land re-checks only when the land branch moved past it.
         const gatedBase = merged === null ? undefined : (await gitOut(root, ["rev-parse", ref])).out
-        const land = async (green: boolean): Promise<LaneLanded | null> => (flags.land && green ? coordinate({ kind: "land", label: landLabel, cwd: root }, () => landLane({ root, lane, branch, profile: profileName, dir: lanesDir(flags.dir), gatedBase, into, changes, unchecked, say })) : null)
+        const land = async (green: boolean): Promise<LaneLanded | null> => (flags.land && green ? coordinate({ kind: "land", label: landLabel, cwd: root }, () => landLane({ root, lane, branch, profile: profileName, dir: lanesDir(flags.dir), gatedBase, into, unchecked, say })) : null)
         // After a landing the worktree is removed (command/lane/land-cleanup.ts) unless --keep; the command leaves it first, and the one line it prints says what happened.
         // Then the worktrees earlier landings could not remove are swept, the same guard before each.
         const tidy = async (landed: LaneLanded | null): Promise<LaneGate["cleanup"]> => {
@@ -340,14 +321,14 @@ export const laneGateVerb = defineVerb({
         if (unchecked) {
             const landed = await land(true)
             const cleanup = await tidy(landed)
-            const data: LaneGate = { lane, branch, merged, installed: false, installSource: "none", timings: [], prepared: [], mode: "check", profile: profileName, exitCode: 0, verdict: "green", findings: [], pushed: false, landed, cleanup, changes, changesAt: changesAt(landed) }
+            const data: LaneGate = { lane, branch, merged, installed: false, installSource: "none", timings: [], prepared: [], mode: "check", profile: profileName, exitCode: 0, verdict: "green", findings: [], pushed: false, landed, cleanup, }
             return { data, message: gateLines(data).join("\n"), exitCode: 0 }
         }
         if (profileName === "harness") {
             const harness = await gateHarness({ root, lane, branch, ref, merging, push: flags.push, slots, wait, say })
             const landed = await land(harness.pushed)
             const cleanup = await tidy(landed)
-            const data: LaneGate = { lane, branch, merged, installed: false, installSource: "none", timings: [], prepared: [], mode: flags.push ? "push" : "check", profile: profileName, exitCode: harness.exitCode, verdict: harness.verdict, findings: harness.findings, pushed: harness.pushed, landed, cleanup, changes, changesAt: changesAt(landed) }
+            const data: LaneGate = { lane, branch, merged, installed: false, installSource: "none", timings: [], prepared: [], mode: flags.push ? "push" : "check", profile: profileName, exitCode: harness.exitCode, verdict: harness.verdict, findings: harness.findings, pushed: harness.pushed, landed, cleanup, }
             return { data, message: gateLines(data).join("\n"), exitCode: harness.verdict === "green" ? 0 : 1 }
         }
         const timings: { phase: string; seconds: number }[] = []
@@ -395,7 +376,7 @@ export const laneGateVerb = defineVerb({
         }
         const landed = await land(pushed)
         const cleanup = await tidy(landed)
-        const data: LaneGate = { lane, branch, merged, installed, installSource, timings, prepared, mode, profile: profileName, exitCode: run.exitCode, verdict, findings, pushed, landed, cleanup, changes, changesAt: changesAt(landed) }
+        const data: LaneGate = { lane, branch, merged, installed, installSource, timings, prepared, mode, profile: profileName, exitCode: run.exitCode, verdict, findings, pushed, landed, cleanup, }
         return { data, message: gateLines(data).join("\n"), exitCode: verdict === "green" ? 0 : 1 }
     },
 })

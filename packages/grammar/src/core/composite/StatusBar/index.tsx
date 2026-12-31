@@ -46,6 +46,8 @@ const StatusItem = ({ item }: { readonly item: StatusBarItem }) => {
 }
 
 /**
+ * Use when a vault states small facts at its foot (`status` of `VaultFrame`); not for news of an act: `Toast`.
+ *
  * COMPOSITE - `StatusBar` (0.64.43): the thin bar at the foot of a vault (`VaultFrame` slot `status`): small facts about the open note and the
  * vault at the caption size, one group at the start and one at the end, each fact muted, in the danger tone for a failure or the success
  * tone for a settled good fact; a fact with `onPress` is a quiet button. A polite live region, so a fact that changes ("Đã lưu") is read.

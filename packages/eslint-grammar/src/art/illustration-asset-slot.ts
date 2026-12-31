@@ -92,7 +92,7 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "illustration-asset-slot-required": illustrationAssetSlotRequired,
 })
 
-defineFamilyRules({ "illustration-asset-slot-required": illustrationAssetSlotRequired }, "contexts/hfs/rule/fe-ui/fe-illustration-asset-slot-missing.yaml")
+defineFamilyRules({ "illustration-asset-slot-required": illustrationAssetSlotRequired }, "packages/hfs/catalog/rule/fe-ui/fe-illustration-asset-slot-missing.yaml")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

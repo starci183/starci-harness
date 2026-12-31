@@ -91,7 +91,7 @@ export type PageToolbarProps = NoChildren & {
     readonly clear?: PageToolbarClear
     /** The phone collapse: without it the toolbar wraps on a phone; with it the dropdowns, chips and clear fold behind one button and its bottom sheet. */
     readonly collapse?: PageToolbarCollapse
-    /** The filter values are unresolved (contexts/ui/state/loading-real-parts.yaml): the tab labels stay real, the counts, dropdowns and chips keep their boxes under a shimmer. */
+    /** The filter values are unresolved: the tab labels stay real, the counts, dropdowns and chips keep their boxes under a shimmer. */
     readonly isLoading?: boolean
 }
 
@@ -118,6 +118,8 @@ const ChipRow = ({ chips, clear, isLoading }: { readonly chips: PageToolbarChips
 }
 
 /**
+ * Use when one row narrows the whole view (tabs, search, filters); not for the filter of one list: `Section` `filter`.
+ *
  * THE TOOLBAR TIER: the row under the level-1 tab line that narrows the one view shown. It holds, in this order, an optional lead
  * (a label, or the breadcrumb of the open folder) and its short divider, the compact level-2 filter tabs, the search that grows into the room left, the
  * dropdowns and toggles pushed to the row's end, then the view's border commands; the active filters follow as removable chips

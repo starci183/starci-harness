@@ -56,12 +56,14 @@ type TotalBar = PinnedActionBarBase & {
 export type PinnedActionBarProps = SingleCommandBar | SummaryBar | TotalBar
 
 /**
- * The page's primary command pinned to the bottom edge on a narrow screen, in thumb reach (contexts/ui/judge/ux/thumb.yaml):
- * sticky at the bottom of its scroll container, on the ground it stands on (its family's: `contexts/grammar/<family>/look/nav.pinned.yaml`) behind a 1px `--separator` top hairline
- * (contexts/ui/structure/surface/line.yaml), inset 0.75rem above and below and 1rem at the sides (none in a page body, whose gutter it already has, so its command lines up with the content) - plus the device's bottom safe-area
+ * Use when the page's one decision scrolls out of sight (a long form, chosen rows, a phone); not for places: `BottomNav`.
+ *
+ * The page's primary command pinned to the bottom edge on a narrow screen, in thumb reach:
+ * sticky at the bottom of its scroll container, on the ground it stands on (its family's) behind a 1px `--separator` top hairline
+ *, inset 0.75rem above and below and 1rem at the sides (none in a page body, whose gutter it already has, so its command lines up with the content) - plus the device's bottom safe-area
  * inset. As the `footer` of a `Pane` it takes the pane's own inset; in Core what scrolls under it fades and no line parts it from the pane. It holds one Button, or a summary (or a `total`, its amount in full ink) beside up to two Buttons (dismiss, then commit); it is not
  * navigation. Hidden at 48rem and wider unless `visibility="always"`, so the same
- * command is shown once per viewport (contexts/ui/structure/width/one-branch.yaml).
+ * command is shown once per viewport.
  */
 export const PinnedActionBar = (props: PinnedActionBarProps) => {
     const { label, visibility = "narrow" } = props

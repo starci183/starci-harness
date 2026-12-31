@@ -1,9 +1,9 @@
 // stacks-local.mts - `stacks-local-config-invalid` and `stacks-base-port-undeclared`: the dev environment of an app is declared runnable and its native ports follow the base port.
 //   `stacks-local-config-invalid` STACKS_LOCAL_CONFIG_INVALID  every docker-compose environment carries a `local` block that the dev verbs of `starci app stack`
 //                                      normalise (scripts/hfs/stack-local-config.mts), and its compose services exist in the compose files; an app declares at
-//                                      least one docker-compose environment (the dev kind of contexts/project/stacks/unit-kinds.yaml); `local.database.holds` and every
+//                                      least one docker-compose environment (the dev kind of contexts/app/stack.md); `local.database.holds` and every
 //                                      `local.processes[].database.name` name only databases hfs.json `databases` declares, and a process binds only a
-//                                      database its unit holds (contexts/project/dev-stack/held-databases.yaml "The databases a unit holds");
+//                                      database its unit holds (contexts/app/stack.md "The databases a unit holds");
 //   `stacks-base-port-undeclared` STACKS_LOCAL_CONFIG_INVALID  the native process ports of an environment that declares `local.basePort` follow the role table of
 //                                      scripts/hfs/stack-base-port.mts (front end base, api base+1, AI gateway base+2, the rest up to base+79), its compose ports that
 //                                      play a role of the table do too (database base+90, mail SMTP base+91, mail UI base+92, object storage API base+93, its console
@@ -19,7 +19,7 @@ import type { Parsed, Repo } from './rule-types.mjs';
 import { UNIT_ID } from '../../lib/stack-units.mjs';
 
 const DECLARATION = `${STACK_ROOT}/application-stacks.yaml`;
-/** An environments key judged here: a unit id `<env>/<stack>` (a key that is no unit id is the one-level layout, refused by the shape rule). */
+/** An environments key judged here: a unit id `<env>/<stack>` (a key that is no unit id is refused by the shape rule). */
 const ENV_NAME = UNIT_ID;
 const mapping = (value: Parsed) => (plain(value) ? value : {});
 
@@ -37,11 +37,11 @@ function composeFiles(envDir: string, spec: Parsed): Map<string, Record<string, 
 function basePortFindings(config: Parameters<typeof basePortProblems>[0], at: string, environment: string, files: ReadonlyMap<string, Record<string, unknown>>) {
   if (config.basePort === null) {
     if (nativeProcesses(config).length === 0) return [];
-    return [found('STACKS_BASE_PORT_UNDECLARED', DECLARATION, `${at}.basePort is not declared: declare the project base port so the host ports follow the role table (front end base, api base+1, AI gateway base+2, the compose services from base+80) and two apps on one machine never collide (contexts/project/dev-stack/port-table.yaml)`, { level: 'warning' })];
+    return [found('STACKS_BASE_PORT_UNDECLARED', DECLARATION, `${at}.basePort is not declared: declare the project base port so the host ports follow the role table (front end base, api base+1, AI gateway base+2, the compose services from base+80) and two apps on one machine never collide (contexts/app/stack.md)`, { level: 'warning' })];
   }
-  const table = basePortProblems(config).map((problem) => found(problem.code, DECLARATION, `${at}.${problem.at}: ${problem.message} (basePort ${config.basePort}, contexts/project/dev-stack/port-table.yaml)`));
+  const table = basePortProblems(config).map((problem) => found(problem.code, DECLARATION, `${at}.${problem.at}: ${problem.message} (basePort ${config.basePort}, contexts/app/stack.md)`));
   const literal = [...files].flatMap(([relative, services]) => literalPublishes(services).map((publish) => found('STACKS_LOCAL_CONFIG_INVALID', `${STACK_ROOT}/${environment}/${relative}`,
-    `services.${publish.service}.ports publishes "${publish.entry}", a literal host port the base port cannot move: declare the port in ${at}.ports by the role table and publish "127.0.0.1:\${STACK_PORT_<NAME>}:<container port>" (basePort ${config.basePort}, contexts/project/dev-stack/port-table.yaml)`)));
+    `services.${publish.service}.ports publishes "${publish.entry}", a literal host port the base port cannot move: declare the port in ${at}.ports by the role table and publish "127.0.0.1:\${STACK_PORT_<NAME>}:<container port>" (basePort ${config.basePort}, contexts/app/stack.md)`)));
   return [...table, ...literal];
 }
 
@@ -52,7 +52,7 @@ function databaseFindings(config: NonNullable<ReturnType<typeof normalizeLocal>[
     ...config.processes.flatMap((process, index) => (process.database === null ? [] : [{ where: `processes[${index}].database.name`, name: process.database.name }])),
   ];
   return named.filter(({ name }) => !declared.has(name)).map(({ where, name }) => found('STACKS_LOCAL_CONFIG_INVALID', DECLARATION,
-    `${at}.${where}: ${name} is no database hfs.json \`databases\` declares (${[...declared].join(', ') || 'none'}): a unit holds, and a process connects to, only declared databases (contexts/project/dev-stack/held-databases.yaml)`));
+    `${at}.${where}: ${name} is no database hfs.json \`databases\` declares (${[...declared].join(', ') || 'none'}): a unit holds, and a process connects to, only declared databases (contexts/app/stack.md)`));
 }
 
 function localFindings({ repoRoot, project, environment, spec, declared }: { repoRoot: string; project: string; environment: string; spec: Parsed; declared: ReadonlySet<string> }) {
@@ -79,6 +79,6 @@ export function stacksLocalFindings({ repoRoot, repo, isRoot }: { repoRoot: stri
   const declared = new Set<string>(plain(hfs?.databases) ? Object.keys(hfs.databases as object) : []);
   const judged = Object.entries(mapping(mapping(doc).environments)).filter(([environment, spec]) => ENV_NAME.test(environment) && plain(spec) && (spec as Parsed).runtime === 'docker-compose');
   const findings = judged.flatMap(([environment, spec]) => localFindings({ repoRoot, project, environment, spec, declared }));
-  if (judged.length === 0) findings.push(found('STACKS_LOCAL_CONFIG_INVALID', DECLARATION, 'an app declares its dev environment: an environment with runtime docker-compose and a local block, run by `starci app stack up --env dev` (contexts/project/stacks/unit-kinds.yaml, contexts/project/stacks/operations.yaml)'));
+  if (judged.length === 0) findings.push(found('STACKS_LOCAL_CONFIG_INVALID', DECLARATION, 'an app declares its dev environment: an environment with runtime docker-compose and a local block, run by `starci app stack up --env dev` (contexts/app/stack.md)'));
   return findings;
 }

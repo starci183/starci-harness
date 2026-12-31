@@ -1,6 +1,6 @@
 /**
  * The rules that hold model calls behind the ai-router gateway (catalog `be-ai-key-custody` `BE_AI_KEY_CUSTODY`, `be-ai-gateway-client`
- * `BE_AI_GATEWAY_CLIENT`; contexts/code/be/ai/gateway.yaml and contexts/code/be/ai/client.yaml).
+ * `BE_AI_GATEWAY_CLIENT`; contexts/code/be.md).
  *
  *   - `ai-client-through-gateway` judges every `new` of an export of `@langchain/openai`, the one LangChain provider package:
  *     only `ChatOpenAI` and `OpenAIEmbeddings` are built, each from an inline options object with no spread, whose

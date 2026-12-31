@@ -2,7 +2,7 @@ import { FLOW_NODE_HEIGHT, NODE_WIDTH, type Insets, type LayoutPort, type LinkEn
 import { STYLE_RANK } from "./shared/overlap.js"
 import { edgeStyleOf, normalizeKind, normalizeStatus, type EdgeStyle } from "./shared/status.js"
 import type { FlowNode, FlowPort, FlowShape, FlowStatus, GraphDirection, GraphEdge, GraphEdgeKind } from "./types.js"
-import { stepCardHeight } from "./stepCardSize.js"
+import { stepCardHeight, stepRowHeight } from "./stepCardSize.js"
 
 /**
  * How a `FlowGraph` is laid out. `spine` (default): the longest run of plain and "yes" steps is one straight centred column, side roads stand in columns to
@@ -11,7 +11,7 @@ import { stepCardHeight } from "./stepCardSize.js"
  */
 export type FlowLayoutMode = "spine" | "layered"
 
-/** What a card draws beyond the 64px head: a row of chips, an agent row, a row of ports along the bottom (`TB`) or a column of them down the end side (`LR`). */
+/** What a card draws beyond the 60px row: a row of chips, an agent row, a row of ports along the bottom (`TB`) or a column of them down the end side (`LR`). */
 export const CHIP_ROW = 24
 export const AGENT_ROW = 20
 export const PORT_ROW_TB = 32
@@ -57,8 +57,8 @@ export interface ResolvedEdge {
 }
 
 /**
- * The most characters an edge's words have on a line in the layered layout: a branch's name ("có", "quá hạn", "không duyệt"). Longer words are a note (a
- * refusal's reason, "Bị từ chối: ..."): the step's status or its drawer says it, never a pill across a line.
+ * The most characters an edge's words have on a line in the layered layout: a branch's name ("yes", "overdue", "not approved"). Longer words are a note (a
+ * refusal's reason, "Refused: ..."): the step's status or its drawer says it, never a pill across a line.
  */
 export const NOTE_CHARS = 24
 
@@ -68,7 +68,7 @@ const MERGED_WORDS = 2
 /**
  * The edges that leave one port of one node for one target (an action's "done", "declined" and "refused" outcomes that all go on to the same step) are
  * drawn as ONE line: each would otherwise be routed on top of the others with its words stacked on it. The line takes the strongest state of its edges
- * (a taken one wins) and the first edge's id; its words are theirs when they are at most two short names ("có sự kiện · quá hạn"), else none.
+ * (a taken one wins) and the first edge's id; its words are theirs when they are at most two short names ("reply · overdue"), else none.
  */
 export const mergeParallel = (items: readonly ResolvedEdge[], skippedLabel?: string): ResolvedEdge[] => {
     const groups = new Map<string, ResolvedEdge[]>()
@@ -105,12 +105,12 @@ export interface FlowModel {
 }
 
 /**
- * The box of an end (the end dot, `FlowShape` `end`) by direction: top-down the 32 ring at its top-mid with its reason under it (160 by 52, entered at
- * the ring's top); across the ring at its start with its reason after it (160 by 32, entered at the ring's start). Its ports stand at the side middles.
+ * The box of an end (the end dot, `FlowShape` `end`) by direction: top-down the 20 ring at its top-mid with its reason under it (160 by 40, entered at
+ * the ring's top); across the ring at its start with its reason after it (160 by 20, entered at the ring's start). Its ports stand at the side middles.
  */
 export const FLOW_END: Readonly<Record<GraphDirection, { readonly width: number; readonly height: number }>> = {
-    TB: { width: 160, height: 52 },
-    LR: { width: 160, height: 32 },
+    TB: { width: 160, height: 40 },
+    LR: { width: 160, height: 20 },
 }
 
 export const isDiamond = (node: FlowNode): boolean => node.shape === "diamond" && node.container === undefined
@@ -163,7 +163,7 @@ export const edgeKindOf = (edge: GraphEdge, source: FlowNode | undefined, port: 
     return plain.length >= 2 && source?.container === undefined ? "parallel" : "ok"
 }
 
-/** A diamond leaves through its vertices: the main branch straight on in the flow (the end vertex), the others turning to the side (contexts/grammar/rule/ext/graph.main-road). */
+/** A diamond leaves through its vertices: the main branch straight on in the flow (the end vertex), the others turning to the side. */
 const DIAMOND_SIDES: Readonly<Record<GraphDirection, readonly PortSide[]>> = {
     LR: ["EAST", "SOUTH", "NORTH"],
     TB: ["SOUTH", "EAST", "WEST"],
@@ -227,10 +227,25 @@ export const cardHeight = (node: FlowNode, portCount: number, direction: GraphDi
     let height = FLOW_NODE_HEIGHT + (node.chips !== undefined && node.chips.length > 0 ? CHIP_ROW : 0) + (node.agent !== undefined || node.agentName !== undefined ? AGENT_ROW : 0)
     if (portCount > 0) height = direction === "TB" ? height + PORT_ROW_TB : Math.max(height, portCount * PORT_PITCH_LR + 16)
     // a step card is as tall as its words (its name's and its description's real lines), or its rows (`stepCardHeight`)
-    if (node.card === undefined) return height
+    if (node.card === undefined) {
+        const line = node.wait?.detail ?? node.errorReason ?? node.description
+        const text = { title: node.label, width: NODE_WIDTH, ...(line === undefined ? {} : { subtitle: "·" }), ...(node.people === undefined ? {} : { people: node.people }) }
+        return height + stepRowHeight(text) - FLOW_NODE_HEIGHT
+    }
     const { card } = node
     const subtitle = card.subtitle ?? (normalizeStatus(node.status) === "error" ? node.errorReason : undefined) ?? node.description
-    const text = { title: node.label, ...(subtitle === undefined ? {} : { subtitle }), ...(card.kindLabel === undefined ? {} : { kindLabel: card.kindLabel }), ...(card.mode === undefined ? {} : { mode: card.mode }), ...(card.modeLabels === undefined ? {} : { modeLabels: card.modeLabels }), ...(card.triggers === undefined ? {} : { triggers: card.triggers }), ...(card.triggerLabel === undefined ? {} : { triggerLabel: card.triggerLabel }) }
+    const people = card.people ?? node.people
+    const text = {
+        title: node.label,
+        width: cardWidth(portCount, direction),
+        ...(subtitle === undefined ? {} : { subtitle }),
+        ...(people === undefined ? {} : { people }),
+        ...(card.state === undefined ? {} : { state: card.state }),
+        ...(card.mode === undefined ? {} : { mode: card.mode }),
+        ...(card.modeLabels === undefined ? {} : { modeLabels: card.modeLabels }),
+        ...(card.triggers === undefined ? {} : { triggers: card.triggers }),
+        ...(card.triggerLabel === undefined ? {} : { triggerLabel: card.triggerLabel }),
+    }
     return Math.max(height, stepCardHeight(card.rows?.length ?? 0, text))
 }
 

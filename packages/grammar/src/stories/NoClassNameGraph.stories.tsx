@@ -24,7 +24,6 @@ import {
   type StepShapeProps,
   type StepWireProps,
   type WireLegendProps,
-  type ZoomBarProps,
   shared,
 } from '../core/ext/graph/index.js';
 import '../core/ext/graph/styles.css';
@@ -46,7 +45,6 @@ const GRAPH_NO_CLASS_NAME_PROOF: readonly [
   AssertNoClassName<FlowLegendProps>,
   AssertNoClassName<StepWireProps>,
   AssertNoClassName<WireLegendProps>,
-  AssertNoClassName<ZoomBarProps>,
   AssertNoClassName<FlowStepDrawerProps>,
   AssertNoClassName<StepCardProps>,
   AssertNoClassName<StepShapeProps>,
@@ -61,7 +59,6 @@ const GRAPH_NO_CLASS_NAME_PROOF: readonly [
   AssertNoClassName<KnowledgeGraphProps>,
   AssertNoClassName<shared.CanvasInput>,
 ] = [
-  true,
   true,
   true,
   true,

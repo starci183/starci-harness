@@ -1,6 +1,6 @@
 # Key-value and disclosure rows stand in a section or an object card
 
-Law module: `row/rows-in-card.ts`. Finding code: `FE_ROWS_IN_CARD`. Knowledge: `contexts/ui/structure/collection/owner-by-kind.yaml`.
+Law module: `row/rows-in-card.ts`. Finding code: `FE_ROWS_IN_CARD`.
 
 Key-value rows (`DescriptionList`) stand in a `Section` (the facts of a collection, flat on the surface: `<Section title ...><DescriptionList isDivided items={...} /></Section>`) or in the body of an object card (the facts of ONE object beside its name or a control). A plain list of rows is a flat `Section kind="list"` (LIST-ONE-LOOK). A card whose only content is the rows is `card-is-object`.
 
@@ -22,5 +22,3 @@ A Grammar `DescriptionList` that no `SurfaceCard` or `Section` of the same file 
 <Section title="Details"><DescriptionList isDivided items={items} /></Section>
 <SurfaceCard label="Agent"><DescriptionList items={items} /><Button>Pause</Button></SurfaceCard>
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

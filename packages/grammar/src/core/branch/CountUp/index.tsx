@@ -31,6 +31,7 @@ const durationOf = (node: HTMLElement): number => {
  * A number that counts up from zero to its value the first time it is seen (0.47.3). The final value is the rendered text from the first byte: the server
  * HTML, a page whose script never runs, a reader under reduced motion and a crawler all get it. The count is a cue drawn over it: while it runs the moving
  * figure is `aria-hidden` and the final value stays in the accessibility tree as hidden text, so assistive technology never reads an intermediate number.
+ * Use for a marketing figure that counts up once seen; not for a console figure: `Text role="figure"`.
  */
 export const CountUp = ({ value, locale, format, prefix = "", suffix = "" }: CountUpProps) => {
     const ref = useRef<HTMLSpanElement>(null)

@@ -59,5 +59,9 @@ const TierScaleInner = ({ label, items, kind = "levels" }: TierScaleProps) => (
     </div>
 )
 
-/** Inside a loading region the scale waits inert until its levels resolve. */
+/**
+ * Use when ordered levels or stacked layers are a name and a line each, with no amount; not when they are steps to go through: `StepSequence`.
+ *
+ * Inside a loading region the scale waits inert until its levels resolve.
+ */
 export const TierScale = withRegionInert(TierScaleInner)

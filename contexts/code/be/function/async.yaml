@@ -1,6 +1,0 @@
-ask: When is a method `async`, and what does it declare?
-answer: "Use `async` when awaiting. Prefer returning an existing promise directly when synchronous exceptions may propagate. Keep `async` when callers rely on those exceptions becoming rejections."
-do:
-  - A handler and every public method of a provider or door declare their return type.
-why: A declared return type keeps a contract from changing unseen.
-held: [ "async-needs-await: `be-async-no-await`", "explicit-handler-return-type: `be-return-type`" ]

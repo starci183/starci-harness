@@ -46,7 +46,7 @@ type NamedClass = ClassDeclaration & { name: Identifier };
  * its views, built by generated migrations and reached through the engine's own schemas) need no entity per table, but belong to
  * the declared capability alone: an `@Entity` of any other capability that maps one of them is refused.
  *
- * The entity list (contexts/code/be/persistence/entity.yaml): the capability's `persistence/entities/index.ts` declares `<c>Entities`, its `index.ts` exports that one persistence name, and
+ * The entity list (contexts/code/data.md): the capability's `persistence/entities/index.ts` declares `<c>Entities`, its `index.ts` exports that one persistence name, and
  * `platform/database/entities.ts` names it in the `<NAME>_ENTITIES` list of the database it belongs to (`CORE_ENTITIES` for the
  * database `core` of hfs.json `databases`), the list the app composition registers on that connection.
  */
@@ -58,7 +58,7 @@ const ENTITIES_FOLDER = 'entities';
 const MIGRATIONS_FOLDER = 'migrations';
 /** Where a change of the schema is written: the text every finding about a migration under be/ ends with. */
 const SQL_MIGRATION = "write the change as the SQL file db/migrations/<connection>/<stamp>_<name>.sql of the database the table is on, and delete this file.";
-/** The file whose `<NAME>_ENTITIES` lists (one per declared database) every capability's `<c>Entities` is named in (contexts/code/be/persistence/registry.yaml). */
+/** The file whose `<NAME>_ENTITIES` lists (one per declared database) every capability's `<c>Entities` is named in (contexts/code/data.md). */
 const ENTITY_LIST = `${DATABASE_DIR}/entities.ts`;
 /** The name of a database's entity list: `CORE_ENTITIES`, `LICENSING_ENTITIES`. */
 const DATABASE_ENTITY_LIST = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_ENTITIES$/u;

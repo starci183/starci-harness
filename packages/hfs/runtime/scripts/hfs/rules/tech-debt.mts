@@ -1,4 +1,4 @@
-// tech-debt.mts - `tech-debt`: the known debts of an app, `.starcistacks/tech-debt/<id>.yaml`, one file a debt (contexts/project/work/tech-debt.yaml).
+// tech-debt.mts - `tech-debt`: the known debts of an app, `.starcistacks/tech-debt/<id>.yaml`, one file a debt (contexts/app/docs.md).
 // Every app has the folder, with `.gitkeep` alone while it has no debt (a missing one is HFS_SLOT_REQUIRED_MISSING of the slot, check.mts).
 // One code, HFS_TECH_DEBT, for what the folder holds:
 //   - its form is the schema modules/schemas/tech-debt.schema.yaml (no unknown field), its name a kebab-case id, and nothing else lies there;
@@ -15,7 +15,7 @@ import type { Finding, Parsed } from './rule-types.mjs';
 export const HFS_TECH_DEBT = 'HFS_TECH_DEBT';
 export const TECH_DEBT_DIR = '.starcistacks/tech-debt/';
 const KEEP = `${TECH_DEBT_DIR}.gitkeep`;
-const RULE = '(contexts/project/work/tech-debt.yaml)';
+const RULE = '(contexts/app/docs.md)';
 const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*\.yaml$/u;
 
 const schema = (): Parsed => parseYaml(fs.readFileSync(new URL('../../../modules/schemas/tech-debt.schema.yaml', import.meta.url), 'utf8'));

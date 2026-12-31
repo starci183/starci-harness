@@ -47,7 +47,7 @@ import { backupBlockers, backupSummary } from "./backup-plan.js"
 import { doctorRunners, settingsOf } from "./runners.js"
 
 /**
- * The half of `starci vps up`, `vps restart` and `host doctor --host <name>` that reads a machine (contexts/machine/vps/role-catalog.yaml): it observes a
+ * The half of `starci vps up`, `vps restart` and `host doctor --host <name>` that reads a machine (contexts/machine/server.md): it observes a
  * server's Docker over its login (read-only), judges each service of the machine's roles, compares what each owned running service's deployer would write
  * with the server's files (config drift, read-only) and calls one service's doctor. What changes a machine is command/vps/.
  */
@@ -135,13 +135,13 @@ const judgeLocal = async (scope: MachineScope, id: string, placement: Placement,
     const down = mine.filter((service) => service.state !== "up" && service.state !== "other platform")
     const evidence = mine.map((service) => `${service.id} ${service.state}`).join(", ")
     const why = down.map((service) => `${service.id}: ${service.evidence}`).join("; ")
-    return { ...placed(id, summary, placement, imagesOf(placement, scope.infraDir)), state: down.length === 0 ? "running" : "missing", evidence: down.length === 0 ? evidence : `${evidence}; ${why}` }
+    return { ...placed(id, summary, placement, imagesOf(placement)), state: down.length === 0 ? "running" : "missing", evidence: down.length === 0 ? evidence : `${evidence}; ${why}` }
 }
 
 /** Judges a service of a server from what its Docker answered; a server that was not reached leaves it unobserved. */
 const judgeServer = (scope: MachineScope, id: string, placement: Placement, facts: JudgeFacts): ServiceState => {
     const summary = roleService(scope.catalog, id).summary
-    const images = imagesOf(placement, scope.infraDir)
+    const images = imagesOf(placement)
     if (facts.observed === null) return { ...placed(id, summary, placement, images), state: "unobserved", evidence: "the server was not reached" }
     if (placement.via !== "gh-runners") return judgeRemote(id, summary, placement, images, facts.observed, facts.registry)
     const policy = loadVpsPolicy(scope.infraDir)
@@ -190,8 +190,8 @@ const desiredFiles = (scope: MachineScope, reach: Reach, placement: Placement): 
         return ciDesiredFiles(stackRun.render, stackRun.base)
     }
     if (placement.via === "vps-service") return serviceDesired(scope.infraDir, scope.name, placement.name)
-    if (placement.via === "vps-ui") return uiDesiredFiles(reach.policy, resolvePins(reach.policy, scope.infraDir))
-    if (placement.via === "vps-edge") return edgeDesiredFiles(reach.policy, resolvePins(reach.policy, scope.infraDir))
+    if (placement.via === "vps-ui") return uiDesiredFiles(reach.policy, resolvePins(reach.policy))
+    if (placement.via === "vps-edge") return edgeDesiredFiles(reach.policy, resolvePins(reach.policy))
     if (placement.via === "host-compose") return HOST_COMPOSE_ADAPTERS.get(placement.project)?.files(reach.policy, reach.server, scope.infraDir) ?? null
     return null
 }

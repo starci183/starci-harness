@@ -4,8 +4,8 @@ import * as G from '../common/index.js';
 import { noop } from './fixtures.js';
 
 /**
- * Where an `Alert` stands on Core: in the open it is a white raised card, on any white card (a surface card, a list card, an accordion card, a table) it has no box, inside an overlay a neutral grey box. In all
- * the title is ink, the words muted and only the glyph keeps the tone; a negative alert's way out stays filled.
+ * Where an `Alert` stands on Core: always a white sheet, with one thin line on white (a card, a pane, an overlay) and none on the grey page; in a list card, a fold or a table it has no box. The title is ink, the
+ * words muted, only the mark has the tone; a negative alert's way out stays filled.
  */
 const meta: Meta = { title: 'Overlays/Alert grounds', parameters: { layout: 'padded' } };
 export default meta;
@@ -28,12 +28,12 @@ export const Loading: Story = { render: () => <G.SurfaceCard><G.Alert isLoading 
 const Note = () => <G.Alert tone="cautionary" title="Lời thầy" description="Dòng CV nói chịu tải cao nhưng probe chỉ thử 50 request." />;
 const ROW = { id: 'row', title: 'Hàng đợi gửi lại chịu tải cao', description: 'Trả 18 thg 12, 2026' };
 
-/** Every white card is one ground: an alert in a list row's detail, an open fold, a table's empty body or a surface card draws no box; in the open, and in the detail of a list that is only read, it is the raised card. */
+/** In a list row's detail, an open fold or a table's body an alert is a row of that card and draws no box; anywhere else it is the white sheet. */
 export const OnEveryCard: Story = {
   render: () => (
     <G.Stack gap="section">
       <div data-case="open"><Note /></div>
-      <div data-case="flat surface card"><G.SurfaceCard><Note /></G.SurfaceCard></div>
+      <div data-case="surface card"><G.SurfaceCard><Note /></G.SurfaceCard></div>
       <div data-case="flat list card"><G.Section kind="list" title="List card" items={[{ ...ROW, action: { label: 'Sửa', press: noop }, detail: <Note /> }]} empty={null} /></div>
       <div data-case="open read list"><G.Section kind="list" title="List that is only read" items={[{ ...ROW, detail: <Note /> }]} empty={null} /></div>
       <div data-case="flat accordion card"><G.Accordion label="Fold" defaultExpandedIds={['a']} items={[{ id: 'a', title: 'Fold', content: <Note /> }]} /></div>
@@ -51,7 +51,7 @@ export const OnEveryCard: Story = {
       const isFlat = style.boxShadow === 'none' && style.paddingInlineStart === '0px' && style.backgroundColor === 'rgba(0, 0, 0, 0)';
       return [`${part.dataset.case ?? ''}: ${isFlat ? 'flat' : 'box'}`];
     });
-    await expect(looks).toEqual(['open: box', 'flat surface card: flat', 'flat list card: flat', 'open read list: box', 'flat accordion card: flat', 'flat table card: flat']);
+    await expect(looks).toEqual(['open: box', 'surface card: box', 'flat list card: flat', 'open read list: box', 'flat accordion card: flat', 'flat table card: flat']);
     const inner = canvasElement.querySelector('[data-case="nested list"] .starci-core-section-list .starci-core-section-list');
     await expect(inner === null ? '' : getComputedStyle(inner).boxShadow).toBe('none');
   },

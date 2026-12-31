@@ -39,6 +39,8 @@ type GridFormProps = {
     readonly columns?: FormGridColumns
     /** `section` (default, 32) between the fields of a form; `row` (16) between the fields of one repeated row under its own name. */
     readonly gap?: FormGridGap
+    /** `beside`: names in one column and their controls in the next, 8 apart, one field per row (a list of keys). Default `above`. */
+    readonly labels?: "above" | "beside"
 }
 
 type GridMainRailProps = Omit<PrimaryRailLayoutProps, "className"> & {
@@ -120,6 +122,8 @@ const WeekGrid = ({ kind, label, children }: GridWeekProps) => {
 }
 
 /**
+ * Use when things stand side by side and their relation names the layout (`kind`); not for a list in one column: `Section`, or panes that scroll alone: `PaneGrid`.
+ *
  * A two-dimensional layout named by what it lays out. `cards` is the Grammar's card grid; `form` is the form layout
  * and `main-rail` the primary-and-rail layout, so each layout has one owner and the app names it by kind. No kind takes a class; a gap, where a kind has a choice, is named by relation.
  */

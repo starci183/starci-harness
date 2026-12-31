@@ -48,7 +48,7 @@ export interface StarciCoverageScope {
   readonly perFile: StarciCoverageMetrics
 }
 /**
- * The root workspace packages of an app (`packages/<name>` at the app root, contexts/project/package/shared-code.yaml), as the managed templates render them from the same derivation as the
+ * The root workspace packages of an app (`packages/<name>` at the app root, contexts/app/stack.md), as the managed templates render them from the same derivation as the
  * coverage scope, every path relative to the app root: the package folders whose `src/` holds specs, the files measured in them and the ones never measured.
  */
 export interface StarciPackagesScope {
@@ -132,7 +132,7 @@ function packageThresholdsOf(packages: StarciPackagesScope, root: string, perFil
 
 /**
  * Sonar `sonar.exclusions`: specs, e2e specs, dist and coverage output are not analysed at all. The list lives in sonar-exclusions.ts, a
- * require-free module whose built file @starci/hfs also ships (packages/hfs/runtime, scripts/hfs/sync-runtime.mjs), so `starci app scaffold`
+ * require-free module whose built file @starci/hfs also ships (packages/hfs/runtime), so `starci app scaffold`
  * renders the same exclusions before any app dependency is installed.
  */
 function sonarExclusions(): string {

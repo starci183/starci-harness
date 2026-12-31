@@ -1,6 +1,6 @@
 # A list of rows inside a surface is the Grammar list
 
-Law module: `surface/surface-in-surface.ts`. Knowledge: `contexts/grammar/role/list.yaml`. Finding code: `FE_SURFACE_IN_SURFACE`.
+Law module: `surface/surface-in-surface.ts`. Knowledge: `packages/grammar/contract/role/list.yaml`. Finding code: `FE_SURFACE_IN_SURFACE`.
 
 Rows inside a drawer, a dialog, a pane band or a rail are a `Section kind="list"`, drawn as everywhere else: flat rows divided by hairlines, aligned with the title (LIST-ONE-LOOK). A hand-made row list is the bare form.
 
@@ -24,5 +24,3 @@ A Grammar `Stack`, or a `ul`, `ol` or `div`, whose rendered children include a G
 <Drawer title="Runs"><Section kind="list" items={runs} /></Drawer>
 <Stack><Section kind="figures" ariaLabel="Totals" items={totals} /><Section kind="list" title="Runs" items={runs} empty={null} /></Stack>
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

@@ -1,6 +1,6 @@
 // language.mts - the one home of "is this text English?" for source, comments, tests and docs (HFS_LANGUAGE_NOT_ENGLISH,
-// BE_SOURCE_FORM, FE_SOURCE_FORM). Shared by the architecture machine (docs) and by both lint canons (each ships a byte
-// copy in its runtime/ bundle, kept by scripts/hfs/sync-runtime.mjs).
+// BE_SOURCE_FORM, FE_SOURCE_FORM). Shared by the architecture machine (docs) and by both lint canons, which read it from
+// the installed @starci/hfs.
 //
 // Detection is structural on characters, never a word list: the letters Vietnamese adds to the Latin alphabet (a-breve, a-circumflex,
 // d-stroke, e-circumflex, o-circumflex, o-horn, u-horn) and every vowel carrying a tone mark. Text is folded to NFC first, so a
@@ -145,7 +145,7 @@ export const FAILURE_CODE_VIETNAMESE_FIELDS = Object.freeze(['title_vi', 'meanin
  *  - modules/goal/source-phrases.yaml: the Vietnamese phrase lists runtime source matchers read through
  *    scripts/lib/source-phrases.mts (owner replies, report wording, product copy) - each leaf list under `phrases`.
  * An op manifest (modules/ops/ops/<id>.yaml, the starci/op documents check-op-manifest types) is declared by
- * OP_MANIFEST_VIETNAMESE_FIELDS: its text objects are {en, vi} (modules/schemas/op.schema.yaml $defs text), and `vi` is the
+ * OP_MANIFEST_VIETNAMESE_FIELDS: its text objects are {en, vi}, and `vi` is the
  * owner's reading of the same rule.
  */
 export const DECLARED_VIETNAMESE_FIELDS: Readonly<Record<string, DeclaredVietnameseFields>> = Object.freeze({
@@ -175,7 +175,7 @@ export const DECLARED_VIETNAMESE_FIELDS: Readonly<Record<string, DeclaredVietnam
 const I18N_CATALOG_VIETNAMESE_FIELDS = Object.freeze({ fields: Object.freeze(['vi']), flowFields: Object.freeze(['vi']) });
 const I18N_CATALOG_DIR = 'modules/i18n/messages/';
 
-/** The `vi` field of an op manifest's text objects (modules/schemas/op.schema.yaml $defs text). */
+/** The `vi` field of an op manifest's text objects. */
 const OP_MANIFEST_VIETNAMESE_FIELDS = Object.freeze({ fields: Object.freeze(['vi']) });
 const OP_MANIFEST_DIR = 'modules/ops/ops/';
 /** The declared Vietnamese fields of `rel`: its own entry, or the op-manifest text field for a manifest of modules/ops/ops. */
@@ -186,7 +186,7 @@ const declaredVietnameseFieldsOf = (rel: string): DeclaredVietnameseFields | nul
 /**
  * The slots whose files may carry another language, and why: a catalog is product copy in two languages, and an i18n
  * fixture reproduces a real localized string a parser or formatter must accept. Placement is the whole marker - there is no
- * comment pragma and no path pattern. The slots are declared in contexts/hfs/slot.
+ * comment pragma and no path pattern. The slots are declared in packages/hfs/catalog/slot.
  */
 const LOCALIZED_TEXT_SLOTS = Object.freeze([
   'be.domain.messages', 'be.feature.messages', 'be.tests.fixtures.i18n',

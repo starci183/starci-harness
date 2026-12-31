@@ -46,6 +46,8 @@ const positive = (value: number, fallback: number): number => (Number.isFinite(v
 const prefersReduced = (): boolean => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 /**
+ * Use when a Remotion composition plays in a page; not for a video file: `Video`.
+ *
  * `CompositionPlayer` (A21): a Remotion composition played in the page, the moving picture of a reel drawn by code rather than read from a file (a file
  * is `Video`'s). It fills its container's width at the composition's aspect ratio (`compositionWidth` by `compositionHeight`), draws no controls of its own
  * (no click to play, no double click to full screen, no space key: the app's controls drive it through `ref`), and never starts by itself for a reader who

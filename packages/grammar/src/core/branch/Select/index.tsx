@@ -38,14 +38,19 @@ export type ListOption = {
     readonly isDisabled?: boolean
 }
 
-/** One choice of a `Select`: a `ListOption` that may carry a logo. */
-export type SelectOption = ListOption & {
+/** One choice of a `Select`: a `ListOption` that may carry the mark of what it names, a logo of the Grammar or a drawing of the app's (a bank). */
+export type SelectOption = ListOption & ({
     /**
      * The logo of what the option names, by a core logo's name (`claude`) or another logo's constant (`redisLogo`): the plain mark before the label, in the list and in the trigger once chosen.
      * Decorative: the label says the name.
      */
     readonly logo?: LogoSource
-}
+    readonly icon?: never
+} | {
+    /** A mark the app draws, for what the Grammar has no logo of; same place, same size, as decorative. */
+    readonly icon: IconSource
+    readonly logo?: never
+})
 
 export type SelectProps = NoChildren & FieldControlProps & FieldSizeProps & {
     readonly options: ReadonlyArray<SelectOption>
@@ -54,7 +59,7 @@ export type SelectProps = NoChildren & FieldControlProps & FieldSizeProps & {
     /**
      * `pill`: the trigger is a pill on the field tone (a picker in a page head: "Position: Technician"); `field` (default): the form field;
      * `compact`: the pill with no prefix room, for a picker in a toolbar, a pane head or a `Section` filter row. Every appearance is the one control
-     * size (0.64.49, contexts/grammar/token/size.yaml): `compact` is a look, never a smaller height.
+     * size (0.64.49): `compact` is a look, never a smaller height.
      */
     readonly appearance?: "field" | "pill" | "compact"
     /** Muted words before the value inside the trigger ("Position:"); the control stays named by `label`. */
@@ -70,7 +75,7 @@ export type SelectProps = NoChildren & FieldControlProps & FieldSizeProps & {
     /** Options are still arriving. The trigger stays named and focusable, announces pending, and does not open. */
     readonly isPending?: boolean
     /**
-     * Initial unresolved content (contexts/ui/state/loading-real-parts.yaml): the label, the control box and the description are inert Skeleton shapes,
+     * Initial unresolved content: the label, the control box and the description are inert Skeleton shapes,
      * with no words, value or mark, and the loading field keeps the ready box. Nothing is invalid or pending while it loads.
      */
     readonly isLoading?: boolean
@@ -96,7 +101,7 @@ export const ListOptions = ({ options }: { readonly options: ReadonlyArray<Selec
                 className="starci-core-list-option"
                 data-grammar-option="true"
             >
-                {option.logo === undefined ? null : <span className="starci-core-option-logo" aria-hidden="true"><BrandMark name={option.logo} /></span>}
+                {option.logo === undefined && option.icon === undefined ? null : <span className="starci-core-option-logo" aria-hidden="true">{option.icon === undefined ? <BrandMark name={option.logo as LogoSource} /> : <Icon source={option.icon} usage="control" />}</span>}
                 {option.description == null ? <HeroLabel>{option.label}</HeroLabel> : (
                     <div data-grammar-option-copy="true">
                         <HeroLabel>{option.label}</HeroLabel>
@@ -118,7 +123,7 @@ export const ListOptions = ({ options }: { readonly options: ReadonlyArray<Selec
  */
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * Skeleton parity: `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
  * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 const SelectInner = ({ isLoading = false, ...props }: SelectProps) => isLoading
@@ -204,7 +209,8 @@ const SelectControl = ({
 }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * Skeleton parity: `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
  * description as inert Skeleton shapes, so the loading field keeps the ready box.
+ * Use to keep one known value from a list; not to run a command: `DropdownMenu`; switch a view: `Tabs`; a few names all in view: `RadioGroup`.
  */
 export const Select = withRegionLoading(SelectInner)

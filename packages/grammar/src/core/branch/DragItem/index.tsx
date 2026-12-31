@@ -19,7 +19,10 @@ export type DragItemProps = NoChildren & {
     readonly tone?: DragItemTone
 }
 
-/** A native drag source with Grammar-owned state hooks; its child control supplies keyboard operation. */
+/**
+ * A native drag source with Grammar-owned state hooks; its child control supplies keyboard operation.
+ * Use when an item can also be moved by dragging; not as the only way: give a control that does the same.
+ */
 export const DragItem = ({ body, isDisabled = false, onDragStart, onDragEnd, isSelected = false, isInvalid = false, isDashed = false, tone }: DragItemProps) => (
     <div
         className="starci-core-drag-item"

@@ -3,7 +3,7 @@
 import { EdgeLabelRenderer, useReactFlow, useStore, type Edge, type EdgeProps, type EdgeTypes, type Node, type NodeProps, type NodeTypes, type ReactFlowInstance } from "@xyflow/react"
 import { createElement as h, Fragment, useCallback, useEffect, useMemo, useRef, type MouseEvent, type ReactElement, type ReactNode } from "react"
 import type { FlowLayout, SizedNode } from "../layout.js"
-import { FLOW_READABLE_ZOOM } from "../readableZoom.js"
+import { FLOW_NEAR_ZOOM, FLOW_READABLE_ZOOM, FLOW_WHOLE_ZOOM } from "../readableZoom.js"
 import { GraphCanvas, type Placement } from "../shared/canvas.js"
 import type { GraphCanvasProps, GraphPosition } from "../types.js"
 
@@ -216,6 +216,8 @@ const floorPropsOf = (props: PlacedGraphProps): Pick<GraphCanvasProps, "floorZoo
 }
 
 /**
+ * Use when the app places every node and draws what stands in it; not when the Grammar should lay them out: `FlowGraph`.
+ *
  * The ext's graph canvas over caller-placed nodes and roads: owns height facts, camera bridge/focus,
  * typed node/edge/edge-label slots, and optional client-router navigation with no `className` or `style` surface.
  */
@@ -266,8 +268,8 @@ export const PlacedGraph = (props: PlacedGraphProps): ReactElement => {
         ...(props.minimap === undefined ? {} : { minimap: props.minimap }),
         ...(props.minimapLabel === undefined ? {} : { minimapLabel: props.minimapLabel }),
         ...floorPropsOf(props),
-        // A placed flow opens whole when that needs no less than the zoom a flow is read at; a longer one opens at it, on the step it follows or its start, and is panned.
-        ...(props.interactive === false ? {} : { openLeast: FLOW_READABLE_ZOOM }),
+        // A placed flow opens whole when that needs no less than the zoom a flow is read at; a longer one opens at it, on the step it follows or its start, and is panned; one too wide for it, or a little too tall, opens smaller and whole.
+        ...(props.interactive === false ? {} : { openLeast: FLOW_READABLE_ZOOM, openLeastWide: FLOW_WHOLE_ZOOM, openLeastWhole: FLOW_NEAR_ZOOM }),
         ...(props.ariaLabelConfig === undefined ? {} : { ariaLabelConfig: props.ariaLabelConfig }),
         ...(props.selectedId === undefined ? {} : { selectedId: props.selectedId }),
         ...(props.onSelect === undefined ? {} : { onSelect: props.onSelect }),

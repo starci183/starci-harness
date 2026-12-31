@@ -319,7 +319,7 @@ export function packageProject(config: ArchitectureConfig, rel: string): string 
   return project && fs.existsSync(path.join(config.root, ...project.split('/'))) ? project : null;
 }
 
-/** Whether the lint of the side's root packages covers a file under `packages/<pkg>/src/` (contexts/lane/lint/package-slots.yaml), and by which profile. */
+/** Whether the lint of the side's root packages covers a file under `packages/<pkg>/src/` (contexts/work/lane.md), and by which profile. */
 function packageScope(side: 'be' | 'fe', root: string): (file: string) => { nivoos: boolean } | null {
   const lint = openPackagesHfsView({ runtimeRoot: RUNTIME_ROOT, repoRoot: root, side }).packageLint;
   const matches = (globs: readonly string[], file: string): boolean => globs.some((glob) => globExpression(glob).test(file));

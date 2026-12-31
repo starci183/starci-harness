@@ -1,8 +1,8 @@
 # No raw type size
 
-Law module: `type/no-raw-type-size.ts`. Finding code: `FE_RAW_TYPE_SIZE`. Knowledge: `contexts/grammar/rule/type/type.role.yaml`.
+Law module: `type/no-raw-type-size.ts`. Finding code: `FE_RAW_TYPE_SIZE`.
 
-Type is a Grammar role. An app draws text with `<Text role="label.item">`, or puts the public class of a role (`starci-type-label-item`, dots as dashes) on an element of its own. The ten roles are figure, title.page, title.section, label.item, body, label.field, label.group, caption, badge and code ([contexts/grammar/rule/type/type.role](../../../contexts/grammar/rule/type/type.role.yaml)).
+Type is a Grammar role. An app draws text with `<Text role="label.item">`, or puts the public class of a role (`starci-type-label-item`, dots as dashes) on an element of its own. The ten roles are figure, title.page, title.section, label.item, body, label.field, label.group, caption, badge and code.
 
 ## `starci-grammar/no-raw-type-size`
 
@@ -31,5 +31,3 @@ It leaves alone colour utilities (`text-muted`), the role classes, the app's the
 ## Warning now, blocking later
 
 `grammarConfig` runs the rule at error like every other family rule. An app has no override, because its `eslint.config.mjs` is the managed one-liner (`rule-off-without-replacement`).
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

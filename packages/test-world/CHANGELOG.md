@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.2.14 - 2026-12-31
+
+- Changed: comments name the pages of 2.0.0. The code is as it was.
+  App follow-up: none.
+
 ## 2.2.13 - 2026-12-30
 
 - Changed: The test world guide and source comments name the rules for test infrastructure.

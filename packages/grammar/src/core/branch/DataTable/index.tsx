@@ -1,5 +1,6 @@
 "use client"
 
+import { useChoiceVariant } from "../../collectionItem.js"
 import { Checkbox as HeroCheckbox, Link as HeroLink, Table as HeroTable, type Selection, type SortDescriptor } from "@heroui/react"
 import { selectionTick } from "../../selectionTick.js"
 import { useEffect, useRef, useState, type CSSProperties, type DragEventHandler, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react"
@@ -133,9 +134,10 @@ export type DataTableProps<Row extends DataTableRow> = NoChildren & DataTableRow
     readonly onSelectionChange?: (ids: ReadonlyArray<string> | "all") => void
     /** App-owned accessible names of the selection checkboxes in multiple mode. */
     readonly selectAllLabel?: string
+    /** Names the row's own record, so no two checkboxes sound alike. */
     readonly selectRowLabel?: (row: Row) => string
     /**
-     * The first read has no data yet (contexts/ui/state/loading-and-failed.yaml). The table is busy, the real column headers stay and the body draws one
+     * The first read has no data yet. The table is busy, the real column headers stay and the body draws one
      * skeleton row per row it was given (the block's same-shape placeholder), or a default few when it has none. A refresh that
      * has data is not loading. Loading comes first, then `error`, then `emptyContent`.
      */
@@ -203,7 +205,7 @@ export type DataTableProps<Row extends DataTableRow> = NoChildren & DataTableRow
     readonly selectedCountLabel?: (count: number) => string
 }
 
-/** The vendor row part filters aria-hidden out of its props, so the skeleton rows take it by ref (contexts/ui/state/read-states.yaml). */
+/** The vendor row part filters aria-hidden out of its props, so the skeleton rows take it by ref. */
 const hideFromAssistiveTechnology = (node: HTMLElement | null) => node?.setAttribute("aria-hidden", "true")
 
 const SELECTION_COLUMN = "starci-data-table-selection"
@@ -390,15 +392,18 @@ const toIds = (selection: Selection): ReadonlyArray<string> | "all" => selection
 
 const toSelection = (ids: ReadonlyArray<string> | "all"): Selection => ids === "all" ? "all" : new Set(ids)
 
-const SelectionCheckbox = ({ label }: { readonly label: string | undefined }) => (
-    <HeroCheckbox className="starci-core-data-table-checkbox" slot="selection" {...(label === undefined ? {} : { "aria-label": label })}>
-        <HeroCheckbox.Content>
-            <HeroCheckbox.Control className="starci-core-data-table-check">
-                <HeroCheckbox.Indicator>{selectionTick}</HeroCheckbox.Indicator>
-            </HeroCheckbox.Control>
-        </HeroCheckbox.Content>
-    </HeroCheckbox>
-)
+const SelectionCheckbox = ({ label }: { readonly label: string | undefined }) => {
+    const choiceVariant = useChoiceVariant()
+    return (
+        <HeroCheckbox variant={choiceVariant} className="starci-core-data-table-checkbox" slot="selection" {...(label === undefined ? {} : { "aria-label": label })}>
+            <HeroCheckbox.Content>
+                <HeroCheckbox.Control className="starci-core-data-table-check">
+                    <HeroCheckbox.Indicator>{selectionTick}</HeroCheckbox.Indicator>
+                </HeroCheckbox.Control>
+            </HeroCheckbox.Content>
+        </HeroCheckbox>
+    )
+}
 
 /*
  * Consumer hooks: `starci-core-data-table-sort`, `starci-core-data-table-body`,
@@ -410,8 +415,9 @@ const SelectionCheckbox = ({ label }: { readonly label: string | undefined }) =>
 /**
  * Tabular data with sortable columns (`aria-sort`), row selection (`aria-selected`,
  * `data-grammar-selected`), empty and loading states, an optional sticky header, and its own
- * horizontal scroll so a wide table never widens a 360px page. It has one flat look and is never a card: it stands under its
- * `Section` (head, `filter` row, caption) with its pager in `footer`.
+ * horizontal scroll so a wide table never widens a 360px page. It is HeroUI's secondary table: no tray and no sheet of its own, flat on whatever holds it
+ * (only its phone `list` and `cards` take a sheet on the desk, as lists do there). It stands under its `Section` (head, `filter` row, caption) with its pager in `footer`.
+ * Use when records are compared across columns; not for rows of a title and a line: `Section kind="list"` or `ListBox`.
  */
 export const DataTable = <Row extends DataTableRow>({
     label,
@@ -511,7 +517,7 @@ export const DataTable = <Row extends DataTableRow>({
     const isRowSelected = (id: string) => selection === "all" || selection.includes(id)
     const isLoading = useIsLoading(ownLoading)
     const skeletonRows = isLoading ? Array.from({ length: rows.length > 0 ? Math.min(12, rows.length) : LOADING_ROWS }, (_, index) => ({ id: `starci-skeleton-${index}`, source: rows[index] })) : []
-    // A loading cell is the ready cell's own box under a shimmer when the caller gives placeholder rows (contexts/ui/use/list-table/loading.yaml), else a line of text.
+    // A loading cell is the ready cell's own box under a shimmer when the caller gives placeholder rows, else a line of text.
     const bone = (source: Row | undefined, column: DataTableColumn<Row>) => source === undefined || column.editor !== undefined
         ? <Skeleton shape="text" />
         : <SkeletonPlaceholder shape="block">{renderCell(source, column.id)}</SkeletonPlaceholder>

@@ -1,6 +1,6 @@
 // proves: HFS_STACKS_SHAPE
-// The two axes of .starcistacks (contexts/project/stacks/home.yaml): environment dev|staging|prod, stack what runs, unit <env>/<stack>.
-// The schema of a unit id and its slug, the strict refusal of the one-level layout (one test per refusal, each saying where the folder belongs), the
+// The two axes of .starcistacks (contexts/app/stack.md): environment dev|staging|prod, stack what runs, unit <env>/<stack>.
+// The schema of a unit id and its slug, the refusal of what the shape does not declare (one test per refusal, each saying what the shape expects), the
 // placeholder and the stack that runs in some environments only, the --env resolution of the unit verbs, and the deploy workflows rendered with
 // environment and stack inputs.
 import test from 'node:test';
@@ -101,7 +101,7 @@ test('the two-level tree with a dev-only stack, a stack in every environment and
   }), []);
 });
 
-// One refusal per entry of the one-level layout: each names the folder or file, and the section that says how the app is edited.
+// One refusal per path outside the two levels: each names the folder or file and the page of the shape.
 for (const [entry, file] of [
   ['infra directly under an environment', '.starcistacks/dev/infra/compose/compose.yaml'],
   ['runtime directly under an environment', '.starcistacks/prod/runtime/env/KEYS.md'],
@@ -112,20 +112,20 @@ for (const [entry, file] of [
   ['a folder named after an old environment', '.starcistacks/production/infra/swarm/stack.yaml'],
   ['the old control folder', '.starcistacks/control/infra/k3s/values.yaml'],
 ] as const) {
-  test(`${SHAPE}: ${entry} is the one-level layout, refused with the edit it needs`, (t) => {
+  test(`${SHAPE}: ${entry} is not declared by the shape, and the finding says what is`, (t) => {
     const findings = shape(t, { ...UNITS, [file]: 'x: 1\n' });
     assert.equal(findings.length, 1, JSON.stringify(findings));
     const expected = file.split('/').slice(0, file.startsWith('.starcistacks/production') || file.startsWith('.starcistacks/control') ? 2 : 3).join('/');
     assert.equal(findings[0]!.path, expected);
-    assert.match(findings[0]!.message ?? '', /one-level layout .*by hand \(contexts\/project\/stacks\/home\.yaml\)/);
+    assert.match(findings[0]!.message ?? '', /is not declared by the \.starcistacks shape.*\(contexts\/app\/stack\.md\)/);
   });
 }
 
-test(`${SHAPE}: a declaration whose environment carries its config directly (a one-level key) is refused with the edit it needs`, (t) => {
+test(`${SHAPE}: a declaration whose environment carries its config directly (a key that is no unit id) is refused`, (t) => {
   const old = DECLARATION.replace('  dev/self-hosted:\n    status: supported\n', '  dev:\n    status: supported\n    runtime: docker-compose\n');
   const findings = shape(t, { ...UNITS, '.starcistacks/application-stacks.yaml': old });
   assert.equal(findings.length, 1, JSON.stringify(findings));
-  assert.match(findings[0]!.message ?? '', /environments\.dev is the one-level layout .*by hand \(contexts\/project\/stacks\/home\.yaml\)/);
+  assert.match(findings[0]!.message ?? '', /environments\.dev is not declared by the \.starcistacks shape.*\(contexts\/app\/stack\.md\)/);
 });
 
 test(`${SHAPE}: a unit whose stack stacks: does not declare is refused`, (t) => {
@@ -134,7 +134,7 @@ test(`${SHAPE}: a unit whose stack stacks: does not declare is refused`, (t) => 
   assert.match(findings[0]!.message ?? '', /dev\/self-hosted runs the stack self-hosted, which stacks: does not declare/);
 });
 
-test('the unit verbs refuse an app on the one-level layout before reading it, and resolve --env to a unit', (t) => {
+test('the unit verbs refuse a declaration with a key that is no unit id before reading it, and resolve --env to a unit', (t) => {
   const root = temp(t, 'hfs-unit-argv-');
   write(root, { 'hfs.json': '{}', '.starcistacks/application-stacks.yaml': DECLARATION });
   assert.deepEqual(unitArgv('stack', ['deploy', '--env', 'prod', '--execute'], root), ['deploy', '--env', 'prod/control', '--execute']);
@@ -142,7 +142,7 @@ test('the unit verbs refuse an app on the one-level layout before reading it, an
   assert.deepEqual(unitArgv('check', ['--env', 'prod'], root), ['--env', 'prod'], 'the check verb keeps its own --env local|prod');
   assert.throws(() => unitArgv('db', ['migrate', '--env', 'dev'], root), /STACKS_UNIT_AMBIGUOUS/);
   write(root, { '.starcistacks/application-stacks.yaml': 'environments:\n  production:\n    runtime: docker-swarm\n' });
-  assert.throws(() => unitArgv('stack', ['status'], root), /STACKS_LEGACY_LAYOUT: environments\.production .*by hand \(contexts\/project\/stacks\/home\.yaml\)/);
+  assert.throws(() => unitArgv('stack', ['status'], root), /STACKS_UNIT_UNKNOWN: environments\.production .*is not declared by the \.starcistacks shape/);
 });
 
 test('the deploy workflows take environment and stack: GitHub Environment <env>-<stack>, a hyphenated stack, the control dispatch gate, and promotion only where a stack has staging and prod', () => {

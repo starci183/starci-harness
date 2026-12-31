@@ -32,7 +32,7 @@ export type SearchFieldProps = NoChildren & FieldControlProps & FieldSizeProps &
     /** Accessible name of the clear button. Pass the app's localized "clear" copy. */
     readonly clearLabel?: string
     /**
-     * Initial unresolved content (contexts/ui/state/loading-real-parts.yaml): the label, the control box and the description are inert Skeleton shapes,
+     * Initial unresolved content: the label, the control box and the description are inert Skeleton shapes,
      * with no words, value or mark, and the loading field keeps the ready box. Nothing is invalid or pending while it loads.
      */
     readonly isLoading?: boolean
@@ -56,7 +56,7 @@ export type SearchFieldProps = NoChildren & FieldControlProps & FieldSizeProps &
  */
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * Skeleton parity: `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
  * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 const SearchFieldInner = ({ isLoading = false, ...props }: SearchFieldProps) => {
@@ -128,7 +128,8 @@ const SearchFieldControl = ({
 }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * Skeleton parity: `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
  * description as inert Skeleton shapes, so the loading field keeps the ready box.
+ * Use when typed words look for something in the current view; not to pick one known value: `ComboBox`.
  */
 export const SearchField = withRegionLoading(SearchFieldInner)

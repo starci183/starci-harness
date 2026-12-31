@@ -18,8 +18,8 @@ export type MeterSegments = 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
 
 /**
  * How a meter's reading is judged: a PresentationState, or `foreground`, a measure painted in HeroUI's `--foreground` text
- * colour on the default track. `neutral` keeps the accent fill (a measurement fill, contexts/ui/structure/accent/fill.yaml); `foreground` is the reading that
- * spends no accent, for a screen whose one accent mass is its commit (contexts/ui/structure/accent/meter-beside-primary.yaml), such as a usage quota beside it.
+ * colour on the default track. `neutral` keeps the accent fill (a measurement fill); `foreground` is the reading that
+ * spends no accent, for a screen whose one accent mass is its commit, such as a usage quota beside it.
  */
 export type MeterTone = PresentationState | "foreground"
 
@@ -45,7 +45,7 @@ export type MeterProps = NoChildren & {
      */
     readonly segments?: MeterSegments
     /**
-     * Initial unresolved reading (contexts/ui/state/loading-real-parts.yaml), the twin of `Progress isLoading`: the `label` stays real text, the
+     * Initial unresolved reading, the twin of `Progress isLoading`: the `label` stays real text, the
      * bar is a static Skeleton bar of the track height, and no `role="meter"`, value or reading is announced (a skeleton is
      * not a zero measurement). The geometry is `aria-hidden`; the root is `aria-busy`. `value`, `tone` and `segments` are ignored.
      */
@@ -65,7 +65,7 @@ const MIN_SEGMENTS = 2
 const MAX_SEGMENTS = 12
 
 /**
- * The vendor colour of a tone. A neutral or pending reading is a measurement fill and takes the accent (contexts/ui/structure/accent/fill.yaml);
+ * The vendor colour of a tone. A neutral or pending reading is a measurement fill and takes the accent;
  * `foreground` takes HeroUI's `default` colour, its nearest variant, and the Common rule paints it `--foreground` exactly.
  */
 const meterColorFor = (tone: MeterTone) => {
@@ -181,4 +181,5 @@ const MeterInner = ({
     )
 }
 
+/** Use when an amount stands against a limit and may go up or down; not for work that finishes: `Progress`. */
 export const Meter = withRegionLoading(MeterInner)

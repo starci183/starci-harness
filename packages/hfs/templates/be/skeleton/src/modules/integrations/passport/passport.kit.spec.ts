@@ -30,7 +30,7 @@ const optionsFor = (keys: PassportOptions["keys"]): PassportOptions => ({
     reuseGraceMs: undefined,
     bcryptCost: 4,
     returnOrigin: "https://app.example.test",
-    google: null,
+    providers: [],
     cookie: { name: "refresh_token" },
     budget: { loginAttempts: 10, resetAttempts: 5, windowMs: 900_000 },
 })

@@ -10,7 +10,7 @@ import type { PlanStep, VpsPlan } from "./plan.js"
 import { shellQuote } from "./ssh.js"
 
 /**
- * The host collector of the monitoring (contexts/machine/monitoring/collector.yaml): the compose project of infra/vps/services/collector on a
+ * The host collector of the monitoring (contexts/machine/server.md): the compose project of infra/vps/services/collector on a
  * Docker host, which pushes the host's, its containers' and its apps' metrics, logs and traces to the one ingest door of the monitoring
  * centre (the Helm chart charts/monitor). Never a Swarm stack; the host roles catalog deploys it as `monitor.collector` (kind host-compose).
  * Nothing here reaches a server; the push token reaches it only on the step's stdin, never in the plan.
@@ -84,8 +84,8 @@ const fill = (template: string, tokens: Readonly<Record<string, string>>, name: 
  * Fills the templates for a server: its id, the centre's door (`monitor.door`, else the service's), the edge it scrapes (`monitor.edge`,
  * else the edge stack's proxy) and the edge network.
  */
-export const renderCollector = (policy: VpsPolicy, server: ManagedServer, service: CollectorService, infraDir: string): CollectorRender => {
-    const images = resolveImages(Object.fromEntries(COLLECTOR_SERVICES.map((name) => [name, service.services[name].image])), infraDir)
+export const renderCollector = (policy: VpsPolicy, server: ManagedServer, service: CollectorService): CollectorRender => {
+    const images = resolveImages(Object.fromEntries(COLLECTOR_SERVICES.map((name) => [name, service.services[name].image])))
     const tokens: Record<string, string> = {
         project: service.project,
         network: service.network,

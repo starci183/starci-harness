@@ -1,5 +1,5 @@
 // proves: HFS_APP_GALLERY_SCREEN_INVALID
-// The UI audit of a screen (uiaudit/cli.mts, screen-yaml.mts; contexts/media/screen-record/run.yaml): `test ui-audit` prepares the next round and records the baseline, `test ui-audit-close`
+// The UI audit of a screen (uiaudit/cli.mts, screen-yaml.mts; contexts/app/brand.md): `test ui-audit` prepares the next round and records the baseline, `test ui-audit-close`
 // opens the next cycle. It runs when somebody asks for it: no screen owes a record or an audit. A malformed audit block of a written screen.yaml is HFS_APP_GALLERY_SCREEN_INVALID.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
@@ -71,7 +71,7 @@ test(`the audit block is part of the screen.yaml schema; what the rounds found i
 test(`the three content lenses (business, hand-composed, tech-leak): a round carries all ten; a round from before them carries the seven core ones`, () => {
   assert.deepEqual([...CONTENT_LENSES], ['business', 'hand-composed', 'tech-leak']);
   assert.equal(LENSES.length, CORE_LENSES.length + CONTENT_LENSES.length);
-  for (const lens of CONTENT_LENSES) assert.match(LENS_MEANING[lens], /contexts\/ui\/(?:words|pick)/);
+  for (const lens of ['business', 'tech-leak'] as const) assert.match(LENS_MEANING[lens], /contexts\/ui\/words\.md/);
   const doc = (rounds: unknown[]) => parseScreen(screen({ audit: { builder: { agent: 'Lane-A' }, auditor: { agent: 'lane-b' }, rounds, escalate: null } }), 'customers/list').audit;
   const legacy = (n: number) => ({ n, at: '2026-11-19T12:00:00Z', lenses: Object.fromEntries(Object.entries(round(n).lenses).filter(([lens]) => !(CONTENT_LENSES as readonly string[]).includes(lens))) });
   assert.deepEqual(doc([legacy(1), legacy(2)]), [], 'a round from before the content lenses stays valid');
@@ -79,7 +79,7 @@ test(`the three content lenses (business, hand-composed, tech-leak): a round car
   assert.match(doc([legacy(1), partial]).join('; '), /lenses\.hand-composed is missing/);
 });
 
-test(`screen.yaml questions (contexts/ui/words/business-first.yaml): optional, and when present the 2 or 3 owner questions as texts`, () => {
+test(`screen.yaml questions (contexts/ui/words.md): optional, and when present the 2 or 3 owner questions as texts`, () => {
   const doc = (questions: unknown) => parseScreen(screen({ questions }), 'customers/list').doc.join('; ');
   assert.doesNotMatch(doc(['Hôm nay bán được bao nhiêu?', 'Việc gì cần tôi?']), /questions/);
   assert.doesNotMatch(parseScreen(screen(), 'customers/list').doc.join('; '), /questions/, 'a screen from before the rule passes');

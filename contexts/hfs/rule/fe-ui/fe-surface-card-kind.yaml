@@ -1,9 +1,0 @@
-ask: What does FE_SURFACE_CARD_KIND require?
-answer: "A body SurfaceCard holds no raw ul, ol, li or dl, no Divider and no direct Heading or SectionHeader acting as a second title. `hfs/rule/fe-ui/fe-heading-above-card` owns the surrounding Section."
-data:
-
-  code: "FE_SURFACE_CARD_KIND"
-  failureCodes: ["FE_SURFACE_CARD_KIND"]
-  enforcers:
-    - {kind: eslint-grammar, id: surface-card-kind}
-  covers: code/fe-surface-card-kind

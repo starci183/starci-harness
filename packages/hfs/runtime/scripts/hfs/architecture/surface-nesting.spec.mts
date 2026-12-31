@@ -29,7 +29,7 @@ function program(sources: Record<string, string>): { graph: HfsGraph; context: {
 }
 
 const kinds = (sources: Record<string, string>): string[] => checkSurfaceNesting(program(sources)).violations.map((v) => `${String(v['kind'])}@${String(v.path)}`).sort();
-const G = "import { SurfaceCard, DataTable, Dialog, Pane, PaneGrid, Page, Grid, Section, Heading } from '@starci/grammar/core';\n";
+const G = "import { SurfaceCard, DataTable, Dialog, Pane, PaneGrid, Page, Section } from '@starci/grammar/core';\n";
 
 test('a card drawn in a card across files is found at the inner card, with the file of each', () => {
   const result = checkSurfaceNesting(program({
@@ -44,31 +44,16 @@ test("a card written directly in a card in one file is the one-file lint's (`fe-
   assert.deepEqual(kinds({ 'a/One.tsx': `${G}export const One = () => <SurfaceCard label="o"><SurfaceCard label="i" /></SurfaceCard>;` }), []);
 });
 
-test('one-file lint owns a direct Section with one card and a table enclosed directly, even when imported', () => {
-  assert.deepEqual(kinds({
-    'a/One.tsx': `${G}export const One = () => <Section title="T"><SurfaceCard label="T"><div><DataTable /><SurfaceCard label="Nested" /></div></SurfaceCard></Section>;`,
-    'a/Outer.tsx': "import { One } from './One'; export const Outer = () => <One />;",
-  }), []);
-});
-
-test('a placement, local value or helper can put a table or card where lexical nesting cannot see it', () => {
+test('a placement, local value or helper can put a card where lexical nesting cannot see it', () => {
   assert.deepEqual(kinds({
     'a/Frame.tsx': `${G}export const Frame = ({ children }) => <SurfaceCard label="x">{children}</SurfaceCard>;`,
+    'a/Card.tsx': `${G}export const Card = () => <SurfaceCard label="c" />;`,
     'a/Placed.tsx': `${G}import { Frame } from './Frame';
-export const Placed = () => <Frame><DataTable /></Frame>;`,
-    'a/Value.tsx': `${G}export const Value = () => { const table = <DataTable />; return <SurfaceCard label="x">{table}</SurfaceCard> };`,
-    'a/Helper.tsx': `${G}const draw = () => <DataTable />; export const Helper = () => <SurfaceCard label="x">{draw()}</SurfaceCard>;`,
-    'a/Local.tsx': `${G}export const Local = () => { const card = <SurfaceCard label="x"/>; return <Section title="x">{card}</Section> };`,
-  }), ['heading-over-card@a/Local.tsx', 'table-in-card@a/Helper.tsx', 'table-in-card@a/Placed.tsx', 'table-in-card@a/Value.tsx']);
-});
-
-test('a mapped set of peers is not a single card under a heading or section', () => {
-  assert.deepEqual(kinds({
-    'a/Tile.tsx': `${G}export const Tile = () => <SurfaceCard kind="tile" />;`,
-    'a/Repeated.tsx': `${G}import { Tile } from './Tile';
-export const Repeated = ({items}) => <><Section title="T">{items.map(item => <Tile key={item.id} />)}</Section>
-<Heading>T</Heading>{items.map(item => <Tile key={item.id} />)}</>;`,
-  }), []);
+export const Placed = () => <Frame><SurfaceCard label="y" /></Frame>;`,
+    'a/Value.tsx': `${G}export const Value = () => { const card = <SurfaceCard label="y" />; return <SurfaceCard label="x">{card}</SurfaceCard> };`,
+    'a/Table.tsx': `${G}export const Table = () => <SurfaceCard label="x"><DataTable /></SurfaceCard>;`,
+    'a/One.tsx': `${G}export const One = () => <Section title="T"><SurfaceCard label="T" /></Section>;`,
+  }), ['card-in-card@a/Placed.tsx', 'card-in-card@a/Value.tsx']);
 });
 
 test('a component that never places children does not draw them, and a card beside a card is fine', () => {
@@ -104,20 +89,6 @@ test('a card in Pane surface, in an overlay or in a plain Pane is allowed (0.37.
   }), []);
 });
 
-test('a table imported before its file is visited still belongs to cross-file nesting', () => {
-  assert.deepEqual(kinds({
-    'a/Screen.tsx': `${G}import { Table } from './Table'; export const Screen = () => <SurfaceCard label="x"><Table /></SurfaceCard>;`,
-    'a/Table.tsx': `${G}export const Table = () => <DataTable />;`,
-  }), ['table-in-card@a/Table.tsx']);
-});
-
-test('a DataTable drawn in a card through a component is found', () => {
-  assert.deepEqual(kinds({
-    'a/Table.tsx': `${G}export const Table = () => <DataTable />;`,
-    'a/Screen.tsx': `${G}import { Table } from './Table';\nexport const Screen = () => <SurfaceCard label="x"><Table /></SurfaceCard>;`,
-  }), ['table-in-card@a/Table.tsx']);
-});
-
 test('a PaneGrid is found in a Page of another chrome, and not in Page chrome panes, a Pane or a spread Page', () => {
   const grid = { 'a/Grid.tsx': `${G}export const Panes = () => <PaneGrid areas={{}} />;` };
   const page = (name: string, jsx: string): Record<string, string> => ({ ...grid, [`a/${name}.tsx`]: `${G}import { Panes } from './Grid';
@@ -137,37 +108,6 @@ test('a PaneGrid in a card, or in a Page with no chrome, is found', () => {
     'a/Grid.tsx': `${G}export const Panes = () => <PaneGrid areas={{}} />;`,
     'a/Standard.tsx': `${G}import { Panes } from './Grid';\nexport const Standard = () => <Page header={null}><Panes /></Page>;`,
   }), ['grid-outside-panes@a/Grid.tsx']);
-});
-
-test('a Section or a Heading with one card is found, through one wrapper, and several cards under it are not', () => {
-  assert.deepEqual(kinds({
-    'a/Wrapped.tsx': `${G}export const Wrapped = () => <SurfaceCard label="x" />;`,
-    'a/One.tsx': `${G}import { Wrapped } from './Wrapped';\nexport const One = () => <Section title="T"><Wrapped /></Section>;`,
-    'a/Two.tsx': `${G}import { Wrapped } from './Wrapped';\nexport const Two = () => <><Heading>T</Heading><Wrapped /><Wrapped /></>;`,
-    'a/Three.tsx': `${G}import { Wrapped } from './Wrapped';
-export const Three = () => <><Heading>T</Heading><Wrapped /></>;`,
-    'a/List.tsx': `${G}import { Wrapped } from './Wrapped';
-export const List = () => <Section kind="list" title="T"><Wrapped /></Section>;`,
-  }), ['heading-over-card@a/One.tsx', 'heading-over-card@a/Three.tsx']);
-});
-
-test('a labelled card repeated by a map in a peer-card Grid is found, an unlabelled tile is not', () => {
-  assert.deepEqual(kinds({
-    'a/Tile.tsx': `${G}export const Tile = ({ item }) => <SurfaceCard label={item.name} />;`,
-    'a/Plain.tsx': `${G}export const Plain = ({ item }) => <SurfaceCard kind="tile" />;`,
-    'a/Labelled.tsx': `${G}import { Tile } from './Tile';\nexport const Labelled = ({ items }) => <Grid kind="cards">{items.map((item) => <Tile key={item.id} item={item} />)}</Grid>;`,
-    'a/Tiles.tsx': `${G}import { Plain } from './Plain';\nexport const Tiles = ({ items }) => <Grid kind="cards">{items.map((item) => <Plain key={item.id} item={item} />)}</Grid>;`,
-  }), ['label-in-grid@a/Labelled.tsx']);
-});
-
-test('labelled day regions belong to the nearest semantic layout, while peer-card grids still refuse them', () => {
-  const day = { 'a/Day.tsx': `${G}export const Day = ({ item }) => <SurfaceCard label={item.label} />;` };
-  const screen = (layout: string) => ({ ...day, 'a/Week.tsx': `${G}import { Day } from './Day';\nexport const Week = ({ days }) => ${layout};` });
-  for (const kind of ['week', 'week-summary']) {
-    assert.deepEqual(kinds(screen(`<Grid kind="${kind}" label="Days">{days.map((day) => <Day key={day.id} item={day} />)}</Grid>`)), []);
-  }
-  assert.deepEqual(kinds(screen('<Grid kind="cards">{days.map((day) => <Day key={day.id} item={day} />)}</Grid>')), ['label-in-grid@a/Week.tsx']);
-  assert.deepEqual(kinds(screen('<Grid kind="cards"><Grid kind="week" label="Days">{days.map((day) => <Day key={day.id} item={day} />)}</Grid></Grid>')), []);
 });
 
 test('a render cycle ends and an unresolved component is left alone', () => {

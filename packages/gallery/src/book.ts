@@ -1,4 +1,4 @@
-// The book of shapes (contexts/media/shape/shots.yaml): what an address means, what a place of the menu holds and what the menu counts. Nothing here draws.
+// The book of shapes (contexts/app/brand.md): what an address means, what a place of the menu holds and what the menu counts. Nothing here draws.
 import { openFindings } from "./shape.ts"
 import type { LoadedShapes, ShapeFinding, ShapeKind, ShapeReview, ShapeStatus } from "./shape.ts"
 

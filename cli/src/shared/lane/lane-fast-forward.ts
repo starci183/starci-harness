@@ -1,6 +1,6 @@
 import { Refusal } from "../errors.js"
 
-/** The refusal code of a lane push that git would reject as non-fast-forward (contexts/lane/land/refused.yaml). */
+/** The refusal code of a lane push that git would reject as non-fast-forward (contexts/work/lane.md). */
 export const LANE_PUSH_NOT_FAST_FORWARD = "LANE_PUSH_NOT_FAST_FORWARD"
 
 /** A git command as the check sees it: exit code and the text it printed. A spec drives it without a repository. */

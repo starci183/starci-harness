@@ -45,5 +45,9 @@ const MessageStatusInner = (props: MessageStatusProps) => {
     )
 }
 
-/** Reports a message's actual delivery or read state with native marks and a polite atomic announcement. */
+/**
+ * Use when a message's footer reports that it was queued, sent, failed, delivered or seen; not as a muted line of `Text`, which looks the same for sent and failed.
+ *
+ * Reports a message's actual delivery or read state with native marks and a polite atomic announcement.
+ */
 export const MessageStatus = withRegionGeometry(MessageStatusInner, "text")

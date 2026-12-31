@@ -34,7 +34,7 @@ export const judgeSkews = (skews: readonly PinSkew[], waits: readonly boolean[],
 }
 
 /**
- * `starci check pins`: the CLI's @starci requirements and locked installs agree with contexts/package/stack/pins.yaml; red names each skew.
+ * `starci check pins`: the CLI's @starci requirements and locked installs agree with cli/data/pins.yaml; red names each skew.
  * A skew whose pinned version is this commit's own unpublished package version is pending, not red: the CLI follows once npm serves it.
  */
 export const checkPinsVerb = defineVerb({

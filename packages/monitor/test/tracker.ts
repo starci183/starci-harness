@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto"
 import { docker, network, runOnce, start, until } from "./containers.ts"
 
-/** The pins of `contexts/package/stack/pins.yaml`. */
+/** The pins of `cli/data/pins.yaml`. */
 const GLITCHTIP = "glitchtip/glitchtip:6.2.6@sha256:a3d8eb1b36c1e1603d55ab32711ea3dd8115874742a781a57391a62a16e0dff6"
 const REDIS = "redis:8.8.3-alpine@sha256:cc9d0aecc235bda23e80287b5ef7c131cae443045b9a332d45932feb71a1e70e"
 const POSTGRES = "postgres:17-alpine"

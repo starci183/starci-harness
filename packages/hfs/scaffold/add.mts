@@ -197,7 +197,7 @@ function writeKind({ repoRoot, noun, name, options, now, pins, manifest, repo, s
 const REST_EMIT = 'npm run contract:emit (contracts/<app>/openapi.json gains the new operation; `contract-snapshot-drift` and `be-rest-operation-id` judge it), then starci app check';
 
 /** What the generated bus of a webhook is worth: its templates still send over pgmq, while the bus of an app is @starci/bus. */
-const WEBHOOK_BUS = 'platform/event-bus and the event_bus_* functions of the migration were laid down on pgmq, which no app uses: write that part by hand on @starci/bus, as contexts/code/be/event-bus/ says, before the migration runs';
+const WEBHOOK_BUS = 'platform/event-bus and the event_bus_* functions of the migration were laid down on pgmq, which no app uses: write that part by hand on @starci/bus, as contexts/code/jobs.md says, before the migration runs';
 
 /** The contract the app's api apps serve (one kind per back end, `be-rest-door-evidence`). */
 const apiContract = (repo: RepoLike): ContractKind => contractOf(repo.sides.be.apps.find((entry) => entry.kind === 'api'));

@@ -10,7 +10,7 @@
 // proves: HFS_SBOM_MISSING
 // proves: HFS_WORKFLOW_CONTEXT
 // proves: HFS_WORKFLOW_CONTEXT
-// The delivery pipeline the managed templates hold (contexts/release/ci/events.yaml): ci.yml plans, checks, builds the images once, judges the
+// The delivery pipeline the managed templates hold (contexts/work/release.md): ci.yml plans, checks, builds the images once, judges the
 // verdict and calls the reusable stack-deploy.yml for every environment with deploy.auto; images.yml and stack-deploy.yml are reusable workflows. Every rendered file
 // is judged by the same rules an app is, is prettier-stable and (when the machine has it) accepted by actionlint.
 import test from 'node:test';
@@ -418,7 +418,7 @@ test('the declaration projects deploy.auto, approval, platforms, ci.imageCache a
   assert.deepEqual(stack.environments, [
     { name: 'staging/app', auto: true, approval: 'none', platforms: ['linux/arm64'] },
     { name: 'prod/app', auto: false, approval: 'reviewers', platforms: ['linux/amd64'] },
-  ], 'a unit without deploy and a one-level key (the old layout, refused by HFS_STACKS_SHAPE) render nothing');
+  ], 'a unit without deploy and a key that is no unit id (refused by HFS_STACKS_SHAPE) render nothing');
   assert.equal(stack.images.find((image) => image.service === 'api')?.sealed, true);
   const ciKey = declaredStack({ environments: { 'prod/app': { deploy: { custody: 'ci-key' } }, 'staging/app': { deploy: { custody: 'environment' } } } });
   assert.deepEqual(ciKey.environments?.map((environment) => environment.custody), ['ci-key', undefined], 'custody is carried only when it is ci-key');

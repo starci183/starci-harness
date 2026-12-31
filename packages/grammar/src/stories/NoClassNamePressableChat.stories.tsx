@@ -60,7 +60,7 @@ export const PlainPressableAndAiChat: Story = {
           onDraftChange={noop}
           onSend={noop}
           labels={labels}
-          header={<Text role="title.section">Assistant</Text>}
+          header={<Text role="title.page">Assistant</Text>}
         />
       </div>
     </div>

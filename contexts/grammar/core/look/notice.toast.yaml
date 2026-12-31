@@ -1,4 +1,0 @@
-ask: What does a `Toast` look like?
-answer: >-
-  White, with `--overlay-shadow` and no edge, for every tone. As in an `Alert` only the bare 24px mark has the tone: the title is ink, the description and the close
-  button's cross are muted.

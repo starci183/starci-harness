@@ -1,3 +1,4 @@
+import { assertValidConsumers } from "./events.ts"
 import { randomUUID } from "node:crypto"
 import { eachInOrder } from "@starci/common"
 import type { FailureClass } from "@starci/nest-kit"
@@ -66,7 +67,7 @@ export class EventFollower {
 
     /** Writes down who is owed what, before it is sent: whatever breaks after this, the event is looked at again. */
     async open(rows: readonly BusOutboxRow[]): Promise<void> {
-        const events = rows.filter(({ consumers }) => consumers.length > 0).map((row) => ({ envelope: envelopeOf(row), consumers: row.consumers }))
+        const events = rows.map((row) => ({ envelope: envelopeOf(row), consumers: assertValidConsumers(row.topic, row.consumers) }))
         if (events.length > 0) await this.#owed.open(events, this.#in(this.#waitMs(1)))
     }
 

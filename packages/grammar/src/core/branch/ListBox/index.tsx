@@ -27,7 +27,7 @@ type ListBoxItemFields = {
     readonly agentLabel?: string
     /**
      * An optional decorative glyph in the title line, inside HeroUI's `Label` before `label`.
-     * It sits on the text baseline in the shared leading wrapper, is `aria-hidden` (contexts/ui/judge/accessibility/icon-name.yaml) and never
+     * It sits on the text baseline in the shared leading wrapper, is `aria-hidden` and never
      * joins the name; a glyph that carries meaning belongs in `label` or `description`.
      */
     readonly labelLeading?: ReactNode
@@ -127,7 +127,7 @@ export type ListBoxProps = NoChildren & (ListBoxSelecting | ListBoxActing) & {
     readonly selectionIndicator?: "check" | "none"
     readonly emptyContent?: ReactNode
     /**
-     * The first read has no data yet (contexts/ui/state/loading-and-failed.yaml). The list draws one skeleton option per item it was given, each with the
+     * The first read has no data yet. The list draws one skeleton option per item it was given, each with the
      * leading mark, description lines and trailing node that item has (the block's same-shape placeholder), or a default few when
      * it has none, inside the same named list, which is `aria-busy`. A refresh that has data is not loading. Loading comes first,
      * then `error`, then `emptyContent`.
@@ -141,6 +141,7 @@ export type ListBoxProps = NoChildren & (ListBoxSelecting | ListBoxActing) & {
  * A list of selectable or actionable rows (`role="listbox"`). Arrow keys, Home/End and typeahead
  * move between rows; Space/Enter select. A row is HeroUI's own item: its `Label` (with a `Description` under it), then the vendor
  * selection indicator at the end of the row; the selected row carries the vendor `aria-selected`.
+ * Use when rows are selected or acted on as a list of choices; not for rows that are a page's records: `Section kind="list"`.
  */
 export const ListBox = ({
     label,
@@ -173,6 +174,12 @@ export const ListBox = ({
             <AgentName isAgent={item.isAgent === true} {...(item.agentLabel === undefined ? {} : { agentLabel: item.agentLabel })} name={item.label} />
         </HeroLabel>
     )
+    const renderDescription = (item: ListBoxRow) => item.description === undefined ? null : (
+        <HeroDescription data-grammar-item-description="true" data-grammar-description-lines={item.descriptionLines ?? descriptionLines}>{item.description}</HeroDescription>
+    )
+    const trailingOf = (item: ListBoxRow) => item.trailing === undefined ? null : <span data-grammar-list-trailing="true">{item.trailing}</span>
+    /** A talk: the time ends the name's line and the count the last message's, so the words take the whole width between. */
+    const isTrailingUnderMeta = (item: ListBoxRow) => item.meta !== undefined && item.description !== undefined && item.trailing !== undefined
     const inPalette = usePaneHost() === "command-palette"
     const renderItem = (item: ListBoxRow) => (
         <HeroListBox.Item
@@ -196,16 +203,11 @@ export const ListBox = ({
                     {item.meta === undefined ? renderLabel(item) : (
                         <div data-grammar-list-head="true">{renderLabel(item)}<span data-grammar-list-meta="true">{item.meta}</span></div>
                     )}
-                    {item.description === undefined ? null : (
-                        <HeroDescription
-                            data-grammar-item-description="true"
-                            data-grammar-description-lines={item.descriptionLines ?? descriptionLines}
-                        >{item.description}</HeroDescription>
-                    )}
+                    {isTrailingUnderMeta(item) ? <div data-grammar-list-head="true">{renderDescription(item)}{trailingOf(item)}</div> : renderDescription(item)}
                     {item.footer === undefined ? null : <div data-grammar-list-footer="true">{item.footer}</div>}
                 </div>
             )}
-            {item.trailing === undefined ? null : <span data-grammar-list-trailing="true">{item.trailing}</span>}
+            {isTrailingUnderMeta(item) ? null : trailingOf(item)}
             {selectionMode === "none" || selectionIndicator === "none" ? null : <HeroListBox.ItemIndicator>{selectionTick}</HeroListBox.ItemIndicator>}
             </>
         </HeroListBox.Item>

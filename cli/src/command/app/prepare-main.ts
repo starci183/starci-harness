@@ -16,7 +16,7 @@ import type { DevCiRun } from "../../shared/lane/dev-ci-run.js"
 import { realCiWatchDeps, watchDevCi } from "../../shared/lane/dev-ci-watch.js"
 
 /**
- * An app whose landings start no CI (`land.unchecked`) prepares `main` when somebody asks (contexts/release/train/app-release.yaml): the CI of dev's tip is started by
+ * An app whose landings start no CI (`land.unchecked`) prepares `main` when somebody asks (contexts/work/release.md): the CI of dev's tip is started by
  * hand or followed, and once it is green the full check a landing still owes runs here over the whole tree, as against `main`, and settles it on dev; then the release
  * goes on as the automatic one does.
  */

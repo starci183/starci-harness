@@ -11,7 +11,7 @@ import { locateInfra } from "../config/infra.js"
 import { recipientPolicyFile } from "./policy.js"
 
 /**
- * The host services an app environment needs (contexts/machine/host-stack/app-needs.yaml), declared in its
+ * The host services an app environment needs (contexts/machine/server.md), declared in its
  * `.starcistacks/application-stacks.yaml` as `environments.<env>/<stack>.hostServices`:
  *
  *   hostServices:
@@ -57,7 +57,7 @@ export const readHostNeeds = (text: string, file: string): HostNeeds[] => {
     }
     const environments = asRecord(asRecord(raw).environments)
     return Object.entries(environments).flatMap(([env, value]) => {
-        // A key that is no unit id is the one-level layout, refused by the hfs shape rule; it is never read as an environment here.
+        // A key that is no unit id is refused by the hfs shape rule; it is never read as an environment here.
         if (!isUnitId(env)) return []
         const block = asRecord(value).hostServices
         if (block === undefined || block === null) return []

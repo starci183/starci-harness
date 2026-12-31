@@ -1,3 +1,0 @@
-holds: "from a worktree to `dev`: branches, locks, what is checked when, landing, hotfix"
-not: "what happens after `dev` (release), how memory is shared (machine)"
-type: law

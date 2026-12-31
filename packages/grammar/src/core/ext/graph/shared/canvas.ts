@@ -8,8 +8,9 @@ import { ISLANDS_WIDTH, estimateLabel, layoutFlow, type Bar, type Box, type Flow
 import { GraphSkeleton } from "./skeleton.js"
 import { STYLE_RANK, dedupeRuns } from "./overlap.js"
 import { isPhoneScreen, PHONE_LEAST_OPEN } from "./phone.js"
+import { useGraphInPane } from "./pane.js"
 import { useGraphScheme } from "./scheme.js"
-import { openView, type OpenFit, type ViewRect } from "./view.js"
+import { openView, type OpenFit, type ViewInsets, type ViewRect } from "./view.js"
 import { FlowZoom, zoomWords } from "./zoom.js"
 import type { GraphCanvasProps, GraphPosition, GraphPositions } from "../types.js"
 
@@ -42,16 +43,13 @@ export const measureLabel: Measure = (text) => {
     return { width: Math.ceil(canvasContext.measureText(text).width) + 20, height: 22 }
 }
 
-/** The inset of the fitted and the first view, and their room on the left for the zoom buttons (16, a control, 44 at most, and at least 12). */
+/** The inset of the fitted and the first view, and their room at the foot for the row of zoom buttons (12, a control of 40 and 12). */
 const FIT_INSET = 16
-const CONTROLS_ROOM = 72
+export const CONTROLS_ROOM = 64
 const px = (n: number): `${number}px` => `${String(n)}px` as `${number}px`
-/** The fitted view, clear of the zoom buttons on the left: the fit button's, and the first view of a still picture (`interactive: false`) only. */
-const FIT_OPTIONS = { padding: { top: px(FIT_INSET), right: px(FIT_INSET), bottom: px(FIT_INSET), left: px(CONTROLS_ROOM) }, minZoom: 0.15 } as const
-
-/** On a phone the zoom buttons are a row along the TOP (an app's sticky bottom bar cannot cover them): the room they take. */
-export const PHONE_CONTROLS_ROOM = 64
-const PHONE_FIT_OPTIONS = { padding: { top: px(PHONE_CONTROLS_ROOM), right: px(FIT_INSET), bottom: px(FIT_INSET), left: px(FIT_INSET) }, minZoom: 0.15 } as const
+/** The view the fit button gives, clear of the zoom buttons, and the first view of a still picture (`interactive: false`), which has none. */
+const fitOptions = ({ top, right, bottom, left }: ViewInsets) => ({ padding: { top: px(top), right: px(right), bottom: px(bottom), left: px(left) }, minZoom: 0.15 })
+const STILL_OPTIONS = { padding: px(FIT_INSET), minZoom: 0.15 } as const
 
 /** What a graph hands the shared canvas: the sizes to lay out, its links, its drawn edges, and how its nodes are built once they have positions. */
 export interface CanvasInput extends GraphCanvasProps {
@@ -81,6 +79,10 @@ export interface CanvasInput extends GraphCanvasProps {
     readonly fitWidth?: boolean
     /** The least zoom the FIRST view goes down to (the fit button still shows the whole graph): a larger graph opens at it, on its focus or its start. */
     readonly openLeast?: number
+    /** On a computer: a graph too wide for `openLeast` opens under it, whole in width, down to this zoom. */
+    readonly openLeastWide?: number
+    /** On a computer: a graph that needs a little less than `openLeast` to stand whole opens whole, down to this zoom. */
+    readonly openLeastWhole?: number
     /**
      * Measure, don't guess: once the cards are drawn, where each handle really stands (xyflow's handle bounds) is read back, and when a port the layout was
      * given stands more than a pixel off it, the graph is laid out once more with the measured ports, so every edge leaves exactly from its row's dot.
@@ -146,7 +148,7 @@ interface Placed {
 
 const NO_POSITIONS: GraphPositions = {}
 
-/** The edges on ELK's routes with every shared stretch drawn once (contexts/grammar/rule/ext/graph.shared-line): the stronger state keeps it, the other meets it at a junction. */
+/** The edges on ELK's routes with every shared stretch drawn once: the stronger state keeps it, the other meets it at a junction. */
 const onceDrawn = (edges: readonly Edge[], routes: FlowLayout["routes"]): Edge[] => {
     const ranked = edges.flatMap((edge) => {
         const route = routes[edge.id]
@@ -187,11 +189,11 @@ const contentHeight = (layout: FlowLayout, sizes: readonly SizedNode[]): number 
     return Math.max(...tops.map(([, bottom]) => bottom)) - Math.min(...tops.map(([top]) => top))
 }
 
-/** The first view's room round the graph: the zoom buttons on the left. */
-const OPEN_INSETS = { top: FIT_INSET, right: FIT_INSET, bottom: FIT_INSET, left: CONTROLS_ROOM } as const
+/** The room round the graph at the first view and the fitted one: the zoom buttons at its foot, and at its sides an inset, or none in a pane, which has its own. */
+const insetsOf = (isInPane: boolean): ViewInsets => ({ top: FIT_INSET, right: isInPane ? 0 : FIT_INSET, bottom: CONTROLS_ROOM, left: isInPane ? 0 : FIT_INSET })
 
-/** The first view: the whole graph fitted (100% or less), centred (`openView`); on a phone never under the readable zoom, a larger graph opening on its focus. */
-const FocusStep = ({ id, fit }: { readonly id: string | undefined; readonly fit: OpenFit }): null => {
+/** The first view: the whole graph fitted (100% or less), centred (`openView`); on a phone its width alone, never under the readable zoom, a larger graph opening on its focus. */
+const FocusStep = ({ id, fit, isInPane }: { readonly id: string | undefined; readonly fit: OpenFit; readonly isInPane: boolean }): null => {
     const flow = useReactFlow()
     const store = useStoreApi()
     // Every node measured (xyflow's useNodesInitialized stays false for nodes given a width and height).
@@ -217,19 +219,14 @@ const FocusStep = ({ id, fit }: { readonly id: string | undefined; readonly fit:
         const { x, y } = internal.internals.positionAbsolute
         const focus = { x, y, width: internal.measured.width ?? 0, height: internal.measured.height ?? 0 }
         const phone = isPhoneScreen()
-        const insets = phone ? { top: PHONE_CONTROLS_ROOM, right: FIT_INSET, bottom: FIT_INSET, left: FIT_INSET } : OPEN_INSETS
         const bounds = flow.getNodesBounds(nodes.filter((each) => each.parentId === undefined))
-        const open: OpenFit = phone ? { ...fit, least: Math.max(PHONE_LEAST_OPEN, fit.least ?? 0) } : fit
-        // A graph too wide for the frame less the buttons' room, yet not for the frame, stands whole in the frame: the buttons may lie over a step, no branch is cut.
-        const clear = openView({ width, height }, bounds, focus, insets, open)
-        const whole = openView({ width, height }, bounds, focus, { ...insets, left: FIT_INSET }, open)
-        const isWide = bounds.width * clear.zoom > width - insets.left - insets.right
-        const view = isWide && bounds.width * whole.zoom <= width - FIT_INSET - insets.right ? whole : clear
+        const open: OpenFit = phone ? { widthOnly: true, least: Math.max(PHONE_LEAST_OPEN, fit.least ?? 0) } : fit
+        const view = openView({ width, height }, bounds, focus, insetsOf(isInPane), open)
         // The pan and zoom handler may not be ready on the first frame: set it now and once more (kept when the effect runs again; cleared on unmount).
         void flow.setViewport(view)
         later.current = setTimeout(() => void flow.setViewport(view), 60)
         // Once per layout (the canvas is keyed by it), when its nodes and its frame are measured: a status change, a resize or a pan never moves it.
-    }, [ready, measured, id, flow, store, fit])
+    }, [ready, measured, id, flow, store, fit, isInPane])
     return null
 }
 
@@ -327,6 +324,7 @@ const usePaneRoom = (ref: { readonly current: HTMLDivElement | null }, enabled: 
 const Canvas = (props: CanvasInput): ReactElement => {
     const anchor = useRef<HTMLDivElement | null>(null)
     const scheme = useGraphScheme(anchor)
+    const isInPane = useGraphInPane()
     const { links, rfEdges, makeNodes, nodeTypes, edgeTypes, label, direction = "LR", islands = "wrap", islandsWidth = ISLANDS_WIDTH, isLoading = false, emptyLabel, selectedId, onSelect, onNodePress } = props
     const editable = props.editable === true
     const interactive = props.interactive !== false
@@ -386,7 +384,7 @@ const Canvas = (props: CanvasInput): ReactElement => {
     }
 
     const heightAttr = props.height === undefined || props.height === "frame" ? undefined : props.height
-    const frame = { className: "starci-graph", role: "region", "aria-label": label, "data-height": heightAttr, ref: anchor }
+    const frame = { className: "starci-graph", role: "region", "aria-label": label, "data-height": heightAttr, "data-grammar-in-pane": isInPane ? "true" : undefined, ref: anchor }
     const ready = placed?.key === key ? placed.layout : undefined
     // `height="content"`: the frame hugs the drawing at 100% (the fit insets round it), capped by the theme's most; the CSS keeps its 20rem least.
     // A still or read-only `pane` hugs too, up to the pane: a flow of two or three steps does not stand in a tall empty frame. An editable one keeps the whole pane to drag in.
@@ -394,7 +392,7 @@ const Canvas = (props: CanvasInput): ReactElement => {
     const drawnHeight = ready === undefined ? undefined : contentHeight(ready, sizes)
     // The canvas takes that height (a legend under it adds its own); the frame grows round both. The CSS clamps it (`[data-hugs]`, shared/styles.css).
     const frameHeight = hugs ? { style: { blockSize: "auto" } } : {}
-    const canvasHeight = hugs && drawnHeight !== undefined ? { "data-hugs": true, style: { "--starci-graph-drawn-block-size": `${String(drawnHeight + FIT_INSET + (isPhoneScreen() && interactive ? PHONE_CONTROLS_ROOM : FIT_INSET))}px` } as CSSProperties } : {}
+    const canvasHeight = hugs && drawnHeight !== undefined ? { "data-hugs": true, style: { "--starci-graph-drawn-block-size": `${String(drawnHeight + FIT_INSET + (interactive && props.showControls !== false ? CONTROLS_ROOM : FIT_INSET))}px` } as CSSProperties } : {}
 
     if (isLoading) return h("div", { ...frame, "aria-busy": true }, h(GraphSkeleton))
     if (sizes.length === 0) return h("div", { ...frame, "data-empty": true }, emptyLabel === undefined ? null : h("p", { className: "starci-graph-empty" }, emptyLabel))
@@ -402,7 +400,7 @@ const Canvas = (props: CanvasInput): ReactElement => {
 
     const merged = { ...ready.positions, ...known(moved, sizes), ...live }
     const openLeast = props.openLeast ?? props.leastZoom
-    const openFit: OpenFit = { ...(openLeast === undefined ? {} : { least: openLeast }), ...(props.fitWidth === true ? { widthOnly: true } : {}) }
+    const openFit: OpenFit = { ...(openLeast === undefined ? {} : { least: openLeast }), ...(props.openLeastWide === undefined ? {} : { leastWide: props.openLeastWide }), ...(props.openLeastWhole === undefined ? {} : { leastWhole: props.openLeastWhole }), ...(props.fitWidth === true ? { widthOnly: true } : {}) }
     // While every node stands where ELK put it the edges run on the routes ELK gave them; once a person moves one, they are drawn between the handles.
     const arranged = Object.keys(known(moved, sizes)).length === 0 && Object.keys(live).length === 0
     const nodes = makeNodes({ positions: merged, boxes: ready.boxes, ports: ready.ports, ...(arranged && ready.bars !== undefined ? { bars: ready.bars } : {}) }, selected).map((node) => ({ ...node, draggable: editable }))
@@ -411,7 +409,7 @@ const Canvas = (props: CanvasInput): ReactElement => {
             ? null
             : h(FlowZoom, {
                   words: zoomWords(props.ariaLabelConfig as Readonly<Record<string, string>> | undefined),
-                  fitOptions: { ...(isPhoneScreen() ? PHONE_FIT_OPTIONS : FIT_OPTIONS), ...(props.leastZoom === undefined ? {} : { minZoom: props.leastZoom }) },
+                  fitOptions: { ...fitOptions(insetsOf(isInPane)), ...(props.leastZoom === undefined ? {} : { minZoom: props.leastZoom }) },
                   ...(editable && props.resetLabel !== undefined ? { reset: { label: props.resetLabel, onPress: () => { commit(NO_POSITIONS) } } } : {}),
               })
 
@@ -420,7 +418,7 @@ const Canvas = (props: CanvasInput): ReactElement => {
         { ...frame, ...frameHeight, "data-editable": editable ? "true" : undefined, onKeyDown },
         h(
             "div",
-            { className: "starci-graph-canvas", ...canvasHeight },
+            { className: "starci-graph-canvas", "data-controls": controls === null ? undefined : "true", ...canvasHeight },
             h(
                 ReactFlow,
                 {
@@ -431,8 +429,10 @@ const Canvas = (props: CanvasInput): ReactElement => {
                     edgeTypes,
                     // Every graph opens fitted (FocusStep, `openView`): the whole graph, centred, never enlarged; a still picture too.
                     fitView: !interactive && props.floorZoom === undefined,
-                    fitViewOptions: FIT_OPTIONS,
+                    fitViewOptions: STILL_OPTIONS,
                     defaultViewport: { x: 0, y: 0, zoom: 1 },
+                    // A road runs over a frame's ground and under every step, inside the frame or out of it: each part says its own place.
+                    zIndexMode: "manual",
                     minZoom: 0.1,
                     maxZoom: 2,
                     nodesDraggable: editable,
@@ -460,8 +460,9 @@ const Canvas = (props: CanvasInput): ReactElement => {
                     colorMode: scheme,
                     ...(props.ariaLabelConfig === undefined ? {} : { ariaLabelConfig: props.ariaLabelConfig }),
                 },
-                h(Background, { gap: 22, size: 1.4, color: "var(--_graph-grid)" }),
-                interactive ? h(FocusStep, { id: props.focusId, fit: openFit }) : props.floorZoom === undefined ? null : h(StillFloor, { id: props.focusId, floor: props.floorZoom }),
+                // The dots are the ground a person moves steps on: reading, the graph stands on its pane.
+                editable ? h(Background, { gap: 22, size: 1.4, color: "var(--_graph-grid)" }) : null,
+                interactive ? h(FocusStep, { id: props.focusId, fit: openFit, isInPane }) : props.floorZoom === undefined ? null : h(StillFloor, { id: props.focusId, floor: props.floorZoom }),
                 props.portOf === undefined || !arranged ? null : h(PortProbe, { sizes, portOf: props.portOf, onMeasured: (ports: MeasuredPorts) => { setMeasuredPorts((current) => (current?.base === base && current.ports === ports ? current : { base, ports })) } }),
                 controls,
                 props.minimap === true && interactive ? h(OverviewMap, { label: props.minimapLabel }) : null,
@@ -477,7 +478,7 @@ const MINIMAP_LEAST_HEIGHT = 400
 
 const OverviewMap = ({ label }: { readonly label: string | undefined }): ReactElement | null => {
     const wide = useStore((state) => state.width >= MINIMAP_LEAST_WIDTH && state.height >= MINIMAP_LEAST_HEIGHT)
-    return wide ? h(MiniMap, { pannable: true, zoomable: true, className: "starci-graph-minimap", ...(label === undefined ? {} : { ariaLabel: label }) }) : null
+    return wide ? h(MiniMap, { position: "bottom-left", pannable: true, zoomable: true, className: "starci-graph-minimap", ...(label === undefined ? {} : { ariaLabel: label }) }) : null
 }
 
 /** The canvas both graphs share: laid out by ELK, panned and zoomed, fitted when it opens, selectable, draggable when `editable`, a skeleton while loading. */

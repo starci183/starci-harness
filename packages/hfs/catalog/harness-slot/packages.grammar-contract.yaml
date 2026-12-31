@@ -1,0 +1,7 @@
+ask: What does harness slot packages.grammar-contract hold?
+data:
+  order: 595
+  path: "packages/grammar/contract/**/*.yaml"
+  presence: required
+  holds: the contract of the Grammar as data (its laws, roles, tokens, vendor rows and thresholds)
+  rule: CONTRIBUTING.md#the-grammar

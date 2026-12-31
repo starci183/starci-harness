@@ -7,13 +7,13 @@
 //     Sonar is owned by the host (`stack.owner: host`, root `.claude/ext/sonar`).
 // The overlay admits Swarm compute and its own db service. Runtime rules are shared with the stack gates.
 // HFS_BRANCH_PROFILE_INVALID (`branch-profile-invalid`): the `branches` block of the declaration (readBranchProfiles of the stack-declaration reader) lowers only a polish gate
-// (lint, sonar, codecov) on a branch contexts/lane/data/loosening.yaml branchProfiles allows, never on the default branch.
+// (lint, sonar, codecov) on a branch cli/data/loosening.yaml branchProfiles allows, never on the default branch.
 // HFS_GATE_DECLARATION_INVALID (`gate-declaration-invalid`): the `gates` block (readGateDeclarations of the same reader) switches off any gate but hfs and secrets for the whole app, each with a reason;
 // an id that is no gate, a gate that is never switchable (hfs and secrets), a gate whose reader stays on and a missing reason are findings, and a refused block switches nothing off.
 import { braceVariants, globExpression } from '../../lib/glob.mjs';
 import { declaredStack, findStackDeclaration, readBranchProfiles, readGateDeclarations, STACK_ROOT, text } from '../../lib/stack-declaration.mjs';
 import { found } from './read.mjs';
-import { declaredUnits, ENVIRONMENT_LEVELS, legacyEnvironmentKeys, legacyLayoutMessage, legacyPathOf, UNIT_SOURCE } from '../../lib/stack-units.mjs';
+import { declaredUnits, ENVIRONMENT_LEVELS, undeclaredEnvironmentKeys, undeclaredStackMessage, undeclaredPathOf, UNIT_SOURCE } from '../../lib/stack-units.mjs';
 import { hostCrontabFindings, stacksRuntimeFindings } from './stacks-runtime.mjs';
 import type { Parsed, Resolver } from './rule-types.mjs';
 
@@ -28,7 +28,7 @@ const DEBT_FOLDER = 'tech-debt';
 const HOST_SONAR_ROOT = '.claude/ext/sonar';
 const INSIDE_SECRETS = new RegExp(String.raw`^${UNIT_SOURCE}/secrets/[^/]+\.enc(?:\.yaml)?$`, 'u');
 /** The folders of .starcistacks/ that are no environment, each with what it holds: the one list every stack check reads. */
-export const RESERVED_STACK_FOLDERS: ReadonlyMap<string, string> = new Map([['cache', 'the committed check cache'], ['brand', 'the brand sheet the images are prompted from (contexts/media/brand/sheet.yaml)'], ['concepts', 'the concepts the owner ruled (contexts/project/concept/what-it-holds.yaml)'], ['writing', "how the app's agents write its content (PROJECT-WORK)"], ['canvas', 'the design canvas drawn before code'], ['uat', 'the journeys a walk of the running app follows (contexts/project/work/journey.yaml)'], ['security', 'the time-boxed audit exceptions (contexts/lane/lint/audit-exception.yaml)'], [DEBT_FOLDER, 'the known debts of the app (contexts/project/work/tech-debt.yaml)'], ['images', 'the image folders of the services the app customises'], ['seeds', 'the shared seed level']]);
+export const RESERVED_STACK_FOLDERS: ReadonlyMap<string, string> = new Map([['cache', 'the committed check cache'], ['brand', 'the brand sheet the images are prompted from (contexts/app/brand.md)'], ['concepts', 'the concepts the owner ruled (contexts/app/docs.md)'], ['writing', "how the app's agents write its content (PROJECT-WORK)"], ['canvas', 'the design canvas drawn before code'], ['uat', 'the journeys a walk of the running app follows (contexts/code/test.md)'], ['security', 'the time-boxed audit exceptions (contexts/work/lane.md)'], [DEBT_FOLDER, 'the known debts of the app (contexts/app/docs.md)'], ['images', 'the image folders of the services the app customises'], ['seeds', 'the shared seed level']]);
 
 /** The anchored expressions of a slot's `allows` entries: `<name>` is one path segment, braces alternate. */
 /** `<env>` is one of the environments (dev, staging, prod); every other `<name>` is one segment. */
@@ -38,19 +38,19 @@ const shapeFinding = (file: string, message: string, extra?: Parsed) => found(ST
 
 function treeFindings(files: string[], allowed: Parsed, prefix: string) {
   const findings = [];
-  // A folder that is neither reserved nor an environment is the one-level layout of before (.starcistacks/<env>/): one finding per folder, naming the verb.
-  const legacy = new Set<string>();
+  // A folder outside the two levels of the shape is one finding, however many files it holds.
+  const undeclared = new Set<string>();
   // `cache` and `canvas` are reserved, each its own slot and never an environment: .starcistacks/cache/ is the committed check cache (slot app.starcistacks.cache), written by
-  // the CLI; .starcistacks/canvas/ is the design canvas (slot app.starcistacks.canvas, contexts/media/canvas/files.yaml), written by the /design lanes; .starcistacks/brand/ is the brand
-  // sheet the images are prompted from (slot app.starcistacks.brand, contexts/media/brand/sheet.yaml), scaffolded once and edited by the app.
+  // the CLI; .starcistacks/canvas/ is the design canvas (slot app.starcistacks.canvas, contexts/app/brand.md), written by the /design lanes; .starcistacks/brand/ is the brand
+  // sheet the images are prompted from (slot app.starcistacks.brand, contexts/app/brand.md), scaffolded once and edited by the app.
   for (const file of files.filter((f: Parsed) => f.startsWith(prefix) && !f.startsWith(`${prefix}cache/`) && !f.startsWith(`${prefix}brand/`) && !f.startsWith(`${prefix}canvas/`) && !f.startsWith(`${prefix}security/`) && !f.startsWith(`${prefix}${DEBT_FOLDER}/`) && ![...WORK_SLOTS.keys()].some((folder) => f.startsWith(`${prefix}${folder}/`)))) {
     const rel = file.slice(prefix.length);
-    const old = legacyPathOf(file, RESERVED_STACK_FOLDERS);
-    if (old !== null) { legacy.add(old); continue; }
+    const outside = undeclaredPathOf(file, RESERVED_STACK_FOLDERS);
+    if (outside !== null) { undeclared.add(outside); continue; }
     if (/\.enc(?:\.yaml)?$/.test(rel) && !INSIDE_SECRETS.test(rel)) findings.push(shapeFinding(file, `${file} is a sealed secret outside <env>/<stack>/secrets/<slug>.enc.yaml; move it to .starcistacks/<env>/<stack>/secrets/`));
     else if (!allowed.some((expression: Parsed) => expression.test(rel))) findings.push(shapeFinding(file, `${file} is not part of the standard .starcistacks shape (application-stacks.yaml, master-plan.yaml, images/<name>/ and <env>/<stack>/{README.md, environment.json, infra, runtime/{config,env}, secrets/<slug>.enc.yaml} with <env> one of dev, staging, prod, and the seed levels seeds/ and <env>/<stack>/seeds/ with their seeds.yaml, sql/, data/ and files/); move or delete it`));
   }
-  for (const old of legacy) findings.push(shapeFinding(old, legacyLayoutMessage(old)));
+  for (const outside of undeclared) findings.push(shapeFinding(outside, undeclaredStackMessage(outside)));
   return findings;
 }
 
@@ -74,7 +74,7 @@ function declarationFindings(files: string[], prefix: string, declaration: Parse
     if (environments !== null && typeof environments === 'object' && Object.hasOwn(environments, name)) findings.push(shapeFinding(declared, `${declared} declares an environment named ${name}; the name is reserved for ${holds} (.starcistacks/${name}/)`));
   }
   if (declaration.error) return [shapeFinding(declared, `${declared} cannot be read: ${declaration.error}`)];
-  for (const key of legacyEnvironmentKeys(declaration.doc)) findings.push(shapeFinding(declared, `${declared} ${legacyLayoutMessage(`environments.${key}`)}`));
+  for (const key of undeclaredEnvironmentKeys(declaration.doc)) findings.push(shapeFinding(declared, `${declared} ${undeclaredStackMessage(`environments.${key}`)}`));
   const stacks = declaration.doc?.stacks;
   for (const unit of declaredUnits(declaration.doc)) {
     const stack = unit.split('/')[1] as string;

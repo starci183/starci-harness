@@ -1,4 +1,4 @@
-// The record of `check esm-dist` (shared/release/built-packages.ts, contexts/lane/cache/harness.yaml): it stands on what the packages it loads ship, so an unchanged tree installs and builds
+// The record of `check esm-dist` (shared/release/built-packages.ts, contexts/work/lane.md): it stands on what the packages it loads ship, so an unchanged tree installs and builds
 // nothing for it, a package whose built files moved is judged, and one whose source moved alone is not. Through the real plan, keys, records and gate loop, with a runner that keeps what ran.
 import assert from "node:assert/strict"
 import { rmSync } from "node:fs"
@@ -18,7 +18,7 @@ const READS: FakeRun["reads"] = Object.fromEntries(["bus", "common", "mail", "je
 const withLoaded = (): Repo => {
     const repo = harnessLike()
     repo.commit({
-        "contexts/package/stack/pins.yaml": pins("1.0.0"),
+        "cli/data/pins.yaml": pins("1.0.0"),
         "cli/src/command/check/esm-dist.ts": 'import { listed } from "./listed.js"\nexport const check = listed\n',
         "cli/src/command/check/listed.ts": "export const listed = 1\n",
         "packages/common/package.json": shipped("@starci/common"),
@@ -58,7 +58,7 @@ const ranAfter = async (change: Readonly<Record<string, string>>, before: (repo:
 void test("an unchanged tree runs nothing for the check, nor for a version, prose or a pin that changes no list", async () => {
     assert.deepEqual(await ranAfter({}), [])
     const raised = { "packages/bus/README.md": "# the bus\n", "packages/bus/package.json": shipped("@starci/bus", { version: "1.0.1", dependencies: { "@starci/common": "1.0.0" }, devDependencies: { "@starci/common": "file:../common" } }) }
-    assert.deepEqual(await ranAfter({ "contexts/package/stack/pins.yaml": pins("1.0.1"), ...raised }), [])
+    assert.deepEqual(await ranAfter({ "cli/data/pins.yaml": pins("1.0.1"), ...raised }), [])
 })
 
 void test("a package whose built files moved is judged, its sibling and the preset too", async () => {
@@ -78,7 +78,7 @@ void test("a source that moved and wrote the same files runs its own build and n
 void test("what else a package ships, the code of the check, and another list of packages are judged", async () => {
     assert.ok((await ranAfter({ "packages/bus/migrations/0001.sql": "select 2;\n" })).includes(LOADS))
     assert.ok((await ranAfter({ "cli/src/command/check/listed.ts": "export const listed = 2\n" })).includes(LOADS), "a file the check imports")
-    assert.ok((await ranAfter({ "contexts/package/stack/pins.yaml": pins("1.0.0", "fe") })).includes(LOADS), "mail is a front-end package now")
+    assert.ok((await ranAfter({ "cli/data/pins.yaml": pins("1.0.0", "fe") })).includes(LOADS), "mail is a front-end package now")
 })
 
 void test("a package whose output no trusted record speaks for is built and looked at; a red check keeps no record", async () => {

@@ -5,7 +5,7 @@
  * `py-2.5` on a table column, a 3px body offset). The Grammar's scale is 0 4 8 12 16 24 32 48 (common/spacing.ts), so each
  * part below takes the step its role names. These rules sit in `starci-grammar-common`, which is declared after
  * Tailwind's `components` and `utilities` layers so they outrank vendor layered spacing and utilities alike; rules that
- * fight unlayered vendor declarations keep `!important`. The overrides are recorded in contexts/grammar/vendor/.
+ * fight unlayered vendor declarations keep `!important`.
  */
 @layer starci-grammar-common {
     /* Dialog and drawer: one inset on every side; header, body and footer are spaced by the dialog's row gap alone. */
@@ -67,6 +67,9 @@
     .starci-core-button:is([data-size="md"], [data-size="control"], [data-size="lg"]):is([data-grammar-button-start="glyph"], [data-grammar-button-end="glyph"]) {
         padding-inline: var(--grammar-button-icon-padding);
     }
+
+    /* The glyph of a thing named by a button is the row's 20. */
+    .starci-core-button[data-grammar-button-reference="true"] > :is(svg, .starci-core-icon):first-child { inline-size: 1.25rem !important; block-size: 1.25rem !important; }
 
     /* A toast: the card inset before the mark, the mark gap (12) between mark, words and close button, whose press area carries its own room on the other sides. */
     .starci-core-toast[data-component="Toast"] {

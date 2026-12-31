@@ -154,7 +154,7 @@ function tierMarker(ts: TypeScriptApi, file: FeFile, report: (node: Node | null,
   }
 }
 
-/** A specifier that names a shape record or its data (contexts/media/shape/record.yaml), whatever way it is written. */
+/** A specifier that names a shape record or its data (contexts/app/brand.md), whatever way it is written. */
 const SHAPE_FILE_SPECIFIER = /(?:^|\/)shape\.(?:json|yaml)(?:\?.*)?$/u;
 
 const mold = (judge: Parameters<typeof fileCheck>[1]) => fileCheck(FE_FILE_MOLD_RULE_IDS[0] as string, judge);
@@ -168,7 +168,7 @@ export const checkFeFolderExport = mold(({ ts }, file, report) => said(report, f
 export const checkFeTierMarker = mold(({ ts }, file, report) => tierMarker(ts, file, report));
 export const checkFeShapeImport = mold(({ ts }, file, report) => {
   for (const { value, node } of referencesOf(ts, file.sourceFile, file)) {
-    if (SHAPE_FILE_SPECIFIER.test(value)) report(node, `\`${value}\` is a shape record or its sample data: the gallery alone reads \`shape.yaml\` and \`shape.json\`, so nothing of them reaches the build of the app (contexts/media/shape/record.yaml). Write the value the code needs in the code, or move a shared one to \`modules/\`.`);
+    if (SHAPE_FILE_SPECIFIER.test(value)) report(node, `\`${value}\` is a shape record or its sample data: the gallery alone reads \`shape.yaml\` and \`shape.json\`, so nothing of them reaches the build of the app (contexts/app/brand.md). Write the value the code needs in the code, or move a shared one to \`modules/\`.`);
   }
 });
 export const checkFeRouteSlotName = mold(({ ts }, file, report) => {

@@ -18,7 +18,7 @@ export type BackToTopProps = NoChildren & {
 }
 
 /**
- * The side of the svg's viewBox. The sheet draws the box at the one control size (contexts/grammar/token/size.yaml) and the ring scales with it: on a desk one user unit is
+ * The side of the svg's viewBox. The sheet draws the box at the one control size and the ring scales with it: on a desk one user unit is
  * one css pixel.
  */
 const BOX = 40
@@ -88,4 +88,5 @@ const BackToTopInner = (props: BackToTopProps) => {
     )
 }
 
+/** Use on a long read; not on a page of a few screens. */
 export const BackToTop = withRegionInert(BackToTopInner)

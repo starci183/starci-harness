@@ -32,7 +32,7 @@ type FitItem =
     | { readonly kind: "navigation"; readonly item: TopBarNavigationItem }
     | { readonly kind: "action"; readonly item: TopBarActionItem }
 
-/** The width of the menu trigger, an icon button as wide as the one control height where the row stands (contexts/grammar/token/size.yaml): it is reserved before an item is taken out of the row. */
+/** The width of the menu trigger, an icon button as wide as the one control height where the row stands: it is reserved before an item is taken out of the row. */
 const triggerWidth = (row: HTMLElement): number =>
     (Number.parseFloat(getComputedStyle(row).getPropertyValue("--starci-core-control-min-size")) || 0) * Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
 

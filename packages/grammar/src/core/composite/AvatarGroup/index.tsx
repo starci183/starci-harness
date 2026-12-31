@@ -40,6 +40,8 @@ export type AvatarGroupItem = {
      * soft pair, in the row, the grid and the member list alike. Default `default`.
      */
     readonly tone?: "default" | "danger" | ToneSlot
+    /** A muted line under the name in the member list, e.g. the person's role. */
+    readonly line?: string
 }
 
 export type AvatarGroupProps = NoChildren & {
@@ -58,6 +60,8 @@ export type AvatarGroupProps = NoChildren & {
      * For five providers in a row with "+2", pass 6 with seven items. The `grid` cluster ignores it: it always holds up to three members and the count cell.
      */
     readonly max?: number
+    /** The most items the `row` shows before "+N", which then stands after them: `3` draws three of three, and three and "+1" of four. It wins over `max`. */
+    readonly faces?: number
     /**
      * The group's own picture (a group photo): with `layout="grid"` it replaces the cluster, drawn as one round Avatar of the same size, named by `label`; the initials
      * of `label` show while it loads or fails. Omitted, the members make the identity.
@@ -82,6 +86,8 @@ export type AvatarGroupProps = NoChildren & {
      * `SurfaceCard wholeAction`), which may hold no control of its own; the group is then named by its label and is not focusable.
      */
     readonly hasMemberList?: boolean
+    /** A muted line over the member list that says who they are, the app's words ("5 people can approve"). Left out, the list alone. */
+    readonly listTitle?: string
 }
 
 const itemTone = (item: AvatarGroupItem) => item.tone ?? "default"
@@ -181,14 +187,16 @@ const useMemberList = () => {
     return { isOpen, triggerRef, triggerProps, popoverProps, onOpenChange } as const
 }
 
-/** The member list's rows: every member, its `sm` avatar, its name and an agent's Chip. */
-const MemberList = ({ id, label, items, agentLabel }: { readonly id: string; readonly label: string; readonly items: ReadonlyArray<AvatarGroupItem>; readonly agentLabel: string | undefined }) => (
+/** The member list's rows: every member, its avatar (`md` over two lines, else `sm`), its name, its line and an agent's Chip, under the list's own title. */
+const MemberList = ({ id, label, title, items, agentLabel }: { readonly id: string; readonly label: string; readonly title: string | undefined; readonly items: ReadonlyArray<AvatarGroupItem>; readonly agentLabel: string | undefined }) => (
+    <>
+    {title === undefined || title === "" ? null : <span aria-hidden="true" className="starci-core-avatar-group-members-title">{title}</span>}
     <ul id={id} aria-label={label} className="starci-core-avatar-group-members" data-grammar-avatar-members="true">
         {items.map((item) => (
             <li key={item.id} className="starci-core-avatar-group-members-row" data-grammar-avatar-member={item.id}>
                 <Avatar
                     name={item.name}
-                    size="sm"
+                    size={item.line === undefined ? "sm" : "md"}
                     isDecorative
                     tone={itemTone(item)}
                     {...(item.src === undefined ? {} : { src: item.src })}
@@ -199,22 +207,26 @@ const MemberList = ({ id, label, items, agentLabel }: { readonly id: string; rea
                 />
                 <span className="starci-core-avatar-group-members-name">
                     <AgentName name={item.name} isAgent={item.kind === "agent"} {...(agentLabel === undefined ? {} : { agentLabel })} />
+                    {item.line === undefined ? null : <span className="starci-core-avatar-group-members-line">{item.line}</span>}
                 </span>
             </li>
         ))}
     </ul>
+    </>
 )
 
 /**
  * A group of round items, people and marks together: an overlapping `row` or one Zalo-style `grid` identity. Items past `max - 1` collapse into one "+N" tile.
  * The group shows alone (no member names beside it); hover, focus or a tap opens the member list.
  */
-const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", photo, overflowLabel, describe, agentLabel, hasMemberList = true }: AvatarGroupProps) => {
+const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", photo, faces, overflowLabel, describe, agentLabel, hasMemberList = true, listTitle }: AvatarGroupProps) => {
     const raisedAttr = useStanding().isRaised === true ? { "data-grammar-on-raised": "true" } : {}
     const cells = layout === "grid" ? avatarClusterCells(items.length) : []
     const { shown, hidden } = layout === "grid"
         ? { shown: cells.filter((cell) => cell.kind === "member").length, hidden: items.length >= 4 ? items.length - 3 : 0 }
-        : avatarGroupSlots(items.length, max)
+        : faces !== undefined
+          ? { shown: Math.min(items.length, faces), hidden: Math.max(0, items.length - faces) }
+          : avatarGroupSlots(items.length, max)
     const visible = items.slice(0, shown)
     const groupName = describe !== undefined ? describe(visible.map((item) => item.name), hidden) : label
     const listId = useId()
@@ -264,7 +276,7 @@ const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", 
             data-grammar-avatar-size={size}
             data-grammar-avatar-layout="row"
             data-grammar-avatar-overflow={hidden > 0 ? "true" : "false"}
-            overlap="ring"
+            overlap="clip"
             size={vendorAvatarSize(size)}
         >
             <AvatarGroupContext.Provider value={ROW_GROUP_CONTEXT}>
@@ -315,7 +327,7 @@ const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", 
                     data-grammar-overlay-surface="popover"
                     data-grammar-avatar-popover="true"
                 >
-                    <StandingReset isOnHost isInOverlay isRaised><MemberList id={listId} label={label} items={items} agentLabel={agentLabel} /></StandingReset>
+                    <StandingReset isInOverlay isRaised><MemberList id={listId} label={label} title={listTitle} items={items} agentLabel={agentLabel} /></StandingReset>
                 </AriaPopover>
             ) : null}
         </span>
@@ -323,6 +335,8 @@ const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", 
 }
 
 /**
+ * Use when several people, agents or providers stand together as one identity; not when it is one: `Avatar`.
+ *
  * A group of round items, people and marks together, in two sizes (`md` 40px, `sm` 24px); hover, focus or a tap opens the list of every member.
  */
 export const AvatarGroup = withRegionGeometry(AvatarGroupInner)

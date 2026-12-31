@@ -20,17 +20,22 @@ const clusters = (word: string): string[] => {
 /** The first letter or digit of a word with its diacritics, or "" for a word of punctuation only. */
 const firstLetter = (word: string): string => clusters(word).find((cluster) => LETTER_OR_DIGIT.test(cluster)) ?? ""
 
+/** How a Vietnamese customer is addressed, before their name. None of them is a family name. */
+const ADDRESS_WORDS: ReadonlySet<string> = new Set(["anh", "chị", "cô", "chú", "bác", "em"])
+
 /**
  * THE INITIALS RULE. Two letters, uppercased, each keeping its diacritic ("Ê", "Đ", "Ư").
  * - Two or more words: the first letter of the FIRST word plus the first letter of the LAST word. A Vietnamese name is written family name first and
  *   given name last, so "Nguyễn Văn An" is "NA" (family and given), "Đỗ Thị Hoa" is "ĐH", "Lê Quang Đạt" is "LĐ"; a western "Claude Agent" is "CA".
  *   The middle words never count. Words with no letter or digit ("-", "&") are skipped.
+ * - A Vietnamese word of address before a name of two words or more says how to speak to the person, not who they are: "Chị Ngọc Anh" is "NA".
  * - One word: its first two letters ("Nivo" is "NI", "Ánh" is "ÁN"); a one-letter word is one letter.
  * - Nothing to read: "?".
  * Combining marks (a decomposed "e" + U+0302) are folded into the letter first, so a name typed either way gives the same initials.
  */
 export const avatarInitials = (name: string): string => {
-    const words = name.trim().split(/\s+/).filter((word) => firstLetter(word) !== "")
+    const spoken = name.trim().split(/\s+/).filter((word) => firstLetter(word) !== "")
+    const words = spoken.length > 2 && ADDRESS_WORDS.has((spoken[0] ?? "").normalize("NFC").toLowerCase()) ? spoken.slice(1) : spoken
     if (words.length === 0) return "?"
     const first = words[0] ?? ""
     const last = words[words.length - 1] ?? ""
@@ -41,35 +46,12 @@ export const avatarInitials = (name: string): string => {
 }
 
 /**
- * The fixed palette of the avatar's solid background: Grammar's own theme tones, as hex (`STARCI_CORE_DNA.avatar.palette`, because the image is an SVG in an
- * `<img>` and cannot read a CSS variable). The letters are white or black, whichever has the contrast; every entry passes 4.5:1 with one of them.
+ * The six solid grounds of an avatar with no image, as hex because the image is an SVG in an `<img>` and cannot read a CSS variable. White letters stand at 4.5:1 or
+ * more on every one. The first is the page's own ink: on a dark page it turns over with it.
  */
-export const AVATAR_PALETTE: ReadonlyArray<{ readonly token: string; readonly mode: "light" | "dark"; readonly hex: string }> = STARCI_CORE_DNA.avatar.palette
+export const AVATAR_PALETTE = STARCI_CORE_DNA.avatar.palette
 
-/** WCAG relative luminance of a `#rrggbb` colour. */
-const luminance = (hex: string): number => {
-    const channel = (offset: number): number => {
-        const value = Number.parseInt(hex.slice(offset, offset + 2), 16) / 255
-        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
-    }
-    return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5)
-}
-
-/** WCAG contrast ratio of two `#rrggbb` colours. */
-export const avatarContrast = (a: string, b: string): number => {
-    const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number]
-    return (high + 0.05) / (low + 0.05)
-}
-
-/** The two letter inks: white on a dark tone, a dark tint on a light one. */
-export const AVATAR_INKS = STARCI_CORE_DNA.avatar.inks
-
-/**
- * The letter colour of one palette entry, chosen here and passed to the image, never left to the style's own pick (DiceBear's `contrastTo` put dark
- * letters on dark plates): whichever ink has the higher contrast with the tone.
- */
-export const avatarInk = (hex: string): string =>
-    avatarContrast(hex, AVATAR_INKS.light) >= avatarContrast(hex, AVATAR_INKS.dark) ? AVATAR_INKS.light : AVATAR_INKS.dark
+export const AVATAR_INK = STARCI_CORE_DNA.avatar.ink
 
 /** 32-bit FNV-1a over the NFC, case-folded key: the same text always lands on the same entry, on any machine. */
 const hash = (key: string): number => {

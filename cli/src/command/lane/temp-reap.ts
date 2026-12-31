@@ -85,7 +85,7 @@ const matchesOrContains = (entryKey: string, activeKey: string): boolean =>
     entryKey === activeKey || activeKey.startsWith(`${entryKey}/`)
 
 /**
- * Unlinks a symlink or Windows directory junction as a link itself without touching its target (contexts/machine/computer/linked-install.yaml).
+ * Unlinks a symlink or Windows directory junction as a link itself without touching its target (contexts/machine/computer.md).
  */
 const unlinkLink = (linkPath: string): void => {
     try {

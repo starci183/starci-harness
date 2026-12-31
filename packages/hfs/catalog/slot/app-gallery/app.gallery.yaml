@@ -1,0 +1,12 @@
+ask: What does slot app.gallery hold?
+data:
+  order: 310
+  profiles: [app]
+  path: "gallery/{package.json,index.html,README.md,vite.config.js}"
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  managedBy: gallery
+  managedWhen: [screen-gallery] # a gallery that still keeps screens; a new app has fe/gallery (slot fe.gallery)
+  rules: [HFS_MANAGED_FILE_DRIFT]

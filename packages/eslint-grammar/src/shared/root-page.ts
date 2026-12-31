@@ -1,5 +1,5 @@
 /**
- * The one-level connected page composition of contexts/code/fe/function/page-root.yaml / `fe-route-page-outside-page`. The selected
+ * The one-level connected page composition of contexts/code/fe.md / `fe-route-page-outside-page`. The selected
  * canonical catalog owns renderer spellings; this reader owns the source proof.
  * No app setting, component name or unused JSX grants a block a content door.
  */

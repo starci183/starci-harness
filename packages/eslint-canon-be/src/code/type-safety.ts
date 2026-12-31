@@ -10,7 +10,7 @@
  * (`no-never-cast`, `no-non-null-assertion`, `no-double-cast`, `no-unguarded-unknown-cast`) are deleted.
  *
  * What is house-written is what the borrowed set does not cover: `Function` as a type and `eval` (`be-type-escape`), the inline
- * parameter type and the inline object type in every other position (contexts/code/be/typing/shape.yaml), the const enum (contexts/code/be/typing/enum.yaml) and the
+ * parameter type and the inline object type in every other position (contexts/code/be.md), the const enum (contexts/code/be.md) and the
  * handler return type (`be-return-type`).
  *
  * The boolean-flag product is NOT among them, and that absence was tested rather than assumed: a rule was
@@ -23,7 +23,7 @@ import type { Context, Node, Recommended, RuleModule, Rules } from "../lib/rule.
 /** A parameter property (`private readonly x: T`) wraps the parameter it declares. */
 const unwrapParam = (param: TSESTree.Parameter): TSESTree.AssignmentPattern | TSESTree.BindingName | TSESTree.RestElement => (param.type === "TSParameterProperty" ? param.parameter : param)
 
-// -- contexts/code/be/typing/shape.yaml ------------------------------------------------------------
+// -- contexts/code/be.md ------------------------------------------------------------
 
 /** A destructured parameter's type is named, so a second caller can reference it. */
 export const noInlineParamType: RuleModule = {
@@ -61,10 +61,10 @@ export const noInlineParamType: RuleModule = {
   },
 }
 
-// -- contexts/code/be/typing/shape.yaml ------------------------------------------------------------
+// -- contexts/code/be.md ------------------------------------------------------------
 
 /**
- * `no-inline-param-type` holds only the destructured-parameter half of contexts/code/be/typing/shape.yaml: the type of a
+ * `no-inline-param-type` holds only the destructured-parameter half of contexts/code/be.md: the type of a
  * destructured parameter has a name and a home a second caller can import from. The same truth
  * covers every inline object type -- a positional parameter, a
  * property signature, a function return, a variable -- because the failure is identical in all four:
@@ -181,7 +181,7 @@ export const noInlineObjectType: RuleModule = {
     type: "problem",
     docs: {
       description:
-        "A TypeScript object type written inline takes a named type instead, in every position (contexts/code/be/typing/shape.yaml).",
+        "A TypeScript object type written inline takes a named type instead, in every position (contexts/code/be.md).",
     },
     schema: [],
     messages: {
@@ -205,7 +205,7 @@ export const noInlineObjectType: RuleModule = {
   },
 }
 
-// -- contexts/code/be/typing/enum.yaml -------------------------------------------------------------
+// -- contexts/code/be.md -------------------------------------------------------------
 
 /** An enum keeps its runtime object. */
 export const noConstEnum: RuleModule = {

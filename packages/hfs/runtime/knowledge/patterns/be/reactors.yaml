@@ -1,5 +1,5 @@
 # What `starci app add` lays down for this topic, and nothing else: the path of each file, its slot and its body under templates/be/patterns/.
-# How the code is written is in contexts/code/be/event-bus/.
+# How the code is written is in contexts/code/jobs.md.
 # The verb refuses the topic until ADAPTED_TOPICS of scaffold/add-queue.mts names it: until then its files are written by hand.
 adapter: true
 files:

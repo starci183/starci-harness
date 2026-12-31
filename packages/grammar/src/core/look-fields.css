@@ -1,83 +1,35 @@
 /* The HeroUI look of Core: fields. Only the Core family; Offset Pop keeps Common's paints. */
 @layer starci-grammar-lock-core {
+    /* @grammar-owner: PressableField */
+    /* The keys at the end of a pressed field are words in the muted ink, with no cap of their own. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-pressable-field-shortcut { border: 0 !important; background: transparent !important; }
     /* @grammar-owner: Input, Textarea, Select, ComboBox, SearchField, NumberField, DatePicker, OtpInput, CopyField, ColorPicker, PressableField */
-    /* On a white host (card, overlay, raised pane) a field is HeroUI's secondary input: the `--fill` ground, no shadow. */
-    /* The placeholder is a little darker there: `--muted` alone is under 4.5:1 on the fill. */
-    .grammar-common-root[data-grammar-family="core"] :is(
-        .starci-core-surface,
-        .starci-core-dialog,
-        .starci-core-drawer,
-        .starci-core-popover,
-        .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not(:has(.starci-core-pane-grid), [data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"]),
-        .starci-core-chat-frame:not(.starci-core-pane *, [data-grammar-overlay-surface] *, .starci-core-surface *, .starci-core-split-pane *, .starci-core-vault-frame *),
-        .starci-core-split-pane:not(.starci-core-pane *, .starci-core-surface *) > .starci-core-split-region[data-grammar-split-region="primary"]:not(:has(.starci-core-pane-grid)),
-        .starci-core-vault-center,
-        .starci-core-section-list:not(:is(.starci-core-surface, .starci-core-pane:where(:not([data-grammar-pane-ground="page"])), .starci-core-pane-section:where(:not([data-grammar-pane-ground="page"] *)), .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *),
-        .starci-core-data-table-list:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *)
-    ) {
-        --field-background: var(--fill);
-        --field-hover: var(--fill-hover);
-        --field-focus: var(--fill);
-        --field-shadow: 0 0 0 0 transparent;
-        --field-placeholder: color-mix(in oklab, var(--muted), var(--foreground) 10%);
-        --color-field: var(--fill);
-        --color-field-hover: var(--fill-hover);
-        --input-autofill-base: var(--surface);
-        --textarea-autofill-base: var(--surface);
-        --search-field-group-autofill-base: var(--surface);
-    }
-
     /*
-     * A notice or an accordion standing on the page is a white card too, so a field or a copied value inside it parts from it with the same
-     * fill. Weight (0,3,0): a notice inside a card keeps its own rule.
+     * A field follows its ground (look-surfaces.css): the grey fill on the grey, white with one thin line on white. HeroUI draws a field's edge in its composed
+     * box-shadow, so the line goes in `--tw-shadow` and the focus and invalid rings stay. The composer keeps its own look.
      */
-    /* @grammar-owner: Alert, Accordion */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-alert,
-    .grammar-common-root[data-grammar-family="core"] :where(.starci-core-generic-accordion:not(:is(.starci-core-surface, .starci-core-pane:where(:not([data-grammar-pane-ground="page"])), .starci-core-pane-section:where(:not([data-grammar-pane-ground="page"] *)), .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *)) {
-        --field-background: var(--fill);
-        --field-hover: var(--fill-hover);
-        --field-focus: var(--fill);
-        --color-field: var(--fill);
-        --color-field-hover: var(--fill-hover);
+    .grammar-common-root[data-grammar-family="core"] :is(.input, .input-group, .textarea, .number-field__group, .search-field__group, .date-input-group, .input-otp__slot, .select__trigger, .color-input-group, .starci-core-pressable-field):not([data-grammar-composer], [data-grammar-in-composer] *, [data-grammar-schema-state="writing"] *, textarea:read-only:not(:disabled)) {
+        --tw-shadow: 0 0 0 var(--grammar-hairline) var(--starci-core-control-line) !important;
+        --input-autofill-base: var(--surface);
+        --input-bg: var(--starci-core-field-face) !important;
+        --input-bg-hover: var(--starci-core-field-face) !important;
+        --input-bg-focus: var(--starci-core-field-face) !important;
+
+        background-color: var(--starci-core-field-face) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea) {
+        background-color: var(--starci-core-field-face) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea):not(:focus-visible) {
+        box-shadow: 0 0 0 var(--grammar-hairline) var(--starci-core-control-line) !important;
     }
 
-    /* @grammar-owner: Checkbox, RadioGroup */
-    /* A mark on a white host is HeroUI's secondary mark (`--default`), not the field fill. */
-    .grammar-common-root[data-grammar-family="core"] :is(
-        .starci-core-surface,
-        .starci-core-dialog,
-        .starci-core-drawer,
-        .starci-core-popover,
-        .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not(:has(.starci-core-pane-grid), [data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"]),
-        .starci-core-chat-frame:not(.starci-core-pane *, [data-grammar-overlay-surface] *, .starci-core-surface *, .starci-core-split-pane *, .starci-core-vault-frame *),
-        .starci-core-split-pane:not(.starci-core-pane *, .starci-core-surface *) > .starci-core-split-region[data-grammar-split-region="primary"]:not(:has(.starci-core-pane-grid)),
-        .starci-core-vault-center,
-        .starci-core-section-list:not(:is(.starci-core-surface, .starci-core-pane:where(:not([data-grammar-pane-ground="page"])), .starci-core-pane-section:where(:not([data-grammar-pane-ground="page"] *)), .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *),
-        .starci-core-data-table-list:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *)
-    ) :is([data-grammar-choice-control="checkbox"], [data-grammar-choice-control="radio"]) {
-        --field-background: var(--default);
-        --field-hover: var(--default-hover);
-    }
-
-    /* @grammar-owner: DataTable */
-    /* A row's checkbox stands on the white body. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-cell .starci-core-data-table-check {
-        --field-background: var(--default);
-        --field-hover: var(--default-hover);
-    }
-
-    /* @grammar-owner: Input */
-    /* Common locks these fills, which flattened HeroUI's hover. */
+    /* Hover is one ink step on whichever face the field wears. */
     @media (hover: hover) {
-        /* @grammar-owner: SearchField */
-        .grammar-common-root[data-grammar-family="core"] .starci-core-input-control .input-group:hover:not(:focus-within, [data-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *),
-        .grammar-common-root[data-grammar-family="core"] .starci-core-search-field-group:hover:not(:focus-within, [data-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *),
-        .grammar-common-root[data-grammar-family="core"] .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea):hover:not(:focus) {
-            background-color: var(--field-hover) !important;
-        }
-        /* @grammar-owner: Select */
-        .grammar-common-root[data-grammar-family="core"] .starci-core-select:is([data-grammar-select-appearance="pill"], [data-grammar-select-appearance="compact"]) .starci-core-select-trigger:hover {
-            background: var(--starci-core-plate, var(--field-hover)) !important;
+        /* @grammar-owner: Input, Textarea, Select, ComboBox, SearchField, NumberField, DatePicker, OtpInput, CopyField, ColorPicker, PressableField */
+        .grammar-common-root[data-grammar-family="core"] :is(.input, .input-group, .textarea, .number-field__group, .search-field__group, .date-input-group, .input-otp__slot, .select__trigger, .color-input-group, .starci-core-pressable-field):not([data-grammar-composer], [data-grammar-in-composer] *, [data-grammar-schema-state="writing"] *, textarea:read-only:not(:disabled)):not(:focus, :focus-within, :disabled):hover,
+        .grammar-common-root[data-grammar-family="core"] .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea):not(:focus, :disabled):hover {
+            background-color: color-mix(in oklab, var(--starci-core-field-face), var(--foreground) 3%) !important;
         }
     }
 
@@ -103,10 +55,6 @@
 
     /* @grammar-owner: Select */
     /* A pill or compact filter trigger is the same field frame as the rest; its offset focus ring is restated because the shadow is locked. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-select:not([data-invalid="true"], [data-grammar-invalid="true"]):is([data-grammar-select-appearance="pill"], [data-grammar-select-appearance="compact"]) .starci-core-select-trigger {
-        background: var(--starci-core-plate, var(--field-background)) !important;
-        box-shadow: var(--field-shadow) !important;
-    }
     .grammar-common-root[data-grammar-family="core"] .starci-core-select:not([data-invalid="true"], [data-grammar-invalid="true"]):is([data-grammar-select-appearance="pill"], [data-grammar-select-appearance="compact"]) .starci-core-select-trigger:is(:focus-visible, [data-focus-visible="true"]) {
         box-shadow: 0 0 0 var(--grammar-ring-width) var(--background), 0 0 0 calc(var(--grammar-ring-width) * 2) var(--focus) !important;
     }

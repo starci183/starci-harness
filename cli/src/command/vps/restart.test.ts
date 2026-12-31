@@ -69,7 +69,7 @@ void test("an adopted, a missing and a non-compose service are refused; a drifte
 
 void test("the dry run reads the 8G to 32G change: the changed compose lines, the container's limits now and the rendered ones", () => {
     const service = loadBuildkit(infraDir)
-    const image = buildkitImage(service, infraDir)
+    const image = buildkitImage(service)
     const before = renderBuildkit({ ...service, limits: { ...service.limits, memory: "8G" } }, image).compose
     const after = renderBuildkit(service, image).compose
     assert.deepEqual(lineDiff(before, after), ["- mem_limit: 8G", "- memswap_limit: 8G", "+ mem_limit: 32G", "+ memswap_limit: 32G"])

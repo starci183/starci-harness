@@ -35,7 +35,7 @@ export type BoardColumn = {
     readonly count?: number
     /** What the stage's items come to ("1.740.000 ₫"), on its own line under the name, so a long name and a long amount never share a line. A stage without one keeps the line empty beside a stage that has one. */
     readonly fact?: string
-    /** The items, drawn as rows. A row with `onPress` opens its item by pressing anywhere on it. */
+    /** The items, drawn as rows. A row with `onPress` opens its item by pressing anywhere on it. A "load more" row would drag like a card: link to the stage's list under the board. */
     readonly items: readonly ListRowData[]
     /** What the column shows when it has no items. Required: every column answers for its empty state. */
     readonly empty: ReactNode
@@ -239,6 +239,8 @@ export type BoardCardGhostProps = {
 }
 
 /**
+ * Use when a demo draws a board card outside its column (give the `Board` its `carriedId`); not as a card of your own.
+ *
  * A card drawn on its own, outside any column, with the Board card look (0.64.80): the lifted card of a drag in a demo, a ghost under the pointer, a card carried to
  * its new column by the app's own motion. It is the card face, its row and a soft shadow, aria-hidden and inert, and it takes the width of the box the app puts it in
  * (the app places and moves that box; Grammar draws what is in it). Its commands are drawn, not pressed (`actionsInert`), and it is no drag source.
@@ -276,6 +278,8 @@ const BoardBand = ({ band, state, place }: { readonly band: BoardEndBand; readon
 const prefersReducedMotion = (): boolean => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 /**
+ * Use when each thing stands in one named stage and is moved to the next; not when a fact is compared down a column: `DataTable`.
+ *
  * Items in stages: peer columns side by side that scroll as one row, each column a tinted surface (`--surface-secondary`) with its title and
  * a count chip in its head and its items as white cards (a sales pipeline, a hiring funnel, a task board). An item is a real object, so it is
  * a card: the Board draws each `ListRow` on its own card face (a `<ul>` of rows per column, never `SurfaceCard`). Columns share one width from 16rem, and snap into view as the row

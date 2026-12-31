@@ -95,8 +95,7 @@ class SpecLoadedRuntime extends JestRuntime {
       fs.mkdirSync(path.dirname(target.file), { recursive: true })
       const said = [
         "!noted",
-        // Older readers must still reject every hidden read. Record only the kind, never arguments or paths.
-        ...(hiddenReads.has(this) ? ["!child"] : []),
+        // A hidden read records only its kind, never arguments or paths.
         ...[...(hiddenReads.get(this) ?? [])].sort().map((reason) => `!child:${reason}`),
         ...[...(listedFolders.get(this) ?? [])].map((folder) => `!list:${path.relative(target.root, folder).split(path.sep).join("/")}`).sort(),
       ]

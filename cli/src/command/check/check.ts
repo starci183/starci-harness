@@ -52,7 +52,7 @@ const recordsOf = async (root: string, head: string, run: string): Promise<Reado
 const GONE = ["base", "level"] as const
 
 /**
- * `starci check [--release]`: the harness's own check (contexts/lane/branch/harness-branches.yaml), one level everywhere: the gate a lane lands
+ * `starci check [--release]`: the harness's own check (contexts/work/lane.md), one level everywhere: the gate a lane lands
  * with and the gate of the train's dev -> main merge are the same steps. `--release` changes only which committed records are trusted; `--ci-run` brings those of the ci run that
  * judged this commit (judged-run.ts), whose jobs were the light gates too.
  */
@@ -93,7 +93,7 @@ export const checkVerb = defineVerb({
         const verdict = findings.length === 0 ? "green" : "red"
         const ran = gate.steps.filter((step) => step.ok === true || step.ok === false).length
         const reusedCount = gate.steps.filter((step) => step.ok === "reused").length
-        // A Grammar component changed without its story or its contract and context (contexts/update/grammar/prove-and-review.yaml): a notice for the review, never red.
+        // A Grammar component changed without its story or its contract and context (CONTRIBUTING.md#the-grammar): a notice for the review, never red.
         const notices = flags.release ? [] : grammarProofNoticesIn(root, await changedSinceFork(root))
         const skipped = gate.steps.filter((step) => step.ok === "skipped").length
         const line = `gate ${verdict}: ${String(ran)} step(s) ran, ${String(reusedCount)} reused, ${String(skipped)} skipped behind a red build or light gate`

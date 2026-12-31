@@ -9,7 +9,7 @@ import type { TileActivity, TileActivityTone, TileActivityMotion } from "./index
  * subject the app runs) wherever it stands, a page head, a run head, a list row, a chip inside a sentence, always on the ROUND plate and always a SOFT pair (the soft tone rule: solid hue-50 ground, hue-800 glyph):
  * - `running` (Đang chạy) info, blue, still (the status beside it turns);
  * - `inProgress` (Đang làm: a person is on it, over hours or days) info, blue, still;
- * - `needsYou` (Chờ bạn: approve, choose or fill in) warning, amber, pulsing gently;
+ * - `needsYou` (Chờ bạn: approve, choose or fill in) warning, amber, still;
  * - `ask` (Hỏi bạn: the agent asks back in the chat) pink, Grammar's own pink pair; the app's glyph may be its own mark (a star);
  * - `pending` (Đang đợi: a customer, a time, a payment) neutral, still;
  * - `done` (Xong) success, green, still;
@@ -17,7 +17,7 @@ import type { TileActivity, TileActivityTone, TileActivityMotion } from "./index
  * - `expired` (Hết hạn) neutral, dimmed;
  * - `stopped` (Đã dừng) neutral, still;
  * - `idle` (at rest, not run yet) neutral, still.
- * Motion is for `needsYou` alone (a running tile is still: its status beside it turns), and it stands still under reduced motion. Never the brand's accent, never
+ * No tile moves: motion is only for what is running, and there the status beside the tile turns. Never the brand's accent, never
  * a solid plate. The neutral states look alike on purpose: the status words beside the tile tell them apart.
  */
 export const TILE_ACTIVITIES = ["idle", "running", "inProgress", "needsYou", "ask", "pending", "done", "error", "expired", "stopped"] as const
@@ -27,7 +27,7 @@ export const TILE_ACTIVITY_LOOK: Readonly<Record<TileActivity, { readonly tone: 
     idle: { tone: "neutral", emphasis: "soft", motion: "none", isDimmed: false },
     running: { tone: "info", emphasis: "soft", motion: "none", isDimmed: false },
     inProgress: { tone: "info", emphasis: "soft", motion: "none", isDimmed: false },
-    needsYou: { tone: "warning", emphasis: "soft", motion: "pulse", isDimmed: false },
+    needsYou: { tone: "warning", emphasis: "soft", motion: "none", isDimmed: false },
     ask: { tone: "pink", emphasis: "soft", motion: "none", isDimmed: false },
     pending: { tone: "neutral", emphasis: "soft", motion: "none", isDimmed: false },
     done: { tone: "success", emphasis: "soft", motion: "none", isDimmed: false },

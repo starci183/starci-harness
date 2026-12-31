@@ -1,5 +1,0 @@
-ask: Which tokens hold the control height?
-data:
-  setBy: common
-  tokens: [ --starci-core-control-min-size, --starci-core-field-min-height ]
-see: [ grammar/token/size ]

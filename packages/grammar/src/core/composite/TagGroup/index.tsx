@@ -94,7 +94,7 @@ export type TagGroupProps = NoChildren & TagGroupRemoval & TagGroupReorder & Tag
     readonly emptyContent?: ReactNode
     readonly size?: "sm" | "md" | "lg"
     /**
-     * Unresolved tags (contexts/ui/state/nothing-jumps.yaml): the same tags at the same size, inert, each painted as a Skeleton with its
+     * Unresolved tags: the same tags at the same size, inert, each painted as a Skeleton with its
      * label laid out unseen, so the group keeps its ready box (skeleton parity); the root is `aria-busy`.
      */
     readonly isLoading?: boolean
@@ -320,6 +320,8 @@ const TagGroupControl = ({
 }
 
 /**
+ * Use when values the reader entered are removed, reordered or added to; not to filter a collection by peer values: `Tabs kind="filter"`, or to state a fact: `Badge`.
+ *
  * Chips/tags: static labels, selectable filters, removable tokens, or a reorderable set.
  *
  * Built on the vendor TagGroup, so arrow keys move between chips, Delete removes a removable chip

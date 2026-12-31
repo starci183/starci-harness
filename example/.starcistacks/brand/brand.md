@@ -1,6 +1,6 @@
 # example brand
 
-The sheet every design and image brief of example reads first (contexts/media/brand/sheet.yaml, read-first.yaml). It is the app's own: edit it.
+The sheet every design and image brief of example reads first (contexts/app/brand.md). It is the app's own: edit it.
 Replace each `TODO(brand)`. Name a colour by its token, never by a value.
 
 ## Name

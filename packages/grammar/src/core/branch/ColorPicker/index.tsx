@@ -44,7 +44,7 @@ export type ColorPickerProps = NoChildren & FieldControlProps & {
     readonly openLabel?: string
     /** The accessible name of the preset list. Defaults to the open label. */
     readonly presetsLabel?: string
-    /** Unresolved (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes. */
+    /** Unresolved: the label, the control and the description are inert Skeleton shapes. */
     readonly isLoading?: boolean
 }
 
@@ -62,7 +62,7 @@ const toHex = (color: Color): string => parseBrandHex(color.toString("hex")) ?? 
 
 /**
  * A colour typed as hex or picked (0.64.56).
- * ONE field of the control size (contexts/grammar/token/size.yaml): the current colour as a swatch button at its start and the hex as editable text. The swatch
+ * ONE field of the control size: the current colour as a swatch button at its start and the hex as editable text. The swatch
  * opens a popover with HeroUI's colour area (saturation and brightness), its hue slider and the app's presets. Built on HeroUI v3's
  * `ColorPicker`, `ColorField`, `ColorArea`, `ColorSlider`, `ColorSwatch` and `ColorSwatchPicker`: the vendor owns parsing, keyboard
  * stepping on the area and the slider, the localized channel names and the dialog's focus trap and return.
@@ -147,12 +147,15 @@ const ColorPickerControl = ({
 }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * Skeleton parity: `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
  * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 const ColorPickerRegion = ({ isLoading = false, ...props }: ColorPickerProps) => isLoading
     ? <FieldSkeletonScope component="ColorPicker" field={props} control={{ kind: "field" }} />
     : <ColorPickerControl {...props} />
 
-/** A colour typed as hex or picked from HeroUI's area, hue slider and the app's presets, in one field. */
+/**
+ * A colour typed as hex or picked from HeroUI's area, hue slider and the app's presets, in one field.
+ * Use when any colour at all may be chosen; not when only a few given colours are meant: `RadioGroup` with `color` options.
+ */
 export const ColorPicker = withRegionLoading(ColorPickerRegion)

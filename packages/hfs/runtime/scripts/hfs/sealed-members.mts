@@ -94,7 +94,7 @@ export function declaredSealedMembers(repoRoot: string): SealedMember[] {
   const manifest = readDocument(path.join(repoRoot, '.starcistacks', 'application-stacks.yaml'), 'yaml');
   const declarations = descriptorMembers(repoRoot);
   for (const [environment, model] of Object.entries(manifest?.environments ?? {}) as Array<[string, ParsedDocument]>) {
-    // A key that is no unit id is the one-level layout, refused by the shape rule (rules/stacks.mts); it declares no member here.
+    // A key that is no unit id is refused by the shape rule (rules/stacks.mts); it declares no member here.
     if (!isUnitId(environment)) continue;
     const declared: SealedMember[] = (model?.secrets ?? []).map((declaration: ParsedDocument) => memberOf(environment, declaration));
     const named = new Set(declared.map((member) => member.slug));

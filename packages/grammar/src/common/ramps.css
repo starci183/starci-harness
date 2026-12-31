@@ -49,7 +49,7 @@
         --grammar-leading-relaxed: 1.65;
         --grammar-weight-regular: 400;
         --grammar-weight-medium: 500;
-        /* The console has two weights, 400 and 500 (0.48.0, _TYPOGRAPHY.md): the heavier steps keep their names and resolve to 500, so nothing in a console is bold. The one exception is the current name of Core's BottomNav, 600 (core/look-navigation.css). */
+        /* The console has two weights, 400 and 500 (0.48.0, _TYPOGRAPHY.md): the heavier steps keep their names and resolve to 500, so nothing in a console is bold. */
         --grammar-weight-semibold: 500;
         --grammar-weight-bold: 500;
         --grammar-weight-extrabold: 500;
@@ -315,7 +315,7 @@
         --grammar-layer-stack-float-loop: 6s;
 
         /* GEOMETRY of the parts: sizes, measures and layers that have no HeroUI token. Spacing is in styles.css. */
-        /* The one control height on a desk (contexts/grammar/token/size.yaml); THE PHONE below raises it to `--grammar-touch-size`. */
+        /* The one control height on a desk; THE PHONE below raises it to `--grammar-touch-size`. */
         --starci-core-control-min-size: 2.5rem;
         /* The compact Switch: a 32x18 track, a 14px thumb, the thumb 2px in from the track on every side. */
         --grammar-switch-compact-width: 2rem;
@@ -328,7 +328,7 @@
         --grammar-skeleton-button-sm-height: var(--starci-core-control-min-size);
         --grammar-skeleton-button-width: 6rem;
         --grammar-skeleton-box-height: 1rem;
-        /* The loading field's shapes (contexts/ui/state/loading-real-parts.yaml as if/else): a label or description line by its length, a text area, a slider track, a drop zone, a check box, a pill, a mark. */
+        /* The loading field's shapes: a label or description line by its length, a text area, a slider track, a drop zone, a check box, a pill, a mark. */
         --grammar-skeleton-line-xs: 2.5rem;
         --grammar-skeleton-line-s: 5rem;
         --grammar-skeleton-line-m: 9rem;
@@ -361,6 +361,8 @@
         --starci-core-workspace-floating-inset: var(--grammar-inset);
         /* The widest the content of a page or of a workspace's main column grows: a wide screen never stretches the blocks. Centered, with the existing inline padding. */
         --grammar-content-max: 80rem;
+        /* The column of a pane that holds little (`Pane content="narrow"`): 560. */
+        --grammar-column-measure: 35rem;
         --starci-core-page-measure: var(--grammar-content-max);
         --starci-core-reading-measure: 72ch;
         --starci-core-form-measure: 30rem;
@@ -385,7 +387,10 @@
         /* 0.37.5: the aside track is clamp(320px, 26%, 420px) of its grid, a list pane track clamp(280px, 24%, 360px). */
         --starci-core-pane-aside-track: clamp(20rem, 26%, 26.25rem);
         --starci-core-pane-list-track: clamp(17.5rem, 28%, 22.5rem);
+        --starci-core-pane-list-pair-track: var(--starci-core-pane-list-track);
         --starci-core-sidebar-width: 16rem;
+        --starci-core-sidebar-list-start: 0.75rem;
+        --starci-core-composer-inset: calc(var(--grammar-inset) / 2);
         --starci-core-sidebar-collapsed-width: 4rem;
         --starci-core-workspace-navigation-width: 18rem;
         --starci-core-workspace-floating-max: 22rem;
@@ -416,7 +421,8 @@
         --starci-core-workspace-floating-z: 40;
         --starci-core-geomap-height: 24rem;
         --avatar-size: var(--grammar-avatar-md-size);
-        /* The two round-mark sizes: md 40px (the common size, on a phone too: a mark is no control), sm 24px (the icon size). No 32px round mark exists. */
+        /* The round-mark sizes: md 40px (the common size, on a phone too: a mark is no control), sm 24px (the icon size), xs 16px (a logo or a glyph mark alone, never a person). No 32px round mark exists. */
+        --grammar-avatar-xs-size: 1rem;
         --grammar-avatar-md-size: 2.5rem;
         --grammar-avatar-sm-size: 1.5rem;
         /* The edited identity and 56px launcher (`Avatar size="lg"`): 56px (`3.5rem`). */
@@ -430,7 +436,7 @@
         /* The message hover rail: the opacity fade, and the reaction picker's emoji (28px) in their cells (the control size) with the small hover grow. */
         --grammar-message-actions-fade: 120ms;
         /* The room of the whole rail beside a bubble: its three controls, the gaps between them and the gap to the bubble. */
-        --grammar-message-actions-room: calc(3 * (var(--starci-core-control-min-size) + var(--grammar-inline-gap)));
+        --grammar-message-actions-room: calc(3 * var(--starci-core-control-min-size) + 2 * var(--grammar-hairline));
         --grammar-message-emoji-size: 1.75rem;
         --grammar-message-emoji-cell: var(--starci-core-control-min-size);
         --grammar-message-emoji-grow: 1.15;
@@ -477,8 +483,8 @@
     }
 
     /*
-     * THE PHONE: a touch screen, or at most 40rem wide (`target.coarse` of contexts/ui/judge/thresholds.yaml). A control is as tall as a finger needs there,
-     * 44 (contexts/grammar/token/size.yaml). Every part of the one control height reads the token, so it is said here once and no component has a number of its own.
+     * THE PHONE: a touch screen, or at most 40rem wide (`target.coarse`). A control is as tall as a finger needs there,
+     * 44. Every part of the one control height reads the token, so it is said here once and no component has a number of its own.
      */
     @media (pointer: coarse), (max-width: 40rem) {
         .grammar-common-root {

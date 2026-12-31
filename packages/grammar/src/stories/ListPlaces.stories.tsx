@@ -128,3 +128,27 @@ export const ThreadBesideAList: Story = {
     await expect(Math.abs((words.left - pane.left) - (pane.right - words.right))).toBeLessThanOrEqual(1);
   },
 };
+
+/** Two lines in a pane: Core keeps 12 between the words (or the 40 mark) and the hairlines, as in a card; a row of one line stays the navigation row. */
+export const TwoLinesInAPane: Story = {
+  render: () => (
+    <div style={{ maxInlineSize: 390 }}>
+      <G.PaneGrid label="Connections" areas={['main']} columns={['fill']}>
+        <G.Pane area="main" label="Connections">
+          <G.PaneSection>
+            <G.Section
+              kind="list"
+              title="In use"
+              empty={null}
+              items={[
+                { id: 'one', title: 'Google Sheets', description: '3 accounts, 22 November', leading: { avatar: { name: 'Google Sheets' } }, action: { label: 'Open', press: noop } },
+                { id: 'two', title: 'Payments', description: 'Flower Spa, 22 November', leading: { avatar: { name: 'Payments' } }, action: { label: 'Open', press: noop } },
+                { id: 'three', title: 'One line only', action: { label: 'Open', press: noop } },
+              ]}
+            />
+          </G.PaneSection>
+        </G.Pane>
+      </G.PaneGrid>
+    </div>
+  ),
+};

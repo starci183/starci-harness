@@ -1,2 +1,0 @@
-ask: "What happens when a released commit is deployed again?"
-answer: "Nothing: it says `already current` and ends green."

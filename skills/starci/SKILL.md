@@ -8,4 +8,4 @@ disable-model-invocation: true
 
 # StarCi
 
-Begin at [AGENTS.md](../../AGENTS.md). It leads to the flows of the change, in [flows/](../../flows/).
+Begin at [AGENTS.md](../../AGENTS.md); its table names the page of the change.

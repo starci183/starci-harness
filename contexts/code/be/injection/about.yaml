@@ -1,2 +1,0 @@
-holds: how a class gets its dependencies, injectors and tokens, rings, the wiring of a command, the clock and ids
-slots: [be.app, be.app.api, be.feature, be.feature.application, be.platform]

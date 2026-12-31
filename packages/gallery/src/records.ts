@@ -1,4 +1,4 @@
-// The records beside the components (contexts/media/shape/record.yaml and data.yaml): `fe/**/shape.yaml`, its `shape.json` and `fe/gallery/shared/`. A reader keeps what
+// The records beside the components (contexts/app/brand.md and data.yaml): `fe/**/shape.yaml`, its `shape.json` and `fe/gallery/shared/`. A reader keeps what
 // is well formed; the gate (hfs `gallery`) refuses the rest. Only a record that cannot be read at all, or that draws nothing, is told here.
 import fs from "node:fs"
 import path from "node:path"

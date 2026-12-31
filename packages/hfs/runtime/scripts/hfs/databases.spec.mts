@@ -1,10 +1,9 @@
-/** The databases an app names in hfs.json (contexts/code/be/database/names.yaml, `db-databases-missing`): the shape, the folder layout, the env keys of each listed app and the choice of one database by the db verbs. */
+/** The databases an app names in hfs.json (contexts/code/data.md, `db-databases-missing`): the shape, the folder layout, the env keys of each listed app and the choice of one database by the db verbs. */
 // proves: DB_DATABASES_MISSING
 // proves: DB_MIGRATIONS_LAYOUT
 // proves: DB_MIGRATIONS_MISSING
 // proves: DB_ENV_KEY_MISSING
 // proves: DB_ENV_KEY_UNDOCUMENTED
-// proves: DB_LEGACY_PRIMARY
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -91,12 +90,6 @@ test('a listed app lacking a key is DB_ENV_KEY_MISSING; a key absent from KEYS.m
   const undocumented = GOOD();
   undocumented['.starcistacks/dev/app/runtime/env/KEYS.md'] = keysMd(CORE.slice(0, 3));
   assert.ok(judge(app(t, undocumented)).includes('DB_ENV_KEY_UNDOCUMENTED'));
-});
-
-test('a PRIMARY_DB_* key anywhere is DB_LEGACY_PRIMARY', (t) => {
-  const legacy = GOOD();
-  legacy['.starcistacks/dev/app/runtime/env/KEYS.md'] = `${keysMd(CORE)}| \`PRIMARY_DB_URL\` | api |\n`;
-  assert.ok(judge(app(t, legacy)).includes('DB_LEGACY_PRIMARY'));
 });
 
 /** The DB_ENV_KEY_MISSING findings of `files` under `hfs`, as `<env> <app> <key>`. */

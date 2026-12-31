@@ -7,7 +7,7 @@ import type { ArchitectureViolation, GraphEdge, HfsGraph } from './hfs-graph.mjs
 import { registryListImport, registrySlot } from './entity-registry.mjs';
 
 /**
- * HFS checks 1 and 2 (contexts/hfs/slot `tiers`):
+ * HFS checks 1 and 2 (packages/hfs/catalog/slot `tiers`):
  *   1. the tier direction matrix: every import, re-export and type-only import between two owners must go from a tier to
  *      a tier its `mayImport` lists (BE_TIER_DIRECTION / FE_TIER_DIRECTION); a backend feature importing another feature
  *      is the one direction with its own code (BE_FEATURE_IMPORTS_FEATURE, `be-feature-imports-feature`), never BE_TIER_DIRECTION, and a feature of one trigger
@@ -171,7 +171,7 @@ function reportReasonedTierViolation(graph: HfsGraph, edge: GraphEdge, answer: I
   if (verdict.reason === 'crossApp') ruleId = graph.profile === 'be' ? 'BE_SERVICE_ISOLATION' : 'FE_APP_ISOLATION';
   const typeOnly = edge.runtime ? '' : ' (type-only imports count)';
   const message = crossKind
-    ? `${edge.from} -> ${edge.to}: a ${fromKind} feature imports a ${toKind} feature${typeOnly}. Move shared logic to a domain service. Hand off work through a job, a realtime publication or a declared event bus as code/be/architecture/kinds describes.`
+    ? `${edge.from} -> ${edge.to}: a ${fromKind} feature imports a ${toKind} feature${typeOnly}. Move shared logic to a domain service. Hand off work through a job, a realtime publication or a declared event bus.`
     : `${edge.from} -> ${edge.to}: ${describe(verdict)}${typeOnly}.`;
   violations.push({
     ruleId,

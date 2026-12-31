@@ -1,5 +1,5 @@
 /**
- * Twin tests for the text and emphasis laws (`fe-text-block` text-inline-only, `fe-text-heading` no-text-heading, `fe-one-highlight` one-highlight-per-render).
+ * Twin tests for the text and emphasis laws (`fe-text-block` text-inline-only, `fe-text-heading` no-text-heading, `fe-button-intent` one-highlight-per-render).
  *
  *   node --test src/type/text-rules.spec.ts
  */
@@ -56,7 +56,7 @@ test("`fe-text-heading` no-text-heading: a strong Text that only titles blocks i
   }))
 })
 
-test("`fe-one-highlight` one-highlight-per-render: a second isHighlight in one render is refused", () => {
+test("`fe-button-intent` one-highlight-per-render: a second isHighlight in one render is refused", () => {
   assert.doesNotThrow(() => slotTester().run("one-highlight-per-render", rule("one-highlight-per-render"), {
     valid: [
       { filename: FILE, code: IMPORT + "export const A = () => <Stack><MessageBubble body=\"a\" isHighlight /><SurfaceCard label=\"b\" /></Stack>" },

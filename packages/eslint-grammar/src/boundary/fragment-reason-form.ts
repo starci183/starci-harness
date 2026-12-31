@@ -5,23 +5,25 @@ import { isProductSource } from "../shared/scope.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 
 /**
- * The Fragment reason-form law (Discipline 6, contexts/grammar/rule/change/app.gap):
- * `<Fragment reason="...">` is permitted only for depicting another company's product (for example
- * `external: ChatGPT`, `external: Claude`, `external: Zalo`, `external: phone apps`) or a third-party
- * embedded editor (`external: Tiptap`, `external: Monaco`). Interim `"needs Grammar: ..."` reasons,
- * generic descriptions, blank strings, and dynamic expressions are forbidden: when Grammar is missing
- * a component or fact prop, add it to Grammar first and compose it in the app.
+ * The Fragment reason-form law (Discipline 6):
+ * `<Fragment reason="...">` is permitted for two things only, and the reason says which:
+ *   - `external: <product>`: depicting another company's product (`external: ChatGPT`, `external: Zalo`, `external: phone apps`) or a third-party
+ *     embedded editor (`external: Tiptap`, `external: Monaco`);
+ *   - `own: <the thing only this page has>`: the one drawing no other page has (`own: seat map of the hall`). `own:` once a page; a second page
+ *     that needs it asks the Grammar for a component.
+ * Interim `"needs Grammar: ..."` reasons, generic descriptions, blank strings, and dynamic expressions are forbidden: when a component or a fact prop
+ * that other pages would use is missing, add it to Grammar first and compose it in the app.
  *
  * WHAT IT READS. Every Grammar `Fragment` element (`Fragment`, any import alias such as `GrammarFragment`,
  * or a namespace member such as `G.Fragment`; never React's `Fragment` or `<>`). Its `reason` attribute
- * must be a static string literal matching `^external: [A-Za-z0-9].+` with no leading or trailing
- * whitespace and no `"needs Grammar"` text.
+ * must be a static string literal matching `^(external|own): [A-Za-z0-9].+` with no leading or trailing
+ * whitespace and no `"needs Grammar"` text. That `own:` stands once a page is read in review, not here: a rule sees one file.
  *
  * WHERE IT APPLIES. Product source (`isProductSource`), including nested `<Fragment>` regions.
  */
 
-/** Exact allowed form for a Fragment `reason`: `external: <product>` (at least two characters starting with alphanumeric). */
-export const EXTERNAL_FRAGMENT_REASON: RegExp = /^external: [A-Za-z0-9].+$/u
+/** The two allowed forms of a Fragment `reason`: `external: <product>` or `own: <thing>` (at least two characters starting with alphanumeric). */
+export const FRAGMENT_REASON: RegExp = /^(?:external|own): [A-Za-z0-9].+$/u
 
 /** Forbidden interim marker: `"needs Grammar"` is never allowed in a Fragment reason. */
 const NEEDS_GRAMMAR = /\bneeds\s+grammar\b/iu
@@ -35,29 +37,29 @@ const literalText = (value: TSESTree.JSXAttribute["value"]): string | null => {
   return null
 }
 
-/** True when a static Fragment `reason` string satisfies Discipline 6 (`external: <product>`). */
-export const isValidExternalFragmentReason = (reason: string): boolean => {
+/** True when a static Fragment `reason` string satisfies Discipline 6 (`external: <product>` or `own: <thing>`). */
+export const isValidFragmentReason = (reason: string): boolean => {
   if (reason !== reason.trim()) return false
   if (NEEDS_GRAMMAR.test(reason)) return false
-  return EXTERNAL_FRAGMENT_REASON.test(reason)
+  return FRAGMENT_REASON.test(reason)
 }
 
-/** Every Grammar `<Fragment>` reason must be a static literal of the form `external: <product>`. */
+/** Every Grammar `<Fragment>` reason must be a static literal of the form `external: <product>` or `own: <thing>`. */
 export const fragmentReasonForm: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
     docs: {
       description:
-        "A Grammar Fragment `reason` must be a static string literal matching `^external: [A-Za-z0-9].+` (another company's product only; never \"needs Grammar\" or an interim description).",
+        "A Grammar Fragment `reason` must be a static string literal `external: <product>` (another company's product) or `own: <the thing only this page has>`; never \"needs Grammar\" or an interim description.",
     },
     schema: [],
     messages: {
       nonLiteral:
-        "`<Fragment>` requires a static string literal `reason=\"external: <product>\"` (for example `reason=\"external: ChatGPT\"`). Missing, spread, or dynamic `reason` values are forbidden.",
+        "`<Fragment>` requires a static string literal `reason=\"external: <product>\"` or `reason=\"own: <the thing only this page has>\"`. Missing, spread, or dynamic `reason` values are forbidden.",
       needsGrammar:
         "`\"needs Grammar\"` is forbidden in `<Fragment reason>` (Discipline 6 / Law 8: no interim). Add the missing component or fact prop to Grammar first, then compose it here instead of using `<Fragment>`.",
       invalidForm:
-        "`<Fragment reason=\"{{reason}}\">` must match `^external: [A-Za-z0-9].+` (depicting another company's product, such as `external: ChatGPT`, `external: Claude`, `external: Zalo`, or `external: phone apps`). NIVO's own screens and UI must compose Grammar components instead of `<Fragment>`.",
+        "`<Fragment reason=\"{{reason}}\">` must be `external: <product>` (another company's product, such as `external: Zalo`) or `own: <the thing only this page has>`. `own:` once a page; a second page that needs it asks the Grammar for a component.",
     },
   },
   create(context) {
@@ -78,7 +80,7 @@ export const fragmentReasonForm: Rule.RuleModule = defineRule({
           context.report({ node: reason ?? node, messageId: "needsGrammar" })
           return
         }
-        if (!isValidExternalFragmentReason(text)) {
+        if (!isValidFragmentReason(text)) {
           context.report({ node: reason ?? node, messageId: "invalidForm", data: { reason: text } })
         }
       },
@@ -91,7 +93,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "fragment-reason-form": fragmentReasonForm,
 }
 
-defineFamilyRules(rules, "contexts/code/fe/ui/compose-grammar.yaml")
+defineFamilyRules(rules, "contexts/ui/screen.md")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(

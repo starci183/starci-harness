@@ -3,12 +3,14 @@
  *
  *   node --test src/code/naming.spec.ts
  *
- * `no-version-in-name` is the one with room to be wrong: a capital V followed by digits appears
- * inside perfectly good names, and it appears inside STRING values constantly (`claude-sonnet-5`,
- * an API version in a URL). The rule reads identifiers only, and the valid cases below are what
- * pins that down.
+ * `no-version-in-name` is the one with room to be wrong: a vendor's own path, model or SDK name
+ * carries a version the app cannot rename, and the valid cases below are what pins that down.
+ * What counts as a version is judged case by case in src/lib/version-name.spec.ts.
  */
 import assert from "node:assert/strict"
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import test from "node:test"
 import tsParser from "@typescript-eslint/parser"
 import { noDefaultExport, noVersionInName, preferArrowExport, rules } from "./naming.ts"
@@ -29,30 +31,35 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("contexts/code/be/naming/method.yaml: a schema generation does not go in a name", () => {
+test("contexts/code/be.md: a version does not go in a name, a file or a key the app declares", () => {
   assert.doesNotThrow(() => {
       tester.run("no-version-in-name", noVersionInName, {
         valid: [
           "class ContentParserService { async hasVerifiedMarker() { return true } }",
           "export interface ContentLookupParams { relativePath: string }",
-          // a version in a STRING is data, not a name
-          "const model = 'claude-sonnet-5'",
-          // a name that merely contains a capital V followed by a letter
           "export class VerifiedMarkerService {}",
+          // a vendor's own names and paths
+          "const model = 'claude-sonnet-5'; export const MODELS = { model: 'deepseek-v4-pro' }",
+          "export const TOKEN_PATH = '/identity/oauth2/v3/token'",
+          "call('POST', '/v3/clusters'); route('GET', '/drive/v3/files')",
+          "export const EVENTS_URL = 'https://api.vendor.com/v2/events'",
+          "export { ListThingsV2Command } from '@vendor/sdk'",
+          "export const ADDRESS_KINDS = { ipv4: 'ipv4' }",
+          "const localV2 = 1",
+          { filename: "db/migrations/20260101_plan-v3/up.ts", code: "export const up = 1" },
         ],
         invalid: [
-          {
-            code: "class ContentParserService { async isV2() { return true } }",
-            errors: [{ messageId: "versioned" }],
-          },
-          {
-            code: "export interface IsContentV2Params { relativePath: string }",
-            errors: [{ messageId: "versioned" }],
-          },
-          {
-            code: "export class SchemaV3Reader {}",
-            errors: [{ messageId: "versioned" }],
-          },
+          { code: "class ContentParserService { async isV2() { return true } }", errors: [{ messageId: "versioned" }] },
+          { code: "export interface IsContentV2Params { relativePath: string }", errors: [{ messageId: "versioned" }] },
+          { code: "export const priceRowsV2 = []", errors: [{ messageId: "versioned" }] },
+          { code: "const rows = []; export { rows as rowsV2 }", errors: [{ messageId: "versioned" }] },
+          { code: "export const ORDER_PAID_EVENT = 'order.paid.v2'", errors: [{ messageId: "versioned" }] },
+          { code: "export const QUEUES = { mail: 'emails-v2' }", errors: [{ messageId: "versioned" }] },
+          { code: "const cacheKeyOf = (id: string) => `profile:v2:${id}`", errors: [{ messageId: "versioned" }] },
+          { code: "bus.emit('order.paid.v2', {})", errors: [{ messageId: "versioned" }] },
+          { code: "@Controller('internal/log/v1') class LogController {}", errors: [{ messageId: "versioned" }] },
+          { code: "const picture = 'customers-v2.png'", errors: [{ messageId: "versioned" }] },
+          { filename: "src/brain/prices-v2.ts", code: "export const prices = 1", errors: [{ messageId: "versioned" }] },
         ],
       })
   })
@@ -125,6 +132,26 @@ test("prefer-arrow-export: module-level functions use arrow const except generat
         { code: "export function isString(v: unknown): v is string { return typeof v === 'string' }", errors: [{ messageId: "fn" }] },
         // unrelated overload does not exempt another function
         { code: "export function other(v: string): string; export function other(v: string) { return v }\nfunction plain() { return 1 }", errors: [{ messageId: "fn" }] },
+      ],
+    })
+  })
+})
+
+test("a vendor the app declares by its mark keeps its own version; a name of the app's own does not", (context) => {
+  const app = mkdtempSync(join(tmpdir(), "vendor-marks-"))
+  context.after(() => rmSync(app, { recursive: true, force: true }))
+  writeFileSync(join(app, "hfs.json"), "{}")
+  mkdirSync(join(app, "statics", "vendors"), { recursive: true })
+  writeFileSync(join(app, "statics", "vendors", "sepay.svg"), "<svg/>")
+  const file = (name: string): string => join(app, "be", "src", name)
+  // the side the marks are declared for: the cross-file audit resolves `../statics` from here
+  const sideTester = canonRuleTester({ languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" }, settings: { starci: { hfs: { repoRoot: join(app, "be") } } } })
+  assert.doesNotThrow(() => {
+    sideTester.run("no-version-in-name", noVersionInName, {
+      valid: [{ filename: file("sepay-v2-account.policy.ts"), code: "export const sepayV2Account = { key: 'sepay.v2' }" }],
+      invalid: [
+        { filename: file("billing-v2.policy.ts"), code: "export const billing = 1", errors: [{ messageId: "versioned" }] },
+        { filename: file("sepay-v2-account.policy.ts"), code: "export const billingV2 = 1", errors: [{ messageId: "versioned" }] },
       ],
     })
   })

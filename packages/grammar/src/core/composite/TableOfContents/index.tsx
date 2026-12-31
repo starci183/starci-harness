@@ -225,5 +225,9 @@ const TableOfContentsInner = ({ title, items, groups, offset = 0, activeId, onAc
     )
 }
 
-/** Inside a loading region the outline waits inert: its sections are not there yet. */
+/**
+ * Use when several titled parts run past the screen, in the `rail` of `Grid kind="main-rail"` (it folds into a bar by itself, so add no second one); not when a press swaps the parts: `Tabs`.
+ *
+ * Inside a loading region the outline waits inert: its sections are not there yet.
+ */
 export const TableOfContents = withRegionInert(TableOfContentsInner)

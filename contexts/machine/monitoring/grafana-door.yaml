@@ -1,6 +1,0 @@
-ask: How does the owner reach Grafana?
-answer: >-
-  Through the chart's Ingress (`grafana.ingress`), off until its name is moved to the ops cluster. Grafana keeps its own login, the password from
-  its Secret; after the first start it is changed with `grafana cli admin reset-admin-password` in the pod. The owner puts a Cloudflare Access
-  application in front of it (`machine/doors/access`).
-held: [review]

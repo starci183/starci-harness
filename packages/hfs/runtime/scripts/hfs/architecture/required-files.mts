@@ -30,7 +30,7 @@ type Judged = (slotId: string) => boolean;
 type Report = (ruleId: string, target: string, slotId: string, root: string, extra: Record<string, unknown>, message: string) => void;
 
 /**
- * HFS check 5: the files and directories the slot manifest requires (contexts/hfs/slot `requires`,
+ * HFS check 5: the files and directories the slot manifest requires (packages/hfs/catalog/slot `requires`,
  * `requiredInstances`, `minInstances`, required app kinds) must exist in the repository tree. Everything is read through the
  * resolver of scripts/hfs/slots.mts; nothing here names a path.
  *
@@ -200,18 +200,21 @@ function noteInstance(found: Map<string, Set<string>>, slotId: string, root: str
   roots.add(root);
 }
 
+/** A file directly in the folder that holds the instances of a folder slot is no instance; that it lies there is another rule's finding (BE_KIND_EMPTY). */
+export const liesBesideInstances = (resolver: Resolver, file: string, slotId: string, root: string): boolean => root === file && resolver.slot(slotId)?.path.endsWith('/') === true;
+
 function collectTreeRequirements(tree: RepositoryTree, resolver: Resolver, requirements: Map<string, Requirement>, instances: Set<string>,
   judged: Judged): Map<string, Set<string>> {
   const seenInstances = new Set<string>();
   const found = new Map<string, Set<string>>(); // slot -> Set(root) of instances seen while walking
   for (const file of tree.files) {
     const classified = resolver.classifyPath(file);
-    if (classified.status === 'owned' && classified.slot) {
+    if (classified.status === 'owned' && classified.slot && !liesBesideInstances(resolver, file, classified.slot, classified.root)) {
       noteInstance(found, classified.slot, classified.root);
       addInstanceRequirements(resolver, { slot: classified.slot, root: classified.root }, file, requirements, instances, seenInstances, judged);
     }
     const owner = resolver.ownerOf(file);
-    if (owner) {
+    if (owner && !liesBesideInstances(resolver, file, owner.slot, owner.root)) {
       noteInstance(found, owner.slot, owner.root);
       // an owner root may classify to a more specific slot (modules/i18n) or a nested one, so expand the owner slot's own requires
       addOwnerRequirements(resolver, owner, requirements, instances, seenInstances, judged);
