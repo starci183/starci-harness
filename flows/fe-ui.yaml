@@ -43,4 +43,5 @@ steps:
       `tsconfig.json` they belong to. You edited one of the app's own packages: whoever imports it sees that only once it is built, which the gate does; what is red
       only for that, it judges"
   - do: "write down every route and state the change reaches; they are looked at once it stands on dev. The order of a visible change does not end there (`media/ui-change/order`): the
-      owner's OK follows; a review by another agent is a stage of its own with `flows/review`, only when somebody asks for one"
+      owner's OK follows. A page whose arrangement changed is first laid beside its model by another agent (`ui/judge/beside-model`); any other review is a stage of its own with `flows/review`, only when
+      somebody asks for one"

@@ -1,0 +1,13 @@
+ask: Is a redrawn page good enough to be shown to the owner?
+answer: "Only the pictures say so. An agent that drew none of it lays three side by side at one size, 1440 and 390: the page before, the page now, and the model whose job is nearest
+  (`grammar/core/models`)."
+rows:
+  - { when: "the page now can be taken for the page before at a glance", then: "it is not redrawn: go back to the arrangement (`creative/page-layout`)" }
+  - { when: "with the words blurred no part stands out", then: "nothing leads: size, weight and ground are mended before any word" }
+  - { when: "the model holds the eye better", then: "name what the model has and this page has not, and draw it again" }
+  - { when: "none of these", then: "show it, the three pictures together" }
+never:
+  - "a page passed because every check is green (`ui/judge/green-is-not-ship`)"
+  - "a verdict by the agent that drew the page"
+held: [review]
+see: [creative/page-layout, ui/judge/first-look, ui/structure/rank/focal-point]

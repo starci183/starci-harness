@@ -1,0 +1,9 @@
+ask: How big is a logo in a list of products?
+rows:
+  - { when: "the list leads to pages, one line a row, as a sidebar or the list beside a pane", then: "16, before the name, as the icon of a sidebar item" }
+  - { when: "the reader chooses the product here, as in a catalogue", then: "40, on its own card" }
+  - { when: "the head of that product's own page", then: "24, beside the title" }
+never:
+  - "a wordmark at 16: it cannot be read, so the maker's square mark stands there, or the name alone"
+held: [review]
+see: [ui/use/identity-mark/product-logo, grammar/rule/size/avatar.size]
