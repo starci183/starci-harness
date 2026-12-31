@@ -18,6 +18,8 @@ export type DrawerProps = OverlayOpenState & {
     readonly title: string
     /** Under the title, the dialog's description: words or a block (a status line, a row); drawn in a `div`, so block content is valid HTML. */
     readonly description?: ReactNode
+    /** The head's own controls, on the title's line before the close and as tall as it: a "…" menu about what the drawer shows. Acts on the content stay in the `footer`. */
+    readonly tools?: ReactNode
     /** A mark before the title (the avatar or logo of what the drawer is about), aligned with the title block. */
     readonly leading?: ReactNode
     readonly children?: ReactNode
@@ -62,6 +64,7 @@ export const Drawer = ({
     title,
     description,
     leading,
+    tools,
     children,
     isLoading = false,
     footer,
@@ -116,6 +119,7 @@ export const Drawer = ({
                                         <div id={descriptionId} className="starci-core-overlay-description">{description}</div>
                                     )}
                                 </div>
+                                {tools === undefined ? null : <div className="starci-core-overlay-tools">{tools}</div>}
                                 {closeLabel === undefined ? null : <IconButton variant="border" label={closeLabel} onPress={close} />}
                             </HeroDrawer.Header>
                             {children === undefined ? null : (

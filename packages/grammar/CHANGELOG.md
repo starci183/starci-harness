@@ -3,6 +3,7 @@
 Earlier release notes are in Git at `85624cbbe`.
 
 ## 0.64.143 - Look, Core: Core is HeroUI. `core/theme.css` sets only the brand accent pair, the font and the Terminal tokens: every grey, status hue, shadow and field token is HeroUI's own, light and dark.
+- Added: `Drawer` takes `tools`, the head's own controls on the title's line before the close, on a phone too.
 - Fixed, Core: a step `Progress` in the `success` tone tells the step in hand from the done ones (blue after green), as the default tone does.
 - Look, Core: a message card (`MessageBubble content="card"`, `CardKeyboard`, `ChoiceCard`) is a white card with one thin line, not a grey block; its keys and choices are bordered buttons inside it, its title weight 500.
 - Fixed, both families: on a narrow `DescriptionList` a command composed after a value follows its last word instead of taking a line of its own.
