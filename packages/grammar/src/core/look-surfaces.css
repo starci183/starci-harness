@@ -236,6 +236,11 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-leading { color: var(--foreground); }
     /* On a narrow phone the words keep their place beside the glyph. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-content { min-inline-size: min(100%, 9rem) !important; min-block-size: var(--grammar-tile-row-size) !important; justify-content: center !important; }
+    /* @grammar-owner: Alert, MessageBubble */
+    /* In a message its one button keeps the end of the row, on a phone too. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]):not(:has(> .starci-core-alert-actions > [data-component="Button"]:not(:only-child))) > .starci-core-alert-content { min-inline-size: 0 !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]):has(> .starci-core-alert-actions > [data-component="Button"]:only-child) > .starci-core-alert-actions { display: inline-flex !important; order: 0 !important; flex: none !important; padding-inline-start: 0 !important; }
+    /* @grammar-owner: Alert */
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-title { line-height: var(--grammar-leading-md) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-description { font-size: var(--grammar-text-xs) !important; line-height: var(--grammar-leading-xs) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-indicator { margin-block-start: 0 !important; inline-size: var(--grammar-tile-row-size) !important; block-size: var(--grammar-tile-row-size) !important; border-radius: var(--grammar-radius-round) !important; background: var(--_alert-soft) !important; color: var(--_alert-ink) !important; }

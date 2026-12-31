@@ -963,6 +963,24 @@
     }
 
     /*
+     * A thing named in a message: its one button stays at the end of the row at every width, centred on the mark and the words, which take the rest and wrap.
+     * Where there is room the card is as wide as its words need, on a phone as wide as the message may be.
+     */
+    /* @grammar-owner: Alert, MessageBubble */
+    .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]):not(:has(> .starci-core-alert-actions > [data-component="Button"]:not(:only-child))) { align-items: center; }
+    .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]):has(> .starci-core-alert-actions > [data-component="Button"]:only-child)::after { content: none; }
+    .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]):not(:has(> .starci-core-alert-actions > [data-component="Button"]:not(:only-child))) > .starci-core-alert-content { flex: 1 1 0; min-inline-size: 0; }
+    .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]):has(> .starci-core-alert-actions > [data-component="Button"]:only-child) > .starci-core-alert-actions { display: inline-flex; flex: none; }
+    .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]):has(> .starci-core-alert-actions > [data-component="Button"]:only-child) > .starci-core-alert-actions > [data-component="Button"] { order: 0; flex: none; }
+    @media (min-width: 48rem) {
+        .starci-core-message-bubble .starci-core-alert { inline-size: fit-content; max-inline-size: 100%; }
+    }
+    @media (max-width: 47.999rem) {
+        .starci-core-message-bubble[data-grammar-bubble-side="incoming"] :is(.starci-core-message-bubble-stack, .starci-core-message-bubble-line, .starci-core-message-bubble-body):has(.starci-core-alert) { inline-size: 100%; }
+    }
+    /* @grammar-owner: Alert */
+
+    /*
      * THE ALERT ACTION LOOK (0.55.1): a Button inside a banner, in its actions or anywhere in its copy, takes the
      * BANNER'S TONE, never a white or neutral outline on the tint. The fill is one step stronger than the banner's soft background: a film of the banner's
      * ink (its `--<tone>-soft-foreground`) over it, 10% at rest and 16% on hover and press, so it reads in light and dark and on an app's own tone alike.
