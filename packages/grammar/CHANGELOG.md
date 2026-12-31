@@ -5,6 +5,7 @@ Earlier release notes are in Git at `85624cbbe`.
 ## 0.64.143 - Look, Core: Core is HeroUI. `core/theme.css` sets only the brand accent pair, the font and the Terminal tokens: every grey, status hue, shadow and field token is HeroUI's own, light and dark.
 - Look, Core: a field takes HeroUI's `variant="secondary"` on every ground, and no host reassigns a field token. Offset Pop keeps `primary`.
 - Look: in an inline form a field's message no longer moves the button beside it off the control.
+- Look, Core: below 48rem a `SurfaceCard` that is a sheet of a standard page runs from edge to edge, square, with no side line or shadow; its label and note stand the page inset in. A card inside a pane, overlay, grid of cards, cluster or another frame is unchanged.
 - Added: `Avatar size="xs"` (16, a logo or a glyph mark; the default stays `md`); `dna.grounds` (ground, sheet, field, quiet) in both families.
 - Fixed: Core's `dna` equals HeroUI's default theme with the brand accent, and `check:parity` refuses a HeroUI token in Core's `theme.css`.
 - 2026-12-31

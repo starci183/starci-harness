@@ -140,6 +140,7 @@ export type SurfaceCardProps = BodyCard | SpotlightCard | TileCard
  * A card that heads a group has a `label`, drawn outside the material as an unpainted row above it; a tile has its `name` and mark or
  * media drawn inside. Every card is white with a 1px `--border` edge, the card radius and no shadow, on every ground. A card never
  * stands inside another card (development throws).
+ * In Core on a phone a card standing in a standard page's own flow is a sheet: edge to edge and square, with no shadow.
  */
 export const SurfaceCard = (props: SurfaceCardProps) => {
     const host = useSurfaceHost()
