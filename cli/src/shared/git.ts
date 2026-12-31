@@ -161,14 +161,6 @@ export const trackedChanges = async (cwd: string): Promise<string[]> => {
     return names === "" ? [] : names.split("\n")
 }
 
-/** The committed check cache of an app: the records a gate writes back when it judges (contexts/work/lane.md); `app push` commits them, never a lane by hand. */
-export const CHECK_CACHE_DIR = ".starcistacks/cache/"
-/** Whether a repository path is a gate's own cache record of an app, never a lane's work. */
-export const isCacheRecordPath = (file: string): boolean => file.startsWith(CHECK_CACHE_DIR)
-
-/** Tracked changes that are work: `trackedChanges` without the gates' own cache records, which a gate rewrites and `lane gate --push` commits, and which no lane edits by hand. */
-export const trackedWorkChanges = async (cwd: string): Promise<string[]> => (await trackedChanges(cwd)).filter((file) => !isCacheRecordPath(file))
-
 /** True when the ref exists locally (a branch, a remote-tracking branch or a tag). */
 export const refExists = async (cwd: string, ref: string): Promise<boolean> => gitSucceeds(cwd, ["rev-parse", "--verify", "--quiet", ref])
 

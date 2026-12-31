@@ -73,8 +73,7 @@ const tail = (run: ToolRun): string => `${run.stdout}\n${run.stderr}`.trim().spl
 
 /**
  * Releases the app at `repo` when dev's tip is `sha` (the commit whose CI is green) and its version has no release tag yet. Refuses APP_RELEASE_AUTO_RED with
- * the failing step when the release check or the push is red: the failure is recorded for the owner's channel, and nothing past the red step is pushed (the
- * release check pushes at most the cache commit its warm round lands on dev, as by hand).
+ * the failing step when the release check or the push is red: the failure is recorded for the owner's channel, and nothing past the red step is pushed.
  */
 export const autoRelease = async (given: { readonly repo: string; readonly lanes: string; readonly sha?: string | undefined; readonly execute: boolean; readonly say?: (line: string) => void }, deps: AutoReleaseDeps): Promise<AutoRelease> => {
     const { repo, lanes, execute } = given

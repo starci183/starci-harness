@@ -4,22 +4,15 @@ import { z } from "zod"
 import { asToolRun, run as runHeavy } from "../heavy/index.js"
 import { Refusal } from "../errors.js"
 import type { WorkspacePackage } from "../workspace.js"
-import { contentDigest, sourceDigest, sourceDigestParts, tail, type SourceSplit } from "./packages.js"
+import { contentDigest, sourceDigest, tail } from "./packages.js"
 import { withFileManifest } from "./tarball.js"
 
 /**
- * The manifest field that carries the source digest of a packed harness or tool package. The check cache keys a package on it, not on its version or
- * integrity (`@starci/hfs` `cache/fingerprint.mts` SOURCE_FIELD), so the build `starci npm publish-local` packs and the build CI publishes to npm from one
+ * The manifest field that carries the source digest of a packed harness or tool package. The unit specs of an app are keyed on it, not on its version or
+ * integrity (`@starci/hfs` `cache/lockfile.mts` SOURCE_FIELD), so the build `starci npm publish-local` packs and the build CI publishes to npm from one
  * source are one key. It is stamped into the tarball's manifest; the folder's `package.json` in git never holds it.
  */
 export const SOURCE_FIELD = "starciSource"
-
-/**
- * The manifest field that carries the source digest in parts, for a package that ships a pure-data file the check cache keys on its own: `core` (every tracked
- * file but the named ones) and one digest per named file. `starciSource` stays the digest of the whole. The cache keys `@starci/hfs` on `core` and its pin data
- * on its own part, so a Grammar-only release that moves `canon-pins.yaml` never re-runs the structure records (contexts/work/lane.md).
- */
-export const SOURCE_PARTS_FIELD = "starciSourceParts"
 
 /**
  * The manifest field that carries the content digest (packages.ts contentDigest): the source without the version number, the changelog and the tests. The publish judgement
@@ -30,25 +23,17 @@ export const CONTENT_FIELD = "starciContent"
 /** SHA256 of the file table in the shipped archive. */
 export const FILES_FIELD = "starciFiles"
 
-/**
- * The pure-data files the check cache keys as parts of their own, by package name (the file's path inside the package). Each is read by a narrow set of rules
- * that run every run, so no cached record depends on it; `@starci/hfs` `cache/fingerprint.mts` SPLIT_PARTS names the same parts and the families that read them.
- */
-export const SOURCE_SPLITS: Readonly<Record<string, readonly SourceSplit[]>> = {
-    "@starci/hfs": [{ name: "canon-pins", file: "runtime/knowledge/hfs/canon-pins.yaml" }],
-}
-
 /** The digest of a package's source (owned by packages.ts, where the install freshness of a `file:` copy reads it too). */
 export { sourceDigest }
 
 /** A package manifest's text with the source digest stamped (and `gitHead` when given), in its own indent and line ending. */
-export const withSource = (text: string, digest: string, gitHead?: string, parts?: Readonly<Record<string, string>>, content?: string, files?: string): string => {
+export const withSource = (text: string, digest: string, gitHead?: string, content?: string, files?: string): string => {
     const parsed: unknown = JSON.parse(text)
     if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new Refusal("DEPS_MANIFEST_UNREADABLE", "a package.json holds a JSON object")
     if (Object.hasOwn(parsed, FILES_FIELD)) throw new Refusal("PUBLISH_LOCAL_TARBALL_UNREADABLE", `${FILES_FIELD} is reserved for the packed file table`)
     const indent = /^([ \t]+)"/m.exec(text)?.[1] ?? "  "
     const eol = text.includes("\r\n") ? "\r\n" : "\n"
-    const written = JSON.stringify({ ...parsed, ...(gitHead === undefined ? {} : { gitHead }), [SOURCE_FIELD]: digest, ...(content === undefined ? {} : { [CONTENT_FIELD]: content }), ...(parts === undefined ? {} : { [SOURCE_PARTS_FIELD]: parts }), ...(files === undefined ? {} : { [FILES_FIELD]: files }) }, null, indent).replaceAll("\n", eol)
+    const written = JSON.stringify({ ...parsed, ...(gitHead === undefined ? {} : { gitHead }), [SOURCE_FIELD]: digest, ...(content === undefined ? {} : { [CONTENT_FIELD]: content }), ...(files === undefined ? {} : { [FILES_FIELD]: files }) }, null, indent).replaceAll("\n", eol)
     return `${written}${/\r?\n$/.test(text) ? eol : ""}`
 }
 
@@ -99,10 +84,8 @@ export const tarballName = (name: string, version: string): string => `${name.re
 export const stampArchive = async (given: { readonly pkg: WorkspacePackage; readonly root: string; readonly archive: string; readonly scratch: string; readonly name: string; readonly edit?: ((text: string) => string) | undefined; readonly entries?: EntryEdit | undefined; readonly gitHead?: string | undefined }): Promise<string> => {
     const { pkg, root, archive, scratch, name, edit = (text: string) => text, entries, gitHead } = given
     const digest = await sourceDigest(root, pkg.relativeDir)
-    const split = SOURCE_SPLITS[pkg.name]
-    const parts = split === undefined ? undefined : await sourceDigestParts(root, pkg.relativeDir, split)
     const content = await contentDigest(root, pkg.relativeDir)
     const stamped = join(scratch, name)
-    writeFileSync(stamped, withFileManifest(readFileSync(archive), (text, files) => withSource(edit(text), digest, gitHead, parts, content, files), entries))
+    writeFileSync(stamped, withFileManifest(readFileSync(archive), (text, files) => withSource(edit(text), digest, gitHead, content, files), entries))
     return stamped
 }

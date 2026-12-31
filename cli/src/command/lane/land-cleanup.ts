@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { Refusal } from "../../shared/errors.js"
-import { captureGitSync, isCacheRecordPath, mainCheckout, samePath } from "../../shared/git.js"
+import { captureGitSync, mainCheckout, samePath } from "../../shared/git.js"
 import { laneTrees, liveContext, liveReasons } from "./install-janitor.js"
 import type { LaneTree, LiveContext } from "./install-janitor.js"
 import { releaseLaneLocks } from "../../shared/state/locks.js"
@@ -16,9 +16,7 @@ import type { RemovePlan, Removed } from "../../shared/worktree/worktree-remove.
  * (shared/worktree/worktree-remove.ts: the removal lock, every link unlinked as a link, a lstat-checked delete) behind the install janitor's in-use guard
  * (command/lane/install-janitor.ts `liveReasons`, told the lane just landed): a removal lock, a lock of the lane, a git operation, a process working
  * inside the worktree, uncommitted work, commits after the landed sha keep it. A worktree kept only because a process works in it (the agent's own shell, a
- * shot's browser), a lock of the moment or a link of another worktree into it holds it leaves the marker too, so the next `lane remove` or janitor run finishes it. The check-cache records under
- * `.starcistacks/cache/` and the generated contexts files (the next gate rewrites them) are no work and
- * are discarded with the worktree.
+ * shot's browser), a lock of the moment or a link of another worktree into it holds it leaves the marker too, so the next `lane remove` or janitor run finishes it.
  *
  * The command runs inside the worktree, and Windows cannot delete a folder a live process stands in. So the process leaves it first (`process.chdir`
  * to the repository's main checkout) and removes in-process, which lets the one line the command prints be true. A node_modules delete can still hit
@@ -134,9 +132,6 @@ const treeAt = (dir: string, path: string): LaneTree | undefined => laneTrees(di
 /** The path of a `git status --porcelain` line, whether or not its leading space survived the capture. */
 const pathOf = (line: string): string => line.replace(/^\s*\S+\s+/u, "").replace(/^"|"$/gu, "")
 
-/** True for a change a landed worktree may lose: the check-cache records and the generated contexts files (the next gate rewrites them). */
-const isCacheChange = (line: string): boolean => isCacheRecordPath(pathOf(line))
-
 /**
  * Whether a reason the in-use guard gave passes by itself: a process working in the folder (the agent's own shell, a shot's browser), another removal, a slot or
  * a git operation of the moment. Work and commits after the landed sha do not pass; the lane's owner decides about them.
@@ -172,7 +167,7 @@ const removeRetrying = async (plan: Parameters<CleanupDeps["remove"]>[0], lane: 
 }
 
 /**
- * Judges and removes the worktree of `tree` from `main`: the in-use guard first, then the plan (refusing a non-cache tracked change that appeared since),
+ * Judges and removes the worktree of `tree` from `main`: the in-use guard first, then the plan (refusing a tracked change that appeared since),
  * then the removal retried with backoff on a busy host, then the lane's locks let go. `main` is where this process stands (never inside the worktree).
  * Never throws.
  */
@@ -181,8 +176,7 @@ const attempt = async (tree: LaneTree, given: { readonly dir: string; readonly m
         const reasons = liveReasons(tree, await deps.live(given.dir, given.rules), given.laneSha === "" ? undefined : given.laneSha, Date.now(), true)
         if (reasons.length > 0) return { state: reasons.every(isPassing) ? "held" : "kept", reason: reasons.join("; ") }
         const plan = await planRemoval(tree.path, given.main, true)
-        const work = plan.dirty.filter((line) => !isCacheChange(line))
-        if (work.length > 0) return { state: "kept", reason: `uncommitted work (${work.slice(0, 3).map(pathOf).join(", ")})` }
+        if (plan.dirty.length > 0) return { state: "kept", reason: `uncommitted work (${plan.dirty.slice(0, 3).map(pathOf).join(", ")})` }
         const failed = await removeRetrying(plan, tree.lane, deps)
         if (failed !== undefined) return failed
         releaseLaneLocks(tree.lane, `land cleanup (pid ${String(process.pid)})`)
@@ -210,7 +204,7 @@ export const cleanupLanded = async (given: { readonly root: string; readonly lan
             clearMarker(given.dir, tree.lane)
             return { removed: true, line: "worktree removed" }
         }
-        if (done.state === "kept") return { removed: false, line: `kept: ${done.reason}${done.reason.includes("uncommitted work (") ? `; ${tree.path} holds non-generated changes the landing did not take: commit or discard them, then \`starci lane remove ${tree.path} --execute\`` : ""}` }
+        if (done.state === "kept") return { removed: false, line: `kept: ${done.reason}${done.reason.includes("uncommitted work (") ? `; ${tree.path} holds changes the landing did not take: commit or discard them, then \`starci lane remove ${tree.path} --execute\`` : ""}` }
         const held = done.state === "held"
         try {
             const marker = leaveMarker(given.dir, { lane: tree.lane, worktree: tree.path, branch: given.branch, laneSha: given.laneSha, at: new Date().toISOString(), reason: done.reason })

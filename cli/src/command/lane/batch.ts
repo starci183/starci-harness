@@ -4,7 +4,7 @@ import { basename, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
-import { gitOutcome as gitOut, isAncestor, mainCheckout, mergeOrAbort, nulPaths, repositoryRoot, trackedWorkChanges } from "../../shared/git.js"
+import { gitOutcome as gitOut, isAncestor, mainCheckout, mergeOrAbort, nulPaths, repositoryRoot, trackedChanges } from "../../shared/git.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { assertPosixSh } from "../../shared/posix-sh.js"
 import { LANDED_TRAILER, checkLaneName, intoLockScope, landPaths, lanesDir, readStatuses, releaseLockFile, takeDevLock, writeStatus } from "../../shared/lane/lane-state.js"
@@ -133,7 +133,7 @@ export const readCandidates = async (main: string, dir: string, into: string): P
             continue
         }
         const pushed = await gitOut(main, ["rev-parse", "--verify", "-q", `refs/remotes/origin/${branch}`])
-        const clean = (await trackedWorkChanges(path)).length === 0
+        const clean = (await trackedChanges(path)).length === 0
         const landed = statuses.some((status) => status.lane === lane && status.laneSha === head) || (await isAncestor(main, head, `origin/${into}`))
         const time = Number((await gitOut(main, ["log", "-1", "--format=%ct", head])).out)
         found.push({ lane, branch, path, head, pushed: pushed.ok && pushed.out !== "" ? pushed.out : undefined, clean, landed, committedAt: Number.isFinite(time) ? time : 0 })

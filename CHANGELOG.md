@@ -9,16 +9,19 @@ Earlier release notes are in Git at `85624cbbe`.
 - Added: the gate `oxlint` of `starci app check`, on for every app.
 - Changed: `starci app check` keeps the results of the unit tests and nothing else, outside git, on this computer. It builds nothing and runs no daemon.
 - Changed: the unit specs of a back end share one load of the libraries, and a barrel import goes straight to the defining file while they run (@starci/jest-preset 3.1.0).
+- Removed: the committed check cache of an app (`.starcistacks/cache`) and all that served it: the nightly `cache-verify.yml`, `starci app check --fresh-gate`, `--verdict`, `--compute-diff`, `--save-baseline` and `--cache-status`, the cache commits of `starci app push`, `lane gate` and the release check, and `plan.parent.perRecordMb` of `.config/heavy.yaml`.
+- Changed: `starci app push` pushes a clean tree once and leaves the check to the pre-push hook, so a push is checked once; a checkout whose hooks git would skip is refused `WORKTREE_HOOKS_MISSING`.
 - Removed: the harness's own `.cache`, its reuse in CI and the nightly proof of it. Every push is judged anew.
 - Removed: the Sonar, unicorn and typescript-eslint rules, and every rule that only named a plain fault.
 
 App follow-up, in this order, at the app's root:
 
 1. Take the packages of this release, then `starci app sync`: the workflows and the check step for Oxlint are rendered again.
-2. `git rm -r --cached --ignore-unmatch .starcistacks/cache/check .starcistacks/cache/test-coverage`: these folders are no longer kept. The Sonar and Codecov figures stay.
+2. `git rm -rq --ignore-unmatch .starcistacks/cache .github/workflows/cache-verify.yml`, delete what is left of `.starcistacks/cache`, and commit. The `hfs` gate refuses both paths until they are gone. `image-verify.yml` takes over the nightly proof of the images.
 3. Delete `reads` and `refs` from the `checks` of `ext/manifest.json`, and `--gate build` where a script names it.
 4. Comments that switch off a rule that is gone are refused; delete them.
-5. Run `starci app check`. The first run after the raise has no kept test results and runs every spec.
+5. Take `--fresh-gate`, `--verdict`, `--compute-diff`, `--save-baseline` and `--cache-status` out of the scripts that name them, and `plan.parent.perRecordMb` out of a `.config/heavy.yaml` that has it.
+6. Run `starci app check`. The first run after the raise has no kept test results and runs every spec.
 
 ## 2.0.1 - 2026-12-31
 

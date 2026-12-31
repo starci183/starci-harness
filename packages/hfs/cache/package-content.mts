@@ -57,7 +57,7 @@ function inventory(folder: string, directories: string[], parent = ''): string[]
 }
 
 const metadataOf = (manifest: Record<string, unknown>) => Object.fromEntries(Object.entries(manifest).filter(([key]) =>
-  !['version', 'gitHead', 'starciContent', 'starciSource', 'starciSourceParts', 'starciFiles'].includes(key)));
+  !['version', 'gitHead', 'starciContent', 'starciSource', 'starciFiles'].includes(key)));
 
 /** Per-file inputs for local comparisons. Only a table pinned by the installed manifest can stand in for the shipped bytes. */
 export function packageInputs(folder: string, name: string): Record<string, string> {

@@ -1,6 +1,6 @@
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync } from "node:fs"
 import { basename, isAbsolute, join, relative, resolve } from "node:path"
-import { CHECK_CACHE_DIR, captureGitSync } from "../../shared/git.js"
+import { captureGitSync } from "../../shared/git.js"
 import { freeDiskMb } from "../../shared/heavy/host.js"
 import { listProcesses } from "../../shared/process-table.js"
 import type { HostProcess } from "../../shared/process-table.js"
@@ -161,12 +161,12 @@ export const liveContext = async (root: string, rules: LaneRules): Promise<LiveC
 export const TOUCHED_MINUTES = 60
 
 /** The uncommitted work of a worktree: what `git status` lists outside the janitor's own folders (a safe install's trash is not work). Empty when clean or unreadable. */
-export const uncommittedWork = (worktree: string, dirs: readonly string[], cacheIsNotWork = false): string[] => {
+export const uncommittedWork = (worktree: string, dirs: readonly string[]): string[] => {
     const run = captureGitSync(["status", "--porcelain", "--untracked-files=normal"], worktree)
     if (run.exitCode !== 0) return []
     return run.stdout.split(/\r?\n/).flatMap((line) => {
         const path = line.trim().replace(/^[^ ]+ +/u, "").replace(/^"|"$/gu, "")
-        return path === "" || isInstallEntry(path, dirs) || (cacheIsNotWork && path.startsWith(CHECK_CACHE_DIR)) ? [] : [path]
+        return path === "" || isInstallEntry(path, dirs) ? [] : [path]
     })
 }
 
@@ -201,8 +201,7 @@ export const processReasons = (worktree: string, context: Pick<LiveContext, "pro
  * not proven gone, a git operation under way (index.lock), a process (not this one or its ancestors) whose working folder or command line lies
  * inside it, a process table that could not be read, uncommitted work, commits after `landedSha` (the lane's branch moved on), or a touch within
  * `janitor.touchedMinutes` of .config/lanes.yaml (default 60). `now` is the clock (epoch ms). `afterLanding` is the land cleanup's question
- * (command/lane/land-cleanup.ts): the lane has just landed, so its own touch says nothing (that rule is skipped) and the check-cache records under
- * `.starcistacks/cache/` and the generated contexts files are no work (they may be discarded); every other reason stands.
+ * (command/lane/land-cleanup.ts): the lane has just landed, so its own touch says nothing (that rule is skipped); every other reason stands.
  */
 export const liveReasons = (tree: LaneTree, context: LiveContext, landedSha?: string, now: number = Date.now(), afterLanding = false): string[] => {
     const reasons: string[] = []
@@ -218,7 +217,7 @@ export const liveReasons = (tree: LaneTree, context: LiveContext, landedSha?: st
     if (gitdir !== undefined && existsSync(join(gitdir, "index.lock"))) reasons.push("a git operation is under way (index.lock)")
     reasons.push(...processReasons(tree.path, context))
     const dirs = context.rules.janitor?.dirs ?? []
-    const work = uncommittedWork(tree.path, dirs, afterLanding)
+    const work = uncommittedWork(tree.path, dirs)
     if (work.length > 0) reasons.push(`uncommitted work (${work.slice(0, 3).join(", ")}${work.length > 3 ? ", ..." : ""})`)
     const ahead = landedSha === undefined ? 0 : commitsAfter(tree.path, landedSha)
     if (ahead > 0) reasons.push(`its branch has ${String(ahead)} commit(s) after the landed sha ${String(landedSha).slice(0, 10)}`)

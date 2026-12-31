@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
-import { captureGitSync, currentBranch, mainCheckout, repositoryRoot, trackedWorkChanges, gitOutcome as gitOut, mergeOrAbort } from "../../shared/git.js"
+import { captureGitSync, currentBranch, mainCheckout, repositoryRoot, trackedChanges, gitOutcome as gitOut, mergeOrAbort } from "../../shared/git.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { assertPosixSh } from "../../shared/posix-sh.js"
 import { blockingFindings, isOutOfMemory, lanesDir } from "../../shared/lane/lane-state.js"
@@ -24,7 +24,7 @@ import { assertLaneVersions } from "./version-gate.js"
 import { UNCHECKED, fullGateReason, mayLandUnchecked, withoutHooks } from "./unchecked.js"
 import type { LaneLanded } from "./land-direct.js"
 import { diskWarningLines } from "./disk-warning.js"
-import { assertCleanAfterGate, settleCacheRecords } from "./lane-records.js"
+import { assertCleanAfterGate } from "./gate-clean.js"
 import { findingLines } from "../../shared/release/check-steps.js"
 import { noticesOf } from "../../shared/release/grammar-proof.js"
 import { z } from "zod"
@@ -154,7 +154,7 @@ const keepOutput = async (root: string, run: Pick<ToolRun, "stdout" | "stderr">)
 
 /** The report lines of one gate. Pure. */
 export const gateLines = (data: LaneGate): string[] => [
-    `${data.lane}: ${data.mode} ${data.verdict}${data.profile === "app" && data.mode === "check" && data.verdict === "green" && data.landed === null ? " (the cache records it wrote are left in the tree; --push commits them)" : ""}`,
+    `${data.lane}: ${data.mode} ${data.verdict}`,
     ...data.findings.slice(0, 20).flatMap((finding) => findingLines(finding)),
     ...(data.landed === null ? [] : [`${data.landed.unchecked ? `${UNCHECKED}: ` : ""}landed on ${data.landed.into} as ${data.landed.sha.slice(0, 10)}${data.landed.rechecked ? ` (re-checked: ${data.landed.into} had moved)` : ""}${data.landed.publishNote === undefined ? "" : `; ${data.landed.publishNote}`}; lane pull ${data.landed.syncs.length === 0 ? "not requested" : `marked for ${data.landed.syncs.join(", ")}`}`]),
     ...(data.cleanup === null ? [] : [data.cleanup.line, ...describeSweep(data.cleanup.earlier)]),
@@ -234,12 +234,12 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
  * `starci lane gate [lane]`: the local gate a lane runs before it lands (contexts/work/lane.md). It merges the base ref
  * (origin/dev), installs when the merge changed a manifest or lockfile, runs codegen (and build:modules after an
  * install), then, under the lane's gate lock, the app's own `app check --env prod` or, with --push, `app push origin
- * HEAD:<branch>`, whose pre-push hook verifies the inputs of each cached result. A new gate of the same lane cancels the lane's running one (command/lane/supersede.ts). --land then lands the
+ * HEAD:<branch>`, whose pre-push hook runs that check. A new gate of the same lane cancels the lane's running one (command/lane/supersede.ts). --land then lands the
  * lane on dev itself (command/lane/land-direct.ts).
  */
 export const laneGateVerb = defineVerb({
     path: ["lane", "gate"],
-    summary: "the local gate of a lane before it lands: merge origin/dev, npm ci when the merge changed a manifest or lockfile, codegen, then the app's own app check --env prod (the one whole check, reusing every record that still stands), or --push app push (check, commit the records, push once), and --land land it on dev at once, before its full check when land.unchecked of this computer or of the repository is on (then nothing is installed, built or checked, the git commands of the landing start no hook, and nothing is checked again), else (under the dev lock: merge the newest origin/dev, a fast re-check only when dev moved since the gate, ONE squashed commit pushed to dev, never forced; a conflict stops for the lane to fix; then the harness dev publish and the debounced lane pull); a repository whose lanes land into an integration branch (devSync.repos.<repo>.landInto of the local settings, or --into <branch>) merges and lands on that branch instead, under its own lock, with no lane pull and no harness dev publish (starci lane promote moves dev to it); a new gate of the same lane first cancels the lane's running gate (kills its process tree)",
+    summary: "the local gate of a lane before it lands: merge origin/dev, npm ci when the merge changed a manifest or lockfile, codegen, then the app's own app check --env prod (the one whole check), or --push app push (push once, judged by the pre-push hook), and --land land it on dev at once, before its full check when land.unchecked of this computer or of the repository is on (then nothing is installed, built or checked, the git commands of the landing start no hook, and nothing is checked again), else (under the dev lock: merge the newest origin/dev, a fast re-check only when dev moved since the gate, ONE squashed commit pushed to dev, never forced; a conflict stops for the lane to fix; then the harness dev publish and the debounced lane pull); a repository whose lanes land into an integration branch (devSync.repos.<repo>.landInto of the local settings, or --into <branch>) merges and lands on that branch instead, under its own lock, with no lane pull and no harness dev publish (starci lane promote moves dev to it); a new gate of the same lane first cancels the lane's running gate (kills its process tree)",
     effect: "remote",
     roles: EVERYONE,
     schema: "starci/lane-gate",
@@ -249,10 +249,10 @@ export const laneGateVerb = defineVerb({
         into: { kind: "string", summary: "the branch to merge and land into, overriding devSync.repos.<repo>.landInto of the local settings (default dev): an integration branch (dev2) lands under its own lock, marks no lane pull and publishes no harness dev line; dev takes it with starci lane promote" },
         "skip-merge": { kind: "boolean", summary: "gate the tree as it is, merging nothing" },
         install: { kind: "boolean", summary: "run npm ci whatever the merge changed" },
-        push: { kind: "boolean", summary: "instead of the check, app push origin HEAD:<branch>: it runs the check, commits the cache records and pushes once" },
+        push: { kind: "boolean", summary: "instead of the check, app push origin HEAD:<branch>: one push, whose pre-push hook runs the check" },
         land: { kind: "boolean", summary: "land the lane on dev now, after a green push, or with no check and no git hook when land.unchecked is on: under the dev lock merge the newest origin/dev, re-check (the app's app check --gate types, the harness CLI's typecheck) only when dev moved since the gate, squash into ONE commit on dev and push it (never forced); a conflict refuses LANE_LAND_CONFLICT with its files; then the harness publishes its dev line and the dev checkout is marked for its debounced sync; with an integration branch (--into, landInto) all of it happens on that branch, and neither the dev publish nor the lane pull follows" },
         full: { kind: "boolean", summary: "with --land: run the full gate although land.unchecked of this computer or of the repository would let the lane land before it; green, it settles every full check dev owes" },
-        keep: { kind: "boolean", summary: "with --land: keep the lane's worktree after the landing (default: once dev is pushed it is removed to save disk, the branch kept, local and remote; a worktree in use, with uncommitted non-cache work, or still busy after retries is kept and the one line says why)" },
+        keep: { kind: "boolean", summary: "with --land: keep the lane's worktree after the landing (default: once dev is pushed it is removed to save disk, the branch kept, local and remote; a worktree in use, with uncommitted work, or still busy after retries is kept and the one line says why)" },
         wait: { kind: "string", summary: "seconds to wait for a lock another process holds before LOCK_BUSY (default: until it is free)" },
         dir: { kind: "string", summary: "the lanes folder (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml)" },
         profile: { kind: "string", summary: "app or harness (default: harness in the harness checkout, else app): the harness gates with starci check and pushes with git push" },
@@ -275,9 +275,7 @@ export const laneGateVerb = defineVerb({
         // A landing before its full check starts no hook, in the commits and the merge it makes before the push too.
         const quiet = withoutHooks(flags.land && (await mayLandUnchecked({ root, profile: profileName, into, full: flags.full, ref })))
         if (merging || flags.push) {
-            // The check cache records an earlier gate left modified are its own output: commit them with the lane before the merge, so it never aborts on them (LANE_GATE_CACHE_DIRTY if that fails).
-            await settleCacheRecords(root, say, quiet)
-            const dirty = await trackedWorkChanges(root)
+            const dirty = await trackedChanges(root)
             if (dirty.length > 0) throw new Refusal("LANE_GATE_DIRTY", `${String(dirty.length)} tracked path(s) are not committed (${dirty.slice(0, 3).join(", ")}): commit first; a merge and a push need a clean tree`)
         }
         const slots = lanesRoot(flags.dir)
@@ -349,7 +347,7 @@ export const laneGateVerb = defineVerb({
         const prepared = [...preparing.ran]
         if (!existsSync(appCli(root))) throw new Refusal("LANE_GATE_NO_APP_CLI", `${appCli(root)} is missing: the app pins starci-harness; run lane gate --install`)
         const mode = flags.push ? "push" : "check"
-        // The one whole check; --push runs it through app push, which commits the records it wrote with the lane.
+        // The one whole check; --push leaves it to the pre-push hook of app push.
         const whole = flags.push ? ["app", "push", "--json", "origin", `HEAD:${branch}`] : [...LANE_CHECK_ARGS]
         const run = await timed(mode === "push" ? "app push" : "app check", () => withLock(slots, gateLock(lane), { lane, waitSeconds: wait, say }, (held) => {
             say(mode === "push" ? `app push origin HEAD:${branch}` : "app check --env prod")

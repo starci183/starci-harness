@@ -486,10 +486,8 @@ void test("a hotfix is made in the dev checkout, on dev: a lane worktree, anothe
     assert.deepEqual(seen.log, [])
 })
 
-void test("--dry-run prints the size and the plan and takes no lock; the check-cache records are no part of the size", async (t) => {
+void test("--dry-run prints the size and the plan and takes no lock", async (t) => {
     const world = scratch(t)
-    mkdirSync(join(world.checkout, ".starcistacks", "cache"), { recursive: true })
-    writeFileSync(join(world.checkout, ".starcistacks", "cache", "record.json"), "x\n".repeat(500))
     writeFileSync(join(world.checkout, "a.txt"), "two\n")
     const lines: string[] = []
     const done = await hotfixLand({ root: world.checkout, dir: world.dir, profile: "app", message: "x", rules: RULES, dryRun: true, say: (line) => lines.push(line) }, fakeDeps(seenOf()))

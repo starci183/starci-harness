@@ -28,11 +28,6 @@ data:
     scope: [cli/src]
     marks: ['"--tag", LOCAL_TAG']
     owners: [cli/src/shared/release/local-publish.ts]
-  - id: check-cache-folder
-    summary: the path of an app's committed check cache
-    scope: [cli/src]
-    marks: ['"\.starcistacks/cache/?"']
-    owners: [cli/src/shared/git.ts]
   - id: npm-ci
     summary: a clean install of a checkout's dependencies
     scope: [cli/src]

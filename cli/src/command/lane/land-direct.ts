@@ -11,7 +11,6 @@ import { publishDev } from "../../shared/release/dev-publish.js"
 import type { DevPublishData } from "../../shared/release/dev-publish.js"
 import { requestDevSync } from "./pull-runner.js"
 import { startDevCiWatch } from "../../shared/lane/dev-ci-watch.js"
-import { commitCacheRecords } from "./lane-records.js"
 import { skipCiOf, withSkipCi } from "../../shared/skip-ci.js"
 import { assertLaneVersions } from "./version-gate.js"
 import { withoutHooks } from "./unchecked.js"
@@ -20,8 +19,7 @@ import { OWED_TRAILER, owedAt, settledTrailer } from "../../shared/lane/owed-che
 /**
  * `lane gate --push --land`: the lane lands on dev itself, right after its own green gate, or before it when both switches say so (contexts/work/lane.md). Under the repository's dev lock (the one a
  * hotfix and `release back-merge` take too, so no two push dev at once) it fetches and merges the newest
- * origin/dev into the lane, first committing the check cache records the gate's own runs left in the tree (an app's pre-push hook writes them while the push
- * runs, so no commit carried them yet: command/lane/lane-records.ts commitCacheRecords), so the merge never stops on files the gate wrote; when dev moved since the gate's merge, it runs the fast re-check (the app's codegen and typecheck, the harness CLI's typecheck)
+ * origin/dev into the lane; when dev moved since the gate's merge, it runs the fast re-check (the app's codegen and typecheck, the harness CLI's typecheck)
  * under the heavy governor, never the whole gate again, and none for a landing before its full check; it squashes the lane into ONE commit on dev (its message: the lane, its branch and
  * sha, its Landed-lane trailer) and pushes dev, never forced. A conflict stops with the files for the lane's agent to resolve. After the push: on the harness
  * the dev line is published (`starci npm publish-dev`) when the landing changed a published package, and the dev checkouts are marked for their debounced sync
@@ -105,13 +103,11 @@ export const realLandDeps: LandDeps = {
 
 /**
  * The re-check of a merged tree after the land branch moved past what the gate judged, the one a lane landing and a batch landing (command/lane/batch.ts) both
- * run: `deps.recheck` (the fast re-check, never the whole gate again); red refuses LANE_LAND_RED naming `lane` and how to `fix` it; green commits the check
- * cache records the re-check wrote, which judge the merged tree that lands, so they land with it.
+ * run: `deps.recheck` (the fast re-check, never the whole gate again); red refuses LANE_LAND_RED naming `lane` and how to `fix` it.
  */
 export const recheckMoved = async (given: { readonly root: string; readonly profile: LandProfileName; readonly lane: string; readonly remote: string; readonly base: string; readonly fix: string; readonly say: (line: string) => void }, deps: Pick<LandDeps, "recheck">): Promise<void> => {
     const red = await deps.recheck(given.root, given.profile, given.lane, given.base)
     if (red !== undefined) throw new Refusal("LANE_LAND_RED", `the fast re-check of ${given.lane} after merging ${given.remote} ${given.base.slice(0, 10)} is red: ${red}; ${given.fix}`)
-    await commitCacheRecords(given.root, given.say)
 }
 
 /**
@@ -141,8 +137,6 @@ export const landLane = async (given: { readonly root: string; readonly lane: st
                 const based = await gitOut(root, ["rev-parse", "--verify", "-q", `${remote}^{commit}`])
                 if (!based.ok || based.out === "") throw new Refusal("LANE_LAND_NO_BRANCH", `origin has no branch ${into}: create it from dev first (git push origin origin/dev:refs/heads/${into})`)
                 const base = based.out
-                // The records the gate wrote are the lane's (contexts/work/lane.md): committed with its code, never left to block the merge.
-                await commitCacheRecords(root, say, withoutHooks(unchecked))
                 const merge = await mergeOrAbort(root, remote, [], withoutHooks(unchecked))
                 if (!merge.ok) throw new Refusal("LANE_LAND_CONFLICT", merge.files.length > 0 ? `${remote} (${base.slice(0, 10)}) conflicts with ${lane} in ${merge.files.join(", ")}: merge ${remote} in the lane, resolve, commit, then run lane gate --push --land again` : `git merge ${remote}: ${merge.err}`)
                 if (judged === base) say(`${into} is where the gate merged it (${base.slice(0, 10)}): no re-check`)

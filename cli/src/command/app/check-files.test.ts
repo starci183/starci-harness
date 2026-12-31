@@ -1,4 +1,4 @@
-// The real command on a small app: a signature of A changes and B is not named, by `--files` and by `--compute-diff`. The type check must find what broke in B;
+// The real command on a small app: a signature of A changes and B is not named by `--files`. The type check must find what broke in B;
 // the lint judges each file from itself alone, so it says nothing of B.
 import assert from "node:assert/strict"
 import { execFile, execFileSync } from "node:child_process"
@@ -63,27 +63,24 @@ const fixture = (t: TestContext): { root: string; change: () => void; starci: (.
     return { root, change, starci }
 }
 
-/** `app check --gate <gate>` over A alone, both ways of naming it, after its signature changed. */
-const judged = async (t: TestContext, gate: "types" | "lint", expect: (answer: { exit: number; output: string }, how: string) => void) => {
+/** `app check --gate <gate>` over A alone, after its signature changed. */
+const judged = async (t: TestContext, gate: "types" | "lint", expect: (answer: { exit: number; output: string }) => void) => {
     const { change, starci } = fixture(t)
-    // `--compute-diff` compares with the inputs saved here, before the change.
-    const saved = await starci("app", "check", "--save-baseline")
-    assert.equal(saved.exit, 0, saved.output)
     change()
-    for (const args of [[`--files=${A}`], ["--compute-diff"]]) expect(await starci("app", "check", ...args, "--gate", gate), args.join(" "))
+    expect(await starci("app", "check", `--files=${A}`, "--gate", gate))
 }
 
 void test("app check --files judges the dependants of a changed signature: types", async t => {
-    await judged(t, "types", (answer, how) => {
-        assert.match(answer.output, /be\/src\/b\.ts:2/u, how)
-        assert.equal(answer.exit, 1, `${how}: ${answer.output}`)
+    await judged(t, "types", (answer) => {
+        assert.match(answer.output, /be\/src\/b\.ts:2/u)
+        assert.equal(answer.exit, 1, answer.output)
     })
 })
 
 void test("app check --files lints the changed file alone: a dependant is not linted", async t => {
-    await judged(t, "lint", (answer, how) => {
-        assert.doesNotMatch(answer.output, /be\/src\/b\.ts/u, how)
-        assert.match(answer.output, /lint checked 1 /u, how)
-        assert.equal(answer.exit, 0, `${how}: ${answer.output}`)
+    await judged(t, "lint", (answer) => {
+        assert.doesNotMatch(answer.output, /be\/src\/b\.ts/u)
+        assert.match(answer.output, /lint checked 1 /u)
+        assert.equal(answer.exit, 0, answer.output)
     })
 })

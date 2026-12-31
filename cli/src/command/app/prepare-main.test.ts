@@ -15,14 +15,12 @@ const PUSH = "starci app push origin HEAD:refs/heads/dev"
 interface Shape {
     readonly owed?: boolean
     /** Somebody else's commit reaches dev while this step runs. */
-    readonly moves?: "ci" | "check" | "release"
+    readonly moves?: "ci" | "check"
     readonly ci?: boolean
     /** The step of the full check that is red. */
     readonly red?: string
     readonly thrown?: string
     readonly held?: string
-    /** What the release's red step printed. */
-    readonly releaseSaid?: string
     /** dev still owes its full check after the settlement. */
     readonly stillOwed?: boolean
     /** The commit the version's tag names once the full check settled. */
@@ -48,8 +46,7 @@ const world = (shape: Shape) => {
         record: (_file, failure) => records.push(failure),
         release: (_repo, sha) => {
             log.push(`release ${sha.slice(0, 4)}`)
-            if (shape.moves === "release") dev = OTHER
-            return Promise.resolve(shape.releaseSaid === undefined ? undefined : { step: "starci app check --release --execute", run: run(shape.releaseSaid) })
+            return Promise.resolve(undefined)
         },
         ci: () => {
             log.push("ci")
@@ -97,13 +94,6 @@ void test("a push refused while dev stands where it stood is a red step, recorde
     const { deps, records } = world({ owed: true, red: PUSH })
     await assert.rejects(prepare(deps), (error: { code?: string }) => error.code === "APP_RELEASE_AUTO_RED")
     assert.deepEqual(records.map((record) => record.step), [PUSH])
-})
-
-void test("a dev that moves while the release warms its cache is refused as moved, with no failure record", async () => {
-    const { deps, records, log } = world({ moves: "release", releaseSaid: `RELEASE_CACHE_WARM: dev moved from ${DEV.slice(0, 10)} to ${OTHER.slice(0, 10)} while the cache warmed` })
-    await assert.rejects(prepare(deps), moved(DEV, OTHER))
-    assert.deepEqual(records, [])
-    assert.deepEqual(log.slice(-2), ["unlock release", "unlock prepare"])
 })
 
 void test("a failure thrown inside the full check is recorded for the owner like a red step", async () => {

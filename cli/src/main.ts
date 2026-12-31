@@ -29,7 +29,7 @@ const HOOKS_REMINDED = new Set(["npm run", "npm exec", "lane lock", "app check",
 /** Hook checks and file diagnostics have separate memory histories and do not publish the app's budgets. */
 const coordinatorLabel = (key: string, args: readonly string[]): string => {
     if (key === "app check" && args.some((arg) => arg === "--files" || arg.startsWith("--files="))) return "app check --files"
-    const hook = key === "app check" ? ["--profile", "--staged", "--ratchet", "--compute-diff", "--save-baseline", "--cache-status"].find((flag) => args.includes(flag)) : undefined
+    const hook = key === "app check" ? ["--profile", "--staged", "--ratchet"].find((flag) => args.includes(flag)) : undefined
     return hook === undefined ? key : `${key} ${hook}`
 }
 /** Whether an `app check` judges the editable tree of a developer: only that one writes learned budgets into the app's own declarations. */
@@ -108,11 +108,11 @@ const buildProgram = (argv: readonly string[], available: typeof verbsFor): { re
 const main = async (): Promise<void> => {
     const json = process.argv.includes("--json")
     const argv: readonly string[] = process.argv.slice(2)
-    // Local operations need only the check handler. A cold check that calls another command loads the registry at that step.
+    // A check of named files needs only the check handler. A cold check that calls another command loads the registry at that step.
     const { rest } = splitGlobals(argv)
     if (rest[0] === "app" && rest[1] === "check") {
-        const { localInputOf } = await import("./command/app/check-run.js")
-        if (localInputOf(rest.slice(2)) !== undefined) {
+        const { asksForFiles } = await import("./command/app/check-run.js")
+        if (asksForFiles(rest.slice(2))) {
             const { appCheckVerb } = await import("./command/app/check.js")
             const only: AnyVerb[] = [{ ...appCheckVerb, run: context => appCheckVerb.run(context, { args: rest.slice(2) }) }]
             const file = forwardedOf(argv, only)

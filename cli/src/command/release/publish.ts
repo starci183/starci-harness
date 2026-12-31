@@ -63,8 +63,8 @@ interface Sent {
 }
 
 /**
- * Packs one row in its folder (its lifecycle scripts run there), stamps the source digest of the commit into the tarball's manifest (`packStamped`: the key the check cache
- * reads, equal for this build and the local-registry build of one source) and runs `npm publish` on it; the failure line when npm refuses it, else what npm said. Reading it back is the batch's (settleBatch).
+ * Packs one row in its folder (its lifecycle scripts run there), stamps the source digest of the commit into the tarball's manifest (`packStamped`: what an app keys its unit
+ * specs on, equal for this build and the local-registry build of one source) and runs `npm publish` on it; the failure line when npm refuses it, else what npm said. Reading it back is the batch's (settleBatch).
  */
 const publishRow = async (pkg: WorkspacePackage, row: PlanRow, root: string, tarballs: string | undefined): Promise<Sent> => {
     // Provenance needs a CI identity (GitHub Actions OIDC): CI's publish job signs every tarball, Debug's fallback from a workstation goes without it.

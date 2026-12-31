@@ -16,7 +16,7 @@ export interface LaneCandidate {
     readonly head: string
     /** origin/<branch> as the last fetch saw it: a lane gate pushes the branch only after a green gate, so it equals `head` once the lane passed its own gate. */
     readonly pushed: string | undefined
-    /** No tracked change outside the check cache records. */
+    /** No tracked change. */
     readonly clean: boolean
     /** Its HEAD already landed: a landed status names it, or origin/<into> already holds it. */
     readonly landed: boolean

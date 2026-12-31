@@ -1,6 +1,6 @@
 import { lstatSync, readFileSync } from "node:fs"
 import { join, posix } from "node:path"
-import { captureGit, CHECK_CACHE_DIR } from "../../shared/git.js"
+import { captureGit } from "../../shared/git.js"
 import { MIGRATIONS_FOLDER } from "../../shared/lane/land-profile.js"
 import type { HotfixRules } from "../../shared/config/hotfix-rules.js"
 import { installUnitOf, readInstallRecord } from "../../shared/packages/dev-local.js"
@@ -61,7 +61,7 @@ const countLines = (root: string, path: string): Change => {
 
 /** What the working tree of the dev checkout holds against HEAD. */
 export interface Changes {
-    /** The hotfix: the tracked changes (or, with `only`, the named paths, new files included), without the check-cache records. */
+    /** The hotfix: the tracked changes (or, with `only`, the named paths, new files included). */
     readonly changes: Change[]
     /** With `only`: tracked changes outside it, which are not the hotfix and stop it. */
     readonly foreign: string[]
@@ -81,7 +81,7 @@ export const isNamed = (path: string, only: readonly string[]): boolean =>
 /**
  * The changes of the working tree at `root` against HEAD, split into the hotfix, the foreign tracked changes and the untracked files left alone. Without `only` every
  * tracked change is the hotfix and no untracked file is; with `only` the hotfix is exactly the named paths (tracked or new), and a tracked change outside them is
- * foreign. The check-cache records a gate writes under `.starcistacks/cache/` are none of these, nor are the `overlay` files lane pull's local overlay rewrote
+ * foreign. The `overlay` files lane pull's local overlay rewrote
  * (the manifests and lockfiles of overlayFiles) unless `only` names one. Reads git only.
  */
 export const readChanges = async (root: string, only: readonly string[] = [], overlay: readonly string[] = []): Promise<Changes> => {
@@ -92,7 +92,7 @@ export const readChanges = async (root: string, only: readonly string[] = [], ov
     for (const entry of split(numstat.stdout)) {
         const [added = "", deleted = "", ...rest] = entry.split("	")
         const path = rest.join("	")
-        if (path === "" || path.startsWith(CHECK_CACHE_DIR)) continue
+        if (path === "") continue
         const binary = added === "-" || deleted === "-"
         tracked.set(path, { path, added: binary ? 0 : Number(added), deleted: binary ? 0 : Number(deleted), binary })
     }
@@ -109,7 +109,6 @@ export const readChanges = async (root: string, only: readonly string[] = [], ov
     const untracked: string[] = []
     const others = await captureGit(["ls-files", "--others", "--exclude-standard", "-z"], root)
     for (const path of split(others.stdout)) {
-        if (path.startsWith(CHECK_CACHE_DIR)) continue
         if (named && isNamed(path, only)) changes.push(countLines(root, path))
         else untracked.push(path)
     }

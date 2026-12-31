@@ -4,27 +4,25 @@ import { prePushTarget } from "../../shared/packages/dev-local.js"
 import type { PushTarget } from "../../shared/packages/dev-local.js"
 
 /**
- * THE ONE LEVEL of `app check`: a lane's gate, a push of dev or main, the release and CI run the same whole check, which judges the whole tree and reuses
- * every record that still stands. The CLI checks dependencies and the standing hotfix pass before handing control to HFS.
+ * THE ONE LEVEL of `app check`: a lane's gate, a push of dev or main, the release and CI run the same whole check, which judges the whole
+ * tree. The CLI checks dependencies and the standing hotfix pass before handing control to HFS.
  */
 export const PUSH_REFS_FLAG = "push-refs"
 
 /** Selectors that request a part of the check or a separate operation. */
-const LOCAL_INPUTS = ["files", "compute-diff", "save-baseline", "cache-status"] as const
-const SELECTORS = ["gate", ...LOCAL_INPUTS, "side", "fix", "coverage-from", "shard", "out", "fresh", "fresh-gate", "staged", "ratchet", "profile", "verdict"] as const
+const SELECTORS = ["gate", "files", "side", "fix", "coverage-from", "shard", "out", "fresh", "staged", "ratchet", "profile"] as const
 
 const isFlag = (token: string, name: string): boolean => token === `--${name}` || token.startsWith(`--${name}=`)
 
 /** Whether the forwarded argv runs the whole check. */
 export const isWholeRun = (args: readonly string[]): boolean => !args.some((token) => SELECTORS.some((name) => isFlag(token, name)))
 
-/** Local operations whose command steps only need the registry when the check actually calls one. */
-export const localInputOf = (args: readonly string[]): string | undefined => LOCAL_INPUTS.find(name => args.some(token => isFlag(token, name)))
+/** Whether the forwarded argv names files: local, partial diagnostics. */
+export const asksForFiles = (args: readonly string[]): boolean => args.some((token) => isFlag(token, "files"))
 
 /** Refuse partial diagnostics before the CLI handles a push, release or production check itself. */
 export const refuseFiles = (args: readonly string[], operation: string): void => {
-    const selector = localInputOf(args)
-    if (selector) throw new UsageError(`--${selector} cannot be used with ${operation}. Remove --${selector} or run \`starci app check --gate <gate> --files <path>\` locally.`)
+    if (asksForFiles(args)) throw new UsageError(`--files cannot be used with ${operation}. Remove --files or run \`starci app check --gate <gate> --files <path>\` locally.`)
 }
 
 /** `--level` named two levels of the check; there is one, so the flag is refused, never ignored. */

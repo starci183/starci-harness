@@ -1,8 +1,8 @@
-// The memory plan of `app check` (RAM-SIZING) and the fixed sizing of a test run: the check's own heap from the cache records, the
+// The memory plan of `app check` (RAM-SIZING) and the fixed sizing of a test run: the check's own heap from the indexed source, the
 // parent's re-execution rule, and a test run's workers, caps and arguments, process limits that never decide admission.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
@@ -10,28 +10,26 @@ import { candidateConfig, readHeavyRules } from "../config/runtime-config.js"
 import { testRunEnv } from "./child.js"
 import { heavyDefaults, parseHeavyRules, testRunSizing } from "./rules.js"
 import type { HeavyRules } from "./rules.js"
-import { formatPlan, MEMORY_REEXEC_ENV, measureScope, needsReexec, planMemory, type Scope } from "./memory-plan.js"
+import { formatPlan, MEMORY_REEXEC_ENV, needsReexec, planMemory, type Scope } from "./memory-plan.js"
 
 const rules: HeavyRules = parseHeavyRules(heavyDefaults)
 
-const REFERENCE: Scope = { coverageMb: 494, recordMb: 520, largestMb: 31 }
+const REFERENCE: Scope = { source: { files: 6_000, bytes: 6_500_000 } }
 
-void test("the plan holds the check's own heap from the cache records", () => {
+void test("the plan holds the check's own heap from the indexed source", () => {
     const plan = planMemory(REFERENCE, rules)
-    assert.equal(plan.parentMb, 3072, "1024 + 3 x 520 MB of records, streamed, rounded up")
-    assert.equal(planMemory({ coverageMb: 0.5, recordMb: 1, largestMb: 0.2 }, rules).parentMb, 2048, "the floor")
-    assert.equal(planMemory({ coverageMb: 9000, recordMb: 9000, largestMb: 31 }, rules).parentMb, 16384, "the ceiling")
+    assert.equal(plan.parentMb, 3072, "1024 + 0.25 a file + 4 a thousand lines, rounded up")
+    assert.equal(planMemory({ source: { files: 0, bytes: 0 } }, rules).parentMb, 2048, "the floor")
+    assert.equal(planMemory({ source: { files: 100_000, bytes: 0 } }, rules).parentMb, 16384, "the ceiling")
 })
 
-void test("indexed source raises the check heap even when the cache is cold", () => {
-    const scope = { coverageMb: 0, recordMb: 28.5, largestMb: 7.7, source: { files: 14_037, bytes: 45_339_347 } }
+void test("the heap of a large app is over what node gives by itself", () => {
+    const scope = { source: { files: 14_037, bytes: 45_339_347 } }
     const defaults = { ...rules, plan: { ...rules.plan, parent: { ...rules.plan.parent, minMb: 2048 } } }
     const plan = planMemory(scope, defaults)
     assert.equal(plan.parentMb, 8192)
     assert.equal(needsReexec(plan, {}, 4288), true)
     assert.equal(needsReexec(plan, {}, 8390), false)
-    assert.equal(planMemory({ ...scope, source: { files: 0, bytes: 0 } }, defaults).parentMb, 2048)
-    assert.equal(planMemory({ ...scope, source: { files: 100_000, bytes: 0 } }, defaults).parentMb, 16384)
 })
 
 void test("a private plan override retains the other built-in fields, and an unknown key is refused with what to delete", () => {
@@ -66,25 +64,11 @@ void test("the check re-executes itself only when node's heap is under the plan,
     const replacement = { [MEMORY_REEXEC_ENV]: String(process.ppid) }
     assert.equal(needsReexec({ ...plan, parentMb: 5632 }, replacement, 4144), false)
     const nested = { [MEMORY_REEXEC_ENV]: String(process.ppid + 1) }
-    assert.equal(needsReexec({ ...plan, parentMb: 5632 }, nested, 4144), true, "release warm-up runs a new check with its own V8 limit")
+    assert.equal(needsReexec({ ...plan, parentMb: 5632 }, nested, 4144), true, "a nested check has its own V8 limit")
     assert.equal(needsReexec({ ...plan, parentMb: 5632 }, nested, 8192), false)
 })
 
 void test("--explain prints the test run's sizing", () => {
     const lines = formatPlan(planMemory(REFERENCE, rules), rules, 28)
     assert.ok(lines.some((line) => line.includes("a test run: parent") && line.includes("14 workers at 1536 MB")), lines.join("\n"))
-})
-
-void test("the scope reads the cache folder's bytes from disk", (t) => {
-    const app = mkdtempSync(join(tmpdir(), "starci-memory-scope-"))
-    t.after(() => {
-        rmSync(app, { recursive: true, force: true })
-    })
-    mkdirSync(join(app, ".starcistacks", "cache", "test-coverage", "be"), { recursive: true })
-    writeFileSync(join(app, ".starcistacks", "cache", "test-coverage", "be", "root.jsonl"), "x".repeat(2 * 1_048_576))
-    writeFileSync(join(app, ".starcistacks", "cache", "fingerprint.jsonl"), "x".repeat(1_048_576))
-    const scope = measureScope(app)
-    assert.equal(scope.coverageMb, 2)
-    assert.equal(scope.recordMb, 3)
-    assert.equal(scope.largestMb, 2)
 })

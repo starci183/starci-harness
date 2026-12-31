@@ -4,7 +4,7 @@ import { isHarnessCheckout } from "../harness-checkout.js"
 
 /**
  * What `lane gate` runs depends on the repository it lands on. An app (the default) is judged with its own pinned CLI (`app check --env prod`,
- * or `app push origin HEAD:<branch>`, which runs it and commits its records). The harness repository itself has no root install and no app hook: its
+ * or `app push origin HEAD:<branch>`, whose pre-push hook runs it). The harness repository itself has no root install and no app hook: its
  * gate is the harness's own check (`starci check`, the whole tree, records reused) run by the lane's own CLI, and its push is a plain `git push origin HEAD:<branch>`.
  */
 export type LandProfileName = "app" | "harness"

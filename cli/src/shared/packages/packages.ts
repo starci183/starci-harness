@@ -288,31 +288,6 @@ export const committedContent = async (root: string, commit: string, relativeDir
     return { version: parseManifest(manifest.stdout, `${relativeDir}/package.json at ${commit.slice(0, 9)}`).version, content: digestContent(relativeDir, entries, manifest.stdout) }
 }
 
-/** A pure-data file of a package that the check cache keys as a part of its own: the part's name and the file's path inside the package. */
-export interface SourceSplit {
-    readonly name: string
-    readonly file: string
-}
-
-/**
- * The digest of a package's source split into the parts a data file makes: `core` is every tracked file but the named ones (the same lines as sourceDigest), and
- * each named file has its own digest under its part name (`absent` when the package does not track it). The check cache keys a data file that only a few hfs rules
- * read as a part of its own, so a change of it never makes the rest of the package look changed (`@starci/hfs` `cache/fingerprint.mts` SPLIT_PARTS).
- * `sourceDigest` stays the digest of the whole, the one the publish judgement compares, so a change of the data file still republishes the package.
- */
-export const sourceDigestParts = async (root: string, relativeDir: string, split: readonly SourceSplit[]): Promise<Readonly<Record<string, string>>> => {
-    const lines = await sourceLines(root, relativeDir)
-    const folder = relativeDir.replaceAll("\\", "/").replace(/\/+$/u, "").replace(/^\.$/u, "")
-    const named = new Map(split.map(({ name, file }) => [folder === "" ? file : `${folder}/${file}`, name]))
-    const parts: Record<string, string> = { core: sha256(lines.filter((entry) => !named.has(entry.file)).map((entry) => entry.line).join("\n")) }
-    for (const { name } of split) parts[name] = "absent"
-    for (const entry of lines) {
-        const name = named.get(entry.file)
-        if (name !== undefined) parts[name] = sha256(entry.line)
-    }
-    return parts
-}
-
 /** Where an install records the digest of the siblings it copied (fileCopiesDigest, installOnTree). */
 const FILE_COPIES_RECORD = ".starci-file-copies"
 

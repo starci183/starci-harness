@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { LANE_CHECK_ARGS, mergeFailure, pushAnswer, redStep } from "./gate.js"
 
-const OVERWRITE = "error: Your local changes to the following files would be overwritten by merge:\n\t.starcistacks/cache/test/be.jsonl\n\t.starcistacks/cache/test/fe.jsonl\nPlease commit your changes or stash them before you merge.\nAborting"
+const OVERWRITE = "error: Your local changes to the following files would be overwritten by merge:\n\tbe/src/a.ts\n\tfe/src/b.ts\nPlease commit your changes or stash them before you merge.\nAborting"
 
 void test("a gate without --push runs the one whole check", () => {
     assert.deepEqual(LANE_CHECK_ARGS, ["app", "check", "--env", "prod", "--json"])
@@ -12,7 +12,7 @@ void test("a gate without --push runs the one whole check", () => {
 void test("local changes the merge would overwrite are LANE_GATE_DIRTY and name the files", () => {
     const refusal = mergeFailure("origin/dev", [], OVERWRITE)
     assert.equal(refusal.code, "LANE_GATE_DIRTY")
-    assert.match(refusal.message, /\.starcistacks\/cache\/test\/be\.jsonl, \.starcistacks\/cache\/test\/fe\.jsonl/u)
+    assert.match(refusal.message, /be\/src\/a\.ts, fe\/src\/b\.ts/u)
 })
 
 void test("untracked files in the way are LANE_GATE_DIRTY too", () => {

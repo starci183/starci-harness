@@ -1,5 +1,5 @@
 // The one level of `app check`: a lane's gate, a push of dev or main, the release and CI run the same whole check (command/app/check-run.ts,
-// push.ts, command/lane/gate.ts). `--level` is gone and refused; a push judges its pins first and validates the inputs of each gate.
+// push.ts, command/lane/gate.ts). `--level` is gone and refused; a push judges its pins first.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
@@ -12,7 +12,6 @@ import type { VerbResult } from "../../shared/verb.js"
 import type { PushTarget } from "../../shared/packages/dev-local.js"
 import { isWholeRun, pushRefsOf, pushTargetOfArgs, refuseLevel, runAppCheck } from "./check-run.js"
 import type { CheckPorts } from "./check-run.js"
-import { CHECK_ARGS } from "./push.js"
 
 const ZERO = "0".repeat(40)
 const line = (ref: string): string => `refs/heads/x ${"a".repeat(40)} ${ref} ${ZERO}`
@@ -56,25 +55,11 @@ void test("--level is refused with a line that says what to run, in every spelli
     refuseLevel(["--env", "prod", "--gate", "lint"])
 })
 
-void test("every caller asks for the same whole check: a lane gate, a push, the warm round", () => {
-    assert.deepEqual(CHECK_ARGS, ["app", "check", "--env", "prod", "--json"])
-})
-
 void test("a run is whole with no selector; --gate and --side ask for a part", () => {
     assert.equal(isWholeRun(["--env", "prod", "--json", "--push-refs", "x"]), true)
-    for (const flag of ["--gate", "--files", "--compute-diff", "--save-baseline", "--cache-status", "--side", "--fix", "--coverage-from", "--shard", "--out", "--fresh", "--fresh-gate", "--staged", "--ratchet", "--profile", "--verdict"]) {
+    for (const flag of ["--gate", "--files", "--side", "--fix", "--coverage-from", "--shard", "--out", "--fresh", "--staged", "--ratchet", "--profile"]) {
         assert.equal(isWholeRun([flag, "x"]), false, flag)
         assert.equal(isWholeRun([`${flag}=x`]), false, flag)
-    }
-})
-
-void test("input comparisons and snapshots are local operations without a push pass", async () => {
-    for (const flag of ["--compute-diff", "--save-baseline", "--cache-status"]) {
-        const w = world()
-        await runAppCheck([flag], w.ports, { asMain: false, current: "dev" })
-        assert.deepEqual(w.forwarded, [[flag]])
-        assert.deepEqual(w.targets, [])
-        await assert.rejects(runAppCheck(["--push-refs=x", flag], w.ports, { asMain: false, current: "dev" }), Refusal)
     }
 })
 
@@ -113,7 +98,7 @@ void test("a file selection cannot use a push pass or check dependencies for a p
     assert.deepEqual(w.targets, [])
 })
 
-void test("local selectors can refuse production checks without loading the registry of unrelated commands", (t) => {
+void test("a check of named files is refused for production without loading the registry of unrelated commands", (t) => {
     const cwd = mkdtempSync(join(tmpdir(), "local-check-"))
     t.after(() => { rmSync(cwd, { recursive: true, force: true, maxRetries: 5 }) })
     writeFileSync(join(cwd, "hfs.json"), "{}\n")
@@ -126,12 +111,10 @@ registerHooks({ load(url, context, next) {
     return next(url, context)
 } })\n`)
     const env = { ...process.env, STARCI_LOCAL_ROOT: join(cwd, "state"), NODE_TEST_CONTEXT: undefined, STARCI_ROLE: undefined }
-    for (const arg of ["--compute-diff", "--save-baseline", "--cache-status", "--files=a.ts"]) {
-        const reply = spawnSync(process.execPath, ["--import", pathToFileURL(probe).href, main, "app", "check", "--gate=lint", arg, "--env=prod", "--json"], { cwd, env, encoding: "utf8" })
-        assert.equal(reply.status, 2, reply.stdout + reply.stderr)
-        assert.match(reply.stdout, /"code": "CLI_USAGE"/u)
-        assert.ok(reply.stdout.includes(arg.split("=")[0] ?? arg))
-    }
+    const reply = spawnSync(process.execPath, ["--import", pathToFileURL(probe).href, main, "app", "check", "--gate=lint", "--files=a.ts", "--env=prod", "--json"], { cwd, env, encoding: "utf8" })
+    assert.equal(reply.status, 2, reply.stdout + reply.stderr)
+    assert.match(reply.stdout, /"code": "CLI_USAGE"/u)
+    assert.ok(reply.stdout.includes("--files"))
 })
 
 void test("the built CLI refuses --files before release and production checks", (t) => {

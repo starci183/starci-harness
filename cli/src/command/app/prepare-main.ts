@@ -1,9 +1,8 @@
-import { existsSync } from "node:fs"
 import { basename, join } from "node:path"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
-import { CHECK_CACHE_DIR, gitOutcome } from "../../shared/git.js"
+import { gitOutcome } from "../../shared/git.js"
 import { loadDevSettings } from "../../shared/config/machines.js"
 import { inAppWorktree } from "../../shared/lane/app-worktree.js"
 import { autoRelease, failureFile, realAutoReleaseDeps } from "../../shared/lane/auto-release.js"
@@ -49,8 +48,6 @@ interface Given {
 const PUSH_STEP = "starci app push origin HEAD:refs/heads/dev"
 const CHECK_COMMAND = ["app", "check", "--env", "prod"] as const
 const AGAIN = "prepare main again"
-/** What the release's cache warm step says when dev moves under it (command/app/push.ts `warmReleaseCut`). */
-const MOVED_WHILE_WARMING = /dev moved from ([0-9a-f]+) to ([0-9a-f]+) while the cache warmed/u
 
 const tail = (run: ToolRun): string => `${run.stdout}\n${run.stderr}`.trim().split("\n").slice(-6).join(" ").slice(0, 700)
 
@@ -95,24 +92,13 @@ const releasedHere = async (done: AutoRelease, tip: string, deps: PrepareDeps): 
     throw new Refusal("APP_RELEASE_AUTO_TAKEN", `${done.tag} is released already from ${tagged.slice(0, 9)}, not from ${tip.slice(0, 9)} prepared here: nothing was released; raise the version in a lane on dev and ${AGAIN}`)
 }
 
-/** The release's own steps, where a dev that moved under its cache warm is a moved dev, not a red release. */
-const releasing = (deps: PrepareDeps): PrepareDeps => ({
-    ...deps,
-    release: async (repo, sha, lanes, say) => {
-        const failed = await deps.release(repo, sha, lanes, say)
-        const moved = failed === undefined ? null : MOVED_WHILE_WARMING.exec(`${failed.run.stdout}\n${failed.run.stderr}`)
-        if (moved !== null) throw movedRefusal(moved[1] ?? "", moved[2] ?? "")
-        return failed
-    },
-})
-
 const prepareHeld = async (given: Given, seen: AutoRelease, deps: PrepareDeps): Promise<AutoRelease> => {
     const { repo, lanes, say } = given
     const ci = await deps.ci(repo, lanes, seen.dev, say)
     await assertStill(repo, seen.dev, deps)
     if (!ci.green) throw new Refusal("APP_RELEASE_AUTO_CI", `the CI of dev ${seen.dev.slice(0, 9)} is not green (${ci.said}): nothing is released; ${ci.advice ?? AGAIN}`)
     const tip = (await owedAt(repo, seen.dev, deps.git)).length > 0 ? await settleOwed(given, seen, deps) : seen.dev
-    const done = await autoRelease({ repo, lanes, sha: tip, execute: true, say }, releasing(deps))
+    const done = await autoRelease({ repo, lanes, sha: tip, execute: true, say }, deps)
     if (done.state === "moved") throw movedRefusal(tip, done.dev)
     if (done.state === "owed") throw new Refusal("APP_RELEASE_AUTO_OWED", `${done.lines.join("; ")}; dev ${tip.slice(0, 9)} still owes it, so ${AGAIN}`)
     if (done.state === "released-already") return releasedHere(done, tip, deps)
@@ -269,14 +255,13 @@ export const fullCheck = (seams: SettleSeams): PrepareDeps["settle"] => (repo, s
         say(`starci ${CHECK_COMMAND.join(" ")} in ${tree}: the full check dev owes`)
         const checked = await seams.tool(process.execPath, [appCli(tree), ...CHECK_COMMAND], tree, { env: { STARCI_JUDGED_BRANCH: "main" }, onSpawn: spawned })
         if (checked.exitCode !== 0) return { step: `starci ${CHECK_COMMAND.join(" ")}`, run: checked }
-        if (existsSync(join(tree, CHECK_CACHE_DIR))) await git(["add", "--all", "--", CHECK_CACHE_DIR])
         const written = await git(["write-tree"])
         await git(["-c", "commit.gpgsign=false", "commit", "--quiet", "--allow-empty", "-m", `check: the full check dev owed is green at ${sha.slice(0, 9)}\n\n${settledTrailer(written)}`])
         const release = await seams.devLock(lanes, say)
         try {
             const pushed = await seams.tool(process.execPath, [appCli(tree), "app", "push", "origin", "HEAD:refs/heads/dev"], tree, { onSpawn: spawned })
             if (pushed.exitCode !== 0) return { step: PUSH_STEP, run: pushed }
-            // Read after the push, in this worktree: the push may have added a cache commit on top, and origin may hold a newer commit of somebody else.
+            // Read after the push, in this worktree: origin may hold a newer commit of somebody else.
             return { tip: await git(["rev-parse", "HEAD"]) }
         } finally {
             release()

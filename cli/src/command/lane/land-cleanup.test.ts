@@ -33,7 +33,7 @@ interface World {
     readonly sha: string
 }
 
-/** A lanes folder holding a repository `app` and a lane worktree `app-x` on `lane/x`, with a tracked check-cache record and an ignored node_modules. */
+/** A lanes folder holding a repository `app` and a lane worktree `app-x` on `lane/x`, with an ignored node_modules. */
 const world = (t: { after: (fn: () => void) => void }): World => {
     const root = realpathSync(mkdtempSync(join(tmpdir(), "starci-cleanup-")))
     const before = process.env.STARCI_LANES_DIR
@@ -47,8 +47,6 @@ const world = (t: { after: (fn: () => void) => void }): World => {
     mkdirSync(main)
     git(main, "init", "-q", "-b", "dev")
     writeFileSync(join(main, ".gitignore"), "node_modules\n")
-    mkdirSync(join(main, ".starcistacks", "cache"), { recursive: true })
-    writeFileSync(join(main, ".starcistacks", "cache", "record.json"), "{}\n")
     writeFileSync(join(main, "a.txt"), "one\n")
     git(main, "add", "-A")
     git(main, "commit", "-q", "-m", "init")
@@ -78,10 +76,9 @@ const deps = (root: string, over: Partial<CleanupDeps> = {}, left: string[] = []
 
 const landed = (w: World, keep = false): Parameters<typeof cleanupLanded>[0] => ({ root: w.tree, lane: "x", branch: "lane/x", laneSha: w.sha, dir: w.root, keep })
 
-void test("a landed lane's worktree is removed, the branch kept, the cache records discarded, and the process left the worktree first", async (t) => {
+void test("a landed lane's worktree is removed, the branch kept, and the process left the worktree first", async (t) => {
     const w = world(t)
-    // The gate's push rewrote a check-cache record: not work. The worktree was touched a second ago: not a reason after a landing.
-    writeFileSync(join(w.tree, ".starcistacks", "cache", "record.json"), '{"new":1}\n')
+    // The worktree was touched a second ago: not a reason after a landing.
     const left: string[] = []
     const result = await cleanupLanded(landed(w), deps(w.root, {}, left))
     assert.deepEqual({ removed: result.removed, line: result.line }, { removed: true, line: "worktree removed" })
@@ -101,13 +98,13 @@ void test("--keep keeps the worktree and says so", async (t) => {
     assert.equal(left.length, 0)
 })
 
-void test("uncommitted non-cache work keeps the worktree; the line names it", async (t) => {
+void test("uncommitted work keeps the worktree; the line names it", async (t) => {
     const w = world(t)
     writeFileSync(join(w.tree, "follow-up.txt"), "wip\n")
     const result = await cleanupLanded(landed(w), deps(w.root))
     assert.equal(result.removed, false)
     assert.match(result.line, /^kept: uncommitted work \(follow-up\.txt\)/)
-    assert.match(result.line, /holds non-generated changes the landing did not take: commit or discard them, then `starci lane remove /)
+    assert.match(result.line, /holds changes the landing did not take: commit or discard them, then `starci lane remove /)
     assert.ok(existsSync(w.tree))
 })
 

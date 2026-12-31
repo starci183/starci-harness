@@ -151,10 +151,9 @@ void test("the dry look says the run and its state, or whether one would be star
 })
 
 const SETTLEMENT = "c".repeat(40)
-const CACHE = "d".repeat(40)
 const TREE = "a1".repeat(20)
 
-/** A worktree where the full check and the push exit as told; the push puts a cache commit on the settlement. */
+/** A worktree where the full check and the push exit as told. */
 const worktree = (exits: { readonly check?: number; readonly push?: number }) => {
     let head = SHA
     const log: string[] = []
@@ -174,8 +173,7 @@ const worktree = (exits: { readonly check?: number; readonly push?: number }) =>
         tool: (_tool, args, _cwd, options) => {
             const push = args.includes("push")
             log.push(push ? "push" : "check")
-            if (push) head = CACHE
-            else judged.push(options?.env?.STARCI_JUDGED_BRANCH)
+            if (!push) judged.push(options?.env?.STARCI_JUDGED_BRANCH)
             return Promise.resolve({ exitCode: (push ? exits.push : exits.check) ?? 0, stdout: "", stderr: "", timedOut: false })
         },
         devLock: () => {
@@ -187,9 +185,9 @@ const worktree = (exits: { readonly check?: number; readonly push?: number }) =>
     return { settle, log, commits, judged }
 }
 
-void test("the full check is judged as main, settled by its trailer, and answers with the commit on dev after the push, the cache commit app push added included", async () => {
+void test("the full check is judged as main, settled by its trailer, and answers with the commit on dev after the push", async () => {
     const fake = worktree({})
-    assert.deepEqual(await fake.settle(), { tip: CACHE })
+    assert.deepEqual(await fake.settle(), { tip: SETTLEMENT })
     assert.deepEqual(fake.log, ["check", "lock", "push", "unlock"])
     assert.deepEqual(fake.judged, ["main"])
     assert.deepEqual(fake.commits.map((message) => message.split("\n").at(-1)), [`Full-check: green ${TREE}`])

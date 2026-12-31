@@ -17,7 +17,7 @@ In a lane of the app, one app first when several take it. No command edits the a
 
 1. Read the CHANGELOG from the version the app has to the one it takes. Each `App follow-up:` is your work list; for the Grammar read the `Look:` lines too.
 2. `starci npm install-local <package>@<version>... --execute` takes it from this computer's registry. If it is not there, `starci npm publish-local --execute` in the harness worktree that makes it. The `-dev` builds a landing puts there serve the dev checkout and are never pinned.
-3. `starci npm run codegen --kind build` where the app has it, before you judge anything, and before committing check records.
+3. `starci npm run codegen --kind build` where the app has it, before you judge anything.
 4. `starci app check`. A file the app has to match is copied from the text the finding prints.
 5. A message was unclear or a follow-up line missing: mend that in the harness before the next app starts.
 

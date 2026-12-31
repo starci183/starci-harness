@@ -61,7 +61,7 @@ export const heavySchema = z.strictObject({
     /** Source-size costs, for the `sourceEstimateMb` of a sample only: no booking reads them. */
     workload: z.partialRecord(z.enum(FIXED_KINDS), costSchema),
     plan: z.strictObject({
-        parent: z.strictObject({ baseMb: z.number().positive(), perRecordMb: z.number().positive(), perFileMb: z.number().nonnegative(), perKlocMb: z.number().nonnegative(), minMb: z.number().int().positive(), maxMb: z.number().int().positive() }),
+        parent: z.strictObject({ baseMb: z.number().positive(), perFileMb: z.number().nonnegative(), perKlocMb: z.number().nonnegative(), minMb: z.number().int().positive(), maxMb: z.number().int().positive() }),
     }),
 })
 
@@ -106,7 +106,7 @@ export const heavyDefaults = {
         uat: { baseMb: 4096 },
     },
     plan: {
-        parent: { baseMb: 1024, perRecordMb: 3, perFileMb: 0.25, perKlocMb: 4, minMb: 2048, maxMb: 16384 },
+        parent: { baseMb: 1024, perFileMb: 0.25, perKlocMb: 4, minMb: 2048, maxMb: 16384 },
     },
 } satisfies Record<string, unknown>
 

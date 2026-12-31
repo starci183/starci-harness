@@ -28,8 +28,8 @@ export type Answer = { readonly digest: string | undefined } | "absent" | { read
 
 export type Ask = (host: string, repository: string, reference: string) => Promise<Answer>
 
-// Fixtures hold made-up digests; the check cache holds no image reference of the tree.
-const SKIPPED = /(^|\/)(node_modules|tests?|fixtures|__snapshots__|dist)\/|^\.starcistacks\/cache\/|package-lock\.json$/
+// Fixtures hold made-up digests.
+const SKIPPED = /(?:(?:^|\/)(?:node_modules|tests?|fixtures|__snapshots__|dist)\/)|(?:package-lock\.json$)/
 
 export const isPinFile = (file: string): boolean => file !== "" && !SKIPPED.test(file)
 
