@@ -5,9 +5,6 @@ data:
     - "**/{PLAN,Plan,plan,MASTER,ROADMAP,TODO}*.md"
     - "**/*{-plan,.plan,_plan}.md"
     - "**/plans/"
-  except:
-    # a page of the generated index, named after its folder of contexts/ (project/plan)
-    - "AGENTS.md**"
   presence: forbidden
   holds: a plan, roadmap or master file; a decided plan is stated as rules, each fact in its owner
   rule: CONTRIBUTING.md#every-change

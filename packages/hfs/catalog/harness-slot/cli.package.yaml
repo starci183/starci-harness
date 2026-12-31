@@ -13,4 +13,4 @@ data:
     - cli/tsconfig.build.json
     - cli/eslint.config.ts
   holds: the one CLI package (starci-harness), how it is built and linted
-  rule: the CLI is one package, cli/; every-task/loosening
+  rule: the CLI is one package, cli/; AGENTS.md#hard-rules

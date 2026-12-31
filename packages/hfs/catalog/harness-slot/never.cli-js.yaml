@@ -4,4 +4,4 @@ data:
   path: "cli/src/**/*.{js,mjs,cjs,jsx}"
   presence: forbidden
   holds: JavaScript source in the CLI; the CLI is TypeScript built to cli/dist
-  rule: every-task/loosening; cli/README.md
+  rule: AGENTS.md#hard-rules; cli/README.md

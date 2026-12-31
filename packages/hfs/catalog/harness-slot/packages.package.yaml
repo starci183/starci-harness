@@ -10,4 +10,4 @@ data:
     - README.md
     - LICENSE
   holds: one npm package per folder, its manifest, lockfile, readme, license and changelog
-  rule: CONTRIBUTING.md#prove-it; harness/publish/order
+  rule: CONTRIBUTING.md#prove-it; contexts/work/release.md#the-harness

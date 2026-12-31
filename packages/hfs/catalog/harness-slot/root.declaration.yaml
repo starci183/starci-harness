@@ -6,4 +6,4 @@ data:
   path: hfs.json
   presence: required
   holds: the tree declaration (hfs 1, kind runtime) a tree is recognised by
-  rule: harness/state/kind-of-tree
+  rule: CONTRIBUTING.md#every-change

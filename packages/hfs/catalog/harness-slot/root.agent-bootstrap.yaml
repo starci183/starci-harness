@@ -5,5 +5,5 @@ data:
   presence: required
   requires:
     - AGENTS.md
-  holds: the agent bootstrap each agent host reads first; it leads to AGENTS.md
-  rule: every-task/needs
+  holds: the agent bootstrap each agent host reads first; it leads to the page of each job
+  rule: AGENTS.md

@@ -3,5 +3,5 @@ data:
   order: 660
   path: "packages/<name>/docs/*.md"
   presence: optional
-  holds: the page a lint rule's message links to; it names its owner in contexts/ and never restates the law
+  holds: the page a lint rule's message links to; it names its page in contexts/ and never restates the law
   rule: CONTRIBUTING.md#every-change

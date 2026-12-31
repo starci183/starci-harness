@@ -1,14 +1,7 @@
 ask: What does harness slot contexts.knowledge hold?
 data:
   order: 370
-  path: "contexts/**/*.{md,yaml,html}"
+  path: "contexts/<domain>/<page>.md"
   presence: required
-  requires:
-    - cli/data/loosening.yaml
-    - cli/data/quality.yaml
-    - cli/data/security.yaml
-    - cli/data/uat.yaml
-    - cli/data/hotfix.yaml
-    - cli/data/unchecked.yaml
-  holds: every piece of knowledge an agent loads, product-agnostic, and the data the CLI validates beside it (profiles, banned markers, the secret scan, the UAT and hotfix bounds)
-  rule: CONTRIBUTING.md#every-change; every-task/loosening
+  holds: the pages an agent reads before a job, one a job, each named in the table of AGENTS.md; no other file lies in contexts/
+  rule: CONTRIBUTING.md#contexts

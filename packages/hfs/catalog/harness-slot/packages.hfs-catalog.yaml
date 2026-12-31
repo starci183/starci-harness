@@ -1,0 +1,11 @@
+ask: What does harness slot packages.hfs-catalog hold?
+data:
+  order: 360
+  path: "packages/hfs/catalog/**/*.yaml"
+  presence: required
+  requires:
+    - packages/hfs/catalog/harness-shape.yaml
+    - packages/hfs/catalog/stack/fe.yaml
+    - packages/hfs/catalog/stack/framework-pinned.yaml
+  holds: the slots, rules and params of an app, the front-end stack and the shape of this repository, one yaml file each; the build of @starci/hfs bundles them
+  rule: CONTRIBUTING.md#every-change

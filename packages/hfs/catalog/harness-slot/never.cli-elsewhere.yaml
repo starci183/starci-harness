@@ -7,4 +7,4 @@ data:
     - "cli/src/{command,shared}/"
   presence: forbidden
   holds: anything of the CLI outside its places; cli/src holds command/, shared/, main.ts and registry.ts, so a command goes to command/<group>/ and what several groups use to shared/
-  rule: harness/cli/top-folders
+  rule: CONTRIBUTING.md#ask-the-owner-first

@@ -4,4 +4,4 @@ data:
   path: ".github/workflows/*.yml"
   presence: optional
   holds: further CI workflows (publish.yml, which publishes the tested tarballs and moves the CLI, never cancelled)
-  rule: harness/publish/order
+  rule: contexts/work/release.md#the-harness

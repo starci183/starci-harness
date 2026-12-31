@@ -11,7 +11,7 @@ data:
     - "packages/*/templates/**"
     # the vendored yaml bundle
     - "packages/*/runtime/engine/yaml.mjs"
-    # the reader of the hfs truths, which the CLI loads from a checkout before any package is built
+    # the reader of the hfs catalog, which the CLI loads from a checkout before any package is built
     - "packages/hfs/runtime/engine/hfs-source.mjs"
     # generated modules
     - "packages/**/*.generated.*"
