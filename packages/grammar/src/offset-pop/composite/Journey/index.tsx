@@ -8,11 +8,12 @@ import type { JourneyProps } from "./types.js"
 export type { JourneyKind, JourneyLabels, JourneyProps, JourneyTone } from "./types.js"
 
 /**
- * COMPOSITE - `Journey` (Offset Pop only; Core's `Stepper` holds this job elsewhere): where the reader is in an order, a sign-up, an
- * assistant's steps or a learning path, and what to do now. `kind="road"` draws the path: stamps behind, the pawn on the current stop,
- * whose words stand in a speech card with the one action. `kind="strip"` is the same flow inside a card: one tile per stop, or the
- * count and the current name when the tiles would not fit. It takes `StepperStep`s; the state of each is Stepper's (`stepStateFor`).
- * `tone="plain"` is for money: the pawn only stands. The current stop carries `aria-current="step"`, and every state is words too.
+ * COMPOSITE - `Journey` (Offset Pop, in place of `Stepper`): where the reader is in what comes in an order, and what to do now. `kind="road"` (the flow
+ * is what the screen is about) draws the path, the current stop holding the one action. `kind="strip"` is the same flow in a card, above a form or beside
+ * other content: one tile per stop, or the count and the current name when the tiles would not fit. It takes `StepperStep`s; the state of each is
+ * Stepper's (`stepStateFor`). The current stop carries `aria-current="step"`, and every state is words too.
+ * Use when the reader walks an order, a sign-up, an assistant's steps, a learning path or a failed send; not when the entries already happened:
+ * `Timeline`; not for an amount with no named stops: `Progress`; not when the steps wait for answers: `Wizard`.
  */
 export const Journey = (props: JourneyProps) => {
     const isLoading = useIsLoading(props.isLoading)

@@ -11,7 +11,7 @@ import { createElement } from "react"
 // renderers from this entry or from @starci/grammar/common; both name the same Common components.
 export * from "../common/index.js"
 
-// What this family does not have (contexts/grammar/offset-pop/why): a local name wins over the same name above.
+// What this family does not have: a local name wins over the same name above.
 export { CardKeyboard, ComboBox, MessageBubble, Select, Slider, Stepper, type NotInOffsetPop } from "./absent.js"
 
 // What only this family has.
@@ -37,7 +37,11 @@ const OffsetPopGrammarRootRenderer: GrammarComponentRenderer<GrammarRootProps> =
     return createElement(CommonGrammarRoot, { ...props, "data-grammar-family": "offset-pop" })
 }
 
-/** Official product-neutral Offset Pop sibling family over the Common contract. */
+/**
+ * Official product-neutral Offset Pop sibling family over the Common contract: learning, play and shopping on a phone, one thing on a screen.
+ * An app themes it with HeroUI's tokens alone. It adds no border, shadow, gradient or second accent of its own over the objects: that breaks the dark
+ * theme and forced colours.
+ */
 export const offsetPopGrammar = defineGrammarFamily({
     id: "offset-pop",
     styles: {

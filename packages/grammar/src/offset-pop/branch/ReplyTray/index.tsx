@@ -53,7 +53,7 @@ type ReplyTrayMode =
     }
     | {
         readonly mode: "choices"
-        /** The group's name ("Choose an answer"). */
+        /** The group's name ("Choose an answer"). The question itself stands in a `SpeechBubble` in the thread. */
         readonly label: string
         /** Where the reader is, already formatted ("Question 3 of 5"). */
         readonly progress?: string
@@ -229,7 +229,9 @@ const ReplyTrayInner = (props: ReplyTrayProps) => {
 }
 
 /**
- * BRANCH - `ReplyTray` (Offset Pop): where the reader answers, at the foot of a `ChatFrame`, under the thumb. `replies` are ready lines sent with one
- * press, `choices` the answers of a question with radio-group semantics, `compose` the field, `stop` the one way out of running work.
+ * BRANCH - `ReplyTray` (Offset Pop): where the reader answers, at the foot of a `ChatFrame`, under the thumb, instead of keys or rows in the thread that
+ * scroll away. `replies` are ready lines sent with one press, `choices` the answers of a question (a radio group), `compose` free talk, `stop` the one way
+ * out of running work.
+ * Use when the reader answers inside a chat; not when there is no chat: a `Cluster` of `border` Buttons.
  */
 export const ReplyTray = withRegionLoading(ReplyTrayInner)

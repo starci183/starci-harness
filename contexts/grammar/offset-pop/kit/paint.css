@@ -1,0 +1,43 @@
+/* The paint of the family Offset Pop, by hand, for drawings that are thrown away: the values of its default theme and geometry. The family has no face of its own; Inter stands in for the app's. */
+@font-face{font-family:I;src:url(i0.woff2);font-weight:100 900}
+@font-face{font-family:J;src:url(i1.woff2);font-weight:100 900}
+:root{
+  --white:#fff;                                  /* page and surface are one ground */
+  --ink:#1c1524;                                 /* words, outlines, the hard shadow */
+  --muted:#675f6c;
+  --blush:#f8dbe8;                               /* quiet fill, chosen ground */
+  --act:#ff3593;                                 /* pink: the decision; its words are ink */
+  --done:#91e4ca;
+  --wait:#ffd447;
+  --bad:#e84a5f;
+}
+*{box-sizing:border-box;margin:0}
+body{font:400 16px/24px I,J,sans-serif;color:var(--ink);background:var(--white);min-height:100vh;-webkit-font-smoothing:antialiased}
+/* one column, on a desk too */
+main{max-width:480px;margin:0 auto;padding:16px 16px 112px;display:flex;flex-direction:column;gap:16px}
+/* the lead: one question or fact a screen */
+.lead{font:800 24px/28px I,J}
+.muted{color:var(--muted)}
+/* an object: a ticket, a sticker. Outlined, hard shadow, never inside another */
+.object{border:2px solid var(--ink);border-radius:24px;box-shadow:4px 8px 0 var(--ink);padding:16px}
+/* a card that is only read: outlined, flat */
+.card{border:2px solid var(--ink);border-radius:24px;padding:16px}
+/* a key: it stands on its wall; the main one is pink and highest */
+.key,.main{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;background:var(--white);color:var(--ink);border:2px solid var(--ink);border-radius:16px;box-shadow:0 6px 0 var(--ink);font:800 16px/20px I,J;margin-bottom:8px}
+.main{background:var(--act);box-shadow:0 8px 0 var(--ink);width:100%}
+/* chosen: the key lies down */
+.chosen{background:var(--blush);box-shadow:none;transform:translateY(6px)}
+/* a field: carved in */
+.field{display:flex;align-items:center;min-height:44px;border:2px solid var(--ink);border-radius:24px;box-shadow:inset 0 4px 0 var(--blush);padding:0 16px;font:inherit;color:inherit;background:var(--white)}
+/* what is not here yet, locked or off */
+.dashed{border:2px dashed var(--ink);border-radius:16px;box-shadow:none;color:var(--muted)}
+/* a row: flat on the paper, a 2px seam, no box */
+.row{display:flex;align-items:center;gap:12px;min-height:44px;border-bottom:2px solid var(--ink)}
+.done{background:var(--done)}
+.wait{background:var(--wait)}
+.bad{background:var(--bad)}
+/* the bottom navigation of a place; a job screen has none */
+nav{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;justify-content:center;background:var(--white);border-top:3px solid var(--ink)}
+nav a{flex:1;max-width:160px;display:flex;align-items:center;justify-content:center;font-weight:600}
+nav .current span{background:var(--act);border:2px solid var(--ink);border-radius:16px;padding:8px 16px;margin-top:-24px;font-weight:800;transform:rotate(-3deg)}
+@media(max-width:640px){.object{box-shadow:4px 4px 0 var(--ink)}}

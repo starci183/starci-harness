@@ -45,7 +45,7 @@ type SpeechBubbleExtras = {
 
 type SpeechBubbleSpoken = SpeechBubbleFrame & SpeechBubbleExtras & {
     readonly isLoading?: false
-    /** `say` (default), `shout` (good news, at most `SHOUT_MAX_LENGTH` characters) or `whisper` (only a look: nothing is sent differently). */
+    /** `say` (default); `shout` for good news, at most `SHOUT_MAX_LENGTH` characters and one new shout in a turn; `whisper` for an aside (a hint, a note for this reader), only a look: nothing is sent differently. */
     readonly voice?: Exclude<SpeechVoice, "think">
     readonly typingLabel?: never
 } & (
@@ -53,7 +53,7 @@ type SpeechBubbleSpoken = SpeechBubbleFrame & SpeechBubbleExtras & {
     | { /** Short inline content (words with `Code`, a strong word, a `Link`, `MessageMarkdown`) when a string cannot say it. Long content is `Narration`. */ readonly body: ReactNode; readonly text?: never }
 )
 
-/** The cloud: someone is writing. It never holds words. */
+/** The cloud: a person or an assistant is writing right now. It never holds words. */
 type SpeechBubbleThinking = SpeechBubbleFrame & {
     readonly isLoading?: false
     readonly voice: "think"
@@ -146,8 +146,8 @@ const SpeechBubbleInner = (props: SpeechBubbleProps) => {
 }
 
 /**
- * COMPOSITE - `SpeechBubble` (Offset Pop): one short message as a comic bubble. The voice is its shape (`say` round with a curved tail, `think` a cloud
- * with two small bubbles, `shout` a spiky burst, `whisper` a dashed edge with no shadow), the side says who, and the tail is part of the outline. Long or
- * structured content does not go in: `splitSpeech` keeps its first sentence here and sends the rest to `Narration`.
+ * COMPOSITE - `SpeechBubble` (Offset Pop): one short message as a comic bubble. The voice is its shape, the side says who, and the tail is part of the
+ * outline. An answer to a message opens with a `ReplyStrip`; a bubble has no menu of copy, pin or recall.
+ * Use when a speaker says something short; not when it is long or structured: `splitSpeech` keeps the first sentence here and sends the rest to `Narration`.
  */
 export const SpeechBubble = withRegionLoading(SpeechBubbleInner)

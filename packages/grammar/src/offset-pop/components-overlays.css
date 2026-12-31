@@ -49,7 +49,7 @@
     /* Side and bottom sheets throw their hard shadow away from the edge they slide from. */
 
     /* ---------------------------------------------------------------- pink decision accent */
-    /* A banner's buttons are never pink: they take the banner's tint, as in Common (0.55.1, contexts/ui/use/button/tone.yaml). */
+    /* A banner's buttons are never pink: they take the banner's tint, as in Common. */
     /* @grammar-owner: Button */
 
     /* A negative confirm is Common's danger Button. */
@@ -69,7 +69,7 @@
     /* ---------------------------------------------------------------- loading and measurement */
     /* @grammar-owner: Spinner */
 
-    /* contexts/grammar/offset-pop/look/progress.measure.yaml: unified Offset Pop bar-track outline & segmented track parity across Meter and shared BarTrack parts. */
+    /* Unified Offset Pop bar-track outline & segmented track parity across Meter and shared BarTrack parts. */
     /* @grammar-owner: Meter */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Meter"] [data-slot="meter-track"], .starci-core-bar-track:not([data-grammar-bar-kind="range"])) {
         height: 0.75rem;

@@ -56,9 +56,10 @@ const LABELS: TokenBankLabels = {
 }
 
 /**
- * COMPOSITE - `TokenBank` (Offset Pop): put blocks in order instead of typing code on a phone. The line is dug into the ground, each block is a
- * small key. Pressing a block in the bank places it at the end of the line and leaves a dashed socket behind, so nothing moves under the thumb;
- * pressing a placed block takes it back. Every block is a real button and each move is announced.
+ * COMPOSITE - `TokenBank` (Offset Pop): put blocks in order instead of typing on a phone. A press on a block in the bank places it at the end of the
+ * line and leaves a socket behind, so nothing moves under the thumb; a press on a placed block takes it back. Every block is a button and each move is
+ * announced. The line wraps and keeps no line breaks and no indents.
+ * Use when the answer is an order of known pieces (lines of code, words of a sentence), graded from a `CheckBar`; not when indentation is part of it.
  */
 const TokenBankInner = ({ label, tokens, value, onValueChange, result, isDisabled = false, isLoading = false, labels }: TokenBankProps) => {
     const words = { ...LABELS, ...labels }

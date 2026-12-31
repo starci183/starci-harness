@@ -1,5 +1,5 @@
 /**
- * The Core components Offset Pop does not have, each with what to use instead (contexts/grammar/offset-pop/why, "Only here, and not here").
+ * The Core components Offset Pop does not have, each with what to use instead.
  * `index.tsx` exports these over the Common name, so an app that imports one from `@starci/grammar/offset-pop` does not type-check, and the
  * error names the replacement.
  */
@@ -9,6 +9,7 @@ const notHere = <Instead extends string>(instead: Instead): NotInOffsetPop<Inste
 
 export const Stepper = notHere("Journey")
 export const Select = notHere("PickRow")
+/** Choices that need a search are a `SearchField` over a `Section kind="list"`, on a screen of their own. */
 export const ComboBox = notHere("PickRow")
 export const Slider = notHere("NumberField")
 export const MessageBubble = notHere("SpeechBubble")

@@ -80,8 +80,10 @@ export const TicketPaper = ({ facts, stub, isUsed, isLoading = false, usedLabel 
 )
 
 /**
- * COMPOSITE - `Ticket` (Offset Pop): something the reader can enter. A ticket with a stub that carries the one way in; once entered the stub is
- * torn off and the face is stamped. A thing that is only read is not a ticket (it is words on the ground, or a `SurfaceCard`).
+ * COMPOSITE - `Ticket` (Offset Pop): something the reader can enter, with a stub that carries the one way in; once entered the stub is torn off and the
+ * face is stamped. Keep at most one unused ticket on a screen.
+ * Use when the reader goes into it (a lesson, a round, a booking) and no `Journey` on the screen leads there; not for what is only read: words on the
+ * ground, or `SurfaceCard`.
  */
 export const Ticket = ({ title, meta, number, kicker, action, isUsed = false, isLoading = false, labels }: TicketProps) => {
     const variant = isUsed ? "border" : "primary"
