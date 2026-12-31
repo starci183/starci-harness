@@ -125,3 +125,11 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
         })
     })
   })
+
+test("the message on an open record names the bound a nivoos package can state, and that bound passes", () => {
+    assert.match(schemaBounded.meta.messages.refined ?? "", /`\.check\(maxEntries\(100\)\)` with `maxEntries` of `@starci\/nivoos-sdk`/)
+    tester.run("schema-bounded", schemaBounded, {
+        valid: [{ filename: SCHEMA, code: `${Z}import { maxEntries } from "@starci/nivoos-sdk"\nexport const A = z.record(z.string().max(8), z.number()).check(maxEntries(100))` }],
+        invalid: [],
+    })
+})

@@ -18,13 +18,13 @@ Earlier release notes are in Git at `85624cbbe`.
 ## 6.18.135 - 2026-12-31
 
 - Fixed: the check of a nivoos package calls `nivoos build <entry> --check --out <out>`, the verb the CLI has now; a CLI that refuses the call is reported as that, with the side to raise, and no verdict of the old call is reused. App follow-up: a nivoos CLI that knows `nivoos build --check`.
-- Fixed: `HFS_DOC_PATH_MISSING` no longer takes a path in a source sample, the tail of an address, a build folder, a bare file name a tracked file bears, or the layout a published package describes for its reader, for a path of the repository. App follow-up: a README that cites a file of the harness links to it.
-- Fixed: `HFS_SLOT_REQUIRED_MISSING` no longer takes a file that lies beside the folders of a slot for one of them; the file is judged for its place alone. App follow-up: none.
+- Fixed: `HFS_DOC_PATH_MISSING` no longer takes a path the text gives to the harness (harness `charts/<name>/README.md`), a path in a source sample, the tail of an address, a build folder, a bare file name a tracked file bears, or the layout a published package describes for its reader, for a path of the repository. App follow-up: a README that cites a file of the harness links to it.
+- Fixed: `HFS_SLOT_REQUIRED_MISSING`, `HFS_REQUIRED_FILE_MISSING` and `BE_FEATURE_SHAPE` no longer take a file that lies beside the folders of a slot for one of them; the file is judged for its place alone. App follow-up: none.
 - Fixed: `BE_SPEC_WORLD_MISSING` and `BE_TEST_TOPOLOGY` report a spec of `be/` once, with its side. App follow-up: none.
 - Fixed: `HFS_SERVICE_PLACEMENT` leaves a manifest that starts nothing and is data: of a test fixture, or of a folder a root package lists in its `files`. App follow-up: none.
 - Fixed: `HFS_PLAINTEXT_SECRET` leaves the `secret` of `reach.hmacEquals`, which names a sealed field of the account. App follow-up: none.
 - Fixed: slot `fe.gallery-source` holds the modules `gallery.config.ts` names for an app: `words.ts`, `words-<app>.ts`, `providers.tsx`, `providers-<app>.tsx`. App follow-up: none.
-- Fixed: `HFS_BYPASS_MARKER` judges a file named after approvals or exceptions by its content where the product keeps data and words (`fe/gallery/shared/`, `src/`); anywhere else the name still says it. App follow-up: none.
+- Fixed: `HFS_BYPASS_MARKER` judges a file named after approvals or exceptions by its content where the product keeps data and words (`fe/gallery/shared/`, `src/`), read from the app or from a side; anywhere else the name still says it. App follow-up: none.
 - Fixed: `BE_FAILURE_CLASS_BY_TEXT` leaves `src/tests/`, where a test world raises a fault by its code. App follow-up: none.
 - Fixed: `FE_GRAPHQL_CONTRACT` reads a fragment an operation takes from another file by a relative import or re-export; it was reported as unresolved. App follow-up: none.
 - Fixed: `HFS_UNUSED_FILE` roots `apps/<app>/src/openapi.ts` of a `rest` app, which `app emit` reads. App follow-up: none.

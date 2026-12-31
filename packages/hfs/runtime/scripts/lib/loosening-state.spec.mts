@@ -131,10 +131,12 @@ test('exception files: one the manifest lists holds only the entries it allows, 
 
 test('exception files: in the product\'s own data and words the content says it, not the name', () => {
   const words = JSON.stringify({ approvals: [{ title: 'Two people approve', reason: 'Above the limit', path: '/approvals' }] });
-  for (const file of ['fe/gallery/shared/parcel-approvals.json', 'fe/apps/web/src/modules/i18n/messages/en/exceptions.json', 'be/src/modules/domain/parcels/accepted.yaml'])
+  for (const file of ['fe/gallery/shared/parcel-approvals.json', 'fe/apps/web/src/modules/i18n/messages/en/exceptions.json', 'be/src/modules/domain/parcels/accepted.yaml',
+    'gallery/shared/parcel-approvals.json', 'apps/web/src/modules/i18n/messages/en/exceptions.json', 'src/modules/domain/parcels/accepted.yaml'])
     assert.deepEqual(scan({ [file]: file.endsWith('.json') ? words : 'accepted:\n  - small parcels\n' }), [], file);
   const lists = [{ 'be/src/orders.service.ts': 2 }, ['HFS_SIZE_HARD_CAP'], [{ ruleId: 'no-console' }], [{ rule: 'starci-be/no-raw-sql' }], ['src/legacy/**'], [{ advisory: 'GHSA-aaaa-bbbb-cccc' }]];
   for (const list of lists) assert.deepEqual(scan({ 'fe/gallery/shared/parcel-approvals.json': JSON.stringify(list) }).map((entry) => entry.kind), ['exception-file'], JSON.stringify(list));
+  assert.deepEqual(scan({ 'gallery/shared/parcel-approvals.json': JSON.stringify(lists[0]) }).map((entry) => entry.kind), ['exception-file'], 'a side read by itself');
   assert.deepEqual(scan({ 'be/src/known-issues.txt': 'BE_ERROR_HOME src/a.ts\n' }).map((entry) => entry.kind), ['exception-file']);
   assert.deepEqual(scan({ 'fe/gallery/shared/approvals.json': '{' }).map((entry) => entry.kind), ['exception-file'], 'what cannot be read is judged by its name');
   for (const file of ['approvals.json', 'fe/approvals.json', 'be/approvals.json', 'scripts/approvals.json']) assert.deepEqual(scan({ [file]: words }).map((entry) => entry.kind), ['exception-file'], file);
