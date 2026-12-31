@@ -591,6 +591,14 @@ test("assigned-secret judges source embedded in a JSON string as source: a decla
   assert.deepEqual(secretHits(seed, line('const apiKey = "fixture-api-key-value";')), []);
 });
 
+test("assigned-secret walks the matches of a JSON string only when there is one", (t) => {
+  const walked = t.mock.method(String.prototype, "matchAll");
+  const records = Array.from({ length: 50 }, (_, at) => JSON.stringify({ path: `src/module-${String(at)}.ts`, hash: "0123456789abcdef" })).join("\n");
+  assert.deepEqual(secretPatternHits("records.jsonl", records), []);
+  const without = walked.mock.callCount();
+  assert.ok(without < 50, `${String(without)} walks over 200 strings that match nothing`);
+});
+
 test("assigned-secret reads no `-- name: prose` comment line of a SQL file as an assignment, and still reads real assignments", () => {
   const literal = ["Zk3pQ9vL2m", "X8aR5tY7uN"].join("");
   const comment = "-- drop-identity-password-tokens: forward-only;\n-- mcp-call-log-api-key: forward-only;\n";

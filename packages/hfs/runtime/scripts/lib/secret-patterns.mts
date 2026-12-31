@@ -180,7 +180,9 @@ function assignmentTexts(file: string | null | undefined, text: string): Assignm
 
 /** The first match of `re` in `text` whose captured value is no binding the text declares; null when every match is one. */
 function firstLiteral(re: RegExp, { text, declares }: AssignmentText): RegExpExecArray | null {
-  if (!declares) return re.exec(text);
+  const first = re.exec(text);
+  // No match is the answer for nearly every string of a file, and it needs no walk over the matches.
+  if (!declares || first === null) return first;
   for (const hit of text.matchAll(new RegExp(re.source, `${re.flags.replace('g', '')}g`))) if (!declares(hit[1] ?? '')) return hit as RegExpExecArray;
   return null;
 }
