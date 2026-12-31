@@ -10,7 +10,7 @@ import type { TestContext } from 'node:test';
 import { createFakeSession } from './fake-session.mjs';
 import type { EslintResult } from './lint-family.mjs';
 import type { CacheRecord } from './types.mjs';
-import { cachedLinters, lintSelectedFiles, runLinter, type LinterRunner, type LinterSpec } from '../lint/run.mjs';
+import { cachedLinters, chunkedEslint, lintSelectedFiles, runLinter, type LinterRunner, type LinterSpec } from '../lint/run.mjs';
 
 interface Fixture { root: string; files: Record<string, string[]> }
 interface Call { side: string; files: string[] }
@@ -467,6 +467,58 @@ test('a fatal V8 abort bisects only the failed list, preserves journal separatio
   assert.deepEqual(requests, [[a, b, c], [a], [b, c], [b], [c]]);
   assert.deepEqual(journals, ['journal-0', 'journal-1', 'journal-2', 'journal-3', 'journal-4']);
   assert.deepEqual(graph, [false, false, false, false, false]);
+});
+
+test('a heap death on the list a child had left bisects that list alone, and every file has its one result', async (context) => {
+  const app = fixture(context);
+  installEslint(app);
+  sixSources(app, ['a', 'd', 'universal']);
+  const session = createFakeSession({ files: treeOf(app.root), mode: 'full' });
+  session.journal = (_folder, _kind, _context, part = 0) => ({ file: `journal-${String(part)}`, open() {}, append() {} });
+  const asked: LinterSpec[] = [];
+  const good = stopping(2, asked);
+  const run: LinterRunner = async (spec) => {
+    if (asked.length !== 1) return good(spec);
+    asked.push(spec);
+    return runLinter(spec, async () => ({ status: 134, signal: null, stdout: '[]', stderr: fatal }));
+  };
+  const answer = await cachedLinters({ repoRoot: app.root, app: readRepoDeclaration(loadSlotManifest(), app.root), side: 'fe', run, session });
+  assert.deepEqual(answer.eslint.errors, []);
+  assert.deepEqual(asked.map((spec) => spec.list), [SIX, SIX.slice(2), SIX.slice(2, 4), SIX.slice(4)]);
+  assert.deepEqual(asked.map((spec) => spec.stream?.file), ['journal-0', 'journal-1', 'journal-2', 'journal-3']);
+  assert.equal(answer.eslint.engine.sides['fe']?.files, 6);
+  assert.deepEqual(answer.eslint.findings.map((finding) => finding.path), ['fe/src/a.ts', 'fe/src/d.ts', 'fe/src/universal.ts']);
+});
+
+test('a file of the side that no child is asked for is an error that names it', async (context) => {
+  const app = fixture(context);
+  const answer = await chunkedEslint({ repoRoot: app.root, app: readRepoDeclaration(loadSlotManifest(), app.root), side: 'fe', scope: ['src/data.json', 'src/universal.ts'], files: null, run: linter([]), journal: undefined });
+  assert.deepEqual(answer.results.map((result) => path.basename(result.filePath)), ['universal.ts']);
+  assert.match(answer.errors.join(' '), /files of fe\/: src\/data\.json/u);
+});
+
+test('the files whose rules need no program go to a child beside the typed one, with a journal part of its own, and the typed children go on after it', async (context) => {
+  const app = fixture(context);
+  sixSources(app, ['b', 'universal']);
+  const free = ['src/a.ts', 'src/b.ts'], group = { rules: ['fake/no-bad'], files: free, untyped: true };
+  const asked: LinterSpec[] = [];
+  const good = linter([]);
+  let running = 0, together = 0;
+  const run: LinterRunner = async (spec) => {
+    asked.push(spec);
+    together = Math.max(together, ++running);
+    await new Promise((resolve) => { setTimeout(resolve, 20); });
+    running -= 1;
+    const list = spec.list ?? [], stops = !list.includes('src/a.ts') && list.length > 2;
+    return stops ? { ...await good({ ...spec, list: list.slice(0, 2) }), left: list.slice(2) } : good(spec);
+  };
+  const answer = await chunkedEslint({ repoRoot: app.root, app: readRepoDeclaration(loadSlotManifest(), app.root), side: 'fe', scope: SIX, files: SIX, run,
+    journal: { file: 'journal-0', part: (index) => `journal-${String(index)}` }, ask: { only: [group], graph: false } });
+  assert.deepEqual(answer.errors, []);
+  assert.deepEqual(asked.map((spec) => [spec.list, spec.only, spec.stream?.file]), [[SIX.slice(2), [], 'journal-0'], [free, [group], 'journal-1'], [SIX.slice(4), [], 'journal-2']]);
+  assert.equal(together, 2);
+  assert.deepEqual(answer.results.map((result) => path.basename(result.filePath)).sort(), SIX.map((file) => path.basename(file)));
+  assert.deepEqual(answer.results.filter((result) => result.messages.length > 0).map((result) => path.basename(result.filePath)).sort(), ['b.ts', 'universal.ts']);
 });
 
 test('a whole-side OOM stops at the first exhausted singleton with its path and cause', async (context) => {

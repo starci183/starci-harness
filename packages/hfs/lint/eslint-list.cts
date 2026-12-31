@@ -18,9 +18,10 @@
 // A job may name `only`: groups of its files that owe a few rules alone (cache/lint-family.mts), each linted with these rules and no other. A group whose rules read
 // neither types nor scopes (`untyped`) is parsed without the TypeScript program. Every other file of the job is linted with the whole config.
 //
-// A job may name `stop` ({ batch, out }): the files are linted `batch` at a time and, after a batch with files still to do and at least four batches done, a
-// runner whose heap is still over half its limit after a collection stops there: it writes `{ "left": [files not judged, in order] }` to `out`, prints the
-// results it has and exits as for a whole run. The launcher hands `left` to a fresh child. No `out` file says every file was judged.
+// A job may name `stop` ({ batch, bytes, out }): the files are linted `batch` at a time and, after a batch with files still to do, the runner stops when its
+// answer has `bytes` or more, or when four full batches of files are done and its heap is still over half its limit after a collection. It then writes
+// `{ "left": [files not judged, in order] }` to `out`, prints the results it has and exits as for a whole run. The launcher hands `left` to a fresh child. No
+// `out` file says every file was judged.
 //
 // Unless the job fixes or names `texts`, each printed result holds only its path, its counts, its suppressed findings, its foreign notes and the fields of
 // its messages the journal keeps: no source text.
@@ -37,7 +38,7 @@ const { pathToFileURL } = require('node:url') as typeof import('node:url');
 interface GraphHandoff { out: string; canons: { name: string; entry: string }[] }
 interface StreamJob { file: string; batch: number }
 interface RuleGroup { rules: string[]; files: string[]; untyped: boolean }
-interface StopJob { batch: number; out: string }
+interface StopJob { batch: number; bytes: number; out: string }
 interface Job { exclude?: string[]; files: string[]; fix: boolean; only?: RuleGroup[]; texts?: { file: string; text: string }[]; graph?: GraphHandoff; stream?: StreamJob; stop?: StopJob }
 interface Message { ruleId?: string | null; message: string; line?: number; column?: number; endLine?: number; severity?: number; fatal?: boolean; suppressions?: unknown }
 interface Result { errorCount: number; fatalErrorCount: number; warningCount?: number; fixableErrorCount?: number; fixableWarningCount?: number; filePath?: string; messages?: Message[]; suppressedMessages?: Message[]; foreign?: Record<string, string[]> }
@@ -73,13 +74,13 @@ function heapOverHalf(): boolean {
  * Lints the segments in order, each with its one ESLint instance (the typed program and project graph are built once), `stop.batch` or `stream.batch` files at a
  * time, a segment whole when the job names neither. With a journal (never with `fix`), each batch appends one line per file, `{ key, foreign, messages }` (key:
  * the file relative to this folder, posix): a run killed part way leaves every finished batch there, and a line the kill cut short does not parse and is dropped
- * by the reader. With `stop`, `left` holds the files of this and of the later segments that a heap over half its limit left unjudged.
+ * by the reader. With `stop`, `left` holds the files of this and of the later segments that a full heap or a full answer left unjudged.
  */
 async function lintSegments(segments: Segment[], job: Job, cwd: string): Promise<{ results: Result[]; left?: string[] }> {
   const results: Result[] = [];
   const size = Math.max(1, Math.floor(job.stop?.batch ?? job.stream?.batch ?? Infinity));
   const journal = job.fix ? undefined : job.stream;
-  let done = 0;
+  let judged = 0, answer = 0;
   for (const [index, { eslint, files }] of segments.entries()) {
     for (let at = 0; at < files.length; at += size) {
       const linted = withNotes(await eslint.lintFiles(files.slice(at, at + size)), cwd);
@@ -90,10 +91,12 @@ async function lintSegments(segments: Segment[], job: Job, cwd: string): Promise
         const lines = batch.map((result) => JSON.stringify({ key: path.relative(cwd, result.filePath ?? '').split(path.sep).join('/'), foreign: result.foreign, messages: result.messages }));
         fs.appendFileSync(journal.file, `${lines.join('\n')}\n`);
       }
-      done += 1;
-      if (job.stop === undefined || done < 4) continue;
+      if (job.stop === undefined) continue;
+      // Files, not batches: the batches of small groups are small, and a program that fills half the heap by itself must not be built again for a handful of files.
+      judged += Math.min(size, files.length - at);
+      answer += Buffer.byteLength(JSON.stringify(batch));
       const left = [...files.slice(at + size), ...segments.slice(index + 1).flatMap((segment) => segment.files)];
-      if (left.length > 0 && heapOverHalf()) return { results, left };
+      if (left.length > 0 && (answer >= job.stop.bytes || (judged >= 4 * size && heapOverHalf()))) return { results, left };
     }
   }
   return { results };

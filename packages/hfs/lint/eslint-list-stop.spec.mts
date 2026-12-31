@@ -1,4 +1,4 @@
-// The stop of the ESLint list runner (lint/eslint-list.cts): a child whose heap is over half its limit ends between two batches and names what it left.
+// The stop of the ESLint list runner (lint/eslint-list.cts): a child whose heap is over half its limit, or whose answer is full, ends between two batches and names what it left.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -41,13 +41,13 @@ exports.ESLint = class {
 
 interface Plan { heavyAt?: number; crashAt?: number }
 interface Group { rules: string[]; files: string[]; untyped: boolean }
-interface Ask { files: string[]; batch: number; fix?: boolean; only?: Group[]; journal?: boolean }
+interface Ask { files: string[]; batch: number; bytes?: number; fix?: boolean; only?: Group[]; journal?: boolean }
 interface Printed { filePath: string; errorCount: number; messages: Record<string, unknown>[]; suppressedMessages: Record<string, unknown>[]; [key: string]: unknown }
 
 const names = (count: number, prefix = 'f'): string[] => Array.from({ length: count }, (_, at) => `${prefix}${String(at)}.ts`);
 
 /** Runs the runner over a fresh side folder with a small heap; `left` is null when it wrote no file, `journal` the keys its journal holds. */
-function lint(t: TestContext, plan: Plan, { files, batch, fix = false, only, journal = false }: Ask) {
+function lint(t: TestContext, plan: Plan, { files, batch, bytes = 2 ** 30, fix = false, only, journal = false }: Ask) {
   const root = fs.mkdtempSync(path.join(tempRoot(), 'hfs-lint-stop-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const pkg = path.join(root, 'node_modules', 'eslint');
@@ -57,7 +57,7 @@ function lint(t: TestContext, plan: Plan, { files, batch, fix = false, only, jou
   fs.writeFileSync(path.join(pkg, 'index.js'), STAND_IN);
   fs.writeFileSync(path.join(pkg, 'plan.json'), JSON.stringify(plan));
   const out = path.join(root, 'left.json'), stream = path.join(root, 'journal.jsonl'), job = path.join(root, 'job.json');
-  fs.writeFileSync(job, JSON.stringify({ files, fix, stop: { batch, out }, ...(only === undefined ? {} : { only }), ...(journal ? { stream: { file: stream, batch } } : {}) }));
+  fs.writeFileSync(job, JSON.stringify({ files, fix, stop: { batch, bytes, out }, ...(only === undefined ? {} : { only }), ...(journal ? { stream: { file: stream, batch } } : {}) }));
   const run = spawnSync(process.execPath, ['--max-old-space-size=200', '--max-semi-space-size=1', RUNNER, job], { cwd: root, encoding: 'utf8', windowsHide: true });
   const read = <T,>(file: string, parse: (text: string) => T): T | null => (fs.existsSync(file) ? parse(fs.readFileSync(file, 'utf8')) : null);
   const results = run.stdout === '' ? [] : JSON.parse(run.stdout) as Printed[];
@@ -102,6 +102,21 @@ test('left covers the groups not yet judged and then the other files, and the ba
   assert.equal(run.status, 0, run.stderr);
   assert.deepEqual(run.judged, [...a, b[0]]);
   assert.deepEqual(run.left, [...b.slice(1), ...rest]);
+});
+
+test('small groups count by their files, so a full heap never leaves after a handful', (t) => {
+  const files = names(10);
+  const only = files.slice(0, 5).map((file) => ({ rules: ['x/rule'], files: [file], untyped: false }));
+  const run = lint(t, { heavyAt: 1 }, { files, batch: 2, only });
+  assert.equal(run.status, 0, run.stderr);
+  assert.deepEqual([run.judged, run.left], [files.slice(0, 9), files.slice(9)]);
+});
+
+test('an answer that is full stops after its first batch, whatever the heap holds', (t) => {
+  const files = ['red.ts', ...names(5)];
+  const run = lint(t, {}, { files, batch: 2, bytes: 1 });
+  assert.equal(run.status, 1, run.stderr);
+  assert.deepEqual([run.judged, run.left], [files.slice(0, 2), files.slice(2)]);
 });
 
 test('a finding in a batch before the stop keeps the run red', (t) => {

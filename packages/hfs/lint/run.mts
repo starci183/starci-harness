@@ -45,8 +45,8 @@ export interface LinterRun { results?: Dynamic[]; error?: string; graph?: GraphS
  * which the time budget of the child scales with (`eslintBudgetMinutes`, counted from its start): the typed program and the project graph of a side are built whole for a named list
  * too, so a list run of a side whose scope is known names the side's count; without `files` a list names its own count.
  */
-export interface LinterSpec { cacheMode?: 'cache' | 'no-cache' | undefined; /** Groups of `list` that owe some rules only. */ only?: readonly RuleGroup[] | undefined; cwd: string; /** The folder whose source sizes the run, when it is not `cwd`. */ workloadDir?: string | undefined; pkg: string; bin: string; args: string[]; bound?: string | null; list?: readonly string[] | undefined; files?: number | undefined; graph?: readonly GraphCanon[] | undefined; texts?: readonly LintText[] | undefined; stream?: LintStream | undefined; part?: string | undefined; /** Set, an ESLint list run may stop between two batches of `batch` files when its heap is half full and answer the rest as `left`. */ stop?: LintStop | undefined }
-/** How a child that may stop judges its list: `batch` files at a time, looking at its heap between them (lint/eslint-list.cts). */
+export interface LinterSpec { cacheMode?: 'cache' | 'no-cache' | undefined; /** Groups of `list` that owe some rules only. */ only?: readonly RuleGroup[] | undefined; cwd: string; /** The folder whose source sizes the run, when it is not `cwd`. */ workloadDir?: string | undefined; pkg: string; bin: string; args: string[]; bound?: string | null; list?: readonly string[] | undefined; files?: number | undefined; graph?: readonly GraphCanon[] | undefined; texts?: readonly LintText[] | undefined; stream?: LintStream | undefined; part?: string | undefined; /** Set, an ESLint list run may stop between two batches of `batch` files when its heap or its answer is half full and answer the rest as `left`. */ stop?: LintStop | undefined }
+/** How a child that may stop judges its list: `batch` files at a time, looking at its heap and at the size of its answer between them (lint/eslint-list.cts). */
 export interface LintStop { batch: number }
 /**
  * A journal file an ESLint list run appends its results to as it goes (cache/journal.mts): the list runner judges `batch` files at a time and appends one
@@ -79,6 +79,8 @@ const posix = (file: unknown): string => String(file).replace(/\\/g, '/').replac
 const BOUND_ENV = 'STARCI_LINT_BOUND';
 /** The environment of a bound run: what node preloads goes in NODE_OPTIONS (slashes and quotes as it reads them), since a child is named as `node <file>`. */
 const boundEnv = (bound: string): NodeJS.ProcessEnv => ({ ...process.env, [BOUND_ENV]: bound, NODE_OPTIONS: `${process.env['NODE_OPTIONS'] ?? ''} --require "${posix(fileURLToPath(new URL('./bound-sys.cjs', import.meta.url)))}"`.trim() });
+/** The most a linter child may print, in bytes: past it the run fails. One that may stop does so at half of it. */
+const ANSWER_BYTES = 64 * 1024 * 1024;
 /** The ESLint list runner (eslint-list.cts, built beside this file). */
 const LIST_RUNNER = fileURLToPath(new URL('./eslint-list.cjs', import.meta.url));
 
@@ -127,7 +129,7 @@ export async function runLinter({ cacheMode, cwd, workloadDir, pkg, bin, args, b
   const leftFile = listed === null || stop === undefined || texts !== undefined || args.includes('--fix') ? null : path.join(listed, 'left.json');
   if (listed !== null) {
     const job = path.join(listed, 'job.json');
-    fs.writeFileSync(job, JSON.stringify({ exclude: [...HFS_EDITOR_RULES], files: texts === undefined ? list ?? [args.at(-1) === PACKAGES ? PACKAGES : '.'] : [], fix: args.includes('--fix'), ...(texts === undefined ? {} : { texts }), ...(snapshotFile === null || graph === undefined ? {} : { graph: { out: snapshotFile, canons: graph } }), ...(stream === undefined || texts !== undefined || args.includes('--fix') ? {} : { stream }), ...(only === undefined || only.length === 0 ? {} : { only }), ...(leftFile === null || stop === undefined ? {} : { stop: { batch: stop.batch, out: leftFile } }) }));
+    fs.writeFileSync(job, JSON.stringify({ exclude: [...HFS_EDITOR_RULES], files: texts === undefined ? list ?? [args.at(-1) === PACKAGES ? PACKAGES : '.'] : [], fix: args.includes('--fix'), ...(texts === undefined ? {} : { texts }), ...(snapshotFile === null || graph === undefined ? {} : { graph: { out: snapshotFile, canons: graph } }), ...(stream === undefined || texts !== undefined || args.includes('--fix') ? {} : { stream }), ...(only === undefined || only.length === 0 ? {} : { only }), ...(leftFile === null || stop === undefined ? {} : { stop: { batch: stop.batch, bytes: ANSWER_BYTES / 2, out: leftFile } }) }));
     childArgs = [LIST_RUNNER, job];
   }
   const count = files ?? texts?.length ?? list?.length;
@@ -136,7 +138,7 @@ export async function runLinter({ cacheMode, cwd, workloadDir, pkg, bin, args, b
   let handed: GraphSnapshotParts | undefined;
   let left: string[] | null | undefined;
   try {
-    const child = await runHeavyNode(execute, { kind: 'eslint', cacheMode: cacheMode ?? 'no-cache', label: `app check lint ${pkg} ${path.basename(cwd)}${part === undefined ? '' : ` ${part}`}`, args: childArgs, cwd, workloadDir, maxBuffer: 64 * 1024 * 1024, ...(args.includes('--fix') ? { restartable: false } : {}), ...(budget === null ? {} : { timeoutMs: Math.round(budget * 60_000) }), ...(bound ? { env: boundEnv(bound) } : {}) });
+    const child = await runHeavyNode(execute, { kind: 'eslint', cacheMode: cacheMode ?? 'no-cache', label: `app check lint ${pkg} ${path.basename(cwd)}${part === undefined ? '' : ` ${part}`}`, args: childArgs, cwd, workloadDir, maxBuffer: ANSWER_BYTES, ...(args.includes('--fix') ? { restartable: false } : {}), ...(budget === null ? {} : { timeoutMs: Math.round(budget * 60_000) }), ...(bound ? { env: boundEnv(bound) } : {}) });
     // Windows exits an aborted node with a code; elsewhere it is a signal, which the CLI answers as an incomplete run with what the child wrote.
     const aborted = child.error === undefined ? child.signal === 'SIGABRT' || (child.signal === null && child.status !== null && Math.abs(child.status) > 2) : child.error.code === 'CLI_TOOL_INCOMPLETE';
     if (pkg === 'eslint' && aborted && V8_HEAP.test(child.stderr)) {
@@ -648,12 +650,12 @@ function scopeFailure(error: unknown, scope: string): string {
 
 /**
  * The ESLint children of one side's judged files. One typed child is asked for all of them: it builds the side's typed program once, judges in batches and
- * stops when its heap is half full (lint/eslint-list.cts), and only then is a fresh child asked for what it left, so the children of a side run strictly one
+ * stops when its heap or its answer is half full (lint/eslint-list.cts), and only then is a fresh child asked for what it left, so the children of a side run strictly one
  * after another and never hold two programs at once. The files whose rules need no program go to a child of their own beside it, which never builds one.
  * A child that exhausted its heap all the same has its list bisected, down to one file. Each child streams to its own journal file; a side with a child that
  * was only measured answers an error, so nothing of it is recorded.
  */
-async function chunkedEslint({ repoRoot, app, side, scope, files, journal, run, ask = { only: [], graph: true } }: {
+export async function chunkedEslint({ repoRoot, app, side, scope, files, journal, run, ask = { only: [], graph: true } }: {
   repoRoot: string; app: RepoDeclaration; side: string; scope: readonly string[]; files: readonly string[] | null; journal: LintJournal | undefined;
   run: LinterRunner | undefined; ask?: EslintAsk | undefined;
 }): Promise<LinterOutcome<EslintResult>> {
@@ -708,7 +710,12 @@ async function chunkedEslint({ repoRoot, app, side, scope, files, journal, run, 
     return { results: [], errors: [scopeFailure(error, side)] };
   }
   const graph = subs[0]?.graphs[side];
-  return { results: subs.flatMap((sub) => sub.raw as EslintResult[]), errors: subs.flatMap((sub) => sub.errors), ...(graph === undefined ? {} : { graph }) };
+  const results = subs.flatMap((sub) => sub.raw as EslintResult[]), errors = subs.flatMap((sub) => sub.errors);
+  // Each child is held to its own list; this holds them together to the list of the side, so a file no child was asked for is named and never green.
+  const answered = new Set(results.map((result) => fileKey(result.filePath)));
+  const unasked = errors.length > 0 ? [] : (files ?? scope).filter((file) => !answered.has(fileKey(path.join(repoRoot, side, file))));
+  if (unasked.length > 0) errors.push(`eslint was never asked for these files of ${side}/: ${unasked.join(', ')}`);
+  return { results, errors, ...(graph === undefined ? {} : { graph }) };
 }
 
 /** What the rules of a side are made of now; an error text when a package cannot be read, for which the family judges the side whole. */
