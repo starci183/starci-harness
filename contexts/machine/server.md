@@ -31,7 +31,7 @@ Run `starci vps doctor <id>` once. Do not retry: failed logins get this address 
 - A public name: the owner first runs `starci vps cloudflare set-token --account <id> --execute`; then `starci vps domain add <id> <name> --to <target>`. An admin UI goes through the tunnel behind Cloudflare Access.
 - A project's access: `starci vps grant <id> --app <path> --env <env>/<stack>`, taken away with `revoke`. With `--service`, the key of a shared service.
 - CI's key: `starci vps deploy-key rotate <id> --member <file>`; `retire` with `--fingerprint <old>` only after a green deploy with the new one.
-- Any live credential: make the new one, grant it, see every consumer use it, retire the old one last ([app/secret](../app/secret.md)). A value the server itself made is sealed into a member with `starci vps seal <id> --member <file> --key <KEY> --armor <file>`. A database login on k3s: `starci app stack rotate-login` with `--env`, `--role`, `--secret`, `--keys`, `--db-service`; a `deploy.dispatch` unit uses its workflow.
+- A live credential is replaced in the order of **Rotate** in [app/secret](../app/secret.md). A value the server itself made is sealed into a member with `starci vps seal <id> --member <file> --key <KEY> --armor <file>`. A database login on k3s: `starci app stack rotate-login` with `--env`, `--role`, `--secret`, `--keys`, `--db-service`; a `deploy.dispatch` unit uses its workflow.
 
 - An app's alert bot: `starci app alerts --env <env>/<stack> --owner @<name>` (writes at once); the owner types the token, then presses Start in the bot.
 

@@ -15,12 +15,14 @@ const PERSISTENCE_CAPABILITIES: ReadonlySet<string> = new Set(['database', 'inbo
 export const mayHoldEntityManager = (ask: Ask, rel: string): boolean => {
   const slot = ask.slotOf(rel);
   const base = rel.slice(rel.lastIndexOf('/') + 1);
-  if (slot === 'be.feature.application') return base.endsWith('.handler.ts');
   if (slot === 'be.domain') return base.endsWith('.service.ts');
   if (slot === 'be.projections') return base.endsWith('.projection.ts');
   if (slot === 'be.queues') return base.endsWith('.queue.ts');
   return Boolean(slot?.startsWith('be.platform')) && PERSISTENCE_CAPABILITIES.has(capabilityOf(ask, rel) ?? '');
 };
+
+/** An application handler: what it may be given is the handler rule's line (BE_CQRS_SHAPE), never a second one here. */
+const judgedAsHandler = (ask: Ask, rel: string): boolean => ask.slotOf(rel) === 'be.feature.application' && rel.endsWith('.handler.ts');
 
 /** The `typeorm` type of one of these names that a written type stands for. */
 const typeormName = (origins: readonly Origin[], names: ReadonlySet<string>): string | null => origins.find(item => item.module === 'typeorm' && names.has(item.name))?.name ?? null;
@@ -36,16 +38,18 @@ const injectionSites = (classes: readonly Class[]): readonly Site[] => classes.f
 
 // -- the injector and the holders --------------------------------------------------------------------------------
 
+/** The raw decorators of `@nestjs/typeorm`; where one stands, its own line speaks (BE_RAW_INJECT, or the repository line). */
+const RAW_DECORATORS: ReadonlySet<string> = new Set(['InjectEntityManager', 'InjectDataSource', 'InjectRepository']);
+
+/** Which database is not said; whether the name written is declared is BE_CONNECTION_DUPLICATE's. */
 const judgeNamedManager = ({ ask, report }: Judging, rel: string, sites: readonly Site[]): void => {
-  const declared = new Set(ask.connections.map(item => item.name));
-  const listed = [...declared].map(name => `\`${name}\``).join(', ') || 'none: declare the database in hfs.json';
   for (const site of sites) {
-    if (site.kind !== 'param' || infraOf(ask, rel, site.type) !== 'EntityManager') continue;
+    if (site.kind !== 'param' || infraOf(ask, rel, site.type) !== 'EntityManager' || site.decorators.some(item => RAW_DECORATORS.has(item.name))) continue;
     const isNamed = site.decorators.some(item => {
       const first = item.args?.[0];
-      return item.name === INJECTOR && item.args?.length === 1 && first?.is === 'literal' && typeof first.value === 'string' && declared.has(first.value);
+      return item.name === INJECTOR && item.args?.length === 1 && first?.is === 'literal' && typeof first.value === 'string';
     });
-    if (!isNamed) report(UNNAMED, rel, site.at, `\`EntityManager\` is injected without \`InjectEntityManagerOf("<name>")\`. The type alone does not say WHICH database this is; only the injector with the name of a declared database (${listed}) as a string literal names one, and a lookalike, a bare \`InjectEntityManager()\` or a name that is not declared names none. Inject it with \`InjectEntityManagerOf\` and the database this class reads.`);
+    if (!isNamed) report(UNNAMED, rel, site.at, `\`EntityManager\` is injected without \`InjectEntityManagerOf("<name>")\`. The type alone does not say WHICH database this is; only the injector with the name of a database as a string literal names one, and a lookalike names none. Inject it with \`InjectEntityManagerOf\` and the database this class reads.`);
   }
 };
 
@@ -137,6 +141,33 @@ const judgeConnectionDoors = ({ ask, report }: Judging, { rel, skeleton }: TreeF
   });
 };
 
+// -- repository classes and statement modules --------------------------------------------------------------------
+
+/** The member of a class that takes or returns an `EntityManager`; a property is the injection site's line. */
+const managerMember = (ask: Ask, rel: string, item: Class): Member | null => item.members.find((member) => {
+  if (member.abstract || member.form === 'property' || member.form === 'call' || member.form === 'construct' || member.form === 'index') return false;
+  return [...(member.parameters ?? []).map(parameter => parameter.type), member.type].some(type => infraOf(ask, rel, type) === 'EntityManager');
+}) ?? null;
+
+const judgeWrappers = ({ ask, report }: Judging, { rel, skeleton }: TreeFile): void => {
+  if (mayHoldEntityManager(ask, rel) || judgedAsHandler(ask, rel) || inCli(ask, rel) || inTestWorld(ask, rel) || ask.slotOf(rel)?.startsWith('be.tests.')) return;
+  for (const item of allClasses(skeleton)) {
+    const found = managerMember(ask, rel, item);
+    if (!found) continue;
+    const member = found.form === 'constructor' ? 'constructor' : found.name ?? 'a member';
+    report(UNNAMED, rel, item.at, `\`${item.name ?? 'this class'}\` takes or holds an \`EntityManager\` in \`${member}\` but is not a domain service or a platform persistence capability. A class wrapping the manager per entity is a repository whatever it is called: it hides which connection and transaction a call runs in and cannot be unit-tested with a token double. Move the queries into the domain service that owns the use, and call the injected EntityManager directly.`);
+  }
+  const check = (name: string, at: At, parameters: readonly Parameter[]): void => {
+    if (infraOf(ask, rel, parameters[0]?.type) !== 'EntityManager') return;
+    report(UNNAMED, rel, at, `\`${name}\` is exported and takes an \`EntityManager\` as its first parameter: a statement module is a repository without a class. Use the entity manager in the domain service that owns the table, or call its database function through \`callDbFunction\`; only \`platform/database\`, the cli (\`apps/cli\`, \`src/features/cli\`) and \`src/tests\` take a manager in a free function.`);
+  };
+  for (const item of skeleton.declarations) {
+    if (item.exported !== 'named') continue;
+    if (item.is === 'function') check(item.name, item.at, item.parameters);
+    if (item.is === 'variable' && item.of === undefined && item.value?.is === 'function') check(item.name, item.at, item.value.parameters);
+  }
+};
+
 // -- repositories and tables -------------------------------------------------------------------------------------
 
 const REPOSITORY_MESSAGE = 'Inject the shared EntityManager with the named injector and call it directly. A repository is bound to ONE entity, so it cannot carry a transaction into a second table - and a use case that grows a second write then has to be rewritten rather than extended.';
@@ -165,7 +196,7 @@ const judgeTableName = ({ report }: Judging, { rel, skeleton }: TreeFile): void 
   for (const { decorator } of decoratorsIn(skeleton)) {
     if (decorator.name !== 'Entity' || !decorator.args) continue;
     if (decorator.args.some(argument => isText(argument) || isText(entryOf(argument, 'name')))) continue;
-    report(UNNAMED, rel, decorator.at, '`@Entity()` here lets the ORM infer the table name from the class name, so renaming the class renames the table - which `synchronize` performs as a DROP and CREATE rather than a migration. A class rename is a refactor; a dropped table is an outage. Name the table.');
+    report('BE_SCHEMA_OWNER', rel, decorator.at, '`@Entity()` here lets the ORM infer the table name from the class name, so renaming the class renames the table - which `synchronize` performs as a DROP and CREATE rather than a migration. A class rename is a refactor; a dropped table is an outage. Name the table.');
   }
 };
 
@@ -255,9 +286,9 @@ const judgeSharedColumns = ({ report }: Judging, { rel, skeleton }: TreeFile): v
 };
 
 export const BE_CORE_DATA_RULES: readonly TreeRule[] = [{
-  codes: [UNNAMED, 'BE_ENTITY_EXTENDS_BASE', 'BE_TRANSPORT_SHAPE'], sides: ['be'],
+  codes: [UNNAMED, 'BE_ENTITY_EXTENDS_BASE', 'BE_SCHEMA_OWNER'], sides: ['be'],
   judge(judging) {
-    const { ask, report, tree } = judging;
+    const { ask, tree } = judging;
     for (const file of judgedFiles(tree)) {
       const { rel, skeleton } = file;
       const sites = injectionSites(allClasses(skeleton));
@@ -268,11 +299,7 @@ export const BE_CORE_DATA_RULES: readonly TreeRule[] = [{
       judgeRepositories(judging, file);
       judgeTableName(judging, file);
       judgeSharedColumns(judging, file);
-      if (mayHoldEntityManager(ask, rel)) continue;
-      for (const site of sites) {
-        if (infraOf(ask, rel, site.type) !== 'EntityManager') continue;
-        report('BE_TRANSPORT_SHAPE', rel, site.at, `\`EntityManager\` is injected in a file of slot \`${ask.slotOf(rel) ?? 'no slot'}\`. Only an application \`*.handler.ts\`, a domain \`*.service.ts\`, a projection's \`*.projection.ts\` and the platform capabilities that own a \`persistence/\` (database, inbox, event-bus, queue, jobs, saga, outbox, realtime, http-security) reach the database. Transport dispatches a command or query, an integration calls its provider, an app composes: move the data access into a handler or a domain service.`);
-      }
+      judgeWrappers(judging, file);
     }
   },
 }];

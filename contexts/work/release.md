@@ -6,7 +6,7 @@ Releasing and deploying a green release is your job where your role holds it. A 
 
 ## An app
 
-A lane asks for a release by raising the root `package.json` version and lockfile, and does nothing else for it. Run the app's `starci test integration`, `e2e` and `contract` suites before: nothing starts them for you.
+A lane asks for a release by raising the root `package.json` version and lockfile, and does nothing else for it. Run the app's world suites before ([code/test](../code/test.md)).
 
 The release is the full check, the record, the tag, then `main` and the tag in one push; the tag's CI builds and deploys every unit with `deploy.auto`.
 

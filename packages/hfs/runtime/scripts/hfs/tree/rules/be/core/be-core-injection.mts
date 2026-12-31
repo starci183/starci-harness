@@ -9,7 +9,10 @@ import type { Binding, Decorator, Parameter, Use, Written } from '../../../skele
 import { allClasses, decoratorsIn, isRelative, judgedFiles } from './be-core-shared.mjs';
 
 const CODE = 'BE_RAW_INJECT';
-const RAW_NAMES: ReadonlySet<string> = new Set(['Inject', 'InjectEntityManager', 'InjectDataSource', 'InjectQueue', 'InjectRepository']);
+const RAW_NAMES: ReadonlySet<string> = new Set(['Inject', 'InjectEntityManager', 'InjectDataSource', 'InjectQueue']);
+/** A repository is not injected at all: that is BE_UNNAMED_DATA_ACCESS's line, not a choice of injector. */
+const NOT_AN_INJECTOR_CHOICE = 'InjectRepository';
+const DATABASE_RAW: ReadonlySet<string> = new Set(['InjectEntityManager', 'InjectDataSource']);
 const INJECT_NAME = /^Inject(?:[A-Z][A-Za-z0-9]*)?$/u;
 
 /** The name a decorator reaches and the package it comes from; a name nobody imports or declares is ambient. */
@@ -28,8 +31,10 @@ const isRawInject = ({ name, module, ambient }: Callee): boolean => (module !== 
 const judgeDecorators = ({ ask, report }: Judging, { rel, skeleton }: TreeFile): void => {
   for (const { decorator, on, member } of decoratorsIn(skeleton)) {
     const callee = calleeOf(ask, rel, skeleton.uses, decorator.name);
+    if (callee.name === NOT_AN_INJECTOR_CHOICE) continue;
     if (isRawInject(callee)) {
-      report(CODE, rel, decorator.at, `\`@${callee.name}(...)\` is a raw injection decorator. Decorate the constructor parameter with the owner's \`Inject<Thing>()\` instead; the raw call belongs inside that injector in \`<owner>.decorators.ts\`.`);
+      const way = DATABASE_RAW.has(callee.name) ? '`@InjectEntityManagerOf("<database>")`' : "the owner's `Inject<Thing>()`";
+      report(CODE, rel, decorator.at, `\`@${callee.name}(...)\` is a raw injection decorator. Decorate the constructor parameter with ${way} instead; the raw call belongs inside that injector in \`<owner>.decorators.ts\`.`);
     } else if (INJECT_NAME.test(callee.name) && on === 'member') {
       report(CODE, rel, decorator.at, `\`@${callee.name}()\` decorates a class property. Injectors decorate constructor parameters only; move the dependency to a constructor parameter.`);
     } else if (INJECT_NAME.test(callee.name) && on === 'parameter' && member?.form !== 'constructor') {

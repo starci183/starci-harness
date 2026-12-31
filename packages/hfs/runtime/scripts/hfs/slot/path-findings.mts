@@ -39,7 +39,7 @@ const PLAIN_ENTRY = /^<[a-z][a-z0-9-]*>.ts$/;
  * Where the work of a banned data-access suffix goes. The suffix is banned by the manifest (ruleParams.be.bannedSuffixes);
  * this only adds the convention's home to the finding, so a file that is a repository or a store is told what replaces it.
  */
-const DATA_ACCESS_HOME = 'SQL text is a constant in <name>.sql.ts of the capability persistence/ folder, and data access is the capability *.service.ts (or the application *.handler.ts) calling the shared EntityManager through its Inject<Conn>EntityManager()';
+const DATA_ACCESS_HOME = 'SQL text is a constant in <name>.sql.ts of the capability persistence/ folder, and data access is the capability *.service.ts calling the shared EntityManager through its Inject<Conn>EntityManager()';
 const BANNED_SUFFIX_HOME: Readonly<Record<string, string>> = Object.freeze({ repository: DATA_ACCESS_HOME, store: DATA_ACCESS_HOME });
 
 function sourceFormContext(file: string, resolver: Resolver, suffixes: string[], bannedSuffixes: string[]): SourceFormContext | null {

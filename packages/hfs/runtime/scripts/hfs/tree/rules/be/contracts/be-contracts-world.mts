@@ -161,7 +161,7 @@ export const TEST_WORLD_RULES: readonly TreeRule[] = [{
     const config = configPath === null ? undefined : tree.files.get(configPath);
     const literal = config ? literalOf(config.skeleton) : null;
     if (config && !literal) {
-      judging.report(RULE, configPath, TOP, `${configPath ?? ''} declares no world the machine can read. Declare it in the named form \`${NAMED_FORM}\` or the typed form \`${TYPED_FORM}\` (a const of a ${DEFINE} call with an object literal, imported from @starci/test-world); a default export is refused by \`be-source-form\` and is not read.`);
+      judging.report(RULE, configPath, TOP, `${configPath ?? ''} declares no world the machine can read. Declare it in the named form \`${NAMED_FORM}\` or the typed form \`${TYPED_FORM}\` (a const of a ${DEFINE} call with an object literal, imported from @starci/test-world); a default export is refused by \`starci-be/no-default-export\` and is not read.`);
     }
     const environment = environmentOf(literal) ?? DEFAULT_ENVIRONMENT;
     const world: World = { configPath, stackHint: `${STACKS_DIRECTORY}/${environment}`, services: stackServices(tree.config.root, environment) };

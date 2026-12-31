@@ -11,7 +11,6 @@ export const HFS_ASSET_KIND = 'HFS_ASSET_KIND';
 export const DEFAULT_ASSET_BYTES = 512000;
 const BUILD_EXTENSIONS = ['.ttf', '.otf', '.woff', '.woff2', '.eot', '.png', '.svg', '.webp', '.jpg', '.jpeg', '.gif', '.ico', '.avif', '.bmp', '.tif', '.tiff'];
 const MEDIA_EXTENSIONS = new Set(['.mp3', '.mp4', '.wav', '.ogg', '.oga', '.opus', '.flac', '.aac', '.m4a', '.wma', '.aiff', '.aif', '.mid', '.midi', '.mov', '.m4v', '.webm', '.avi', '.mkv', '.mpeg', '.mpg', '.wmv', '.flv', '.3gp']);
-const IMAGE_EXTENSIONS = new Set(BUILD_EXTENSIONS.filter((ext) => !['.ttf', '.otf', '.woff', '.woff2', '.eot'].includes(ext)));
 const MODEL_EXTENSIONS = new Set(['.onnx', '.pt', '.pth', '.ckpt', '.safetensors', '.gguf', '.ggml', '.tflite', '.keras', '.caffemodel', '.h5', '.hdf5', '.npy', '.npz', '.pkl', '.pickle', '.joblib', '.weights']);
 const DATASET_EXTENSIONS = new Set(['.parquet', '.arrow', '.feather', '.avro', '.tfrecord', '.tfrecords', '.jsonl', '.ndjson']);
 const COMPRESSED = /\.(?:gz|bz2|xz|zst|zip|tar|tgz)$/i;
@@ -45,11 +44,12 @@ function refusedKind(file: string, extensions: Parsed) {
   // repo.docs-media owns these images even when their subject is a dataset, weights or checkpoints.
   if (DOCS_MEDIA.test(file)) return null;
   if (DATA_DIRECTORY.test(file) && !SOURCE_OR_DOC.test(file)) return 'a dataset or model artifact';
-  if (MEDIA_EXTENSIONS.has(ext) || USER_ASSET_DIRECTORY.test(file)) return 'user media';
+  // a picture or a video beside the code is HFS_STATIC_ASSET_OUTSIDE_STATICS's line: it goes to statics/
+  if ((MEDIA_EXTENSIONS.has(ext) && ext !== '.mp4' && ext !== '.webm') || USER_ASSET_DIRECTORY.test(file)) return 'user media';
   if (asset) {
     if (!/^src\/assets\/[^/]+\/.+/.test(file)) return 'an asset outside a per-kind folder';
     if (!extensions.has(path.posix.extname(file).toLowerCase())) return 'an asset extension outside ruleParams.be.assets.extensions';
-  } else if (IMAGE_EXTENSIONS.has(ext)) return 'media outside be.assets';
+  }
   return null;
 }
 

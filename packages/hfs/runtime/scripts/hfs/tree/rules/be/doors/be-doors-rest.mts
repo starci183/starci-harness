@@ -12,7 +12,6 @@ const NEST = '@nestjs/common';
 const ROUTES: readonly string[] = ['Get', 'Post', 'Put', 'Patch', 'Delete', 'All', 'Options', 'Head', 'Sse'];
 const READ_ROUTES = ['Get', 'Head'];
 const WRITE_PARAMETERS = ['Body', 'Session', 'UploadedFile', 'UploadedFiles'];
-const FILE_INTERCEPTORS = ['FileInterceptor', 'FilesInterceptor', 'AnyFilesInterceptor', 'FileFieldsInterceptor'];
 const REST_REASONS: readonly string[] = ['Health', 'AuthHandshake', 'SignedWebhook', 'PodBearer'];
 const CREDENTIAL_HEADERS: readonly string[] = ['authorization', 'cookie'];
 const SSE_SLOT = 'be.feature.realtime.sse';
@@ -134,11 +133,6 @@ const isExcused = (route: Route): boolean => {
     if ((inSse && isDecoratorOf(ask, file.rel, decorator, NEST, 'Sse')) || isDecoratorOf(ask, file.rel, decorator, NEST, 'Redirect')) return true;
     const reason = publicReason(route, decorator);
     if (reason !== null && REST_REASONS.includes(reason) && (reason !== 'PodBearer' || readsBearer(route))) return true;
-    if (isDecoratorOf(ask, file.rel, decorator, NEST, 'UseInterceptors') && (decorator.args ?? []).some((value) => {
-      const called = value.is === 'call' ? calledName(value.of) : null;
-      const origin = called === null ? null : ask.origin(file.rel, called);
-      return origin?.module === '@nestjs/platform-express' && FILE_INTERCEPTORS.includes(origin.name);
-    })) return true;
   }
   return answersBytes(route);
 };

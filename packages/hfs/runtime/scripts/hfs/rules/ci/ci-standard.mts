@@ -183,7 +183,7 @@ function noWorldLayers(doc: Parsed, say: Parsed) {
   for (const [id, job] of jobsOf(doc)) {
     for (const step of stepsOf(job)) {
       const command = runOf(step).split('\n').filter((line: string) => !/^\s*#/.test(line)).join('\n');
-      if (runsManualSuite(command)) out.push(say('no-world-layers', `job ${id}, step ${step.name ?? command.split('\n')[0].slice(0, 60)}: it runs an integration, e2e or contract suite; those run only on request on a local machine (npm run test:e2e), never in a workflow (\`e2e-in-automatic-gate\`)`));
+      if (runsManualSuite(command)) out.push(say('no-world-layers', `job ${id}, step ${step.name ?? command.split('\n')[0].slice(0, 60)}: it runs an integration, e2e or contract suite; those run only on request on a local machine (\`starci test e2e --spec <file>\`), never in a workflow (\`e2e-in-automatic-gate\`)`));
     }
   }
   return out;

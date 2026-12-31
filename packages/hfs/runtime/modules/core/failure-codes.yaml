@@ -116,7 +116,7 @@ BE_AI_GATEWAY_CLIENT:
   title: "A model client is built outside the ai-router gateway"
   title_vi: "Client gọi model không đi qua cổng ai-router"
   meaning_vi: "Code dựng một client của `@langchain/openai` không phải `ChatOpenAI` hay `OpenAIEmbeddings`, là hai client duy nhất được trỏ tới cổng ai-router."
-  nextStep_vi: "Dùng `ChatOpenAI` hoặc `OpenAIEmbeddings`, đọc `configuration.baseURL` từ options của integration và lấy `apiKey` từ `Secret`."
+  nextStep_vi: "Mọi lời gọi model đi qua cổng `@starci/ai-router` và nêu một profile, không nêu model của provider: dùng `ChatOpenAI` hoặc `OpenAIEmbeddings`, đọc `configuration.baseURL` từ options của integration và lấy `apiKey` từ `Secret`."
 
 BE_APPLICATION_IMPORTS_TRANSPORT:
   title: "Application imports transport layer"
@@ -410,7 +410,7 @@ BE_PATTERN_SPEC_MISSING:
   title: "A declared pattern has its proof scenarios on the test world"
   title_vi: "Pattern đã khai báo thiếu kịch bản chứng minh trên test world"
   meaning_vi: "hfs.json khai báo một pattern (event-bus, queue, ...) nhưng không có spec e2e hoặc integration nào có test mang tiêu đề `<pattern>/<kịch bản>: ...` cho một kịch bản bắt buộc của pattern đó."
-  nextStep_vi: "Viết spec e2e hoặc integration có test tiêu đề `<pattern>/<kịch bản>: ...` chạy trên `useTestWorld` cho từng kịch bản còn thiếu."
+  nextStep_vi: "Viết spec e2e hoặc integration có test tiêu đề `<pattern>/<kịch bản>: ...` chạy trên `useTestWorld` (database và broker thật) cho từng kịch bản còn thiếu, rồi chạy `starci test integration --spec <file>`."
 
 BE_PROJECTION_SHAPE:
   title: "A projection speaks recompute and get, hides its entity, and the api only reads"
@@ -584,7 +584,7 @@ CI_STANDARD:
   title: "A workflow breaks the StarCi CI standard"
   title_vi: "Workflow vi phạm chuẩn CI của StarCi"
   meaning_vi: "Workflow CI (của app, của ví dụ hoặc của runtime) không đáp ứng một mục của knowledge/hfs/ci-standard.yaml; mục bị vi phạm được nêu trong ngoặc vuông."
-  nextStep_vi: "App: chạy `starci app check` và sửa tay theo nội dung nó in ra cho tới khi CI đúng chuẩn; runtime: sửa workflow theo mục được nêu. Với [no-world-layers]: xóa bước chạy integration/e2e khỏi workflow; muốn chạy thì gọi tay npm run test:e2e trên máy cục bộ."
+  nextStep_vi: "App: chạy `starci app check` và sửa tay theo nội dung nó in ra cho tới khi CI đúng chuẩn; runtime: sửa workflow theo mục được nêu. Với [no-world-layers]: xóa bước chạy integration/e2e khỏi workflow; muốn chạy thì gọi tay `starci test e2e --spec <file>` trên máy cục bộ."
 
 DB_GRANT_SHAPE:
   title: "A grants file holds a statement that is not an allowed grant between databases"
@@ -1326,7 +1326,7 @@ HFS_E2E_IN_AUTOMATIC_GATE:
   title: "A world layer runs outside the local machine"
   title_vi: "Kiểm thử integration, e2e hoặc contract chạy ngoài máy cục bộ"
   meaning_vi: "Hook husky, lượt đo coverage hoặc một workflow CI gọi kiểm thử integration, e2e hoặc contract, trong khi các lớp này chỉ chạy khi có người yêu cầu, trên máy cục bộ (chạy tay), không thuộc CI và không có hàng nào của cổng phát hành chạy chúng."
-  nextStep_vi: "Gỡ e2e khỏi hook, script tự động và workflow; e2e chỉ chạy khi có yêu cầu, trên máy cục bộ bằng npm run test:e2e."
+  nextStep_vi: "Gỡ e2e khỏi hook, script tự động và workflow; e2e chỉ chạy khi có yêu cầu, trên máy cục bộ bằng `starci test e2e --spec <file>`."
 
 HFS_EMPTY_DIR:
   title: "No empty directory outside an `ignored` slot"
@@ -1758,8 +1758,8 @@ HFS_MASTER_PLAN_MISSING:
 HFS_SOPS_RECIPIENTS:
   title: "Each environment's .sops.yaml rule names exactly its recipient set"
   title_vi: "Rule .sops.yaml của một môi trường không đúng bộ recipient"
-  meaning_vi: "Rule mà sops dùng cho member của một môi trường không nêu đúng bộ recipient của policy (`sops-recipients`, contexts/app/secret.md): dev chỉ có recipient của harness (`age173qf…`); staging và production có đúng khóa của VPS mà môi trường deploy tới cùng khóa backup của server đó, và không bao giờ có khóa harness. Một recipient không phải khóa nào được khai trong packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml là identity riêng của app, không được phép."
-  nextStep_vi: "Dev: `starci app secret recipients --env dev --add <harness> --remove <khóa riêng> --execute`, rồi seal lại từng member. Staging/production: ghi rule `age: <khóa server>,<khóa backup>` và reseal member TRÊN server bằng khóa server (sops updatekeys, không ghi plaintext ra đĩa); máy dev chỉ giữ nửa public."
+  meaning_vi: "Rule mà sops dùng cho member của một môi trường không nêu đúng bộ recipient của policy (`sops-recipients`, contexts/app/secret.md): dev chỉ có recipient của harness (`age173qf…`); staging và production có đúng khóa của VPS mà môi trường deploy tới, khóa backup của server đó và CI key của app, và không bao giờ có khóa harness. Một recipient không phải khóa nào được khai trong packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml là identity riêng của app, không được phép."
+  nextStep_vi: "Dev: `starci app secret recipients --env dev --add <harness> --remove <khóa riêng> --execute`, rồi seal lại từng member. Staging/production: ghi rule `age: <khóa server>,<khóa backup>,<CI key của app>` và reseal member TRÊN server bằng khóa server (sops updatekeys, không ghi plaintext ra đĩa); máy dev chỉ giữ nửa public."
   localOnly: true
 
 HFS_SOPS_IDENTITY_MISMATCH:

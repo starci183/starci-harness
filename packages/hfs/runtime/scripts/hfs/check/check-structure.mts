@@ -107,6 +107,7 @@ import { CONTENT_CODES, contentFindings } from '../rules/content-findings.mjs';
 import { trackedStacksGateFindings } from '../stack/stacks-gate.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import { pinFindings, pinnedManifests } from './pin-findings.mjs';
+import { onePerPlace } from './refused-place.mjs';
 import { requiredFileApplies } from '../slot/slot-required.mjs';
 import { REFUSAL_CODES } from './refusal-codes.mjs';
 export { REFUSAL_CODES } from './refusal-codes.mjs';
@@ -344,7 +345,7 @@ export function checkSelectedStructure(repoRoot: string, gate: "hfs" | "secrets"
             if (gate === "hfs") findings.push(...moldFindings(judgedSide(judgeSide, { repositoryRoot: sideRoot, paths: selected }), side, sideRoot))
         }
     }
-    return { findings, checked: files.length, expanded: [...expanded] }
+    return { findings: onePerPlace(findings), checked: files.length, expanded: [...expanded] }
 }
 
 function contentRuleFindings({ repoRoot, repo, resolver, files, all, scoped, pins, harness, fileFindings, inScope, isRoot, appSide, withDeclaration, manifest, phase }: ContentRuleInput): CheckFinding[] {
@@ -467,7 +468,7 @@ export function checkRepo({ repoRoot, root = skillRoot, harness, pins, declarati
   if (tree) findings.push(...treeFindings({ repoRoot, resolver, reportedUntracked: new Set(untrackedSecrets.map((finding) => finding.path as string)) }));
 
   // The app-root tree check reports machine codes: their why is read with the check's own.
-  const finished = withWhy(findings, { ...why, ...readWhy(root, [...new Set(findings.map((f) => f.code).filter((code) => !why[code]))]) }) as CheckFinding[];
+  const finished = withWhy(onePerPlace(findings), { ...why, ...readWhy(root, [...new Set(findings.map((f) => f.code).filter((code) => !why[code]))]) }) as CheckFinding[];
   const counts = summarize(finished);
   const apps = repo.profile === APP_SCOPE ? declaredAppSides(repo).flatMap((side) => repo.sides![side].apps.map((app) => ({ ...app, side }))) : repo.apps;
   return { ok: counts.error === 0, repoRoot, manifest: manifest.version, profile: repo.profile, apps, tracked: tracked.length, findings: finished, counts };
@@ -512,7 +513,7 @@ export function checkRepository({ repoRoot, root = skillRoot, harness, pins, ext
     return { ...judgement, findings: moldFindings(judgement, side, sideRoot) };
   });
   const found = judged.flatMap((side) => side.findings);
-  const findings = [...tree.findings, ...withWhy(found, readWhy(root, [...new Set(found.map((finding) => finding.code))]))] as CheckFinding[];
+  const findings = onePerPlace([...tree.findings, ...withWhy(found, readWhy(root, [...new Set(found.map((finding) => finding.code))]))] as CheckFinding[]);
   const counts = summarize(findings);
   const molds = { status: 'ran', files: judged.reduce((sum, side) => sum + side.files, 0), kinds: [...new Set(judged.flatMap((side) => side.kinds))] } as const;
   return withCheckProofs({ ...tree, ok: counts.error === 0, findings, counts, molds }, { repoRoot, root, manifest, wiring, coverageFrom });

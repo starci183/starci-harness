@@ -3,7 +3,7 @@
 ## In this order
 
 1. `starci app db new <kebab-name>` makes the empty migration (`--database <name>` when there are several); `starci app add table <name>` makes a new table with its entity.
-2. `starci app db drift` compares the entities with what the whole chain builds in a throwaway database. Red: mend your new file; one already on `dev` is followed by another, never edited.
+2. `starci app db drift` compares the entities with what the whole chain builds in a throwaway database. Red: mend your new file.
 
 ## A migration
 
@@ -17,14 +17,12 @@
 
 ## Seeds
 
-- Two levels in `.starcistacks/`: `seeds/` for every environment, `<env>/<stack>/seeds/` for one.
 - A row that gets another natural key is moved before the upsert, or seeded databases hold it twice.
 - A pinned standard is applied once. New content lands in its own repository, then the pin moves; seeded environments take it only with `force: true`, and no row is ever removed. Never edit what its adapter writes (`starci app data-standard init --adapter` starts one).
-- A level that reaches production holds no test data.
 
 ## Cannot be undone: the owner says yes
 
-- There is no down migration; the way back is the copy made before. A Swarm deploy takes it on the same host. k3s takes none: take it yourself.
+- There is no down migration; the way back is the copy made before. Which deploy takes one: [work/release](../work/release.md).
 - Stop the writers before a restore, copy what stands now, show the owner the time of the data lost.
 - **No command makes a copy of the data sets yet, stored files included.** A database dump is not one. Without a healthy copy younger than the set allows, overwrite nothing.
 - `starci app data status`, `verify`, then `sync --env <unit> --set <id> --from <commit>`, dry first, restores a backup into its own environment only.
