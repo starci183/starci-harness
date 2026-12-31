@@ -3,7 +3,7 @@ import { join } from "node:path"
 
 /**
  * The Grammar takes no tests and no shots: a change to a component is proven by what the lane
- * writes beside it, read in review (contexts/update/grammar/change.yaml): a story under src/stories/ that names the
+ * writes beside it, read in review (CONTRIBUTING.md#the-grammar): a story under src/stories/ that names the
  * component, and the component's records: its role, law, token or vendor file of packages/grammar/contract, or its family's page under contexts/grammar. This reads the files a lane changed and names each component whose records did not move with it. It is a notice for
  * the reviewer, never a finding: a rename or a comment fix moves no contract, and only a reader can tell. Pure but for reading the
  * changed stories from the tree.

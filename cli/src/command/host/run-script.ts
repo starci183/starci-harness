@@ -58,7 +58,7 @@ export interface ExecutedOsExec {
 /** The audit log every executed `host exec` appends one JSON line to. */
 export const osExecLogFile = (): string => join(sharedStateBase(), "os-exec.log")
 
-/** Resolves the runtime and direct argv strictly by lowercase file extension (contexts/update/rule/code-style.yaml: no shell string). */
+/** Resolves the runtime and direct argv strictly by lowercase file extension (CONTRIBUTING.md#every-change: no shell string). */
 export const resolveRuntime = (file: string, platform: NodeJS.Platform = process.platform): ResolvedRuntime => {
     const extension = extname(file).toLowerCase()
     if (extension === ".ps1") {
