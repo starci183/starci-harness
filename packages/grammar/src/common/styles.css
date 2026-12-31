@@ -2722,6 +2722,7 @@
         align-items: center;
         gap: var(--grammar-inline-gap);
     }
+    .starci-core-list-row-title:has(> .starci-core-list-row-title-note) { align-items: baseline; row-gap: 0; }
 
     /* The row primary: md 14 / 500; its description sm 13 muted; its meta xs 12 muted (the type roles, 0.27). */
     /* The row's press button wears the title's own size and weight (Link owns its row look via LinkHostContext). */
@@ -4850,10 +4851,12 @@
             order: 1;
         }
 
-        /* The views of what the head names are the width of a phone: they take the line under it whole. */
-        .starci-core-pane-header-actions:has(> .starci-core-pane-header-primary > .starci-core-tabs-frame:only-child) { display: contents; }
-        .starci-core-pane-header-primary:has(> .starci-core-tabs-frame:only-child) { flex: 1 1 100%; order: 1; }
-        .starci-core-pane-header-primary > .starci-core-tabs-frame:only-child { flex: 1 1 100%; inline-size: 100%; }
+        /* The views of what the head names are the width of a phone: they take the line under it whole, and icon buttons beside them stay on the title's. */
+        .starci-core-pane-header-actions:has(> .starci-core-pane-header-primary > .starci-core-tabs-frame, > .starci-core-pane-header-primary > .starci-core-cluster:only-child > .starci-core-tabs-frame):not(:has(> .starci-core-pane-header-primary [data-component="Button"])),
+        .starci-core-pane-header-primary:has(> .starci-core-tabs-frame, > .starci-core-cluster:only-child > .starci-core-tabs-frame):not(:has([data-component="Button"])),
+        .starci-core-pane-header-primary:not(:has([data-component="Button"])) > .starci-core-cluster:only-child:has(> .starci-core-tabs-frame) { display: contents; }
+        .starci-core-pane-header-primary:not(:has([data-component="Button"])) > .starci-core-cluster:only-child > .starci-core-tabs-frame,
+        .starci-core-pane-header-primary:not(:has([data-component="Button"])) > .starci-core-tabs-frame { flex: 1 1 100%; order: 1; inline-size: 100%; }
 
         /* Two commands or more on that line stand at both ends of it: the first at the start, the others at the end; one alone starts it. */
         .starci-core-pane-header-primary:has([data-component="Button"]) > .starci-core-cluster:only-child { flex: 1 1 auto; }
@@ -8738,6 +8741,13 @@
         font-size: var(--grammar-text-xs) !important;
         line-height: var(--grammar-leading-xs) !important;
         overflow-wrap: anywhere !important;
+    }
+
+    .starci-core-list-row-title-note {
+        color: var(--muted) !important;
+        font-size: var(--grammar-type-caption-size) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-type-caption-line) !important;
     }
 
     .starci-core-list-row-name .starci-core-list-row-press{

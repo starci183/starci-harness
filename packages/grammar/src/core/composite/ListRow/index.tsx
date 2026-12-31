@@ -348,6 +348,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                                 </span>
                             )}
                         />
+                        {row.titleNote === undefined ? null : <span className="starci-core-list-row-title-note">{row.titleNote}</span>}
                         {row.emphasis === "unread" ? <span className="starci-core-list-row-unread" data-grammar-unread-dot="true" aria-hidden="true" /> : null}
                     </span>
                     {row.description === undefined ? null : <span className="starci-core-list-row-description" {...(typeof row.description === "string" ? {} : { "data-grammar-description-rich": "true" })} {...(row.descriptionLines === undefined ? {} : { "data-grammar-description-lines": row.descriptionLines })}>{keepUnit(row.description)}</span>}

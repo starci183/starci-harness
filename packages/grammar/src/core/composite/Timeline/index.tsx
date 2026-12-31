@@ -37,6 +37,8 @@ export type TimelineItem = {
      * the marker. The tone follows `state` (negative danger, affirmative success, informative accent, otherwise warning).
      */
     readonly isAttention?: boolean
+    /** The whole entry opens what it tells (a run, a step's result): its title is the one control and names it, so it takes no link or button in `title`. */
+    readonly onPress?: () => void
 }
 
 export type TimelineProps = NoChildren & {
@@ -131,7 +133,7 @@ export const Timeline = ({ label, items, isLoading: ownLoading, error }: Timelin
                         </MarkerContext.Provider>
                     </span>
                     <div className="starci-core-timeline-copy">
-                        <p className="starci-core-timeline-title">{item.title}</p>
+                        <p className="starci-core-timeline-title">{item.onPress === undefined ? item.title : <button type="button" className="starci-core-timeline-press" onClick={item.onPress}>{item.title}</button>}</p>
                         {item.timeLabel === undefined && item.description === undefined ? null : (
                             <div className="starci-core-timeline-meta" data-grammar-timeline-meta="true" data-grammar-timeline-stacked={isStacked ? "true" : undefined}>
                                 {item.timeLabel === undefined ? null : (

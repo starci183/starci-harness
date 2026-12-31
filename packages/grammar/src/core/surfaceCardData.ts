@@ -146,6 +146,8 @@ export type ListRowData = {
      * `onPress`) draws it: an interactive term inside a link or a button would nest one control in another.
      */
     readonly titleContent?: ReactNode
+    /** A few muted words right after the title (12): who answers for it, whose it is. They take a line of their own where the title leaves no room. */
+    readonly titleNote?: string
     /** The title names an AI agent: a small neutral "AI" Chip follows it (`AgentName`). The app never places the Chip by hand. */
     readonly isAgent?: boolean
     /** The Chip's word in the app's language; "AI" when omitted. Only with `isAgent`. */

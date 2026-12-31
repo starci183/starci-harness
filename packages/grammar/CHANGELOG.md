@@ -49,6 +49,11 @@ Earlier release notes are in Git at `85624cbbe`.
 - PaneGrid: the panes beside a white one hold bare lists also where a phone shows them alone.
 - ListRow: the line between rows with buttons also shows when they have a menu (Core).
 - Cluster: `wrap={false}` holds for a search field too.
+- ErrorView: a failed read in a band of a pane is the alert's white sheet in Core, its tone only in the mark; its description is the caption (12) in every family.
+- ListRow `titleNote`: a few muted words beside the title (who answers for it).
+- ListRow: a row that is itself pressed takes no line, also when an icon button ends it.
+- Timeline `onPress` on an item: the whole entry opens what it tells.
+- PaneHeader: on a phone, views that stand beside icon buttons take the line under the title whole.
 - 2026-12-31
 - Look, Core, every width, light and dark: the console has four type sizes (24, 18, 14, 12) and two weights (400, 500). `title.page` is 18 / 26 (was 22) and `label.field` 12 (was 13): table heads, graph card subtitles and counts, Markdown labels, the code block's path. `title.section` is 14 / 500 (was 16) where it heads a group: `Section`, `SurfaceCard` label, `Label`, `Heading` 2 and 3, a side pane's `PaneHeader`, `Wizard` step, `Board` column, `PlaceholderSlot`, an empty state in a section or card; in the white pane a `PaneHeader`, an opening `Heading` and an empty state are 18. The title of `Dialog`, `AlertDialog` and `Drawer` is 18 (was 16), of `PageHeader` 18 (was 24; `titleScale="title"` stays 24). The `amounts` `RadioGroup` label and a `FunnelChart` step count are 14 (were 16), the letters of a large `Avatar` 18. The current name of `BottomNav` is 500 (was 600). `Footer`, articles, code, the reading and site roles and Offset Pop are unchanged.
 - Look, Core: the white pane keeps its full size however little it holds, and reaches the foot of the window, on a phone too and with no `Page` round the grid.

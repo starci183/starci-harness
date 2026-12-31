@@ -241,6 +241,15 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-indicator { margin-block-start: 0 !important; inline-size: var(--grammar-tile-row-size) !important; block-size: var(--grammar-tile-row-size) !important; border-radius: var(--grammar-radius-round) !important; background: var(--_alert-soft) !important; color: var(--_alert-ink) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-glyph { inline-size: var(--grammar-icon-row) !important; block-size: var(--grammar-icon-row) !important; }
 
+    /* @grammar-owner: EmptyNotice */
+    /* A failed read in a band of a pane is the alert's sheet: white, its edge drawn by the ground, the tone only in its mark. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-empty-notice[data-grammar-error-layout="band"] {
+        align-items: center !important; gap: var(--grammar-inline-gap) var(--grammar-inset) !important; padding: var(--grammar-inset) !important;
+        background: var(--surface) !important; color: var(--foreground) !important; box-shadow: inset 0 0 0 var(--grammar-hairline) var(--starci-core-control-line) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-empty-notice[data-grammar-error-layout="band"] > .starci-core-notice-copy { gap: 0 !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-empty-notice[data-grammar-error-layout="band"] > * { --starci-core-control-face: transparent; --starci-core-control-line: var(--border); }
+
     /* The way out of bad news wears the primary fill (danger means the press destroys something). Every other action is the plain button of the ground the alert paints or stands on; never bare text. */
     /* @grammar-owner: Button */
     .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-host-ground="alert"][data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-loading="true"]) { background: var(--starci-core-control-face) !important; color: var(--default-foreground) !important; border: var(--grammar-hairline) solid var(--starci-core-control-line) !important; }

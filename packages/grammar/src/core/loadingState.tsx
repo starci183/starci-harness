@@ -106,7 +106,7 @@ export { LoadingScope, useIsLoading, useRegionOwnsBusy, withRegionGeometry, with
  * A failed read, in the place the data would have been. It is a live `alert` with a warning mark, so it never looks like
  * the empty line: the message is the title (what happened), the description the way out, and the retry the one next step
  * as an alternative (outlined) command, since a failure is not the page's commit. In a pane's own band it draws as a
- * soft danger band that spans the band (`data-grammar-error-layout="band"`: mark, copy and retry in one row); inside a
+ * band that spans the pane's (the alert's white sheet in Core, soft danger in Offset Pop; `data-grammar-error-layout="band"`: mark, copy and retry in one row); inside a
  * card, a dialog, on the page or straight in a growing band of a pane it is the centred notice (`"notice"`). Built from leaves only, so a branch may draw it too.
  */
 export const ErrorView = ({ error }: { readonly error: ErrorData }) => {
@@ -136,7 +136,7 @@ export const ErrorView = ({ error }: { readonly error: ErrorData }) => {
             </Stand>
             <div className="starci-core-notice-copy">
                 <Text role={!isNotice ? "label.item" : error.scope === "page" ? "title.page" : "title.section"}>{error.message}</Text>
-                {error.description === undefined ? null : <Text role="body" tone="muted">{error.description}</Text>}
+                {error.description === undefined ? null : <Text role={isNotice ? "body" : "caption"} tone="muted">{error.description}</Text>}
                 {isNotice || error.code === undefined ? null : <ErrorCodeLine code={error.code} />}
             </div>
             {error.actionLabel === undefined && error.back === undefined ? null : (
