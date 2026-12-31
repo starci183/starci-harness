@@ -30,7 +30,7 @@ test('a whole run judges every selected file once, in parts of about one size, w
 });
 
 test('named files are judged alone, those the config selects', async (t) => {
-  const root = lintApp(t, { 'be/src/a.ts': 'export {};\n', 'be/src/b.ts': 'export {};\n', 'fe/src/theme.css': '' });
+  const root = lintApp(t, { 'be/src/a.ts': 'export {};\n', 'be/src/b.ts': 'export {};\n', 'fe/apps/web/src/theme.css': '' });
   const specs: LinterSpec[] = [];
   const { eslint } = await lintRepository({ repoRoot: root, files: ['be/src/a.ts', 'be/tool.ts', 'README.md'], run: clean(specs) });
   assert.deepEqual(specs.map(({ linter, files }) => [linter, files]), [['eslint', ['src/a.ts']]]);
@@ -48,7 +48,7 @@ test('a file without a result, an answer nobody asked for and a suppressed findi
 });
 
 test('a child that ended without a verdict is an error of its side, and the other side is judged', async (t) => {
-  const root = lintApp(t, {});
+  const root = lintApp(t, { 'fe/apps/web/src/theme.css': '' });
   const specs: LinterSpec[] = [];
   const { eslint } = await lintRepository({ repoRoot: root, run: async (spec) => {
     if (path.basename(spec.cwd) === 'be') throw Object.assign(new Error('it was killed'), { code: 'HFS_NODE_INCOMPLETE' });
@@ -67,7 +67,6 @@ test('files are dealt out in turn', () => {
 function side(t: Parameters<typeof mkdtemp>[0]): string {
   const cwd = mkdtemp(t, 'hfs-lint-list-');
   fs.symlinkSync(path.join(import.meta.dirname, '..', 'node_modules'), path.join(cwd, 'node_modules'), 'junction');
-  t.after(() => fs.unlinkSync(path.join(cwd, 'node_modules')));
   fs.writeFileSync(path.join(cwd, 'package.json'), '{"name":"side","private":true}');
   fs.writeFileSync(path.join(cwd, 'eslint.config.mjs'), "export default [{ files: ['**/*.js'], rules: { 'no-debugger': 'error' } }];\n");
   return cwd;

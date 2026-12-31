@@ -148,15 +148,17 @@ test('app check --fix runs ESLint and stylelint with --fix before the check, and
     calls.push([spec.linter, spec.fix === true]);
     return { results: spec.linter === 'eslint' ? app.files[path.basename(spec.cwd)]!.map((file) => ({ filePath: path.join(spec.cwd, file), messages: [] })) : [] };
   };
+  fs.mkdirSync(path.join(app.root, 'fe/apps/web/src'), { recursive: true });
+  fs.writeFileSync(path.join(app.root, 'fe/apps/web/src/theme.css'), '');
   const checked = await invoke(['check', '--gate', 'lint', '--fix', '--side', 'fe'], app, ({ repoRoot }) => cleanCheck(repoRoot), run);
-  assert.deepEqual(calls.slice(0, 2).concat(calls.slice(2).sort()), [['eslint', true], ['stylelint', true], ['eslint', false]], 'the fixing pass comes first, the judging pass after it');
+  assert.deepEqual(calls.map(([, isFixing]) => isFixing), [true, true, false, false], 'the fixing pass comes first, the judging pass after it');
   assert.deepEqual(checked.report.eslint.errors, []);
   assert.equal(checked.exit, 0);
   let stderr = '';
   const exit = await main(['check', '--fix'], { orchestrate: nativeOrchestrate, cwd: app.root, checkApp: ({ repoRoot }) => cleanCheck(repoRoot), runLinter: run, stdout: () => undefined, stderr: (text) => { stderr += text; } });
   assert.equal(exit, 2);
   assert.match(stderr, /^starci app: --fix runs the linters and needs --gate lint\n/);
-  assert.equal(calls.length, 3, 'a refused --fix runs no linter');
+  assert.equal(calls.length, 4, 'a refused --fix runs no linter');
 });
 
 test('app check --out writes the merged Sonar import of every finding the run produced', async context => {
@@ -185,8 +187,9 @@ test('a step that threw is one error finding of its family beside what the other
   assert.equal(rules.stderr, 'HFS_STEP_FAILED: the hfs step reached no verdict: Unexpected end of JSON input\n');
   const drift = { code: 'HFS_MANAGED_FILE_DRIFT', level: 'error', path: 'package.json', message: 'Managed output differs.' };
   const lint = await run(({ repoRoot }) => cleanCheck(repoRoot, [drift]), async () => { throw Object.assign(new Error('eslint did not complete'), { code: 'HFS_NODE_INCOMPLETE' }); });
-  assert.equal(lint.exit, 1);
-  assert.deepEqual(lint.report.findings.map((finding) => [finding.code, finding.family]), [['HFS_MANAGED_FILE_DRIFT', undefined], ['HFS_STEP_FAILED', 'lint']]);
+  assert.equal(lint.exit, 2, 'a linter that did not complete is a tool error');
+  assert.deepEqual(lint.report.findings.map((finding) => finding.code), ['HFS_MANAGED_FILE_DRIFT']);
+  assert.equal((lint.report.eslint.errors as string[]).length, 2, 'one a side');
 });
 
 test('a refusal of the queue prints its code and message alone; only a usage error is followed by the usage', async context => {

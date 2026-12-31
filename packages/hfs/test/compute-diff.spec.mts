@@ -208,10 +208,9 @@ function lintApp(t: Parameters<typeof appRepo>[0], canon = "", hfs: Record<strin
     const root = appRepo(t)
     const files: Record<string, string> = {
         "package.json": JSON.stringify({ name: "@starci/hfs", version: "1.0.0", exports: { "./runtime/*": "./runtime/*" } }),
-        "lint/run.mjs": "import { step } from './step.mjs'\nexport function cachedLinters() { return step() }\n",
+        "lint/run.mjs": "import { step } from './step.mjs'\nexport function lintRepository() { return step() }\n",
         "lint/step.mjs": "export function step() { return 1 }\n",
         "lint/eslint-list.cjs": "process.exitCode = 0\n",
-        "lint/bound-sys.cjs": "globalThis.bound = true\n",
         "src/command.mjs": "export const command = 1\n",
         "runtime/scripts/judge.mjs": "export function judged() { return 1 }\nexport function unjudged() { return 1 }\nexport { deep } from './deep.mjs'\n",
         "runtime/scripts/deep.mjs": "export function deep() { return 1 }\n",
