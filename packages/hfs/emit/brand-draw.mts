@@ -79,8 +79,8 @@ function standing(cwd: string, key: string): { pictures: string[]; approved: boo
 /** Refuses to draw over a picture: an approved one always, a draft unless `--redraw` says so. */
 function assertFree(cwd: string, { key }: Plan, redraw: boolean): string[] {
   const { pictures, approved } = standing(cwd, key);
-  if (approved) throw new SheetRefusal(`${STATICS_DIR}/${key} holds a picture that is approved, or that nobody recorded as a draft: a redrawn picture takes a new key (\`place.key: ${key}-v2\`), and the old one stays until the person has seen both`);
-  if (pictures.length > 0 && !redraw) throw new SheetRefusal(`${STATICS_DIR}/${key} holds a draft: --redraw draws over it, a new \`place.key\` keeps both`);
+  if (approved) throw new SheetRefusal(`${STATICS_DIR}/${key} holds a picture that is approved, or that nobody recorded as a draft: a redrawn picture keeps its name, so remove the picture and its prompt file first, on the owner's word`);
+  if (pictures.length > 0 && !redraw) throw new SheetRefusal(`${STATICS_DIR}/${key} holds a draft: --redraw draws over it`);
   return pictures;
 }
 

@@ -137,7 +137,7 @@ test('an approved or unrecorded picture is never drawn over; a draft is, with --
     const root = app(t, files);
     const { code, err } = await draw(root, ['fox', '--execute', '--redraw'], host);
     assert.equal(code, 1);
-    assert.match(err, /takes a new key/u);
+    assert.match(err, /keeps its name/u);
     assert.equal(fs.readFileSync(path.join(root, `${KEY}.webp`), 'utf8'), 'old');
   }
   const root = app(t, { [`${KEY}.webp`]: 'old', [`${KEY}.prompt.yaml`]: record('null') });

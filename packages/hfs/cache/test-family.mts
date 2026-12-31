@@ -155,13 +155,13 @@ function recordOf(spec: string, key: string, sources: Readonly<Record<string, So
 
 /**
  * What the preset's runtime says of a spec's run beside the files it read: `!noted` (it sees what the spec reads through `fs`), `!list:<folder>` (the spec listed
- * one), `!child` (it started a process or a worker, or globbed: what that reads cannot be seen). Unkept: a verdict that no record may stand for.
+ * one), `!child:<kind>` (it started a process or a worker, or globbed: what that reads cannot be seen). Unkept: a verdict that no record may stand for.
  */
 export function specReads(loaded: readonly string[], appRoot: string, side: string): { paths: string[]; unkept: boolean } {
   const paths: string[] = [];
   let unkept = !loaded.includes('!noted');
   for (const entry of loaded) {
-    if (entry === '!child' || entry.startsWith('!child:')) unkept = true;
+    if (entry.startsWith('!child:')) unkept = true;
     else if (entry.startsWith('!list:')) {
       const folder = path.resolve(appRoot, side, entry.slice('!list:'.length));
       const relative = posix(path.relative(appRoot, folder));
@@ -280,7 +280,7 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
                 unkept.add(spec);
                 const loaded = file.loaded ?? [];
                 const kinds = ['cluster', 'glob', 'process', 'worker'].filter((kind) => loaded.includes(`!child:${kind}`));
-                if (!kinds.length) kinds.push(loaded.some((entry) => entry === '!child' || entry.startsWith('!child:')) ? 'hidden reads'
+                if (!kinds.length) kinds.push(loaded.some((entry) => entry.startsWith('!child:')) ? 'hidden reads'
                   : !loaded.includes('!noted') ? 'unobserved reads' : said?.unkept ? 'directory listing' : 'unresolved dependencies');
                 for (const kind of kinds) reasons.set(kind, (reasons.get(kind) ?? 0) + 1);
               }

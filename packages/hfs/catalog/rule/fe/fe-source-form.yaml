@@ -19,4 +19,5 @@ data:
     - {kind: eslint-fe, id: handler-on-prefix}
     - {kind: eslint-fe, id: no-direct-const-alias}
     - {kind: eslint-fe, id: frontend-source-layout}
+    - {kind: eslint-fe, id: no-version-in-name}
   covers: code/fe-source-form
