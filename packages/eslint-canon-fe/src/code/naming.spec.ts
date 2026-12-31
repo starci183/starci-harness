@@ -9,6 +9,9 @@
  * reading what it says.
  */
 import assert from "node:assert/strict"
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import test from "node:test"
 import { at, slotTester } from "../../fixtures/typed/tester.ts"
 import { handlerOnPrefix, noDirectConstAlias, noVersionInName, preferArrowExport, rules } from "./naming.ts"
@@ -137,4 +140,22 @@ test("a version does not go in a name, a file or a key the app declares", () => 
       { filename: at("apps/web/src/app/home-v2/page.tsx"), code: "export default () => null", errors: [{ messageId: "versioned" }] },
     ],
   }))
+})
+
+test("a vendor the app declares by its mark keeps its own version; a name of the app's own does not", (context) => {
+  const app = mkdtempSync(join(tmpdir(), "vendor-marks-"))
+  context.after(() => rmSync(app, { recursive: true, force: true }))
+  writeFileSync(join(app, "hfs.json"), "{}")
+  mkdirSync(join(app, "statics", "vendors"), { recursive: true })
+  writeFileSync(join(app, "statics", "vendors", "sepay.svg"), "<svg/>")
+  const file = (name: string): string => join(app, "be", "src", name)
+  assert.doesNotThrow(() => {
+    tester.run("no-version-in-name", noVersionInName, {
+      valid: [{ filename: file("sepay-v2-account.policy.ts"), code: "export const sepayV2Account = { key: 'sepay.v2' }" }],
+      invalid: [
+        { filename: file("billing-v2.policy.ts"), code: "export const billing = 1", errors: [{ messageId: "versioned" }] },
+        { filename: file("sepay-v2-account.policy.ts"), code: "export const billingV2 = 1", errors: [{ messageId: "versioned" }] },
+      ],
+    })
+  })
 })

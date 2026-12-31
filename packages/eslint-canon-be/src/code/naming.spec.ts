@@ -8,6 +8,9 @@
  * What counts as a version is judged case by case in src/lib/version-name.spec.ts.
  */
 import assert from "node:assert/strict"
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import test from "node:test"
 import tsParser from "@typescript-eslint/parser"
 import { noDefaultExport, noVersionInName, preferArrowExport, rules } from "./naming.ts"
@@ -129,6 +132,26 @@ test("prefer-arrow-export: module-level functions use arrow const except generat
         { code: "export function isString(v: unknown): v is string { return typeof v === 'string' }", errors: [{ messageId: "fn" }] },
         // unrelated overload does not exempt another function
         { code: "export function other(v: string): string; export function other(v: string) { return v }\nfunction plain() { return 1 }", errors: [{ messageId: "fn" }] },
+      ],
+    })
+  })
+})
+
+test("a vendor the app declares by its mark keeps its own version; a name of the app's own does not", (context) => {
+  const app = mkdtempSync(join(tmpdir(), "vendor-marks-"))
+  context.after(() => rmSync(app, { recursive: true, force: true }))
+  writeFileSync(join(app, "hfs.json"), "{}")
+  mkdirSync(join(app, "statics", "vendors"), { recursive: true })
+  writeFileSync(join(app, "statics", "vendors", "sepay.svg"), "<svg/>")
+  const file = (name: string): string => join(app, "be", "src", name)
+  // the side the marks are declared for: the cross-file audit resolves `../statics` from here
+  const sideTester = canonRuleTester({ languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" }, settings: { starci: { hfs: { repoRoot: join(app, "be") } } } })
+  assert.doesNotThrow(() => {
+    sideTester.run("no-version-in-name", noVersionInName, {
+      valid: [{ filename: file("sepay-v2-account.policy.ts"), code: "export const sepayV2Account = { key: 'sepay.v2' }" }],
+      invalid: [
+        { filename: file("billing-v2.policy.ts"), code: "export const billing = 1", errors: [{ messageId: "versioned" }] },
+        { filename: file("sepay-v2-account.policy.ts"), code: "export const billingV2 = 1", errors: [{ messageId: "versioned" }] },
       ],
     })
   })

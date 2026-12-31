@@ -42,5 +42,7 @@ const SOURCE = "{ts,tsx,mts,cts,js,jsx,mjs,cjs}"
 /** Every disk read of this canon's rules beyond the import graph. */
 export const crossFileInputs: readonly CrossFileInput[] = [
     // an over-budget file is compared with its size at the merge-base with the base branch
+    // a version after a vendor's name passes when the app declares that vendor's mark (`statics/vendors/` beside hfs.json, from the side or the root)
+    { rule: "no-version-in-name", kind: "exists", relativeTo: "side", globs: ["statics/vendors", "statics/vendors/*", "../statics/vendors", "../statics/vendors/*"], appliesTo: ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"], reader: "lib/version-name.ts" },
     { rule: "file-size-growth", kind: "git", relativeTo: "side", globs: [], minLines: HISTORY_MIN_LINES, appliesTo: [`**/*.${SOURCE}`], reader: "code/size-budget.ts" },
 ]

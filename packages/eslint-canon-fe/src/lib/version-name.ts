@@ -2,8 +2,11 @@
  * Where a version hides in a name, for `no-version-in-name`. The back-end and the front-end canon each hold a copy, and
  * version-name.spec.ts refuses a difference between them: the two share no package of their own.
  *
- * Every test here prefers a miss to a false alarm, so a vendor's own word (`uuidV4`, `sigV4`, `/drive/v3/files`) passes.
+ * Every test here prefers a miss to a false alarm, so a vendor's own word (`uuidV4`, `sigV4`, `/drive/v3/files`) passes. So does the
+ * version of a vendor the app declares by its mark in `statics/vendors/`: an app that simulates that vendor's API names it as the vendor does.
  */
+import { existsSync, readdirSync } from "node:fs"
+import { dirname, isAbsolute, join } from "node:path"
 
 /** Words whose own spelling ends in a version: a standard's or a vendor's, never ours to rename. */
 const FOREIGN_BEFORE = ["uuid", "guid", "ip", "sig", "signature", "markdown", "captcha", "objects", "oauth", "tls"]
@@ -29,6 +32,34 @@ const wordsHaveVersion = (text: string): boolean => {
     return !FOREIGN_BEFORE.includes((parts[index - 2] ?? "").toLowerCase())
   })
 }
+
+/**
+ * The vendors the app declares by their marks: the file names of `statics/vendors/` beside the `hfs.json` above the linted file. The walk
+ * ends one folder above `cwd`, the side the lint runs in: nothing farther is the app's.
+ */
+export const declaredVendors = (file: string, cwd: string): string[] => {
+  if (!isAbsolute(file)) return []
+  for (let folder = dirname(file); ; folder = dirname(folder)) {
+    if (existsSync(join(folder, "hfs.json"))) {
+      const marks = join(folder, "statics", "vendors")
+      return existsSync(marks) ? readdirSync(marks).map((name) => name.split(".")[0] ?? "").filter(Boolean) : []
+    }
+    if (folder === dirname(cwd) || dirname(folder) === folder) return []
+  }
+}
+
+/** Whether a word starts here: not in the middle of another word, unless a capital opens it (`getSepayV2`). */
+const startsWord = (text: string, at: number): boolean =>
+  at === 0 || !/[a-z]/i.test(text.charAt(at - 1)) || (/[A-Z]/.test(text.charAt(at)) && /[a-z]/.test(text.charAt(at - 1)))
+
+/** The text without each version that stands right after a declared vendor's name: `sepayV2Account` is judged as `sepayAccount`. */
+export const withoutVendorVersions = (text: string, vendors: readonly string[]): string =>
+  vendors.reduce((left, vendor) => {
+    const words = vendor.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
+    if (words.length === 0) return left
+    const versioned = new RegExp(`(${words.join("[-_.:/]?")})[-_.:/]?v[0-9]+`, "gi")
+    return left.replace(versioned, (all: string, name: string, at: number) => (startsWord(left, at) ? name : all))
+  }, text)
 
 /** A migration keeps the name it was applied under. */
 const APPLIED_FOLDERS = new Set(["migrations", "node_modules", "__generated__"])

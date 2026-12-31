@@ -7,7 +7,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import test from "node:test"
-import { calleeDeclares, declaredNameHasVersion, identifierHasVersion, mediaKeyHasVersion, namesDeclare, versionedPathPart } from "./version-name.ts"
+import { calleeDeclares, declaredNameHasVersion, identifierHasVersion, mediaKeyHasVersion, namesDeclare, versionedPathPart, withoutVendorVersions } from "./version-name.ts"
 
 /** Each value the test says yes to, and none of the others. */
 const judged = (test_: (value: string) => boolean, refused: readonly string[], allowed: readonly string[]): void => {
@@ -37,6 +37,18 @@ test("declared names", () => {
   judged(declaredNameHasVersion,
     ["order.paid.v2", "emails-v2", "user:v2:*", "card.v1", "internal/agent-log/v1", "/prices-v2"],
     ["https://api.vendor.com/v2/x", "graph.facebook.com/v19/me", "@scope/pkg-v2", "traefik:v3.1", "1.2.3", "v1.2.3", "ipv4", "sha256:*", "uuid-v4", "x-signature-v2", "s3", "oauth2", "node:v8", "a sentence about v2"])
+})
+
+test("the version of a declared vendor is the vendor's", () => {
+  const vendors = ["sepay", "google-drive"]
+  const left = (value: string): string => withoutVendorVersions(value, vendors)
+  judged((name) => identifierHasVersion(left(name)),
+    ["billingV2", "nsepayV2Account", "sepayBillingV2"],
+    ["sepayV2Account", "SepayV2AccountPolicy", "getSepayV2", "SEPAY_V2_KEY", "googleDriveV3Files"])
+  judged((path) => versionedPathPart(left(path)) !== null,
+    ["src/billing-v2.policy.ts", "src/sepay/billing-v2.ts", "src/v2/sepay.ts"],
+    ["src/sepay-v2-account.policy.ts", "src/sepay.v2.ts", "src/sepay/v2/account.ts"])
+  assert.equal(withoutVendorVersions("sepayV2", []), "sepayV2")
 })
 
 test("what declares a name", () => {

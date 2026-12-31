@@ -16,7 +16,7 @@ import type { TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type Recommended, type Rules } from "../lib/rule.ts"
 import { NEXT_RESERVED_EXPORTS } from "../lib/next.ts"
 import { inSlot, roleOfFile } from "../lib/scope.ts"
-import { calleeDeclares, declaredNameHasVersion, identifierHasVersion, mediaKeyHasVersion, namesDeclare, versionedPathPart } from "../lib/version-name.ts"
+import { calleeDeclares, declaredNameHasVersion, identifierHasVersion, declaredVendors, mediaKeyHasVersion, namesDeclare, versionedPathPart, withoutVendorVersions } from "../lib/version-name.ts"
 
 /** Parents that make a function declaration module-level rather than nested. */
 const MODULE_LEVEL_PARENTS = new Set(["Program", "ExportNamedDeclaration", "ExportDefaultDeclaration"])
@@ -179,24 +179,29 @@ export const noVersionInName = defineRule({
     schema: [],
     messages: {
       versioned:
-        "`{{name}}` carries a version. Nothing stands in two versions side by side: what replaces a thing takes its name and the old one goes. Name it without the version, or by what sets it apart (`hasVerifiedMarker`, not `isV2`). A vendor's own name stays inside the call to the vendor.",
+        "`{{name}}` carries a version. Nothing stands in two versions side by side: what replaces a thing takes its name and the old one goes. Name it without the version, or by what sets it apart (`hasVerifiedMarker`, not `isV2`). A vendor's own name stays as the vendor writes it: inside the call to the vendor, or, in an app that declares the vendor by its mark in `statics/vendors/`, right after the vendor's name.",
     },
   },
   create(context) {
     const report = (node: TSESTree.Node, name: string): void => {
       context.report({ node, messageId: "versioned", data: { name } })
     }
+    // read only for a name that carries a version: a clean file costs no disk read
+    let vendors: string[] | null = null
+    const vendorless = (value: string): string => withoutVendorVersions(value, (vendors ??= declaredVendors(context.filename, context.cwd)))
+    const judged = (hasVersion: (value: string) => boolean, value: string): boolean => hasVersion(value) && hasVersion(vendorless(value))
     const identifier = (node: TSESTree.Node | null | undefined): void => {
-      if (node?.type === "Identifier" && identifierHasVersion(node.name)) report(node, node.name)
+      if (node?.type === "Identifier" && judged(identifierHasVersion, node.name)) report(node, node.name)
     }
     const text = (node: TSESTree.Node, value: string): void => {
-      if (mediaKeyHasVersion(value) || (declaredNameHasVersion(value) && isDeclared(node, value))) report(node, value)
+      if (judged(mediaKeyHasVersion, value) || (judged(declaredNameHasVersion, value) && isDeclared(node, value))) report(node, value)
     }
     return {
       Program(node) {
         const inside = relative(context.cwd, context.filename)
-        const part = versionedPathPart(inside.startsWith("..") || isAbsolute(inside) ? basename(context.filename) : inside)
-        if (part !== null) report(node, part)
+        const path = inside.startsWith("..") || isAbsolute(inside) ? basename(context.filename) : inside
+        const part = versionedPathPart(path)
+        if (part !== null && versionedPathPart(vendorless(path)) !== null) report(node, part)
       },
       FunctionDeclaration: (node) => identifier(node.id),
       ClassDeclaration: (node) => identifier(node.id),

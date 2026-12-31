@@ -51,5 +51,7 @@ export const crossFileInputs: readonly CrossFileInput[] = [
   { rule: "operations-only-in-swr-hooks", kind: "content", relativeTo: "side", globs: ["packages/*/package.json", "packages/*/src/**/*.{ts,tsx}"], appliesTo: ["**/*.{ts,tsx}"], reader: "data/swr-family.ts" },
   { rule: "subscription-refetches-snapshot", kind: "content", relativeTo: "side", globs: ["packages/*/package.json", "packages/*/src/**/*.{ts,tsx}"], appliesTo: ["**/*.{ts,tsx}"], reader: "data/swr-family.ts" },
   // an over-budget file is compared with its size at the merge-base with the base branch
+  // a version after a vendor's name passes when the app declares that vendor's mark (`statics/vendors/` beside hfs.json, from the side or the root)
+  { rule: "no-version-in-name", kind: "exists", relativeTo: "side", globs: ["statics/vendors", "statics/vendors/*", "../statics/vendors", "../statics/vendors/*"], appliesTo: ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"], reader: "lib/version-name.ts" },
   { rule: "file-size-growth", kind: "git", relativeTo: "side", globs: [], minLines: HISTORY_MIN_LINES, appliesTo: ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"], reader: "code/size-growth.ts" },
 ]
