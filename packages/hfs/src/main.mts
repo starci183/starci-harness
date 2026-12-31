@@ -1,9 +1,9 @@
 // The @starci/hfs implementation behind `starci app`: one repository, `<app>/`, with one package.json, lockfile and node_modules
 // at its root and two sides, be/ and fe/, declared by the one hfs.json of kind app. Every verb runs at the app root.
-//   starci app check --gate <gate>... --files <path>[,<path>...]... [--json]: local PARTIAL diagnostics, no cache or verdict
+//   starci app check --gate <gate>... --files <path>[,<path>...]... [--json]: local PARTIAL diagnostics, no verdict
 //   starci app check --release [--execute] [--fresh] [--sha <ref>] [--tag-prefix <prefix>] [--backfill <tag>] [--json]: the release check (release/index.mts):
-//                                            every release row, the L4 record and the tag, reusing the trusted cache
-//   starci app check [--cwd <dir>] [--json] [--gate <hfs|format|secrets|types|oxlint|lint|test|sonar|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--env local|prod] [--fresh] [--fresh-gate <family>]... [--verdict <file>] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
+//                                            every release row, the L4 record and the tag
+//   starci app check [--cwd <dir>] [--json] [--gate <hfs|format|secrets|types|oxlint|lint|test|sonar|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--env local|prod] [--fresh] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
 //                                            every tracked path has a slot; required files exist; nothing forbidden or
 //                                            tracked-that-must-be-ignored; pins match; every managed file equals its render
 //                                            (managed/managed.mts, the .gitignore block and sonar-project.properties included); no empty or ghost
@@ -17,23 +17,16 @@
 //                                            (oxlint/oxlintrc.json); both do so on every run and keep nothing.
 //                                            ESLint executes once per side through the installed managed config; the FE config composes
 //                                            the universal canon and the explicitly selected Grammar-family canon.
-//                                            The unit specs keep what they judged on this computer (cache/spec-store.mts), never in a commit, and CI runs every one of them.
-//                                            The records of lint are committed in .starcistacks/cache/ (cache/, contexts/work/lane.md): a run with no selector
-//                                            runs every family diff-only against the cache (reusing every valid record and recomputing what a change or a moved pin
-//                                            invalidated), the audit when selected and CI's coverage step, writes what it judged back, and reports a
-//                                            tree whose committed cache that run changed or that holds uncommitted cache files (HFS_CHECK_CACHE_UNWARMED: info, an error only in the pre-push hook's run, STARCI_PUSH_GATE=1), a host
-//                                            that cannot write a portable cache (HFS_CHECK_CACHE_UNPORTABLE) or a cache file too large to push: every push carries warm
-//                                            records. A missing cache or a fingerprint change selects full automatically. Repeat --gate to select gates (a selector runs
-//                                            those gates alone, with no parity and no cache verdict); sonar and codecov select the same combined baseline predictions, not
-//                                            server verdicts. --fresh is the escape hatch for a broken or suspect cache: it ignores the records, recomputes the selected
-//                                            families from scratch and writes the refreshed records (commit them, then run app check again). Never for routine use.
-//                                            --fresh-gate <family> (repeatable) recomputes only that selected family from scratch while the run still judges every family it selects: the release check's partial trust after a red cache verify. --verdict <file> writes what the run says about the committed cache (the sha, the families, pass or fail, forged records, whether the records changed): the verify shards upload it.
+//                                            The unit specs keep what they judged on this computer (cache/spec-store.mts), never in a commit, and CI runs every one of them. No other
+//                                            gate keeps anything: it judges every file on every run. --fresh runs every unit spec again, whatever this computer kept of it.
+//                                            Repeat --gate to select gates (a selector runs those gates alone, with no parity); sonar and codecov select the same combined
+//                                            predictions, not server verdicts.
 //                                            --env local|prod (default local) says what the run is judged fit for: both judge the same code checks; local lists the findings only a
 //                                            local-registry loop causes (failure-codes.yaml `localOnly`) as report-only, prod (the hook, CI, the release gate) blocks on them.
-//                                            Each family prints one diagnosis line (full or diff and why, checked, reused, findings new, known, fixed);
+//                                            Each family prints one diagnosis line (what it judged, checked, reused, findings);
 //                                            progress goes to stderr (--quiet silences it).
 //                                            There is one level (contexts/work/lane.md): a lane's gate, a push of dev or main, the release and CI run this same check, which judges the
-//                                            whole tree and reuses every record that still stands; `--level` is refused. `audit` and the Sonar server's answer ask an outside service
+//                                            whole tree; `--level` is refused. `audit` and the Sonar server's answer ask an outside service
 //                                            (cache/outside-gates.mts): on a person's computer only `--gate audit` and `--gate sonar` ask them, CI asks them on every run.
 //                                            --coverage-from <lcov> judges a coverage report produced elsewhere (the merge of a sharded unit run) and records nothing.
 //                                            --side be|fe|packages limits the lint gate to one side or to the root packages (a CI matrix runs one per scope). --out <file> writes every finding of the run as ONE
@@ -114,8 +107,6 @@ import { checkSelectedStructure, explainPath, readWhy, trackedFiles, untrackedFi
 import { checkProgramFiles } from "./check-files-programs.mjs"
 import { checkProjectFiles, selectedCoverage } from "./check-files-project.mjs"
 import { containedPath } from "../runtime/scripts/lib/path-key.mjs"
-import { inputDiff, readBaseline, saveBaseline } from "../cache/input-diff.mjs"
-import { createContentIndex, inCacheDir } from "../cache/content-index.mjs"
 import { judgedCounts, withWhy } from '../runtime/scripts/hfs/check-results.mjs';
 import { skillRoot } from '../runtime/engine/runtime-root.mjs';
 import { secretMain } from '../runtime/scripts/hfs/secret.mjs';
@@ -150,12 +141,8 @@ import { landingBase, rangeTouched, ratchetBase, ratchetFindings, stagedTouched 
 import { checkTypesOfFiles, newCodeSince, runSonarForApp, runTestForApp, runTestShard, runTypesForApp } from '../cache/app-families.mjs';
 import { oxlintFiles, runOxlintForApp } from '../cache/oxlint-family.mjs';
 import { asksOutside } from '../cache/outside-gates.mjs';
-import { cacheStatus, createDiskSession, type DiskSession } from '../cache/session.mjs';
-import { installDifference, installElsewhere, installRemedy } from '../cache/install-record.mjs';
-import { freshnessFindings } from '../cache/freshness.mjs';
-import { git as cacheGit } from '../cache/git.mjs';
-import { FORGED } from '../cache/trust.mjs';
-import { checkVerdictOf } from '../release/cache-verify-verdict.mjs';
+import { createSession } from '../cache/session.mjs';
+import { installDifference, installRemedy } from '../cache/install-record.mjs';
 import { CHECK_ENVS, checkEnvOf, judgedForEnv, localOnlyCodes, localReported, localVerdictLine, type CheckEnv } from '../runtime/scripts/hfs/check-env.mjs';
 import { identityGuardFindings } from '../runtime/scripts/hfs/secret-identity-guard.mjs';
 import { cutoverDeclarationFindings, cutoverLines, cutoverReports, judgedForCutover, type CutoverReport } from '../runtime/scripts/hfs/check-cutover.mjs';
@@ -172,9 +159,8 @@ import { DIST_CHECK_FAILED, DIST_DRIFT, DIST_TOOL_MISSING, inCi, runDistribution
 import { LINT_REPORT, runSonarScan } from '../cache/sonar-scan-family.mjs';
 import { createProgress, elapsedText, silentProgress } from '../cache/progress.mjs';
 import { familyLine } from '../cache/report.mjs';
-import { removeOldCache } from '../cache/old-cache.mjs';
 import { writeRunLog } from '../cache/run-log.mjs';
-import { CACHE_DIR, FAMILIES, type FamilyId, type FamilyReport } from '../cache/types.mjs';
+import { FAMILIES, type CheckSession, type FamilyId, type FamilyReport } from '../cache/types.mjs';
 import { SECRET_CODES as SECRET_CODE_LIST } from '../cache/hfs-family.mjs';
 import { linterReport, mergeReports, sonarReport, sourceRootsOf, writeReport } from '../lint/sonar.mjs';
 import { stylelintFindings } from '../lint/stylelint-findings.mjs';
@@ -235,8 +221,6 @@ interface AppIo {
   // stdin reaches ci (text or a function) and secret (a function or a stream): main passes the shape both take.
   run?: unknown; stackMain?: ((argv: string[], io: { cwd: string; out: unknown; err: unknown }) => unknown) | undefined; env: NodeJS.ProcessEnv; stdin?: (() => string) | undefined; prompt?: Prompt | undefined;
   hostIdentity?: AgeHost | null | undefined; sops?: SecretSops | null | undefined; tools?: ({ spawn?: GhSpawn | undefined } & SecretToolOverrides) | undefined; platform?: NodeJS.Platform | undefined; stackIo?: Record<string, unknown> | undefined; runLinter?: LinterRunner | undefined;
-  /** The @starci/hfs whose digest the records are kept under, for a spec: the one that runs unless named. */
-  hfsDir?: string | undefined;
   checkApp?: ((args: Dynamic) => Dynamic) | undefined;
   /** The CLI's orchestrator: it runs the plan a verb hands it, every step a CLI command or a judge of this package (cache/steps.mts). */
   orchestrate?: Orchestrate | undefined;
@@ -265,9 +249,7 @@ const DATABASE_VERBS = new Map<string | undefined, (argv: string[], io: VerbIo) 
 const ADD_FLAGS: FlagTable = { value: ['--event', '--from', '--service', '--connection', '--owner', '--failed', '--done', '--shapes', '--read', '--app', '--kind', '--blocks', '--tabs', '--isolation', '--env-prefix'], boolean: ['--fe', '--form'] };
 /** The repeatable selector of `app check`; its values are the canonical family vocabulary. */
 const GATE_FLAGS = ['--gate'] as const;
-/** The lists `app check` takes: the families to run, and the families to recompute from scratch while the run still judges all it selects (`--fresh-gate`, the release's partial trust). */
-const CHECK_LISTS = ['--gate', '--fresh-gate'] as const;
-/** Both quality selectors dispatch to the existing combined Sonar/Codecov baseline family. */
+/** Both quality selectors dispatch to the one combined Sonar/Codecov prediction family. */
 const CHECK_GATES = [...FAMILIES, 'codecov'] as const;
 const PARSED: Record<string, ParsedVerb> = {
   scaffold: { run: scaffoldMain, value: ['--registry-visibility', '--without', '--contract', '--base-port'], forms: [{ operands: '<name>' }] },
@@ -280,11 +262,8 @@ const PARSED: Record<string, ParsedVerb> = {
       { operands: 'image', flags: [] },
     ],
   },
-  check: { run: checkMain, value: ['--coverage-from', '--shard', '--side', '--out', '--env', '--verdict'], list: [...CHECK_LISTS, "--files"], boolean: ['--json', '--staged', '--fix', '--fresh', '--profile', '--ratchet', '--compute-diff', '--save-baseline', '--cache-status'], forms: [
-    { only: { boolean: ['--json', '--fix', '--fresh'], list: CHECK_LISTS, value: ['--coverage-from', '--shard', '--side', '--out', '--env', '--verdict'] } },
-    { operands: "--compute-diff", only: { boolean: ["--json"], list: GATE_FLAGS } },
-    { operands: "--save-baseline", only: { boolean: ["--json"] } },
-    { operands: "--cache-status", only: { boolean: ["--json"], list: GATE_FLAGS } },
+  check: { run: checkMain, value: ['--coverage-from', '--shard', '--side', '--out', '--env'], list: [...GATE_FLAGS, "--files"], boolean: ['--json', '--staged', '--fix', '--fresh', '--profile', '--ratchet'], forms: [
+    { only: { boolean: ['--json', '--fix', '--fresh'], list: GATE_FLAGS, value: ['--coverage-from', '--shard', '--side', '--out', '--env'] } },
     { operands: `--gate <${CHECK_GATES.join("|")}>... --files <path>[,<path>...]...`, only: { boolean: ["--json"] } },
     { only: { boolean: ['--staged'] } }, { only: { boolean: ['--ratchet'] } }, { only: { boolean: ['--profile', '--json'], list: GATE_FLAGS } }] },
   slot: { run: slotMain, boolean: ['--json'], forms: [{ operands: '<path>' }] },
@@ -408,8 +387,6 @@ function printCheckOverview(result: Dynamic, out: (text: string) => unknown): vo
 `);
   for (const line of formatStepRows(result.steps ?? [], elapsedText)) out(`${line}
 `);
-  for (const warning of (result.cacheWarnings ?? []) as string[]) out(`  cache: ${warning}
-`);
   for (const notice of (result.branchProfile?.notices ?? []) as string[]) out(`  ${notice}
 `);
   for (const line of (result.predictions ?? []) as string[]) out(`  ${line.trim()}
@@ -507,44 +484,9 @@ function selectedFamilies(opts: Opts, fallback: readonly FamilyId[]): Set<Family
   return new Set(given.length > 0 ? given : fallback);
 }
 
-/** The families a list flag names (`--fresh-gate test`), each one of FAMILIES (`codecov` is the sonar family, as for --gate). */
-function familiesNamed(opts: Opts, flag: string): Set<FamilyId> {
-  return new Set((listFlag(opts, flag) ?? []).map((value) => {
-    const family = FAMILIES.find((candidate) => candidate === (value === 'codecov' ? 'sonar' : value));
-    if (family === undefined) throw new UsageError(`--${flag} accepts ${CHECK_GATES.join('|')}; got ${JSON.stringify(value)}`);
-    return family;
-  }));
-}
-
-/**
- * `--verdict <file>`: what this run says about the committed cache, for the release check to read after a red cache verify (release/cache-verify-verdict.mts): the sha, the
- * families it ran, whether it passed, how many committed records it found forged, and whether it left the cache folder different from its commit (the unwarmed condition
- * the verify workflow also asserts; null when git cannot say, which the reader treats as a mismatch).
- */
-export function writeCheckVerdict(file: string, repoRoot: string, run: { families: Iterable<FamilyId>; side: string | undefined; ok: boolean; forged: number }): void {
-  const head = cacheGit(repoRoot, ['rev-parse', 'HEAD']);
-  const status = cacheGit(repoRoot, ['status', '--porcelain', '--untracked-files=all', '--', CACHE_DIR]);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, `${JSON.stringify(checkVerdictOf({ ...run, head: head.ok ? head.stdout.trim() : '', recordsChanged: status.ok ? status.stdout.trim() !== '' : null }), null, 2)}\n`);
-}
-
-/** How a verb uses the cache: `normal` reads and writes it, `bypass` neither reads nor writes. */
-type CacheUse = 'normal' | 'bypass';
-
-/** Opens the session of a verb over the tracked files of the app: progress on stderr, `--quiet` silent, a terminal rewriting running lines in place. */
-function openSession({ repoRoot, tracked, io, full, use, planned }: { repoRoot: string; tracked: string[]; io: AppIo; full?: Set<FamilyId> | undefined; use: CacheUse; planned: number }): DiskSession {
-  const progress = io.quiet === true ? silentProgress : createProgress({ write: (text) => io.stderr(text), tty: io.stderrIsTty === true, planned });
-  const elsewhere = installElsewhere(repoRoot);
-  if (elsewhere !== null) io.stderr(`CHECK_INSTALL_LINKED: ${elsewhere}: this install is another tree's, so no record is read or written and every gate is judged\n`);
-  return createDiskSession({ root: repoRoot, tracked, env: io.env, progress, full, bypass: use === 'bypass' || elsewhere !== null, hfsDir: io.hfsDir });
-}
-
-/** The verdicts of the CI comparison (forged, stale, missing) as findings with their why. */
-function verdictFindings(session: DiskSession): Dynamic[] {
-  const verdicts = session.verdicts();
-  if (verdicts.length === 0) return [];
-  const why = readWhy(skillRoot, [...new Set(verdicts.map((verdict) => verdict.code))]);
-  return withWhy(verdicts.map((verdict) => ({ code: verdict.code, level: verdict.level, path: verdict.path, message: verdict.message })), why);
+/** What the families of a run share, over the tracked files of the app: progress on stderr, `--quiet` silent, a terminal rewriting running lines in place. */
+function openSession({ repoRoot, tracked, io, planned }: { repoRoot: string; tracked: string[]; io: AppIo; planned: number }): CheckSession {
+  return createSession({ root: repoRoot, tracked, progress: io.quiet === true ? silentProgress : createProgress({ write: (text) => io.stderr(text), tty: io.stderrIsTty === true, planned }) });
 }
 
 /**
@@ -613,7 +555,7 @@ async function coverageParity(repoRoot: string, lcov: string): Promise<Dynamic[]
 /** The flags `check --staged` refuses: it is the guard of the staged files alone, so none of the whole-app pass's options means anything with it. */
 const STAGED_REFUSES = ['--json', '--fix', '--fresh', '--coverage-from', '--shard', '--side', '--out', '--env', ...GATE_FLAGS] as const;
 
-/** The family a finding belongs to, for naming it when a verified run disagrees with the cache. */
+/** The family a finding belongs to. */
 function familyOf(finding: { code?: string | null; engine?: string; family?: FamilyId }): FamilyId {
   const code = finding.code ?? '';
   if (finding.family !== undefined) return finding.family;
@@ -650,11 +592,11 @@ const FAMILY_OF_STEP: Partial<Record<StepId, FamilyId>> = { test: 'test', types:
 const familyLeftBy = (id: StepId): FamilyId => FAMILY_OF_STEP[id] ?? ({ ratchet: 'lint', coverage: 'test', 'sonar-scan': 'sonar' } as Partial<Record<StepId, FamilyId>>)[id] ?? 'hfs';
 
 /**
- * One run of the selected families against the cache, then the coverage proof on top; returns the result, what it took and the raw linter results.
+ * One run of the selected families, then the coverage proof on top; returns the result, what it took and the raw linter results.
  * The families are the steps of the plan (cache/schedule.mts) the CLI's orchestrator runs: each starts once the steps it waits for have ended, and every child it needs is a
- * step of its own. A red family never stops another, and neither does a step that throws: it becomes one error finding of its family (stepFailed) beside what the others found. The session's fingerprint was taken when it opened and its flush runs once, after every step.
+ * step of its own. A red family never stops another, and neither does a step that throws: it becomes one error finding of its family (stepFailed) beside what the others found.
  */
-async function checkRun({ io, selected: requested, full, use, coverageFrom, side, fix = false, whole = false, env = 'local', asked = [] }: { io: AppIo; selected: Set<FamilyId>; full: Set<FamilyId> | undefined; use: CacheUse; coverageFrom: string | undefined; side?: string | undefined; fix?: boolean; whole?: boolean; env?: CheckEnv; asked?: readonly string[] }): Promise<{ result: Dynamic; seconds: number; raw: LinterRaw }> {
+async function checkRun({ io, selected: requested, fresh = false, coverageFrom, side, fix = false, whole = false, env = 'local', asked = [] }: { io: AppIo; selected: Set<FamilyId>; fresh?: boolean; coverageFrom: string | undefined; side?: string | undefined; fix?: boolean; whole?: boolean; env?: CheckEnv; asked?: readonly string[] }): Promise<{ result: Dynamic; seconds: number; raw: LinterRaw }> {
   const { cwd: repoRoot, harness, presets, prettier } = io;
   const started = Date.now();
   // The branch profile (branch-profile.mts): a gate it turns off does not run, a gate it reports runs and records but its findings never count.
@@ -670,14 +612,11 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     if (io.checkApp === undefined && unmadeOf(await prepareAlone(io, run, side)) !== undefined) return;
     await lintRepository({ repoRoot, side, fix: true, run: linterOf(io, execute) });
   });
-  // What the steps used to keep in the commit goes before anything reads the folder; CI writes nothing in the tree it judges.
-  const old = io.checkApp === undefined && !inCi(io.env) ? removeOldCache(repoRoot) : 0;
-  if (old > 0) io.stderr(`${CACHE_DIR}: removed ${String(old)} record file(s) of steps that keep nothing in a commit any more; commit the removal\n`);
   const tracked = io.checkApp === undefined ? trackedFiles(repoRoot) : [];
   // The check judges the index, what a commit carries (and CI judges); a file git neither tracks nor ignores is counted and named as unjudged,
-  // never read: a verdict that read the work tree would differ from the one of the commit. The run's own cache output is no such file.
-  const unjudged = io.checkApp === undefined ? untrackedFiles(repoRoot).filter((file) => !file.startsWith(`${CACHE_DIR}/`)) : [];
-  const session = io.checkApp === undefined ? openSession({ repoRoot, tracked, io, full, use, planned: tracked.length * Math.max(1, selected.size) }) : undefined;
+  // never read: a verdict that read the work tree would differ from the one of the commit.
+  const unjudged = io.checkApp === undefined ? untrackedFiles(repoRoot) : [];
+  const session = io.checkApp === undefined ? openSession({ repoRoot, tracked, io, planned: tracked.length * Math.max(1, selected.size) }) : undefined;
   const raw: LinterRaw = { eslint: [], stylelint: [] };
   let eslint: LintAnswer['eslint'] | null = null;
   let packagesLint: string[] = [];
@@ -696,7 +635,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   let seamResult: Dynamic;
   let tests: Awaited<ReturnType<typeof runTestForApp>> | undefined;
   const bodies = new Map<StepId, StepBody>();
-  const appInput = (session_: DiskSession, execute: HeavyNodeRun | undefined): AppRunInput => ({ repoRoot, tracked, session: session_, selected, harness, presets, prettier, execute, prepared });
+  const appInput = (session_: CheckSession, execute: HeavyNodeRun | undefined): AppRunInput => ({ repoRoot, tracked, session: session_, selected, harness, presets, prettier, execute, prepared });
   // What a step found that turns the run red: an error of a family this branch's profile does not only report.
   const red = (findings: readonly Dynamic[] | undefined): StepVerdict => ({ findings: (findings ?? []).filter((finding) => finding.level === 'error' && modes[familyOf(finding)] !== 'report') });
   let prepared: Prepared | undefined;
@@ -713,7 +652,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   if (io.checkApp !== undefined) {
     const seam = io.checkApp;
     bodies.set('hfs', async () => {
-      seamResult = await seam({ repoRoot, harness, presets, prettier, io, selected, full, use, session: undefined });
+      seamResult = await seam({ repoRoot, harness, presets, prettier, io, selected, fresh, session: undefined });
       return red(seamResult?.findings);
     });
   } else if (session !== undefined) {
@@ -763,7 +702,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   /** What of the lint is red: its tool errors, every finding where lint blocks, and where a profile only reports it the ones on a line this branch changed. */
   const lintRed = (): Dynamic[] => [
     ...(eslint?.errors ?? []), ...style.errors,
-    ...(eslint?.findings ?? []).filter((finding) => modes.lint !== 'report' || onChangedLine({ ...finding, level: 'error' }, since?.changed)),
+    ...(eslint?.findings ?? []).filter((finding) => modes.lint !== 'report' || onChangedLine({ ...finding, level: 'error' }, since)),
     ...(modes.lint === 'report' ? [] : stylelintFindings(style.results, repoRoot).filter((finding) => finding.level === 'error')),
   ];
   if (selected.has('lint')) {
@@ -774,7 +713,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
       eslint = linted.eslint;
       style = linted.stylelint;
       const count = eslint.findings.length + stylelintFindings(style.results, repoRoot).length;
-      session?.report({ family: 'lint', mode: 'full', reason: 'every file, every run', checked: eslint.raw.length + style.results.length, reused: 0, newFindings: count, knownFindings: 0, fixedFindings: 0 });
+      session?.report({ family: 'lint', reason: 'every file, every run', checked: eslint.raw.length + style.results.length, reused: 0, findings: count });
       raw.eslint = eslint.raw;
       raw.stylelint = style.results;
       return { findings: lintRed() };
@@ -795,7 +734,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   });
   if (session !== undefined && selected.has('test')) {
     reader('test', async (step) => {
-      tests = await runTestForApp(session, { repoRoot, tracked, execute: step.execute, env: io.env, fresh: full?.has('test') === true });
+      tests = await runTestForApp(session, { repoRoot, tracked, execute: step.execute, env: io.env, fresh });
       found.set('test', tests.findings);
       return red(tests.findings);
     });
@@ -812,7 +751,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   });
   if (session !== undefined && selected.has('sonar')) {
     bodies.set('sonar', async () => {
-      const quality = runSonarForApp(session, { repoRoot, lcov: tests?.result?.lcov, ...(since === undefined ? {} : { since }) });
+      const quality = runSonarForApp(session, { repoRoot, lcov: tests?.result?.lcov, ...(since === undefined ? {} : { changed: since }) });
       said.set('sonar', [...(quality?.lines ?? [])]);
       if (quality !== null && profile.profile !== null && modes.sonar === 'report') found.set('sonar', withWhy(newCodeCoverageFindings(quality.predictions, branchName) as Dynamic[], readWhy(skillRoot, [COVERAGE_NEW_CODE])));
       return red(found.get('sonar'));
@@ -823,7 +762,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   // Where the server is asked (cache/outside-gates.mts) the run also does the app's CI sonar job (cache/sonar-scan-family.mts), when everything before it is green, as CI's sonar job needs lint and coverage.
   // Whenever it does not run, the run says why in one line.
   if (!selected.has('sonar') || !(whole || asked.includes('sonar')) || !asksOutside('sonar', io.env, asked)) said.set('sonar-scan', ['  sonar scan: not run, the server is asked in CI and by --gate sonar']);
-  else if (session === undefined) said.set('sonar-scan', ['  sonar scan: not run, this run keeps no check cache session']);
+  else if (session === undefined) said.set('sonar-scan', ['  sonar scan: not run, this run judges through a seam']);
   else if (profile.declaredOff.sonar !== undefined) said.set('sonar-scan', [`  sonar scan: ${offLine(profile, 'sonar')}, not run`]);
   else if (profile.modes.sonar === 'off') said.set('sonar-scan', [`  sonar scan: not run, the branch profile ${profile.profile ?? profile.branch ?? 'in force'} turns the sonar gate off`]);
   else {
@@ -904,13 +843,6 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     const guarded = identityGuardFindings(repoRoot, io.env, { host: io.hostIdentity ?? null });
     if (guarded.length > 0) extra.push(...withWhy(guarded as Dynamic[], readWhy(skillRoot, ['HFS_SOPS_IDENTITY_MISMATCH'])));
   }
-  const flushed = session?.flush();
-  const verdicts = session === undefined ? [] : verdictFindings(session);
-  // The cache verdict of a whole run: an unwarmed cache is report-only here and an error only in the pre-push hook's run (STARCI_PUSH_GATE=1, cache/freshness.mts); unportable and too large stay errors.
-  if (whole && session !== undefined && flushed !== undefined) {
-    const refusals = freshnessFindings({ root: repoRoot, portable: session.fingerprint.portable, localReasons: session.fingerprint.localReasons, localRegistry: session.fingerprint.localRegistry, pushGate: io.env.STARCI_PUSH_GATE === '1', written: flushed.written, removed: flushed.removed });
-    verdicts.push(...withWhy(refusals.map((refusal) => ({ code: refusal.code, level: refusal.level, path: refusal.path, message: refusal.message, ...(refusal.local === true ? { local: true } : {}) })), readWhy(skillRoot, refusals.map((refusal) => refusal.code))));
-  }
   const checked = proof();
   // The families report as their steps end; they are listed in family order.
   const reports: FamilyReport[] = session === undefined ? [...(checked.families ?? [])] : [...session.reports].sort((a, b) => FAMILIES.indexOf(a.family) - FAMILIES.indexOf(b.family));
@@ -923,11 +855,11 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   // Error-only lint gate (--max-warnings=0, no warn budget): every ESLint and stylelint finding enters the verdict as an error.
   const lintedFindings = [...(linted?.findings ?? []).map(finding => ({ ...finding, code: finding.code ?? finding.rule, level: 'error' })), ...stylelintFindings(style.results, repoRoot)];
   // Where lint reports, a finding on a line this branch changed is new code: it becomes a blocking LINT_NEW_CODE_FINDING in place of its report-only listing.
-  const newCode = since !== undefined && modes.lint === 'report' ? lintedFindings.filter((finding) => onChangedLine(finding, since.changed)) : [];
+  const newCode = since !== undefined && modes.lint === 'report' ? lintedFindings.filter((finding) => onChangedLine(finding, since)) : [];
   const linterFindings = newCode.length === 0 ? lintedFindings : lintedFindings.filter((finding) => !newCode.includes(finding));
   if (newCode.length > 0) extra.push(...withWhy(newCode.map((finding) => newCodeLintFinding(finding as typeof finding & { path: string }, branchName)) as Dynamic[], readWhy(skillRoot, [LINT_NEW_CODE])));
   // A finding of a family the profile reports is marked `report`: listed and recorded, never part of the verdict.
-  const branchJudged = [...checked.findings, ...extra, ...verdicts, ...linterFindings].map((finding) => (modes[familyOf(finding)] === 'report' && !(found.get('prepare') ?? []).includes(finding) ? { ...finding, report: true } : finding)).concat(brokenFindings);
+  const branchJudged = [...checked.findings, ...extra, ...linterFindings].map((finding) => (modes[familyOf(finding)] === 'report' && !(found.get('prepare') ?? []).includes(finding) ? { ...finding, report: true } : finding)).concat(brokenFindings);
   // `--env local` lists the findings only a local-registry loop causes as report-only (check-env.mts); `--env prod` judges them as every other finding.
   const localCodes = localOnlyCodes();
   // A pending cutover reports, for its environment alone, the findings of the codes the catalog marks cutoverTolerant (check-cutover.mts); every other finding still blocks.
@@ -950,7 +882,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   for (const finding of linterFindings) if (finding.level === 'warning') counting[finding.rule] = (counting[finding.rule] ?? 0) + 1;
   const gatesOff = (Object.entries(profile.declaredOff) as [string, string][]).map(([gate, reason]) => ({ gate, reason }));
   const branchProfile = { branch: profile.branch, source: profile.source, profile: profile.profile, modes: profile.modes, gatesOff, notices: profileNotices(profile).filter((notice) => [...requested].some((family) => notice.startsWith(`${family}:`) || (family === 'sonar' && notice.startsWith('codecov:')))) };
-  const result = { ...checked, untracked: unjudged.length, findings, families: reports, steps, predictions: lines, counting, branchProfile, cacheWarnings: [...(checked.cacheWarnings ?? []), ...(flushed?.warnings ?? [])], counts, ...(cutover.length > 0 ? { cutover } : {}), ...(linted ? { eslint: { ...linted.engine, errors: toolErrors } } : {}), ok: verdict.pass && toolErrors.length === 0, gate: verdict };
+  const result = { ...checked, untracked: unjudged.length, findings, families: reports, steps, predictions: lines, counting, branchProfile, counts, ...(cutover.length > 0 ? { cutover } : {}), ...(linted ? { eslint: { ...linted.engine, errors: toolErrors } } : {}), ok: verdict.pass && toolErrors.length === 0, gate: verdict };
   return { result, seconds: (Date.now() - started) / 1000, raw };
 }
 
@@ -996,11 +928,11 @@ function printProfile(opts: Opts, io: AppIo): number {
 }
 
 /**
- * Stops a run whose install is not the one package-lock.json names, in front of everything that reads node_modules and keeps what it found under the lock file:
- * a tool reads the installed packages, the keys read the lock file. The staged guard of `git commit` reads no installed library and does not come here.
+ * Stops a run whose install is not the one package-lock.json names, in front of everything that reads node_modules:
+ * a tool reads the installed packages, the keys of the unit specs read the lock file. The staged guard of `git commit` reads no installed library and does not come here.
  */
 function requireInstall(repoRoot: string, behind = installDifference(repoRoot)): void {
-  if (behind !== null) throw new UsageError(`CHECK_INSTALL_BEHIND: the install is not the one package-lock.json names (${behind}). ${installRemedy(repoRoot)}. No record was read or written`);
+  if (behind !== null) throw new UsageError(`CHECK_INSTALL_BEHIND: the install is not the one package-lock.json names (${behind}). ${installRemedy(repoRoot)}. Nothing was judged`);
 }
 
 /** `--ratchet`: the lint ratchet over the staged files against HEAD, on a branch whose profile reports lint (lint/ratchet.mjs). */
@@ -1036,7 +968,7 @@ function checkTargets(root: string, values: string[], listed: string[]): string[
         const refusal = () => new UsageError(`--files needs tracked, existing files relative to the repository root. Correct ${JSON.stringify(value)} or omit --files`)
         if (!file || path.win32.isAbsolute(file) || file.includes(":") || file.split("/").includes("..")) throw refusal()
         const relative = path.posix.normalize(file)
-        if (!tracked.has(relative) || inCacheDir(relative)) throw refusal()
+        if (!tracked.has(relative)) throw refusal()
         const target = containedPath(root, relative, { label: "--files" })
         if (!fs.statSync(target, { throwIfNoEntry: false })?.isFile()) throw refusal()
         files.add(relative)
@@ -1085,8 +1017,8 @@ async function fileDiagnostics(io: AppIo, execute: HeavyNodeRun, run: CommandRun
     return checkProjectFiles({ ...input, gate }, checkProgramFiles)
 }
 
-/** Inspect the requested files outside the check session so no partial result can replace a gate record. */
-async function checkFiles(opts: Opts, io: AppIo, values: string[], selected?: { tracked: string[], comparisonMs: number }): Promise<number> {
+/** Inspect the requested files alone: a partial result is never a verdict. */
+async function checkFiles(opts: Opts, io: AppIo, values: string[]): Promise<number> {
     const started = performance.now()
     const { cwd: repoRoot, stdout: out } = io
     const gates = [...new Set(listFlag(opts, "gate") ?? [])].map(value => {
@@ -1099,11 +1031,11 @@ async function checkFiles(opts: Opts, io: AppIo, values: string[], selected?: { 
     if (other.length) throw new UsageError(`--files takes no ${other.map(key => `--${key}`).join(", ")}. Use starci app check --gate <gate> --files <path> [--json]`)
     if (inCi(io.env) || (opts.env ?? "local") !== "local") throw new UsageError("--files is local only. Omit --files for an official check.")
     const selecting = performance.now()
-    const tracked = selected?.tracked ?? trackedFiles(repoRoot).filter(file => !inCacheDir(file))
+    const tracked = trackedFiles(repoRoot)
     const files = checkTargets(repoRoot, values, tracked)
     const setup = performance.now()
     const selectionMillis = setup - selecting
-    if (!selected) requireInstall(repoRoot)
+    requireInstall(repoRoot)
     const modes = selectedModes(repoRoot, io.env, gates)
     const setupMillis = performance.now() - setup
     const coverage = gates.some(gate => (gate === "sonar" || gate === "codecov") && modes[gate] !== "off") ? selectedCoverage(checkProgramFiles) : undefined
@@ -1147,7 +1079,7 @@ async function checkFiles(opts: Opts, io: AppIo, values: string[], selected?: { 
     const counts = judgedCounts(findings)
     const elapsedMs = performance.now() - started
     if (opts.json) {
-        const report = { status: "PARTIAL", partial: true, ...(selected ? { comparisonMs: selected.comparisonMs } : {}), ...(gates.length === 1 ? { gate: gates[0] } : {}), gates, files, expanded, reasons, reports, findings, counts, selectionMillis, setupMillis, elapsedMs }
+        const report = { status: "PARTIAL", partial: true, ...(gates.length === 1 ? { gate: gates[0] } : {}), gates, files, expanded, reasons, reports, findings, counts, selectionMillis, setupMillis, elapsedMs }
         out(`${JSON.stringify(report, null, 2)}\n`)
     } else {
         out(`PARTIAL ${gates.join(", ")} — ${files.join(", ")} (local diagnostics only, no gate verdict, ${elapsedMs.toFixed(2)} ms)\n`)
@@ -1160,66 +1092,9 @@ async function checkFiles(opts: Opts, io: AppIo, values: string[], selected?: { 
     return reports.some(report => !report.checked) ? 2 : counts.blocking ? 1 : 0
 }
 
-/** Inspect or save local inputs. With a gate, the diff is only a selector for the same explicit file diagnostics. */
-async function localInputs(opts: Opts, io: AppIo): Promise<number> {
-    const started = performance.now()
-    const { cwd: root, env } = io
-    const action = opts["save-baseline"] ? "save-baseline" : opts["cache-status"] ? "cache-status" : "compute-diff"
-    const allowed = ["positional", action, "env", "json", ...(action === "save-baseline" ? [] : ["gate"])]
-    if (inCi(env) || env.STARCI_PUSH_GATE === "1" || (opts.env ?? "local") !== "local" || Object.keys(opts).some(key => !allowed.includes(key))) {
-        throw new UsageError("--" + action + " is a separate local operation. Omit other selectors.")
-    }
-    const gates = selectedFamilies(opts, [])
-    const show = (data: object, lines: string[], code = 0) => {
-        const elapsedMs = performance.now() - started
-        io.stdout((opts.json ? JSON.stringify({ ...data, elapsedMs }, null, 2) : lines.join("\n") + "\n" + elapsedMs.toFixed(2) + " ms") + "\n")
-        return code
-    }
-    const { inputs, status: baseline } = readBaseline(root, env)
-    if (action === "compute-diff" && !inputs) {
-        const reason = "Input baseline " + baseline.reason + ". Run starci app check --save-baseline first."
-        return show({ status: "NO_BASELINE", baseline, reason }, [reason], 2)
-    }
-    const tracked = trackedFiles(root).filter(file => !inCacheDir(file))
-    if (action === "cache-status") {
-        const behind = installDifference(root) !== null || installElsewhere(root) !== null
-        const session = createDiskSession({ root, env, tracked, progress: silentProgress, journalRoot: false, bypass: behind })
-        const { formats, decisions } = cacheStatus(session, gates.size ? [...gates] : FAMILIES)
-        const rows = decisions.map(row => behind ? { ...row, usable: false, reason: "install unavailable or inconsistent" } : row)
-        const lines = ["input baseline " + baseline.reason,
-            ...formats.map(row => row.name + " " + (row.saved?.slice(0, 12) ?? "missing") + " expected " + row.expected.slice(0, 12)),
-            ...rows.map(row => row.gate + " " + (row.usable ? "eligible" : "unavailable") + " (" + row.records + " records, " + row.reason + ")")]
-        return show({ status: "CACHE_STATUS", baseline, formats, decisions: rows }, lines)
-    }
-    const index = createContentIndex(root, tracked)
-    try {
-        if (!inputs || action === "save-baseline") {
-            const saved = saveBaseline(root, env, index)
-            return show(saved, ["Saved local baseline for " + saved.sources + " tracked files and " + saved.installs + " StarCi installs."])
-        }
-        const diff = inputDiff(root, index, inputs, gates)
-        const lines = ["Changed files " + diff.files.length, ...diff.files, ...diff.source.deleted.map(file => "deleted " + file),
-            ...diff.packages.map(item => item.install + " " + JSON.stringify({ added: item.added, modified: item.modified, deleted: item.deleted }))]
-        if (diff.fullGateRequired) lines.push("Run the ordinary gate for deleted paths or dependency changes.")
-        if (!gates.size || diff.fullGateRequired || !diff.files.length) {
-            return show({ status: "DIFF", ...diff }, lines, gates.size && diff.fullGateRequired ? 2 : 0)
-        }
-        if (diff.files.some(file => file.includes(",") || file.trim() !== file)) return show({ status: "DIFF", ...diff, fullGateRequired: true }, ["A changed path requires the ordinary gate."], 2)
-        const forwarded = { ...opts }
-        delete forwarded["compute-diff"]
-        requireInstall(root)
-        return checkFiles(forwarded, io, diff.files, { tracked, comparisonMs: performance.now() - started })
-    } catch (error) {
-        if (error instanceof UsageError) throw error
-        const reason = "Cannot compare or store inputs. Check the install, package tables, lockfile and tool cache."
-        return show({ status: "INPUT_ERROR", reason }, [reason], 2)
-    }
-}
-
 async function checkMain(opts: Opts, io: AppIo): Promise<number> {
   const { cwd: repoRoot, stdout: out } = io;
   if (opts.positional.length) throw new UsageError('starci app check takes no path');
-  if (opts["compute-diff"] || opts["save-baseline"] || opts["cache-status"]) return localInputs(opts, io)
   const files = listFlag(opts, "files")
   if (files !== undefined) return checkFiles(opts, io, files)
   if (opts.staged === true) {
@@ -1233,7 +1108,7 @@ async function checkMain(opts: Opts, io: AppIo): Promise<number> {
     if (other.length > 0) throw new UsageError(`starci app check --${opts.profile === true ? 'profile takes only --gate <gate> and --json' : 'ratchet (the lint ratchet of the staged files) takes no other flag'}; got ${[...other.map((key) => `--${key}`)].join(', ')}`);
     return opts.profile === true ? printProfile(opts, io) : stagedRatchet(io);
   }
-  requireInstall(repoRoot); // Validate the installation before reading any gate records.
+  requireInstall(repoRoot);
   const coverageFrom = valueFlag(opts, 'coverage-from');
   const shard = valueFlag(opts, 'shard');
   const side = valueFlag(opts, 'side');
@@ -1241,9 +1116,6 @@ async function checkMain(opts: Opts, io: AppIo): Promise<number> {
   const sonarOut = valueFlag(opts, 'out');
   const fix = booleanFlag(opts, 'fix') === true;
   const fresh = booleanFlag(opts, 'fresh') === true;
-  const freshGates = familiesNamed(opts, 'fresh-gate');
-  if (fresh && freshGates.size > 0) throw new UsageError('--fresh recomputes every selected family; it takes no --fresh-gate');
-  const verdictFile = valueFlag(opts, 'verdict');
   const env = checkEnvOf(valueFlag(opts, 'env'));
   if (env === undefined) throw new UsageError(`--env accepts ${CHECK_ENVS.join('|')}; got ${JSON.stringify(valueFlag(opts, 'env'))}`);
   const asked = [...new Set(listFlag(opts, 'gate') ?? [])];
@@ -1253,7 +1125,6 @@ async function checkMain(opts: Opts, io: AppIo): Promise<number> {
   if (side !== undefined && !['be', 'fe', PACKAGES].includes(side)) throw new UsageError('LINT_SIDE_INVALID: --side is be, fe or packages');
   if (fix && !explicit.has('lint')) throw new UsageError('--fix runs the linters and needs --gate lint');
   if (shard !== undefined) {
-    if (freshGates.size > 0 || verdictFile !== undefined) throw new UsageError('--shard <i>/<n> records nothing: it takes no --fresh-gate or --verdict');
     if (side !== undefined || sonarOut !== undefined) throw new UsageError('--shard <i>/<n> takes no --side or --out');
     // A selected test shard is always a whole-unit shard, in the shape the coverage merge reads; nothing is recorded.
     const match = /^(\d+)\/(\d+)$/.exec(shard);
@@ -1267,15 +1138,12 @@ async function checkMain(opts: Opts, io: AppIo): Promise<number> {
   // A whole run reports a local quality verdict. CI also asks the registry.
   const whole = explicit.size === 0 && side === undefined && coverageFrom === undefined && !fix;
   const selected = explicit.size > 0 ? explicit : coverageFrom === undefined ? new Set<FamilyId>(whole && asksOutside('audit', io.env, asked) ? FAMILIES : DEFAULT_FAMILIES) : new Set<FamilyId>();
-  // --fresh: the selected families ignore their records and are recomputed from scratch (and written back).
-  // --fresh-gate: only the named families among the selected ones are recomputed; a named family the run does not select has nothing to recompute.
-  const full = fresh ? new Set(selected) : freshGates.size > 0 ? new Set([...freshGates].filter((family) => selected.has(family))) : undefined;
-  const { result, seconds, raw } = await checkRun({ io, selected, full, use: coverageFrom !== undefined && explicit.size === 0 ? 'bypass' : 'normal', coverageFrom, side, fix, whole, env, asked });
+  if (fresh && explicit.size > 0 && !explicit.has('test')) throw new UsageError('--fresh runs the unit specs again: select --gate test with it, or no gate');
+  const { result, seconds, raw } = await checkRun({ io, selected, fresh, coverageFrom, side, fix, whole, env, asked });
   if (sonarOut !== undefined) writeSonarImport({ repoRoot, file: path.resolve(repoRoot, sonarOut), findings: result.findings, raw, side });
   if (opts.json) out(`${JSON.stringify(result, null, 2)}\n`);
   else { printCheck(result, out); printCheckProofs(result, out); if (result.gate.line) out(`${result.gate.line}\n`); }
   const exit = result.eslint?.errors.length ? 2 : result.ok ? 0 : 1;
-  if (verdictFile !== undefined) writeCheckVerdict(path.resolve(repoRoot, verdictFile), repoRoot, { families: selected, side, ok: result.ok === true, forged: result.findings.filter((finding: { code?: string }) => finding.code === FORGED).length });
   writeRunLog(repoRoot, { command: `check${asked.map((gate) => ` --gate ${gate}`).join('')}${side === undefined ? '' : ` --side ${side}`}${fix ? ' --fix' : ''}${fresh ? ' --fresh' : ''}${coverageFrom === undefined ? '' : ` --coverage-from ${JSON.stringify(coverageFrom)}`}`, seconds, exit, families: (result.families as FamilyReport[]).map((report) => ({ ...report, seconds: (result.steps as Dynamic[] | undefined)?.find((row) => row.step === report.family || (row.step === 'hfs' && report.family === 'secrets'))?.seconds ?? 0 })) }, io.env);
   return exit;
 }
@@ -1478,7 +1346,7 @@ function errorMessage(error: unknown): string {
  */
 export async function main(argv: string[], {
   cwd: baseCwd = process.cwd(), harness, stdout = (s: string): unknown => process.stdout.write(s), stderr = (s: string): unknown => process.stderr.write(s), presets, prettier, lock, run, stackMain,
-  env = process.env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, runLinter, orchestrate, checkApp, hfsDir, stderrIsTty = process.stderr.isTTY === true,
+  env = process.env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, runLinter, orchestrate, checkApp, stderrIsTty = process.stderr.isTTY === true,
 }: MainOptions = {}): Promise<number> {
   try {
     const global = globalOptions(argv, path.resolve(baseCwd));
@@ -1487,7 +1355,7 @@ export async function main(argv: string[], {
     const out = global.quiet && verb !== 'check' ? () => {} : stdout;
     if (global.help) { out(usageOf(verb)); return 0; }
     if (!VERBS.includes(verb as string)) { stderr(USAGE); return 2; }
-    return await dispatchMain(verb as string, given, { cwd: global.cwd, harness, quiet: global.quiet, stderrIsTty, stdout: out, stderr, presets, prettier, lock, run, stackMain, env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, orchestrate, runLinter, checkApp, hfsDir });
+    return await dispatchMain(verb as string, given, { cwd: global.cwd, harness, quiet: global.quiet, stderrIsTty, stdout: out, stderr, presets, prettier, lock, run, stackMain, env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, orchestrate, runLinter, checkApp });
   } catch (error) {
     stderr(errorMessage(error));
     return 2;

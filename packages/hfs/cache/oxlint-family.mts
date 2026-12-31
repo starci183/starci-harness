@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
 import { allChildren, completedNode, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
-import { sortFindings } from './jsonl.mjs';
+import { sortFindings } from './canonical.mjs';
 import type { CheckSession, FamilyReport, Finding } from './types.mjs';
 
 /** The configuration of every app. */
@@ -121,7 +121,7 @@ export async function runOxlintFamily({ session, scopes, run }: { readonly sessi
     }));
     const findings = findingsOf(verdicts);
     const checked = verdicts.reduce((sum, verdict) => sum + verdict.files, 0);
-    const report: FamilyReport = { family: 'oxlint', mode: 'full', reason: 'every file, every run', checked, reused: 0, newFindings: findings.length, knownFindings: 0, fixedFindings: 0 };
+    const report: FamilyReport = { family: 'oxlint', reason: 'every file, every run', checked, reused: 0, findings: findings.length };
     session.report(report);
     return { checked, findings, report };
   } finally {

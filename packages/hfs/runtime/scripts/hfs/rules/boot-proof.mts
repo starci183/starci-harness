@@ -9,8 +9,7 @@ export const BE_APP_BOOT_PROOF_MISSING = 'BE_APP_BOOT_PROOF_MISSING';
 
 let suppressed = 0;
 /**
- * Runs `work` with the ordinary content finder's boot proof off. The app check cache runs the proof as its own scoped step (`--wiring`,
- * keyed on the back-end side), so the always-run app pass must not compile the Nest graph a second time.
+ * Runs `work` with the boot proof of the content finders off: `starci app check` judges the tree and compiles no Nest graph.
  */
 export function withoutBootProof<T>(work: () => T): T {
   suppressed += 1;

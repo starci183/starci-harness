@@ -2,10 +2,10 @@
 // changed since the merge-base with main is judged as main judges it:
 //   LINT_NEW_CODE_FINDING     an ESLint error finding on a line the branch changed since the merge-base with main (the diff `newCodeSince` reads, the one the Sonar
 //                             new-code prediction reads); a finding on an untouched line stays report-only
-//   COVERAGE_NEW_CODE_BELOW   the predicted new-code coverage of the changed lines (the Sonar prediction of quality-baselines.mts) is below the minimum main's Sonar gate
+//   COVERAGE_NEW_CODE_BELOW   the predicted new-code coverage of the changed lines (the Sonar prediction of quality-predictions.mts) is below the minimum main's Sonar gate
 //                             holds it to (runtime/knowledge/sonar-gate.yaml newCode.coverage.minPercent); the Sonar server's gate and Codecov stay report-only
 // Both are plain errors, never marked report (gate-verdict.mts: any error that is not report-only is red). Pure: findings and predictions in, findings out.
-import type { ChangedLines, Prediction } from './quality-baselines.mjs';
+import type { ChangedLines, Prediction } from './quality-predictions.mjs';
 
 export const LINT_NEW_CODE = 'LINT_NEW_CODE_FINDING';
 export const COVERAGE_NEW_CODE = 'COVERAGE_NEW_CODE_BELOW';

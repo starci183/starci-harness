@@ -1,0 +1,127 @@
+# Managed by @starci/hfs: starci app check compares this file with its template.
+# The nightly proof of the images. image-pins asks each registry whether it still holds every pinned image (`starci app images verify`). An app that builds images
+# also gets the job image-verify: it rebuilds one deployed image at random from its source, ignoring every reuse, and compares it with the build the registry holds
+# under that source's in-<key> tag. A red one says that a key misses an input.
+name: image verify
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per ref: a newer run cancels the one it supersedes (it only checks).
+concurrency:
+  group: image-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image-verify:
+    if: ${{ github.ref != 'refs/heads/dev' }}
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - uses: docker/login-action@184bdaa0721073962dff0199f1fb9940f07167d1 # v3.5.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
+      - run: npm ci --ignore-scripts
+      - name: pick one image at random
+        id: pick
+        shell: bash
+        run: |
+          set -euo pipefail
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          images=("api be/apps/api/Dockerfile false" "web fe/apps/web/Dockerfile true" "static-assets .starcistacks/images/static-assets/Dockerfile false")
+          read -r name file args <<<"${images[RANDOM % ${#images[@]}]}"
+          {
+            echo "name=$name"; echo "file=$file"; echo "args=$args"
+            echo "repo=ghcr.io/${owner}/example-$name"
+          } >> "$GITHUB_OUTPUT"
+          echo "image-verify: $name"
+      - name: public build values
+        id: args
+        if: ${{ steps.pick.outputs.args == 'true' }}
+        env:
+          IMAGE_NAME: ${{ steps.pick.outputs.name }}
+        run: npx --no-install starci app stack build-args --env prod/app --image "$IMAGE_NAME"
+      - name: source key and the build the registry holds for it
+        id: held
+        shell: bash
+        env:
+          IMAGE_NAME: ${{ steps.pick.outputs.name }}
+          DOCKERFILE: ${{ steps.pick.outputs.file }}
+          BUILD_ARGS: ${{ steps.args.outputs.args }}
+          REPO: ${{ steps.pick.outputs.repo }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$BUILD_ARGS" > "$RUNNER_TEMP/build-args"
+          key=$(npx --no-install starci app artifact key --kind image --name "$IMAGE_NAME" --file "$DOCKERFILE" --build-args-file "$RUNNER_TEMP/build-args" --part platforms=linux/amd64 --part builder=runner)
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+          if digest=$(docker buildx imagetools inspect "$REPO:in-$key" --format '{{json .Manifest}}' 2>/dev/null | jq -r .digest) && [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::$REPO holds no build of the source $key yet: nothing to compare"
+          fi
+      - name: build the same source again, reusing nothing
+        if: ${{ steps.held.outputs.digest != '' }}
+        shell: bash
+        env:
+          DOCKERFILE: ${{ steps.pick.outputs.file }}
+          BUILD_ARGS: ${{ steps.args.outputs.args }}
+        run: |
+          set -euo pipefail
+          flags=()
+          while IFS= read -r line; do if [[ -n "$line" ]]; then flags+=(--build-arg "$line"); fi; done <<<"$BUILD_ARGS"
+          docker buildx build --no-cache --pull --load --platform linux/amd64 --provenance=false --sbom=false "${flags[@]}" -f "$DOCKERFILE" -t starci-verify:fresh .
+      - name: compare it with the build the registry holds
+        if: ${{ steps.held.outputs.digest != '' }}
+        shell: bash
+        env:
+          REPO: ${{ steps.pick.outputs.repo }}
+          DIGEST: ${{ steps.held.outputs.digest }}
+        run: |
+          set -euo pipefail
+          docker pull --platform linux/amd64 "$REPO@$DIGEST" >/dev/null
+          paths() { local id; id=$(docker create "$1"); docker export "$id" | tar -tf - | grep -vE '^(tmp|var/cache|var/log|root/\.npm|root/\.cache|run)/' | sort; docker rm "$id" >/dev/null; }
+          paths "$REPO@$DIGEST" > "$RUNNER_TEMP/held.paths"
+          paths starci-verify:fresh > "$RUNNER_TEMP/fresh.paths"
+          held_layers=$(docker image inspect "$REPO@$DIGEST" --format '{{len .RootFS.Layers}}')
+          fresh_layers=$(docker image inspect starci-verify:fresh --format '{{len .RootFS.Layers}}')
+          same=true
+          diff -u "$RUNNER_TEMP/held.paths" "$RUNNER_TEMP/fresh.paths" > "$RUNNER_TEMP/paths.diff" || same=false
+          [[ "$held_layers" == "$fresh_layers" ]] || same=false
+          if [[ "$same" != true ]]; then
+            head -60 "$RUNNER_TEMP/paths.diff"
+            echo "::error::the build held for the source ${{ steps.held.outputs.key }} is not what a fresh build of it makes ($held_layers layers held, $fresh_layers fresh): a build input is missing from the key (an unlisted file, a base that moved, a step that reads the network)"
+            exit 1
+          fi
+          echo "image-verify: $REPO matches a fresh build of the source ${{ steps.held.outputs.key }} ($held_layers layers, $(wc -l < "$RUNNER_TEMP/held.paths") paths)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # The daily question to each registry for every pinned image (`starci app images verify`); asked every night because a registry may drop one at any time.
+  image-pins:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
+      - run: npm ci --ignore-scripts
+      - name: pinned images are still in their registries
+        run: npx --no-install starci app images verify

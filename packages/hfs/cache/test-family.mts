@@ -13,7 +13,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { childrenInTurn, completedNode, isMeasured, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { combineHashes, hashFile, hashText } from './hash.mjs';
-import { canonicalJson } from './jsonl.mjs';
+import { canonicalJson } from './canonical.mjs';
 import { checkedKey, installOf, readsContext, readsOfPaths, type ToolReads } from './package-closure.mjs';
 import { sourcesOf, specRecord, type Probe, type SourceItems, type SpecRecord, type SpecStore } from './spec-store.mjs';
 import type { CheckSession, FamilyReport } from './types.mjs';
@@ -418,13 +418,10 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
   const reason = anew ? '--fresh' : typeof options.store === 'string' ? options.store : 'against the records of this computer';
   const report: FamilyReport = {
     family: 'test',
-    mode: anew || store === undefined ? 'full' : 'diff',
     reason: notes.length === 0 ? reason : `${reason} (${notes.join('; ')})`,
     checked: toRun.length,
     reused: reused.length,
-    newFindings: failed.length + (died === undefined ? 0 : 1) + thresholdFindings,
-    knownFindings: 0,
-    fixedFindings: 0,
+    findings: failed.length + (died === undefined ? 0 : 1) + thresholdFindings,
   };
   session.report(report);
   return { ok: failed.length === 0 && died === undefined && (threshold?.ok ?? records.length === 0), ran: toRun, reused: reused.map(({ spec }) => spec), failed, changed, died, lcov, threshold, report, output };

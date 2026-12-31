@@ -2,8 +2,6 @@ import { gitIgnoredPaths, readTree, treeFacts, untrackedEntries } from './tree.m
 import type { PathFinding } from './path-findings.mjs';
 import type { Resolver } from './slots.mjs';
 
-const CHECK_CACHE_DIR = '.starcistacks/cache';
-
 /** The tree findings of `untracked-root-entry`: empty directories, ghost siblings, untracked entries outside an ignored slot. */
 export function treeFindings({ repoRoot, resolver, reportedUntracked = new Set() }: { repoRoot: string; resolver: Resolver; reportedUntracked?: Set<string> }): PathFinding[] {
   const inIgnoredSlot = (rel: string): boolean => resolver.classifyPath(`${rel}/.probe`).tracking === 'ignored';
@@ -24,6 +22,5 @@ export function treeFindings({ repoRoot, resolver, reportedUntracked = new Set()
     const ignored = entry.endsWith('/') ? inIgnoredSlot(bare) : resolver.classifyPath(bare).tracking === 'ignored';
     if (!ignored) findings.push({ code: 'HFS_UNTRACKED_ROOT_ENTRY', level: 'error', path: bare, message: `${entry} is neither tracked nor git-ignored, and no ignored slot owns it` });
   }
-  // The committed check cache is written by the CLI and committed with the change: before that commit its files are untracked, and a run's own output is no finding.
-  return findings.filter((finding) => !(finding.path === CHECK_CACHE_DIR || String(finding.path).startsWith(`${CHECK_CACHE_DIR}/`)));
+  return findings;
 }

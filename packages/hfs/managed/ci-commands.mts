@@ -310,20 +310,7 @@ function ciJobSettings(declaration: Declaration, source: CiSource | undefined, s
     timeoutLint: String(lintJobTimeout({ declared: jobs.lint?.timeoutMinutes, fallback: Number(defaults.timeoutMinutes.lint), overhead: Number(lintOverheadMinutes), scopeFiles: scopes.map((scope) => lintedFiles(source, scope)) })), timeoutTest: timeout('test'), timeoutCoverage: timeout('coverage'),
     timeoutBuild: timeout('build'), timeoutSonar: timeout('sonar'), timeoutDbTypes: timeout('db-types'),
     testShards: `[${Array.from({ length: shards }, (_, index) => index + 1).join(', ')}]`, testShardTotal: String(shards),
-    // The sharded cache verify (cache-verify.yml) runs each family as a job of its own; a job may take as long as the longest family job of ci.yml.
-    timeoutVerify: String(Math.max(Number(timeout('lint')), Number(timeout('test')), Number(timeout('build')))),
   };
-}
-
-/**
- * The shards of the cache verify (cache-verify.yml), as the block list of the `args` of its matrix (the lines Prettier keeps for a list this long): one `starci app check --fresh` job
- * for the molds, which keep no record and hold the matrix when an app declares the lint off, and the lint family, the one that keeps records in a commit, once per side of the lint matrix of ci.yml. Each job recomputes its
- * family from scratch and fails when the committed records are not the ones it produced.
- */
-export function verifyShards(scopes: readonly string[], off: Partial<Record<ProfileGate, string>> = {}): string {
-  // A gate the app declares off writes no records, so the nightly verify has no shard for it.
-  const gates = ['hfs'].filter((gate) => off[gate as ProfileGate] === undefined);
-  return [...gates.map((gate) => `--gate ${gate}`), ...(off.lint === undefined ? scopes.map((side) => `--gate lint --side ${side}`) : [])].map((args) => `          - ${JSON.stringify(args)}`).join(String.fromCharCode(10));
 }
 
 /** An omitted quality declaration is the shared defaults (qualityServices of an empty declaration): required OIDC Codecov and the high production dependency audit (`starci app audit`). */
@@ -360,9 +347,7 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
     coverageContainer: isolateCoverage ? '    container: ' + NODE_IMAGE + '\n    env:\n      TAR_OPTIONS: --no-same-owner\n' : '',
     coverageTools: isolateCoverage ? COVERAGE_CACHE_TOOL : '',
     pushWorkBranches: pushWorkBranches(profiles, unchecked),
-    // The switch also takes dev out of the night verify (cache-verify.yml) and of the pre-push hook: dev is not checked, main is.
-    devVerified: unchecked ? '' : 'yes',
-    nightDevNote: unchecked ? '' : ' and, once that run has ended, on `dev`',
+    // The switch also takes dev out of the pre-push hook: dev is not checked, main is.
     devPush: unchecked ? 'unjudged' : 'judged',
     ciDevSummary: unchecked
       ? 'a push starts nothing (land.unchecked: the full gate runs once, when main is prepared); a manual run checks the app without building images'
@@ -391,7 +376,6 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
     sonarTokenSecret: sonar?.token ?? 'SONAR_TOKEN',
     sonarHostVar: sonar?.hostVar ?? 'SONAR_HOST_URL',
     // One lint job per side (the lint matrix); the check makes what the typed lint reads (the generated code, the built packages) itself, so no step does before it: with Sonar each side writes its own report, uploaded as sonar-lint-<side> and merged by the sonar job.
-    ciVerifyShards: verifyShards(scopes, off),
     ciFormatRun: run('format', 'npx --no-install starci app check --gate format --env prod'),
     ciBootRun: 'npx --no-install starci app ci boot',
     ciTypecheckRun: run('types', 'npm run typecheck'),

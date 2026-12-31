@@ -21,7 +21,6 @@ import { sonarQualityGate } from './sonar-quality-gate.mjs';
 import type { SpawnResult, VerbContext, VerbResult } from './index.mjs';
 import type { HeavyRequest } from '../stack/context.mjs';
 import { judgedRun } from '../runtime/scripts/api/node/run-node.mjs';
-import { readVerifyLock, type VerifyLock } from './cache-verify-lock.mjs';
 import { activeProfile } from '../runtime/scripts/hfs/branch-profile.mjs';
 import type { ProfileGate } from '../runtime/scripts/lib/stack-declaration.mjs';
 
@@ -52,7 +51,7 @@ export interface ChosenTag { tag: string; state: 'on-head' | 'taken' | 'free' }
 /** The facts known before a gate runs. */
 export interface Facts { head: string; chosen: ChosenTag; red: string[]; out: string[] }
 /** The options of one gate run. */
-export interface RunOptions { dir: string; platform: string; credentialNames: string[]; preface?: string; fresh?: boolean; freshFamilies?: readonly string[] }
+export interface RunOptions { dir: string; platform: string; credentialNames: string[]; preface?: string; fresh?: boolean }
 
 export const RELEASE_CODE = 'RELEASE_CONFIG_INVALID';
 const SONAR_UNREACHABLE = 'SONAR_UNREACHABLE';
@@ -72,24 +71,14 @@ const WRAPPED = new Set(['npm', 'npx']);
 // Every row the managed CI runs, so a release that does not wait for its candidate CI (release.requireCi false) still ran them all locally:
 // fast (audit, format, typecheck), lint, test + coverage (the managed `test` script is the per-file floor), build, the database lint, and Sonar.
 /**
- * The cache use of the release check (contexts/work/release.md): by default every row runs diff-only against the warm committed cache the
- * release commit carries, trusted only while the newest cache verify of the default branch or of the release's own sha is green (or none has run yet,
- * cache-verify-lock.mts). A red or unreadable verify, or an explicit `--fresh`, runs the `app-check` row as `starci app check --env prod --fresh`: every family
- * is recomputed from scratch and the records are rewritten, so the rows after it reuse what it just judged.
+ * The whole check of the app, a row of every release check; `app check --release --fresh` runs it as `starci app check --env prod --fresh`, every unit spec again.
  * The reuse is real (`coveredBy`): a row `app check` already judges runs no child and takes the verdict of the `app-check` row of the same run, on the same sha.
  */
 export const APP_CHECK_COMMAND: readonly string[] = ['npx', 'starci', 'app', 'check', '--env', 'prod'];
 const isAppCheck = (command: readonly string[]): boolean => command.length === APP_CHECK_COMMAND.length && command.every((word, index) => word === APP_CHECK_COMMAND[index]);
 
-/**
- * The command a gate row runs: in a fresh run the `app check --env prod` row gains `--fresh`; under a partial trust it gains `--fresh-gate <family>` for each family the
- * red verify did not prove, so those recompute while the rest reuse the committed records. Every other row is unchanged.
- */
-export const rowCommand = (command: readonly string[], fresh: boolean, freshFamilies: readonly string[] = []): readonly string[] => {
-  if (!isAppCheck(command)) return command;
-  if (fresh) return [...command, '--fresh'];
-  return freshFamilies.length === 0 ? command : [...command, ...freshFamilies.flatMap((family) => ['--fresh-gate', family])];
-};
+/** The command a gate row runs: in a fresh run the `app check --env prod` row gains `--fresh`; every other row is unchanged. */
+export const rowCommand = (command: readonly string[], fresh: boolean): readonly string[] => (fresh && isAppCheck(command) ? [...command, '--fresh'] : command);
 const SCRIPT_GATES = ['format:check', 'typecheck', 'build:be', 'lint', 'build:fe', 'test'];
 // The world layers (integration, e2e and contract: `test:integration`, `test:e2e`, `test:contract`) are no default row of the gate: they run only when someone asks for
 // them (`npm run test:e2e`), never from a hook, a workflow, a lane or this gate (`e2e-in-automatic-gate`). This includes custom release rows.
@@ -430,10 +419,10 @@ async function execute(ctx: VerbContext, gate: Gate, argv: { command: string; ar
   return judgedRun(await ctx.heavy({ kind, label, cwd: ctx.cwd, argv: [argv.command, ...argv.args], env }), label);
 }
 
-export async function runGate(ctx: VerbContext, gate: Gate, { dir, platform, credentialNames, preface = '', fresh = false, freshFamilies = [] }: RunOptions): Promise<GateRow> {
+export async function runGate(ctx: VerbContext, gate: Gate, { dir, platform, credentialNames, preface = '', fresh = false }: RunOptions): Promise<GateRow> {
   const log = path.join(dir, `${gate.name}.log`);
   const started = ctx.now();
-  const [command, args] = launch([...rowCommand(gate.command, fresh, freshFamilies)], platform);
+  const [command, args] = launch([...rowCommand(gate.command, fresh)], platform);
   // The native scanner alone consumes Sonar credentials; ordinary gates cannot inherit or reintroduce them.
   const env = { ...ctx.env, ...(gate.provider ? gate.env : withoutCredentials(gate.env, credentialNames)) };
   const run = await execute(ctx, gate, { command, args }, env);
@@ -539,21 +528,14 @@ export function offRows(cwd: string, env: NodeJS.ProcessEnv): { dropped: Map<str
   return { dropped, lines, entries: Object.entries(declared).map(([gate, reason]) => ({ gate, reason })) };
 }
 
-/** The committed check cache folder of an app (contexts/work/lane.md). */
-const CACHE_FOLDER = '.starcistacks/cache/';
-/** The path of one porcelain line, read past its status code whatever its leading blank (git's output may arrive trimmed). */
-const porcelainPath = (line: string): string => (/^ ?\S{1,2} +(.*)$/u.exec(line.trimEnd())?.[1] ?? '').replace(/^"|"$/gu, '');
-
 export function assertUnmoved(ctx: VerbContext, head: string): void {
   const now = git(ctx, ['rev-parse', 'HEAD']).stdout;
   if (now !== head) throw failure('RELEASE_HEAD_MOVED', `HEAD moved during the gates (${head.slice(0, 10)} -> ${now.slice(0, 10)}). No record.`);
   const dirty = dirtyPaths(ctx);
-  // Only check cache records: the release commit does not carry a warm cache, and a record committed on it could not be released (main moves only to a commit on dev).
-  if (dirty.length > 0 && dirty.every((line) => porcelainPath(line).startsWith(CACHE_FOLDER))) throw failure('RELEASE_TREE_DIRTY', `the gates wrote ${dirty.length} check cache record(s) (first: ${porcelainPath(dirty[0] as string).slice(0, 100)}): the release commit does not carry a warm check cache. Cut it with \`starci app check --release --execute\` from a checkout at dev's tip, which commits the records and lands them on dev before the gates. No record.`);
   if (dirty.length > 0) throw failure('RELEASE_TREE_DIRTY', `the gates left ${dirty.length} changed or untracked path(s) (first: ${(dirty[0] as string).slice(0, 100)}): generated files differ from HEAD. Commit or ignore them properly, then rerun. No record.`);
 }
 
-function writeRecord(ctx: VerbContext, { head, tag, results, recordPath, requireCi, promotedFrom = null, gatesOff = [], cache = null }: { head: string; tag: string; results: GateRow[]; recordPath: string; requireCi: boolean; promotedFrom?: Record<string, unknown> | null; gatesOff?: { gate: string; reason: string }[]; cache?: CachePlan['cache'] | null }): void {
+function writeRecord(ctx: VerbContext, { head, tag, results, recordPath, requireCi, promotedFrom = null, gatesOff = [] }: { head: string; tag: string; results: GateRow[]; recordPath: string; requireCi: boolean; promotedFrom?: Record<string, unknown> | null; gatesOff?: { gate: string; reason: string }[] }): void {
   const record = {
     schema: 'starci-app-l4-record/1', head, tag, createdAt: new Date(ctx.now()).toISOString(), producedBy: 'starci app check --release',
     note: 'Every gate passed on a clean HEAD; every entry links its log and sha256.',
@@ -561,8 +543,6 @@ function writeRecord(ctx: VerbContext, { head, tag, results, recordPath, require
     ...(promotedFrom ? { promotedFrom } : {}),
     // A gate the app declares off is named in the record with its reason, never counted among the gates that passed.
     ...(gatesOff.length > 0 ? { gatesOff } : {}),
-    // Whether the app-check row reused the committed cache (diff) or recomputed every family (fresh), and why.
-    ...(cache ? { cache } : {}),
     gates: results,
   };
   fs.mkdirSync(path.dirname(recordPath), { recursive: true });
@@ -634,28 +614,6 @@ function backfillRed(ctx: VerbContext, { common, urgent, failed, openTicket }: {
   return { said, ticket: ticket ?? null };
 }
 
-/** What a release check does with the committed cache: `diff` reuses the trusted records, `fresh` recomputes every family; `because` says why. */
-export interface CachePlan {
-  readonly fresh: boolean;
-  /** The families a partial trust runs fresh (`partial`); empty otherwise. */
-  readonly freshFamilies: readonly string[];
-  readonly line: string;
-  readonly cache: { readonly use: 'diff' | 'partial' | 'fresh'; readonly because: 'verify-green' | 'verify-partial' | 'asked' | 'verify-locked' | 'verify-unread'; readonly verify: string | null; readonly families?: readonly string[] };
-}
-
-/**
- * The cache use of one release check (contexts/work/release.md): `--fresh` recomputes every family and reads no verify; else the verify
- * lock decides: open (green, or no verify yet) reuses the committed records diff-only, locked or unread runs fresh, never refuses.
- */
-export function cachePlan(ctx: VerbContext, defaultBranch: string, head: string, options: { fresh?: boolean; readLock?: (ctx: VerbContext, defaultBranch: string, sha?: string) => VerifyLock }): CachePlan {
-  if (options.fresh === true) return { fresh: true, freshFamilies: [], line: 'cache          fresh (--fresh): the app-check row runs `app check --env prod --fresh` (every family recomputed, the records rewritten); the rows it covers reuse that verdict', cache: { use: 'fresh', because: 'asked', verify: null } };
-  const lock = (options.readLock ?? readVerifyLock)(ctx, defaultBranch, head);
-  if (lock.state === 'partial') return { fresh: false, freshFamilies: lock.distrust ?? [], line: `cache          diff-only against the committed cache except ${(lock.distrust ?? []).join(', ')}, which run fresh (\`--fresh-gate\`); ${lock.line}`, cache: { use: 'partial', because: 'verify-partial', verify: lock.line, families: lock.distrust ?? [] } };
-  if (lock.state === 'open') return { fresh: false, freshFamilies: [], line: `cache          diff-only against the committed cache; ${lock.line}`, cache: { use: 'diff', because: 'verify-green', verify: lock.line } };
-  return { fresh: true, freshFamilies: [], line: `cache          fresh, the committed cache is not trusted: ${lock.line}; the app-check row runs \`app check --env prod --fresh\` and the rows it covers reuse that verdict`,
-    cache: { use: 'fresh', because: lock.state === 'locked' ? 'verify-locked' : 'verify-unread', verify: lock.line } };
-}
-
 /**
  * `starci app check --release` : dry run prints the preconditions, the gate list, the head and the tag; --execute runs every gate and, only if required gates pass,
  * writes the L4 record and creates the annotated tag. options: { execute, source (the --sha ref), tagPrefix, platform, backfill, openTicket }.
@@ -664,7 +622,7 @@ export function cachePlan(ctx: VerbContext, defaultBranch: string, head: string,
  */
 export async function releaseGate(ctx: VerbContext, config: ReleaseConfig, options: {
   execute?: boolean; source?: string | boolean | undefined; tagPrefix?: string | boolean | undefined; platform?: string; backfill?: string | boolean | undefined; openTicket?: unknown;
-  fresh?: boolean; readLock?: (ctx: VerbContext, defaultBranch: string, sha?: string) => VerifyLock;
+  fresh?: boolean;
 } = {}): Promise<VerbResult> {
   // The gates the app declares off (contexts/work/lane.md) are not rows of this release, each named in the plan and in the L4 record; the build rows stay.
   const off = offRows(ctx.cwd, ctx.env as NodeJS.ProcessEnv);
@@ -687,27 +645,23 @@ export async function releaseGate(ctx: VerbContext, config: ReleaseConfig, optio
     reuses: appCheckRow ? config.gates.filter((gate) => gate !== appCheckRow && coveredBy(gate)).map((gate) => gate.name) : [], ...(urgent ? { backfill: urgent.tag } : {}) };
   if (urgent?.backfill?.state === 'promoted') return { ok: true, lines: [...plan, `back-fill already promoted ${urgent.tag} to ${urgent.backfill.l4}. Nothing to do.`], data: { ...base, red: [], executed: false, promoted: true } };
   if (facts.red.length > 0) return { ok: false, lines: [...plan, ...facts.red.map((item) => `RED: ${item}`), 'nothing was run.'], data: { ...base, red: facts.red, executed: false } };
-  // The check reuses the warm cache by default, trusted only while the cache verify is green (or none has run yet); a red or unreadable verify, or --fresh, runs fresh.
-  const { fresh, freshFamilies, line: cacheLine, cache } = cachePlan(ctx, config.defaultBranch, facts.head, options);
-  plan.push(cacheLine);
-  const data = { ...base, cache };
-  if (options.execute !== true) return { ok: true, lines: [...plan, '', 'dry run: no gate was run, nothing written. preconditions OK.'], data: { ...data, red: [], executed: false } };
-  const results = await runAll(ctx, config, { dir, common, head: facts.head, platform: options.platform ?? process.platform, credentialNames, fresh, freshFamilies });
+  if (options.execute !== true) return { ok: true, lines: [...plan, '', 'dry run: no gate was run, nothing written. preconditions OK.'], data: { ...base, red: [], executed: false } };
+  const results = await runAll(ctx, config, { dir, common, head: facts.head, platform: options.platform ?? process.platform, credentialNames, fresh: options.fresh === true });
   const report = results.map(reportLine);
   const failed = results.filter((result) => !result.pass);
   if (failed.length > 0 && urgent) {
     const { said, ticket } = backfillRed(ctx, { common, urgent, failed, openTicket: options.openTicket });
-    return { ok: false, lines: [...plan, ...report, `gate(s) red: ${failed.map((item) => item.name).join(', ')}. No L4 record.`, said], data: { ...data, executed: true, results, promoted: false, ticket } };
+    return { ok: false, lines: [...plan, ...report, `gate(s) red: ${failed.map((item) => item.name).join(', ')}. No L4 record.`, said], data: { ...base, executed: true, results, promoted: false, ticket } };
   }
-  if (failed.length > 0) return { ok: false, lines: [...plan, ...report, `gate(s) red: ${failed.map((item) => item.name).join(', ')}. No L4 record, no tag.`], data: { ...data, executed: true, results } };
+  if (failed.length > 0) return { ok: false, lines: [...plan, ...report, `gate(s) red: ${failed.map((item) => item.name).join(', ')}. No L4 record, no tag.`], data: { ...base, executed: true, results } };
   assertUnmoved(ctx, facts.head);
-  writeRecord(ctx, { head: facts.head, tag: facts.chosen.tag, results, recordPath, requireCi: config.requireCi, gatesOff: off.entries, cache, promotedFrom: urgent ? { record: `${facts.head}.urgent.json`, reason: urgent.reason, role: urgent.role, at: urgent.createdAt } : null });
+  writeRecord(ctx, { head: facts.head, tag: facts.chosen.tag, results, recordPath, requireCi: config.requireCi, gatesOff: off.entries, promotedFrom: urgent ? { record: `${facts.head}.urgent.json`, reason: urgent.reason, role: urgent.role, at: urgent.createdAt } : null });
   if (urgent) {
     writeUrgent(common, { ...urgent, backfill: { state: 'promoted', at: new Date(ctx.now()).toISOString(), l4: recordPath } });
-    return { ok: true, lines: [...plan, ...report, `L4 record written: ${recordPath}`, `back-fill green: urgent release ${urgent.tag} is promoted to a normal L4 release (no re-release, no push)`], data: { ...data, executed: true, results, promoted: true } };
+    return { ok: true, lines: [...plan, ...report, `L4 record written: ${recordPath}`, `back-fill green: urgent release ${urgent.tag} is promoted to a normal L4 release (no re-release, no push)`], data: { ...base, executed: true, results, promoted: true } };
   }
   const created = facts.chosen.state !== 'on-head';
   if (created) git(ctx, ['tag', '-a', facts.chosen.tag, '-m', `release ${facts.chosen.tag}: required gates passed on ${facts.head.slice(0, 12)} (L4 record ${path.basename(recordPath)})`, facts.head]);
   const tagged = created ? `annotated tag ${facts.chosen.tag} created on ${facts.head.slice(0, 10)}` : `annotated tag ${facts.chosen.tag} already on ${facts.head.slice(0, 10)}`;
-  return { ok: true, lines: [...plan, ...report, `L4 record written: ${recordPath}`, tagged], data: { ...data, executed: true, results, tagCreated: created } };
+  return { ok: true, lines: [...plan, ...report, `L4 record written: ${recordPath}`, tagged], data: { ...base, executed: true, results, tagCreated: created } };
 }

@@ -1,24 +1,17 @@
-// quality-baselines.mts - the `--sonar` family of the app check cache (contexts/work/lane.md). `sonar-baseline/` and `codecov-baseline/` hold
-// REFERENCE data only: the base commit of the new code, the quality gate's conditions as read from their owner with that owner's digest, the analysis scope's digest, and the
-// patch and project targets of codecov.yml with its digest. They never hold a server's result. From them and the merged coverage a run predicts what the servers will say,
-// and every prediction is labelled as one: Sonar's new-code coverage and duplication on the lines changed since the base commit, and Codecov's patch coverage. What the
-// whole project gained or lost against its base only Codecov can say, for a commit keeps no coverage. The servers stay the judges: a prediction never passes or fails a run.
+// quality-predictions.mts - the `sonar` family of `starci app check`: from the merged coverage of the run, the gate's conditions and codecov.yml it predicts what the servers will
+// say, and every prediction is labelled as one: Sonar's new-code coverage and duplication on the lines changed since the base commit, and Codecov's patch coverage. What the
+// whole project gained or lost against its base only Codecov can say. The servers stay the judges: a prediction never passes or fails a run, and nothing of it is kept.
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import { hashText } from './hash.mjs';
 import { byCodeUnit } from '../lint/order.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { parseLcov } from '../runtime/scripts/hfs/rules/coverage-below.mjs';
-import type { CacheRecord, CheckSession, FamilyReport, JsonValue } from './types.mjs';
+import type { CheckSession, FamilyReport } from './types.mjs';
 
-export const SONAR_FOLDER = 'sonar-baseline';
-export const CODECOV_FOLDER = 'codecov-baseline';
-/** The step of every reference record. */
-export const REFERENCE_STEP = 'reference';
 /** The label every prediction carries and every printed line states. */
 export const PREDICTION = 'prediction';
 
-// ---- reference data ---------------------------------------------------------------------------------------------------------------------------------------
+// ---- targets ---------------------------------------------------------------------------------------------------------------------------------------
 
 /** The new-code conditions of the Sonar quality gate, as its owner (`runtime/knowledge/sonar-gate.yaml`) states them. */
 export interface SonarGate {
@@ -71,54 +64,10 @@ export function readCodecovTargets(codecovYaml: string): CodecovTargets {
   };
 }
 
-const SCOPE_KEY = /^sonar\.(?:sources|tests|inclusions|exclusions|test\.inclusions|test\.exclusions|coverage\.exclusions|cpd\.exclusions|javascript\.lcov\.reportPaths|typescript\.tsconfigPaths)$/u;
-
-/** The digest of the analysis scope settings of sonar-project.properties: the settings that decide which lines Sonar sees, sorted, nothing else. */
-export function scopeDigest(propertiesText: string): string {
-  const settings = propertiesText.split(/\r?\n/u).flatMap((line) => {
-    const match = /^\s*([A-Za-z0-9_.-]+)\s*[=:]\s*(.*?)\s*$/u.exec(line);
-    return match !== null && SCOPE_KEY.test(match[1] ?? '') ? [`${match[1]}=${match[2]}`] : [];
-  });
-  return hashText(settings.sort().join('\n'));
-}
-
-/** What the reference records are built from. Texts are the owners' files as they stand; the base commit is the merge-base the new code is measured against. */
-export interface BaselineSources {
-  /** The merge-base the new code is measured against. */
-  readonly baseCommit: string;
-  /**
-   * The digest of the base's tree outside the cache folder (`baseContent` of app-families.mjs): what the reference records hold for the base, so a
-   * base that moves without its content moving (a cache commit, a merge of nothing) rewrites no record. The sha alone when it is not given.
-   */
-  readonly baseContent?: string;
+/** The owners' files as they stand. */
+export interface QualitySources {
   readonly sonarGateYaml: string;
-  readonly sonarProperties: string;
   readonly codecovYaml: string;
-}
-
-const reference = (key: string, hash: string, data: JsonValue): CacheRecord => ({ path: key, step: REFERENCE_STEP, hash, findings: [], data });
-
-/** The records of the two baseline folders: reference data and digests, never a result of a server. */
-export function baselineRecords(sources: BaselineSources): { readonly sonar: readonly CacheRecord[]; readonly codecov: readonly CacheRecord[] } {
-  const gate = readSonarGate(sources.sonarGateYaml);
-  const targets = readCodecovTargets(sources.codecovYaml);
-  return {
-    sonar: [
-      reference('new-code-base', sources.baseContent ?? sources.baseCommit, { baseContent: sources.baseContent ?? sources.baseCommit }),
-      reference('quality-gate', hashText(sources.sonarGateYaml), { coverageMinPercent: gate.coverageMinPercent, duplicationMaxPercent: gate.duplicationMaxPercent, owner: 'runtime/knowledge/sonar-gate.yaml' }),
-      reference('analysis-scope', scopeDigest(sources.sonarProperties), { digestOf: 'sonar-project.properties' }),
-    ],
-    codecov: [
-      reference('base', sources.baseContent ?? sources.baseCommit, { baseContent: sources.baseContent ?? sources.baseCommit }),
-      reference('targets', hashText(sources.codecovYaml), { project: targets.project, patch: targets.patch, owner: 'codecov.yml' }),
-    ],
-  };
-}
-
-/** The reference parts already stored whose digest differs from the current one (a first adoption has none): the gate, the scope or the targets moved since the baseline was written. */
-export function baselineDrift(stored: readonly CacheRecord[], current: readonly CacheRecord[]): string[] {
-  const before = new Map(stored.map((record) => [record.path, record.hash]));
-  return current.filter((record) => before.has(record.path) && before.get(record.path) !== record.hash).map((record) => record.path).sort();
 }
 
 // ---- changed lines ----------------------------------------------------------------------------------------------------------------------------------------
@@ -197,7 +146,7 @@ export interface Prediction {
   readonly value: number | undefined;
   /** The numbers the percentage comes from, as text (`28 of 30 changed lines`). */
   readonly basis: string;
-  /** What the server holds the metric to, from the baseline. */
+  /** What the server holds the metric to. */
   readonly target: string;
   /** The minimum percent the metric must reach, for the metric a branch profile judges locally (the Sonar new-code coverage); absent for the others. */
   readonly minPercent?: number;
@@ -252,18 +201,15 @@ export function formatPredictions(predictions: readonly Prediction[]): string[] 
 export interface QualityFamilyResult {
   readonly predictions: readonly Prediction[];
   readonly lines: readonly string[];
-  /** The reference parts whose owner changed since the baseline was written. */
-  readonly drift: readonly string[];
   readonly report: FamilyReport;
 }
 
 /**
- * The `--sonar` family: writes the two baseline folders from the owners' files and predicts from the merged coverage. It always runs (the predictions read the changed
- * lines, which no key holds) and it never fails a run: `ok` does not exist here, the servers judge.
+ * The `sonar` family predicts from the merged coverage. It never fails a run: `ok` does not exist here, the servers judge.
  */
 export function runQualityFamily({ session, sources, changed, coverage, clones, measured, analysed }: {
   session: CheckSession;
-  sources: BaselineSources;
+  sources: QualitySources;
   changed: ChangedLines;
   /** The merged coverage of this run, none when the unit specs did not run. */
   coverage: LineCoverage;
@@ -271,10 +217,6 @@ export function runQualityFamily({ session, sources, changed, coverage, clones, 
   measured?: (path: string) => boolean;
   analysed?: (path: string) => boolean;
 }): QualityFamilyResult {
-  const records = baselineRecords(sources);
-  const drift = [...new Set([...baselineDrift(session.records(SONAR_FOLDER), records.sonar), ...baselineDrift(session.records(CODECOV_FOLDER), records.codecov)])].sort();
-  session.replace(SONAR_FOLDER, records.sonar);
-  session.replace(CODECOV_FOLDER, records.codecov);
   const predictions = predict({
     changed,
     coverage,
@@ -284,7 +226,7 @@ export function runQualityFamily({ session, sources, changed, coverage, clones, 
     ...(measured === undefined ? {} : { measured }),
     ...(analysed === undefined ? {} : { analysed }),
   });
-  const report: FamilyReport = { family: 'sonar', mode: 'full', reason: 'predictions always run', checked: predictions.length, reused: 0, newFindings: 0, knownFindings: 0, fixedFindings: 0 };
+  const report: FamilyReport = { family: 'sonar', reason: 'predicted from the merged coverage', checked: predictions.length, reused: 0, findings: 0 };
   session.report(report);
-  return { predictions, lines: formatPredictions(predictions), drift, report };
+  return { predictions, lines: formatPredictions(predictions), report };
 }

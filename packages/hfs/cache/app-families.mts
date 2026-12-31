@@ -1,8 +1,7 @@
 // app-families.mts - the adapters that run the heavy families (`--types`, `--test`, `--sonar`) on a real app: its tsconfigs for the programs, its own Jest and
-// jest-preset for the specs, its owners' files for the baselines. The families themselves (types-family, test-family, quality-baselines) take their tools as seams;
+// jest-preset for the specs, its owners' files for the predictions. The families themselves (types-family, test-family, quality-predictions) take their tools as seams;
 // this module is where the real ones are chosen. Integration, e2e and contract run separately on request, with optional file selection.
 import fs from 'node:fs';
-import { hashText } from './hash.mjs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { allChildren, completedNode, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
@@ -21,8 +20,8 @@ import { toolCacheDir } from './run-log.mjs';
 import { builtPackagesOf, programsDependingOn, workspacesReadBy } from './built-packages.mjs';
 import type { Prepared } from './prepare.mjs';
 import { createProgramRun, distinctFindings, runTypesFamily, type ProgramRun, type TypesFamilyResult, type TypesProgram } from './types-family.mjs';
-import { changedLinesFromDiff, gitRunner, lineCoverageOf, runQualityFamily, type ChangedLines, type QualityFamilyResult } from './quality-baselines.mjs';
-import { CACHE_DIR, type CheckSession, type Finding } from './types.mjs';
+import { changedLinesFromDiff, gitRunner, lineCoverageOf, runQualityFamily, type ChangedLines, type QualityFamilyResult } from './quality-predictions.mjs';
+import type { CheckSession, Finding } from './types.mjs';
 
 const asFinding = (found: Finding, code: string, level: string, engine: string): CheckFinding => ({ code, level, engine, path: found.path, line: found.line || undefined, column: found.column || undefined, message: `${found.path}${found.line ? `:${found.line}` : ''}: ${found.message}` });
 
@@ -139,35 +138,27 @@ export async function runTestShard(repoRoot: string, index: number, total: numbe
   return run.status ?? 1;
 }
 
-/** The digest of the tree at `base` outside the cache folder: the base's content, which the baselines record instead of its sha (a merge or cache commit that moves the sha alone rewrites nothing). */
-export function baseContent(git: (args: readonly string[]) => string | undefined, base: string): string {
-  const listed = git(['ls-tree', '-r', base]);
-  if (listed === undefined) return base;
-  return hashText(listed.split(/\r?\n/u).filter((line) => { const file = line.split('\t')[1]; return file !== undefined && !file.startsWith(`${CACHE_DIR}/`); }).join('\n'));
-}
-
-/** The commit new code is measured from: the merge-base of HEAD with main (`origin/main`, else `main`), else HEAD itself, and the lines the work tree changed since it. */
-export function newCodeSince(repoRoot: string): { base: string; changed: ChangedLines; git: (args: readonly string[]) => string | undefined } {
+/** New code: the lines the work tree changed since the merge-base of HEAD with main (`origin/main`, else `main`), else since HEAD itself. */
+export function newCodeSince(repoRoot: string): ChangedLines {
   const git = gitRunner(repoRoot);
   const base = ['origin/main', 'main'].map((ref) => git(['merge-base', 'HEAD', ref])?.trim()).find((sha) => sha !== undefined && sha !== '') ?? git(['rev-parse', 'HEAD'])?.trim() ?? 'none';
-  const diff = git(['diff', '-U0', '--no-color', base, '--', `:(exclude)${CACHE_DIR}`]);
-  return { base, changed: changedLinesFromDiff(diff ?? ''), git };
+  const diff = git(['diff', '-U0', '--no-color', base]);
+  return changedLinesFromDiff(diff ?? '');
 }
 
-/** `--sonar`: the Sonar and Codecov baselines and the predictions from the merged coverage `lcov` of this run; they never pass or fail a run (a branch profile judges the new-code coverage prediction itself, cache/new-code.mts). */
-export function runSonarForApp(session: CheckSession, { repoRoot, lcov, since = newCodeSince(repoRoot) }: { repoRoot: string; lcov: string | undefined; since?: ReturnType<typeof newCodeSince> }): QualityFamilyResult | null {
+/** `--sonar`: the Sonar and Codecov predictions from the merged coverage `lcov` of this run; they never pass or fail a run (a branch profile judges the new-code coverage prediction itself, cache/new-code.mts). */
+export function runSonarForApp(session: CheckSession, { repoRoot, lcov, changed = newCodeSince(repoRoot) }: { repoRoot: string; lcov: string | undefined; changed?: ChangedLines }): QualityFamilyResult | null {
   const read = (file: string): string | undefined => { try { return fs.readFileSync(path.join(repoRoot, file), 'utf8'); } catch { return undefined; } };
   const properties = read('sonar-project.properties');
   const codecov = read('codecov.yml');
   if (properties === undefined || codecov === undefined) return null;
   const gateYaml = fs.readFileSync(path.join(skillRoot, 'knowledge', 'sonar-gate.yaml'), 'utf8');
-  const { base, changed, git } = since;
   // The managed coverage scope is shared by Sonar and Codecov. Duplication has its own exclusions.
   const props = propertiesOf(properties);
   const measured = coverageTargetOf(coverageScopeOf(props));
   const analysed = coverageTargetOf(coverageScopeOf({ ...props, 'sonar.coverage.exclusions': props['sonar.cpd.exclusions'] }));
   return runQualityFamily({
-    session, sources: { baseCommit: base, baseContent: baseContent(git, base), sonarGateYaml: gateYaml, sonarProperties: properties, codecovYaml: codecov },
+    session, sources: { sonarGateYaml: gateYaml, codecovYaml: codecov },
     changed, measured, analysed, clones: [], coverage: lcov === undefined ? {} : lineCoverageOf(fs.readFileSync(lcov, 'utf8')),
   });
 }

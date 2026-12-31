@@ -1,16 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { programsOf, typecheckTsconfigs } from './app-families.mjs';
-import { compareFindings, familyLine, makeReport } from './report.mjs';
-import type { Finding } from './types.mjs';
+import { familyLine } from './report.mjs';
 
-const finding = (rule: string, path = 'a.ts', message = 'm'): Finding => ({ path, line: 1, column: 1, rule, message });
-
-
-test('findings compare as new, known and fixed, and the family prints its line', () => {
-  assert.deepEqual(compareFindings([finding('A'), finding('B')], [finding('B'), finding('C')]), { newFindings: 1, knownFindings: 1, fixedFindings: 1 });
-  const report = makeReport({ family: 'format', mode: 'diff', reason: 'against the cache', checked: 2, reused: 9, previous: [], current: [finding('A')] });
-  assert.equal(familyLine(report), 'format: diff (against the cache), checked 2, reused 9; findings 1');
+test('a family prints one line: why it ran, what it checked and reused, and what it found', () => {
+  assert.equal(familyLine({ family: 'format', reason: 'every file', checked: 2, reused: 9, findings: 1 }), 'format: every file; checked 2, reused 9; findings 1');
 });
 
 test('tsc programs are the back end, each front-end workspace and each root workspace package', () => {

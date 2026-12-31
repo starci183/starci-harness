@@ -1,5 +1,5 @@
-// unpinned-manifest.mts — a package.json without its release stamps and pins. A reader that asks a manifest for its workspaces, its names or its declarations takes it from here, so
-// it cannot come to depend on a version, and the check cache knows it: the read counts by what this returns (cache/read-recorder.mts), and a raise repeats nothing.
+// unpinned-manifest.mts - a package.json without its release stamps and pins. A reader that asks a manifest for its workspaces, its names or its declarations takes it from here, so
+// it cannot come to depend on a version.
 import fs from 'node:fs';
 
 const RELEASE_FIELDS = new Set(['version', 'gitHead', 'starciSource', 'starciContent', 'starciFiles']);

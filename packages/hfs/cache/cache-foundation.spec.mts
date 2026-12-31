@@ -4,11 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { hashBytes, hashFile, hashText, isText, combineHashes } from './hash.mjs';
-import { areaOf, canonicalJson, groupByArea, parseRecords, reconcile, serializeRecords } from './jsonl.mjs';
+import { canonicalJson, sortFindings } from './canonical.mjs';
 import { createFakeSession } from './fake-session.mjs';
-import type { CacheRecord } from './types.mjs';
-
-const record = (path: string, hash: string, step = 'format', findings: CacheRecord['findings'] = []): CacheRecord => ({ path, step, hash, findings });
 
 test('a CRLF checkout and an LF checkout of one text hash alike', () => {
   assert.equal(hashText('a\r\nb\r\n'), hashText('a\nb\n'));
@@ -27,78 +24,19 @@ test('combined hashes ignore part order and separate names from values', () => {
   assert.notEqual(combineHashes({ a: '12' }), combineHashes({ a1: '2' }));
 });
 
-test('records serialise sorted by path then step with sorted keys, LF and a final newline', () => {
-  const text = serializeRecords([
-    record('b.ts', 'h2'),
-    { path: 'a.ts', step: 'lint', hash: 'h1', findings: [{ path: 'a.ts', line: 2, column: 1, rule: 'r', message: 'm' }, { path: 'a.ts', line: 1, column: 9, rule: 'r', message: 'm' }] },
-    record('a.ts', 'h1', 'format'),
-  ]);
-  const lines = text.split('\n');
-  assert.equal(lines.length, 4);
-  assert.ok(text.endsWith('}\n'));
-  assert.ok(!text.includes('\r'));
-  assert.deepEqual(lines.slice(0, 3).map((line) => JSON.parse(line).step), ['format', 'lint', 'format']);
-  assert.ok(lines[1]?.startsWith('{"findings":[{"column":9,"line":1,'));
-  assert.equal(serializeRecords([]), '');
+test('one value has one canonical text, and findings one order', () => {
   assert.equal(canonicalJson({ b: 1, a: { d: undefined, c: 2 } }), '{"a":{"c":2},"b":1}');
+  const at = (line: number, column: number) => ({ path: 'a.ts', line, column, rule: 'r', message: 'm' });
+  assert.deepEqual(sortFindings([at(2, 1), at(1, 9)]).map((finding) => finding.line), [1, 2]);
 });
 
-test('two serialisations of one set are identical bytes whatever the input order', () => {
-  const set = [record('z.ts', 'h'), record('m/a.ts', 'h'), record('a.ts', 'h')];
-  assert.equal(serializeRecords(set), serializeRecords([...set].reverse()));
-});
-
-test('a record matching a different shape is never read as a current result', () => {
-  for (const change of [{ extra: true }, { under: 12 }, { findings: 'empty' }, { findings: [null, null] }, { findings: [{}] }, { findings: [{ rule: 'broken' }] }]) {
-    const parsed = parseRecords(JSON.stringify({ ...record('a.ts', 'h'), ...change }));
-    assert.equal(parsed.invalid, 1);
-    assert.deepEqual(parsed.records, []);
-  }
-});
-
-test('parsing skips and counts the lines that are not records', () => {
-  const parsed = parseRecords(`${serializeRecords([record('a.ts', 'h')])}not json\r\n{"path":1}\n\n`);
-  assert.equal(parsed.records.length, 1);
-  assert.equal(parsed.invalid, 2);
-  assert.deepEqual(parseRecords(serializeRecords([record('a.ts', 'h')]).replaceAll('\n', '\r\n')).records, [record('a.ts', 'h')]);
-});
-
-test('a union merge is reduced to the record that matches the tree', () => {
-  const hashes: Record<string, string> = { 'a.ts': 'new', 'b.ts': 'b1' };
-  const merged = [record('a.ts', 'old'), record('a.ts', 'new'), record('a.ts', 'new'), record('b.ts', 'b1'), record('gone.ts', 'x')];
-  assert.deepEqual(reconcile(merged, (path) => hashes[path]), [record('a.ts', 'new'), record('b.ts', 'b1')]);
-});
-
-test('two matching records that disagree keep neither', () => {
-  const clean = record('a.ts', 'h');
-  const dirty = record('a.ts', 'h', 'format', [{ path: 'a.ts', line: 1, column: 1, rule: 'r', message: 'm' }]);
-  assert.deepEqual(reconcile([clean, dirty], () => 'h'), []);
-});
-
-test('records group into area files of the first two folders, a root file in root.jsonl', () => {
-  assert.equal(areaOf('modules/billing/a/b.ts'), 'modules/billing');
-  assert.equal(areaOf('apps/web.ts'), 'apps');
-  assert.equal(areaOf('package.json'), 'root');
-  assert.equal(areaOf('fe/apps/web/x.ts', 3), 'fe/apps/web');
-  assert.equal(areaOf('../packages/x/a.ts'), '.beside/packages', 'a source beside the side is recorded inside the folder of the side');
-  assert.equal(areaOf('../a.ts'), '.beside');
-  const groups = groupByArea([record('package.json', 'h'), record('modules/billing/b.ts', 'h'), record('modules/billing/a.ts', 'h')]);
-  assert.deepEqual([...groups.keys()], ['modules/billing.jsonl', 'root.jsonl']);
-  assert.deepEqual(groups.get('modules/billing.jsonl')?.map((r) => r.path), ['modules/billing/a.ts', 'modules/billing/b.ts']);
-});
-
-test('the fake session serves its trusted records, remembers replacements and logs progress', () => {
-  const session = createFakeSession({ files: { 'a.ts': 'x' }, records: { 'check/format': [record('a.ts', hashText('x'))] }, mode: 'full', fullReason: '--fresh' });
-  assert.deepEqual(session.decide('format'), { mode: 'full', reason: '--fresh' });
-  assert.equal(session.records('check/format').length, 1);
-  assert.deepEqual(session.records('lint/be'), []);
+test('the fake session logs progress and reports, and serves the tree it is given', () => {
+  const session = createFakeSession({ files: { 'a.ts': 'x' } });
   const step = session.progress.step('format', 'prettier', 1);
   step.tick(1, 0, 1);
   step.end();
   assert.deepEqual(session.events.map((e) => e.kind), ['start', 'tick', 'end']);
-  session.replace('check/format', []);
-  assert.deepEqual(session.records('check/format'), []);
-  assert.deepEqual(session.flush().written, ['check/format']);
+  assert.equal(session.index.hashOf('a.ts'), hashText('x'));
   session.setFile('a.ts', undefined);
   assert.equal(session.index.hashOf('a.ts'), undefined);
 });

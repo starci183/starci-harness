@@ -20,8 +20,6 @@ export interface KeptVerdict {
 export interface NeverKept { readonly never: string }
 export type GateDeclaration = KeptVerdict | NeverKept;
 
-const sonar: GateDeclaration = { judge: 'the canons and the sonar settings', reads: 'the coverage and sonar-project.properties', unit: 'app' };
-
 export const APP_GATES: Readonly<Record<AppGateId, GateDeclaration>> = {
   prepare: { never: 'it writes the generated code and the built packages other steps read; nothing of it is kept' },
   test: {
@@ -38,8 +36,8 @@ export const APP_GATES: Readonly<Record<AppGateId, GateDeclaration>> = {
   checks: { never: 'a project check, a nivoos package and a chart are judged on every run' },
   audit: { never: 'the advisories of the registry change outside the tree' },
   coverage: { never: 'it reads the coverage this run merged' },
-  sonar,
-  codecov: { judge: 'the codecov settings', reads: 'the coverage and codecov.yml', unit: 'app' },
+  sonar: { never: 'it predicts from the coverage this run merged and the lines the branch changed' },
+  codecov: { never: 'it predicts from the coverage this run merged and the lines the branch changed' },
   ratchet: { never: 'it lints both versions of the files a change touches, on every run' },
   'sonar-scan': { never: 'the server judges what it is sent, on every run' },
 };

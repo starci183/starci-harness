@@ -1,23 +1,11 @@
-// types.mts - the vocabulary of the committed app check cache (contexts/work/lane.md). Every family, step and spec of
-// the cache speaks these types; nothing here reads the disk or the network.
-
-/** The on-disk contract. Readers and the fingerprint use these same fields. */
-export const RECORD_SHAPE = {
-  path: 'string', step: 'string', hash: 'string', findings: 'array', data: 'json?', under: 'string?',
-} as const satisfies Record<keyof CacheRecord, string>;
-/** Where the committed cache lives, app-relative and posix. */
-export const CACHE_DIR = '.starcistacks/cache';
+// types.mts - the vocabulary of `starci app check`: its families, a finding, what a family says of itself and what the families of one run share.
+// Nothing here reads the disk or the network.
 
 /** The families of `starci app check`, its explicit external audit among them. The builds of an app and its boot proof are CI's. */
 export const FAMILIES = ['hfs', 'format', 'secrets', 'types', 'oxlint', 'lint', 'test', 'sonar', 'audit'] as const;
-/** The families that keep no record in the committed cache: every run judges what it selects. What the unit specs keep lies outside git (spec-store.mts). */
-export const RECORDLESS: ReadonlySet<(typeof FAMILIES)[number]> = new Set(['hfs', 'format', 'secrets', 'types', 'oxlint', 'lint', 'test']);
 export type FamilyId = (typeof FAMILIES)[number];
 
-/** Whether a family judged everything (`full`) or only what differs from the trusted cache (`diff`). */
-export type RunMode = 'full' | 'diff';
-
-/** Plain JSON, the only thing a record may carry: no undefined, no functions, no dates. */
+/** Plain JSON, the only thing a kept record carries: no undefined, no functions, no dates. */
 export type JsonValue = null | boolean | number | string | readonly JsonValue[] | { readonly [key: string]: JsonValue };
 
 /** One finding of a step. Messages carry app-relative posix paths only. */
@@ -29,39 +17,15 @@ export interface Finding {
   readonly message: string;
 }
 
-/**
- * One self-contained result: the `step` judged the `path` (or the input set a scoped step names) whose content was `hash`, and
- * found `findings` (none for a clean file). `data` is the step's own extra payload (resolved imports, coverage items).
- */
-export interface CacheRecord {
-  readonly path: string;
-  readonly step: string;
-  readonly hash: string;
-  readonly findings: readonly Finding[];
-  readonly data?: JsonValue;
-  /** The fingerprint parts the record was judged under, as one digest the session writes: a record of other parts is no answer, whatever joined it into the folder. */
-  readonly under?: string;
-}
-
-/** One part of the fingerprint: a name and the sha256 of what it stands for. */
-export interface FingerprintPart {
-  readonly name: string;
-  readonly sha256: string;
-}
-
-/** What one family reports on its own line: `<family>: <full|diff> (<reason>), checked n, reused n; findings ...`. */
+/** What one family reports on its own line: `<family>: <reason>; checked n, reused n; findings n`. */
 export interface FamilyReport {
   readonly family: FamilyId;
-  readonly mode: RunMode;
+  /** What it judged and against what, in words. */
   readonly reason: string;
   readonly checked: number;
+  /** Only the unit specs reuse anything: the results this computer keeps of them (spec-store.mts). */
   readonly reused: number;
-  /** Findings this run produced that its records did not already hold. */
-  readonly newFindings: number;
-  /** Findings this run produced that its records already held. */
-  readonly knownFindings: number;
-  /** Findings the records held that this run no longer produces. */
-  readonly fixedFindings: number;
+  readonly findings: number;
 }
 
 /** The tracked files of the app and their normalised content hashes. */
@@ -82,60 +46,11 @@ export interface ProgressSink {
   step(family: FamilyId, name: string, total: number): StepProgress;
 }
 
-/** How a family decides to run: the global situation (no cache, `--fresh`, fingerprint, release) already folded in. */
-export interface FamilyDecision {
-  readonly mode: RunMode;
-  readonly reason: string;
-}
-
-/** What the session wrote when it was flushed. */
-export interface FlushResult {
-  readonly written: readonly string[];
-  readonly removed: readonly string[];
-  /** A disk error is a warning, never an exit code. */
-  readonly warnings: readonly string[];
-}
-
-/** The append end of one journal file of a run (journal.mts): created with its header on first use, then appended to line by line. */
-export interface JournalSink {
-  /** The file entries go to; a child process may append its own lines to it after `open`. */
-  readonly file: string;
-  /** Creates the file with its header when it does not exist yet. */
-  open(): void;
-  /** Appends whole lines (no newline in them), flushed to the file before it returns. */
-  append(lines: readonly string[]): void;
-}
-
-/**
- * The cache as one run sees it. A family asks it for its decision and its trusted records, judges, and replaces its records;
- * the session writes them once at the end (`flush`), byte-stable.
- */
+/** What the families of one run share: the tree they judge, where their progress goes and what they reported. */
 export interface CheckSession {
   readonly root: string;
   readonly index: ContentIndex;
-  /** Whether the family may read the cache this run, and why not when it may not (no cache, `--fresh`, fingerprint, release). */
-  /** `side` asks for one side's lint records alone (`lint/<side>`): a part of the other side does not void them. */
-  decide(family: FamilyId, side?: string): FamilyDecision;
-  /** The trusted records of a folder (`lint/be`, `check/hfs`), unfiltered: the step compares hashes itself. */
-  records(folder: string): readonly CacheRecord[];
-  /** Replaces every record of a folder with `records`; written on `flush`. `depth` is how many folders of a path name its area file (default 2). */
-  replace(folder: string, records: readonly CacheRecord[], options?: { readonly depth?: number }): void;
-  /**
-   * True when none of `paths` changed in the work tree since the run began: a scoped step stores nothing keyed on a file edited during the run.
-   * A path the content index does not hold (an untracked program input, generated code) is compared with `captured`, the hash the step's key took
-   * of it (`absent` for a missing file); without a captured hash it is compared with the index, so an untracked path is never unchanged.
-   */
-  unchanged(paths: readonly string[], captured?: Readonly<Record<string, string>>): boolean;
-  report(report: FamilyReport): void;
   readonly progress: ProgressSink;
-  /**
-   * The journal a family appends what it judges to while it runs (journal.mts): `rec` takes record lines, which `records(folder)` serves next run like committed
-   * ones, `raw` the family's own lines for its `journaled(folder, context)`; `part` names the file of one of several writers of the folder (each ESLint child of a side), so no two
-   * writers share a file. Undefined when this run writes no cache (CI, a bypass, a local package): nothing is
-   * journaled then and nothing is read back.
-   */
-  journal?(folder: string, kind: 'rec' | 'raw', context?: string, part?: number): JournalSink | undefined;
-  /** The `raw` lines of earlier runs of `folder` journaled under `context` and this run's fingerprint, torn lines dropped; none when journals are off. */
-  journaled?(folder: string, context: string): readonly unknown[];
-  flush(): FlushResult;
+  readonly reports: readonly FamilyReport[];
+  report(report: FamilyReport): void;
 }

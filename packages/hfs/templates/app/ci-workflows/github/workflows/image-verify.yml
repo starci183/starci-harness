@@ -1,0 +1,29 @@
+{{header}}
+# The nightly proof of the images. image-pins asks each registry whether it still holds every pinned image (`starci app images verify`). An app that builds images
+# also gets the job image-verify: it rebuilds one deployed image at random from its source, ignoring every reuse, and compares it with the build the registry holds
+# under that source's in-<key> tag. A red one says that a key misses an input.
+name: image verify
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per ref: a newer run cancels the one it supersedes (it only checks).
+concurrency:
+  group: image-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+{{imageVerifyJob}}
+  # The daily question to each registry for every pinned image (`starci app images verify`); asked every night because a registry may drop one at any time.
+  image-pins:
+    timeout-minutes: 15
+    runs-on: {{ciRunsOnTrusted}}
+    steps:
+{{> app/ci-workflows/install-steps.yml}}
+      - name: pinned images are still in their registries
+        run: npx --no-install starci app images verify

@@ -28,7 +28,7 @@ const DEBT_FOLDER = 'tech-debt';
 const HOST_SONAR_ROOT = '.claude/ext/sonar';
 const INSIDE_SECRETS = new RegExp(String.raw`^${UNIT_SOURCE}/secrets/[^/]+\.enc(?:\.yaml)?$`, 'u');
 /** The folders of .starcistacks/ that are no environment, each with what it holds: the one list every stack check reads. */
-export const RESERVED_STACK_FOLDERS: ReadonlyMap<string, string> = new Map([['cache', 'the committed check cache'], ['brand', 'the brand sheet the images are prompted from (contexts/app/brand.md)'], ['concepts', 'the concepts the owner ruled (contexts/app/docs.md)'], ['writing', "how the app's agents write its content (PROJECT-WORK)"], ['canvas', 'the design canvas drawn before code'], ['uat', 'the journeys a walk of the running app follows (contexts/code/test.md)'], ['security', 'the time-boxed audit exceptions (contexts/work/lane.md)'], [DEBT_FOLDER, 'the known debts of the app (contexts/app/docs.md)'], ['images', 'the image folders of the services the app customises'], ['seeds', 'the shared seed level']]);
+export const RESERVED_STACK_FOLDERS: ReadonlyMap<string, string> = new Map([['brand', 'the brand sheet the images are prompted from (contexts/app/brand.md)'], ['concepts', 'the concepts the owner ruled (contexts/app/docs.md)'], ['writing', "how the app's agents write its content (PROJECT-WORK)"], ['canvas', 'the design canvas drawn before code'], ['uat', 'the journeys a walk of the running app follows (contexts/code/test.md)'], ['security', 'the time-boxed audit exceptions (contexts/work/lane.md)'], [DEBT_FOLDER, 'the known debts of the app (contexts/app/docs.md)'], ['images', 'the image folders of the services the app customises'], ['seeds', 'the shared seed level']]);
 
 /** The anchored expressions of a slot's `allows` entries: `<name>` is one path segment, braces alternate. */
 /** `<env>` is one of the environments (dev, staging, prod); every other `<name>` is one segment. */
@@ -40,10 +40,9 @@ function treeFindings(files: string[], allowed: Parsed, prefix: string) {
   const findings = [];
   // A folder outside the two levels of the shape is one finding, however many files it holds.
   const undeclared = new Set<string>();
-  // `cache` and `canvas` are reserved, each its own slot and never an environment: .starcistacks/cache/ is the committed check cache (slot app.starcistacks.cache), written by
-  // the CLI; .starcistacks/canvas/ is the design canvas (slot app.starcistacks.canvas, contexts/app/brand.md), written by the /design lanes; .starcistacks/brand/ is the brand
+  // `canvas` and `brand` are reserved, each its own slot and never an environment: .starcistacks/canvas/ is the design canvas (slot app.starcistacks.canvas, contexts/app/brand.md), written by the /design lanes; .starcistacks/brand/ is the brand
   // sheet the images are prompted from (slot app.starcistacks.brand, contexts/app/brand.md), scaffolded once and edited by the app.
-  for (const file of files.filter((f: Parsed) => f.startsWith(prefix) && !f.startsWith(`${prefix}cache/`) && !f.startsWith(`${prefix}brand/`) && !f.startsWith(`${prefix}canvas/`) && !f.startsWith(`${prefix}security/`) && !f.startsWith(`${prefix}${DEBT_FOLDER}/`) && ![...WORK_SLOTS.keys()].some((folder) => f.startsWith(`${prefix}${folder}/`)))) {
+  for (const file of files.filter((f: Parsed) => f.startsWith(prefix) && !f.startsWith(`${prefix}brand/`) && !f.startsWith(`${prefix}canvas/`) && !f.startsWith(`${prefix}security/`) && !f.startsWith(`${prefix}${DEBT_FOLDER}/`) && ![...WORK_SLOTS.keys()].some((folder) => f.startsWith(`${prefix}${folder}/`)))) {
     const rel = file.slice(prefix.length);
     const outside = undeclaredPathOf(file, RESERVED_STACK_FOLDERS);
     if (outside !== null) { undeclared.add(outside); continue; }

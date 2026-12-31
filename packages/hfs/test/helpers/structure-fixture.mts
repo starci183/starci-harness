@@ -6,14 +6,12 @@ import path from 'node:path';
 import type { TestContext } from 'node:test';
 import { git } from '../../cache/git.mjs';
 import { silentProgress } from '../../cache/progress.mjs';
-import { createDiskSession } from '../../cache/session.mjs';
+import { createSession } from '../../cache/session.mjs';
 import { structurePass, type PassResult } from '../../cache/hfs-family.mjs';
 import type { Unmade } from '../../cache/prepare.mjs';
 import { trackedFiles } from '../../runtime/scripts/hfs/check.mjs';
 import { runNode, type HeavyNodeRun } from '../../runtime/scripts/api/node/run-node.mjs';
 import { bundledPresets } from '../../managed/index.mjs';
-
-export const PORTABLE = { parts: [{ name: 'hfs', sha256: 'h1' }], portable: true, localReasons: [] };
 
 /** An AWS access key shape the secret scan refuses (built from parts: the fixture is data, not a credential). */
 export const FAKE_KEY = ['AKIA', 'ABCDEFGHIJKLMNOP'].join('');
@@ -67,7 +65,7 @@ const passNode = (other: HeavyNodeRun = async () => ({ status: 0, signal: null, 
 /** One structure pass over `root`. */
 export async function runPass(root: string, { hfs = true, secrets = false, unmade }: { readonly hfs?: boolean; readonly secrets?: boolean; readonly unmade?: Unmade } = {}): Promise<PassResult> {
   const tracked = trackedFiles(root);
-  const session = createDiskSession({ root, tracked, env: {}, progress: silentProgress, journalRoot: false, fingerprint: PORTABLE });
+  const session = createSession({ root, tracked, progress: silentProgress });
   return structurePass(session, { repoRoot: root, tracked, hfs, secrets, unmade, presets: bundledPresets(), execute: passNode(), harness: { version: '0.0.0' } });
 }
 

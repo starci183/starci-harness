@@ -237,7 +237,7 @@ const checkStackEntry=(entry: fs.Dirent,environmentNames: Set<string>,add: Add,{
   if(!entry.isDirectory()||entry.isSymbolicLink())return;
   if(entry.name==='tmp'){add('STACKS_SCRATCH_IN_CANONICAL',`${STACKS_DIR}/tmp`,'scratch belongs in the OS temp directory, not a tracked .starcistacks/tmp');return;}
   if(entry.name==='k8s')return;
-  if(RESERVED_STACK_FOLDERS.has(entry.name))return; // the check cache, the service image folders and the shared seed level (rules/stacks.mts): reserved, never an environment
+  if(RESERVED_STACK_FOLDERS.has(entry.name))return; // the service image folders and the shared seed level (rules/stacks.mts): reserved, never an environment
   const levelDir=path.join(stacksRoot,entry.name);
   if(!(ENVIRONMENT_LEVELS as readonly string[]).includes(entry.name)){add('STACKS_UNDECLARED_ENVIRONMENT',`${STACKS_DIR}/${entry.name}`,undeclaredStackMessage(`${STACKS_DIR}/${entry.name}/`));return;}
   let stacks: fs.Dirent[]=[];try{stacks=fs.readdirSync(levelDir,{withFileTypes:true});}catch{/* an unreadable path is reported by the rule that requires it */}

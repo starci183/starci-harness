@@ -824,7 +824,7 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], opt
 }
 
 /**
- * The nightly proof of the key (cache-verify.yml, its own job: a red one never touches the verdict of the check cache): one deployed image with no sealed build values is picked at
+ * The nightly proof of the key (the job image-verify of image-verify.yml): one deployed image with no sealed build values is picked at
  * random, its key derived, and the build the registry holds under `in-<key>` compared with a fresh build of the same source (no cache, no reuse). The two are compared by what is in
  * them (the file paths of their root filesystems, minus the folders every run rewrites, and the layer count), since a build is not bit-for-bit repeatable; a difference means a build
  * input the key does not cover (an unlisted file, a base that moved, a network step) and fails the job. An image whose key has no build in the registry yet is a notice.
@@ -1058,7 +1058,7 @@ function imageWorkflowVariables(stack: DeclaredStack, project: string, apps: rea
     // SOPS_AGE_KEY, and a sealed job bound to its Environment that Environment's SOPS_AGE_KEY: a called workflow sees either only by inheritance.
     ciImageSecrets: (remote && jobs.length > 0) || sealedPlans.length > 0 || pushLogin ? block(['secrets: inherit'], '    ') : '',
     imagesCollected: collect ? 'true' : '',
-    // The nightly proof of the keys (cache-verify.yml): a job beside the cache verify, never a part of its verdict.
+    // The nightly proof of the keys (image-verify.yml).
     imageVerifyJob: jobs.length > 0 ? ((job) => (job ? `\n${job}\n` : ''))(imageVerifyJob(built, options)) : '',
   };
 }

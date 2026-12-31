@@ -20,13 +20,8 @@ const isMigrationSql = (rel: string): boolean => /^db[/\\](?:migrations[/\\](?:[
 /** The read budget of `rel`: the migration budget for the SQL of the schema tree, the generic one for everything else. */
 export const readBudgetOf = (rel: string): number => (isMigrationSql(rel) ? MAX_MIGRATION_READ_BYTES : MAX_READ_BYTES);
 
-/** Who is told which file a rule reads: the result cache records the read set of a cross-file rule through it. */
-type ReadSink = (repoRoot: string, rel: string) => void;
-let sink: ReadSink | null = null;
-
 /** The text of `rel` under `repoRoot`, or null when it is absent, unreadable, over its budget (`readBudgetOf`) or binary. */
 export function readText(repoRoot: string, rel: string): string | null {
-  sink?.(repoRoot, rel);
   try {
     const target = path.join(repoRoot, rel);
     if (fs.statSync(target).size > readBudgetOf(rel)) return null;

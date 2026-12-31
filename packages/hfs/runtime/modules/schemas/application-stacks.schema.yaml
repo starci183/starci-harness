@@ -579,7 +579,7 @@ $defs:
         default: 4
       runner:
         description: >-
-          Where the jobs of the managed workflows (ci.yml, images.yml, stack-deploy.yml, cache-verify.yml) run; the managed templates render every runs-on from it.
+          Where the jobs of the managed workflows (ci.yml, images.yml, stack-deploy.yml, image-verify.yml) run; the managed templates render every runs-on from it.
           Omitted is use github. A repository declared public (ci.github.visibility) always renders the GitHub-hosted image.
         type: object
         additionalProperties: false

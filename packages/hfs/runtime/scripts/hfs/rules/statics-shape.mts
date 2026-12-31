@@ -8,7 +8,7 @@
 //   HFS_STATICS_FILE_SIZE         a file above 2 MiB (warning) or 10 MiB (error);
 import fs from 'node:fs';
 import path from 'node:path';
-import { found, readText } from './read.mjs';
+import { found } from './read.mjs';
 import type { Finding, Repo } from './rule-types.mjs';
 
 export const STATICS_MEDIA = Object.freeze(['png', 'jpg', 'jpeg', 'webp', 'avif', 'gif', 'svg', 'mp4', 'webm']);
@@ -27,7 +27,6 @@ const MIB = 1024 * 1024;
 const WHY = '(contexts/app/brand.md)';
 
 function sizeOf(repoRoot: string, file: string): number | null {
-  readText(repoRoot, file); // records the read for the result cache: the size is a function of the file's bytes
   try { const stat = fs.statSync(path.join(repoRoot, file)); return stat.isFile() ? stat.size : null; } catch { return null; }
 }
 

@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { allChildren, completedNode, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
-import { sortFindings } from './jsonl.mjs';
+import { sortFindings } from './canonical.mjs';
 import type { CheckSession, FamilyReport, Finding } from './types.mjs';
 import type { ProgramVerdict } from './types-worker.mjs';
 
@@ -81,7 +81,7 @@ export async function runTypesFamily({ session, programs, blocked, run }: { read
       return verdict;
     }));
     const findings = distinctFindings(verdicts);
-    const report: FamilyReport = { family: 'types', mode: 'full', reason: 'every program, every run', checked: judged.length, reused: 0, newFindings: findings.length, knownFindings: 0, fixedFindings: 0 };
+    const report: FamilyReport = { family: 'types', reason: 'every program, every run', checked: judged.length, reused: 0, findings: findings.length };
     session.report(report);
     return { ran: judged.map((program) => program.name), findings, report };
   } finally {

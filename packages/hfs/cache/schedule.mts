@@ -2,8 +2,7 @@
 // `app check` is an orchestrator: it hands this plan to the CLI (steps.mts), which starts every step as soon as the steps it is `after` have ended, whatever they came to, so a
 // red family never stops another and one run reports every finding. Each step is a judge: it reads and decides, and every child it needs (a tsc program, an oxlint or ESLint child, the jest
 // run, a project check) is a CLI command it asks for, all it needs at once, but for the typed ESLint children of one side, each asked for when the one before has ended. How many children run together, and what a waiting row of another check may take first,
-// is the one pool's of the host to decide; the priority only orders the children of this run. The records each step writes stay its family's own folders (one writer each); the
-// fingerprint is taken once before the steps, the flush once after, and what the steps found is folded in the order of this list, whatever order they ended in.
+// is the one pool's of the host to decide; the priority only orders the children of this run. What the steps found is folded in the order of this list, whatever order they ended in.
 import { HEAVY_MEASURED, childrenInTurn, isDeferred, isMeasured, judgedRun, type HeavyNodeRun, type HeavyRunFacts } from '../runtime/scripts/api/node/run-node.mjs';
 import type { JudgeStep, More, Orchestrate } from '../runtime/scripts/api/node/plan.mjs';
 import { commandRunOf, nodeRunOf, type CommandRun } from './steps.mjs';
@@ -17,8 +16,6 @@ export interface StepSpec {
   readonly after: readonly StepId[];
   /** Of the children this run has waiting, those of the step with the highest priority are admitted first: the unit run, then lint, the structure, tsc and oxlint, the rest. */
   readonly priority: number;
-  /** Where the step's results live, app-relative (the committed cache folders) or the host folder it uses. */
-  readonly cache: string;
 }
 
 /** What reads the sources, the generated code and the built packages: a step that writes any of them in place comes after all of these. */
@@ -27,25 +24,25 @@ const READERS = ['test', 'types', 'oxlint', 'lint', 'hfs', 'ratchet'] as const;
 /**
  * The steps of `app check` with what each waits for and its priority. A step waits only for what it reads or would disturb:
  *   - prepare writes the generated code and the built packages that every reader of the sources sees: before all of them, and none of them writes any.
- *   - coverage (CI's coverage step) and sonar (the baselines) read the coverage the test family merged: after test.
+ *   - coverage (CI's coverage step) and sonar (the predictions) read the coverage the test family merged: after test.
  *   - ratchet reads the lint records of this run: after lint.
  *   - checks (the project's own commands) reads the lint coverage of packages/, may read or build anything. It runs after the readers.
  *   - sonar-scan uploads the findings and the lint report of every step but the ratchet and runs only when they are green: after all of them.
  */
 export const CHECK_GRAPH: readonly StepSpec[] = [
-  { id: 'prepare', after: [], priority: 100, cache: 'none (the generated code and the built packages are made on every run)' },
-  { id: 'test', after: ['prepare'], priority: 90, cache: 'one file a spec on this computer (spec-store.mts)' },
-  { id: 'types', after: ['prepare'], priority: 60, cache: 'none (every program, every run)' },
-  { id: 'oxlint', after: ['prepare'], priority: 60, cache: 'none (every file, every run)' },
-  { id: 'lint', after: ['prepare'], priority: 80, cache: 'none (every file, every run)' },
-  { id: 'hfs', after: ['prepare'], priority: 70, cache: 'none (every file, every run)' },
-  { id: 'format', after: [], priority: 40, cache: 'none (never cached)' },
-  { id: 'checks', after: ['prepare', ...READERS], priority: 33, cache: 'none (never cached)' },
-  { id: 'audit', after: [], priority: 30, cache: 'none (never cached)' },
-  { id: 'coverage', after: ['test'], priority: 25, cache: 'none (reads the merged lcov)' },
-  { id: 'sonar', after: ['test'], priority: 20, cache: '.starcistacks/cache/sonar-baseline, codecov-baseline' },
-  { id: 'ratchet', after: ['prepare', 'lint'], priority: 15, cache: 'none (both versions of the touched files)' },
-  { id: 'sonar-scan', after: ['prepare', 'test', 'types', 'oxlint', 'lint', 'hfs', 'format', 'checks', 'audit', 'coverage', 'sonar'], priority: 10, cache: 'none (never cached)' },
+  { id: 'prepare', after: [], priority: 100 },
+  { id: 'test', after: ['prepare'], priority: 90 },
+  { id: 'types', after: ['prepare'], priority: 60 },
+  { id: 'oxlint', after: ['prepare'], priority: 60 },
+  { id: 'lint', after: ['prepare'], priority: 80 },
+  { id: 'hfs', after: ['prepare'], priority: 70 },
+  { id: 'format', after: [], priority: 40 },
+  { id: 'checks', after: ['prepare', ...READERS], priority: 33 },
+  { id: 'audit', after: [], priority: 30 },
+  { id: 'coverage', after: ['test'], priority: 25 },
+  { id: 'sonar', after: ['test'], priority: 20 },
+  { id: 'ratchet', after: ['prepare', 'lint'], priority: 15 },
+  { id: 'sonar-scan', after: ['prepare', 'test', 'types', 'oxlint', 'lint', 'hfs', 'format', 'checks', 'audit', 'coverage', 'sonar'], priority: 10 },
 ];
 
 /** The steps that read what `prepare` makes: it runs wherever one of them does. */
@@ -260,7 +257,7 @@ export async function runPlan(orchestrate: Orchestrate, input: PlanInput): Promi
   throw (failed.find((run) => isDeferred(run.error)) ?? failed.find((run) => !isMeasured(run.error)) ?? failed[0])?.error;
 }
 
-/** One row of the steps table: what a step took and where its results live. */
+/** One row of the steps table: what a step took. */
 export interface StepRow {
   readonly step: StepId;
   /** What it took: its time from start to end less `waited`. Steps overlap, so the rows add up to more than the run. */
@@ -274,7 +271,6 @@ export interface StepRow {
   readonly children: number;
   readonly reused: number | null;
   readonly checked: number | null;
-  readonly cache: string;
 }
 
 /** The table row of a step that ran, with the counts its family reported (`counts`, undefined for a step that reports none). */
@@ -290,13 +286,12 @@ export function stepRow(run: StepRun, counts: { reused: number; checked: number 
     children: concurrencyOf(run.meter),
     reused: counts?.reused ?? null,
     checked: counts?.checked ?? null,
-    cache: CHECK_GRAPH.find((spec) => spec.id === run.id)?.cache ?? '',
   };
 }
 
 const gbOf = (mb: number): string => `${(mb / 1024).toFixed(1)} GB`;
 
-/** The steps table of the human report: one line per step with the time it took, its wait for the host, RAM peak, parallelism, reused and checked counts and its cache. */
+/** The steps table of the human report: one line per step with the time it took, its wait for the host, RAM peak, parallelism and its reused and checked counts. */
 export function formatStepRows(rows: readonly StepRow[], elapsed: (ms: number) => string): string[] {
   if (rows.length === 0) return [];
   const cells = rows.map((row) => [
@@ -306,9 +301,8 @@ export function formatStepRows(rows: readonly StepRow[], elapsed: (ms: number) =
     row.peakMb === null ? '-' : gbOf(row.peakMb),
     row.workers !== null ? `${String(row.workers)} workers` : row.children === 0 ? 'in-process' : `${String(row.children)} at once`,
     row.reused === null ? '-' : `${String(row.reused)}/${String(row.checked ?? 0)}`,
-    row.cache,
   ]);
-  const head = ['step', 'took', 'waited', 'RAM peak', 'parallel', 'reused/checked', 'cache'];
+  const head = ['step', 'took', 'waited', 'RAM peak', 'parallel', 'reused/checked'];
   const widths = head.map((title, at) => Math.max(title.length, ...cells.map((cell) => (cell[at] ?? '').length)));
   const line = (cell: readonly string[]): string => `    ${cell.map((text, at) => (at === cell.length - 1 ? text : text.padEnd(widths[at] ?? 0))).join('  ')}`.trimEnd();
   return ['  steps:', line(head), ...cells.map(line)];

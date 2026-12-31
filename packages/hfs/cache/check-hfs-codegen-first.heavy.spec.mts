@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { silentProgress } from './progress.mjs';
 import { generatedFilesOf } from './codegen.mjs';
-import { createDiskSession } from './session.mjs';
+import { createSession } from './session.mjs';
 import { prepareInputs } from './prepare.mjs';
 import { runStructureStep, type AppPassParts, type AppRunInput } from './run.mjs';
 import type { CommandRun } from './steps.mjs';
@@ -15,7 +15,7 @@ import { trackedFiles } from '../runtime/scripts/hfs/check.mjs';
 import { bundledPresets } from '../managed/index.mjs';
 import { nodeApart } from '../test/fixtures/node-apart.mts';
 import type { HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
-import { appRepo, FILES, GENERATED, PORTABLE } from '../test/helpers/structure-fixture.mjs';
+import { appRepo, FILES, GENERATED } from '../test/helpers/structure-fixture.mjs';
 
 const WITH_CODEGEN: Record<string, string> = { ...FILES, 'package.json': `${JSON.stringify({ name: 'demo', scripts: { codegen: 'node codegen.mjs' } })}\n` };
 
@@ -25,7 +25,7 @@ const rules: HeavyNodeRun = async (request) => (/hfs-worker\.mjs$/u.test(request
 /** One structure step over `root`; the command port writes the generated file (or fails) and logs when it ran relative to the pass. */
 async function step(root: string, home: string, options: { fail?: boolean } = {}): Promise<{ calls: string[]; before: boolean[]; parts: AppPassParts }> {
   const tracked = trackedFiles(root);
-  const session = createDiskSession({ root, tracked, env: {}, progress: silentProgress, journalRoot: false, fingerprint: PORTABLE });
+  const session = createSession({ root, tracked, progress: silentProgress });
   const parts: AppPassParts = {};
   const calls: string[] = [];
   const before: boolean[] = [];
@@ -72,7 +72,7 @@ describe('the codegen before the structure pass', { concurrency: 3 }, () => {
 
 test('the steps of one run share one list of the generated files, and the next run takes its own', (t) => {
   const root = appRepo(t);
-  const session = () => createDiskSession({ root, tracked: trackedFiles(root), env: {}, progress: silentProgress, journalRoot: false, fingerprint: PORTABLE });
+  const session = () => createSession({ root, tracked: trackedFiles(root), progress: silentProgress });
   const one = session(), other = path.posix.join(path.posix.dirname(GENERATED), 'later.ts');
   assert.deepEqual(generatedFilesOf(one, root), [GENERATED]);
   fs.writeFileSync(path.join(root, other), 'export const later = 1;\n');

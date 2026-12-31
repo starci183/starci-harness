@@ -4,7 +4,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { checkIgnore } from '../../api/git/check-ignore.mjs';
-import { readText } from './read.mjs';
 
 /** How many files of a missing folder are asked about. */
 const FOLDER_FILES = 200;
@@ -25,9 +24,6 @@ function filesAt(repoRoot: string, rel: string): string[] {
  * null when it is absent, not ignored, or `repoRoot` is no Git work tree.
  */
 export function ignoredMessage(repoRoot: string, rel: string): string | null {
-  // the answer depends on both: the result cache records the reads and asks again when either changes
-  readText(repoRoot, rel);
-  readText(repoRoot, '.gitignore');
   const files = filesAt(repoRoot, rel);
   if (files.length === 0) return null;
   const answer = checkIgnore(['-v', '-z', '--stdin'], { dir: repoRoot, input: `${files.join('\0')}\0` });

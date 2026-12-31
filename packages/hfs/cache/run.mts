@@ -9,7 +9,6 @@ import { withLandedMigrationsKnown } from '../runtime/scripts/hfs/rules/database
 import type { Presets } from '../managed/index.mjs';
 import type { Prettier } from '../managed/format.mjs';
 import { formatFindings, formattable } from '../managed/format.mjs';
-import { makeReport } from './report.mjs';
 import { structurePass, type PassResult } from './hfs-family.mjs';
 import { unmadeOf, type Prepared } from './prepare.mjs';
 import { FAMILIES, type CheckSession, type FamilyId, type FamilyReport } from './types.mjs';
@@ -63,10 +62,10 @@ export async function runFormatStep(input: AppRunInput, parts: AppPassParts): Pr
   const findings = await formatFindings({ repoRoot: session.root, files, prettier, execute, onProgress: (done) => step.tick(done, 0, done) });
   step.end();
   parts.format = findings;
-  session.report(makeReport({ family: 'format', mode: 'full', reason: 'every file is judged, nothing is kept', checked: files.length, reused: 0, previous: [], current: findings.map((found) => ({ path: found.path, line: 0, column: 0, rule: found.code, message: found.message })) }));
+  session.report({ family: 'format', reason: 'every file is judged, nothing is kept', checked: files.length, reused: 0, findings: findings.length });
 }
 
-/** Merges what the app pass steps answered into one result, in family order whatever order they ended in. The caller flushes the session. */
+/** Merges what the app pass steps answered into one result, in family order whatever order they ended in. */
 export function mergeAppPass(input: Pick<AppRunInput, 'repoRoot' | 'tracked' | 'base'>, parts: AppPassParts, reports: readonly FamilyReport[]): AppRunResult {
   const { repoRoot } = input;
   const base: RepositoryResult = parts.pass?.result ?? emptyResult(repoRoot, input.tracked.length);

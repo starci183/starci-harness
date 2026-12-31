@@ -2801,33 +2801,8 @@ HFS_FORBIDDEN_PRESENT:
   nextStep_vi: "Chuyển tệp tới nơi ô đó chỉ định (trường goesTo) hoặc xoá nó, rồi gỡ khỏi Git; tệp bí mật phải được niêm phong đúng chỗ, không bao giờ để dạng rõ. Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
-HFS_CHECK_CACHE_FORGED:
-  title: "A committed check cache record disagrees with what the check computes"
-  title_vi: "Bản ghi cache kiểm tra đã commit không khớp kết quả kiểm tra thật"
-  meaning_vi: "`<file>`: bản ghi trong `.starcistacks/cache/` có khóa khớp cây hiện tại nhưng phát hiện (findings) của nó khác với kết quả mà bộ kiểm tra tính ra từ cache tại base tin cậy. CI chỉ tin cache như nó đang có ở base, nên bản ghi này bị sửa tay hoặc một bước kiểm tra không xác định (khác nhau giữa các máy)."
-  causes_vi:
-    - "Sửa tay một tệp trong `.starcistacks/cache/` (xóa phát hiện để qua mặt kiểm tra)"
-    - "Một bước kiểm tra cho kết quả khác nhau trên các máy khác nhau"
-  nextStep_vi: "Chạy lại `starci app check` trên cây sạch để sinh lại cache rồi commit; không sửa tay thư mục cache. Lỗi này chặn ở mọi số lượng."
-  kind: check-finding
 
-HFS_CHECK_CACHE_STALE:
-  title: "A changed file has no current record in the committed check cache"
-  title_vi: "Tệp đã đổi nhưng cache kiểm tra đã commit chưa có bản ghi hiện hành"
-  meaning_vi: "`<file>` đổi so với base tin cậy mà `.starcistacks/cache/` đã commit không có bản ghi khớp nội dung hiện tại. CI vẫn kiểm tra đầy đủ tệp này nên kết quả đúng, chỉ tốn thời gian (cảnh báo)."
-  causes_vi:
-    - "Quên chạy `starci app check` và commit cache sau khi sửa"
-  nextStep_vi: "Chạy `starci app check` rồi commit `.starcistacks/cache/` cùng thay đổi."
-  kind: check-finding
 
-HFS_CHECK_CACHE_MISSING:
-  title: "The app commits no check cache"
-  title_vi: "Ứng dụng chưa commit cache kiểm tra"
-  meaning_vi: "`.starcistacks/cache/` không có bản ghi nào nên mọi lần chạy đều kiểm tra đầy đủ (cảnh báo, kết quả vẫn đúng)."
-  causes_vi:
-    - "Ứng dụng mới hoặc vừa nâng cấp, chưa chạy `starci app check` lần đầu"
-  nextStep_vi: "Chạy `starci app check` một lần rồi commit `.starcistacks/cache/` để các lần sau chỉ kiểm tra phần thay đổi."
-  kind: check-finding
 
 CI_PARITY_STEP_FAILED:
   title: "A step of the app's managed CI fails locally"
@@ -2895,44 +2870,9 @@ CI_PARITY_SONAR_SKIPPED:
   nextStep_vi: "Cấp khóa age hoặc mạng cho máy này, hoặc nhờ quản trị Sonar tạo sẵn dự án `<projectKey>-local` gán cùng cổng chất lượng, rồi chạy lại starci app check."
   kind: check-finding
 
-HFS_CHECK_CACHE_UNWARMED:
-  title: "The commit does not hold the check cache records this run wrote"
-  title_vi: "Commit chưa chứa các bản ghi cache kiểm tra mà lần chạy này vừa ghi (chỉ báo cáo)"
-  meaning_vi: "`starci app check` chạy mọi họ kiểm tra theo diff với cache trong cây, đã tính xong và ghi bản ghi vào `.starcistacks/cache/`, nhưng cây còn tệp cache chưa commit. Đây không phải lỗi của mã: lần chạy vẫn đúng và không đỏ vì nó (mức info, mã thoát không đổi). Chỉ lần chạy của hook pre-push (STARCI_PUSH_GATE=1) coi là lỗi, vì push mang bản ghi chưa commit thì CI phải kiểm tra lạnh và vượt ngân sách ESLint."
-  causes_vi:
-    - "Sửa mã rồi chạy `starci app check` nhưng chưa commit bản ghi vừa ghi"
-    - "Nâng phiên bản một pin của harness (một phần fingerprint đổi) nên mọi họ phải tính lại một lần"
-  nextStep_vi: "Không cần làm gì để lần chạy xanh. Để push, dùng `npx --no-install starci app push` (tự commit bản ghi rồi push); `lane gate --push --land` cũng tự commit. Không sửa tay thư mục cache."
-  kind: check-finding
 
-HFS_CHECK_CACHE_UNPORTABLE:
-  title: "This host cannot write a check cache CI can trust"
-  title_vi: "Máy này không ghi được cache kiểm tra mà CI tin được"
-  meaning_vi: "Fingerprint của lần chạy không di động: một gói `@starci/*` hoặc CLI được link hay chép từ thư mục cục bộ (không có integrity ghi lại), nên cache không được ghi và lần push không mang bản ghi ấm."
-  causes_vi:
-    - "Đang dùng một gói harness cài từ registry cục bộ (`starci npm install-local`) mà bản dựng chưa mang `starciSource` (dấu nguồn), hoặc một bản link của gói"
-  nextStep_vi: "Chạy `starci npm install-local --restore`, rồi `starci app check --env prod`, commit `.starcistacks/cache/` và push."
-  kind: check-finding
-  localOnly: true
 
-HFS_CHECK_CACHE_FILE_TOO_LARGE:
-  title: "A committed check cache file is too large to push"
-  title_vi: "Một tệp cache kiểm tra đã commit quá lớn để push"
-  meaning_vi: "Một tệp trong `.starcistacks/cache/` vượt giới hạn mà một lần push được mang (mặc định 90 MB, `STARCI_CACHE_FILE_MAX_MB`); GitHub từ chối tệp trên 100 MB (GH001) và một tệp lớn làm việc tải lên quá thời gian."
-  causes_vi:
-    - "Cache được ghi bởi một bản `@starci/hfs` cũ, gom mọi bản ghi coverage của một vùng vào một tệp"
-  nextStep_vi: "Chạy `starci app check` với `@starci/hfs` hiện tại (tách bản ghi thành nhiều tệp nhỏ), commit `.starcistacks/cache/` rồi push lại."
-  kind: check-finding
 
-HFS_CHECK_CACHE_VERIFY_LOCKED:
-  title: "The nightly verify of the check cache is red: the release check runs fresh"
-  title_vi: "Lần verify cache kiểm tra hằng đêm đang đỏ: lần kiểm release chạy fresh"
-  meaning_vi: "Lần chạy `cache-verify.yml` hoàn tất mới nhất trên nhánh mặc định (hoặc của chính sha release) bị đỏ hoặc không đọc được, nên `starci app check --release` không tin cache ấm: nó không từ chối mà chạy dòng app-check với `--fresh` (tính lại mọi family) cho tới khi một lần verify xanh. Ngoại lệ: nếu verdict của từng shard (`verify-verdict-*`) chứng minh lần verify chỉ đỏ vì check của một vài family hỏng, không có bản ghi giả hay bản ghi bị ghi lại, lần kiểm release tin các family còn lại và chỉ chạy các family đó với `--fresh-gate`."
-  causes_vi:
-    - "Một bản ghi cache trên main khác kết quả chạy đầy đủ (bước không xác định hoặc phần fingerprint thiếu)"
-    - "`gh` chưa đăng nhập hoặc không đọc được các lần chạy"
-  nextStep_vi: "Sửa bản ghi hoặc bước mà lần verify nêu tên, dispatch `cache-verify.yml` trên nhánh chứa sha của release (dev hoặc candidate) cho tới khi xanh cho đúng sha đó; trong lúc đó lần kiểm release vẫn chạy được, chỉ chậm hơn vì chạy fresh."
-  kind: check-finding
 
 HFS_FORMAT:
   title: "Prettier is the only formatter"

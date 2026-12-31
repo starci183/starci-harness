@@ -32,9 +32,6 @@ on:
 permissions:
   contents: read
 
-# The committed check cache (.starcistacks/cache): a run judges only what differs from the cache at its trusted base
-# (the first parent of a push to main, the merge-base with main of a release candidate or tag, whose cache main's CI verified); the nightly
-# cache-verify.yml proves that trust.
 env:
   STARCI_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
 
@@ -87,9 +84,9 @@ jobs:
               release=true
               [[ "$GITHUB_REF_NAME" == "v$(jq -r .version package.json)" ]] || { echo "::error::the release tag does not match the package version"; exit 1; }
               reused=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${GITHUB_SHA}&event=push&status=success&per_page=100" | jq -r '[.workflow_runs[] | select(.head_branch | startswith("release/candidate-"))] | first | .id // empty')
-              if [[ -n "$reused" ]]; then checks=false ci_run="$reused" note="release run: the green candidate run $reused judged this commit; images are built and pushed here"; else note="release run: the release checks (Sonar included) against the warm cache, and images"; fi
+              if [[ -n "$reused" ]]; then checks=false ci_run="$reused" note="release run: the green candidate run $reused judged this commit; images are built and pushed here"; else note="release run: the release checks (Sonar included) and images"; fi
             elif [[ "$GITHUB_REF" == refs/heads/release/candidate-* ]]; then
-              note="candidate run: the release checks (Sonar included) against the warm cache; images are built and pushed under sha-<sha>"
+              note="candidate run: the release checks (Sonar included); images are built and pushed under sha-<sha>"
             elif [[ -n "$(git tag --points-at "$GITHUB_SHA" --list 'v*')" ]]; then
               checks=false images=false push=false full=false note="deferred: the release tag run of this commit judges it"
             else

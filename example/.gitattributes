@@ -25,8 +25,6 @@
 *.tgz binary
 *.mp4 binary
 *.webm binary
-# The committed check cache (starci app check): union-merged JSON Lines, never a conflict; hidden from language statistics and review diffs.
-.starcistacks/cache/** text eol=lf merge=union linguist-generated=true
 # The repo-owned statics (contexts/app/brand.md): media is binary, the prompt files and captions are text.
 statics/** binary
 statics/**/*.yaml text eol=lf

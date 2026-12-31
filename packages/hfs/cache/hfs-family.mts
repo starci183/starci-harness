@@ -17,9 +17,8 @@ import { emitContractsAsync } from '../emit/contracts.mjs';
 import { summarize, withWhy } from '../runtime/scripts/hfs/check-results.mjs';
 import { managedFindings } from '../managed/managed.mjs';
 import type { Presets } from '../managed/index.mjs';
-import { makeReport } from './report.mjs';
 import { SECRET_CODES } from '../runtime/scripts/lib/secret-codes.mjs';
-import type { CheckSession, FamilyId, Finding } from './types.mjs';
+import type { CheckSession, FamilyId } from './types.mjs';
 
 export { SECRET_CODES };
 
@@ -93,7 +92,6 @@ async function judgeContracts({ execute, repoRoot, tracked = trackedFiles(repoRo
   return { contracts: { status: 'checked', apps: emitted.apps }, findings: (emitted.findings as CheckFinding[]).map((finding) => ({ ...finding, side: 'be', path: `be/${finding.path ?? ''}` })) };
 }
 
-const compact = (finding: CheckFinding): Finding => ({ path: finding.path ?? '.', line: finding.line ?? 0, column: finding.column ?? 0, rule: finding.code, message: String(finding.message ?? '') });
 
 /** The structure pass: the rules and the contract emit, each in children of its own, and what they found in one result. */
 export async function structurePass(session: CheckSession, input: PassInput): Promise<PassResult> {
@@ -106,7 +104,7 @@ export async function structurePass(session: CheckSession, input: PassInput): Pr
     const said = withWhy(emitted, readWhy(skillRoot, [...new Set(emitted.map((finding) => finding.code))])) as CheckFinding[];
     const findings = [...judged.findings, ...said].filter((finding) => (input.hfs ? input.unmade !== 'generated code' || finding.code !== WIRE_GENERATED : SECRET_CODES.has(finding.code)));
     const counts = summarize(findings);
-    const report = (family: FamilyId, own: readonly CheckFinding[]): void => session.report(makeReport({ family, mode: 'full', reason: 'every file is judged, nothing is kept', checked: files, reused: 0, previous: [], current: own.map(compact) }));
+    const report = (family: FamilyId, own: readonly CheckFinding[]): void => session.report({ family, reason: 'every file is judged, nothing is kept', checked: files, reused: 0, findings: own.length });
     if (input.hfs) report('hfs', findings.filter((finding) => !SECRET_CODES.has(finding.code)));
     if (input.secrets) report('secrets', findings.filter((finding) => SECRET_CODES.has(finding.code)));
     step.tick(files, 0, files);

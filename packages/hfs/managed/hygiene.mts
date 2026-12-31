@@ -55,8 +55,6 @@ export interface HygieneFinding { file: string; code: string; message: string }
 const PLAINTEXT_NAME = /(^|\/)(\.env(\..*)?|[^/]*\.(pem|key|identity|age))$/;
 /** The app root's stack tree, app-relative (`starci app check --staged` runs at the app root); the product's Work lives in it. */
 const STACKS = '.starcistacks/';
-/** The committed check cache: written by the CLI, never judged by a `secrets/` folder in its path. */
-const CACHE = '.starcistacks/cache/';
 const GUARDED = (file: string): boolean => file.startsWith(STACKS);
 /** A path the ignore rules guard as Work: concepts/, writing/, uat/, tech-debt/, a loose file, or a folder that is neither reserved nor an environment (evidence/, logs/, runs/ ...). */
 function isWorkPath(file: string): boolean {
@@ -85,7 +83,7 @@ export function hygieneFindings(files: readonly string[], ignored: ReadonlySet<s
     if (ignored.has(file) && isWorkPath(file)) {
       findings.push({ file, code: 'HFS_WORK_AGENT_DATA', message: 'is agent output, which the .gitignore block of .starcistacks refuses; keep it in the scratchpad or the blob store' });
     }
-    if (file.startsWith(STACKS) && !file.startsWith(CACHE) && !/\.enc(?:\.yaml)?$/.test(file) && !file.endsWith('.env.example') && !file.endsWith('/secrets/.gitkeep')) {
+    if (file.startsWith(STACKS) && !/\.enc(?:\.yaml)?$/.test(file) && !file.endsWith('.env.example') && !file.endsWith('/secrets/.gitkeep')) {
       if (file.includes('/secrets/')) findings.push({ file, code: 'HFS_PLAINTEXT_SECRET', message: 'sits under secrets/ but is not sealed; only <slug>.enc may be tracked' });
       else if (PLAINTEXT_NAME.test(file)) findings.push({ file, code: 'HFS_PLAINTEXT_SECRET', message: 'is a plaintext secret; seal it to .starcistacks/<env>/<stack>/secrets/<slug>.enc' });
     }

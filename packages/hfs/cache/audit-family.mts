@@ -140,7 +140,7 @@ export async function runAuditFamily(session: CheckSession, { repoRoot, env, run
   }
   progress.end();
   const reason = steps.length === 0 ? `${CI_WORKFLOW} has no audit step` : `${String(steps.length)} step(s) of ${CI_WORKFLOW}, never cached`;
-  const report: FamilyReport = { family: 'audit', mode: 'full', reason, checked: steps.length, reused: 0, newFindings: findings.length, knownFindings: 0, fixedFindings: 0 };
+  const report: FamilyReport = { family: 'audit', reason, checked: steps.length, reused: 0, findings: findings.length };
   session.report(report);
   children.end();
   return { findings, report };
