@@ -1,4 +1,3 @@
-// proves: BE_CORS_ALLOWLIST BE_SECURITY_HEADERS BE_TRUST_PROXY
 import assert from "node:assert/strict"
 import test from "node:test"
 import tsParser from "@typescript-eslint/parser"

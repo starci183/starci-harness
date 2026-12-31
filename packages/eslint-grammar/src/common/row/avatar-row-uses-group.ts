@@ -2,7 +2,7 @@ import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../../shared/scope.ts"
 import { elementNameOf, grammarName, renderedChildren } from "../../lib/grammar-jsx.ts"
-import { defineFamilyRules, defineRule } from "../../lib/rule-contract.ts"
+import { defineRule } from "../../lib/rule-contract.ts"
 import type { Context, Node } from "../../lib/types.ts"
 import { leavesFragments } from "../../lib/leaves-fragments.ts"
 
@@ -92,6 +92,3 @@ export const avatarRowUsesGroup: Rule.RuleModule = defineRule({
 export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "avatar-row-uses-group": avatarRowUsesGroup,
 })
-
-defineFamilyRules(rules, "packages/grammar/contract/role/avatar.yaml")
-

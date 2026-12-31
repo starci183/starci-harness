@@ -10,7 +10,6 @@ import { importOf, unwrap } from "../../shared/bindings.ts"
 import type { Rule as EslintRule } from "eslint"
 import { eslintRules } from "../../shared/eslint-boundary.ts"
 import { exemptFragmentRules } from "../../shared/fragment.ts"
-import { defineFamilyRules } from "../../lib/rule-contract.ts"
 
 const pathOf = (context: AnyContext): string => context.filename.replaceAll("\\", "/")
 
@@ -139,7 +138,7 @@ export const noPlaceholderAsData = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Readonly<Record<string, EslintRule.RuleModule>> = defineFamilyRules(eslintRules(exemptFragmentRules({
+export const rules: Readonly<Record<string, EslintRule.RuleModule>> = eslintRules(exemptFragmentRules({
   "no-hand-skeleton": noHandSkeleton,
   "no-placeholder-as-data": noPlaceholderAsData,
-})), "contexts/code/fe.md")
+}))

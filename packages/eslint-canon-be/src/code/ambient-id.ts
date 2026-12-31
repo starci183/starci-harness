@@ -7,12 +7,11 @@
  *     `ulid` packages. Business code asks `ids.next()`; a spec provides `fakeIds()`, so an id is exactly what the spec said
  *     and a failing run reproduces.
  *
- * The owner that may mint ids is asked of the slot view (`platform` tier, capability `ids`), as the clock is. The one other exempt file is
- * a root package's declared composition root (`"starci": { "runtime": { "name", "file" } }` of its manifest), which builds the ids a host
- * cannot hand in; every other file of that package stays judged. Nothing else is exempt: not a spec, and not the test world (slot `be.tests.world`), which asks the same `Ids` port. The generators are found by the module they are imported from, never by a local name,
+ * Three places mint ids themselves: the owner `platform/ids`, `src/tests` (it makes rows for a running app from outside), and the composition root a
+ * root package declares (`"starci": { "runtime": { "name", "file" } }` of its manifest). The generators are found by the module they are imported from, never by a local name,
  * so `import { randomUUID as newId } from "node:crypto"` is the same reference.
  */
-import { hfsOf, isPackageCompositionRoot } from "../lib/hfs.ts"
+import { hfsOf, isPackageCompositionRoot, isUnderTests } from "../lib/hfs.ts"
 import { isOwnedBy } from "../lib/ports.ts"
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
@@ -59,7 +58,7 @@ export const noAmbientId: RuleModule = {
     create(context) {
         const hfs = hfsOf(context)
         const filename = context.filename
-        if (isOwnedBy(hfs, filename, "platform", "ids") || isPackageCompositionRoot(hfs, filename)) return {}
+        if (isOwnedBy(hfs, filename, "platform", "ids") || isUnderTests(hfs, filename) || isPackageCompositionRoot(hfs, filename)) return {}
         return {
             ImportDeclaration(node) {
                 const source = node.source.value

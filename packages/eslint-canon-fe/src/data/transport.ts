@@ -117,8 +117,6 @@ const transportUses = (context: AnyContext): TransportUse[] => {
   return uses
 }
 
-// -- contexts/code/fe.md ---------------------------------------------
-
 /** Read writes in order. Forwarded options may carry a signal until a later explicit value overrides it. */
 const signalWrite = (context: AnyContext, input: Node, seen = new Set<Node>()): boolean | undefined => {
     const options = valueOfExpression(context, input)
@@ -164,15 +162,11 @@ export const clientFetchHasSignal = defineRule({
   },
 })
 
-// -- contexts/code/fe.md --------------------------------------------------------------
-
 /**
  * True when an expression is the HTTP status of a fetch response: `response.status` where the object's type is a Response, or a
  * local bound to one (`const status = response.status`, `const { status } = response`). A parameter that is only typed `number` is
  * not: the rule does not guess what a bare number means.
  */
-// -- contexts/code/fe.md ----------------------------------------------------
-
 /** The operand under an `await` or a non-null assertion. */
 const awaitedOperand = (node: TSESTree.AwaitExpression | TSESTree.TSNonNullExpression): Node =>
   node.type === "AwaitExpression" ? node.argument : node.expression

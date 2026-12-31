@@ -6,11 +6,10 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, plainTester } from "../../../../eslint-canon-fe/fixtures/tester.ts"
-import { fragmentHasReason, isFragmentStylesheet, rules as fragmentRules } from "./fragment.ts"
+import { rules as fragmentRules } from "./fragment.ts"
 import { rules as grammarBoundaryRules } from "./grammar-boundary.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Runs/component.tsx")
-const SCRIPT = at("scripts/render.tsx")
 const IMPORTS = "import { Fragment, SurfaceCard } from \"@starci/grammar/core\"\n"
 const rules = { ...fragmentRules, ...grammarBoundaryRules }
 const rule = (name: string) => {
@@ -18,33 +17,6 @@ const rule = (name: string) => {
   assert.ok(found, `${name} is published`)
   return found
 }
-
-test("the law publishes its two rules and each is an error", () => {
-  assert.deepEqual(Object.keys(fragmentRules), ["fragment-has-reason", "fragment-css-import"])
-})
-
-test("a Fragment region names its reason", () => {
-  plainTester().run("fragment-has-reason", fragmentHasReason, {
-    valid: [
-      { filename: BLOCK, code: IMPORTS + "export const A = () => <Fragment reason=\"workflow graph\" />" },
-      { filename: BLOCK, code: IMPORTS + "export const A = () => <Fragment reason={\"graph\"} />" },
-      { filename: BLOCK, code: IMPORTS + "export const A = () => <Fragment reason={`graph`} />" },
-      { filename: BLOCK, code: IMPORTS + "export const A = (p: P) => <Fragment {...p} />" },
-      { filename: SCRIPT, code: IMPORTS + "export const A = () => <Fragment />" },
-      // React's Fragment needs no reason; the Grammar's, under an alias, does
-      { filename: BLOCK, code: "import { Fragment } from \"react\"\nexport const A = () => <Fragment><span /></Fragment>" },
-      { filename: BLOCK, code: "import { Fragment as GrammarFragment } from \"@starci/grammar/core\"\nexport const A = () => <GrammarFragment reason=\"graph\" />" },
-    ],
-    invalid: [
-      { filename: BLOCK, code: IMPORTS + "export const A = () => <Fragment />", errors: [{ messageId: "reason" }] },
-      { filename: BLOCK, code: IMPORTS + "export const A = () => <Fragment reason=\"  \" />", errors: [{ messageId: "reason" }] },
-      { filename: BLOCK, code: IMPORTS + "export const A = (p: P) => <Fragment reason={p.why} />", errors: [{ messageId: "reason" }] },
-      { filename: BLOCK, code: "import { Fragment as GrammarFragment } from \"@starci/grammar/core\"\nexport const A = () => <GrammarFragment />", errors: [{ messageId: "reason" }] },
-      // the law judges the element even inside another region
-      { filename: BLOCK, code: IMPORTS + "export const A = () => <Fragment reason=\"outer\"><Fragment /></Fragment>", errors: [{ messageId: "reason" }] },
-    ],
-  })
-})
 
 test("nothing inside Fragment is reported by a Grammar rule; outside it every rule stays", () => {
   assert.doesNotThrow(() => plainTester().run("no-raw-structural-element", rule("no-raw-structural-element"), {
@@ -81,6 +53,7 @@ test("fragment-css-import: a Fragment stylesheet is imported only by a module th
       { filename: at("apps/web/src/app/[locale]/layout.tsx"), code: "import \"@/app/site.fragment.css\"\nexport default function Layout() { return null }" },
       // an ordinary stylesheet or a module that imports no fragment sheet is not this rule's business
       { filename: ROUTE, code: "import { x } from \"./x\"\nexport const A = () => null" },
+      ...["./site.css", "./card.module.css", "./fragment.css", "./x.fragment.css.map"].map((sheet) => ({ filename: ROUTE, code: `import "${sheet}"` })),
     ],
     invalid: [
       { filename: ROUTE, code: "import \"./site-hero.fragment.css\"\nexport const A = () => <div />", errors: [{ messageId: "owner" }] },
@@ -98,9 +71,3 @@ test("fragment-css-import: a Fragment stylesheet is imported only by a module th
     ],
   }))
 })
-
-test("fragment-css-import: which specifiers are Fragment stylesheets", () => {
-  for (const name of ["./site-hero.fragment.css", "../a/b.fragment.css", "./site.fragment.css?inline", "@/components/site/site-hero.fragment.css"]) assert.equal(isFragmentStylesheet(name), true, name)
-  for (const name of ["./globals.css", "./site.css", "./card.module.css", "./fragment.css", "./x.fragment.css.map", 3]) assert.equal(isFragmentStylesheet(name), false, String(name))
-})
-

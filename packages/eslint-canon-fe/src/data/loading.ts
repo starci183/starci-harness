@@ -1,24 +1,19 @@
 /**
- * The rules that hold `contexts/code/fe.md`.
+ * `no-placeholder-prop`: a component that waits rests as itself, from a waiting flag. The other right way, a second tree that mirrors the first, is not
+ * ours: it is right on the day it is written and drifts the first time the real shape changes. The second tree is told by its four forms: markup in a
+ * `skeleton`, `placeholder` or `fallback` prop, an imported `...Skeleton` twin, a waiting flag that picks between two different components, and a
+ * `...Placeholder` object that is the ready data with its lists emptied.
  *
- * Three shapes of the same mistake: a second tree describing the first. A twin component, a
- * ready-made placeholder handed in as a prop, and a ternary picking between two different
- * components at a call site. Each is correct on the day it is written and wrong the first time the
- * real shape changes.
- *
- * WHY THIS NEEDS RULES AT ALL, when so much of this canon is held by types. A resting shape has no
- * assertion to fail: it is not wrong in a way a compiler or a test can see, it is wrong on screen,
- * and only for the second somebody happens to be watching. That is exactly the class of defect a
- * lint rule is for - the one nothing else will ever report.
+ * WHAT IT LETS THROUGH: a flag that draws nothing (`isLoading ? null : <SeeMore />`), the same component on both sides, the
+ * fallback of a `Suspense` or an error boundary, a shape built in another file.
  */
 
 import type { TSESTree } from "@typescript-eslint/utils"
-import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "../lib/rule.ts"
-import { isComponentFile } from "../lib/scope.ts"
+import { defineRule, type Node, type Recommended, type Rules } from "../lib/rule.ts"
+import { stringOf } from "../lib/ast.ts"
+import { unwrap } from "../lib/bindings.ts"
+import { inSlot, isComponentFile } from "../lib/scope.ts"
 import { exemptFragmentRules } from "../lib/fragment.ts"
-
-/** Product component source these rules govern: a component owner's file, and not a spec (a placeholder in a test fixture is a fixture, not a second tree). */
-const isGoverned = (context: AnyContext): boolean => isComponentFile(context)
 
 /** A flag that means "waiting", in the spellings this codebase uses. */
 const WAITING_FLAG = /\bis(?:Loading|Skeleton|Pending)\b/
@@ -38,7 +33,22 @@ const jsxElementName = (opening: TSESTree.JSXOpeningElement | null | undefined):
   return null
 }
 
-// -- the loading shape, handed in from outside --------------------------------------------------------------
+/** The name of the element one arm of a choice draws, or null when it draws none. */
+const armName = (expression: Node): string | null => {
+  if (expression.type === "JSXElement") return jsxElementName(expression.openingElement)
+  return expression.type === "JSXFragment" ? "<>" : null
+}
+
+/** A boundary of React shows its fallback in the place of a part that is not there: `no-null-suspense-fallback` asks for that markup. */
+const BOUNDARY = /(?:^|\.)(?:Suspense|\w*Boundary)$/
+
+const PLACEHOLDER = /Placeholder$/
+
+/** Whether a value is an object with an emptied list in it. */
+const isEmptied = (node: Node | null | undefined): boolean => {
+  const value = unwrap(node)
+  return value?.type === "ObjectExpression" && value.properties.some((property) => property.type === "Property" && property.value.type === "ArrayExpression" && property.value.elements.length === 0)
+}
 
 /** A ready-made placeholder is the same second tree, passed as a prop. */
 export const noPlaceholderProp = defineRule({
@@ -51,16 +61,32 @@ export const noPlaceholderProp = defineRule({
         "A resting shape handed in as markup is a second description of a tree that already has one, and it sits further from the shape it copies than a twin does - the component it describes cannot even see it. Pass the waiting flag down instead, and let each part rest as itself.",
       import:
         "`{{name}}` is a hand-kept resting tree imported from beside its subject. It drifts the first time the real shape changes, and nothing reports it. Thread the waiting flag down instead.",
+      branch: "`{{flag}}` picks between two different components: a resting shape written at the call site. Pass the flag down and let the component rest as itself.",
+      object: "`{{name}}` is the ready data with its lists emptied: a second description of the shape. Pass a waiting flag and let the component rest as itself.",
     },
   },
   create(context) {
-    if (!isGoverned(context)) return {}
+    if (!isComponentFile(context) && !inSlot(context, "fe.feature", "fe.hooks")) return {}
+    const checkObject = (node: Node, name: string | null | undefined, value: Node | null): void => {
+      if (name && PLACEHOLDER.test(name) && isEmptied(value)) context.report({ node, messageId: "object", data: { name } })
+    }
     return {
+      Property(node) {
+        if (node.parent.type !== "ObjectPattern" && !node.computed) checkObject(node, node.key.type === "Identifier" ? node.key.name : stringOf(node.key), node.value)
+      },
+      VariableDeclarator(node) {
+        checkObject(node, node.id.type === "Identifier" ? node.id.name : null, node.init)
+      },
+      ConditionalExpression(node) {
+        const flag = context.sourceCode.getText(node.test)
+        const left = armName(node.consequent), right = armName(node.alternate)
+        if (WAITING_FLAG.test(flag) && left && right && left !== right) context.report({ node, messageId: "branch", data: { flag: flag.trim().slice(0, 40) } })
+      },
       JSXAttribute(node) {
         const name = node.name && node.name.type === "JSXIdentifier" ? node.name.name : null
         if (name !== "skeleton" && name !== "placeholder" && name !== "fallback") return
         const value = node.value
-        if (!value || value.type !== "JSXExpressionContainer") return
+        if (!value || value.type !== "JSXExpressionContainer" || BOUNDARY.test(jsxElementName(node.parent) ?? "")) return
         const expression = value.expression
         if (expression.type === "JSXElement" || expression.type === "JSXFragment") {
           context.report({ node, messageId: "prop" })
@@ -80,53 +106,10 @@ export const noPlaceholderProp = defineRule({
   },
 })
 
-/** A caller never picks between a resting shape and a real one. */
-export const noRestingBranchAtCallSite = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "A waiting flag must not choose between two different components." },
-    schema: [],
-    messages: {
-      branch:
-        "`{{flag}}` picks between two DIFFERENT elements, which is a resting shape written at the call site - and it drifts from the real one the first time the real one changes. Give the component below a waiting flag and pass it down; let it rest as ITSELF. The same component on both sides is the honest form: one description, two states.",
-    },
-  },
-  create(context) {
-    if (!isGoverned(context)) return {}
-    const source = context.sourceCode
-    /** Root element name of one arm, or null when the arm is not an element. */
-    const armName = (expression: Node | null | undefined): string | null => {
-      if (!expression) return null
-      if (expression.type === "JSXElement") return jsxElementName(expression.openingElement)
-      if (expression.type === "JSXFragment") return "<>"
-      return null
-    }
-    return {
-      ConditionalExpression(node) {
-        const test = source.getText(node.test)
-        if (!WAITING_FLAG.test(test)) return
-        const left = armName(node.consequent)
-        const right = armName(node.alternate)
-        // Both arms must be real elements AND differ. `null` on one side is an absent control - a control
-        // that has nowhere to go yet - and that is correct rather than a second tree.
-        if (!left || !right || left === right) return
-        context.report({ node, messageId: "branch", data: { flag: test.trim().slice(0, 40) } })
-      },
-    }
-  },
-})
-
 /** The rules this law contributes to the plugin. */
 export const rules = exemptFragmentRules({
   "no-placeholder-prop": noPlaceholderProp,
-  "no-resting-branch-at-call-site": noRestingBranchAtCallSite,
 } satisfies Rules)
 
-/**
- * The level this law asks for, as the plugin's own opinion.
- *
- * A repository adopting these with history should expect the twin rule to report a folder at a
- * time: hand-kept placeholder trees arrive in families, one per screen, and each is a real shape
- * that has to be folded back into the component it copies rather than deleted.
- */
+/** Every rule is an error. */
 export const recommended: Recommended = Object.fromEntries(Object.keys(rules).map((name) => [`starci-fe/${name}`, "error" as const]))

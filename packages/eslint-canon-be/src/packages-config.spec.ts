@@ -79,7 +79,7 @@ test("the config narrows the files to the package source and knows no folder of 
         assert.ok(PACKAGE_SOURCE_FILES.every((glob) => !glob.includes("tsx")))
         assert.deepEqual((ruleBlocks[0]?.ignores ?? []).filter((glob) => glob.startsWith("packages/")), [], "no front-end folder is assumed")
         const rules = ruleBlocks[0]?.rules ?? {}
-        for (const on of ["starci-be/explicit-export-surface", "starci-be/no-non-ascii-source", "starci-be/function-line-budget"]) assert.equal(rules[on], "error", on)
+        for (const on of ["starci-be/explicit-export-surface", "starci-be/no-non-ascii-source"]) assert.equal(rules[on], "error", on)
         assert.deepEqual(Object.keys(recommended).filter((name) => !(name in rules)), [], "the rest of the canon is on")
     } finally { app.cleanup() }
 })

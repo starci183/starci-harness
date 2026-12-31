@@ -6,7 +6,7 @@
  * NOT KNOWN HERE: a manager whose type no line of this file writes, such as one inherited from an imported class or returned by an imported function.
  */
 import { decoratorsOf, isExportOf, memberName, typesOf, unwrapped, variableOf } from "./names.ts"
-import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
+import type { TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node } from "./rule.ts"
 
 /** The handles of `typeorm` a value can be. */
@@ -52,19 +52,4 @@ export const transactionCallback = (context: Context, node: TSESTree.CallExpress
     const callback = node.arguments.at(-1)
     if (callback?.type !== "ArrowFunctionExpression" && callback?.type !== "FunctionExpression") return null
     return connectionOf(context, callee.object) === null ? null : callback
-}
-
-/**
- * The variable an identifier resolves to, looking outward from the identifier's own scope.
- *
- * @param {object} sourceCode - The ESLint source code.
- * @param {object} node - An Identifier.
- * @returns {object | null} The scope variable.
- */
-export const resolveVariable = (sourceCode: Readonly<TSESLint.SourceCode>, node: TSESTree.Identifier): TSESLint.Scope.Variable | null => {
-    for (let scope: TSESLint.Scope.Scope | null = sourceCode.getScope(node); scope; scope = scope.upper) {
-        const variable = scope.set.get(node.name)
-        if (variable) return variable
-    }
-    return null
 }

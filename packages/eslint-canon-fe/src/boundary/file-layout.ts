@@ -5,8 +5,6 @@
 import type { TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type Rules, type Recommended } from "../lib/rule.ts"
 
-// -- contexts/code/fe.md -----------------------------------------------------
-
 /** Members that make an object literal look like a component family rather than data. */
 const looksLikeComponentMember = (name: string): boolean => /^[A-Z]/.test(String(name))
 

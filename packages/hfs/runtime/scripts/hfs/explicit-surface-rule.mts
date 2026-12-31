@@ -1,9 +1,7 @@
 // explicit-surface-rule.mts — the factory of the `explicit-export-surface` lint rule, built by both lint canons (HFS `explicit-export-surface`, HFS_EXPLICIT_EXPORT_SURFACE).
 //
-// An exported declaration whose type the isolated declaration emit cannot write without inference is a surface its importers cannot read from the
-// file's signature: the type moves with the body and the files the body reads, so the lint result cache must lint every importer again whenever the
-// file changes. The rule reports each such export where it is written and says what to annotate. It judges nothing itself: the classifier is
-// `declarationSurface` of lib/declaration-surface.mts, the one the cache reads, so the rule reports exactly what the cache counts as open.
+// An exported declaration states its type. The other right way, an inferred one, is not ours. `declarationSurface` of lib/declaration-surface.mts says what the
+// isolated declaration emit cannot write from the file alone.
 import type { TypeScript } from '../lib/ts-ast.mjs';
 import { declarationSurface, isEmittableSource } from '../lib/declaration-surface.mjs';
 
@@ -50,7 +48,7 @@ export const explicitSurfaceRule = ({ ts }: { ts: TypeScript }): SurfaceRule => 
     docs: { description: 'An exported declaration states its type: the return type, variable type or parameter type is written, not inferred from a body or from other files.' },
     schema: [],
     messages: {
-      inferred: 'HFS_EXPLICIT_EXPORT_SURFACE: `{{name}}` is exported with an inferred type ({{reason}}), so importers cannot read it from this file and every one of them is linted again whenever the file changes. Annotate the {{annotate}}. {{hint}}',
+      inferred: 'HFS_EXPLICIT_EXPORT_SURFACE: `{{name}}` is exported with an inferred type ({{reason}}). Annotate the {{annotate}}. {{hint}}',
     },
   },
   create(context) {

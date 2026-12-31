@@ -20,8 +20,8 @@
  * `Fragment` open no exemption. A file that needs both names the Grammar's one with the alias.
  *
  * WHAT STAYS JUDGED. The lint-escape-hatch, hygiene, comment, type-safety, translation, transport and project-graph laws are not
- * wrapped: no region switches the repository's own integrity rules off. The audit inventory (`fragment-inventory`) and the reason
- * law (`fragment-has-reason`) judge the `<Fragment>` element itself and are never wrapped.
+ * wrapped: no region switches the repository's own integrity rules off. The laws of the region itself (its reason, its stylesheet, a style or a raw
+ * colour in it) are not wrapped either.
  */
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import { isGrammarEntry } from "../families.ts"

@@ -1,7 +1,7 @@
 import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../../shared/scope.ts"
-import { defineFamilyRules, defineRule } from "../../lib/rule-contract.ts"
+import { defineRule } from "../../lib/rule-contract.ts"
 import { leavesFragments } from "../../lib/leaves-fragments.ts"
 /**
  * The Tabs laws: where the pill stands, and how many
@@ -72,7 +72,6 @@ export const tabsSwitchZone: Rule.RuleModule = defineRule({
     type: "problem",
     docs: {
       description: "A pill (Tabs appearance=\"primary\") stands only as the `action` of a Section or as the value of a row `control`; written in JSX anywhere else it is a finding.",
-      url: "packages/eslint-grammar/docs/tabs.md",
     },
     schema: [],
     messages: {
@@ -118,7 +117,6 @@ export const tabsDepth: Rule.RuleModule = defineRule({
     type: "problem",
     docs: {
       description: "A page stacks at most two underline Tabs layers (page tabs and one region set).",
-      url: "packages/eslint-grammar/docs/tabs.md",
     },
     schema: [],
     messages: {
@@ -173,12 +171,16 @@ const WELL_HOSTS: ReadonlySet<string> = new Set(["Page", "Pane", "PaneSection"])
 const isSectionFilter = (node: TSESTree.JSXAttribute): boolean =>
   node.name.type === "JSXIdentifier" && node.name.name === "filter" && node.parent.type === "JSXOpeningElement" && elementName(node.parent) === "Section"
 
+/** The children that render: whitespace and JSX comments are left out. */
+const drawnIn = (host: TSESTree.JSXElement): readonly TSESTree.JSXChild[] =>
+  host.children.filter((each) => (each.type === "JSXText" ? each.value.trim() !== "" : each.type !== "JSXExpressionContainer" || each.expression.type !== "JSXEmptyExpression"))
+
 /** Whether the `Tabs` are a pane's own views: in a `PaneSection`, the element directly after its `PaneHeader`, `kind="views"` or none. */
 const isPaneViews = (opening: TSESTree.JSXOpeningElement, host: TSESTree.JSXElement, child: TSESTree.Node): boolean => {
   if (elementName(host.openingElement) !== "PaneSection") return false
   const kind = attributeOf(opening, "kind")
   if (kind !== undefined && literalOf(kind) !== "views") return false
-  const drawn = host.children.filter((each) => (each.type === "JSXText" ? each.value.trim() !== "" : each.type !== "JSXExpressionContainer" || each.expression.type !== "JSXEmptyExpression"))
+  const drawn = drawnIn(host)
   const before = drawn[drawn.indexOf(child as TSESTree.JSXChild) - 1]
   return before?.type === "JSXElement" && elementName(before.openingElement) === "PaneHeader"
 }
@@ -186,7 +188,7 @@ const isPaneViews = (opening: TSESTree.JSXOpeningElement, host: TSESTree.JSXElem
 /**
  * The second tab layer stands in the white header band (TABS-IN-WELL): `Page header={{ tabs, subTabs }}`, on its own
  * full-width separator, flush with the band's left inset. An underline `Tabs` written as a child of a `Page`, `Pane` or `PaneSection`
- * stands loose in the page body or in a pane body, so it is a finding, unless it narrows a list or a region from the header row of its own: a
+ * stands loose in the page body or in a pane body, so it is a finding (the first element of a `Page` is the page's own tab bar: `header.tabs`), unless it narrows a list or a region from the header row of its own: a
  * `Tabs kind="filter"` in a `Section`'s `filter` row, or is the views of a pane, directly after its `PaneHeader`. A drawer, dialog, modal, popover or sheet starts its own surface.
  */
 export const tabsInWell: Rule.RuleModule = defineRule({
@@ -194,11 +196,11 @@ export const tabsInWell: Rule.RuleModule = defineRule({
     type: "problem",
     docs: {
       description: "An underline Tabs stands in the header band (Page header.subTabs) or, kind=\"filter\", a Section's filter row or, the views of a pane, directly after its PaneHeader; never loose in the page body or a pane body.",
-      url: "packages/grammar/contract/role/tabs.yaml",
     },
     schema: [],
     messages: {
       well: "This underline `Tabs` stands in the body of a `{{host}}`, loose in the page body or in a pane. The second tab layer sits in the header band under the page tabs: `Page header` with `subTabs`, on its own full-width separator and flush with the band left inset. Move it to `header.subTabs`, or, to narrow a list or a region, pass it as `Tabs kind=\"filter\"` in the `filter` row of its `Section`. The views of one pane stand directly after its `PaneHeader`, in the same `PaneSection`.",
+      page: "This `Tabs` is the page's tab bar, drawn under the header band and not on it. Pass it as `header.tabs` of `Page`: `{ label, items, selectedKey, onSelect }`, or link tabs whose items carry an `href` each; a second layer is `header.subTabs`.",
     },
   },
   create(context) {
@@ -215,7 +217,8 @@ export const tabsInWell: Rule.RuleModule = defineRule({
           if (name === null) continue
           if (SURFACE_BOUNDARIES.has(name)) return
           if (WELL_HOSTS.has(name) && node.children.includes(child as TSESTree.JSXChild)) {
-            if (!isPaneViews(opening, node, child)) context.report({ node: opening, messageId: "well", data: { host: name } })
+            if (name === "Page" && !isFilter && drawnIn(node)[0] === opening.parent) context.report({ node: opening, messageId: "page" })
+            else if (!isPaneViews(opening, node, child)) context.report({ node: opening, messageId: "well", data: { host: name } })
             return
           }
         }
@@ -230,6 +233,3 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "tabs-depth": tabsDepth,
   "tabs-in-well": tabsInWell,
 })
-
-defineFamilyRules(rules, "packages/eslint-grammar/docs/tabs.md")
-

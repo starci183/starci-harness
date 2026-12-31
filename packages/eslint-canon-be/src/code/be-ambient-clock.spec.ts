@@ -1,5 +1,3 @@
-// proves: BE_AMBIENT_CLOCK
-// proves: BE_AMBIENT_CLOCK
 import test from "node:test"
 import { BE_DECLARATION, PLAIN_ROOT, at, ruleTester } from "../../fixtures/tester.ts"
 import { appDeclaration } from "../../fixtures/app.ts"

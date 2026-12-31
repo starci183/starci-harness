@@ -1,38 +1,22 @@
 /**
- * The rules that hold the test layout (catalog `be-test-topology` `BE_TEST_TOPOLOGY`).
- *
- * Unit specs sit beside their subject. Everything else lives under `src/tests/`, one folder per kind:
- *   - `world/`        the ONLY test infrastructure (slot `be.tests.world`): `global-setup.ts` starts (or attaches to) the stack
- *                     the repository declares in `.starcistacks/<env>` (the test-world library) - every service of it runs
- *                     REAL behind toxiproxy - and runs the migrations once over the cli app's connections; `use-test-world.ts` exports
- *                     `useTestWorld({ apps } | { modules })` -> `world.apps.<name>.api`, `world.db.<connection>`,
- *                     `world.infra.<service>` (`latency(ms)`, `cut()`, `restore()` on the real service),
- *                     `world.fake.<provider>` (network-edge fakes of external SaaS with failNext/replayWebhook/delay),
- *                     `world.waitFor`; `fakes/<provider>/` holds the fake servers and payload fixtures.
- *   - `fixtures/`     typed doubles and builders.
- *   - `integration/`  `<capability>/*.integration-spec.ts`, `useTestWorld({ modules })`, real database, no HTTP.
- *   - `e2e/`          `<area>/*.e2e-spec.ts`, `useTestWorld({ apps })`.
- *   - `contract/`     `<provider>/*.contract-spec.ts`, provider sandboxes, run only by `test:contract`.
- * Folder and suffix agree by construction: a file whose suffix does not match its folder matches no slot (`slot-undeclared`).
- *
- * Receivers and origins are judged by type and by the slot of their declaring file, never by name.
+ * `tests-no-override`: below `src/tests` nothing of the app is replaced. Its own services run real, and an outside service is a fake at the network edge
+ * (`world.fake.<provider>`), so signing, parsing and retry are tested too. The other right way, a provider overridden in the container, is not ours.
  */
 import { hfsOf } from "../lib/hfs.ts"
 import { nameOrValue } from "../lib/ast.ts"
-import type { Recommended, RuleModule, Rules } from "../lib/rule.ts"
+import { variableOf } from "../lib/names.ts"
+import type { Context, Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
 
-/** Every test slot under `src/tests/` except the world, where the infrastructure lives. */
-const OUTSIDE_WORLD = new Set<string | null>(["be.tests.fixtures", "be.tests.integration", "be.tests.e2e", "be.tests.contract"])
 /** Every test slot under `src/tests/`. */
-const UNDER_TESTS = new Set<string | null>([...OUTSIDE_WORLD, "be.tests.world"])
+const UNDER_TESTS = new Set<string | null>(["be.tests.fixtures", "be.tests.integration", "be.tests.e2e", "be.tests.contract", "be.tests.world"])
 
 const OVERRIDES = new Set(["overrideProvider", "overrideModule", "overrideGuard", "overrideInterceptor", "overrideFilter", "overridePipe"])
 
-/**
- * Nothing under `src/tests/` overrides the DI container: the repository's own services run real (`world.infra.<service>`) and
- * external SaaS are network-edge fakes of the world (`world.fake.<provider>`), so our integrations' signing, parsing and retry code runs. Refused: `.override*(`, a provider
- * object with `useValue`, and `jest.mock(`.
- */
+/** Whether the token is declared in this file, so that nothing of the app stands behind it. */
+const isOwnToken = (context: Context, token: Node): boolean =>
+    token.type === "Identifier" && (variableOf(context, token)?.defs ?? []).some((definition) => definition.type !== "ImportBinding")
+
+/** Refuses `.override*(`, a provider object with `useValue` for a token of the app, and `jest.mock(` below `src/tests`. */
 export const testsNoOverride: RuleModule = {
     meta: {
         type: "problem",
@@ -54,7 +38,8 @@ export const testsNoOverride: RuleModule = {
             Property(node) {
                 const key = node.key.type === "Identifier" ? node.key.name : "value" in node.key ? node.key.value : undefined
                 if (key !== "useValue" || node.parent.type !== "ObjectExpression") return
-                if (node.parent.properties.some((p) => p.type === "Property" && nameOrValue(p.key) === "provide")) context.report({ node, messageId: "override", data: { what: "useValue" } })
+                const provide = node.parent.properties.find((property) => property.type === "Property" && nameOrValue(property.key) === "provide")
+                if (provide?.type === "Property" && !isOwnToken(context, provide.value)) context.report({ node, messageId: "override", data: { what: "useValue" } })
             },
         }
     },

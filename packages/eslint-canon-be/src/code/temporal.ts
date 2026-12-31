@@ -1,23 +1,13 @@
 /**
  * The rule that holds `platform/clock` (catalog `be-ambient-clock` `BE_AMBIENT_CLOCK`).
  *
- *   - `no-ambient-clock` refuses every REFERENCE to an ambient clock - `Date.now`, a zero-argument `new Date()`,
- *     `performance.now`, `process.hrtime`, `Temporal.Now` - anywhere but the `platform/clock` owner. A reference is
- *     enough: `const read = Date.now` and `{ now } = performance` read the wall clock exactly as a call does, and a
- *     spec that calls `Date.now()` races the same clock a `FakeClock` exists to drive. Business code asks the injected
- *     `Clock` port (`clock.now()`); a spec constructs a `FakeClock`. Specs are not exempt.
+ *   - `no-ambient-clock`: code of an app reads the time from the injected `Clock` port, a unit spec from a `FakeClock`. The other right way, reading the
+ *     clock of the machine in place, is not ours: `Date.now`, `new Date()` with no argument, `performance.now`, `process.hrtime` and `Temporal.Now`.
  *
- * `new Date(value)` - built from a value the caller already holds (a stored timestamp, a parsed header) - is not an
- * ambient read and is left alone; only the zero-argument form reads "now". The owner that may read the clock is asked
- * of the slot view (`platform` tier, capability `clock`), not of a path.
- *
- * The test world (slot `be.tests.world`) reads the wall clock too: it is the TEST COMPOSITION ROOT and infrastructure
- * owner (like an app's `main.ts` and `platform`), and its readiness polling, deadlines and fake servers measure real
- * elapsed time against real processes, which a `FakeClock` cannot drive. A spec is not the world: specs stay refused.
- * A root package's declared composition root (`"starci": { "runtime": { "name", "file" } }` of its manifest) is the third exempt place:
- * the one file that builds the process clock its host cannot hand in. Every other file of that package stays judged.
+ * Three places read the machine: the owner `platform/clock`, `src/tests` (it measures a running app from outside), and the composition root a root
+ * package declares (`"starci": { "runtime": { "name", "file" } }` of its manifest). `new Date(value)` reads nothing.
  */
-import { hfsOf, inTestWorld, isPackageCompositionRoot } from "../lib/hfs.ts"
+import { hfsOf, isPackageCompositionRoot, isUnderTests } from "../lib/hfs.ts"
 import { isOwnedBy } from "../lib/ports.ts"
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
@@ -92,7 +82,7 @@ export const noAmbientClock: RuleModule = {
     create(context) {
         const hfs = hfsOf(context)
         const filename = context.filename
-        if (isOwnedBy(hfs, filename, "platform", "clock") || inTestWorld(hfs, filename) || isPackageCompositionRoot(hfs, filename)) return {}
+        if (isOwnedBy(hfs, filename, "platform", "clock") || isUnderTests(hfs, filename) || isPackageCompositionRoot(hfs, filename)) return {}
         const reportRoot = (node: Node, root: Root, member: string) => {
             if (!isAmbientRoot(context, root)) return
             const wanted = AMBIENT[root.name]

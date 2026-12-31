@@ -22,53 +22,9 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./mock": {
-      "types": "./dist/mock.d.ts",
-      "default": "./dist/mock.js"
-    },
-    "./clock": {
-      "types": "./dist/clock.d.ts",
-      "default": "./dist/clock.js"
-    },
     "./entity-manager": {
       "types": "./dist/entity-manager.d.ts",
       "default": "./dist/entity-manager.js"
-    },
-    "./query-builder": {
-      "types": "./dist/query-builder.d.ts",
-      "default": "./dist/query-builder.js"
-    },
-    "./ids": {
-      "types": "./dist/ids.d.ts",
-      "default": "./dist/ids.js"
-    },
-    "./matchers": {
-      "types": "./dist/matchers.d.ts",
-      "default": "./dist/matchers.js"
-    },
-    "./cache": {
-      "types": "./dist/cache.d.ts",
-      "default": "./dist/cache.js"
-    },
-    "./lock": {
-      "types": "./dist/lock.d.ts",
-      "default": "./dist/lock.js"
-    },
-    "./event-bus": {
-      "types": "./dist/event-bus.d.ts",
-      "default": "./dist/event-bus.js"
-    },
-    "./queue": {
-      "types": "./dist/queue.d.ts",
-      "default": "./dist/queue.js"
-    },
-    "./inbox": {
-      "types": "./dist/inbox.d.ts",
-      "default": "./dist/inbox.js"
-    },
-    "./builders": {
-      "types": "./dist/builders.d.ts",
-      "default": "./dist/builders.js"
     },
     "./merge": {
       "types": "./dist/merge.d.ts",

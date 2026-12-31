@@ -28,6 +28,8 @@ test("every inline object type takes a named type across all FE files including 
   const AMBIENT = at("apps/web/src/types/env.d.ts")
   assert.doesNotThrow(() => tester.run("no-inline-object-type", noInlineObjectType, {
     valid: [
+      // a filter picks a member of a union and describes no value
+      'const picked = (event: Extract<Event, { kind: "a" }>) => event',
       { filename: SOURCE, code: "export const load = (input: LoadParams): Promise<LoadResult> => run(input)" },
       { filename: SOURCE, code: "type Item = { readonly id: string }" },
       { filename: SOURCE, code: 'type Outcome = { readonly kind: "ok"; readonly id: string } | { readonly kind: "err"; readonly code: string }' },
@@ -40,6 +42,8 @@ test("every inline object type takes a named type across all FE files including 
       { filename: SOURCE, code: "declare global { interface Window { appState: { readonly ready: boolean } } }" },
     ],
     invalid: [
+      // said once, of the outermost type
+      { code: "const read = (row: { at: { from: string; to: string } }) => row", errors: [{ messageId: "inlineObjectType" }] },
       { filename: SPEC, code: "const mock = (input: { readonly id: string }): { readonly ok: boolean } => ({ ok: true })", errors: [{ messageId: "inlineObjectType" }, { messageId: "inlineObjectType" }] },
       { filename: SOURCE, code: "export const load = async (): Promise<{ readonly url: string } | undefined> => undefined", errors: [{ messageId: "inlineObjectType", data: { position: "return type" } }] },
       { filename: SOURCE, code: "export const rows: ReadonlyArray<{ readonly id: string }> = []", errors: [{ messageId: "inlineObjectType", data: { position: "variable" } }] },

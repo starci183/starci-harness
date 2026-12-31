@@ -3,7 +3,6 @@
  *
  *   node --test src/boundary/env-owner.spec.ts
  */
-// proves: FE_ENV_OWNER
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, plainTester } from "../../fixtures/tester.ts"

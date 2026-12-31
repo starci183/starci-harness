@@ -2,6 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## Unreleased
+
+- Added: `throw-domain-error`, `no-interpolated-log-message`, `network-through-http-client`, `app-env-required` and `spec-builds-with-testing-module`, each told from the one file. App follow-up: `starci app check --gate lint` names what is written another way.
+- Removed: `no-inline-param-type` (`no-inline-object-type` says it), `explicit-handler-return-type` (`explicit-export-surface` says it), `spec-behavior-assertion`, `worker-stall-limit`, `event-subscription-static`, `spec-exact-values`, `no-call-only-spec`, `spec-no-source-read`, `query-needs-limit`, `schema-bounded`, `function-line-budget`, `app-file-budget`, `require-public-member-jsdoc` and `require-enum-member-jsdoc`. App follow-up: none.
+- Changed: `explicit-export-surface` is said once for each declaration, and not of a class that extends the result of a call; `no-inline-object-type` once, of the outermost type, and not of the filter of `Extract` and `Exclude`; `refresh-token-cookie-only` looks for a field in the features alone, where our own session answers; `no-ambient-clock`, `no-ambient-id` and `no-raw-sql` judge nothing below `src/tests`; `tests-no-override` lets a token of the spec's own through.
+
 ## 3.29.0 - 2027-01-01
 
 - Changed: the canon judges the patterns chosen for back-end code, one file at a time: no type program, no index over files. What names a folder, a class form or an import is the mold's (@starci/hfs 6.19.0).

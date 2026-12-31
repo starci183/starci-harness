@@ -1,7 +1,7 @@
 import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { attributeOf, grammarName, nameOf, renderedChildren, stringProp } from "../../lib/grammar-jsx.ts"
-import { defineFamilyRules, defineRule } from "../../lib/rule-contract.ts"
+import { defineRule } from "../../lib/rule-contract.ts"
 import type { Context, Node } from "../../lib/types.ts"
 import { importOf } from "../../shared/bindings.ts"
 import { baseName, isProductSource } from "../../shared/scope.ts"
@@ -408,7 +408,6 @@ export const noHandBuiltLookalike: Rule.RuleModule = defineRule({
     type: "problem",
     docs: {
       description: "Compose Grammar components (`IconTile`, `Badge`, `Avatar`, `SurfaceCard`, `Tabs`) instead of hand-building lookalikes in TSX or `classNames.ts`.",
-      url: "contexts/ui/screen.md",
     },
     schema: [],
     messages: {
@@ -530,6 +529,3 @@ export const noHandBuiltLookalike: Rule.RuleModule = defineRule({
 export const rules: Readonly<Record<string, Rule.RuleModule>> = {
   "no-hand-built-lookalike": noHandBuiltLookalike,
 }
-
-defineFamilyRules(rules, "contexts/ui/screen.md")
-

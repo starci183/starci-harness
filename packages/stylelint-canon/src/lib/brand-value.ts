@@ -1,9 +1,9 @@
 /**
  * The one notion of a "raw brand value" in the StarCi lint canon.
  *
- * `@starci/eslint-canon-fe` `no-raw-brand-value` (brand-values.mjs) judges TypeScript with these exact three
+ * `@starci/eslint-grammar` `no-raw-brand-value` (brand-values.mjs) judges TypeScript with these exact three
  * patterns; this package judges CSS with them. They are copied, not imported, because the two packages are
- * published apart; `brand-value.spec.ts` reads eslint-canon-fe's source and fails when a pattern differs, so the
+ * published apart; `brand-value.spec.ts` reads the source of eslint-grammar and fails when a pattern differs, so the
  * two cannot drift. A change to a pattern is made in both files in one commit.
  *
  * A raw brand value is a colour written as a value (hex, or a colour function) or a length written in pixels.
@@ -11,7 +11,7 @@
  */
 
 /** A hex colour: 3, 4, 6 or 8 digits, not a longer word and not part of an identifier. */
-export const HEX_COLOR = /(?<![\w&])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])/
+export const HEX_COLOR = /(?<![\w&/])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])/
 
 /** A functional colour notation. */
 export const COLOR_FUNCTION = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\(/i

@@ -4,28 +4,6 @@ import type { TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type Node, type Rules, type Recommended } from "../lib/rule.ts"
 import { isComponentFile, isProductSource } from "../lib/scope.ts"
 
-/** Reject anonymous object types on named component parameters. */
-export const noInlineParameterType = defineRule({
-  meta: {
-    type: "suggestion",
-    docs: { description: "A parameter uses a named props type, not an inline object shape." },
-    schema: [],
-    messages: { inline: "Name this parameter type in the module so the component API can be reused." },
-  },
-  create(context) {
-    const check = (node: TSESTree.ArrowFunctionExpression | TSESTree.FunctionExpression | TSESTree.FunctionDeclaration): void => {
-      for (const param of node.params || []) {
-        const annotation = "typeAnnotation" in param ? param.typeAnnotation : undefined
-        const type = annotation?.typeAnnotation
-        if (type?.type === "TSTypeLiteral" || type?.type === "TSIntersectionType" && type.types.some((item) => item.type === "TSTypeLiteral")) {
-          context.report({ node: annotation || param, messageId: "inline" })
-        }
-      }
-    }
-    return { ArrowFunctionExpression: check, FunctionExpression: check, FunctionDeclaration: check }
-  },
-})
-
 const isExported = (node: Node): boolean => node.parent?.type === "ExportNamedDeclaration" || node.parent?.parent?.type === "ExportNamedDeclaration"
 const containsJsx = (node: unknown, seen: Set<unknown> = new Set()): boolean => {
   if (!node || typeof node !== "object" || seen.has(node)) return false
@@ -222,7 +200,6 @@ export const propsFieldsReadonly = defineRule({
 })
 
 export const rules: Rules = {
-  "no-inline-parameter-type": noInlineParameterType,
   "props-fields-readonly": propsFieldsReadonly,
   "public-component-signature": publicComponentSignature,
 }

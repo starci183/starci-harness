@@ -29,8 +29,6 @@ const connectedBlock = (context: AnyContext): string | null => {
 const REACHES_FOR_THE_WORLD =
   /^(?:useSWR|useSWRMutation|useSWRConfig|use[A-Za-z0-9]*Swr|useQuery|useLazyQuery|useMutation|useSubscription|useApolloClient|useForm|useFormContext|useController|useWatch|use[A-Za-z0-9]*Form|useAppSelector|useAppDispatch|useSelector|useDispatch|use[A-Za-z0-9]*Store|use[A-Za-z0-9]*SocketIo|use[A-Za-z0-9]*WithToast|useTranslations|useLocale|useFormatter|query[A-Z][A-Za-z0-9]*|mutation[A-Z][A-Za-z0-9]*)$/
 
-// -- contexts/code/fe.md -----------------------------------------------------
-
 /** A connected block delegates every render path to its exact pure twin. */
 export const connectedBlockHasPresentationalTwin = defineRule({
   meta: {

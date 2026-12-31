@@ -1,7 +1,7 @@
 import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../../shared/scope.ts"
-import { defineFamilyRules, defineRule } from "../../lib/rule-contract.ts"
+import { defineRule } from "../../lib/rule-contract.ts"
 import type { SourceView } from "../../lib/types.ts"
 import { attributeOf, descendants, elementOf, grammarBindings } from "../../lib/row-context.ts"
 import { leavesFragments } from "../../lib/leaves-fragments.ts"
@@ -185,6 +185,3 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "button-arrow": buttonArrow,
   "no-typed-arrow": noTypedArrow,
 })
-
-defineFamilyRules(rules, "packages/grammar/contract/role/button.yaml")
-

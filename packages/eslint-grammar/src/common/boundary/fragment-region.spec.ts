@@ -21,9 +21,9 @@ const rule = (name: string) => {
 test("no-arbitrary-value: anything inside Fragment, Grammar components included; outside it stays judged", () => {
   assert.doesNotThrow(() => tester.run("no-arbitrary-value", rule("no-arbitrary-value"), {
     valid: [
-      { filename: BLOCK, code: GRAMMAR + "export const A = () => <Fragment reason=\"graph canvas\"><div className=\"w-[42rem]\"><SurfaceCard className=\"p-[3px]\" /></div></Fragment>" },
+      { filename: BLOCK, code: GRAMMAR + "export const A = () => <Fragment reason=\"graph canvas\"><div className=\"w-[42rem]\"><SurfaceCard className=\"w-[3px]\" /></div></Fragment>" },
       { filename: BLOCK, code: GRAMMAR + "export const A = () => <Fragment reason=\"art\" />" },
-      { filename: BLOCK, code: GRAMMAR + "import * as G from \"@starci/grammar/core\"\nexport const A = () => <G.Fragment reason=\"art\"><span className=\"p-[3px]\" /></G.Fragment>" },
+      { filename: BLOCK, code: GRAMMAR + "import * as G from \"@starci/grammar/core\"\nexport const A = () => <G.Fragment reason=\"art\"><span className=\"w-[3px]\" /></G.Fragment>" },
       // the Grammar's Fragment under an alias, as a file that also needs React's Fragment writes it
       { filename: BLOCK, code: ["import { Fragment } from \"react\"", "import { Fragment as GrammarFragment } from \"@starci/grammar/core\"", "export const A = () => <Fragment><GrammarFragment reason=\"art\"><div className=\"w-[42rem]\" /></GrammarFragment></Fragment>"].join("\n") },
     ],

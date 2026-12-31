@@ -1,4 +1,3 @@
-// proves: BE_TEST_TOPOLOGY
 /**
  * A slot may declare which of its own files carry logic (`logic` in the slot manifest). The spec beside a declared logic file
  * (`passport.kit.spec.ts` beside the declared `passport.kit.ts` of be.integrations.passport) is a legitimate unit spec for

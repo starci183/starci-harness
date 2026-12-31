@@ -1,34 +1,9 @@
 /**
- * Rules for the SERVED LOCALE law - `contexts/code/be.md` and `contexts/code/fe.md`.
+ * `locale-header-belongs-to-the-link`: a request declares its language in `Accept-Language`, written by the locale link of the API clients
+ * (`links/locale.ts`), and the file that builds the link that reaches the network attaches it. The other right way, the header where the request is made,
+ * is not ours: one hook then answers in the reader's language and the rest in the server's own.
  *
- * WHY THESE EXIST. An application obeyed the translation law completely - every label resolved in a
- * connected half, no literal below a block, both catalogues in step - and served a Vietnamese reader
- * an English project on a `/vi/` URL. The chrome came from the dictionary and the content came from an
- * API that was never told which language to serve, so the failure looked like a translation gap and
- * was looked for in the dictionary, where there was nothing wrong. The header was missing, and no
- * gate had anything to say about a header nobody wrote.
- *
- * WHAT THEY HOLD. That the transport chain declares a locale, and that exactly one place writes it.
- * Both are file-at-a-time facts: the chain is assembled in one file, and a header is written where it
- * is written.
- *
- * WHAT THEY CANNOT HOLD, stated rather than implied. Neither rule can tell whether the value the link
- * computes is CORRECT - whether it reads the address, the cookie or a constant - because that is
- * inside a function these rules only see the name of. A link that attaches `Accept-Language: "en"`
- * unconditionally satisfies both and is wrong. That case is a review question and contexts/code/be.md is where
- * it is argued; pretending otherwise would be the rule claiming a guarantee it does not have.
- *
- * WHY THE FIRST RULE KEYS ON THE TERMINAL LINK RATHER THAN ON A FILE NAME. The clients folder (`modules/api/graphql/clients/`,
- * slot `fe.transport.client`) holds the clients, their options and every link, and a file-name pattern that guessed which of
- * them assembles the chain would either miss the real chain or fire on every helper beside it. The chain is identifiable by what it does: it builds the link
- * that talks to the network.
- *
- * WITH ONE EXEMPTION THAT WAS FOUND BY RUNNING IT, NOT BY THINKING ABOUT IT. "Constructs the
- * terminal link" is also true of the file that DEFINES that link, so the first version reported
- * `links/http.ts` and its spec on a repository that had done everything right. There was no correct
- * way to satisfy it there - a locale link inside the http link is a chain hiding in a link - and a
- * rule with no correct way to satisfy it is a finding about the rule. A file under `links/` is one
- * link; a chain is assembled elsewhere, which is where the locale belongs.
+ * WHAT IT LETS THROUGH: a link that writes a wrong value, and a file below `links/`, which is one link and no chain.
  */
 
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
@@ -50,31 +25,11 @@ const linkFileName = (context: AnyContext): string | null => {
   return parts.at(-2) === "links" ? parts.at(-1) ?? null : null
 }
 
-/**
- * The link file that owns the locale header.
- *
- * This is the ONE file allowed to write it: the `locale` link of a transport slot. The point of the second rule is that
- * the header appears in one place, so that place has to be named somewhere, and a name is what the law and the rule can
- * both refer to.
- */
+/** Whether this is the one file that writes the header: the `locale` link. */
 const isLocaleLinkFile = (context: AnyContext): boolean => {
   const name = linkFileName(context)
   return name !== null && stem(name) === "locale"
 }
-
-/**
- * One link's own implementation, rather than a chain of them.
- *
- * WHY THIS EXEMPTION EXISTS, AND IT WAS MEASURED. The first version of the chain rule keyed only on
- * "constructs the terminal link", which is true of the file that DEFINES that link - `links/http.ts`
- * builds `new HttpLink(...)`, because that is its whole job. Run against real source it reported
- * that file and its spec, and there was no correct way to satisfy it there: attaching a locale link
- * inside the http link would be a chain hiding in a link.
- *
- * A file under `links/` is one link. A chain is assembled somewhere else, which is exactly where the
- * locale belongs.
- */
-const isLinkImplementationFile = (context: AnyContext): boolean => linkFileName(context) !== null
 
 /** The header a request declares its language in; HTTP header names are case-insensitive. */
 export const LOCALE_HEADER = "Accept-Language"
@@ -169,55 +124,19 @@ const isNativeInstance = (node: Node | null | undefined, name: string, sourceCod
 const HEADER_WRITES: readonly (string | null)[] = ["set", "append"]
 
 export const rules: Rules = {
-  "api-client-attaches-the-locale": defineRule({
-    meta: {
-      type: "problem",
-      docs: {
-        description:
-          "A transport chain that builds the terminal HTTP link must also attach the reader's locale, so every call declares the language it wants served.",
-      },
-      schema: [],
-      messages: {
-        missing:
-          "This assembles the API transport but never attaches the reader's locale, so every call it makes is served the server's default language. Add the locale link to the chain, beside the auth link and unconditionally - a guest reads in a language too. A surface that is bilingual in its chrome and monolingual in its content reads as a translation gap, which is why it gets looked for in the dictionary rather than here.",
-      },
-    },
-    create(context) {
-      // A single link's implementation is not a chain - `links/http.ts` constructs the terminal link
-      // because defining it IS its job, and there is no correct way to attach a locale there. A
-      // spec asserts about a chain rather than being one.
-      if (isLinkImplementationFile(context)) return {}
-      let terminalNode: Node | null = null
-      let attachesLocale = false
-      const note = (node: TSESTree.CallExpression | TSESTree.NewExpression): void => {
-        const name = calleeName(node)
-        if (name === null) return
-        if (TERMINAL_LINK_CALLEES.has(name)) terminalNode = terminalNode || node
-        if (LOCALE_LINK_CALLEES.has(name)) attachesLocale = true
-      }
-      return {
-        CallExpression: note,
-        NewExpression: note,
-        "Program:exit"() {
-          if (terminalNode && !attachesLocale) {
-            context.report({ node: terminalNode, messageId: "missing" })
-          }
-        },
-      }
-    },
-  }),
-
   "locale-header-belongs-to-the-link": defineRule({
     meta: {
       type: "problem",
       docs: {
         description:
-          "The locale header is written by the locale link and nowhere else, so one place answers which language a request is in.",
+          "The locale header is written by the locale link and nowhere else, and every chain that reaches the network attaches that link.",
       },
       schema: [],
       messages: {
         elsewhere:
           "Only the locale link may write `Accept-Language`. Setting it here is a second answer to which language this request is in, and the two diverge the first time one of them is updated - usually leaving a single hook correct and the rest of the surface on the server's default. Let the transport attach it.",
+        missing:
+          "This builds the link that reaches the network and attaches no locale link, so every answer comes in the server's own language. Add `createAttachLocaleLink()` to the chain, for a signed-out reader too.",
       },
     },
     create(context) {
@@ -227,7 +146,18 @@ export const rules: Rules = {
         const header = key?.toLowerCase()
         if (header === LOCALE_HEADER.toLowerCase() && !ownsLocale) context.report({ node, messageId: "elsewhere" })
       }
+      const isLink = linkFileName(context) !== null
+      let terminal: Node | null = null
+      let attachesLocale = false
+      const note = (node: TSESTree.CallExpression | TSESTree.NewExpression): void => {
+        const name = calleeName(node)
+        if (name !== null && TERMINAL_LINK_CALLEES.has(name)) terminal ??= node
+        if (name !== null && LOCALE_LINK_CALLEES.has(name)) attachesLocale = true
+      }
       return {
+        "Program:exit"() {
+          if (terminal !== null && !attachesLocale && !isLink) context.report({ node: terminal, messageId: "missing" })
+        },
         Property(node: TSESTree.Property) {
           checkHeader(node, propertyKeyOf(node))
         },
@@ -235,6 +165,7 @@ export const rules: Rules = {
           if (node.left.type === "MemberExpression") checkHeader(node, keyOf(node.left))
         },
         NewExpression(node: TSESTree.NewExpression) {
+          note(node)
           const initial = node.arguments[0]
           if (!isNativeName(node.callee, "Headers", sourceCode) || initial?.type !== "ArrayExpression") return
           for (const entry of initial.elements) {
@@ -242,6 +173,7 @@ export const rules: Rules = {
           }
         },
         CallExpression(node: TSESTree.CallExpression) {
+          note(node)
           const callee = node.callee
           if (callee.type === "MemberExpression" && HEADER_WRITES.includes(keyOf(callee)) && isNativeInstance(callee.object, "Headers", sourceCode)) {
             checkHeader(node, stringOf(node.arguments[0]))
@@ -252,5 +184,5 @@ export const rules: Rules = {
   }),
 }
 
-/** Every FE canon rule is an error; see `sources/fe/index.mjs` for why there is no warn tier. */
+/** Every rule is an error. */
 export const recommended: Recommended = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-fe/${name}`, "error"]))

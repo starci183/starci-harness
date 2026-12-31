@@ -1,15 +1,6 @@
 /**
- * The rules that hold the e2e half of `contexts/code/test.md` (catalog `be-spec-quality` `BE_SPEC_QUALITY`).
- *
- * A rule earns its place by being exact: it fires on a syntactic or typed shape, never on a judgement, or it becomes
- * something authors learn to work around. What these four rules enforce is transport bypass (a bus or an actor called
- * directly), a sleep instead of a poll, a branch inside a step, and a testing module built inside a spec instead of
- * booted by the test world (`useTestWorld({ apps })`, `src/tests/world/`). They do not pretend to judge business meaning: whether a file is one flow, whether
- * its steps are named, and what the absence of an effect is proved by are read by a person.
- *
- * Receivers are identified by their TypeScript type and by the file their type is declared in, never by a variable
- * name (`lib/types.mjs`); a spec is recognised by its file name (`*.e2e-spec.ts`), which is part of the slot
- * vocabulary.
+ * `no-wiring-in-flow-spec`: an e2e spec boots the app through the test world, `useTestWorld({ apps })`, and builds no testing module of its own. The other
+ * right way, a module put together in the spec, is not ours: two flows then stand the app up in two ways.
  */
 import { basename } from "node:path"
 import type { TSESLint } from "@typescript-eslint/utils"
@@ -44,8 +35,6 @@ const bindingOf = (context: Context, node: Node, name: string): Binding | null =
     }
     return { global: true }
 }
-
-// -- contexts/code/test.md (the per-file half: a spec builds no wiring of its own) ----
 
 /** A flow boots through the shared setup; it does not build its own copy of the app. */
 export const noWiringInFlowSpec: RuleModule = {

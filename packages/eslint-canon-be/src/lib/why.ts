@@ -1,7 +1,0 @@
-/**
- * The catalogue sub-codes the back-end laws publish: `{ <rule id>: { code } }`.
- * A rule's own code comes from its enforcer row in packages/hfs/catalog/rule; a SECOND code a rule emits
- * (one rule, several failure codes) is named here so scripts/checks/check-hfs-rules.mjs sees it as emitted.
- * Append-only: each alpha.15 batch adds its own secondary codes at the end (union-merged).
- */
-

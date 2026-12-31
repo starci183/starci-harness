@@ -102,7 +102,9 @@ test("tabs-in-well: the second layer stands in the header band, never in the wel
       { filename: BLOCK, code: `export const A = () => <Pane label="Item"><PaneSection><PaneHeader title="x" /><Text>y</Text><Tabs label="Views" ${ITEMS} selectedKey={s} /></PaneSection></Pane>`, errors: [{ messageId: "well" }] },
       { filename: BLOCK, code: `export const A = () => <Pane label="Item"><PaneSection><PaneHeader title="x" /></PaneSection><PaneSection><Tabs label="Views" ${ITEMS} selectedKey={s} /></PaneSection></Pane>`, errors: [{ messageId: "well" }] },
       { filename: BLOCK, code: `export const A = () => <Pane label="Item"><PaneSection><PaneHeader title="x" /><Tabs label="Level" kind="filter" ${ITEMS} selectedKey={s} /></PaneSection></Pane>`, errors: [{ messageId: "well" }] },
-      { filename: BLOCK, code: `export const A = () => <Page header={{ title: "Agent", tabs }}><Tabs label="Status" ${ITEMS} selectedKey={s} /></Page>`, errors: [{ messageId: "well" }] },
+      { filename: BLOCK, code: `export const A = () => <Page header={{ title: "Agent", tabs }}><Tabs label="Status" ${ITEMS} selectedKey={s} /></Page>`, errors: [{ messageId: "page" }] },
+      { filename: BLOCK, code: `export const A = () => <Page header={{ title: "Agent" }}>{/* views */}<Tabs label="Views" ${ITEMS} selectedKey={s} /><Grid /></Page>`, errors: [{ messageId: "page" }] },
+      { filename: BLOCK, code: `export const A = () => <Page header={{ title: "Agent", tabs }}><Text>x</Text><Tabs label="Status" ${ITEMS} selectedKey={s} /></Page>`, errors: [{ messageId: "well" }] },
       { filename: BLOCK, code: `export const A = () => <Pane label="Side"><PaneSection><Tabs label="Status" ${ITEMS} selectedKey={s} /></PaneSection></Pane>`, errors: [{ messageId: "well" }] },
       // a card body is no header row
       { filename: BLOCK, code: `export const A = () => <Page header={{ title: "Agent", tabs, subTabs }}><SurfaceCard label="Runs"><Tabs label="Status" ${ITEMS} selectedKey={s} /></SurfaceCard></Page>`, errors: [{ messageId: "well" }] },

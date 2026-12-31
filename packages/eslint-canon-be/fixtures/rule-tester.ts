@@ -4,14 +4,7 @@
  * the one place a spec builds an untyped-parser RuleTester, so the casts below state that contract once.
  */
 import { RuleTester, type Linter } from "eslint"
-import type { CanonRule, CanonRuleTester } from "./tester.ts"
+import type { CanonRuleTester } from "./tester.ts"
 
 /** A RuleTester over `config` (languageOptions, settings), as `new RuleTester(config)` builds it. */
 export const canonRuleTester = (config?: Linter.Config): CanonRuleTester => new RuleTester(config) as unknown as CanonRuleTester
-
-/** The rule a gathered map publishes under `name`; a spec naming a rule the map lacks fails here, before the tester runs. */
-export const ruleNamed = (rules: Readonly<Record<string, CanonRule | undefined>>, name: string): CanonRule => {
-    const rule = rules[name]
-    if (!rule) throw new Error(`no rule named ${name}`)
-    return rule
-}

@@ -16,10 +16,6 @@ import { attribute, attributeValue, calleeName, leadingTextOf } from "../lib/ast
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "../lib/rule.ts"
 import { inSlot, } from "../lib/scope.ts"
 
-// -- contexts/code/fe.md --------------------------------------------------------
-
-// -- contexts/code/fe.md -----------------------------------------------
-
 /** A Suspense boundary shows something while it waits. */
 export const noNullSuspenseFallback = defineRule({
   meta: {
@@ -51,8 +47,6 @@ export const noNullSuspenseFallback = defineRule({
     }
   },
 })
-
-// -- contexts/code/fe.md ---------------------------------------------------------
 
 /** The functions whose first argument is a route: the router's methods and the two redirects. */
 const isNavigation = (name: string): boolean =>

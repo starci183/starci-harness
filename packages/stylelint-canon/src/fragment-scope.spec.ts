@@ -52,8 +52,8 @@ test("an invalid region name is refused", async () => {
 test("the look rules are off in a Fragment file and the integrity rules stay on", async () => {
   const look = ".site-hero { color: #fff; gap: 6px; border-radius: 9px; width: 4px; }"
   assert.deepEqual(await lint(look, REGION), [])
-  const integrity = await lint(".site-hero { color: red !important; --accent: red; --grammar-gap: 1px; }\n/* stylelint-disable */", REGION)
-  assert.deepEqual([...new Set(integrity.map((warning) => warning.rule))].sort(), ["starci/fragment-scope", "starci/no-grammar-private-token", "starci/no-important", "starci/no-inline-lint-config", "starci/no-token-redefinition"].sort())
+  const integrity = await lint(".site-hero { color: red !important; --accent: red; --grammar-gap: 1px; }", REGION)
+  assert.deepEqual([...new Set(integrity.map((warning) => warning.rule))].sort(), ["starci/fragment-scope", "starci/no-grammar-private-token", "starci/no-important", "starci/no-token-redefinition"].sort())
   assert.equal((await lintRule("no-css-module", ".a { color: red; }", FILES.module)).length, 1)
 })
 

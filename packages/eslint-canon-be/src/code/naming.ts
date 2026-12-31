@@ -1,37 +1,14 @@
 /**
- * The rules that hold `contexts/code/be.md`.
+ * Two forms of a module's surface.
  *
- * Three rules, which are the parts of naming a parser can actually judge: whether a name carries a
- * VERSION, whether an exported function is a bare verb, and whether a `.module.ts` file's
- * OWN static factory borrows a vendor dynamic-module's exact name instead of this tree's `register`.
- *
- * `no-default-export` (BE-CONVENTION 1.15, `be-source-form`) is the form rule beside them: named exports only, with one Jest
- * `global-setup.ts`/`global-teardown.ts` of slot `be.tests.world` (the Jest globalSetup API) as the single default export.
- *
- * A FOURTH RULE WAS WRITTEN AND DELETED, and the deletion is the useful part. It demanded that a
- * file name spell out the class it declares, and measured 616 offenders in 4430 files -- because
- * the convention is the opposite of what it assumed: the PATH carries the role and the scope
- * (`parsers/content.service.ts` and `path/content.service.ts` declare `ContentParserService` and
- * `ContentPathService`), and the file names only the subject. Fourteen percent of a tree is a
- * convention, not debt. Canon records what the code does; a rule that disagrees with the code at
- * that scale is the rule being wrong.
- *
- * The module-factory rule stays narrow on purpose: it visits DECLARATIONS only -- a static
- * method on a class this repository declares, decorated `@Module(...)` -- and never a CallExpression,
- * so `BullModule.forRoot(...)`, `ConfigModule.forRoot(...)`, `TypeOrmModule.forFeature(...)` and
- * `SentryCoreModule.forRoot(...)` are calls into vendor code and are never reported. Its forbidden
- * set is closed to the four literal vendor names (`forRoot`, `forRootAsync`, `forFeature`,
- * `forFeatureAsync`); a repository-invented auxiliary factory like `registerQueue` does not collide
- * with a vendor shape and is left alone.
- *
- * The rest of the law is not enforced and should not be faked. Whether a name describes a folder,
- * a mechanism or its first caller needs to know what the thing IS --
- * `VolumeService` reads perfectly well until you know the folder was renamed, and no parser knows
- * that. Those are read by a person, which is why the law states them with the scars attached.
+ *   - `prefer-arrow-export`: a module-level function is an arrow const, so the file reads in the order it runs. A generator, an overloaded function and an
+ *     `asserts` predicate keep `function`, for an arrow cannot say them.
+ *   - `no-default-export`: named exports alone. The Jest `global-setup.ts` and `global-teardown.ts` and the entry of a nivoos package keep theirs, for what
+ *     loads them asks for it.
  */
 
 import type { TSESTree } from "@typescript-eslint/utils"
-import { hfsOf, inTestWorld } from "../lib/hfs.ts"
+import { hfsOf, isUnderTests } from "../lib/hfs.ts"
 import { isNivoosEntry, nivoosAuthored } from "../lib/nivoos-profile.ts"
 import { normalizePath } from "../lib/path.ts"
 import type { Context, Recommended, RuleModule, Rules } from "../lib/rule.ts"
@@ -54,8 +31,6 @@ const overloadNameOf = (statement: TSESTree.ProgramStatement): string | null => 
 /** Whether a function declaration is an `asserts` return type predicate (arrow functions cannot express this without an explicit const annotation). */
 const isAssertsPredicate = (node: TSESTree.FunctionDeclaration): boolean =>
   node.returnType?.typeAnnotation.type === "TSTypePredicate" && node.returnType.typeAnnotation.asserts === true
-
-// -- prefer-arrow-export ---------------------------------------------------------------------------
 
 /** A module-level function is an arrow const, so nothing exists before the line that declares it. */
 export const preferArrowExport: RuleModule = {
@@ -92,14 +67,8 @@ export const preferArrowExport: RuleModule = {
   },
 }
 
-// -- contexts/code/be.md -----------------------------------------------------------
-
-// -- contexts/code/be.md ------------------------------------------------
-
-// -- no-default-export -------------------------------------------------------------------------------------------
-
 /** A file kind that may default-export: a Jest global setup, whose API is a default function. */
-const isGlobalSetup = (context: Context) => inTestWorld(hfsOf(context), context.filename) && /\/global-(?:setup|teardown)\.ts$/.test(normalizePath(context.filename))
+const isGlobalSetup = (context: Context) => isUnderTests(hfsOf(context), context.filename) && /\/global-(?:setup|teardown)\.ts$/.test(normalizePath(context.filename))
 
 /** The other file kind that may default-export: the entry of a declared nivoos package (`src/<name>.package.ts`), which the SDK loads by its default export (lib/nivoos-profile.ts). */
 const isNivoosPackageEntry = (context: Context) => nivoosAuthored(context) && isNivoosEntry(context.filename)

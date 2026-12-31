@@ -13,7 +13,7 @@
 import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { GRAMMAR_CLASS_NAMESPACES, GRAMMAR_STAMP_ATTRIBUTES, GRAMMAR_TOKEN_PREFIXES } from "../../families.ts"
-import { defineFamilyRules, defineRule } from "../../lib/rule-contract.ts"
+import { defineRule } from "../../lib/rule-contract.ts"
 import { isProductSource } from "../../shared/scope.ts"
 
 /** DOM query methods whose first argument is a CSS selector or class name. */
@@ -254,6 +254,3 @@ export const noGrammarInternals: Rule.RuleModule = defineRule({
 export const rules: Record<string, Rule.RuleModule> = {
   "no-grammar-internals": noGrammarInternals,
 }
-
-defineFamilyRules(rules, "contexts/ui/screen.md")
-

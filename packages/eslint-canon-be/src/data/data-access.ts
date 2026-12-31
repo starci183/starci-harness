@@ -4,8 +4,6 @@ import type { TSESTree } from "@typescript-eslint/utils"
 import { nameOrValue } from "../lib/ast.ts"
 import type { Recommended, RuleModule, Rules } from "../lib/rule.ts"
 
-// -- contexts/code/data.md ------------------------------------------------------
-
 /** Relation decorators whose `eager` option can grant the relation to every caller. */
 const RELATION_DECORATORS = /^(?:ManyToOne|OneToOne|OneToMany|ManyToMany)$/
 

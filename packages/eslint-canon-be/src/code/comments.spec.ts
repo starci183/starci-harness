@@ -12,7 +12,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import tsParser from "@typescript-eslint/parser"
 import { at, fixtureHfs } from "../../fixtures/tester.ts"
-import { noNonAsciiSource, requireEnumMemberJsdoc, requireExportJsdoc, requirePublicMemberJsdoc, rules } from "./comments.ts"
+import { noNonAsciiSource, requireExportJsdoc, rules } from "./comments.ts"
 import { canonRuleTester } from "../../fixtures/rule-tester.ts"
 
 const tester = canonRuleTester({
@@ -51,61 +51,6 @@ test("contexts/code/be.md: an export with a surface needs a doc; a data constant
         { code: "export const readUser = () => null", errors: [{ messageId: "jsdoc" }] },
         { code: "export interface User { id: string }", errors: [{ messageId: "jsdoc" }] },
         { code: "export class UserService {}", errors: [{ messageId: "jsdoc" }] },
-      ],
-    })
-  })
-})
-
-test("contexts/code/be.md (`be-member-doc-missing`): every public member of an exported class, interface or object type carries a doc", () => {
-  assert.doesNotThrow(() => {
-    tester.run("require-public-member-jsdoc", requirePublicMemberJsdoc, {
-      valid: [
-        "/** x */\nexport class PlanService {\n  /** Starts the plan and reserves its seats. */\n  start(): void {}\n  /** The seats still open. */\n  readonly open = 3\n  /** The plan's display title. */\n  get title(): string { return \"\" }\n}",
-        // private, protected, # members and the constructor are not public surface
-        "/** x */\nexport class PlanService {\n  constructor(private readonly seats: number) {}\n  private load(): void {}\n  protected size = 1\n  #cache = 0\n}",
-        // a doc above the decorators documents the decorated member
-        "declare const Get: () => MethodDecorator\n/** x */\nexport class PlanController {\n  /** Lists the plans the caller may see. */\n  @Get()\n  list(): void {}\n}",
-        // overload signatures share one doc
-        "/** x */\nexport class Reader {\n  /** Reads one row or all of them. */\n  read(id: string): string\n  read(): string[]\n  read(id?: string): string | string[] { return id ?? [] }\n}",
-        "/** x */\nexport interface PlanRow {\n  /** The plan's stable id. */\n  readonly id: string\n  /** Starts the plan. */\n  start(): void\n  [key: string]: unknown\n}",
-        "/** x */\nexport type PlanInput = {\n  /** The plan to start. */\n  readonly planId: string\n}",
-        // a type alias that is a union names no members
-        "/** x */\nexport type Verdict = \"pass\" | \"fail\"",
-        // an un-exported class is local to its file
-        "class Local {\n  run(): void {}\n}",
-        // a property set to a literal or a named constant is a data constant, as for an export (a migration's `name`, a consumer's `queue`)
-        "declare const PLAN_QUEUE: string\n/** x */\nexport class CreatePlans1758 {\n  name = \"CreatePlans1758\"\n  readonly queue = PLAN_QUEUE\n  readonly label = `plans`\n}",
-        // the test tiers document their spec-read shapes at the type
-        { filename: at("src/tests/fixtures/plan.views.ts"), code: "/** One plan as the query answers it. */\nexport interface PlanView {\n  id: string\n}" },
-        { filename: at("src/tests/world/kit/e2e-http-client.ts"), code: "/** x */\nexport class E2eHttpClient {\n  get(): void {}\n}" },
-      ],
-      invalid: [
-        { code: "/** x */\nexport class PlanService {\n  start(): void {}\n  readonly open: number\n}", errors: [{ messageId: "jsdoc" }, { messageId: "jsdoc" }] },
-        { code: "/** x */\nexport class PlanService {\n  static create(): PlanService { return new PlanService() }\n}", errors: [{ messageId: "jsdoc" }] },
-        // product source is judged; a property computed by a call is not a data constant
-        { filename: SRC, code: "declare function load(): number\n/** x */\nexport class UserService {\n  readonly seats = load()\n}", errors: [{ messageId: "jsdoc" }] },
-        { code: "/** x */\nexport interface PlanRow {\n  readonly id: string\n}", errors: [{ messageId: "jsdoc" }] },
-        { code: "/** x */\nexport type PlanInput = { readonly planId: string } & { readonly seats: number }", errors: [{ messageId: "jsdoc" }, { messageId: "jsdoc" }] },
-        // a line comment is not a doc block
-        { code: "/** x */\nexport class PlanService {\n  // starts it\n  start(): void {}\n}", errors: [{ messageId: "jsdoc" }] },
-      ],
-    })
-  })
-})
-
-test("contexts/code/be.md: every member of an exported enum carries its own doc", () => {
-  assert.doesNotThrow(() => {
-    tester.run("require-enum-member-jsdoc", requireEnumMemberJsdoc, {
-      valid: [
-        "/** x */\nexport enum Verdict {\n  /** Nothing settled, so nothing is granted. */\n  Pending,\n}",
-        // an un-exported enum is local vocabulary
-        "enum Local { A, B }",
-      ],
-      invalid: [
-        {
-          code: "/** x */\nexport enum Verdict {\n  Pending,\n  Settled,\n}",
-          errors: [{ messageId: "jsdoc" }, { messageId: "jsdoc" }],
-        },
       ],
     })
   })
@@ -293,27 +238,6 @@ test("decorated exports and members retain their canonical documentation placeme
     tester.run("require-export-jsdoc", requireExportJsdoc, {
       valid: ["declare const Service: (label?: string) => ClassDecorator\n@Service(\"export\")\n/** Resolves member accounts for an authorized caller. */\nexport class AccountService {}"],
       invalid: [{ code: "declare const Service: () => ClassDecorator\n@Service()\n/** @file Accounts module. */\nexport class AccountService {}", errors: [{ messageId: "jsdoc" }] }],
-    })
-    tester.run("require-public-member-jsdoc", requirePublicMemberJsdoc, {
-      valid: [
-        "declare const Read: () => MethodDecorator\nexport class Accounts {\n/** Returns the account visible to this caller. */\n@Read()\nread(): void {}\n}",
-        "export class Reader {\n/** Returns the named account or every visible account. */\nread(id: string): string\nread(): string[]\nread(id?: string): string | string[] { return id ?? [] }\n}",
-      ],
-      invalid: [
-        ...["/** */", "/** @returns One account. */", "/** ... */", "/** @file Accounts module. */", "/** Reads caller-visible accounts. */\n// banner"].map((doc) => ({ code: "export class Accounts {\n" + doc + "\nread(): void {}\n}", errors: [{ messageId: "jsdoc" }] })),
-        { code: "export interface Accounts { /** @returns Account id. */ id: string }", errors: [{ messageId: "jsdoc" }] },
-        { code: "export type Accounts = { /** */ id: string }", errors: [{ messageId: "jsdoc" }] },
-        { code: "export class Reader {\n/** @param id - Account id. */\nread(id: string): string\n/** ... */\nread(): string[]\nread(id?: string): string | string[] { return id ?? [] }\n}", errors: [{ messageId: "jsdoc" }] },
-      ],
-    })
-  })
-})
-
-test("enum member tags cannot substitute for a consequence description", () => {
-  assert.doesNotThrow(() => {
-    tester.run("require-enum-member-jsdoc", requireEnumMemberJsdoc, {
-      valid: ["export enum Verdict { /** No grant may be made until settlement. */ Pending }"],
-      invalid: ["/** */", "/** @type {string} */", "/** ... */", "/** @file Values module. */"].map((doc) => ({ code: "export enum Verdict { " + doc + " Pending }", errors: [{ messageId: "jsdoc" }] })),
     })
   })
 })

@@ -3,14 +3,14 @@
  *
  *   node --test src/code/comments.spec.ts
  *
- * The export documentation rule, the emoji rule and the Vietnamese rule, which walk every place prose hides. Vietnamese
+ * The export documentation rule and the language rule, which walks every place prose hides. Vietnamese
  * letters in these cases are written as \u escapes, so this file itself stays English-only ASCII.
  */
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, contextAt, fixtureHfs, plainTester } from "../../fixtures/tester.ts"
 import { isContentFile } from "../lib/scope.ts"
-import { noEmojiInSource, noVietnameseInSource, requireExportJsdoc, rules } from "./comments.ts"
+import { noNonAsciiSource, requireExportJsdoc, rules } from "./comments.ts"
 
 const tester = plainTester()
 
@@ -47,7 +47,7 @@ test("contexts/code/be.md: an export opens with a documentation block", () => {
 
 test("contexts/code/be.md: no emoji in source", () => {
   assert.doesNotThrow(() => {
-  tester.run("no-emoji-in-source", noEmojiInSource, {
+  tester.run("no-non-ascii-source", noNonAsciiSource, {
     valid: [
       { filename: SRC, code: "// a plain comment\nconst x = 1" },
     ],
@@ -71,7 +71,7 @@ const VI_NFD = VI_NFC.normalize("NFD")
 
 test("contexts/code/be.md: no Vietnamese in source, test titles included; a spec may quote what a customer reads", () => {
   assert.notEqual(VI_NFC, VI_NFD)
-  tester.run("no-vietnamese-in-source", noVietnameseInSource, {
+  tester.run("no-non-ascii-source", noNonAsciiSource, {
     valid: [
       { filename: SRC, code: "// a plain English comment\nconst deadline = \"passed\"" },
       // a loanword with no Vietnamese letter is not a hit (structural detection, not a word list)

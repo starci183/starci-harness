@@ -14,7 +14,6 @@ import { keyText } from "../../shared/names.ts"
 import type { Rule as EslintRule } from "eslint"
 import { eslintRules } from "../../shared/eslint-boundary.ts"
 import { exemptFragmentRules } from "../../shared/fragment.ts"
-import { defineFamilyRules } from "../../lib/rule-contract.ts"
 
 /** Names that hand styling to the caller. */
 const STYLE_PROP = /^(?:className|classNames|style|[a-z][A-Za-z0-9]*ClassName)$/
@@ -52,6 +51,6 @@ export const noPublicFrameCssProps = defineRule({
   },
 })
 
-export const rules: Readonly<Record<string, EslintRule.RuleModule>> = defineFamilyRules(eslintRules(exemptFragmentRules({
+export const rules: Readonly<Record<string, EslintRule.RuleModule>> = eslintRules(exemptFragmentRules({
   "no-public-frame-css-props": noPublicFrameCssProps,
-})), "contexts/code/fe.md")
+}))

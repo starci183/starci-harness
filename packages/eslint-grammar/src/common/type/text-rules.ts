@@ -1,7 +1,7 @@
 import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../../shared/scope.ts"
-import { defineFamilyRules, defineRule } from "../../lib/rule-contract.ts"
+import { defineRule } from "../../lib/rule-contract.ts"
 import { leavesFragments } from "../../lib/leaves-fragments.ts"
 
 /**
@@ -66,7 +66,7 @@ const meaningful = (children: readonly TSESTree.JSXChild[]): TSESTree.JSXChild[]
 const noTextHeading: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "`fe-text-heading`: a strong Text alone heading a group of blocks is a hand heading.", url: "packages/hfs/catalog/rule/fe-ui/fe-text-heading.yaml" },
+    docs: { description: "`fe-text-heading`: a strong Text alone heading a group of blocks is a hand heading." },
     schema: [],
     messages: { heading: "This strong `Text` only titles the blocks that follow it, which is a heading written by hand: it has no level in the outline and each page spaces it differently. Give the group a `Section` title, a card `label`, or `Heading`." },
   },
@@ -90,7 +90,7 @@ type FunctionLike = TSESTree.FunctionDeclaration | TSESTree.FunctionExpression |
 const oneHighlightPerRender: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "`fe-button-intent`: a render states one highlighted thing; a second isHighlight is refused.", url: "packages/hfs/catalog/rule/fe-ui/fe-button-intent.yaml" },
+    docs: { description: "`fe-button-intent`: a render states one highlighted thing; a second isHighlight is refused." },
     schema: [],
     messages: { second: "A second `isHighlight` in one render: when two things are highlighted neither is, and the eye has no first place to land. Keep the one that matters now and give the other its plain state." },
   },
@@ -128,7 +128,3 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-text-heading": noTextHeading,
   "one-highlight-per-render": oneHighlightPerRender,
 })
-
-defineFamilyRules({ "no-text-heading": noTextHeading }, "packages/hfs/catalog/rule/fe-ui/fe-text-heading.yaml")
-defineFamilyRules({ "one-highlight-per-render": oneHighlightPerRender }, "packages/hfs/catalog/rule/fe-ui/fe-button-intent.yaml")
-

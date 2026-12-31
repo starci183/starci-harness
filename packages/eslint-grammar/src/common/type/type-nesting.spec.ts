@@ -4,7 +4,6 @@
  *
  *   node --test src/type/type-nesting.spec.ts
  */
-// proves: FE_TYPE_NESTING
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, plainTester } from "../../../../eslint-canon-fe/fixtures/tester.ts"

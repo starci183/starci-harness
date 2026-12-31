@@ -53,12 +53,15 @@ test("CARD-OBJECT: a card whose only content is a collection, a form or a placeh
       { filename: SITE_BLOCK, code: code(REQUEST) },
       { filename: SITE_LEAF, code: code(REQUEST) },
       { filename: SITE_LEAF, code: code("<SurfaceCard><Form action=\"/api/lead\"><Input label=\"Email\" />{open ? <Button type=\"submit\">Send</Button> : null}</Form></SurfaceCard>") },
+      { filename: BLOCK, code: code("<SurfaceCard kind=\"tile\"><ListBox label=\"Lines\" items={r} /><DescriptionList items={f} /></SurfaceCard>") },
       // a script is not product source
       { filename: SCRIPT, code: code("<SurfaceCard label=\"Runs\"><DataTable columns={c} rows={r} /></SurfaceCard>") },
     ],
     invalid: [
       { filename: BLOCK, code: code("<SurfaceCard label=\"Runs\"><DataTable columns={c} rows={r} /></SurfaceCard>"), errors: [refused] },
       { filename: BLOCK, code: code("<SurfaceCard kind=\"body\" label=\"Runs\"><DataTable columns={c} rows={r} /></SurfaceCard>"), errors: [refused] },
+      // more than one content, at any depth, whatever else the card says
+      ...['label="Order"', 'label="Order" {...rest}', 'measure="formCompact"'].map((props) => ({ filename: BLOCK, code: code(`<SurfaceCard ${props}><ListBox label="Lines" items={r} /><Stack>{ready && <DescriptionList items={f} />}</Stack></SurfaceCard>`), errors: [{ messageId: "many" }] })),
       // a Section of any kind in a card is a collection
       { filename: BLOCK, code: code("<SurfaceCard label=\"Runs\"><Section kind=\"list\" items={rows} /></SurfaceCard>"), errors: [refused] },
       { filename: BLOCK, code: code("<SurfaceCard label=\"Runs\"><Section title=\"Runs\"><Text>x</Text></Section></SurfaceCard>"), errors: [refused] },

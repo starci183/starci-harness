@@ -58,6 +58,20 @@ const isTopLevelTypeAliasShape = (literal: TSESTree.TSTypeLiteral): boolean => {
   return false
 }
 
+/** The `{ kind: "a" }` of `Extract<Union, { kind: "a" }>`: it picks a member of a union and describes no value. */
+const isFilterOfUnion = (literal: TSESTree.TSTypeLiteral): boolean => {
+  const owner = literal.parent.type === "TSTypeParameterInstantiation" ? literal.parent.parent : null
+  return owner?.type === "TSTypeReference" && owner.typeName.type === "Identifier" && ["Extract", "Exclude"].includes(owner.typeName.name) && owner.typeArguments?.params[1] === literal
+}
+
+/** Whether a type around this one is reported already: naming the outer one names what is in it. */
+const isInsideReported = (literal: TSESTree.TSTypeLiteral): boolean => {
+  for (let node: Node | undefined = literal.parent; node; node = node.parent) {
+    if (node.type === "TSTypeLiteral" && !isTopLevelTypeAliasShape(node)) return true
+  }
+  return false
+}
+
 /** Nodes whose `returnType` annotation is a function/method return type. */
 const RETURN_TYPE_OWNERS = new Set([
   "FunctionDeclaration",
@@ -126,7 +140,7 @@ export const noInlineObjectType = defineRule({
       TSTypeLiteral(literal) {
         if (isEmptyTypeLiteral(literal)) return
         if (isAmbientContext(context.filename, literal)) return
-        if (isTopLevelTypeAliasShape(literal)) return
+        if (isTopLevelTypeAliasShape(literal) || isFilterOfUnion(literal) || isInsideReported(literal)) return
         context.report({
           node: literal,
           messageId: "inlineObjectType",

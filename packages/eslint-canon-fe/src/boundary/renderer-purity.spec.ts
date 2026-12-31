@@ -3,7 +3,6 @@
  *
  *   node --test src/boundary/renderer-purity.spec.ts
  */
-// proves: FE_RENDERER_LOGIC
 import assert from "node:assert/strict"
 import test from "node:test"
 import tsParser from "@typescript-eslint/parser"

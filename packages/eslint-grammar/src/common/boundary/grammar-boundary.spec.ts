@@ -1,5 +1,5 @@
 /**
- * Twin tests for the grammar boundary (`fe-native-form-control` family: the grammar owns the element).
+ * Twin tests for the grammar boundary: the grammar owns the element.
  *
  *   node --test src/boundary/grammar-boundary.spec.ts
  */
@@ -57,8 +57,13 @@ test("FE-GRAMMAR-1: page structure and text are grammar components, not raw tags
       { filename: FEATURE, code: raw("article") },
       // Absolute timestamps remain semantic native times; RelativeTime owns live relative/countdown labels.
       { filename: FEATURE, code: 'export const A = () => <time dateTime="2026-10-25T12:00:00Z">12:00 UTC</time>' },
-      // the document shell and native controls belong to other rules
+      // the document shell belongs to the layout
       { filename: at("apps/web/src/app/[locale]/layout.tsx"), code: "export default () => <html lang={locale}><body>{children}</body></html>" },
+      // an address outside the app, an anchor of this page and an address the file cannot show
+      ...["https://example.test", "mailto:a@example.test", "//example.test", "#top", ""].map((href) => ({ filename: FEATURE, code: `export const A = () => <a href="${href}">x</a>` })),
+      { filename: FEATURE, code: "export const A = () => <a href={href}>x</a>" },
+      // the grammar has no component for sound
+      { filename: FEATURE, code: "export const A = () => <audio src={src} />" },
       // a member component is not an intrinsic element
       { filename: FEATURE, code: "export const A = () => <Card.Section><Ui.Text>x</Ui.Text></Card.Section>" },
       // a capitalised component that shares a tag's spelling is a component
@@ -84,6 +89,8 @@ test("FE-GRAMMAR-1: page structure and text are grammar components, not raw tags
       { filename: FEATURE, code: raw("label"), errors: [{ messageId: "raw" }] },
       { filename: FEATURE, code: raw("fieldset"), errors: [{ messageId: "raw" }] },
       { filename: FEATURE, code: raw("figure"), errors: [{ messageId: "raw" }] },
+      ...["button", "input", "select", "textarea", "img", "picture", "video"].map((tag) => ({ filename: FEATURE, code: `export const A = () => <${tag} />`, errors: [{ messageId: "raw" }] })),
+      { filename: FEATURE, code: 'export const A = () => <a href="/orders">x</a>', errors: [{ messageId: "internal" }] },
       { filename: FEATURE, code: "export const A = () => <hr />", errors: [{ messageId: "raw" }] },
       { filename: FEATURE, code: "export const A = () => <dl><dt>a</dt><dd>b</dd></dl>", errors: [{ messageId: "raw" }, { messageId: "raw" }, { messageId: "raw" }] },
       { filename: FEATURE, code: "export const A = () => <table><thead><tr><th>a</th></tr></thead><tbody><tr><td>b</td></tr></tbody></table>", errors: Array(7).fill({ messageId: "raw" }) },

@@ -77,7 +77,7 @@ test("the config is one ignore block and one rule block over every source, with 
     assert.deepEqual(Object.keys(block.plugins ?? {}), ["starci-be"], "the canon runs its own rules alone")
     for (const [name, setting] of Object.entries(rules)) assert.equal(levelOf(setting), canonLevel(name), `${name} is not at its canon level`)
     for (const name of Object.keys(STYLE)) assert.equal(levelOf(rules[name] ?? "off"), "warn", `${name} is a style rule, at warn`)
-    for (const name of ["starci-be/schema-bounded", "starci-be/no-non-ascii-source"]) {
+    for (const name of ["starci-be/no-non-ascii-source"]) {
         assert.equal(levelOf(rules[name] ?? "off"), "error", `${name} catches a bug or holds the architecture, at error`)
     }
 })

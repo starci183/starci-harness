@@ -3,7 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../../shared/scope.ts"
 import { variableOf } from "../../shared/bindings.ts"
 import { attributeOf, FORM_CONTROLS, grammarName } from "../../lib/grammar-jsx.ts"
-import { defineFamilyRules, defineRule } from "../../lib/rule-contract.ts"
+import { defineRule } from "../../lib/rule-contract.ts"
 import type { Context, FunctionNode, Node } from "../../lib/types.ts"
 import { leavesFragments } from "../../lib/leaves-fragments.ts"
 
@@ -363,6 +363,3 @@ export const foldShape: Rule.RuleModule = defineRule({
 export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "fold-shape": foldShape,
 })
-
-defineFamilyRules(rules, "packages/eslint-grammar/docs/fold-shape.md")
-

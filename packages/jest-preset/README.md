@@ -102,8 +102,7 @@ const service = moduleRef.get(CommissionService)
 
 No `new` of the service, no `imports`, no `overrideProvider`, no `jest.mock`, no casts, no `Date.now()` and no `process.env`.
 Every
-export below is on the package root (`@starci/jest-preset`); the sub-paths `./mock`, `./clock`, `./entity-manager`, `./ids`,
-`./query-builder`, `./matchers`, `./cache`, `./lock`, `./event-bus`, `./queue`, `./inbox` and `./builders` exist as well.
+export below is on the package root (`@starci/jest-preset`).
 
 ## `mockEntityManager` and `fakeTransaction`
 
@@ -234,7 +233,7 @@ import { mock } from "@starci/jest-preset"
 
 const repo = mock<UserRepository>({ name: "users" })       // overrides may be partial
 repo.find.mockResolvedValue({ id: "a" })                   // typed against UserRepository["find"]
-const service = new UserService(repo)                       // assignable wherever a UserRepository is required
+const users: UserRepository = repo                         // assignable wherever a UserRepository is required
 expect(repo.find).toHaveBeenCalledWith("a")
 ```
 
@@ -250,10 +249,9 @@ The test double for the injected `Clock` port (`platform/clock`). Business code 
 drives time explicitly instead of sleeping for real or racing the wall clock.
 
 ```ts
-import { FakeClock } from "@starci/jest-preset/clock"
+import { FakeClock } from "@starci/jest-preset"
 
 const clock = new FakeClock("2026-01-01T00:00:00.000Z")   // starts at a chosen instant; no argument starts at real now
-const service = new PlanService(clock)
 
 clock.advance(60_000)          // move the clock forward (or back, with a negative value) without a real sleep
 clock.set("2026-06-15T00:00:00.000Z")   // jump to a chosen instant, e.g. to drive a scheduled job

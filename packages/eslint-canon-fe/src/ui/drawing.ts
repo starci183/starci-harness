@@ -33,10 +33,6 @@ const keyOf = (member: TSESTree.TypeElement): unknown => {
   return key?.type === "Identifier" ? key.name : key !== undefined && "value" in key ? key.value : undefined
 }
 
-// -- contexts/code/fe.md -----------------------------------------------------
-
-// -- contexts/code/fe.md -----------------------------------------------------------
-
 /** Words that name a data status or an open/closed lifecycle, never a drawn shape. */
 const DATA_STATUS = new Set([
   "pending", "loading", "failed", "error", "errored", "empty", "forbidden", "unavailable",
@@ -107,8 +103,6 @@ export const noDataStatusShape = defineRule({
     }
   },
 })
-
-// -- contexts/code/fe.md --------------------------------------------------------
 
 /** The words of a READ status: what a `DataSlot` flag already names (`isLoading`, `isError`, `isForbidden`, `isEmpty`). */
 const READ_STATUS = new Set(["loading", "failed", "error", "errored", "empty", "forbidden"])

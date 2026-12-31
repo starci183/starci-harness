@@ -1,9 +1,7 @@
 // declaration-surface.mts — the one classifier of a TypeScript file's exported type surface: the isolated declaration emit
 // (`ts.transpileDeclaration`, TypeScript 5.5 and later, which reads the file alone) and the exports it cannot write without inference.
 //
-// Two readers share it and cannot drift: the ESLint result cache (hfs cache/import-graph.mts: a file with a problem is `open`, its importers are
-// linted again whenever it changes) and the `explicit-export-surface` rule of both lint canons (scripts/hfs/explicit-surface-rule.mts, which reports
-// each problem with what to annotate). A component that returns only JSX has the type the JSX namespace gives it, whatever its body reads, so it
+// The `explicit-export-surface` rule of both lint canons (scripts/hfs/explicit-surface-rule.mts) reports each problem with what to annotate. A component that returns only JSX has the type the JSX namespace gives it, whatever its body reads, so it
 // is not a problem, and a destructured export of a module-definition helper of @starci/nest-kit has the type that helper's declaration writes. `ts` is the caller's compiler (the app's own install); nothing here resolves a package.
 import type { Diagnostic, Expression, FunctionLikeDeclaration, Node, SourceFile } from 'typescript';
 import type { TypeScript } from './ts-ast.mjs';
@@ -127,8 +125,8 @@ const ANNOTATE = new Map<number, string>([
   [9019, 'destructured export'], [9025, 'parameter type'],
 ]);
 
-/** The declaration kinds whose name labels the export a diagnostic sits in, innermost first. */
-function nameOf(ts: TypeScript, source: SourceFile, start: number): string {
+/** The declaration a diagnostic sits in: a variable, a function, a member of a class, or the default export. */
+function declarationAt(ts: TypeScript, source: SourceFile, start: number): Node {
   let innermost: Node = source;
   const descend = (node: Node): void => {
     if (start < node.getFullStart() || start >= node.end) return;
@@ -136,13 +134,25 @@ function nameOf(ts: TypeScript, source: SourceFile, start: number): string {
     ts.forEachChild(node, descend);
   };
   ts.forEachChild(source, descend);
-  for (let node: Node | undefined = innermost; node !== undefined && node !== source; node = node.parent) {
-    if (ts.isExportAssignment(node)) return 'default export';
-    if (ts.isBindingElement(node) && ts.isIdentifier(node.name)) return node.name.text;
-    if ((ts.isVariableDeclaration(node) || ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node) || ts.isMethodDeclaration(node) || ts.isPropertyDeclaration(node) || ts.isPropertyAssignment(node) || ts.isGetAccessorDeclaration(node)) && node.name !== undefined && ts.isIdentifier(node.name)) return node.name.text;
-    if (ts.isFunctionDeclaration(node) && (ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Default) !== 0) return 'default export';
+  let found = innermost;
+  for (let node: Node = innermost; node !== source; node = node.parent) {
+    if (ts.isClassElement(node) || ts.isVariableDeclaration(node) || ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node) || ts.isExportAssignment(node)) found = node;
+    if (ts.isClassElement(node) && ts.isClassDeclaration(node.parent)) break;
   }
-  return 'default export';
+  return found;
+}
+
+/** The name of a declaration, as a finding says it. */
+function nameOf(ts: TypeScript, declaration: Node): string {
+  const name = (declaration as { name?: Node }).name;
+  if (name === undefined) return 'default export';
+  return ts.isIdentifier(name) || ts.isPrivateIdentifier(name) || ts.isStringLiteral(name) ? name.text : name.getText();
+}
+
+/** Whether a declaration is, or stands in, a class that extends the result of a call (`class X extends Step({ ... })`): the call types its members, and nobody can write those types. */
+function isTypedByCall(ts: TypeScript, declaration: Node): boolean {
+  const owner = ts.isClassDeclaration(declaration) ? declaration : declaration.parent;
+  return owner !== undefined && ts.isClassDeclaration(owner) && (owner.heritageClauses ?? []).some((clause) => clause.token === ts.SyntaxKind.ExtendsKeyword && clause.types.some((type) => ts.isCallExpression(type.expression)));
 }
 
 /**
@@ -159,6 +169,8 @@ export function declarationSurface(ts: TypeScript, file: string, text: string, m
   if (diagnostics.length === 0) return { outputText: declared.outputText, stated: false, problems: [] };
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const problems: SurfaceProblem[] = [];
+  // One declaration is one finding: a type written at its head answers every part of it.
+  const reported = new Set<Node>();
   // The emit writes `any` for a destructured export; the call that states its type joins the digest, and `stated` tells the cache to follow every import of the file, the options type among them.
   const stated = new Set<string>();
   for (const diagnostic of diagnostics) {
@@ -167,8 +179,11 @@ export function declarationSurface(ts: TypeScript, file: string, text: string, m
     const exempt = (diagnostic.code === 9007 || diagnostic.code === 9008) && diagnostic.start !== undefined && returnsOnlyJsx(ts, source, diagnostic.start);
     if (exempt) continue;
     const start = diagnostic.start ?? 0;
+    const declaration = declarationAt(ts, source, start);
+    if (reported.has(declaration) || isTypedByCall(ts, declaration)) continue;
+    reported.add(declaration);
     problems.push({
-      code: diagnostic.code, start, length: diagnostic.length ?? 0, name: nameOf(ts, source, start), annotate: ANNOTATE.get(diagnostic.code) ?? 'exported value',
+      code: diagnostic.code, start, length: diagnostic.length ?? 0, name: nameOf(ts, declaration), annotate: ANNOTATE.get(diagnostic.code) ?? 'exported value',
       reason: ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n').split('\n')[0] ?? '',
     });
   }

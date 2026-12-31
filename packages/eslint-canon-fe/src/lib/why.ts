@@ -11,7 +11,7 @@
  * `fix` strings are the keys of `modules/i18n/messages/canon.yaml`, so `translator('vi')(entry.en)` and
  * `translator('vi')(entry.fix)` hand back the Vietnamese of the same sentence.
  *
- * Every rule that carries a catalogue id (`inline-suppression`, `ts-strict`, `fe-env-owner`, `fe-transport-owner`, `fe-wire-generated`, `fe-error-boundary-missing`, `fe-route-files-thin`, `fe-client-boundary`, `fe-hooks-are-hooks`, `fe-owner-reachable`, `fe-i18n-literal`, `fe-i18n-placement`, `fe-i18n-catalog`, `fe-style-token-only`, `fe-native-form-control`, `fe-size-and-state-budget`, the fe-stack catalog) has an entry;
+ * Every rule that carries a catalogue id (`inline-suppression`, `ts-strict`, `fe-env-owner`, `fe-transport-owner`, `fe-wire-generated`, `fe-error-boundary-missing`, `fe-route-files-thin`, `fe-client-boundary`, `fe-hooks-are-hooks`, `fe-owner-reachable`, `fe-i18n-literal`, `fe-i18n-placement`, `fe-i18n-catalog`, `fe-style-token-only`, `fe-native-form-control`, the fe-stack catalog) has an entry;
  * the twin test refuses a rule of those laws with no entry and an entry for a rule that does not exist.
  */
 
@@ -23,11 +23,6 @@ export const why = {
     code: "FE_VALIDATING_AS_LOADING",
     en: "`<file>` lets a background refresh (isValidating) drive a loading flag or a status.",
     fix: "Drive the skeleton from isLoading alone; a refresh keeps the content on screen.",
-  },
-  "no-placeholder-object": {
-    code: "FE_PLACEHOLDER_OBJECT",
-    en: "`<file>` holds a placeholder object that is the ready data with its lists emptied.",
-    fix: "Delete the placeholder; pass a loading flag and let the Grammar component derive the skeleton from the structure it draws.",
   },
   "renderer-presentation-only": {
     code: "FE_RENDERER_LOGIC",
@@ -59,16 +54,6 @@ export const why = {
     en: "The text `\"<text>\"` in `<file>:<line>` does not go through `t()`.",
     fix: "Move the sentence into `modules/i18n/messages/<locale>.json` and read it with `t(\"key\")`; no exceptions.",
   },
-  "component-line-budget": {
-    code: "FE_SIZE_AND_STATE_BUDGET",
-    en: "`<file>` is `<n>` lines long, over the 300-line budget of a component.",
-    fix: "Split the drawing part from the data part and each area into its own unit.",
-  },
-  "unit-hook-budget": {
-    code: "FE_SIZE_AND_STATE_BUDGET",
-    en: "`<unit>` has `<n>` data hooks / `<m>` useState, over the budget of 6.",
-    fix: "Fold state that changes together into a reducer or a dedicated hook; split each data area into its own connection block.",
-  },
   "no-inline-lint-config": {
     code: "HFS_INLINE_SUPPRESSION",
     en: "A comment disabling a rule sits at `<file>:<line>`. HFS does not allow in-place suppression - fix the code, or propose a rule change.",
@@ -78,11 +63,6 @@ export const why = {
     code: "FE_TYPE_ESCAPE",
     en: "`<file>` writes an inline object type instead of a named type.",
     fix: "Move the object shape into a named `interface` or top-level `type` alias and reference that name.",
-  },
-  "no-inline-literal-prop-in-list": {
-    code: "FE_LIST_KEY",
-    en: "A component in a `.map` in `<file>` receives an object or array literal as a prop: every row gets a new value every render, so memo never hits.",
-    fix: "Hoist the constant outside the component or build it once before `.map`.",
   },
   "no-null-suspense-fallback": {
     code: "FE_SUSPENSE_NULL_FALLBACK",

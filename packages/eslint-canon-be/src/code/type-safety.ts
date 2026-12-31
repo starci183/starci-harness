@@ -1,72 +1,15 @@
-/**
- * How a type is written: a parameter and an object shape have a named type, and a handler names what it returns. What a cast, `any` or `x!`
- * hides is oxlint's to say.
- */
+/** How a type is written: an object shape has a name. What a cast, `any` or `x!` hides is oxlint's to say. */
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
 
-/** A parameter property (`private readonly x: T`) wraps the parameter it declares. */
-const unwrapParam = (param: TSESTree.Parameter): TSESTree.AssignmentPattern | TSESTree.BindingName | TSESTree.RestElement => (param.type === "TSParameterProperty" ? param.parameter : param)
-
-// -- contexts/code/be.md ------------------------------------------------------------
-
-/** A destructured parameter's type is named, so a second caller can reference it. */
-export const noInlineParamType: RuleModule = {
-  meta: {
-    type: "problem",
-    docs: { description: "A destructured parameter takes a named type, not an inline literal." },
-    schema: [],
-    messages: {
-      inline:
-        "An inline object type on a destructured parameter cannot be referenced, imported or extended - so the second caller writes it again, and when a third field arrives only one of the two copies gets it. Move it to a named interface in the module's `types/`.",
-    },
-  },
-  create(context) {
-    const check = (params: TSESTree.Parameter[]): void => {
-      for (const raw of params || []) {
-        const param = unwrapParam(raw)
-        if (param.type !== "ObjectPattern" || !param.typeAnnotation) continue
-        const annotation = param.typeAnnotation.typeAnnotation
-        if (annotation && annotation.type === "TSTypeLiteral") {
-          context.report({ node: param.typeAnnotation, messageId: "inline" })
-        }
-      }
-    }
-    return {
-      FunctionDeclaration(node) {
-        check(node.params)
-      },
-      FunctionExpression(node) {
-        check(node.params)
-      },
-      ArrowFunctionExpression(node) {
-        check(node.params)
-      },
-    }
-  },
-}
-
-// -- contexts/code/be.md ------------------------------------------------------------
-
 /**
- * `no-inline-param-type` holds only the destructured-parameter half of contexts/code/be.md: the type of a
- * destructured parameter has a name and a home a second caller can import from. The same truth
- * covers every inline object type -- a positional parameter, a
- * property signature, a function return, a variable -- because the failure is identical in all four:
- * the shape cannot be referenced, imported or extended, so a second site retypes it and the two
- * copies drift apart in silence.
+ * `no-inline-object-type`: an object type has a name, in every position (a parameter, a return type, a field, a variable, a type argument), so a
+ * second place can take it. The other right way, a type written where it is used, is not ours.
  *
- * Three things are deliberately left alone, and each is a different reason:
+ * It is said once, of the outermost type.
  *
- * - An EMPTY `{}` means "no properties", not "an unnamed shape". That is a different smell (the
- *   fix is a stricter type, not a name) and this rule does not touch it.
- * - A type literal inside a `declare module` / module augmentation describes a vendor's own shape.
- *   It cannot be pulled into a named type this repository owns without the two drifting the moment
- *   the vendor changes theirs, so the ambient lane is out of scope.
- * - A type literal that is already the right-hand side of a named type alias (`type Foo = { ... }`)
- *   IS the fix this rule asks for. Flagging it would make the rule unsatisfiable -- there would be no
- *   way to hold an object type by name that this rule accepted. A type literal declared elsewhere is
- *   still checked in the ordinary way; only the exact node a type alias names is exempt.
+ * WHAT IT LETS THROUGH: an empty `{}`; the filter of `Extract` and `Exclude`; a type of a vendor inside `declare module` or a `.d.ts` file; and the literal that a type alias names, which
+ * is the form asked for.
  */
 
 /** A type literal with no members means "no properties" -- a different smell with a different fix. */
@@ -107,6 +50,20 @@ const isTopLevelTypeAliasShape = (literal: TSESTree.TSTypeLiteral): boolean => {
       }
     }
     return false
+  }
+  return false
+}
+
+/** The `{ kind: "a" }` of `Extract<Union, { kind: "a" }>`: it picks a member of a union and describes no value. */
+const isFilterOfUnion = (literal: TSESTree.TSTypeLiteral): boolean => {
+  const owner = literal.parent.type === "TSTypeParameterInstantiation" ? literal.parent.parent : null
+  return owner?.type === "TSTypeReference" && owner.typeName.type === "Identifier" && ["Extract", "Exclude"].includes(owner.typeName.name) && owner.typeArguments?.params[1] === literal
+}
+
+/** Whether a type around this one is reported already: naming the outer one names what is in it. */
+const isInsideReported = (literal: TSESTree.TSTypeLiteral): boolean => {
+  for (let node: Node | undefined = literal.parent; node; node = node.parent) {
+    if (node.type === "TSTypeLiteral" && !isTopLevelTypeAliasShape(node)) return true
   }
   return false
 }
@@ -179,7 +136,7 @@ export const noInlineObjectType: RuleModule = {
       TSTypeLiteral(literal) {
         if (isEmptyTypeLiteral(literal)) return
         if (isAmbientContext(context.filename, literal)) return
-        if (isTopLevelTypeAliasShape(literal)) return
+        if (isTopLevelTypeAliasShape(literal) || isFilterOfUnion(literal) || isInsideReported(literal)) return
         context.report({
           node: literal,
           messageId: "inlineObjectType",
@@ -190,83 +147,14 @@ export const noInlineObjectType: RuleModule = {
   },
 }
 
-// -- contexts/code/be.md -------------------------------------------------------------
-
-// -- `be-return-type` -------------------------------------------------------------------------------------------
-
-const HANDLER_DECORATORS = new Set<string | null>(["Query", "Mutation", "Subscription", "ResolveField", "Get", "Post", "Put", "Patch", "Delete", "MessagePattern", "EventPattern", "Cron", "Interval"])
-const SURFACE_CLASS_DECORATORS = new Set<string | null>(["Injectable", "Resolver", "Controller"])
-
-/** The decorators a node carries, or none when it carries no such list. */
-const decoratorsOf = (node: Node | undefined): TSESTree.Decorator[] => (node && "decorators" in node ? node.decorators ?? [] : [])
-
-const decoratorIdentifier = (decorator: TSESTree.Decorator | undefined): string | null => {
-  const expression = decorator?.expression
-  if (!expression) return null
-  if (expression.type === "Identifier") return expression.name
-  if (expression.type === "CallExpression" && expression.callee.type === "Identifier") return expression.callee.name
-  return null
-}
-
-/** A method that a caller or the framework reaches states what it returns. */
-export const explicitHandlerReturnType: RuleModule = {
-  meta: {
-    type: "problem",
-    docs: { description: "Handlers and public methods of an Injectable, Resolver or Controller declare a return type." },
-    schema: [],
-    messages: {
-      handler:
-        "This handler declares no return type, so the transport contract is whatever the body happens to return today and a change of the body silently changes the wire. Declare the return type (`Promise<Type>`).",
-      publicMethod:
-        "This public method declares no return type, so its callers depend on an inferred shape that changes with the body. Declare the return type.",
-    },
-  },
-  create(context) {
-    return {
-      MethodDefinition(node) {
-        if (node.kind !== "method" || node.static || !node.value.body || node.value.returnType) return
-        if (node.computed || node.key.type !== "Identifier") return
-        const isHandler = (node.decorators ?? []).some((decorator) => HANDLER_DECORATORS.has(decoratorIdentifier(decorator)))
-        if (isHandler) {
-          context.report({ node: node.key, messageId: "handler" })
-          return
-        }
-        if (node.accessibility === "private" || node.accessibility === "protected" || node.override) return
-        const klass = node.parent?.parent
-        if (!klass || klass.type !== "ClassDeclaration") return
-        const exported = klass.parent?.type === "ExportNamedDeclaration" || klass.parent?.type === "ExportDefaultDeclaration"
-        const decorators = [...(klass.decorators ?? []), ...decoratorsOf(klass.parent)].map(decoratorIdentifier)
-        if (!exported || !decorators.some((name) => SURFACE_CLASS_DECORATORS.has(name))) return
-        context.report({ node: node.key, messageId: "publicMethod" })
-      },
-    }
-  },
-}
-
-// -- The boolean-flag product: ATTEMPTED, NOT SHIPPED ------------------------------------------------------
-//
-// A rule was written here: two-or-more `is`/`has`-prefixed booleans sharing a type literal with a
-// field that is optional and not itself boolean. It was measured against the reference backend
-// before shipping, per this canon's own standard -- and both of its two real firings were wrong.
-// They were a search-result item and a seed item, each with independent `is*` flags beside an
-// unrelated optional field: both genuinely independent facts about one entity, not a product of states. A
-// rule reporting a defect on 2 of its 2 real firings is not a rule with debt to burn down; it is
-// wrong, and shipping it at any level would teach a reader to distrust the machine rather than the
-// code. Seeing past a transport DTO to whether its flags are truly one situation needs the meaning
-// of the code, which is a reader's job, not a decidable question of syntax.
-
 /** The rules this law contributes to the plugin. */
 export const rules = {
-  "no-inline-param-type": noInlineParamType,
   "no-inline-object-type": noInlineObjectType,
-  "explicit-handler-return-type": explicitHandlerReturnType,
 } satisfies Rules
 
 /**
  * The level this law asks for: every rule at `error`, in every file, specs included.
  */
 export const recommended: Recommended = {
-  "starci-be/no-inline-param-type": "error",
   "starci-be/no-inline-object-type": "error",
-  "starci-be/explicit-handler-return-type": "error",
 }

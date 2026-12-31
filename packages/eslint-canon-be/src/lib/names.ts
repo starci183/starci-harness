@@ -17,7 +17,6 @@ import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 
 type Node = TSESTree.Node
 type ClassNode = TSESTree.ClassDeclaration | TSESTree.ClassExpression
-type FunctionNode = TSESTree.FunctionDeclaration | TSESTree.FunctionExpression | TSESTree.ArrowFunctionExpression
 
 /** What this file needs of a rule context. */
 export interface NameContext {
@@ -321,12 +320,6 @@ export const typesOf = (context: NameContext, node: Node): readonly Origin[] => 
     return "origin" in found ? [found.origin] : typeNames(context, found.type)
 }
 
-/** The type node a value is written with; null when this file does not say, or says it by a `new`. */
-export const typeNodeOf = (context: NameContext, node: Node): TSESTree.TypeNode | null => {
-    const found = writtenWith(context, node)
-    return found !== null && "type" in found ? found.type : null
-}
-
 /** Whether an origin is one of the named exports of one of the modules. */
 export const isExportOf = (origin: Origin | null | undefined, from: string | readonly string[], names: string | readonly string[]): boolean =>
     origin?.kind === "import" && origin.from !== null
@@ -381,12 +374,4 @@ export const declaredAt = (context: NameContext, node: Node, depth = 0): Node | 
 export const decoratorsOf = (context: NameContext, node: Node): readonly WrittenDecorator[] => {
     const place = declaredAt(context, node)
     return place === null ? [] : writtenDecorators(context, place)
-}
-
-/** The function of this file a call runs: a declaration, a `const` that holds one, a method called on `this`; null for any other. */
-export const calledFunction = (context: NameContext, call: TSESTree.CallExpression): FunctionNode | null => {
-    const callee = unwrapped(call.callee)
-    const place = callee.type === "Identifier" ? originOf(context, callee)?.node ?? null : callee.type === "MemberExpression" && callee.object.type === "ThisExpression" ? declaredAt(context, callee) : null
-    const held = place?.type === "VariableDeclarator" ? place.init : place?.type === "MethodDefinition" || place?.type === "PropertyDefinition" ? place.value : place
-    return held?.type === "FunctionDeclaration" || held?.type === "FunctionExpression" || held?.type === "ArrowFunctionExpression" ? held : null
 }

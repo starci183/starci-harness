@@ -4,7 +4,7 @@ import { dirname, extname, join, resolve } from "node:path"
 import type { Config } from "jest"
 import { readManifest, typeNear, type PackageManifest } from "./module-kind.ts"
 
-import { mock, createMock } from "./mock.ts"
+import { mock } from "./mock.ts"
 import { mockEntityManager, fakeTransaction } from "./entity-manager.ts"
 import { fakeQueryBuilder, queueQueryBuilders } from "./query-builder.ts"
 import { FakeClock } from "./clock.ts"
@@ -14,7 +14,7 @@ import { recordingEventBus } from "./event-bus.ts"
 import { recordingQueueOutbox } from "./queue.ts"
 import { fakeInbox } from "./inbox.ts"
 import { builder } from "./builders.ts"
-import { fakeIds, FakeIds } from "./ids.ts"
+import { fakeIds } from "./ids.ts"
 import SONAR_EXCLUSIONS = require("./sonar-exclusions.ts")
 
 export type { MockOf } from "./mock.ts"
@@ -616,7 +616,6 @@ export {
   TEST_KIND_FOLDERS,
   MODULE_NAME_MAPPER,
   mock,
-  createMock,
   mockEntityManager,
   fakeTransaction,
   fakeQueryBuilder,
@@ -629,13 +628,10 @@ export {
   fakeInbox,
   builder,
   fakeIds,
-  FakeIds,
   collectCoverageFrom,
-  packagesOf,
   rootGlob,
   sonarExclusions,
   hasCoverageSubjects,
-  COVERAGE_EXCLUDES,
   UNIT_COMPILER_OPTIONS,
   WORLD_RUNNER,
   SERIAL_RUNNER,

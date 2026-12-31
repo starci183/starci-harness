@@ -5,8 +5,6 @@ import type { Recommended, RuleModule, Rules } from "../lib/rule.ts"
 
 const BUILDERS = "be.tests.fixtures.builders"
 
-// -- builder-arranges-only -------------------------------------------------------------------------
-
 const JEST_GLOBALS = new Set(["expect", "jest", "describe", "it", "test", "beforeAll", "beforeEach", "afterAll", "afterEach", "fail"])
 const RANDOM_FUNCTIONS = new Set(["randomUUID", "randomBytes", "randomInt", "randomFillSync", "randomFill", "getRandomValues"])
 

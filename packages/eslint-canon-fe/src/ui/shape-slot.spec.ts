@@ -9,7 +9,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, plainTester } from "../../fixtures/tester.ts"
-import { branchIntrinsicState, noDataStatusProp, regionReadsThroughSlot, rules } from "./shape-slot.ts"
+import { branchIntrinsicState, regionReadsThroughSlot, rules } from "./shape-slot.ts"
 
 const tester = plainTester()
 
@@ -29,7 +29,7 @@ test("every rule this law declares is a rule with a description", () => {
 })
 
 test("no unit below SlotView takes a data-status prop; a leaf, branch or composite takes only isLoading", () => {
-  assert.doesNotThrow(() => tester.run("no-data-status-prop", noDataStatusProp, {
+  assert.doesNotThrow(() => tester.run("region-reads-through-slot", regionReadsThroughSlot, {
     valid: [
       { filename: SLOT_VIEW, code: "type SlotViewProps = { readonly isLoading: boolean; readonly isError: boolean; readonly isForbidden: boolean }" },
       { filename: LOADING_PAGE, code: "type OrdersLoadingPageBaseProps = { readonly props: { readonly isLoading: boolean } }" },
@@ -43,7 +43,7 @@ test("no unit below SlotView takes a data-status prop; a leaf, branch or composi
       { filename: COMPOSITE, code: "type OrderCardProps = { readonly isEmpty: boolean; readonly isValidating: boolean }", errors: [{ messageId: "status" }, { messageId: "status" }] },
       { filename: BLOCK, code: "type HandoffBlockBaseProps = { readonly props: { readonly isFailed: boolean; readonly failure: string | null } }", errors: [{ messageId: "status" }, { messageId: "status" }] },
       { filename: BRANCH, code: "interface OrderRowProps { readonly isForbidden: boolean }", errors: [{ messageId: "status" }] },
-      { filename: LEAF, code: "type AmountProps = { readonly isError?: boolean }", errors: [{ messageId: "leaf" }] },
+      { filename: LEAF, code: "type AmountProps = { readonly isError?: boolean }", errors: [{ messageId: "status" }] },
     ],
   }))
 })
@@ -56,12 +56,17 @@ test("a region that reads data folds it into a DataSlot and renders it through S
       { filename: BLOCK_INDEX, code: "export const HandoffBlock = () => <HandoffBlockBase props={{}} />" },
       { filename: BLOCK, code: "type P = { readonly order: DataSlot<Order> }\nexport const HandoffBlockBase = (props: { props: P }) => <SlotView slot={props.props.order}>{(o) => <i />}</SlotView>" },
       { filename: BLOCK, code: "export const HandoffBlockBase = (props: { props: { readonly id: string } }) => <i />" },
+      { filename: BLOCK, code: "export const HandoffBlockBase = (props: P) => props.isOpen ? <Row isLoading={props.isLoading} /> : null" },
+      { filename: SLOT_VIEW, code: "export const SlotView = (props: P) => props.slot.isLoading ? <i /> : <b />" },
       // a branch is no split tier: it receives atoms and is judged by branch-intrinsic-state
       { filename: BRANCH, code: "const order = useGetOrderSwr({ id })" },
     ],
     invalid: [
       { filename: BLOCK_INDEX, code: "const order = useGetOrderSwr({ id })\nexport const items = order.data", errors: [{ messageId: "slot" }] },
-      { filename: BLOCK, code: "type P = { readonly order: DataSlot<Order> }\nexport const HandoffBlockBase = (props: { props: P }) => props.props.order.isLoading ? <i /> : <b />", errors: [{ messageId: "view" }] },
+      { filename: BLOCK, code: "type P = { readonly order: DataSlot<Order> }\nexport const HandoffBlockBase = (props: { props: P }) => props.props.order", errors: [{ messageId: "view" }] },
+      ...["isLoading ? <i /> : <b />", "<p>{!props.order?.isEmpty && <i />}</p>", "props.order.isError || busy ? <i /> : null"]
+        .map((drawn) => ({ filename: BLOCK, code: `export const HandoffBlockBase = (props: P) => ${drawn}`, errors: [{ messageId: "branch" }] })),
+      { filename: BLOCK, code: "export const HandoffBlockBase = (props: P) => { if (props.isForbidden) return <i />; return <b /> }", errors: [{ messageId: "branch" }] },
     ],
   }))
 })

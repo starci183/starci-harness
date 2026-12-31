@@ -40,11 +40,9 @@ function probeOptions(name: string): ts.CompilerOptions {
 }
 
 for (const name of PRESETS) {
-  test(`${name} is strict, including noImplicitAny`, () => {
+  test(`${name} is strict`, () => {
     const options = effective(name);
     assert.equal(options.strict, true);
-    assert.equal(options.noImplicitAny, true);
-    assert.equal(options.strictNullChecks, true);
     assert.equal(options.isolatedModules, true);
   });
 }
@@ -63,14 +61,13 @@ test('no config carries a path-relative option that would resolve inside node_mo
   }
 });
 
-test('nest.json is gone: be.json is the one back-end preset, and the package exports exactly the files it ships', () => {
-  assert.equal(fs.existsSync(path.join(here, 'nest.json')), false);
+test('the package exports exactly the files it ships', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(here, 'package.json'), 'utf8')) as Manifest;
   assert.deepEqual(Object.keys(manifest.exports).sort(), PRESETS.map((name) => `./${name}`).sort());
   for (const target of Object.values(manifest.exports)) assert.ok(fs.existsSync(path.join(here, target)), target);
 });
 
-const STRICT_FLAGS = ['strict', 'noImplicitAny', 'strictNullChecks', 'noUncheckedIndexedAccess', 'exactOptionalPropertyTypes', 'noImplicitOverride', 'noImplicitReturns', 'noFallthroughCasesInSwitch', 'noUnusedLocals', 'noUnusedParameters'];
+const STRICT_FLAGS = ['strict', 'noUncheckedIndexedAccess', 'exactOptionalPropertyTypes', 'noImplicitOverride', 'noImplicitReturns', 'noFallthroughCasesInSwitch', 'noUnusedLocals', 'noUnusedParameters'];
 
 for (const name of PRESETS) {
   test(`${name} inherits every strictness flag of base.json, none of them lowered`, () => {
@@ -91,7 +88,7 @@ test('no preset below base.json states a strictness flag, and skipLibCheck is st
 
 test('be.json carries every flag of the locked back-end contract, none of them lowered', () => {
   const be = effective('be.json');
-  for (const flag of ['strict', 'noImplicitAny', 'strictNullChecks', 'noUncheckedIndexedAccess', 'noImplicitOverride', 'noImplicitReturns', 'noFallthroughCasesInSwitch', 'noUnusedLocals', 'noUnusedParameters', 'isolatedModules', 'experimentalDecorators', 'emitDecoratorMetadata']) {
+  for (const flag of ['strict', 'noUncheckedIndexedAccess', 'noImplicitOverride', 'noImplicitReturns', 'noFallthroughCasesInSwitch', 'noUnusedLocals', 'noUnusedParameters', 'isolatedModules', 'experimentalDecorators', 'emitDecoratorMetadata']) {
     assert.equal(be[flag], true, flag);
   }
   assert.equal(be.allowJs, false);

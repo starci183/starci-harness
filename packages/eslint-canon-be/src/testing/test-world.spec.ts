@@ -19,9 +19,12 @@ test("the law publishes its three rules", () => {
 })
 
 test("`be-test-topology`: nothing under src/tests overrides a provider", () => {
+    const OWN = "const ADDRESS = Symbol('address')\nexport const p = { provide: ADDRESS, useValue: 'http://localhost' }"
     const moduleRef = "declare const moduleRef: { overrideProvider(token: unknown): unknown; overrideGuard(guard: unknown): unknown }\n"
     assert.doesNotThrow(() => { tester.run("tests-no-override", testsNoOverride, {
         valid: [
+            // a token of the spec's own: nothing of the app stands behind it
+            { filename: INTEGRATION, code: OWN },
             { filename: USE_WORLD, code: "declare function startHttpFake(name: string): { url: string }\nexport const betaPay = startHttpFake('beta-pay')" },
             // a colocated unit spec is not under src/tests
             { filename: at("src/modules/domain/order/order.service.spec.ts"), code: `${moduleRef}moduleRef.overrideProvider(1)\nexport const p = { provide: 1, useValue: 2 }` },
@@ -30,6 +33,7 @@ test("`be-test-topology`: nothing under src/tests overrides a provider", () => {
             { filename: E2E, code: `${moduleRef}moduleRef.overrideProvider(1)`, errors: [{ messageId: "override" }] },
             { filename: USE_WORLD, code: `${moduleRef}moduleRef.overrideGuard(1)`, errors: [{ messageId: "override" }] },
             { filename: INTEGRATION, code: "export const p = { provide: 1, useValue: 2 }", errors: [{ messageId: "override" }] },
+            { filename: INTEGRATION, code: "import { CLOCK } from '../../modules/platform/clock'\nexport const p = { provide: CLOCK, useValue: 2 }", errors: [{ messageId: "override" }] },
             { filename: FIXTURE, code: "declare const jest: { mock(path: string): void }\njest.mock('axios')", errors: [{ messageId: "override" }] },
         ],
     }) })

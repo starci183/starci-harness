@@ -1,19 +1,18 @@
 /**
- * The rules that hold the shape and the slot of a front-end unit (contexts/code/fe.md): the three axes of a unit are named shape, slot and error, and the code uses those words.
+ * The status of a read, and the state a unit may hold.
  *
- * SHAPE. The pure half switches on `props.shape` (or a destructured `shape`) over its `XShape` union, and the switch is
- * exhaustive: a member nobody draws is a drawing the owner approved and the screen never shows.
+ *   - `region-reads-through-slot`: the connected half folds a read into a `DataSlot` and the pure half draws it through `SlotView`. The other right way,
+ *     status flags as props and a branch on them where the data is drawn, is not ours: every region then waits, fails and is empty in its own manner.
+ *   - `branch-intrinsic-state`: a branch holds only the state of its interaction, and a leaf holds none.
  *
- * SLOT. A read is a `DataSlot<T>` built in the connected half and rendered through `SlotView` in the pure half; no unit
- * below the view takes a hand-written status prop, and a branch or leaf never reads data itself.
- *
- * Every rule reads one file. The shape union is read from the program's types when typed linting is on, else from the
- * union this file declares.
+ * WHAT THEY LET THROUGH: `isLoading` as a prop, by which a part rests as itself; `SlotView` and a route's loading page, which own the status; a status
+ * under another name.
  */
 import type { TSESTree } from "@typescript-eslint/utils"
 import { inSplitTier } from "../lib/drawing-scope.ts"
+import { inFragment } from "../lib/fragment.ts"
 import { hfsOf } from "../lib/hfs.ts"
-import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "../lib/rule.ts"
+import { defineRule, type AnyContext, type Listener, type Node, type Recommended, type Rules } from "../lib/rule.ts"
 import { fileOf, inSlot, kindOfFile, roleOfFile } from "../lib/scope.ts"
 
 /** The folder name of the unit the linted file belongs to (`HandoffBlock` for `.../HandoffBlock/index.tsx`). */
@@ -31,42 +30,11 @@ const calleeNameOf = (call: TSESTree.CallExpression): string | undefined => {
   return undefined
 }
 
-// -- contexts/code/fe.md ------------------------------------------------------
-
 /** The data-status props only SlotView takes; a lower unit gets `isLoading` (the one flag a leaf, branch or composite knows) and nothing else. */
 const STATUS_PROPS = new Set(["isError", "isForbidden", "isEmpty", "isValidating", "isFailed", "failure"])
 
 /** The units that own the status recipe: the status view itself and a route's loading page. */
 const isStatusOwner = (name: string): boolean => name === "SlotView" || /LoadingPage$/.test(name)
-
-/** A unit below the status view takes no data-status prop. */
-export const noDataStatusProp = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "A unit other than SlotView (and a route LoadingPage) takes no `isError`, `isForbidden`, `isEmpty`, `isValidating`, `isFailed` or `failure` prop; a leaf, branch or composite takes only `isLoading`." },
-    schema: [],
-    messages: {
-      status:
-        "`{{key}}` is a data status handed to `{{unit}}`. A read's status is a DataSlot rendered through SlotView in the region's place; the parts below it take `isLoading` and rest as themselves.",
-      leaf:
-        "`{{key}}` is a data status handed to the leaf `{{unit}}`. A leaf takes only `isLoading`: SlotView passes it while the region waits.",
-    },
-  },
-  create(context) {
-    const unit = inSlot(context, "fe.components", "fe.package.ui", "fe.feature") && kindOfFile(context) !== null ? unitName(context) : null
-    if (unit === null || isStatusOwner(unit)) return {}
-    const leaf = kindOfFile(context) === "leaves"
-    return {
-      TSPropertySignature(node) {
-        const key = nameOfKey(node.key)
-        if (key === undefined || !STATUS_PROPS.has(key)) return
-        context.report({ node, messageId: leaf ? "leaf" : "status", data: { key, unit } })
-      },
-    }
-  },
-})
-
-// -- contexts/code/fe.md -------------------------------------------------
 
 /** A data hook of `hooks/swr`: `useQueryOrdersSwr`, `useGetHandoffSwr`. */
 const SWR_HOOK = /^use[A-Za-z0-9]*Swr$/
@@ -74,26 +42,54 @@ const SWR_HOOK = /^use[A-Za-z0-9]*Swr$/
 /** The builders that fold a read into a DataSlot (`hooks/slot/slot.shared.ts`). */
 const SLOT_BUILDER = /^(?:slotOfSwr|slotOfReads|useSlotOfReads|mapSlot|loadingSlot|toSlot)$/
 
+/** The flags a pure half does not branch on: `SlotView` does. */
+const STATUS_FLAG = /^(?:isLoading|isError|isForbidden|isPending|isValidating|isEmpty)$/
+
+/** The status flag a test reads, or null. */
+const statusFlagOf = (node: Node): string | null => {
+  if (node.type === "UnaryExpression") return statusFlagOf(node.argument)
+  if (node.type === "ChainExpression") return statusFlagOf(node.expression)
+  if (node.type === "Identifier") return STATUS_FLAG.test(node.name) ? node.name : null
+  if (node.type === "MemberExpression") return node.property.type === "Identifier" && STATUS_FLAG.test(node.property.name) ? node.property.name : null
+  return node.type === "LogicalExpression" || node.type === "BinaryExpression" ? statusFlagOf(node.left) ?? statusFlagOf(node.right) : null
+}
+
+/** The visitors that refuse a status prop on the props of a unit; none for a file that is no unit or owns the status. */
+const statusProps = (context: AnyContext, report: (node: Node, key: string, unit: string) => void): Listener => {
+  const unit = unitName(context)
+  if (!inSlot(context, "fe.components", "fe.package.ui", "fe.feature") || kindOfFile(context) === null || isStatusOwner(unit)) return {}
+  return {
+    TSPropertySignature(node: TSESTree.TSPropertySignature) {
+      const key = nameOfKey(node.key)
+      if (key !== undefined && STATUS_PROPS.has(key)) report(node, key, unit)
+    },
+  }
+}
+
 /** A region that reads data hands its Base a DataSlot, and the Base renders it through SlotView. */
 export const regionReadsThroughSlot = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "A connected half that calls an `*Swr` hook folds the read into a DataSlot for its Base; a pure half that takes a DataSlot renders it through SlotView." },
+    docs: { description: "A connected half folds a read into a DataSlot; a pure half renders it through SlotView; no unit takes or branches on a data status." },
     schema: [],
     messages: {
       slot:
         "`{{hook}}(...)` is read here but never folded into a DataSlot. Build the slot with `slotOfSwr` (or `mapSlot`) and hand it to the Base, which renders it through SlotView.",
       view:
         "This pure half takes a DataSlot but never renders `<SlotView>`. Render the slot through `components/composites/SlotView` in the region's place, with a same-shape placeholder.",
+      status: "`{{key}}` is a data status handed to `{{unit}}`. The status of a read is a DataSlot drawn by SlotView in the region's place; the parts below it take `isLoading` and rest as themselves.",
+      branch: "This branches on `{{key}}` by hand. SlotView draws the waiting, failed, forbidden and empty region, once for the app: hand it the slot.",
     },
   },
   create(context) {
-    if (!inSplitTier(context)) return {}
+    const props = statusProps(context, (node, key, unit) => context.report({ node, messageId: "status", data: { key, unit } }))
+    if (!inSplitTier(context)) return props
     const role = roleOfFile(context)
     if (role === "entry") {
       const reads: TSESTree.CallExpression[] = []
       let folds = false
       return {
+        ...props,
         CallExpression(node) {
           const name = calleeNameOf(node)
           if (name === undefined) return
@@ -107,10 +103,25 @@ export const regionReadsThroughSlot = defineRule({
         },
       }
     }
-    if (role !== "drawing") return {}
+    if (role !== "drawing") return props
+    const isBlock = kindOfFile(context) === "blocks"
+    const checkBranch = (node: Node, test: Node): void => {
+      const key = isBlock && !inFragment(context, node) ? statusFlagOf(test) : null
+      if (key !== null) context.report({ node, messageId: "branch", data: { key } })
+    }
     let slotType: TSESTree.TSTypeReference | undefined
     let rendersView = false
     return {
+      ...props,
+      ConditionalExpression(node) {
+        checkBranch(node, node.test)
+      },
+      IfStatement(node) {
+        checkBranch(node, node.test)
+      },
+      LogicalExpression(node) {
+        if (node.operator === "&&" && node.parent.type === "JSXExpressionContainer") checkBranch(node, node.left)
+      },
       TSTypeReference(node) {
         if (slotType === undefined && node.typeName.type === "Identifier" && node.typeName.name === "DataSlot") slotType = node
       },
@@ -192,7 +203,6 @@ export const branchIntrinsicState = defineRule({
 
 /** The rules this law contributes to the plugin. */
 export const rules = {
-  "no-data-status-prop": noDataStatusProp,
   "region-reads-through-slot": regionReadsThroughSlot,
   "branch-intrinsic-state": branchIntrinsicState,
 } satisfies Rules

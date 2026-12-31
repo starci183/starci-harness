@@ -74,8 +74,3 @@ export const nameOrValue = (node: Node | null | undefined): unknown => {
     if (name !== undefined && name !== null) return name
     return "value" in node ? node.value : undefined
 }
-
-/** The key a member expression reads: `a.b` gives "b", `a["b"]` gives the literal's value (undefined for a computed non-literal). */
-export const memberKeyValue = (member: TSESTree.MemberExpression): unknown =>
-    (member.computed ? ("value" in member.property ? member.property.value : undefined) : member.property.name)
-

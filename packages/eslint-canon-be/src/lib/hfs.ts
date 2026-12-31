@@ -24,13 +24,14 @@ export type {
     HfsConnection,
     HfsPackageContract,
     HfsPackageDeclaredType,
-    HfsParamName,
     HfsRuleParams,
     HfsSlot,
-    HfsSpecDouble,
     HfsUnitRole,
     HfsView,
 } from "./hfs-view.ts"
+
+/** The view @starci/hfs returns, read through this package's own HfsView type (the runtime object is the same; the types are declared here). */
+const asView = (view: unknown): HfsView => view as HfsView
 
 /**
  * The HFS view of the side whose `eslint.config.mjs` (in be/) calls this.
@@ -38,9 +39,6 @@ export type {
  * @param configUrl - `import.meta.url` of the repository's `eslint.config.mjs`.
  * @returns The frozen HFS view (profile, apps, connections, ruleParams, slotOf, tierOf, ownerOf).
  */
-/** The view @starci/hfs returns, read through this package's own HfsView type (the runtime object is the same; the types are declared here). */
-const asView = (view: unknown): HfsView => view as HfsView
-
 export const loadHfs = (configUrl: string): HfsView => asView(openHfsView({ runtimeRoot: RUNTIME, repoRoot: dirname(fileURLToPath(configUrl)) }))
 
 /**
@@ -95,17 +93,13 @@ export const hfsOf = (context: Context): HfsView => {
 }
 
 /**
- * Whether a file belongs to the test world: the slot `be.tests.world` or one of its sub-slots (`be.tests.world.kit`, the world's
- * inlined helpers). The world and its helpers form one test composition root.
+ * Whether a file lies under `src/tests`: it runs the app from outside, so no port of the app is handed to it.
  *
  * @param hfs - The HFS view of the repository.
  * @param file - A file path.
- * @returns True for a file of the test world family.
+ * @returns True below `src/tests/`.
  */
-export const inTestWorld = (hfs: HfsView, file: string): boolean => {
-    const slot = hfs.slotOf(file)
-    return slot === "be.tests.world" || (typeof slot === "string" && slot.startsWith("be.tests.world."))
-}
+export const isUnderTests = (hfs: HfsView, file: string): boolean => hfs.relative(file).startsWith("src/tests/")
 
 /**
  * True only for the one composition root a root package declares in its manifest (`"starci": { "runtime": { "name", "file" } }`): the file

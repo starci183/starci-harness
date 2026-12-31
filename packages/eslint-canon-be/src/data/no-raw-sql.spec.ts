@@ -14,6 +14,8 @@ test("no-raw-sql: entities on the manager pass, SQL text and a repository are re
             { filename: SERVICE, code: inService("this.manager.createQueryBuilder(Order, \"order\").getMany()") },
             { filename: SERVICE, code: "const rows = await reach.objects(Order).query({ limit: 20 })" },
             { filename: at("src/tests/world/probe.ts"), code: "await manager.query(\"SELECT 1\")" },
+            // a test makes a state the app refuses to make
+            { filename: at("src/tests/integration/order/late.integration-spec.ts"), code: "await manager.query(\"alter table events disable trigger refuse\")" },
         ],
         invalid: [
             { filename: SERVICE, code: inService("this.manager.query(statement)"), errors: [{ messageId: "query" }] },

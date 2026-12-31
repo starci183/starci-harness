@@ -3,9 +3,6 @@
  *
  *   node --test src/type/text-rules.spec.ts
  */
-// proves: FE_TEXT_BLOCK
-// proves: FE_TEXT_HEADING
-// proves: FE_ONE_HIGHLIGHT
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, plainTester } from "../../../../eslint-canon-fe/fixtures/tester.ts"

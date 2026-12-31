@@ -15,13 +15,11 @@ import { fragmentScope } from "./fragment-scope.ts"
 import { noHandBuiltLookalike } from "./no-hand-built-lookalike.ts"
 import { noClassSelector } from "./no-class-selector.ts"
 import { noCssModule } from "./no-css-module.ts"
-import { sourceResolves } from "./source-resolves.ts"
 import { spacingScale } from "./spacing-scale.ts"
 import { globalsShape } from "./globals-shape.ts"
 import { noApplyRaw } from "./no-apply-raw.ts"
 import { noImportant } from "./no-important.ts"
 import { radiusRole } from "./radius-role.ts"
-import { noInlineLintConfig } from "./no-inline-lint-config.ts"
 import { noGrammarPrivateToken } from "./no-grammar-private-token.ts"
 import { noTokenRedefinition } from "./no-token-redefinition.ts"
 import { paletteOwner } from "./palette-owner.ts"
@@ -32,10 +30,6 @@ import type { Config } from "stylelint"
 
 export { why } from "./lib/why.ts"
 export { loadAppTokens } from "./lib/app-tokens.ts"
-export { findRawBrandValue, HEX_COLOR, COLOR_FUNCTION, NAMED_COLORS, PIXEL_LENGTH } from "./lib/brand-value.ts"
-export { isGrammarToken, FAMILY_PREFIXES } from "./lib/vocabulary.ts"
-export { BRAND_FILE, REGION_SUFFIX, fileKind } from "./lib/scope.ts"
-export { SPACING_SCALE_REM, isSpacingProperty } from "./spacing-scale.ts"
 
 /** Every rule of the canon by short name; each is published as `starci/<name>`. */
 export const rules = {
@@ -49,14 +43,12 @@ export const rules = {
   "no-grammar-private-token": noGrammarPrivateToken,
   "theme-layer-shape": themeLayerShape,
   "palette-owner": paletteOwner,
-  "no-inline-lint-config": noInlineLintConfig,
   "no-css-module": noCssModule,
   "no-class-selector": noClassSelector,
   "fragment-scope": fragmentScope,
   "no-hand-built-lookalike": noHandBuiltLookalike,
   "breakpoint-scale": breakpointScale,
   "spacing-scale": spacingScale,
-  "source-resolves": sourceResolves,
 }
 
 /** The stylelint plugin objects, in rule order. */
@@ -138,7 +130,3 @@ export function starciStylelintConfig(options: StarciStylelintOptions = {}): Sta
 }
 
 export default plugins
-
-// The result cache of `starci app check --gate lint` (contexts/work/lane.md) reads the disk inputs the rules declare.
-export { crossFileInputs } from "./lib/cross-file-inputs.ts"
-export type { CrossFileInput } from "./lib/cross-file-inputs.ts"

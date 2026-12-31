@@ -9,7 +9,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import tsParser from "@typescript-eslint/parser"
-import { explicitHandlerReturnType, noInlineObjectType, noInlineParamType, rules } from "./type-safety.ts"
+import { noInlineObjectType, rules } from "./type-safety.ts"
 import { canonRuleTester } from "../../fixtures/rule-tester.ts"
 
 const tester = canonRuleTester({
@@ -30,31 +30,11 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("contexts/code/be.md: a destructured parameter takes a named type", () => {
-  assert.doesNotThrow(() => { tester.run("no-inline-param-type", noInlineParamType, {
-    valid: [
-      "export const grantXp = ({ userId, amount }: GrantXpParams) => null",
-      // a positional parameter with an inline type is a different (smaller) problem
-      "export const grantXp = (params: { userId: string }) => null",
-      // no annotation at all is the compiler's business, not this rule's
-      "export const grantXp = ({ userId }) => null",
-    ],
-    invalid: [
-      {
-        code: "export const grantXp = ({ userId, amount }: { userId: string, amount: number }) => null",
-        errors: [{ messageId: "inline" }],
-      },
-      {
-        code: "function grantXp({ userId }: { userId: string }) { return userId }",
-        errors: [{ messageId: "inline" }],
-      },
-    ],
-  }) })
-})
-
 test("contexts/code/be.md: every inline object type takes a named type, not only the destructured parameter", () => {
   assert.doesNotThrow(() => { tester.run("no-inline-object-type", noInlineObjectType, {
     valid: [
+      // a filter picks a member of a union and describes no value
+      'const picked = (event: Extract<Event, { kind: "a" }>) => event',
       // position 1, parameter: already named
       "export const grantXp = (input: GrantXpParams) => null",
       // position 2, property signature: already named
@@ -88,6 +68,8 @@ test("contexts/code/be.md: every inline object type takes a named type, not only
       }`,
     ],
     invalid: [
+      // said once, of the outermost type
+      { code: "const read = (row: { at: { from: string; to: string } }) => row", errors: [{ messageId: "inlineObjectType" }] },
       // a spec gets the same law: there is no test-lane exemption
       { filename: SPEC, code: "const mock = (input: { a: string }): { ok: boolean } => ({ ok: true })", errors: [{ messageId: "inlineObjectType" }, { messageId: "inlineObjectType" }] },
       { filename: TESTS, code: "const x: { a: number } = { a: 1 }", errors: [{ messageId: "inlineObjectType" }] },
@@ -151,25 +133,6 @@ test("contexts/code/be.md: every inline object type takes a named type, not only
         code: "export class Box { readonly prop: { readonly a: number } = { a: 1 } }",
         errors: [{ messageId: "inlineObjectType", data: { position: "class property" } }],
       },
-    ],
-  }) })
-})
-
-test("`be-return-type`: handlers and public methods of an Injectable, Resolver or Controller declare a return type", () => {
-  assert.doesNotThrow(() => { tester.run("explicit-handler-return-type", explicitHandlerReturnType, {
-    valid: [
-      { filename: SRC, code: "@Resolver() export class PlanResolver { @Query(() => String) plan(): Promise<string> { return load() } }" },
-      { filename: SRC, code: "@Injectable() export class PlanService { list(): Promise<Plan[]> { return this.rows } }" },
-      { filename: SRC, code: "@Injectable() export class PlanService { private helper() { return 1 } }" },
-      { filename: SRC, code: "@Injectable() export class PlanService { protected helper() { return 1 } }" },
-      { filename: SRC, code: "@Injectable() export class PlanService { constructor(private readonly rows: Rows) {} }" },
-      { filename: SRC, code: "export class Plain { list() { return 1 } }" },
-    ],
-    invalid: [
-      { filename: SPEC, code: "@Injectable() export class PlanService { list() { return 1 } }", errors: [{ messageId: "publicMethod" }] },
-      { filename: SRC, code: "@Resolver() export class PlanResolver { @Query(() => String) plan() { return load() } }", errors: [{ messageId: "handler" }] },
-      { filename: SRC, code: "@Controller() export class PlanController { @Get() list() { return [] } }", errors: [{ messageId: "handler" }] },
-      { filename: SRC, code: "@Injectable() export class PlanService { list() { return this.rows } }", errors: [{ messageId: "publicMethod" }] },
     ],
   }) })
 })

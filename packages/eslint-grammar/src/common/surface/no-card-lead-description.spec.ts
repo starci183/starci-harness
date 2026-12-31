@@ -25,8 +25,12 @@ test("contexts/ui/screen.md: a muted Text directly above a SurfaceCard is refuse
       { filename: BLOCK, code: code("<Stack><Text>One line</Text><SurfaceCard label=\"A\" /></Stack>") },
       { filename: BLOCK, code: code("<Stack><Text tone=\"muted\">One line</Text><Heading level={3}>General</Heading><SurfaceCard label=\"A\" /></Stack>") },
       { filename: SCRIPT, code: code("<Stack><Text tone=\"muted\">x</Text><SurfaceCard label=\"A\" /></Stack>") },
+      { filename: BLOCK, code: code("<SurfaceCard label=\"A\" note=\"n\" />") },
+      { filename: BLOCK, code: code("<SurfaceCard kind=\"tile\" label=\"A\" description=\"d\" />") },
+      { filename: BLOCK, code: code("<SurfaceCard description=\"d\" />") },
     ],
     invalid: [
+      { filename: BLOCK, code: code("<SurfaceCard label=\"A\" description=\"d\" />"), errors: [{ messageId: "labelled" }] },
       { filename: BLOCK, code: code("<Stack><Heading level={3}>General</Heading><Text tone=\"muted\">Description</Text><SurfaceCard label=\"A\" /></Stack>"), errors: [{ messageId: "lead" }] },
       { filename: BLOCK, code: code("<><Text tone=\"muted\">Description</Text><SurfaceCard kind=\"select\" /></>"), errors: [{ messageId: "lead" }] },
     ],

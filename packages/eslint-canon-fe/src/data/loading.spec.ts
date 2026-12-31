@@ -10,7 +10,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, plainTester } from "../../fixtures/tester.ts"
-import { noPlaceholderProp, noRestingBranchAtCallSite, rules } from "./loading.ts"
+import { noPlaceholderProp, rules } from "./loading.ts"
 
 const tester = plainTester()
 
@@ -29,6 +29,7 @@ test("contexts/ui/screen.md: a ready-made resting shape is not handed", () => {
       { filename: BLOCK, code: "const E = () => <Card isLoading={pending} />" },
       // the leaf a component rests WITH is not a twin of one
       { filename: BLOCK, code: "import { Skeleton } from \"./Skeleton\"" },
+      { filename: at("apps/web/src/features/pages/OrdersPage/index.tsx"), code: "const E = () => <Suspense fallback={<LoadingNotice label={t('wait')} />}><Orders /></Suspense>" },
       // a string fallback is not a tree
       { filename: BLOCK, code: "const E = () => <Card fallback=\"none yet\" />" },
     ],
@@ -51,7 +52,7 @@ test("contexts/ui/screen.md: a ready-made resting shape is not handed", () => {
 
 test("contexts/ui/screen.md: a waiting flag never picks between two different components", () => {
   assert.doesNotThrow(() => {
-  tester.run("no-resting-branch-at-call-site", noRestingBranchAtCallSite, {
+  tester.run("no-placeholder-prop", noPlaceholderProp, {
     valid: [
       // one description, two states
       { filename: BLOCK, code: "const E = () => <Avatar props={{ name }} isLoading={isLoading} />" },
@@ -77,4 +78,21 @@ test("contexts/ui/screen.md: a waiting flag never picks between two different co
   })
 
   })
+})
+
+test("no-placeholder-prop: a placeholder is not the ready data with its lists emptied", () => {
+  assert.doesNotThrow(() => tester.run("no-placeholder-prop", noPlaceholderProp, {
+    valid: [
+      { filename: BLOCK, code: "const a = { listPlaceholder: undefined }" },
+      { filename: BLOCK, code: "const a = { listPlaceholder: { title: 'x' } }" },
+      { filename: BLOCK, code: "const a = { rows: [] }" },
+      // The recipe form (contexts/code/fe.md): a lowercase placeholder prop or call argument, and an upper-case constant of same-shape rows.
+      { filename: BLOCK, code: "const a = () => <SlotView slot={slot} placeholder={EVENTS_PLACEHOLDER} render={(rows, isLoading) => draw(rows, isLoading)} />" },
+      { filename: BLOCK, code: "const EVENTS_PLACEHOLDER = [{ id: 'a', title: ' ' }]; const b = (placeholder) => render(placeholder, true)" },
+    ],
+    invalid: [
+      { filename: BLOCK, code: "const a = { listPlaceholder: { ...panel, conversations: [] } }", errors: [{ messageId: "object" }] },
+      { filename: BLOCK, code: "const threadPlaceholder = { ...thread, items: [], typing: '' }", errors: [{ messageId: "object" }] },
+    ],
+  }))
 })

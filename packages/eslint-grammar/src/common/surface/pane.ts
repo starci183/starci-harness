@@ -3,7 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types"
 import { walk } from "../../shared/ast.ts"
 import { variableOf } from "../../shared/bindings.ts"
 import { isProductSource } from "../../shared/scope.ts"
-import { defineFamilyRules, defineRule } from "../../lib/rule-contract.ts"
+import { defineRule } from "../../lib/rule-contract.ts"
 import type { Context, Node } from "../../lib/types.ts"
 import { leavesFragments } from "../../lib/leaves-fragments.ts"
 /**
@@ -134,7 +134,7 @@ const leavesOf = (context: Context, parent: TSESTree.JSXElement | TSESTree.JSXFr
 export const paneGridChildren: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "`fe-pane-grid`: a PaneGrid child is a Pane element (directly, in a conditional or in a map, or a `const` that holds one), never a wrapper component, a fragment or a variable the file cannot prove holds a Pane.", url: "packages/hfs/catalog/rule/fe-ui/fe-pane-grid.yaml" },
+    docs: { description: "`fe-pane-grid`: a PaneGrid child is a Pane element (directly, in a conditional or in a map, or a `const` that holds one), never a wrapper component, a fragment or a variable the file cannot prove holds a Pane." },
     schema: [],
     messages: {
       notPane:
@@ -215,7 +215,7 @@ const panesChildProblem = (page: TSESTree.JSXElement): string | null => {
 export const paneGridPage: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "`fe-pane-grid`: a PaneGrid is the one child of Page chrome=\"panes\", written there as an element, or stands inside a Pane, never in a card or another page chrome.", url: "packages/hfs/catalog/rule/fe-ui/fe-pane-grid.yaml" },
+    docs: { description: "`fe-pane-grid`: a PaneGrid is the one child of Page chrome=\"panes\", written there as an element, or stands inside a Pane, never in a card or another page chrome." },
     schema: [],
     messages: {
       frame:
@@ -247,6 +247,3 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "pane-grid-children": paneGridChildren,
   "pane-grid-page": paneGridPage,
 })
-
-defineFamilyRules(rules, "packages/hfs/catalog/rule/fe-ui/fe-pane-grid.yaml")
-
