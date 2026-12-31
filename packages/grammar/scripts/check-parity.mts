@@ -83,50 +83,65 @@ const grammars = [
 ]
 
 /*
- * DNA EQUALS THEME: `theme.css` is the truth. Every colour the family's theme sets, its four grounds and (Core) its surface shadow are compared,
- * light and dark, with what `dna.ts` publishes. A token the dark block does not restate keeps its light value.
+ * DNA EQUALS THEME. Core is HeroUI, so its truth is HeroUI's default theme plus the brand accent of `core/theme.css`; Offset Pop's truth is its own
+ * `theme.css`. Every colour, the four grounds and (Core) the surface shadow are compared, light and dark, with what `dna.ts` publishes. And Core's
+ * `theme.css` sets no token HeroUI defines, but for the accent pair.
  */
-const themeTokens = (file: string, selector: RegExp): Map<string, string> => {
-    const css = readFileSync(join(srcRoot, file), "utf8").replace(/\/\*[\s\S]*?\*\//gu, "")
-    const body = selector.exec(css)?.[1] ?? ""
-    return new Map([...body.matchAll(/(--[\w-]+):\s*([^;]+);/gu)].map((match) => [match[1] ?? "", (match[2] ?? "").trim()]))
+type Tokens = Map<string, string>
+const rulesOf = (css: string): ReadonlyArray<{ readonly selector: string; readonly tokens: Tokens }> =>
+    [...css.replace(/\/\*[\s\S]*?\*\//gu, "").matchAll(/([^{};]+)\{([^{}]*)\}/gu)].map((rule) => ({
+        selector: (rule[1] ?? "").trim(),
+        tokens: new Map([...(rule[2] ?? "").matchAll(/(--[\w-]+):\s*([^;]+);/gu)].map((match) => [match[1] ?? "", (match[2] ?? "").trim()])),
+    }))
+const merged = (rules: ReturnType<typeof rulesOf>, pick: (selector: string) => boolean): Tokens =>
+    new Map(rules.filter((rule) => pick(rule.selector)).flatMap((rule) => [...rule.tokens]))
+const isDark = (selector: string): boolean => selector.includes(".dark")
+const isRoot = (selector: string): boolean => selector.includes(":root")
+
+const heroRules = rulesOf(readFileSync(join(packageRoot, "node_modules/@heroui/styles/dist/themes/default/variables.css"), "utf8")).filter((rule) => !rule.selector.includes("vibrant"))
+const heroTokens = new Set(heroRules.flatMap((rule) => [...rule.tokens.keys()]))
+const coreRules = rulesOf(readFileSync(join(srcRoot, "core/theme.css"), "utf8"))
+const popRules = rulesOf(readFileSync(join(srcRoot, "offset-pop/theme.css"), "utf8"))
+const BRAND = new Set(["--accent", "--accent-foreground"])
+
+const drift: string[] = coreRules
+    .flatMap((rule) => [...rule.tokens.keys()])
+    .filter((token) => heroTokens.has(token) && !BRAND.has(token))
+    .map((token) => `core/theme.css sets ${token}, which is HeroUI's`)
+
+const coreLight: Tokens = new Map([...merged(heroRules, isRoot), ...merged(coreRules, isRoot)])
+const popLight = merged(popRules, isRoot)
+const truth = {
+    core: { light: coreLight, dark: new Map([...coreLight, ...merged(heroRules, isDark), ...merged(coreRules, isDark)]) },
+    "offset-pop": { light: popLight, dark: new Map([...popLight, ...merged(popRules, isDark)]) },
 }
 const COLOR_TOKENS: Readonly<Record<string, string>> = {
     canvas: "--background", surface: "--surface", surfaceSecondary: "--surface-secondary", surfaceTertiary: "--surface-tertiary", foreground: "--foreground",
     muted: "--muted", border: "--border", separator: "--separator", success: "--success", successForeground: "--success-foreground",
     warning: "--warning", warningForeground: "--warning-foreground", danger: "--danger", dangerForeground: "--danger-foreground",
 }
-const drift: string[] = []
 type Modes = Readonly<Record<"light" | "dark", Readonly<Record<string, string>>>>
 for (const [family, dna] of [["core", STARCI_CORE_DNA], ["offset-pop", OFFSET_POP_DNA]] as const) {
     const published = dna as unknown as { readonly color: Modes; readonly grounds: Modes; readonly elevation: { readonly surface: string; readonly surfaceDark: string } }
-    const light = themeTokens(`${family}/theme.css`, /:root,\s*\.light,\s*\[data-theme="light"\]\s*\{([^}]*)\}/u)
-    const dark = new Map([...light, ...themeTokens(`${family}/theme.css`, /\.dark,\s*\[data-theme="dark"\]\s*\{([^}]*)\}/u)])
-    for (const [mode, tokens] of [["light", light], ["dark", dark]] as const) {
+    for (const mode of ["light", "dark"] as const) {
+        const tokens = truth[family][mode]
         const read = (token: string): string => {
             const value = tokens.get(token) ?? ""
             const alias = /^var\((--[\w-]+)\)$/u.exec(value)?.[1]
             return alias === undefined ? value : read(alias)
         }
         const same = (name: string, actual: string | undefined, expected: string): void => {
-            if (expected !== "" && actual !== expected) drift.push(`${family}/dna.ts ${name} (${mode}) is ${String(actual)}, theme.css says ${expected}`)
+            if (expected !== "" && actual !== expected) drift.push(`${family}/dna.ts ${name} (${mode}) is ${String(actual)}, the theme says ${expected}`)
         }
         for (const [key, token] of Object.entries(COLOR_TOKENS)) if (tokens.has(token)) same(`color.${key}`, published.color[mode][key], read(token))
         same("grounds.ground", published.grounds[mode]["ground"], read("--background"))
         same("grounds.sheet", published.grounds[mode]["sheet"], read("--surface"))
-        same("grounds.field", published.grounds[mode]["field"], read("--field-background") === "var(--fill)" ? read("--fill") : read("--field-background"))
-        same("grounds.quiet", published.grounds[mode]["quiet"], family === "core" ? published.grounds[mode]["quiet"] ?? "" : read("--default"))
-        if (family === "core") same("elevation.surface", mode === "light" ? published.elevation.surface : published.elevation.surfaceDark, read("--surface-shadow"))
-    }
-}
-/* Core's quiet fill and field edge are shares of the ink that look-fields.css sets, light then dark. */
-const fields = readFileSync(join(srcRoot, "core/look-fields.css"), "utf8")
-for (const [key, share] of [["quiet", "--_quiet-share"], ["fieldEdge", "--_field-edge-share"]] as const) {
-    const values = [...fields.matchAll(new RegExp(`${share}:\\s*([\\d.]+%);`, "gu"))].map((match) => match[1])
-    const grounds = (STARCI_CORE_DNA as unknown as { readonly grounds: Modes }).grounds
-    for (const [index, mode] of (["light", "dark"] as const).entries()) {
-        const expected = `color-mix(in oklab, var(--foreground) ${String(values[index])}, transparent)`
-        if (grounds[mode][key] !== expected) drift.push(`core/dna.ts grounds.${key} (${mode}) is ${String(grounds[mode][key])}, look-fields.css draws ${expected}`)
+        same("grounds.quiet", published.grounds[mode]["quiet"], family === "core" ? read("--default") : published.grounds[mode]["quiet"] ?? "")
+        if (family === "core") {
+            same("grounds.field", published.grounds[mode]["field"], read("--fill"))
+            same("grounds.fieldEdge", published.grounds[mode]["fieldEdge"], read("--field-border"))
+            same("elevation.surface", mode === "light" ? published.elevation.surface : published.elevation.surfaceDark, read("--surface-shadow"))
+        } else same("grounds.field", published.grounds[mode]["field"], read("--field-background"))
     }
 }
 if (drift.length > 0) {

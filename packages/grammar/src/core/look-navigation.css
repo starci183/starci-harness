@@ -313,11 +313,11 @@
         letter-spacing: var(--grammar-tracking-tight) !important;
     }
     /* @grammar-owner: Sidebar */
-    /* Selected is the neutral --quiet fill with page ink (the app's selected variables still win); no accent. */
+    /* Selected is the neutral --default fill with page ink (the app's selected variables still win); no accent. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-sidebar-item:is([data-selected="true"], [data-grammar-current="true"]),
     .grammar-common-root[data-grammar-family="core"] .starci-core-sidebar-more .starci-core-sidebar-item:is([data-selected="true"], [data-grammar-current="true"]),
     .grammar-common-root[data-grammar-family="core"] [data-grammar-menu-rows="nav"] [data-grammar-menu-item][data-grammar-current="true"] {
-        background: var(--starci-core-sidebar-selected, var(--quiet)) !important;
+        background: var(--starci-core-sidebar-selected, var(--default)) !important;
         color: var(--starci-core-sidebar-selected-foreground, var(--foreground)) !important;
     }
     /* A neutral count would vanish on that fill. */
@@ -373,8 +373,8 @@
     /* @grammar-owner: Badge */
     .grammar-common-root[data-grammar-family="core"] .starci-core-badge-count[data-grammar-nav="bottom-nav"]:not([data-grammar-count-host="avatar-overflow"])[data-grammar-overlay-count="true"] { box-shadow: 0 0 0 var(--grammar-ring-width) var(--surface) !important; }
     /* @grammar-owner: BottomNav */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-item:is([data-grammar-current="true"], [data-pressed="true"]) .starci-core-bottom-nav-glyph { background: var(--quiet) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-item[data-grammar-current="true"][data-pressed="true"] .starci-core-bottom-nav-glyph { background: var(--quiet-hover) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-item:is([data-grammar-current="true"], [data-pressed="true"]) .starci-core-bottom-nav-glyph { background: var(--default) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-item[data-grammar-current="true"][data-pressed="true"] .starci-core-bottom-nav-glyph { background: color-mix(in oklab, var(--default), var(--foreground) 8%) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-item[data-grammar-current="true"] .starci-core-bottom-nav-glyph > .starci-core-icon,
     .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-item[data-grammar-current="true"] .starci-core-bottom-nav-glyph > .starci-core-icon :where(path, circle, line, polyline, polygon, rect, ellipse) { stroke-width: 2 !important; }
     /* @grammar-owner: Breadcrumbs */

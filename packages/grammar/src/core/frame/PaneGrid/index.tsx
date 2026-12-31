@@ -62,7 +62,7 @@ type PaneAreaProps = {
 
 /** A pane that holds one chat: its one child is a `ChatFrame`, which draws the header, the thread and the footer, so the pane takes no `footer`, `head` or `inset`. */
 type PaneChatProps = {
-    /** `chat`: the pane IS one chat, full-bleed on the one white ground (contexts/grammar/rule/talk/chat-frame.zones.yaml). */
+    /** `chat`: the pane IS one chat, full-bleed. */
     readonly content: "chat"
     /** The one `ChatFrame`. */
     readonly children: ReactNode
@@ -189,9 +189,6 @@ export type PaneProps = PaneAreaProps & (PaneChatProps & { readonly scroll?: nev
 
 const isDevelopment = process.env.NODE_ENV !== "production"
 
-/** The areas whose pane is a surface of its own; every other pane stands on the page ground. */
-const SURFACE_AREAS: ReadonlySet<string> = new Set(["main", "room", "thread", "chat"])
-
 /** A pane's section registry: PaneSection and a nested PaneGrid register on mount; a content pane with none is reported in development. */
 const usePaneRegistry = (area: string, inset: PaneInset, checks: boolean): PaneContextValue => {
     const count = useRef(0)
@@ -210,8 +207,9 @@ const usePaneRegistry = (area: string, inset: PaneInset, checks: boolean): PaneC
 }
 
 /**
- * One pane of a PaneGrid, placed by `area`. Panes sit flush; the divider on its start edges is drawn from the grid's
- * layout at each breakpoint, and the pane paints nothing else: every pane stands on the one white ground (full white, 0.64.18). The pane owns its content inset:
+ * One pane of a PaneGrid, placed by `area`. Panes sit flush. The pane in area `main`, `room`, `thread` or
+ * `chat` is the white sheet (`--surface`); the others stand on the desk (`--background`). Columns have no line between them; panes stacked in rows
+ * keep one. The pane owns its content inset:
  * it never pads itself, it publishes the inline and block insets (and whether its block end is the grid's outer edge or
  * a divider) to its PaneSections, so dividers and scrollbars stay full-bleed. A pane takes no app class.
  */
@@ -280,9 +278,7 @@ export const Pane = (props: PaneProps) => {
             </div>
         </>
     )
-    // The pane the stylesheet paints white says so, so a card or a notice in it lies flat. A declared well of cards stays on the ground.
-    const isOnWhitePane = SURFACE_AREAS.has(area) && contentKind !== "cards"
-    const content = <PaneContext.Provider value={pane}><Stand isInPane isOnWhitePane={isOnWhitePane}>{footed}</Stand></PaneContext.Provider>
+    const content = <PaneContext.Provider value={pane}><Stand isInPane>{footed}</Stand></PaneContext.Provider>
     const shared = {
         className: "starci-core-pane",
         "data-component": "Pane",
@@ -504,6 +500,8 @@ const useHeadRowMode = () => {
 const STACKED_UNDER_PX = 768
 /** The grid's own width from which the `wide` arrangement holds (70rem of 16px); under it a multi-row arrangement grows with its content. */
 const WIDE_FROM_PX = 1120
+/** The areas whose pane is a surface of its own; every other pane stands on the page ground. */
+const SURFACE_AREAS: ReadonlySet<string> = new Set(["main", "room", "thread", "chat"])
 
 const areaOf = (pane: Element) => pane.getAttribute("data-grammar-pane-area") ?? ""
 
@@ -603,12 +601,11 @@ const useChatRoom = (ref: { readonly current: HTMLElement | null }) => {
 }
 
 /**
- * Generic bounded pane grid: named areas laid out flush on the one white ground, a divider between adjacent panes, each
- * pane optionally its own scroll owner.
+ * Generic bounded pane grid: named areas laid out flush, each pane optionally its own scroll owner.
  *
- * The host supplies a height; the grid fills it and owns the height chain below. Panes sit with no gap and one
- * divider line (n-1, never doubled, none on an outer edge) separates neighbours: vertical between columns, horizontal
- * between rows. The arrangement is chosen per breakpoint by CSS container queries on the
+ * The host supplies a height; the grid fills it and owns the height chain below. Panes sit with no gap, and a change of ground separates
+ * neighbours; only rows draw a line between them.
+ * The arrangement is chosen per breakpoint by CSS container queries on the
  * grid's own width, so there is no layout shift. A pane with `collapse="drawer"` becomes a Drawer opened from a
  * trigger above the grid wherever its area is not arranged. Grammar supplies layout only and no business meaning:
  * the app composes its own pieces into the panes. While a drawer is open its pane renders a second time inside it.
@@ -668,9 +665,7 @@ export const PaneGrid = (props: PaneGridProps) => {
         : pane
 
     const pageChrome = usePageChrome()
-    // A grid inside a pane starts again from the ground: each of its panes says what it stands on.
     return (
-        <Stand isOnWhitePane={false}>
         <section
             {...sectionProps}
             ref={gridRef}
@@ -702,7 +697,6 @@ export const PaneGrid = (props: PaneGridProps) => {
                 </PaneOpenerContext.Provider>
             </PaneModelsContext.Provider>
         </section>
-        </Stand>
     )
 }
 

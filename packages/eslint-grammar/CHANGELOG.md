@@ -2,6 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.64.28 - 2026-12-31
+
+- Added: `fragment-reason-form` also accepts `own: <the thing only this page has>`, once a page.
+- Removed: `layout-two-axis`; how cards are arranged is free.
+  App follow-up: drop any mention of the removed rule from the app's own lint setup.
+
 ## 0.64.27 - 2026-12-31
 
 - Look: unchanged in both families at every width and in both modes.

@@ -1,5 +1,6 @@
 "use client"
 
+import { useFieldVariant } from "../../collectionItem.js"
 import { FieldSkeletonScope } from "../Field/index.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { DateField as HeroDateField, type DateValue } from "@heroui/react"
@@ -98,8 +99,9 @@ const DateFieldControl = ({
     granularity = "day",
     ...field
 }: Omit<DateFieldProps, "isLoading">) => {
+    const fieldVariant = useFieldVariant()
     return (
-        <HeroDateField
+        <HeroDateField variant={fieldVariant}
             data-tier="leaf"
             data-component="DateField"
             className="starci-core-field starci-core-date-field"

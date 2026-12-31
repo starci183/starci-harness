@@ -1,5 +1,6 @@
 "use client"
 
+import { useFieldVariant } from "../../collectionItem.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { InputGroup as HeroInputGroup, Label as HeroLabel, Tooltip as HeroTooltip } from "@heroui/react"
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
@@ -104,6 +105,7 @@ const CopyFieldInner = (props: CopyFieldProps) => props.isLoading === true
  * it draws that text as a plain value is drawn, and the Tooltip says the same hidden text.
  */
 const CopyFieldControl = (props: CopyFieldProps) => {
+    const fieldVariant = useFieldVariant()
     const { label, isLabelHidden = false, description, copyLabel, copiedLabel, copyErrorLabel, isDisabled = false, isLoading = false } = props
     const id = `copy-field${useId().replaceAll(":", "")}`
     const labelId = `${id}-label`
@@ -172,7 +174,7 @@ const CopyFieldControl = (props: CopyFieldProps) => {
             >
                 {label}
             </HeroLabel>
-            <HeroInputGroup
+            <HeroInputGroup variant={fieldVariant}
                 fullWidth
                 className="starci-core-copy-field-group"
                 data-grammar-field-control="true"

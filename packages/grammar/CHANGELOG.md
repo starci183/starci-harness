@@ -2,7 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
-## 0.64.143 - 2026-12-31
+## 0.64.143 - Look, Core: Core is HeroUI. `core/theme.css` sets only the brand accent pair, the font and the Terminal tokens: every grey, status hue, shadow and field token is HeroUI's own, light and dark.
+- Look, Core: a field takes HeroUI's `variant="secondary"` on every ground, and no host reassigns a field token. Offset Pop keeps `primary`.
+- Look: in an inline form a field's message no longer moves the button beside it off the control.
+- Added: `Avatar size="xs"` (16, a logo or a glyph mark; the default stays `md`); `dna.grounds` (ground, sheet, field, quiet) in both families.
+- Fixed: Core's `dna` equals HeroUI's default theme with the brand accent, and `check:parity` refuses a HeroUI token in Core's `theme.css`.
+- 2026-12-31
 
 - Look, Core: a list row of two lines keeps 12 above and below on every ground, a pane's too (it was 4 there, so a 40 mark nearly touched the hairline). A row of one line, a side column and Offset Pop are unchanged.
 - Added: `FileDropzone` `image.size="sm"`, a frame of 96 for an optional picture beside other fields: its words stand beside it at every width and take the place of the pill.

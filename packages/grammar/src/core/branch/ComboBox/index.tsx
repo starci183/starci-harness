@@ -1,5 +1,6 @@
 "use client"
 
+import { useFieldVariant } from "../../collectionItem.js"
 import { LoadingScope, withRegionLoading } from "../../regionScope.js"
 import {
     ComboBox as HeroComboBox,
@@ -89,6 +90,7 @@ const ComboBoxControl = ({
     menuTrigger = "input",
     ...field
 }: Omit<ComboBoxProps, "isLoading">) => {
+    const fieldVariant = useFieldVariant()
     const { anchor, portalProps } = useGrammarPortal()
     const [chosen, setChosen] = useState<string | null>(defaultValue ?? null)
     const [typed, setTyped] = useState<string | null>(null)
@@ -120,7 +122,7 @@ const ComboBoxControl = ({
             {anchor}
             <FieldLabel isHidden={field.isLabelHidden} isRequired={field.isRequired}>{field.label}</FieldLabel>
             <HeroComboBox.InputGroup className="starci-core-combo-box-group" data-grammar-field-control="true">
-                <HeroInput
+                <HeroInput variant={fieldVariant}
                     {...(id === undefined ? {} : { id })}
                     {...(placeholder === undefined ? {} : { placeholder })}
                     className="starci-core-combo-box-input"

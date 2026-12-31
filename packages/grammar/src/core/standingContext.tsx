@@ -24,10 +24,6 @@ export type Standing = {
     /** Inside an inset of a bubble body, which has its own ground again: `isOnFill` does not count. */
     readonly isFillRefused?: boolean
     readonly isInPane?: boolean
-    /** Straight on a pane that is painted white (the main pane, a split pane's primary region, a vault's centre): a host as a card is, so a card there is the second one on white. */
-    readonly isOnWhitePane?: boolean
-    /** Leading a row of a list or a list box: a logo given no size draws its smallest mark there (`Avatar`). */
-    readonly isRowLead?: boolean
     readonly isInVaultPane?: boolean
     readonly bubble?: BubbleStanding | undefined
     /** A row of a list section: the section's layout. */

@@ -1,5 +1,6 @@
 "use client"
 
+import { useFieldVariant } from "../../collectionItem.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { FieldDescription, FieldSkeletonScope, type FieldSizeProps } from "../../leaf/Field/index.js"
 import { HeroCheckCircle, HeroDocumentDuplicate, HeroEye, HeroEyeSlash } from "../../leaf/Icon/heroicons.js"
@@ -142,6 +143,7 @@ const InputControl = ({
     onPaste,
     autoFocus = false,
 }: Omit<InputProps, "isLoading">) => {
+    const fieldVariant = useFieldVariant()
     const [isRevealed, setIsRevealed] = useState(false)
     const kind = KINDS[kindName]
     const isSecret = kindName === "password" || kindName === "newPassword"
@@ -207,7 +209,7 @@ const InputControl = ({
                 data-copyable={canCopy ? "true" : "false"}
             >
                 {canReveal || canCopy ? (
-                    <HeroInputGroup fullWidth>
+                    <HeroInputGroup variant={fieldVariant} fullWidth>
                         <HeroInputGroup.Input
                             id={id}
                             name={name}
@@ -247,7 +249,7 @@ const InputControl = ({
                         </HeroInputGroup.Suffix>
                     </HeroInputGroup>
                 ) : (
-                    <HeroInput
+                    <HeroInput variant={fieldVariant}
                         id={id}
                         name={name}
                         type={kind.type}

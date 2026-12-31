@@ -20,8 +20,8 @@ import { useStanding } from "../../standingContext.js"
 /**
  * The round-mark sizes:
  * `md` 40px, the common size (a header, a detail view, a list lead, the control height of a bar), and `sm` 24px, the icon size (inline beside text, in a table cell or
- * a chip, the agents on an account row, a fact of a page head). `xs` 16px is a MARK only, a `kind="logo"` or a glyph `mark`: it says which maker, beside the
- * words that lead, and it is what a logo given no size draws when it leads a row of a list or a list box. A person or an agent is never under 24 (`xs` draws `sm`). `lg` 56px (0.64.28) is the identity being EDITED alone: the picture beside a "name and picture"
+ * a chip, the agents on an account row, a fact of a page head). `xs` 16px is for a mark alone, a `kind="logo"` or a glyph `mark`; a person or an agent is
+ * never under 24 (`xs` draws `sm`). `lg` 56px (0.64.28) is the identity being EDITED alone: the picture beside a "name and picture"
  * setting, never a list, a group or a head. No 32 exists.
  */
 export type AvatarSize = "xs" | "sm" | "md" | "lg"
@@ -69,7 +69,7 @@ export type AvatarProps = NoChildren & {
     readonly mark?: AvatarMark
     /** Replaces the initials while an uploaded `src` loads or fails. */
     readonly fallback?: ReactNode
-    /** `md` 40px (default), `sm` 24px, `lg` 56px (the identity being edited) or `xs` 16px (a logo or a glyph mark; the default of a logo leading a row); see `AvatarSize`. */
+    /** `xs` 16px, `sm` 24px, `md` 40px (default), `lg` 56px. The page picks by how much the mark matters in its layout. */
     readonly size?: AvatarSize
     /** Circle by default; square keeps an uploaded brand mark un-clipped and contained. */
     readonly shape?: AvatarShape
@@ -269,14 +269,13 @@ export const AvatarChannelBadge = ({ channel, label }: { readonly channel: Avata
     )
 }
 
-const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size: givenSize, shape = "circle", isDecorative = false, isCurrent = false, tone = "default", channel, channelLabel, status, onPress, isDisabled, isLoading = false, hasPlate = false }: AvatarProps) => {
+const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size: asked = "md", shape = "circle", isDecorative = false, isCurrent = false, tone = "default", channel, channelLabel, status, onPress, isDisabled, isLoading = false, hasPlate = false }: AvatarProps) => {
     const statusId = useId()
     const avatarClassName = "starci-core-avatar"
     const group = useAvatarGroupContext()
-    const { isRaised, isRowLead } = useStanding()
+    const { isRaised } = useStanding()
     const raisedAttr = isRaised === true ? { "data-grammar-on-raised": "true" } : {}
-    // A logo leading a row is the small mark unless the call names a size; `xs` holds no person and no badge, so those take `sm`.
-    const asked = givenSize ?? (kind === "logo" && isRowLead === true ? "xs" : "md")
+    // `xs` holds a mark alone: a person, a badge or a press takes `sm`.
     const isMarkOnly = (kind === "logo" || mark !== undefined) && channel === undefined && status === undefined && onPress === undefined
     const size: AvatarSize = asked === "xs" && !isMarkOnly ? "sm" : asked
     const { plate, style } = avatarToneProps(tone)

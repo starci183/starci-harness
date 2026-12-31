@@ -1,5 +1,6 @@
 "use client"
 
+import { useFieldVariant } from "../../collectionItem.js"
 import { FieldSkeletonScope } from "../../leaf/Field/index.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { useCallback, useId, useRef } from "react"
@@ -40,6 +41,7 @@ export type OtpInputProps = NoChildren & {
  * which the focused input already reaches, so the region adds no extra Tab stop.
  */
 const OtpInputControl = (props: Omit<OtpInputProps, "isLoading">) => {
+    const fieldVariant = useFieldVariant()
     const regionRef = useRef<HTMLDivElement>(null)
     const generatedLabelId = useId()
     const onChange = useCallback((nextValue: string) => {
@@ -65,7 +67,7 @@ const OtpInputControl = (props: Omit<OtpInputProps, "isLoading">) => {
             {...(props.label === undefined ? { "data-component": "OtpInput", "data-tier": "branch" } : {})}
             {...(labelId === undefined ? {} : { role: "group", "aria-labelledby": labelId })}
         >
-            <InputOTP
+            <InputOTP variant={fieldVariant}
                 id={props.id}
                 name={props.name}
                 maxLength={6}

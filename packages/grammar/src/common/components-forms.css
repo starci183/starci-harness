@@ -1010,12 +1010,12 @@
         flex: 1 0 auto;
     }
 
-    /* A message under a field makes the field taller, by one line or more: the row then stands on its start, and the button one label and its gap below it, level with the control. */
+    /* A message under a field makes the field taller, by one line or more: the row then stands on its start, and the button one label (HeroUI's line of five spacing steps) and its gap below it, level with the control. */
     .starci-core-form[data-grammar-form-layout="inline"]:has(> [data-component] > :is(.starci-core-field-error, [data-slot="error-message"]):not(:empty)) {
         align-items: flex-start;
     }
     .starci-core-form[data-grammar-form-layout="inline"]:has(> [data-component] > [data-grammar-field-label]):has(> [data-component] > :is(.starci-core-field-error, [data-slot="error-message"]):not(:empty)) > :is([data-component="Button"], .starci-core-tooltip-disabled-trigger) {
-        margin-block-start: calc(1.25rem + var(--grammar-inline-gap));
+        margin-block-start: calc(var(--spacing) * 5 + var(--grammar-inline-gap));
     }
 
     .starci-core-form[data-grammar-form-layout="inline"] > .starci-core-tooltip-disabled-trigger {
@@ -1473,6 +1473,9 @@
     /* @grammar-owner: Input, ComboBox, Textarea */
     :is(.starci-core-input-field, .starci-core-combo-box-input, .starci-core-textarea-control):is(:focus, [data-focused="true"]):not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *) {
         border-color: var(--field-border) !important;
+    }
+    /* A secondary field keeps HeroUI's own focus fill. */
+    :is(.starci-core-input-field, .starci-core-combo-box-input, .starci-core-textarea-control):is(:focus, [data-focused="true"]):not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *):where(:not(.input--secondary, .textarea--secondary)) {
         background-color: var(--field-background) !important;
     }
     .starci-core-combo-box-group:focus-within {

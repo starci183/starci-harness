@@ -4456,8 +4456,8 @@
     }
 
     /*
-     * THE CHAT FRAME (contexts/grammar/rule/talk/chat-frame.zones.yaml). One frame on any host (a `Pane content="chat"`, a `Drawer` body, a page section): the header zone, ONE 1px line, the
-     * thread, ONE 1px line, the footer zone; everything on the one white ground `--background`, nothing else in it draws a divider (held by the `Chat frame` story plays). The thread is the only
+     * THE CHAT FRAME (contexts/grammar/rule/talk/chat-frame.zones.yaml). One frame on any host (a `Pane content="chat"`, a `Drawer` body, a page section): the header zone, the
+     * thread, the footer zone, with Common's 1px lines between them (Core hides them: `core/look-conversation.css`). The thread is the only
      * scroller (contexts/grammar/rule/talk/chat-frame.zones.yaml): the frame fills the height its host gives it, the header and the footer keep their height, the thread takes the rest and its content
      * stands at the foot when it is shorter, so a thread ends beside its composer.
      */
@@ -4564,7 +4564,7 @@
         justify-content: flex-start;
     }
 
-    /* In a pane the frame is the pane's whole content: the pane stands on the one white ground and its stack is bounded by it. */
+    /* In a pane the frame is the pane's whole content, and the pane's stack is bounded by it. */
     /* @grammar-owner: Pane */
 
     .starci-core-pane[data-grammar-pane-content="chat"] > .starci-core-pane-stack {
@@ -5323,7 +5323,7 @@
     .starci-core-board-column-fact { margin: 0; padding-inline: var(--grammar-inline-gap); }
     .starci-core-board-column-head + .starci-core-board-column-fact { margin-block-start: calc(-1 * var(--grammar-item-gap)); }
     /* Proximity: the column spaces its head and its cards by 12, so the cards, peers inside it, stand 8 apart (12 before 0.27).
-       The columns stand the card gap (24 from 48rem) apart: on the one white ground the wider gap, not a tinted ground, tells them apart. */
+       The columns stand the card gap apart. */
     .starci-core-board-cards { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); margin: 0; padding: 0; list-style: none; container: starci-core-surface / inline-size; }
     /* Board card (BoardCardContext, Law 7): ListRow owns its own card face (surface ground, item corner, 1px `--border` edge, card padding, no shadow) when inside a Board column or BoardCardGhost. */
     /* @grammar-owner: ListRow */
@@ -7365,9 +7365,8 @@
      * side is the start for an incoming bubble and the end for an outgoing one; logical corners, so RTL mirrors. The avatar sits beside the last
      * bubble of the run, bottom-aligned; the earlier bubbles keep an avatar-width spacer.
      *
-     * THE CHAT FACES (contexts/grammar/rule/talk/message.faces.yaml): every thread is on the one white ground (`--background`, equal to `--surface` since 0.64.18, the `ChatFrame` thread); a message of someone else (an incoming
-     * bubble, a card bubble) is ONE flat look everywhere (contexts/grammar/rule/talk/message.faces.yaml): `--surface` with its foreground, the 1px edge line, no shadow, in every measure;
-     * the reader's own message is `--accent` with `--accent-foreground`. No surface changes either face.
+     * THE CHAT FACES: Common draws a message of someone else on `--surface` with the edge line and the reader's own on `--accent`; a family may
+     * repaint both (Core: `core/look-conversation.css`).
      */
     .starci-core-message-bubble {
         --grammar-bubble-radius: 1.125rem;
@@ -7378,11 +7377,7 @@
     .starci-core-message-bubble[data-grammar-bubble-avatar="true"][data-grammar-bubble-reactions="true"] > .starci-core-message-bubble-avatar { margin-block-end: 0.75rem; }
     .starci-core-message-bubble-avatar[data-grammar-avatar-spacer="true"] { visibility: hidden; pointer-events: none; }
 
-    /*
-     * The other party's message and a card bubble are the flat surface: `--surface` with `--foreground`, the edge line, no shadow: the edge, not a
-     * tinted thread, tells it from the one white ground. The Grammar decides both chat faces;
-     * no theme hook repaints them.
-     */
+    /* The other party's message and a card bubble are the flat surface: `--surface`, `--foreground`, the edge line, no shadow. */
 
     /*
      * A card with a reply keyboard (0.64.16, `MessageBubble replyKeyboard`): the face and the keyboard are one column that fills the card's measure; the face's
@@ -7951,12 +7946,16 @@
     /* @grammar-owner: SearchField */
 
     .starci-core-search-field-group {
-        background-color: var(--field-background) !important;
         color: var(--field-foreground) !important;
         border-radius: var(--grammar-radius-item) !important;
         border-color: var(--field-border) !important;
-        box-shadow: var(--field-shadow) !important;
         outline: none !important;
+    }
+
+    /* A secondary search field keeps HeroUI's own fill and no shadow. */
+    .starci-core-search-field-group:where(:not(.search-field--secondary *)) {
+        background-color: var(--field-background) !important;
+        box-shadow: var(--field-shadow) !important;
     }
 
     /* =========================================================================
@@ -10256,7 +10255,7 @@
         white-space: nowrap !important;
     }
 
-    .starci-core-input-control .input-group{
+    .starci-core-input-control .input-group:where(:not(.input-group--secondary)){
         background-color: var(--field-background) !important;
     }
 
@@ -10268,9 +10267,12 @@
 
     .starci-core-input-control .input-group:focus-within:not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *){
         border-color: var(--field-border) !important;
-        background-color: var(--field-background) !important;
         outline: var(--starci-core-field-ring-width, var(--grammar-ring-width)) solid var(--starci-core-field-ring, var(--focus)) !important;
         outline-offset: 0 !important;
+    }
+
+    .starci-core-input-control .input-group:focus-within:not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *):where(:not(.input-group--secondary)){
+        background-color: var(--field-background) !important;
     }
 
     .starci-core-input-control .input-group:focus-within:not(:has(.starci-core-input-field:focus)):not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *){

@@ -1,5 +1,6 @@
 "use client"
 
+import { useFieldVariant } from "../../collectionItem.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { SkeletonPlaceholder } from "../Skeleton/index.js"
 import { Checkbox as HeroCheckbox } from "@heroui/react"
@@ -75,8 +76,9 @@ const CheckboxControl = ({
     isIndeterminate = false,
     ...field
 }: Omit<CheckboxProps, "isLoading">) => {
+    const fieldVariant = useFieldVariant()
     return (
-        <HeroCheckbox
+        <HeroCheckbox variant={fieldVariant}
             data-tier="leaf"
             data-component="Checkbox"
             className="starci-core-choice starci-core-checkbox"
