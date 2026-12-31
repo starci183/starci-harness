@@ -79,6 +79,8 @@ export interface CanvasInput extends GraphCanvasProps {
     readonly fitWidth?: boolean
     /** The least zoom the FIRST view goes down to (the fit button still shows the whole graph): a larger graph opens at it, on its focus or its start. */
     readonly openLeast?: number
+    /** On a computer: a graph too wide for `openLeast` opens under it, whole in width, down to this zoom. */
+    readonly openLeastWide?: number
     /**
      * Measure, don't guess: once the cards are drawn, where each handle really stands (xyflow's handle bounds) is read back, and when a port the layout was
      * given stands more than a pixel off it, the graph is laid out once more with the measured ports, so every edge leaves exactly from its row's dot.
@@ -216,7 +218,7 @@ const FocusStep = ({ id, fit, isInPane }: { readonly id: string | undefined; rea
         const focus = { x, y, width: internal.measured.width ?? 0, height: internal.measured.height ?? 0 }
         const phone = isPhoneScreen()
         const bounds = flow.getNodesBounds(nodes.filter((each) => each.parentId === undefined))
-        const open: OpenFit = phone ? { ...fit, widthOnly: true, least: Math.max(PHONE_LEAST_OPEN, fit.least ?? 0) } : fit
+        const open: OpenFit = phone ? { widthOnly: true, least: Math.max(PHONE_LEAST_OPEN, fit.least ?? 0) } : fit
         const view = openView({ width, height }, bounds, focus, insetsOf(isInPane), open)
         // The pan and zoom handler may not be ready on the first frame: set it now and once more (kept when the effect runs again; cleared on unmount).
         void flow.setViewport(view)
@@ -396,7 +398,7 @@ const Canvas = (props: CanvasInput): ReactElement => {
 
     const merged = { ...ready.positions, ...known(moved, sizes), ...live }
     const openLeast = props.openLeast ?? props.leastZoom
-    const openFit: OpenFit = { ...(openLeast === undefined ? {} : { least: openLeast }), ...(props.fitWidth === true ? { widthOnly: true } : {}) }
+    const openFit: OpenFit = { ...(openLeast === undefined ? {} : { least: openLeast }), ...(props.openLeastWide === undefined ? {} : { leastWide: props.openLeastWide }), ...(props.fitWidth === true ? { widthOnly: true } : {}) }
     // While every node stands where ELK put it the edges run on the routes ELK gave them; once a person moves one, they are drawn between the handles.
     const arranged = Object.keys(known(moved, sizes)).length === 0 && Object.keys(live).length === 0
     const nodes = makeNodes({ positions: merged, boxes: ready.boxes, ports: ready.ports, ...(arranged && ready.bars !== undefined ? { bars: ready.bars } : {}) }, selected).map((node) => ({ ...node, draggable: editable }))

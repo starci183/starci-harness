@@ -14,6 +14,7 @@ export interface StepRowFacts extends StepGiven, StepSetupSlots, StepTriggerSlot
     readonly subtitle?: string
     readonly activity?: StepCardActivity
     readonly width?: number
+    readonly isStacked?: boolean
 }
 
 /**

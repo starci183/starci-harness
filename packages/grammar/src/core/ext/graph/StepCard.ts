@@ -70,6 +70,8 @@ export interface StepCardProps extends StepSetupSlots, StepTriggerSlots, StepGiv
      * card agree. Left out, a straight run's (`STEP_CARD.width`).
      */
     readonly width?: number
+    /** The words stand under the tile and what is at the row's end, because those of a step beside it do (`StepsLaid.stacked`); left out, only when they have no room there. */
+    readonly isStacked?: boolean
     /** The step's name, up to two lines, then cut with an ellipsis (the full name is its tooltip). A control step's name is one line. */
     readonly title: string
     /** One muted line under the name: what the step does, or a control step's kind and count of ways ("If · 2 ways"). */

@@ -44,23 +44,23 @@ export interface FlowRoad {
 
 /** The step as the layout reads it: its kind and its box at a width. */
 export const nodeOf = (step: FlowStep): StepNode => {
-  if ('card' in step) return { id: step.id, box: (width) => stepCardBox(step.card.rows?.length ?? 0, { ...step.card, width }) };
-  if ('loop' in step) return { id: step.id, box: (width) => loopNodeBox({ ...step.loop, width }) };
+  if ('card' in step) return { id: step.id, box: (width, isStacked = false) => stepCardBox(step.card.rows?.length ?? 0, { ...step.card, width, isStacked }) };
+  if ('loop' in step) return { id: step.id, box: (width, isStacked = false) => loopNodeBox({ ...step.loop, width, isStacked }) };
   if ('bar' in step) return { id: step.id, kind: 'bar', box: (width) => stepBarSize(step.count, width) };
   const { shape } = step.shape;
-  return { id: step.id, ...(shape === 'if' || shape === 'end' ? { kind: shape } : {}), box: (width) => stepShapeSize(shape, { ...step.shape, width }) };
+  return { id: step.id, ...(shape === 'if' || shape === 'end' ? { kind: shape } : {}), box: (width, isStacked = false) => stepShapeSize(shape, { ...step.shape, width, isStacked }) };
 };
 
-/** The step drawn at the width the layout gave it; on a canvas `port` draws the handle at each of its ports. */
-export const drawStep = (step: FlowStep, width: number, port?: (at: LayoutPort) => ReactElement): ReactNode => {
+/** The step drawn at the width and in the form the layout gave it; on a canvas `port` draws the handle at each of its ports. */
+export const drawStep = (step: FlowStep, width: number, port?: (at: LayoutPort) => ReactElement, isStacked = false): ReactNode => {
   const ports = port === undefined ? {} : { renderPort: port };
-  if ('loop' in step) return <LoopNode {...step.loop} width={width} {...ports} />;
+  if ('loop' in step) return <LoopNode {...step.loop} width={width} isStacked={isStacked} {...ports} />;
   if ('bar' in step) return <StepBar look={step.bar} count={step.count} width={width} {...ports} />;
-  if ('shape' in step) return <StepShape {...step.shape} width={width} {...ports} />;
+  if ('shape' in step) return <StepShape {...step.shape} width={width} isStacked={isStacked} {...ports} />;
   return (
     <div style={{ position: 'relative', blockSize: '100%' }}>
-      <div {...stepCardFrame(step.card.status, false, { isDimmed: step.isDimmed === true })}><StepCard {...step.card} width={width} /></div>
-      {port === undefined ? null : stepCardPorts(step.card.rows?.length ?? 0, { ...step.card, width }).map((at) => <span key={at.id} className="starci-step-shape-port" style={{ insetInlineStart: at.at?.x, insetBlockStart: at.at?.y }}>{port(at)}</span>)}
+      <div {...stepCardFrame(step.card.status, false, { isDimmed: step.isDimmed === true })}><StepCard {...step.card} width={width} isStacked={isStacked} /></div>
+      {port === undefined ? null : stepCardPorts(step.card.rows?.length ?? 0, { ...step.card, width, isStacked }).map((at) => <span key={at.id} className="starci-step-shape-port" style={{ insetInlineStart: at.at?.x, insetBlockStart: at.at?.y }}>{port(at)}</span>)}
     </div>
   );
 };
@@ -105,7 +105,7 @@ export const StepFlow = ({ label, steps, roads, backTo = backWords, editable = f
         selectedId={selected}
         onSelect={setSelected}
         nodes={[
-          ...placed.map(({ step, at, box }) => ({ id: step.id, position: { x: at.x + box.width / 2, y: at.y + box.height / 2 }, width: box.width, height: box.height, render: () => drawStep(step, box.width, (at) => <StepPort port={at} editable={editable} />) })),
+          ...placed.map(({ step, at, box }) => ({ id: step.id, position: { x: at.x + box.width / 2, y: at.y + box.height / 2 }, width: box.width, height: box.height, render: () => drawStep(step, box.width, (at) => <StepPort port={at} editable={editable} />, laid.stacked.has(step.id)) })),
           ...laid.jumps.map((jump) => ({
             id: jump.id,
             kind: 'jump' as const,

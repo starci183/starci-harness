@@ -1,4 +1,4 @@
-import { type StepCardText, type TextWidth, STEP_CARD, STEP_PILL, linesOf, stepRowHeight, stepTextWidth } from "../stepCardSize.js"
+import { type StepCardText, type StepRowBox, type TextWidth, STEP_CARD, STEP_PILL, linesOf, stepRowHeight, stepRowLines, stepTextWidth } from "../stepCardSize.js"
 import { triggersWords } from "./triggersWords.js"
 import { hasModeBadge } from "./stateRules.js"
 import type { StepShapeKind, StepShapeText, StepShapePort } from "./StepShape.js"
@@ -47,11 +47,11 @@ const rowText = (text: StepShapeText): StepCardText => text
  * The frame a shape draws its outline at: its own box (`STEP_SHAPE`), narrower in a narrow column (`text.width`), and taller when its words need it: the name
  * over one or two lines, its muted line, its short state and how it runs. A diamond grows until the column of its words fits its middle.
  */
-export const stepShapeFrame = (shape: StepShapeKind, text?: StepShapeText, measure: TextWidth = stepTextWidth): { readonly width: number; readonly height: number } => {
+export const stepShapeFrame = (shape: StepShapeKind, text?: StepShapeText, measure: TextWidth = stepTextWidth): StepRowBox => {
     const base = STEP_SHAPE[shape]
     const width = Math.min(base.width, text?.width ?? base.width)
     if (text === undefined || shape === "end") return { width, height: base.height }
-    if (shape === "wait") return { width, height: stepRowHeight(rowText(text), measure) }
+    if (shape === "wait") return { width, height: stepRowHeight(rowText(text), measure), isStacked: stepRowLines(rowText(text), measure).isStacked }
     const across = acrossOf(shape, width)
     const line = shapeLine(text)
     const words = Math.max(1, linesOf(text.title, across, 14, 500, 2, measure)) * 18 + (line === "" ? 0 : 1 + linesOf(line, across, 12, 400, 2, measure) * 16)
@@ -60,7 +60,7 @@ export const stepShapeFrame = (shape: StepShapeKind, text?: StepShapeText, measu
 }
 
 /** The layout box of a shape: its frame and, under a triggers pill, the pill's half that stands below it, so the way out starts at the pill's foot. */
-export const stepShapeSize = (shape: StepShapeKind, text?: StepShapeText, measure: TextWidth = stepTextWidth): { readonly width: number; readonly height: number } => {
+export const stepShapeSize = (shape: StepShapeKind, text?: StepShapeText, measure: TextWidth = stepTextWidth): StepRowBox => {
     const frame = stepShapeFrame(shape, text, measure)
     return shapeHasPill(shape, text) ? { width: frame.width, height: frame.height + STEP_PILL.below } : frame
 }

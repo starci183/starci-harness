@@ -11,12 +11,13 @@ import { STEP_END } from "./stepShapeSize.js"
 /**
  * One step as the layout reads it. The layout chooses how wide it stands and asks its box at that width, so a card on a straight run is wide and the same card in
  * a branch narrow. `kind` says how its roads leave: an `if` from its two side vertices, a `bar` straight down from under it, an `end` nowhere, a `step` from its
- * bottom.
+ * bottom. A step that is a row says in its box whether its words stand under its tile (`isStacked`) and, asked with `isStacked`, gives the box where they do:
+ * the steps of one row take one form.
  */
 export interface StepNode {
     readonly id: string
     readonly kind?: "step" | "if" | "bar" | "end"
-    readonly box: (width: number) => Box
+    readonly box: (width: number, isStacked?: boolean) => Box & { readonly isStacked?: boolean }
 }
 
 export interface StepsOptions<L extends LinkEnds> {
@@ -46,6 +47,8 @@ export interface StepsLaid<L extends LinkEnds> {
     readonly layout: FlowLayout
     readonly links: readonly L[]
     readonly jumps: readonly JumpPlace<L>[]
+    /** The steps whose words stand under their tile, for their own need or a step beside them: draw each with `isStacked`. */
+    readonly stacked: ReadonlySet<string>
 }
 
 /** The rhythm of a step graph: between two steps, before a diamond, round a bar, on a road that carries words, and between a trunk and what hangs under it. */
@@ -60,6 +63,11 @@ interface Rect {
     readonly t: number
     readonly r: number
     readonly b: number
+}
+/** A node where it stands; `isStacked` as its box said it. */
+interface Stood extends Rect {
+    readonly id: string
+    readonly isStacked?: boolean
 }
 /** A road being drawn: the points it has so far, and the middle and the size of its words once they stand. */
 interface Wire<L> {
@@ -79,7 +87,7 @@ interface Road<L> {
  * roads that leave it (`open`), each ending where the way straight down from its last point is free.
  */
 interface Block<L> {
-    readonly nodes: readonly (Rect & { readonly id: string })[]
+    readonly nodes: readonly Stood[]
     readonly wires: readonly Wire<L>[]
     readonly solid: readonly Rect[]
     readonly open: readonly Wire<L>[]
@@ -124,6 +132,8 @@ interface Shape<L> {
     /** The nodes where several roads meet, by the step all of them come from, in an order that puts each after what leads to it. */
     readonly meets: ReadonlyMap<string, readonly string[]>
     readonly across: number
+    /** The steps that put their words under their tile because one beside them does. */
+    readonly stacked: ReadonlySet<string>
 }
 
 const isWide = <L>(shape: Shape<L>): boolean => shape.across >= STEP_CARD.width
@@ -361,8 +371,8 @@ const layPart = <L>(shape: Shape<L>, id: string, width: number, depth: number, s
     const waysIn = (room: Shape<L>, across: number): readonly Way<L>[] => roads.map((road) => wayOf(room, road, across, depth + 1))
     const ways = isBar && isRow ? waysIn(shape, column) : []
     const reach = isBar && isRow ? Math.min(shape.across, 2 * Math.max(...rowOf(ways, column, 0).map(Math.abs)) + 2 * STEP_BAR.inset) : 0
-    const box = node?.box(isBar ? Math.max(span, reach, 2 * STEP_BAR.inset) : width) ?? { width: 0, height: 0 }
-    const own = { id, l: -box.width / 2, r: box.width / 2, t: 0, b: box.height }
+    const box = node?.box(isBar ? Math.max(span, reach, 2 * STEP_BAR.inset) : width, shape.stacked.has(id)) ?? { width: 0, height: 0 }
+    const own: Stood = { id, l: -box.width / 2, r: box.width / 2, t: 0, b: box.height, ...(box.isStacked === undefined ? {} : { isStacked: box.isStacked }) }
     const top: Block<L> = { nodes: node === undefined ? [] : [own], wires: [], solid: [own], open: [] }
     const under = (): Block<L> => {
         if (first === undefined) return { nodes: [], wires: [], solid: [], open: [] }
@@ -437,6 +447,13 @@ const meetsOf = <L>(order: readonly string[], into: ReadonlyMap<string, readonly
     return meets
 }
 
+/** The steps whose words stand beside their tile while a step beside them has them under it (the two overlap over more than half the lower one's height). */
+const unevenOf = <L>(blocks: readonly Block<L>[]): readonly string[] => {
+    const rows = blocks.flatMap((block) => block.nodes).filter((node) => node.isStacked !== undefined)
+    const isBeside = (a: Stood, b: Stood): boolean => 2 * (Math.min(a.b, b.b) - Math.max(a.t, b.t)) > Math.min(a.b - a.t, b.b - b.t)
+    return rows.filter((node) => node.isStacked === false && rows.some((other) => other.isStacked === true && isBeside(node, other))).map((node) => node.id)
+}
+
 /** The id of the unseen step over a part of the graph with several starts. */
 const START = "start:"
 
@@ -478,16 +495,26 @@ export const layoutSteps = <L extends LinkEnds>(nodes: readonly StepNode[], link
         into.set(road.target, [...(into.get(road.target) ?? []), road])
     }
     const order = inOrder([...tops.map((top) => top.id), ...all.map((node) => node.id)], into)
-    const shape: Shape<L> = { nodes: new Map(all.map((node) => [node.id, node] as const)), out, into, meets: meetsOf(order, into), across }
+    const meets = meetsOf(order, into)
+    const shapeOf = (stacked: ReadonlySet<string>): Shape<L> => ({ nodes: new Map(all.map((node) => [node.id, node] as const)), out, into, meets, across, stacked })
     const run = Math.min(STEP_CARD.width, across)
 
-    let foot = 0
-    const placed = tops.map((top) => {
-        const part = layPart(shape, top.id, run, 0)
-        const block = moved(part, 0, foot)
-        foot = bottomOf(block) + GAP.island
-        return block
-    })
+    const laidWith = (stacked: ReadonlySet<string>): readonly Block<L>[] => {
+        const shape = shapeOf(stacked)
+        let foot = 0
+        return tops.map((top) => {
+            const block = moved(layPart(shape, top.id, run, 0), 0, foot)
+            foot = bottomOf(block) + GAP.island
+            return block
+        })
+    }
+    // The steps of one row take one form: as soon as one puts its words under its tile, those beside it do. A round that adds no step is the last.
+    let held: ReadonlySet<string> = new Set<string>()
+    let placed = laidWith(held)
+    for (let more = unevenOf(placed).filter((id) => !held.has(id)); more.length > 0; more = unevenOf(placed).filter((id) => !held.has(id))) {
+        held = new Set([...held, ...more])
+        placed = laidWith(held)
+    }
     const left = Math.max(0, ...placed.map((block) => leftOf(block)))
     const whole = placed.map((block) => moved(block, left, 0))
     const boxes = new Map(whole.flatMap((block) => block.nodes).map((node) => [node.id, node] as const))
@@ -512,6 +539,7 @@ export const layoutSteps = <L extends LinkEnds>(nodes: readonly StepNode[], link
             const route = routes.get(link)
             return { id, targetId: link.target, link, position: corner(id), ...sizeOf(id), points: route?.points ?? [], ...(route?.label === undefined ? {} : { label: route.label }) }
         }),
+        stacked: new Set([...boxes.values()].flatMap((node) => (node.isStacked === true ? [node.id] : []))),
     }
 }
 
