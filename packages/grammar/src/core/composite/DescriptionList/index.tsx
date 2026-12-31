@@ -31,7 +31,7 @@ export type DescriptionListLayout = "columns" | "stacked" | "grid"
 
 export type DescriptionListProps = NoChildren & {
     /**
-     * `columns` pairs each term with its value on one row and falls back to `stacked` below 16rem of the list's own width (a phone-wide drawer keeps the pairs side by side);
+     * `columns` pairs each term with its value on one row and falls back to `stacked` below 16rem of the list's own width (in Core a list under 28rem also puts the value under its term, except in a side pane);
      * `stacked` always puts the value under its term; `grid` (0.48.0) is a block of facts, each a 12px term over its 16px value, wrapping into as many columns as the width fits (no separators).
      */
     readonly layout?: DescriptionListLayout

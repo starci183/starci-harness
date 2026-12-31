@@ -106,7 +106,8 @@ test('a job restores npm downloads, on hosted runners only, and the transforms o
       const steps = job.steps as Doc[];
       const cached = steps.filter((step) => step.uses?.startsWith('actions/cache')).map((step) => step.with.path);
       assert.deepEqual(cached, name === 'ci' && id === 'test' ? ['.jest-cache', '.jest-cache'] : [], `${name} ${id}`);
-      for (const step of steps) if (step.run === 'npm ci --ignore-scripts') assert.equal(step.if, undefined, `${name} ${id}`);
+      // The plan job installs on a release alone, to ask which units wait; no install anywhere depends on what a cache gave back.
+      for (const step of steps) if (step.run === 'npm ci --ignore-scripts') assert.doesNotMatch(step.if ?? '', /cache/u, `${name} ${id}`);
     }
   }
 });

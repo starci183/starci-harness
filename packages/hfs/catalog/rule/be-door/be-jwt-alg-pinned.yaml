@@ -5,4 +5,4 @@ data:
   failureCodes: ["BE_JWT_ALG_PINNED"]
   enforcers:
     - {kind: eslint-be, id: jwt-alg-pinned}
-  covers: be-door/be-jwt-alg-pinned
+  covers: code/be-jwt-alg-pinned

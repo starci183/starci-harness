@@ -81,6 +81,8 @@ export interface PlacedGraphProps
     > {
     readonly nodes: readonly PlacedGraphNode[]
     readonly edges: readonly PlacedGraphEdge[]
+    /** The first view fits the frame's width, never the height of a tall graph: a tall flow opens at up to 100% and is panned down. Off unless asked; an interactive canvas only. */
+    readonly fitWidth?: boolean
     /** The node the camera centres on whenever it changes (the pressed step, or the active replay step). */
     readonly followId?: string | null
     /** Hands the page the camera of the canvas (`center`, `fit`) without importing `@xyflow/react`. */
@@ -268,6 +270,7 @@ export const PlacedGraph = (props: PlacedGraphProps): ReactElement => {
         ...(props.minimap === undefined ? {} : { minimap: props.minimap }),
         ...(props.minimapLabel === undefined ? {} : { minimapLabel: props.minimapLabel }),
         ...floorPropsOf(props),
+        ...(props.fitWidth === undefined ? {} : { fitWidth: props.fitWidth }),
         // A placed flow opens whole when that needs no less than the zoom a flow is read at; a longer one opens at it, on the step it follows or its start, and is panned; one too wide for it, or a little too tall, opens smaller and whole.
         ...(props.interactive === false ? {} : { openLeast: FLOW_READABLE_ZOOM, openLeastWide: FLOW_WHOLE_ZOOM, openLeastWhole: FLOW_NEAR_ZOOM }),
         ...(props.ariaLabelConfig === undefined ? {} : { ariaLabelConfig: props.ariaLabelConfig }),

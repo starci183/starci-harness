@@ -5,6 +5,7 @@ import { createRequire } from "node:module"
 import { fileURLToPath } from "node:url"
 import type { InlineConfig, Plugin } from "vite"
 import type { GalleryConfig } from "../config.ts"
+import { viteCacheOf } from "./cache.ts"
 import { facesOf, fontClasses, fontStub, fontsOf } from "./fonts.ts"
 import { aliasesOf, appFiles, definesOf, sourceFolders, sourcesOf } from "./project.ts"
 import type { Alias, AppFiles, Project } from "./project.ts"
@@ -117,7 +118,7 @@ export async function framesOf(project: Project, app: string, config: GalleryCon
             configFile: false,
             root: work,
             envDir: work,
-            cacheDir: `${cache}/vite/${app}`,
+            cacheDir: viteCacheOf(cache, app, files.dir),
             publicDir: false,
             logLevel: "warn",
             base,

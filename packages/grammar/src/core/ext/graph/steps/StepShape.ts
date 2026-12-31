@@ -16,7 +16,7 @@ import { shapeHasPill, shapeLine, STEP_END, STEP_SHAPE_CUT, type STEP_SHAPE_PORT
 export type StepShapeKind = (typeof STEP_SHAPES)[number]
 
 /** What a shape's size depends on (`StepShapeProps`' own fields): the canvas passes the props it draws the shape with. */
-export type StepShapeText = Pick<StepShapeProps, "title" | "subtitle" | "count" | "state" | "people" | "mode" | "modeLabels" | "triggers" | "triggerLabel" | "width" | "isStacked">
+export type StepShapeText = Pick<StepShapeProps, "title" | "subtitle" | "count" | "state" | "people" | "mode" | "modeLabels" | "triggers" | "triggerLabel" | "width" | "isStacked" | "status" | "tags">
 export type StepShapePortId = (typeof STEP_SHAPE_PORT)[keyof typeof STEP_SHAPE_PORT]
 
 /** A shape's port: its id, the side it stands on and its point on the node (top-left 0,0), the same `LayoutPort` `layoutLayered` takes. */

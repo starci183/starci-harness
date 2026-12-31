@@ -310,3 +310,16 @@ export const RoomInAScrollingPane: Story = {
     </div>
   ),
 };
+
+/** A tall flow opens at its frame's width, not shrunk towards its height: it starts at the top and is panned down. */
+export const TallFlowAtItsWidth: Story = {
+  render: () => (
+    <PlacedGraph
+      label="Order flow"
+      height="panel"
+      fitWidth
+      nodes={SAMPLE_NODES.flatMap((node, index) => [0, 2, 4].map((turn) => ({ ...node, id: `${node.id}-${String(turn)}`, position: { x: 140, y: 80 + 160 * (turn + index) } })))}
+      edges={[]}
+    />
+  ),
+};

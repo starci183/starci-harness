@@ -17,7 +17,7 @@ import { STEP_END } from "./stepShapeSize.js"
 export interface StepNode {
     readonly id: string
     readonly kind?: "step" | "if" | "bar" | "end"
-    readonly box: (width: number, isStacked?: boolean) => Box & { readonly isStacked?: boolean }
+    readonly box: (width: number, isStacked?: boolean) => Box & { readonly isStacked?: boolean; readonly hasTag?: boolean }
 }
 
 export interface StepsOptions<L extends LinkEnds> {
@@ -52,7 +52,7 @@ export interface StepsLaid<L extends LinkEnds> {
 }
 
 /** The rhythm of a step graph: between two steps, before a diamond, round a bar, on a road that carries words, and between a trunk and what hangs under it. */
-const GAP = { step: 28, choice: 40, bar: 22, leaf: 36, words: 56, trunk: WIRE.trunk, drop: 30, dropWords: 62, column: 16, group: 48, lane: 20, track: 14, island: 48 } as const
+const GAP = { step: 28, choice: 40, bar: 22, leaf: 36, words: 56, trunk: WIRE.trunk, drop: 30, dropWords: 62, column: 16, group: 48, lane: 20, track: 14, island: 48, tagged: 48 } as const
 
 interface Point {
     readonly x: number
@@ -144,10 +144,12 @@ const kindOf = <L>(shape: Shape<L>, id: string): NonNullable<StepNode["kind"]> =
 /** Whether a road is the only one into its target, so its target hangs under it. */
 const isOwn = <L>(shape: Shape<L>, road: Road<L>): boolean => (shape.into.get(road.target) ?? []).length === 1
 const isLeaf = <L>(shape: Shape<L>, road: Road<L>): boolean => isOwn(shape, road) && kindOf(shape, road.target) === "end"
+/** The least road into a step that wears an edit tag: the road's insert button stands on its middle and the tag reaches up from the step's top edge, clear of each other. 0 with no tag. */
+const tagRoom = <L>(shape: Shape<L>, id: string): number => (shape.nodes.get(id)?.box(STEP_CARD.width).hasTag === true ? GAP.tagged : 0)
 const gapInto = <L>(shape: Shape<L>, road: Road<L>): number => {
     const kind = kindOf(shape, road.target)
     if (road.words !== undefined) return GAP.words
-    return kind === "if" ? GAP.choice : kind === "end" ? GAP.leaf : GAP.step
+    return Math.max(kind === "if" ? GAP.choice : kind === "end" ? GAP.leaf : GAP.step, tagRoom(shape, road.target))
 }
 
 /** What a road leads to right under its source: its own part of the graph, or nothing yet when it goes on to a place several roads meet at. */
@@ -252,7 +254,9 @@ const layRow = <L>(shape: Shape<L>, own: Rect & { readonly id: string }, ways: r
     const isSplit = kind === "if" && ways.length === 2 && isWide(shape)
     const least = isSplit ? 2 * (half + Math.max(...ways.map((way) => (way.road.words === undefined ? 24 : way.road.words.width + 28)))) : 0
     const at = rowOf(ways, column, least)
-    const top = kind === "bar" ? height + (hasWords ? GAP.words : GAP.bar) : isSplit ? height + 24 : height + GAP.trunk + (hasWords ? GAP.dropWords : GAP.drop)
+    const room = Math.max(0, ...ways.map((way) => tagRoom(shape, way.road.target)))
+    const drop = kind === "bar" ? (hasWords ? GAP.words : GAP.bar) : isSplit ? 24 : GAP.trunk + (hasWords ? GAP.dropWords : GAP.drop)
+    const top = height + Math.max(drop, room === 0 ? 0 : (kind === "bar" ? 0 : GAP.trunk) + room)
     return ways.reduce<Block<L>>(
         (block, way, index) => {
             const x = at[index] ?? 0
@@ -344,7 +348,7 @@ const meet = <L>(shape: Shape<L>, block: Block<L>, id: string, width: number, de
     const base = Math.max(...block.solid.filter((rect) => rect.l < to && rect.r > from).map((rect) => rect.b), ...block.open.map((wire) => footOf(wire).y))
     const under = base + tracks.count * GAP.track
     const bus = under + GAP.column
-    const top = isBar ? under + GAP.step : bus + 24
+    const top = isBar ? under + GAP.step : Math.max(bus + 24, under + tagRoom(shape, id))
     const wires = ours.map((wire): Wire<L> => {
         const { x } = footOf(wire)
         const last = isBar || Math.abs(x - axis) < 1 ? [{ x, y: top }] : [{ x, y: bus }, { x: axis, y: bus }, { x: axis, y: top }]
@@ -378,7 +382,7 @@ const layPart = <L>(shape: Shape<L>, id: string, width: number, depth: number, s
         if (first === undefined) return { nodes: [], wires: [], solid: [], open: [] }
         if (isAlone) {
             // Under a join its words stand beside the road, clear of the state on the next step's top edge.
-            const y = box.height + (isBar && first.words === undefined ? GAP.choice : gapInto(shape, first))
+            const y = box.height + (isBar && first.words === undefined ? Math.max(GAP.choice, gapInto(shape, first)) : gapInto(shape, first))
             return stood(wayOf(shape, first, width, depth), [{ x: 0, y: box.height }, { x: 0, y }], wordsAt(first.words, 0, (box.height + y) / 2))
         }
         if (!isBar && node !== undefined && roads.length === 2 && second !== undefined) {

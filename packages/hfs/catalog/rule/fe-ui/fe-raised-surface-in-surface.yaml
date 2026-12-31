@@ -6,4 +6,4 @@ data:
   failureCodes: ["FE_RAISED_SURFACE_IN_SURFACE"]
   enforcers:
     - {kind: eslint-grammar, id: no-raised-surface-in-surface}
-  covers: fe-ui/fe-raised-surface-in-surface
+  covers: code/fe-raised-surface-in-surface

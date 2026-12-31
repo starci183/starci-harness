@@ -151,6 +151,26 @@ const narrowCommandOf = (row: ListRowData, hasLeading: boolean): "action" | "con
     return words.reduce((lines, length) => lines + Math.max(1, Math.ceil(length / room)), 0) <= NARROW_COPY_LINES ? "action" : "none"
 }
 
+/** The longest `meta` that stays at a narrow row's end: a time, a date, "Yesterday". */
+const NARROW_META = 12
+/** A badge that is only a count ("3", "99+"): it stays at a narrow row's end. */
+const COUNT_LABEL = /^\d[\d.,]*\+?$/
+
+/** A `meta` too long to stay at a narrow row's end. One such row sends the meta of every row of its list under the words: one list, one place. */
+export const hasLongMeta = (row: ListRowData): boolean => row.meta !== undefined && textLength(row.meta.text) > NARROW_META
+
+/**
+ * What of a row's facts stands under its words on a narrow row, so the title and the description keep the row's width: a `meta` that is long (or whose list sends
+ * its metas under), the badges with words, or both (`all`: they share one line, the meta first). `undefined` when everything is short enough to stay at the row's end.
+ */
+const narrowUnderOf = (row: ListRowData, isMetaUnder: boolean): "all" | "meta" | "badges" | undefined => {
+    const meta = row.meta !== undefined && (isMetaUnder || hasLongMeta(row))
+    const badges = row.badges?.some((badge) => !COUNT_LABEL.test(badge.label.trim())) === true
+    if (badges) return meta || row.meta === undefined ? "all" : "badges"
+    if (!meta) return undefined
+    return row.badges === undefined ? "all" : "meta"
+}
+
 /**
  * The one drawing of a row, inside the `Section` of rows (and a Board item card): leading mark, title with its
  * badges, one supporting line, one visible command and a menu, with an optional detail under the copy. It is an `<li>`
@@ -175,6 +195,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
     const hintId = useId()
     const inSidePanel = useInSidePanel()
     const { list, isInPane, isInVaultPane } = useStanding()
+    const under = narrowUnderOf(row, list?.isMetaUnder === true)
     // Where the row stands: the list section it is a row of, and a pane around it.
     const standingAttrs = {
         ...(list === undefined ? {} : { "data-grammar-in-list": list.layout }),
@@ -244,6 +265,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 {...(isMenuOnly ? { "data-grammar-menu-only": "true" } : {})}
                 {...(hasActions && row.actionsAtRest === "hidden" ? { "data-grammar-actions-at-rest": "hidden" } : {})}
                 {...(hasTrail ? { "data-grammar-trail": "true" } : {})}
+                {...(under === undefined ? {} : { "data-grammar-trail-under": under })}
                 {...(row.diff === undefined ? {} : { "data-grammar-diff-skeleton": row.diff })}
                 {...(row.value == null ? {} : { "data-grammar-value": "true" })}
                 {...(chevronOnly ? { "data-grammar-chevron-only": "true" } : {})}
@@ -305,6 +327,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 {...(isMenuOnly ? { "data-grammar-menu-only": "true" } : {})}
                 {...(hasActions && row.actionsAtRest === "hidden" ? { "data-grammar-actions-at-rest": "hidden" } : {})}
                 {...(hasTrail ? { "data-grammar-trail": "true" } : {})}
+                {...(under === undefined ? {} : { "data-grammar-trail-under": under })}
                 {...(row.value == null ? {} : { "data-grammar-value": "true" })}
                 {...(chevronOnly ? { "data-grammar-chevron-only": "true" } : {})}
                 {...(row.verdict === undefined ? {} : { "data-verdict": row.verdict })}
