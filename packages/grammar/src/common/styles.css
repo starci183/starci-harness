@@ -5626,6 +5626,10 @@
 
     /* A file picker with a note: the control, then one line of guidance or refusal under it. */
     .starci-core-file-button[data-grammar-file-button-note] { display: inline-flex; flex-direction: column; align-items: flex-start; gap: var(--grammar-identity-gap); }
+    /* At the end of a wide row the button keeps the row's edge: its note, however long, stands under it and ends there. */
+    @container starci-core-surface (min-width: 30.001rem) {
+        .starci-core-list-row-control .starci-core-file-button[data-grammar-file-button-note] { align-items: flex-end; text-align: end; }
+    }
 
     /* The words before a Select's value ("Position:"): muted, one line, never squeezed. */
     /* 0.47.1: the glyph at the start of a Select trigger: muted, one 16px box, a gap before the value, never squeezed. */

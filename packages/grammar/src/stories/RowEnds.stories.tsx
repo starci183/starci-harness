@@ -55,3 +55,21 @@ export const EveryRowMenu: Story = {
     </G.SurfaceCard>
   ),
 };
+
+/** A file button at the end of a row: its refusal stands under it and ends at the same edge; on a narrow list both stand at the start. */
+export const FileRefused: Story = {
+  render: () => (
+    <G.SurfaceCard>
+      <G.Section
+        kind="list"
+        layout="settings"
+        title="Profile"
+        items={[
+          { id: 'name', title: 'Name', description: 'Support', action: { label: 'Change', press: noop } },
+          { id: 'picture', title: 'Picture', description: 'PNG, JPG or WebP, up to 2 MB', control: <G.FileButton text="Add a picture" label="Add a picture" errorMessage="The file is larger than 2 MB. Choose a smaller picture and try again." onFilesChange={noop} /> },
+        ]}
+        empty={<G.EmptyNotice message="Nothing here." />}
+      />
+    </G.SurfaceCard>
+  ),
+};
