@@ -4932,6 +4932,11 @@
         overflow: hidden;
     }
 
+    /* A narrow head keeps the name whole: the state beside it takes the next line before it costs the name its own. */
+    @container (max-width: 36rem) {
+        .starci-core-pane-header-title-line { flex-wrap: wrap; row-gap: var(--grammar-identity-gap); }
+    }
+
     .starci-core-pane-header-status { display: inline-flex; flex: none; }
 
     /* The way back belongs to a grid that shows one pane at a time; from 48rem the list is beside the pane. */

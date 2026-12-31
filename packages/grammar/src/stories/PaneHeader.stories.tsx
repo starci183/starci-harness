@@ -297,3 +297,12 @@ export const NarrowPrimaryBesideTitle: Story = {
         await expect(long.button.top).toBeGreaterThanOrEqual(long.copy.bottom - 1)
     },
 }
+
+/** On a narrow head a name keeps its line: the state beside it takes the next one. */
+export const NarrowNameWithStatus: Story = {
+  render: () => (
+    <div style={{ maxWidth: "22rem" }}>
+      <G.PaneHeader title="Remind guests of their booked visits" status={<G.Badge tone="warning">Old copy</G.Badge>} back={{ label: "Back", onPress: noop, placement: "always" }} />
+    </div>
+  ),
+}
