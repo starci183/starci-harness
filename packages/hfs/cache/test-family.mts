@@ -17,7 +17,7 @@ import { canonicalJson } from './jsonl.mjs';
 import { checkedKey, installOf, readsContext, readsOfPaths, type ToolReads } from './package-closure.mjs';
 import { sourcesOf, specRecord, type Probe, type SourceItems, type SpecRecord, type SpecStore } from './spec-store.mjs';
 import type { CheckSession, FamilyReport } from './types.mjs';
-import { compare } from './order.mjs';
+import { byCodeUnit } from '../lint/order.mjs';
 import { typescriptFrom } from './app-typescript.mjs';
 import { lockEntries, lockPackageName, manifestShape, packageDigests, platformOwners } from './lockfile.mjs';
 import { withPackedFiles, contentDigestOf } from './package-content.mjs';
@@ -403,7 +403,7 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
   let threshold: TestFamilyResult['threshold'];
   if (records.length > 0) {
     // In the order of the specs, whichever ran now: istanbul's merge depends on it where two specs split a range differently.
-    lcov = mergeOnce({ root, records: records.sort((a, b) => compare(a.spec, b.spec)), side, configHash: jest.configHash, merge, note: options.mergeNote });
+    lcov = mergeOnce({ root, records: records.sort((a, b) => byCodeUnit(a.spec, b.spec)), side, configHash: jest.configHash, merge, note: options.mergeNote });
     // A failed spec leaves its sources short in the total, so the threshold is judged only when every spec reported.
     if (failed.length === 0 && died === undefined) threshold = judge(lcov);
   }

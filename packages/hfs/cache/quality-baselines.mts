@@ -6,7 +6,7 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { hashText } from './hash.mjs';
-import { compare } from './order.mjs';
+import { byCodeUnit } from '../lint/order.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { parseLcov } from '../runtime/scripts/hfs/rules/coverage-below.mjs';
 import type { CacheRecord, CheckSession, FamilyReport, JsonValue } from './types.mjs';
@@ -157,7 +157,7 @@ export function lineCoverageOf(lcov: string, side = 'be'): LineCoverage {
   return Object.fromEntries(parseLcov(lcov).records.map((record) => {
     const points = Array.from(record.lines as ReadonlyMap<string, number>).map(([line, hits]) => [Number(line), hits] as const).sort(([a], [b]) => a - b);
     return [path.posix.normalize(`${side}/${String(record.source).replaceAll('\\', '/')}`), { instrumented: points.map(([line]) => line), covered: points.filter(([, hits]) => hits > 0).map(([line]) => line) }] as const;
-  }).sort(([a], [b]) => compare(a, b)));
+  }).sort(([a], [b]) => byCodeUnit(a, b)));
 }
 
 /** `git` run in `cwd`, undefined when it fails (an unreadable base commit is no crash). */
