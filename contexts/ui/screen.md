@@ -1,0 +1,20 @@
+# A screen
+
+You compose it from the Grammar. How it is arranged, what is large and what becomes a picture is yours.
+
+## What holds on every screen
+
+- **True.** Nothing stands there that the data, the code or the brand cannot show: a figure, a state, a name, a logo, an icon per item, a promise. A state colour is only for what the system reported.
+- **In sight.** An error, a cost, what cannot be undone, what is required and what waits on the reader are never behind a press or cut short.
+- **In words.** What happened, to whom and what comes next, in the reader's words.
+- **Nothing lost.** A redrawn page still does everything the page did, at 390 as at 1440, by keyboard and with larger text.
+
+## In this order
+
+1. Look at the page as it runs, and at what it does, before the first edit.
+2. `starci app add <kind> <name>` lays down a new part (page, layout, overlay, block, composite, branch, leaf); `starci app slot <path>` says where any other file lies. `starci contexts components <word>` finds a component; its doc comment says when to take it.
+3. The Grammar cannot do it: ask it of the Grammar, or draw it in one Fragment whose reason begins with `own:`. Never flatten the idea, never copy a component.
+4. A value the screen shows is computed, filtered or sorted in a `.ts` file, not in the component: then [code/fe](../code/fe.md) is yours too.
+5. A `shape.yaml` that stands for what you change is changed with it.
+6. `starci npm exec -- eslint <files>` and `-- tsc --noEmit -p apps/<app>` in `fe/`, `starci check shape-pick` in the root where shapes stand. Only what you touched; the gate does the rest.
+7. After the landing see each route and state it reaches: `starci test look --env <dev unit> --paths <route,...>`. The owner's word on what dev shows ends it.
