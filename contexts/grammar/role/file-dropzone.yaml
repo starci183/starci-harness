@@ -4,6 +4,7 @@ data:
   renderers: [ FileDropzone ]
   variants:
     image: { chosenBy: "app: one picture, whose frame is itself the drop zone" }
+    small image: { chosenBy: "app: `image.size=\"sm\"`, an optional picture beside other fields" }
   states: [ idle, drag over, uploading, done, failed with a retry, disabled, loading ]
   grammarMayChange: [ the frame's edge and ground ]
 see: [ui/use/upload]

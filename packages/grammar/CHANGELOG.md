@@ -2,6 +2,13 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.64.143 - 2026-12-31
+
+- Look, Core: a list row of two lines keeps 12 above and below on every ground, a pane's too (it was 4 there, so a 40 mark nearly touched the hairline). A row of one line, a side column and Offset Pop are unchanged.
+- Added: `FileDropzone` `image.size="sm"`, a frame of 96 for an optional picture beside other fields: its words stand beside it at every width and take the place of the pill.
+- Added: `ProportionBar` tones `ink` and `muted`; with `neutral` they are three greys, dark to pale, for a whole of many parts of which none is good or bad.
+  App follow-up: none.
+
 ## 0.64.142 - 2026-12-30
 
 - Look: unchanged in both families at every width and in both modes.

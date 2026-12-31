@@ -7,8 +7,11 @@ import { useIsLoading, useRegionOwnsBusy } from "../../regionScope.js"
 import { BarFill, BarTrack } from "../../barTrack.js"
 import type { NoChildren } from "../../tier.js"
 
-/** The tone of one part: a HeroUI status or brand token, so a part is told from the next by more than its place. */
-export type ProportionBarTone = "accent" | "info" | "success" | "warning" | "danger" | "neutral"
+/**
+ * The tone of one part: a HeroUI status or brand token, so a part is told from the next by more than its place. `ink`, `neutral` and `muted` are the three greys, dark to pale:
+ * they say nothing about a part, for a whole of many parts of which none is good or bad (a disk by kind of file).
+ */
+export type ProportionBarTone = "accent" | "info" | "success" | "warning" | "danger" | "neutral" | "ink" | "muted"
 
 /** One part of the whole: a label, an amount, and what the amount reads as. */
 export type ProportionBarPart = {

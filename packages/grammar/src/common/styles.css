@@ -8626,6 +8626,12 @@
     .starci-core-proportion-dot[data-grammar-tone="neutral"]{ background: var(--muted) !important;
     }
 
+    .starci-core-proportion-dot[data-grammar-tone="ink"]{ background: color-mix(in oklab, var(--foreground) 72%, var(--surface)) !important;
+    }
+
+    .starci-core-proportion-dot[data-grammar-tone="muted"]{ background: color-mix(in oklab, var(--foreground) 22%, var(--surface)) !important;
+    }
+
     /* What is left of the total: the colour of the empty track it names, with a hairline so it is seen on any ground. */
     .starci-core-proportion-dot[data-grammar-proportion-rest="true"]{ background: var(--grammar-bar-track) !important; box-shadow: inset 0 0 0 var(--grammar-hairline) var(--muted) !important;
     }

@@ -287,8 +287,8 @@ export type FieldSkeletonControl =
     | { readonly kind: "marks"; readonly count: number }
     /** A Slider track. */
     | { readonly kind: "slider" }
-    /** A drop zone's box; `frame`: the square of a one-image zone. */
-    | { readonly kind: "zone"; readonly frame?: boolean }
+    /** A drop zone's box; `frame`: the square of a one-image zone, by its size. */
+    | { readonly kind: "zone"; readonly frame?: false | "sm" | "md" }
 
 type SkeletonLength = "xs" | "s" | "m" | "l"
 
@@ -298,8 +298,8 @@ const lengthOf = (text: unknown): SkeletonLength => {
     return length <= 5 ? "xs" : length <= 12 ? "s" : length <= 28 ? "m" : "l"
 }
 
-const Bone = ({ part, length, rows }: { readonly part: string; readonly length?: SkeletonLength; readonly rows?: number }) => (
-    <HeroSkeleton animationType="shimmer" className="starci-core-skeleton starci-core-field-skeleton-bone" data-part={part} {...(length === undefined ? {} : { "data-length": length })} {...(rows === undefined ? {} : { style: { "--starci-core-skeleton-rows": rows } as CSSProperties })} />
+const Bone = ({ part, length, rows, size }: { readonly part: string; readonly length?: SkeletonLength; readonly rows?: number; readonly size?: "sm" | "md" }) => (
+    <HeroSkeleton animationType="shimmer" className="starci-core-skeleton starci-core-field-skeleton-bone" data-part={part} {...(size === undefined ? {} : { "data-size": size })} {...(length === undefined ? {} : { "data-length": length })} {...(rows === undefined ? {} : { style: { "--starci-core-skeleton-rows": rows } as CSSProperties })} />
 )
 
 const controlBones = (control: FieldSkeletonControl): ReactNode => {
@@ -326,7 +326,7 @@ const controlBones = (control: FieldSkeletonControl): ReactNode => {
     case "slider":
         return <Bone part="slider" />
     case "zone":
-        return <Bone part={control.frame === true ? "image" : "zone"} />
+        return control.frame === undefined || control.frame === false ? <Bone part="zone" /> : <Bone part="image" size={control.frame} />
     }
 }
 

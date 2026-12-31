@@ -1,2 +1,2 @@
 ask: How does a list without a surface look?
-answer: Its hairlines alone, and none for a `ListBox`; in a dialog or a drawer its rows keep the 12 above and below that a card's rows have; a `ListBox` on the ground of a pane starts its words on the edge of the title over it.
+answer: Its hairlines alone, and none for a `ListBox`; a row of two lines keeps the 12 above and below that a card's rows have, and in a dialog or a drawer every row does; a `ListBox` on the ground of a pane starts its words on the edge of the title over it.

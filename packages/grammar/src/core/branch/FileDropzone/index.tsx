@@ -34,6 +34,8 @@ export type FileDropzoneImage = {
     readonly src?: string | null
     /** Names the picture for assistive technology. */
     readonly alt: string
+    /** The side of the frame: `md` (default, 144) for the picture a form is about, `sm` (96) for an optional one beside other fields (a group's photo in a dialog). */
+    readonly size?: "sm" | "md"
     /** 0 to 100 while the app uploads; picking is blocked meanwhile. Leave it out when nothing is uploading. */
     readonly progress?: number
     /** Sends the failed upload again; the button shows while the field is invalid (`errorMessage`). */
@@ -84,7 +86,7 @@ export type FileDropzoneProps = NoChildren & FieldControlProps & FileDropzoneSha
 export const FileDropzone = ({ isLoading: own, ...props }: FileDropzoneProps) => {
     const isLoading = useIsLoading(own)
     return isLoading
-        ? <FieldSkeletonScope component="FileDropzone" field={props} control={{ kind: "zone", frame: props.image !== undefined }} />
+        ? <FieldSkeletonScope component="FileDropzone" field={props} control={{ kind: "zone", frame: props.image === undefined ? false : props.image.size ?? "md" }} />
         : <FileDropzoneControl {...props} />
 }
 
@@ -118,9 +120,10 @@ const FileDropzoneControl = ({
     const words = { ...DEFAULT_FILE_DROPZONE_IMAGE_LABELS, ...image?.labels }
     const percent = Math.round(Math.min(100, Math.max(0, image?.progress ?? 0)))
     const hasPicture = typeof image?.src === "string" && image.src !== ""
+    const isSmall = image?.size === "sm"
     const imageState = invalid ? "failed" : isUploading ? "uploading" : isDragging ? "over" : hasPicture ? "done" : "idle"
     // The words already stand on the frame ("choose"): the caption keeps them for a screen reader and does not print them twice.
-    const promptIsChoose = imageState === "idle" && !blocked && prompt === words.choose
+    const promptIsChoose = !isSmall && imageState === "idle" && !blocked && prompt === words.choose
     const captionId = image === undefined ? undefined : `${id}-state`
     const descriptionId = description == null ? undefined : `${id}-description`
     const errorId = invalid && errorMessage != null ? `${id}-error` : undefined
@@ -132,7 +135,7 @@ const FileDropzoneControl = ({
             data-component="FileDropzone"
             className="starci-core-field starci-core-file-dropzone"
             {...fieldStateAttributes({ isInvalid: invalid, isDisabled, isReadOnly, isRequired })}
-            {...(image === undefined ? {} : { "data-grammar-dropzone-image": imageState })}
+            {...(image === undefined ? {} : { "data-grammar-dropzone-image": imageState, "data-grammar-dropzone-size": image.size ?? "md" })}
         >
             <label
                 htmlFor={id}
@@ -193,8 +196,8 @@ const FileDropzoneControl = ({
                                 <Progress label={words.uploading(percent)} value={percent} tone="foreground" />
                             </span>
                         ) : null}
-                        {/* The frame says it can be pressed: "change" on a picture, "choose" on an empty frame. */}
-                        {(imageState === "done" || imageState === "idle" || imageState === "failed") && !blocked
+                        {/* The frame says it can be pressed: "change" on a picture, "choose" on an empty frame. A small frame has no room for the words: the caption beside it says them. */}
+                        {!isSmall && (imageState === "done" || imageState === "idle" || imageState === "failed") && !blocked
                             ? <span aria-hidden="true" className="starci-core-file-dropzone-change">{hasPicture ? words.change : words.choose}</span>
                             : null}
                     </>
@@ -205,7 +208,7 @@ const FileDropzoneControl = ({
                     {imageState === "over" ? words.drop : imageState === "uploading" ? words.uploading(percent) : isDisabled === true || isReadOnly === true ? prompt : (
                         <>
                             <span data-grammar-pointer="fine" {...(promptIsChoose ? { className: "starci-core-visually-hidden" } : {})}>{prompt}</span>
-                            <span data-grammar-pointer="coarse" className="starci-core-visually-hidden">{words.choose}</span>
+                            <span data-grammar-pointer="coarse" {...(isSmall ? {} : { className: "starci-core-visually-hidden" })}>{isSmall && hasPicture ? words.change : words.choose}</span>
                         </>
                     )}
                 </span>

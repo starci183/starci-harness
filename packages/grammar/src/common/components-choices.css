@@ -194,6 +194,7 @@
      * the frame and a command of its own ("Remove") is the same one figure: the command joins the column.
      */
     :is(.starci-core-file-dropzone[data-grammar-dropzone-image], .starci-core-field-skeleton:has(> .starci-core-field-skeleton-control > [data-part="image"]), .starci-core-cluster:has(> .starci-core-file-dropzone[data-grammar-dropzone-image])) {
+        --_dropzone-frame: 9rem;
         display: grid !important;
         min-inline-size: 0;
         max-inline-size: 100%;
@@ -209,7 +210,7 @@
     @media (min-width: 30.001rem) {
         :is(.starci-core-file-dropzone[data-grammar-dropzone-image], .starci-core-field-skeleton:has(> .starci-core-field-skeleton-control > [data-part="image"]), .starci-core-cluster:has(> .starci-core-file-dropzone[data-grammar-dropzone-image])) {
             grid-template-rows: repeat(7, auto) 1fr;
-            grid-template-columns: 9rem minmax(0, 1fr);
+            grid-template-columns: var(--_dropzone-frame) minmax(0, 1fr);
             row-gap: 0 !important;
             column-gap: var(--grammar-inset-card) !important;
         }
@@ -226,11 +227,30 @@
         [data-grammar-dropzone-image] > .starci-core-file-dropzone-caption { margin-block-start: 0; }
     }
 
+    /* The small frame keeps its words beside it at every width: an optional picture never takes more room than the fields it stands with. */
+    :is(.starci-core-file-dropzone[data-grammar-dropzone-size="sm"], .starci-core-field-skeleton:has(> .starci-core-field-skeleton-control > [data-part="image"][data-size="sm"]), .starci-core-cluster:has(> .starci-core-file-dropzone[data-grammar-dropzone-size="sm"])) {
+        --_dropzone-frame: 6rem;
+        grid-template-rows: repeat(7, auto) 1fr;
+        grid-template-columns: var(--_dropzone-frame) minmax(0, 1fr);
+        row-gap: 0 !important;
+        column-gap: var(--grammar-inset-card) !important;
+    }
+
+    :is(.starci-core-file-dropzone[data-grammar-dropzone-size="sm"], .starci-core-field-skeleton:has(> .starci-core-field-skeleton-control > [data-part="image"][data-size="sm"]), .starci-core-cluster:has(> .starci-core-file-dropzone[data-grammar-dropzone-size="sm"])) > * { grid-column: 2; }
+
+    :is([data-grammar-dropzone-size="sm"] > .starci-core-file-dropzone-target, .starci-core-field-skeleton > .starci-core-field-skeleton-control:has(> [data-part="image"][data-size="sm"])) {
+        grid-row: 1 / -1;
+        grid-column: 1;
+    }
+
+    [data-grammar-dropzone-size="sm"] > .starci-core-file-dropzone-caption { margin-block-start: 0; }
+    .starci-core-cluster:has(> [data-grammar-dropzone-size="sm"]) > :not(.starci-core-file-dropzone) { margin-block-start: var(--grammar-inline-gap); }
+
     [data-grammar-dropzone-image] > .starci-core-file-dropzone-target {
         box-sizing: border-box;
-        inline-size: 9rem;
+        inline-size: var(--_dropzone-frame);
         max-inline-size: 100%;
-        block-size: 9rem;
+        block-size: var(--_dropzone-frame);
         min-height: 0;
         padding: 0;
         overflow: hidden;
@@ -306,9 +326,9 @@
     }
 
     .starci-core-field-skeleton-bone[data-part="image"] {
-        inline-size: 9rem;
+        inline-size: var(--_dropzone-frame);
         max-inline-size: 100%;
-        block-size: 9rem;
+        block-size: var(--_dropzone-frame);
     }
 }
 @layer starci-grammar-lock {
