@@ -101,5 +101,6 @@ const NumberFieldControl = ({
 /**
  * Skeleton parity: `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
  * description as inert Skeleton shapes, so the loading field keeps the ready box.
+ * Use for a number one could add to (a count, money); not for a code that may start with 0: `OtpInput`, or `Input kind="code"`.
  */
 export const NumberField = withRegionLoading(NumberFieldInner)

@@ -207,5 +207,6 @@ const SelectControl = ({
 /**
  * Skeleton parity: `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
  * description as inert Skeleton shapes, so the loading field keeps the ready box.
+ * Use to keep one known value from a list; not to run a command: `DropdownMenu`; switch a view: `Tabs`; a few names all in view: `RadioGroup`.
  */
 export const Select = withRegionLoading(SelectInner)

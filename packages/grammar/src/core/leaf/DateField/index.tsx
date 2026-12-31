@@ -132,4 +132,5 @@ const DateFieldRegion = ({ isLoading = false, ...props }: DateFieldProps) => isL
     ? <FieldSkeletonScope component="DateField" field={props} control={{ kind: "field" }} />
     : <DateFieldControl {...props} />
 
+/** Use when the reader knows the date by heart or reads it off a paper; not when weekdays or free days decide: `DatePicker` or `Calendar`. */
 export const DateField = withRegionLoading(DateFieldRegion)

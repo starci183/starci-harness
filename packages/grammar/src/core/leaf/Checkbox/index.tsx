@@ -97,5 +97,6 @@ const CheckboxControl = ({
 /**
  * Skeleton parity: `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
  * description as inert Skeleton shapes, so the loading field keeps the ready box.
+ * Use when a yes or no counts only once its form is sent; not when it takes effect at once: `Switch`; several values: `CheckboxGroup`.
  */
 export const Checkbox = withRegionLoading(CheckboxInner)

@@ -113,4 +113,5 @@ const DateRangePickerRegion = ({ isLoading = false, ...props }: DateRangePickerP
     ? <FieldSkeletonScope component="DateRangePicker" field={props} control={{ kind: "field" }} />
     : <DateRangePickerControl {...props} />
 
+/** Use for a first and a last day; not two `DatePicker`s, which can end before they start. */
 export const DateRangePicker = withRegionLoading(DateRangePickerRegion)

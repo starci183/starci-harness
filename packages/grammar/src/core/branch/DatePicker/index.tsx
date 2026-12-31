@@ -137,4 +137,5 @@ const DatePickerRegion = ({ isLoading = false, ...props }: DatePickerProps) => i
     ? <FieldSkeletonScope component="DatePicker" field={props} control={{ kind: "field" }} />
     : <DatePickerControl {...props} />
 
+/** Use for one day, with or without its time; not for a span: `DateRangePicker`; a date known by heart: `DateField`. */
 export const DatePicker = withRegionLoading(DatePickerRegion)

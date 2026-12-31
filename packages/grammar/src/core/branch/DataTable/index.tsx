@@ -134,6 +134,7 @@ export type DataTableProps<Row extends DataTableRow> = NoChildren & DataTableRow
     readonly onSelectionChange?: (ids: ReadonlyArray<string> | "all") => void
     /** App-owned accessible names of the selection checkboxes in multiple mode. */
     readonly selectAllLabel?: string
+    /** Names the row's own record, so no two checkboxes sound alike. */
     readonly selectRowLabel?: (row: Row) => string
     /**
      * The first read has no data yet. The table is busy, the real column headers stay and the body draws one
@@ -416,6 +417,7 @@ const SelectionCheckbox = ({ label }: { readonly label: string | undefined }) =>
  * `data-grammar-selected`), empty and loading states, an optional sticky header, and its own
  * horizontal scroll so a wide table never widens a 360px page. It has one flat look and is never a card: it stands under its
  * `Section` (head, `filter` row, caption) with its pager in `footer`.
+ * Use when records are compared across columns; not for rows of a title and a line: `Section kind="list"` or `ListBox`.
  */
 export const DataTable = <Row extends DataTableRow>({
     label,

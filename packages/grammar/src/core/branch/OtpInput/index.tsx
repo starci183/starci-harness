@@ -118,4 +118,5 @@ const OtpInputRegion = ({ isLoading = false, ...props }: OtpInputProps) => isLoa
     ? <FieldSkeletonScope component="OtpInput" field={props} control={{ kind: "marks", count: 6 }} />
     : <OtpInputControl {...props} />
 
+/** Use for the short code just sent to the reader; not another number: `NumberField`; a code of another length: `Input kind="code"`. */
 export const OtpInput = withRegionLoading(OtpInputRegion)
