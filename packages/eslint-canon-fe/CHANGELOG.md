@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 9.22.37 - 2026-12-31
+
+- Changed: packing builds the package and no longer runs its specs a second time; no rule changed. App follow-up: none.
+
 ## 9.22.36 - 2026-12-31
 
 - Added: `no-version-in-name`, at error.

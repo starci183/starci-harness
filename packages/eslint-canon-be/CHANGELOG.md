@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 3.28.43 - 2026-12-31
+
+- Changed: the specs lie beside the rules they judge and share their fixtures; no rule changed. App follow-up: none.
+
 ## 3.28.42 - 2026-12-31
 
 - Fixed: `spec-infra-double-from-kit` asks `mock<T>()` for a service of the repository whose name spells a port (`...HoldService` was asked for `fakeLock`); a double could not be provided, and the real service needed providers `BE_SPEC_QUALITY` refuses. App follow-up: none.

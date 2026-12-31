@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.64.29 - 2026-12-31
+
+- Changed: the specs share one reading of the Grammar's sources; no rule changed. App follow-up: none.
+
 ## 0.64.28 - 2026-12-31
 
 - Added: `fragment-reason-form` also accepts `own: <the thing only this page has>`, once a page.

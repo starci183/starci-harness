@@ -2,9 +2,21 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
-## 6.18.135 - 2026-12-31
+## 6.18.136 - 2026-12-31
 
 - Fixed: a project check that declares `reads` is not reused over a change it was seen to read: what an unfollowed run did read, the files git does not track yet under `reads`, and what it found at an untracked path it only asked about, are in its key; nothing is kept of a run during which a file git does not track came, left or changed, or in which Node itself opened a connection, asked a name or sent a datagram. What another program asks of the network is not seen. App follow-up: a declared check that needs the network through another program leaves out `reads`; every declared check is judged once after the raise.
+- Fixed: a check that finds nothing changed no longer makes itself stale: the analysis that reads the stack declaration does not hold the measured memory figures the check writes there. App follow-up: none; every gate judges once after the raise.
+- Fixed: a check record that names a file, module or package that is gone is judged again; it stopped the step with `ENOENT`. App follow-up: none.
+- Fixed: a run during which a file of an installed package, or one git does not track, was written or removed after it was read keeps no record; a removed one was recorded as absent and stood while it stayed away. App follow-up: none.
+- Changed: a check with little to judge is faster: the coverage is merged only when a record or its output moved, a spec's inputs are hashed once, the code of the rules is parsed once, the printed code of an installed module is kept on the machine, generated files are listed once, and the rules read what the first half of the step already proved. App follow-up: none.
+- Changed: `app check --gate lint --files` gives the recorded findings of a dependant the lint gate judged as it stands, and lints only the others; a file that only gains an export reaches those who take it, for the lint and types gates. App follow-up: none.
+- Fixed: `app check --gate lint --files` with thousands of files gives them to the same children as the whole lint; one child's answer outgrew 64 MiB. App follow-up: none.
+- Changed: the whole lint loads the type program of a side in one ESLint child instead of one child per 600 files. The child judges all files of the side; when its heap or its answer is half full it stops between two batches and names the files it left, and a fresh child takes those. The typed children of one side run one after another, the sides still beside each other. A large app needs far less memory; where the memory for many children was free, its lint can take longer. App follow-up: none; the lint judges every file once after the raise.
+- Changed: the answer of an ESLint child holds the findings without the source text of the files. A file of a side that no child was asked for is an error that names it. App follow-up: none.
+- Removed: the lint chunk of the memory plan (`lintChunk`, `lintReferenceHeapMb`, `lintSourceKiBPerFile`); the heap cap of an ESLint child alone says when it stops, and the lint ratchet keeps its own 600 texts a child. App follow-up: none.
+
+## 6.18.135 - 2026-12-31
+
 - Fixed: the check of a nivoos package calls `nivoos build <entry> --check --out <out>`, the verb the CLI has now; a CLI that refuses the call is reported as that, with the side to raise, and no verdict of the old call is reused. App follow-up: a nivoos CLI that knows `nivoos build --check`.
 - Fixed: `HFS_DOC_PATH_MISSING` no longer takes a path in a source sample, the tail of an address, a build folder, a bare file name a tracked file bears, or the layout a published package describes for its reader, for a path of the repository. App follow-up: a README that cites a file of the harness links to it.
 - Fixed: `HFS_SLOT_REQUIRED_MISSING` no longer takes a file that lies beside the folders of a slot for one of them; the file is judged for its place alone. App follow-up: none.
@@ -15,15 +27,6 @@ Earlier release notes are in Git at `85624cbbe`.
 - Fixed: `HFS_UNUSED_FILE` roots `apps/<app>/src/openapi.ts` of a `rest` app, which `app emit` reads. App follow-up: none.
 - Fixed: `STACKS_CODE_BIND_MOUNT` takes a volume of one container path (`/data`) for the anonymous volume it is. App follow-up: none.
 - Fixed: `starci app db bootstrap` gives the readonly login the standing tables the first time only; a table a migration took from it was given back by every later bootstrap. App follow-up: none.
-- Fixed: a check that finds nothing changed no longer makes itself stale: the analysis that reads the stack declaration does not hold the measured memory figures the check writes there. App follow-up: none; every gate judges once after the raise.
-- Fixed: a check record that names a file, module or package that is gone is judged again; it stopped the step with `ENOENT`. App follow-up: none.
-- Fixed: a run during which a file of an installed package, or one git does not track, was written or removed after it was read keeps no record; a removed one was recorded as absent and stood while it stayed away. App follow-up: none.
-- Changed: a check with little to judge is faster: the coverage is merged only when a record or its output moved, a spec's inputs are hashed once, the code of the rules is parsed once, the printed code of an installed module is kept on the machine, generated files are listed once, and the rules read what the first half of the step already proved. App follow-up: none.
-- Changed: `app check --gate lint --files` gives the recorded findings of a dependant the lint gate judged as it stands, and lints only the others; a file that only gains an export reaches those who take it, for the lint and types gates. App follow-up: none.
-- Fixed: `app check --gate lint --files` with thousands of files gives them to the same children as the whole lint; one child's answer outgrew 64 MiB. App follow-up: none.
-- Changed: the whole lint loads the type program of a side in one ESLint child instead of one child per 600 files. The child judges all files of the side; when its heap or its answer is half full it stops between two batches and names the files it left, and a fresh child takes those. The typed children of one side run one after another, the sides still beside each other. A large app needs far less memory; where the memory for many children was free, its lint can take longer. App follow-up: none; the lint judges every file once after the raise.
-- Changed: the answer of an ESLint child holds the findings without the source text of the files. A file of a side that no child was asked for is an error that names it. App follow-up: none.
-- Removed: the lint chunk of the memory plan (`lintChunk`, `lintReferenceHeapMb`, `lintSourceKiBPerFile`); the heap cap of an ESLint child alone says when it stops, and the lint ratchet keeps its own 600 texts a child. App follow-up: none.
 - Changed: the slot manifest, rule catalog and params are published from the package's own catalog; pins, comments and messages name the pages of 2.0.0.
 - Changed: what the shape does not declare is refused by the general path and layout rules; the special refusals for the Work folder, the one-level `.starcistacks` layout, the primary database and the commit hook are gone, with their codes. Twenty rules about how a front end is laid out are gone; `fe-pane-grid` holds what two of the pane rules held; `capability-wiring` replaces the rule `starciwork-forbidden`.
 - Removed: `database.adopt.legacyHistory` and the move of the shared ledger `supabase_migrations.schema_migrations` in `app db adopt`; a database with tables records its history in its own ledger or is refused.
