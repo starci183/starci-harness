@@ -27,7 +27,7 @@ Where a job has several right ways, the harness writes down **one**, and everybo
 
 The test: could a good engineer argue for the other way? Then choose, once, in one home, and give the form to write, not the reasons. Nobody could? Then it is a fault: `tsc`, oxlint and the tests of the app find it, or whoever wrote it mends it.
 
-The one home of a choice: folders, names, class form and imports in hfs; a pattern inside a file in our ESLint rules; what a screen is made of in the Grammar; the rest is one sentence of `contexts/`. Never in two of them.
+The one home of a choice: folders, names, class form and imports in hfs; a pattern of the code inside a file in `eslint-canon-be` and `eslint-canon-fe`; what is drawn (elements, classes, colours, sizes) in the Grammar and `eslint-grammar`; the rest is one sentence of `contexts/`. Never in two of them.
 
 ## Why is it needed?
 
