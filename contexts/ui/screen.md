@@ -27,11 +27,5 @@ You compose it from the Grammar. How it is arranged, what is large and what beco
 5. A value the screen shows is computed, filtered or sorted in a `.ts` file, not in the component: then [code/fe](../code/fe.md) is yours too.
 6. A `shape.yaml` that stands for it changes with it.
 7. `starci npm exec -- eslint <files>` and `-- tsc --noEmit -p apps/<app>` in `fe/`, `starci check shape-pick` in the root where shapes stand.
-8. **Fresh eyes judge the sketches and the built page, not you.** An agent that knows nothing of the work gets only the pictures, shuffled, not told which is new or what figure you need:
-   - What does the eye land on first, and is it what the reader came for?
-   - Which is best, by how much, and what does it lack that another has?
-   - What is its one worst thing?
-   - How beautiful is each, 1 to 10? 5 is ordinary admin software, 8 one would show in a portfolio, 10 the best of its kind.
-
-   Where the built page falls below its sketch, mend the build.
+8. **Who draws does not judge**, neither the sketches nor the built page. Start a fresh agent and give it three things and no more: the path of [ui/judge](judge.md), a folder of shuffled pictures under names that say nothing, and one sentence on who reads the page and what for. Not which is new, not what you think, not what figure you need. Where the built page falls below its sketch, mend the build.
 9. After the landing see each route and state it reaches: `starci test look --env <dev unit> --paths <route,...>`. The owner's word on what dev shows ends it.

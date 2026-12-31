@@ -11,6 +11,7 @@
 | You change | Read |
 | --- | --- |
 | a screen, its words | [ui/screen](contexts/ui/screen.md), [ui/words](contexts/ui/words.md), [grammar/core](contexts/grammar/core.md) or [grammar/offset-pop](contexts/grammar/offset-pop.md), as `sides.fe.grammar` of `hfs.json` says |
+| nothing: you judge pictures of a screen | [ui/judge](contexts/ui/judge.md), and only it |
 | front-end code nobody sees | [code/fe](contexts/code/fe.md) |
 | back-end code | [code/be](contexts/code/be.md), and [code/jobs](contexts/code/jobs.md) for work that runs later, repeats or crosses services |
 | a table, a migration, seeds | [code/data](contexts/code/data.md) |
