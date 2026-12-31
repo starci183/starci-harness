@@ -14,6 +14,7 @@
  */
 
 import type { TSESTree } from "@typescript-eslint/utils"
+import { inComponentParameter } from "../ui/props-and-slots.ts"
 import { defineRule, type Node, type Rules, type Recommended } from "../lib/rule.ts"
 
 /** A type literal with no members means "no properties" -- a different smell with a different fix. */
@@ -141,6 +142,7 @@ export const noInlineObjectType = defineRule({
         if (isEmptyTypeLiteral(literal)) return
         if (isAmbientContext(context.filename, literal)) return
         if (isTopLevelTypeAliasShape(literal) || isFilterOfUnion(literal) || isInsideReported(literal)) return
+        if (inComponentParameter(context, literal.range)) return
         context.report({
           node: literal,
           messageId: "inlineObjectType",

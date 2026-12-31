@@ -54,6 +54,8 @@ test("RENDERER-PURITY-1: presentation is allowed: mapping, choosing a view, form
         valid(body("  const [open, setOpen] = useState(false)\n  const toggle = () => setOpen(!open)")),
         valid(body("  const run = (handle: { run: (input: object) => Promise<unknown> }) => handle.run({ id: props.rows[0]?.id })")),
         valid(body("  const stored = localStorage.getItem('density')")),
+        // `fetch` and the browser stores are `browser-global-owner`'s one finding
+        valid(body("  void fetch('/api/pay', { method: 'POST' })\n  localStorage.setItem('paid', '1')\n  sessionStorage.clear()")),
         valid("import { format } from 'date-fns'\nexport const when = (d: Date): string => format(d, 'dd/MM')"),
       ],
       invalid: [],
@@ -98,9 +100,6 @@ test("RENDERER-PURITY-1: a domain comparison and a mutation outside a declared a
         invalid(body("  delete props.rows[0].note"), "mutation"),
         invalid("export const Block = ({ rows }: { rows: Row[] }): JSX.Element => {\n  rows.reverse()\n  return <div />\n}", "mutation"),
         invalid(body("  const alias = props.rows\n  alias.splice(0, 1)"), "mutation"),
-        invalid(body("  void fetch('/api/pay', { method: 'POST' })"), "network"),
-        invalid(body("  localStorage.setItem('paid', '1')"), "network"),
-        invalid(body("  sessionStorage.clear()"), "network"),
         invalid(body("  navigator.sendBeacon('/log', 'x')"), "network"),
       ],
     }),

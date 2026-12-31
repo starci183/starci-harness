@@ -4,7 +4,6 @@
  *   - `no-hardcoded-copy`: from the `next-intl` catalogue through `t()`, at every tier. Text in JSX and in the attributes a reader hears (`label`, `alt`,
  *     `aria-*`) is copy whatever it says; an object value or a generic prop (`description`) is copy when it reads like prose; the message of a toast and
  *     of a Zod check is copy.
- *   - `no-copy-resolution-below-block`: a leaf, a branch and a composite receive their words.
  *
  * WHAT IT LETS THROUGH: a lone letter (a unit, a key cap), a token (`{ title: "sm" }`), a format (`YYYY-MM-DD`), and text of another file.
  */
@@ -13,10 +12,6 @@ import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "../lib/rule.ts"
 import { isContentFile } from "../lib/scope.ts"
 import { variableOf } from "../lib/bindings.ts"
-import { isComponentFile, kindOfFile } from "../lib/scope.ts"
-
-/** True when a file sits in a component layer that must not resolve copy: every layer but `blocks` receives every word it renders, so it can know no domain and no sentence. */
-const isVocabularyFile = (context: AnyContext): boolean => isComponentFile(context) && kindOfFile(context) !== "blocks"
 
 /** Attributes a reader sees or hears: any word in them is copy. */
 const STRICT_ATTRS = new Set([
@@ -68,9 +63,6 @@ const COPY_KEYS = new Set([
   "errorMessage",
   "successMessage",
 ])
-
-/** Calls that resolve a word at render time. */
-const RESOLVES_COPY = /^(?:useTranslations|useLocale|useFormatter|getTranslations)$/
 
 /**
  * True when the text contains a word: two or more letters in any script.
@@ -162,29 +154,6 @@ const keyName = (property: TSESTree.Property): string | null => {
   if (property.key.type === "Literal" && typeof property.key.value === "string") return property.key.value
   return null
 }
-
-/** A component below a block never resolves a word. */
-export const noCopyResolutionBelowBlock = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "The vocabulary tiers receive resolved strings; they never resolve one." },
-    schema: [],
-    messages: {
-      resolves:
-        "`{{name}}(...)` resolves a word in a tier that receives every word it renders. This component would then need the translation runtime to be rendered from a fixture, and it would have to know which situation the reader is in to pick the right sentence - which is the connected half's job, one file away.",
-    },
-  },
-  create(context) {
-    if (!isVocabularyFile(context)) return {}
-    return {
-      CallExpression(node) {
-        const callee = node.callee
-        if (!callee || callee.type !== "Identifier" || !RESOLVES_COPY.test(callee.name)) return
-        context.report({ node, messageId: "resolves", data: { name: callee.name } })
-      },
-    }
-  },
-})
 
 /** The static name of a member, including a bracketed string name. */
 const memberName = (node: Node | null | undefined): string | null => {
@@ -311,9 +280,22 @@ export const noHardcodedCopy = defineRule({
   },
 })
 
+/**
+ * Whether `no-hardcoded-copy` reports a string or a piece of JSX text: what `no-non-ascii-source` then leaves to it. The rule's own listeners judge the node and the
+ * holders around it, with a `report` that only records.
+ */
+export const reportedAsCopy = (context: AnyContext, node: Node): boolean => {
+  const reported = new Set<unknown>()
+  const listening = Object.create(context, { report: { value: (descriptor: { readonly node: unknown }) => { reported.add(descriptor.node) } } }) as AnyContext
+  const listeners = noHardcodedCopy.create(listening as never) as unknown as Readonly<Record<string, ((holder: Node) => void) | undefined>>
+  const holders: Node[] = []
+  for (let current: Node | undefined = node; current && holders.length < 4; current = current.parent) holders.push(current)
+  for (const holder of holders) listeners[holder.type]?.(holder)
+  return holders.some((holder) => reported.has(holder))
+}
+
 /** The rules this law contributes to the plugin. */
 export const rules = {
-  "no-copy-resolution-below-block": noCopyResolutionBelowBlock,
   "no-hardcoded-copy": noHardcodedCopy,
 } satisfies Rules
 

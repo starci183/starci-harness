@@ -18,7 +18,6 @@
 
 import type { TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type Rules, type Recommended } from "../lib/rule.ts"
-import { inSlot, tierOfFile } from "../lib/scope.ts"
 import { pureHalf } from "../lib/drawing-scope.ts"
 import { exemptFragmentRules } from "../lib/fragment.ts"
 
@@ -42,33 +41,23 @@ const DATA_STATUS = new Set([
 /** The name of a pure half's shape union: `XShape`. */
 const SHAPE_NAME = /^[A-Z][A-Za-z0-9]*Shape$/
 
-/** A boolean member that names a status or an open/closed lifecycle: `isOpen`, `isLoading`, `isRenewing`. */
-const STATUS_FLAG = /^is[A-Z]/
-
-/** A surface's `XShape` names drawn shapes only: no data status, no open/closed, no status flag. */
+/** A surface's `XShape` names drawn shapes only: no data status, no open/closed. */
 export const noDataStatusShape = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "`XShape` of a pure half (a union, an interface or an inline `shape` object) names drawn shapes, never a data status, open/closed or a status flag." },
+    docs: { description: "`XShape` of a pure half (a union, an interface or an inline `shape` object) names drawn shapes, never a data status or open/closed." },
     schema: [],
     messages: {
       status:
         "`{{name}}` lists \"{{value}}\" as a shape. Loading, forbidden, error and empty describe resource status: pass them as data to the owned status renderer. Open/closed is a boolean atom. A shape is a layout the owner approves as one drawing.",
-      flag:
-        "`{{name}}` carries the flag `{{key}}`. A shape names a drawing, never a status or open/closed flag: a read's status goes through its DataSlot and SlotView, a pending mutation is a prop of its control, and open/closed is a boolean atom in `props`.",
     },
   },
   create(context) {
     if (!pureHalf(context)) return {}
     const checkMembers = (name: string, members: readonly TSESTree.TypeElement[]): void => {
       for (const member of members) {
-        const key = keyOf(member)
         const type = memberType(member)
-        if ((typeof key === "string" && STATUS_FLAG.test(key)) || type?.type === "TSBooleanKeyword") {
-          context.report({ node: member, messageId: "flag", data: { name, key: String(key) } })
-        } else if (type !== undefined) {
-          check(name, type)
-        }
+        if (type !== undefined) check(name, type)
       }
     }
     const check = (name: string, node: TSESTree.TypeNode): void => {
@@ -104,80 +93,9 @@ export const noDataStatusShape = defineRule({
   },
 })
 
-/** The words of a READ status: what a `DataSlot` flag already names (`isLoading`, `isError`, `isForbidden`, `isEmpty`). */
-const READ_STATUS = new Set(["loading", "failed", "error", "errored", "empty", "forbidden"])
-
-/** The view-type properties that carry a status: `state`, `status`, `shape`. */
-const VIEW_STATUS_KEY = new Set(["state", "status", "shape"])
-
-/** The string literals of a union (or one literal), or undefined when a member is not a string literal. */
-const stringMembers = (type: TSESTree.TypeNode): readonly string[] | undefined => {
-  const members = type.type === "TSUnionType" ? type.types : [type]
-  const values: string[] = []
-  for (const member of members) {
-    const value = member.type === "TSLiteralType" && "value" in member.literal ? member.literal.value : undefined
-    if (typeof value !== "string") return undefined
-    values.push(value)
-  }
-  return values
-}
-
-/**
- * A view type's `state` / `status` / `shape` property is never a read status written as a string union.
- *
- * TRIGGER: the union lists `loading`, or at least two distinct read-status words. `loading` is the first-load status of a read
- * and no domain status of the back end is named so (an order is `pending`, `paid`, `failed`, a user `active`, `retired`), so a
- * union that holds it is a read status; the other words are ambiguous alone (`failed` is a payment outcome, `empty` a cart)
- * and are refused only as a pair. The alias a property references in the same file is followed.
- */
-export const noViewDataStatus = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "A view type in `modules/types` or a hook never carries a read status (`loading`, `failed`, `error`, `empty`, `forbidden`) as a string union on `state`, `status` or `shape`." },
-    schema: [],
-    messages: {
-      status:
-        "`{{key}}` lists the read status \"{{values}}\" as a string union. A region's data status is a `DataSlot<T>` (`isLoading`, `isError`, `isForbidden`, `isEmpty` or `items`, built by `slotOfSwr` / `mapSlot` / `slotOfReads`) drawn through `SlotView`, never a string union a block branches on (contexts/code/fe.md).",
-    },
-  },
-  create(context) {
-    if (!inSlot(context, "fe.modules.types") && tierOfFile(context) !== "hooks") return {}
-    const aliases = new Map<string, TSESTree.TypeNode>()
-    const resolve = (type: TSESTree.TypeNode): TSESTree.TypeNode => {
-      let current = type
-      for (let depth = 0; depth < 4 && current.type === "TSTypeReference"; depth += 1) {
-        const target = current.typeName.type === "Identifier" ? aliases.get(current.typeName.name) : undefined
-        if (target === undefined) break
-        current = target
-      }
-      return current
-    }
-    return {
-      Program(node) {
-        for (const statement of node.body) {
-          const declaration = statement.type === "ExportNamedDeclaration" && statement.declaration ? statement.declaration : statement
-          if (declaration.type === "TSTypeAliasDeclaration") aliases.set(declaration.id.name, declaration.typeAnnotation)
-        }
-      },
-      TSPropertySignature(node) {
-        const key = keyOf(node)
-        const type = node.typeAnnotation?.typeAnnotation
-        if (typeof key !== "string" || !VIEW_STATUS_KEY.has(key) || type === undefined) return
-        const values = stringMembers(resolve(type))
-        if (values === undefined) return
-        const found = [...new Set(values.filter((value) => READ_STATUS.has(value)))]
-        if (found.includes("loading") || found.length >= 2) {
-          context.report({ node, messageId: "status", data: { key, values: found.join('", "') } })
-        }
-      },
-    }
-  },
-})
-
 /** The rules this law contributes to the plugin. */
 export const rules: Rules = exemptFragmentRules({
   "no-data-status-shape": noDataStatusShape,
-  "no-view-data-status": noViewDataStatus,
 })
 
 /** Every FE canon rule is an error; existing debt is fixed before adoption. */

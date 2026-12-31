@@ -16,6 +16,8 @@ test("every exported rule has the ESLint rule shape", () => {
 test("exported React components use one props parameter with the matching type", () => {
   assert.doesNotThrow(() => tester.run("public-component-signature", publicComponentSignature, {
     valid: [
+      // the arrow form of an export is `prefer-arrow-export`'s one finding
+      { filename: COMPONENT, code: "export function SurfaceCard(props: SurfaceCardProps) { return <div>{props.children}</div> }" },
       { filename: COMPONENT, code: "export const SurfaceCard = (props: SurfaceCardProps) => <div>{props.children}</div>" },
       { filename: COMPONENT, code: "export const SurfaceCardBase = (props: SurfaceCardProps) => <div>{props.children}</div>" },
       { filename: COMPONENT, code: "export const SurfaceCardBase = (props: SurfaceCardBaseProps) => <div>{props.children}</div>" },
@@ -34,7 +36,6 @@ test("exported React components use one props parameter with the matching type",
       { filename: COMPONENT, code: "export const SurfaceCard = (props: OtherProps) => <div>{props.children}</div>", errors: [{ messageId: "type" }] },
       { filename: COMPONENT, code: "export const SurfaceCardBase = (props: OtherProps) => <div>{props.children}</div>", errors: [{ messageId: "type" }] },
       { filename: PACKAGE_BRANCH, code: "export const SurfaceCard = (props: SurfaceCardProps, extra: number) => <div />", errors: [{ messageId: "parameter" }] },
-      { filename: COMPONENT, code: "export function SurfaceCard(props: SurfaceCardProps) { return <div>{props.children}</div> }", errors: [{ messageId: "parameter" }] },
     ],
   }))
 })

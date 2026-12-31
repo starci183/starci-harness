@@ -71,21 +71,61 @@ test("a region that reads data folds it into a DataSlot and renders it through S
   }))
 })
 
-test("a branch keeps only interaction state, and a leaf holds no hook", () => {
+test("a branch effect does not fetch, and a leaf holds no state", () => {
   assert.doesNotThrow(() => tester.run("branch-intrinsic-state", branchIntrinsicState, {
     valid: [
       { filename: BRANCH, code: "import { useState } from \"react\"\nexport const OrderRow = () => { const [open, setOpen] = useState(false); return <i onClick={() => setOpen(!open)} /> }" },
       { filename: BRANCH, code: "useEffect(() => { const id = setTimeout(close, 300); return () => clearTimeout(id) }, [])" },
       { filename: LEAF, code: "export const Amount = (props: { readonly value: string }) => <span>{props.value}</span>" },
+      // a read below a block is hfs `fe-swr-outside-family`'s and `fe-component-world-ownership`'s, never a second finding here
+      { filename: BRANCH, code: "const order = useGetOrderSwr({ id })" },
+      { filename: LEAF, code: "import useSWR from \"swr\"\nexport const Card = () => { const { data } = useSWR(key, read); return <span>{data}</span> }" },
+      { filename: LEAF, code: "import { useOrder } from \"@/hooks/order\"\nexport const Card = () => <span>{useOrder().id}</span>" },
+      { filename: LEAF, code: "export const Card = () => { const t = useTranslations(); return <span>{t(\"a\")}</span> }" },
       // a block owns the reads
       { filename: BLOCK_INDEX, code: "import { useGetOrderSwr } from \"@/hooks/swr\"\nconst order = useGetOrderSwr({ id })" },
     ],
     invalid: [
-      { filename: BRANCH, code: "const order = useGetOrderSwr({ id })", errors: [{ messageId: "data" }] },
       { filename: BRANCH, code: "useEffect(() => { fetch(\"/api/orders\").then(setRows) }, [])", errors: [{ messageId: "fetch" }] },
       { filename: BRANCH, code: "React.useEffect(() => { void load() }, [])\nasync function load() {}\nReact.useLayoutEffect(async () => { await load() }, [])", errors: [{ messageId: "fetch" }] },
       { filename: LEAF, code: "export const Amount = () => { const [v] = useState(0); return <span>{v}</span> }", errors: [{ messageId: "leaf" }] },
+      { filename: LEAF, code: "export const Amount = () => <span>{useFormatter().number(1)}</span>", errors: [{ messageId: "leaf" }] },
+      { filename: LEAF, code: "import { useOpen } from \"@/hooks/ui/useOpen\"\nexport const Amount = () => <span>{useOpen()}</span>", errors: [{ messageId: "leaf" }] },
       { filename: LEAF, code: "export const Amount = () => { const id = React.useId(); return <span id={id} /> }", errors: [{ messageId: "leaf" }] },
     ],
   }))
+})
+
+test("a view type or a hook never carries a read status as a string union", () => {
+  const VIEW = at("apps/web/src/modules/types/brain-policies.ts")
+  const HOOK = at("apps/web/src/hooks/invite/useInviteView.ts")
+  assert.doesNotThrow(() => {
+    tester.run("region-reads-through-slot", regionReadsThroughSlot, {
+      valid: [
+        // a domain status from the back end names no read status
+        { filename: VIEW, code: "export interface Order { readonly status: \"pending\" | \"paid\" | \"failed\" }" },
+        { filename: VIEW, code: "export interface Agent { readonly state: \"active\" | \"retired\" | \"empty\" }" },
+        { filename: VIEW, code: "export type Payment = { readonly status: \"failed\" }" },
+        // the recipe: a DataSlot, whose flags are booleans
+        { filename: VIEW, code: "export interface PoliciesView { readonly slot: DataSlot<Policy> }" },
+        // other keys and non-literal types are not read here
+        { filename: VIEW, code: "export interface Row { readonly label: \"loading\" | \"ready\"; readonly state: string }" },
+        { filename: HOOK, code: "export interface InviteView { readonly state: InviteVisitor }" },
+        // outside `modules/types` and the hooks: a service type, a block
+        { filename: at("apps/web/src/modules/api/graphql/brain.ts"), code: "export interface Result { readonly state: \"loading\" | \"ready\" }" },
+        { filename: BLOCK_INDEX, code: "export interface Props { readonly state: \"loading\" | \"ready\" }" },
+      ],
+      invalid: [
+        { filename: VIEW, code: "export interface PoliciesView { readonly state: \"loading\" | \"failed\" | \"empty\" | \"not_derived\" | \"ready\" }", errors: [{ messageId: "viewStatus" }] },
+        { filename: VIEW, code: "export type Row = { status: \"loading\" | \"ready\" }", errors: [{ messageId: "viewStatus" }] },
+        { filename: VIEW, code: "export interface View { readonly shape: \"error\" | \"empty\" | \"ready\" }", errors: [{ messageId: "viewStatus" }] },
+        {
+          filename: HOOK,
+          code: "export type InviteVisitor = \"loading\" | \"unavailable\" | \"signedOut\" | \"mismatch\" | \"ready\"\nexport interface InviteView { readonly state: InviteVisitor }",
+          errors: [{ messageId: "viewStatus" }],
+        },
+        { filename: HOOK, code: "export const useThing = (): { readonly state: \"loading\" | \"ready\" } => ({ state: \"ready\" })", errors: [{ messageId: "viewStatus" }] },
+      ],
+    })
+  })
 })

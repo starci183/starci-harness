@@ -16,6 +16,22 @@ const componentNameOf = (node: TSESTree.VariableDeclarator): string | null => {
   return node.id.name
 }
 
+/**
+ * Whether a range of the file stands in the parameter of an exported component. That parameter's type is `public-component-signature`'s one finding, so the laws that
+ * judge a type in any position leave it.
+ */
+export const inComponentParameter = (context: Parameters<typeof isComponentFile>[0], range: readonly [number, number]): boolean => {
+  if (!isComponentFile(context)) return false
+  return context.sourceCode.ast.body.some((statement) => {
+    if (statement.type !== "ExportNamedDeclaration" || statement.declaration?.type !== "VariableDeclaration") return false
+    return statement.declaration.declarations.some((declarator) => {
+      if (declarator.id.type !== "Identifier" || !/^[A-Z]/.test(declarator.id.name) || declarator.init?.type !== "ArrowFunctionExpression" || !containsJsx(declarator.init)) return false
+      const [param] = declarator.init.params
+      return param !== undefined && range[0] >= param.range[0] && range[1] <= param.range[1]
+    })
+  })
+}
+
 /** Require exported React components to take no parameter, or one named props parameter. */
 export const publicComponentSignature = defineRule({
   meta: {
@@ -23,7 +39,7 @@ export const publicComponentSignature = defineRule({
     docs: { description: "Exported React components take no parameter, or one parameter named props with a matching XProps type (XBase may also take XBaseProps)." },
     schema: [],
     messages: {
-      parameter: "Exported component {{name}} must be an arrow const with no parameter, or exactly one parameter named props.",
+      parameter: "Exported component {{name}} takes no parameter, or exactly one parameter named props.",
       type: "Exported component {{name}} must type props as {{expected}}.",
     },
   },
@@ -49,10 +65,6 @@ export const publicComponentSignature = defineRule({
       VariableDeclarator(node) {
         const name = componentNameOf(node)
         if (name && node.init?.type === "ArrowFunctionExpression" && containsJsx(node.init)) check(name, node.init)
-      },
-      FunctionDeclaration(node) {
-        if (!isExported(node) || !containsJsx(node)) return
-        context.report({ node, messageId: "parameter", data: { name: node.id?.name || "component" } })
       },
     }
   },

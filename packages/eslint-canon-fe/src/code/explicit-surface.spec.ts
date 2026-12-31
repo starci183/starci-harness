@@ -11,7 +11,7 @@ import tsParser from "@typescript-eslint/parser"
 import { Linter, RuleTester } from "eslint"
 import ts from "typescript"
 import { declarationSurface } from "@starci/hfs/runtime/scripts/lib/declaration-surface.mjs"
-import { canonTester } from "../../fixtures/tester.ts"
+import { at, canonTester, plainTester } from "../../fixtures/tester.ts"
 import { eslintPlugin } from "../lib/eslint-boundary.ts"
 import { why } from "../lib/why.ts"
 import { recommended, rules } from "./explicit-surface.ts"
@@ -77,6 +77,15 @@ for (const fixture of cases) {
     }
   })
 }
+
+test("`explicit-export-surface`: the parameter of an exported component is `public-component-signature`'s one finding", () => {
+  assert.doesNotThrow(() =>
+    plainTester().run("explicit-export-surface", rule, {
+      valid: [{ filename: at("apps/web/src/components/leaves/Amount/index.tsx"), code: "export const Amount = (props) => <span>{props.value}</span>" }],
+      invalid: [],
+    }),
+  )
+})
 
 test("`explicit-export-surface`: a message says what to write and never offers a fix that hides the type", () => {
   const [hook] = lint("export const useAvatar = () => useUpload()\n", "src/useAvatar.ts")

@@ -1,7 +1,7 @@
 /**
  * `no-placeholder-prop`: a component that waits rests as itself, from a waiting flag. The other right way, a second tree that mirrors the first, is not
- * ours: it is right on the day it is written and drifts the first time the real shape changes. The second tree is told by its four forms: markup in a
- * `skeleton`, `placeholder` or `fallback` prop, an imported `...Skeleton` twin, a waiting flag that picks between two different components, and a
+ * ours: it is right on the day it is written and drifts the first time the real shape changes. The second tree is told by its three forms: markup in a
+ * `skeleton`, `placeholder` or `fallback` prop, an imported `...Skeleton` twin, and a
  * `...Placeholder` object that is the ready data with its lists emptied.
  *
  * WHAT IT LETS THROUGH: a flag that draws nothing (`isLoading ? null : <SeeMore />`), the same component on both sides, the
@@ -14,9 +14,6 @@ import { stringOf } from "../lib/ast.ts"
 import { unwrap } from "../lib/bindings.ts"
 import { inSlot, isComponentFile } from "../lib/scope.ts"
 import { exemptFragmentRules } from "../lib/fragment.ts"
-
-/** A flag that means "waiting", in the spellings this codebase uses. */
-const WAITING_FLAG = /\bis(?:Loading|Skeleton|Pending)\b/
 
 /** The name of a component whose whole job is to mirror another one's shape. */
 const TWIN_NAME = /^[A-Za-z0-9]*Skeleton$/
@@ -31,12 +28,6 @@ const jsxElementName = (opening: TSESTree.JSXOpeningElement | null | undefined):
     return `${name.object.type === "JSXIdentifier" ? name.object.name : undefined}.${name.property.name}`
   }
   return null
-}
-
-/** The name of the element one arm of a choice draws, or null when it draws none. */
-const armName = (expression: Node): string | null => {
-  if (expression.type === "JSXElement") return jsxElementName(expression.openingElement)
-  return expression.type === "JSXFragment" ? "<>" : null
 }
 
 /** A boundary of React shows its fallback in the place of a part that is not there: `no-null-suspense-fallback` asks for that markup. */
@@ -61,7 +52,6 @@ export const noPlaceholderProp = defineRule({
         "A resting shape handed in as markup is a second description of a tree that already has one, and it sits further from the shape it copies than a twin does - the component it describes cannot even see it. Pass the waiting flag down instead, and let each part rest as itself.",
       import:
         "`{{name}}` is a hand-kept resting tree imported from beside its subject. It drifts the first time the real shape changes, and nothing reports it. Thread the waiting flag down instead.",
-      branch: "`{{flag}}` picks between two different components: a resting shape written at the call site. Pass the flag down and let the component rest as itself.",
       object: "`{{name}}` is the ready data with its lists emptied: a second description of the shape. Pass a waiting flag and let the component rest as itself.",
     },
   },
@@ -76,11 +66,6 @@ export const noPlaceholderProp = defineRule({
       },
       VariableDeclarator(node) {
         checkObject(node, node.id.type === "Identifier" ? node.id.name : null, node.init)
-      },
-      ConditionalExpression(node) {
-        const flag = context.sourceCode.getText(node.test)
-        const left = armName(node.consequent), right = armName(node.alternate)
-        if (WAITING_FLAG.test(flag) && left && right && left !== right) context.report({ node, messageId: "branch", data: { flag: flag.trim().slice(0, 40) } })
       },
       JSXAttribute(node) {
         const name = node.name && node.name.type === "JSXIdentifier" ? node.name.name : null

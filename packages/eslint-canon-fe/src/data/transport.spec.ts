@@ -8,7 +8,7 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { clientFetchHasSignal, noHandTypedWire, rules } from "./transport.ts"
+import { noHandTypedWire, rules } from "./transport.ts"
 import { at, plainTester } from "../../fixtures/tester.ts"
 
 // Rules that read the slot of the file run under the fixture repository: two apps and the
@@ -17,11 +17,8 @@ const slots = plainTester()
 
 // The transport owner: the Apollo clients folder (fe.transport.client / fe.package.api.client).
 const CLIENT = at("apps/web/src/modules/api/graphql/clients/links/http.ts")
-const PKG_CLIENT = at("packages/shop-api/src/graphql/clients/links/http.ts")
 // Other files of the API layer: an operation, a REST call, and a file of the shared api package.
 const OPERATION = at("apps/web/src/modules/api/graphql/queries/query-project.ts")
-const REST = at("apps/web/src/modules/api/rest/upload/presign.ts")
-const PKG_TRANSPORT = at("packages/shop-api/src/transport.ts")
 const GENERATED = at("apps/web/src/modules/api/graphql/__generated__/types.ts")
 // Outside the API layer.
 const HOOK = at("apps/web/src/hooks/project/useProject.ts")
@@ -29,40 +26,6 @@ const SWR_HOOK = at("apps/web/src/hooks/swr/api/graphql/queries/useQueryProjectS
 
 test("every rule this law declares is a rule", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule?.meta && rule.create, `${name} is not a rule`)
-})
-
-test("contexts/code/fe.md: every fetch of the API layer carries an abort signal", () => {
-  assert.doesNotThrow(() => slots.run("client-fetch-has-signal", clientFetchHasSignal, {
-    valid: [
-      { filename: CLIENT, code: "fetch(url, { method: \"GET\", signal: AbortSignal.timeout(8000) })" },
-      { filename: PKG_CLIENT, code: "fetch(url, { method: \"GET\", signal: AbortSignal.timeout(8000) })" },
-      { filename: CLIENT, code: "globalThis.fetch(url, { signal })" },
-      { filename: CLIENT, code: "const init = { signal: controller.signal }; fetch(url, { ...init, ...{ method: 'GET' } })" },
-      { filename: CLIENT, code: "fetch(url, { ...{ signal: undefined }, ['signal']: controller.signal })" },
-      // the custom fetch handed to the Apollo http link forwards the init it receives
-      { filename: CLIENT, code: "export const http = new HttpLink({ uri, fetch: (input, init) => fetch(input, { ...init }) })" },
-      { filename: CLIENT, code: "fetch(url, init)" },
-      // outside the API layer the transport rule judges the fetch itself
-      { filename: HOOK, code: "fetch(url)" },
-      // a binding of the file's own is not the global
-      { filename: CLIENT, code: "import { fetch } from \"./transport\"\nfetch(url)" },
-    ],
-    invalid: [
-      { filename: CLIENT, code: "fetch(url)", errors: [{ messageId: "signal" }] },
-      { filename: CLIENT, code: "fetch(url, { signal: undefined })", errors: [{ messageId: "signal" }] },
-      { filename: CLIENT, code: "const signal = void 0; fetch(url, { ...init, signal })", errors: [{ messageId: "signal" }] },
-      { filename: CLIENT, code: "const init = { signal: null }; globalThis.fetch(url, init)", errors: [{ messageId: "signal" }] },
-      { filename: CLIENT, code: "fetch(url, { signal, ...{ signal: undefined } })", errors: [{ messageId: "signal" }] },
-      { filename: CLIENT, code: "fetch(url, { method: \"POST\" })", errors: [{ messageId: "signal" }] },
-      { filename: CLIENT, code: "globalThis.fetch(url, { method: \"POST\" })", errors: [{ messageId: "signal" }] },
-      { filename: PKG_CLIENT, code: "fetch(url, { method: \"POST\" })", errors: [{ messageId: "signal" }] },
-      { filename: PKG_CLIENT, code: "window.fetch(url)", errors: [{ messageId: "signal" }] },
-      // every file of the API layer, not only the clients folder
-      { filename: OPERATION, code: "fetch(url)", errors: [{ messageId: "signal" }] },
-      { filename: REST, code: "fetch(url, { method: \"PUT\", body })", errors: [{ messageId: "signal" }] },
-      { filename: PKG_TRANSPORT, code: "fetch(url)", errors: [{ messageId: "signal" }] },
-    ],
-  }))
 })
 
 test("contexts/code/fe.md: a response body is narrowed from unknown or typed by a generated type, and a GraphQL document lives in the API layer", () => {

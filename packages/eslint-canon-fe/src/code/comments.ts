@@ -7,6 +7,9 @@
  */
 
 import { isContentFile } from "../lib/scope.ts"
+import { isRenderedText, TYPED_ARROW } from "@starci/eslint-grammar/lib/typed-marks.mjs"
+import { inFragment } from "../lib/fragment.ts"
+import { reportedAsCopy } from "../i18n/translation.ts"
 import { hasSecondLanguage } from "@starci/hfs/runtime/scripts/lib/language.mjs"
 import { jsdocBefore } from "../lib/jsdoc.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
@@ -23,6 +26,13 @@ import { isQuotedInSpec } from "../lib/spec-text.ts"
 const hasEmoji = (text: unknown): boolean =>
   typeof text === "string" &&
   (/\p{Extended_Pictographic}/u.test(text) || /[\u{1F1E6}-\u{1F1FF}]{2}/u.test(text))
+
+/** A string or a piece of JSX text, as against a comment or a name: what a reader can be shown. */
+const isValueNode = (node: Node | Comment): node is Node => node.type === "Literal" || node.type === "TemplateElement" || node.type === "JSXText"
+
+/** Whether the only pictographs of a rendered text are marks `starci-grammar/no-typed-arrow` reports there. */
+const isTypedMark = (context: AnyContext, node: Node | Comment, text: string): boolean =>
+  isValueNode(node) && isRenderedText(node) && !inFragment(context, node) && !hasEmoji(text.replace(new RegExp(TYPED_ARROW, "gu"), ""))
 
 /** Walk every place prose can hide, and hand each to one check. */
 const proseVisitors = (context: AnyContext, report: (node: Node | Comment, text: string | null | undefined) => void): Listener => {
@@ -98,9 +108,9 @@ export const noNonAsciiSource = defineRule({
   create(context) {
     const isContent = isContentFile(context)
     return proseVisitors(context, (node, text) => {
-      if (!isContent && hasEmoji(text)) return context.report({ node, messageId: "emoji" })
+      if (!isContent && hasEmoji(text) && !isTypedMark(context, node, text ?? "")) return context.report({ node, messageId: "emoji" })
       if ((node.type === "Literal" || node.type === "TemplateElement") && isQuotedInSpec(context.filename, node)) return
-      if (hasSecondLanguage(text)) context.report({ node, messageId: "vietnamese" })
+      if (hasSecondLanguage(text) && !(isValueNode(node) && reportedAsCopy(context, node))) context.report({ node, messageId: "vietnamese" })
     })
   },
 })

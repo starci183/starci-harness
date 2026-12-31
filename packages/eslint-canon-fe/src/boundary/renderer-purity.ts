@@ -8,7 +8,7 @@
  *   - aggregation: `.reduce`/`.reduceRight`, two or more of `.filter`/`.sort`/`.toSorted`/`.flatMap` in one chain, `Math.max/min(...spread)`;
  *   - date math: arithmetic on `Date.now()`, `new Date()` or `.getTime()`, the `Date` setters, the date-fns functions that add, subtract, compare or round;
  *   - a domain rule: a relational comparison (`< <= > >=`) between two data values (a size or an index against a collection length is display);
- *   - a mutation outside a declared action: a write to a prop or an outer value, an in-place array mutator on data, `fetch`, storage, a beacon.
+ *   - a mutation outside a declared action: a write to a prop or an outer value, an in-place array mutator on data, a connection, a cache, a beacon.
  * Allowed: `.map`, one `.filter` (a display filter), ternaries and `&&` that pick a view, comparisons with a literal (`rows.length === 0`),
  * arithmetic with a literal (`index + 1`, `ratio * 100`), a template, and a call of a declared action (`handle.run(...)`).
  */
@@ -30,8 +30,9 @@ const RELATIONAL = new Set(["<", "<=", ">", ">="])
 const COMPOUND = new Set(["+=", "-=", "*=", "/=", "%=", "**="])
 const CHAINED = new Set(["filter", "sort", "toSorted", "flatMap"])
 const IN_PLACE = new Set(["push", "pop", "shift", "unshift", "splice", "fill", "copyWithin", "reverse", "sort"])
-const STORES = new Set(["localStorage", "sessionStorage", "indexedDB", "caches"])
-const NETWORK = new Set(["fetch", "XMLHttpRequest", "WebSocket", "EventSource"])
+/** `localStorage`, `sessionStorage` and `fetch` are `browser-global-owner`'s. */
+const STORES = new Set(["indexedDB", "caches"])
+const NETWORK = new Set(["XMLHttpRequest", "WebSocket", "EventSource"])
 const DATE_SETTER = /^set(?:UTC)?(?:Date|FullYear|Month|Hours|Minutes|Seconds|Milliseconds|Time)$/u
 const DATE_FNS = /^(?:add|sub|differenceIn|diff|isBefore|isAfter|isSame|startOf|endOf|eachDay|intervalToDuration|closestTo|set[A-Z])/u
 const COUNT_NAMES = new Set(["index", "i", "idx", "position", "length", "count", "size"])

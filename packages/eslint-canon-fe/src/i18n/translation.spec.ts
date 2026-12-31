@@ -10,36 +10,18 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, fixtureHfs, WEB_FE_DECLARATION, plainTester } from "../../fixtures/tester.ts"
-import { noCopyResolutionBelowBlock, noHardcodedCopy, rules } from "./translation.ts"
+import { noHardcodedCopy, rules } from "./translation.ts"
 
 
 const tester = plainTester()
 
 const LEAF = at("apps/web/src/components/leaves/Input/index.tsx")
-const COMPOSITE = at("apps/web/src/components/composites/SearchBox/index.tsx")
 const BLOCK = at("apps/web/src/components/blocks/SummaryCard/index.tsx")
 
 test("every rule this law declares is exported under its published name", () => {
   for (const [name, rule] of Object.entries(rules)) {
     assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
   }
-})
-
-test("contexts/code/fe.md: a tier that receives its words never resolves one", () => {
-  assert.doesNotThrow(() => tester.run("no-copy-resolution-below-block", noCopyResolutionBelowBlock, {
-    valid: [
-      // a block resolves copy; a folder named leaves inside a module is not a vocabulary layer
-      { filename: at("apps/web/src/modules/leaves/index.ts"), code: "const t = useTranslations(\"input\")" },
-      { filename: LEAF, code: "const E = ({ props }) => props.label" },
-      // the connected half is where the word is chosen
-      { filename: BLOCK, code: "const t = useTranslations(\"quest\")" },
-    ],
-    invalid: [
-      { filename: LEAF, code: "const t = useTranslations(\"input\")", errors: [{ messageId: "resolves" }] },
-      { filename: at("packages/app-ui/src/leaves/Input/index.tsx"), code: "const t = useTranslations(\"input\")", errors: [{ messageId: "resolves" }] },
-      { filename: COMPOSITE, code: "const l = useLocale()", errors: [{ messageId: "resolves" }] },
-    ],
-  }))
 })
 
 test("contexts/code/fe.md: no literal copy at any tier, in any language, and no pragma", () => {

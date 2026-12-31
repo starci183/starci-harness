@@ -13,8 +13,6 @@
 
 import type { TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type Recommended, type Rules } from "../lib/rule.ts"
-import { NEXT_RESERVED_EXPORTS } from "../lib/next.ts"
-import { inSlot, roleOfFile } from "../lib/scope.ts"
 
 /** Parents that make a function declaration module-level rather than nested. */
 const MODULE_LEVEL_PARENTS = new Set(["Program", "ExportNamedDeclaration", "ExportDefaultDeclaration"])
@@ -102,39 +100,9 @@ export const handlerOnPrefix = defineRule({
 
 // -- machine-only identity -------------------------------------------------------------------------
 
-/** A const introduces a value; it does not merely give an existing identifier a second name. */
-export const noDirectConstAlias = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "A const must not be a direct identifier-to-identifier alias." },
-    schema: [],
-    messages: {
-      alias:
-        "`const {{alias}} = {{original}}` gives one value two names without adding behavior. Use `{{original}}` directly, or make `{{alias}}` the result of the transformation it claims to represent.",
-    },
-  },
-  create(context) {
-    // A route segment file (slot `fe.route`, a role: page, layout, route, ...) is the one place Next dictates the exported name; `export const generateMetadata = x` is the contract.
-    const segmentFile = inSlot(context, "fe.route") && roleOfFile(context) !== null
-    return {
-      VariableDeclarator(node) {
-        if (node.parent?.kind !== "const") return
-        if (node.id?.type !== "Identifier" || node.init?.type !== "Identifier") return
-        if (segmentFile && NEXT_RESERVED_EXPORTS.has(node.id.name) && node.parent.parent?.type === "ExportNamedDeclaration") return
-        context.report({
-          node: node.id,
-          messageId: "alias",
-          data: { alias: node.id.name, original: node.init.name },
-        })
-      },
-    }
-  },
-})
-
 export const rules = {
   "prefer-arrow-export": preferArrowExport,
   "handler-on-prefix": handlerOnPrefix,
-  "no-direct-const-alias": noDirectConstAlias,
 } satisfies Rules
 
 /**

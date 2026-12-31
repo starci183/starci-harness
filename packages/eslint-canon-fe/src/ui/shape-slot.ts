@@ -3,7 +3,9 @@
  *
  *   - `region-reads-through-slot`: the connected half folds a read into a `DataSlot` and the pure half draws it through `SlotView`. The other right way,
  *     status flags as props and a branch on them where the data is drawn, is not ours: every region then waits, fails and is empty in its own manner.
- *   - `branch-intrinsic-state`: a branch holds only the state of its interaction, and a leaf holds none.
+ *   - `region-reads-through-slot` also refuses a read status written as a string union on a view type.
+ *   - `branch-intrinsic-state`: a branch effect does not fetch, and a leaf holds no state. A hook that reaches the world (navigation, words, a read, the session)
+ *     is hfs `fe-component-world-ownership`'s.
  *
  * WHAT THEY LET THROUGH: `isLoading` as a prop, by which a part rests as itself; `SlotView` and a route's loading page, which own the status; a status
  * under another name.
@@ -11,9 +13,10 @@
 import type { TSESTree } from "@typescript-eslint/utils"
 import { inSplitTier } from "../lib/drawing-scope.ts"
 import { inFragment } from "../lib/fragment.ts"
+import { statusFlagOf } from "@starci/eslint-grammar/lib/status-flag.mjs"
 import { hfsOf } from "../lib/hfs.ts"
 import { defineRule, type AnyContext, type Listener, type Node, type Recommended, type Rules } from "../lib/rule.ts"
-import { fileOf, inSlot, kindOfFile, roleOfFile } from "../lib/scope.ts"
+import { fileOf, inSlot, kindOfFile, roleOfFile, tierOfFile } from "../lib/scope.ts"
 
 /** The folder name of the unit the linted file belongs to (`HandoffBlock` for `.../HandoffBlock/index.tsx`). */
 const unitName = (context: AnyContext): string => hfsOf(context).relative(fileOf(context)).split("/").slice(-2)[0] ?? ""
@@ -42,18 +45,6 @@ const SWR_HOOK = /^use[A-Za-z0-9]*Swr$/
 /** The builders that fold a read into a DataSlot (`hooks/slot/slot.shared.ts`). */
 const SLOT_BUILDER = /^(?:slotOfSwr|slotOfReads|useSlotOfReads|mapSlot|loadingSlot|toSlot)$/
 
-/** The flags a pure half does not branch on: `SlotView` does. */
-const STATUS_FLAG = /^(?:isLoading|isError|isForbidden|isPending|isValidating|isEmpty)$/
-
-/** The status flag a test reads, or null. */
-const statusFlagOf = (node: Node): string | null => {
-  if (node.type === "UnaryExpression") return statusFlagOf(node.argument)
-  if (node.type === "ChainExpression") return statusFlagOf(node.expression)
-  if (node.type === "Identifier") return STATUS_FLAG.test(node.name) ? node.name : null
-  if (node.type === "MemberExpression") return node.property.type === "Identifier" && STATUS_FLAG.test(node.property.name) ? node.property.name : null
-  return node.type === "LogicalExpression" || node.type === "BinaryExpression" ? statusFlagOf(node.left) ?? statusFlagOf(node.right) : null
-}
-
 /** The visitors that refuse a status prop on the props of a unit; none for a file that is no unit or owns the status. */
 const statusProps = (context: AnyContext, report: (node: Node, key: string, unit: string) => void): Listener => {
   const unit = unitName(context)
@@ -64,6 +55,65 @@ const statusProps = (context: AnyContext, report: (node: Node, key: string, unit
       if (key !== undefined && STATUS_PROPS.has(key)) report(node, key, unit)
     },
   }
+}
+
+/** The words of a READ status: what a `DataSlot` flag already names (`isLoading`, `isError`, `isForbidden`, `isEmpty`). */
+const READ_STATUS = new Set(["loading", "failed", "error", "errored", "empty", "forbidden"])
+
+/** The view-type properties that carry a status: `state`, `status`, `shape`. */
+const VIEW_STATUS_KEY = new Set(["state", "status", "shape"])
+
+/** The string literals of a union (or one literal), or undefined when a member is not a string literal. */
+const stringMembers = (type: TSESTree.TypeNode): readonly string[] | undefined => {
+  const members = type.type === "TSUnionType" ? type.types : [type]
+  const values: string[] = []
+  for (const member of members) {
+    const value = member.type === "TSLiteralType" && "value" in member.literal ? member.literal.value : undefined
+    if (typeof value !== "string") return undefined
+    values.push(value)
+  }
+  return values
+}
+
+/**
+ * A view type's `state` / `status` / `shape` property is never a read status written as a string union.
+ *
+ * TRIGGER: the union lists `loading`, or at least two distinct read-status words. `loading` is the first-load status of a read
+ * and no domain status of the back end is named so (an order is `pending`, `paid`, `failed`, a user `active`, `retired`), so a
+ * union that holds it is a read status; the other words are ambiguous alone (`failed` is a payment outcome, `empty` a cart)
+ * and are refused only as a pair. The alias a property references in the same file is followed.
+ */
+const viewStatus = (context: AnyContext, report: (node: Node, key: string, values: string) => void): Listener => {
+  if (!inSlot(context, "fe.modules.types") && tierOfFile(context) !== "hooks") return {}
+    const aliases = new Map<string, TSESTree.TypeNode>()
+    const resolve = (type: TSESTree.TypeNode): TSESTree.TypeNode => {
+      let current = type
+      for (let depth = 0; depth < 4 && current.type === "TSTypeReference"; depth += 1) {
+        const target = current.typeName.type === "Identifier" ? aliases.get(current.typeName.name) : undefined
+        if (target === undefined) break
+        current = target
+      }
+      return current
+    }
+    return {
+      Program(node) {
+        for (const statement of node.body) {
+          const declaration = statement.type === "ExportNamedDeclaration" && statement.declaration ? statement.declaration : statement
+          if (declaration.type === "TSTypeAliasDeclaration") aliases.set(declaration.id.name, declaration.typeAnnotation)
+        }
+      },
+      TSPropertySignature(node) {
+        const key = node.key.type === "Identifier" ? node.key.name : nameOfKey(node.key)
+        const type = node.typeAnnotation?.typeAnnotation
+        if (typeof key !== "string" || !VIEW_STATUS_KEY.has(key) || type === undefined) return
+        const values = stringMembers(resolve(type))
+        if (values === undefined) return
+        const found = [...new Set(values.filter((value) => READ_STATUS.has(value)))]
+        if (found.includes("loading") || found.length >= 2) {
+          report(node, key, found.join('", "'))
+        }
+      },
+    }
 }
 
 /** A region that reads data hands its Base a DataSlot, and the Base renders it through SlotView. */
@@ -78,11 +128,16 @@ export const regionReadsThroughSlot = defineRule({
       view:
         "This pure half takes a DataSlot but never renders `<SlotView>`. Render the slot through `components/composites/SlotView` in the region's place, with a same-shape placeholder.",
       status: "`{{key}}` is a data status handed to `{{unit}}`. The status of a read is a DataSlot drawn by SlotView in the region's place; the parts below it take `isLoading` and rest as themselves.",
+      viewStatus:
+        "`{{key}}` lists the read status \"{{values}}\" as a string union. A region's data status is a `DataSlot<T>` (`isLoading`, `isError`, `isForbidden`, `isEmpty` or `items`, built by `slotOfSwr` / `mapSlot` / `slotOfReads`) drawn through `SlotView`, never a string union a block branches on (contexts/code/fe.md).",
       branch: "This branches on `{{key}}` by hand. SlotView draws the waiting, failed, forbidden and empty region, once for the app: hand it the slot.",
     },
   },
   create(context) {
-    const props = statusProps(context, (node, key, unit) => context.report({ node, messageId: "status", data: { key, unit } }))
+    const props = {
+      ...statusProps(context, (node, key, unit) => context.report({ node, messageId: "status", data: { key, unit } })),
+      ...viewStatus(context, (node, key, values) => context.report({ node, messageId: "viewStatus", data: { key, values } })),
+    }
     if (!inSplitTier(context)) return props
     const role = roleOfFile(context)
     if (role === "entry") {
@@ -159,15 +214,24 @@ const fetchesIn = (root: Node, sourceCode: AnyContext["sourceCode"]): boolean =>
   return found
 }
 
+/** The hooks hfs `fe-component-world-ownership` reports below a block: navigation, the request's words, a read, the session. */
+const WORLD_HOOKS = new Set([
+  "useParams", "usePathname", "useRouter", "useSearchParams", "useSelectedLayoutSegment", "useSelectedLayoutSegments",
+  "useLocale", "useMessages", "useNow", "useTimeZone", "useTranslations",
+  "useSWR", "useSWRConfig", "useSWRImmutable", "useSWRMutation",
+  "useSession",
+])
+
+/** The `hooks/` of an app, but `hooks/ui`: what a block reaches the world through. */
+const WORLD_HOOK_MODULE = /(?:^|\/)hooks\/(?!ui(?:\/|$))/
+
 /** A branch keeps only interaction state; a leaf holds no hook. */
 export const branchIntrinsicState = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "A branch keeps only interaction state (no data hook, no fetching effect); a leaf calls no hook." },
+    docs: { description: "A branch effect does not fetch; a leaf calls no hook of its own state." },
     schema: [],
     messages: {
-      data:
-        "A branch reads data through `{{name}}(...)`. Reads live in the connected block: fold them into a DataSlot there and pass the branch atoms.",
       fetch:
         "A branch effect fetches. A branch keeps only interaction state; the read belongs to the connected block, through a hook of `hooks/swr`.",
       leaf:
@@ -178,10 +242,16 @@ export const branchIntrinsicState = defineRule({
     if (!inSlot(context, "fe.components", "fe.package.ui")) return {}
     const kind = kindOfFile(context)
     if (kind === "leaves") {
+      const world = new Set<string>()
       return {
+        ImportDeclaration(node) {
+          if (WORLD_HOOK_MODULE.test(String(node.source.value))) for (const specifier of node.specifiers) world.add(specifier.local.name)
+        },
         CallExpression(node) {
           const name = calleeNameOf(node)
-          if (name !== undefined && /^use[A-Z]/.test(name)) context.report({ node, messageId: "leaf", data: { name } })
+          // a call that reaches the world is hfs `fe-component-world-ownership`'s one finding
+          if (name === undefined || !/^use[A-Z]/.test(name) || WORLD_HOOKS.has(name) || SWR_HOOK.test(name) || world.has(name)) return
+          context.report({ node, messageId: "leaf", data: { name } })
         },
       }
     }
@@ -190,10 +260,6 @@ export const branchIntrinsicState = defineRule({
       CallExpression(node) {
         const name = calleeNameOf(node)
         if (name === undefined) return
-        if (SWR_HOOK.test(name)) {
-          context.report({ node, messageId: "data", data: { name } })
-          return
-        }
         const [effect] = node.arguments
         if (EFFECT_HOOKS.has(name) && effect !== undefined && fetchesIn(effect, context.sourceCode)) context.report({ node, messageId: "fetch" })
       },

@@ -8,7 +8,6 @@ import { walk } from "../lib/ast.ts"
 import { functionOf, type FunctionNode, type Variable } from "../lib/bindings.ts"
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules, type SourceCode } from "../lib/rule.ts"
 import { classOf, fileOf, isProductSource, resolveImport } from "../lib/scope.ts"
-import { why } from "../lib/why.ts"
 
 /** The SWR family names its wrapper files; entries and side-effect components are not wrappers. */
 const isSwrHook = (context: AnyContext): boolean => {
@@ -124,11 +123,6 @@ export const subscriptionRefetchesSnapshot = defineRule({
       },
     }
   },
-})
-
-/** Code metadata is registered on the shared object without changing the shared catalog module. */
-Object.assign(why, {
-  "subscription-refetches-snapshot": { code: "FE_SUBSCRIPTION_NO_SNAPSHOT", en: "A subscription hook does not revalidate its snapshot query when the stream opens.", fix: "Pass the stream operation an onOpen handler that revalidates the snapshot query key." },
 })
 
 /** `fe-swr-outside-family`'s published lint enforcers. */
