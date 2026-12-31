@@ -14,7 +14,7 @@ test('a manifest lost after a worker read it leaves no broad record for the work
   const root = appRepo(t, { ...APP, 'be/apps/api/src/app.module.ts': 'export class AppModule {}\n' });
   const at = 'node_modules/@starci/kit/package.json';
   const helper = new URL('../runtime/scripts/lib/unpinned-manifest.mjs', import.meta.url);
-  const script = `import fs from 'node:fs'; fs.globSync('*.txt'); import { unpinnedManifest } from ${JSON.stringify(helper.href)}; unpinnedManifest(${JSON.stringify(path.join(root, at))});`;
+  const script = `import fs from 'node:fs'; fs.watchFile('x', { persistent: false }, () => {}); import { unpinnedManifest } from ${JSON.stringify(helper.href)}; unpinnedManifest(${JSON.stringify(path.join(root, at))});`;
   const selected = (records: Awaited<ReturnType<typeof pass>>['hfs']): string[] => records
     .filter(({ step, path: side }) => side === 'be' && ['contract-emit', 'machine', 'unused-symbol'].includes(step)).map(({ step }) => step).sort();
   const all = ['contract-emit', 'machine', 'unused-symbol'];
