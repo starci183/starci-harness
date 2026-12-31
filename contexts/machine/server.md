@@ -11,7 +11,7 @@ The owner adds it: `starci vps add <id> --host <address> --user <login> --roles 
 ## Change one, in this order
 
 1. `starci vps plan <id> --app <checkout>` (offline), `starci vps doctor <id>`, `starci host doctor --host <id>`.
-2. Pick only what the facts call for, skipping what is right already: `starci vps bootstrap <id>`, `vps up <id> [--service <name>]`, `vps restart <id> --service <name>`, `vps down <id> --service <name>`.
+2. `starci vps bootstrap <id>`, `vps up <id> [--service <name>]`, `vps restart <id> --service <name>`, `vps down <id> --service <name>`.
 3. Run each without `--execute` and read the plan and its way back.
 4. Ask once: the findings that matter and the numbered commands.
 5. Run them in that order with `--execute`; stop at the first failure.
@@ -46,4 +46,4 @@ What a command writes into an app (a sealed key, a recipient) is committed there
 - Another embedding model means every app re-embeds its whole index.
 - A server that lost its own age identity is recovered with its backup key, by the owner.
 
-Runners change the repository's settings, so the owner registers them or says yes. Moving CI to them: `gh variable set STARCI_CI_RUNNER --body self-hosted`. No `starci` command installs the monitoring centre: it is Helm (`charts/monitor`), on the owner's word. A backup the server holds only on itself is not a backup.
+Runners change the repository's settings, so the owner registers them or says yes. Moving CI to them: `gh variable set STARCI_CI_RUNNER --body self-hosted`. No `starci` command installs the monitoring centre: it is Helm (`charts/monitor`), on the owner's word.

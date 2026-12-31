@@ -111,4 +111,4 @@ One page for each job, named in the table of [AGENTS.md](AGENTS.md), and no othe
 - Leave another lane's section where it stands; in a merge keep both.
 - Landing a file of `infra/` or an image pin applies nothing: say what still has to be applied.
 
-Branch from `dev` and open the pull request against it; `main` and npm are CI's work ([how](contexts/work/release.md#the-harness)). Never commit a secret. A vulnerability goes the way of [SECURITY.md](SECURITY.md); be kind, as [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) says.
+It lands on `dev` the way of [work/lane](contexts/work/lane.md); who may not push opens a pull request against `dev`. `main` and npm are CI's work ([how](contexts/work/release.md#the-harness)). Never commit a secret. A vulnerability goes the way of [SECURITY.md](SECURITY.md); be kind, as [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) says.

@@ -6,4 +6,3 @@ You write for the `audience` the front end declares in `hfs.json` (`sides.fe.app
 - Call a thing what the app's concepts and its catalog call it, never by an id.
 - Write it for every language of the catalog, as its readers say it, in the voice of the app's `brand.md`.
 - Leave a sentence the task does not name, unless the change makes it untrue.
-- No time, number, cause or promise that nobody stands behind.

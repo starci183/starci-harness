@@ -2,9 +2,8 @@
 
 ## In this order
 
-1. Read the tables as the migrations build them today, and every reader and writer of what you change.
-2. `starci app db new <kebab-name>` makes the empty migration (`--database <name>` when there are several); `starci app add table <name>` makes a new table with its entity. The entity maps what the migration made.
-3. `starci app db drift` compares the entities with what the whole chain builds in a throwaway database. Red: mend your new file; one already on `dev` is followed by another, never edited.
+1. `starci app db new <kebab-name>` makes the empty migration (`--database <name>` when there are several); `starci app add table <name>` makes a new table with its entity.
+2. `starci app db drift` compares the entities with what the whole chain builds in a throwaway database. Red: mend your new file; one already on `dev` is followed by another, never edited.
 
 ## A migration
 
@@ -19,7 +18,7 @@
 ## Seeds
 
 - Two levels in `.starcistacks/`: `seeds/` for every environment, `<env>/<stack>/seeds/` for one. Schema stays in migrations.
-- A row that gets another natural key is moved before the upsert, or seeded databases hold it twice. Prove it on a database holding the old row and something that points at it, not an empty one.
+- A row that gets another natural key is moved before the upsert, or seeded databases hold it twice.
 - A pinned standard is applied once. New content lands in its own repository, then the pin moves; seeded environments take it only with `force: true`, and no row is ever removed. Never edit what its adapter writes (`starci app data-standard init --adapter` starts one).
 - A level that reaches production holds no test data.
 
@@ -29,7 +28,7 @@
 - A restore loses everything written since the dump. Stop the writers, copy what stands now, show the owner the time of the data lost.
 - **No command makes a copy of the data sets yet, stored files included.** A database dump is not one. Never report data as backed up. Without a healthy copy younger than the set allows, overwrite nothing.
 - `starci app data status`, `verify`, then `sync --env <unit> --set <id> --from <commit>`, dry first, restores a backup into its own environment only.
-- A queue or cache is rebuilt, never copied beside a restored database: it would deliver done work again.
+- A queue or cache is rebuilt, never copied beside a restored database.
 - `starci app db baseline --squash` folds a chain, from a rehearsal database only, and never when hosted data must be restored into it. A folded chain is refused by every database that ran the old one until its owner empties it.
 
 ## A new Postgres major, a renamed stack

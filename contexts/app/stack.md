@@ -1,6 +1,6 @@
 # What an app runs
 
-Services, ports, domains, environments, images and CI are declared in `.starcistacks/application-stacks.yaml` and `hfs.json`. **Declare first**, then write the infra files, runbook and key list of each unit that runs it. A managed file (its first line says so) is never edited: change the declaration and copy the text `starci app check` prints.
+Services, ports, domains, environments, images and CI are declared in `.starcistacks/application-stacks.yaml` and `hfs.json`. **Declare first**, then write the infra files, runbook and key list of each unit that runs it.
 
 ```sh
 starci app scaffold <name> [--without <side>]   # a new app
@@ -13,7 +13,7 @@ A unit on a server changes only at a [release](../work/release.md). Your report 
 
 ## The dev stack
 
-It is shared: take it only when the task gives it, and put each command that starts or stops something under `starci lane lock stack -- <command>`.
+It is shared: what you may start on it says [work/lane](../work/lane.md). Put each command that starts or stops something under `starci lane lock stack -- <command>`.
 
 ```sh
 starci app stack up --env <dev unit> --execute        # --with <process> for on-demand ones; --watch for reload
@@ -38,8 +38,8 @@ starci app stack down --env <dev unit> --execute
 - A front-end build argument is public: it stands in the image's provenance. A secret is a mounted file. For one image across staging and prod, set `runtimePublicEnv` so `NEXT_PUBLIC_*` arrive at runtime.
 - A reused image keeps its old root `package.json`: show the version from `<APP>_VERSION`, set by the chart.
 - A database a chart installs is prepared by hook jobs in this order, each with `--execute`: `starci app db bootstrap --db-url-env <NAME> --database <a>,<b>`, `db adopt --if-pending`, `db migrate`, then bootstrap again for the grants that waited.
-- A server needs its backup outside itself before the first `up`.
-- A command an operator may need (backup now, `queues resume`, first account) is declared before it is needed; on k3s its Deployment ships in an earlier release or the same.
+- A server needs its backup outside itself before the first `up`: one it holds only on itself is not a backup.
+- A command an operator may need (`queues resume`, first account, a backup on k3s) is declared before it is needed; on k3s its Deployment ships in an earlier release or the same.
 - `k3ses.<guest>.size` and the app's terraform table change in one commit. A `vcpu` or memory plan says "update" but shuts the VM down; a disk change shows no plan at all. Owner's yes, with the time.
 - A `statics/` object is never deleted by the sync, and the whole folder stays under 256 MiB. A new page origin is added to the store's CORS.
 

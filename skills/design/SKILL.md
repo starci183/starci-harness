@@ -1,8 +1,8 @@
 ---
 name: design
 description: >-
-  Draw a StarCi app's screens before the data is wired: the record of the page, then a draft made of real Grammar components,
-  pictured at 1440 and 390 and looked at by a fresh agent. Use when somebody asks for a mockup or a drawn screen of a StarCi app
+  Draw a StarCi app's screens before code: three static pages made of the parts of its Grammar, pictured at 1440 and 390 and
+  scored by fresh agents. Use when somebody asks for a mockup or a drawn screen of a StarCi app
   ("vẽ mockup", "vẽ màn", "vẽ lại trang", "canvas mockup"), or on /design.
 ---
 

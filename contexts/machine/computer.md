@@ -1,8 +1,8 @@
 # This computer
 
-It is the owner's, and other sessions work on it. Measure before you change anything: free memory and disk, and what runs, waits or holds a lock (tables `runs`, `heavy_slots`, `lane_locks` of the newest `.runtime/host-*.sqlite`, opened read-only).
+What runs, waits or holds a lock: tables `runs`, `heavy_slots`, `lane_locks` of the newest `.runtime/host-*.sqlite`, read-only.
 
-Installs, builds, tests, lint, types and containers go through `starci`, which books their memory; a bare `npx tsc` or `docker` books nothing. A waiting command is left to wait.
+Installs, builds, tests, lint, types (`starci npm ci|install|run|exec`) and containers (`starci docker build|up|down -- <args>`) go through `starci`, which books their memory; a bare `npx tsc` or `docker` books nothing. A waiting command is left to wait.
 
 ## Services
 
@@ -17,7 +17,7 @@ A role is added with `starci host config set settings.machines.local.roles +<rol
 
 ## Disk
 
-Each of these first without `--execute`, and read what would go:
+Each of these first without `--execute`:
 
 ```sh
 starci lane prune-installs
