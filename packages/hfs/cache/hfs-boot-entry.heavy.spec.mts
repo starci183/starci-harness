@@ -3,7 +3,7 @@
 // `be-boot-entry-failed`: a back-end app that declares a boot entry (hfs.json sides.be.apps[].boot) is composed for real without listening (the incident: a provider
 // injecting a token its module did not export passed every gate and failed the stack seed), and the stack's withheld output names its error lines
 // only, redacted (error-tail.mts). The boot runs through the real Nest of this package's devDependencies, so the fixtures live under packages/hfs.
-import test, { after } from 'node:test';
+import test, { after, describe } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -20,6 +20,7 @@ import { declarationShapeProblems } from '../runtime/scripts/hfs/declaration-sha
 import type { HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { errorTail, maskValues, withTail } from '../runtime/scripts/lib/error-tail.mjs';
 import { mkdtemp } from '../test/helpers/tmpdir.mjs';
+import { nodeApart } from '../test/helpers/node-apart.mts';
 
 const FIXTURES = fileURLToPath(new URL('../.runtime/tmp-docs/', import.meta.url));
 after(() => {
@@ -37,9 +38,14 @@ const OPTIONS = Symbol('options');
 @Module({ imports: [OptionsModule], providers: [Statics] }) class StaticsModule {}
 @Module({ imports: [StaticsModule] }) export class AppModule {}`;
 
-/** The real child, unmetered: the heavy governor is the CLI's, the child itself is what the spec runs. */
-const execute: HeavyNodeRun = async (request) => {
-  const run = spawnSync(process.execPath, request.args, { cwd: request.cwd, env: { ...request.env, ...(process.env.SystemRoot === undefined ? {} : { SystemRoot: process.env.SystemRoot }) }, encoding: 'utf8', timeout: request.timeoutMs });
+const childEnv = (env: NodeJS.ProcessEnv | undefined): NodeJS.ProcessEnv => ({ ...env, ...(process.env.SystemRoot === undefined ? {} : { SystemRoot: process.env.SystemRoot }) });
+
+/** The real child, unmetered: the heavy governor is the CLI's, the child itself is what the spec runs. It does not block, so compositions run side by side. */
+const execute: HeavyNodeRun = (request) => nodeApart({ ...request, env: childEnv(request.env) });
+
+/** The same child, waited for on the spec's thread: for the test that needs one composition recorded before the next starts. */
+const blocking: HeavyNodeRun = async (request) => {
+  const run = spawnSync(process.execPath, request.args, { cwd: request.cwd, env: childEnv(request.env), encoding: 'utf8', timeout: request.timeoutMs });
   return { status: run.status, signal: run.signal, stdout: run.stdout, stderr: run.stderr, error: run.error };
 };
 
@@ -55,6 +61,9 @@ function fixture(t: TestContext, files: Record<string, string>, boot: unknown = 
   }
   return { repoRoot: dir, repo, execute };
 }
+
+// Every test composes a fixture of its own.
+describe('the composition of a boot entry', { concurrency: 3 }, () => {
 
 test('a boot entry whose module does not export what a provider injects fails with Nest\'s own message; the exported one composes', async (t) => {
   const red = await appBootAsync(fixture(t, { [MODULE]: unexported(false) }));
@@ -271,11 +280,11 @@ test('an edit after one boot finishes while another waits cannot inherit the ear
   fs.utimesSync(input, 1, 1);
   const worker: HeavyNodeRun = async (request) => {
     if (request.args[2]?.includes('apps/jobs/')) {
-      // execute uses spawnSync. Let the API's recording finish in the current turn before the edit.
+      // blocking uses spawnSync. Let the API's recording finish in the current turn before the edit.
       await new Promise<void>((resolve) => setImmediate(resolve));
       fs.writeFileSync(input, unexported(false));
     }
-    return execute(request);
+    return blocking(request);
   };
   const first = await boots(t, files, [], worker, root);
   assert.deepEqual(first.lines, ['  boot entry api: green', '  boot entry jobs: green']);
@@ -288,14 +297,21 @@ test('each app is composed again only for what its own composition read', async 
   const first = await boots(t, TWO_APPS);
   assert.deepEqual(first.lines, ['  boot entry api: green', '  boot entry jobs: green']);
   const again = async (change: Record<string, string>): Promise<string[]> => (await boots(t, { ...TWO_APPS, ...change }, first.records)).ran;
-  assert.deepEqual(await again({}), []);
-  assert.deepEqual(await again({ 'package-lock.json': JSON.stringify({ packages: { 'node_modules/@starci/hfs': { version: '2.0.0' } } }) }), [], 'a raise of the harness');
-  assert.deepEqual(await again({ 'be/src/nobody.ts': 'export const x = 1;\n' }), [], 'a file no composition loads');
-  assert.deepEqual(await again({ 'be/apps/api/src/own/api.module.ts': `${TWO_APPS['be/apps/api/src/own/api.module.ts']}export const x = 1;\n` }), ['api']);
-  assert.deepEqual(await again({ 'be/src/shared.ts': `${TWO_APPS['be/src/shared.ts']}export const x = 1;\n` }), ['api', 'jobs']);
-  assert.deepEqual(await again({ 'be/apps/api/src/own.ts': 'export {};\n' }), ['api'], 'a file that appears beside one it resolved');
-  assert.deepEqual(await again({ 'be/tsconfig.json': JSON.stringify({ compilerOptions: { ...config.compilerOptions, emitDecoratorMetadata: false } }) }), ['api', 'jobs']);
-  assert.deepEqual(await again({ 'hfs.json': TWO_APPS['hfs.json'].replace('"jobs","kind":"api","boot":{}', '"jobs","kind":"api","boot":{"env":{"PORT":"1"}}') }), ['jobs'], 'its own declaration');
+  // Each change is judged against the same first records in a copy of its own, so they are composed side by side.
+  const changes: readonly (readonly [change: Record<string, string>, ran: string[], why?: string])[] = [
+    [{}, []],
+    [{ 'package-lock.json': JSON.stringify({ packages: { 'node_modules/@starci/hfs': { version: '2.0.0' } } }) }, [], 'a raise of the harness'],
+    [{ 'be/src/nobody.ts': 'export const x = 1;\n' }, [], 'a file no composition loads'],
+    [{ 'be/apps/api/src/own/api.module.ts': `${TWO_APPS['be/apps/api/src/own/api.module.ts']}export const x = 1;\n` }, ['api']],
+    [{ 'be/src/shared.ts': `${TWO_APPS['be/src/shared.ts']}export const x = 1;\n` }, ['api', 'jobs']],
+    [{ 'be/apps/api/src/own.ts': 'export {};\n' }, ['api'], 'a file that appears beside one it resolved'],
+    [{ 'be/tsconfig.json': JSON.stringify({ compilerOptions: { ...config.compilerOptions, emitDecoratorMetadata: false } }) }, ['api', 'jobs']],
+    [{ 'hfs.json': TWO_APPS['hfs.json'].replace('"jobs","kind":"api","boot":{}', '"jobs","kind":"api","boot":{"env":{"PORT":"1"}}') }, ['jobs'], 'its own declaration'],
+  ];
+  const ran = await Promise.all(changes.map(([change]) => again(change)));
+  for (const [at, [, expected, why]] of changes.entries()) assert.deepEqual(ran[at], expected, why);
+});
+
 });
 
 test('the error tail keeps error lines and frames only, masks every opened value in each form and never prints an env dump or URL credentials', () => {

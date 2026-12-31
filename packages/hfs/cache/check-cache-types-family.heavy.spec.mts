@@ -1,8 +1,9 @@
 // The `--types` family of the app check cache: a program's key is reused while nothing it reads changed, a change re-runs that program alone, a package bump re-runs
 // only the programs whose `tsc` listed the package, the `.tsbuildinfo` lives in the untracked tool cache and never in the app, and a tsc that did not complete stores
 // nothing. The last tests run the real TypeScript.
-import test from 'node:test';
-import { nativeTestNode as runTestNode } from '../test/fixtures/heavy-node.mts';
+import test, { describe } from 'node:test';
+import { nodeApart } from '../test/helpers/node-apart.mts';
+import type { HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -19,8 +20,8 @@ import { TSC_STEP, TYPES_FOLDER, createTscRunner, parseTscOutput, programKey, re
 import type { TscOutcome, TypesProgram } from './types-family.mjs';
 import type { CacheRecord } from './types.mjs';
 
-// A synchronous compiler launch blocks the test timer. Give the child the same two-minute limit.
-const nativeTestNode: typeof runTestNode = (request) => runTestNode({ ...request, timeoutMs: request.timeoutMs ?? 120000 });
+// The compiler runs in a child that does not block, so the tests that need it run side by side. The child has the same two-minute limit as its test.
+const nativeTestNode: HeavyNodeRun = (request) => nodeApart({ ...request, timeoutMs: request.timeoutMs ?? 120000 });
 
 const BE: TypesProgram = { name: 'be', tsconfig: 'be/tsconfig.json' };
 const WEB: TypesProgram = { name: 'fe/apps/web', tsconfig: 'fe/apps/web/tsconfig.json' };
@@ -377,6 +378,9 @@ function ownTypescript(app: string): string {
   fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({ name: 'fixture', private: true }));
   return path.join(app, 'package.json');
 }
+
+// Every test up to the close of this group writes an app, a tool cache and records of its own.
+describe('over an app on disk', { concurrency: 4 }, () => {
 
 test('assets outside the TypeScript inputs keep a verdict, declarations for arbitrary extensions still change it', { timeout: 120000 }, async (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'types-assets-'));
@@ -823,6 +827,8 @@ test('with the real TypeScript: a declaration that stops being global is found b
     fs.rmSync(app, { recursive: true, force: true });
     fs.rmSync(path.dirname(path.dirname(toolCache)), { recursive: true, force: true });
   }
+});
+
 });
 
 test('the native compiler requests its own tsc slot and rejects partial diagnostics before recording them', async () => {
