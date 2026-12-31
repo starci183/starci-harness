@@ -3,7 +3,7 @@
 //                                      normalise (scripts/hfs/stack-local-config.mts), and its compose services exist in the compose files; an app declares at
 //                                      least one docker-compose environment (the dev kind of contexts/app/stack.md); `local.database.holds` and every
 //                                      `local.processes[].database.name` name only databases hfs.json `databases` declares, and a process binds only a
-//                                      database its unit holds (contexts/app/stack.md "The databases a unit holds");
+//                                      database its unit holds (contexts/app/stack.md);
 //   `stacks-base-port-undeclared` STACKS_LOCAL_CONFIG_INVALID  the native process ports of an environment that declares `local.basePort` follow the role table of
 //                                      scripts/hfs/stack-base-port.mts (front end base, api base+1, AI gateway base+2, the rest up to base+79), its compose ports that
 //                                      play a role of the table do too (database base+90, mail SMTP base+91, mail UI base+92, object storage API base+93, its console

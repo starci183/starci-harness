@@ -55,7 +55,7 @@ function fixOf(policy: RecipientPolicy, expected: ExpectedRecipients, actual: re
     return `set the ${expected.env} rule to \`age: ${wanted}\` (\`starci app secret recipients --env ${expected.env}${add}${remove} --execute\`), then seal each member again with the command \`starci app secret audit --env ${expected.env}\` prints for it`;
   }
   const target = expected.unresolved.length ? `the server key plus the server's backup (${expected.unresolved.join('; ')})` : `\`age: ${wanted}\``;
-  return `set the ${expected.env} rule to ${target} and reseal its members ON the server with the server key (sops rotate, a new data key, no plaintext on disk; a value a dev-side key ever opened is rotated, not only resealed; contexts/app/secret.md "Moving an environment to the recipient policy"); this machine holds the public halves only`;
+  return `set the ${expected.env} rule to ${target} and reseal its members ON the server with the server key (sops rotate, a new data key, no plaintext on disk; a value a dev-side key ever opened is rotated, not only resealed; contexts/app/secret.md); this machine holds the public halves only`;
 }
 
 /** The environments to judge: the ones the stack declares and every one that tracks a sealed member. */

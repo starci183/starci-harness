@@ -8,6 +8,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Removed: `starci check dna`, `starci test ui-audit`, `starci test ui-audit-close` and `starci test ui-review`. Nothing called them; the Storybook of the Grammar and the pictures of `starci test look` show the look.
 - Removed: flags nobody passes: `check --base` and `--level`; `lane remove --keep-branch`; `lane reap --temp-minutes` and `--temp-dir`; `lane prune-installs --idle-hours`; `lane ci-watch --minutes`; `lane hotfix --health-url` with `healthWaitSeconds`; `lane gate --skip-merge`; `lane batch --prefix`; `release promote --remote` and `release back-merge --remote`; `test look --settle`.
 - Removed: the exports of the CLI's source that nothing imported.
+- Removed: `enforce` and `exceptions` of a slot of the harness's own shape, with `SHAPE_TARGET`, `SHAPE_EXCEPTION_STALE` and `SHAPE_EXCEPTION_EXPIRED`: no slot used them. A forbidden or missing file is red.
 
 ## 2.1.0 - 2027-01-01
 

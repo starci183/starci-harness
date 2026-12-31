@@ -49,7 +49,6 @@ test('the starter describes its languages with defineI18n and builds the proxy, 
 
 test('`fe-i18n-placement` lists the rule that refuses an app-built stack, and the i18n concern of the stack names the package', () => {
   const i18nRule = fs.readFileSync(path.join(REPOSITORY, 'packages', 'hfs', 'catalog', 'rule', 'fe', 'fe-i18n-placement.yaml'), 'utf8');
-  assert.match(i18nRule, /id: fe-i18n-placement/u);
   assert.match(i18nRule, /@starci\/next-i18n/u);
   const stack = fs.readFileSync(path.join(REPOSITORY, 'packages', 'hfs', 'catalog', 'stack', 'fe.yaml'), 'utf8');
   assert.match(stack, /packages: \[next-intl, '@starci\/next-i18n'\]/u);

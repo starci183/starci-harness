@@ -12,6 +12,10 @@ Earlier release notes are in Git at `85624cbbe`.
 - Removed: the catalog of the harness's own checkout, the prose files of the catalog, `items` of the CI standard, the unread fields of the pins, the Sonar gate, the Grammar families and the peer integrations.
 - Removed: helpers and exports nothing imports, among them the slice and dashboard verdicts of the Sonar gate.
 - Added: a spec holds three sets equal: the codes the code raises, `failure-codes.yaml` and the codes the rule rows name.
+- Removed: the verbs `uiaudit` and `shape` with the code that wrote audit rounds, crops and review briefs, since `starci test ui-audit` and `starci test ui-review` are gone. The `audit` block of a `screen.yaml` and the `review` of a `shape.yaml` are still read and judged by their form. App follow-up: none.
+- Removed: `sides.be.receiptPorts` of `hfs.json` and the rule parameter `paramNames`; no rule read them. App follow-up: delete `receiptPorts` from `hfs.json`; a declaration that names it is refused as an unknown key.
+- Changed: the description of a finding in the Sonar report is its English title. App follow-up: none.
+- Fixed: `image-verify.yml` of an app with images is rendered without a doubled blank line, so it passes the app's own format check. App follow-up: `starci app sync`.
 
 ## 6.19.0 - 2027-01-01
 
