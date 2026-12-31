@@ -11,7 +11,7 @@ import { noRawStructuralElement } from "./grammar-boundary.ts"
 import { hfsFromDeclaration } from "../shared/hfs.ts"
 import { why } from "../lib/why.ts"
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "fe", "fixtures", "typed")
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "fixtures")
 const BLOCK = join(ROOT, "apps", "web", "src", "components", "blocks", "Feed", "component.tsx")
 
 test(`\`fe-native-form-control\` Grammar accepts canonical structure and rejects raw elements`, () => {

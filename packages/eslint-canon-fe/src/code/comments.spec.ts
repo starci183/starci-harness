@@ -8,10 +8,10 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, contextAt, fixtureHfs, slotTester } from "../../fixtures/typed/tester.ts"
+import { at, contextAt, fixtureHfs, plainTester } from "../../fixtures/tester.ts"
 import { isContentFile, noEmojiInSource, noVietnameseInSource, requireExportJsdoc, rules } from "./comments.ts"
 
-const tester = slotTester()
+const tester = plainTester()
 
 const SRC = at("apps/web/src/components/leaves/Text/index.tsx")
 const SPEC = at("apps/web/src/components/leaves/Text/index.spec.tsx")

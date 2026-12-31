@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import test from "node:test"
 import type { TSESTree } from "@typescript-eslint/utils"
-import { at, plainTester } from "../../fixtures/plain-tester.ts"
+import { at, plainTester } from "../../fixtures/tester.ts"
 import { calledFunction, decoratorsOf, isGlobalName, originOf, typesOf, type Origin } from "./names.ts"
 import type { Context, Node, RuleModule } from "./rule.ts"
 

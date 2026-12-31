@@ -1,10 +1,10 @@
 /** `slots.ts`: where a module specifier leads, told from its text and the path of the file that writes it. */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, plainHfs } from "../../fixtures/plain-tester.ts"
+import { at, fixtureHfs } from "../../fixtures/tester.ts"
 import { ownerOfModule, pathOfModule, tierOfModule } from "./slots.ts"
 
-const hfs = plainHfs()
+const hfs = fixtureHfs()
 const SERVICE = at("src/modules/domain/order/order.service.ts")
 
 test("an alias and a relative path lead to the same slot; a package leads to none", () => {

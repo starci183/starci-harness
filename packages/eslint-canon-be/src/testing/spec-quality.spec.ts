@@ -1,8 +1,8 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import tsParser from "@typescript-eslint/parser"
-import { at, fixtureHfs } from "../../fixtures/typed/tester.ts"
-import { rules, specNoSourceRead } from "./spec-quality.ts"
+import { at, fixtureHfs } from "../../fixtures/tester.ts"
+import { specNoSourceRead } from "./spec-quality.ts"
 import { canonRuleTester } from "../../fixtures/rule-tester.ts"
 
 const tester = canonRuleTester({
@@ -60,10 +60,6 @@ test("a path the slot manifest places in the repository is source, whatever it i
             { filename: SPEC, code: "import { readFileSync } from 'node:fs'\nreadFileSync('anywhere/config.mjs')", errors: [{ messageId: "read" }] },
         ],
     }) })
-})
-
-test("the cast rules are the factory's borrowed set, not a second copy here", () => {
-    assert.deepEqual(Object.keys(rules), ["spec-no-source-read", "spec-typed-entity-manager"])
 })
 
 test("a path under a folder the spec was handed is judged whole: installed packages and build output are no source", () => {

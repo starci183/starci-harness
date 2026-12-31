@@ -5,8 +5,8 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { fragmentHasReason, isFragmentStylesheet, recommended, rules as fragmentRules } from "./fragment.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { fragmentHasReason, isFragmentStylesheet, rules as fragmentRules } from "./fragment.ts"
 import { rules as grammarBoundaryRules } from "./grammar-boundary.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Runs/component.tsx")
@@ -21,11 +21,10 @@ const rule = (name: string) => {
 
 test("the law publishes its two rules and each is an error", () => {
   assert.deepEqual(Object.keys(fragmentRules), ["fragment-has-reason", "fragment-css-import"])
-  assert.deepEqual(recommended, { "starci-grammar/fragment-has-reason": "error", "starci-grammar/fragment-css-import": "error" })
 })
 
 test("a Fragment region names its reason", () => {
-  slotTester().run("fragment-has-reason", fragmentHasReason, {
+  plainTester().run("fragment-has-reason", fragmentHasReason, {
     valid: [
       { filename: BLOCK, code: IMPORTS + "export const A = () => <Fragment reason=\"workflow graph\" />" },
       { filename: BLOCK, code: IMPORTS + "export const A = () => <Fragment reason={\"graph\"} />" },
@@ -48,7 +47,7 @@ test("a Fragment region names its reason", () => {
 })
 
 test("nothing inside Fragment is reported by a Grammar rule; outside it every rule stays", () => {
-  assert.doesNotThrow(() => slotTester().run("no-raw-structural-element", rule("no-raw-structural-element"), {
+  assert.doesNotThrow(() => plainTester().run("no-raw-structural-element", rule("no-raw-structural-element"), {
     valid: [
       { filename: BLOCK, code: IMPORTS + "export const A = () => <Fragment reason=\"art\"><div><span /><ul /><table /></div></Fragment>" },
       { filename: BLOCK, code: IMPORTS + "import * as G from \"@starci/grammar/core\"\nexport const A = () => <G.Fragment reason=\"art\"><h1>t</h1></G.Fragment>" },
@@ -69,7 +68,7 @@ test("fragment-css-import: a Fragment stylesheet is imported only by a module th
   const ROUTE = at("apps/web/src/components/blocks/Runs/Runs.tsx")
   const LAYOUT = at("apps/web/src/app/layout.tsx")
   const GRAMMAR_ALIAS = "import { Fragment as GrammarFragment } from \"@starci/grammar/core\"\n"
-  assert.doesNotThrow(() => slotTester().run("fragment-css-import", rule("fragment-css-import"), {
+  assert.doesNotThrow(() => plainTester().run("fragment-css-import", rule("fragment-css-import"), {
     valid: [
       { filename: BLOCK, code: IMPORTS + "import \"./site-hero.fragment.css\"\nexport const A = () => <Fragment reason=\"hero art\"><div className=\"site-hero\" /></Fragment>" },
       // the alias a file that also needs React's Fragment writes

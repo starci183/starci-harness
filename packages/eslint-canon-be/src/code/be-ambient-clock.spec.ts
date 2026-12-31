@@ -1,7 +1,7 @@
 // proves: BE_AMBIENT_CLOCK
 // proves: BE_AMBIENT_CLOCK
 import test from "node:test"
-import { BE_DECLARATION, TYPED_ROOT, at, ruleTester } from "../../fixtures/typed/tester.ts"
+import { BE_DECLARATION, PLAIN_ROOT, at, ruleTester } from "../../fixtures/tester.ts"
 import { appDeclaration } from "../../fixtures/app.ts"
 import { hfsFromDeclaration } from "../lib/hfs.ts"
 import { noAmbientClock } from "./temporal.ts"
@@ -11,8 +11,8 @@ const SPEC = at("src/modules/domain/order/order.service.spec.ts")
 const CLOCK = at("src/modules/platform/clock/system-clock.service.ts")
 
 test(`\`be-ambient-clock\` valid injected clock and invalid ambient time`, () => {
-      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
-      ruleTester({ root: TYPED_ROOT, hfs }).run("no-ambient-clock", noAmbientClock, {
+      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, PLAIN_ROOT)
+      ruleTester({ hfs }).run("no-ambient-clock", noAmbientClock, {
           valid: [
               { filename: SERVICE, code: "declare const clock: { now(): number }; const createdAt = new Date(clock.now())" },
               { filename: SPEC, code: "import { FakeClock } from '@starci/jest-preset'; const clock = new FakeClock(0); const createdAt = new Date(clock.now())" },

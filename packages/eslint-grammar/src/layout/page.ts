@@ -1,10 +1,7 @@
 import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
-import { inSlot, isProductSource, kindOfFile } from "../shared/scope.ts"
-import { PURE_HALF, blockDrawsPage, mountedOnlyUnderAuthGroup, segmentFrame } from "../lib/page-frame.ts"
-import type { SegmentFrame } from "../lib/page-frame.ts"
+import { isProductSource } from "../shared/scope.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
-import type { ReaderContext } from "../lib/types.ts"
 import { leavesFragments } from "../lib/leaves-fragments.ts"
 /**
  * The rules that hold the page frame laws: Grammar's `Page` is the one owner of a route page's header band, its inset
@@ -84,107 +81,6 @@ export const pageTabsInHeader: Rule.RuleModule = defineRule({
   },
 })
 
-/** The owner kind a file belongs to: a page owner or a layout owner (`fe.feature`, kind `pages` or `layouts`), or null. */
-const ownerKind = (context: ReaderContext): "pages" | "layouts" | null => {
-  if (!inSlot(context, "fe.feature")) return null
-  const kind = kindOfFile(context)
-  return kind === "pages" || kind === "layouts" ? kind : null
-}
-
-/** The segment boundary owners of contexts/code/fe.md: an error, loading or not-found page, which may draw a notice. */
-const BOUNDARY_OWNER = /\/features\/pages\/[^/]*(?:ErrorPage|LoadingPage|NotFoundPage)\//
-
-/** True when the file is a boundary owner's, judged by its owner folder. */
-const isBoundaryOwner = (context: ReaderContext): boolean => BOUNDARY_OWNER.test(context.filename.replaceAll("\\", "/"))
-
-/** An import of the app's own source (`@/...` or a relative path), where its blocks come from. */
-const APP_SOURCE = /^(?:@\/|\.\.?\/)/
-
-/** The nearest JSX element that encloses a node, or null. */
-const enclosingElement = (node: TSESTree.Node): TSESTree.JSXElement | null => {
-  for (let parent = node.parent; parent; parent = parent.parent) if (parent.type === "JSXElement") return parent
-  return null
-}
-
-/**
- * A route draws exactly one `Page` and nothing beside it: the page owner draws it, its pure half does, or the one connected
- * block it renders as its root does.
- */
-export const routePageIsOnePage: Rule.RuleModule = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "`fe-route-page-outside-page`: a route draws one Page (in its page owner, its pure half or its one root block, or in the layout of its tabbed segment) with nothing beside it, and never no Page at all." },
-    schema: [],
-    messages: {
-      sibling:
-        "This `{{name}}` draws the route's `Page` and has a sibling: a route page is one `Page`, and whatever sits beside it escapes the header band, the measure and the rhythm `Page` owns. Move the sibling into the `Page` body (as the block's children when a block draws the `Page`), or into `header` when it heads the page.",
-      twice:
-        "This `{{name}}` draws a second `Page` inside the route's `Page`{{framer}}: a route page is exactly one `Page`, so the band, the measure and the rhythm would be decided twice. Draw its content as the body of the one `Page`.",
-      missing:
-        "This page owner draws no `Page`: a route page is one Grammar `Page`, which owns the header band, the measure and the rhythm, so without it the page has no heading band and its body sits on no inset. Wrap what it draws in a `Page` whose `header.title` is the page heading (never a `Heading` of its own), draw it through the owner's pure half in `./component`, or render as the root the one connected block that draws the `Page` from client data.",
-    },
-  },
-  create(context) {
-    const kind = isProductSource(context) ? ownerKind(context) : null
-    if (kind === null) return {}
-    // A layout owner may draw no Page (a pure frame); a boundary owner draws its notice.
-    const judgeMissing = kind === "pages" && !isBoundaryOwner(context)
-    let segment: SegmentFrame | null = null
-    /** The segment layout above the page owner's routes, read once and only when a finding needs it. */
-    const framedBy = (): SegmentFrame => {
-      segment ??= kind === "pages" ? segmentFrame(context) : { some: false, every: false, layout: null }
-      return segment
-    }
-    const pureHalf = new Set<string>()
-    const appImports = new Set<string>()
-    const frames = new Set<TSESTree.JSXElement>()
-    let first: TSESTree.JSXElement | null = null
-    let drawsPage = false
-    /** True when the element draws the route's `Page`: a `Page`, or an app block whose source draws one. */
-    const drawsFrame = (element: TSESTree.JSXElement, name: string | null): boolean => {
-      if (name === "Page") return true
-      const opening = element.openingElement.name
-      return opening.type === "JSXIdentifier" && appImports.has(opening.name) && blockDrawsPage(context, element.openingElement)
-    }
-    return {
-      ImportDeclaration(declaration) {
-        const source = String(declaration.source.value)
-        const into = PURE_HALF.test(source) ? pureHalf : APP_SOURCE.test(source) ? appImports : null
-        if (into === null || declaration.importKind === "type") return
-        for (const specifier of declaration.specifiers) into.add(specifier.local.name)
-      },
-      JSXElement(element) {
-        first ??= element
-        const name = elementName(element)
-        const opening = element.openingElement.name
-        if (opening.type === "JSXIdentifier" && pureHalf.has(opening.name)) drawsPage = true
-        if (!drawsFrame(element, name)) return
-        drawsPage = true
-        frames.add(element)
-        const label = name ?? "Page"
-        const framer = framedBy()
-        if (framer.some) {
-          const layout = framer.layout ?? "layout"
-          context.report({ node: element, messageId: "twice", data: { name: label, framer: ` (the segment layout \`${layout}\` draws it; a page under it draws its body only)` } })
-          return
-        }
-        for (let outer = enclosingElement(element); outer; outer = enclosingElement(outer)) {
-          if (!frames.has(outer)) continue
-          context.report({ node: element, messageId: "twice", data: { name: label, framer: "" } })
-          return
-        }
-        const parent = element.parent
-        if (parent.type !== "JSXElement" && parent.type !== "JSXFragment") return
-        if (renderedChildren(parent.children).length > 1) context.report({ node: element, messageId: "sibling", data: { name: label } })
-      },
-      "Program:exit"() {
-        if (!judgeMissing || first === null || drawsPage || framedBy().every) return
-        if (!mountedOnlyUnderAuthGroup(context)) context.report({ node: first, messageId: "missing" })
-      },
-    }
-  },
-})
-
 const tabsRules: Record<string, Rule.RuleModule> = { "page-tabs-in-header": pageTabsInHeader }
 const rootRules: Record<string, Rule.RuleModule> = { }
 
@@ -194,5 +90,3 @@ defineFamilyRules(rootRules, "packages/hfs/catalog/rule/fe-ui/fe-route-page-outs
 /** The rules these laws contribute to the plugin. */
 export const rules: Record<string, Rule.RuleModule> = leavesFragments({ ...tabsRules, ...rootRules })
 
-/** Every rule of these laws is an error. */
-export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

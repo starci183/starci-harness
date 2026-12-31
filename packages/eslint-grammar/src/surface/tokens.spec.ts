@@ -5,14 +5,14 @@ import test from "node:test"
 import { RuleTester } from "eslint"
 import tsParser from "@typescript-eslint/parser"
 import { hfsFromDeclaration } from "../shared/hfs.ts"
-import { at, FE_DECLARATION, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
+import { at, FE_DECLARATION, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
 import { appDeclaration } from "../../../eslint-canon-be/fixtures/app.ts"
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { noFractionalStep, rules } from "./tokens.ts"
 
-const tester = slotTester()
+const tester = plainTester()
 const LEAF = at("apps/web/src/components/leaves/Text/index.tsx")
 const CLASS_NAMES = at("apps/web/src/components/leaves/Text/classNames.ts")
 

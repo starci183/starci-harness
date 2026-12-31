@@ -148,5 +148,3 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
 
 defineFamilyRules(rules, "packages/hfs/catalog/rule/fe-ui/fe-vendor-boundary.yaml")
 
-/** Every rule is an error. */
-export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

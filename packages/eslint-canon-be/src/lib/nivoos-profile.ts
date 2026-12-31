@@ -11,9 +11,6 @@ import { normalizePath } from "./path.ts"
 import type { HfsView } from "./hfs-view.ts"
 import type { Context } from "./rule.ts"
 import { hfsOf } from "./hfs.ts"
-
-/** The slot of a declared nivoos package folder. */
-export const NIVOOS_SLOT = "app.nivoos-package"
 /** The slot of positive nivoos SDK package fixtures under `be/src/tests/fixtures/e2e/packages/`. */
 export const NIVOOS_FIXTURE_SLOT = "be.tests.fixtures.nivoos-package"
 /** The profile name the slot's `lintProfile` carries. */
@@ -58,8 +55,6 @@ export const NIVOOS_RELAXED: Readonly<Record<string, string>> = Object.freeze({
         "Its purpose is that importers read a file's declared types without inferring them and are not re-linted when it changes. Nothing imports a business package's source: the nivoos CLI loads the entry and writes the seed document, and the SDK's own interfaces (Node, NodeIf, NodeRun, Workspace, Package) type every member. The SDK idioms it refuses cannot be annotated at all: `export class X extends NodeRun(Cell)<typeof State>` (an extends clause with a call), an exported `z.strictObject(...)` schema the next line's `typeof` reads, `export default {...} satisfies Package`. 186 of 508 findings.",
     "starci-be/require-public-member-jsdoc":
         "The public members of a cell, step, agent or workspace class are the fields of the SDK interface it implements (key, version, title, input, output, reads, mutation, run, when, yes, no, next, into, label): the SDK documents them, and the class JSDoc (`require-export-jsdoc`, kept) says what this node is for. A sentence on each restates the interface. 152 of 508 findings.",
-    "starci-be/throw-domain-error":
-        "The failure contract of an SDK node is a thrown Error whose message starts with a snake_case code (`front_door_cannot_answer: ...`) that the platform records on the run; `DomainError` of @starci/common is not a dependency of an SDK package, which authors against the SDK alone. 10 of 508 findings.",
 })
 
 /**

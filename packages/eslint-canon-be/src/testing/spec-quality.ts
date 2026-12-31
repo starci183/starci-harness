@@ -14,10 +14,9 @@
 import { basename, posix } from "node:path"
 import { staticText, walk } from "../lib/ast.ts"
 import { hfsOf } from "../lib/hfs.ts"
-import { importOf, isImportedFrom } from "../lib/import-source.ts"
-import { originsOfType, typed } from "../lib/types.ts"
+import { isImportedFrom } from "../lib/import-source.ts"
 import type { Context, Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
-import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
+import type { TSESLint } from "@typescript-eslint/utils"
 import type { HfsView } from "../lib/hfs.ts"
 
 const FS_MODULES = new Set(["fs", "node:fs", "fs/promises", "node:fs/promises"])
@@ -131,66 +130,11 @@ export const specNoSourceRead: RuleModule = {
     },
 }
 
-/**
- * `be-spec-quality`: a unit spec takes its database double from the kit, `mockEntityManager()` (or
- * `fakeTransaction()`) imported from `@starci/jest-preset`. It never builds an ad-hoc `EntityManager`, `QueryRunner`,
- * `DataSource` or query builder, never types a `mock<EntityManager>()` and never takes a double from a repository fixture.
- * Refused in a `*.spec.ts`: a call whose result is one of those typeorm types unless the called function is
- * `mockEntityManager` / `fakeTransaction` imported from the kit package, and assigning a value to a member of a receiver of
- * those types (`manager.find = jest.fn()`). The kit package is `ruleParams.be.specDoubles.kit` of the slot manifest.
- */
-const TYPEORM_DOUBLES = ["EntityManager", "QueryRunner", "DataSource", "SelectQueryBuilder", "QueryBuilder"]
-
-/** The kit functions that build the database double. */
-const DATABASE_DOUBLES: ReadonlyArray<string | null> = ["mockEntityManager", "fakeTransaction"]
-
-export const specTypedEntityManager: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "A unit spec's database double is the kit's mockEntityManager()/fakeTransaction() from @starci/jest-preset, never an ad-hoc EntityManager." },
-        schema: [],
-        messages: {
-            adhoc: "This builds an ad-hoc `{{type}}` double. A unit spec takes the typed fake from `{{kit}}` (`mockEntityManager(...)`, `fakeTransaction(...)`), so every service spec states rows and asserts state the same way; a `mock<EntityManager>()`, a hand-built object or a fixture file is not it.",
-        },
-    },
-    create(context) {
-        const hfs = hfsOf(context)
-        const filename = context.filename
-        if (!/\.spec\.ts$/.test(basename(filename)) || /\.e2e-spec\.ts$/.test(basename(filename))) return {}
-        const kit = hfs.ruleParams.specDoubles.kit
-        const doubleType = (node: Node) => {
-            const { checker, toTs } = typed(context)
-            const tsNode = toTs(node)
-            if (!tsNode) return undefined
-            const type = checker.getTypeAtLocation(tsNode)
-            const parts = type.isUnionOrIntersection() ? type.types : [type]
-            return TYPEORM_DOUBLES.find((name) => parts.some((part) => originsOfType(checker, part).some((origin) => origin.name === name && origin.module === "typeorm")))
-        }
-        const fromKit = (callee: TSESTree.Expression) => {
-            const found = callee.type === "Identifier" ? importOf(context, callee) : null
-            return found !== null && (found.source === kit || found.source.startsWith(`${kit}/`)) && DATABASE_DOUBLES.includes(found.imported)
-        }
-        return {
-            CallExpression(node) {
-                const type = doubleType(node)
-                if (type && !fromKit(node.callee)) context.report({ node, messageId: "adhoc", data: { type, kit } })
-            },
-            AssignmentExpression(node) {
-                if (node.left.type !== "MemberExpression") return
-                const type = doubleType(node.left.object)
-                if (type) context.report({ node, messageId: "adhoc", data: { type, kit } })
-            },
-        }
-    },
-}
-
 export const rules = {
     "spec-no-source-read": specNoSourceRead,
-    "spec-typed-entity-manager": specTypedEntityManager,
 } satisfies Rules
 
 /** Error from the start: the migration lanes replace the source-reading specs before adoption. */
 export const recommended: Recommended = {
     "starci-be/spec-no-source-read": "error",
-    "starci-be/spec-typed-entity-manager": "error",
 }

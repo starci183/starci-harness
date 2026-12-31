@@ -94,13 +94,3 @@ export const walk = (sourceCode: SourceCode, root: Node, enter: (node: Node) => 
   visit(root)
 }
 
-/** True when an identifier called `name` appears anywhere under `root`. */
-export const mentions = (sourceCode: SourceCode, root: Node, name: string): boolean => {
-  let found = false
-  walk(sourceCode, root, (node) => {
-    if (found) return false
-    if (node.type === "Identifier" && node.name === name) found = true
-    return undefined
-  })
-  return found
-}

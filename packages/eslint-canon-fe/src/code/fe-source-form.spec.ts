@@ -6,7 +6,7 @@
 import test from "node:test"
 import { RuleTester } from "eslint"
 import tsParser from "@typescript-eslint/parser"
-import { at, FE_DECLARATION, fixtureHfs, canonTester } from "../../fixtures/typed/tester.ts"
+import { at, FE_DECLARATION, fixtureHfs, canonTester } from "../../fixtures/tester.ts"
 import { noEmojiInSource, noVietnameseInSource, requireExportJsdoc } from "./comments.ts"
 import {
   noRuntimeNamespace,

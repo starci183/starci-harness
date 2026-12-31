@@ -13,16 +13,9 @@
 import type { TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "../lib/rule.ts"
 import { importOf, patternPath, someValue, unwrap, variableOf } from "../lib/bindings.ts"
-import { projectedReads, returnsLoading, slotProtectsFold } from "../lib/slot-read-origin.ts"
 import { exemptFragmentRules } from "../lib/fragment.ts"
 
 const pathOf = (context: AnyContext): string => context.filename.replaceAll("\\", "/")
-
-/** A hook that reads data for a view: under `hooks/`, and not the SWR layer that makes the reads (`hooks/swr`). */
-const isViewHook = (context: AnyContext): boolean => {
-  const path = pathOf(context)
-  return /\/hooks\//.test(path) && !/\/hooks\/swr\//.test(path) && !/\.(?:spec|test)\.[cm]?tsx?$/.test(path)
-}
 
 const isApp = (context: AnyContext): boolean => /\/(?:components|features|hooks)\//.test(pathOf(context)) && !/\.(?:spec|test|stories)\.[cm]?tsx?$/.test(pathOf(context))
 
@@ -38,101 +31,7 @@ const rootOf = (input: Node | null | undefined): TSESTree.Identifier | null => {
   return null
 }
 
-/**
- * The outermost function around a node: the hook itself. A fold inside a `useMemo` callback or a `slotOfReads` projector is judged by what the
- * hook returns of the read's status and by the slot it builds, not by the callback alone, which holds neither.
- */
-const hookFunction = (node: Node): Node | null => {
-  let found: Node | null = null
-  for (let current: Node | undefined = node.parent; current; current = current.parent) {
-    if (current.type === "ArrowFunctionExpression" || current.type === "FunctionDeclaration" || current.type === "FunctionExpression") found = current
-  }
-  return found
-}
-
 const nameOfKey = (key: Node): string | null => (key.type === "Identifier" ? key.name : key.type === "Literal" && typeof key.value === "string" ? key.value : null)
-
-// -- no-swr-default-array -----------------------------------------------------------------------------------
-
-/** Whether an identifier is bound to the result of a hook call (`const read = useX()`, `const { data } = useX()`): a read, not a plain value. */
-const isHookResult = (context: AnyContext, node: Node, identifier: TSESTree.Identifier): boolean => {
-  for (let scope: ReturnType<AnyContext["sourceCode"]["getScope"]> | null = context.sourceCode.getScope(node); scope; scope = scope.upper) {
-    const variable = scope.set.get(identifier.name)
-    if (!variable) continue
-    return variable.defs.some((definition) => {
-      const declarator = definition.node
-      if (declarator.type !== "VariableDeclarator" || !declarator.init) return false
-      const init = unwrap(declarator.init)
-      const callee = init?.type === "CallExpression" ? unwrap(init.callee) : null
-      const imported = callee?.type === "Identifier" ? importOf(context, callee) : callee?.type === "MemberExpression" && callee.object.type === "Identifier" ? importOf(context, callee.object) : null
-      if (imported?.source === "react" && imported.imported !== "useMemo") return false
-      const name = imported?.source === "react" ? imported.imported : callee?.type === "Identifier" ? callee.name : callee?.type === "MemberExpression" && callee.property.type === "Identifier" ? callee.property.name : null
-      return name !== null && /^use[A-Z]/.test(name)
-    })
-  }
-  return false
-}
-
-const noSwrDefaultArray = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "`fe-swr-default-array`: a hook that folds a read to [] says whether that read is still loading." },
-    schema: [],
-    messages: {
-      fold: "FE_SWR_DEFAULT_ARRAY: `{{read}}` is folded to `[]` and this hook never returns `{{read}}.isLoading`, so the view cannot tell \"still loading\" from \"none\" and draws its empty state while the read is in flight (and a failed read as empty). Return the read's isLoading and error with the list, or return the read itself.",
-    },
-  },
-  create(context) {
-    if (!isViewHook(context)) return {}
-    const source = context.sourceCode
-    return {
-      LogicalExpression(node) {
-        if (node.operator !== "??" || node.right.type !== "ArrayExpression" || node.right.elements.length > 0) return
-        const root = rootOf(node.left)
-        if (!root || !isHookResult(context, node, root)) return
-        const fn = hookFunction(node)
-        if (!fn) return
-        const projections = projectedReads(context, root)
-        if (projections?.length === 0) return
-        if (returnsLoading(context, fn, node, projections ?? [root]) || slotProtectsFold(context, node, fn)) return
-        context.report({ node, messageId: "fold", data: { read: source.getText(node.left).slice(0, 40) } })
-      },
-    }
-  },
-})
-
-// -- no-foreign-slot-status ---------------------------------------------------------------------------------
-
-const SLOT_NAME = /slot$/i
-
-const noForeignSlotStatus = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "`fe-swr-default-array`: a slot takes its loading and error from its own reads, never from another slot's." },
-    schema: [],
-    messages: {
-      foreign: "FE_FOREIGN_SLOT_STATUS: this slot copies `{{from}}` from another slot, so a region shows another read's loading or error (a list skeleton on a thread read, an error notice in the wrong pane). Build the slot from every read it draws with the one `slotOfReads(...)` helper of hooks/slot.",
-    },
-  },
-  create(context) {
-    if (!isApp(context)) return {}
-    const source = context.sourceCode
-    return {
-      Property(node) {
-        const key = nameOfKey(node.key)
-        if (key !== "isLoading" && key !== "isError" && key !== "error") return
-        const value = unwrap(node.value as Node)
-        if (!value || value.type !== "MemberExpression") return
-        const property = value.property.type === "Identifier" ? value.property.name : null
-        const ownerNode = unwrap(value.object)
-        const owner = ownerNode?.type === "Identifier" ? ownerNode.name : ownerNode?.type === "MemberExpression" && ownerNode.property.type === "Identifier" ? ownerNode.property.name : null
-        if (!property || !owner || !SLOT_NAME.test(owner) || (property !== "isLoading" && property !== "isError" && property !== "error")) return
-        if (node.parent.type === "ObjectPattern") return
-        context.report({ node, messageId: "foreign", data: { from: source.getText(value).slice(0, 40) } })
-      },
-    }
-  },
-})
 
 // -- no-validating-as-loading -------------------------------------------------------------------------------
 
@@ -317,8 +216,6 @@ export const noPlaceholderAsData = defineRule({
 
 /** The rules this law contributes to the plugin. */
 export const rules = exemptFragmentRules({
-  "no-swr-default-array": noSwrDefaultArray,
-  "no-foreign-slot-status": noForeignSlotStatus,
   "no-validating-as-loading": noValidatingAsLoading,
   "no-placeholder-object": noPlaceholderObject,
   "no-hand-skeleton": noHandSkeleton,

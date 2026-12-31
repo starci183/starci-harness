@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, fixtureHfs, slotTester } from "../../fixtures/typed/tester.ts"
+import { at, fixtureHfs, plainTester } from "../../fixtures/tester.ts"
 import { cnArgumentsAreSingleTokens, noInlineClassName, rules } from "./class-names.ts"
 import type { Context } from "../lib/rule.ts"
 
@@ -9,7 +9,7 @@ type ReadSourceContext = Pick<Context<"inline", []>, "filename" | "settings"> & 
   readonly sourceCode: { readonly ast: { readonly body: readonly unknown[] } }
 }
 
-const tester = slotTester()
+const tester = plainTester()
 const COMPONENT = at("apps/web/src/components/leaves/Badge/index.tsx")
 const STYLES = at("apps/web/src/components/leaves/Badge/classNames.ts")
 const PACKAGE_LEAF = at("packages/app-ui/src/leaves/Badge/index.tsx")

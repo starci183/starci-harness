@@ -93,5 +93,3 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
 
 defineFamilyRules(rules, "packages/eslint-grammar/docs/app-shell.md")
 
-/** Every rule is mandatory. */
-export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

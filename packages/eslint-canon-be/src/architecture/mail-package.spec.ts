@@ -6,7 +6,7 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { fixtureHfs } from "../../fixtures/typed/tester.ts"
+import { fixtureHfs } from "../../fixtures/tester.ts"
 
 test("the slot manifest gives the package to integrations/mail and nodemailer to nobody", () => {
     const table = fixtureHfs().ruleParams.infraOwners

@@ -10,10 +10,9 @@ import { Linter } from "eslint"
 import type { Rule } from "eslint"
 import { parseYaml } from "@starci/hfs/runtime/engine/yaml.mjs"
 import { gatheredPluginSpec, SUPPORT } from "../../eslint-canon-be/fixtures/gathered-plugin.ts"
-import { FE_DECLARATION, fixtureHfs } from "../../eslint-canon-fe/fixtures/typed/tester.ts"
+import { FE_DECLARATION, fixtureHfs } from "../../eslint-canon-fe/fixtures/tester.ts"
 import { rules as universal } from "../../eslint-canon-fe/src/index.ts"
 import plugin, { lawOwners, recommended, ruleDeclarations, ruleOwners, rules, grammarConfig, why } from "./index.ts"
-import { OWED } from "./lib/owed.ts"
 import { isLeavingFragments } from "./lib/leaves-fragments.ts"
 import { RULE_OWNERSHIP } from "./lib/rule-contract.ts"
 
@@ -58,7 +57,7 @@ test("every law's rules are registered under its file name, owned once, at error
 })
 
 /** The rules that judge the region itself (the element, the sheet it loads, what is built inside it), so they read its code. */
-const JUDGE_THE_REGION = ["brand-theme-props", "fragment-css-import", "fragment-has-reason", "fragment-reason-form", "no-component-reach", "no-grammar-internals", "no-hand-built-lookalike"]
+const JUDGE_THE_REGION = ["brand-theme-props", "fragment-css-import", "fragment-has-reason", "fragment-reason-form", "no-grammar-internals", "no-hand-built-lookalike"]
 
 test("every published rule leaves a Fragment region alone, except those that judge the region itself", () => {
   const judging = Object.entries(rules).filter(([, rule]) => !isLeavingFragments(rule)).map(([name]) => name)
@@ -148,7 +147,7 @@ test("the selected-family flat config attaches every rule at error and rejects a
   assert.equal(block.plugins?.["starci-grammar"], plugin)
   assert.deepEqual(block.files, ["apps/*/src/**/*.{ts,tsx}", "packages/*/src/**/*.{ts,tsx}"])
   assert.deepEqual(block.linterOptions, { noInlineConfig: true, reportUnusedDisableDirectives: "error" })
-  for (const name of Object.keys(rules).filter((rule) => !OWED.has(rule))) assert.equal(block.rules?.[`starci-grammar/${name}`], "error")
+  for (const name of Object.keys(rules)) assert.equal(block.rules?.[`starci-grammar/${name}`], "error")
   assert.throws(() => (grammarConfig as () => Linter.Config[])(), /FE view/)
   assert.throws(() => grammarConfig(refused({ hfs: { ...hfs, grammar: "heritage" } })), /does not serve/)
 })
@@ -158,7 +157,7 @@ test("sides.fe.grammar core, the canonical id, loads the core family config with
   const hfs = fixtureHfs({ ...FE_DECLARATION, grammar: "core" })
   const block = only(grammarConfig({ hfs }))
   assert.equal(block.plugins?.["starci-grammar"], plugin)
-  for (const name of Object.keys(rules).filter((rule) => !OWED.has(rule))) assert.equal(block.rules?.[`starci-grammar/${name}`], "error")
+  for (const name of Object.keys(rules)) assert.equal(block.rules?.[`starci-grammar/${name}`], "error")
   assert.equal(warn.mock.callCount(), 0)
 })
 

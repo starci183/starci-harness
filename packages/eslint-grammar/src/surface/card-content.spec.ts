@@ -5,8 +5,8 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { cardOneContent, noLabelDescription, recommended, rules } from "./card-content.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { cardOneContent, noLabelDescription, rules } from "./card-content.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Overview/component.tsx")
 const SCRIPT = at("scripts/render.tsx")
@@ -15,11 +15,10 @@ const code = (body: string): string => `${IMPORTS}export const A = () => ${body}
 
 test("the law publishes two rules and both are errors", () => {
   assert.deepEqual(Object.keys(rules), ["card-one-content", "no-label-description"])
-  assert.deepEqual(recommended, { "starci-grammar/card-one-content": "error", "starci-grammar/no-label-description": "error" })
 })
 
 test("CARD-ONE-CONTENT: a card holds one content", () => {
-  slotTester().run("card-one-content", cardOneContent, {
+  plainTester().run("card-one-content", cardOneContent, {
     valid: [
       { filename: BLOCK, code: code("<SurfaceCard label=\"Agent\"><DescriptionList items={i} /><Text>Reads the inbox</Text></SurfaceCard>") },
       { filename: BLOCK, code: code("<SurfaceCard kind=\"tile\" name=\"Gmail\" />") },
@@ -34,7 +33,7 @@ test("CARD-ONE-CONTENT: a card holds one content", () => {
 })
 
 test("CARD-ONE-CONTENT: the label of a card has no description under it", () => {
-  slotTester().run("no-label-description", noLabelDescription, {
+  plainTester().run("no-label-description", noLabelDescription, {
     valid: [
       { filename: BLOCK, code: code("<Section title=\"Runs\" caption=\"Updated at 10:00\">x</Section>") },
       { filename: BLOCK, code: code("<SurfaceCard kind=\"tile\" name=\"Quote\" description=\"Writes a quote.\" />") },

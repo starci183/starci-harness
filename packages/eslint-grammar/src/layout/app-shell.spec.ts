@@ -4,7 +4,7 @@
 import test from "node:test"
 import { RuleTester } from "eslint"
 import tsParser from "@typescript-eslint/parser"
-import { at, fixtureHfs } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
+import { at, fixtureHfs } from "../../../eslint-canon-fe/fixtures/tester.ts"
 import { navbarControlSize } from "./app-shell.ts"
 import { bar } from "../fixtures/app-shell.ts"
 

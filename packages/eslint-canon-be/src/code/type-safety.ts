@@ -207,27 +207,6 @@ export const noInlineObjectType: RuleModule = {
 
 // -- contexts/code/be.md -------------------------------------------------------------
 
-/** An enum keeps its runtime object. */
-export const noConstEnum: RuleModule = {
-  meta: {
-    type: "problem",
-    docs: { description: "Enums are declared plain, never `const enum`." },
-    schema: [],
-    messages: {
-      constEnum:
-        "`const enum {{name}}` is inlined at compile time and has no runtime object: it cannot be iterated, cannot be reverse-mapped, and cannot cross the isolated-modules boundary this repository compiles under. It saves a few bytes and costs a family of things that simply do not work. Declare a plain `enum`.",
-    },
-  },
-  create(context) {
-    return {
-      TSEnumDeclaration(node) {
-        if (!node.const) return
-        context.report({ node, messageId: "constEnum", data: { name: node.id.name } })
-      },
-    }
-  },
-}
-
 // -- `be-return-type` -------------------------------------------------------------------------------------------
 
 const HANDLER_DECORATORS = new Set<string | null>(["Query", "Mutation", "Subscription", "ResolveField", "Get", "Post", "Put", "Patch", "Delete", "MessagePattern", "EventPattern", "Cron", "Interval"])

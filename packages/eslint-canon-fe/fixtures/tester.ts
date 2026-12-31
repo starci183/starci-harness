@@ -1,23 +1,18 @@
 /**
- * The typed rule tester of the front-end canon: RuleTester over @typescript-eslint/parser with the project service on this
- * directory's tsconfig.json (JSX on), and `settings.starci.hfs` built from an in-memory hfs.json - the same inputs
- * starciFeConfig gives a repository. A case's `filename` is `at("apps/web/src/hooks/item/useItem.ts")`: the file need not
- * exist; its slot comes from its path and its types from the library stubs in ./node_modules.
- * The RuleTester itself is the shared factory of ../../../eslint-canon-be/fixtures/typed/tester.ts - one implementation, one side's
- * dialect and cap per caller.
+ * The rule tester of the front-end canon: the parser without a TypeScript program (JSX on), and `settings.starci.hfs` from an in-memory hfs.json. A
+ * case's `filename` is `at("apps/web/src/hooks/item/useItem.ts")`: the file need not exist, for a rule reads its text and its path alone.
  *
  * Every tester here is a `CanonRuleTester`: ESLint's RuleTester, taking the canon's typescript-eslint rule modules
  * (src/lib/eslint-boundary.ts joins the two type views).
  */
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import tsParser from "@typescript-eslint/parser"
 import { RuleTester, type Rule as EslintRule } from "eslint"
-import { eslintRule, sharedRule } from "../../src/lib/eslint-boundary.ts"
-import { hfsFromDeclaration, type HfsView } from "../../src/lib/hfs.ts"
-import { defineRule, type AnyContext, type Rule } from "../../src/lib/rule.ts"
-import { appDeclaration } from "../../../eslint-canon-be/fixtures/app.ts"
-import { ruleTester, type CanonRuleTester as SharedRuleTester } from "../../../eslint-canon-be/fixtures/typed/tester.ts"
+import { eslintRule, sharedRule } from "../src/lib/eslint-boundary.ts"
+import { hfsFromDeclaration, type HfsView } from "../src/lib/hfs.ts"
+import { defineRule, type AnyContext, type Rule } from "../src/lib/rule.ts"
+import { appDeclaration } from "../../eslint-canon-be/fixtures/app.ts"
+import { ruleTester, type CanonRuleTester as SharedRuleTester } from "../../eslint-canon-be/fixtures/tester.ts"
 
 /** The cases RuleTester runs: ESLint's own test-case shape. */
 export type RuleTests = Parameters<RuleTester["run"]>[2]
@@ -36,8 +31,8 @@ export const canonTester = (tester: RuleTester | SharedRuleTester): CanonRuleTes
     ? { run: (name, rule, tests) => tester.run(name, eslintRule(rule), tests) }
     : { run: (name, rule, tests) => tester.run(name, sharedRule(rule), tests) }
 
-/** The fixture repository root. */
-export const TYPED_ROOT = dirname(fileURLToPath(import.meta.url))
+/** The root the fixture files lie under; nothing is written there. */
+export const PLAIN_ROOT = dirname(fileURLToPath(import.meta.url))
 
 /** The fe side of an app declaration: its apps and the optional slots it turns on. */
 export interface FeDeclaration {
@@ -91,24 +86,17 @@ const isFeViewOf = <G extends string>(view: HfsView, grammar: G): view is FeHfsV
 export function fixtureHfs<G extends string>(declaration: FeDeclaration & { readonly grammar: G }): FeHfsView<G>
 export function fixtureHfs(declaration?: FeDeclaration): HfsView
 export function fixtureHfs(declaration: FeDeclaration = FE_DECLARATION): HfsView {
-  const view = hfsFromDeclaration(fixtureApp(declaration), TYPED_ROOT)
+  const view = hfsFromDeclaration(fixtureApp(declaration), PLAIN_ROOT)
   const grammar = declaration.grammar
   if (grammar !== undefined && !isFeViewOf(view, grammar)) throw new TypeError(`the fixture view does not carry the declared Grammar ${grammar}`)
   return view
 }
 
 /** The absolute filename of a fixture-relative path. */
-export const at = (rel: string): string => join(TYPED_ROOT, rel)
+export const at = (rel: string): string => join(PLAIN_ROOT, rel)
 
-/** A RuleTester with typed linting, JSX and the fixture HFS settings. */
-export const typedTester = ({ declaration }: FixtureOptions = {}): CanonRuleTester =>
-  canonTester(ruleTester({ root: TYPED_ROOT, hfs: fixtureHfs(declaration), jsx: true, extensions: ["ts", "tsx"], maxDepth: 10, maxProjects: 1000 }))
-
-/** A RuleTester with the fixture HFS settings and a syntax-only parser, for rules that read slots but no types. */
-export const slotTester = ({ declaration }: FixtureOptions = {}): CanonRuleTester => canonTester(new RuleTester({
-  languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module", parserOptions: { ecmaFeatures: { jsx: true } } },
-  settings: { starci: { hfs: fixtureHfs(declaration) } },
-}))
+/** A RuleTester that hands a rule one file (JSX on) and its slot. */
+export const plainTester = ({ declaration }: FixtureOptions = {}): CanonRuleTester => canonTester(ruleTester({ hfs: fixtureHfs(declaration), jsx: true }))
 
 /** The real rule context ESLint gives a rule linting `filename` with `hfs` in its settings. */
 export const contextAt = (filename: string, hfs: HfsView): AnyContext => {

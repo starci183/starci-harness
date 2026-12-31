@@ -8,7 +8,7 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { fixtureHfs } from "../../fixtures/typed/tester.ts"
+import { fixtureHfs } from "../../fixtures/tester.ts"
 
 test("the slot manifest gives each entry of @starci/auth to its glue, and jose to nobody", () => {
     const table = fixtureHfs().ruleParams.infraOwners

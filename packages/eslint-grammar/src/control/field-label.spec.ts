@@ -5,8 +5,8 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { fieldLabel, recommended, rules } from "./field-label.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { fieldLabel, rules } from "./field-label.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Runs/component.tsx")
 const SCRIPT = at("scripts/render.tsx")
@@ -16,11 +16,10 @@ const code = (body: string): string => `${IMPORTS}export const A = () => ${body}
 
 test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(Object.keys(rules), ["field-label"])
-  assert.deepEqual(recommended, { "starci-grammar/field-label": "error" })
 })
 
 test("FIELD-LABEL: a Text placed before a control is a hand-made label", () => {
-  slotTester().run("field-label", fieldLabel, {
+  plainTester().run("field-label", fieldLabel, {
     valid: [
       // the control's own label
       { filename: BLOCK, code: code("<Stack gap=\"section\"><Input label=\"Name\" /><Select label=\"Role\" /></Stack>") },

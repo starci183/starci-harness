@@ -11,15 +11,10 @@
 import { normalizePath } from "./path.ts"
 import type { HfsView } from "./hfs.ts"
 
-/** The composition root of an app. */
-const APP_ROOT_ROLE = "app.module.ts"
 /** The options of an app. */
 export const APP_OPTIONS_ROLE = "<app>.options.ts"
 /** The environment parsing of an app. */
 export const APP_ENV_ROLE = "<app>.env.ts"
-/** A composition group of an app. */
-const COMPOSE_GROUP_ROLE = "compose/<area>.ts"
-
 /**
  * The app-slot entry a file matches (`main.ts`, `app.module.ts`, `<app>.env.ts`, `<app>.options.ts`, `compose/<area>.ts`, ...), or null for a
  * file outside the `be.app.*` slots or one its slot does not name.
@@ -36,14 +31,3 @@ export const appRoleOf = (hfs: HfsView, filename: string): { slot: string; entry
     return verdict?.allowed && verdict.entry ? { slot, entry: verdict.entry } : null
 }
 
-/**
- * Whether a file composes the app: its root `app.module.ts` or a composition group `compose/<area>.ts`.
- *
- * @param {object} hfs - The HFS view of the repository.
- * @param {string} filename - The linted file.
- * @returns {boolean} True for a composition file of a back-end app.
- */
-export const isAppComposition = (hfs: HfsView, filename: string): boolean => {
-    const role = appRoleOf(hfs, filename)?.entry
-    return role === APP_ROOT_ROLE || role === COMPOSE_GROUP_ROLE
-}

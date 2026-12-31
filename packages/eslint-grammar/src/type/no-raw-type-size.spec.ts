@@ -5,8 +5,8 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { noRawTypeSize, recommended, rules } from "./no-raw-type-size.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { noRawTypeSize, rules } from "./no-raw-type-size.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Overview/component.tsx")
 const BRAND = at("apps/web/src/modules/brand/tokens.ts")
@@ -16,11 +16,10 @@ const code = (body: string): string => `export const A = () => ${body}`
 
 test("the law publishes one rule at error", () => {
   assert.deepEqual(Object.keys(rules), ["no-raw-type-size"])
-  assert.deepEqual(recommended, { "starci-grammar/no-raw-type-size": "error" })
 })
 
 test("TYPE-ROLES: a text-size utility, a fontSize or a CSS font-size in app source is reported", () => {
-  slotTester().run("no-raw-type-size", noRawTypeSize, {
+  plainTester().run("no-raw-type-size", noRawTypeSize, {
     valid: [
       { filename: BLOCK, code: code("<span className=\"starci-type-label-item text-muted\" />") },
       { filename: BLOCK, code: code("<span className=\"text-[var(--accent)] text-success-soft-foreground\" />") },

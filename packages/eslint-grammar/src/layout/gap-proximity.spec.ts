@@ -9,8 +9,8 @@ import { resolve } from "node:path"
 import test from "node:test"
 import * as parser from "@typescript-eslint/parser"
 import { Linter } from "eslint"
-import { at, fixtureHfs, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { gapProximity, recommended, rules } from "./gap-proximity.ts"
+import { at, fixtureHfs, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { gapProximity, rules } from "./gap-proximity.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Runs/component.tsx")
 const SCRIPT = at("scripts/render.tsx")
@@ -20,11 +20,10 @@ const code = (body: string): string => `${IMPORTS}export const A = () => ${body}
 
 test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(Object.keys(rules), ["gap-proximity"])
-  assert.deepEqual(recommended, { "starci-grammar/gap-proximity": "error" })
 })
 
 test("GAP-PROXIMITY: a child stands at least one step closer than its parent", () => {
-  slotTester().run("gap-proximity", gapProximity, {
+  plainTester().run("gap-proximity", gapProximity, {
     valid: [
       // each step down
       { filename: BLOCK, code: code("<Stack gap=\"region\"><Stack gap=\"section\"><Stack gap=\"row\"><Cluster gap=\"inline\"><Cluster gap=\"identity\" /></Cluster></Stack></Stack></Stack>") },
@@ -104,7 +103,7 @@ test("GAP-PROXIMITY: a child stands at least one step closer than its parent", (
 })
 
 test("side-by-side sections of a pane stand at the pane's own section gap, and nothing else does", () => {
-  slotTester().run("gap-proximity", gapProximity, {
+  plainTester().run("gap-proximity", gapProximity, {
     valid: ["pair", "sections", "featured"].map((kind) => ({ filename: BLOCK, code: code(`<PaneSection gap="section"><Grid kind="${kind}" /></PaneSection>`) })),
     invalid: [
       { filename: BLOCK, code: code("<PaneSection><Grid kind=\"pair\" /></PaneSection>"), errors: [wide] },
@@ -143,7 +142,7 @@ test("the message asks only for a gap the component's type takes", () => {
 })
 
 test("the message gives the step to take", () => {
-  slotTester().run("gap-proximity", gapProximity, {
+  plainTester().run("gap-proximity", gapProximity, {
     valid: [],
     invalid: [
       { filename: BLOCK, code: code("<Stack gap=\"section\"><Stack gap=\"section\" /></Stack>"), errors: [{ messageId: "wide", data: { child: "Stack", childRole: "section", childPixels: 32, parentPixels: 32, parent: "Stack", parentRole: "section", advice: "Give `Stack` gap=\"row\", or give the `Stack` around it gap=\"region\"." } }] },

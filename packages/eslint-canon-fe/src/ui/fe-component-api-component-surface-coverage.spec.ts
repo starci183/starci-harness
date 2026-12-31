@@ -1,5 +1,5 @@
 import test from "node:test"
-import { typedTester, at } from "../../fixtures/typed/tester.ts"
+import { plainTester, at } from "../../fixtures/tester.ts"
 import { rules as props } from "./props-and-slots.ts"
 import { rules as drawing } from "./drawing.ts"
 import { rules as split } from "../boundary/the-split.ts"
@@ -23,7 +23,7 @@ const INDEX = at("apps/web/src/components/blocks/sales/HandoffBlock/index.tsx")
 const STYLES = at("apps/web/src/components/leaves/Badge/classNames.ts")
 const LEAF = at("apps/web/src/components/leaves/Badge/index.tsx")
 test(`\`fe-component-api\` accepts canon component surfaces and rejects forbidden props, styling and data reads`, () => {
-  const tester = typedTester()
+  const tester = plainTester()
   tester.run("no-inline-parameter-type", ruleOf(props, "no-inline-parameter-type"), {
     valid: [{ code: "const read = (props: P) => props" }],
     invalid: [{ code: "const read = (props: {label: string}) => props.label", errors: [{messageId: "inline"}] }],
@@ -36,10 +36,6 @@ test(`\`fe-component-api\` accepts canon component surfaces and rejects forbidde
     valid: [{filename: COMPONENT, code: "type Props = {tone: string}"}],
     invalid: [{filename: COMPONENT, code: "type Props = {titleClassName?: string}", errors: [{messageId: "perPart"}]}],
   })
-  tester.run("no-public-classname-prop", ruleOf(props, "no-public-classname-prop"), {
-    valid: [{filename: COMPONENT, code: "type Props = {tone: string}"}],
-    invalid: [{filename: COMPONENT, code: "type Props = {className?: string}", errors: [{messageId: "declaration"}]}],
-  })
   tester.run("no-public-frame-css-props", ruleOf(props, "no-public-frame-css-props"), {
     valid: [{filename: COMPONENT, code: "type Props = {tone: string}"}],
     invalid: [{filename: COMPONENT, code: "type Props = {gap?: string}", errors: [{messageId: "css"}]}],
@@ -47,10 +43,6 @@ test(`\`fe-component-api\` accepts canon component surfaces and rejects forbidde
   tester.run("no-css-door-type-laundering", ruleOf(props, "no-css-door-type-laundering"), {
     valid: [{filename: COMPONENT, code: "type Props = Pick<Base, 'tone'>"}],
     invalid: [{filename: COMPONENT, code: "type Props = Omit<Base, 'className'>", errors: [{messageId: "utility"}]}],
-  })
-  tester.run("base-props-atom", ruleOf(drawing, "base-props-atom"), {
-    valid: [{filename: BLOCK, code: 'export type HandoffBlockBaseProps = { readonly shape: "sent"; readonly props: {readonly id: string}; readonly on: {readonly retry: () => void} }; export const HandoffBlockBase = (props: HandoffBlockBaseProps) => <div />;'}],
-    invalid: [{filename: BLOCK, code: 'export const HandoffBlockBase = (props: {label: string}) => <div />', errors: [{messageId: "member"}]}],
   })
   tester.run("no-data-status-shape", ruleOf(drawing, "no-data-status-shape"), {
     valid: [{filename: BLOCK, code: 'export type HandoffBlockShape = "sent" | "returned"'}],

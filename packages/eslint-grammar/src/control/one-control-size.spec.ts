@@ -5,8 +5,8 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { oneControlSize, recommended, rules } from "./one-control-size.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { oneControlSize, rules } from "./one-control-size.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Runs/component.tsx")
 const SCRIPT = at("scripts/render.tsx")
@@ -15,11 +15,10 @@ const code = (body: string): string => `${IMPORTS}export const A = () => ${body}
 
 test("the law publishes one rule at error", () => {
   assert.deepEqual(Object.keys(rules), ["one-control-size"])
-  assert.deepEqual(recommended, { "starci-grammar/one-control-size": "error" })
 })
 
 test("ONE-CONTROL-SIZE: a control below the one size is reported and the fix drops the attribute", () => {
-  slotTester().run("one-control-size", oneControlSize, {
+  plainTester().run("one-control-size", oneControlSize, {
     valid: [
       { filename: BLOCK, code: code("<Button onPress={go}>Open</Button>") },
       { filename: BLOCK, code: code("<Button size=\"md\" onPress={go}>Open</Button>") },

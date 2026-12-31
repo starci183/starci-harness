@@ -64,30 +64,6 @@ const isOn = (opening: TSESTree.JSXOpeningElement, attribute: string): boolean =
 const meaningful = (children: readonly TSESTree.JSXChild[]): TSESTree.JSXChild[] =>
   children.filter((child) => !(child.type === "JSXText" && child.value.trim() === "") && !(child.type === "JSXExpressionContainer" && child.expression.type === "JSXEmptyExpression"))
 
-const textInlineOnly: Rule.RuleModule = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "`fe-text-block`: Text holds a run of words; a block component inside it is refused.", url: "packages/hfs/catalog/rule/fe-ui/fe-text-block.yaml" },
-    schema: [],
-    messages: { block: "`{{name}}` is a block, and `Text` is a run of words: a block inside it is a layout drawn in a paragraph. Close the `Text` and place the block beside it, or use the component that owns that layout." },
-  },
-  create(context) {
-    if (!isProductSource(context)) return {}
-    let bound = new Map<string, string>()
-    return {
-      Program(node) { bound = grammarImports(node) },
-      JSXElement(node) {
-        if (nameOf(node.openingElement, bound).grammar !== "Text") return
-        for (const child of node.children) {
-          if (child.type !== "JSXElement" || !isBlock(child, bound)) continue
-          const { grammar, tag } = nameOf(child.openingElement, bound)
-          context.report({ node: child.openingElement, messageId: "block", data: { name: grammar ?? tag ?? "element" } })
-        }
-      },
-    }
-  },
-})
-
 const noTextHeading: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
@@ -150,12 +126,9 @@ const oneHighlightPerRender: Rule.RuleModule = defineRule({
 
 /** The rules this law contributes to the plugin. */
 export const rules: Record<string, Rule.RuleModule> = leavesFragments({
-  "text-inline-only": textInlineOnly,
   "no-text-heading": noTextHeading,
   "one-highlight-per-render": oneHighlightPerRender,
 })
 
 defineFamilyRules(rules, "packages/hfs/catalog/rule/fe-ui/fe-text-block.yaml")
 
-/** Every rule of this law is an error. */
-export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

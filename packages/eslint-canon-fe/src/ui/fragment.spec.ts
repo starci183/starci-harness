@@ -6,10 +6,10 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../fixtures/typed/tester.ts"
+import { at, plainTester } from "../../fixtures/tester.ts"
 import { rules } from "./tokens.ts"
 
-const tester = slotTester()
+const tester = plainTester()
 const BLOCK = at("apps/web/src/components/blocks/Runs/component.tsx")
 const GRAMMAR = "import { Fragment, SurfaceCard } from \"@starci/grammar/core\"\n"
 const rule = (name: keyof typeof rules) => {

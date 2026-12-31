@@ -112,11 +112,6 @@ export const why: Record<string, WhyEntry> = {
     en: "Raw `<tag>` in `<file>`. Page structure and text are composed from grammar components, not hand-written HTML.",
     fix: "Replace it with the matching grammar component (`Heading`, `Text`, `SurfaceCard`, ...); if grammar lacks it, add it to grammar or the ui package instead of drawing it in place.",
   },
-  "page-breadcrumbs": {
-    code: "FE_PAGE_BREADCRUMBS",
-    en: "The `Page` header of a console page in `<file>` states no `breadcrumbs`.",
-    fix: "Add `breadcrumbs: { label, items }` to the header, or `breadcrumbs: \"root\"` on the root page of the console (it draws no trail).",
-  },
   "page-tabs-in-header": {
     code: "FE_PAGE_TABS_OUTSIDE_HEADER",
     en: "A page tab bar in `<file>` is a Tabs at the top of the Page body or right after a PageHeader, outside the header band.",
@@ -131,11 +126,6 @@ export const why: Record<string, WhyEntry> = {
     code: "FE_PANE_GRID_FRAME",
     en: "A `PaneGrid` in `<file>` is drawn in a card or a page chrome other than `panes`, or a `Page chrome=\"panes\"` there holds something other than one written `PaneGrid` element (a wrapper, a component that renders the grid, a fragment, a variable).",
     fix: "Write the `<PaneGrid>` element as the one child of `<Page chrome=\"panes\">` (or as the one child of a `Pane`, nested), pass the panes into it, and drop the card or wrapper around it.",
-  },
-  "text-inline-only": {
-    code: "FE_TEXT_BLOCK",
-    en: "A block component inside `Text` in `<file>`.",
-    fix: "Close the Text and place the block beside it, or use the component that owns that layout.",
   },
   "no-text-heading": {
     code: "FE_TEXT_HEADING",
@@ -201,11 +191,6 @@ export const why: Record<string, WhyEntry> = {
     code: "FE_SAME_LINE_SIZE",
     en: "The Text children of one Cluster line in `<file>` have different sizes.",
     fix: "One line, one size: give every Text of the line the same step: 14 (md, sm), 12 (xs) or display (figure); sm and md are the same 14. A Badge or chip may stay as it is. A figure's lighter unit (a price's \"/tháng\") is the figure's own `unit` (`<Text role=\"figure\" unit=\"/tháng\">490.000đ</Text>`), and `unit` is for a figure role only.",
-  },
-  "row-title-link": {
-    code: "FE_ROW_TITLE_LINK",
-    en: "A Link is the title of a row in `<file>` that already opens (onPress, onAction, href, chevron, or a DataTable with onRowAction or row hrefs).",
-    fix: "The row is the one pressable: write the title as plain text (`<Text isStrong>`) and keep the destination on the row.",
   },
   "brand-theme-props": {
     code: "FE_BRAND_THEME_PROPS",

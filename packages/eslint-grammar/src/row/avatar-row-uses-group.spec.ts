@@ -5,8 +5,8 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { avatarRowUsesGroup, recommended, rules } from "./avatar-row-uses-group.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { avatarRowUsesGroup, rules } from "./avatar-row-uses-group.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Providers/component.tsx")
 const SCRIPT = at("scripts/render.tsx")
@@ -15,11 +15,10 @@ const code = (body: string): string => `${IMPORTS}export const A = ({ items }: {
 
 test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(Object.keys(rules), ["avatar-row-uses-group"])
-  assert.deepEqual(recommended, { "starci-grammar/avatar-row-uses-group": "error" })
 })
 
 test("DNA-COMMON-AVATAR-ROW-GROUP: siblings fail, a map without a group fails, inside AvatarGroup passes, a single Avatar passes", () => {
-  slotTester().run("avatar-row-uses-group", avatarRowUsesGroup, {
+  plainTester().run("avatar-row-uses-group", avatarRowUsesGroup, {
     valid: [
       { filename: BLOCK, code: code("<Avatar name=\"Lan\" />") },
       { filename: BLOCK, code: code("<Stack><Avatar name=\"Lan\" /><span>Lan</span></Stack>") },

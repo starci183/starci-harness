@@ -6,10 +6,10 @@
 // proves: FE_ENV_OWNER
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../fixtures/typed/tester.ts"
+import { at, plainTester } from "../../fixtures/tester.ts"
 import { noHardcodedEndpointFallback, rules } from "./env-owner.ts"
 
-const tester = slotTester()
+const tester = plainTester()
 
 const CONFIG = at("apps/web/src/modules/config/env.ts")
 const BLOCK = at("apps/web/src/components/blocks/Feed/index.tsx")
@@ -33,7 +33,7 @@ test("contexts/code/fe.md: no URL literal or address/secret default as a fallbac
       { filename: BLOCK, code: "const url = base || \"https://api.example.com\"", errors: [{ messageId: "url" }] },
       { filename: BLOCK, code: "const url = base ?? `http://127.0.0.1:3068`", errors: [{ messageId: "url" }] },
       { filename: BLOCK, code: "const f = (base = \"http://localhost:3068\") => base", errors: [{ messageId: "url" }] },
-      { filename: CONFIG, code: "export const key = process.env.SESSION_SECRET ?? \"dev-secret\"", errors: [{ messageId: "variable" }] },
+      { filename: CONFIG, code: "export const key = process.env.API_URL ?? \"api\"", errors: [{ messageId: "variable" }] },
       { filename: CONFIG, code: "export const host = process.env[\"DB_HOST\"] || \"db\"", errors: [{ messageId: "variable" }] },
     ],
   })

@@ -5,8 +5,8 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { recommended, rules, sectionHeadAction } from "./section-head-action.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { rules, sectionHeadAction } from "./section-head-action.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Overview/component.tsx")
 const SCRIPT = at("scripts/render.tsx")
@@ -15,11 +15,10 @@ const code = (body: string): string => `${IMPORTS}export const A = () => ${body}
 
 test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(Object.keys(rules), ["section-head-action"])
-  assert.deepEqual(recommended, { "starci-grammar/section-head-action": "error" })
 })
 
 test("SECTION-HEAD-ACTION: one Link, one IconButton or one border text Button; no other Button, no second command", () => {
-  slotTester().run("section-head-action", sectionHeadAction, {
+  plainTester().run("section-head-action", sectionHeadAction, {
     valid: [
       { filename: BLOCK, code: code("<Section title=\"Runs\" count={3} action={<Link variant=\"head\" href=\"/runs\">All runs</Link>}>x</Section>") },
       { filename: BLOCK, code: code("<Section title=\"Runs\" action={<IconButton label=\"About\" glyph=\"more\" />}>x</Section>") },

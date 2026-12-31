@@ -2,12 +2,12 @@
 // proves: FE_COMPONENT_API
 import assert from "node:assert/strict"
 import test from "node:test"
-import { typedTester, at } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
+import { plainTester, at } from "../../../eslint-canon-fe/fixtures/tester.ts"
 import { rules as drawing } from "./drawing.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/sales/HandoffBlock/component.tsx")
 test(`\`fe-component-api\` uses the family slot-status recipe`, () => {
-  const tester = typedTester()
+  const tester = plainTester()
   const rule = drawing["slot-status-through-slotview"]
   assert.ok(rule)
   tester.run("slot-status-through-slotview", rule, {

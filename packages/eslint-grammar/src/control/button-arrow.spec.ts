@@ -1,5 +1,5 @@
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
 import { buttonArrow, noTypedArrow } from "./button-arrow.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Runs/component.tsx")
@@ -7,7 +7,7 @@ const SCRIPT = at("scripts/build.tsx")
 const IMPORT = "import { Button, Icon, TextAction } from \"@starci/grammar\"\n"
 
 test("FE_BUTTON_ARROW: a typed or passed arrow, or endArrow with a start mark, is red", () => {
-  slotTester().run("button-arrow", buttonArrow, {
+  plainTester().run("button-arrow", buttonArrow, {
     valid: [
       { filename: BLOCK, code: IMPORT + "export const A = () => <Button href=\"/runs\" endArrow>View runs</Button>" },
       { filename: BLOCK, code: IMPORT + "export const A = () => <Button variant=\"primary\" onPress={save} startGlyph=\"send\">Send</Button>" },
@@ -39,7 +39,7 @@ test("FE_BUTTON_ARROW: a typed or passed arrow, or endArrow with a start mark, i
 
 
 test("FE_NO_TYPED_ARROW: an arrow or a check or cross character in any rendered text is red; direction and marks are Grammar icons", () => {
-  slotTester().run("no-typed-arrow", noTypedArrow, {
+  plainTester().run("no-typed-arrow", noTypedArrow, {
     valid: [
       { filename: BLOCK, code: IMPORT + "export const A = () => <Button href=\"/runs\" endArrow>Xem lượt</Button>" },
       { filename: BLOCK, code: IMPORT + "export const A = () => <Text>Sign-in · 2 – 1</Text>" },

@@ -5,12 +5,11 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
 import {
   FRAGMENT_REASON,
   fragmentReasonForm,
   isValidFragmentReason,
-  recommended,
   rules as fragmentReasonFormRules,
 } from "./fragment-reason-form.ts"
 
@@ -23,7 +22,6 @@ const NS_IMPORT = "import * as G from \"@starci/grammar/core\"\n"
 
 test("fragment-reason-form is recommended at error level", () => {
   assert.deepEqual(Object.keys(fragmentReasonFormRules), ["fragment-reason-form"])
-  assert.deepEqual(recommended, { "starci-grammar/fragment-reason-form": "error" })
 })
 
 test("isValidFragmentReason accepts only `external: <product>` and `own: <thing>` strings", () => {
@@ -74,7 +72,7 @@ test("fragment-reason-form: positive and negative JSX cases (including aliased a
   const published = fragmentReasonFormRules["fragment-reason-form"]
   assert.ok(published)
 
-  slotTester().run("fragment-reason-form", published, {
+  plainTester().run("fragment-reason-form", published, {
     valid: [
       // Standard imports from @starci/grammar/core and @starci/grammar/common
       { filename: BLOCK, code: CORE_IMPORT + "export const A = () => <Fragment reason=\"external: ChatGPT\"><div /></Fragment>" },

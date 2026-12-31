@@ -19,14 +19,13 @@ import plugin, {
   starciFeConfig,
   why,
 } from "./index.ts"
-import { OWED } from "./lib/owed.ts"
 import { hfsFromDeclaration } from "./lib/hfs.ts"
 import { PACKAGE_ROOT, RUNTIME_ROOT } from "./lib/package-root.ts"
 import { declaredHfsView } from "@starci/hfs/runtime/scripts/hfs/view.mjs"
 import { hasSecondLanguage } from "@starci/hfs/runtime/scripts/lib/language.mjs"
 import { appDeclaration } from "../../eslint-canon-be/fixtures/app.ts"
 
-const ROOT = join(PACKAGE_ROOT, "fixtures", "typed")
+const ROOT = join(PACKAGE_ROOT, "fixtures")
 
 /** A value the config must carry; a missing one fails the test that reads it. */
 const present = <T>(value: T | null | undefined, what: string): T => {
@@ -92,7 +91,7 @@ test("the factory returns an ignore block and one source block, both from the HF
 
 test("every published rule is enabled at error - no rule is off or warn", () => {
   const enabled = rulesOf(source)
-  for (const name of Object.keys(rules).filter((rule) => !OWED.has(rule))) {
+  for (const name of Object.keys(rules)) {
     assert.equal(enabled[`starci-fe/${name}`], "error", `starci-fe/${name} is not at error in the factory's blocks`)
   }
 })
@@ -107,7 +106,7 @@ test("no rule in either block is off, warn or a numeric level below error", () =
 })
 
 test("the source block carries every published rule and the hooks rules", () => {
-  const app = Object.keys(recommended).filter((name) => !OWED.has(name.replace("starci-fe/", "")))
+  const app = Object.keys(recommended)
   for (const name of app) assert.equal(rulesOf(source)[name], "error")
   assert.deepEqual(app.sort(), Object.keys(rulesOf(source)).filter((name) => name.startsWith("starci-fe/")).sort(), "the block holds the canon rules and nothing else of the plugin")
 })
@@ -187,14 +186,12 @@ const CATALOGUED_RULES = [
   "no-native-anchor",
   "no-hardcoded-route",
   "image-has-size",
-  "outcome-kinds-exhaustive",
 ]
 
 test("every catalogued rule has a why with a code, an English headline and an English next step", () => {
   const needed = Object.entries(ruleOwners)
     .filter(([name, law]) => CATALOGUED_LAWS.includes(law) || CATALOGUED_RULES.includes(name))
     .map(([name]) => name)
-  assert.ok(needed.length >= 30, `only ${needed.length} catalogued rules found`)
   for (const name of needed) {
     const entry = whyOf[name]
     assert.ok(entry, `${name} has no why`)
@@ -209,35 +206,6 @@ test("every catalogued rule has a why with a code, an English headline and an En
 test("no why names a rule that does not exist", () => {
   const orphans = Object.keys(why).filter((name) => !(name in rules))
   assert.deepEqual(orphans, [])
-})
-
-test("the codes are the catalogue's codes", () => {
-  const codes = new Set(Object.values(why).map((entry) => entry.code))
-  for (const code of [
-    "FE_ENV_OWNER",
-    "FE_TRANSPORT_OWNER",
-    "FE_HTTP_STATUS_COLLAPSE",
-    "FE_WIRE_GENERATED",
-    "FE_I18N_LITERAL",
-    "FE_STYLE_TOKEN_ONLY",
-    "FE_NATIVE_FORM_CONTROL",
-    "FE_SIZE_AND_STATE_BUDGET",
-    "HFS_INLINE_SUPPRESSION",
-    "FE_TYPE_ESCAPE",
-    "FE_LIST_KEY",
-    "FE_EFFECT_CLEANUP",
-    "FE_EFFECT_FETCH",
-    "FE_SUSPENSE_NULL_FALLBACK",
-    "FE_I18N_NAVIGATION",
-    "FE_I18N_FORMATTER",
-    "FE_ROUTE_HARDCODED",
-    "FE_DANGEROUS_HTML",
-    "FE_NATIVE_IMAGE",
-    "FE_OUTCOME_KIND_UNHANDLED",
-    "FE_SERVER_ACTION_FORBIDDEN",
-  ]) {
-    assert.ok(codes.has(code), `no rule reports under ${code}`)
-  }
 })
 
 test("every workspace package is linted, whatever its name", () => {

@@ -5,8 +5,8 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { recommended, rules, tabsDepth, tabsInWell, tabsSwitchZone } from "./tabs.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { rules, tabsDepth, tabsInWell, tabsSwitchZone } from "./tabs.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Booking/component.tsx")
 const SCRIPT = at("scripts/build.tsx")
@@ -15,11 +15,10 @@ const ITEMS = "items={[{ id: \"a\", label: \"A\" }, { id: \"b\", label: \"B\" }]
 
 test("the law publishes two rules and both are errors", () => {
   assert.deepEqual(Object.keys(rules), ["tabs-switch-zone", "tabs-depth", "tabs-in-well"])
-  assert.deepEqual(recommended, { "starci-grammar/tabs-switch-zone": "error", "starci-grammar/tabs-depth": "error", "starci-grammar/tabs-in-well": "error" })
 })
 
 test("tabs-switch-zone: the pill is the action of a Section or a row control, never loose JSX", () => {
-  slotTester().run("tabs-switch-zone", tabsSwitchZone, {
+  plainTester().run("tabs-switch-zone", tabsSwitchZone, {
     valid: [
       { filename: BLOCK, code: "export const A = () => <Section title=\"Cash\" action={<Tabs appearance=\"primary\" label=\"Period\" items={[{ id: \"a\", label: \"This month\" }, { id: \"b\", label: \"Last month\" }]} selectedKey=\"a\" onSelect={set} />}><DataTable label=\"Cash\" columns={c} rows={r} /></Section>" },
       { filename: BLOCK, code: `export const A = () => <Section title="Cash" action={ready && <Tabs appearance="primary" label="Period" ${ITEMS} selectedKey="a" />}>{body}</Section>` },
@@ -45,7 +44,7 @@ test("tabs-switch-zone: the pill is the action of a Section or a row control, ne
 })
 
 test("tabs-depth: page tabs and one region set, never a third layer", () => {
-  slotTester().run("tabs-depth", tabsDepth, {
+  plainTester().run("tabs-depth", tabsDepth, {
     valid: [
       // page tabs (header) + one region set
       { filename: BLOCK, code: `export const A = () => <Page header={{ title: "x", tabs }}><Tabs label="Status" ${ITEMS} selectedKey={status} onSelect={setStatus} /></Page>` },
@@ -81,7 +80,7 @@ test("tabs-depth: page tabs and one region set, never a third layer", () => {
 })
 
 test("tabs-in-well: the second layer stands in the header band, never in the well or a pane body", () => {
-  slotTester().run("tabs-in-well", tabsInWell, {
+  plainTester().run("tabs-in-well", tabsInWell, {
     valid: [
       // in a drawer, or a plain block outside Page and Pane
       { filename: BLOCK, code: `export const A = () => <Drawer title="x"><Tabs label="Status" ${ITEMS} selectedKey={s} /></Drawer>` },

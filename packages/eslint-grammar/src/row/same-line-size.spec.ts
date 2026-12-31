@@ -5,8 +5,8 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { recommended, rules, sameLineSize } from "./same-line-size.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { rules, sameLineSize } from "./same-line-size.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Runs/component.tsx")
 const SCRIPT = at("scripts/build.tsx")
@@ -14,11 +14,10 @@ const IMPORT = "import { Badge, Chip, Cluster, StatusDot, Text } from \"@starci/
 
 test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(Object.keys(rules), ["same-line-size"])
-  assert.deepEqual(recommended, { "starci-grammar/same-line-size": "error" })
 })
 
 test("FE_SAME_LINE_SIZE: Texts of one Cluster with different sizes are red", () => {
-  slotTester().run("same-line-size", sameLineSize, {
+  plainTester().run("same-line-size", sameLineSize, {
     valid: [
       { filename: BLOCK, code: IMPORT + "export const A = () => <Cluster><Text isStrong>A</Text><Text>B</Text></Cluster>" },
       { filename: BLOCK, code: IMPORT + "export const A = () => <Cluster><Text size=\"md\">A</Text><Text>B</Text></Cluster>" },

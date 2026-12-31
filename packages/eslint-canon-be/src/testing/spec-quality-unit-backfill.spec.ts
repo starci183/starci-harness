@@ -1,15 +1,12 @@
 // proves: BE_SPEC_QUALITY
-// proves: BE_SPEC_QUALITY
 import test from "node:test"
-import { BE_DECLARATION, TYPED_ROOT, at, typedTester } from "../../fixtures/typed/tester.ts"
+import { BE_DECLARATION, PLAIN_ROOT, at, plainTester } from "../../fixtures/tester.ts"
 import { appDeclaration } from "../../fixtures/app.ts"
-import { projectFixture } from "../../fixtures/project/tester.ts"
 import { hfsFromDeclaration } from "../lib/hfs.ts"
-import { specTypedEntityManager } from "./spec-quality.ts"
 import { specNoSkip } from "./spec-no-skip.ts"
-import { specBuildsWithTestingModule, specExactValues, specInfraDoubleFromKit, specModuleDefinitionOnlyProviders, specNoModuleMock, specNoNewSubject } from "./unit-spec.ts"
+import { specExactValues, specModuleDefinitionOnlyProviders, specNoModuleMock } from "./unit-spec.ts"
 
-const tester = typedTester()
+const tester = plainTester()
 const SPEC = at("src/modules/domain/order/order.service.spec.ts")
 const NEST = 'import { Test } from "@nestjs/testing"\nimport { OrderService } from "./order.service"\n'
 const BUILT = `${NEST}it("returns the exact result", async () => {
@@ -17,53 +14,8 @@ const BUILT = `${NEST}it("returns the exact result", async () => {
     const service = moduleRef.get(OrderService)
     expect(service.run()).toEqual({ accepted: true })
 })`
-const DECORATORS = [
-    "declare function injector(token: unknown): unknown;",
-    "export const CLOCK: unique symbol = Symbol('platform.clock');",
-    "export const InjectClock = () => injector(CLOCK);",
-    "export const CACHE: unique symbol = Symbol('integrations.cache');",
-    "export const InjectCache = () => injector(CACHE);",
-].join("\n")
-const SERVICE = [
-    "import { InjectCache, InjectClock } from './cart.decorators';",
-    "import { PriceService } from './price.service';",
-    "export class CartService {",
-    "  constructor(@InjectClock() private readonly clock: object, @InjectCache() private readonly cache: object, private readonly prices: PriceService) {}",
-    "}",
-].join("\n")
-const providerSpec = (providers: string) => [
-    "import { Test } from '@nestjs/testing';",
-    "import { CartService } from './cart.service';",
-    "import { PriceService } from './price.service';",
-    "import { CACHE as CACHE_TOKEN, CLOCK } from './cart.decorators';",
-    "it('builds', async () => {",
-    `  await Test.createTestingModule({ providers: [${providers}] }).compile();`,
-    "});",
-].join("\n")
-const capability = (name: string, providers: string) => ({
-    [`src/modules/domain/${name}/index.ts`]: "export { CartService } from './cart.service';\nexport { CLOCK, CACHE } from './cart.decorators';\n",
-    [`src/modules/domain/${name}/cart.decorators.ts`]: DECORATORS,
-    [`src/modules/domain/${name}/cart.service.ts`]: SERVICE,
-    [`src/modules/domain/${name}/price.service.ts`]: "export class PriceService {}\n",
-    [`src/modules/domain/${name}/cart.service.spec.ts`]: providerSpec(providers),
-})
-
-const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
+const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, PLAIN_ROOT)
   const settings = { starci: { hfs } }
-
-  test(`\`be-spec-quality\`: a unit subject comes from a compiled Nest testing module`, () => {
-      tester.run("spec-builds-with-testing-module", specBuildsWithTestingModule, {
-          valid: [{ filename: SPEC, settings, code: BUILT }],
-          invalid: [{ filename: SPEC, settings, code: `${NEST}Test.createTestingModule({ providers: [OrderService] })`, errors: [{ messageId: "noCompile" }] }],
-      })
-  })
-
-  test(`\`be-spec-quality\`: a unit spec does not construct its subject by hand`, () => {
-      tester.run("spec-no-new-subject", specNoNewSubject, {
-          valid: [{ filename: SPEC, settings, code: BUILT }],
-          invalid: [{ filename: SPEC, settings, code: 'import { OrderService } from "./order.service"\nexport const service = new OrderService()', errors: [{ messageId: "construct" }] }],
-      })
-  })
 
   test(`\`be-spec-quality\`: a unit testing module declares providers without importing modules`, () => {
       tester.run("spec-module-definition-only-providers", specModuleDefinitionOnlyProviders, {
@@ -79,24 +31,10 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
       })
   })
 
-  test(`\`be-spec-quality\`: a clock provider uses the deterministic kit double`, () => {
-      tester.run("spec-infra-double-from-kit", specInfraDoubleFromKit, {
-          valid: [{ filename: SPEC, settings, code: 'import { FakeClock } from "@starci/jest-preset"\nexport const provider = { provide: "CLOCK", useValue: new FakeClock(0) }' }],
-          invalid: [{ filename: SPEC, settings, code: 'export const provider = { provide: "CLOCK", useValue: { now: () => new Date(0) } }', errors: [{ messageId: "wrong" }] }],
-      })
-  })
-
   test(`\`be-spec-quality\`: unit assertions name the exact generated identifier`, () => {
       tester.run("spec-exact-values", specExactValues, {
           valid: [{ filename: SPEC, settings, code: 'expect(saved).toEqual({ id: "order-1" })' }],
           invalid: [{ filename: SPEC, settings, code: "expect(saved).toEqual({ id: expect.any(String) })", errors: [{ messageId: "loose" }] }],
-      })
-  })
-
-  test(`\`be-spec-quality\`: entity-manager doubles come from the typed kit`, () => {
-      tester.run("spec-typed-entity-manager", specTypedEntityManager, {
-          valid: [{ filename: SPEC, settings, code: 'import { mockEntityManager, fakeTransaction } from "@starci/jest-preset"\nconst manager = mockEntityManager()\nexport const transaction = fakeTransaction(manager)' }],
-          invalid: [{ filename: SPEC, settings, code: 'import { mock } from "@starci/jest-preset"\nimport type { EntityManager } from "typeorm"\nexport const manager = mock<EntityManager>()', errors: [{ messageId: "adhoc" }] }],
       })
   })
 
@@ -105,13 +43,4 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
           valid: [{ filename: SPEC, settings, code: 'it("returns the result", () => { expect(1).toBe(1) })' }],
           invalid: [{ filename: SPEC, settings, code: 'it.skip("returns the result", () => { expect(1).toBe(1) })', errors: [{ messageId: "skip" }] }],
       })
-  })
-
-  test(`\`be-spec-quality\`: unit providers match every constructor dependency`, (t) => {
-      const files = {
-          ...capability("provided", "CartService, { provide: CLOCK, useValue: {} }, { provide: CACHE_TOKEN, useValue: {} }, PriceService"),
-          ...capability("missing", "CartService, { provide: CLOCK, useValue: {} }, PriceService"),
-      }
-      const fixture = projectFixture({ files })
-      t.after(fixture.cleanup)
   })

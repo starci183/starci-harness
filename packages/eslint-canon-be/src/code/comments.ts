@@ -35,8 +35,8 @@ import { hfsOf } from "../lib/hfs.ts"
 import { normalizePath } from "../lib/path.ts"
 import { isQuotedInSpec } from "../lib/spec-text.ts"
 import { hasSecondLanguage } from "@starci/hfs/runtime/scripts/lib/language.mjs"
-import { jsdocBefore, jsdocDescription } from "../../runtime/scripts/lib/jsdoc.mjs"
-import type { Comment, Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
+import { jsdocBefore } from "../../runtime/scripts/lib/jsdoc.mjs"
+import type { Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
 
 /** The slots of the per-owner message catalogs: the only source files that may hold Vietnamese. */
 const CATALOG_SLOTS = new Set<string | null>(["be.domain.messages", "be.feature.messages"])
@@ -412,91 +412,12 @@ export const noNonAsciiSource: RuleModule = {
 
 // -- law 7 -------------------------------------------------------------------------------------
 
-/** Splits a declared name into its lowercase words, so `readUser` compares against "read user". */
-const wordsOf = (name: unknown): string[] =>
-  (String(name || "")
-    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-    .replace(/[_-]+/g, " ")
-    .toLowerCase()
-    .match(/[a-z0-9]+/g) || [])
-
-/**
- * Filler a doc contributes no information by using: articles and linking words, plus the two generic
- * nouns the law's own anchor examples restate with ("the pending state", "the read user function").
- * Nothing here strips a word that could carry real content, so a doc that explains anything beyond
- * the name keeps enough leftover words to fail the equality check below.
- */
-const RESTATEMENT_FILLER = new Set(["a", "an", "the", "is", "of", "for", "to", "this", "that", "function", "state"])
-
-/** The content words a doc comment contributes once filler is stripped out. */
-const docContentWords = (comment: Comment): string[] =>
-  (jsdocDescription(comment).match(/[A-Za-z]+/g) || [])
-    .map((word) => word.toLowerCase())
-    .filter((word) => !RESTATEMENT_FILLER.has(word))
-
-/** Whether a doc's leftover content words are exactly the declared name's own words - nothing added. */
-const isPureRestatement = (comment: Comment, declaredName: unknown): boolean => {
-  const content = docContentWords(comment)
-  const identifier = wordsOf(declaredName)
-  if (content.length === 0 || identifier.length === 0) return false
-  const contentSet = new Set(content)
-  const identifierSet = new Set(identifier)
-  if (contentSet.size !== identifierSet.size) return false
-  for (const word of contentSet) if (!identifierSet.has(word)) return false
-  return true
-}
-
-/** A doc block that only re-spells the declared name is a doc in shape only (contexts/code/be.md). */
-export const noRestatedNameJsdoc: RuleModule = {
-  meta: {
-    type: "suggestion",
-    docs: {
-      description:
-        "A doc block that restates the declared name is a doc in shape only (contexts/code/be.md), even while the lint gate that checks a doc EXISTS stays green.",
-    },
-    schema: [],
-    messages: {
-      restated:
-        "This doc block only re-spells `{{name}}` in words. A name plus a signature already says what it TAKES; the doc has to say what it is FOR, or what choosing it causes, or it is a doc in shape only (contexts/code/be.md). Delete the restatement and write the reason instead.",
-    },
-  },
-  create(context) {
-    const sourceCode = context.sourceCode
-    const checkExport = (node: ExportStatement): void => {
-      const declaration = node.declaration
-      // a re-export has nothing here to attach a doc to
-      if (!declaration) return
-      if (!hasDocumentedSurface(declaration)) return
-      const doc = jsdocBefore(sourceCode, node)
-      if (!doc) return
-      const name = nameOf(declaration)
-      if (!isPureRestatement(doc, name)) return
-      context.report({ node: reportedNode(declaration), messageId: "restated", data: { name } })
-    }
-    return {
-      ExportNamedDeclaration: checkExport,
-      ExportDefaultDeclaration: checkExport,
-      TSEnumDeclaration(node) {
-        if (!node.parent || node.parent.type !== "ExportNamedDeclaration") return
-        for (const member of node.members || []) {
-          const doc = jsdocBefore(sourceCode, member)
-          if (!doc) continue
-          const name = member.id && nameOrValue(member.id)
-          if (!name || !isPureRestatement(doc, name)) continue
-          context.report({ node: member, messageId: "restated", data: { name } })
-        }
-      },
-    }
-  },
-}
-
 /** The rules this law contributes to the plugin. */
 export const rules = {
   "require-export-jsdoc": requireExportJsdoc,
   "require-enum-member-jsdoc": requireEnumMemberJsdoc,
   "require-public-member-jsdoc": requirePublicMemberJsdoc,
   "no-non-ascii-source": noNonAsciiSource,
-  "no-restated-name-jsdoc": noRestatedNameJsdoc,
 } satisfies Rules
 
 /**
@@ -514,5 +435,4 @@ export const recommended: Recommended = {
   "starci-be/require-enum-member-jsdoc": "warn",
   "starci-be/require-public-member-jsdoc": "warn",
   "starci-be/no-non-ascii-source": "error",
-  "starci-be/no-restated-name-jsdoc": "warn",
 }

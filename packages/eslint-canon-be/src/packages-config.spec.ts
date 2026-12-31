@@ -10,7 +10,6 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { TSESLint } from "@typescript-eslint/utils"
 import { starciBePackagesConfig, recommended } from "./index.ts"
-import { OWED } from "./lib/owed.ts"
 import { PACKAGE_IGNORED, PACKAGE_SOURCE_FILES } from "./lib/config.ts"
 import { packagesHfsFromDeclaration } from "./lib/hfs.ts"
 import { appDeclaration } from "../fixtures/app.ts"
@@ -80,8 +79,8 @@ test("the config narrows the files to the package source and knows no folder of 
         assert.ok(PACKAGE_SOURCE_FILES.every((glob) => !glob.includes("tsx")))
         assert.deepEqual((ruleBlocks[0]?.ignores ?? []).filter((glob) => glob.startsWith("packages/")), [], "no front-end folder is assumed")
         const rules = ruleBlocks[0]?.rules ?? {}
-        for (const on of ["starci-be/explicit-export-surface", "starci-be/json-parse-needs-guard", "starci-be/function-line-budget"]) assert.equal(rules[on], "error", on)
-        assert.deepEqual(Object.keys(recommended).filter((name) => !(name in rules)).map((name) => name.slice("starci-be/".length)).filter((name) => !OWED.has(name)), [], "the rest of the canon is on")
+        for (const on of ["starci-be/explicit-export-surface", "starci-be/no-non-ascii-source", "starci-be/function-line-budget"]) assert.equal(rules[on], "error", on)
+        assert.deepEqual(Object.keys(recommended).filter((name) => !(name in rules)), [], "the rest of the canon is on")
     } finally { app.cleanup() }
 })
 
@@ -159,44 +158,11 @@ test("a package view is the be profile over the paths of the app root: the tier 
         assert.ok(app.hfs.ruleParams?.infraOwners, "the infrastructure owners of the be side judge what a package imports")
     } finally { app.cleanup() }
 })
-
-const BASE_TEXT = [
-    'import { DomainError } from "@starci/common"',
-    "",
-    "/** The codes of the SDK. */",
-    'export type SdkCode = "SDK_REFUSED"',
-    "",
-    "/** The error every refusal of the SDK derives from. */",
-    "export class SdkError extends DomainError<SdkCode> {}",
-    "",
-].join("\n")
 const BARE_TEXT = "/** The error every refusal of the SDK derives from. */\nexport class SdkError extends Error {}\n"
 
 /** The findings of the error rules (`be-error-home`) on a package file. */
 const errorFindings = async (root: string, hfs: ReturnType<typeof packagesHfsFromDeclaration>, file: string, text: string) =>
     (await lint(root, hfs, file, text)).filter((message) => ["starci-be/throw-domain-error",].includes(message.ruleId ?? "")).map((message) => message.ruleId)
-
-test("a root package throws errors that derive from DomainError of @starci/common, and a raw Error is still refused (`be-error-home`)", { todo: "throw-domain-error is owed (lib/owed.ts)" }, async () => {
-    const own = [
-        'import { SdkError } from "../errors"',
-        "",
-        "/** A refusal of the SDK. */",
-        "export class StepRefused extends SdkError {}",
-        "",
-        "/** Refuses a step. */",
-        "export const refuse = (): never => {",
-        '    throw new StepRefused({ code: "SDK_REFUSED" })',
-        "}",
-        "",
-    ].join("\n")
-    const raw = '/** Refuses a step. */\nexport const refuse = (): never => {\n    throw new Error("no")\n}\n'
-    const app = appWith({ "src/errors.ts": BASE_TEXT, "src/node/refuse.ts": own, "src/node/raw.ts": raw })
-    try {
-        assert.deepEqual(await errorFindings(app.root, app.hfs, "packages/sdk/src/errors.ts", BASE_TEXT), [], "a package error family is declared anywhere in the package")
-        assert.deepEqual(await errorFindings(app.root, app.hfs, "packages/sdk/src/node/refuse.ts", own), [], "a subclass of the package error is declared and thrown anywhere in the package")
-        assert.deepEqual(await errorFindings(app.root, app.hfs, "packages/sdk/src/node/raw.ts", raw), ["starci-be/throw-domain-error"])
-    } finally { app.cleanup() }
-})
 
 test("a package's own bare Error class is refused, and errorBase is no declaration any more (`be-error-home`)", async () => {
     const app = appWith({ "src/errors.ts": BARE_TEXT })

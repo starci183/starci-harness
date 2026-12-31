@@ -5,8 +5,8 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { recommended, rowsInCard, rules } from "./rows-in-card.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { rowsInCard, rules } from "./rows-in-card.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Overview/component.tsx")
 const SCRIPT = at("scripts/render.tsx")
@@ -15,11 +15,10 @@ const code = (body: string): string => `${IMPORTS}export const A = () => ${body}
 
 test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(Object.keys(rules), ["rows-in-card"])
-  assert.deepEqual(recommended, { "starci-grammar/rows-in-card": "error" })
 })
 
 test("ROWS-IN-CARD: key-value and disclosure rows stand in a Section or in the body of an object card", () => {
-  slotTester().run("rows-in-card", rowsInCard, {
+  plainTester().run("rows-in-card", rowsInCard, {
     valid: [
       { filename: BLOCK, code: code("<Section title=\"Details\"><DescriptionList isDivided items={[]} /></Section>") },
       { filename: BLOCK, code: code("<SurfaceCard label=\"Agent\"><DescriptionList items={[]} /><Button>Pause</Button></SurfaceCard>") },

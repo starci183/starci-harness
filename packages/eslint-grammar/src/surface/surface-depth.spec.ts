@@ -5,8 +5,8 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { noRaisedSurfaceInSurface, recommended, rules } from "./surface-depth.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { noRaisedSurfaceInSurface, rules } from "./surface-depth.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Runs/component.tsx")
 const SCRIPT = at("scripts/render.tsx")
@@ -15,11 +15,10 @@ const nested = { messageId: "nested" }
 
 test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(Object.keys(rules), ["no-raised-surface-in-surface"])
-  assert.deepEqual(recommended, { "starci-grammar/no-raised-surface-in-surface": "error" })
 })
 
 test("`fe-raised-surface-in-surface`: a card never stands inside another card; a white surface hosts cards", () => {
-  slotTester().run("no-raised-surface-in-surface", noRaisedSurfaceInSurface, {
+  plainTester().run("no-raised-surface-in-surface", noRaisedSurfaceInSurface, {
     valid: [
       // a card at the top
       { filename: BLOCK, code: IMPORTS + "export const A = () => <Section kind=\"list\" title=\"Runs\" items={[]} empty={null} />" },

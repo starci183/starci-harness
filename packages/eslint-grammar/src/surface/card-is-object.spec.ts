@@ -5,8 +5,8 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { cardIsObject, recommended, rules } from "./card-is-object.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { cardIsObject, rules } from "./card-is-object.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Runs/component.tsx")
 const SCRIPT = at("scripts/render.tsx")
@@ -20,11 +20,10 @@ const refused = { messageId: "collection" }
 
 test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(Object.keys(rules), ["card-is-object"])
-  assert.deepEqual(recommended, { "starci-grammar/card-is-object": "error" })
 })
 
 test("CARD-OBJECT: a card whose only content is a collection, a form or a placeholder is refused", () => {
-  slotTester().run("card-is-object", cardIsObject, {
+  plainTester().run("card-is-object", cardIsObject, {
     valid: [
       // the table, the list, the facts and the disclosures stand flat in their Section
       { filename: BLOCK, code: code("<Section title=\"Runs\" caption=\"Last 30 days\"><DataTable columns={c} rows={r} /></Section>") },
@@ -114,7 +113,7 @@ test("CARD-OBJECT: the message names the replacement of each content", () => {
   const head = "SurfaceCard holds only "
   const object = ": a card is one object (a customer, an agent, a plan, a message). "
   const case_ = (body: string, content: string, fix: string): { filename: string; code: string; errors: { message: string }[] } => ({ filename: BLOCK, code: code(body), errors: [{ message: head + content + object + fix }] })
-  slotTester().run("card-is-object", cardIsObject, {
+  plainTester().run("card-is-object", cardIsObject, {
     valid: [],
     invalid: [
       case_("<SurfaceCard label=\"Runs\"><DataTable columns={c} rows={r} /></SurfaceCard>", "a `DataTable`", "Put the table flat under its Section (`<Section title ...><DataTable .../></Section>`)."),

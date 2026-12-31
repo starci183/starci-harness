@@ -4,7 +4,7 @@ import test from "node:test"
 import { RuleTester } from "eslint"
 import tsParser from "@typescript-eslint/parser"
 import { noHardcodedEndpointFallback } from "./env-owner.ts"
-import { at, fixtureHfs, WEB_FE_DECLARATION, canonTester } from "../../fixtures/typed/tester.ts"
+import { at, fixtureHfs, WEB_FE_DECLARATION, canonTester } from "../../fixtures/tester.ts"
 
 const CONFIG = at("apps/web/src/modules/config/env.ts")
 

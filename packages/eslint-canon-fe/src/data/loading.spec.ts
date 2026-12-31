@@ -9,10 +9,10 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../fixtures/typed/tester.ts"
+import { at, plainTester } from "../../fixtures/tester.ts"
 import { noPlaceholderProp, noRestingBranchAtCallSite, rules } from "./loading.ts"
 
-const tester = slotTester()
+const tester = plainTester()
 
 const BLOCK = at("apps/web/src/components/blocks/SummaryCard/component.tsx")
 

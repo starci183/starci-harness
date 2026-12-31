@@ -9,10 +9,10 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../fixtures/typed/tester.ts"
+import { at, plainTester } from "../../fixtures/tester.ts"
 import { connectedBlockHasPresentationalTwin, presentationalPurity, rules } from "./the-split.ts"
 
-const tester = slotTester()
+const tester = plainTester()
 
 const DRAWING = at("apps/web/src/components/blocks/dashboard/SummaryCard/component.tsx")
 const CONNECTED = at("apps/web/src/components/blocks/dashboard/SummaryCard/index.tsx")

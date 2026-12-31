@@ -6,10 +6,10 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../fixtures/typed/tester.ts"
+import { at, plainTester } from "../../fixtures/tester.ts"
 import { noAppInlineStyle, recommended, rules } from "./no-app-inline-style.ts"
 
-const tester = slotTester()
+const tester = plainTester()
 const BLOCK = at("apps/landing/src/components/blocks/SiteDemoChatGpt/index.tsx")
 const CLASS_NAMES = at("apps/landing/src/components/blocks/SiteDemoChatGpt/classNames.ts")
 const OVERLAY = at("packages/app-ui/src/branches/LandingSiteHomeToolReelOverlays/component.tsx")

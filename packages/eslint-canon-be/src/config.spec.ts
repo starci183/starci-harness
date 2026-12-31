@@ -18,7 +18,7 @@ import { ESLint } from "eslint"
 import type { RuleEntry } from "./lib/rule.ts"
 import plugin, { linterOptions, loadHfs, recommended, starciBeConfig } from "./index.ts"
 import { IGNORED, SOURCE_FILES, STYLE, buildBeConfig, canonLevel } from "./lib/config.ts"
-import { BE_DECLARATION, fixtureHfs } from "../fixtures/typed/tester.ts"
+import { BE_DECLARATION, fixtureHfs } from "../fixtures/tester.ts"
 import { appDeclaration } from "../fixtures/app.ts"
 
 const levelOf = (setting: RuleEntry | undefined): RuleEntry | undefined => (Array.isArray(setting) ? setting[0] : setting)
@@ -80,14 +80,6 @@ test("the config is one ignore block and one rule block over every source, with 
     for (const name of ["starci-be/schema-bounded", "starci-be/no-non-ascii-source"]) {
         assert.equal(levelOf(rules[name] ?? "off"), "error", `${name} catches a bug or holds the architecture, at error`)
     }
-})
-
-test("the factory takes only the HFS view: no globs, ignores or rule overrides", () => {
-    // a JavaScript caller can pass anything; the extra keys reach the factory through a variable, as they would from a config file
-    const input = { hfs: fixtureHfs(), files: ["src/**"], rules: { "starci-be/json-parse-needs-guard": "off" }, ignores: ["src/**"] }
-    const block = ruleBlockOf(starciBeConfig(input))
-    assert.deepEqual(block.files, [...SOURCE_FILES])
-    assert.equal(rulesOf(block)["starci-be/json-parse-needs-guard"], "error")
 })
 
 test("a missing HFS view, the view of the fe side or a weakened recommendation is refused", () => {

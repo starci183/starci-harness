@@ -6,8 +6,8 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { noHandBuiltLookalike, recommended, rules } from "./no-hand-built-lookalike.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { noHandBuiltLookalike, rules } from "./no-hand-built-lookalike.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Sample/component.tsx")
 const CLASS_NAMES = at("apps/web/src/components/blocks/Sample/classNames.ts")
@@ -15,11 +15,10 @@ const SCRIPT = at("scripts/build.tsx")
 
 test("the law publishes one error-level rule active inside Fragment", () => {
   assert.deepEqual(Object.keys(rules), ["no-hand-built-lookalike"])
-  assert.deepEqual(recommended, { "starci-grammar/no-hand-built-lookalike": "error" })
 })
 
 test("no-hand-built-lookalike: IconTile (TSX and classNames.ts)", () => {
-  slotTester().run("no-hand-built-lookalike", noHandBuiltLookalike, {
+  plainTester().run("no-hand-built-lookalike", noHandBuiltLookalike, {
     valid: [
       // Plain layout boxes without tint or radius MUST pass
       { filename: BLOCK, code: "export const A = () => <div className=\"flex size-11 items-center justify-center\"><svg /></div>" },
@@ -72,7 +71,7 @@ test("no-hand-built-lookalike: IconTile (TSX and classNames.ts)", () => {
 })
 
 test("no-hand-built-lookalike: Badge (TSX and classNames.ts)", () => {
-  slotTester().run("no-hand-built-lookalike", noHandBuiltLookalike, {
+  plainTester().run("no-hand-built-lookalike", noHandBuiltLookalike, {
     valid: [
       // Missing rounded-full
       { filename: BLOCK, code: "export const A = () => <span className=\"rounded-md bg-background px-2 py-0.5 text-xs text-muted\">New</span>" },
@@ -115,7 +114,7 @@ test("no-hand-built-lookalike: Badge (TSX and classNames.ts)", () => {
 })
 
 test("no-hand-built-lookalike: Avatar (round image crop & circular initials box)", () => {
-  slotTester().run("no-hand-built-lookalike", noHandBuiltLookalike, {
+  plainTester().run("no-hand-built-lookalike", noHandBuiltLookalike, {
     valid: [
       // Rectangular image
       { filename: BLOCK, code: "export const A = () => <img src=\"/hero.webp\" alt=\"\" className=\"w-full rounded-xl object-cover\" />" },
@@ -162,7 +161,7 @@ test("no-hand-built-lookalike: Avatar (round image crop & circular initials box)
 })
 
 test("no-hand-built-lookalike: SurfaceCard (bordered/shadowed surface + padding + heading)", () => {
-  slotTester().run("no-hand-built-lookalike", noHandBuiltLookalike, {
+  plainTester().run("no-hand-built-lookalike", noHandBuiltLookalike, {
     valid: [
       // Plain padded layout box with heading (no border, no shadow) MUST pass
       { filename: BLOCK, code: "export const A = () => <div className=\"p-6\"><h2>Overview</h2><p>Body</p></div>" },
@@ -199,7 +198,7 @@ test("no-hand-built-lookalike: SurfaceCard (bordered/shadowed surface + padding 
 })
 
 test("no-hand-built-lookalike: Tabs (row of buttons with active underline or fill)", () => {
-  slotTester().run("no-hand-built-lookalike", noHandBuiltLookalike, {
+  plainTester().run("no-hand-built-lookalike", noHandBuiltLookalike, {
     valid: [
       // Plain row of action buttons with identical classes and no tab semantics
       { filename: BLOCK, code: "export const A = () => <div className=\"flex gap-2\"><button type=\"button\" className=\"px-3 py-1\">Save</button><button type=\"button\" className=\"px-3 py-1\">Cancel</button></div>" },
@@ -238,7 +237,7 @@ test("no-hand-built-lookalike: Tabs (row of buttons with active underline or fil
 })
 
 test("no-hand-built-lookalike runs inside <Fragment reason> (the published rule is NOT exempted)", () => {
-  slotTester().run("no-hand-built-lookalike", noHandBuiltLookalike, {
+  plainTester().run("no-hand-built-lookalike", noHandBuiltLookalike, {
     valid: [
       // Plain layout box inside Fragment still passes
       {

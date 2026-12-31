@@ -5,8 +5,8 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { destructiveMenuEntryNeedsDangerTone, isDestructiveText, normalizeText, recommended, rules } from "./menu-entries.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { destructiveMenuEntryNeedsDangerTone, isDestructiveText, normalizeText, rules } from "./menu-entries.ts"
 
 // Vietnamese labels written as unicode escapes (sources are English): sign out, delete, delete account, leave workspace, revoke, deactivate.
 const VI_DESTRUCTIVE = ["\u0110\u0103ng xu\u1ea5t", "dang-xuat", "X\u00f3a", "Xo\u00e1 t\u00e0i kho\u1ea3n", "R\u1eddi kh\u1ecfi workspace", "Thu h\u1ed3i quy\u1ec1n", "V\u00f4 hi\u1ec7u h\u00f3a"]
@@ -18,7 +18,6 @@ const SCRIPT = at("scripts/build.tsx")
 
 test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(Object.keys(rules), ["destructive-menu-entry-needs-danger-tone"])
-  assert.deepEqual(recommended, { "starci-grammar/destructive-menu-entry-needs-danger-tone": "error" })
 })
 
 test("the terms are compared as whole words, English and Vietnamese, however the id or label is spelled", () => {
@@ -32,7 +31,7 @@ test("the terms are compared as whole words, English and Vietnamese, however the
 })
 
 test("contexts/ui/screen.md: a destructive entry without tone danger is red, wherever the entries are written", () => {
-  slotTester().run("destructive-menu-entry-needs-danger-tone", destructiveMenuEntryNeedsDangerTone, {
+  plainTester().run("destructive-menu-entry-needs-danger-tone", destructiveMenuEntryNeedsDangerTone, {
     valid: [
       // the danger tone marks it
       { filename: BLOCK, code: "export const A = () => <DropdownMenu trigger={t} entries={[{ id: 'sign-out', label: 'Sign out', tone: 'danger' }]} />" },

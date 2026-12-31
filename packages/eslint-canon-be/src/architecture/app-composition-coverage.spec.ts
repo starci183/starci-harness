@@ -4,7 +4,7 @@ import test from "node:test"
 import tsParser from "@typescript-eslint/parser"
 import { appFileBudget } from "./app-composition.ts"
 import { appDeclaration } from "../../fixtures/app.ts"
-import { at, BE_DECLARATION, TYPED_ROOT } from "../../fixtures/typed/tester.ts"
+import { at, BE_DECLARATION, PLAIN_ROOT } from "../../fixtures/tester.ts"
 import { hfsFromDeclaration } from "../lib/hfs.ts"
 import { canonRuleTester } from "../../fixtures/rule-tester.ts"
 
@@ -15,7 +15,7 @@ const root = at("apps/api/src/app.module.ts")
 const main = at("apps/api/src/main.ts")
 const sourceLines = (count: number) => Array.from({ length: count }, () => "export {};").join("\n") + "\n"
 
-const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
+const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, PLAIN_ROOT)
   const tester = canonRuleTester({
       languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" },
       settings: { starci: { hfs } },

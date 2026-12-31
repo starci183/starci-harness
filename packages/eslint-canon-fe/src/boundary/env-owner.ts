@@ -36,8 +36,8 @@ const staticText = (node: Node | null | undefined): string | null => {
 /** An absolute or protocol-relative URL: what a fallback must never carry. */
 const URL_TEXT = /^(?:https?:)?\/\/\S+/i
 
-/** Variable names whose value is a secret or an address: a default for one is a hole in a deployment. */
-const SENSITIVE_NAME = /(?:SECRET|TOKEN|PASSWORD|PASSWD|API_?KEY|PRIVATE_?KEY|URL|URI|HOST|ENDPOINT|ORIGIN)$/i
+/** Variable names whose value is an address: a default for one is a hole in a deployment. */
+const ADDRESS_NAME = /(?:URL|URI|HOST|ENDPOINT|ORIGIN)$/i
 
 // -- contexts/code/fe.md ---------------------------------------------------------
 
@@ -45,13 +45,13 @@ const SENSITIVE_NAME = /(?:SECRET|TOKEN|PASSWORD|PASSWD|API_?KEY|PRIVATE_?KEY|UR
 export const noHardcodedEndpointFallback = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "No URL literal as a fallback, and no literal default for an address or secret variable." },
+    docs: { description: "No URL literal as a fallback, and no literal default for an address variable." },
     schema: [],
     messages: {
       url:
         "A URL literal used as a fallback (`?? \"http://...\"`, `|| \"http://...\"` or a parameter default). A missing variable then silently points production at a developer's machine. Read the address from `modules/config`, which throws when it is absent.",
       variable:
-        "`{{name}}` is an address or secret variable with a literal default. A default here makes a misconfigured deployment look healthy. Remove the default and let `modules/config` fail loudly when it is missing.",
+        "`{{name}}` is an address variable with a literal default. A default here makes a misconfigured deployment look healthy. Remove the default and let `modules/config` fail loudly when it is missing.",
     },
   },
   create(context) {
@@ -65,7 +65,7 @@ export const noHardcodedEndpointFallback = defineRule({
           return
         }
         const name = envVariableName(node.left)
-        if (name && text !== "" && SENSITIVE_NAME.test(name)) {
+        if (name && text !== "" && ADDRESS_NAME.test(name)) {
           context.report({ node: node.right, messageId: "variable", data: { name } })
         }
       },

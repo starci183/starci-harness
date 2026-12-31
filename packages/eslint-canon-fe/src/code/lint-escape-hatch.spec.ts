@@ -4,7 +4,7 @@ import test from "node:test"
 import { Linter, RuleTester } from "eslint"
 import tsParser from "@typescript-eslint/parser"
 import { linterOptions } from "../lib/config.ts"
-import { at, canonTester, fixtureHfs } from "../../fixtures/typed/tester.ts"
+import { at, canonTester, fixtureHfs } from "../../fixtures/tester.ts"
 import { eslintPlugin } from "../lib/eslint-boundary.ts"
 import { noInlineLintConfig, rules } from "./lint-escape-hatch.ts"
 

@@ -3,8 +3,7 @@
 import test from 'node:test';
 import tsParser from '@typescript-eslint/parser';
 import { RuleTester } from 'eslint';
-import { at, canonTester, fixtureHfs, WEB_FE_DECLARATION } from '../../fixtures/typed/tester.ts';
-import { htmlLangFromLocale } from '../boundary/next-conventions.ts';
+import { at, canonTester, fixtureHfs, WEB_FE_DECLARATION } from '../../fixtures/tester.ts';
 import { noCopyResolutionBelowBlock, noHardcodedCopy } from './translation.ts';
 
 test(`translated display copy and locale metadata pass; literal copy and lower-tier resolution fail`, () => {
@@ -17,10 +16,6 @@ test(`translated display copy and locale metadata pass; literal copy and lower-t
   tester.run('no-hardcoded-copy', noHardcodedCopy, {
     valid: [{ filename: block, code: 'const E = () => <p>{t("empty")}</p>;' }],
     invalid: [{ filename: block, code: 'const E = () => <p>Nothing to show yet</p>;', errors: [{ messageId: 'text' }] }],
-  });
-  tester.run('html-lang-from-locale', htmlLangFromLocale, {
-    valid: [{ filename: at('apps/web/src/app/[locale]/layout.tsx'), code: 'const Layout = ({ locale }) => <html lang={locale}><body /></html>;' }],
-    invalid: [{ filename: at('apps/web/src/app/[locale]/layout.tsx'), code: 'const Layout = () => <html lang="en"><body /></html>;', errors: [{ messageId: 'lang' }] }],
   });
   tester.run('no-copy-resolution-below-block', noCopyResolutionBelowBlock, {
     valid: [{ filename: leaf, code: 'const E = ({ props }) => <input placeholder={props.placeholder} />;' }],

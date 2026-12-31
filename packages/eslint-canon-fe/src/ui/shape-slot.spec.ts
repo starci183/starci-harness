@@ -8,80 +8,24 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester, typedTester } from "../../fixtures/typed/tester.ts"
-import { branchIntrinsicState, exhaustiveShapeSwitch, noDataStatusProp, regionReadsThroughSlot, rules } from "./shape-slot.ts"
+import { at, plainTester } from "../../fixtures/tester.ts"
+import { branchIntrinsicState, noDataStatusProp, regionReadsThroughSlot, rules } from "./shape-slot.ts"
 
-const tester = slotTester()
+const tester = plainTester()
 
 const BLOCK = at("apps/web/src/components/blocks/sales/HandoffBlock/component.tsx")
 const BLOCK_INDEX = at("apps/web/src/components/blocks/sales/HandoffBlock/index.tsx")
-const OVERLAY = at("apps/web/src/features/overlays/sales/SendOverlay/component.tsx")
 const COMPOSITE = at("apps/web/src/components/composites/OrderCard/index.tsx")
 const SLOT_VIEW = at("apps/web/src/components/composites/SlotView/index.tsx")
 const LOADING_PAGE = at("apps/web/src/features/pages/OrdersLoadingPage/component.tsx")
 const BRANCH = at("apps/web/src/components/branches/OrderRow/index.tsx")
 const LEAF = at("apps/web/src/components/leaves/Amount/index.tsx")
 
-const SHAPE = "export type HandoffBlockShape = \"prepared\" | \"sent\" | \"returned\"\n"
-
 test("every rule this law declares is a rule with a description", () => {
   for (const [name, rule] of Object.entries(rules)) {
     assert.equal(typeof rule.create, "function", name)
     assert.ok(rule.meta.docs?.description, name)
   }
-})
-
-test("a pure half's branch on its shape draws every member, with no default standing", () => {
-  assert.doesNotThrow(() => tester.run("exhaustive-shape-switch", exhaustiveShapeSwitch, {
-    valid: [
-      {
-        filename: BLOCK,
-        code: `${SHAPE}export const HandoffBlockBase = (props: { shape: HandoffBlockShape }) => {
-          switch (props.shape) { case "prepared": return <a />; case "sent": return <b />; case "returned": return <i /> }
-        }`,
-      },
-      { filename: BLOCK, code: `${SHAPE}const draw = (shape: HandoffBlockShape) => shape === "prepared" ? 1 : shape === "sent" ? 2 : 3` },
-      // a switch on something else is not a shape branch
-      { filename: BLOCK, code: `${SHAPE}const f = (kind: string) => { switch (kind) { case "a": return 1; default: return 2 } }` },
-      // the connected half picks the shape; it is not the drawing
-      { filename: BLOCK_INDEX, code: `${SHAPE}const f = (props: { shape: HandoffBlockShape }) => { switch (props.shape) { case "sent": return 1 } }` },
-    ],
-    invalid: [
-      {
-        filename: BLOCK,
-        code: `${SHAPE}export const HandoffBlockBase = (props: { shape: HandoffBlockShape }) => {
-          switch (props.shape) { case "prepared": return <a />; case "sent": return <b /> }
-        }`,
-        errors: [{ messageId: "missing" }],
-      },
-      {
-        filename: BLOCK,
-        code: `${SHAPE}export const HandoffBlockBase = (props: { shape: HandoffBlockShape }) => {
-          switch (props.shape) { case "prepared": return <a />; default: return <b /> }
-        }`,
-        errors: [{ messageId: "hidden" }],
-      },
-      { filename: BLOCK, code: `${SHAPE}const draw = (shape: HandoffBlockShape) => shape === "prepared" ? 1 : 2`, errors: [{ messageId: "hidden" }] },
-    ],
-  }))
-})
-
-test("the shape union is read from the program's types when it comes from elsewhere", () => {
-  assert.doesNotThrow(() => typedTester().run("exhaustive-shape-switch-typed", exhaustiveShapeSwitch, {
-    valid: [
-      {
-        filename: OVERLAY,
-        code: "type SendOverlayShape = \"form\" | \"confirm\"\ndeclare const props: { readonly shape: SendOverlayShape }\nexport const x = () => { switch (props.shape) { case \"form\": return 1; case \"confirm\": return 2 } }",
-      },
-    ],
-    invalid: [
-      {
-        filename: OVERLAY,
-        code: "declare const props: { readonly shape: \"form\" | \"confirm\" | \"sent\" }\nexport const x = () => { switch (props.shape) { case \"form\": return 1; default: return 2 } }",
-        errors: [{ messageId: "hidden" }],
-      },
-    ],
-  }))
 })
 
 test("no unit below SlotView takes a data-status prop; a leaf, branch or composite takes only isLoading", () => {

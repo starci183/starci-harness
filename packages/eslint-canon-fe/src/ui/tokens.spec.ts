@@ -2,10 +2,10 @@
 // proves: FE_STYLE_TOKEN_ONLY
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, fixtureHfs, slotTester } from "../../fixtures/typed/tester.ts"
+import { at, fixtureHfs, plainTester } from "../../fixtures/tester.ts"
 import { noArbitraryValue, rules } from "./tokens.ts"
 
-const tester = slotTester()
+const tester = plainTester()
 const LEAF = at("apps/web/src/components/leaves/Text/index.tsx")
 const CLASS_NAMES = at("apps/web/src/components/leaves/Text/classNames.ts")
 

@@ -8,8 +8,8 @@ import { readdirSync, readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { GRAMMAR_OWNERS, noRawStructuralElement, recommended, rules } from "./grammar-boundary.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { GRAMMAR_OWNERS, noRawStructuralElement, rules } from "./grammar-boundary.ts"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const GRAMMAR_SRC = join(HERE, "..", "..", "..", "grammar", "src")
@@ -24,7 +24,6 @@ const sources = (dir: string): string[] =>
 
 test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(Object.keys(rules), ["no-raw-structural-element"])
-  assert.deepEqual(recommended, { "starci-grammar/no-raw-structural-element": "error" })
 })
 
 test("every tag the rule refuses is rendered by a component the grammar package exports", () => {
@@ -44,7 +43,7 @@ test("FE-GRAMMAR-1: page structure and text are grammar components, not raw tags
   const FEATURE = at("apps/web/src/features/pages/home/component.tsx")
   const BLOCK = at("apps/web/src/components/blocks/Feed/component.tsx")
   const raw = (tag: string): string => `export const A = () => <${tag}>x</${tag}>`
-  slotTester().run("no-raw-structural-element", noRawStructuralElement, {
+  plainTester().run("no-raw-structural-element", noRawStructuralElement, {
     valid: [
       // grammar components compose the structure
       { filename: FEATURE, code: "import { Heading, Text } from \"@starci/grammar\"\nexport const A = () => <Heading level={1}><Text>x</Text></Heading>" },

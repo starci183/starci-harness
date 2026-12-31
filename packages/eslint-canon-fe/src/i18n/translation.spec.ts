@@ -9,15 +9,15 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, fixtureHfs, WEB_FE_DECLARATION, slotTester } from "../../fixtures/typed/tester.ts"
-import { noAlert, noCopyInCall, noCopyResolutionBelowBlock, noHardcodedCopy, rules } from "./translation.ts"
+import { at, fixtureHfs, WEB_FE_DECLARATION, plainTester } from "../../fixtures/tester.ts"
+import { noCopyInCall, noCopyResolutionBelowBlock, noHardcodedCopy, rules } from "./translation.ts"
 
 // proves: FE_COPY_IN_CALL
 // proves: FE_COPY_IN_CALL
 // proves: FE_NO_ALERT
 // proves: FE_NO_ALERT
 
-const tester = slotTester()
+const tester = plainTester()
 
 const LEAF = at("apps/web/src/components/leaves/Input/index.tsx")
 const COMPOSITE = at("apps/web/src/components/composites/SearchBox/index.tsx")
@@ -155,25 +155,6 @@ test(`\`fe-copy-in-call\` FE_COPY_IN_CALL: validation and toast messages use cat
       { ...form('import { z as schema } from "zod"; schema.string().email("Email is invalid")'), errors: [{ messageId: "copy" }] },
       { ...form('import { toast as notify } from "@/modules/toast"; notify.success("Profile saved")'), errors: [{ messageId: "copy" }] },
       { ...form('import * as schema from "zod"; schema.z.string().email(`Email is invalid`)'), errors: [{ messageId: "copy" }] },
-    ],
-  }))
-})
-
-test(`\`fe-copy-in-call\` FE_NO_ALERT: feedback uses the toast surface`, () => {
-  assert.doesNotThrow(() => tester.run("no-alert", noAlert, {
-    valid: [
-      form('toast.success(t("profile.saved"))'),
-      form('function feedback(alert) { alert(t("profile.saved")) }'),
-      form('import { alert } from "@/modules/monitor"; alert(event)'),
-      form('const window = { alert(message) {} }; window.alert(event)'),
-      form('const dialog = { alert(message) {} }; dialog.alert(event)'),
-    ],
-    invalid: [
-      { ...form('alert()'), errors: [{ messageId: "alert" }] },
-      { ...form('alert(t("profile.saved"))'), errors: [{ messageId: "alert" }] },
-      { ...form('window.alert("Saved")'), errors: [{ messageId: "alert" }] },
-      { ...form('globalThis["alert"]()'), errors: [{ messageId: "alert" }] },
-      { ...form('self.alert?.()'), errors: [{ messageId: "alert" }] },
     ],
   }))
 })

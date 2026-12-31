@@ -4,13 +4,13 @@ import test from 'node:test';
 import { RuleTester } from 'eslint';
 import tsParser from '@typescript-eslint/parser';
 import { appDeclaration } from '../../../eslint-canon-be/fixtures/app.ts';
-import { at, canonTester, TYPED_ROOT } from '../../fixtures/typed/tester.ts';
+import { at, canonTester, PLAIN_ROOT } from '../../fixtures/tester.ts';
 import { hfsFromDeclaration } from '../lib/hfs.ts';
 import { noServerAction } from './client-boundary.ts';
 
 test(`no-server-action accepts valid modules and rejects directives`, () => {
   const declaration = { ...appDeclaration('fe', { apps: [{ name: 'web', kind: 'next' }] }) };
-  const hfs = hfsFromDeclaration(declaration, TYPED_ROOT);
+  const hfs = hfsFromDeclaration(declaration, PLAIN_ROOT);
   const tester = canonTester(new RuleTester({ languageOptions: { parser: tsParser }, settings: { starci: { hfs } } }));
   tester.run('no-server-action', noServerAction, {
     valid: [

@@ -5,10 +5,10 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, typedTester } from "../../fixtures/typed/tester.ts"
+import { at, plainTester } from "../../fixtures/tester.ts"
 import { emptyOptionsType, rules } from "./empty-options.ts"
 
-const tester = typedTester()
+const tester = plainTester()
 const OPTIONS = at("src/modules/platform/liveness/liveness.options.ts")
 const SERVICE = at("src/modules/platform/liveness/liveness.service.ts")
 const IMPORT = 'import type { EmptyOptions } from "@starci/common"'

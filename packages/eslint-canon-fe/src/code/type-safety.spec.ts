@@ -10,10 +10,10 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../fixtures/typed/tester.ts"
+import { at, plainTester } from "../../fixtures/tester.ts"
 import { noInlineObjectType, rules } from "./type-safety.ts"
 
-const tester = slotTester()
+const tester = plainTester()
 
 const SOURCE = at("apps/web/src/modules/api/client.ts")
 

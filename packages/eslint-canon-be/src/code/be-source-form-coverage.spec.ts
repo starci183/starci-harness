@@ -6,17 +6,17 @@
 import test from 'node:test';
 import tsParser from '@typescript-eslint/parser';
 import { appDeclaration } from '../../fixtures/app.ts';
-import { at, BE_DECLARATION, TYPED_ROOT } from '../../fixtures/typed/tester.ts';
+import { at, BE_DECLARATION, PLAIN_ROOT } from '../../fixtures/tester.ts';
 import { hfsFromDeclaration } from '../lib/hfs.ts';
-import { noNonAsciiSource, noRestatedNameJsdoc, requireEnumMemberJsdoc, requireExportJsdoc } from './comments.ts';
-import { noDefaultExport, noVersionInName } from './naming.ts';
+import { noNonAsciiSource, requireEnumMemberJsdoc, requireExportJsdoc } from './comments.ts';
+import { noDefaultExport } from './naming.ts';
 import { noInlineObjectType, noInlineParamType } from './type-safety.ts';
 import { canonRuleTester } from "../../fixtures/rule-tester.ts";
 
 const domain = at('src/modules/domain/order/order.service.ts');
 
 test(`\`be-source-form\` accepts documented named source and rejects forbidden forms`, () => {
-  const hfs = hfsFromDeclaration({ ...appDeclaration('be', BE_DECLARATION) }, TYPED_ROOT);
+  const hfs = hfsFromDeclaration({ ...appDeclaration('be', BE_DECLARATION) }, PLAIN_ROOT);
   const tester = canonRuleTester({
     languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: 'module' },
     settings: { starci: { hfs } },
@@ -32,14 +32,6 @@ test(`\`be-source-form\` accepts documented named source and rejects forbidden f
   tester.run('no-non-ascii-source', noNonAsciiSource, {
     valid: [{ filename: domain, code: '// The transfer is complete.\nexport const complete = true;' }],
     invalid: [{ filename: domain, code: '// done \u2705\nexport const complete = true;', errors: [{ messageId: 'nonAscii' }] }],
-  });
-  tester.run('no-restated-name-jsdoc', noRestatedNameJsdoc, {
-    valid: ['/** Reads an authorized member. */\nexport const readUser = () => null;'],
-    invalid: [{ code: '/** The read user function. */\nexport const readUser = () => null;', errors: [{ messageId: 'restated' }] }],
-  });
-  tester.run('no-version-in-name', noVersionInName, {
-    valid: ['export class SchemaReader {}'],
-    invalid: [{ code: 'export class SchemaV3Reader {}', errors: [{ messageId: 'versioned' }] }],
   });
   tester.run('no-inline-object-type', noInlineObjectType, {
     valid: ['interface Input { id: string } export const readInput = (input: Input) => input;'],

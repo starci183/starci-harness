@@ -32,13 +32,10 @@ import { rules as noRawSpacingStyleRules } from "./layout/no-raw-spacing-style.t
 import { rules as noRawTypeSizeRules } from "./type/no-raw-type-size.ts"
 import { rules as oneControlSizeRules } from "./control/one-control-size.ts"
 import { rules as pageRules } from "./layout/page.ts"
-import { rules as pageBreadcrumbsRules } from "./layout/page-breadcrumbs.ts"
 import { rules as paneRules } from "./surface/pane.ts"
-import { rules as rowTitleLinkRules } from "./row/row-title-link.ts"
 import { rules as rowsInCardRules } from "./row/rows-in-card.ts"
 import { rules as noCardLeadDescriptionRules } from "./surface/no-card-lead-description.ts"
 import { rules as noGrammarInternalsRules } from "./boundary/no-grammar-internals.ts"
-import { rules as noComponentReachRules } from "./boundary/no-component-reach.ts"
 import { rules as noNestedLabelRules } from "./control/no-nested-label.ts"
 import { rules as sectionHeadActionRules } from "./layout/section-head-action.ts"
 import { rules as siteTypeRoleRules } from "./type/site-type-role.ts"
@@ -50,7 +47,6 @@ import { rules as tabsRules } from "./layout/tabs.ts"
 import { rules as tableCellTypeRules } from "./type/table-cell-type.ts"
 import { rules as textRules } from "./type/text-rules.ts"
 import { rules as tokensRules } from "./surface/tokens.ts"
-import { OWED } from "./lib/owed.ts"
 import { why as familyWhy } from "./lib/why.ts"
 
 /** The Grammar families the lint serves. */
@@ -93,14 +89,11 @@ const CONTRIBUTIONS: readonly { readonly law: string; readonly rules: Readonly<R
   { law: "no-raw-type-size", rules: noRawTypeSizeRules },
   { law: "one-control-size", rules: oneControlSizeRules },
   { law: "page", rules: pageRules },
-  { law: "page-breadcrumbs", rules: pageBreadcrumbsRules },
   { law: "pane", rules: paneRules },
-  { law: "row-title-link", rules: rowTitleLinkRules },
   { law: "same-line-size", rules: sameLineSizeRules },
   { law: "rows-in-card", rules: rowsInCardRules },
   { law: "no-card-lead-description", rules: noCardLeadDescriptionRules },
   { law: "no-grammar-internals", rules: noGrammarInternalsRules },
-  { law: "no-component-reach", rules: noComponentReachRules },
   { law: "no-nested-label", rules: noNestedLabelRules },
   { law: "section-head-action", rules: sectionHeadActionRules },
   { law: "site-type-role", rules: siteTypeRoleRules },
@@ -165,8 +158,7 @@ export const grammarConfig: (input: { readonly hfs: GrammarHfsView }) => Linter.
     linterOptions: { ...linterOptions },
     plugins: { "starci-grammar": plugin },
     settings: { starci: { hfs } },
-    // every rule but those still owed (lib/owed.ts)
-    rules: Object.fromEntries(Object.entries(recommended).filter(([name]) => !OWED.has(name.slice("starci-grammar/".length)))),
+    rules: recommended,
   }]
 }
 

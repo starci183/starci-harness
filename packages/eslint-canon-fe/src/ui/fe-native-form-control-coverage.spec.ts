@@ -11,9 +11,9 @@ import { hfsFromDeclaration } from "../lib/hfs.ts"
 import { PACKAGE_ROOT } from "../lib/package-root.ts"
 import { why } from "../lib/why.ts"
 import { imageHasSize, noNativeFormControl } from "./native-controls.ts"
-import { canonTester } from "../../fixtures/typed/tester.ts"
+import { canonTester } from "../../fixtures/tester.ts"
 
-const ROOT = join(PACKAGE_ROOT, "fixtures", "typed")
+const ROOT = join(PACKAGE_ROOT, "fixtures")
 const BLOCK = join(ROOT, "apps", "web", "src", "components", "blocks", "Feed", "component.tsx")
 
 test(`\`fe-native-form-control\` valid and invalid native elements`, () => {

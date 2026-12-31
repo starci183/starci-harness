@@ -5,10 +5,10 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../fixtures/typed/tester.ts"
+import { at, plainTester } from "../../fixtures/tester.ts"
 import { noRawFont, rules } from "./type-scale.ts"
 
-const tester = slotTester()
+const tester = plainTester()
 const BLOCK = at("apps/web/src/components/blocks/Feed/index.tsx")
 
 test("every rule this law declares is a rule", () => {

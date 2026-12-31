@@ -16,7 +16,6 @@ import type { FunctionNode, Node, ReaderContext, SourceView } from "../lib/types
  */
 
 import { attribute, staticText, tagName } from "../shared/ast.ts"
-import { canonicalPackages } from "../shared/fe-stack.ts"
 import { hfsOf } from "../shared/hfs.ts"
 import { fileOf, isComponentFile, isProductSource, kindOfFile, roleOfFile } from "../shared/scope.ts"
 import { why } from "../lib/why.ts"
@@ -26,38 +25,6 @@ import { leavesFragments } from "../lib/leaves-fragments.ts"
 const ICON_LEAF = { kind: "leaves", owner: "Icon" }
 
 /** Repeated goal / metric cells are text-led in the reference: the entry of the composite owner named `LabelledProgressRow`. */
-
-/**
- * Package roots that ship glyphs.
- *
- * Matched as a PREFIX so a subpath cannot walk around it - the escape that started this was
- * `@phosphor-icons/react/dist/ssr`, which an equality check on the package name does not see.
- */
-const GLYPH_PACKAGES = [
-  "@phosphor-icons/",
-  "lucide-react",
-  "react-icons",
-  "@heroicons/",
-  "@tabler/icons",
-  "@fortawesome/",
-  "@mui/icons-material",
-  "@fluentui/react-icons",
-  "iconsax-react",
-  "react-feather",
-]
-
-/** Package-name signal for a glyph catalogue not yet listed explicitly. */
-const GLYPH_PACKAGE_NAME = /(?:icon|glyph|lucide|feather|tabler|fortawesome)/i
-
-/** The two optical families of the heroicons family: the 24px outline heading cut and the 16px solid micro cut. */
-const GLYPH_CUTS = ["24/outline", "16/solid"]
-
-/**
- * The closed glyph surface: each package of the one application icon set (fe-stack `icons`: upstream `@heroicons/react`,
- * used first, and StarCi's custom-only `@starci/heroicons` for the glyphs it lacks) on each of the two cuts. Read from the
- * catalog, so the set is named once.
- */
-const glyphSurface = (): string[] => canonicalPackages("icons").flatMap((name) => GLYPH_CUTS.map((cut) => `${name}/${cut}`))
 
 /**
  * True when the file is the entry (slot role `entry`) of the component owner named `owner` in the layer `kind`.
@@ -70,66 +37,7 @@ const isEntryOf = (context: ReaderContext, { kind, owner }: { readonly kind: str
 /** True when this file owns glyphs: the icon leaf, which owns the meaning-to-glyph map. */
 const isIconLeafFile = (context: ReaderContext): boolean => isEntryOf(context, ICON_LEAF)
 
-/** True when an import source resolves into a glyph library, subpaths included. */
-const isGlyphImport = (source: unknown): boolean => {
-  const value = typeof source === "string" ? source : ""
-  const isExternalPackage = value !== "" && !value.startsWith(".") && !value.startsWith("@/")
-  return GLYPH_PACKAGES.some((pkg) => value === pkg || value.startsWith(pkg)) ||
-    (isExternalPackage && GLYPH_PACKAGE_NAME.test(value))
-}
-
 // -- contexts/ui/screen.md ---------------------------------------------------------------
-
-/** A glyph library is named in one file, and a caller asks for a MEANING instead. */
-export const noVendorIconOutsideIconLeaf: Rule.RuleModule = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "Glyph libraries are imported only by the icon leaf." },
-    schema: [],
-    messages: {
-      vendor:
-        "`{{source}}` is a glyph library, imported outside `{{leaf}}`. Reaching for it here decides three things at the call site - which library, which glyph, how big - and the next screen answers all three differently. Ask for the MEANING instead; if no meaning fits, add one to the icon leaf, which is where the answer is kept once.",
-    },
-  },
-  create(context) {
-    if (!isProductSource(context) || isIconLeafFile(context)) return {}
-    return {
-      ImportDeclaration(node) {
-        const source = node.source && node.source.value
-        if (!isGlyphImport(source)) return
-        context.report({ node, messageId: "vendor", data: { source, leaf: `${ICON_LEAF.kind}/${ICON_LEAF.owner}/index.tsx` } })
-      },
-    }
-  },
-})
-
-/**
- * The icon leaf owns the map, but that ownership does not license a second glyph vocabulary: every glyph comes from the
- * heroicons family on its two cuts. Phosphor, Iconify, Lucide and every other glyph catalogue are refused, including the
- * ones no list can name in advance.
- */
-export const heroiconsIsTheGlyphVendor: Rule.RuleModule = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "Only the Heroicons heading and micro families (`@heroicons/react`, then `@starci/heroicons`) may supply product glyphs." },
-    schema: [],
-    messages: {
-      vendor:
-        "`{{source}}` is outside StarCi's closed glyph surface ({{surface}}). Use upstream `@heroicons/react/24/outline` or `16/solid` when the icon exists; use the matching `@starci/heroicons` subpath only for a custom cut missing upstream, and add a missing glyph there. The StarCi package never re-exports upstream icons. Phosphor, Iconify and every other glyph catalogue are refused: two sets draw the same meaning with two strokes, two grids and two weights.",
-    },
-  },
-  create(context) {
-    if (!isProductSource(context)) return {}
-    return {
-      ImportDeclaration(node) {
-        const source = node.source && node.source.value
-        const surface = glyphSurface()
-        if (!isGlyphImport(source) || surface.includes(String(source))) return
-        context.report({ node, messageId: "vendor", data: { source, surface: surface.map((name) => `\`${name}\``).join(", ") } })
-      },
-    }
-  },
-})
 
 /** A size utility on the class of a glyph: `size-5`, `w-4`, `h-6`, `min-w-4`. */
 const SIZE_UTILITY = /(?:^|\s)(?:size|w|h|min-w|min-h|max-w|max-h)-\S+/
@@ -231,11 +139,3 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
 
 defineFamilyRules(rules, "packages/hfs/catalog/rule/fe-ui/fe-vendor-boundary.yaml")
 
-/**
- * The level this law asks for, as the plugin's own opinion.
- *
- * A consuming repository's `eslint.config.mjs` stays the authority on what is actually switched on.
- * Both rules are exact - a package prefix and a size pattern - so neither carries the false-positive
- * risk that would justify adopting it at `warn`.
- */
-export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

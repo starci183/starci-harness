@@ -59,5 +59,3 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({ "slot-st
 
 defineFamilyRules(rules, "packages/hfs/catalog/rule/fe-ui/fe-component-api.yaml")
 
-/** Every family composition rule is mandatory. */
-export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

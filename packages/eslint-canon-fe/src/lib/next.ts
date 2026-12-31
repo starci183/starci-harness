@@ -3,10 +3,8 @@
  * (`scripts/lib/next-contract.mjs`, shipped in the `runtime/` of `@starci/hfs`), so every law
  * holds the same list by construction.
  */
-import { NEXT_RESERVED_EXPORTS as RESERVED, NEXT_ROUTE_SEGMENT_STEMS as STEMS } from "#runtime/scripts/lib/next-contract.mjs"
+import { NEXT_RESERVED_EXPORTS as RESERVED } from "#runtime/scripts/lib/next-contract.mjs"
 
 /** The exports Next.js reserves in a route segment file. */
 export const NEXT_RESERVED_EXPORTS: ReadonlySet<string> = RESERVED
 
-/** The stems of Next.js route segment files. */
-export const NEXT_ROUTE_SEGMENT_STEMS: ReadonlySet<string> = STEMS

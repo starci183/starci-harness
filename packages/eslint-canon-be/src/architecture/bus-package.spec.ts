@@ -7,7 +7,7 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { fixtureHfs } from "../../fixtures/typed/tester.ts"
+import { fixtureHfs } from "../../fixtures/tester.ts"
 
 const packageUse = Object.hasOwn(fixtureHfs().ruleParams, "packageUse")
 

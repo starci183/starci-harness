@@ -106,5 +106,3 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
 
 defineFamilyRules(rules, "packages/eslint-grammar/docs/no-raw-type-size.md")
 
-/** Every raw type size in app source is an error. */
-export const recommended: Record<string, "error"> = { "starci-grammar/no-raw-type-size": "error" }

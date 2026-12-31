@@ -7,7 +7,7 @@
 // proves: FE_TYPE_NESTING
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
 import { READING_ROLES, rules, typeNesting } from "./type-nesting.ts"
 
 const FILE = at("apps/web/src/components/composites/Lesson/index.tsx")
@@ -21,7 +21,7 @@ test("the law publishes one rule, for the three reading roles", () => {
 })
 
 test("TYPE-NESTING: a reading role inside a headed block, and a block no deeper than its parent, are refused", () => {
-  slotTester().run("type-nesting", typeNesting, {
+  plainTester().run("type-nesting", typeNesting, {
     valid: [
       { filename: FILE, code: code('<Stack><Text as="p" role="reading.body">narration</Text></Stack>') },
       { filename: FILE, code: code('<Section title="a" headingLevel={2}><Text as="p">body</Text></Section>') },

@@ -6,7 +6,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { RuleTester } from "eslint"
-import { canonTester } from "../../fixtures/typed/tester.ts"
+import { canonTester } from "../../fixtures/tester.ts"
 import tsParser from "@typescript-eslint/parser"
 import { noInlineLiteralPropInList, rules } from "./lists.ts"
 

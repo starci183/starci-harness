@@ -533,7 +533,3 @@ export const rules: Readonly<Record<string, Rule.RuleModule>> = {
 
 defineFamilyRules(rules, "contexts/ui/screen.md")
 
-/** Mandatory error-level enforcement. */
-export const recommended: Readonly<Record<string, "error">> = Object.fromEntries(
-  Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]),
-)

@@ -7,9 +7,8 @@
 import test from 'node:test';
 import tsParser from '@typescript-eslint/parser';
 import { RuleTester } from 'eslint';
-import { at, canonTester, fixtureHfs, WEB_FE_DECLARATION } from '../../fixtures/typed/tester.ts';
+import { at, canonTester, fixtureHfs, WEB_FE_DECLARATION } from '../../fixtures/tester.ts';
 import { noNativeAnchor } from '../boundary/next-conventions.ts';
-import { useIntlFormatter } from './formatting.ts';
 
 test(`locale-owned i18n passes while misplaced locale stacks, navigation and formatting fail`, () => {
   const tester = canonTester(new RuleTester({
@@ -20,9 +19,5 @@ test(`locale-owned i18n passes while misplaced locale stacks, navigation and for
   tester.run('no-native-anchor', noNativeAnchor, {
     valid: [{ filename: block, code: 'const Nav = () => <Link href={routes.home()} />;' }],
     invalid: [{ filename: block, code: 'const Nav = () => <a href="/projects" />;', errors: [{ messageId: 'internal' }] }],
-  });
-  tester.run('use-intl-formatter', useIntlFormatter, {
-    valid: [{ filename: block, code: 'const Nav = () => <p>{format.number(total)}</p>;' }],
-    invalid: [{ filename: block, code: 'const label = total.toLocaleString("en-US");', errors: [{ messageId: 'method' }] }],
   });
 });

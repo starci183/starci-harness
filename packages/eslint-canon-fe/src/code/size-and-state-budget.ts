@@ -23,10 +23,9 @@
 
 import type { TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "../lib/rule.ts"
-import { isNode, walk } from "../lib/ast.ts"
+import { walk } from "../lib/ast.ts"
 import { functionOf, isFn, unwrap, variableOf, type FunctionNode } from "../lib/bindings.ts"
 import { hfsOf } from "../lib/hfs.ts"
-import { isPromiseValued } from "../lib/types.ts"
 import { baseName, fileOf, isProductSource, roleOfFile, slotOfFile } from "../lib/scope.ts"
 
 /** True for an object whose fields can be read by name. */
@@ -173,105 +172,6 @@ export const unitHookBudget = defineRule({
   },
 })
 
-// -- contexts/code/fe.md ----------------------------------------------------------
-
-/** `setInterval`, or `window.setInterval`. */
-const isIntervalCall = (node: TSESTree.CallExpression): boolean => {
-  const callee = node.callee
-  if (callee.type === "Identifier") return callee.name === "setInterval"
-  return (
-    callee.type === "MemberExpression" &&
-    !callee.computed &&
-    callee.property.name === "setInterval" &&
-    callee.object.type === "Identifier" &&
-    ["window", "globalThis", "self"].includes(callee.object.name)
-  )
-}
-
-/** The function node a timer runs: the inline callback, or the same-file function a name stands for. */
-const timerCallback = (context: AnyContext, node: TSESTree.CallExpression): FunctionNode | null => functionOf(context, node.arguments[0])
-
-/**
- * True when running `fn` reads data: a call in its body (outside nested functions) whose value is a promise - `fetch`, the
- * transport client, a reader, SWR's `mutate()`/revalidation, anything awaited - or an `await`. A tick that only reads the time or
- * sets state (a shared clock, a countdown, an animation step) is not a refresh mechanism.
- */
-const readsData = (context: AnyContext, fn: FunctionNode | null, seen = new Set<Node>()): boolean => {
-  if (!fn || seen.has(fn)) return false
-  seen.add(fn)
-  let found = false
-  const visit = (current: unknown): void => {
-    if (found || !isNode(current)) return
-    if (current !== fn && isFn(current)) return
-    if (current.type === "AwaitExpression") { found = true; return }
-    if (current.type === "CallExpression") {
-      if (isPromiseValued(context, current)) { found = true; return }
-      const local = functionOf(context, current.callee)
-      if (local && readsData(context, local, seen)) { found = true; return }
-    }
-    const entries: [string, unknown][] = Object.entries(current)
-    for (const [key, child] of entries) {
-      if (key === "parent") continue
-      if (Array.isArray(child)) child.forEach(visit)
-      else if (isNode(child)) visit(child)
-    }
-  }
-  visit(fn.body)
-  return found
-}
-
-/**
- * No hand-written polling loop in a component or hook.
- *
- * A timer is polling when what it runs READS DATA (see `readsData`, decided by the type of each call, not by a name): a
- * `setInterval`, or a `setTimeout` whose callback schedules the enclosing function again. A timer that only ticks time or state
- * is not a data-refresh mechanism. Grammar's live-time ownership is independently enforced by `no-app-relative-clock` below.
- */
-export const noHandRolledPolling = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "No `setInterval` and no self-scheduling `setTimeout` that reads data: one refresh mechanism per resource." },
-    schema: [],
-    messages: {
-      interval:
-        "A `setInterval` loop that reads data. This is a second refresh mechanism beside the data hook's own; two mechanisms per resource means double requests and a spinner that never settles. Refresh through the data hook (`refreshInterval`) or a socket, not a timer in the component.",
-      timeout:
-        "A `setTimeout` that schedules its own next run and reads data is a polling loop written by hand. Refresh through the data hook (`refreshInterval`) or a socket.",
-    },
-  },
-  create(context) {
-    const source = context.sourceCode
-    return {
-      CallExpression(node) {
-        if (isIntervalCall(node)) {
-          if (readsData(context, timerCallback(context, node))) context.report({ node, messageId: "interval" })
-          return
-        }
-        const callee = node.callee
-        if (callee.type !== "Identifier" || callee.name !== "setTimeout") return
-        const callback = node.arguments[0]
-        if (!callback || (callback.type !== "ArrowFunctionExpression" && callback.type !== "FunctionExpression")) return
-        // The enclosing function: does the timer's own callback call it again (the same binding, not the same spelling)?
-        const owner = source.getAncestors(node).reverse().find(isFn)
-        if (!owner) return
-        let again = false
-        const visit = (current: unknown): void => {
-          if (again || !isNode(current)) return
-          if (current.type === "CallExpression" && functionOf(context, current.callee) === owner) { again = true; return }
-          const entries: [string, unknown][] = Object.entries(current)
-          for (const [key, child] of entries) {
-            if (key === "parent") continue
-            if (Array.isArray(child)) child.forEach(visit)
-            else if (isNode(child)) visit(child)
-          }
-        }
-        visit(callback.body)
-        if (again && (readsData(context, callback) || readsData(context, owner))) context.report({ node, messageId: "timeout" })
-      },
-    }
-  },
-})
-
 /** The static property name of an access or destructured property. */
 const propertyName = (node: TSESTree.MemberExpression | TSESTree.Property): string | null => {
   const key = node.type === "MemberExpression" ? node.property : node.key
@@ -389,7 +289,6 @@ export const noAppRelativeClock = defineRule({
 export const rules = {
   "component-line-budget": componentLineBudget,
   "unit-hook-budget": unitHookBudget,
-  "no-hand-rolled-polling": noHandRolledPolling,
   "no-app-relative-clock": noAppRelativeClock,
 } satisfies Rules
 

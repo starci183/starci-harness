@@ -41,15 +41,6 @@ export const walk = (node: Node | null | undefined, visit: (child: Node) => void
     }
 }
 
-/** True when any node of the subtree satisfies `predicate`. */
-export const some = (node: Node | null | undefined, predicate: (child: Node) => boolean, options?: WalkOptions): boolean => {
-    let found = false
-    walk(node, (child) => {
-        if (!found && predicate(child)) found = true
-    }, options)
-    return found
-}
-
 /** The name a property key, identifier or string literal spells, else null. */
 export const keyName = (node: Node | null | undefined): string | null => {
     if (!node) return null
@@ -57,19 +48,6 @@ export const keyName = (node: Node | null | undefined): string | null => {
     if (node.type === "Literal" && typeof node.value === "string") return node.value
     if (node.type === "PrivateIdentifier") return node.name
     return null
-}
-
-/** The parameter a constructor or function declares, with its wrapper and default unwrapped, and every decorator on any layer. */
-export interface ParamParts {
-    readonly target: TSESTree.BindingName | TSESTree.RestElement
-    readonly decorators: TSESTree.Decorator[]
-}
-
-/** The decorators of a constructor parameter: on the parameter, its wrapper (`private readonly x`) or its inner identifier. */
-export const paramParts = (param: TSESTree.Parameter): ParamParts => {
-    const inner = param.type === "TSParameterProperty" ? param.parameter : param
-    const target = inner.type === "AssignmentPattern" ? inner.left : inner
-    return { target, decorators: [...new Set([...(param.decorators ?? []), ...(inner.decorators ?? []), ...(target.decorators ?? [])])] }
 }
 
 /** The name of a decorator (`@Foo` or `@Foo(...)`), else null. */
@@ -101,11 +79,3 @@ export const nameOrValue = (node: Node | null | undefined): unknown => {
 export const memberKeyValue = (member: TSESTree.MemberExpression): unknown =>
     (member.computed ? ("value" in member.property ? member.property.value : undefined) : member.property.name)
 
-/** Splits `webhookSecret`, `WEBHOOK_SECRET` and `webhook-secret` into lower-case words. */
-export const wordsOf = (name: unknown): string[] =>
-    String(name)
-        .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-        .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
-        .split(/[^A-Za-z0-9]+/)
-        .filter(Boolean)
-        .map((word) => word.toLowerCase())

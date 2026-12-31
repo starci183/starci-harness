@@ -2,10 +2,10 @@
 // proves: FE_SPACING_UTILITY
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../fixtures/typed/tester.ts"
+import { at, plainTester } from "../../fixtures/tester.ts"
 import { baseUtility, noSpacingUtility, recommended, rules, spacingUtilities } from "./spacing.ts"
 
-const tester = slotTester()
+const tester = plainTester()
 const BLOCK = at("apps/web/src/components/blocks/OfficeMessenger/index.tsx")
 const CLASS_NAMES = at("apps/web/src/components/blocks/OfficeMessenger/classNames.ts")
 

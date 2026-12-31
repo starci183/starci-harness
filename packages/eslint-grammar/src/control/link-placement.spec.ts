@@ -5,8 +5,8 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { linkPlacement, recommended, rules } from "./link-placement.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { linkPlacement, rules } from "./link-placement.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Brain/component.tsx")
 const SCRIPT = at("scripts/render.tsx")
@@ -15,11 +15,10 @@ const code = (body: string): string => `${IMPORTS}export const A = () => ${body}
 
 test("the law publishes one rule at error", () => {
   assert.deepEqual(Object.keys(rules), ["link-placement"])
-  assert.deepEqual(recommended, { "starci-grammar/link-placement": "error" })
 })
 
 test("LINK-PLACEMENT: link in a tight spot passes; in a page header or a dialog footer it is reported", () => {
-  slotTester().run("link-placement", linkPlacement, {
+  plainTester().run("link-placement", linkPlacement, {
     valid: [
       { filename: BLOCK, code: code("<IconButton variant=\"link\" glyph=\"upload\" label=\"Upload\" />") },
       { filename: BLOCK, code: code("<Section title=\"Files\" action={<IconButton variant=\"link\" glyph=\"more\" label=\"More\" />}>x</Section>") },

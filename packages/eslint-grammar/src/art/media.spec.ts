@@ -9,8 +9,8 @@ import { existsSync, readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { MEDIA_OWNERS, noRawMedia, recommended, rules } from "./media.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { MEDIA_OWNERS, noRawMedia, rules } from "./media.ts"
 import { why } from "../lib/why.ts"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -21,7 +21,6 @@ const IMPORTS = "import { Image, Illustration, Video } from \"@starci/grammar/co
 
 test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(Object.keys(rules), ["no-raw-media"])
-  assert.deepEqual(recommended, { "starci-grammar/no-raw-media": "error" })
 })
 
 test("every raw tag the rule refuses names a Grammar component that exists", () => {
@@ -39,7 +38,7 @@ test("the finding carries its code and a fix hint", () => {
 })
 
 test("`fe-raw-media-element`: media is drawn by Image, Video and Illustration, never a raw element", () => {
-  slotTester().run("no-raw-media", noRawMedia, {
+  plainTester().run("no-raw-media", noRawMedia, {
     valid: [
       { filename: FEATURE, code: IMPORTS + "export const A = () => <Image src=\"/a.webp\" alt=\"A cat\" ratio=\"4:3\" />" },
       { filename: FEATURE, code: IMPORTS + "export const A = () => <Illustration staticsKey=\"illustrations/empty/customers.png\" />" },

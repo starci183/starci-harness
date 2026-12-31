@@ -1,9 +1,9 @@
 /** Behavioral witnesses for StarCi's per-slot status renderer. */
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
 import { slotStatusThroughSlotView } from "./drawing.ts"
 
-const tester = slotTester()
+const tester = plainTester()
 const BLOCK = at("apps/web/src/components/blocks/sales/HandoffBlock/component.tsx")
 const BLOCK_INDEX = at("apps/web/src/components/blocks/sales/HandoffBlock/index.tsx")
 const COMPOSITE = at("apps/web/src/components/composites/SlotView/index.tsx")

@@ -64,5 +64,3 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
 
 defineFamilyRules(rules, "packages/grammar/contract/token/size.yaml")
 
-/** Controls below the one control size are an error. */
-export const recommended: Record<string, "error"> = { "starci-grammar/one-control-size": "error" }

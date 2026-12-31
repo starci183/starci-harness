@@ -4,7 +4,7 @@ import test from "node:test"
 import tsParser from "@typescript-eslint/parser"
 import { hfsFromDeclaration } from "../lib/hfs.ts"
 import { appDeclaration } from "../../fixtures/app.ts"
-import { at, TYPED_ROOT } from "../../fixtures/typed/tester.ts"
+import { at, PLAIN_ROOT } from "../../fixtures/tester.ts"
 import { corsAllowlist, securityHeaders, trustProxy, recommended, rules } from "./edge-hardening.ts"
 import { canonRuleTester } from "../../fixtures/rule-tester.ts"
 
@@ -22,7 +22,7 @@ const tester = () => {
     const declaration = { ...appDeclaration("be", { apps: [{ name: "api", kind: "api" }, { name: "cli", kind: "cli" }] }) }
     return canonRuleTester({
         languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" },
-        settings: { starci: { hfs: hfsFromDeclaration(declaration, TYPED_ROOT) } },
+        settings: { starci: { hfs: hfsFromDeclaration(declaration, PLAIN_ROOT) } },
     })
 }
 const entry = (code: string) => ({ filename: MAIN, code })

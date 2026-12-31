@@ -9,7 +9,7 @@ import { fragmentContext } from "../shared/fragment.ts"
 /** The rules already wrapped: a rule is wrapped once, whichever law gathers it. */
 const wrapped = new WeakSet<Rule.RuleModule>()
 
-/** Whether a rule leaves the regions alone. */
+/** Whether a published rule leaves the code of a `<Fragment>` region alone. */
 export const isLeavingFragments = (rule: Rule.RuleModule): boolean => wrapped.has(rule)
 
 /** The rules of a law, each changed in place so that the object the module defines and the one it publishes stay one object. */

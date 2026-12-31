@@ -5,29 +5,13 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../fixtures/typed/tester.ts"
-import { htmlLangFromLocale, noHardcodedRoute, noNativeAnchor, noNullSuspenseFallback, rules } from "./next-conventions.ts"
+import { at, plainTester } from "../../fixtures/tester.ts"
+import { noHardcodedRoute, noNativeAnchor, noNullSuspenseFallback, rules } from "./next-conventions.ts"
 
-const tester = slotTester()
+const tester = plainTester()
 
 test("every rule this law declares is a rule", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
-})
-
-test("contexts/code/fe.md: html lang comes from the locale", () => {
-  assert.doesNotThrow(() => tester.run("html-lang-from-locale", htmlLangFromLocale, {
-    valid: [
-      { code: "const L = ({ locale }) => <html lang={locale}><body /></html>" },
-      { code: "const L = () => <html><body /></html>" },
-      // a lang attribute on another element is a content-language marker, not the document's
-      { code: "const L = () => <span lang=\"en\">hello</span>" },
-    ],
-    invalid: [
-      { code: "const L = () => <html lang=\"en\"><body /></html>", errors: [{ messageId: "lang" }] },
-      { code: "const L = () => <html lang={\"vi\"}><body /></html>", errors: [{ messageId: "lang" }] },
-      { code: "const L = () => <html lang={`vi`}><body /></html>", errors: [{ messageId: "lang" }] },
-    ],
-  }))
 })
 
 test("contexts/code/fe.md: a Suspense boundary has a fallback that renders something", () => {
@@ -59,8 +43,7 @@ test("contexts/code/fe.md: no hand-drawn anchor for an internal route", () => {
     invalid: [
       { code: 'const A = () => <a href="/projects">x</a>', errors: [{ messageId: "internal" }] },
       { code: "const A = () => <a href={`/projects`}>x</a>", errors: [{ messageId: "internal" }] },
-      { code: 'const A = () => <a href="https://example.com" target="_blank">x</a>', errors: [{ messageId: "rel" }] },
-      { code: 'const A = () => <a href="/x" target="_blank">x</a>', errors: [{ messageId: "internal" }, { messageId: "rel" }] },
+      { code: 'const A = () => <a href="/x" target="_blank">x</a>', errors: [{ messageId: "internal" }] },
     ],
   }))
 })

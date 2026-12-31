@@ -7,7 +7,7 @@ import { RuleTester } from "eslint"
 import tsParser from "@typescript-eslint/parser"
 import { rules, recommended } from "./control-height.ts"
 import { why } from "../lib/why.ts"
-import { canonTester } from "../../fixtures/typed/tester.ts"
+import { canonTester } from "../../fixtures/tester.ts"
 
 const grammar = "import { Button, IconButton, Switch, Input, SearchField, Tabs } from \"@starci/grammar/core\"; "
 const tester = () => canonTester(new RuleTester({ languageOptions: { parser: tsParser, ecmaVersion: "latest", sourceType: "module", parserOptions: { ecmaFeatures: { jsx: true } } } }))

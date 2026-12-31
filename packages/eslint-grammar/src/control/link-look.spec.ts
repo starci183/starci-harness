@@ -5,8 +5,8 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { linkLook, recommended, rules } from "./link-look.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { linkLook, rules } from "./link-look.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Overview/component.tsx")
 const SCRIPT = at("scripts/render.tsx")
@@ -15,11 +15,10 @@ const code = (body: string): string => `${IMPORTS}export const A = () => ${body}
 
 test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(Object.keys(rules), ["link-look"])
-  assert.deepEqual(recommended, { "starci-grammar/link-look": "error" })
 })
 
 test("LINK-LOOK: a Link takes no size prop, size class or underline class", () => {
-  slotTester().run("link-look", linkLook, {
+  plainTester().run("link-look", linkLook, {
     valid: [
       { filename: BLOCK, code: code("<Link href=\"/runs\">Runs</Link>") },
       { filename: BLOCK, code: code("<Link href=\"/runs\" kind=\"external\">Docs</Link>") },

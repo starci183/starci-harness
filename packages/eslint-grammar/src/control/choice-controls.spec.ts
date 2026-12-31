@@ -5,21 +5,18 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { noButtonViewSwitch, recommended, rules } from "./choice-controls.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { noButtonViewSwitch, rules } from "./choice-controls.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Booking/component.tsx")
 const SCRIPT = at("scripts/build.tsx")
 
 test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(Object.keys(rules), ["no-button-view-switch"])
-  assert.deepEqual(recommended, {
-    "starci-grammar/no-button-view-switch": "error",
-  })
 })
 
 test("`fe-grouped-choice-control`: Buttons carrying a selection state side by side are a view switch", () => {
-  slotTester().run("no-button-view-switch", noButtonViewSwitch, {
+  plainTester().run("no-button-view-switch", noButtonViewSwitch, {
     valid: [
       // one toggle on its own is a command with a state
       { filename: BLOCK, code: "export const A = () => <div><Button aria-pressed={on} onPress={t}>Mute</Button><Button onPress={s}>Save</Button></div>" },

@@ -5,8 +5,8 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { recommended, rules, tableCellType } from "./table-cell-type.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { rules, tableCellType } from "./table-cell-type.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Runs/component.tsx")
 const SCRIPT = at("scripts/build.tsx")
@@ -14,11 +14,10 @@ const IMPORT = "import { DataTable, Heading, Label, ListRow, Section, SurfaceCar
 
 test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(Object.keys(rules), ["table-cell-type"])
-  assert.deepEqual(recommended, { "starci-grammar/table-cell-type": "error" })
 })
 
 test("FE_TABLE_CELL_TYPE: a heading-size Text in a cell or a row is red", () => {
-  slotTester().run("table-cell-type", tableCellType, {
+  plainTester().run("table-cell-type", tableCellType, {
     valid: [
       { filename: BLOCK, code: IMPORT + "export const A = () => <DataTable label=\"Runs\" rows={rows} columns={cols} emptyContent={null} renderCell={(row) => <Text isStrong>{row.name}</Text>} />" },
       { filename: BLOCK, code: IMPORT + "export const A = () => <DataTable label=\"Runs\" rows={rows} columns={cols} emptyContent={null} renderCell={(row) => <Text size=\"sm\" tone=\"muted\">{row.name}</Text>} />" },

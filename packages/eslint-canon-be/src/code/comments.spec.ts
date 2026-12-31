@@ -11,15 +11,8 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import tsParser from "@typescript-eslint/parser"
-import { at, fixtureHfs } from "../../fixtures/typed/tester.ts"
-import {
-  noNonAsciiSource,
-  noRestatedNameJsdoc,
-  requireEnumMemberJsdoc,
-  requireExportJsdoc,
-  requirePublicMemberJsdoc,
-  rules,
-} from "./comments.ts"
+import { at, fixtureHfs } from "../../fixtures/tester.ts"
+import { noNonAsciiSource, requireEnumMemberJsdoc, requireExportJsdoc, requirePublicMemberJsdoc, rules } from "./comments.ts"
 import { canonRuleTester } from "../../fixtures/rule-tester.ts"
 
 const tester = canonRuleTester({
@@ -273,33 +266,6 @@ test("contexts/code/be.md: a letter written as an escape is refused like the let
   })
 })
 
-test("contexts/code/be.md: a doc block that only re-spells the declared name is a doc in shape only", () => {
-  assert.doesNotThrow(() => {
-    tester.run("no-restated-name-jsdoc", noRestatedNameJsdoc, {
-      valid: [
-        // says what it is FOR, in words the name itself does not carry
-        "/** Reads a member. */\nexport const readUser = () => null",
-        // real consequence, not the member's own name re-spelled
-        "/** x */\nexport enum Verdict {\n  /** Nothing settled, so nothing is granted. */\n  Pending,\n}",
-        // no doc block at all is require-export-jsdoc's concern, not this rule's
-        "export const readUser = () => null",
-      ],
-      invalid: [
-        // "the" and "function" are filler; what is left is exactly "read user" - the name re-spelled
-        {
-          code: "/** The read user function. */\nexport const readUser = () => null",
-          errors: [{ messageId: "restated" }],
-        },
-        // the law's own anchor example: "the pending state" teaches nothing "Pending" did not already say
-        {
-          code: "/** x */\nexport enum Verdict {\n  /** The pending state. */\n  Pending,\n}",
-          errors: [{ messageId: "restated" }],
-        },
-      ],
-    })
-  })
-})
-
 test("public documentation requires a final adjacent description, not tags, headers or punctuation", () => {
   assert.doesNotThrow(() => {
     tester.run("require-export-jsdoc", requireExportJsdoc, {
@@ -348,15 +314,6 @@ test("enum member tags cannot substitute for a consequence description", () => {
     tester.run("require-enum-member-jsdoc", requireEnumMemberJsdoc, {
       valid: ["export enum Verdict { /** No grant may be made until settlement. */ Pending }"],
       invalid: ["/** */", "/** @type {string} */", "/** ... */", "/** @file Values module. */"].map((doc) => ({ code: "export enum Verdict { " + doc + " Pending }", errors: [{ messageId: "jsdoc" }] })),
-    })
-  })
-})
-
-test("parameter tags cannot conceal an export description that only restates its name", () => {
-  assert.doesNotThrow(() => {
-    tester.run("no-restated-name-jsdoc", noRestatedNameJsdoc, {
-      valid: ["/** Reads an authorized member.\n * @param id - Stable account id.\n */\nexport const readUser = (id: string) => id"],
-      invalid: [{ code: "/** The read user function.\n * @param id - Stable account id.\n */\nexport const readUser = (id: string) => id", errors: [{ messageId: "restated" }] }],
     })
   })
 })

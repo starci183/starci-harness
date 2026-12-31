@@ -83,37 +83,11 @@ export const isImportedFrom = (
     return false
 }
 
-/** The called expression of a decorator: `@Foo` and `@Foo(...)` both give `Foo`. */
-export const decoratorCallee = (decorator: TSESTree.Decorator | null | undefined): TSESTree.Expression | null => {
-    const expression = decorator?.expression
-    return expression?.type === "CallExpression" ? expression.callee : expression ?? null
-}
-
-/** The arguments of a decorator (`[]` for a bare `@Foo`). */
-export const decoratorArguments = (decorator: TSESTree.Decorator | null | undefined): TSESTree.CallExpressionArgument[] =>
-    (decorator?.expression?.type === "CallExpression" ? decorator.expression.arguments : [])
-
 /** The text of a string literal, or of a template with no substitution, else null. */
 const literal = (node: Node | null | undefined): string | null =>
     (node?.type === "Literal" && typeof node.value === "string"
         ? node.value
         : node?.type === "TemplateLiteral" && node.expressions.length === 0 ? (node.quasis[0]?.value.cooked ?? null) : null)
-
-/** The visitor object `moduleReferences` returns. */
-export type ModuleReferenceVisitors = ReturnType<typeof moduleReferences>
-
-/** Run the `moduleReferences` visitor of a node's own type, if it has one (a walk that is not ESLint's traversal). */
-export const visitModuleReference = (visitors: ModuleReferenceVisitors, node: Node): void => {
-    switch (node.type) {
-        case "ImportDeclaration": visitors.ImportDeclaration(node); break
-        case "ExportNamedDeclaration": visitors.ExportNamedDeclaration(node); break
-        case "ExportAllDeclaration": visitors.ExportAllDeclaration(node); break
-        case "ImportExpression": visitors.ImportExpression(node); break
-        case "CallExpression": visitors.CallExpression(node); break
-        case "TSImportEqualsDeclaration": visitors.TSImportEqualsDeclaration(node); break
-        default: break
-    }
-}
 
 /**
  * Visitors that report every place a file names another module: a static import, an `export ... from`, a dynamic

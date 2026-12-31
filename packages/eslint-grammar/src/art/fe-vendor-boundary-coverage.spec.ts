@@ -3,7 +3,7 @@
 import test from 'node:test';
 import tsParser from '@typescript-eslint/parser';
 import { RuleTester } from 'eslint';
-import { at, fixtureHfs } from '../../../eslint-canon-fe/fixtures/typed/tester.ts';
+import { at, fixtureHfs } from '../../../eslint-canon-fe/fixtures/tester.ts';
 import { noIconSizeClass } from './icon.ts';
 import { destructiveMenuEntryNeedsDangerTone } from '../row/menu-entries.ts';
 

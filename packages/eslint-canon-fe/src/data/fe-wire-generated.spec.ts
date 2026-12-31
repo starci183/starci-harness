@@ -4,7 +4,7 @@ import test from 'node:test';
 import { RuleTester } from 'eslint';
 import parser from '@typescript-eslint/parser';
 import { noHandTypedWire } from './transport.ts';
-import { at, fixtureHfs, WEB_FE_DECLARATION, canonTester } from '../../fixtures/typed/tester.ts';
+import { at, fixtureHfs, WEB_FE_DECLARATION, canonTester } from '../../fixtures/tester.ts';
 
 // The tree-level FE_WIRE_GENERATED cases (codegen script, generated output, schema stamp) judge @starci/hfs's
 // appFrontendFindings and stay with that package; this file proves the lint rule only.

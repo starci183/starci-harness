@@ -1,12 +1,12 @@
 import test from "node:test"
-import { at, typedTester } from "../../fixtures/typed/tester.ts"
+import { at, plainTester } from "../../fixtures/tester.ts"
 import { cliBootstrap } from "./cli.ts"
 
 const declaration = {
     apps: [{ name: "api", kind: "api" }, { name: "cli", kind: "cli" }],
     connections: [{ name: "core", envPrefix: "CORE_DB", owner: "api", isolation: "database" }],
 }
-const tester = typedTester({ declaration })
+const tester = plainTester({ declaration })
 const CLI_MAIN = at("apps/cli/src/main.ts")
 const CLI_MODULE = at("apps/cli/src/app.module.ts")
 const API_MAIN = at("apps/api/src/main.ts")
@@ -40,7 +40,7 @@ const CLIENT_DECLARATION = {
     kinds: ["api", "cli", "client-cli"],
     connections: [{ name: "core", envPrefix: "CORE_DB", owner: "api", isolation: "database" }],
 }
-const clientTester = typedTester({ declaration: CLIENT_DECLARATION })
+const clientTester = plainTester({ declaration: CLIENT_DECLARATION })
 const CLIENT_MAIN = at("apps/relay-cli/src/main.ts")
 const CLIENT_COMPOSE = at("apps/relay-cli/src/compose/cli.ts")
 

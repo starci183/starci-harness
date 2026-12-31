@@ -5,7 +5,7 @@
  *   node --test src/layout/page.spec.ts
  */
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
 import { pageTabsInHeader } from "./page.ts"
 
 const OWNER = at("apps/web/src/features/pages/ConnectionPage/component.tsx")
@@ -15,7 +15,7 @@ const TABS = "<Tabs label=\"Connection\" items={items} selectedKey={tab} onSelec
 const HEADER = "header={{ title: \"Main account\" }}"
 
 test("`fe-page-tabs-outside-header`: a Tabs at the top of a Page body is a page tab bar outside the band", () => {
-  slotTester().run("page-tabs-in-header", pageTabsInHeader, {
+  plainTester().run("page-tabs-in-header", pageTabsInHeader, {
     valid: [
       // the header's tabs
       { filename: OWNER, code: "export const A = () => <Page header={{ title: \"Main account\", tabs: { label: \"Connection\", items, selectedKey, onSelect } }}><Card /></Page>" },

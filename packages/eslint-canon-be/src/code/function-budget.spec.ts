@@ -4,7 +4,7 @@ import test from "node:test"
 import { TSESLint } from "@typescript-eslint/utils"
 import tsParser from "@typescript-eslint/parser"
 import { appDeclaration } from "../../fixtures/app.ts"
-import { TYPED_ROOT } from "../../fixtures/typed/tester.ts"
+import { PLAIN_ROOT } from "../../fixtures/tester.ts"
 import { hfsFromDeclaration } from "../lib/hfs.ts"
 import { functionLineBudget, recommended, rules } from "./function-budget.ts"
 import { canonRuleTester } from "../../fixtures/rule-tester.ts"
@@ -17,7 +17,7 @@ const fixtureHfs = (max = 80) => {
         apps: [{ name: "core", kind: "api" }],
         connections: [core],
     })
-    const hfs = hfsFromDeclaration({ ...declaration }, TYPED_ROOT)
+    const hfs = hfsFromDeclaration({ ...declaration }, PLAIN_ROOT)
     return { ...hfs, ruleParams: { ...hfs.ruleParams, functionLines: max } }
 }
 

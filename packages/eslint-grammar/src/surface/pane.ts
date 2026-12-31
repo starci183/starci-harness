@@ -32,13 +32,6 @@ const nameOf = (name: TSESTree.JSXTagNameExpression): string | null => {
   return null
 }
 
-/** The leftmost identifier of a JSX name (`G` of `G.Pane`), or null for a namespaced name. */
-const rootOf = (name: TSESTree.JSXTagNameExpression): TSESTree.JSXIdentifier | null => {
-  if (name.type === "JSXIdentifier") return name
-  if (name.type === "JSXMemberExpression") return rootOf(name.object)
-  return null
-}
-
 /** The children that render: whitespace-only text and `{/* comments *\/}` are left out. */
 const renderedChildren = (children: readonly TSESTree.JSXChild[]): TSESTree.JSXChild[] =>
   children.filter((child) => {
@@ -257,5 +250,3 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
 
 defineFamilyRules(rules, "packages/hfs/catalog/rule/fe-ui/fe-pane-grid.yaml")
 
-/** Every rule of this law is an error. */
-export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

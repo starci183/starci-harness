@@ -5,8 +5,8 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { recommended, rules, surfaceInSurface } from "./surface-in-surface.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { rules, surfaceInSurface } from "./surface-in-surface.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Runs/component.tsx")
 const SCRIPT = at("scripts/render.tsx")
@@ -17,11 +17,10 @@ const ROWS = "<Cluster gap=\"inline\"><Text>A</Text></Cluster><Divider /><Cluste
 
 test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(Object.keys(rules), ["surface-in-surface"])
-  assert.deepEqual(recommended, { "starci-grammar/surface-in-surface": "error" })
 })
 
 test("SURFACE-IN-SURFACE: a hand-made divided row list inside a surface is refused", () => {
-  slotTester().run("surface-in-surface", surfaceInSurface, {
+  plainTester().run("surface-in-surface", surfaceInSurface, {
     valid: [
       // the Grammar list
       { filename: BLOCK, code: code("<SurfaceCard label=\"Runs\"><Section kind=\"list\" items={rows} /></SurfaceCard>") },

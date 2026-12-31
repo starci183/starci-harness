@@ -11,10 +11,10 @@
 // proves: FE_ICON_INLINE_SVG
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, fixtureHfs, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
+import { at, fixtureHfs, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
 import { noInlineSvgOutsideBrandMarkLeaf, noIconSizeClass, rules } from "./icon.ts"
 
-const tester = slotTester()
+const tester = plainTester()
 
 const R = "apps/web/src/components"
 const ICON_LEAF = at(`${R}/leaves/Icon/index.tsx`)

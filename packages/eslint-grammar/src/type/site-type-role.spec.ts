@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
 import { SITE_ROLES, rules, siteTypeRole } from "./site-type-role.ts"
 
 const SITE_HEAD = at("apps/web/src/components/composites/SiteHead/classNames.ts")
@@ -27,7 +27,7 @@ test("the law publishes one rule, for the five roles of the site group", () => {
 })
 
 test("SITE-TYPE-ROLES: a site role in the console is an error; on the site, and the ten roles anywhere, it is valid", () => {
-  slotTester().run("site-type-role", siteTypeRole, {
+  plainTester().run("site-type-role", siteTypeRole, {
     valid: [
       { filename: SITE_HEAD, code: "export const DISPLAY = \"starci-type-display-hero mt-5 text-balance\"" },
       { filename: SITE_PAGE, code: code("<Text role=\"lead\">x</Text>") },

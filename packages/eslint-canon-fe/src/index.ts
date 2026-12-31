@@ -13,21 +13,16 @@ import { join } from "node:path"
 import { pathToFileURL } from "node:url"
 import { recommended as brandValuesRecommended, rules as brandValuesRules } from "./ui/brand-values.ts"
 import { recommended as typeScaleRecommended, rules as typeScaleRules } from "./ui/type-scale.ts"
-import { recommended as buttonIntentRecommended, rules as buttonIntentRules } from "./ui/button-intent.ts"
 import { recommended as controlHeightRecommended, rules as controlHeightRules } from "./ui/control-height.ts"
 import { recommended as clientBoundaryRecommended, rules as clientBoundaryRules } from "./boundary/client-boundary.ts"
 import { recommended as commentsRecommended, rules as commentsRules } from "./code/comments.ts"
 import { recommended as classNamesRecommended, rules as classNamesRules } from "./ui/class-names.ts"
 import { recommended as envOwnerRecommended, rules as envOwnerRules } from "./boundary/env-owner.ts"
 import { recommended as fileLayoutRecommended, rules as fileLayoutRules } from "./boundary/file-layout.ts"
-import { recommended as formattingRecommended, rules as formattingRules } from "./i18n/formatting.ts"
-import { recommended as grammarShimRecommended, rules as grammarShimRules } from "./ui/grammar-shim.ts"
 import { recommended as swrFamilyRecommended, rules as swrFamilyRules } from "./data/swr-family.ts"
-import { recommended as hygieneRecommended, rules as hygieneRules } from "./code/hygiene.ts"
 import { recommended as landmarkRecommended, rules as landmarkRules } from "./ui/landmark.ts"
 import { recommended as listsRecommended, rules as listsRules } from "./ui/lists.ts"
 import { recommended as loadingRecommended, rules as loadingRules } from "./data/loading.ts"
-import { recommended as directiveFirstRecommended, rules as directiveFirstRules } from "./boundary/directive-first.ts"
 import { recommended as rendererPurityRecommended, rules as rendererPurityRules } from "./boundary/renderer-purity.ts"
 import { recommended as explicitSurfaceRecommended, rules as explicitSurfaceRules } from "./code/explicit-surface.ts"
 import { recommended as skeletonStatesRecommended, rules as skeletonStatesRules } from "./ui/skeleton-states.ts"
@@ -41,7 +36,6 @@ import { recommended as servedLocaleRecommended, rules as servedLocaleRules } fr
 import { recommended as shapeSlotRecommended, rules as shapeSlotRules } from "./ui/shape-slot.ts"
 import { recommended as drawingRecommended, rules as drawingRules } from "./ui/drawing.ts"
 import { recommended as sizeBudgetRecommended, rules as sizeBudgetRules } from "./code/size-and-state-budget.ts"
-import { recommended as surfaceRulesRecommended, rules as surfaceRules } from "./ui/surface-rules.ts"
 import { recommended as splitRecommended, rules as splitRules } from "./boundary/the-split.ts"
 import { recommended as tokensRecommended, rules as tokensRules } from "./ui/tokens.ts"
 import { recommended as transportRecommended, rules as transportRules } from "./data/transport.ts"
@@ -49,13 +43,9 @@ import { recommended as translationRecommended, rules as translationRules } from
 import { recommended as typeSafetyRecommended, rules as typeSafetyRules } from "./code/type-safety.ts"
 import { recommended as spacingRecommended, rules as spacingRules } from "./ui/spacing.ts"
 import type { ESLint, Linter } from "eslint"
-import { recommended as bidirectionalCharacterRecommended, rules as bidirectionalCharacterRules } from "./code/bidirectional-character.ts"
-import { recommended as unusedPropTypesRecommended, rules as unusedPropTypesRules } from "./ui/unused-prop-types.ts"
 import { buildFeConfig, scopeToPackages, type CanonPlugin } from "./lib/config.ts"
-import { OWED } from "./lib/owed.ts"
 import type { Rule, Rules } from "./lib/rule.ts"
 import { why } from "./lib/why.ts"
-import { recommended as uiRulingsRecommended, rules as uiRulingsRules } from "./ui/ui-rulings.ts"
 import { recommended as functionBudgetRecommended, rules as functionBudgetRules } from "./code/function-budget.ts"
 
 /** One law's rules and the level it asks for each; the views are replaced when a later law takes a rule over. */
@@ -73,10 +63,8 @@ interface RuleDeclaration {
 
 /** Each law's contribution, kept separate so a duplicate name is detectable rather than silent. */
 const CONTRIBUTIONS: Contribution[] = [
-  { law: "ui-rulings", rules: uiRulingsRules, recommended: uiRulingsRecommended },
   { law: "brand-values", rules: brandValuesRules, recommended: brandValuesRecommended },
   { law: "type-scale", rules: typeScaleRules, recommended: typeScaleRecommended },
-  { law: "button-intent", rules: buttonIntentRules, recommended: buttonIntentRecommended },
   { law: "control-height", rules: controlHeightRules, recommended: controlHeightRecommended },
   { law: "client-boundary", rules: clientBoundaryRules, recommended: clientBoundaryRecommended },
   { law: "comments", rules: commentsRules, recommended: commentsRecommended },
@@ -87,14 +75,10 @@ const CONTRIBUTIONS: Contribution[] = [
   },
   { law: "env-owner", rules: envOwnerRules, recommended: envOwnerRecommended },
   { law: "file-layout", rules: fileLayoutRules, recommended: fileLayoutRecommended },
-  { law: "formatting", rules: formattingRules, recommended: formattingRecommended },
-  { law: "grammar-shim", rules: grammarShimRules, recommended: grammarShimRecommended },
   { law: "swr-family", rules: swrFamilyRules, recommended: swrFamilyRecommended },
-  { law: "hygiene", rules: hygieneRules, recommended: hygieneRecommended },
   { law: "landmark", rules: landmarkRules, recommended: landmarkRecommended },
   { law: "lists", rules: listsRules, recommended: listsRecommended },
   { law: "loading", rules: loadingRules, recommended: loadingRecommended },
-  { law: "directive-first", rules: directiveFirstRules, recommended: directiveFirstRecommended },
   { law: "renderer-purity", rules: rendererPurityRules, recommended: rendererPurityRecommended },
   { law: "explicit-surface", rules: explicitSurfaceRules, recommended: explicitSurfaceRecommended },
   { law: "skeleton-states", rules: skeletonStatesRules, recommended: skeletonStatesRecommended },
@@ -108,7 +92,6 @@ const CONTRIBUTIONS: Contribution[] = [
   { law: "shape-slot", rules: shapeSlotRules, recommended: shapeSlotRecommended },
   { law: "drawing", rules: drawingRules, recommended: drawingRecommended },
   { law: "size-and-state-budget", rules: sizeBudgetRules, recommended: sizeBudgetRecommended },
-  { law: "surface-rules", rules: surfaceRules, recommended: surfaceRulesRecommended },
   { law: "the-split", rules: splitRules, recommended: splitRecommended },
   { law: "tokens", rules: tokensRules, recommended: tokensRecommended },
   { law: "translation", rules: translationRules, recommended: translationRecommended },
@@ -116,8 +99,6 @@ const CONTRIBUTIONS: Contribution[] = [
   { law: "type-safety", rules: typeSafetyRules, recommended: typeSafetyRecommended },
   { law: "spacing", rules: spacingRules, recommended: spacingRecommended },
   { law: "function-budget", rules: functionBudgetRules, recommended: functionBudgetRecommended },
-  { law: "bidirectional-character", rules: bidirectionalCharacterRules, recommended: bidirectionalCharacterRecommended },
-  { law: "unused-prop-types", rules: unusedPropTypesRules, recommended: unusedPropTypesRecommended },
 ]
 
 /** Every gathered law. */
@@ -248,9 +229,6 @@ export const reactHooksRules = (reactHooks: unknown): Record<string, "error"> =>
   return Object.fromEntries(Object.keys(configured).filter((name) => !OXLINT_HOOKS.has(name)).map((name) => [name, "error"]))
 }
 
-/** The levels the config switches on: every rule but those still owed (lib/owed.ts). */
-const switchedOn = (): Record<string, "error"> => Object.fromEntries(Object.entries(recommended).filter(([name]) => !OWED.has(name.slice("starci-fe/".length))))
-
 /**
  * The universal portion of a frontend's flat config, composed with its selected Grammar-family factory.
  *
@@ -274,7 +252,7 @@ export const starciFeConfig = ({ hfs }: { readonly hfs?: unknown } = {}): Linter
       hfs,
       plugin,
       reactHooks,
-      source: { ...switchedOn(), ...reactHooksRules(reactHooks) },
+      source: { ...recommended, ...reactHooksRules(reactHooks) },
     }),
     ...withExtRules(hfs, "fe"),
   ]
@@ -304,5 +282,5 @@ const withExtRules = (hfs: unknown, side: "fe"): Linter.Config[] => {
 export const starciFePackagesConfig = ({ hfs }: { readonly hfs?: unknown } = {}): Linter.Config[] => {
   const reactHooks = loadReactHooks()
   // The pack rules of the root packages come once, with starciBePackagesConfig of the same root config (one plugin per pack).
-  return scopeToPackages(buildFeConfig({ hfs, plugin, reactHooks, source: { ...switchedOn(), ...reactHooksRules(reactHooks) } }), hfs)
+  return scopeToPackages(buildFeConfig({ hfs, plugin, reactHooks, source: { ...recommended, ...reactHooksRules(reactHooks) } }), hfs)
 }

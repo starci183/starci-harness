@@ -6,8 +6,8 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { noGrammarInternals, recommended, rules } from "./no-grammar-internals.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { noGrammarInternals, rules } from "./no-grammar-internals.ts"
 
 const BLOCK = at("apps/landing/src/components/blocks/SiteFooter/component.tsx")
 const CLASS_NAMES = at("apps/landing/src/components/blocks/SiteDemoSetupOffice/classNames.ts")
@@ -20,11 +20,10 @@ const FRAGMENT_IMPORT = 'import { Fragment } from "@starci/grammar/common"\n'
 
 test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(Object.keys(rules), ["no-grammar-internals"])
-  assert.deepEqual(recommended, { "starci-grammar/no-grammar-internals": "error" })
 })
 
 test("no-grammar-internals: flags all Grammar/HeroUI internals everywhere, including inside <Fragment>, with 0 false positives", () => {
-  slotTester().run("no-grammar-internals", noGrammarInternals, {
+  plainTester().run("no-grammar-internals", noGrammarInternals, {
     valid: [
       // 1. Sanctioned public `starci-type-*` typography role classes in classNames.ts and JSX
       { filename: CLASS_NAMES, code: 'export const TITLE = "starci-type-title-card"\nexport const BODY = "starci-type-body site-hero-copy"' },

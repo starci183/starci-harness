@@ -8,11 +8,10 @@
 // proves: FE_ONE_HIGHLIGHT
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { recommended, rules } from "./text-rules.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { rules } from "./text-rules.ts"
 
 const FILE = at("apps/web/src/components/blocks/Profile/component.tsx")
-const SCRIPT = at("scripts/build.tsx")
 const IMPORT = 'import { Text, Stack, Section, SurfaceCard, Badge, MessageBubble } from "@starci/grammar/core"\n'
 const rule = (name: string) => {
   const found = rules[name]
@@ -20,28 +19,12 @@ const rule = (name: string) => {
   return found
 }
 
-test("the law publishes three rules, each an error", () => {
-  assert.deepEqual(Object.keys(rules), ["text-inline-only", "no-text-heading", "one-highlight-per-render"])
-  assert.deepEqual(Object.values(recommended), ["error", "error", "error"])
-})
-
-test("`fe-text-block` text-inline-only: a block inside Text is refused", () => {
-  assert.doesNotThrow(() => slotTester().run("text-inline-only", rule("text-inline-only"), {
-    valid: [
-      { filename: FILE, code: IMPORT + "export const A = () => <Text>Hello <Badge>new</Badge> world</Text>" },
-      { filename: FILE, code: IMPORT + "export const A = () => <Text>Hello <b>bold</b></Text>" },
-      { filename: FILE, code: 'import { Text } from "./Text"\nexport const A = () => <Text><div /></Text>' },
-      { filename: SCRIPT, code: IMPORT + "export const A = () => <Text><Stack /></Text>" },
-    ],
-    invalid: [
-      { filename: FILE, code: IMPORT + "export const A = () => <Text><Stack /></Text>", errors: [{ messageId: "block" }] },
-      { filename: FILE, code: IMPORT + "export const A = () => <Text>Name <div>x</div><SurfaceCard label=\"a\" /></Text>", errors: [{ messageId: "block" }, { messageId: "block" }] },
-    ],
-  }))
+test("the law publishes two rules", () => {
+  assert.deepEqual(Object.keys(rules), ["no-text-heading", "one-highlight-per-render"])
 })
 
 test("`fe-text-heading` no-text-heading: a strong Text that only titles blocks is refused", () => {
-  assert.doesNotThrow(() => slotTester().run("no-text-heading", rule("no-text-heading"), {
+  assert.doesNotThrow(() => plainTester().run("no-text-heading", rule("no-text-heading"), {
     valid: [
       { filename: FILE, code: IMPORT + "export const A = () => <Stack><Text>Plain</Text><Stack /></Stack>" },
       { filename: FILE, code: IMPORT + "export const A = () => <Stack><Text isStrong>Name</Text><Text>detail</Text></Stack>" },
@@ -57,7 +40,7 @@ test("`fe-text-heading` no-text-heading: a strong Text that only titles blocks i
 })
 
 test("`fe-button-intent` one-highlight-per-render: a second isHighlight in one render is refused", () => {
-  assert.doesNotThrow(() => slotTester().run("one-highlight-per-render", rule("one-highlight-per-render"), {
+  assert.doesNotThrow(() => plainTester().run("one-highlight-per-render", rule("one-highlight-per-render"), {
     valid: [
       { filename: FILE, code: IMPORT + "export const A = () => <Stack><MessageBubble body=\"a\" isHighlight /><SurfaceCard label=\"b\" /></Stack>" },
       { filename: FILE, code: IMPORT + "export const A = () => <Stack><MessageBubble body=\"a\" isHighlight={false} /><MessageBubble body=\"b\" isHighlight /></Stack>" },

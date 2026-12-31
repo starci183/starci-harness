@@ -1,8 +1,7 @@
-import type { Rule, Scope } from "eslint"
+import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../shared/scope.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
-import type { Node } from "../lib/types.ts"
 import { leavesFragments } from "../lib/leaves-fragments.ts"
 /**
  * The illustration asset-slot law (HFS `fe-illustration-asset-slot-missing` `FE_ILLUSTRATION_ASSET_SLOT_MISSING`): every `Illustration` stays tied to the asset workflow's request.
@@ -21,31 +20,6 @@ const RENDERER = "Illustration"
 const nameOf = (name: TSESTree.JSXTagNameExpression): string | null => {
   if (name.type === "JSXIdentifier") return name.name
   if (name.type === "JSXMemberExpression") return name.property.name
-  return null
-}
-
-/** The variable a name resolves to, walking the scope chain outwards. */
-const variableOf = (scope: Scope.Scope | null, name: string): Scope.Variable | null => {
-  for (let current = scope; current !== null; current = current.upper) {
-    const found = current.set.get(name)
-    if (found !== undefined) return found
-  }
-  return null
-}
-
-/** The string an expression statically is, or null. */
-const staticString = (expression: Node, scopeOf: (node: Node) => Scope.Scope): string | null => {
-  if (expression.type === "Literal") return typeof expression.value === "string" ? expression.value : null
-  if (expression.type === "TemplateLiteral") return expression.expressions.length === 0 ? expression.quasis.map((quasi) => quasi.value.cooked ?? "").join("") : null
-  if (expression.type === "Identifier") {
-    const variable = variableOf(scopeOf(expression), expression.name)
-    const definition = variable?.defs.length === 1 ? variable.defs[0] : undefined
-    if (definition?.type !== "Variable") return null
-    const declarator = definition.node as unknown as TSESTree.VariableDeclarator
-    const declaration = definition.parent as unknown as TSESTree.VariableDeclaration | null
-    if (declaration?.kind !== "const" || declarator.init === null || declarator.init.type === "Identifier") return null
-    return staticString(declarator.init, scopeOf)
-  }
   return null
 }
 
@@ -94,5 +68,3 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
 
 defineFamilyRules({ "illustration-asset-slot-required": illustrationAssetSlotRequired }, "packages/hfs/catalog/rule/fe-ui/fe-illustration-asset-slot-missing.yaml")
 
-/** Every rule of this law is an error. */
-export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

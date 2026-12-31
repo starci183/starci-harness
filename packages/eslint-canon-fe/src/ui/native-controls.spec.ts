@@ -8,7 +8,7 @@ import test from "node:test"
 import { RuleTester } from "eslint"
 import tsParser from "@typescript-eslint/parser"
 import { imageHasSize, noNativeFormControl, rules } from "./native-controls.ts"
-import { canonTester } from "../../fixtures/typed/tester.ts"
+import { canonTester } from "../../fixtures/tester.ts"
 
 const tester = canonTester(new RuleTester({
   languageOptions: {

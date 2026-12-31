@@ -5,9 +5,9 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
 import { why } from "../lib/why.ts"
-import { paneGridChildren, paneGridPage, recommended, rules } from "./pane.ts"
+import { paneGridChildren, paneGridPage, rules } from "./pane.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Category/component.tsx")
 const SCRIPT = at("scripts/render.tsx")
@@ -17,13 +17,12 @@ const IMPORTS =
 
 test("the law publishes two rules, each an error, each with its failure code", () => {
   assert.deepEqual(Object.keys(rules), ["pane-grid-children", "pane-grid-page"])
-  for (const name of Object.keys(rules)) assert.equal(recommended[`starci-grammar/${name}`], "error")
   assert.equal(why["pane-grid-children"]?.code, "FE_PANE_GRID_CHILD_NOT_PANE")
   assert.equal(why["pane-grid-page"]?.code, "FE_PANE_GRID_FRAME")
 })
 
 test("`fe-pane-grid`: a PaneGrid child is a Pane element", () => {
-  slotTester().run("pane-grid-children", paneGridChildren, {
+  plainTester().run("pane-grid-children", paneGridChildren, {
     valid: [
       { filename: BLOCK, code: IMPORTS + "export const A = () => <PaneGrid areas={{ base: [\"a b\"] }}><Pane area=\"a\"><PaneSection><SearchField /></PaneSection></Pane><Pane area=\"b\" /></PaneGrid>" },
       { filename: BLOCK, code: IMPORTS + "export const A = (p: P) => <PaneGrid areas={{ base: [\"a b\"] }}><Pane area=\"a\" />{p.open ? <Pane area=\"b\" /> : null}</PaneGrid>" },
@@ -63,7 +62,7 @@ test("`fe-pane-grid`: a PaneGrid child is a Pane element", () => {
 })
 
 test("`fe-pane-grid`: a PaneGrid stands in Page chrome=\"panes\" or in a Pane, and Page chrome=\"panes\" holds one written PaneGrid element", () => {
-  slotTester().run("pane-grid-page", paneGridPage, {
+  plainTester().run("pane-grid-page", paneGridPage, {
     valid: [
       { filename: BLOCK, code: IMPORTS + "export const A = () => <Page chrome=\"panes\" header={{ title: \"x\" }}><PaneGrid areas={{ base: [\"a\"] }}><Pane area=\"a\" /></PaneGrid></Page>" },
       { filename: BLOCK, code: IMPORTS + "export const A = () => <Page chrome={'panes'}><PaneGrid areas={{ base: [\"a\"] }} /></Page>" },

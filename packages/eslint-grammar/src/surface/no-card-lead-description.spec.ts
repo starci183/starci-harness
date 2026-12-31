@@ -5,8 +5,8 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { noCardLeadDescription, recommended, rules } from "./no-card-lead-description.ts"
+import { at, plainTester } from "../../../eslint-canon-fe/fixtures/tester.ts"
+import { noCardLeadDescription, rules } from "./no-card-lead-description.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Settings/component.tsx")
 const SCRIPT = at("scripts/render.tsx")
@@ -15,11 +15,10 @@ const code = (body: string): string => `${IMPORTS}export const A = () => ${body}
 
 test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(Object.keys(rules), ["no-card-lead-description"])
-  assert.deepEqual(recommended, { "starci-grammar/no-card-lead-description": "error" })
 })
 
 test("contexts/ui/screen.md: a muted Text directly above a SurfaceCard is refused", () => {
-  slotTester().run("no-card-lead-description", noCardLeadDescription, {
+  plainTester().run("no-card-lead-description", noCardLeadDescription, {
     valid: [
       { filename: BLOCK, code: code("<Stack><Heading level={3}>General</Heading><SurfaceCard kind=\"select\" label=\"Mode\" /></Stack>") },
       { filename: BLOCK, code: code("<Stack><SurfaceCard label=\"A\" /><Text tone=\"muted\">Caption</Text></Stack>") },
