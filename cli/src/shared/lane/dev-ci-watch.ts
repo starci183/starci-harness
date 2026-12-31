@@ -16,7 +16,8 @@ import type { LaneStatus } from "./lane-state.js"
 import { loadDevSettings } from "../config/machines.js"
 import type { DevCiVerdict } from "../check/ci.js"
 
-const RED = new Set(["failure", "timed_out", "startup_failure", "action_required"])
+/** The conclusions that make a run red. */
+export const RED: ReadonlySet<string> = new Set(["failure", "timed_out", "startup_failure", "action_required"])
 
 /**
  * The verdict of the runs of one sha, pure. Only the runs that judge a landed commit count (`judgingRuns`). No run yet is

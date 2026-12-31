@@ -412,8 +412,10 @@ An app whose repository switch is `land.unchecked` starts no CI and no release o
 switch of the computer alone nothing is dispatched and a run GitHub started is followed). `app auto-release --prepare-main` (`command/app/prepare-main.ts`)
 is its release: `ci.yml` of dev's tip is started or followed (`ensureCiRun`, `watchDevCi`); green, and while dev owes a full check, `app check --env prod`
 judged as main runs in a worktree at the tip and, green, commits the records with `Full-check: green <tree>` and pushes that commit to dev with
-`app push` under the dev lock; then the release above runs for the new tip. A red CI refuses `APP_RELEASE_AUTO_CI`, a red check `APP_RELEASE_AUTO_RED`,
-and neither pushes anything.
+`app push` under the dev lock; then the release above runs for the new tip. A red CI refuses `APP_RELEASE_AUTO_CI` with the advice of that very answer (a
+cancelled run is started again once), a red check or one that throws `APP_RELEASE_AUTO_RED` or its own code, recorded like a red release step, and neither
+pushes anything. A dev that moves meanwhile refuses `APP_RELEASE_AUTO_MOVED` and records nothing; `<lanes>/_app-prepare-<repo>.lock` lets one run at a
+time (`APP_RELEASE_AUTO_BUSY`). Dry it reads only: the debt, the run of dev's tip and whether one would be started, and the release it would make.
 
 #### A local registry
 

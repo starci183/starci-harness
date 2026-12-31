@@ -121,6 +121,7 @@ const prepareDeps = (given: { readonly owed?: boolean; readonly ci?: boolean; re
             base.log.push(`ci ${sha.slice(0, 4)}`)
             return Promise.resolve({ green: given.ci ?? true, said: "said" })
         },
+        look: () => Promise.resolve([]),
         settle: (_repo, sha) => {
             base.log.push(`full check ${sha.slice(0, 4)}`)
             if (given.check !== undefined) return Promise.resolve({ step: given.check, run: { exitCode: 1, timedOut: false, stdout: "", stderr: "HFS_GATE_RED secrets" } })

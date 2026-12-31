@@ -7,6 +7,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Changed: the harness is three parts: `contexts/` (19 pages, one per job, named in the table of AGENTS.md), `cli/`, `packages/`. Flows, hooks, the truth index, the rule yaml under `contexts/` and the plan with guideline rows are gone; the catalog lives in `packages/hfs/catalog`, the CLI's data in `cli/data`.
 - Changed: nothing stands in two versions side by side; the old form of everything below is gone, not deprecated.
 - Removed: `starci contexts anatomy`. Added: `starci check catalog` (the harness's own).
+- Fixed: `starci app auto-release --prepare-main` releases the commit that stands on dev after its push, cache commit included. A dev that moves meanwhile is refused `APP_RELEASE_AUTO_MOVED` with no failure record. A cancelled ci run is said as that and started again, each way the CI is not green has its own advice, the dry form says what is owed and how the run stands, a thrown full check is recorded for the owner, and a second run of one app is refused `APP_RELEASE_AUTO_BUSY`.
 - Changed: `starci check shape-pick` asks a part for its component, not for a choice and row; an old `pick` field is read by nothing and said in a notice.
 - Fixed: `starci app check` writes the measured memory figures before it judges, so the records of a run fit the tree it leaves and the next run judges nothing again.
 - Changed: `starci app check` asks npm about the packages of a lockfile side by side, each version once, while the check loads.
