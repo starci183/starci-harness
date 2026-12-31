@@ -8,7 +8,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { byCodeUnit } from '../../lib/list.mjs';
 import { checkRepo } from '../check.mjs';
-import { NODE_IMAGE } from './docker.mjs';
+import { NODE_IMAGE, dockerFindings } from './docker.mjs';
+import { readRepoDeclaration } from '../slots.mjs';
 import { checkTargets, imageFiles, renderTargets, validateHfs } from '../../../../managed/index.mjs';
 import { newImages } from '../../../../scaffold/image.mjs';
 import { execForm, parseDockerfile, shellCommands, words } from '../../lib/dockerfile.mjs';
@@ -43,8 +44,16 @@ const checked = (dir: string) => checkRepo({ repoRoot: dir, pins: specPins(), fi
 const CODES = ['HFS_DOCKER_BUILD_CONTEXT', 'HFS_DOCKER_STAGES', 'HFS_DOCKER_ENTRY', 'HFS_DOCKER_BASE_PIN', 'HFS_DOCKER_SECRETS'];
 const BE = 'be/apps/core/Dockerfile';
 const FE = 'fe/apps/web/Dockerfile';
-/** The findings of `code` after `change` is applied to the Dockerfile `relative` of the clean app (or of the app `declaration`). */
-const judged = (code: string, relative: string, change: (text: string) => string, declaration: Declaration = APP) => only(checked(repoOf(declaration, edit(relative, change))), code);
+/**
+ * The findings of `code` after `change` is applied to the Dockerfile `relative` of the clean app (or of the app `declaration`), judged by the
+ * image rules alone, over what the whole check hands them.
+ */
+const judged = (code: string, relative: string, change: (text: string) => string, declaration: Declaration = APP) => {
+  const dir = repoOf(declaration, edit(relative, change));
+  return dockerFindings({ repoRoot: dir, files: dockerRuleFixtureFiles(dir), repo: readRepoDeclaration(DOCKER_RULES_MANIFEST, dir) }).filter((f) => f.code === code);
+};
+/** The same through the whole check: one case of each code proves the check runs the rule. */
+const wired = (code: string, relative: string, change: (text: string) => string) => only(checked(repoOf(APP, edit(relative, change))), code);
 
 test('the clean app, one api and one Next app, is clean to every docker rule and holds its managed .dockerignore and images workflow', () => {
   const result = checked(repoOf(APP));
@@ -102,7 +111,7 @@ test('starci app add image writes the Dockerfile of every declared back-end app 
 // ------------------------------------------------------------------------------------------------ `docker-build-context` HFS_DOCKER_BUILD_CONTEXT
 
 test('HFS_DOCKER_BUILD_CONTEXT: a header with another path, a context other than the root, or no command is refused', () => {
-  const wrong = judged('HFS_DOCKER_BUILD_CONTEXT', BE, replace('docker build -f be/apps/core/Dockerfile', 'docker build -f be/apps/other/Dockerfile'));
+  const wrong = wired('HFS_DOCKER_BUILD_CONTEXT', BE, replace('docker build -f be/apps/core/Dockerfile', 'docker build -f be/apps/other/Dockerfile'));
   assert.deepEqual(wrong.map((f) => f.path), [BE]);
   assert.match(wrong[0]!.message!, /docker build -f be\/apps\/core\/Dockerfile/);
   assert.equal(judged('HFS_DOCKER_BUILD_CONTEXT', BE, replace('-t demo/core:<tag> .', '-t demo/core:<tag> be')).length, 1);
@@ -120,7 +129,7 @@ test('HFS_DOCKER_BUILD_CONTEXT: a COPY source that leaves the context is refused
 // ------------------------------------------------------------------------------------------------ `docker-stages` HFS_DOCKER_STAGES
 
 test('HFS_DOCKER_STAGES: a single-stage Dockerfile, or one whose last stage is not runtime, is refused', () => {
-  const single = judged('HFS_DOCKER_STAGES', BE, (text) => text.slice(0, text.indexOf('FROM', text.indexOf('AS build'))));
+  const single = wired('HFS_DOCKER_STAGES', BE, (text) => text.slice(0, text.indexOf('FROM', text.indexOf('AS build'))));
   assert.ok(single.some((f) => /multi-stage/.test(f.message!)));
   assert.equal(judged('HFS_DOCKER_STAGES', BE, replace('AS runtime', 'AS final')).filter((f) => /multi-stage/.test(f.message!)).length, 1);
 });
@@ -164,7 +173,7 @@ test('HFS_DOCKER_ENTRY: the runtime must start the app entry built from this app
 });
 
 test('HFS_DOCKER_ENTRY: an api or Next app declares its port and carries a HEALTHCHECK', () => {
-  const dropped = judged('HFS_DOCKER_ENTRY', BE, withoutLines('HEALTHCHECK'));
+  const dropped = wired('HFS_DOCKER_ENTRY', BE, withoutLines('HEALTHCHECK'));
   assert.equal(dropped.length, 1);
   assert.match(dropped[0]!.message!, /no HEALTHCHECK/);
   assert.equal(judged('HFS_DOCKER_ENTRY', BE, replace('EXPOSE 3000', 'EXPOSE 8080')).length, 1);
@@ -192,7 +201,7 @@ test('HFS_DOCKER_ENTRY: a Next image builds its own workspace through turbo and 
 // ------------------------------------------------------------------------------------------------ `docker-base-pin` HFS_DOCKER_BASE_PIN
 
 test('HFS_DOCKER_BASE_PIN: a moving or foreign base is refused in every stage', () => {
-  const floating = judged('HFS_DOCKER_BASE_PIN', BE, replace(`FROM ${NODE_IMAGE} AS runtime`, 'FROM node:22-alpine AS runtime'));
+  const floating = wired('HFS_DOCKER_BASE_PIN', BE, replace(`FROM ${NODE_IMAGE} AS runtime`, 'FROM node:22-alpine AS runtime'));
   assert.equal(floating.length, 1);
   assert.equal(floating[0]!.image, 'node:22-alpine');
   assert.equal(judged('HFS_DOCKER_BASE_PIN', BE, replace(`FROM ${NODE_IMAGE} AS build`, 'FROM node:latest AS build')).length, 1);
@@ -214,7 +223,7 @@ test('HFS_DOCKER_SECRETS: a COPY or ADD of an env file or of credential material
   const copy = (source: string) => judged('HFS_DOCKER_SECRETS', BE, replace('COPY be/src be/src', `COPY be/src be/src\nCOPY ${source} /tmp/x`));
   for (const source of ['.env', 'be/.env.production', '.starcistacks/dev/runtime/files/keys.key', '.secrets/token', 'certs/server.pem', 'be/kubeconfig.yaml']) assert.equal(copy(source).length, 1, source);
   assert.deepEqual(copy('be/.env.example'), []);
-  const url = judged('HFS_DOCKER_SECRETS', BE, replace('COPY be/src be/src', 'COPY be/src be/src\nADD https://example.com/tool.tgz /tmp/tool.tgz'));
+  const url = wired('HFS_DOCKER_SECRETS', BE, replace('COPY be/src be/src', 'COPY be/src be/src\nADD https://example.com/tool.tgz /tmp/tool.tgz'));
   assert.equal(url.length, 1);
   assert.match(url[0]!.message!, /checksum-verified stage/);
 });
