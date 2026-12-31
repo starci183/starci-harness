@@ -44,6 +44,10 @@
     /* Plain words run as wide with a footer (answers, sources) as without one. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="incoming"][data-grammar-bubble-footer="true"]:not([data-grammar-bubble-content="card"]) .starci-core-message-bubble-stack { width: 100% !important; }
 
+    /* Who sent the reader's side of it and when stands under the bubble: the words come first. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-head { order: 1 !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-footer { order: 2 !important; }
+
     /* Words with no name line above them meet the middle of the avatar. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="incoming"][data-grammar-bubble-avatar="true"]:not([data-grammar-bubble-content="card"]) .starci-core-message-bubble-stack:not(:has(> .starci-core-message-bubble-head)) { padding-block-start: var(--grammar-identity-gap) !important; }
 
@@ -255,7 +259,7 @@
     /* From 48rem the main pane stands off the ground; every pane of its grid takes the same block margin so the heads stay level. */
     @container starci-core-pane-grid (min-width: 48rem) {
         .grammar-common-root[data-grammar-family="core"] .starci-core-pane-grid-tracks:not(.starci-core-surface *):has(> :is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"])) > .starci-core-pane {
-            margin-block: .5rem !important;
+            margin-block: var(--starci-core-pane-over) 1rem !important;
         }
 
         .grammar-common-root[data-grammar-family="core"] .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not(:has(.starci-core-pane-grid), [data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"], .starci-core-surface *) {
@@ -320,7 +324,7 @@
     }
     @container starci-core-pane-grid (min-width: 48rem) {
         .grammar-common-root[data-grammar-family="core"] .starci-core-page > :is(.starci-core-page-header[data-grammar-page-header-tabs="true"], .starci-core-page-trail) + .starci-core-page-body:has(> .starci-core-pane-grid:first-child) > .starci-core-pane-grid:first-child > .starci-core-pane-grid-tracks:has(> :is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"])) {
-            padding-block-start: calc(var(--grammar-tab-line-gap) - .5rem) !important;
+            padding-block-start: calc(var(--grammar-tab-line-gap) - var(--starci-core-pane-over)) !important;
         }
     }
 

@@ -2880,13 +2880,13 @@
 
     /*
      * THE ALIGNED TRAIL (`Section kind="list" trail="aligned"`): the rows' ends stand in shared columns down the list. The list is a grid of
-     * named tracks (leading, copy, meta, chips, commands), each end track as wide as its widest row; each row spans it as a subgrid, so the time, the status
+     * named tracks (leading, copy, value, meta, chips, commands), each end track as wide as its widest row; each row spans it as a subgrid, so the time, the status
      * chip and the command of every row line up. The row keeps its padding, divider and hover; an empty track takes no room (the gaps are margins of the
      * parts that are there). Below 30rem of the list's width the rows keep the narrow layout, each spanning the list.
      */
     .starci-core-section-list[data-grammar-list-trail="aligned"] {
         display: grid;
-        grid-template-columns: [lead-start] auto [lead-end copy-start] minmax(0, 1fr) [copy-end meta-start] auto [meta-end chips-start] auto [chips-end act-start] auto [act-end];
+        grid-template-columns: [lead-start] auto [lead-end copy-start] minmax(0, 1fr) [copy-end value-start] auto [value-end meta-start] auto [meta-end chips-start] auto [chips-end act-start] auto [act-end];
     }
 
     .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row { grid-column: 1 / -1; }
@@ -2902,6 +2902,7 @@
         .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-leading { grid-column: lead !important; margin-inline-end: var(--grammar-mark-gap); }
         .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-copy { grid-column: copy !important; }
         .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row:not([data-grammar-leading="true"]) > .starci-core-list-row-copy { grid-column: lead-start / copy-end !important; }
+        .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-value { grid-column: value !important; justify-self: start; margin-inline-start: var(--grammar-item-gap); }
         .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-trail { display: contents; }
         .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-trail > .starci-core-list-row-meta { grid-column: meta !important; justify-self: end; margin-inline-start: var(--grammar-item-gap); }
         .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-trail > .starci-core-list-row-badges { grid-column: chips !important; justify-self: start; margin-inline-start: var(--grammar-item-gap); }
@@ -3941,9 +3942,11 @@
         width: var(--starci-core-sidebar-collapsed-width);
     }
 
+    /* The fold stands at the rail's foot, so the first place is level with the page beside it. */
     .starci-core-sidebar-toggle {
         display: flex;
-        justify-content: flex-end;
+        justify-content: flex-start;
+        margin-block-start: auto;
         padding: 0.5rem;
     }
 
@@ -3951,18 +3954,11 @@
         justify-content: center;
     }
 
-    /*
-     * The header slot owns its top inset (0.64.66): the rail's own 12, the list's inset, so a brand mark never sits flush on the rail's top edge. The collapse
-     * toggle above it already ends in its 8 inset, so a header that follows the toggle starts at 0 and the two never stack.
-     */
+    /* The header slot owns its top inset (0.64.66): the rail's own 12, the list's inset, so a brand mark never sits flush on the rail's top edge. */
     .starci-core-sidebar-header {
         min-width: 0;
         padding-inline: 0.75rem;
         padding-block: 0.75rem;
-    }
-
-    .starci-core-sidebar-toggle + .starci-core-sidebar-header {
-        padding-block-start: 0;
     }
 
     .starci-core-sidebar-list {
@@ -3973,7 +3969,7 @@
         flex-direction: column;
         gap: 0.25rem;
         overflow-y: auto !important;
-        padding: 0.75rem !important;
+        padding: var(--starci-core-sidebar-list-start) 0.75rem 0.75rem !important;
     }
 
     .starci-core-sidebar[data-collapsed="true"] .starci-core-sidebar-list {
@@ -8242,8 +8238,8 @@
     }
 
     .starci-core-section-count[data-grammar-section-count][data-grammar-attention="true"]{
-        background: var(--accent-soft) !important;
-        color: var(--accent-soft-foreground) !important;
+        background: var(--danger-soft) !important;
+        color: var(--danger-soft-foreground) !important;
     }
 
     .starci-core-section-count[data-grammar-section-count]{

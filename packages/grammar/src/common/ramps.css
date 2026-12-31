@@ -388,6 +388,7 @@
         --starci-core-pane-aside-track: clamp(20rem, 26%, 26.25rem);
         --starci-core-pane-list-track: clamp(17.5rem, 28%, 22.5rem);
         --starci-core-sidebar-width: 16rem;
+        --starci-core-sidebar-list-start: 0.75rem;
         --starci-core-sidebar-collapsed-width: 4rem;
         --starci-core-workspace-navigation-width: 18rem;
         --starci-core-workspace-floating-max: 22rem;

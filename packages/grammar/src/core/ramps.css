@@ -13,6 +13,13 @@
         --grammar-type-title-section-line: 1.25rem;
         --grammar-type-label-field-size: 0.75rem;
         --grammar-type-label-field-line: 1rem;
+        /* The room over a raised pane: 8, or none right under the app's bar (WorkspaceShell). */
+        --starci-core-pane-over: 0.5rem;
+        /* A pressed field is as wide as its place; the app's bar gives its search a width of its own (TopBar). */
+        --starci-core-pressed-field-size: 100%;
+        /* The panes beside the white one: 340 for what goes with it and 300 for a list, in a window of 1440. */
+        --starci-core-pane-aside-track: clamp(20rem, 28.5%, 26.25rem);
+        --starci-core-pane-list-track: clamp(17.5rem, 25.5%, 22.5rem);
     }
 
     /* The head of the white pane (its PaneHeader, a Heading that opens it, an empty state that is all it holds) is the open item's heading. */

@@ -34,7 +34,7 @@ export type TabItem = {
      */
     readonly count?: number
     /**
-     * The count is work waiting for the owner (to handle, to approve, an error): its chip is pink (the accent soft pair). Only then; a plain quantity
+     * The count is work waiting for the owner (to handle, to approve, an error): its chip is red (the danger soft pair). Only then; a plain quantity
      * ("All 5") stays neutral, selected or not (0.36.0).
      */
     readonly isAttention?: boolean
@@ -720,7 +720,7 @@ const TabsInner = (props: TabsProps) => {
                 <span className={tabLabelClassName} style={props.labelVisibility === "always" || item.leading == null ? { display: "inline" } : undefined}>{item.label}</span>
                 {shownCount(item) === undefined ? null : (
                     <span className="starci-core-tab-count" data-grammar-tab-count="true" {...(item.isAttention === true ? { "data-grammar-attention": "true" } : {})}>
-                        {isLoading ? <SkeletonPlaceholder>{item.count}</SkeletonPlaceholder> : <Stand nav={{ kind: "tab", isCurrent: item.id === currentKey }}><Badge kind="count" tone={item.isAttention === true ? "accent" : "neutral"}>{String(item.count)}</Badge></Stand>}
+                        {isLoading ? <SkeletonPlaceholder>{item.count}</SkeletonPlaceholder> : <Stand nav={{ kind: "tab", isCurrent: item.id === currentKey }}><Badge kind="count" tone={item.isAttention === true ? "danger" : "neutral"}>{String(item.count)}</Badge></Stand>}
                     </span>
                 )}
             </span>

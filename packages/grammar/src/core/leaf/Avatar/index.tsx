@@ -4,7 +4,7 @@ import { withRegionLoading } from "../../regionScope.js"
 import { Avatar as HeroAvatar } from "@heroui/react"
 import { createElement, isValidElement, useEffect, useId, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react"
 import { avatarDataUri } from "./initialsImage.js"
-import { AVATAR_PALETTE, avatarHue, avatarInitials } from "./identity.js"
+import { avatarHue, avatarInitials } from "./identity.js"
 import { PlainPressable } from "../../PlainPressable.js"
 import { navigationClassName } from "../../navigationClassNames.js"
 import { Skeleton } from "../Skeleton/index.js"
@@ -22,7 +22,8 @@ import { useStanding } from "../../standingContext.js"
  * `md` 40px, the common size (a header, a detail view, a list lead, the control height of a bar), and `sm` 24px, the icon size (inline beside text, in a table cell or
  * a chip, the agents on an account row, a fact of a page head). `xs` 16px is for a mark alone, a `kind="logo"` or a glyph `mark`; a person or an agent is
  * never under 24 (`xs` draws `sm`). `lg` 56px (0.64.28) is the identity being EDITED alone: the picture beside a "name and picture"
- * setting, never a list, a group or a head. No 32 exists.
+ * setting, never a list, a group or a head. In Core a mark in the app's bar and beside a message
+ * is drawn a step smaller by its place, so no page asks for it.
  */
 export type AvatarSize = "xs" | "sm" | "md" | "lg"
 /** The sizes an `AvatarGroup` takes: a group is never the edited identity, so it has no `lg`, and its members are people, so no `xs`. */
@@ -110,7 +111,7 @@ export { CHANNEL_LOGOS } from "../../logos/channelLogos.js"
  */
 export const AvatarInitialsImage = ({ name, seed, text }: { readonly name: string; readonly seed?: string; readonly text?: string }) => {
     const imageSrc = useMemo(() => avatarDataUri(name, seed, text), [name, seed, text])
-    const plate = AVATAR_PALETTE[avatarHue(seed ?? name)]?.token === "--foreground" ? "foreground" : undefined
+    const plate = avatarHue(seed ?? name) === 0 ? "foreground" : undefined
     return <img alt="" aria-hidden="true" className="starci-core-avatar-initials" data-grammar-avatar-plate={plate} src={imageSrc} style={{ "--starci-avatar-initials-src": `url("${imageSrc}")` } as CSSProperties} />
 }
 

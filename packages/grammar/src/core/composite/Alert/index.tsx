@@ -45,6 +45,8 @@ export type AlertAction = AlertPress & {
      * The page already has its own main act, so this one is not it: a negative banner's way out stays the quiet pill of the other actions instead of the solid one.
      */
     readonly isSecondary?: boolean
+    /** The press is being carried out: the button keeps its words, spins and takes no second press. */
+    readonly isPending?: boolean
     /**
      * `button` (default): a pill button at the end. `row`: the whole banner is the one press target (an invisible button over the row,
      * a chevron at its end, the action's `label` as its name), for a banner that opens what it announces ("3 to approve").
@@ -231,7 +233,7 @@ const AlertInner = (props: AlertProps) => {
                             <HeroChevronRight aria-hidden="true" className="starci-core-alert-chevron" />
                         </>
                     ) : (
-                        <Button isLoading={isLoading} width="fill-narrow" variant={alertActionVariant(action.isDestructive === true, isLoading)} {...pressOf(action)}>{action.label}</Button>
+                        <Button isLoading={isLoading} width="fill-narrow" variant={alertActionVariant(action.isDestructive === true, isLoading)} {...(action.isPending === undefined ? {} : { isPending: action.isPending })} {...pressOf(action)}>{action.label}</Button>
                     )}
                     {props.dismissLabel === undefined ? null : (
                         isLoading

@@ -17,6 +17,8 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-product-frame-bar { --starci-core-control-face: var(--default); --starci-core-field-face: var(--fill); --starci-core-control-line: transparent; }
 
     /* @grammar-owner: SurfaceCard */
+    /* The commands of a card end its words: no line parts them, for a line in Core parts only rows. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-surface-actions { border-block-start: 0 !important; padding-block: 0 var(--grammar-card-padding-block) !important; }
     /* White raised card: the shadow instead of the edge. Featured, tone-edge and highlight cards keep their edge. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-surface:not([data-grammar-surface-featured]) { box-shadow: var(--_sheet-shadow, var(--surface-shadow)) !important; }
     /*
@@ -244,8 +246,8 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-host-ground="alert"][data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-loading="true"]) { background: var(--starci-core-control-face) !important; color: var(--default-foreground) !important; border: var(--grammar-hairline) solid var(--starci-core-control-line) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-host-ground="alert"][data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-loading="true"]):is(:hover, [data-hovered="true"], [data-pressed="true"]) { background: color-mix(in oklab, var(--starci-core-control-face), var(--foreground) 4%) !important; }
     /* @grammar-owner: Button */
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-alert-main="true"] > .starci-core-button:last-of-type[data-grammar-host-ground="alert"][data-grammar-alert-tone="negative"][data-grammar-alert-tone]:not([data-grammar-variant="danger"], [data-loading="true"]) { background: var(--accent) !important; color: var(--accent-foreground) !important; border-color: transparent !important; }
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-alert-main="true"] > .starci-core-button:last-of-type[data-grammar-host-ground="alert"][data-grammar-alert-tone="negative"][data-grammar-alert-tone]:not([data-grammar-variant="danger"], [data-loading="true"]):is(:hover, [data-hovered="true"], [data-pressed="true"]) { background: var(--accent-hover) !important; }
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-alert-main="true"] > .starci-core-button:not(:has(~ .starci-core-button))[data-grammar-host-ground="alert"][data-grammar-alert-tone="negative"][data-grammar-alert-tone]:not([data-grammar-variant="danger"], [data-loading="true"]) { background: var(--accent) !important; color: var(--accent-foreground) !important; border-color: transparent !important; }
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-alert-main="true"] > .starci-core-button:not(:has(~ .starci-core-button))[data-grammar-host-ground="alert"][data-grammar-alert-tone="negative"][data-grammar-alert-tone]:not([data-grammar-variant="danger"], [data-loading="true"]):is(:hover, [data-hovered="true"], [data-pressed="true"]) { background: var(--accent-hover) !important; }
 
     /* @grammar-owner: Toast */
     /* HeroUI's toast: white, no edge, overlay shadow. As in an Alert the tone inks the mark alone, the title is ink in every tone. */
