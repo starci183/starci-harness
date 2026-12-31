@@ -36,7 +36,7 @@ export type ColorPickerProps = NoChildren & FieldControlProps & {
     readonly value?: string
     /** The starting colour (uncontrolled); `#000000` when neither is given. */
     readonly defaultValue?: string
-    /** Every committed change, as canonical `#RRGGBB` in capitals: a drag in the area or the hue slider, a typed hex on Enter or blur, a preset. A server check of it repeats the regex of `isBrandHex` and never imports the Grammar. */
+    /** Every committed change, as canonical `#RRGGBB` in capitals: a drag in the area or the hue slider, a typed hex on Enter or blur, a preset. */
     readonly onValueChange?: (hex: string) => void
     /** Quick picks drawn in the popover under the hue slider (a brand's curated swatches). */
     readonly presets?: readonly ColorPickerPreset[]

@@ -54,7 +54,7 @@ export const vendorAvatarSize = (size: AvatarSize): "sm" | "md" | "lg" => size =
 export type AvatarProps = NoChildren & {
     /** Free-text person or entity name; agents follow the same initials rule. */
     readonly name: string
-    /** A logo is the real one or none, never drawn, traced or generated; with none known, show the name in words (initials read as a person). */
+    /** A logo is a real one, never drawn or generated; with none, show the name in words. */
     readonly src?: string
     /** Stable identity id that picks the plate colour; otherwise `name` does. The same seed or name always gets the same colour. */
     readonly seed?: string

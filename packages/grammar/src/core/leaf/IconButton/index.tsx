@@ -32,8 +32,7 @@ type IconButtonGlyph =
 
 export type IconButtonProps = NoChildren & {
     /**
-     * Required accessible name. Where a list repeats the command, it names the thing too ("Delete order DH0123"). No tooltip is drawn: wrap the button in a
-     * `Tooltip` with the same words.
+     * Required accessible name. Where a list repeats the command, it names the thing too.
      */
     readonly label: string
     /** The look: `border` (default), `link`, `primary` or `danger`, as on `Button`. */

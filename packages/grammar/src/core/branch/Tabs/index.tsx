@@ -113,7 +113,7 @@ export type TabsAdvance = {
 
 /**
  * `secondary` (the default, HeroUI's secondary variant): the underline. `kind="views"` switches between views of a page, in the page
- * head. `kind="filter"` narrows one list that stays in place (one tab is always the whole list), in its `Section`'s `filter` row: drawn exactly as the page tabs (the same text
+ * head. `kind="filter"` narrows one list that stays in place, in its `Section`'s `filter` row: drawn exactly as the page tabs (the same text
  * role, height, underline and count chip; a second tab row is never a smaller variant), each with its `count`; a strip wider than its row scrolls sideways (it never folds into a "+n" menu),
  * its edges fade where more tabs wait and the selected one is scrolled into view.
  * Exactly one line stands under the strip and the selected underline lies on it. A tablist is not a form field: choosing a value of a

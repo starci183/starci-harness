@@ -111,7 +111,6 @@ export type TileImage = {
 type SubjectFace = { readonly source: IconSource; readonly image?: never } | { readonly image: TileImage; readonly source?: never }
 
 type IconTileActivity = IconTileShared & SubjectFace & {
-    /** One thing wears one tile wherever it stands (page head, list row, line of text). */
     readonly activity: TileActivity
     readonly progress?: never
     readonly state?: never

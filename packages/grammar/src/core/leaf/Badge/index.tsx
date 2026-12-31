@@ -27,8 +27,7 @@ type BadgeBase = {
     /** App-owned status glyph or artwork. */
     readonly startContent?: ReactNode
     /**
-     * `success`, `warning` and `danger` only for a state the system reports, never a category or a decoration. A business status: `success` good, `warning` it
-     * waits on us, `danger` lost, failed or overdue, `neutral` under way, `muted` old; never `accent`. `muted` is the quiet tone: no fill, muted ink.
+     * `success`, `warning` and `danger` only for a state the system reports, never a category or a decoration. `muted` is the quiet tone: no fill, muted ink.
      */
     readonly tone?: BadgeTone
     readonly isLoading?: boolean
@@ -57,8 +56,7 @@ type BadgeDot = BadgeBase & {
     /**
      * The status is a live feed (server-sent events, a socket): the dot echoes (off under reduced motion) and the badge is a polite
      * live region, so a change of its words is spoken without moving focus. The words carry the state, never the colour alone.
-     * Say only what the feed itself knows: `success` receiving, `warning` retrying (hide figures that are no longer true); once down, `danger` without `isLive`, the
-     * restoring action beside it.
+     * Say only what the feed itself knows, never a server fact the page makes up.
      */
     readonly isLive?: boolean
 }

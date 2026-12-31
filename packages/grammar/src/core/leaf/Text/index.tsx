@@ -39,7 +39,6 @@ export type TextProps = {
      *   standing directly on the page; inside a block the copy is `body`. `starci-grammar/type-nesting` refuses the static case.
      */
     readonly role?: TextRole
-    /** A state tone only says a state in words; it never colours a sentence that states nothing. */
     readonly tone?: TextTone
     /** One stronger weight for a value or a term inside a line (never a title: a title comes from the frame that owns it). */
     readonly isStrong?: boolean

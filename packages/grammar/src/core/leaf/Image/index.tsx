@@ -31,7 +31,7 @@ export type ImageZoom = { readonly openLabel: string; readonly closeLabel: strin
 
 /** The facts a picture needs wherever it is drawn (a card poster takes exactly these). */
 export type ImageFacts = {
-    /** Required: what a person who cannot see needs; `""` only when the words beside the picture already say it. */
+    /** Required. Pass "" only for a purely decorative image. */
     readonly alt: string
     /** The files of this picture, smallest first. Drawn as `srcset`; the source stays the fallback of a browser that reads none. */
     readonly renditions?: readonly ImageRendition[]
@@ -69,8 +69,7 @@ export type ImageProps = NoChildren & AssetSlotProps & ImageFacts & MediaSourceR
     readonly plate?: "default" | "none"
     /**
      * How wide the picture sits in its container: `"full"` (default, fills its host), `"compact"` (spot picture / QR code,
-     * capped to the compact measure; the Grammar draws no QR code: the app makes one in the browser, never at an outside service, `ratio="1:1"`,
-     * a margin of at least four modules, its content also in words or behind a copy button), or `"reading"` (editorial figure capped to the reading column measure).
+     * capped to the compact measure), or `"reading"` (editorial figure capped to the reading column measure).
      */
     readonly measure?: ImageMeasure
 }

@@ -29,7 +29,6 @@ export type DropdownMenuItem = {
     readonly shortcut?: readonly string[]
     /** `danger` marks a destructive command. */
     readonly tone?: DropdownMenuItemTone
-    /** A line the menu only says (who is signed in) is a disabled item with a `description` and no glyph or action. */
     readonly isDisabled?: boolean
     /** A count at the item's end (0.64.49), as a navigation item's: 0 or absent draws none. */
     readonly badge?: number | string

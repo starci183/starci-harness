@@ -9,7 +9,7 @@ export type HeadingScale = "standard" | "title" | "display"
 
 export type HeadingProps = {
     readonly children: string
-    /** Set by the position in the document, not by the wanted size; a fifth level would mean the page is nested too deep. */
+    /** Outline semantics and the standard visual recipe move together. */
     readonly level?: HeadingLevel
     /**
      * Display changes emphasis without changing the document outline. `title` is the middle step (24px, semibold, tight leading) for the
