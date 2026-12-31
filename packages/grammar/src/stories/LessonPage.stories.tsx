@@ -194,7 +194,7 @@ const Outline = () => {
       <G.Stack gap="region">
         {SECTIONS.map((section) => (
           <section key={section.id} id={section.id} style={{ minBlockSize: 360 }}>
-            <G.Text as="p" role="title.section">{section.label}</G.Text>
+            <G.Text as="p" role="title.page">{section.label}</G.Text>
             <G.Text as="p">Đoạn văn của phần “{section.label}”.</G.Text>
           </section>
         ))}
@@ -241,7 +241,7 @@ export const OutlineBar: Story = {
       <G.TableOfContents kind="bar" title="Trong phần này" items={TIMED} position={(index, total) => `Chương ${String(index)}/${String(total)}`} />
       {TIMED.map((section) => (
         <section key={section.id} id={section.id} style={{ minBlockSize: 320 }}>
-          <G.Text as="p" role="title.section">{section.label}</G.Text>
+          <G.Text as="p" role="title.page">{section.label}</G.Text>
         </section>
       ))}
     </div>

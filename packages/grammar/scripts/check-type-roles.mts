@@ -3,8 +3,9 @@ import { dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 /**
- * Contract check (the final type scale): 14 for all UI text, 12 for small names, no 13 (`--grammar-text-sm` is
- * 14), display sizes 18 (page title) and 20 (figure value) only. Before it, the type roles of 0.28: The rules that draw a role are pinned to its tokens, so a
+ * Contract check (the type scale). Core's console has four sizes and two weights (400, 500): 24 a key figure and a sign-in card's heading,
+ * 18 / 26 the one heading of a page or of the open item in the white pane, 14 row names, group headings, buttons and running text, 12 muted
+ * the rest (`core/ramps.css`). Common keeps its own steps for Offset Pop, the site and reading groups. The rules that draw a role are pinned to its tokens, so a
  * later edit cannot drift a tab, a body Text or a table cell off its step: every tab sm 13; Text md 14 / sm 13 / xs 12, `isStrong` 500;
  * page title xl 18 / 500; card title lg 16 / 500; row primary md 14 / 500, its description sm 13, its meta xs 12; table header xs 12,
  * cell md 14, row header 500; a Link inherits the size around it; a Sublabel is 12 / 500 muted; the page header band's content takes the page measure like the body (one start edge, 0.41.0); the page body and the workspace main pane are capped at 80rem and centred.
@@ -77,6 +78,16 @@ for (const [role, size, line, weight] of ROLES) {
     const roleMatch = new RegExp(`\\.starci-type-${role}\\s*\\{([^}]*)\\}`).exec(all)
     const body = roleMatch?.[1] ?? ""
     if (roleMatch === null || !["font-size", "line-height", "font-weight"].every((part) => reads(part).test(body))) problems.push(`styles.css: .starci-type-${role} must read its three role tokens`)
+}
+/* CORE'S CONSOLE SCALE: four sizes, two weights. */
+const core = resolve(common, "..", "core")
+const coreRamps = readFileSync(resolve(core, "ramps.css"), "utf8").replace(/\r\n/g, "\n")
+const coreRoot = /\.grammar-common-root\[data-grammar-family="core"\] \{([^}]*)\}/.exec(coreRamps)?.[1] ?? ""
+for (const [role, size, line] of [["title-page", "1.125rem", "1.625rem"], ["title-section", "0.875rem", "1.25rem"], ["label-field", "0.75rem", "1rem"]] as const) {
+    if (!coreRoot.includes(`--grammar-type-${role}-size: ${size};`) || !coreRoot.includes(`--grammar-type-${role}-line: ${line};`)) problems.push(`core/ramps.css: ${role} must be ${size} / ${line}`)
+}
+for (const name of ["look-controls", "look-surfaces", "look-navigation", "look-fields", "look-choices", "look-conversation"]) {
+    if (/(?:font-weight|--grammar-weight-[a-z]+):\s*(?:[6-9]00|bold)/.test(readFileSync(resolve(core, `${name}.css`), "utf8"))) problems.push(`core/${name}.css: Core has two weights, 400 and 500`)
 }
 /*
  * THE SITE GROUP (0.55.0, "3. THÊM NHÓM"): five roles of the public site, each with its 390 value and its steps from 48rem and

@@ -163,7 +163,7 @@
     }
 
     .grammar-common-root[data-grammar-family="core"] .starci-core-avatar[data-grammar-avatar-size="lg"]:not([data-grammar-in-avatar-group="grid"]) {
-        --_avatar-letters-size: var(--grammar-text-lg) !important;
+        --_avatar-letters-size: var(--grammar-text-xl) !important;
     }
 
     /* @grammar-owner: Button, IconButton, Checkbox, RadioGroup, Switch */

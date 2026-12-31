@@ -9,11 +9,15 @@ Earlier release notes are in Git at `85624cbbe`.
 - Added: `Avatar size="xs"` (16, a logo or a glyph mark; the default stays `md`); `dna.grounds` (ground, sheet, field, quiet) in both families.
 - Fixed: Core's `dna` equals HeroUI's default theme with the brand accent, and `check:parity` refuses a HeroUI token in Core's `theme.css`.
 - 2026-12-31
+- Look, Core, every width, light and dark: the console has four type sizes (24, 18, 14, 12) and two weights (400, 500). `title.page` is 18 / 26 (was 22) and `label.field` 12 (was 13): table heads, graph card subtitles and counts, Markdown labels, the code block's path. `title.section` is 14 / 500 (was 16) where it heads a group: `Section`, `SurfaceCard` label, `Label`, `Heading` 2 and 3, a side pane's `PaneHeader`, `Wizard` step, `Board` column, `PlaceholderSlot`, an empty state in a section or card; in the white pane a `PaneHeader`, an opening `Heading` and an empty state are 18. The title of `Dialog`, `AlertDialog` and `Drawer` is 18 (was 16), of `PageHeader` 18 (was 24; `titleScale="title"` stays 24). The `amounts` `RadioGroup` label and a `FunnelChart` step count are 14 (were 16), the letters of a large `Avatar` 18. The current name of `BottomNav` is 500 (was 600). `Footer`, articles, code, the reading and site roles and Offset Pop are unchanged.
+- Look, Core: the white pane keeps its full size however little it holds, and reaches the foot of the window, on a phone too and with no `Page` round the grid.
+- Added: `Pane content="narrow"` (both families), one column of 560 in the middle of the pane, for few rows, settings or an empty state.
+- Look, Core: the form of `EntryFrame layout="centred"` is 424 wide; a `SurfaceCard` in it stands 32 in, and below 48rem runs from edge to edge, square, with no shadow.
 
 - Look, Core: a list row of two lines keeps 12 above and below on every ground, a pane's too (it was 4 there, so a 40 mark nearly touched the hairline). A row of one line, a side column and Offset Pop are unchanged.
 - Added: `FileDropzone` `image.size="sm"`, a frame of 96 for an optional picture beside other fields: its words stand beside it at every width and take the place of the pill.
 - Added: `ProportionBar` tones `ink` and `muted`; with `neutral` they are three greys, dark to pale, for a whole of many parts of which none is good or bad.
-  App follow-up: none.
+  App follow-up: `<Text role="title.section">` that heads a page, a pane or an open item becomes `role="title.page"`. A white `Pane` of few rows, settings or an empty state takes `content="narrow"`, and its own CSS for that width or centring goes. A sign-in is `EntryFrame layout="centred"` with one `SurfaceCard` and no `measure`, headed `Heading level={1} scale="title"`. Where the pane already says `content="cards"`, drop it for `narrow`. CSS an app wrote to stretch or shorten a pane goes.
 
 ## 0.64.142 - 2026-12-30
 

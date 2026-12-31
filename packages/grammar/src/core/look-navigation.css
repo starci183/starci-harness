@@ -304,8 +304,7 @@
         }
     }
     /* @grammar-owner: PageHeader */
-    /* The page title is 24 / 32, tight. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-page-header-title,
+    /* The page title is Common's 18 / 26. A lobby or first-run head (`titleScale="title"`) is 24 / 32, tight. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-page-header-title[data-grammar-title-scale="title"] {
         font-size: var(--grammar-text-3xl) !important;
         font-weight: var(--grammar-weight-semibold) !important;
@@ -328,7 +327,7 @@
     /* @grammar-owner: BottomNav */
     /*
      * The phone's bottom bar is a white band flush with the screen's foot: a 22 glyph over its name in every place. The current place wears a grey pill behind its
-     * glyph alone, a heavier glyph and a semibold name, so it reads without colour. Its hairline is look-conversation.css's (the ground of what stands on it).
+     * glyph alone, a heavier glyph, so it reads without colour. Its hairline is look-conversation.css's (the ground of what stands on it).
      */
     @media (max-width: 47.999rem) {
         .grammar-common-root[data-grammar-family="core"]:has(.starci-core-workspace-shell-compact-navigation > .starci-core-bottom-nav > .starci-core-bottom-nav-list:not(:empty)) { --starci-core-bottom-bar-room: calc(var(--grammar-bottom-bar-size) + env(safe-area-inset-bottom, 0px)) !important; }
@@ -353,10 +352,7 @@
         padding-block: var(--grammar-identity-gap) !important;
         gap: var(--grammar-identity-gap) !important;
     }
-    /* The one exception to the console's 400 and 500: the names are 500 already, so the current one needs a step of its own to read without colour. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-item[data-grammar-current="true"] {
-        --grammar-weight-semibold: 600;
-
         background: none !important;
     }
     .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-glyph {
