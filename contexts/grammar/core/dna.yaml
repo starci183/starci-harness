@@ -2,7 +2,6 @@ ask: Where does one choose wrong in Core, though every check passes?
 answer: "White sheets on a grey desk. What a type, a lint or a component refuses by itself is not written here."
 rows:
   - { when: "it is only read or shows the way: key figures, headings, the list beside", then: "bare on the grey; a card would pass and is wrong. Cards are for what is worked on" }
-  - { when: "it takes a tone", then: "only for a state the system reported: waits, runs, failed, done; never to brighten a page" }
   - { when: "anything else", then: "yours" }
 held: [review]
 see: [ui/lines]
