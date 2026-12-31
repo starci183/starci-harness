@@ -686,3 +686,26 @@ export interface RuleAnswer {
   readonly coverage: { readonly status: string; readonly readings?: Readings; readonly [counter: string]: unknown };
 }
 export type Rule = (input: RuleInput) => RuleAnswer;
+
+// ------------------------------------------------------------------------------------------- the parts put together
+
+export interface SidesInput extends InventoryInput, Pick<OpenTreeInput, 'compiler' | 'folder' | 'workers'> {}
+
+export interface SidesRead {
+  readonly inventory: Inventory;
+  readonly tree: Tree;
+  /** What the rules of each side receive. */
+  readonly inputs: ReadonlyMap<Side, RuleInput>;
+}
+/** `tree/sides.mts` `readSides`: the file list, the cards, then for each side its graph, its names and its reader. */
+export type ReadSides = (input: SidesInput) => Promise<SidesRead>;
+
+/** What the rules on cards say of one side, the paths of its findings side-relative. */
+export interface SideJudgement {
+  readonly violations: readonly ArchitectureViolation[];
+  readonly errors: readonly ArchitectureError[];
+  /** By the name of the rule's check, as in the coverage of the machine (`backgroundUnowned`). */
+  readonly coverage: Readonly<Record<string, RuleAnswer['coverage']>>;
+}
+/** `tree/judge.mts` `judgeTree`: `readSides`, then every rule that reads cards. */
+export type JudgeTree = (input: SidesInput) => Promise<ReadonlyMap<Side, SideJudgement>>;
