@@ -68,7 +68,10 @@ export interface PassInput {
 }
 
 /** What the judge half of the pass reads beside the analyses. `nativeLint` names what the blocking lint of this run reports itself. */
-export type JudgeInput = PassInput & { readonly nativeLint?: ReadonlyMap<string, ReadonlySet<string>> | undefined };
+export type JudgeInput = PassInput & { readonly nativeLint?: ReadonlyMap<string, ReadonlySet<string>> | undefined; /** `rulesJudge`, where the caller told it already. */ readonly rules?: RulesJudge | undefined };
+
+/** What judges in the content rules, as `rulesJudge` tells it. */
+export interface RulesJudge { readonly judge: string; readonly fileJudges?: ReadonlyMap<string, string> }
 
 /** Whether the pass computes a whole-program part that no record holds. */
 const computesWhole = (input: PassInput): boolean => input.unmade === undefined;
@@ -103,6 +106,8 @@ export interface StructureAnalyses {
   readonly contracts: PassResult['contracts'];
   readonly contractFindings: readonly CheckFinding[];
   readonly answers: SideAnswers;
+  /** The analyses a record answers, `<step> <side>`: everything their runs read was found unchanged. */
+  readonly held: readonly string[];
   /** The parts computed and reused so far, and the ones left unjudged. */
   readonly checked: number;
   readonly reused: number;
@@ -160,7 +165,7 @@ const EMIT_JUDGES = [new URL('../runtime/scripts/hfs/rules/contract.mjs', import
 const RULE_JUDGE = new URL('../runtime/scripts/hfs/check-structure.mjs', import.meta.url);
 
 /** What judges in the content rules: their code (judge-digest.mts), or the harness version and the whole lockfile when it cannot be read, and hfs.json, which opens the slots and is handed to every rule. */
-function rulesJudge(session: CheckSession): { judge: string; fileJudges?: ReadonlyMap<string, string> } {
+export function rulesJudge(session: CheckSession): RulesJudge {
   const judged = fileRuleJudge(session.root, RULE_JUDGE), declared = slotsOf(session);
   return judged === null ? { judge: keyOfRun(session, declared, null) } : { judge: combineHashes({ code: judged.code, declared }), fileJudges: judged.fileJudges };
 }
@@ -252,17 +257,18 @@ export async function analyseStructure(session: CheckSession, input: PassInput):
     contracts = { status: 'checked', apps: value.apps };
   }
   // The whole-program analyses no record holds run first, each in a child of its own; the rules below read their answers.
+  const held = !input.hfs ? [] : [...sides].flatMap(([side, { profile }]) => (['machine', 'unused-symbol'] as const)
+    .filter((step) => heldOf(session, records, reuse, side, step, keys.get(side), profile) !== undefined).map((step) => `${step} ${side}`));
   const missing: SideAnalysis[] = !input.hfs || !heavy ? [] : [...sides].flatMap(([side, { profile }]): SideAnalysis[] => {
     const sideRoot = path.join(repoRoot, side);
-    const key = keys.get(side);
     return [
-      ...(input.machine !== undefined || heldOf(session, records, reuse, side, 'machine', key, profile) !== undefined ? [] : [{ step: 'machine' as const, side, sideRoot }]),
-      ...(heldOf(session, records, reuse, side, 'unused-symbol', key, profile) !== undefined ? [] : [{ step: 'unused-symbol' as const, side, sideRoot, files: tracked.filter((file) => file.startsWith(`${side}/`)).map((file) => file.slice(side.length + 1)), profile }]),
+      ...(input.machine !== undefined || held.includes(`machine ${side}`) ? [] : [{ step: 'machine' as const, side, sideRoot }]),
+      ...(held.includes(`unused-symbol ${side}`) ? [] : [{ step: 'unused-symbol' as const, side, sideRoot, files: tracked.filter((file) => file.startsWith(`${side}/`)).map((file) => file.slice(side.length + 1)), profile }]),
     ];
   });
   const answers = await analyseSides(input.execute, repoRoot, missing, { session, covered: (side) => { const key = keys.get(side); return key === undefined ? {} : { ...coveredBy(key, side, repoRoot), declarations: true }; } });
   for (const [, answer] of answers.entries) if ('value' in answer && answer.unfollowed !== undefined) unfollowed.push(answer.unfollowed);
-  return { tracked, records, previous, keys, sides, contracts, contractFindings, answers, checked, reused, skipped, unfollowed };
+  return { tracked, records, previous, keys, sides, contracts, contractFindings, answers, held, checked, reused, skipped, unfollowed };
 }
 
 /** The second half: the rules over the tree, which read the answers of the analyses, and the records of both. `starci app check` runs it in a process of its own (structure-judge.mts). */
@@ -277,16 +283,18 @@ export async function judgeStructure(session: CheckSession, input: JudgeInput, a
   let { checked, reused } = analyses;
   const skipped = [...analyses.skipped];
   // The per-file and cross-file content rules are shared by both families: a record is read only when every selected family runs diff.
-  const structure = createStructureMemo({ session, records, reuse: reuse && (!input.hfs || !input.secrets || session.decide('secrets').mode === 'diff'), root: repoRoot, tracked, ...rulesJudge(session) });
+  const structure = createStructureMemo({ session, records, reuse: reuse && (!input.hfs || !input.secrets || session.decide('secrets').mode === 'diff'), root: repoRoot, tracked, ...(input.rules ?? rulesJudge(session)) });
   const extra: CheckFinding[] = [...await managedFindings({ repoRoot, tracked, presets }), ...analyses.contractFindings] as CheckFinding[];
   const reasons: Record<string, boolean> = {};
+  /** The value of an analysis a record answers. The first half of the pass went through what the run read; it is not gone through again. */
+  const recorded = (step: SideAnalysis['step'], side: string): JsonValue | undefined => (analyses.held.includes(`${step} ${side}`) ? (records.get(side, step)?.data as { readonly value?: JsonValue } | undefined)?.value : undefined);
   const cachedMachine: MachineFn = (call) => {
     const side = path.basename(call.repositoryRoot);
     const key = keys.get(side);
     // The record holds every violation of the side; the ones the blocking lint of this run already reports are left out here.
     const delegated = input.nativeLint?.get(side);
     const profile = sides.get(side)?.profile;
-    const held = heldOf(session, records, reuse, side, 'machine', key, profile);
+    const held = recorded('machine', side);
     if (held !== undefined) { reasons[side] = true; reused += 1; return withoutDelegated(hostData(held, session.root, path.sep) as unknown as MachineReport, delegated); }
     if (!heavy) { skipped.push(`machine (${side})`); return SKIPPED_MACHINE; }
     const report = input.machine === undefined ? answers.of('machine', side) as MachineReport : input.machine(call);
@@ -307,7 +315,7 @@ export async function judgeStructure(session: CheckSession, input: JudgeInput, a
       if (!sides.has(side) || key === undefined) return compute();
       if (!input.hfs) return [];
       const profile = sides.get(side)?.profile;
-      const held = heldOf(session, records, reuse, side, 'unused-symbol', key, profile);
+      const held = recorded('unused-symbol', side);
       if (held !== undefined) { reused += 1; return hostData(held, session.root, path.sep) as unknown as ReturnType<typeof compute>; }
       if (!heavy) { skipped.push(`unused-symbol (${side})`); return [] as ReturnType<typeof compute>; }
       const found = answers.of('unused-symbol', side) as ReturnType<typeof compute>;

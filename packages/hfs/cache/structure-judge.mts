@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
 import { completedNode, runHeavyNode } from '../runtime/scripts/api/node/run-node.mjs';
-import { HFS_FOLDER, SECRETS_FOLDER, hasStableDeclaration, judgeStructure, type JudgeInput, type PassResult, type StructureAnalyses } from './hfs-family.mjs';
+import { HFS_FOLDER, SECRETS_FOLDER, hasStableDeclaration, judgeStructure, rulesJudge, type JudgeInput, type PassResult, type StructureAnalyses } from './hfs-family.mjs';
 import { hashFile } from './hash.mjs';
 import { silentProgress } from './progress.mjs';
 import { RecordSet } from './records.mjs';
@@ -20,7 +20,9 @@ export interface StructureJob {
   readonly root: string;
   readonly input: Pick<JudgeInput, 'repoRoot' | 'harness' | 'presets' | 'hfs' | 'secrets' | 'unmade'>;
   readonly nativeLint: readonly (readonly [string, readonly string[]])[] | null;
-  readonly analyses: Pick<StructureAnalyses, 'tracked' | 'previous' | 'contracts' | 'contractFindings' | 'checked' | 'reused' | 'skipped' | 'unfollowed'> & {
+  /** What judges in the rules (`rulesJudge`): the process of the check has read most of that code already. */
+  readonly rules: { readonly judge: string; readonly fileJudges: readonly (readonly [string, string])[] | null };
+  readonly analyses: Pick<StructureAnalyses, 'tracked' | 'previous' | 'contracts' | 'contractFindings' | 'held' | 'checked' | 'reused' | 'skipped' | 'unfollowed'> & {
     readonly records: readonly CacheRecord[];
     readonly keys: readonly (readonly [string, SideKey])[];
     readonly sides: readonly (readonly [string, { readonly profile?: string | undefined }])[];
@@ -58,7 +60,7 @@ export async function judgeJob(job: StructureJob): Promise<Judged> {
     flush: () => { throw new Error('the structure judge writes no cache'); },
   };
   const { analyses } = job;
-  const pass = await judgeStructure(session, { ...job.input, nativeLint: job.nativeLint === null ? undefined : new Map(job.nativeLint.map(([side, rules]) => [side, new Set(rules)])) }, {
+  const pass = await judgeStructure(session, { ...job.input, nativeLint: job.nativeLint === null ? undefined : new Map(job.nativeLint.map(([side, rules]) => [side, new Set(rules)])), rules: { judge: job.rules.judge, ...(job.rules.fileJudges === null ? {} : { fileJudges: new Map(job.rules.fileJudges) }) } }, {
     ...analyses, records: new RecordSet(analyses.records), keys: new Map(analyses.keys), sides: new Map(analyses.sides), answers: sideAnswers(analyses.answers),
   });
   return { pass, replaced: [...replaced], reports };
@@ -74,8 +76,10 @@ export async function judgeStructureApart(session: CheckSession, input: Omit<Jud
     const answer = path.join(folder, 'answer.json');
     const file = path.join(folder, 'job.json');
     const { repoRoot, harness, presets, hfs, secrets, unmade, nativeLint } = input;
+    const rules = rulesJudge(session);
     fs.writeFileSync(file, JSON.stringify({
       answer, root: session.root, input: { repoRoot, harness, presets, hfs, secrets, unmade }, nativeLint: nativeLint === undefined ? null : [...nativeLint].map(([side, rules]) => [side, [...rules]] as const),
+      rules: { judge: rules.judge, fileJudges: rules.fileJudges === undefined ? null : [...rules.fileJudges] },
       analyses: { ...analyses, records: analyses.records.toArray(), keys: [...analyses.keys], sides: [...analyses.sides], answers: analyses.answers.entries },
       index: session.index.paths.map((one) => [one, session.index.hashOf(one) ?? null] as const), decisions: { hfs: session.decide('hfs'), secrets: session.decide('secrets') }, secretRecords: secrets ? session.records(SECRETS_FOLDER) : [],
     } satisfies StructureJob));
