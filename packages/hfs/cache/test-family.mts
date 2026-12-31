@@ -603,7 +603,12 @@ export async function createJestEnvironment({ appRoot, side, jestFrom, project =
   // (the back end's unit project and the one of the app's root packages, rooted at the app root): each keeps its own haste map and resolver.
   const previous = process.cwd();
   const projects: { config: ProjectConfigLike; resolver: DependencyResolverLike; hasteFS: JestContextLike['hasteFS'] }[] = [];
-  const straight = fromApp('@starci/jest-preset/straight-imports') as StraightModule;
+  let straight: StraightModule;
+  try {
+    straight = fromApp('@starci/jest-preset/straight-imports') as StraightModule;
+  } catch (error) {
+    throw new Error(`@starci/jest-preset/straight-imports is not installed under ${root} (${(error as { code?: string }).code ?? (error as Error).message}); install the canon @starci/jest-preset`, { cause: error });
+  }
   const ts = typescriptFrom(root);
   let run: Readonly<Record<string, unknown>> = {};
   try {
@@ -630,11 +635,12 @@ export async function createJestEnvironment({ appRoot, side, jestFrom, project =
     try { return /\bjest\s*\.\s*(?:mock|doMock|setMock|unstable_mockModule|enableAutomock|autoMockOn)\b/u.test(fs.readFileSync(spec, 'utf8')); } catch { return false; }
   };
   // The specs reach the same modules again and again: what a module imports is resolved once a run, against its project's haste map, which is as old as the run.
-  const written = new Map(projects.map((entry) => [entry, once((file) => [...entry.resolver.resolve(file)].filter(tracked))]));
-  const followed = new Map(projects.map((entry) => [entry, once((file) => {
+  const written = new Map(projects.map((entry) => [entry, once((file: string) => [...entry.resolver.resolve(file)].filter(tracked))]));
+  const followed = new Map(projects.map((entry) => [entry, once((file: string): readonly string[] => {
     const named = written.get(entry)?.(file) ?? [];
-    const { targets, passed } = straightOf.get(entry.config)?.(file) ?? { targets: [], passed: [] };
-    return passed.length === 0 ? named : [...new Set([...named.filter((target) => !passed.includes(target)), ...targets])];
+    const straightened = straightOf.get(entry.config)?.(file);
+    if (straightened === undefined || straightened.passed.length === 0) return named;
+    return [...new Set([...named.filter((target) => !straightened.passed.includes(target)), ...straightened.targets])];
   })]));
   const closureFrom = (roots: readonly string[], owner: (typeof projects)[number], asWritten = false): string[] => {
     const dependencies = (asWritten ? written : followed).get(owner) ?? (() => []);
@@ -661,24 +667,25 @@ export async function createJestEnvironment({ appRoot, side, jestFrom, project =
   }
   const specs = discovered.map((line) => relative(path.resolve(line))).sort();
   const closures = new Map<string, readonly string[]>();
+  const closureOf = (spec: string): readonly string[] => {
+    const cached = closures.get(spec);
+    if (cached !== undefined) return cached;
+    const file = path.resolve(appRoot, spec);
+    const owner = projectOf(file);
+    const own = closureFrom([file], owner, mocks(file)).map(relative).filter((entry) => entry !== spec);
+    const closure = [...new Set([...own, ...(setupClosures.get(owner) ?? [])])].sort();
+    closures.set(spec, closure);
+    return closure;
+  };
 
   return {
     specs,
     configHash: diagnosticsOnly ? '' : jestSettingsHash(projects.map((entry) => entry.config), run, appRoot),
     configUnchanged: diagnosticsOnly ? () => false : configUnchanged,
-    closureOf(spec) {
-      const cached = closures.get(spec);
-      if (cached !== undefined) return cached;
-      const file = path.resolve(appRoot, spec);
-      const owner = projectOf(file);
-      const own = closureFrom([file], owner, mocks(file)).map(relative).filter((entry) => entry !== spec);
-      const closure = [...new Set([...own, ...(setupClosures.get(owner) ?? [])])].sort();
-      closures.set(spec, closure);
-      return closure;
-    },
+    closureOf,
     importsOf(spec) {
       const own = imports.get(projectOf(path.resolve(appRoot, spec)).config);
-      return combineHashes(Object.fromEntries([spec, ...this.closureOf(spec)].flatMap((file) => {
+      return combineHashes(Object.fromEntries([spec, ...closureOf(spec)].flatMap((file) => {
         const read = own?.(path.resolve(appRoot, file));
         return read === undefined || read.passed.length === 0 ? [] : [[file, read.imports] as const];
       })));
