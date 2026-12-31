@@ -4,7 +4,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 2.0.0 - 2026-12-31
 
-- Changed: the harness is three parts: `contexts/` (18 pages, one per job, named in the table of AGENTS.md), `cli/`, `packages/`. Flows, hooks, the truth index, the rule yaml under `contexts/` and the plan with guideline rows are gone; the catalog lives in `packages/hfs/catalog`, the CLI's data in `cli/data`.
+- Changed: the harness is three parts: `contexts/` (19 pages, one per job, named in the table of AGENTS.md), `cli/`, `packages/`. Flows, hooks, the truth index, the rule yaml under `contexts/` and the plan with guideline rows are gone; the catalog lives in `packages/hfs/catalog`, the CLI's data in `cli/data`.
 - Changed: nothing stands in two versions side by side; the old form of everything below is gone, not deprecated.
 - Removed: `starci contexts anatomy`. Added: `starci check catalog` (the harness's own).
 - Changed: `starci check shape-pick` asks a part for its component, not for a choice and row; an old `pick` field is read by nothing and said in a notice.
