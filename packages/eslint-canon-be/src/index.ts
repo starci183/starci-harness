@@ -24,6 +24,8 @@ import { recommended as ambientIdRecommended, rules as ambientIdRules } from "./
 import { recommended as appCompositionRecommended, rules as appCompositionRules } from "./architecture/app-composition.ts"
 import { recommended as buildersRecommended, rules as buildersRules } from "./testing/builders.ts"
 import { recommended as commentsRecommended, rules as commentsRules } from "./code/comments.ts"
+import { recommended as noRawSqlRecommended, rules as noRawSqlRules } from "./data/no-raw-sql.ts"
+import { recommended as querySafetyRecommended, rules as querySafetyRules } from "./data/query-safety.ts"
 import { recommended as dataAccessRecommended, rules as dataAccessRules } from "./data/data-access.ts"
 import { recommended as defaultDenyRecommended, rules as defaultDenyRules } from "./auth/default-deny.ts"
 import { recommended as queueWorkerRecommended, rules as queueWorkerRules } from "./background/queue-worker.ts"
@@ -71,6 +73,8 @@ const CONTRIBUTIONS: Contribution[] = [
     { law: "builders", rules: buildersRules, recommended: buildersRecommended },
     { law: "cli", rules: cliRules, recommended: cliRecommended },
     { law: "comments", rules: commentsRules, recommended: commentsRecommended },
+    { law: "no-raw-sql", rules: noRawSqlRules, recommended: noRawSqlRecommended },
+    { law: "query-safety", rules: querySafetyRules, recommended: querySafetyRecommended },
     { law: "data-access", rules: dataAccessRules, recommended: dataAccessRecommended },
     { law: "default-deny", rules: defaultDenyRules, recommended: defaultDenyRecommended },
     { law: "queue-worker", rules: queueWorkerRules, recommended: queueWorkerRecommended },

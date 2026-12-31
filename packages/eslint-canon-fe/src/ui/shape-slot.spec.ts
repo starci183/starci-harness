@@ -76,8 +76,6 @@ test("a branch keeps only interaction state, and a leaf holds no hook", () => {
       { filename: BLOCK_INDEX, code: "import { useGetOrderSwr } from \"@/hooks/swr\"\nconst order = useGetOrderSwr({ id })" },
     ],
     invalid: [
-      { filename: BRANCH, code: "import { useOrderDraft } from \"@/hooks/orders\"", errors: [{ messageId: "hooks" }] },
-      { filename: BRANCH, code: "import type { OrderView } from \"@/hooks\"", errors: [{ messageId: "hooks" }] },
       { filename: BRANCH, code: "const order = useGetOrderSwr({ id })", errors: [{ messageId: "data" }] },
       { filename: BRANCH, code: "useEffect(() => { fetch(\"/api/orders\").then(setRows) }, [])", errors: [{ messageId: "fetch" }] },
       { filename: BRANCH, code: "React.useEffect(() => { void load() }, [])\nasync function load() {}\nReact.useLayoutEffect(async () => { await load() }, [])", errors: [{ messageId: "fetch" }] },

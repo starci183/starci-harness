@@ -1,0 +1,26 @@
+/** Specs of `no-raw-sql`: the chosen way passes, the other one is refused. */
+import test from "node:test"
+import { at, plainTester } from "../../fixtures/tester.ts"
+import { noRawSql } from "./no-raw-sql.ts"
+
+const SERVICE = at("src/modules/domain/order/order.service.ts")
+const HEAD = "import { EntityManager } from \"typeorm\"\nclass OrderService { constructor(private readonly manager: EntityManager) {} read() { return "
+const inService = (expression: string) => `${HEAD}${expression} } }`
+
+test("no-raw-sql: entities on the manager pass, SQL text and a repository are refused", () => {
+    plainTester().run("no-raw-sql", noRawSql, {
+        valid: [
+            { filename: SERVICE, code: inService("this.manager.find(Order, { take: 20 })") },
+            { filename: SERVICE, code: inService("this.manager.createQueryBuilder(Order, \"order\").getMany()") },
+            { filename: SERVICE, code: "const rows = await reach.objects(Order).query({ limit: 20 })" },
+            { filename: at("src/tests/world/probe.ts"), code: "await manager.query(\"SELECT 1\")" },
+        ],
+        invalid: [
+            { filename: SERVICE, code: inService("this.manager.query(statement)"), errors: [{ messageId: "query" }] },
+            { filename: SERVICE, code: "await client.query(`SELECT * FROM orders`)", errors: [{ messageId: "query" }] },
+            { filename: SERVICE, code: "const text = sql`SELECT 1`", errors: [{ messageId: "template" }] },
+            { filename: SERVICE, code: inService("this.manager.getRepository(Order).find()"), errors: [{ messageId: "builder" }] },
+            { filename: SERVICE, code: "await callDbFunction(manager, \"order_total\", [id])", errors: [{ messageId: "unlisted" }] },
+        ],
+    })
+})

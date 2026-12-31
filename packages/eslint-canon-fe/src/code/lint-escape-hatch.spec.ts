@@ -81,6 +81,11 @@ test("contexts/code/be.md: product source cannot change its own lint policy", ()
       },
       {
         filename: SOURCE,
+        code: "// oxlint-disable-next-line no-empty\nconst value = 1",
+        errors: [{ messageId: "directive" }],
+      },
+      {
+        filename: SOURCE,
         code: "/* eslint-disable */\nconst value = 1",
         errors: [{ message: /has no effect/ }, { messageId: "directive" }],
       },

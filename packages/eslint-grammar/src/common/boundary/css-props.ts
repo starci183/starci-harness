@@ -1,67 +1,57 @@
-/** Rules for named React props, ordinary children, and local visual ownership. */
-
+/**
+ * `no-public-frame-css-props`: a component offers no CSS prop. It draws its own distances, colours and parts, and a caller chooses among the named
+ * variants it offers. The other right way, a `className` handed down, is not ours: each caller would then paint the component anew.
+ *
+ * Looked at: the members of every props type of a component file, the fields of its interfaces included, and the `Omit` and `Pick` that hand a CSS
+ * prop on by its name. A leaf may offer `gap`, `padding`, `align` and `justify`: it is the one place that turns a word into a class.
+ *
+ * WHAT IT LETS THROUGH: a CSS prop taken over whole from a type of another file (`type Props = BoxProps`), since this file does not say what it holds.
+ */
 import type { TSESTree } from "@typescript-eslint/utils"
-import { defineRule, type Node } from "../../shared/rule.ts"
-import { isComponentFile, isProductSource, kindOfFile } from "../../shared/scope.ts"
+import { defineRule } from "../../shared/rule.ts"
+import { isComponentFile, kindOfFile } from "../../shared/scope.ts"
+import { keyText } from "../../shared/names.ts"
 import type { Rule as EslintRule } from "eslint"
 import { eslintRules } from "../../shared/eslint-boundary.ts"
 import { exemptFragmentRules } from "../../shared/fragment.ts"
 import { defineFamilyRules } from "../../lib/rule-contract.ts"
 
-/** The key of a node that names a member (`key`), or the property of a member access. */
-const memberKey = (node: Node | null | undefined): Node | undefined => {
-  if (!node) return undefined
-  if ("key" in node && node.key) return node.key
-  return "property" in node ? node.property : undefined
+/** Names that hand styling to the caller. */
+const STYLE_PROP = /^(?:className|classNames|style|[a-z][A-Za-z0-9]*ClassName)$/
+/** Names that hand a distance or a direction to the caller. */
+const FRAME_PROPS: ReadonlySet<string> = new Set(["gap", "padding", "align", "justify", "inline", "nested"])
+const PICKING_TYPES: ReadonlySet<string> = new Set(["Omit", "Pick"])
+
+/** The names a type spells: `"a"` and each part of `"a" | "b"`. */
+const spelledNames = (type: TSESTree.TypeNode | undefined): readonly string[] => {
+  if (type?.type === "TSUnionType") return type.types.flatMap(spelledNames)
+  return type?.type === "TSLiteralType" && type.literal.type === "Literal" && typeof type.literal.value === "string" ? [type.literal.value] : []
 }
 
-const propertyName = (node: Node | null | undefined): string | null => {
-  const key = memberKey(node)
-  if (!key) return null
-  if (key.type === "Identifier") return key.name
-  if (key.type === "Literal" && typeof key.value === "string") return key.value
-  return null
-}
-
-/** Prevent callers from styling internal component parts through named CSS props. */
-export const noPerPartClassNameProp = defineRule({
+/** A component offers named variants, never CSS. */
+export const noPublicFrameCssProps = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "Components do not expose per-part class name props." },
+    docs: { description: "A component offers no CSS prop: no class name, no style, no distance." },
     schema: [],
-    messages: { perPart: "Keep internal part styling owned by the component." },
+    messages: { css: "`{{prop}}` lets each caller paint this component anew. Offer a named variant (`tone`, `size`, a slot) and draw it here." },
   },
   create(context) {
     if (!isComponentFile(context)) return {}
-    return { TSPropertySignature(node) { const name = propertyName(node); if (name && name !== "className" && /^[a-z][A-Za-z0-9]*ClassName$/.test(name)) context.report({ node, messageId: "perPart" }) } }
+    const isLeaf = kindOfFile(context) === "leaves"
+    const judge = (node: TSESTree.Node, prop: string | null): void => {
+      if (prop !== null && (STYLE_PROP.test(prop) || (!isLeaf && FRAME_PROPS.has(prop)))) context.report({ node, messageId: "css", data: { prop } })
+    }
+    return {
+      TSPropertySignature(node) { judge(node, keyText(node.key)) },
+      TSTypeReference(node) {
+        if (node.typeName.type !== "Identifier" || !PICKING_TYPES.has(node.typeName.name)) return
+        for (const name of spelledNames(node.typeArguments?.params[1])) judge(node, name)
+      },
+    }
   },
 })
-
-/** Keep layout APIs semantic rather than exposing raw CSS decisions above leaves. */
-export const noPublicFrameCssProps = defineRule({
-  meta: { type: "problem", docs: { description: "Non-leaf component props do not expose CSS-shaped frame decisions." }, schema: [], messages: { css: "Move {{prop}} into component-owned layout behavior." } },
-  create(context) {
-    if (!isComponentFile(context) || kindOfFile(context) === "leaves") return {}
-    const cssProps = new Set(["gap", "padding", "align", "justify", "className", "classNames", "style", "inline", "nested"])
-    return { TSPropertySignature(node) { const name = propertyName(node); if (name !== null && cssProps.has(name)) context.report({ node, messageId: "css", data: { prop: name } }) } }
-  },
-})
-
-/** Prevent utility types from reintroducing public styling doors. */
-export const noCssDoorTypeLaundering = defineRule({
-  meta: { type: "problem", docs: { description: "Omit, Pick, and Exclude cannot hide styling props." }, schema: [], messages: { utility: "Remove {{prop}} from the owning public type instead of hiding it with {{utility}}." } },
-  create(context) {
-    if (!isProductSource(context)) return {}
-    return { TSTypeReference(node) { const utility = node.typeName.type === "Identifier" ? node.typeName.name : null; const params = node.typeArguments?.params || []; if (!utility || !["Omit", "Pick", "Exclude"].includes(utility)) return; const second = params[1]; const keys = second?.type === "TSLiteralType" ? [literalValue(second)] : second !== undefined && "types" in second ? second.types.map((item) => (item.type === "TSLiteralType" ? literalValue(item) : undefined)) : []; const prop = keys.find((key): key is string => typeof key === "string" && ["className", "classNames", "style"].includes(key)); if (prop) context.report({ node, messageId: "utility", data: { utility, prop } }) } }
-  },
-})
-
-/** The top-level declaration of a type name in this file (`interface X` or `type X = ...`), or null. */
-/** The value a literal type spells (`"a"`, `1`, `true`); undefined for a template or unary literal type. */
-const literalValue = (type: TSESTree.TSLiteralType): unknown => ("value" in type.literal ? type.literal.value : undefined)
 
 export const rules: Readonly<Record<string, EslintRule.RuleModule>> = defineFamilyRules(eslintRules(exemptFragmentRules({
-  "no-per-part-classname-prop": noPerPartClassNameProp,
   "no-public-frame-css-props": noPublicFrameCssProps,
-  "no-css-door-type-laundering": noCssDoorTypeLaundering,
 })), "contexts/code/fe.md")

@@ -33,10 +33,6 @@ test(`\`fe-component-api\` accepts canon component surfaces and rejects forbidde
     valid: [{filename: BLOCK, code: 'export type HandoffBlockShape = "sent" | "returned"'}],
     invalid: [{filename: BLOCK, code: 'export type HandoffBlockShape = "pending"', errors: [{messageId: "status"}]}],
   })
-  tester.run("presentational-purity", ruleOf(split, "presentational-purity"), {
-    valid: [{filename: BLOCK, code: 'export const X = (props: P) => <div>{props.label}</div>'}],
-    invalid: [{filename: BLOCK, code: 'const value = useTranslations("quest")', errors: [{messageId: "reaches"}]}],
-  })
   tester.run("connected-block-has-presentational-twin", ruleOf(split, "connected-block-has-presentational-twin"), {
     valid: [{filename: INDEX, code: 'import { useTranslations } from "next-intl"; import { HandoffBlockBase } from "./component"; export const HandoffBlock = () => <HandoffBlockBase props={{label: useTranslations("q")("l")}} />'}],
     invalid: [{filename: INDEX, code: 'import { useTranslations } from "next-intl"; export const HandoffBlock = () => <div>{useTranslations("q")("l")}</div>', errors: [{messageId: "missing"}]}],

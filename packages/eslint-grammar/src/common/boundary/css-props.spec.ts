@@ -1,35 +1,24 @@
-/** Focused tests for named React props and component-owned styling. */
-import assert from "node:assert/strict"
+/** Specs of `no-public-frame-css-props`: a named variant passes, a CSS prop is refused. */
 import test from "node:test"
 import { at, plainTester } from "../../../../eslint-canon-fe/fixtures/tester.ts"
-import { noCssDoorTypeLaundering, noPerPartClassNameProp, noPublicFrameCssProps, rules } from "./css-props.ts"
+import { noPublicFrameCssProps } from "./css-props.ts"
 
-const tester = plainTester()
-const COMPONENT = at("apps/web/src/components/branches/SurfaceCard/index.tsx")
-const PACKAGE_BRANCH = at("packages/app-ui/src/branches/SurfaceCard/index.tsx")
-const NOT_A_COMPONENT = at("apps/web/src/modules/components/SurfaceCard.tsx")
+const BRANCH = at("apps/web/src/components/branches/SurfaceCard/index.tsx")
+const LEAF = at("packages/app-ui/src/leaves/Stack/index.tsx")
 
-test("every exported rule has the ESLint rule shape", () => {
-  for (const [name, rule] of Object.entries(rules)) assert.ok(rule?.meta && rule.create, `${name} is not a rule`)
-})
-
-test("styling ownership rules keep internal CSS doors closed", () => {
-  assert.doesNotThrow(() => tester.run("no-per-part-classname-prop", noPerPartClassNameProp, {
-    valid: [{ filename: COMPONENT, code: "type Props = { tone: 'quiet' | 'loud' }" }, { filename: NOT_A_COMPONENT, code: "type Props = { titleClassName?: string }" }],
-    invalid: [{ filename: PACKAGE_BRANCH, code: "type Props = { titleClassName?: string }", errors: [{ messageId: "perPart" }] }, { filename: COMPONENT, code: "type Props = { titleClassName?: string }", errors: [{ messageId: "perPart" }] }],
-  }))
-  assert.doesNotThrow(() => tester.run("no-public-frame-css-props", noPublicFrameCssProps, {
+test("no-public-frame-css-props: a component offers variants, never CSS", () => {
+  plainTester().run("no-public-frame-css-props", noPublicFrameCssProps, {
     valid: [
-      { filename: at("apps/web/src/components/leaves/Stack/index.tsx"), code: "type Props = { gap?: string }" },
-      { filename: at("packages/app-ui/src/leaves/Stack/index.tsx"), code: "type Props = { gap?: string }" },
-      { filename: NOT_A_COMPONENT, code: "type Props = { gap?: string }" },
+      { filename: BRANCH, code: "type SurfaceCardProps = { readonly tone: 'quiet' | 'loud' }" },
+      { filename: LEAF, code: "type StackProps = { readonly gap: 'tight' | 'wide' }" },
+      { filename: BRANCH, code: "type SurfaceCardProps = Pick<Base, 'tone'>" },
+      { filename: at("apps/web/src/modules/site/theme.ts"), code: "type Theme = { readonly className: string }" },
     ],
-    invalid: [{ filename: PACKAGE_BRANCH, code: "type Props = { gap?: string }", errors: [{ messageId: "css" }] }, { filename: COMPONENT, code: "type Props = { gap?: string }", errors: [{ messageId: "css" }] }],
-  }))
-  assert.doesNotThrow(() => tester.run("no-css-door-type-laundering", noCssDoorTypeLaundering, {
-    valid: [
-      { filename: COMPONENT, code: "type Props = Pick<Base, 'tone'>" },
+    invalid: [
+      { filename: BRANCH, code: "interface SurfaceCardProps { readonly titleClassName?: string }", errors: [{ messageId: "css" }] },
+      { filename: BRANCH, code: "type SurfaceCardProps = { readonly gap: string }", errors: [{ messageId: "css" }] },
+      { filename: LEAF, code: "type StackProps = { readonly style?: CSSProperties }", errors: [{ messageId: "css" }] },
+      { filename: BRANCH, code: "type SurfaceCardProps = Omit<Base, 'className' | 'tone'>", errors: [{ messageId: "css" }] },
     ],
-    invalid: [{ filename: at("apps/web/src/hooks/item/useItem.ts"), code: "type Props = Omit<Base, 'style'>", errors: [{ messageId: "utility" }] }, { filename: COMPONENT, code: "type Props = Omit<Base, 'className'>", errors: [{ messageId: "utility" }] }],
-  }))
+  })
 })

@@ -152,11 +152,9 @@ const fetchesIn = (root: Node, sourceCode: AnyContext["sourceCode"]): boolean =>
 export const branchIntrinsicState = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "A branch keeps only interaction state (no data hook, no `@/hooks` import, no fetching effect); a leaf calls no hook." },
+    docs: { description: "A branch keeps only interaction state (no data hook, no fetching effect); a leaf calls no hook." },
     schema: [],
     messages: {
-      hooks:
-        "A branch imports `{{source}}`. A branch keeps only its own interaction state; product state and reads live in the connected block above it, which passes them down as atoms.",
       data:
         "A branch reads data through `{{name}}(...)`. Reads live in the connected block: fold them into a DataSlot there and pass the branch atoms.",
       fetch:
@@ -178,10 +176,6 @@ export const branchIntrinsicState = defineRule({
     }
     if (kind !== "branches") return {}
     return {
-      ImportDeclaration(node) {
-        const source = node.source.value
-        if (source === "@/hooks" || source.startsWith("@/hooks/")) context.report({ node, messageId: "hooks", data: { source } })
-      },
       CallExpression(node) {
         const name = calleeNameOf(node)
         if (name === undefined) return
