@@ -98,8 +98,8 @@ jobs:
           file="$RUNNER_TEMP/ci-plan/ci-plan.json"
           if [ "${{ steps.gate.outputs.go }}" != true ]; then echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           {
-            echo "go=$(jq -r '(.affected | length > 0) or .harness or .reused.harness' "$file")"
-            echo "tested=$(jq -c '{affected, matrix, parts, reused, harness}' "$file")"
+            echo "go=$(jq -r '(.affected | length > 0) or .harness' "$file")"
+            echo "tested=$(jq -c '{affected, matrix, parts, harness}' "$file")"
           } >> "$GITHUB_OUTPUT"
       # Full history: the publish reads that this commit is on origin/main.
       # The bot token (when the owner has added it) is the checkout's credential, so that the cli-follow commit at the end can be

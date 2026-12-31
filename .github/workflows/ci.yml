@@ -2,8 +2,8 @@ name: ci
 
 # Two lines (contexts/work/lane.md): `dev`, where every harness lane lands, and `main`, moved once per release
 # train. A push of `dev` starts nothing (the switch of cli/data/unchecked.yaml): `dev` is checked once, when `main` is prepared, by
-# `gh workflow run ci.yml --ref dev`. That run is the one that judges a release (contexts/work/lane.md): it speaks for the whole tree, packs the tarballs and hands
-# on the check records its jobs wrote. promote.yml takes it by its id, and main's own run repeats none of it: when main's tree is the one it judged plus records, only
+# `gh workflow run ci.yml --ref dev`. That run is the one that judges a release (contexts/work/lane.md): it speaks for the whole tree and packs the tarballs.
+# promote.yml takes it by its id, and main's own run repeats none of it: when main's tree is the one it judged, only
 # Sonar runs, which analyses `main` alone. A commit of main nobody judged before (a cli-follow, a push by hand) runs its jobs here. publish.yml listens to
 # main's runs only, so nothing of dev ever reaches npm.
 on:
@@ -26,8 +26,8 @@ concurrency:
 jobs:
   # What this run checks. A pull request is measured from its base; a push to main and a dispatch on dev, which prepares main, from the last main commit whose ci run
   # succeeded, so that every package the release publishes gets its tarball. `starci release affected` turns the diff into the packages to test (each with the siblings
-  # it needs built first) and the harness job; for dev it adds every package a step of which no trusted record proves (`--every`). A dispatch on any other ref, or a base
-  # that cannot be read, checks everything.
+  # it needs built first) and the harness job; for dev every package gets a job (`--every`). A dispatch on any other ref, or a base that cannot be read, checks
+  # everything. Nothing an earlier run judged of a package is believed: what the plan names runs.
   plan:
     runs-on: ubuntu-latest
     permissions:
@@ -35,7 +35,6 @@ jobs:
       actions: read
     outputs:
       base: ${{ steps.base.outputs.base }}
-      cache_base: ${{ steps.base.outputs.cache_base }}
       every: ${{ steps.base.outputs.every }}
       judged: ${{ steps.plan.outputs.judged }}
       matrix: ${{ steps.plan.outputs.matrix }}
@@ -43,8 +42,6 @@ jobs:
       parts: ${{ steps.plan.outputs.parts }}
       has_parts: ${{ steps.plan.outputs.has_parts }}
       harness: ${{ steps.plan.outputs.harness }}
-      cli_steps: ${{ steps.plan.outputs.cli_steps }}
-      cli_test: ${{ steps.plan.outputs.cli_test }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -64,46 +61,29 @@ jobs:
         run: |
           set -euo pipefail
           base=""
-          cache_base=""
-          release=true
           every=false
           branch="${GITHUB_BASE_REF:-${GITHUB_REF#refs/heads/}}"
-          if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ "$branch" = dev ]; then release=false; fi
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$GITHUB_REF" = refs/heads/dev ]; then every=true; branch=main; fi
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then base="$PR_BASE"; fi
-          environment="$(node -p 'process.platform + "-" + process.arch + "-" + process.version')-$(npm --version)-${ImageOS:-unknown}"
-          # main is measured from pushes of main, a pull request into dev from dev's dispatched runs: the runs of another event judged something else.
-          events='"push"'
-          if [ "$branch" = dev ]; then events='"push","workflow_dispatch"'; fi
-          if [[ "$GITHUB_EVENT_NAME" =~ ^(push|pull_request)$ && "$branch" =~ ^(dev|main)$ || "$every" = true ]]; then
-            runs="repos/$GITHUB_REPOSITORY/actions/workflows"
-            if ! history=$(gh api "$runs/ci.yml/runs?branch=$branch&status=success&per_page=100" --jq ".workflow_runs[] | select(.event | IN($events)) | \"\(.id) \(.head_sha)\""); then
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            base="$PR_BASE"
+          elif [[ "$GITHUB_EVENT_NAME" = push && "$branch" =~ ^(dev|main)$ || "$every" = true ]]; then
+            # main is measured from pushes of main, a push of dev from dev's dispatched runs too: the runs of another event judged something else.
+            events='"push"'
+            if [ "$branch" = dev ]; then events='"push","workflow_dispatch"'; fi
+            if ! history=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=$branch&status=success&per_page=100" --jq ".workflow_runs[] | select(.event | IN($events)) | .head_sha"); then
               history=""
-              echo "No history available. Checking without prior records."
+              echo "No history available. Checking everything."
             fi
-            while read -r id sha; do
-              [[ "$id" =~ ^[0-9]+$ && "$sha" =~ ^[0-9a-f]{40}$ && "$sha" != "$GITHUB_SHA" ]] || continue
-              if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ "$sha" != "$PR_BASE" ]; then continue; fi
+            while read -r sha; do
+              [[ "$sha" =~ ^[0-9a-f]{40}$ && "$sha" != "$GITHUB_SHA" ]] || continue
               git merge-base --is-ancestor "$sha" HEAD || continue
               base="$sha"
-              if ! verdict=$(gh api "$runs/cache-verify.yml/runs?status=completed&per_page=30" --jq ".workflow_runs | map(select((.head_branch == \"main\" or .head_sha == \"$sha\" or .head_sha == \"$GITHUB_SHA\") and (.conclusion == \"success\" or .conclusion == \"failure\"))) | .[0].conclusion // empty"); then
-                verdict=""
-                echo "No verdict available. Checking without prior records."
-              fi
-              if [ "$verdict" = success ] && gh run download "$id" --name ci-plan --dir "$RUNNER_TEMP/prior-plan" &&
-                node -e 'const fs = require("node:fs"), [file, sha, env] = process.argv.slice(1); const p = JSON.parse(fs.readFileSync(file)); process.exit(p.sha === sha && p.environment === env ? 0 : 1)' "$RUNNER_TEMP/prior-plan/ci-plan.json" "$sha" "$environment"; then
-                cache_base="$sha"
-              fi
               break
             done <<< "$history"
           fi
           echo "base=$base" >> "$GITHUB_OUTPUT"
-          echo "environment=$environment" >> "$GITHUB_OUTPUT"
-          echo "cache_base=$cache_base" >> "$GITHUB_OUTPUT"
-          echo "release=$release" >> "$GITHUB_OUTPUT"
           echo "every=$every" >> "$GITHUB_OUTPUT"
       - name: Install the CLI on this commit's packages
-        id: cli
         uses: ./.github/actions/cli-install
       - name: Build the CLI
         working-directory: cli
@@ -120,37 +100,25 @@ jobs:
           retention-days: 1
           overwrite: true
           if-no-files-found: error
-      # The harness check cache (contexts/work/lane.md) says which affected packages need a job: one whose every job step has a green record at the
-      # trusted base that stands for this commit, because nothing the step read has moved, takes no runner. A package a release publishes has its job for the tarball all the same. The commit's own records are
-      # only checked (a forged one fails this step). A dependant of a package that moved is judged by what that package's build gives out now: a build the CLI's
-      # install made already, else one made here, once. A push of main asks first for the run of dev that judged this very tree (`--judged`).
+      # A push of main asks first for the run of dev that judged this very tree (`--judged`).
       - name: The affected packages and jobs
         id: plan
         env:
           BASE: ${{ steps.base.outputs.base }}
-          CACHE_BASE: ${{ steps.base.outputs.cache_base }}
-          TOOLCHAIN: ${{ steps.base.outputs.environment }}
-          RELEASE: ${{ steps.base.outputs.release }}
           EVERY: ${{ steps.base.outputs.every }}
           GH_TOKEN: ${{ github.token }}
-          BUILT: ${{ steps.cli.outputs.built }}
         run: |
           set -euo pipefail
           asks=()
           if [ "$EVERY" = true ]; then asks+=(--every); fi
           if [ "$GITHUB_EVENT_NAME" = push ]; then asks+=(--judged); fi
-          node cli/dist/main.js release affected --base "$BASE" --cache-base "$CACHE_BASE" --built "$BUILT" ${asks[@]+"${asks[@]}"} --json > affected.json || { cat affected.json; exit 1; }
+          node cli/dist/main.js release affected --base "$BASE" ${asks[@]+"${asks[@]}"} --json > affected.json || { cat affected.json; exit 1; }
           node -e '
             const { data } = JSON.parse(require("fs").readFileSync("affected.json", "utf8"))
             for (const line of data.summary) console.log(line)
-            const release = process.env.RELEASE === "true"
-            const matrix = release && data.cache ? data.cache.matrix : data.matrix
-            const parts = data.parts
-            const proven = data.cache?.cli ?? []
+            const { matrix, parts } = data
             const lines = [
               `judged=${data.judged?.run ?? ""}`,
-              `cli_steps=${["types", "lint"].filter((step) => !proven.includes(step)).join(" ")}`,
-              `cli_test=${proven.includes("test") ? "" : "npm test"}`,
               `matrix=${JSON.stringify(matrix)}`,
               `packages=${matrix.include.length > 0}`,
               `parts=${JSON.stringify(parts)}`,
@@ -158,12 +126,11 @@ jobs:
               `harness=${data.harness}`,
             ]
             require("fs").appendFileSync(process.env.GITHUB_OUTPUT, lines.join("\n") + "\n")
-            // What publish.yml and the release check read back from this run: the base it was measured from, every package the change affects, the ones that got a job, the ones a
-            // record proves, and the name of every job that must have ended green. A tree an earlier run judged has the plan of that run, whose jobs and tarballs stand for it.
-            const reused = data.cache === undefined ? { packages: [], harness: false } : { packages: release ? [] : data.cache.reused, harness: data.cache.harness }
+            // What publish.yml and the release check read back from this run: the base it was measured from, every package the change affects, the ones that got a job
+            // and the name of every job that must have ended green. A tree an earlier run judged has the plan of that run, whose jobs and tarballs stand for it.
             const every = process.env.EVERY === "true"
             const jobs = ["plan", ...matrix.include.map((leg) => `package (${leg.name})`), ...parts.include.map((leg) => `package (${leg.name}, ${leg.part})`), ...(data.harness ? ["harness"] : []), ...(every ? ["esm-dist"] : []), "ci"]
-            const plan = { environment: process.env.TOOLCHAIN, base: process.env.BASE, affected: data.packages.map((pkg) => pkg.dir), matrix: matrix, parts, reused, harness: data.harness, every, jobs }
+            const plan = { base: process.env.BASE, affected: data.packages.map((pkg) => pkg.dir), matrix: matrix, parts, harness: data.harness, every, jobs }
             const judged = data.judged && { ...data.judged.plan, judged: { run: data.judged.run, sha: data.judged.sha } }
             require("fs").writeFileSync("ci-plan.json", JSON.stringify({ ...(judged ?? plan), sha: process.env.GITHUB_SHA }))
           '
@@ -241,10 +208,9 @@ jobs:
           if [ "${#red[@]}" -gt 0 ]; then printf '::error::red gate: %s\n' "${red[@]}"; exit 1; fi
           if [ "$ran" -eq 0 ]; then echo "::error::no gate ran"; exit 1; fi
 
-  # One job per affected package no record proves: its build order (the siblings it needs, then itself) is installed and built, its built
+  # One job per affected package: its build order (the siblings it needs, then itself) is installed and built, its built
   # declarations name `.js` only (tsc keeps a source's `.ts` specifier, which a consumer's tsc cannot read; packages/README.md,
-  # build convention), and its specs run. `starci check job` runs them as the harness gate does and writes the records of what they read; what
-  # leaves no record is judged again by the release check, never taken for green.
+  # build convention), and its specs run. `starci check job` runs them as the harness gate does.
   package:
     permissions:
       contents: read
@@ -272,23 +238,13 @@ jobs:
         uses: ./.github/actions/cli-install
         with:
           from-plan: "true"
-      # TEST is `npm test`, or the spec files alone that no record proves; empty when every one is proven. Where they are many, or heavy, further parts have jobs of their own (`part` below).
+      # TEST is `npm test`, or one group of the spec files; empty where the package's `npm test` is its typecheck and its lint alone. Where the specs are many, or heavy, further parts have jobs of their own (`part` below).
       - name: Build and judge ${{ matrix.package }}
         env:
           PACKAGE: ${{ matrix.package }}
           STEPS: ${{ matrix.steps }}
           TEST: ${{ matrix.test }}
-        run: node cli/dist/main.js check job "$PACKAGE" --steps "$STEPS" --test "$TEST" --records "$RUNNER_TEMP/records"
-      - name: Hand the records to the release
-        if: needs.plan.outputs.every == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: check-records-package-${{ strategy.job-index }}
-          path: ${{ runner.temp }}/records/
-          include-hidden-files: true
-          overwrite: true
-          retention-days: 14
-          if-no-files-found: ignore
+        run: node cli/dist/main.js check job "$PACKAGE" --steps "$STEPS" --test "$TEST"
       # The tested bits are the bits that publish: the package is packed here, once, after its checks and the specs this job runs (publish.yml waits for every part too), and publish.yml
       # publishes this tarball as it is (stamped with the commit, never rebuilt). A private package is never published.
       - name: Pack ${{ matrix.package }}
@@ -346,7 +302,7 @@ jobs:
           PACKAGE: ${{ matrix.package }}
           TEST: ${{ matrix.test }}
           STARCI_SPEC_SECONDS: ${{ runner.temp }}/spec-seconds.json
-        run: node cli/dist/main.js check job "$PACKAGE" --test "$TEST" --records "$RUNNER_TEMP/records"
+        run: node cli/dist/main.js check job "$PACKAGE" --test "$TEST"
       # What packages/hfs/test/heavy-seconds.json is written from when the parts no longer end together.
       - name: Keep the seconds of each spec file
         if: always()
@@ -354,16 +310,6 @@ jobs:
         with:
           name: spec-seconds-${{ strategy.job-index }}
           path: ${{ runner.temp }}/spec-seconds.json
-          overwrite: true
-          retention-days: 14
-          if-no-files-found: ignore
-      - name: Hand the records to the release
-        if: needs.plan.outputs.every == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: check-records-part-${{ strategy.job-index }}
-          path: ${{ runner.temp }}/records/
-          include-hidden-files: true
           overwrite: true
           retention-days: 14
           if-no-files-found: ignore
@@ -391,25 +337,11 @@ jobs:
           from-plan: "true"
       # The CLI's own tests (node --test over the built tests) among them: a red one keeps publish.yml from publishing the CLI.
       - name: Build and judge the CLI
-        env:
-          STEPS: ${{ needs.plan.outputs.cli_steps }}
-          TEST: ${{ needs.plan.outputs.cli_test }}
-        run: node cli/dist/main.js check job cli --steps "$STEPS" --test "$TEST" --records "$RUNNER_TEMP/records"
+        run: node cli/dist/main.js check job cli --steps "types lint" --test "npm test"
       - name: Typecheck the CI scripts
         run: node cli/node_modules/typescript/bin/tsc -p .github/scripts/tsconfig.json
-      - name: Hand the records to the release
-        if: needs.plan.outputs.every == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: check-records-harness
-          path: ${{ runner.temp }}/records/
-          include-hidden-files: true
-          overwrite: true
-          retention-days: 14
-          if-no-files-found: ignore
 
   # Every back-end package loads through jest from its built files (`check esm-dist`): one check for all the packages, so only the run that speaks for the whole tree makes it.
-  # What the trusted base proves of it stands: a tree whose built files are the same builds nothing here.
   esm-dist:
     permissions:
       contents: read
@@ -420,9 +352,6 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-        with:
-          # The records of the trusted base are read from its commit.
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -435,19 +364,7 @@ jobs:
         with:
           from-plan: "true"
       - name: Load every package from its built files
-        env:
-          CACHE_BASE: ${{ needs.plan.outputs.cache_base }}
-        run: node cli/dist/main.js check job packages --steps esm-dist --cache-base "$CACHE_BASE" --records "$RUNNER_TEMP/records"
-      - name: Hand the records to the release
-        if: needs.plan.outputs.every == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: check-records-esm-dist
-          path: ${{ runner.temp }}/records/
-          include-hidden-files: true
-          overwrite: true
-          retention-days: 14
-          if-no-files-found: ignore
+        run: node cli/dist/main.js check job packages --steps esm-dist
 
   # Once per pull request into main and push to main: the CLI is analysed for issues and duplication, never coverage
   # (sonar-project.properties), so it needs nothing the other jobs build and waits for none of them.
