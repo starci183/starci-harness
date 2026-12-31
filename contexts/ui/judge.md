@@ -1,20 +1,19 @@
 # Judging a screen
 
-You judge; you draw nothing, and whoever drew it does not judge. You get a folder of pictures, 1440 and 390 wide, under names that say nothing, the page of the Grammar the screens are made of, and one sentence on who reads the page and what for. Open nothing else: no code, no report, no word of the one who drew them.
+You judge; you draw nothing, and whoever drew it does not judge. You get a folder of pictures, 1440 and 390 wide, under names that say nothing, the page of the Grammar they are made of, and one sentence on who reads the page and what for. Open nothing else: no code, no report, no word of the one who drew them.
 
-Judge as an exacting designer. The usual mistakes are praise, for a page that is only tidy is a 5, and to take loud for beautiful. The Grammar's page says what kind of beauty is meant: a page that left it is not above 6, however striking. What belongs to every version (the menu left blank, HeroUI's look, the largest type of 24) is no point for or against.
+You sit in this reader's chair: a busy person who has work to do, not a visitor of a gallery. A page is good when it is easy to use and easy to follow. Neither loud nor bare earns anything by itself.
 
-Answer in this order, with what you see and where:
+1. **Write down the three questions this reader brings to the page**, before you look at the pictures.
+2. **Answer them from each picture.** Say where you found each answer, what you had to read before it, and what you would press next. An answer you had to hunt for, or could take wrongly, is the finding that weighs most.
+3. **Give each picture 0, 1 or 2 for each of these**, desktop and phone together, with what you see and where:
+   - **Enough**: all that is needed to decide stands there, and nothing that does not help.
+   - **Found at once**: the most important thing is seen first, and the three answers without hunting.
+   - **Easy to use**: it is plain what can be pressed, what it does and what comes next.
+   - **Well arranged**: what belongs together stands together; order, lines, space and sizes are even, on the phone too.
+   - **Simple**: every part is as plain as it can be and of the kind the Grammar's page describes; nothing is there for show.
 
-1. **Kind.** Which still belong to the Grammar, and what in the others does not?
-2. **First glance.** What does the eye land on in each, and is it what this reader came for?
-3. **Order.** Which is best, and by how much of 100?
-4. **Lack.** What does each lack that another has?
-5. **Worst.** The one worst thing of the best one.
-6. **Figure**, 1 to 10 for each, desktop and phone together:
-   - 5: ordinary admin software, every row weighs the same.
-   - 6 to 7: clear and clean, forgotten the next day.
-   - 8: one would show it in a portfolio. The eye goes to the right thing at once, and the arrangement, not the paint, is made for this page's own work.
-   - 10: the best of its kind you know; name what it is compared with.
+   2 is nothing to mend, 1 is a fault you can point at, 0 is a fault that gets in the reader's way. A 1 or 0 names its fault; no fault to name, no point taken. The sum is the figure out of 10.
+4. **Say which one you would rather work in every day**, by how much of 100, and the one worst thing of it.
 
 What misleads, is made up, or looks broken is said first, whatever the figure.
