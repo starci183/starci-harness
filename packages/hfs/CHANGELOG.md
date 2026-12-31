@@ -9,6 +9,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Fixed: `HFS_SLOT_REQUIRED_MISSING` no longer takes a file that lies beside the folders of a slot for one of them; the file is judged for its place alone. App follow-up: none.
 - Fixed: `BE_SPEC_WORLD_MISSING` and `BE_TEST_TOPOLOGY` report a spec of `be/` once, with its side. App follow-up: none.
 - Fixed: `HFS_SERVICE_PLACEMENT` leaves a manifest that starts nothing and is data: of a test fixture, or of a folder a root package lists in its `files`. App follow-up: none.
+- Fixed: `HFS_PLAINTEXT_SECRET` leaves the `secret` of `reach.hmacEquals`, which names a sealed field of the account. App follow-up: none.
 - Fixed: `FE_GRAPHQL_CONTRACT` reads a fragment an operation takes from another file by a relative import or re-export; it was reported as unresolved. App follow-up: none.
 - Fixed: `HFS_UNUSED_FILE` roots `apps/<app>/src/openapi.ts` of a `rest` app, which `app emit` reads. App follow-up: none.
 - Fixed: `STACKS_CODE_BIND_MOUNT` takes a volume of one container path (`/data`) for the anonymous volume it is. App follow-up: none.

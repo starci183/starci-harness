@@ -581,6 +581,14 @@ test("assigned-secret leaves a value that only names a field, a code of its own 
   assert.ok(secretPatternHits(file, 'signingSecretField: "signingSecret"').includes("assigned-secret"));
 });
 
+test("assigned-secret leaves the secret a cell's signature call names; a literal there, or the same word outside the call, is refused", () => {
+  const literal = ["Zk3pQ9vL2m", "X8aR5tY7uN"].join(""), file = "packages/kit/src/parcel.cell.ts";
+  const call = (secret: string) => `  return reach.hmacEquals({ algorithm: "sha256", secret: "${secret}", message, presented, encoding: "hex" })`;
+  assert.deepEqual(secretHits(file, call("webhookSecret")), []);
+  for (const line of [call(literal), 'const options = { secret: "webhookSecret" }', 'reach.hmacEquals(spec); sign({ secret: "webhookSecret" })', call("webhookSecret").replace("message", `apiSecret: "${literal}"`)])
+    assert.ok(secretHits(file, line).includes("assigned-secret"), line);
+});
+
 test("assigned-secret judges source embedded in a JSON string as source: a declared name is a reference, a quoted literal is still a leak", () => {
   const seed = "packages/templates/seed/templates@0.1.0.json";
   const line = (text: string): string => `        "text": ${JSON.stringify(text)},`;

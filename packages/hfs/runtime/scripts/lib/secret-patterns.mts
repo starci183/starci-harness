@@ -182,25 +182,28 @@ function assignmentTexts(file: string | null | undefined, text: string): Assignm
 const SOURCE_FILE = /\.[cm]?[jt]sx?$/;
 const ASSIGNED_NAME = /^[A-Za-z_$][A-Za-z0-9_$]*/;
 
+/** A call of a nivoos cell's `reach`, still open: its `secret` is the name of a sealed field of the account, the engine alone reads the value. Known gap: a call broken over lines is read a line at a time and stays a candidate. */
+const SECRET_FIELD_CALL = /\breach\.(?:hmacEquals|hmacSign|digestEquals)\([^)]*$/;
+
 /**
  * True when a quoted value in source only names something: `clientSecretField: "clientSecret"` (the key says that its value is the name of a field), or a code that
- * repeats its key of two words or more, `token_exchange: "token_exchange_rejected"`. Letters alone. `{ secret: "someWord" }` stays a candidate: a weak signing key is written so.
+ * repeats its key of two words or more, `token_exchange: "token_exchange_rejected"`, or the `secret` of a cell's signature call (`before` is the line up to the assignment). Letters alone. `{ secret: "someWord" }` stays a candidate: a weak signing key is written so.
  */
-function onlyNames(assignment: string, value: string): boolean {
+function onlyNames(assignment: string, value: string, before: string): boolean {
   const name = ASSIGNED_NAME.exec(assignment)?.[0] ?? '';
-  if (/(?:Field|_FIELD|_field)$/.test(name)) return /^[a-z]+(?:[A-Z][a-z]+)*$|^[a-z]+(?:_[a-z]+)*$/.test(value);
+  if (/(?:Field|_FIELD|_field)$/.test(name) || (name === 'secret' && SECRET_FIELD_CALL.test(before))) return /^[a-z]+(?:[A-Z][a-z]+)*$|^[a-z]+(?:_[a-z]+)*$/.test(value);
   return /^[a-z]+(?:_[a-z]+)+$/.test(name) && value.startsWith(`${name}_`) && /^[a-z]+(?:_[a-z]+)+$/.test(value);
 }
 
 /** The first match of `re` in `text` whose captured value is no binding the text declares; null when every match is one. */
-function firstLiteral(re: RegExp, { text, declares }: AssignmentText, isName?: (assignment: string, value: string) => boolean): RegExpExecArray | null {
+function firstLiteral(re: RegExp, { text, declares }: AssignmentText, isName?: (assignment: string, value: string, before: string) => boolean): RegExpExecArray | null {
   if (!declares && !isName) return re.exec(text);
-  for (const hit of text.matchAll(new RegExp(re.source, `${re.flags.replace('g', '')}g`))) if (declares?.(hit[1] ?? '') !== true && isName?.(hit[0], hit[1] ?? '') !== true) return hit as RegExpExecArray;
+  for (const hit of text.matchAll(new RegExp(re.source, `${re.flags.replace('g', '')}g`))) if (declares?.(hit[1] ?? '') !== true && isName?.(hit[0], hit[1] ?? '', text.slice(0, hit.index)) !== true) return hit as RegExpExecArray;
   return null;
 }
 
 /** Matched pattern metadata stays private; callers receive pattern names, never credential values. */
-function matchingSecretPatterns(file: string | null | undefined, text: string, isName?: (assignment: string, value: string) => boolean): { rule: Pick<SecretPattern, 'name' | 'sourceCode'>; value: string }[] {
+function matchingSecretPatterns(file: string | null | undefined, text: string, isName?: (assignment: string, value: string, before: string) => boolean): { rule: Pick<SecretPattern, 'name' | 'sourceCode'>; value: string }[] {
   const matches: { rule: Pick<SecretPattern, 'name' | 'sourceCode'>; value: string }[] = [];
   const sql = sqlPasswordParts(file, text);
   const assignments = maskedReferences(text, sql.references);
