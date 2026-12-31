@@ -1,4 +1,4 @@
-/** The nivoos packages a project declares (contexts/app/stack.md, `nivoos-package-missing`): `sides.nivoos.packages` in hfs.json, the slot app.nivoos-package, the tree findings and the `nivoos package check` step of `starci app check`. */
+/** The nivoos packages a project declares (contexts/app/stack.md, `nivoos-package-missing`): `sides.nivoos.packages` in hfs.json, the slot app.nivoos-package, the tree findings and the `nivoos build --check` step of `starci app check`. */
 // proves: HFS_NIVOOS_PACKAGE_MISSING
 // proves: HFS_NIVOOS_PACKAGE_MISSING
 // proves: HFS_NIVOOS_UNDECLARED
@@ -13,7 +13,10 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NIVOOS_PACKAGE_CHECK, declaredNivoosPackages, nivoosCli, runNivoosPackageChecks, workbenchInstalled } from '../../../cache/nivoos-package-check.mjs';
+import { NIVOOS_PACKAGE_CHECK, NIVOOS_PACKAGE_STEP, declaredNivoosPackages, nivoosCli, runNivoosPackageChecks, workbenchInstalled } from '../../../cache/nivoos-package-check.mjs';
+import { VerdictBook, verdictKey } from '../../../cache/check-verdicts.mjs';
+import { createFakeSession } from '../../../cache/fake-session.mjs';
+import { hashFile } from '../../../cache/hash.mjs';
 import type { CommandRun } from '../../../cache/steps.mjs';
 import { declaredPackageScopes } from './coverage-scope.mjs';
 import { declarationShapeProblems } from './declaration-shape.mjs';
@@ -240,17 +243,17 @@ function recordingRun(): { run: CommandRun; asked: { label: string; argv: readon
   return { run, asked };
 }
 
-test('the check step runs `nivoos package check <entry> --out <out>` from the package folder with this Node: exit 0 is one green line', async (t) => {
-  const root = appWith(t, cliFiles("process.stdout.write('(node:1) [MODULE_TYPELESS_PACKAGE_JSON] Warning: noise\\n');\nprocess.stdout.write('nivoos package check: the committed seed and secrets template are current\\n');\n"));
+test('the check step runs `nivoos build <entry> --check --out <out>` from the package folder with this Node: exit 0 is one green line', async (t) => {
+  const root = appWith(t, cliFiles("process.stdout.write('(node:1) [MODULE_TYPELESS_PACKAGE_JSON] Warning: noise\\n');\nprocess.stdout.write('nivoos build --check: the committed seed and secrets template are current\\n');\n"));
   assert.deepEqual(declaredNivoosPackages(root), [{ name: 'biz', entry: 'src/biz.package.ts', out: 'seed' }]);
   const { run, asked } = recordingRun();
   const result = await runNivoosPackageChecks({ repoRoot: root, run, env: process.env });
   assert.deepEqual(asked.map((call) => [call.kind, call.label, [path.basename(call.argv[1] ?? ''), ...call.argv.slice(2)], path.resolve(call.cwd)]), [
-    ['build', 'app check nivoos package check biz', ['main.js', 'package', 'check', 'src/biz.package.ts', '--out', 'seed'], path.resolve(root, 'packages/biz')],
+    ['build', 'app check nivoos build --check biz', ['main.js', 'build', 'src/biz.package.ts', '--check', '--out', 'seed'], path.resolve(root, 'packages/biz')],
   ]);
   assert.equal(asked[0]?.argv[0], process.execPath);
   assert.deepEqual(result.findings, []);
-  assert.deepEqual(result.lines, ['  nivoos package check biz: green (exit 0): nivoos package check: the committed seed and secrets template are current']);
+  assert.deepEqual(result.lines, ['  nivoos build --check biz: green (exit 0): nivoos build --check: the committed seed and secrets template are current']);
 });
 
 test('HFS_NIVOOS_PACKAGE_CHECK: a red check names the package, its exit and the output without the Node warnings', async (t) => {
@@ -258,10 +261,47 @@ test('HFS_NIVOOS_PACKAGE_CHECK: a red check names the package, its exit and the 
   const { run } = recordingRun();
   const result = await runNivoosPackageChecks({ repoRoot: root, run, env: process.env });
   assert.deepEqual(result.findings.map((finding) => [finding.code, finding.level, finding.path]), [[NIVOOS_PACKAGE_CHECK, 'error', 'packages/biz/src/biz.package.ts']]);
-  assert.match(String(result.findings[0]?.message), /nivoos package check biz failed \(exit 1\)/);
+  assert.match(String(result.findings[0]?.message), /nivoos build --check biz failed \(exit 1\)/);
   assert.match(String(result.findings[0]?.message), /differs at character 783/);
   assert.doesNotMatch(String(result.findings[0]?.message), /MODULE_TYPELESS/);
-  assert.deepEqual(result.lines, ['  nivoos package check biz: red (exit 1)']);
+  assert.deepEqual(result.lines, ['  nivoos build --check biz: red (exit 1)']);
+});
+
+test('HFS_NIVOOS_PACKAGE_CHECK: a CLI that refuses the call has judged nothing: the finding says which side to raise, and never speaks of the seed', async (t) => {
+  const usage = "process.stderr.write('unknown flag --check\\n\\nnivoos: the author CLI\\n\\nusage:\\n' + '  nivoos x\\n'.repeat(40));\nprocess.exit(2);\n";
+  const renamed = "process.stderr.write('nivoos build is now `nivoos make`\\n');\nprocess.exit(1);\n";
+  for (const [script, exit, said, raise] of [[usage, 2, 'unknown flag --check', '@starci/nivoos-cli'], [renamed, 1, 'nivoos build is now `nivoos make`', '@starci/hfs']] as const) {
+    const root = appWith(t, cliFiles(script));
+    const { run, asked } = recordingRun();
+    const result = await runNivoosPackageChecks({ repoRoot: root, run, env: process.env });
+    assert.equal(asked.length, 1, 'no other form of the call is tried');
+    assert.deepEqual(result.findings.map((finding) => [finding.code, finding.level, finding.path]), [[NIVOOS_PACKAGE_CHECK, 'error', 'packages/biz/package.json']]);
+    const message = String(result.findings[0]?.message);
+    assert.ok(message.includes(`do not speak the same verbs, so packages/biz was not judged: \`nivoos build src/biz.package.ts --check --out seed\` was refused (exit ${String(exit)}: ${said})`), message);
+    assert.ok(message.includes(`raise ${raise}`), message);
+    assert.doesNotMatch(message, /seed\/|usage:/u);
+    assert.deepEqual(result.lines, ['  nivoos build --check biz: red, the nivoos CLI refused the call (not judged, not recorded)']);
+  }
+  // A red package may print the same words among others: it was judged.
+  const judged = appWith(t, cliFiles("process.stderr.write('nivoos build is now `nivoos make`\\nsrc/a.ts: a type error\\n');\nprocess.exit(1);\n"));
+  assert.match(String((await runNivoosPackageChecks({ repoRoot: judged, run: recordingRun().run, env: process.env })).findings[0]?.message), /biz failed \(exit 1\).*a type error/su);
+});
+
+test('a green is reused while the call, the package and the seed at the meeting point with origin/dev stand, and a verdict of another call never is', async (t) => {
+  const root = appWith(t, { ...cliFiles('process.exit(0);\n'), 'packages/biz/src/biz.package.ts': 'export {};\n', 'packages/biz/seed/biz@1.json': '{}\n' });
+  const git = (...args: string[]): string => { const ran = spawnSync('git', ['-c', 'user.name=x', '-c', 'user.email=x@example.test', '-c', 'commit.gpgsign=false', ...args], { cwd: root, encoding: 'utf8' }); assert.equal(ran.status, 0, ran.stderr); return ran.stdout.trim(); };
+  git('init', '-q'); git('add', 'packages/biz/src', 'packages/biz/seed', 'hfs.json'); git('commit', '-qm', 'base'); git('update-ref', 'refs/remotes/origin/dev', 'HEAD');
+  const session = createFakeSession({ root, mode: 'diff', files: { 'packages/biz/src/biz.package.ts': 'export {};\n', 'packages/biz/seed/biz@1.json': '{}\n' } });
+  // A green recorded for `nivoos package check`, under the key it had.
+  const old = new VerdictBook(session, NIVOOS_PACKAGE_STEP, true);
+  old.put(`${NIVOOS_PACKAGE_STEP}/biz`, verdictKey(session, ['packages/biz'], { '#cli': hashFile(String(nivoosCli(root, 'biz'))) ?? 'absent', '#entry': 'src/biz.package.ts|seed', 'ref:origin/dev': git('rev-parse', 'origin/dev:packages/biz/seed') }), { red: false, message: '' }, true);
+  old.finish();
+  const check = async (): Promise<number> => { const { run, asked } = recordingRun(); await runNivoosPackageChecks({ repoRoot: root, run, env: process.env, session }); return asked.length; };
+  assert.deepEqual([await check(), await check()], [1, 0], 'the green of the old call is not taken; judged once, then reused');
+  // origin/dev moves on without this lane: what the lane is judged against stays where the two meet.
+  fs.writeFileSync(path.join(root, 'packages/biz/seed/biz@1.json'), '{"moved":true}\n');
+  git('commit', '-qam', 'dev moves'); git('update-ref', 'refs/remotes/origin/dev', 'HEAD'); git('reset', '-q', '--hard', 'HEAD~1');
+  assert.equal(await check(), 0, 'the lane has not taken what dev brought');
 });
 
 test('HFS_NIVOOS_PACKAGE_CHECK: without the nivoos CLI nothing runs and the finding says how to add it', async (t) => {
@@ -272,7 +312,7 @@ test('HFS_NIVOOS_PACKAGE_CHECK: without the nivoos CLI nothing runs and the find
   assert.deepEqual(asked, [], 'a package whose CLI is missing is never run');
   assert.deepEqual(result.findings.map((finding) => [finding.code, finding.path]), [[NIVOOS_PACKAGE_CHECK, 'packages/biz/package.json']]);
   assert.match(String(result.findings[0]?.message), /add "@starci\/nivoos-cli" to the devDependencies of packages\/biz\/package\.json/);
-  assert.deepEqual(result.lines, ['  nivoos package check biz: red, the nivoos CLI is not installed']);
+  assert.deepEqual(result.lines, ['  nivoos build --check biz: red, the nivoos CLI is not installed']);
   const rootOnly = appWith(t, { 'node_modules/nivoos/package.json': JSON.stringify({ name: 'nivoos', bin: 'cli.js' }), 'node_modules/nivoos/cli.js': 'process.exit(0);\n' });
   assert.ok(nivoosCli(rootOnly, 'biz')?.endsWith('cli.js'), 'the CLI of the app root serves a package that holds none');
   const scoped = appWith(t, { 'node_modules/@starci/nivoos-cli/package.json': JSON.stringify({ name: '@starci/nivoos-cli', bin: { nivoos: 'dist/main.js' } }), 'node_modules/@starci/nivoos-cli/dist/main.js': 'process.exit(0);\n' });
@@ -297,11 +337,11 @@ test('a workbench without node_modules is installed before the package is judged
     return { status: 0, stdout: argv.join(' '), stderr: '' };
   };
   const ok = await runNivoosPackageChecks({ repoRoot: root, run: installing, env: process.env });
-  assert.deepEqual(calls, ['install:app check workbench install packages/biz/workbench/sales', 'build:app check nivoos package check biz'], 'the install comes first');
+  assert.deepEqual(calls, ['install:app check workbench install packages/biz/workbench/sales', 'build:app check nivoos build --check biz'], 'the install comes first');
   assert.deepEqual(ok.findings, []);
   calls.length = 0;
   await runNivoosPackageChecks({ repoRoot: root, run: installing, env: process.env });
-  assert.deepEqual(calls, ['build:app check nivoos package check biz'], 'an installed workbench is not installed again, and the platform package npm left out does not count');
+  assert.deepEqual(calls, ['build:app check nivoos build --check biz'], 'an installed workbench is not installed again, and the platform package npm left out does not count');
   fs.writeFileSync(path.join(root, 'packages/biz/workbench/sales/package-lock.json'), lockOf('1.0.1'));
   assert.equal(workbenchInstalled(root, 'packages/biz/workbench/sales'), false, 'an install of another version, whatever the times of the two files');
   const unlocked = appWith(t, { ...cliFiles('process.exit(0);\n'), 'packages/biz/workbench/sales/package.json': WORKBENCH['packages/biz/workbench/sales/package.json'] });
@@ -315,7 +355,7 @@ test('a workbench without node_modules is installed before the package is judged
   const red = await runNivoosPackageChecks({ repoRoot: broken, run: failing, env: process.env });
   assert.deepEqual(calls, ['install'], 'a failed install stops the package from being judged');
   assert.match(String(red.findings[0]?.message), /could not be installed.*not judged/s);
-  assert.deepEqual(red.lines, ['  nivoos package check biz: red, the workbench install failed (not judged, not recorded)']);
+  assert.deepEqual(red.lines, ['  nivoos build --check biz: red, the workbench install failed (not judged, not recorded)']);
 });
 
 test('an app that declares no nivoos package runs no check', async (t) => {

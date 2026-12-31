@@ -8,20 +8,20 @@ import { engineOfRule, judgeCatalog, oneOwnerGaps } from "./catalog-gate.js"
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..")
 const eslint = { kind: "eslint-be", id: "one" }
 
-test("the engine of a rule is made by its enforcers", () => {
+void test("the engine of a rule is made by its enforcers", () => {
     assert.equal(engineOfRule({}), "review")
     assert.equal(engineOfRule({ enforcers: [eslint] }), "code")
     assert.equal(engineOfRule({ enforcers: [eslint, { kind: "hfs", id: "two" }] }), "split")
 })
 
-test("one condition has one rule, one code one rule, one enforcer one rule", () => {
+void test("one condition has one rule, one code one rule, one enforcer one rule", () => {
     const rules = [
         { id: "a", code: "A", covers: "code/x", enforcers: [eslint] },
         { id: "b", code: "A", covers: "code/x", enforcers: [eslint] },
     ]
-    assert.deepEqual(oneOwnerGaps({ rules }).map((found) => found.kind).sort(), ["code-two-rules", "enforcer-two-rules", "rule-covers-duplicate"])
+    assert.deepEqual(oneOwnerGaps({ rules }).map((found) => found.kind).sort((one, other) => one.localeCompare(other)), ["code-two-rules", "enforcer-two-rules", "rule-covers-duplicate"])
 })
 
-test("the catalog, the capability owners and the contract of this harness have no gap", () => {
+void test("the catalog, the capability owners and the contract of this harness have no gap", () => {
     assert.deepEqual(judgeCatalog(ROOT).red.map((found) => `${found.code}: ${found.detail}`), [])
 })

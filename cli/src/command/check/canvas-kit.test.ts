@@ -1,6 +1,6 @@
 // The assembler of the design canvas (skills/design/kit/build.mjs) shows a screen in the colours the app ships: a brand file sets only what differs from the
-// theme, so HeroUI's variables and then the Grammar theme the app's stylesheet imports go in front of tokens.css (contexts/app/brand.md). Judged on the
-// installed sheets themselves.
+// theme, so HeroUI's variables and then the Grammar theme the app's stylesheet imports go in front of tokens.css (contexts/app/brand.md). The Grammar's
+// sheets are its own; HeroUI's is written here, as the CLI is tested without the Grammar's dependencies installed.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
@@ -11,7 +11,7 @@ import test from "node:test"
 
 const ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 const GRAMMAR = join(ROOT, "packages", "grammar")
-const HEROUI = join(GRAMMAR, "node_modules", "@heroui", "styles")
+const HEROUI = ":root, .light {\n  --border: oklch(90% 0.004 286.32);\n}\n.dark {\n  --border: oklch(28% 0.006 286.033);\n}\n"
 const BRAND = ":root, .light, .dark {\n  --accent: teal;\n}\n"
 const PAGE = '<section class="page" id="items-list" data-pid="items/list" data-title="Items"><p style="border-color:var(--border)">Item</p></section>\n'
 
@@ -31,8 +31,8 @@ const appWith = (sheets: string[], installed = true): string => {
         const target = join(root, "node_modules", "@starci", "grammar")
         cpSync(join(GRAMMAR, "package.json"), join(target, "package.json"))
         cpSync(join(GRAMMAR, "src"), join(target, "dist"), { recursive: true, filter: (file) => !/\.[a-z]+$/.test(file) || file.endsWith(".css") })
-        const hero = join(root, "node_modules", "@heroui", "styles")
-        for (const file of ["package.json", "dist/themes/default"]) cpSync(join(HEROUI, file), join(hero, file), { recursive: true })
+        write("node_modules/@heroui/styles/package.json", JSON.stringify({ name: "@heroui/styles", exports: { "./themes/default/variables.css": "./dist/themes/default/variables.css" } }))
+        write("node_modules/@heroui/styles/dist/themes/default/variables.css", HEROUI)
     }
     return root
 }

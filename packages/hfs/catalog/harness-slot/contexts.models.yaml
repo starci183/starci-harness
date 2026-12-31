@@ -1,0 +1,7 @@
+ask: What does harness slot contexts.models hold?
+data:
+  order: 371
+  path: "contexts/grammar/<family>/models/<page>.*"
+  presence: optional
+  holds: the pages of a Grammar family the owner approved, each as one html and its pictures at 1440 and 390; a page of contexts/ names the folder and lists them
+  rule: CONTRIBUTING.md#contexts

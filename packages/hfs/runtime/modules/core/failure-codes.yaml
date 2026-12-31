@@ -5373,7 +5373,7 @@ HFS_NIVOOS_UNDECLARED:
   title_vi: "Gói phụ thuộc SDK nivoos nhưng chưa được khai báo"
   meaning_vi: "Một gói gốc packages/<tên>/ phụ thuộc vào SDK nivoos hoặc CLI nivoos, nên là gói nghiệp vụ, nhưng hfs.json không liệt kê nó trong sides.nivoos.packages; lint chuẩn của back end sẽ xét mã SDK (export mặc định, nội dung tiếng Việt) và từ chối."
   causes_vi:
-    - "Vi phạm `nivoos-package-missing`: gói viết bằng SDK nivoos phải được khai báo để dùng hồ sơ lint SDK và bước kiểm tra nivoos package check (contexts/app/stack.md)."
+    - "Vi phạm `nivoos-package-missing`: gói viết bằng SDK nivoos phải được khai báo để dùng hồ sơ lint SDK và bước kiểm tra nivoos build --check (contexts/app/stack.md)."
     - "Gói được chuyển vào từ kho khác mà hfs.json chưa được cập nhật."
   nextStep_vi: "Thêm { \"name\": \"<tên>\" } vào sides.nivoos.packages của hfs.json, hoặc bỏ phụ thuộc vào SDK nếu đó không phải gói nghiệp vụ."
   kind: check-finding
@@ -5481,11 +5481,12 @@ HFS_DOCS_SITE_FORBIDDEN:
 HFS_NIVOOS_PACKAGE_CHECK:
   title: "The nivoos package check failed"
   title_vi: "Bước kiểm tra gói nivoos không đạt"
-  meaning_vi: "`nivoos package check <entry> --out <out>` chạy trong packages/<tên>/ không thành công: gói không qua type-check hoặc không dựng được, seed hoặc mẫu secrets đã commit khác bản dựng mới, hoặc CLI nivoos chưa được cài cho gói."
+  meaning_vi: "`nivoos build <entry> --check --out <out>` chạy trong packages/<tên>/ không thành công: gói không qua type-check hoặc không dựng được, seed hoặc mẫu secrets đã commit khác bản dựng mới, CLI nivoos chưa được cài cho gói, hoặc CLI từ chối chính lời gọi này nên gói chưa được xét."
   causes_vi:
-    - "Vi phạm `nivoos-package-missing`: mỗi gói nivoos đã khai báo phải qua nivoos package check trong starci app check (contexts/app/stack.md)."
+    - "Vi phạm `nivoos-package-missing`: mỗi gói nivoos đã khai báo phải qua nivoos build --check trong starci app check (contexts/app/stack.md)."
     - "Mã gói đổi mà seed chưa được dựng lại và commit, hoặc devDependency `nivoos` thiếu."
-  nextStep_vi: "Chạy `npm run build` trong packages/<tên>/ rồi commit seed; nếu CLI chưa cài, thêm `nivoos` vào devDependencies của gói và chạy npm install."
+    - "CLI nivoos và harness không dùng cùng lệnh: CLI không biết `nivoos build --check` (thoát 2), hoặc báo lệnh đã đổi tên (`is now`)."
+  nextStep_vi: "Chạy `npm run build` trong packages/<tên>/ rồi commit seed; nếu CLI chưa cài, thêm `nivoos` vào devDependencies của gói và chạy npm install; nếu CLI từ chối lời gọi, nâng bên mà thông báo nêu tên (@starci/nivoos-cli hoặc @starci/hfs)."
   kind: check-finding
 STACKS_SIDES_UNDECLARED:
   title: "The stack declaration states no sides"

@@ -70,7 +70,7 @@ export const PopoverPart = ({
                     data-grammar-nesting="surface"
                     className="starci-core-popover"
                 >
-                    <SurfaceNesting host="overlay"><Stand isOnHost isInOverlay isRaised>
+                    <SurfaceNesting host="overlay"><Stand isInOverlay isRaised>
                         {showArrow ? (
                             <HeroPopover.Arrow className="starci-core-popover-arrow" data-grammar-popover-arrow="true" />
                         ) : null}

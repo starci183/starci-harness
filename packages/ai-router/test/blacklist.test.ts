@@ -282,9 +282,9 @@ describe("the blacklist survives a restart in a durable state store", () => {
     })
 
     test("a stored record that lacks a field fails the call and is not read as empty", async () => {
-        const { spendDayCost: _, ...partial } = EMPTY_RECORD
+        const partial = Object.fromEntries(Object.entries(EMPTY_RECORD).filter(([field]) => field !== "spendDayCost"))
         const store: StateStore = {
-            get: (key) => (key === "ai-router:key:openai/k1" ? (partial as typeof EMPTY_RECORD) : undefined),
+            get: (key) => (key === "ai-router:key:openai/k1" ? (partial as unknown as typeof EMPTY_RECORD) : undefined),
             set: () => undefined,
             delete: () => undefined,
             keys: () => [],

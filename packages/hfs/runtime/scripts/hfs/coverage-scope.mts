@@ -343,7 +343,7 @@ export function nivoosFoldersOf(hfsJson: string | null): ReadonlySet<string> {
 export function declaredPackageScopes(read: (file: string) => string | null): (folder: string) => readonly string[] | null {
   const slots = declaredPackageSlots(read);
   let nivoos: ReadonlySet<string> | undefined;
-  /** The folders of the nivoos packages hfs.json declares (slot app.nivoos-package): measured at the business bar, `nivoos package check` proving the seed beside it. */
+  /** The folders of the nivoos packages hfs.json declares (slot app.nivoos-package): measured at the business bar, `nivoos build --check` proving the seed beside it. */
   const nivoosFolders = (): ReadonlySet<string> => {
     nivoos ??= nivoosFoldersOf(read('hfs.json'));
     return nivoos;

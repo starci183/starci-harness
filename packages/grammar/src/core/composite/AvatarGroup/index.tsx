@@ -315,7 +315,7 @@ const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", 
                     data-grammar-overlay-surface="popover"
                     data-grammar-avatar-popover="true"
                 >
-                    <StandingReset isOnHost isInOverlay isRaised><MemberList id={listId} label={label} items={items} agentLabel={agentLabel} /></StandingReset>
+                    <StandingReset isInOverlay isRaised><MemberList id={listId} label={label} items={items} agentLabel={agentLabel} /></StandingReset>
                 </AriaPopover>
             ) : null}
         </span>

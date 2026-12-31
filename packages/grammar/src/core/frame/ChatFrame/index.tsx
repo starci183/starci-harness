@@ -8,7 +8,6 @@ import { ChatThreadContext } from "../../hostContexts.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { useRegisterDrawerChat } from "../../outgoingBubbleContext.js"
 import { usePageChrome } from "../../paneContext.js"
-import { Stand } from "../../standingContext.js"
 
 type ChatFrameBase = {
     /** The thread's accessible name (its `role="log"` region). */
@@ -133,7 +132,7 @@ export const ChatFrame = ({ label, header, children: messages, empty, footer, de
                     </div>
                 </VerticalScrollRegionPart>
                 {footer === undefined ? null : <div className="starci-core-chat-frame-footer" data-grammar-chat-zone="footer">{footer}</div>}
-                {decision === undefined ? null : <div className="starci-core-chat-frame-footer" data-grammar-chat-zone="footer" data-grammar-chat-decision="true"><Stand isOnFill>{decision}</Stand></div>}
+                {decision === undefined ? null : <div className="starci-core-chat-frame-footer" data-grammar-chat-zone="footer" data-grammar-chat-decision="true">{decision}</div>}
             </div>
         </SurfaceNesting>
     )

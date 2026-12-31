@@ -123,7 +123,7 @@ export const AlertDialog = ({
                         }
                         return (
                             <>
-                            <SurfaceNesting host="overlay"><Stand isOnHost isInOverlay isRaised>
+                            <SurfaceNesting host="overlay"><Stand isInOverlay isRaised>
                                 <HeroAlertDialog.Header className="starci-core-overlay-header">
                                     <HeroAlertDialog.Icon status={vendorStatusFor(tone)} className="starci-core-alert-dialog-icon">{inlineGlyph(TONE_GLYPH[tone], {}, "row")}</HeroAlertDialog.Icon>
                                     <div className="starci-core-overlay-heading-group">
