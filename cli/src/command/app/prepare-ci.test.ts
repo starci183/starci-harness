@@ -114,6 +114,27 @@ void test("a time limit says the run still goes, and a red run is named with the
     assert.match(red.advice, /run 7 \(https:\/\/github\.example\/runs\/7\) is red: .*gh run rerun 7 --failed.*else mend it on dev/u)
 })
 
+void test("runs that ended without a success release nothing", async (t) => {
+    for (const conclusion of ["skipped", "stale", "neutral"]) {
+        const fake = await follow(t, { runs: [done(7, conclusion)] })
+        assert.equal(fake.outcome.green, false)
+        assert.match(fake.outcome.said, /^no run succeeded: /u)
+        assert.match(fake.advice, /run 7 .*proves nothing/u)
+    }
+})
+
+/** A run of another workflow of the same commit, red: it answers nothing about the CI. */
+const otherRed: DevCiRun = { ...done(9, "failure"), workflowName: "stack", event: "push" }
+
+void test("only the runs of the ci workflow are followed and looked at", async (t) => {
+    const green = await follow(t, { runs: [otherRed, done(7, "success")] })
+    assert.equal(green.outcome.green, true)
+    const none = await follow(t, { runs: [otherRed], started: GREEN })
+    assert.deepEqual(none.started, [100])
+    assert.equal(none.outcome.green, true)
+    assert.match((await lookCi(hub({ runs: [otherRed] }).run)("/apps/one", SHA)).join("\n"), /^no ci run of dev/u)
+})
+
 void test("the dry look says the run and its state, or whether one would be started, and starts nothing", async () => {
     const look = async (given: Hub) => {
         const fake = hub(given)
@@ -123,37 +144,68 @@ void test("the dry look says the run and its state, or whether one would be star
     }
     assert.match(await look({ runs: [ciRun(7, "in_progress", "")] }), /ci run 7: in_progress; --execute follows it and starts none/u)
     assert.match(await look({ runs: [done(7, "failure")] }), /ci run 7: failure.*refuses a red one/u)
+    assert.match(await look({ runs: [done(7, "skipped")] }), /none succeeded, so it refuses them/u)
     assert.match(await look({}), /no ci run of dev b{9}; --execute would start ci\.yml/u)
     assert.match(await look({ runs: [done(7, "cancelled")] }), /ci run 7 of dev b{9} was cancelled.*would start/u)
     assert.match(await look({ workflow: "on: [push]\n" }), /could start none: .*has no workflow_dispatch/u)
 })
 
-void test("the full check answers with the commit on dev after the push, the cache commit app push added included", async () => {
-    const settlement = "c".repeat(40)
-    const cache = "d".repeat(40)
+const SETTLEMENT = "c".repeat(40)
+const CACHE = "d".repeat(40)
+const TREE = "a1".repeat(20)
+
+/** A worktree where the full check and the push exit as told; the push puts a cache commit on the settlement. */
+const worktree = (exits: { readonly check?: number; readonly push?: number }) => {
     let head = SHA
     const log: string[] = []
+    const commits: string[] = []
+    const judged: (string | undefined)[] = []
     const seams: SettleSeams = {
         worktree: (_given, work) => work("/lanes/_prepare-one", () => undefined),
         git: (_tree, args) => {
-            if (args.includes("commit")) head = settlement
+            if (args.includes("commit")) {
+                head = SETTLEMENT
+                commits.push(args.at(-1) ?? "")
+            }
             // origin/dev may hold a newer commit of somebody else: only this worktree's HEAD is what was pushed
-            const out = args[0] === "rev-parse" ? (args[1] === "HEAD" ? head : "f".repeat(40)) : "tree"
-            return Promise.resolve({ ok: true, out, err: "" })
+            const parsed = args[1] === "HEAD" ? head : "f".repeat(40)
+            return Promise.resolve({ ok: true, out: args[0] === "rev-parse" ? parsed : TREE, err: "" })
         },
-        tool: (_tool, args) => {
-            if (args.includes("push")) {
-                log.push("push")
-                head = cache
-            } else log.push("check")
-            return Promise.resolve({ exitCode: 0, stdout: "", stderr: "", timedOut: false })
+        tool: (_tool, args, _cwd, options) => {
+            const push = args.includes("push")
+            log.push(push ? "push" : "check")
+            if (push) head = CACHE
+            else judged.push(options?.env?.STARCI_JUDGED_BRANCH)
+            return Promise.resolve({ exitCode: (push ? exits.push : exits.check) ?? 0, stdout: "", stderr: "", timedOut: false })
         },
         devLock: () => {
             log.push("lock")
             return Promise.resolve(() => log.push("unlock"))
         },
     }
-    const answered = await fullCheck(seams)("/apps/one", SHA, "/lanes", () => undefined)
-    assert.deepEqual(answered, { tip: cache })
-    assert.deepEqual(log, ["check", "lock", "push", "unlock"])
+    const settle = () => fullCheck(seams)("/apps/one", SHA, "/lanes", () => undefined)
+    return { settle, log, commits, judged }
+}
+
+void test("the full check is judged as main, settled by its trailer, and answers with the commit on dev after the push, the cache commit app push added included", async () => {
+    const fake = worktree({})
+    assert.deepEqual(await fake.settle(), { tip: CACHE })
+    assert.deepEqual(fake.log, ["check", "lock", "push", "unlock"])
+    assert.deepEqual(fake.judged, ["main"])
+    assert.deepEqual(fake.commits.map((message) => message.split("\n").at(-1)), [`Full-check: green ${TREE}`])
+})
+
+void test("a red full check commits, locks and pushes nothing", async () => {
+    const fake = worktree({ check: 1 })
+    const answered = await fake.settle()
+    assert.equal("step" in answered ? answered.step : "", "starci app check --env prod")
+    assert.deepEqual(fake.log, ["check"])
+    assert.deepEqual(fake.commits, [])
+})
+
+void test("a red push answers no commit and gives the dev lock back", async () => {
+    const fake = worktree({ push: 1 })
+    const answered = await fake.settle()
+    assert.equal("step" in answered ? answered.step : "", "starci app push origin HEAD:refs/heads/dev")
+    assert.deepEqual(fake.log, ["check", "lock", "push", "unlock"])
 })

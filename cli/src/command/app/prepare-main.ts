@@ -88,6 +88,13 @@ const settleOwed = async (given: Given, seen: AutoRelease, deps: PrepareDeps): P
     throw new Refusal("APP_RELEASE_AUTO_RED", `${settled.step} is red for ${seen.tag} at ${seen.dev.slice(0, 9)}: nothing was pushed; fix it in a lane on dev and ${AGAIN}: ${reason}`)
 }
 
+/** A version that is released already is this run's success only when its tag names the very commit it prepared. */
+const releasedHere = async (done: AutoRelease, tip: string, deps: PrepareDeps): Promise<AutoRelease> => {
+    const tagged = (await deps.git(done.repo, ["rev-parse", "--verify", "--quiet", `refs/tags/${done.tag}^{commit}`])).out
+    if (tagged === tip) return { ...done, lines: [`${done.tag} is released already, from the very commit prepared here (${tip.slice(0, 9)})`] }
+    throw new Refusal("APP_RELEASE_AUTO_TAKEN", `${done.tag} is released already from ${tagged.slice(0, 9)}, not from ${tip.slice(0, 9)} prepared here: nothing was released; raise the version in a lane on dev and ${AGAIN}`)
+}
+
 /** The release's own steps, where a dev that moved under its cache warm is a moved dev, not a red release. */
 const releasing = (deps: PrepareDeps): PrepareDeps => ({
     ...deps,
@@ -107,6 +114,8 @@ const prepareHeld = async (given: Given, seen: AutoRelease, deps: PrepareDeps): 
     const tip = (await owedAt(repo, seen.dev, deps.git)).length > 0 ? await settleOwed(given, seen, deps) : seen.dev
     const done = await autoRelease({ repo, lanes, sha: tip, execute: true, say }, releasing(deps))
     if (done.state === "moved") throw movedRefusal(tip, done.dev)
+    if (done.state === "owed") throw new Refusal("APP_RELEASE_AUTO_OWED", `${done.lines.join("; ")}; dev ${tip.slice(0, 9)} still owes it, so ${AGAIN}`)
+    if (done.state === "released-already") return releasedHere(done, tip, deps)
     if (done.state === "busy") throw new Refusal("APP_RELEASE_AUTO_BUSY", `another release of ${basename(repo)} is running: nothing was released here; ${AGAIN} once it ends`)
     return done
 }
@@ -169,6 +178,10 @@ const adviceFor = (verdict: DevCiVerdict): string => {
     return `${named} is red: if it was not the code, run it again on GitHub (gh run rerun ${String(red[0]?.id)} --failed) and ${AGAIN}; else mend it on dev`
 }
 
+/** The advice for runs that ended with no failure and no success. */
+const adviceForIdle = (verdict: DevCiVerdict): string =>
+    `${verdict.runs.map((run) => `run ${String(run.id)} (${run.url})`).join(", ")} proves nothing: see why it ran nothing, start ci.yml again (gh workflow run ci.yml --ref dev), then ${AGAIN}`
+
 /** The seams of following the CI: GitHub and git to find or start the run, the watch, and how long to wait. */
 export interface CiSeams {
     readonly run: CiRunDeps
@@ -206,10 +219,17 @@ export const followCi = (seams: CiSeams): PrepareDeps["ci"] => async (repo, lane
         if (found.state !== "run") return { green: false, said: cancelled === "" ? found.said : `${cancelled}; ${found.said}`, advice: await adviceForNoRun(seams.run, repo, sha, found, refused) }
         const verdict = await watchDevCi({ root: repo, dir: lanes, sha, lanes: [], limitMs: seams.limitMs(), say }, watch)
         if (verdict.state === "superseded" && attempt < 2) continue
-        if (verdict.state === "green") return { green: true, said: verdict.reason }
+        // The watcher counts a skipped, neutral or stale run as green; a release counts only a success.
+        if (verdict.state === "green") return verdict.runs.some((each) => each.conclusion === "success") ? { green: true, said: verdict.reason } : { green: false, said: `no run succeeded: ${verdict.reason}`, advice: adviceForIdle(verdict) }
         const word = verdict.state === "superseded" ? "cancelled" : verdict.state
         return { green: false, said: `${word}: ${verdict.reason}`, advice: adviceFor(verdict) }
     }
+}
+
+/** What --execute would hold against runs that are there, for the dry answer. */
+const heldAgainst = (live: readonly DevCiRun[]): string => {
+    if (live.some((run) => run.status === "completed" && RED.has(run.conclusion))) return "; it refuses a red one: if that was not the code, run it again on GitHub first"
+    return live.every((run) => run.status === "completed") && !live.some((run) => run.conclusion === "success") ? "; none succeeded, so it refuses them" : ""
 }
 
 /** The CI half of the dry answer: the run of `sha` and its state, or whether one would be started. Reads only. */
@@ -224,8 +244,7 @@ export const lookCi = (seams: Pick<CiRunDeps, "listRuns" | "workflow">): Prepare
     const live = runs.filter(isLive)
     if (live.length > 0) {
         const listed = live.map((run) => `ci run ${String(run.databaseId)}: ${stateOf(run)}`).join(", ")
-        const red = live.some((run) => run.status === "completed" && RED.has(run.conclusion)) ? "; it refuses a red one: if that was not the code, run it again on GitHub first" : ""
-        return [`CI of dev ${short}: ${listed}; --execute follows it and starts none${red}`]
+        return [`CI of dev ${short}: ${listed}; --execute follows it and starts none${heldAgainst(live)}`]
     }
     const first = runs.length === 0 ? `no ci run of dev ${short}` : `${ids(runs)} of dev ${short} was cancelled, so a new one is needed`
     const missing = noDispatch(await seams.workflow(repo, sha))
