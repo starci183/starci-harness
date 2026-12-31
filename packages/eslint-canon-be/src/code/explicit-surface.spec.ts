@@ -59,10 +59,10 @@ for (const fixture of cases) {
         const classified = declarationSurface(ts, "src/case.tsx", fixture.code)
         assert.ok(classified, "the compiler has transpileDeclaration")
         const messages = lint(fixture.code, "src/case.tsx")
-        assert.equal(messages.length > 0, classified.problems.length > 0, "a file is reported exactly when the classifier finds something")
+        assert.equal(messages.length > 0, classified.length > 0, "a file is reported exactly when the classifier finds something")
         assert.equal(messages.length > 0, fixture.open)
-        assert.equal(messages.length, classified.problems.length, "one report per problem")
-        for (const [at, problem] of classified.problems.entries()) {
+        assert.equal(messages.length, classified.length, "one report per problem")
+        for (const [at, problem] of classified.entries()) {
             const message = messages[at]
             assert.ok(message)
             assert.match(message.message, new RegExp(`^HFS_EXPLICIT_EXPORT_SURFACE: \`${problem.name}\``))

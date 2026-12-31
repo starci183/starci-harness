@@ -162,9 +162,10 @@ const get = async (app: BackupApp, password: string, url: string, timeoutMs: num
 
 /** The text of a small answer; one over the bound fails instead of filling memory. */
 const smallBody = async (response: Response): Promise<Buffer> => {
+    if (response.body === null) throw new PullFailure("the registry sent no answer")
     const parts: Buffer[] = []
     let size = 0
-    for await (const chunk of Readable.fromWeb(response.body as Parameters<typeof Readable.fromWeb>[0])) {
+    for await (const chunk of Readable.fromWeb(response.body)) {
         const part = Buffer.from(chunk as Uint8Array)
         size += part.length
         if (size > ANSWER_MAX_BYTES) throw new PullFailure("the registry's answer is too large")
@@ -212,7 +213,7 @@ const download = async (app: BackupApp, password: string, layer: { readonly dige
             else done(null, chunk)
         },
     })
-    await pipeline(Readable.fromWeb(response.body as Parameters<typeof Readable.fromWeb>[0]), bound, createWriteStream(part, { flags: "wx", flush: true }))
+    await pipeline(Readable.fromWeb(response.body), bound, createWriteStream(part, { flags: "wx", flush: true }))
     if (size !== layer.size || (await sha256Of(part)) !== layer.digest) throw new PullFailure("the file does not match its digest")
     let head = ""
     for await (const chunk of createReadStream(part, { end: AGE_HEADER.length - 1 })) head += (chunk as Buffer).toString("latin1")
