@@ -1,8 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
-import { spawnSync } from 'node:child_process';
 
 import os from 'node:os';
 import path from 'node:path';
@@ -10,30 +8,12 @@ import type { EntityManager } from 'typeorm';
 import type { FakeCacheKey } from '../src/cache.ts';
 import type { EventBusOperation } from '../src/event-bus.ts';
 
-const require = createRequire(import.meta.url);
-// The specs load the BUILT dist, the way jest loads the preset.
-const preset: typeof import('../src/index.ts') = require('../dist/index.js');
+import { FLOOR, OPTIONS, SCOPE, distPath, preset, proofRepo, removeTree, require, transformOf } from './preset-fixture.ts';
+
 type Project = ReturnType<typeof preset.starciJestConfig>['projects'][number];
-/** TS2345 (an argument the parameter does not accept), TS2322 (a value the type does not accept) and TS2339 (a property the type does not have). */
-const EXPECTED_ARGUMENT_CODE = 2345;
-const EXPECTED_NOT_ASSIGNABLE_CODE = 2322;
-const EXPECTED_MISSING_MEMBER_CODE = 2339;
-const TS_KEY = String.raw`^.+\.ts$`;
-/** Removes a scratch folder; a jest child that is still shutting down can hold it for a moment on Windows. */
-const removeTree = (dir: string): void => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
-const distPath = (file: string): string => require.resolve(`../dist/${file}`);
-// The @types folder that holds the jest types this package's own install resolves (a devDependency), never a path above it.
-const jestTypeRoot = (): string => path.dirname(path.dirname(require.resolve('@types/jest/package.json')));
 
 /** `starciJestConfig` called the way a managed repository config could get it wrong: with an option the types refuse. */
 const configOf = (options: unknown): ReturnType<typeof preset.starciJestConfig> => Reflect.apply(preset.starciJestConfig, undefined, [options]);
-
-/** The `[transformer, options]` pair of a project's TypeScript transform. */
-function transformOf(project: Project): [string, Record<string, unknown>] {
-  const entry = project.transform?.[TS_KEY];
-  if (!Array.isArray(entry)) throw new Error(`${String(project.displayName)} has no TypeScript transform pair`);
-  return entry;
-}
 
 /** The project of a config by its display name. */
 function named(config: ReturnType<typeof preset.starciJestConfig>, name: string): Project {
@@ -51,11 +31,6 @@ const callsOf = (fn: unknown): unknown[][] => {
 
 // The config is read from a repository root (jest runs there): the default one below has a test world, so all four
 // projects exist; `withoutWorld` is a repository whose world is not written yet.
-// The coverage scope the managed jest.config.js passes (the managed templates render it from the slot manifest): roots, the logic roles measured in them, the none directories inside a root.
-/** The per-file floor a render passes (the canon's number, knowledge/sonar-gate.yaml of @starci/hfs): the preset holds whatever it is given. */
-const FLOOR = { lines: 50, branches: 50, functions: 50, statements: 50 };
-const SCOPE = { roots: ['src/modules/domain/*/', 'src/modules/platform/*/'], roles: ['service', 'guard'], excludes: ['src/modules/domain/*/persistence/**'], perFile: FLOOR };
-const OPTIONS = { coverage: SCOPE };
 const withWorld = fs.mkdtempSync(path.join(os.tmpdir(), 'preset-world-'));
 fs.mkdirSync(path.join(withWorld, 'src', 'tests', 'world'), { recursive: true });
 fs.writeFileSync(path.join(withWorld, 'src', 'tests', 'world', 'global-setup.ts'), 'export default async () => {}\n');
@@ -73,20 +48,6 @@ test('a repository without a test world and without proof specs gets the unit pr
   }
   assert.deepEqual(preset.starciJestConfig(OPTIONS).projects.map((p) => p.displayName), ['unit', 'integration', 'e2e', 'contract']);
 });
-
-/** An app-shaped fixture: the jest config runs in be/, below the app root. */
-function proofRepo(): { root: string; be: string; put: (file: string, source: string) => void } {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'preset-proof-'));
-  const be = path.join(root, 'be');
-  const put = (file: string, source: string): void => {
-    const target = path.join(be, file);
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.writeFileSync(target, source);
-  };
-  put('apps/.keep', '');
-  put('src/tests/tsconfig.json', JSON.stringify({ compilerOptions: { module: 'commonjs', target: 'es2022', isolatedModules: true } }));
-  return { root, be, put };
-}
 
 function proofConfig(be: string): ReturnType<typeof preset.starciJestConfig> {
   const previous = process.cwd();
@@ -124,39 +85,6 @@ test('an app without a world creates integration, e2e and contract projects only
   }
 });
 
-for (const world of [false, true]) test(`jest executes selected integration, e2e and contract specs on both runs (world: ${world})`, () => {
-  const { root, be, put } = proofRepo();
-  try {
-    for (const name of ['integration', 'e2e', 'contract']) put(`src/tests/${name}/proof/pass.${name}-spec.ts`, 'const value: number = 42; test("proof", () => expect(value).toBe(42));\n');
-    if (world) {
-      put('state.json', JSON.stringify({ version: 2, slots: [{}] }));
-      put('src/tests/world/global-setup.ts', `export default () => { process.env.STARCI_TEST_WORLD_STATE = ${JSON.stringify(path.join(be, 'state.json'))}; };\n`);
-    }
-    put('src/tests/integration/proof/unrelated.integration-spec.ts', 'test("other", () => { throw Error("out of scope"); });\n');
-    // Resolve peer modules from this spec's install, preserving the preset's transform settings.
-    put('jest.config.js', `const config = require(${JSON.stringify(distPath('index.js'))}).starciJestConfig(${JSON.stringify(OPTIONS)})
-for (const project of config.projects) {
-  delete project.preset
-  for (const entry of Object.values(project.transform)) entry[0] = require.resolve(entry[0])
-}
-module.exports = config
-`);
-    const jestPackage = require.resolve('jest/package.json');
-    for (let round = 0; round < 2; round += 1) {
-      const result = spawnSync(process.execPath, [path.join(path.dirname(jestPackage), 'bin', 'jest.js'), '--selectProjects', 'integration', 'e2e', 'contract', '--testPathPattern=pass[.]', '--runInBand', '--ci', '--json', '--outputFile', path.join(be, 'report.json'), '--cacheDirectory', path.join(be, '.jest-cache')], {
-        cwd: be, encoding: 'utf8', env: { ...process.env, NODE_PATH: path.dirname(path.dirname(jestPackage)) }, timeout: 120_000,
-      });
-      assert.equal(result.status, 0, result.stdout + result.stderr);
-      const report: { numPassedTestSuites: number; numPassedTests: number } = JSON.parse(fs.readFileSync(path.join(be, 'report.json'), 'utf8'));
-      assert.equal(report.numPassedTestSuites, 3);
-      assert.equal(report.numPassedTests, 3);
-      assert.doesNotMatch(result.stderr, /cached|saved by the cache/);
-      assert.equal(fs.existsSync(path.join(root, '.starcistacks/cache/test')), false);
-    }
-  } finally {
-    removeTree(root);
-  }
-});
 const { createMock }: typeof import('../src/mock.ts') = require('../dist/mock.js');
 
 /** A stand-in for jest.fn(): a callable that records calls. mock<T>() must work with any factory. */
@@ -396,53 +324,6 @@ test('the unit run writes the lcov Sonar imports, keeps the text summary, and re
   assert.equal(config.coverageDirectory, 'coverage');
   // The scope is NOT a constant of the preset: the managed template derives it from the slot manifest (scripts/hfs/coverage-scope.mjs) into the repository's jest.config.js.
   assert.equal(Reflect.get(preset, 'COVERAGE_SOURCES'), undefined);
-});
-
-/**
- * Compiles `fixtures` (names of fixture files beside this spec, each written to the scratch folder as `<name>.ts`) with
- * the declaration files in `declarations` (the built `dist/*.d.ts`), as an app's strict tsc would. Answers the diagnostics as `{ file, line, code }`
- * so a spec can assert an error from the compiler output itself: no directive in a fixture hides one.
- */
-const compileFixtures = ({ declarations, fixtures, stubs = {} }: { declarations: string[]; fixtures: string[]; stubs?: Record<string, string> }): Array<{ file: string | null; line: number | null; code: number; text: string }> => {
-  const ts: typeof import('typescript') = require('typescript');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-types-'));
-  try {
-    for (const file of declarations) fs.copyFileSync(path.join(import.meta.dirname, '..', 'dist', file), path.join(dir, file));
-    for (const [module, fixture] of Object.entries(stubs)) {
-      fs.mkdirSync(path.join(dir, 'node_modules', module), { recursive: true });
-      fs.writeFileSync(path.join(dir, 'node_modules', module, 'index.d.ts'), fs.readFileSync(new URL(fixture, import.meta.url), 'utf8'));
-    }
-    const roots = fixtures.map((name) => {
-      const target = path.join(dir, `${name}.ts`);
-      fs.writeFileSync(target, fs.readFileSync(new URL(`${name}.fixture`, import.meta.url), 'utf8'));
-      return target;
-    });
-    const program = ts.createProgram(roots, {
-      strict: true, noEmit: true, types: ['jest'], typeRoots: [jestTypeRoot()],
-      module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, target: ts.ScriptTarget.ES2022,
-    });
-    return ts.getPreEmitDiagnostics(program).map((d) => ({
-      file: d.file === undefined ? null : path.basename(d.file.fileName, '.ts'),
-      line: d.file === undefined ? null : d.file.getLineAndCharacterOfPosition(d.start ?? 0).line + 1,
-      code: d.code,
-      text: ts.flattenDiagnosticMessageText(d.messageText, '\n'),
-    }));
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
-};
-
-test('the mock<T>() types replace `as unknown as`: typed jest.Mock members, assignable to T', () => {
-  const problems = compileFixtures({ declarations: ['mock.d.ts'], fixtures: ['probe-mock'] });
-  assert.deepEqual(problems, []);
-});
-
-test('the mock<T>() types reject a stub of the wrong shape and a member the interface does not have, as the compiler reports them', () => {
-  const problems = compileFixtures({ declarations: ['mock.d.ts'], fixtures: ['probe-mock-rejected'] });
-  assert.deepEqual(problems.map(({ file, line, code }) => ({ file, line, code })), [
-    { file: 'probe-mock-rejected', line: 4, code: EXPECTED_ARGUMENT_CODE },
-    { file: 'probe-mock-rejected', line: 5, code: EXPECTED_MISSING_MEMBER_CODE },
-  ]);
 });
 
 const { FakeClock }: typeof import('../src/clock.ts') = require('../dist/clock.js');
@@ -751,377 +632,6 @@ test('the index exports the whole kit and the package.json declares typeorm as a
     assert.doesNotMatch(fs.readFileSync(new URL(`../dist/${file}`, import.meta.url), 'utf8'), /require\(["'](typeorm|@nestjs)/, `${file} pulls in no infra`);
   }
 });
-
-const KIT_DECLARATIONS = ['mock.d.ts', 'entity-manager.d.ts', 'ids.d.ts', 'matchers.d.ts', 'clock.d.ts'];
-
-test('the kit types: mockEntityManager() is assignable to EntityManager with no cast, stubs are typed, the matchers and ids type-check', () => {
-  const problems = compileFixtures({ declarations: KIT_DECLARATIONS, fixtures: ['probe-kit'], stubs: { typeorm: 'typeorm-stub.fixture' } });
-  assert.deepEqual(problems, []);
-});
-
-test('the kit types reject a result of the wrong type, a method the double cannot stub, a stub without the entity class and a member EntityManager does not have, as the compiler reports them', () => {
-  const problems = compileFixtures({ declarations: KIT_DECLARATIONS, fixtures: ['probe-kit-rejected'], stubs: { typeorm: 'typeorm-stub.fixture' } });
-  assert.deepEqual(problems.map(({ file, line, code }) => ({ file, line, code })), [
-    { file: 'probe-kit-rejected', line: 4, code: EXPECTED_NOT_ASSIGNABLE_CODE },
-    { file: 'probe-kit-rejected', line: 5, code: EXPECTED_NOT_ASSIGNABLE_CODE },
-    { file: 'probe-kit-rejected', line: 6, code: EXPECTED_NOT_ASSIGNABLE_CODE },
-    { file: 'probe-kit-rejected', line: 7, code: EXPECTED_MISSING_MEMBER_CODE },
-  ]);
-});
-
-// -- e2e isolation: a real jest run of the preset's e2e project ----------------------------------------------------------
-// A stand-in for @nestjs/graphql's type registry, with its exact mechanism: the storage lives on the process global
-// (`global.GqlTypeMetadataStorage || (global.GqlTypeMetadataStorage = new Storage())`) and two different classes under one
-// type name are refused with the error a Nest boot reports. The globalSetup loads it in jest's main process, as the test
-// world's migrate step loads the application's modules there.
-const FAKE_GRAPHQL = `"use strict"
-class TypeMetadataStorageHost {
-  constructor() { this.types = new Map() }
-  add(name, target) {
-    const known = this.types.get(name)
-    if (known !== undefined && known !== target) throw new Error('Cannot determine a GraphQL output type for the "' + name + '": two classes declare it')
-    this.types.set(name, target)
-  }
-}
-const globalRef = global
-exports.TypeMetadataStorage = globalRef.GqlTypeMetadataStorage || (globalRef.GqlTypeMetadataStorage = new TypeMetadataStorageHost())
-exports.ObjectType = (name) => (target) => { exports.TypeMetadataStorage.add(name, target); return target }
-`;
-// Each file logs `start <label> <slot> <pid>` and, a little later, `end <label> <slot> <pid>` to timeline.log at the repository
-// root, so a spec can see which files ran at the same time, in which process and on which data slot.
-const E2E_SPEC = (label: string): string => `const { ObjectType } = require("fake-graphql")
-const fs = require("fs")
-const log = (event) => fs.appendFileSync(require("path").join(process.cwd(), "timeline.log"), event + " ${label} " + process.env.STARCI_TEST_WORLD_SLOT + " " + process.pid + String.fromCharCode(10))
-class Person {}
-ObjectType("Person")(Person)
-test("${label} boots with its own Person type", async () => {
-  log("start")
-  await new Promise((resolve) => setTimeout(resolve, 1500))
-  expect(require("fake-graphql").TypeMetadataStorage.types.get("Person")).toBe(Person)
-  log("end")
-})
-`;
-
-interface WorldState { version: number; library?: string; runId: string; slots?: Array<{ slot: number }>; workers?: Record<string, number> }
-
-/** The state file @starci/test-world 1.1 and later publishes (protocol 2), with `slots` data slots. */
-const worldState = (slots: number, workers?: Record<string, number>): WorldState => ({ version: 2, library: '@starci/test-world@1.1.0', runId: 'r', slots: Array.from({ length: slots }, (_, index) => ({ slot: index + 1 })), ...(workers === undefined ? {} : { workers }) });
-
-/**
- * A repository with the preset's jest config, a world that loads the registry in the main process and publishes `state` as
- * its state file (as the test world's globalSetup does), and three e2e files.
- */
-function isolationRepo({ stockRunner, state = worldState(2) }: { stockRunner: boolean; state?: WorldState }): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'preset-isolation-'));
-  const put = (file: string, text: string): void => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), text); };
-  put('package.json', JSON.stringify({ name: 'isolation-fixture', private: true }));
-  put('node_modules/fake-graphql/package.json', JSON.stringify({ name: 'fake-graphql', main: 'index.js' }));
-  put('node_modules/fake-graphql/index.js', FAKE_GRAPHQL);
-  // The fixture's files are plain JavaScript, so ts-jest is not needed: its preset and transform are dropped, nothing else changes.
-  put('jest.config.js', `const config = require(${JSON.stringify(distPath('index.js'))}).starciJestConfig({ coverage: { roots: ['src/modules/*/'], roles: ['service'], excludes: [], perFile: { lines: 100, branches: 100, functions: 100, statements: 100 } } })
-for (const project of config.projects) {
-  delete project.preset
-  project.transform = {}
-  ${stockRunner ? 'delete project.runner' : ''}
-}
-module.exports = config
-`);
-  put('src/tests/world/global-setup.ts', `module.exports = async () => {
-  require("fake-graphql")
-  require("fs").mkdirSync(require("path").join(process.cwd(), ".world"), { recursive: true })
-  const file = require("path").join(process.cwd(), ".world", "world-state.json")
-  require("fs").writeFileSync(file, ${JSON.stringify(JSON.stringify(state))})
-  process.env.STARCI_TEST_WORLD_STATE = file
-  require("fs").appendFileSync(require("path").join(process.cwd(), "world.log"), "up ")
-}
-`);
-  put('src/tests/world/global-teardown.ts', 'module.exports = async () => { require("fs").appendFileSync(require("path").join(process.cwd(), "world.log"), "down ") }\n');
-  put('apps/.keep', ''); // the preset's roots are src/ and apps/
-  put('src/tests/e2e/people/first.e2e-spec.ts', E2E_SPEC('the first file'));
-  put('src/tests/e2e/people/second.e2e-spec.ts', E2E_SPEC('the second file'));
-  put('src/tests/e2e/people/third.e2e-spec.ts', E2E_SPEC('the third file'));
-  return root;
-}
-
-/** Runs the repository's jest (the preset's peer) on the e2e project and answers its exit status and output. */
-function spawnE2e(root: string, extra: string[], env: Record<string, string> = {}): { status: number | null; output: string } {
-  const jestPackage = require.resolve('jest/package.json');
-  const jestBin = path.join(path.dirname(jestPackage), 'bin', 'jest.js');
-  const result = spawnSync(process.execPath, [jestBin, '--selectProjects', 'e2e', '--ci', '--json', '--outputFile', path.join(root, '.world', 'report.json'), '--cacheDirectory', path.join(root, '.jest-cache'), ...extra], {
-    cwd: root,
-    encoding: 'utf8',
-    // the fixture resolves jest (and the world runner its jest-runner) from the same installation as this spec
-    env: { ...process.env, NODE_PATH: path.dirname(path.dirname(jestPackage)), ...env },
-    timeout: 240_000,
-  });
-  const error = result.error ? '\n' + result.error.message : '';
-  return { status: result.status, output: `${result.stdout}\n${result.stderr}${error}` };
-}
-
-interface JestReport { testResults: Array<{ name: string; status: string; message: string }> }
-
-/** Runs the repository's jest on the e2e project and answers its JSON report. */
-function runE2e(root: string, extra: string[], env: Record<string, string> = {}): { status: number | null; report: JestReport; output: string } {
-  fs.rmSync(path.join(root, '.world', 'report.json'), { force: true });
-  const { status, output } = spawnE2e(root, extra, env);
-  assert.equal(fs.existsSync(path.join(root, '.world', 'report.json')), true, `jest wrote no report:\n${output}`);
-  return { status, report: JSON.parse(fs.readFileSync(path.join(root, '.world', 'report.json'), 'utf8')), output };
-}
-
-const resultsOf = (report: JestReport): Record<string, { status: string; message: string }> => Object.fromEntries(report.testResults.map((file) => [path.basename(file.name), { status: file.status, message: file.message }]));
-
-interface TimelineEvent { event: string; label: string; slot: string; pid: string }
-
-/** The timeline the files logged: `{ event, label, slot, pid }` in the order they happened. */
-function timelineOf(root: string): TimelineEvent[] {
-  return fs.readFileSync(path.join(root, 'timeline.log'), 'utf8').trim().split(/\r?\n/).map((line) => {
-    const words = line.split(' ');
-    return { event: words[0] ?? '', label: words.slice(1, -2).join(' '), slot: words.at(-2) ?? '', pid: words.at(-1) ?? '' };
-  });
-}
-
-/** The largest number of files that ran at the same time, and every set of labels that overlapped with their slots. */
-function concurrencyOf(events: TimelineEvent[]): number {
-  const running = new Map<string, TimelineEvent>();
-  let widest = 0;
-  for (const entry of events) {
-    if (entry.event === 'start') {
-      for (const other of running.values()) assert.notEqual(other.slot, entry.slot, `${entry.label} started on slot ${entry.slot} while ${other.label} held it`);
-      running.set(entry.label, entry);
-      widest = Math.max(widest, running.size);
-    } else running.delete(entry.label);
-  }
-  return widest;
-}
-
-test('e2e isolation: in one preset run, three e2e files that each register a GraphQL type named Person all pass, even with --runInBand', () => {
-  const root = isolationRepo({ stockRunner: false });
-  try {
-    for (const extra of [[], ['--runInBand'], ['--maxWorkers=2']]) {
-      const { status, report, output } = runE2e(root, extra);
-      const results = resultsOf(report);
-      assert.deepEqual(Object.keys(results).sort((left, right) => left.localeCompare(right)), ['first.e2e-spec.ts', 'second.e2e-spec.ts', 'third.e2e-spec.ts'], `${extra.join(' ')}\n${output}`);
-      for (const [file, result] of Object.entries(results)) assert.equal(result.status, 'passed', `${extra.join(' ') || 'default'}: ${file}: ${result.message}`);
-      assert.equal(status, 0, output);
-    }
-  } finally {
-    removeTree(root);
-  }
-});
-
-test('e2e isolation is the runner: on the stock in-band runner the same files collide on the process-global registry', () => {
-  const root = isolationRepo({ stockRunner: true });
-  try {
-    const { status, report } = runE2e(root, ['--runInBand']);
-    const results = resultsOf(report);
-    // jest orders the files itself: whichever runs first passes, the one after it inherits the registry and fails to boot.
-    const outcomes = Object.values(results).map((result) => result.status).sort((left, right) => left.localeCompare(right));
-    assert.deepEqual(outcomes, ['failed', 'failed', 'passed']);
-    assert.match(Object.values(results).find((result) => result.status === 'failed')?.message ?? '', /Cannot determine a GraphQL output type/);
-    assert.equal(status, 1);
-  } finally {
-    removeTree(root);
-  }
-});
-
-const slotsOf = (events: TimelineEvent[]): string[] => [...new Set(events.map((entry) => entry.slot))].sort((left, right) => left.localeCompare(right));
-
-test('the world runner is sequential by default, one file at a time on one slot, whatever jest --maxWorkers says and however many slots the world provisioned', () => {
-  const root = isolationRepo({ stockRunner: false, state: worldState(3) });
-  try {
-    for (const extra of [[], ['--maxWorkers=3'], ['--maxWorkers=2'], ['--runInBand']]) {
-      fs.rmSync(path.join(root, 'timeline.log'), { force: true });
-      const { status, output } = runE2e(root, extra, {});
-      assert.equal(status, 0, output);
-      const events = timelineOf(root);
-      assert.equal(events.length, 6, output);
-      assert.equal(concurrencyOf(events), 1, `${extra.join(' ')}: ${events.map((e) => `${e.event} ${e.label}@${e.slot}`).join(', ')}`);
-      assert.deepEqual(slotsOf(events), ['1'], 'one slot is used');
-      assert.equal(new Set(events.map((entry) => entry.pid)).size, 3, 'each file ran in a process of its own');
-    }
-  } finally {
-    removeTree(root);
-  }
-});
-
-test('the world runner runs up to min(STARCI_TEST_WORLD_WORKERS, slots) files at once, each in its own process, never two on one slot', () => {
-  const root = isolationRepo({ stockRunner: false, state: worldState(2) });
-  try {
-    const widths: Array<[string, number]> = [['3', 2], ['2', 2], ['1', 1], ['0', 1], ['many', 1]];
-    for (const [workers, width] of widths) {
-      fs.rmSync(path.join(root, 'timeline.log'), { force: true });
-      const { status, output } = runE2e(root, [], { STARCI_TEST_WORLD_WORKERS: workers });
-      assert.equal(status, 0, output);
-      const events = timelineOf(root);
-      assert.equal(events.length, 6, output);
-      assert.equal(concurrencyOf(events), width, `${workers}: ${events.map((e) => `${e.event} ${e.label}@${e.slot}`).join(', ')}`);
-      for (const entry of events) assert.ok(['1', '2'].slice(0, width).includes(entry.slot), `${entry.label} ran on slot ${entry.slot}`);
-      assert.equal(new Set(events.map((entry) => entry.pid)).size, 3, 'each file ran in a process of its own');
-    }
-  } finally {
-    removeTree(root);
-  }
-});
-
-test('the world runner widens with the slots the world provisioned: three workers on three slots run three files at once', () => {
-  const root = isolationRepo({ stockRunner: false, state: worldState(3) });
-  try {
-    const { status, output } = runE2e(root, [], { STARCI_TEST_WORLD_WORKERS: '3' });
-    assert.equal(status, 0, output);
-    const events = timelineOf(root);
-    assert.equal(concurrencyOf(events), 3, events.map((e) => `${e.event} ${e.label}@${e.slot}`).join(', '));
-    assert.deepEqual(slotsOf(events), ['1', '2', '3']);
-  } finally {
-    removeTree(root);
-  }
-});
-
-test('the workers the world published for a kind are the files that kind runs at once, capped by the slots', () => {
-  for (const [workers, slots, width] of [[{ e2e: 2 }, 3, 2], [{ e2e: 3 }, 3, 3], [{ e2e: 3 }, 2, 2], [{ integration: 3 }, 3, 1], [{ e2e: 1 }, 3, 1]] as const) {
-    const root = isolationRepo({ stockRunner: false, state: worldState(slots, { ...workers }) });
-    try {
-      const { status, output } = runE2e(root, [], {});
-      assert.equal(status, 0, output);
-      const events = timelineOf(root);
-      assert.equal(concurrencyOf(events), width, `${JSON.stringify(workers)} on ${String(slots)} slots: ${events.map((e) => `${e.event} ${e.label}@${e.slot}`).join(', ')}`);
-    } finally {
-      removeTree(root);
-    }
-  }
-});
-
-test('an exclusive spec runs alone, after the parallel files of its kind', () => {
-  const root = isolationRepo({ stockRunner: false, state: worldState(3, { e2e: 3 }) });
-  try {
-    const exclusive = path.join(root, 'src', 'tests', 'e2e', 'people', 'first.e2e-spec.ts');
-    fs.writeFileSync(exclusive, `// useTestWorld({ apps: ['api'], exclusive: true })\n${E2E_SPEC('the first file')}`);
-    const { status, output } = runE2e(root, [], {});
-    assert.equal(status, 0, output);
-    const events = timelineOf(root);
-    const labels = events.map((entry) => `${entry.event} ${entry.label}`);
-    const firstStart = labels.indexOf('start the first file');
-    assert.deepEqual(labels.slice(0, firstStart).filter((label) => label.startsWith('end')).length, 2, `both parallel files ended before it started: ${labels.join(', ')}`);
-    assert.deepEqual(labels.slice(firstStart), ['start the first file', 'end the first file'], 'it ran alone, last');
-    assert.match(output, /first\.e2e-spec\.ts.*exclusive, alone/);
-    assert.equal(concurrencyOf(events), 2, 'the other two ran in parallel');
-  } finally {
-    removeTree(root);
-  }
-});
-
-test('the selected flow starts and ends its world on every run and reports repeat failures', () => {
-  const root = isolationRepo({ stockRunner: false, state: worldState(2) });
-  try {
-    const folder = path.join(root, '.starcistacks', 'cache', 'test', 'e2e');
-    fs.mkdirSync(folder, { recursive: true });
-    const sentinel = path.join(folder, 'people.jsonl');
-    fs.writeFileSync(sentinel, 'untouched\n');
-    const run = () => runE2e(root, ['--testPathPattern=third[.]e2e-spec'], {});
-    for (const expected of [0, 0, 1, 1]) {
-      if (expected === 1) fs.writeFileSync(path.join(root, 'src', 'tests', 'e2e', 'people', 'third.e2e-spec.ts'), 'test("breaks", () => { expect(1).toBe(2) })\n');
-      const { status, output } = run();
-      assert.equal(status, expected, output);
-      assert.match(output, expected === 0 ? /ran +\S*third\.e2e-spec/ : /FAILED +\S*third\.e2e-spec/);
-      assert.doesNotMatch(output, /(?:first|second)\.e2e-spec/);
-      const log = path.join(root, 'world.log');
-      assert.equal(fs.readFileSync(log, 'utf8').trim(), 'up down');
-      fs.rmSync(log);
-      assert.equal(fs.readFileSync(sentinel, 'utf8'), 'untouched\n');
-    }
-  } finally {
-    removeTree(root);
-  }
-});
-
-/** A contract spec of a made-up provider: its own stand-in for `useSandbox`, which leaves the test unrun without the address. */
-const CONTRACT_SPEC = `const useSandbox = (spec) => spec.keys.every((key) => process.env[key]);
-const ready = useSandbox({ keys: ['PAY_SANDBOX_URL', 'PAY_SANDBOX_KEY'] });
-(ready ? test : test.skip)('the provider answers', () => expect(1).toBe(1));
-`;
-/** Red on its first try, green on the retry. */
-const FLAKY_SPEC = `jest.retryTimes(1);
-let tries = 0;
-test('the second try passes', () => expect(++tries).toBe(2));
-`;
-
-test('contract specs run again for the same account and for another, missing sandboxes and retries stay visible', () => {
-  const { root, be, put } = proofRepo();
-  try {
-    fs.mkdirSync(path.join(root, '.starcistacks'), { recursive: true });
-    put('src/tests/contract/pay/charge.contract-spec.ts', CONTRACT_SPEC);
-    put('src/tests/integration/flaky/late.integration-spec.ts', FLAKY_SPEC);
-    put('jest.config.js', `const config = require(${JSON.stringify(distPath('index.js'))}).starciJestConfig(${JSON.stringify(OPTIONS)})
-for (const project of config.projects) {
-  delete project.preset
-  for (const entry of Object.values(project.transform)) entry[0] = require.resolve(entry[0])
-}
-module.exports = config
-`);
-    const jestPackage = require.resolve('jest/package.json');
-    const run = (kind: string, sandbox: Record<string, string> = {}): string => {
-      const result = spawnSync(process.execPath, [path.join(path.dirname(jestPackage), 'bin', 'jest.js'), '--selectProjects', kind, '--ci', '--cacheDirectory', path.join(be, '.jest-cache')], {
-        cwd: be, encoding: 'utf8', env: { ...process.env, PAY_SANDBOX_URL: '', PAY_SANDBOX_KEY: '', ...sandbox, NODE_PATH: path.dirname(path.dirname(jestPackage)) }, timeout: 120_000,
-      });
-      return result.stdout + result.stderr;
-    };
-    const records = (kind: string): string => {
-      const folder = path.join(root, '.starcistacks', 'cache', 'test', kind);
-      return fs.existsSync(folder) ? fs.readdirSync(folder).map((file) => fs.readFileSync(path.join(folder, file), 'utf8')).join('') : '';
-    };
-    const sandbox = { PAY_SANDBOX_URL: 'https://sandbox.pay.test', PAY_SANDBOX_KEY: 'sk_test_first' };
-    const unset = run('contract');
-    assert.match(unset, /skipped be\/src\/tests\/contract\/pay\/charge\.contract-spec\.ts {2}\(no sandbox\)/, unset);
-    assert.equal(records('contract'), '', 'a skipped spec is not green');
-    assert.match(run('contract', sandbox), /ran {5}be\/src\/tests\/contract\/pay\/charge/);
-    for (const account of [sandbox, { ...sandbox, PAY_SANDBOX_KEY: 'sk_test_second' }]) {
-      assert.match(run('contract', account), /ran {5}be\/src\/tests\/contract\/pay\/charge/);
-      assert.equal(records('contract'), '');
-    }
-    const flaky = run('integration');
-    assert.match(flaky, /FAILED {2}be\/src\/tests\/integration\/flaky\/late/, flaky);
-    assert.equal(records('integration'), '', 'a file that passed on its retry is not recorded');
-  } finally {
-    removeTree(root);
-  }
-});
-
-test('the runner writes each report as json for the verb that started the run', () => {
-  const root = isolationRepo({ stockRunner: false, state: worldState(1) });
-  try {
-    fs.mkdirSync(path.join(root, '.starcistacks'), { recursive: true });
-    const reportFile = path.join(root, '.world', 'world-report.json');
-    runE2e(root, [], { STARCI_TEST_REPORT: reportFile });
-    const report: { lines: Array<{ spec: string; outcome: string; ms: number }>; summary: string } = JSON.parse(fs.readFileSync(reportFile, 'utf8'));
-    assert.deepEqual(report.lines.map((line) => line.outcome), ['ran', 'ran', 'ran']);
-    assert.match(report.summary, /3 ran, 0 failed/);
-    runE2e(root, [], { STARCI_TEST_REPORT: reportFile });
-    const repeated: { lines: Array<{ outcome: string }> } = JSON.parse(fs.readFileSync(reportFile, 'utf8'));
-    assert.deepEqual(repeated.lines.map((line) => line.outcome), ['ran', 'ran', 'ran']);
-  } finally {
-    removeTree(root);
-  }
-});
-
-test('a state file of another test-world protocol is a typed pair mismatch naming both versions, never a fallback mode', () => {
-  const states: WorldState[] = [{ version: 1, runId: 'r' }, { version: 3, library: '@starci/test-world@9.0.0', runId: 'r', slots: [{ slot: 1 }] }];
-  for (const state of states) {
-    const root = isolationRepo({ stockRunner: false, state });
-    try {
-      const { status, output } = spawnE2e(root, []);
-      assert.notEqual(status, 0, output);
-      assert.match(output, /JEST_PRESET_WORLD_PAIR_MISMATCH/);
-      const pkg: { version: string } = require('../package.json');
-      const version = pkg.version.replaceAll('.', String.raw`\.`);
-      assert.match(output, new RegExp(`@starci/jest-preset@${version}`));
-      assert.match(output, state.library === undefined ? /@starci\/test-world before 1\.1\.0/ : /@starci\/test-world@9\.0\.0/);
-      assert.match(output, /canon-pins/);
-      assert.equal(fs.existsSync(path.join(root, 'timeline.log')), false, 'no file ran');
-    } finally {
-      removeTree(root);
-    }
-  }
-});
-
 
 test('the unit metadata transformer preserves emitted JavaScript and leaves source metadata calls mapped', () => {
   const ts: typeof import('typescript') = require('typescript');
