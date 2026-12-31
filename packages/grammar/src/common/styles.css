@@ -2958,12 +2958,20 @@
     }
 
     /*
-     * A list where some rows carry a "..." and some do not: the last visible command of every row ends where the head's does, so the "..." (shown under the pointer)
-     * stands before the command and a row without one keeps no place for it. A list whose rows all carry one keeps the "..." last.
+     * ONE RIGHT EDGE. A "..." hidden until the pointer comes keeps its place, so it stands before the command in every list and the last visible command of a row ends
+     * where the head's does; the keyboard meets it first too (`reading-flow`, where the browser has it). A "..." always in view (a touch screen, a narrow list) stays
+     * last, and a touch screen's list where only some rows carry one keeps its place at the end of a row without one, so the commands stand in one column.
      */
     @container starci-core-surface (min-width: 30.001rem) {
-        [data-grammar-list]:not([data-grammar-list-trail="aligned"]):has(> .starci-core-list-row:not([data-grammar-row-menu="true"])) > .starci-core-list-row[data-grammar-row-menu="true"] > .starci-core-list-row-actions > :is(.starci-core-row-more, [data-grammar-skeleton-more]) {
-            order: -1;
+        @media not (hover: none) {
+            [data-grammar-list] > .starci-core-list-row[data-grammar-row-menu="true"]:not([data-grammar-action-placement="foot"]) > .starci-core-list-row-actions { reading-flow: flex-visual; }
+            [data-grammar-list] > .starci-core-list-row[data-grammar-row-menu="true"]:not([data-grammar-action-placement="foot"]) > .starci-core-list-row-actions > :is(.starci-core-row-more, [data-grammar-skeleton-more]) { order: -1; }
+        }
+
+        @media (hover: none) {
+            [data-grammar-list]:not([data-grammar-list-trail="aligned"]):has(> .starci-core-list-row[data-grammar-actions-multi="true"][data-grammar-row-menu="true"]) > .starci-core-list-row[data-grammar-row-commands]:not([data-grammar-row-menu="true"]) > .starci-core-list-row-actions {
+                margin-inline-end: calc(var(--starci-core-control-min-size) + var(--grammar-inline-gap));
+            }
         }
     }
 
