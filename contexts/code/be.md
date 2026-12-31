@@ -1,11 +1,11 @@
 # Back-end code
 
-Work that runs later, repeats or crosses services: [jobs](jobs.md). Tables: [data](data.md). Specs: [test](test.md).
+Work that runs later or crosses services: [jobs](jobs.md). Tables: [data](data.md). Specs: [test](test.md).
 
 ## In this order
 
-1. Read the operation as it runs today, from its door to its table, and the specs beside it.
-2. `starci app add <api|webhook|queue|job|cli> <name>` lays down and registers a new part (`api`, `webhook` and `cli` also take `--service <Class>=<module>`); `starci app slot <path>` says where any other file lies. The first part of its kind is also declared in `hfs.json` (`sides.be.kinds` and `patterns`). 
+1. Read the operation from its door to its table, and its specs.
+2. `starci app add <api|webhook|queue|job|cli> <name>` lays down and registers a new part (`api`, `webhook` and `cli` also take `--service <Class>=<module>`); `starci app slot <path>` says where another file lies. The first of its kind is also declared in `hfs.json` (`sides.be.kinds` and `patterns`). 
 3. A fault: first a spec, red for exactly that cause.
 4. The rule in its domain service, then the command or query, then the door.
 5. In `be/`: `starci npm exec -- jest --selectProjects unit --findRelatedTests <files>`, `-- eslint <files>`, `-- tsc --noEmit -p tsconfig.json`; in the root `starci npm exec --kind eslint -- prettier --write <files>`.
