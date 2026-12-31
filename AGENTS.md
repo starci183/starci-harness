@@ -32,6 +32,7 @@
 - **The owner's yes, for the exact thing shown**: a server that serves customers, restoring or losing data, publishing to npm from a computer, a message or a post, an exception of a rule. A green release needs none.
 - **Never** force a push, skip a hook or a test, or widen an allowlist.
 - **Yours alone.** Others work on this computer: change, stop, stash or delete only what you started. An agent you start gets the paths of its pages, never their words, and no more rights than you have.
+- **No versions side by side.** No `v2` of a file, class, function, key, event, route, picture or page, and no old form kept beside a new one: what replaces a thing takes its name, and the old one goes. Only an app that goes to its next major may hold a second form of something. A vendor's own names stay as the vendor writes them.
 - **Nothing made up.** A number, a state, a name or a promise has a place you can point at.
 - **A question to the owner** is one short question, with a picture when it is about looks. The request goes against a page: ask whether the page changes for all.
 

@@ -17,7 +17,7 @@ Work that runs later, repeats or crosses services: [jobs](jobs.md). Tables: [dat
 - The domain service proves membership or ownership before it reads or writes, on every way in, jobs included. A tenant in a header or an argument only selects.
 - Two callers at once: the store decides, by a unique index or a conditional update. A read before the write is no guard.
 - A command whose repeat would charge, send or create twice is marked `Effectful()` and takes an `idempotencyKey`.
-- A published operation changes by who ships its caller. Our own page, released with the server: change it at once, drop the old form. Installed programs, customers' scripts, providers and addresses already given out: the old form keeps working.
+- A published operation changes by who ships its caller. Our own page, released with the server: change it at once, drop the old form. For installed programs, customers' scripts, providers and addresses already given out, only add; what breaks them waits for the app's next major.
 - A list leaves the app by an export operation of its own, with a row limit and an audit row; a CSV cell starting `= + - @` is quoted. Whether every member may export is the owner's call.
 - A link for somebody without an account: a random secret, only its digest stored, an end date, carried after `#`; unknown, ended and revoked all answer the same "not found".
 - A door open to anybody takes a reason of the closed `PublicReason` list. None fits: ask, never borrow one.

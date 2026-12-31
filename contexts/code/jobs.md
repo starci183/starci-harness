@@ -22,7 +22,7 @@ The machinery is in `@starci/jobs`, `@starci/bus` and `@starci/steps` (a command
 ## Twice, late, out of order
 
 - Every delivery can come again. The service claims it in its own transaction, under the sender's id or the fact's business identity (order id, receipt id), never a transport message id.
-- Events come in any order, and a failed one comes back after newer ones: read the current state, or carry a version and ignore the older.
+- Events come in any order, and a failed one comes back after newer ones: read the current state, or carry the row's revision and ignore the older.
 - A copy of another context's facts is upserted under that guard and can be rebuilt by replay.
 - `nack(false)` drops an event for good: only for one that can never be handled.
 - A new consumer is added to the event's `consumers`; it gets nothing published before.

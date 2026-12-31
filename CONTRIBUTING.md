@@ -41,7 +41,7 @@ Your report names, for each thing added, what you searched and the wrong choice 
 ## Every change
 
 - Change the one place that owns the fact. Search every spelling of it first, here and, only to look, in the apps.
-- The old form goes in the same change: no alias, no `deprecated`, no word on what it was called before.
+- Nothing here has versions side by side: what replaces a thing takes its name, and the old form goes in the same change. No `v2`, no alias, no `deprecated`, no word on what it was called before. Only a package's own release number counts up.
 - Nothing here names an app, its business or its providers (`nivoos`, an SDK, may be named). A mechanism a second, unrelated app could use unchanged is a package from its first line; anything else stays in the app.
 - No command edits an app. The check says what is wrong and what is expected, and the app follows in a lane of its own. A rule that is wrong for an app is mended here, never excepted there.
 - Say "refused" only of what code refuses. A gap a gate leaves is written where the rule lives and opens with "Known gap".
