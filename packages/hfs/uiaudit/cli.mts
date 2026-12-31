@@ -14,7 +14,7 @@ export const USAGE = 'usage: starci test ui-audit <area>/<screen> [--builder <ag
 
 /** The laws an auditor holds a screen to: where they live in the repository the harness serves. */
 const LAWS = [
-  'contexts/media/ui-change/order.yaml (canvas first, the critique rounds) and contexts/media/screen-record/lenses.yaml (this audit, the seven core lenses and the three content lenses)', 'contexts/ui/words/write.yaml (business-first: the audience, the never-render list, the words map)',
+  'contexts/media/ui-change/order.yaml (canvas first, the critique rounds) and contexts/media/screen-record/lenses.yaml (this audit, the seven core lenses and the three content lenses)', 'contexts/ui/words.md (business-first: the audience, the never-render list, the words map)',
   'packages/grammar/contract/law/ of the harness (the DNA laws of every grammar, one file each, named by its id) and the Grammar of the app (hfs.json sides.fe.grammar)',
   'flows/fe-ui.yaml, the truths its guideline names (which Grammar component, rank, step and state; no component the Grammar lacks: say "cần Grammar")',
   'the owner rules: one look per element, no segmented control for a value pick, BottomNav only in the compact slot, the console illustration rule, Vietnamese words with one term per concept',

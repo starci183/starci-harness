@@ -1,9 +1,0 @@
-ask: Where does one choose wrong in Offset Pop, though every check passes?
-answer: "Stickers on one sheet of paper. What a type, a lint or a component refuses by itself is not written here."
-rows:
-  - { when: "it is worked on", then: "an object whose kind says its job: a ticket to enter, a sticker earned, a bubble to answer, a path to walk" }
-  - { when: "it is only read or shows the way", then: "flat on the paper, in no object: rows, notices, words" }
-  - { when: "it takes a colour", then: "pink: the decision, the chosen, a measure. Outcomes: mint done, yellow not yet, red broken" }
-  - { when: "anything else", then: "yours" }
-held: [review]
-see: [ui/lines]
