@@ -104,7 +104,7 @@ export const Slots: Story = {
       <Named name="Asks first"><Card kind="action" mark={PARLEY} title="Send it" subtitle="Parley" mode="ask" modeLabels={MODES} /></Named>
       <Named name="Changed"><Card kind="action" icon={HeroPencilSquare} title="Write it" subtitle="By service" tags={['changed']} tagLabels={{ problem: 'Has a fault', changed: 'Changed', new: 'New' }} /></Named>
       <Named name="Commands"><Card kind="action" icon={HeroPencilSquare} title="Write it" subtitle="By service" actions={[{ id: 'edit', label: 'Edit', source: HeroPencil, onPress: () => undefined }, { id: 'drop', label: 'Delete', source: HeroTrash, onPress: () => undefined }]} /></Named>
-      <Named name="Ways on a card"><Card kind="branch" title="What next?" subtitle="3 ways" rows={[{ id: 'a', label: 'New time', tone: 'neutral' }, { id: 'b', label: 'Cancel', tone: 'neutral' }]} /></Named>
+      <Named name="Ways on a card"><Card kind="branch" title="What next?" subtitle="3 ways" rows={[{ id: 'a', label: 'New time', tone: 'branch' }, { id: 'b', label: 'Cancel', tone: 'branch' }]} /></Named>
     </Grid>
   ),
 };

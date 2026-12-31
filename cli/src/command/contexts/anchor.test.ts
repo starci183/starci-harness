@@ -67,7 +67,7 @@ void test("the models a Grammar page names are there with both pictures, and no 
         "MODEL_PART contexts/grammar/core/models/home.390.webp",
         "MODEL_PART contexts/grammar/core/models/home.html",
     ])
-    const many = Array.from({ length: 16 }, (_, at) => `m${String(at)}`)
+    const many = Array.from({ length: 17 }, (_, at) => `m${String(at)}`)
     const rows = many.map((name) => `| a page | ${name} |\n`).join("")
     assert.deepEqual(judged({ "AGENTS.md": agents, "contexts/grammar/core.md": `# Core\n\n| Your page | Model |\n| --- | --- |\n${rows}`, ...Object.assign({}, ...many.map(model)) as Record<string, string> }), ["MODEL_MANY contexts/grammar/core.md"])
 })
