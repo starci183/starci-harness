@@ -17,7 +17,8 @@
 //                                            (oxlint/oxlintrc.json); both do so on every run and keep nothing.
 //                                            ESLint executes once per side through the installed managed config; the FE config composes
 //                                            the universal canon and the explicitly selected Grammar-family canon.
-//                                            The results are committed in .starcistacks/cache/ (cache/, contexts/work/lane.md): a run with no selector
+//                                            The unit specs keep what they judged on this computer (cache/spec-store.mts), never in a commit, and CI runs every one of them.
+//                                            The records of lint and hfs are committed in .starcistacks/cache/ (cache/, contexts/work/lane.md): a run with no selector
 //                                            runs every family diff-only against the cache (reusing every valid record and recomputing what a change or a moved pin
 //                                            invalidated), the audit when selected and CI's coverage step, writes what it judged back, and reports a
 //                                            tree whose committed cache that run changed or that holds uncommitted cache files (HFS_CHECK_CACHE_UNWARMED: info, an error only in the pre-push hook's run, STARCI_PUSH_GATE=1), a host
@@ -174,6 +175,7 @@ import { DIST_CHECK_FAILED, DIST_DRIFT, DIST_TOOL_MISSING, inCi, runDistribution
 import { LINT_REPORT, runSonarScan } from '../cache/sonar-scan-family.mjs';
 import { createProgress, elapsedText, silentProgress } from '../cache/progress.mjs';
 import { familyLine } from '../cache/report.mjs';
+import { removeOldCache } from '../cache/old-cache.mjs';
 import { writeRunLog } from '../cache/run-log.mjs';
 import { CACHE_DIR, FAMILIES, type FamilyId, type FamilyReport } from '../cache/types.mjs';
 import { SECRET_CODES as SECRET_CODE_LIST } from '../cache/hfs-family.mjs';
@@ -682,6 +684,9 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     if (io.checkApp === undefined && unmadeOf(await prepareAlone(io, run, side)) !== undefined) return;
     await fixLint({ repoRoot, side, run: linterOf(io, execute) });
   });
+  // What the steps used to keep in the commit goes before anything reads the folder; CI writes nothing in the tree it judges.
+  const old = io.checkApp === undefined && !inCi(io.env) ? removeOldCache(repoRoot) : 0;
+  if (old > 0) io.stderr(`${CACHE_DIR}: removed ${String(old)} record file(s) of steps that keep nothing in a commit any more; commit the removal\n`);
   const tracked = io.checkApp === undefined ? trackedFiles(repoRoot) : [];
   // The check judges the index, what a commit carries (and CI judges); a file git neither tracks nor ignores is counted and named as unjudged,
   // never read: a verdict that read the work tree would differ from the one of the commit. The run's own cache output is no such file.
@@ -816,7 +821,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   });
   if (session !== undefined && selected.has('test')) {
     reader('test', async (step) => {
-      tests = await runTestForApp(session, { repoRoot, tracked, execute: step.execute });
+      tests = await runTestForApp(session, { repoRoot, tracked, execute: step.execute, env: io.env, fresh: full?.has('test') === true });
       found.set('test', tests.findings);
       return red(tests.findings);
     });
@@ -833,7 +838,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   });
   if (session !== undefined && selected.has('sonar')) {
     bodies.set('sonar', async () => {
-      const quality = runSonarForApp(session, { repoRoot, ...(since === undefined ? {} : { since }) });
+      const quality = runSonarForApp(session, { repoRoot, lcov: tests?.result?.lcov, ...(since === undefined ? {} : { since }) });
       said.set('sonar', [...(quality?.lines ?? [])]);
       if (quality !== null && profile.profile !== null && modes.sonar === 'report') found.set('sonar', withWhy(newCodeCoverageFindings(quality.predictions, branchName) as Dynamic[], readWhy(skillRoot, [COVERAGE_NEW_CODE])));
       return red(found.get('sonar'));

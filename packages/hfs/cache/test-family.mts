@@ -1,46 +1,33 @@
-// test-family.mts - the `--test` family of the app check cache (contexts/work/lane.md). Each unit spec has a closure key: the sha256 of
+// test-family.mts - the `test` family of the app check (contexts/work/lane.md). Each unit spec has a closure key: the sha256 of
 // the spec, every module Jest's own resolver reaches from it (with the project's moduleNameMapper, jest.mock targets and setup files), its snapshot file and its
 // project's configuration. An import of a barrel leads to the files that define the names, as it does when the preset runs the spec (its straight imports), and the key
 // holds where such imports lead, not the barrels. Its record adds what the spec's run loaded (the preset's runtime records it): each installed package by its lockfile digest and
-// each app file outside the closure by its hash (package-closure.mts). A warm run runs only the specs whose key changed and keeps the records of the rest, so a
-// package bump re-runs the specs that loaded the package and no other. The coverage of each spec is stored per source as covered or not covered items (never hit
-// counts), a failed spec stores nothing, and the per-file threshold is judged on the merged total of every record, never on the partial run Jest itself saw. Each
-// spec's coverage file is turned into its record once, while Jest still runs (journaled at once), and removed: the record is the one copy. The lcov written is the
-// merged total, folded one record at a time, the one Codecov and Sonar read. Integration, e2e and contract specs are not this family's: they always run in full
-// (ALWAYS_FULL_PROJECTS).
+// each app file outside the closure by its hash (package-closure.mts). A run on this computer runs only the specs no kept record answers for (spec-store.mts), so a
+// package bump runs the specs that loaded the package and no other; CI has no store and runs them all. The coverage of each spec is kept per source as covered or not
+// covered items (never hit counts), a failed spec keeps nothing, and the per-file threshold is judged on the merged total of every spec, never on the partial run Jest
+// itself saw. Each spec's coverage file is turned into its record once, while Jest still runs, and removed. The lcov written is the merged total, folded one record at a
+// time, the one Codecov and Sonar read. Integration, e2e and contract specs are not this family's: they always run in full (ALWAYS_FULL_PROJECTS).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { childrenInTurn, completedNode, isMeasured, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { combineHashes, hashFile, hashText } from './hash.mjs';
-import { canonicalJson, recordLine, sortRecords, toLazyRecord, unstampedLine } from './jsonl.mjs';
-import { checkedKey, indexToolReads, installOf, readsContext, readsJson, readsOfPaths, sessionReadsContext, type ToolReads } from './package-closure.mjs';
-import { localRecordsOf, replaceLocalRecords } from './records.mjs';
-import type { CacheRecord, CheckSession, FamilyReport, JsonValue } from './types.mjs';
+import { canonicalJson } from './jsonl.mjs';
+import { checkedKey, installOf, readsContext, readsOfPaths, type ToolReads } from './package-closure.mjs';
+import { sourcesOf, specRecord, type Probe, type SourceItems, type SpecRecord, type SpecStore } from './spec-store.mjs';
+import type { CheckSession, FamilyReport } from './types.mjs';
+import { compare } from './order.mjs';
 import { typescriptFrom } from './app-typescript.mjs';
-import { lockEntries, lockPackageName, packageDigests, platformOwners } from './fingerprint.mjs';
+import { lockEntries, lockPackageName, manifestShape, packageDigests, platformOwners } from './lockfile.mjs';
 import { withPackedFiles, contentDigestOf } from './package-content.mjs';
 import { judgeDigest } from './judge-digest.mjs';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 
-/** The folder of the session that holds the records of this family. */
-export const TEST_FOLDER = 'test-coverage';
-/** The step of a unit spec's record. */
-export const SPEC_STEP = 'unit-spec';
-/** The step of the machine-local record of the last merge of this checkout (`mergeOnce`). */
-export const MERGE_STEP = 'merged-coverage';
-/** How often the spec coverage a running Jest has written is turned into records (and journaled), in ms. */
+/** How often the spec coverage a running Jest has written is turned into records and kept, in ms. */
 export const DRAIN_MS = 10_000;
 /** The Jest projects a warm run never skips: they reach services, data and time a key cannot hold. */
 export const ALWAYS_FULL_PROJECTS = ['integration', 'e2e', 'contract'] as const;
-
-/** One source's items as the preset's reporter writes them: statements `[sl, sc, el, ec, flag]`, functions `[name, decl, loc, flag]`, branches `[type, loc, [[loc, flag]...]]`. */
-export interface SourceItems {
-  readonly s: JsonValue;
-  readonly f: JsonValue;
-  readonly b: JsonValue;
-}
 
 /** What the reporter of @starci/jest-preset wrote for one spec (`SpecCoverageFile`), with source paths relative to the Jest root. */
 export interface SpecCoverageOutput {
@@ -95,6 +82,12 @@ export interface TestFamilyOptions {
   readonly side: string;
   readonly merge: MergeSpecRecords;
   readonly judge: JudgeCoverage;
+  /** The records of this computer, or why the run has none: every spec runs then and nothing is kept. */
+  readonly store: SpecStore | string;
+  /** Every spec runs; what is kept is written anew and a kept record this run speaks against goes (`--fresh`). */
+  readonly fresh?: boolean;
+  /** The file that tells which records the merged coverage of this checkout was made of; none, and every run merges. */
+  readonly mergeNote?: string | undefined;
   /** Where the temporary per-spec coverage goes; defaults to a fresh folder of the OS temp dir. */
   readonly scratch?: string;
   /** How often the coverage a running Jest wrote is turned into records, in ms (DRAIN_MS). */
@@ -140,28 +133,12 @@ export function specKey({ spec, closure, configHash, imports = '', hashOf }: { s
   return combineHashes(parts);
 }
 
-function isSourceItems(value: unknown): value is SourceItems {
-  return typeof value === 'object' && value !== null && 's' in value && 'f' in value && 'b' in value;
-}
-
-/** The sources a stored record holds (app-relative paths), empty for a record that does not hold any. */
-export function sourcesOf(record: CacheRecord): Record<string, SourceItems> {
-  const data = record.data;
-  const sources = typeof data === 'object' && data !== null && !Array.isArray(data) ? (data as { readonly [key: string]: JsonValue })['sources'] : undefined;
-  if (typeof sources !== 'object' || sources === null || Array.isArray(sources)) return {};
-  const out: Record<string, SourceItems> = {};
-  for (const [source, items] of Object.entries(sources)) if (isSourceItems(items)) out[source] = items;
-  return out;
-}
-
-/** The specs of a set of records that passed only in an environment of their own (`!alone:<n>` of the preset's runtime): a library keeps what an earlier spec did. */
-const isAlone = (record: CacheRecord): boolean => typeof record.data === 'object' && record.data !== null && 'alone' in record.data;
-
-function recordOf(spec: string, key: string, sources: Readonly<Record<string, SourceItems>>, side: string, reads: ToolReads, probes: Record<string, 'dir' | 'none'>, alone: boolean): CacheRecord {
+function recordOf({ spec, key, file, side, reads, probes }: { spec: string; key: string; file: SpecCoverageOutput; side: string; reads: ToolReads; probes: Record<string, Probe> }): SpecRecord {
   const prefixed: Record<string, SourceItems> = {};
   // A source is relative to the Jest root; a root package's (`../packages/<name>/...`) is outside it, so the joined path is normalised to the app root.
-  for (const [source, items] of Object.entries(sources)) prefixed[side === '' || side === '.' ? source : path.posix.normalize(`${side}/${source}`)] = items;
-  return { path: spec, step: SPEC_STEP, hash: key, findings: [], data: { ...(alone ? { alone } : {}), reads: readsJson(reads), probes, sources: prefixed as unknown as JsonValue } };
+  for (const [source, items] of Object.entries(file.sources)) prefixed[side === '' || side === '.' ? source : path.posix.normalize(`${side}/${source}`)] = items;
+  // `!alone:<n>` of the preset's runtime: the spec passed only in an environment of its own, a library keeps what an earlier spec did.
+  return specRecord({ spec, key, reads, probes, alone: file.loaded?.some((entry) => entry.startsWith('!alone:')) === true }, prefixed);
 }
 
 /**
@@ -191,7 +168,7 @@ function kindOf(file: string): 'file' | 'dir' | 'none' {
 }
 
 /** Of the files a spec read, those that are no file: the folders it looked at and what it did not find. */
-function probesOf(appRoot: string, files: readonly string[]): Record<string, 'dir' | 'none'> {
+function probesOf(appRoot: string, files: readonly string[]): Record<string, Probe> {
   return Object.fromEntries(files.flatMap((file) => {
     const kind = kindOf(path.join(appRoot, file));
     return kind === 'file' ? [] : [[file, kind] as const];
@@ -242,63 +219,86 @@ function mergedDigest(outDir: string): string | null {
   return combineHashes(parts);
 }
 
+/** The records a merge was made of and what it wrote (`TestFamilyOptions.mergeNote`). */
+interface MergeNote { readonly key: string; readonly wrote: string }
+
+/** The note in `file`, or undefined when there is none that reads. */
+function noteIn(file: string | undefined): MergeNote | undefined {
+  if (file === undefined) return undefined;
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')) as MergeNote; } catch { return undefined; }
+}
+
 /**
- * Merges the records into `<side>/coverage`, unless the files there are the ones a merge of the very same records wrote. That is known by a record of this checkout alone (the
+ * Merges the records into `<side>/coverage`, unless the files there are the ones a merge of the very same records wrote. That is known by a note of this checkout alone (the
  * files are no part of a commit): what went in (every record whole, in order, the settings that hold the judge and the preset, the lockfile that holds the libraries it merges
  * and writes with, Node, and the folder, since coverage-final.json names absolute paths) and the digest of what came out, which is read again from the files each time.
  */
-function mergeOnce({ session, records, side, configHash, merge }: { session: CheckSession; records: readonly CacheRecord[]; side: string; configHash: string; merge: MergeSpecRecords }): string {
-  const rootDir = path.join(session.root, side);
+function mergeOnce({ root, records, side, configHash, merge, note }: { root: string; records: readonly SpecRecord[]; side: string; configHash: string; merge: MergeSpecRecords; note: string | undefined }): string {
+  const rootDir = path.join(root, side);
   const outDir = path.join(rootDir, 'coverage');
-  const key = combineHashes({ '#settings': configHash, '#lock': hashFile(path.join(session.root, 'package-lock.json')) ?? 'absent', '#node': process.versions.node.split('.')[0] ?? '', '#root': path.resolve(rootDir),
-    '#records': combineHashes(Object.fromEntries(records.map((record) => [record.path, hashText(unstampedLine(record))]))) });
-  const place = posix(path.relative(session.root, outDir));
-  const last = localRecordsOf(session, TEST_FOLDER).find((record) => record.step === MERGE_STEP && record.path === place);
-  if (last === undefined || last.hash !== key || last.data !== mergedDigest(outDir)) {
-    merge((function* sources() { for (const record of records) yield sourcesOf(record); })(), { outDir, reportRoot: rootDir, recordRoot: session.root });
-    const written = mergedDigest(outDir);
-    replaceLocalRecords(session, TEST_FOLDER, written === null ? [] : [{ path: place, step: MERGE_STEP, hash: key, findings: [], data: written }]);
+  const key = combineHashes({ '#settings': configHash, '#lock': hashFile(path.join(root, 'package-lock.json')) ?? 'absent', '#node': process.version, '#root': path.resolve(rootDir),
+    '#records': combineHashes(Object.fromEntries(records.map(({ spec, bytes }) => [spec, createHash('sha256').update(bytes).digest('hex')]))) });
+  const last = noteIn(note);
+  if (last?.key !== key || last.wrote !== mergedDigest(outDir)) {
+    merge((function* sources() { for (const record of records) yield sourcesOf(record); })(), { outDir, reportRoot: rootDir, recordRoot: root });
+    const wrote = mergedDigest(outDir);
+    if (note !== undefined && wrote !== null) {
+      try {
+        fs.mkdirSync(path.dirname(note), { recursive: true });
+        fs.writeFileSync(note, `${JSON.stringify({ key, wrote } satisfies MergeNote)}\n`);
+      } catch { /* the next run merges again */ }
+    }
   }
   return path.join(outDir, 'lcov.info');
 }
 
+/** A reader of file hashes that takes each file as it is now: a file whose time and size stayed is not read again. */
+function hashesNow(root: string): (file: string) => string | undefined {
+  const known = new Map<string, { readonly stamp: string; readonly hash: string | undefined }>();
+  return (file) => {
+    const absolute = path.join(root, file);
+    let stamp = 'none';
+    try { const stat = fs.statSync(absolute); stamp = `${String(stat.mtimeMs)} ${String(stat.ctimeMs)} ${String(stat.size)}`; } catch { /* nothing there */ }
+    const hit = known.get(file);
+    if (hit?.stamp === stamp) return hit.hash;
+    const hash = hashFile(absolute);
+    known.set(file, { stamp, hash });
+    return hash;
+  };
+}
+
 /**
- * Runs the unit specs against the cache. Diff mode runs the specs with no current record, full mode all of them; a passing spec's coverage is stored under its key,
- * a failing one's is not, and the folder is replaced with exactly the current specs' records. The merged total is written to `<side>/coverage/lcov.info` and judged.
+ * Runs the unit specs a kept record does not answer for, all of them with `fresh` or without a store. A passing spec's record is written while Jest still runs, once the files
+ * it stands on are the ones the run began with; a failing spec leaves none. The merged total is written to `<side>/coverage/lcov.info` and judged.
  */
 export async function runTestFamily(options: TestFamilyOptions): Promise<TestFamilyResult> {
-  const { session, jest, side, merge, judge } = options;
-  const decision = session.decide('test');
-  const fromDisk = once((file) => hashFile(path.join(session.root, file)));
+  const { session, jest, side, merge, judge, fresh: anew = false } = options;
+  const store = typeof options.store === 'string' ? undefined : options.store;
+  const { root } = session;
+  const fromDisk = once((file) => hashFile(path.join(root, file)));
   const hashOf = (file: string): string | undefined => session.index.hashOf(file) ?? fromDisk(file);
-  const kindAt = once((file) => kindOf(path.join(session.root, file)));
-  const context = withPackedFiles(session.root, sessionReadsContext(session)), owners = platformOwners(lockEntries(session.root));
+  const kindAt = once((file) => kindOf(path.join(root, file)));
+  const context = withPackedFiles(root, readsContext(root, hashOf)), owners = platformOwners(lockEntries(root));
   const keys = new Map(jest.specs.map((spec) => [spec, specKey({ spec, closure: jest.closureOf(spec), configHash: jest.configHash, imports: jest.importsOf?.(spec), hashOf })]));
-  const stored = indexToolReads(session.records(TEST_FOLDER), SPEC_STEP);
-  /** The reads of each spec's record: a kept record's from its data (parsed once), a fresh one's from its run. */
-  const readsBySpec = new Map<string, ToolReads>();
-  const reusable = (spec: string): CacheRecord | undefined => {
-    const entry = stored.get(spec);
-    const local = keys.get(spec);
-    if (decision.mode !== 'diff' || entry === undefined || local === undefined) return undefined;
-    const { record, reads } = entry;
-    if (record.hash !== checkedKey(local, reads, context) || !probesHold(reads.files, entry.probes, kindAt)) return undefined;
-    readsBySpec.set(spec, reads);
-    return record;
-  };
-  const kept = jest.specs.flatMap((spec) => reusable(spec) ?? []);
-  const keptPaths = new Set(kept.map((record) => record.path));
-  const toRun = jest.specs.filter((spec) => !keptPaths.has(spec));
+  const localOf = (spec: string): string => keys.get(spec) as string;
+  /** The kept record that answers for each spec now. */
+  const held = new Map(jest.specs.flatMap((spec) => {
+    const found = store?.candidates(localOf(spec)).find((record) => record.spec === spec && record.key === checkedKey(localOf(spec), record.reads, context) && probesHold(record.reads.files, record.probes, kindAt));
+    return found === undefined ? [] : [[spec, found] as const];
+  }));
+  const kept = anew ? [] : [...held.values()];
+  const toRun = anew ? jest.specs : jest.specs.filter((spec) => !held.has(spec));
 
   const progress = session.progress.step('test', 'unit specs', jest.specs.length);
   progress.tick(kept.length, kept.length, 0);
-  const fresh: CacheRecord[] = [];
+  const fresh: SpecRecord[] = [];
   const failed: string[] = [];
   /** Specs whose verdict and coverage count in this run and that leave no record: what they rest on cannot be named. */
   const unkept = new Set<string>();
   // Count reasons once per spec. A suite can both glob and launch a child. Never echo a marker supplied by the reporter.
   const reasons = new Map<string, number>();
   const changed: string[] = [];
+  let unwritten = 0;
   let output = '';
   let died: TestFamilyResult['died'];
   if (toRun.length > 0) {
@@ -306,40 +306,38 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
     try {
       fs.rmSync(scratch, { recursive: true, force: true });
       fs.mkdirSync(scratch, { recursive: true });
-      // Each spec's coverage file becomes its record as soon as it is read, is journaled at once (journal.mts: a Jest killed after most of its specs keeps theirs)
-      // and is removed, so the record is its one copy.
-      const journal = session.journal?.(TEST_FOLDER, 'rec');
+      // Each spec's coverage file becomes its record as soon as it is read, is kept at once (a Jest killed after most of its specs keeps theirs) and is removed.
       const drained = new Set<string>();
-      const outcomes = new Map<string, CacheRecord | null>();
-      const bySideRelative = new Map(toRun.map((spec) => [posix(path.relative(path.join(session.root, side), path.join(session.root, spec))), spec] as const));
+      const outcomes = new Map<string, SpecRecord | null>();
+      const hashNow = hashesNow(root);
+      const bySideRelative = new Map(toRun.map((spec) => [posix(path.relative(path.join(root, side), path.join(root, spec))), spec] as const));
       const collect = (skip: ReadonlySet<string> | undefined): void => {
         const stable = jest.configUnchanged?.() !== false;
         for (const file of jest.readCoverage(scratch, skip)) {
           if (file.file !== undefined) drained.add(file.file);
           const spec = bySideRelative.get(file.spec);
-          const local = spec === undefined ? undefined : keys.get(spec);
-          if (spec !== undefined && local !== undefined && !outcomes.has(spec)) {
+          if (spec !== undefined && !outcomes.has(spec)) {
+            const local = localOf(spec);
             const covered = new Set([spec, snapshotOf(spec), ...jest.closureOf(spec)]);
-            const said = file.passed && file.loaded !== null ? specReads(file.loaded, session.root, side) : null;
-            const observed = said === null || said.unkept ? null : readsOfPaths(session.root, said.paths, (entry) => covered.has(entry), true, owners);
-            const hash = observed === null ? null : checkedKey(local, observed, context);
-            const named = hash === null ? null : observed;
-            const reads = said === null ? null : (named ?? { packages: [], files: [] });
-            if (reads === null) outcomes.set(spec, null);
+            const said = file.passed && file.loaded !== null ? specReads(file.loaded, root, side) : null;
+            const observed = said === null || said.unkept ? null : readsOfPaths(root, said.paths, (entry) => covered.has(entry), true, owners);
+            const key = observed === null ? null : checkedKey(local, observed, context);
+            if (said === null) outcomes.set(spec, null);
             else {
-              // Held as its line from here on (memory plan, streaming): a full run of a large app holds every spec's coverage until the cache is written.
-              const record = toLazyRecord(recordOf(spec, hash ?? local, file.sources, side, reads, probesOf(session.root, reads.files), file.loaded?.some((entry) => entry.startsWith('!alone:')) === true));
-              readsBySpec.set(spec, reads);
+              const reads = key === null || observed === null ? { packages: [], files: [] } : observed;
+              // Held as its bytes from here on (memory plan, streaming): the coverage of every spec, unpacked, is hundreds of MB in a large app.
+              const record = recordOf({ spec, key: key ?? local, file, side, reads, probes: probesOf(root, reads.files) });
               outcomes.set(spec, record);
-              if (named === null) {
+              if (key === null) {
                 unkept.add(spec);
                 const loaded = file.loaded ?? [];
                 const kinds = ['cluster', 'glob', 'process', 'worker'].filter((kind) => loaded.includes(`!child:${kind}`));
                 if (!kinds.length) kinds.push(loaded.some((entry) => entry.startsWith('!child:')) ? 'hidden reads'
-                  : !loaded.includes('!noted') ? 'unobserved reads' : said?.unkept ? 'directory listing' : 'unresolved dependencies');
+                  : !loaded.includes('!noted') ? 'unobserved reads' : said.unkept ? 'directory listing' : 'unresolved dependencies');
                 for (const kind of kinds) reasons.set(kind, (reasons.get(kind) ?? 0) + 1);
               }
-              else if (stable) journal?.append([recordLine(record)]);
+              // The run began with other files than the spec may have read: what it proved is not known, and the last look below says so.
+              else if (stable && store !== undefined && [...covered, ...reads.files].every((entry) => hashNow(entry) === hashOf(entry)) && !store.write(local, record)) unwritten += 1;
             }
           }
           if (file.file !== undefined) fs.rmSync(path.join(scratch, file.file), { force: true });
@@ -354,8 +352,8 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
       try {
         outcome = await jest.run(toRun, scratch);
       } catch (error) {
-        // A run that was only measured leaves no record, so what its reporter had journaled goes too.
-        if (isMeasured(error) && journal !== undefined) fs.rmSync(journal.file, { force: true });
+        // A run that was only measured leaves no record, so what it had kept goes too.
+        if (isMeasured(error)) for (const [spec, record] of outcomes) if (record !== null) store?.drop(localOf(spec), record);
         throw error;
       } finally {
         clearInterval(timer);
@@ -375,43 +373,53 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
     }
   }
   // Recheck every candidate against disk, including a reused spec whose inputs another running spec could change.
-  const nowOnDisk = once((file) => hashFile(path.join(session.root, file)));
-  const onDisk = withPackedFiles(session.root, readsContext(session.root, nowOnDisk));
+  const nowOnDisk = once((file) => hashFile(path.join(root, file)));
+  const onDisk = withPackedFiles(root, readsContext(root, nowOnDisk));
   const configStable = jest.configUnchanged?.() !== false;
   if (toRun.length > 0) jest.reread?.();
+  const freshSpecs = new Set(fresh.map(({ spec }) => spec));
   const records = [...kept, ...fresh].filter((record) => {
-    const local = specKey({ spec: record.path, closure: jest.closureOf(record.path), configHash: jest.configHash, imports: jest.importsOf?.(record.path), hashOf: nowOnDisk });
-    const reads = readsBySpec.get(record.path);
-    if (configStable && local === keys.get(record.path) && reads !== undefined && (unkept.has(record.path) || checkedKey(local, reads, onDisk) === record.hash)) return true;
-    failed.push(record.path);
-    changed.push(record.path);
+    const { spec, reads } = record;
+    const local = specKey({ spec, closure: jest.closureOf(spec), configHash: jest.configHash, imports: jest.importsOf?.(spec), hashOf: nowOnDisk });
+    if (configStable && local === localOf(spec) && (unkept.has(spec) || checkedKey(local, reads, onDisk) === record.key)) return true;
+    // What this run wrote of it may stand on either state of the files. A record it only read still tells the truth of the files it names.
+    if (freshSpecs.has(spec)) store?.drop(localOf(spec), record);
+    failed.push(spec);
+    changed.push(spec);
     return false;
   });
-  const settled = new Set(records.map((record) => record.path));
-  const reused = kept.filter((record) => settled.has(record.path));
+  const settled = new Map(records.map((record) => [record.spec, record]));
+  const reused = kept.filter(({ spec }) => settled.has(spec));
   progress.tick(jest.specs.length, reused.length, toRun.length);
   progress.end();
 
-  session.replace(TEST_FOLDER, records.filter((record) => !unkept.has(record.path)));
+  // A kept record that a fresh run does not come to again was not to be trusted.
+  const refuted = anew ? [...held.values()].filter(({ spec, key }) => failed.includes(spec) || settled.get(spec)?.key !== key) : [];
+  for (const record of refuted) store?.drop(localOf(record.spec), record);
+  for (const record of reused) store?.used(localOf(record.spec), record);
+  if (toRun.length > 0) store?.sweep();
 
   let lcov: string | undefined;
   let threshold: TestFamilyResult['threshold'];
   if (records.length > 0) {
     // In the order of the specs, whichever ran now: istanbul's merge depends on it where two specs split a range differently.
-    lcov = mergeOnce({ session, records: sortRecords(records), side, configHash: jest.configHash, merge });
+    lcov = mergeOnce({ root, records: records.sort((a, b) => compare(a.spec, b.spec)), side, configHash: jest.configHash, merge, note: options.mergeNote });
     // A failed spec leaves its sources short in the total, so the threshold is judged only when every spec reported.
     if (failed.length === 0 && died === undefined) threshold = judge(lcov);
   }
   const thresholdFindings = threshold?.findings.length ?? 0;
-  const alone = records.filter(isAlone).map((record) => record.path);
+  const alone = records.filter((record) => record.alone).map(({ spec }) => spec);
   const notes = [
     ...(unkept.size === 0 ? [] : [`${String(unkept.size)} ${unkept.size === 1 ? 'spec leaves' : 'specs leave'} no record: ${[...reasons.keys()].sort().map((kind) => `${kind}: ${String(reasons.get(kind))}`).join(', ')}`]),
+    ...(unwritten === 0 ? [] : [`${String(unwritten)} ${unwritten === 1 ? 'record' : 'records'} could not be written to ${store?.folder ?? ''}`]),
+    ...(refuted.length === 0 ? [] : [`the kept ${refuted.length === 1 ? 'record' : 'records'} of ${refuted.map(({ spec }) => spec).sort().join(', ')} said otherwise and ${refuted.length === 1 ? 'is' : 'are'} removed`]),
     ...(alone.length === 0 ? [] : [`${String(alone.length)} ${alone.length === 1 ? 'spec passes' : 'specs pass'} only in an environment of ${alone.length === 1 ? 'its' : 'their'} own, a library keeps what an earlier spec did: ${alone.sort().join(', ')}`]),
   ];
+  const reason = anew ? '--fresh' : typeof options.store === 'string' ? options.store : 'against the records of this computer';
   const report: FamilyReport = {
     family: 'test',
-    mode: decision.mode,
-    reason: notes.length === 0 ? decision.reason : `${decision.reason} (${notes.join('; ')})`,
+    mode: anew || store === undefined ? 'full' : 'diff',
+    reason: notes.length === 0 ? reason : `${reason} (${notes.join('; ')})`,
     checked: toRun.length,
     reused: reused.length,
     newFindings: failed.length + (died === undefined ? 0 : 1) + thresholdFindings,
@@ -419,7 +427,7 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
     fixedFindings: 0,
   };
   session.report(report);
-  return { ok: failed.length === 0 && died === undefined && (threshold?.ok ?? records.length === 0), ran: toRun, reused: reused.map((record) => record.path), failed, changed, died, lcov, threshold, report, output };
+  return { ok: failed.length === 0 && died === undefined && (threshold?.ok ?? records.length === 0), ran: toRun, reused: reused.map(({ spec }) => spec), failed, changed, died, lcov, threshold, report, output };
 }
 
 // ---- the real Jest of an app ------------------------------------------------------------------------------------------------------------------------------
@@ -464,6 +472,9 @@ export const TEST_JUDGE: readonly URL[] = [new URL('./test-family.mjs', import.m
 
 /** The packages whose code runs a spec or builds its config and that no record of the spec's own run names (the runner, the reporter, the resolver). */
 export const TEST_HARNESS = ['@starci/jest-preset', '@starci/test-world'] as const;
+
+/** The packages the runner is made of (Jest, its transform and the compiler the transform runs), by name: no run of a spec names them. */
+const RUNNER = /^(?:jest|jest-.+|@jest\/.+|babel-jest|babel-plugin-istanbul|babel-preset-jest|ts-jest|typescript|@swc\/jest|@swc\/core|expect|pretty-format|v8-to-istanbul|@bcoe\/v8-coverage|collect-v8-coverage|istanbul-lib-.+|istanbul-reports)$/u;
 
 /** The settings of the whole Jest run that can change what a spec does or what its record holds; the rest says how a run is shown or how wide it goes. */
 const RUN_SETTINGS = ['collectCoverageFrom', 'coverageProvider', 'coveragePathIgnorePatterns', 'errorOnDeprecated', 'forceExit', 'globalSetup', 'globalTeardown', 'testTimeout', 'testSequencer', 'workerIdleMemoryLimit'] as const;
@@ -542,21 +553,27 @@ function compilerSettings(config: ProjectConfigLike): unknown {
   });
 }
 
-/** The installs of the test harness, each by the content it ships, else by what the lockfile says of it. */
+/**
+ * What runs the specs, by content: the test harness (what it ships, else what the lockfile says of it), the packages of the runner as the lockfile resolves them, and
+ * the shape of the app's own manifests (`type`, `exports`, the names they depend on), which decides what an import leads to.
+ */
 export function harnessDigests(appRoot: string): Record<string, string> {
   const lock = lockEntries(appRoot);
-  const names = new Set(Object.keys(lock).map(lockPackageName));
   const digests = packageDigests(lock, appRoot);
-  return Object.fromEntries(TEST_HARNESS.filter((name) => names.has(name)).map((name) => [name, contentDigestOf(appRoot, name) ?? digests.get(name) ?? 'absent']));
+  return Object.fromEntries([
+    ...TEST_HARNESS.filter((name) => digests.has(name)).map((name) => [name, contentDigestOf(appRoot, name) ?? digests.get(name) ?? 'absent'] as const),
+    ...[...digests].filter(([name]) => RUNNER.test(name)),
+    ...Object.keys(lock).filter((key) => lockPackageName(key) === null).map((key) => [`shape:${key}`, manifestShape(path.join(appRoot, key, 'package.json'))] as const),
+  ]);
 }
 
 /**
  * The digest of everything besides a spec's own files that decides what its run does: each project's resolved config and the compiler options it transpiles with,
- * the run-wide settings, the files of the app the config names, and the test harness by content. Versions are in none of it.
+ * the run-wide settings, the files of the app the config names, the test harness and its runner by content, and the Node and the platform it runs on.
  */
 export function jestSettingsHash(configs: readonly ProjectConfigLike[], run: Readonly<Record<string, unknown>>, appRoot: string, judge: () => string | null = () => judgeDigest(appRoot, TEST_JUDGE)): string {
   // A judge nobody can read: a digest of this run alone, so no record holds it.
-  const parts: Record<string, string> = { '#judge': judge() ?? `untraced ${randomUUID()}`, '#harness': canonicalJson(harnessDigests(appRoot)) };
+  const parts: Record<string, string> = { '#judge': judge() ?? `untraced ${randomUUID()}`, '#harness': canonicalJson(harnessDigests(appRoot)), '#host': `${process.version} ${process.platform} ${process.arch}` };
   for (const [index, config] of configs.entries()) {
     parts[`project:${String(index)}`] = projectConfigHash(config, appRoot);
     parts[`compiler:${String(index)}`] = projectConfigHash({ rootDir: config.rootDir, options: compilerSettings(config) }, appRoot);

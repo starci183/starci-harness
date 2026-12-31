@@ -14,7 +14,7 @@ import type { CacheRecord } from './types.mjs';
 
 const record = (spec: string, bytes: number): CacheRecord => ({ path: spec, step: 'spec', hash: 'h', findings: [], data: { sources: { 'be/src/a.ts': { s: [[1, 1, 1, 1, 'x'.repeat(bytes)]], f: [], b: [] } } } });
 
-test('a test-coverage folder over the file budget splits into files each under it, and every record is kept once', () => {
+test('a folder over the file budget splits into files each under it, and every record is kept once', () => {
   const max = 64 * 1024;
   // one deep tree and one flat folder of many specs: both split under the budget
   const records = [
@@ -33,7 +33,7 @@ test('a test-coverage folder over the file budget splits into files each under i
   assert.equal(RECORD_FILE_MAX_BYTES, 32 * 1024 * 1024);
 });
 
-test('the old single file of a folder is still read record by record', () => {
+test('the file of a folder is read record by record', () => {
   const text = serializeRecords([record('be/src/a.spec.ts', 10), record('be/src/b.spec.ts', 10)]);
   assert.deepEqual(parseRecords(text).records.map((entry) => entry.path), ['be/src/a.spec.ts', 'be/src/b.spec.ts']);
 });
@@ -41,12 +41,12 @@ test('the old single file of a folder is still read record by record', () => {
 test('the push gate refuses a cache file over the limit, largest first, before any other judgement', (t: TestContext) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-cache-size-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const dir = path.join(root, '.starcistacks', 'cache', 'test-coverage', 'be');
+  const dir = path.join(root, '.starcistacks', 'cache', 'lint', 'be');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'src.jsonl'), Buffer.alloc(3 * 1024 * 1024, 120));
   fs.writeFileSync(path.join(dir, 'ok.jsonl'), 'x\n');
   const refused = freshnessFindings({ root, portable: false, localReasons: [], written: [], removed: [], uncommitted: [], limitMb: 2 });
-  assert.deepEqual(refused.map((finding) => [finding.code, finding.path]), [[TOO_LARGE, '.starcistacks/cache/test-coverage/be/src.jsonl']]);
+  assert.deepEqual(refused.map((finding) => [finding.code, finding.path]), [[TOO_LARGE, '.starcistacks/cache/lint/be/src.jsonl']]);
   assert.match(refused[0]?.message ?? '', /is 3 MB, over the 2 MB a push may carry/u);
   assert.deepEqual(freshnessFindings({ root, portable: true, localReasons: [], written: [], removed: [], uncommitted: [], limitMb: 5 }), []);
   assert.equal(cacheFileLimitMb({}), 90);

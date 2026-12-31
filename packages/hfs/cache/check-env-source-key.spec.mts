@@ -9,7 +9,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { computeFingerprint, differencesByFamily, fingerprintDifferences, SOURCE_FIELD } from './fingerprint.mjs';
+import { computeFingerprint, differencesByFamily, fingerprintDifferences } from './fingerprint.mjs';
+import { SOURCE_FIELD } from './lockfile.mjs';
 import { freshnessFindings, UNPORTABLE } from './freshness.mjs';
 import { keyWithReads, readsContext } from './package-closure.mjs';
 import { createDiskSession } from './session.mjs';
@@ -112,7 +113,7 @@ test('records a run on the local build wrote are reused warm after the restore t
   assert.equal(first.writes, true);
   first.flush();
   const warm = createDiskSession(options({ ...restored, portable: true, localReasons: [] }));
-  for (const family of ['hfs', 'format', 'lint', 'test', 'types'] as const) assert.equal(warm.decide(family).mode, 'diff', `${family} reuses the records after the restore`);
+  for (const family of ['hfs', 'format', 'lint', 'types'] as const) assert.equal(warm.decide(family).mode, 'diff', `${family} reuses the records after the restore`);
   assert.equal(warm.records('check/format').length, 1);
   const files = readCacheDir(root);
   const trust = { kind: 'base' as const, reason: 'the cache at abc', base: 'abc', files: (): ReadonlyMap<string, string> => files };

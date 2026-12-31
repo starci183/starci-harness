@@ -4,6 +4,10 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## Unreleased
 
+- Changed: the unit specs keep their records on the computer that ran them, outside git: one compressed file for each spec that passed, shared by the worktrees of a repository, deleted when no run used it for 14 days (`cache/spec-store.mts`). A record that is missing or does not read means the spec runs. CI reads and writes none: it runs every spec. No record of an older release is read. App follow-up: none; the first `app check` runs every spec once.
+- Changed: the first `app check` of an app deletes what older checks committed under `.starcistacks/cache/` (`test-coverage/`, `test/` and `check/` of the steps that keep nothing) and says so in one line; the reference data of Sonar and Codecov and the records of lint and hfs stay. App follow-up: commit the removal.
+- Changed: the Sonar and Codecov predictions read the coverage of the unit run they stand beside. Removed: the Codecov prediction of the `project` change, whose base was the committed records of the specs; Codecov itself still judges it. App follow-up: none.
+- Removed: `app coverage merge --records`, and the `test`, `format` and `secrets` shards of `cache-verify.yml`, whose families keep nothing in a commit. App follow-up: take the managed workflow `app check` shows.
 - Added: the gate `oxlint`, on for every app: Oxlint with its TypeScript 7 judge reads the rules that need types, one run a side, with one configuration of the harness. It keeps nothing. App follow-up: install, and run `starci app sync` for the CI step.
 - Changed: `types` is TypeScript 7 (`@typescript/native`): every program is judged on every run, and nothing is kept. App follow-up: install.
 - Changed: `app check --gate lint --files` judges the named files alone, no longer those that import them. App follow-up: none.

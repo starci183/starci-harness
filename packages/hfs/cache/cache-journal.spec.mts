@@ -14,7 +14,6 @@ import { silentProgress } from './progress.mjs';
 import { hashText } from './hash.mjs';
 import { recordLine } from './jsonl.mjs';
 import { lintSide, type CanonDeclarations, type EslintResult } from './lint-family.mjs';
-import { runTestFamily, TEST_FOLDER, type JestEnvironment, type SpecCoverageOutput } from './test-family.mjs';
 import { readCacheDir } from './trust.mjs';
 import type { CacheRecord, FingerprintPart } from './types.mjs';
 
@@ -49,9 +48,9 @@ test('only the exact current journal header is read', (t) => {
   const line = recordLine(rec('a.ts', 'x'));
   const header = { kind: 'rec', fp: 'fp', ctx: '' };
   fs.writeFileSync(file, JSON.stringify(header) + '\n' + line + '\n');
-  assert.equal(journaledRecords(dir, 'fp', false).length, 1);
+  assert.equal(journaledRecords(dir, 'fp').length, 1);
   fs.writeFileSync(file, JSON.stringify({ ...header, extra: true }) + '\n' + line + '\n');
-  assert.deepEqual(journaledRecords(dir, 'fp', false), []);
+  assert.deepEqual(journaledRecords(dir, 'fp'), []);
 });
 
 test('a torn last line, a foreign fingerprint and a damaged header are never read; the lines before the tear stand', (t) => {
@@ -62,10 +61,10 @@ test('a torn last line, a foreign fingerprint and a damaged header are never rea
   sink.append([recordLine(one)]);
   sink.append([recordLine(two)]);
   fs.appendFileSync(sink.file, recordLine(rec('c.ts', 'z\n')).slice(0, 20));
-  assert.deepEqual(journaledRecords(dir, 'fp1', false).map((record) => record.path), ['a.ts', 'b.ts'], 'the torn third line is dropped');
-  assert.deepEqual(journaledRecords(dir, 'fp2', false), [], 'entries written under other fingerprint parts are not read');
+  assert.deepEqual(journaledRecords(dir, 'fp1').map((record) => record.path), ['a.ts', 'b.ts'], 'the torn third line is dropped');
+  assert.deepEqual(journaledRecords(dir, 'fp2'), [], 'entries written under other fingerprint parts are not read');
   fs.writeFileSync(path.join(dir, 'run0-inc.jsonl'), '{"kind":"re');
-  assert.equal(journaledRecords(dir, 'fp1', false).length, 2, 'a file whose header was torn is skipped whole');
+  assert.equal(journaledRecords(dir, 'fp1').length, 2, 'a file whose header was torn is skipped whole');
   const raw = createSink(path.join(dir, 'run2-raw-x.jsonl'), { kind: 'raw', fp: 'fp1', ctx: 'c1' });
   raw.append(['{"key":"a.ts","messages":[]}']);
   fs.appendFileSync(raw.file, '{"key":"b.ts","mess');
@@ -83,7 +82,7 @@ test('parallel writers append to files of their own, and the reader serves both,
     second.append([recordLine(rec(`two-${String(at)}.ts`, `two ${String(at)}`, 'tsc'))]);
   }
   second.append([recordLine({ ...rec('one-3.ts', 'newer', 'tsc') })]);
-  const read = journaledRecords(dir, 'fp', false);
+  const read = journaledRecords(dir, 'fp');
   assert.equal(read.length, 41);
   assert.equal(read.filter((record) => record.path.startsWith('one-')).length, 21);
   assert.equal(read.at(-1)?.hash, hashText('newer'), 'the later run is read after the earlier');
@@ -271,49 +270,4 @@ test('a lint journal of another tree is not resumed: an edited file changes the 
     eslint: async (list) => { asked.push(list); return { results: (list ?? world.files).map((file) => ({ filePath: path.join(world.root, file), messages: [] })), errors: [] }; }, stylelint: null,
   });
   assert.equal(asked.flat().length, 6, 'every file is linted again');
-});
-
-// ------------------------------------------------------------------------------------------------ the test family journals each spec
-
-test('a Jest killed after some specs reported keeps their coverage: the next run runs only the specs that had not', async (t) => {
-  const files = { 'be/src/a.spec.ts': 'test("a", () => {})\n', 'be/src/b.spec.ts': 'test("b", () => {})\n', 'be/jest.config.js': 'module.exports = {}\n' };
-  const { root, open } = world(t, files);
-  const items = { s: [[1, 0, 1, 5, 1]], f: [], b: [] };
-  const jest = (dying: boolean, ran: string[][]): JestEnvironment => ({
-    specs: ['be/src/a.spec.ts', 'be/src/b.spec.ts'],
-    closureOf: () => [],
-    configHash: 'config',
-    async run(specs, dir) {
-      ran.push([...specs]);
-      fs.mkdirSync(dir, { recursive: true });
-      for (const spec of specs) {
-        fs.writeFileSync(path.join(dir, `${hashText(spec).slice(0, 8)}.json`), JSON.stringify({ spec: spec.replace(/^be\//u, ''), passed: true, sources: { 'src/x.ts': items }, loaded: ['!noted'] })); // as a preset that notes what a spec reads
-        if (dying) {
-          await new Promise((resolve) => setTimeout(resolve, 150));
-          throw new Error('killed after the first spec');
-        }
-      }
-      return { status: 0, output: '' };
-    },
-    readCoverage(dir, skip) {
-      return fs.readdirSync(dir).filter((name) => name.endsWith('.json') && skip?.has(name) !== true).map((name): SpecCoverageOutput => ({ file: name, ...(JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')) as SpecCoverageOutput) }));
-    },
-  });
-  const merge = (_records: Iterable<unknown>, { outDir }: { outDir: string }): void => {
-    fs.mkdirSync(outDir, { recursive: true });
-    fs.writeFileSync(path.join(outDir, 'lcov.info'), '');
-  };
-  const judge = (): { ok: boolean; findings: never[] } => ({ ok: true, findings: [] });
-  const firstRan: string[][] = [];
-  await assert.rejects(runTestFamily({ session: open(), jest: jest(true, firstRan), side: 'be', merge, judge, scratch: path.join(root, '..', `scratch-${String(process.pid)}-a`), drainMs: 20 }), /killed after the first spec/u);
-  assert.deepEqual(firstRan, [['be/src/a.spec.ts', 'be/src/b.spec.ts']]);
-  assert.equal(fs.existsSync(path.join(root, '.starcistacks')), false, 'the killed run committed nothing');
-  const secondRan: string[][] = [];
-  const next = open();
-  const result = await runTestFamily({ session: next, jest: jest(false, secondRan), side: 'be', merge, judge, scratch: path.join(root, '..', `scratch-${String(process.pid)}-b`), drainMs: 20 });
-  assert.deepEqual(result.reused, ['be/src/a.spec.ts'], 'the spec the killed run had journaled is reused');
-  assert.deepEqual(secondRan, [['be/src/b.spec.ts']]);
-  assert.equal(next.records(TEST_FOLDER).length, 2);
-  fs.rmSync(path.join(root, '..', `scratch-${String(process.pid)}-a`), { recursive: true, force: true });
-  fs.rmSync(path.join(root, '..', `scratch-${String(process.pid)}-b`), { recursive: true, force: true });
 });

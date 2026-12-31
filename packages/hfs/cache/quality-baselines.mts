@@ -1,12 +1,14 @@
 // quality-baselines.mts - the `--sonar` family of the app check cache (contexts/work/lane.md). `sonar-baseline/` and `codecov-baseline/` hold
 // REFERENCE data only: the base commit of the new code, the quality gate's conditions as read from their owner with that owner's digest, the analysis scope's digest, and the
 // patch and project targets of codecov.yml with its digest. They never hold a server's result. From them and the merged coverage a run predicts what the servers will say,
-// and every prediction is labelled as one: Sonar's new-code coverage and duplication on the lines changed since the base commit, Codecov's patch coverage and project
-// change (the base total computed from the base commit's committed coverage records). The servers stay the judges: a prediction never passes or fails a run.
+// and every prediction is labelled as one: Sonar's new-code coverage and duplication on the lines changed since the base commit, and Codecov's patch coverage. What the
+// whole project gained or lost against its base only Codecov can say, for a commit keeps no coverage. The servers stay the judges: a prediction never passes or fails a run.
 import { spawnSync } from 'node:child_process';
+import path from 'node:path';
 import { hashText } from './hash.mjs';
-import { parseRecords } from './jsonl.mjs';
+import { compare } from './order.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
+import { parseLcov } from '../runtime/scripts/hfs/rules/coverage-below.mjs';
 import type { CacheRecord, CheckSession, FamilyReport, JsonValue } from './types.mjs';
 
 export const SONAR_FOLDER = 'sonar-baseline';
@@ -15,10 +17,6 @@ export const CODECOV_FOLDER = 'codecov-baseline';
 export const REFERENCE_STEP = 'reference';
 /** The label every prediction carries and every printed line states. */
 export const PREDICTION = 'prediction';
-
-/** The unit-spec records of the test family, read by folder and step (kept in step with test-family.mts, which owns them). */
-const TEST_FOLDER = 'test-coverage';
-const SPEC_STEP = 'unit-spec';
 
 // ---- reference data ---------------------------------------------------------------------------------------------------------------------------------------
 
@@ -154,43 +152,15 @@ export function changedLinesFromDiff(diff: string): ChangedLines {
 /** Per source, its instrumented lines and the lines the whole suite covers. */
 export type LineCoverage = Readonly<Record<string, { readonly instrumented: readonly number[]; readonly covered: readonly number[] }>>;
 
-/**
- * The line coverage the unit-spec records stand for: a line is instrumented when a statement starts on it and covered when any spec covers one that does. Equal for a
- * base commit's committed records and the work tree's, so the project change is computed on the same footing.
- */
-export function lineCoverageOf(records: readonly CacheRecord[]): LineCoverage {
-  const instrumented = new Map<string, Set<number>>();
-  const covered = new Map<string, Set<number>>();
-  for (const record of records) {
-    if (record.step !== SPEC_STEP) continue;
-    const data = record.data;
-    const sources = typeof data === 'object' && data !== null && !Array.isArray(data) ? (data as { readonly [key: string]: JsonValue })['sources'] : undefined;
-    if (typeof sources !== 'object' || sources === null || Array.isArray(sources)) continue;
-    for (const [source, items] of Object.entries(sources)) {
-      const statements = typeof items === 'object' && items !== null && !Array.isArray(items) ? (items as { readonly [key: string]: JsonValue })['s'] : undefined;
-      if (!Array.isArray(statements)) continue;
-      const all = instrumented.get(source) ?? new Set<number>();
-      const hit = covered.get(source) ?? new Set<number>();
-      for (const statement of statements) {
-        if (!Array.isArray(statement) || typeof statement[0] !== 'number') continue;
-        all.add(statement[0]);
-        if (statement[4] === 1) hit.add(statement[0]);
-      }
-      instrumented.set(source, all);
-      covered.set(source, hit);
-    }
-  }
-  return Object.fromEntries([...instrumented].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([source, lines]) => [source, { instrumented: [...lines].sort((a, b) => a - b), covered: [...(covered.get(source) ?? [])].sort((a, b) => a - b) }]));
+/** The line coverage an lcov stands for, by app-relative source; its sources are relative to `side`, the folder that holds `coverage/`. */
+export function lineCoverageOf(lcov: string, side = 'be'): LineCoverage {
+  return Object.fromEntries(parseLcov(lcov).records.map((record) => {
+    const points = Array.from(record.lines as ReadonlyMap<string, number>).map(([line, hits]) => [Number(line), hits] as const).sort(([a], [b]) => a - b);
+    return [path.posix.normalize(`${side}/${String(record.source).replaceAll('\\', '/')}`), { instrumented: points.map(([line]) => line), covered: points.filter(([, hits]) => hits > 0).map(([line]) => line) }] as const;
+  }).sort(([a], [b]) => compare(a, b)));
 }
 
-/** The base commit's coverage records, read from the commit itself (`git show <base>:<path>`), so the base total is computed and not stored. */
-export function recordsAtCommit(baseCommit: string, git: (args: readonly string[]) => string | undefined, folder = `.starcistacks/cache/${TEST_FOLDER}`): CacheRecord[] {
-  const listing = git(['ls-tree', '-r', '--name-only', baseCommit, '--', folder]);
-  if (listing === undefined) return [];
-  return listing.split(/\r?\n/u).filter((name) => name.endsWith('.jsonl')).flatMap((name) => parseRecords(git(['show', `${baseCommit}:${name}`]) ?? '').records);
-}
-
-/** `git` run in `cwd`, undefined when it fails (an unreadable base commit is no base total, not a crash). */
+/** `git` run in `cwd`, undefined when it fails (an unreadable base commit is no crash). */
 export function gitRunner(cwd: string): (args: readonly string[]) => string | undefined {
   return (args) => {
     const result = spawnSync('git', [...args], { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
@@ -210,8 +180,6 @@ export interface CloneBlock {
 export interface QualityInputs {
   readonly changed: ChangedLines;
   readonly coverage: LineCoverage;
-  /** The base commit's coverage, or undefined when it cannot be read (then no project change is predicted). */
-  readonly baseCoverage: LineCoverage | undefined;
   readonly clones: readonly CloneBlock[];
   readonly gate: SonarGate;
   readonly targets: CodecovTargets;
@@ -235,9 +203,6 @@ export interface Prediction {
   readonly minPercent?: number;
 }
 
-/** What the server holds the project to: a percent, or under the ratchet its base commit's own value. */
-const projectTarget = (targets: CodecovTargets): string => (targets.project === RATCHET ? 'project >= its base commit (target auto, the ratchet)' : `project >= ${targets.project}%`);
-
 const percent = (part: number, whole: number): number | undefined => (whole === 0 ? undefined : Math.round((part / whole) * 10000) / 100);
 
 /** Covered and coverable lines among the changed lines of the measured sources. */
@@ -258,18 +223,7 @@ function changedCoverage(inputs: QualityInputs): { covered: number; coverable: n
   return { covered, coverable };
 }
 
-function total(coverage: LineCoverage, measured: ((path: string) => boolean) | undefined): { covered: number; coverable: number } {
-  let covered = 0;
-  let coverable = 0;
-  for (const [file, lines] of Object.entries(coverage)) {
-    if (measured?.(file) === false) continue;
-    coverable += lines.instrumented.length;
-    covered += lines.covered.length;
-  }
-  return { covered, coverable };
-}
-
-/** Sonar's new-code coverage and duplication and Codecov's patch coverage and project change, each labelled as a prediction. */
+/** Sonar's new-code coverage and duplication and Codecov's patch coverage, each labelled as a prediction. */
 export function predict(inputs: QualityInputs): Prediction[] {
   const patch = changedCoverage(inputs);
   const out: Prediction[] = [
@@ -287,16 +241,6 @@ export function predict(inputs: QualityInputs): Prediction[] {
   }
   out.push({ label: PREDICTION, provider: 'sonar', metric: 'new-code duplication', value: percent(duplicated, newLines), basis: `${duplicated} of ${newLines} changed lines`, target: `<= ${inputs.gate.duplicationMaxPercent}%` });
   out.push({ label: PREDICTION, provider: 'codecov', metric: 'patch coverage', value: percent(patch.covered, patch.coverable), basis: `${patch.covered} of ${patch.coverable} changed lines with coverage`, target: `>= ${inputs.targets.patch}%` });
-  const now = total(inputs.coverage, inputs.measured);
-  const nowPercent = percent(now.covered, now.coverable);
-  if (inputs.baseCoverage === undefined) {
-    out.push({ label: PREDICTION, provider: 'codecov', metric: 'project change', value: undefined, basis: 'the base commit holds no readable coverage records', target: projectTarget(inputs.targets) });
-  } else {
-    const base = total(inputs.baseCoverage, inputs.measured);
-    const basePercent = percent(base.covered, base.coverable);
-    const change = nowPercent === undefined || basePercent === undefined ? undefined : Math.round((nowPercent - basePercent) * 100) / 100;
-    out.push({ label: PREDICTION, provider: 'codecov', metric: 'project change', value: change, basis: `${nowPercent ?? 'n/a'}% now against ${basePercent ?? 'n/a'}% at the base commit`, target: projectTarget(inputs.targets) });
-  }
   return out;
 }
 
@@ -317,12 +261,13 @@ export interface QualityFamilyResult {
  * The `--sonar` family: writes the two baseline folders from the owners' files and predicts from the merged coverage. It always runs (the predictions read the changed
  * lines, which no key holds) and it never fails a run: `ok` does not exist here, the servers judge.
  */
-export function runQualityFamily({ session, sources, changed, clones, baseCoverage, measured, analysed }: {
+export function runQualityFamily({ session, sources, changed, coverage, clones, measured, analysed }: {
   session: CheckSession;
   sources: BaselineSources;
   changed: ChangedLines;
+  /** The merged coverage of this run, none when the unit specs did not run. */
+  coverage: LineCoverage;
   clones: readonly CloneBlock[];
-  baseCoverage: LineCoverage | undefined;
   measured?: (path: string) => boolean;
   analysed?: (path: string) => boolean;
 }): QualityFamilyResult {
@@ -332,8 +277,7 @@ export function runQualityFamily({ session, sources, changed, clones, baseCovera
   session.replace(CODECOV_FOLDER, records.codecov);
   const predictions = predict({
     changed,
-    coverage: lineCoverageOf(session.records(TEST_FOLDER)),
-    baseCoverage,
+    coverage,
     clones,
     gate: readSonarGate(sources.sonarGateYaml),
     targets: readCodecovTargets(sources.codecovYaml),

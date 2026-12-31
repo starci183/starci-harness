@@ -105,7 +105,7 @@ test('the check cache folder is a slot of its own: no stacks shape finding, no e
   const declaration = { hfs: 3, kind: 'app', project: 'cache-slot', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } };
   fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify(declaration));
   const opened = openHfs({ repoRoot: root });
-  const cached = ['.starcistacks/cache/fingerprint.jsonl', '.starcistacks/cache/check/types/root.jsonl', '.starcistacks/cache/lint/be/modules/billing.jsonl', '.starcistacks/cache/test-coverage/be/src.jsonl'];
+  const cached = ['.starcistacks/cache/fingerprint.jsonl', '.starcistacks/cache/check/types/root.jsonl', '.starcistacks/cache/lint/be/modules/billing.jsonl'];
   for (const file of cached) assert.equal(opened.classifyPath(file).status, 'owned', `${file}`);
   assert.deepEqual(stacksFindings({ repoRoot: root, files: cached, resolver: opened }), []);
 });

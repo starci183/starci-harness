@@ -4,8 +4,8 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { lockEntries, lockPackageName } from './fingerprint.mjs';
-import { hashFile, hashText } from './hash.mjs';
+import { lockEntries, lockPackageName } from './lockfile.mjs';
+import { hashText } from './hash.mjs';
 import { samePackageVersion } from './install-record.mjs';
 import type { ReadsContext, ToolReads } from './package-closure.mjs';
 
@@ -36,49 +36,6 @@ export function contentDigestOf(root: string, name: string): string | undefined 
     lines.push(`${key}\0${content}`);
   }
   return lines.length === 0 ? undefined : hashText(lines.join('\n'));
-}
-
-const installed = new Map<string, string>();
-
-/** The files of a package folder below `at`, relative and sorted; its own installs and its notes are no code of its. */
-function shippedFiles(folder: string, at = ''): string[] {
-  return fs.readdirSync(path.join(folder, at), { withFileTypes: true }).flatMap((entry) => {
-    const relative = at === '' ? entry.name : `${at}/${entry.name}`;
-    if (entry.isDirectory()) return entry.name === 'node_modules' ? [] : shippedFiles(folder, relative);
-    return relative === 'package.json' || entry.name.endsWith('.md') ? [] : [relative];
-  }).sort();
-}
-
-/**
- * The digest of what lies in an installed package's folder: every file it ships, and its manifest without the number. For a package from elsewhere (the compiler,
- * Prettier), which carries no content digest of its own. Read once a process and a folder; undefined when there is nothing to read.
- */
-export function installedContent(folder: string): string | undefined {
-  let digest = installed.get(folder);
-  if (digest !== undefined) return digest;
-  try {
-    const manifest = JSON.parse(fs.readFileSync(path.join(folder, 'package.json'), 'utf8')) as Record<string, unknown>;
-    const lines = shippedFiles(folder).map((file) => `${file}\0${hashFile(path.join(folder, file)) ?? 'unread'}`);
-    digest = hashText([JSON.stringify({ ...manifest, version: undefined }), ...lines].join('\n'));
-  } catch {
-    return undefined;
-  }
-  installed.set(folder, digest);
-  return digest;
-}
-
-/** `context` with each @starci package keyed by its content where it says one. */
-export function byContent(root: string, context: ReadsContext): ReadsContext {
-  const known = new Map<string, string | undefined>();
-  return {
-    hashOf: (file) => context.hashOf(file),
-    packageDigest: (install) => {
-      const name = lockPackageName(install) ?? install;
-      if (!known.has(name)) known.set(name, contentDigestOf(root, name));
-      const content = known.get(name);
-      return content === undefined ? context.packageDigest(install) : `content:${content}`;
-    },
-  };
 }
 
 type PackedDigest = (paths: readonly string[]) => string | null;

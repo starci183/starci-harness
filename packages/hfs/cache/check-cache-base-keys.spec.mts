@@ -35,7 +35,7 @@ const baselines = (gitRun: (args: readonly string[]) => string | undefined, base
 test('a cache commit moves the base sha but not the baselines; a commit of code moves both', (t) => {
   const r = repo(t);
   const first = r.commit({ 'hfs.json': '{}\n', 'be/src/a.ts': 'export const a = 1;\n' }, 'base');
-  const cache = r.commit({ '.starcistacks/cache/test-coverage/be/root.jsonl': '{"path":"be"}\n' }, 'the cache');
+  const cache = r.commit({ '.starcistacks/cache/lint/be/root.jsonl': '{"path":"be"}\n' }, 'the cache');
   assert.equal(baselines(r.run, cache), baselines(r.run, first), 'byte for byte: the second run rewrites nothing');
   const unrelated = r.commit({ 'fe/src/page.ts': 'export const page = 1;\n' }, 'more code');
   assert.notEqual(baselines(r.run, unrelated), baselines(r.run, first), 'the new code base moves with the code it measures');

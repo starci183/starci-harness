@@ -320,7 +320,10 @@ finding under the machine's own rule id (`BE_TIER_DIRECTION`, `HFS_UNUSED_EXPORT
 repository without `typescript` installed fails with `ARCH_TYPESCRIPT_MISSING`; the check never passes because it could not run.
 
 A plain `starci app check` judges local source quality and isolated unit tests. It generates the code and builds the workspace libraries
-that the checks read, on every run, checks merged coverage, and updates the records in `.starcistacks/cache/`.
+that the checks read, on every run, checks merged coverage, and updates the records of lint and hfs in `.starcistacks/cache/`.
+The unit specs keep their records on this computer, outside git (`cache/spec-store.mts`, one compressed file for each spec that passed, shared by the worktrees of a repository): a spec whose
+sources, packages, Jest settings and read files are what they were is not run again and gives its coverage from the record. A record that is missing or does not read means the spec runs, one that no
+run used for 14 days is deleted, and CI keeps and reads none: it runs every spec. The first check of an app deletes the records its older checks committed and says so in one line; commit the removal.
 The managed CI runs `starci app ci boot`, compiles the deployable applications and checks migrations against a scratch database.
 Integration, e2e and contract tests run only on explicit local request, including when the release declares custom rows.
 A committed cache that run changed or a tree holding uncommitted cache files is `HFS_CHECK_CACHE_UNWARMED`: info, never red, because the run computed and wrote the records (only the
@@ -349,7 +352,7 @@ A project adds its own laws in its `ext/` folder at the app root, declared in `e
 
 **Extension API.** `PROJECT_EXT_API` of `runtime/scripts/lib/project-ext.mts` is the version a manifest targets with `api`; it is 1. API 1 is the manifest keys `schema`, `api`, `rules`, `checks`, `packages` and `secretTargets` (a list of `{ id, why, root, environments, recipients, under?, depth? }`, added without a new API number: it is optional); a rule's `id`, `code`, `severity`, `doc`, `appliesTo` and exactly one of `hfs` (`rules/hfs/<name>.mts` relative to `ext/`) and `lint` (`{ tool: "eslint", file }`, `rules/eslint/<name>.mts` relative to `ext/`); an hfs rule's default export `(context) => findings` with `context` `{ api, repoRoot, files, read }` and a finding `{ path, message, line?, column? }`; a lint rule's default export, an ESLint rule; a check's `{ id, run, why }` and its exit code (0 is green); it runs on every run. A program uses `ext/rules/project/<id>.mts` relative to the app root. The loader never imports it as a rule. A breaking change to any of them raises the number, and a manifest that targets another number is refused `HFS_EXT_API_MISMATCH` with the project named, until its `ext/` is updated.
 
-Exit codes: 0 clean, 1 an error finding, 2 a tool could not run or a refusal (not a Git work tree, bad flag). `starci app check` writes only `.starcistacks/cache/` (and `--out`'s file; `--fix` lets ESLint and stylelint fix in place).
+Exit codes: 0 clean, 1 an error finding, 2 a tool could not run or a refusal (not a Git work tree, bad flag). `starci app check` writes in the app only `.starcistacks/cache/` (and `--out`'s file; `--fix` lets ESLint and stylelint fix in place).
 
 ## Secrets
 

@@ -23,7 +23,7 @@ import { builtPackagesOf, builtPackagesOfSide } from './built-packages.mjs';
 import { AMBIENT, DeclaredPackages } from './declared-packages.mjs';
 import { NAME } from './module-names.mjs';
 import { installDifferences, installedEntries } from './installed-state.mjs';
-import { lockEntries, lockPackageName, packageDigests, type LockEntry } from './fingerprint.mjs';
+import { lockEntries, lockPackageName, packageDigests, type LockEntry } from './lockfile.mjs';
 import { OUTPUTS } from './output-folders.mjs';
 import { buildImportGraph, compilerOptionsOf, dirtySetOf, posix, readsOf, type GraphBuild, type GraphHost, type ImportGraph, type ImportNode, type Surface } from './import-graph.mjs';
 import { canonicalJson, reconcile, sortFindings } from './jsonl.mjs';

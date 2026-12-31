@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import ts from 'typescript';
-import { computeFingerprint, differencesByFamily, familiesOfPart, familyOfFolder, fingerprintDifferences, localReasonOf, lockPackageName, packageDigests, workspaceMemberOf } from './fingerprint.mjs';
+import { computeFingerprint, differencesByFamily, familiesOfPart, familyOfFolder, fingerprintDifferences, localReasonOf } from './fingerprint.mjs';
+import { lockPackageName, packageDigests, workspaceMemberOf } from './lockfile.mjs';
 import { packageOf } from './rule-digest.mjs';
 import { buildImportGraph, dirtySetOf, resolveReferences, type ImportGraph, type ImportNode } from './import-graph.mjs';
 import { FAMILIES } from './types.mjs';
@@ -39,26 +40,24 @@ const families = (root: string, before: string): Map<string, string[]> => {
 test('every part names the families that read it, and nothing else is invalidated by it', () => {
   assert.deepEqual(familiesOfPart('cache-format'), FAMILIES);
   assert.deepEqual(familiesOfPart('cache-format:types'), ['types']);
-  assert.deepEqual(familiesOfPart('cache-format:test'), ['test']);
   assert.deepEqual(familiesOfPart('hfs'), ['sonar']);
   assert.deepEqual(familiesOfPart('pkg:@starci/hfs'), ['sonar']);
-  assert.deepEqual(familiesOfPart('node'), ['lint', 'test', 'sonar']);
+  assert.deepEqual(familiesOfPart('node'), ['lint', 'sonar']);
   assert.deepEqual(familiesOfPart('pkg:@starci/auth'), [], 'a library is no toolchain');
   for (const canon of ['eslint-canon-be', 'eslint-canon-fe', 'eslint-grammar', 'stylelint-canon']) assert.deepEqual(familiesOfPart(`pkg:@starci/${canon}`), ['sonar'], `${canon}: the lint's records hold it`);
   assert.deepEqual(familiesOfPart('judge:lint'), ['lint']);
   assert.deepEqual(familiesOfPart('pkg:@starci/prettier-config'), [], 'the options of every formatted file hold what it resolves to');
-  assert.deepEqual(familiesOfPart('pkg:@starci/jest-preset'), ['sonar'], 'every spec key holds the content of its install');
+  assert.deepEqual(familiesOfPart('pkg:@starci/jest-preset'), [], 'every spec key holds the content of its install');
   assert.deepEqual(familiesOfPart('lock:lint'), ['lint', 'sonar']);
-  assert.deepEqual(familiesOfPart('lock:test'), ['test', 'sonar']);
+  assert.deepEqual(familiesOfPart('lock:test'), []);
   assert.deepEqual(familiesOfPart('lock:format'), []);
   assert.deepEqual(familiesOfPart('lock:unknown'), []);
-  assert.deepEqual(familiesOfPart('shape:fe/package.json'), ['types', 'test', 'sonar']);
+  assert.deepEqual(familiesOfPart('shape:fe/package.json'), ['types', 'sonar']);
   assert.deepEqual(familiesOfPart('scripts:fe/package.json'), ['sonar']);
   assert.deepEqual(familiesOfPart('file:hfs.json'), ['sonar']);
   assert.deepEqual(familiesOfPart('file:be/tsconfig.build.json'), ['sonar']);
   assert.deepEqual(familiesOfPart('file:fe/eslint.config.mjs'), ['lint', 'sonar']);
   assert.deepEqual(familiesOfPart('file:fe/stylelint.config.mjs'), ['lint', 'sonar']);
-  assert.deepEqual(familiesOfPart('file:be/jest.config.js'), ['sonar']);
   assert.deepEqual(familiesOfPart('file:.prettierrc.json'), []);
   assert.deepEqual(familiesOfPart('file:prettier.config.mjs'), []);
   assert.deepEqual(familiesOfPart('file:.editorconfig'), []);
@@ -92,7 +91,7 @@ test('a cache folder belongs to the family that writes it', () => {
   assert.equal(familyOfFolder('check/build'), null, 'a folder of a family that is gone');
   assert.equal(familyOfFolder('check/other'), null);
   assert.equal(familyOfFolder('lint/be'), 'lint');
-  assert.equal(familyOfFolder('test-coverage'), 'test');
+  assert.equal(familyOfFolder('test-coverage'), null, 'the unit specs keep theirs outside git');
   assert.equal(familyOfFolder('sonar-baseline'), 'sonar');
   assert.equal(familyOfFolder('codecov-baseline'), 'sonar');
   assert.equal(familyOfFolder('elsewhere'), null);
@@ -117,7 +116,7 @@ test('a library bump leaves the lint fingerprint as it was; a toolchain bump mak
   const toolchain = app(t, { 'node_modules/@starci/auth': '0.3.0', 'node_modules/eslint': '10.1.0' }, { name: 'demo', dependencies: { '@starci/auth': '0.3.0' } });
   assert.deepEqual(families(toolchain, base).get('lint'), ['lock:lint']);
   const workspaces = app(t, { 'node_modules/@starci/auth': '0.3.0', 'node_modules/eslint': '10.0.0' }, { name: 'demo', workspaces: ['packages/*'], dependencies: { '@starci/auth': '0.3.0' } });
-  assert.deepEqual(families(workspaces, base).get('test'), ['shape:package.json'], 'a manifest whose shape changed reaches the families that read it');
+  assert.deepEqual(families(workspaces, base).get('types'), ['shape:package.json'], 'a manifest whose shape changed reaches the families that read it');
   assert.equal(families(workspaces, base).has('lint'), false, 'the lint holds what each manifest says');
 });
 
@@ -274,29 +273,21 @@ test('the test runner, its transform and the compiler re-run every spec; a libra
   const base = workspaces(t, installsOf(TOOLS, { 'node_modules/lib': { version: '1.0.0' } }), TOOLS, { lib: '1.0.0' });
   const library = differing(workspaces(t, installsOf(TOOLS, { 'node_modules/lib': { version: '1.1.0' } }), TOOLS, { lib: '1.1.0' }), base);
   assert.deepEqual([...library.keys()], []);
-  const jest = differing(workspaces(t, { ...installsOf(TOOLS, { 'node_modules/lib': { version: '1.0.0' } }), 'node_modules/jest': { version: '30.1.0' } }, TOOLS, { lib: '1.0.0' }), base);
-  assert.deepEqual(jest.get('test'), ['lock:test']);
-  assert.equal(jest.has('types'), false, 'a program reads its compiler through its own record, never through Jest');
   const typescript = differing(workspaces(t, { ...installsOf(TOOLS, { 'node_modules/lib': { version: '1.0.0' } }), 'node_modules/typescript': { version: '5.9.1' } }, TOOLS, { lib: '1.0.0' }), base);
-  assert.deepEqual(typescript.get('test'), ['lock:test'], 'ts-jest compiles every spec with it');
   assert.deepEqual(typescript.get('lint'), ['lock:lint']);
   assert.equal(typescript.has('types'), false, 'each program lists the TypeScript lib it read: its own record moves');
 });
 
-test('a Node major can change lint configuration and unit results; the Jest config of the back end is in every spec key, one elsewhere re-runs every spec', (t) => {
+test('a Node major can change what a lint configuration does; a Jest config is no part, each spec key holds it', (t) => {
   const root = workspaces(t, installsOf(TOOLS), TOOLS);
   const hfsDir = path.join(root, 'node_modules', '@starci', 'hfs');
   const on = (nodeVersion: string, tracked: string[] = []) => computeFingerprint({ root, tracked, hfsDir, nodeVersion }).parts;
   assert.deepEqual(differencesByFamily(fingerprintDifferences(on('24.1.0'), on('24.9.0'))).size, 0, 'a minor of Node is no part');
-  assert.deepEqual([...differencesByFamily(fingerprintDifferences(on('24.1.0'), on('26.0.0'))).keys()].sort(), ['lint', 'sonar', 'test']);
+  assert.deepEqual([...differencesByFamily(fingerprintDifferences(on('24.1.0'), on('26.0.0'))).keys()].sort(), ['lint', 'sonar']);
   fs.writeFileSync(path.join(root, 'be', 'jest.config.js'), 'module.exports = {};\n');
   const before = on('24.1.0', ['be/jest.config.js']);
   fs.writeFileSync(path.join(root, 'be', 'jest.config.js'), 'module.exports = { clearMocks: true };\n');
-  assert.deepEqual([...differencesByFamily(fingerprintDifferences(before, on('24.1.0', ['be/jest.config.js']))).keys()].sort(), ['sonar'], 'the closure of every spec holds it');
-  fs.writeFileSync(path.join(root, 'jest.config.js'), 'module.exports = {};\n');
-  const outside = on('24.1.0', ['jest.config.js']);
-  fs.writeFileSync(path.join(root, 'jest.config.js'), 'module.exports = { clearMocks: true };\n');
-  assert.deepEqual([...differencesByFamily(fingerprintDifferences(outside, on('24.1.0', ['jest.config.js']))).keys()].sort(), ['sonar', 'test']);
+  assert.deepEqual([...differencesByFamily(fingerprintDifferences(before, on('24.1.0', ['be/jest.config.js']))).keys()], []);
 });
 
 test('the families a part still voids read hfs.json, never the manifests by content', (t) => {
@@ -364,5 +355,5 @@ test('a raised version in a manifest, its own, a dependency or an override, leav
   const noted = app(t, lockfile, { ...manifest, description: 'x', '//overrides': 'why' });
   assert.deepEqual([...families(noted, before)], []);
   const removed = app(t, lockfile, { ...manifest, overrides: {} });
-  assert.ok(families(removed, before).has('test'));
+  assert.ok(families(removed, before).has('types'));
 });

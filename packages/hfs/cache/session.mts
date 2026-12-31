@@ -11,15 +11,13 @@ import { createContentIndex } from './content-index.mjs';
 import { computeFingerprint, differencesByFamily, familiesOfPart, familyOfFolder, fingerprintDifferences, lintSidesOfPart, parseFingerprint, serializeFingerprint, type Fingerprint } from './fingerprint.mjs';
 import { combineHashes, hashFile, hashText } from './hash.mjs';
 import { createSink, hasJournal, journaledRaw, journaledRecords, journalFolder, journalFolders, pruneJournal, removeJournal, writeAtomic, writeLinesAtomic } from './journal.mjs';
-import { groupByArea, parseRecords, recordLine, serializeRecords, sortRecords, toLazyRecord } from './jsonl.mjs';
+import { groupByArea, parseRecords, recordLine, serializeRecords, sortRecords } from './jsonl.mjs';
 import { pruneVerdict } from './prune.mjs';
 import { toolCacheDir } from './run-log.mjs';
 import { readCacheDir, resolveTrust, verifyCommitted, type CacheVerdict, type TrustSource } from './trust.mjs';
 import { CACHE_DIR, FAMILIES, type CacheRecord, type CheckSession, type ContentIndex, type FamilyDecision, type FamilyId, type FamilyReport, type FingerprintPart, type FlushResult, type JournalSink, type ProgressSink } from './types.mjs';
 
 const FINGERPRINT_FILE = 'fingerprint.jsonl';
-/** The folders whose records are held as their lines and parsed only when read (jsonl.mts lazyRecord): the per-spec coverage of the test family. */
-const LAZY_FOLDERS: ReadonlySet<string> = new Set(['test-coverage']);
 
 export interface DiskSessionOptions {
   readonly root: string;
@@ -141,11 +139,10 @@ export function createDiskSession(options: DiskSessionOptions): DiskSession {
     const prefix = `${folder}/`;
     // Duplicates (a union merge's) are told apart by the digest of their line, never by keeping every line: the lines of a large folder are hundreds of MB.
     const seen = new Set<string>();
-    const lazy = LAZY_FOLDERS.has(folder);
     const records: CacheRecord[] = [];
     for (const [file, text] of [...trustedCache()].sort(([a], [b]) => (a < b ? -1 : 1))) {
       if (!file.startsWith(prefix) || !file.endsWith('.jsonl')) continue;
-      const shard = parseRecords(text, { lazy });
+      const shard = parseRecords(text);
       if (shard.invalid > 0) {
         parsed.set(folder, []);
         return [];
@@ -240,13 +237,7 @@ export function createDiskSession(options: DiskSessionOptions): DiskSession {
   const stamped = (folder: string, records: readonly CacheRecord[]): readonly CacheRecord[] => {
     const stamp = stampOf(folder);
     if (stamp === undefined) return records;
-    const lazy = LAZY_FOLDERS.has(folder);
-    return records.map((record) => {
-      if (record.under === stamp) return record;
-      // Spreading a lazy record reads its data. Keep only the newly stamped line before moving to the next spec.
-      const updated = { ...record, under: stamp };
-      return lazy ? toLazyRecord(updated) : updated;
-    });
+    return records.map((record) => (record.under === stamp ? record : { ...record, under: stamp }));
   };
   /** The records of a folder that were judged under the parts of now. */
   const judgedNow = (folder: string, records: readonly CacheRecord[]): readonly CacheRecord[] => {
@@ -291,7 +282,7 @@ export function createDiskSession(options: DiskSessionOptions): DiskSession {
     const committed = stale ? [] : inherited;
     let out = committed;
     if (journalsOn && family !== null && !isFresh(family)) {
-      const entries = journaledRecords(journalDir(folder), digestOf(family, sideOf(folder)), LAZY_FOLDERS.has(folder));
+      const entries = journaledRecords(journalDir(folder), digestOf(family, sideOf(folder)));
       if (entries.length > 0) {
         const byKey = new Map(committed.map((record) => [`${record.path}\0${record.step}`, record] as const));
         for (const record of entries) byKey.set(`${record.path}\0${record.step}`, record);

@@ -26,13 +26,17 @@ export interface RunEntry {
   readonly memoryPlan?: PlanInForce | undefined;
 }
 
+/** The folder of this computer that holds the tool caches of every app. */
+export function toolCacheHome(env: NodeJS.ProcessEnv = process.env): string {
+  return env['STARCI_CACHE_HOME'] ?? (process.platform === 'win32' ? path.join(env['LOCALAPPDATA'] ?? path.join(os.homedir(), 'AppData', 'Local'), 'StarCi', 'cache') : path.join(env['XDG_CACHE_HOME'] ?? path.join(os.homedir(), '.cache'), 'starci'));
+}
+
 /** The folder of the untracked tool cache for the app at `root`. */
 export function toolCacheDir(root: string, env: NodeJS.ProcessEnv = process.env): string {
-  const home = env['STARCI_CACHE_HOME'] ?? (process.platform === 'win32' ? path.join(env['LOCALAPPDATA'] ?? path.join(os.homedir(), 'AppData', 'Local'), 'StarCi', 'cache') : path.join(env['XDG_CACHE_HOME'] ?? path.join(os.homedir(), '.cache'), 'starci'));
   let real = path.resolve(root);
   try { real = fs.realpathSync(real); } catch { /* the given path names the app */ }
   const id = `${path.basename(real)}-${createHash('sha256').update(real).digest('hex').slice(0, 12)}`;
-  return path.join(home, id, 'app-check');
+  return path.join(toolCacheHome(env), id, 'app-check');
 }
 
 /** Writes `last-run.json` and appends to `runs.jsonl`, keeping the last 100 runs. A disk error is no failure of the run. */

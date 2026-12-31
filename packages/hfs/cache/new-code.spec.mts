@@ -11,23 +11,19 @@ import path from 'node:path';
 import { createFakeSession } from './fake-session.mjs';
 import { runSonarForApp } from './app-families.mjs';
 import { COVERAGE_NEW_CODE, LINT_NEW_CODE, newCodeCoverageFindings, newCodeLintFinding, onChangedLine } from './new-code.mjs';
-import type { CacheRecord } from './types.mjs';
 import { gateVerdict } from '../runtime/scripts/hfs/gate-verdict.mjs';
 import { mkdtemp } from '../test/helpers/tmpdir.mjs';
 
-const specRecord = (source: string, lines: number, covered: readonly number[]): CacheRecord => ({
-  path: 'be/src/a.spec.ts', step: 'unit-spec', hash: 'k', findings: [],
-  data: { sources: { [source]: { s: Array.from({ length: lines }, (_, i) => [i + 1, 0, i + 1, 9, covered.includes(i + 1) ? 1 : 0]), f: [], b: [] } } },
-});
+const lcovOf = (source: string, lines: number, covered: readonly number[]): string => `SF:${source}\n${Array.from({ length: lines }, (_, i) => `DA:${String(i + 1)},${covered.includes(i + 1) ? '1' : '0'}\n`).join('')}end_of_record\n`;
 
 function predictions(t: Parameters<typeof mkdtemp>[0], covered: readonly number[], changed: readonly number[]) {
   const root = mkdtemp(t, 'starci-new-code-');
   fs.writeFileSync(path.join(root, 'sonar-project.properties'), 'sonar.projectKey=app\nsonar.sources=be/src\n');
   fs.writeFileSync(path.join(root, 'codecov.yml'), 'coverage:\n  status:\n    project:\n      default:\n        target: 90%\n    patch:\n      default:\n        target: 95%\n');
-  const session = createFakeSession({});
-  session.replace('test-coverage', [specRecord('be/src/a.service.ts', 6, covered)]);
+  const lcov = path.join(root, 'lcov.info');
+  fs.writeFileSync(lcov, lcovOf('src/a.service.ts', 6, covered));
   const since = { base: 'a'.repeat(40), changed: { 'be/src/a.service.ts': [...changed] }, git: () => undefined };
-  return runSonarForApp(session, { repoRoot: root, since })?.predictions ?? [];
+  return runSonarForApp(createFakeSession({}), { repoRoot: root, lcov, since })?.predictions ?? [];
 }
 
 test('new-code coverage below the minimum main\'s Sonar gate holds is a blocking finding on a branch profile', t => {
