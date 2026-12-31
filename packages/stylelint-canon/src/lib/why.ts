@@ -91,7 +91,7 @@ export const why: Record<string, Why> = {
   "no-hand-built-lookalike": {
     code: "FE_STYLE_TOKEN_ONLY",
     en: "The Fragment stylesheet `<file>` hand-builds a Grammar component lookalike (`<what>`). App code composes Grammar components instead of redrawing tiles, badges, avatars, cards, tabs, quotes or tables in fragment CSS.",
-    fix: "Delete the lookalike rule and compose the corresponding Grammar component (`IconTile`, `Badge`, `Avatar`, `SurfaceCard`, `Tabs`, `Quote` or `DataTable`) instead.",
+    fix: "Delete the lookalike rule and compose the corresponding Grammar component (`IconTile`, `Badge`, `Avatar`, `SurfaceCard`, `Tabs`, `Quote` or `DataTable`) instead. A sheet that draws another company's screen is imported from its own folder by a module whose Fragments all say `reason=\"external: <product>\"`.",
   },
   "breakpoint-scale": {
     code: "FE_STYLE_TOKEN_ONLY",

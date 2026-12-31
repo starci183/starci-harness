@@ -30,9 +30,13 @@ import { leavesFragments } from "../lib/leaves-fragments.ts"
  *   the next.
  * - `Grid kind="main-rail"`: nothing in it is compared with it, and it is not compared with a region parent. It fixes
  *   its own role and region is the top of the scale, so there is nothing to step down to.
+ * - `Grid kind="pair"`, `"sections"` or `"featured"` directly in a `PaneSection gap="section"`: its portions are sections of the pane that
+ *   stand side by side, so they stand as far apart as the pane's other sections, and a PaneSection takes no wider gap.
  * - The props of a Grid (`main`, `rail`, `featured`...) are not children.
  *
  * Region is the top of the scale: any other region child in a region parent is still reported (the app steps it down).
+ *
+ * WHAT IT ADVISES. Only a gap the component takes (`GAPS`), of the child or of the parent; where neither has one that fits, not to nest.
  *
  * WHERE IT APPLIES. Product source (`isProductSource`).
  */
@@ -53,11 +57,20 @@ const GRID_ROLES: Readonly<Record<string, RoleName>> = {
   cards: "inline", week: "inline", "week-summary": "inline", sections: "section", pair: "section", featured: "section", form: "section", "main-rail": "region",
 }
 
-/** A layout element's gap role, and whether the app can step it (a `gap` prop) or the Grammar fixes it. */
+/** The values the `gap` prop of a component takes in the Grammar's types; one that is not here fixes its own role. */
+const GAPS: Readonly<Record<string, readonly RoleName[]>> = {
+  Stack: ROLES,
+  Cluster: ["identity", "inline", "row", "section"],
+  PaneSection: ["inline", "row", "section"],
+  'Grid kind="form"': ["row", "section"],
+}
+/** The grids whose portions are sections in their own right. */
+const SECTION_GRIDS: ReadonlySet<string> = new Set(['Grid kind="pair"', 'Grid kind="sections"', 'Grid kind="featured"'])
+
+/** A layout element (named as `GAPS` names it) and its gap role. */
 interface Role {
   readonly name: string
   readonly role: RoleName
-  readonly steppable: boolean
 }
 
 const isRole = (value: string | null): value is RoleName => value !== null && (ROLES as readonly string[]).includes(value)
@@ -69,25 +82,25 @@ const roleOf = (context: Context, element: TSESTree.JSXElement): Role | null => 
   if (name === null || !LAYOUTS.has(name)) return null
   if (name === "Stack" || name === "Cluster") {
     const gap = stringProp(opening, "gap")
-    return isRole(gap) ? { name, role: gap, steppable: true } : null
+    return isRole(gap) ? { name, role: gap } : null
   }
   if (name === "PaneSection") {
-    if (attributeOf(opening, "gap") === undefined) return { name, role: "inline", steppable: true }
+    if (attributeOf(opening, "gap") === undefined) return { name, role: "inline" }
     const gap = stringProp(opening, "gap")
-    return isRole(gap) ? { name, role: gap, steppable: true } : null
+    return isRole(gap) ? { name, role: gap } : null
   }
-  if (name === "Section") return { name, role: "row", steppable: false }
+  if (name === "Section") return { name, role: "row" }
   if (name === "Grid") {
     const kind = stringProp(opening, "kind")
-    // A form grid takes a `gap` of its own (`FormGridGap`): the written role is its gap, and the app steps it.
+    // A form grid takes a `gap` of its own (`FormGridGap`): the written role is its gap.
     if (kind === "form" && attributeOf(opening, "gap") !== undefined) {
       const gap = stringProp(opening, "gap")
-      return isRole(gap) ? { name: `${name} kind="${kind}"`, role: gap, steppable: true } : null
+      return isRole(gap) ? { name: `${name} kind="${kind}"`, role: gap } : null
     }
     const role = kind === null ? undefined : GRID_ROLES[kind]
-    return role === undefined || kind === null ? null : { name: `${name} kind="${kind}"`, role, steppable: false }
+    return role === undefined || kind === null ? null : { name: `${name} kind="${kind}"`, role }
   }
-  return { name, role: "section", steppable: false }
+  return { name, role: "section" }
 }
 
 /** True when the `.map` call-back is a function passed to a `.map` call. */
@@ -147,8 +160,19 @@ const holdsOnlyFields = (context: Context, stack: TSESTree.JSXElement): boolean 
   })
 }
 
-/** The right role for the child: one step below the parent's. */
-const below = (parent: RoleName): RoleName | null => ROLES[ROLES.indexOf(parent) - 1] ?? null
+/** True when `child` stands close enough in `parent`: at least one step closer, or the side-by-side sections of a pane at the pane's own section gap. */
+const fits = (child: Role, parent: Role): boolean =>
+  ROLES.indexOf(child.role) < ROLES.indexOf(parent.role) || (parent.name === "PaneSection" && parent.role === "section" && SECTION_GRIDS.has(child.name))
+
+/** What the author can write: the widest gap of the child that fits, the narrowest of the parent that does, or neither. */
+const adviceFor = (child: Role, parent: Role): string => {
+  const own = (GAPS[child.name] ?? []).filter((role) => fits({ ...child, role }, parent)).at(-1)
+  const outer = (GAPS[parent.name] ?? []).find((role) => fits(child, { ...parent, role }))
+  const steps = [own === undefined ? "" : `give \`${child.name}\` gap="${own}"`, outer === undefined ? "" : `give the \`${parent.name}\` around it gap="${outer}"`].filter((step) => step !== "")
+  if (steps.length === 0) return `Neither takes a gap that fits: do not nest \`${child.name}\` in \`${parent.name}\`.`
+  const said = steps.join(", or ")
+  return `${said.charAt(0).toUpperCase()}${said.slice(1)}.`
+}
 
 /** A layout element nests at least one step tighter than its layout parent. */
 export const gapProximity: Rule.RuleModule = defineRule({
@@ -158,7 +182,7 @@ export const gapProximity: Rule.RuleModule = defineRule({
     schema: [],
     messages: {
       wide:
-        "`{{child}}` ({{childRole}}, {{childPixels}}px) stands directly in `{{parent}}` ({{parentRole}}, {{parentPixels}}px): the children of a container stand at least one step closer than the container stands to its siblings, or the grouping disappears (identity 4 < inline 8 < row 12 < section 24 < region 32). {{advice}}",
+        "`{{child}}` ({{childRole}}, {{childPixels}}px) stands directly in `{{parent}}` ({{parentRole}}, {{parentPixels}}px): the children of a container stand at least one step closer than the container stands to its siblings, or the grouping disappears (identity 4 < inline 8 < row 16 < section 32 < region 48). {{advice}}",
     },
   },
   create(context) {
@@ -173,26 +197,20 @@ export const gapProximity: Rule.RuleModule = defineRule({
         if (containerName === null || RESETS.has(containerName)) return
         const parent = roleOf(context, container)
         if (parent === null) return
-        if (ROLES.indexOf(child.role) < ROLES.indexOf(parent.role)) return
+        if (fits(child, parent)) return
         // A main-rail grid fixes its own role and region is the top of the scale: nothing is compared with it, in either direction.
         if (parent.name === 'Grid kind="main-rail"' || child.name === 'Grid kind="main-rail"') return
-        // A field stack (fields 24 apart) is the Field rule's own rhythm inside a Form or a Fieldset.
+        // A field stack (fields 32 apart) is the Field rule's own rhythm inside a Form or a Fieldset.
         if (child.name === "Stack" && child.role === "section" && (containerName === "Form" || containerName === "Fieldset") && holdsOnlyFields(context, element)) return
         // A form on a page is a Section and a Form: the Section's gap is head to body, the Form's is field to field.
         if (containerName === "Section" && (child.name === "Form" || child.name === "Fieldset")) return
-        const target = below(parent.role)
-        const advice = target === null
-          ? `\`${parent.name}\` is the narrowest role: split the parent instead of nesting inside it.`
-          : child.steppable
-            ? `Give it gap="${target}" (one step below the parent), or step the parent up.`
-            : `\`${child.name}\` fixes its own gap role (${child.role}), so step the parent up (a ${ROLES[ROLES.indexOf(child.role) + 1] ?? "wider"} gap) or do not nest ${child.name.split(" ")[0] ?? child.name} there.`
         context.report({
           node: element.openingElement,
           messageId: "wide",
           data: {
             child: child.name, childRole: child.role, childPixels: PIXELS[child.role],
             parent: parent.name, parentRole: parent.role, parentPixels: PIXELS[parent.role],
-            advice,
+            advice: adviceFor(child, parent),
           },
         })
       },
