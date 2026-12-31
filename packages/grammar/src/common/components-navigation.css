@@ -2619,6 +2619,24 @@
     }
 
     /*
+     * A frame round the head of a row (the focus ring) has room inside it, as round any framed part: the head reaches past its column by that room on both sides, so
+     * the words stay on the column, and the ring is drawn on the head's own edge.
+     */
+    .starci-core-disclosure[data-grammar-disclosure-kind="row"] .starci-core-disclosure-trigger {
+        width: calc(100% + 2 * var(--grammar-inline-gap));
+        margin-inline: calc(-1 * var(--grammar-inline-gap));
+        padding-inline: var(--grammar-inline-gap) !important;
+        border-radius: var(--grammar-radius-item);
+    }
+
+    .starci-core-disclosure[data-grammar-disclosure-kind="row"] .starci-core-disclosure-trigger:focus-visible,
+    .starci-core-disclosure[data-grammar-disclosure-kind="row"] .starci-core-disclosure-trigger[data-focus-visible="true"] { outline-offset: calc(-1 * var(--grammar-ring-width)) !important; }
+
+    .starci-core-disclosure[data-grammar-disclosure-kind="row"] .starci-core-disclosure-trigger:has(> .starci-core-disclosure-summary) { padding-inline-end: calc(var(--grammar-icon-control) + 2 * var(--grammar-inline-gap)) !important; }
+
+    .starci-core-disclosure[data-grammar-disclosure-kind="row"] .starci-core-disclosure-summary ~ .starci-core-disclosure-indicator { inset-inline-end: var(--grammar-inline-gap); }
+
+    /*
      * kind="quiet": a small muted line (the secondary text colour, never the link or the accent), its caret the size of its words; its
      * hit row is the one control size (0.64.49), so a quiet trigger stands as tall as every other trigger row.
      */
