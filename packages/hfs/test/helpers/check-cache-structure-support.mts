@@ -8,7 +8,7 @@ import type { TestContext } from 'node:test';
 import { git } from '../../cache/git.mjs';
 import { silentProgress } from '../../cache/progress.mjs';
 import { createDiskSession } from '../../cache/session.mjs';
-import { analyseStructure, HFS_FOLDER, judgeStructure, SECRETS_FOLDER, type PassResult } from '../../cache/hfs-family.mjs';
+import { analyseStructure, HFS_FOLDER, judgeStructure, type PassResult } from '../../cache/hfs-family.mjs';
 import type { CacheRecord } from '../../cache/types.mjs';
 import type { MachineFn } from '../../runtime/scripts/hfs/check.mjs';
 import { trackedFiles } from '../../runtime/scripts/hfs/check.mjs';
@@ -95,7 +95,7 @@ export interface RunOptions {
 }
 
 /** One structure pass over `root` against the committed cache of the work tree; the session is flushed. */
-export async function runPass(root: string, options: RunOptions = {}): Promise<{ pass: PassResult; calls: string[]; hfs: readonly CacheRecord[]; secrets: readonly CacheRecord[] }> {
+export async function runPass(root: string, options: RunOptions = {}): Promise<{ pass: PassResult; calls: string[]; hfs: readonly CacheRecord[] }> {
   const tracked = options.tracked ?? trackedFiles(root);
   const session = createDiskSession({ root, tracked, env: {}, progress: silentProgress, journalRoot: false, fingerprint: options.fingerprint ?? PORTABLE });
   const { machine, calls } = machineDouble(options.during);
@@ -104,7 +104,7 @@ export async function runPass(root: string, options: RunOptions = {}): Promise<{
   if (flushed.warnings.length > 0) throw new Error(flushed.warnings.join('; '));
   // What the run left on disk, read back by a fresh session: a record the flush refused (an edit during the run) is not there.
   const written = createDiskSession({ root, tracked, env: {}, progress: silentProgress, journalRoot: false, fingerprint: options.fingerprint ?? PORTABLE });
-  return { pass, calls, hfs: written.records(HFS_FOLDER), secrets: written.records(SECRETS_FOLDER) };
+  return { pass, calls, hfs: written.records(HFS_FOLDER) };
 }
 
 /** `path\0step` to hash, for comparing which records a run rewrote. */

@@ -51,6 +51,7 @@
   "managed/canonical-app-staged-index.heavy.spec.mts": 89,
   "managed/canonical-app.heavy.spec.mts": 8,
   "managed/ci-runner.heavy.spec.mts": 3,
+  "managed/format-threads.heavy.spec.mts": 3,
   "managed/hfs-gitignore-block-drift.heavy.spec.mts": 3,
   "managed/hfs-managed-file-drift.heavy.spec.mts": 10,
   "managed/hfs-tool-config-local.heavy.spec.mts": 3,

@@ -52,14 +52,8 @@ export const APP_GATES: Readonly<Record<AppGateId, GateDeclaration>> = {
     reads: 'the file and those its rules declare; for a rule across files, the files it read and the list of tracked paths',
     unit: 'file and rule, or scope', wider: 'shared imports, initialization and rules without an exclusive implementation use the common check digest',
   },
-  secrets: {
-    judge: 'the code the rules over the tree reach, and hfs.json', reads: 'the file and those its rules declare',
-    unit: 'file and rule', wider: 'shared imports, initialization and rules without an exclusive implementation use the common check digest',
-  },
-  format: {
-    judge: 'Prettier and the plugins the file names, by content', reads: 'the file, the options Prettier resolves for it, the .editorconfig files above it and .prettierignore', unit: 'file',
-    wider: 'a package published without a digest of its content counts by its lock entry and, not installed, by its version; a plugin written in the repository is judged every run',
-  },
+  secrets: { never: 'every run scans every file again' },
+  format: { never: 'every run judges every file again' },
   checks: {
     judge: "the check's own code and what it imports, and the code that starts it",
     reads: 'the paths the check declares and what its run read, recorded; for the boot proof, what composing one app read',

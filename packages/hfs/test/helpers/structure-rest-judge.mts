@@ -1,6 +1,6 @@
 // structure-rest-judge.mts - one structure pass with the rules judged here or apart, for the specs of cache/structure-judge.mts (cache/check-structure-judge*.heavy.spec.mts).
 import assert from 'node:assert/strict';
-import { analyseStructure, HFS_FOLDER, SECRETS_FOLDER, type JudgeInput, type judgeStructure, type PassResult } from '../../cache/hfs-family.mjs';
+import { analyseStructure, HFS_FOLDER, type JudgeInput, type judgeStructure, type PassResult } from '../../cache/hfs-family.mjs';
 import { silentProgress } from '../../cache/progress.mjs';
 import { createDiskSession } from '../../cache/session.mjs';
 import type { CacheRecord, FamilyReport } from '../../cache/types.mjs';
@@ -17,7 +17,7 @@ export async function passWith(root: string, judge: Judge, extra: Partial<JudgeI
   const session = createDiskSession({ root, tracked, env: {}, progress: silentProgress, journalRoot: false, fingerprint: PORTABLE });
   const input: JudgeInput = { repoRoot: root, tracked, hfs: true, secrets: true, presets: bundledPresets(), harness: { version: '0.0.0' }, execute: analysisNodeParallel(), ...extra };
   const pass = await judge(session, input, await analyseStructure(session, input));
-  const records = { [HFS_FOLDER]: session.records(HFS_FOLDER), [SECRETS_FOLDER]: session.records(SECRETS_FOLDER) };
+  const records = { [HFS_FOLDER]: session.records(HFS_FOLDER) };
   assert.deepEqual(session.flush().warnings, []);
   return { pass, records, reports: session.reports };
 }
