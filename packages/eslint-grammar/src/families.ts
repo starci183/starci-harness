@@ -3,7 +3,7 @@
  *
  * Three tools judge code against these names: the Fragment region detection (which module entries an element can be imported from), the stylelint
  * Fragment-stylesheet law (which classes and stamps a region never selects) and the stylelint token vocabulary (which custom properties are the
- * Grammar's private ones). Each used to type its own list. They read this one, so a new grammar is added here and nowhere else.
+ * Grammar's private ones). They all read this one, so a new grammar is added here and nowhere else.
  *
  * This module imports nothing, so a tool that is not an ESLint plugin (stylelint) can take it through `@starci/eslint-grammar/families` without
  * loading a rule. `src/families.spec.ts` proves the lists against the `@starci/grammar` source folders.
