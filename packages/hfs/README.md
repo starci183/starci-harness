@@ -314,7 +314,7 @@ The root and both sides are rendered by the one mechanism. The root: the `script
 The molds (`scripts/hfs/tree/` of the runtime): every run reads each source file of a side once, keeps a skeleton of it (its names, its classes with their
 members and injections, its imports and exports), joins the skeletons by their imports in memory and judges the place, the name, the form and the imports of each
 file. No verdict and no skeleton is kept from one run to the next, and what a mold cannot read it does not report. Each finding stands under its own rule
-id (`BE_TIER_DIRECTION`, `HFS_DUPLICATE_CODE`, `ARCH_OWNER_EXPORT_BYPASS`, ...). A repository without `typescript` installed fails with `ARCH_TYPESCRIPT_MISSING`; the check never passes because it could not run.
+id (`BE_TIER_DIRECTION`, `ARCH_OWNER_EXPORT_BYPASS`, ...). A repository without `typescript` installed fails with `ARCH_TYPESCRIPT_MISSING`; the check never passes because it could not run.
 
 A plain `starci app check` judges local source quality and isolated unit tests. It generates the code and builds the workspace libraries
 that the checks read, on every run, checks merged coverage, and updates the records of lint and hfs in `.starcistacks/cache/`.
@@ -408,8 +408,7 @@ Sonar's own ESLint import (`sonar.eslint.reportPaths`) is not used: it drops tho
 
 The managed `sonar-project.properties` carries `sonar.externalIssuesReportPaths` (`reports/lint.sonar.json` only) and no `sonar.host.url` (the host is
 `SONAR_HOST_URL`); the managed CI workflow produces the report and runs the scan and the gate action with `!cancelled()`, so a failed lint step still
-reaches Sonar while the job stays failed. There is no `continue-on-error`. CI runs `starci app check --gate lint --side <side> --out reports/lint.<side>.sonar.json` per side and merges the reports into `reports/lint.sonar.json`, before the scan. The duplicate-block threshold (`ruleParams.<side>.duplicateBlock`) has no Sonar property for TypeScript (SonarJS detects
-clones with its own token rule), so hfs enforces it (`duplicate-code`) and its findings are imported like every other.
+reaches Sonar while the job stays failed. There is no `continue-on-error`. CI runs `starci app check --gate lint --side <side> --out reports/lint.<side>.sonar.json` per side and merges the reports into `reports/lint.sonar.json`, before the scan.
 
 The gate an app's stack declaration names is the one of `knowledge/sonar-gate.yaml`; another name, or a properties file that is not its render, is `HFS_SONAR_CONFIG`. The conditions themselves are set on the server. A condition cannot filter by engine, so it counts every open issue, imported or native.
 

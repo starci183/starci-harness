@@ -24,7 +24,6 @@ import { serviceFindings } from './rules/services.mjs';
 import { pathFindings } from './path-findings.mjs';
 import { createSlotResolver, declaredAppSides, loadSlotManifest, resolveRepoDeclaration } from './slots.mjs';
 import { declaredHfsView, declaredPackagesHfsView } from './view.mjs';
-import { sideFixture, findings as archFindings, judged } from '../../../test/helpers/side-fixture.mjs';
 import { mkdtemp } from '../../../test/helpers/tmpdir.mjs';
 import { appSource, renderTargets, type AppSourceFacts } from '../../../managed/index.mjs';
 import { formatFindings } from '../../../managed/format.mjs';
@@ -96,37 +95,6 @@ test('BE_SOURCE_FORM: be.tests.fixtures.nivoos-package admits NivoOS SDK file su
   const ordinaryFile = 'src/tests/fixtures/other/greet.cell.ts';
   const found = pathFindings({ files: [...nivoosFiles, ordinaryFile], resolver, profile: 'be' }).filter((f) => f.code === 'BE_SOURCE_FORM');
   assert.deepEqual(found.map((f) => f.path), [ordinaryFile], 'nivoos-profiled fixture slots admit SDK suffixes; ordinary fixtures do not');
-});
-
-test('HFS_DUPLICATE_CODE: be.tests.fixtures.nivoos-package version-diff fixtures are skipped while production clones are still reported', (t) => {
-  const repeated = (name: string) => [
-    `export function ${name}(input: number): number {`,
-    '  const first = input + 1;',
-    '  const second = first * 2;',
-    '  const third = second - 3;',
-    '  const fourth = third + first;',
-    '  const fifth = fourth * second;',
-    '  const sixth = fifth - third;',
-    '  const seventh = sixth + fourth;',
-    '  const eighth = seventh * first;',
-    '  return eighth + second + third;',
-    '}',
-    '',
-  ].join('\n');
-  const cleanSide = sideFixture(t, {
-    files: {
-      'src/tests/fixtures/e2e/packages/v1/src/base.package.ts': repeated('base'),
-      'src/tests/fixtures/e2e/packages/v2/src/edited.package.ts': repeated('edited'),
-    },
-  });
-  assert.deepEqual(archFindings(judged(cleanSide), 'HFS_DUPLICATE_CODE'), [], 'version-diff fixtures in be.tests.fixtures.nivoos-package are not judged for clones');
-  const dupSide = sideFixture(t, {
-    files: {
-      'src/modules/domain/a/index.ts': repeated('alpha'),
-      'src/modules/domain/b/index.ts': repeated('beta'),
-    },
-  });
-  assert.ok(archFindings(judged(dupSide), 'HFS_DUPLICATE_CODE').length > 0, 'production code clones are still caught');
 });
 
 test('`nivoos-package-missing` the tree: a declared package has its files, and a package that depends on the SDK is declared', (t) => {

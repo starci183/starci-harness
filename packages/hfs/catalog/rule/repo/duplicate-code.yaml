@@ -1,2 +1,0 @@
-law: "No duplicated blocks or twice-defined helpers. The parameter list of a constructor whose every parameter is a parameter property without an initialiser declares what is injected and is not compared; a constructor with a plain parameter or an initialiser is, and so is every constructor body. The `next.config.ts` of a Next app is not compared either: Next and the Docker rule read it in the app itself."
-codes: [HFS_DUPLICATE_CODE, HFS_DUPLICATE_SYMBOL, FE_CROSS_APP_DUPLICATE]

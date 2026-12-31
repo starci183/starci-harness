@@ -218,8 +218,8 @@ const settledUses = ({ uses, namespaces }: Reading): Use[] => uses.map(use => {
   return asked ? { ...use, members: [...asked] } : use;
 });
 
-/** A reader for many files: equal texts are one string, and no string holds on to the text of its file. `parsed` may look at the parse before it is dropped. */
-export function skeletonReader(ts: TypeScriptApi): (file: string, text: string, parsed?: (source: SourceFile) => void) => Skeleton {
+/** A reader for many files: equal texts are one string, and no string holds on to the text of its file. */
+export function skeletonReader(ts: TypeScriptApi): (file: string, text: string) => Skeleton {
   const words = new Map<string, string>();
   const word = (text: string): string => {
     const known = words.get(text);
@@ -230,9 +230,8 @@ export function skeletonReader(ts: TypeScriptApi): (file: string, text: string, 
     return own;
   };
   const options = { languageVersion: ts.ScriptTarget.Latest, jsDocParsingMode: ts.JSDocParsingMode.ParseNone };
-  return (file, text, parsed) => {
+  return (file, text) => {
     const source = ts.createSourceFile(file, text, options, false) as SourceFile & { parseDiagnostics?: readonly Diagnostic[] };
-    parsed?.(source);
     const read = valueReader(ts, source, word);
     const reading: Reading = { ts, source, read, word, uses: [], declarations: [], lists: [], folders: [], unproven: [], namespaces: new Map() };
     for (const statement of source.statements) readStatement(reading, statement);
