@@ -72,7 +72,8 @@ export interface Covered {
   readonly declarations?: boolean;
   /** The machine includes the parsed root declaration in its own key. */
   readonly slotDeclaration?: boolean;
-  /** The run of a check that declares what it reads: a listed folder holds its new files of any name too, and a run that opened a connection is never kept. */
+  /** The run of a check that declares what it reads: a listed folder holds its new files of any name too, and a run that wrote no recording, or in which Node used the network, is never
+   * kept. What another program asks of the network is not seen. */
   readonly strict?: boolean;
 }
 
@@ -541,7 +542,8 @@ export class Recording {
   reads(session: CheckSession, covered: Covered): RunReads {
     const names = fs.readdirSync(this.#folder);
     const lost = names.filter((name) => name.endsWith('.start') && !names.includes(name.replace(/\.start$/u, '.json')));
-    if (names.length === 0) return { untraced: 'no child wrote its reads' };
+    // Nothing at all is known of such a run, so a check that declares what it reads keeps nothing of it.
+    if (names.length === 0) return { untraced: 'no child wrote its reads', ...(covered.strict === true ? { unstable: true as const } : {}) };
     if (lost.length > 0) return { untraced: 'a child did not come to its own end', unstable: true };
     // A gap in the trace must not hide a known change in a different input.
     let gap: string | undefined;

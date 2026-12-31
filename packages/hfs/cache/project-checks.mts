@@ -6,8 +6,10 @@
 // selects hfs, never reused. A check that DECLARES what it reads (`reads`: tracked files or folders; `refs`: git revisions `<ref>:<path>` whose object it compares the tree with) is scoped: its verdict
 // is a record of check/build (cache/check-verdicts.mts) keyed on the content of those tracked paths, the objects the refs name, its own file, the Node major and what its run read besides (the
 // packages it loaded, its helpers: cache/recorded-reads.mts; the harness version and the whole lockfile besides when the run could not be followed), and an unchanged key reuses it. A declaration only
-// adds to the key: whatever the run was seen to read beyond it is keyed too, and so are the files git neither tracks nor ignores under `reads` (such a verdict is machine-local). A run that opened a
-// connection is never kept (a check whose verdict hangs on the clock or the environment must not declare reads). The shape of the declaration is judged with the rest of the manifest (scripts/lib/project-ext.mts, `ext-invalid`).
+// adds to the key: whatever the run was seen to read beyond it is keyed too, and so are the files git neither tracks nor ignores under `reads` (such a verdict is machine-local). Nothing is kept of a run
+// during which the list of those files moved anywhere in the app (also by what the check itself writes; ignored files are in no such list), that wrote no recording, or in which Node itself opened a
+// connection, asked a name or sent a datagram. What another program asks of the network (curl, gh, psql, a shell) is not seen: a check that needs it leaves out `reads`, as does one whose verdict hangs
+// on the clock or the environment. The shape of the declaration is judged with the rest of the manifest (scripts/lib/project-ext.mts, `ext-invalid`).
 import fs from 'node:fs';
 import path from 'node:path';
 import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
@@ -145,6 +147,8 @@ async function runChecks(checks: ProjectCheck[], repoRoot: string, run: CommandR
     const launch = (childEnv: NodeJS.ProcessEnv) => children.of(() => timed(() => run({ kind: 'build', label: `app check project check ${check.id}`, cwd: repoRoot, argv: [process.execPath, check.run], env: childEnv }), (facts) => facts));
     const covered = new Set(keyed?.key.inputs);
     const folders = keyedFolders([...covered, ...Object.keys(keyed?.added ?? {}).map((part) => part.slice('new:'.length))], check.reads ?? []);
+    // Every file of the app git does not track yet, as the list stands before the run.
+    const before = keyed?.complete === true ? listed() : [];
     const { result: ran, reads } = session === undefined || keyed?.complete !== true ? { result: await launch(env), reads: undefined } : await withRecording(async (recording) => ({
       result: await launch(recording.env(env, path.join(repoRoot, check.run))),
       // A check that names refs compares the tree with them through git: what it asks git is the commit its key holds.
@@ -153,10 +157,10 @@ async function runChecks(checks: ProjectCheck[], repoRoot: string, run: CommandR
     found = undefined;
     if (ran === undefined) continue;
     const { result, seconds } = ran;
-    // The new files under its reads are listed and hashed again: one that appeared or changed during the run may not be the one it read.
-    const moved = keyed?.complete === true && JSON.stringify(newUnder(repoRoot, listed(), check.reads ?? [])) !== JSON.stringify(keyed.added);
+    // The list is asked again, and the new files under its reads are hashed again. A file that came or left anywhere may be in a folder the run listed, whose names are digested only now.
+    const moved = keyed?.complete === true && JSON.stringify([listed(), newUnder(repoRoot, listed(), check.reads ?? [])]) !== JSON.stringify([before, keyed.added]);
     const why = keyed?.complete !== true ? (check.reads === undefined ? 'it declares no reads' : keyed === undefined ? 'a path it declares holds no tracked file' : 'a git revision it names is not fetched')
-      : moved ? 'a new file under what it declares changed during the run'
+      : moved ? 'a file git does not track appeared, left or changed during the run'
         : reads !== undefined && 'unstable' in reads ? (reads.untraced.includes('the network') ? 'it opened a connection' : reads.untraced) : undefined;
     if (why !== undefined) unkept.push({ name: check.id, why, seconds });
     else if (reads !== undefined && 'untraced' in reads) unfollowed.push({ name: check.id, why: reads.untraced, seconds });

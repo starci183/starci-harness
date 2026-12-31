@@ -127,14 +127,15 @@ test('`project-check-failed` refuses duplicate ids across program roots and neve
 test('`project-check-failed` keys reuse on the program, tracked inputs and blocking package coverage, and clears stale records', async (t) => {
   const program = 'ext/rules/project/shape.mts';
   const check = { id: 'shape', run: program, why: 'shape', reads: ['data'] };
-  const files = { 'ext/manifest.json': manifestOf([check]), [program]: 'original', 'data/one': 'x' };
+  const files = { 'ext/manifest.json': manifestOf([check]), [program]: '// original\n', 'data/one': 'x' };
   const attempt = async (tree: Record<string, string>, records: readonly CacheRecord[] = [], packagesLint: string[] = [], mode: 'full' | 'diff' = 'diff') => {
     const repoRoot = appWith(t, tree);
     const session = createFakeSession({ root: repoRoot, mode, files: tree, records: { [VERDICT_FOLDER]: records } });
-    const env = { STARCI_PROJECT_PACKAGES_LINT_BLOCKING: '1', STARCI_PROJECT_PACKAGES_LINT_FILES: 'inherited' };
+    const env = { ...process.env, STARCI_PROJECT_PACKAGES_LINT_BLOCKING: '1', STARCI_PROJECT_PACKAGES_LINT_FILES: 'inherited' };
     let calls = 0;
-    await runProjectChecks({ repoRoot, session, packagesLint, env, run: async ({ env: child }) => {
+    await runProjectChecks({ repoRoot, session, packagesLint, env, run: async ({ argv, cwd, env: child }) => {
       calls += 1;
+      assert.equal(spawnSync(argv[0] ?? '', argv.slice(1), { cwd, env: child }).status, 0);
       assert.equal(child['STARCI_PROJECT_PACKAGES_LINT_BLOCKING'], packagesLint.length ? '1' : '0');
       const file = child['STARCI_PROJECT_PACKAGES_LINT_FILES'] ?? '';
       if (packagesLint.length) assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), packagesLint);
@@ -150,11 +151,11 @@ test('`project-check-failed` keys reuse on the program, tracked inputs and block
   const noReads = { ...files, 'ext/manifest.json': manifestOf([{ ...check, reads: undefined }]) };
   assert.deepEqual(await attempt(noReads, first.records), { calls: 1, records: [] });
   assert.equal((await attempt(files, first.records, ['packages/kit/src/a.ts'])).calls, 1);
-  assert.equal((await attempt({ ...files, [program]: 'edited' }, first.records)).calls, 1);
+  assert.equal((await attempt({ ...files, [program]: '// edited\n' }, first.records)).calls, 1);
   assert.equal((await attempt({ ...files, 'data/one': 'changed' }, first.records)).calls, 1);
   const moved = 'ext/checks/shape.mts';
-  assert.equal((await attempt({ ...files, [moved]: 'original', 'ext/manifest.json': manifestOf([{ ...check, run: moved }]) }, first.records)).calls, 1);
-  assert.deepEqual(await attempt({ 'ext/manifest.json': files['ext/manifest.json'], [program]: 'original' }, first.records), { calls: 1, records: [] });
+  assert.equal((await attempt({ ...files, [moved]: '// original\n', 'ext/manifest.json': manifestOf([{ ...check, run: moved }]) }, first.records)).calls, 1);
+  assert.deepEqual(await attempt({ 'ext/manifest.json': files['ext/manifest.json'], [program]: '// original\n' }, first.records), { calls: 1, records: [] });
   assert.deepEqual(await attempt({}, first.records), { calls: 0, records: [] });
 });
 
@@ -217,14 +218,19 @@ test('a red whose own child was killed is no verdict: it is judged again, and an
   // The check answers 1 of itself; the build it started died.
   const killed = "import { spawnSync } from 'node:child_process';\nimport fs from 'node:fs';\nconst dies = fs.existsSync('low-memory');\nconst { status } = spawnSync(process.execPath, ['-e', dies ? 'process.abort()' : '0']);\nif (status !== 0) process.exit(1);\n";
   const tree = { ...LOADING, 'package-lock.json': LOCK, 'ext/checks/shape.mts': killed };
-  const red = await judged(t, tree, [], { 'low-memory': '' });
+  const older = await judged(t, tree);
+  assert.equal(older.records.length, 1);
+  const red = await judged(t, tree, older.records, { 'low-memory': '' });
+  assert.equal(red.calls, 1);
   assert.match(red.lines[0] ?? '', /red \(exit 1\)/u);
   assert.deepEqual(red.records, []);
   const green = await judged(t, tree, red.records);
   assert.equal(green.calls, 1);
   assert.equal(green.records.length, 1);
   const program = { ...tree, 'ext/checks/shape.mts': "import { execSync } from 'node:child_process';\nimport fs from 'node:fs';\nexecSync('node --version');\nif (fs.existsSync('low-memory')) process.exit(1);\n" };
-  assert.deepEqual((await judged(t, program, [], { 'low-memory': '' })).records, [], 'nobody can say whether the children of an unfollowed red lived');
+  const unseen = await judged(t, program);
+  assert.equal(unseen.records.length, 1);
+  assert.deepEqual((await judged(t, program, unseen.records, { 'low-memory': '' })).records, [], 'nobody can say whether the children of an unfollowed red lived');
 });
 
 test('a check whose child cannot be followed keeps the key of the whole lockfile and the harness', async (t) => {
@@ -310,7 +316,7 @@ test('a new file that a run writes under what it declares keeps its verdict out 
   const tree = treeOfCheck("import fs from 'node:fs';\nfs.writeFileSync('data/out.txt', 'made');\n");
   const first = await inRepositoryOf(t, tree);
   assert.deepEqual([first.records, first.local], [[], []]);
-  assert.match(first.lines.at(-1) ?? '', /judged on every run: 1, .*a new file under what it declares changed during the run/u);
+  assert.match(first.lines.at(-1) ?? '', /judged on every run: 1, .*a file git does not track appeared, left or changed during the run/u);
 });
 
 test('a check that opens a connection is never kept and its line says so', async (t) => {
@@ -319,4 +325,23 @@ test('a check that opens a connection is never kept and its line says so', async
   assert.deepEqual([first.records, first.local], [[], []]);
   assert.match(first.lines.at(-1) ?? '', /judged on every run: 1, .*it opened a connection/u);
   assert.equal((await inRepositoryOf(t, tree, first)).calls, 1);
+});
+
+test('a file that appears during the run in a folder the check lists outside its reads keeps the verdict out of the records', async (t) => {
+  const tree = treeOfCheck("import fs from 'node:fs';\nfs.writeFileSync('notes/made.md', 'made');\nfs.readdirSync('notes');\n");
+  const first = await inRepositoryOf(t, tree);
+  assert.deepEqual([first.records, first.local], [[], []]);
+  assert.match(first.lines.at(-1) ?? '', /judged on every run: 1, .*a file git does not track appeared, left or changed during the run/u);
+  const settled = await inRepositoryOf(t, tree, first, { 'notes/made.md': 'made' });
+  assert.equal(settled.records.length, 1, 'a file that was there before the run moves nothing');
+  assert.equal((await inRepositoryOf(t, tree, settled, { 'notes/made.md': 'made' })).calls, 0);
+});
+
+test('a check whose run wrote no recording is never kept', async (t) => {
+  const tree = treeOfCheck('export {};\n');
+  const repoRoot = appWith(t, tree);
+  const session = createFakeSession({ root: repoRoot, files: tree });
+  const { lines } = await runProjectChecks({ repoRoot, session, env: process.env, run: async () => ({ status: 0, stdout: '', stderr: '' }) });
+  assert.deepEqual(session.replaced.get(VERDICT_FOLDER), []);
+  assert.match(lines.at(-1) ?? '', /judged on every run: 1, .*no child wrote its reads/u);
 });

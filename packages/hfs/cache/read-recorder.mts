@@ -1,11 +1,14 @@
 // read-recorder.mts - the preload that writes down what a child of the check reads (contexts/work/lane.md), so its verdict can be keyed on that and on
 // nothing else (recorded-reads.mts). It notes every module node resolves, every file the process opens to read, every path it asks about, every folder it lists and every
 // child it starts. A recursive listing stands as a listing of every folder it walks, and node's glob reads through the patched calls. What it cannot follow (another program,
-// a worker thread, the network, a file read and then written, a tree listed for a callback) it names as opaque: such a run has no reads.
+// a worker thread, the network as node opens it (a connection, a name asked, a datagram), a file read and then written, a tree listed for a callback) it names as opaque: such a run has no
+// reads. What another program asks of the network is not seen.
 // Environment, clock and host facts are not reads of a file and are not noted: a check whose verdict hangs on them must not be keyed on its reads.
 // It is loaded by `--import=<this file>?to=<folder>&entry=<program>` in NODE_OPTIONS. The programs in between (npm, the governor's own launcher) load it too and are left
 // alone: it records the process whose program is `entry` and the node children that process starts.
 import cp from 'node:child_process';
+import dgram from 'node:dgram';
+import dns from 'node:dns';
 import fs from 'node:fs';
 import module from 'node:module';
 import net from 'node:net';
@@ -197,7 +200,12 @@ function record(to: string): void {
   for (const name of ['spawn', 'spawnSync', 'execFile', 'execFileSync']) wrap(cp as unknown as Loose, name, ([command, ...rest]) => { child(command, rest); });
   wrap(cp as unknown as Loose, 'fork', ([, ...rest]) => { child(process.execPath, rest); });
   for (const name of ['exec', 'execSync']) wrap(cp as unknown as Loose, name, ([command]) => { opaque.add(`a shell: ${String(command)}`); });
-  wrap(net.Socket.prototype as unknown as Loose, 'connect', () => { opaque.add('the network'); });
+  const network = (): void => { opaque.add('the network'); };
+  wrap(net.Socket.prototype as unknown as Loose, 'connect', network);
+  for (const name of ['connect', 'send']) wrap(dgram.Socket.prototype as unknown as Loose, name, network);
+  for (const target of [dns, dns.promises, dns.Resolver.prototype, dns.promises.Resolver.prototype] as unknown as Loose[]) {
+    for (const name of Object.getOwnPropertyNames(target).filter((one) => /^(?:lookup|resolve|reverse)/u.test(one))) wrap(target, name, network);
+  }
   const RealWorker = threads.Worker;
   (threads as unknown as Loose)['Worker'] = class extends RealWorker { constructor(...args: ConstructorParameters<typeof RealWorker>) { opaque.add('a worker thread'); super(...args); } };
 

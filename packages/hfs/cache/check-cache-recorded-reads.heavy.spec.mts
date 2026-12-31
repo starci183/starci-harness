@@ -68,6 +68,10 @@ test('what cannot be followed leaves the run without reads', async (t) => {
     ["import fs from 'node:fs'; fs.readdir('.', { recursive: true }, () => undefined);", /^a whole tree listed/u],
     ["import fs from 'node:fs'; fs.opendir('.', { recursive: true }, (_, folder) => folder.close(() => undefined));", /^a whole tree listed/u],
     ["import net from 'node:net'; net.connect(1, '127.0.0.1').on('error', () => undefined);", /^the network/u],
+    ["import dns from 'node:dns'; dns.lookup('localhost', () => undefined);", /^the network/u],
+    ["import { lookup } from 'node:dns/promises'; await lookup('localhost');", /^the network/u],
+    ["import dns from 'node:dns'; const resolver = new dns.Resolver(); resolver.resolve4('localhost', () => undefined); resolver.cancel();", /^the network/u],
+    ["import dgram from 'node:dgram'; const socket = dgram.createSocket('udp4'); socket.send('x', 9, '127.0.0.1', () => socket.close());", /^the network/u],
   ] as const) assert.match(untraced((await readsOf(t, `${program}\n`)).reads), why, program);
   const outside = path.resolve('..', '..', 'AGENTS.md');
   assert.match(untraced((await readsOf(t, `import fs from 'node:fs'; fs.readFileSync(${JSON.stringify(outside)});\n`)).reads), /^a file outside the app and its packages/u);
