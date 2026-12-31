@@ -117,14 +117,14 @@ export type ProjectRead =
   | { read: { config?: unknown; error: TypeScript.Diagnostic }; parsed: null }
   | { read: { config?: unknown; error?: undefined }; parsed: TypeScript.ParsedCommandLine };
 
-/** Read and expand a tsconfig with the caller's TypeScript compiler and optional tracked file reader. */
-export function readTypeScriptProject(ts: TsApi, configFile: string, readFile: (file: string) => string | undefined = ts.sys.readFile): ProjectRead {
+/** Read and expand a tsconfig with the caller's TypeScript compiler, an optional tracked file reader and an optional test of which files it names are source. */
+export function readTypeScriptProject(ts: TsApi, configFile: string, readFile: (file: string) => string | undefined = ts.sys.readFile, sourceOf: (folder: string, files: readonly string[]) => string[] = withoutBuildArtifacts): ProjectRead {
   const read = ts.readConfigFile(slash(configFile), readFile);
   if (read.error) return { read: read as typeof read & { error: TypeScript.Diagnostic }, parsed: null };
   const host = readFile === ts.sys.readFile ? ts.sys : { ...ts.sys, readFile };
   const parsed = ts.parseJsonConfigFileContent(read.config, host, path.dirname(configFile), undefined, configFile);
   // A build artifact the include globs reach (git ignores it, it is no generated code) is no root of the program: every checkout of one commit builds the same one.
-  const fileNames = withoutBuildArtifacts(path.dirname(configFile), parsed.fileNames);
+  const fileNames = sourceOf(path.dirname(configFile), parsed.fileNames);
   return { read: read as typeof read & { error?: undefined }, parsed: fileNames.length === parsed.fileNames.length ? parsed : { ...parsed, fileNames } };
 }
 

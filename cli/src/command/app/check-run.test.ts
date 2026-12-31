@@ -62,14 +62,14 @@ void test("every caller asks for the same whole check: a lane gate, a push, the 
 
 void test("a run is whole with no selector; --gate and --side ask for a part", () => {
     assert.equal(isWholeRun(["--env", "prod", "--json", "--push-refs", "x"]), true)
-    for (const flag of ["--gate", "--files", "--compute-diff", "--save-baseline", "--cache-status", "--side", "--fix", "--coverage-from", "--shard", "--out", "--fresh", "--fresh-gate", "--staged", "--ratchet", "--profile", "--verdict"]) {
+    for (const flag of ["--gate", "--files", "--build-tree", "--compute-diff", "--save-baseline", "--cache-status", "--side", "--fix", "--coverage-from", "--shard", "--out", "--fresh", "--fresh-gate", "--staged", "--ratchet", "--profile", "--verdict"]) {
         assert.equal(isWholeRun([flag, "x"]), false, flag)
         assert.equal(isWholeRun([`${flag}=x`]), false, flag)
     }
 })
 
 void test("input comparisons and snapshots are local operations without a push pass", async () => {
-    for (const flag of ["--compute-diff", "--save-baseline", "--cache-status"]) {
+    for (const flag of ["--build-tree", "--compute-diff", "--save-baseline", "--cache-status"]) {
         const w = world()
         await runAppCheck([flag], w.ports, { asMain: false, current: "dev" })
         assert.deepEqual(w.forwarded, [[flag]])
@@ -126,7 +126,7 @@ registerHooks({ load(url, context, next) {
     return next(url, context)
 } })\n`)
     const env = { ...process.env, STARCI_LOCAL_ROOT: join(cwd, "state"), NODE_TEST_CONTEXT: undefined, STARCI_ROLE: undefined }
-    for (const arg of ["--compute-diff", "--save-baseline", "--cache-status", "--files=a.ts"]) {
+    for (const arg of ["--build-tree", "--compute-diff", "--save-baseline", "--cache-status", "--files=a.ts"]) {
         const reply = spawnSync(process.execPath, ["--import", pathToFileURL(probe).href, main, "app", "check", "--gate=lint", arg, "--env=prod", "--json"], { cwd, env, encoding: "utf8" })
         assert.equal(reply.status, 2, reply.stdout + reply.stderr)
         assert.match(reply.stdout, /"code": "CLI_USAGE"/u)

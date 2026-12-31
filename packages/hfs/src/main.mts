@@ -123,6 +123,7 @@ import { formatCoverageReport } from '../runtime/scripts/hfs/coverage-from.mjs';
 import { gateVerdict } from '../runtime/scripts/hfs/gate-verdict.mjs';
 import { activeProfile, familyModes, offLine, profileLabel, profileNotices, selectedModes, type ActiveProfile } from "../runtime/scripts/hfs/branch-profile.mjs"
 import { PROFILE_GATES } from '../runtime/scripts/lib/stack-declaration.mjs';
+import { buildTree, treeLines } from '../runtime/scripts/hfs/tree/build-tree.mjs';
 import {  HfsSlotsError, SIDES, declaredAppSides, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { branchHygieneFindings, indexedApp, runWorkHygiene } from '../managed/hygiene.mjs';
 import { managedFileFindings } from '../managed/managed.mjs';
@@ -286,8 +287,9 @@ const PARSED: Record<string, ParsedVerb> = {
       { operands: 'image', flags: [] },
     ],
   },
-  check: { run: checkMain, value: ['--coverage-from', '--shard', '--side', '--out', '--env', '--verdict'], list: [...CHECK_LISTS, "--files"], boolean: ['--json', '--staged', '--fix', '--fresh', '--profile', '--ratchet', '--compute-diff', '--save-baseline', '--cache-status'], forms: [
+  check: { run: checkMain, value: ['--coverage-from', '--shard', '--side', '--out', '--env', '--verdict'], list: [...CHECK_LISTS, "--files"], boolean: ['--json', '--staged', '--fix', '--fresh', '--profile', '--ratchet', '--compute-diff', '--save-baseline', '--cache-status', '--build-tree'], forms: [
     { only: { boolean: ['--json', '--fix', '--fresh'], list: CHECK_LISTS, value: ['--coverage-from', '--shard', '--side', '--out', '--env', '--verdict'] } },
+    { operands: "--build-tree", only: { boolean: ["--json"] } },
     { operands: "--compute-diff", only: { boolean: ["--json"], list: GATE_FLAGS } },
     { operands: "--save-baseline", only: { boolean: ["--json"] } },
     { operands: "--cache-status", only: { boolean: ["--json"], list: GATE_FLAGS } },
@@ -1305,6 +1307,12 @@ async function localInputs(opts: Opts, io: AppIo): Promise<number> {
 async function checkMain(opts: Opts, io: AppIo): Promise<number> {
   const { cwd: repoRoot, stdout: out } = io;
   if (opts.positional.length) throw new UsageError('starci app check takes no path');
+  if (opts["build-tree"]) {
+    if (Object.keys(opts).some((key) => !["positional", "build-tree", "json", "env"].includes(key))) throw new UsageError("--build-tree builds the tree of the app and judges nothing. Omit other selectors.")
+    const report = buildTree(repoRoot)
+    out(`${opts.json ? JSON.stringify(report, null, 2) : treeLines(report).join("\n")}\n`)
+    return 0
+  }
   if (opts["compute-diff"] || opts["save-baseline"] || opts["cache-status"]) return localInputs(opts, io)
   const files = listFlag(opts, "files")
   if (files !== undefined) return checkFiles(opts, io, files)
