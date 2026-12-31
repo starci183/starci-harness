@@ -31,12 +31,15 @@ type IconButtonGlyph =
     }
 
 export type IconButtonProps = NoChildren & {
-    /** Required accessible name for the glyph-only action. */
+    /**
+     * Required accessible name. Where a list repeats the command, it names the thing too ("Delete order DH0123"). No tooltip is drawn: wrap the button in a
+     * `Tooltip` with the same words.
+     */
     readonly label: string
     /** The look: `border` (default), `link`, `primary` or `danger`, as on `Button`. */
     readonly variant?: ButtonVariant
     /**
-     * `md` (default) is the one control size, wherever the button stands (0.64.49, contexts/grammar/token/size.yaml); `lg` (48) is the landing
+     * `md` (default) is the one control size, wherever the button stands (0.64.49); `lg` (48) is the landing
      * hero step.
      */
     readonly size?: "md" | "lg"
@@ -89,7 +92,7 @@ export const iconButtonBadgeText = (badge: number | string | undefined, max = 99
  */
 const SKELETON_CLASS_NAME = skeletonVariants({ animationType: "shimmer" }).base()
 
-/** Circular glyph-only action with a mandatory accessible name (contexts/ui/judge/accessibility/icon-name.yaml). */
+/** Circular glyph-only action with a mandatory accessible name. */
 const IconButtonInner = (props: IconButtonProps) => (props.isLoading === true ? <HiddenSkeleton><IconButtonFace {...props} /></HiddenSkeleton> : <IconButtonFace {...props} />)
 
 const IconButtonFace = ({
@@ -185,5 +188,8 @@ const IconButtonFace = ({
     )
 }
 
-/** Circular glyph-only action with a mandatory accessible name (contexts/ui/judge/accessibility/icon-name.yaml). */
+/**
+ * Circular glyph-only action with a mandatory accessible name.
+ * Use when a side command has a glyph everyone knows; not for the main action or a glyph that needs explaining: `Button`.
+ */
 export const IconButton = withRegionInert(IconButtonInner)

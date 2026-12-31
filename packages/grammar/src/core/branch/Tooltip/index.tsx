@@ -23,7 +23,10 @@ export type TooltipProps = NoChildren & {
     readonly placement?: TooltipPlacement
 }
 
-/** Hover/focus annotation with HeroUI's positioning, dismissal and accessible trigger relationship. */
+/**
+ * Hover/focus annotation with HeroUI's positioning, dismissal and accessible trigger relationship.
+ * Use for a short hint on a control; not to explain a word: `GlossaryTerm`; never the only name of a control.
+ */
 export const Tooltip = ({ content, trigger, placement = "top" }: TooltipProps) => {
     const { anchor, container } = useOverlayContainer("Tooltip")
     return (

@@ -101,5 +101,8 @@ const TextActionInner = (props: TextActionProps) => {
 
 export type { ActionAppearance as TextActionAppearance, ActionTextSize as TextActionSize }
 
-/** Text-shaped action: an anchor for a destination, a button for a command. */
+/**
+ * Text-shaped action: an anchor for a destination, a button for a command.
+ * Use when a command reads as words in a sentence or among links; not when it has an address: `Link`.
+ */
 export const TextAction = withRegionInert(TextActionInner)

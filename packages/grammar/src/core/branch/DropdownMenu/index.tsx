@@ -29,6 +29,7 @@ export type DropdownMenuItem = {
     readonly shortcut?: readonly string[]
     /** `danger` marks a destructive command. */
     readonly tone?: DropdownMenuItemTone
+    /** A line the menu only says (who is signed in) is a disabled item with a `description` and no glyph or action. */
     readonly isDisabled?: boolean
     /** A count at the item's end (0.64.49), as a navigation item's: 0 or absent draws none. */
     readonly badge?: number | string
@@ -130,6 +131,7 @@ const collectItems = (entries: readonly DropdownMenuEntry[], into = new Map<stri
  * React Aria owns the keyboard model (arrow keys, Home/End, typeahead, Enter/Space, ArrowRight into
  * a submenu, Escape and outside press dismiss, focus returns to the trigger). The menu and every
  * submenu portal into the nearest Grammar root so the family scope still applies.
+ * Use when a button opens commands, links or several values of a filter; not to keep one value: `Select`; not for the app's places or the one main action.
  */
 export const DropdownMenu = ({
     trigger,

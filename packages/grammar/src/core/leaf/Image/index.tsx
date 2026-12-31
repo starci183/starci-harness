@@ -31,7 +31,7 @@ export type ImageZoom = { readonly openLabel: string; readonly closeLabel: strin
 
 /** The facts a picture needs wherever it is drawn (a card poster takes exactly these). */
 export type ImageFacts = {
-    /** Required. Pass "" only for a purely decorative image. */
+    /** Required: what a person who cannot see needs; `""` only when the words beside the picture already say it. */
     readonly alt: string
     /** The files of this picture, smallest first. Drawn as `srcset`; the source stays the fallback of a browser that reads none. */
     readonly renditions?: readonly ImageRendition[]
@@ -193,4 +193,5 @@ const ImageInner = ({
     )
 }
 
+/** Use when the picture is the information; not for decorative art: `Illustration`; a mark of who: `Avatar`; a collection of files: `MediaGrid`. */
 export const Image = withRegionGeometry(ImageInner)

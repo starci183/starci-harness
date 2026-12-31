@@ -45,6 +45,7 @@ const clampLines = (lines: number) => Math.min(12, Math.max(1, Math.floor(Number
  * Always `aria-hidden`: the region that is loading owns `aria-busy`; a skeleton never announces.
  * Shape geometry and the reduced-motion rule (shimmer removed, static tint kept) are SHIPPED by
  * `.starci-core-skeleton` in `src/common/components-overlays.css`.
+ * Use for unresolved content that no component's `isLoading` covers, timed with `useSkeletonGate` of `@starci/next-data` so a fast read never flashes; not for work the reader started: `Spinner`.
  */
 export const Skeleton = ({ shape = "text", lines = 1, ratio = "landscape", size = "md", width, height, radius, kind = "compact" }: SkeletonProps) => {
     const { onAccent } = useOutgoingBubble()

@@ -17,7 +17,7 @@ export type TextAs = "div" | "p" | "span"
  * over a muted role (a caption "Đang bật" is success, not muted); it is never decoration on a sentence that states nothing.
  */
 export type TextTone = "default" | "muted" | "info" | "success" | "warning" | "danger"
-/** `figure` is the leading value of a region (contexts/ui/structure/type/rank.yaml): a price, a total, a count read first, in tabular figures. */
+/** `figure` is the leading value of a region: a price, a total, a count read first, in tabular figures. */
 export type TextLive = "off" | "polite" | "assertive"
 export type TextOverflow = "wrap" | "truncate" | "clamp-2"
 
@@ -31,7 +31,7 @@ export type TextProps = {
     /**
      * The type role of the line: its size, line height, weight and (for the muted roles) its tone. Without one the line is `body`.
      *
-     * Three laws hold the roles together (contexts/grammar/rule/type):
+     * Three laws hold the roles together:
      * - NESTED NOT LARGER (DNA-COMMON-TYPE-NESTED-NOT-LARGER): a line inside a block (a `Section`, a `SurfaceCard`, an `Accordion`
      *   item, a `Disclosure`) is never larger than that block's own heading, in size or weight, at any depth.
      * - SIBLINGS SAME (DNA-COMMON-TYPE-SIBLINGS-SAME): blocks of one level draw the same role in the same size and weight.
@@ -39,6 +39,7 @@ export type TextProps = {
      *   standing directly on the page; inside a block the copy is `body`. `starci-grammar/type-nesting` refuses the static case.
      */
     readonly role?: TextRole
+    /** A state tone only says a state in words; it never colours a sentence that states nothing. */
     readonly tone?: TextTone
     /** One stronger weight for a value or a term inside a line (never a title: a title comes from the frame that owns it). */
     readonly isStrong?: boolean
@@ -56,7 +57,7 @@ export type TextProps = {
     readonly tabular?: boolean
     /**
      * The unit of a figure (`role="figure"` or `"display.figure"`, 0.64.79): the "/tháng" after a price, the "người" after a count. It
-     * stands right after the value on the value's baseline, lighter than the value (contexts/ui/structure/rank/key-figure.yaml): the body size and weight in the muted
+     * stands right after the value on the value's baseline, lighter than the value: the body size and weight in the muted
      * ink, the look of a figure cell's unit in `Section kind="figures"`. It belongs to the figure's one line, so it is never a second,
      * smaller `Text` beside or inside the figure (`starci-grammar/same-line-size` refuses that, and a `unit` on any other role).
      */
@@ -97,7 +98,10 @@ const SKELETON_BAR_CLASS_NAME = skeletonVariants({ animationType: "shimmer" }).b
 /** The class of a figure's unit: `.starci-core-text-unit` in `src/common/styles.css`. */
 const UNIT_CLASS_NAME = "starci-core-text-unit"
 
-/** One resolved line of copy with explicit semantics, hierarchy and announcement behavior. */
+/**
+ * One resolved line of copy with explicit semantics, hierarchy and announcement behavior.
+ * Use for a run of words with inline things only; not for a heading, a group's name (`Section`) or a block of layout.
+ */
 export const Text = ({
     as: Element = "div",
     id,

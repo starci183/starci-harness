@@ -14,7 +14,7 @@ import type { NoChildren } from "../../tier.js"
 export type PressableFieldProps = NoChildren & {
     /** In a `Grid kind="form"` (`FormGrid`): `full` makes the field stand alone on its own row across every column. The control itself ignores it. */
     readonly span?: "full"
-    /** Unresolved (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
+    /** Unresolved: the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
     readonly isLoading?: boolean
     /** Accessible name of the control; the placeholder is decoration, not a name. */
     readonly label: string
@@ -68,4 +68,5 @@ const PressableFieldRegion = ({ isLoading = false, ...props }: PressableFieldPro
     ? <FieldSkeletonScope component="PressableField" field={{}} control={{ kind: "field" }} />
     : <PressableFieldControl {...props} />
 
+/** Use when something shaped like a field opens a search or a picker on press; not when the reader types in it: `SearchField` or `Input`. */
 export const PressableField = withRegionLoading(PressableFieldRegion)

@@ -346,6 +346,7 @@ const GeoMapSurface = ({ label, points, labels, tiles, height, defaultView, onSe
  * the sum; pressing a cluster zooms in to the points inside it. The ground is a raster tile set at an address the app serves
  * (`tiles`), drawn with no key, no vendor script and no network call of the grammar's own; without it the points stand on a
  * plain ground. Assistive technology reads the map as a group and every point, ranked by count, as a list in place of the picture.
+ * Use when where the points are is the fact; not to compare amounts: a chart or `DataTable`.
  */
 export const GeoMap = ({ label, points, labels, tiles, empty, height, defaultView, onSelect, isLoading: ownLoading, error }: GeoMapProps) => {
     const isLoading = useIsLoading(ownLoading)

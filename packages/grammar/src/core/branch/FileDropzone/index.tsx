@@ -69,7 +69,7 @@ export type FileDropzoneProps = NoChildren & FieldControlProps & FileDropzoneSha
     /** Copy inside the drop target. The words are the app's. */
     readonly prompt: ReactNode
     /**
-     * Unresolved content (contexts/ui/state/loading-real-parts.yaml): the label, the drop target and the description are inert Skeleton shapes. A region that is loading (`Section`,
+     * Unresolved content: the label, the drop target and the description are inert Skeleton shapes. A region that is loading (`Section`,
      * `PaneSection`, a card) tells it so; a region's flag wins only when this is not set.
      */
     readonly isLoading?: boolean
@@ -82,6 +82,7 @@ export type FileDropzoneProps = NoChildren & FieldControlProps & FileDropzoneSha
  * file dropped on a file input is a native change), so the files land in the real input and submit
  * with the form. Grammar adds only the drag-over state, the field anatomy, and the chosen names; with `image`, the frame draws the
  * picture and its states (idle, drag over, uploading, done, failed, disabled). The upload is the app's.
+ * Use for one picture (`image`) or files sent with the form's own submit; not for files the app uploads with progress: `Dropzone` of `core/ext/dropzone`.
  */
 export const FileDropzone = ({ isLoading: own, ...props }: FileDropzoneProps) => {
     const isLoading = useIsLoading(own)

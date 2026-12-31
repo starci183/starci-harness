@@ -157,5 +157,8 @@ const CaretMenuInner = ({
     )
 }
 
-/** Floating caret-anchored suggestion menu for rich text editors. */
+/**
+ * Floating caret-anchored suggestion menu for rich text editors.
+ * Use in a rich editor, for a list at the caret while the reader types, focus staying in the editor; not for a button's commands: `DropdownMenu`.
+ */
 export const CaretMenu = withRegionInert(CaretMenuInner)

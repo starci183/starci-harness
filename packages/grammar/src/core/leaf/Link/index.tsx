@@ -131,5 +131,6 @@ const LinkInner = ({
  * It is always a real anchor (middle-click, copy-link and the `link` role come from the platform).
  * `TextAction` owns action-shaped links; `Link` owns prose and directory links, including the
  * visited and current destination states that action chrome does not draw.
+ * Use when words or one picture go to an address; not when the press runs a command: `TextAction` or `Button`.
  */
 export const Link = withRegionInert(LinkInner)

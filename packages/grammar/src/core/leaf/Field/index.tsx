@@ -133,11 +133,11 @@ export const StaticFieldError = ({ id, children }: { readonly id: string, readon
 )
 
 /**
- * ONE field size (0.64.49, contexts/grammar/token/size.yaml): every single-line field (Input, Select, ComboBox, SearchField,
+ * ONE field size (0.64.49): every single-line field (Input, Select, ComboBox, SearchField,
  * NumberField) is the one control size, in a form, a toolbar, a list head or a pane head alike.
  */
 export type FieldSizeProps = {
-    /** The one control size (contexts/grammar/token/size.yaml). */
+    /** The one control size. */
     readonly size?: "md"
 }
 
@@ -198,7 +198,7 @@ export type FieldProps = NoChildren & FieldControlProps & {
     readonly id?: string
     /** Renders the control with the attributes that bind it to this field's label, guidance and error. */
     readonly control: (attributes: FieldControlAttributes) => ReactNode
-    /** Initial unresolved content (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes. */
+    /** Initial unresolved content: the label, the control and the description are inert Skeleton shapes. */
     readonly isLoading?: boolean
 }
 
@@ -331,7 +331,7 @@ const controlBones = (control: FieldSkeletonControl): ReactNode => {
 }
 
 /**
- * Loading view of a form control (contexts/ui/state/loading-real-parts.yaml). A loading control is `isLoading ? <FieldSkeletonScope … /> : <Control … />`: this draws HeroUI's own Skeleton as shipped,
+ * Loading view of a form control. A loading control is `isLoading ? <FieldSkeletonScope … /> : <Control … />`: this draws HeroUI's own Skeleton as shipped,
  * in the field's anatomy, and nothing real. The label, the description and the control are each a Skeleton shape of about their size (a label line, a field box,
  * a Switch track at its kind's size, a check box beside a line, choice rows, pills, marks, a slider track, a drop zone), with one fill, no border, no ring and no tone.
  * The parts keep the field's slots (`data-slot="label"`, `data-grammar-field-control`, `data-grammar-field-description`), so a form grid places them as it places a ready
@@ -376,5 +376,6 @@ export const loadingFieldProps = <P extends object>(props: P): P =>
  * widget, or an app's own input. Grammar's own form controls already render this anatomy; `Field` is the same anatomy
  * for everything else, with the id and `aria-describedby` / `aria-invalid` wiring handed to the
  * control so a custom control is announced exactly like a Grammar one.
+ * Use when a control that is not a Grammar field needs a label, help and an error; not for a Grammar field, which draws them itself.
  */
 export const Field = withRegionLoading(FieldInner)

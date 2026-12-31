@@ -113,5 +113,8 @@ const ColorSwatchInner = (props: ColorSwatchProps) => {
     return isLoading ? <SkeletonPlaceholder shape="block">{tokenSwatch}</SkeletonPlaceholder> : tokenSwatch
 }
 
-/** A named preview of an actual color value or a registered CSS design token, optionally copyable on press. */
+/**
+ * A named preview of an actual color value or a registered CSS design token, optionally copyable on press.
+ * Use when the colour is itself the fact (a brand or theme colour), its name and value in words beside it; not for a state: `Badge`; to choose one: `RadioGroup` or `ColorPicker`.
+ */
 export const ColorSwatch = withRegionLoading(ColorSwatchInner)

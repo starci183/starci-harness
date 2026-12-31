@@ -23,7 +23,7 @@ import { useStanding } from "../../standingContext.js"
  *     spot: a per-row or per-cell action repeated down a list or table, an action in a narrow frame head (explorer head, side panel tab
  *     strip, pane head), an action inside another control (attach, mic in an input or the composer), one of several same-kind icon actions side by side.
  *     Page header actions, dialog and form footers, an empty state's call to action and a single row action a person must take now are `border` or
- *     `primary` (lint `starci-grammar/link-placement` warns). The same box as every control (contexts/grammar/token/size.yaml).
+ *     `primary` (lint `starci-grammar/link-placement` warns). The same box as every control.
  *
  * Grammar maps them onto the vendor (HeroUI v3 `buttonVariants`) internally: primary is `primary`, border is `outline`, danger is `danger`, link is `ghost`
  * repainted by Grammar. There is no quiet, tertiary, secondary, solid-ink or soft-danger look, and one primary per view still holds. Text NAVIGATION is a
@@ -31,7 +31,7 @@ import { useStanding } from "../../standingContext.js"
  */
 export type ButtonVariant = "primary" | "border" | "danger" | "link"
 /**
- * ONE control size (0.64.49; contexts/grammar/token/size.yaml): `md` is the one
+ * ONE control size (0.64.49): `md` is the one
  * height, 40 on a desk and 44 on a phone, wherever the button stands (a page head, a toolbar, a card, a row, a drawer); `lg` (48) is the landing hero step.
  */
 export type ButtonSize = "md" | "lg"
@@ -54,7 +54,7 @@ export type ButtonLook =
         readonly tone?: ButtonTone
     }
     | {
-        /** `border` (default): an outline, any secondary action. `danger`: a destructive action. `link`: paints nothing, only in a tight spot (a repeated row action, a narrow head, inside a control). A computed look takes this branch, untoned. */
+        /** `border` (default): an outline, any secondary action. `danger`: the press destroys or cannot be undone, and is confirmed first. `link`: paints nothing, only in a tight spot (a repeated row action, a narrow head, inside a control). A computed look takes this branch, untoned. */
         readonly variant?: ButtonVariant
         readonly tone?: never
     }
@@ -62,7 +62,7 @@ export type ButtonLook =
 type ButtonBase = {
     /** The visible action label. It remains present while the action is pending. */
     readonly children: string
-    /** `md` (default) is the one control size; `lg` the landing hero step. (contexts/grammar/token/size.yaml). */
+    /** `md` (default) is the one control size; `lg` the landing hero step.. */
     readonly size?: ButtonSize
     /** Explanatory content after the label (a count, a shortcut). Never an arrow: an arrow is `endArrow` (lint `button-arrow`). */
     readonly endContent?: ReactNode
@@ -374,5 +374,8 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
     )
 }
 
-/** Button-shaped action: an anchor for a destination, the vendor button for a command. */
+/**
+ * Button-shaped action: an anchor for a destination, the vendor button for a command.
+ * Use when a press runs a command or goes to an address and its words stand on their own; not inside a sentence: `TextAction` or `Link`; a glyph alone: `IconButton`.
+ */
 export const Button = withRegionInert(ButtonInner)

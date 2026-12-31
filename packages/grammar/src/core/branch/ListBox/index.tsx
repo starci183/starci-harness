@@ -28,7 +28,7 @@ type ListBoxItemFields = {
     readonly agentLabel?: string
     /**
      * An optional decorative glyph in the title line, inside HeroUI's `Label` before `label`.
-     * It sits on the text baseline in the shared leading wrapper, is `aria-hidden` (contexts/ui/judge/accessibility/icon-name.yaml) and never
+     * It sits on the text baseline in the shared leading wrapper, is `aria-hidden` and never
      * joins the name; a glyph that carries meaning belongs in `label` or `description`.
      */
     readonly labelLeading?: ReactNode
@@ -128,7 +128,7 @@ export type ListBoxProps = NoChildren & (ListBoxSelecting | ListBoxActing) & {
     readonly selectionIndicator?: "check" | "none"
     readonly emptyContent?: ReactNode
     /**
-     * The first read has no data yet (contexts/ui/state/loading-and-failed.yaml). The list draws one skeleton option per item it was given, each with the
+     * The first read has no data yet. The list draws one skeleton option per item it was given, each with the
      * leading mark, description lines and trailing node that item has (the block's same-shape placeholder), or a default few when
      * it has none, inside the same named list, which is `aria-busy`. A refresh that has data is not loading. Loading comes first,
      * then `error`, then `emptyContent`.
@@ -142,6 +142,7 @@ export type ListBoxProps = NoChildren & (ListBoxSelecting | ListBoxActing) & {
  * A list of selectable or actionable rows (`role="listbox"`). Arrow keys, Home/End and typeahead
  * move between rows; Space/Enter select. A row is HeroUI's own item: its `Label` (with a `Description` under it), then the vendor
  * selection indicator at the end of the row; the selected row carries the vendor `aria-selected`.
+ * Use when rows are selected or acted on as a list of choices; not for rows that are a page's records: `Section kind="list"`.
  */
 export const ListBox = ({
     label,

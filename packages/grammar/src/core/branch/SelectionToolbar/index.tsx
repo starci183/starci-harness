@@ -208,5 +208,8 @@ const SelectionToolbarInner = ({
     )
 }
 
-/** Floating formatting toolbar anchored over an editor text selection. */
+/**
+ * Floating formatting toolbar anchored over an editor text selection.
+ * Use over text selected in a rich editor; not for a list of words at the caret: `CaretMenu`.
+ */
 export const SelectionToolbar = withRegionInert(SelectionToolbarInner)

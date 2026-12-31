@@ -85,7 +85,7 @@ export type VideoProps = NoChildren & AssetSlotProps & {
      * Default `true`; an ambient background loop sets `false` to render a bare video frame.
      */
     readonly controls?: boolean
-    /** WebVTT captions or subtitles; never a placeholder track. When non-empty and `controls !== false`, a captions toggle appears. */
+    /** WebVTT captions or subtitles: speech or a sound that matters asks for `captions`, a translation for one `subtitles` track per language; silence for none, never a placeholder track. When non-empty and `controls !== false`, a captions toggle appears. */
     readonly tracks?: readonly VideoTrack[]
     /** Named chapters along the timeline; when `controls !== false`, pressing a chapter jumps to `startSeconds`. */
     readonly chapters?: readonly VideoChapter[]
@@ -523,4 +523,5 @@ const VideoInner = ({
     )
 }
 
+/** Use to play a recording, a stream or a silent loop; not for a Remotion composition: `CompositionPlayer`. */
 export const Video = withRegionGeometry(VideoInner)

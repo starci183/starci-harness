@@ -123,5 +123,6 @@ const CalendarInner = ({
  * A standalone month calendar (not a date field). Arrow keys move by day/week, Page Up/Down by
  * month, Home/End to the week edges; today, the selected date and unavailable dates are exposed by
  * the vendor as `data-*` states on each cell, with `aria-selected` on the chosen day.
+ * Use when the reader picks a day by seeing which are free; not for any other day in a form: `DatePicker`; one known by heart: `DateField`.
  */
 export const Calendar = withRegionLoading(CalendarInner)

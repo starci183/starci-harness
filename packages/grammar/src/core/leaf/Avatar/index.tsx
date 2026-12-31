@@ -54,6 +54,7 @@ export const vendorAvatarSize = (size: AvatarSize): "sm" | "md" | "lg" => size =
 export type AvatarProps = NoChildren & {
     /** Free-text person or entity name; agents follow the same initials rule. */
     readonly name: string
+    /** A logo is the real one or none, never drawn, traced or generated; with none known, show the name in words (initials read as a person). */
     readonly src?: string
     /** Stable identity id that picks the plate colour; otherwise `name` does. The same seed or name always gets the same colour. */
     readonly seed?: string
@@ -96,7 +97,7 @@ export type AvatarProps = NoChildren & {
     readonly onPress?: () => void
     /** Disables the pressable control when `onPress` is provided. */
     readonly isDisabled?: boolean
-    /** Unresolved identity: an unnamed Skeleton; the owner carries aria-busy (contexts/ui/state/busy-owner.yaml). */
+    /** Unresolved identity: an unnamed Skeleton; the owner carries aria-busy. */
     readonly isLoading?: boolean
 }
 
@@ -333,5 +334,6 @@ const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size: g
 /**
  * An uploaded image, else two initials from DiceBear's Initials style on a colour the seed always gets (the rule and palette are in `identity.ts`), or a MARK (an
  * icon on a brand-colour circle). It carries no AI badge: an agent's "AI" is the Chip after its name (`AgentName`).
+ * Use when a mark says who a person or agent is, or whose product one row is (`kind="logo"`); not for a kind of thing: `IconTile`; several together: `AvatarGroup`.
  */
 export const Avatar = withRegionLoading(AvatarInner)
