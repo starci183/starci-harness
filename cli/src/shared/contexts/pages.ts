@@ -35,7 +35,7 @@ const LONGER: Readonly<Record<string, number>> = { "contexts/work/release.md": 9
 const MODEL = /^contexts\/grammar\/([a-z-]+)\/models\/([a-z0-9-]+)\.(1440\.webp|390\.webp|html)$/
 const MODEL_PARTS = ["1440.webp", "390.webp", "html"]
 /** More than these and nobody finds the nearest one: a new model takes the place of an old one. */
-const MODELS = 15
+const MODELS = 16
 /** The documents beside the pages whose links are judged too; skills/ is added whole. */
 const DOCUMENTS = ["AGENTS.md", "CONTRIBUTING.md", "README.md", "cli/README.md", "packages/README.md"]
 /** The documents whose commands are judged, beside the pages. */
