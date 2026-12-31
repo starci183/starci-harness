@@ -33,16 +33,16 @@ test("CARD-ONE-CONTENT: a card holds one content", () => {
   })
 })
 
-test("CARD-ONE-CONTENT: a label has no description under it", () => {
+test("CARD-ONE-CONTENT: the label of a card has no description under it", () => {
   slotTester().run("no-label-description", noLabelDescription, {
     valid: [
       { filename: BLOCK, code: code("<Section title=\"Runs\" caption=\"Updated at 10:00\">x</Section>") },
       { filename: BLOCK, code: code("<SurfaceCard kind=\"tile\" name=\"Quote\" description=\"Writes a quote.\" />") },
       { filename: BLOCK, code: code("<SurfaceCard label=\"Orders\" note=\"Updated at 10:00\">x</SurfaceCard>") },
-      { filename: SCRIPT, code: code("<Section title=\"Runs\" description=\"x\">x</Section>") },
+      { filename: BLOCK, code: code("<Section title=\"Keys\" description=\"Copy them into the app.\">x</Section>") },
+      { filename: SCRIPT, code: code("<SurfaceCard label=\"Orders\" description=\"x\">x</SurfaceCard>") },
     ],
     invalid: [
-      { filename: BLOCK, code: code("<Section title=\"Runs\" description=\"Everyone\">x</Section>"), errors: [{ messageId: "section" }] },
       { filename: BLOCK, code: code("<SurfaceCard label=\"Orders\" description=\"Open orders\">x</SurfaceCard>"), errors: [{ messageId: "card" }] },
     ],
   })

@@ -5,6 +5,7 @@ Earlier release notes are in Git at `85624cbbe`.
 ## 0.64.28 - 2026-12-31
 
 - Added: `fragment-reason-form` also accepts `own: <the thing only this page has>`, once a page.
+- Changed: `no-label-description` reads labelled cards only; a `Section` takes a `description` again, the line read before its body.
 - Removed: `layout-two-axis`, `no-primary-tabs-misuse`, `pane-children`, `no-pane-section-padding`, `no-label-in-grid`, `surface-card-kind`; how a screen is arranged is free.
   App follow-up: find `git grep -nE "starci-grammar/(layout-two-axis|no-primary-tabs-misuse|pane-children|no-pane-section-padding|no-label-in-grid|surface-card-kind)"` and delete the mentions. No command mends it.
 
