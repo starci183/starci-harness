@@ -17,10 +17,11 @@ const classRoots = (item: Class): Root[] => [
   ]),
 ].map(value => ({ value, of: item }));
 
-/** Every value written at the top level of a file, in decorators, in class fields and at the end of a static method of a module. */
+/** Every value written at the top level of a file, in decorators, in class fields and at the end of a function or of a static method of a module. */
 export const rootsOf = (skeleton: Skeleton): readonly Root[] => [
   ...skeleton.declarations.flatMap((item): Root[] => {
     if (item.is === 'class') return classRoots(item.class);
+    if (item.is === 'function') return item.gives ? [{ value: item.gives }] : [];
     if (item.is !== 'variable' || !item.value) return [];
     return item.value.is === 'class' ? classRoots(item.value.class) : [{ value: item.value }];
   }),
@@ -116,37 +117,73 @@ export const compositionOf = ({ tree }: Judging, app: string): readonly string[]
   return [root, ...[...tree.files.keys()].filter(rel => rel.startsWith(prefix) && isComposeGroup(rel)).sort()];
 };
 
-/** A `{ provide: <token>, … }` literal of an app root: where it is provided, and what `useClass` names. */
+/** What a name of the app stands for as a value: a constant holds it, a function or a method of a module gives it. */
+export const heldBy = (origin: Origin | null): Value | undefined => {
+  for (const item of origin?.declarations ?? []) {
+    if (item.is === 'function') return item.gives;
+    if (item.is === 'variable') return item.value?.is === 'function' ? item.value.gives : item.value;
+  }
+  return undefined;
+};
+
+/** An item of a list: the file it is written in, and where the list that was asked for holds it. */
+export interface Item { readonly rel: string; readonly value: Value; readonly at: At }
+/** The items of a list; `whole` is false when a part of it could not be read, and then nothing may be said to be missing. */
+export interface Items { readonly items: readonly Item[]; readonly whole: boolean }
+
+const HELPER_DEPTH = 6;
+
+/** The items of a list as the code composes it: spreads, constants and functions of the app are followed. */
+export const itemsOf = (judging: Judging, rel: string, list: Value): Items => {
+  const items: Item[] = [];
+  let whole = true;
+  const read = (file: string, value: Value, anchor: At | null, depth: number): void => {
+    if (value.is === 'array') {
+      for (const item of value.items) {
+        if (item.is === 'spread') read(file, item.of, anchor ?? item.at, depth);
+        else if (item.is === 'other') whole = false;
+        else if (item.is === 'name') {
+          // An item written by name is a class of the app or of a package, or a constant that holds the provider.
+          const origin = declaredAt(judging, file, item);
+          const held = heldBy(origin);
+          if (!origin) whole = false;
+          items.push(held && origin?.file ? { rel: origin.file, value: held, at: anchor ?? item.at } : { rel: file, value: item, at: anchor ?? item.at });
+        } else items.push({ rel: file, value: item, at: anchor ?? item.at });
+      }
+      return;
+    }
+    const origin = value.is === 'name' || value.is === 'call' ? declaredAt(judging, file, value) : null;
+    const held = heldBy(origin);
+    if (held && origin?.file && depth < HELPER_DEPTH) read(origin.file, held, anchor ?? value.at, depth + 1);
+    else whole = false;
+  };
+  read(rel, list, null, 0);
+  return { items, whole };
+};
+
+/** A `{ provide: <token>, … }` of an app root: where it is provided, and what `useClass` names. */
 export interface Provider { readonly at: At; readonly used: Value | undefined; readonly rel: string }
 
-const HELPER_DEPTH = 4;
-
-/**
- * The providers of `name` of `module` an app root writes, in the order of its text. A call or a spread of a function or a constant
- * of the app is followed; its providers stand where the root calls it.
- */
-export const providersOf = (judging: Judging, root: string, name: string, module: string): Provider[] => {
+/** The providers of `name` of `module` in the `providers` lists an app root writes, in the order of its text. */
+export const providersOf = (judging: Judging, root: string, name: string, module: string): { readonly found: readonly Provider[]; readonly whole: boolean } => {
   const found: Provider[] = [];
-  const seen = new Set<string>();
-  const scan = (rel: string, value: Value, anchor: At | null, depth: number): void => {
-    walkValue(value, (inner) => {
-      if (inner.is === 'object') {
-        const provide = entryNamed(inner, 'provide')?.value;
-        if (provide?.is === 'name' && isFrom(judging, rel, provide.name, name, module)) found.push({ at: anchor ?? inner.at, used: entryNamed(inner, 'useClass')?.value, rel });
-        return;
-      }
-      if (inner.is !== 'call' && inner.is !== 'spread') return;
-      const helper = declaredAt(judging, rel, inner.of);
-      if (!helper?.file || depth >= HELPER_DEPTH) return;
-      const key = `${helper.file}\0${helper.name}`;
-      if (seen.has(key)) return;
-      seen.add(key);
-      for (const item of helper.declarations) if (item.is === 'variable' && item.value) scan(helper.file, item.value, anchor ?? inner.at, depth + 1);
-    });
-  };
+  let whole = true;
   const file = judging.tree.files.get(root);
-  if (file) for (const item of rootsOf(file.skeleton)) scan(root, item.value, null, 0);
-  return found.sort((a, b) => a.at - b.at);
+  if (file) {
+    walkFile(file.skeleton, (value) => {
+      if (value.is === 'object' && value.spreads) whole = false;
+      const list = entryNamed(value, 'providers')?.value;
+      if (!list) return;
+      const read = itemsOf(judging, root, list);
+      whole &&= read.whole;
+      for (const item of read.items) {
+        const provide = entryNamed(item.value, 'provide')?.value;
+        if (provide?.is === 'name' && isFrom(judging, item.rel, provide.name, name, module)) found.push({ at: item.at, used: entryNamed(item.value, 'useClass')?.value, rel: item.rel });
+        else if (item.value.is !== 'object' && item.value.is !== 'name') whole = false;
+      }
+    });
+  }
+  return { found: found.sort((a, b) => a.at - b.at), whole };
 };
 
 /** Whether a class carries a decorator of the last name `Module` of `@nestjs/common`. */

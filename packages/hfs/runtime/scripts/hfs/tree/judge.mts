@@ -29,8 +29,6 @@ export interface Judgement {
   readonly errors: ArchitectureError[];
 }
 
-/** Two findings of the join are the author's to mend, as those of a rule are; the rest say what could not be judged. */
-const OF_THE_AUTHOR: ReadonlySet<string> = new Set(['ARCH_PACKAGE_EXPORT_BYPASS', 'ARCH_PACKAGE_IMPORTS_APP']);
 /** Nobody edits what a generator wrote for the front end. */
 const GENERATED = /(?:^|\/)__generated__\//u;
 const CODED = /^((?:ARCH|HFS)_[A-Z_]+):\s*/u;
@@ -63,10 +61,8 @@ const judge = ({ repositoryRoot, injectedTypeScript, paths = [], rules = TREE_RU
   const tree = treeReader(ts).side(config);
   const isAsked = (rel: string | null | undefined): boolean => paths.length === 0 || (typeof rel === 'string' && paths.some(item => sameOrUnder(rel, item.replace(/\/$/u, ''))));
   const errors = tree.errors.filter(item => !item.path || item.ruleId.startsWith('ARCH_TSCONFIG_') || isAsked(item.path));
-  const found: Finding[] = [...runRules(tree, rules), ...listed(errors.filter(item => OF_THE_AUTHOR.has(item.ruleId)))];
-  const violations = found.filter(item => isAsked(item.path) && !(tree.profile === 'fe' && GENERATED.test(item.path ?? '')));
-  const unjudged = errors.filter(item => !OF_THE_AUTHOR.has(item.ruleId));
-  return { ok: violations.length === 0 && unjudged.length === 0, files: tree.files.size, kinds: config.kinds, violations: sorted(violations), errors: sorted(unjudged) };
+  const violations = runRules(tree, rules).filter(item => isAsked(item.path) && !(tree.profile === 'fe' && GENERATED.test(item.path ?? '')));
+  return { ok: violations.length === 0 && errors.length === 0, files: tree.files.size, kinds: config.kinds, violations: sorted(violations), errors: sorted(errors) };
 };
 
 export const judgeSide = (options: JudgeOptions): Judgement => withTreeCache(() => withCanonicalPaths(() => judge(options)));

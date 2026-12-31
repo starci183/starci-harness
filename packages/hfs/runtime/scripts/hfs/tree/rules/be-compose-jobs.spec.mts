@@ -47,12 +47,6 @@ test('a processor elsewhere, under another name, without the fence or beside a s
   ].sort());
 });
 
-test('a next that is no list of declared names', (t) => {
-  assert.deepEqual(judge(t, {
-    [JOBS]: job('progress: { topic },').replace("next: ['search.facts']", "next: ['search.gone',\n  ...[], LATER]"),
-  }), [`BE_JOB_NEXT_DECLARED ${JOBS}:3`, `BE_JOB_NEXT_DECLARED ${JOBS}:4`, `BE_JOB_NEXT_DECLARED ${JOBS}:4`]);
-});
-
 test('a topic of another type and a second follower', (t) => {
   assert.deepEqual(judge(t, {
     [JOBS]: job('progress: { topic },', 'object'),

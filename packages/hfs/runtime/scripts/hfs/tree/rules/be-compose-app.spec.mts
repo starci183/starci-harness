@@ -40,6 +40,18 @@ test('an app with its guards in order, one masking filter and health routes is s
   }), []);
 });
 
+test('a helper of the app is followed, and what cannot be read is no finding', (t) => {
+  const helped = (body: string, spread: string) => ({
+    'src/modules/platform/boot/guards.ts': `${HEAD}export function appGuards() { const first = ${body}; return [${FILTER} ...first]; }\nexport const rest = () => { void 0; return [${ORDER.join(' ')}]; };\n`,
+    [ROOT]: app([spread]).replace(HEAD, `${HEAD}import { appGuards, rest } from '@modules/platform/boot/guards';\n`),
+  });
+  assert.deepEqual(judge(t, helped('[]', '...rest(), { provide: APP_FILTER, useClass: ErrorsFilter }')), []);
+  // `first` is bound by a statement of the body: nobody can say that a guard is missing.
+  assert.deepEqual(judge(t, helped(`[${ORDER.join(' ')}]`, '...appGuards()')), []);
+  assert.deepEqual(judge(t, { [ROOT]: app([FILTER, ...ORDER.slice(1), '...(process.env.LIMIT ? [RateLimitGuard] : [])']) }), []);
+  assert.deepEqual(judge(t, { [ROOT]: app([FILTER, ...ORDER.slice(1), '{ provide: APP_GUARD, useFactory: () => null }']) }), []);
+});
+
 test('a missing, a doubled and a misplaced guard', (t) => {
   assert.deepEqual(judge(t, { [ROOT]: app([FILTER, guard('OriginGuard'), guard('RateLimitGuard'), guard('AuthGuard'), guard('AuthGuard')]) }), [
     `BE_DEFAULT_DENY ${ROOT}:9`,

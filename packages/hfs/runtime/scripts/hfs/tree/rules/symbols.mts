@@ -3,7 +3,17 @@ import type { Judging, TreeRule } from '../rule.mjs';
 import type { SideTree } from '../side-tree.mjs';
 import { atOf, placeOf } from '../skeleton.mjs';
 import type { At, Declaration, Value, Written } from '../skeleton.mjs';
-import { entryOf } from './dead-exports.mjs';
+
+const PACKAGE_ENTRIES = ['src/index.ts', 'src/index.tsx', 'index.ts', 'index.tsx'];
+const OWNER_ENTRIES = ['index.ts', 'index.tsx'];
+type OwnerRoot = SideTree['ownerRoots'] extends ReadonlyMap<string, infer Root> ? Root : never;
+
+/** The entry of an owner, or null when none is part of the source. */
+const entryOf = (tree: SideTree, unit: string, owner: OwnerRoot): string | null => {
+  const declared = tree.config.owners.find(item => item.id === unit)?.entry;
+  if (declared !== undefined && tree.files.has(declared)) return declared;
+  return (owner.tier === 'package' ? PACKAGE_ENTRIES : OWNER_ENTRIES).map(name => (owner.root ? `${owner.root}/${name}` : name)).find(rel => tree.files.has(rel)) ?? null;
+};
 
 type Kind = Declaration['is'];
 const VALUES: ReadonlySet<Kind> = new Set<Kind>(['function', 'class', 'variable', 'enum']);

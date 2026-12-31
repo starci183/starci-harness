@@ -2,7 +2,7 @@
 import type { BindingName, CallExpression, Diagnostic, EnumMember, ExportDeclaration, Expression, ImportDeclaration, Node, SourceFile, Statement } from 'typescript';
 import type { TypeScriptApi } from '../architecture/config.mjs';
 import { valueReader, type ValueReader } from './read-values.mjs';
-import { atOf, isContractSpec, isTestName } from './skeleton.mjs';
+import { atOf, isContractSpec } from './skeleton.mjs';
 import { readsOf } from './read-reads.mjs';
 import type { At, Binding, Declaration, Listed, Skeleton, Use } from './skeleton.mjs';
 
@@ -180,7 +180,7 @@ const readStatement = (reading: Reading, node: Statement): void => {
   if (ts.isVariableStatement(node)) readVariables(reading, node.declarationList, exported);
   else if (ts.isFunctionDeclaration(node)) {
     declarations.push({ is: 'function', name: node.name ? word(node.name.text) : 'default', ...read.placed(node), ...exported, ...read.types(node.typeParameters), parameters: read.parameters(node.parameters),
-      ...(node.type ? { result: read.written(node.type) } : {}), ...(node.body ? { body: true as const } : {}), ...(has(ts.SyntaxKind.AsyncKeyword) ? { async: true as const } : {}) });
+      ...(node.type ? { result: read.written(node.type) } : {}), ...(node.body ? { body: true as const } : {}), ...read.givesOf(node.body), ...(has(ts.SyntaxKind.AsyncKeyword) ? { async: true as const } : {}) });
   } else if (ts.isClassDeclaration(node)) declarations.push({ is: 'class', name: node.name ? word(node.name.text) : 'default', ...read.placed(node), ...exported, class: read.class(node) });
   else if (ts.isInterfaceDeclaration(node)) {
     const bases = (node.heritageClauses ?? []).flatMap(item => item.types.map(type => read.written(type)));
@@ -237,7 +237,7 @@ export function skeletonReader(ts: TypeScriptApi): (file: string, text: string, 
     const reading: Reading = { ts, source, read, word, uses: [], declarations: [], lists: [], folders: [], unproven: [], namespaces: new Map() };
     for (const statement of source.statements) readStatement(reading, statement);
     walk(reading, reading.declarations.some(item => item.name === 'require'));
-    const known = isTestName(file) && !isContractSpec(file) ? null : new Set([...reading.declarations.map(item => item.name), ...reading.uses.flatMap(use => (use.form === 'import' || use.form === 'import-equals' ? use.names ?? [] : []).map(item => item.as))]);
+    const known = !isContractSpec(file) ? null : new Set([...reading.declarations.map(item => item.name), ...reading.uses.flatMap(use => (use.form === 'import' || use.form === 'import-equals' ? use.names ?? [] : []).map(item => item.as))]);
     const { reads, texts } = known ? readsOf(ts, source, known, read.path) : { reads: [], texts: [] };
     const placeOfError = (start: number): At => {
       const place = source.getLineAndCharacterOfPosition(start);

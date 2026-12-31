@@ -21,11 +21,11 @@ test('codes with the prefix of their capability and an exported token are silent
   assert.deepEqual(said(judged(t, COMPOSE_ERROR_RULES, { files: SOUND })), []);
 });
 
-test('a code without the prefix, with a suffix, computed, or declared twice', (t) => {
+test('a code without the prefix, with a suffix or computed', (t) => {
   assert.deepEqual(said(judged(t, COMPOSE_ERROR_RULES, { files: {
     ...SOUND,
-    [`${ORDERS}/errors/orders.error.ts`]: codes("  A = 'MISSING',\n  B = 'ORDERS_B_ERROR',\n  C = 1,\n  D = 'ORDERS_D',\n  E = 'ORDERS_D',"),
-  } })), [2, 3, 4, 6].map(line => `BE_ERROR_HOME ${ORDERS}/errors/orders.error.ts:${String(line)}`));
+    [`${ORDERS}/errors/orders.error.ts`]: codes("  A = 'MISSING',\n  B = 'ORDERS_B_ERROR',\n  C = 1,\n  D = 'ORDERS_D',"),
+  } })), [2, 3, 4].map(line => `BE_ERROR_HOME ${ORDERS}/errors/orders.error.ts:${String(line)}`));
 });
 
 test('a token no unit spec can import', (t) => {

@@ -13,7 +13,6 @@ const upperSnake = (name: string): string => name.replaceAll('-', '_').toUpperCa
 const ERROR_HOME: TreeRule = {
   codes: ['BE_ERROR_HOME'], sides: ['be'],
   judge({ tree, report }) {
-    const seen = new Map<string, string>();
     const files = [...tree.files.values()].filter(file => file.slot === 'be.errors' && file.owner !== null && file.rel.endsWith('.error.ts'))
       .sort((a, b) => a.rel.localeCompare(b.rel));
     for (const file of files) {
@@ -27,8 +26,6 @@ const ERROR_HOME: TreeRule = {
           const { value } = member;
           if (typeof value !== 'string') { say(`${item.name}.${name} must be a string literal code (\`${capability}_<WHAT>\`); a computed or numeric code cannot be checked or told apart in a log.`); continue; }
           if (!shape.test(value) || /_(?:ERROR|EXCEPTION)$/u.test(value)) say(`${item.name}.${name} = "${value}" must match ${capability}_<WHAT> in UPPER_SNAKE with the capability prefix and no _ERROR or _EXCEPTION suffix.`);
-          if (seen.has(value)) say(`Error code "${value}" is already declared in ${seen.get(value) ?? ''}; a code is unique across the repository.`);
-          else seen.set(value, file.rel);
         }
       }
     }

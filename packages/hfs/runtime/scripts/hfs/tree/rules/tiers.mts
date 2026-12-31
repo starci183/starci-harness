@@ -1,9 +1,7 @@
-// tiers.mts - who may import whom: the matrix of tiers (packages/hfs/catalog/slot `tiers`), the layers of components, one app and one trigger kind apart from another, and owners in a ring.
+// tiers.mts - who may import whom: the matrix of tiers (packages/hfs/catalog/slot `tiers`), the layers of components, one app and one trigger kind apart from another.
 import type { ImportVerdict } from '../../slots.mjs';
-import { byCodeUnit } from '../../../lib/list.mjs';
-import { ringsOf, ringThrough } from '../cycles.mjs';
 import type { Link } from '../leads.mjs';
-import { isEntityListImport, isRegistry } from '../registry.mjs';
+import { isEntityListImport } from '../registry.mjs';
 import type { Judging, TreeRule } from '../rule.mjs';
 
 /** What the resolver adds to a refusal, by its reason. */
@@ -76,42 +74,9 @@ const judgeLink = (judging: Judging, link: Link): void => {
   report(isFeatures ? 'BE_FEATURE_IMPORTS_FEATURE' : code, link.from, link.at, `${link.from} -> ${link.to}: ${words(verdict)}${typeOnly}.`);
 };
 
-const judgeRings = ({ tree, ask, report }: Judging): void => {
-  const graph = new Map<string, Set<string>>();
-  const witness = new Map<string, Link>();
-  const units = new Map<string, string | null>();
-  // The registry is a unit of its own: it is composition by role, and closes no ring among capabilities through the owner it lies in.
-  const readUnit = (rel: string): string | null => {
-    if (tree.config.hfs.tierOf(rel) === 'none') return null;
-    return isRegistry(ask, rel) ? `entity-registry:${rel}` : tree.unit(rel);
-  };
-  const unitOf = (rel: string): string | null => {
-    let unit = units.get(rel);
-    if (unit === undefined) units.set(rel, unit = readUnit(rel));
-    return unit;
-  };
-  for (const link of tree.links) {
-    const from = unitOf(link.from);
-    const to = unitOf(link.to);
-    if (from === null || to === null || from === to) continue;
-    for (const unit of [from, to]) if (!graph.has(unit)) graph.set(unit, new Set());
-    graph.get(from)?.add(to);
-    if (!witness.has(`${from}\0${to}`)) witness.set(`${from}\0${to}`, link);
-  }
-  const label = (unit: string): string => unit.slice(unit.indexOf(':') + 1) || unit;
-  for (const ring of ringsOf(graph)) {
-    const way = ringThrough(graph, new Set(ring), [...ring].sort(byCodeUnit)[0] ?? '');
-    const first = witness.get(`${String(way[0])}\0${String(way[1])}`);
-    if (!first) continue;
-    const more = ring.length > way.length - 1 ? ` (strongly connected with ${String(ring.length)} owners)` : '';
-    report('ARCH_OWNER_CYCLE', first.from, first.at, `Owner cycle: ${way.map(label).join(' -> ')}${more}; type-only imports count.`);
-  }
-};
-
 export const TIER_RULES: readonly TreeRule[] = [
   {
     codes: ['BE_TIER_DIRECTION', 'BE_FEATURE_IMPORTS_FEATURE', 'BE_KIND_ISOLATION', 'BE_SERVICE_ISOLATION', 'FE_TIER_DIRECTION', 'FE_APP_ISOLATION'], sides: ['be', 'fe'],
     judge(judging) { for (const link of judging.tree.links) judgeLink(judging, link); },
   },
-  { codes: ['ARCH_OWNER_CYCLE'], sides: ['be', 'fe'], judge: judgeRings },
 ];

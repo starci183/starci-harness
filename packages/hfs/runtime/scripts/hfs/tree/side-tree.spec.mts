@@ -40,7 +40,6 @@ test('every form of an import leads where the compiler leads it, and what leads 
   ]);
   assert.deepEqual(tree.errors.map(error => `${error.ruleId} ${String(error.path).slice(7)} ${String(error.line)}:${String(error.column)}`).sort(), [
     'ARCH_DYNAMIC_DEPENDENCY_UNPROVEN a.ts 17:1', 'ARCH_DYNAMIC_DEPENDENCY_UNPROVEN shadow.ts 2:1', 'ARCH_INTERNAL_IMPORT_OUTSIDE a.ts 13:19', 'ARCH_INTERNAL_IMPORT_OUTSIDE a.ts 14:8',
-    'ARCH_INTERNAL_IMPORT_UNRESOLVED a.ts 12:8', 'ARCH_INTERNAL_IMPORT_UNRESOLVED a.ts 9:8',
   ]);
 });
 

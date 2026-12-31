@@ -10,7 +10,7 @@ import { pascal } from '../mold.mjs';
 import type { Judging, TreeRule } from '../rule.mjs';
 import type { TreeFile } from '../side-tree.mjs';
 import { atOf, type At, type Class, type Value } from '../skeleton.mjs';
-import { compositionOf, declaredAt, decoratorFrom, entryNamed, rootModuleOf, stringOf, walkFile, walkValue } from './be-compose-shared.mjs';
+import { compositionOf, declaredAt, decoratorFrom, entryNamed, heldBy, rootModuleOf, stringOf, walkFile, walkValue } from './be-compose-shared.mjs';
 
 const PERSISTENCE = 'be.persistence';
 const ENTITIES = 'entities';
@@ -59,11 +59,9 @@ const nameOfLiteral = (judging: Judging, rel: string, value: Value, depth: numbe
   if (own) return stringOf(judging, rel, own.value);
   for (const spread of value.spreads ?? []) {
     const found = declaredAt(judging, rel, spread);
-    for (const item of found?.declarations ?? []) {
-      const held = item.is === 'variable' && item.value?.is === 'function' ? item.value.gives : item.is === 'variable' ? item.value : undefined;
-      const name = held && found?.file ? nameOfLiteral(judging, found.file, held, depth + 1) : null;
-      if (name !== null) return name;
-    }
+    const held = heldBy(found);
+    const name = held && found?.file ? nameOfLiteral(judging, found.file, held, depth + 1) : null;
+    if (name !== null) return name;
   }
   return null;
 };
@@ -204,19 +202,15 @@ const judgeIndex = (judging: Judging, root: string, name: string): void => {
   const index = judging.tree.files.get(rel)?.skeleton;
   if (!index) return;
   const wanted = `${camel(name)}Entities`;
-  const exported = new Set<string>();
   for (const use of index.uses) {
     if (use.form !== 'export') continue;
     const inPersistence = use.specifier.startsWith('.') && path.posix.join(root, use.specifier).split('/').includes('persistence');
     for (const binding of use.names ?? []) {
       if (binding.name === '*') continue;
-      exported.add(binding.as);
       if (inPersistence && binding.as !== wanted) judging.report('BE_SCHEMA_OWNER', rel, binding.at, `${binding.as} is exported from persistence/; the persistence of a capability is exposed only as ${wanted}.`);
     }
   }
-  for (const item of index.lists ?? []) if (item.as !== 'default') exported.add(item.as);
-  for (const item of index.declarations) if (item.is === 'variable' && item.exported) exported.add(item.name);
-  if (!exported.has(wanted)) judging.report('BE_SCHEMA_OWNER', rel, index.start, `${rel} must export ${wanted}, the entities of the capability; platform/database lists them per connection.`);
+  if (!judging.tree.names.exportsOf(rel).includes(wanted)) judging.report('BE_SCHEMA_OWNER', rel, index.start, `${rel} must export ${wanted}, the entities of the capability; platform/database lists them per connection.`);
 };
 
 const judgeEngineOwned = (judging: Judging, tables: ReadonlyMap<string, { table: string; owner: string; rel: string }>): void => {
@@ -242,11 +236,13 @@ const SCHEMA_OWNER: TreeRule = {
 };
 
 interface Composed extends Site { readonly connection: string }
+interface Passed { readonly items: Composed[]; readonly whole: boolean }
 
-/** The declared databases the composition of an app passes to the registration of platform/database. */
-const passedBy = (judging: Judging, app: string): Composed[] => {
+/** The declared databases the composition of an app passes to the registration of platform/database; `whole` is false when an argument could not be read. */
+const passedBy = (judging: Judging, app: string): Passed => {
   const declared = new Set(databasesOf(judging).map(item => item.name));
   const items: Composed[] = [];
+  let whole = true;
   for (const rel of compositionOf(judging, app)) {
     const file = judging.tree.files.get(rel);
     if (!file) continue;
@@ -254,6 +250,7 @@ const passedBy = (judging: Judging, app: string): Composed[] => {
       if (!isDatabaseRegistration(judging, rel, value)) return;
       for (const argument of value.is === 'call' ? value.args : []) {
         walkValue(argument, (inner) => {
+          if (inner.is === 'spread' || inner.is === 'other' || inner.is === 'call' || (inner.is === 'object' && inner.spreads)) whole = false;
           if (inner.is !== 'literal' && inner.is !== 'name') return;
           const connection = stringOf(judging, rel, inner);
           if (connection !== null && declared.has(connection)) items.push({ connection, rel, at: inner.at });
@@ -261,11 +258,11 @@ const passedBy = (judging: Judging, app: string): Composed[] => {
       }
     });
   }
-  return items;
+  return { items, whole };
 };
 
 /** A call `X.register(…)` of the module of platform/database. */
-export const isDatabaseRegistration = (judging: Judging, rel: string, value: Value): boolean => {
+const isDatabaseRegistration = (judging: Judging, rel: string, value: Value): boolean => {
   if (value.is !== 'call' || value.of.is !== 'name' || !value.of.name.endsWith('.register')) return false;
   const found: Origin | null = judging.ask.origin(rel, value.of.name.slice(0, -'.register'.length));
   return found?.file !== null && found?.file !== undefined && judging.ask.tierOf(found.file) === 'platform' && path.posix.basename(judging.ask.ownerOf(found.file) ?? '') === 'database';
@@ -294,8 +291,8 @@ const CONTEXT_OWNER: TreeRule = {
       if (!seen.has(key)) { seen.add(key); report('BE_CONTEXT_OWNER', rel, at, message); }
     };
     for (const app of apps) {
-      const items: Composed[] = passedBy(judging, app.name);
-      let isUnresolved = false;
+      const { items, whole } = passedBy(judging, app.name);
+      let isUnresolved = !whole;
       for (const site of registrations.all) {
         if (appOf(judging, site.rel) !== app.name) continue;
         if (site.connection === null) isUnresolved = true;

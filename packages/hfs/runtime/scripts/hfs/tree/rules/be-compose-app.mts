@@ -4,7 +4,7 @@
 import path from 'node:path';
 import { isHttpApp } from '../../slots.mjs';
 import { isTestWorldSlot } from '../../test-world-slot.mjs';
-import { classesIn, decoratorNamed, type Origin } from '../ask.mjs';
+import { calledName, classesIn, decoratorNamed, type Origin } from '../ask.mjs';
 import type { Judging, TreeRule } from '../rule.mjs';
 import type { TreeFile } from '../side-tree.mjs';
 import { atOf, type Class, type Decorator, type Skeleton, type Value } from '../skeleton.mjs';
@@ -45,13 +45,17 @@ const DEFAULT_DENY: TreeRule = {
   codes: ['BE_DEFAULT_DENY'], sides: ['be'],
   judge(judging) {
     for (const { app, root } of httpRoots(judging)) {
-      const guards = providersOf(judging, root.rel, 'APP_GUARD', '@nestjs/core').map(provider => ({ provider, role: roleOf(judging, provider) }));
+      const provided = providersOf(judging, root.rel, 'APP_GUARD', '@nestjs/core');
+      const guards = provided.found.map(provider => ({ provider, role: roleOf(judging, provider) }));
+      // A guard whose class is not known, or a list that could not be read whole, may hold the one that seems to be missing.
+      const isWhole = provided.whole && provided.found.every(({ rel, used }) => declaredAt(judging, rel, used) !== null);
       const anchor = guards[0]?.provider.at ?? root.skeleton.start;
       const say = (at: number, message: string): void => { judging.report('BE_DEFAULT_DENY', root.rel, at, message); };
       for (const role of ORDER) {
         const entries = guards.filter(item => item.role === role);
-        if (entries.length === 0) say(anchor, `App ${app} does not provide ${LABEL[role]} as an APP_GUARD; an api app is denied by default: throttler, then CSRF origin guard, then CredentialGuard, then AuthGuard.`);
-        else if (entries[1]) say(entries[1].provider.at, `App ${app} provides ${LABEL[role]} more than once as an APP_GUARD.`);
+        if (entries.length === 0) {
+          if (isWhole) say(anchor, `App ${app} does not provide ${LABEL[role]} as an APP_GUARD; an api app is denied by default: throttler, then CSRF origin guard, then CredentialGuard, then AuthGuard.`);
+        } else if (entries[1]) say(entries[1].provider.at, `App ${app} provides ${LABEL[role]} more than once as an APP_GUARD.`);
       }
       const places = ORDER.map(role => guards.findIndex(item => item.role === role));
       if (places.some(place => place < 0)) continue;
@@ -71,15 +75,22 @@ const inErrors = (judging: Judging, rel: string, value: Value | undefined): bool
 /** The function a `formatError` names: the value itself, or what an arrow that only calls it calls. */
 const formatterOf = (value: Value): Value => (value.is === 'function' && value.gives?.is === 'call' ? value.gives.of : value);
 
-const isMasked = (judging: Judging, rel: string, args: readonly Value[]): boolean => {
-  let isFound = false;
+/** Whether the options show their errors: false too when they are not all written here, or name a function that cannot be followed. */
+const isUnmasked = (judging: Judging, rel: string, args: readonly Value[]): boolean => {
+  const formats: Value[] = [];
+  let whole = args.length > 0;
   for (const argument of args) {
+    if (argument.is !== 'object') whole = false;
     walkValue(argument, (inner) => {
+      if (inner.is === 'object' && inner.spreads) whole = false;
+      const factory = entryNamed(inner, 'useFactory')?.value;
+      if (entryNamed(inner, 'useClass') || entryNamed(inner, 'useExisting') || (factory && !(factory.is === 'function' && factory.gives?.is === 'object'))) whole = false;
       const format = entryNamed(inner, 'formatError')?.value;
-      if (format && inErrors(judging, rel, formatterOf(format))) isFound = true;
+      if (format) formats.push(formatterOf(format));
     });
   }
-  return isFound;
+  if (formats.length === 0) return whole;
+  return formats.every(format => declaredAt(judging, rel, format) !== null && !inErrors(judging, rel, format));
 };
 
 const GRAPHQL = /^(.+)\.(forRoot|forRootAsync)$/u;
@@ -88,17 +99,17 @@ const ERROR_MASKED: TreeRule = {
   codes: ['BE_ERROR_MASKED'], sides: ['be'],
   judge(judging) {
     for (const { app, root } of httpRoots(judging)) {
-      const filters = providersOf(judging, root.rel, 'APP_FILTER', '@nestjs/core');
-      if (filters.length !== 1) judging.report('BE_ERROR_MASKED', root.rel, filters[0]?.at ?? root.skeleton.start, `App ${app} provides ${String(filters.length)} APP_FILTER entries; an api app provides exactly one, the ExceptionFilter of platform/errors.`);
+      const { found: filters, whole } = providersOf(judging, root.rel, 'APP_FILTER', '@nestjs/core');
+      if (filters.length > 1 || (filters.length === 0 && whole)) judging.report('BE_ERROR_MASKED', root.rel, filters[0]?.at ?? root.skeleton.start, `App ${app} provides ${String(filters.length)} APP_FILTER entries; an api app provides exactly one, the ExceptionFilter of platform/errors.`);
       for (const filter of filters) {
-        if (!inErrors(judging, filter.rel, filter.used)) judging.report('BE_ERROR_MASKED', root.rel, filter.at, 'The APP_FILTER must be `useClass` of the filter declared in platform/errors; any other filter can let an undeclared error reach the client unmasked.');
+        if (declaredAt(judging, filter.rel, filter.used) && !inErrors(judging, filter.rel, filter.used)) judging.report('BE_ERROR_MASKED', root.rel, filter.at, 'The APP_FILTER must be `useClass` of the filter declared in platform/errors; any other filter can let an undeclared error reach the client unmasked.');
       }
     }
     for (const { rel, skeleton } of judging.tree.files.values()) {
       walkFile(skeleton, (value) => {
         const registration = value.is === 'call' && value.of.is === 'name' ? GRAPHQL.exec(value.of.name) : null;
         if (value.is !== 'call' || !registration || !isFrom(judging, rel, registration[1] as string, 'GraphQLModule', '@nestjs/graphql')) return;
-        if (!isMasked(judging, rel, value.args)) judging.report('BE_ERROR_MASKED', rel, value.at, `GraphQLModule.${registration[2] as string} must pass the \`formatError\` exported by platform/errors; without it a resolver error reaches the client with its internal message.`);
+        if (isUnmasked(judging, rel, value.args)) judging.report('BE_ERROR_MASKED', rel, value.at, `GraphQLModule.${registration[2] as string} must pass the \`formatError\` exported by platform/errors; without it a resolver error reaches the client with its internal message.`);
       });
     }
   },
@@ -108,14 +119,20 @@ const ERROR_MASKED: TreeRule = {
 type Wanted = ReadonlySet<string> | undefined;
 const WIRING = ['imports', 'controllers'];
 
-/** The names a file wires into its modules, its own constants followed once each. */
-const wiredNames = (skeleton: Skeleton, wanted: Wanted): ReadonlySet<string> => {
-  const bindings = new Map(skeleton.declarations.flatMap(item => (item.is === 'variable' && item.value ? [[item.name, item.value] as const] : [])));
+/** The names a file wires into its modules, its own constants and functions followed once each; `whole` is false when a part of it could not be read. */
+const wiredNames = (skeleton: Skeleton, wanted: Wanted): { readonly used: ReadonlySet<string>; readonly whole: boolean } => {
+  const bindings = new Map(skeleton.declarations.flatMap((item) => {
+    const value = item.is === 'variable' ? item.value : item.is === 'function' ? item.gives : undefined;
+    return value ? [[item.name, value] as const] : [];
+  }));
+  const known = new Set([...skeleton.declarations.map(item => item.name), ...skeleton.uses.flatMap(use => (use.names ?? []).map(item => item.as))]);
+  let whole = true;
   const used = new Set<string>();
   const expanded = new Set<string>();
   const collect = (value: Value | undefined): void => {
     if (!value) return;
     walkValue(value, (inner) => {
+      if (inner.is === 'other') whole = false;
       if (inner.is !== 'name') return;
       const name = inner.name.split('.')[0] as string;
       used.add(name);
@@ -124,7 +141,18 @@ const wiredNames = (skeleton: Skeleton, wanted: Wanted): ReadonlySet<string> => 
       collect(bindings.get(name));
     });
   };
-  const wire = (value: Value | undefined): void => { for (const field of WIRING) collect(entryNamed(value, field)?.value); };
+  const wire = (value: Value | undefined): void => {
+    for (const field of WIRING) {
+      const list = entryNamed(value, field)?.value;
+      collect(list);
+      // A list that a statement of the body binds is a name nobody declares.
+      for (const item of list?.is === 'array' ? list.items : list ? [list] : []) {
+        const name = calledName(item.is === 'spread' ? item.of : item)?.split('.')[0];
+        if (name === undefined || !known.has(name)) whole = false;
+      }
+    }
+    if (value?.is === 'object' && value.spreads) whole = false;
+  };
   const isWanted = (name: string | null): boolean => wanted === undefined || (name !== null && wanted.has(name));
   for (const item of classesIn(skeleton)) {
     if (!isWanted(item.name)) continue;
@@ -133,7 +161,7 @@ const wiredNames = (skeleton: Skeleton, wanted: Wanted): ReadonlySet<string> => 
   }
   if (wanted) for (const [name, value] of bindings) if (wanted.has(name)) collect(value);
   for (const item of skeleton.lists ?? []) if (isWanted(item.as)) used.add(item.name);
-  return used;
+  return { used, whole };
 };
 
 const textOf = (value: Value | undefined): string | null => (value?.is === 'literal' && typeof value.value === 'string' ? value.value : null);
@@ -163,8 +191,9 @@ const targetsOf = ({ tree }: Judging, rel: string, skeleton: Skeleton, used: Rea
   return file === null ? [] : [{ file, wanted: names }];
 });
 
-/** Every GET route the composition of an app module reaches. */
-const appRoutes = (judging: Judging, entry: string): ReadonlySet<string> => {
+/** Every GET route the composition of an app module reaches, or null when a part of it could not be read. */
+const appRoutes = (judging: Judging, entry: string): ReadonlySet<string> | null => {
+  let isWhole = true;
   const routes = new Set<string>();
   const pending: Target[] = [{ file: entry, wanted: new Set(['AppModule']) }];
   const visited = new Set<string>();
@@ -174,14 +203,15 @@ const appRoutes = (judging: Judging, entry: string): ReadonlySet<string> => {
     const skeleton = (judging.tree.files.get(file) ?? judging.tree.sources.get(file))?.skeleton;
     if (visited.has(identity) || !skeleton) continue;
     visited.add(identity);
-    const used = wiredNames(skeleton, wanted);
+    const { used, whole } = wiredNames(skeleton, wanted);
+    isWhole &&= whole;
     for (const item of classesIn(skeleton)) {
       const name = item.name ?? '';
       if (!wanted || wanted.has(name) || used.has(name)) for (const route of routesOf(item)) routes.add(route);
     }
     pending.push(...targetsOf(judging, file, skeleton, used, wanted));
   }
-  return routes;
+  return isWhole || (routes.has('/health/live') && routes.has('/health/ready')) ? routes : null;
 };
 
 const HEALTH_SIGNALS: TreeRule = {
@@ -191,7 +221,7 @@ const HEALTH_SIGNALS: TreeRule = {
       const main = `apps/${app.name}/src/main.ts`;
       if (!judging.tree.sources.has(main)) continue;
       const routes = appRoutes(judging, rootModuleOf(app.name));
-      const missing = ['/health/live', '/health/ready'].filter(route => !routes.has(route));
+      const missing = routes === null ? [] : ['/health/live', '/health/ready'].filter(route => !routes.has(route));
       if (missing.length > 0) judging.report('BE_HEALTH_SIGNALS', main, atOf(1, 1), `API ${app.name} must register both /health/live and /health/ready in its module composition (missing ${missing.join(', ')}).`);
     }
   },

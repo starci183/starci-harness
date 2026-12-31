@@ -5,7 +5,7 @@ import type { ModuleResolutionCache } from 'typescript';
 import { isInside, slash } from '../architecture/config.mjs';
 import type { ArchitectureConfig, TypeScriptApi } from '../architecture/config.mjs';
 import { crossesSide } from '../architecture/side-boundary.mjs';
-import { ASSET_EXTENSION, assetFileSpecifiers, isProductionFile, packageExported, pathAliasMatches, rootPackageEntries, rootPackageEntryDeclared, rootPackageOf, workspaceExportSources, workspaceMetadata, workspaceOf, workspaceSourceEntry } from '../architecture/typescript.mjs';
+import { assetFileSpecifiers, isProductionFile, pathAliasMatches, rootPackageEntries, rootPackageEntryDeclared, rootPackageOf, workspaceExportSources, workspaceMetadata, workspaceSourceEntry } from '../architecture/typescript.mjs';
 import type { ArchitectureError, WorkspaceRecord } from '../architecture/typescript.mjs';
 import { resolveTypeScriptModule } from '../typescript-programs.mjs';
 import { sameOrUnder } from '../../lib/path-key.mjs';
@@ -52,7 +52,6 @@ export interface LeadsInput {
 }
 
 const SCRIPT = /\.[cm]?jsx?$/iu;
-const GENERATED = /(?:^|\/)__generated__(?:\/|$)/u;
 const isInstalled = (absolute: string): boolean => slash(absolute).includes('/node_modules/');
 
 /** Resolves the imports of one project, each question once. */
@@ -157,32 +156,15 @@ const createJudge = (input: LeadsInput, workspaces: Workspaces, files: ReadonlyM
     return true;
   };
 
-  const judgePackages = (file: Known, link: Link, found: string): void => {
-    const from = workspaceOf(workspaces.records, file.absolute);
-    const to = workspaceOf(workspaces.records, found);
-    if (!from || !to || from === to) return;
-    const refuse = (ruleId: string, message: string): void => {
-      errors.push({ ruleId, path: link.from, ...placeOf(link.at), specifier: link.specifier, resolvedPath: link.to, message, fromPackage: from.name ?? from.relative, toPackage: to.name ?? to.relative });
-    };
-    if (!from.app && to.app) refuse('ARCH_PACKAGE_IMPORTS_APP', 'A reusable workspace package cannot depend on an application workspace.');
-    if (!packageExported(ts, to, link.specifier, found)) refuse('ARCH_PACKAGE_EXPORT_BYPASS', 'Cross-package imports must use the target package name and a declared package export.');
-  };
-
   const linkOf = (file: Known, specifier: string, at: At, runtime: boolean, use?: Use): Link | null => {
     if (!isAsked(file, specifier) || isRootPackage(file, specifier, at)) return null;
     const internal = specifier.startsWith('.') || file.resolver.isAlias(specifier) || workspaces.names.some(name => sameOrUnder(specifier, name));
     const found = target(file, specifier);
-    if (found === null) {
-      // `__generated__/` is written by the app's codegen step, which the compiler proves after it ran.
-      if (internal && !ASSET_EXTENSION.test(specifier) && !GENERATED.test(specifier)) report(file, 'ARCH_INTERNAL_IMPORT_UNRESOLVED', at, `Internal import ${specifier} is not resolvable with ${file.resolver.project.name}.`, specifier);
-      return null;
-    }
+    if (found === null) return null;
     if (internal && isOutside(file, specifier, at, found)) return null;
     const to = files.get(found);
     if (!to) return null;
-    const link: Link = { from: file.rel, to: to.rel, specifier, at, runtime, reexport: use?.form === 'export', ...(use ? { use } : {}) };
-    judgePackages(file, link, found);
-    return link;
+    return { from: file.rel, to: to.rel, specifier, at, runtime, reexport: use?.form === 'export', ...(use ? { use } : {}) };
   };
 
   const linksOf = (file: Known): Link[] => {

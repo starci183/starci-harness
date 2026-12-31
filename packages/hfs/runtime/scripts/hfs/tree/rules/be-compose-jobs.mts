@@ -1,5 +1,5 @@
-// be-compose-jobs.mts - a job's processor and step files (BE_JOB_SHAPE; what one step file holds is the mold of its slot), the
-// chain a `defineJob` declares (BE_JOB_NEXT_DECLARED) and the app's one job-progress door (BE_JOB_PROGRESS_SHAPE).
+// be-compose-jobs.mts - a job's processor and step files (BE_JOB_SHAPE; what one step file holds is the mold of its slot)
+// and the app's one job-progress door (BE_JOB_PROGRESS_SHAPE).
 import fs from 'node:fs';
 import path from 'node:path';
 import { calledName, classesIn, type Origin } from '../ask.mjs';
@@ -7,7 +7,7 @@ import type { Judging, TreeRule } from '../rule.mjs';
 import type { TreeFile } from '../side-tree.mjs';
 import { isTestWorldSlot } from '../../test-world-slot.mjs';
 import { atOf, type At, type Class, type Value, type Written } from '../skeleton.mjs';
-import { declaredAt, entryNamed, isFrom, stringOf, walkFile } from './be-compose-shared.mjs';
+import { declaredAt, entryNamed, isFrom, walkFile } from './be-compose-shared.mjs';
 
 const isJobsPlatform = ({ ask }: Judging, rel: string): boolean => !rel.startsWith('../') && ask.tierOf(rel) === 'platform'
   && (ask.classify(rel).bindings?.['capability'] ?? ask.ownerOf(rel)?.split('/').pop()) === 'jobs';
@@ -35,13 +35,15 @@ const judgeJobFile = (judging: Judging, file: TreeFile): void => {
   const say = (at: At, message: string): void => { report('BE_JOB_SHAPE', rel, at, message); };
   for (const { item, at } of classes) {
     const name = item.name ?? 'this class';
-    const extended = item.extends ? declaredAt(judging, rel, item.extends.value) : null;
+    const bases = ask.bases(rel, item);
+    // A base that cannot be followed may well be the right one.
+    const isKnown = !item.extends || bases.length > 0;
     const implementsStep = ask.isPlatform((item.implements ?? []).flatMap(type => ask.origins(rel, type)), 'JobStep', 'jobs');
     if (isProcessor && !inPlatform) {
       if (!inJob) say(at, `\`${name}\` is in a \`.processor.ts\` file outside \`features/jobs/<job>/transport/queue/\`. A job processor lives only in the queue transport of its job, so the jobs kind stays one place.`);
       else {
         if (job !== undefined && job !== stem) say(at, `The processor of job \`${job}\` is \`${job}.processor.ts\`, but this file is \`${stem}.processor.ts\`.`);
-        if (!ask.isPlatform([extended], 'FencedProcessor', 'jobs')) say(at, `\`${name}\` is a job processor that does not extend \`FencedProcessor\` of \`@starci/jobs\`. The base class claims the job with a bumped fencing token and settles it through the guarded writes; a processor without it has no fence.`);
+        if (isKnown && !ask.isPlatform(bases, 'FencedProcessor', 'jobs')) say(at, `\`${name}\` is a job processor that does not extend \`FencedProcessor\` of \`@starci/jobs\`. The base class claims the job with a bumped fencing token and settles it through the guarded writes; a processor without it has no fence.`);
       }
     }
     const misplaced = `\`${name}\` implements \`JobStep\` outside \`features/jobs/<job>/steps/<step>.step.ts\`.`;
@@ -71,28 +73,6 @@ const definitionsOf = (judging: Judging): Definition[] => {
     });
   }
   return found;
-};
-
-const SHAPE = '`next` of a job declaration is an array literal of job names. A computed, spread or variable list hides which jobs the job may enqueue, and the queue platform refuses an enqueue its `next` does not list; write the names out.';
-
-const JOB_NEXT: TreeRule = {
-  codes: ['BE_JOB_NEXT_DECLARED'], sides: ['be'],
-  judge(judging) {
-    const definitions = definitionsOf(judging);
-    const declared = new Set(definitions.flatMap(({ rel, object }) => stringOf(judging, rel, entryNamed(object, 'name')?.value) ?? []));
-    for (const { rel, object } of definitions) {
-      const next = entryNamed(object, 'next')?.value;
-      if (!next) continue;
-      const say = (at: At, message: string): void => { judging.report('BE_JOB_NEXT_DECLARED', rel, at, message); };
-      if (next.is !== 'array') { say(next.at, SHAPE); continue; }
-      for (const entry of next.items) {
-        if (entry.is === 'spread' || (entry.is === 'other' && entry.syntax === 'OmittedExpression')) { say(entry.at, SHAPE); continue; }
-        const name = stringOf(judging, rel, entry);
-        if (name === null) say(entry.at, 'This `next` entry is not a statically readable job name (a string literal or an enum member). Name the job the way its own `defineJob` does, so the chain can be read from the declarations.');
-        else if (!declared.has(name)) say(entry.at, `\`next\` lists the job \`${name}\`, but no \`defineJob\` of the program declares a job of that name. A chain is the jobs the declarations name: declare the next job, or delete the entry.`);
-      }
-    }
-  },
 };
 
 /** The one door of the app for job progress, from the side root. */
@@ -194,4 +174,4 @@ const JOB_PROGRESS: TreeRule = {
   },
 };
 
-export const COMPOSE_JOB_RULES: readonly TreeRule[] = [JOB_SHAPE, JOB_NEXT, JOB_PROGRESS];
+export const COMPOSE_JOB_RULES: readonly TreeRule[] = [JOB_SHAPE, JOB_PROGRESS];

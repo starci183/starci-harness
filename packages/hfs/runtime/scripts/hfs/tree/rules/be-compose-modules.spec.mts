@@ -42,10 +42,10 @@ test('a module without its definition, its base or a registration', (t) => {
   ].sort());
 });
 
-test('an app lists a capability once and app-wide; a sub-module has one importer; only a root says isGlobal', (t) => {
+test('an app registers a capability app-wide', (t) => {
   assert.deepEqual(judge(t, {
     [ROOT]: root('ClockModule, ClockModule.register({ isGlobal: false }),\n  OrdersHttpModule.register({})'),
-  }, 'BE_MODULE_SHAPE'), [`BE_MODULE_SHAPE ${ROOT}:4`, `BE_MODULE_SHAPE ${ROOT}:4`, `BE_MODULE_SHAPE ${ROOT}:4`]);
+  }, 'BE_MODULE_SHAPE'), [`BE_MODULE_SHAPE ${ROOT}:4`, `BE_MODULE_SHAPE ${ROOT}:4`]);
 });
 
 test('a second importer of a sub-module, a registered one imported again and a stray isGlobal', (t) => {

@@ -1,4 +1,4 @@
-// be-compose-modules.mts - the module graph: an app lists a capability once and app-wide, a sub-module has one importer
+// be-compose-modules.mts - the module graph: an app registers a capability app-wide, a sub-module has one importer
 // (BE_MODULE_SHAPE register-once), a feature has one module per transport (BE_MODULE_SHAPE module-per-transport), and every module
 // is built from a definition and imported through `register` (BE_MODULE_DEFINITION_MISSING).
 import fs from 'node:fs';
@@ -84,13 +84,6 @@ const appOfRoot = ({ tree }: Judging, rel: string): string | null => tree.config
   .find(app => rel === rootModuleOf(app.name) || (isComposeGroup(rel) && rel.startsWith(`apps/${app.name}/src/compose/`)))?.name ?? null;
 
 const judgeRoots = (judging: Judging, references: readonly Reference[]): void => {
-  for (const app of judging.tree.config.apps) {
-    const listed = new Set<string>();
-    for (const item of references.filter(entry => appOfRoot(judging, entry.rel) === app.name)) {
-      if (listed.has(item.key)) judging.report(SHAPE, item.rel, item.at, `${item.target.name} is registered more than once in the root of app ${app.name}; a module is listed once in the composition a process loads.`);
-      listed.add(item.key);
-    }
-  }
   for (const item of references) {
     if (!CAPABILITY_TIERS.has(item.target.file.tier ?? '') || (!item.viaImports && !item.isRegister)) continue;
     const { name } = item.target;

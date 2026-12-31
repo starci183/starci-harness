@@ -10,6 +10,8 @@ export interface ValueReader {
   placed(node: Node): { at: At; nameAt?: At };
   written(node: TypeNode): Written;
   value(node: Expression): Value;
+  /** What the `return` at the end of a body gives, whatever stands before it. */
+  givesOf(body: Node | undefined): { gives?: Value };
   parameters(list: readonly ParameterDeclaration[]): Parameter[];
   members(list: readonly Node[]): Member[];
   class(node: ClassLikeDeclaration): Class;
@@ -101,16 +103,19 @@ export function valueReader(ts: TypeScriptApi, source: SourceFile, word: (text: 
     return ts.isMethodDeclaration(node) || ts.isAccessor(node) ? { name: named(node.name), at: at(node), value: functionValue(node, node.body) } : null;
   };
 
-  /** What a body gives when `return` is all it does. */
-  const onlyReturn = (body: Node | undefined): Expression | undefined => {
+  /** What the `return` at the end of a body gives, whatever stands before it. */
+  const lastReturn = (body: Node | undefined): Expression | undefined => {
     if (!body) return undefined;
     if (!ts.isBlock(body)) return body as Expression;
-    const only = body.statements.length === 1 ? body.statements[0] : undefined;
-    return only && ts.isReturnStatement(only) ? only.expression : undefined;
+    const last = body.statements.at(-1);
+    return last && ts.isReturnStatement(last) ? last.expression : undefined;
+  };
+  const givesOf = (body: Node | undefined): { gives?: Value } => {
+    const gives = lastReturn(body);
+    return gives ? { gives: value(gives) } : {};
   };
   const functionValue = (node: Node & { readonly parameters: NodeArray<ParameterDeclaration>; readonly type?: TypeNode | undefined }, body: Node | undefined): Value => {
-    const gives = onlyReturn(body);
-    return { is: 'function', at: at(node), parameters: parameters(node.parameters), ...(node.type ? { result: written(node.type) } : {}), ...(gives ? { gives: value(gives) } : {}) };
+    return { is: 'function', at: at(node), parameters: parameters(node.parameters), ...(node.type ? { result: written(node.type) } : {}), ...givesOf(body) };
   };
 
   function value(node: Expression): Value {
@@ -175,16 +180,10 @@ export function valueReader(ts: TypeScriptApi, source: SourceFile, word: (text: 
     if (ts.isConstructorDeclaration(node)) return 'constructor';
     return ts.isConstructSignatureDeclaration(node) ? 'construct' : 'call';
   };
-  /** What the `return` at the end of a body gives, whatever stands before it. */
-  const lastReturn = (body: Node | undefined): Expression | undefined => {
-    const last = body && ts.isBlock(body) ? body.statements.at(-1) : undefined;
-    return last && ts.isReturnStatement(last) ? last.expression : undefined;
-  };
   /** `static register()` of a module declares what it imports, provides and exports by what it returns. */
   const moduleMember = (node: Node): Member | null => {
     const found = member(node);
-    const gives = found?.static && ts.isMethodDeclaration(node) ? lastReturn(node.body) : undefined;
-    return found && gives ? { ...found, gives: value(gives) } : found;
+    return found?.static && ts.isMethodDeclaration(node) ? { ...found, ...givesOf(node.body) } : found;
   };
   const member = (node: Node): Member | null => {
     const shared = { ...placed(node), ...decorators(node), ...marks(node) };
@@ -212,5 +211,5 @@ export function valueReader(ts: TypeScriptApi, source: SourceFile, word: (text: 
       ...signs, members: isModule ? node.members.flatMap(item => moduleMember(item) ?? []) : members(node.members) };
   };
 
-  return { at, placed, written, value, parameters, members, class: classShape, types, path, named };
+  return { at, placed, written, value, givesOf, parameters, members, class: classShape, types, path, named };
 }

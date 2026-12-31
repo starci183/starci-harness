@@ -1,4 +1,4 @@
-// fe-grammar.spec.mts - the install and style contract of the Grammar, and the entries product source imports.
+// fe-grammar.spec.mts - the install and style contract of the Grammar.
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
 import type { FileMap } from '../../../../../test/helpers/hfs-arch-fixture.mjs';
@@ -21,17 +21,10 @@ const app = (sheet: string): FileMap => ({
     peerDependencies: Object.fromEntries(contract.peers.map(name => [name, '*'])),
   }),
 });
-const PAGE = `${S}/modules/utils/a.ts`;
-const right = (): FileMap => ({ ...app(contract.styleEntry), [PAGE]: `import { Surface } from '${contract.entry}';\n` });
+const right = (): FileMap => app(contract.styleEntry);
 
-test('the contract holds, and source imports the selected entries only', (t) => {
+test('an install with every peer keeps the contract, one without a peer does not', (t) => {
   assert.deepEqual(of(t, 'ARCH_GRAMMAR_CONTRACT_INVALID', right()), []);
-  assert.deepEqual(of(t, 'ARCH_GRAMMAR_EXPORT_BYPASS', right()), []);
-});
-
-test('a missing peer and a deep import are findings', (t) => {
-  const wrong = { ...app(`${contract.package}/dist/deep.css`), [PAGE]: `import { Surface } from '${contract.package}/dist/deep';\n` };
   const bare = { ...right(), 'apps/web/package.json': JSON.stringify({ name: '@fixture/web', dependencies: { [contract.package]: '1.0.0' } }) };
   assert.notDeepEqual(of(t, 'ARCH_GRAMMAR_CONTRACT_INVALID', bare), []);
-  assert.deepEqual(of(t, 'ARCH_GRAMMAR_EXPORT_BYPASS', wrong), [`ARCH_GRAMMAR_EXPORT_BYPASS ${S}/app/globals.css:1`, `ARCH_GRAMMAR_EXPORT_BYPASS ${PAGE}:1`]);
 });

@@ -129,22 +129,21 @@ const hasLocalDefault = (skeleton: Skeleton): boolean => {
   return declared !== undefined && (declared.is === 'function' || (declared.is === 'variable' && declared.value?.is === 'function'));
 };
 
-const ROUTE_HOOKS = new Set(['useRouter', 'usePathname', 'useSearchParams', 'useParams', 'useSelectedLayoutSegment', 'useSelectedLayoutSegments']);
+const hasDefault = (skeleton: Skeleton): boolean => skeleton.gives !== undefined || skeleton.declarations.some(item => item.exported === 'default')
+  || (skeleton.lists ?? []).some(item => item.as === 'default') || skeleton.uses.some(use => use.form === 'export' && (use.names ?? []).some(item => item.as === 'default'));
+
 const pageAdapter: TreeRule = {
-  codes: ['FE_ROUTE_DEFAULT_EXPORT', 'FE_ROUTE_CLIENT_BOUNDARY', 'FE_ROUTE_CLIENT_HOOK'], sides: ['fe'],
+  codes: ['FE_ROUTE_DEFAULT_EXPORT', 'FE_ROUTE_CLIENT_BOUNDARY'], sides: ['fe'],
   judge({ tree, report }) {
     const { routes } = tree.config.frontend;
     for (const file of feTreeOf(tree).files.values()) {
       if (path.posix.basename(file.rel).toLowerCase() !== 'page.tsx' || !routes.some(root => file.rel.startsWith(`${root}/`))) continue;
       if (!hasLocalDefault(file.skeleton)) {
-        report('FE_ROUTE_DEFAULT_EXPORT', file.rel, TOP, 'A page.tsx must default-export one local route function.');
+        // A page without any default export is refused by the build.
+        if (hasDefault(file.skeleton)) report('FE_ROUTE_DEFAULT_EXPORT', file.rel, TOP, 'A page.tsx must default-export one local route function.');
         continue;
       }
       if (file.skeleton.directives?.includes('use client')) report('FE_ROUTE_CLIENT_BOUNDARY', file.rel, file.skeleton.start, 'A page.tsx route adapter cannot own the client boundary.');
-      for (const use of importsOf(file.skeleton)) {
-        if (use.specifier !== 'next/navigation' || !use.runtime) continue;
-        for (const item of use.names ?? []) if (!item.typeOnly && ROUTE_HOOKS.has(item.name)) report('FE_ROUTE_CLIENT_HOOK', file.rel, item.at, `Server route adapter imports ${item.name}.`);
-      }
     }
   },
 };

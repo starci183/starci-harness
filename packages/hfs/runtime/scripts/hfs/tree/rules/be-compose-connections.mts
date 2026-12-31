@@ -1,5 +1,5 @@
-// be-compose-connections.mts - one database is one name in hfs.json, one injector, one registration per app and one address per
-// stack (BE_CONNECTION_DUPLICATE).
+// be-compose-connections.mts - one database is one name in hfs.json, one injector and one address per stack
+// (BE_CONNECTION_DUPLICATE).
 import fs from 'node:fs';
 import path from 'node:path';
 import { locateDeclaration } from '../../slots.mjs';
@@ -8,8 +8,7 @@ import { unitFolders } from '../../../lib/unit-folders.mjs';
 import type { Judging, TreeRule } from '../rule.mjs';
 import type { TreeFile } from '../side-tree.mjs';
 import type { At, Value } from '../skeleton.mjs';
-import { isDatabaseRegistration } from './be-compose-contexts.mjs';
-import { afterAt, compositionOf, stringOf, walkFile, walkValue } from './be-compose-shared.mjs';
+import { afterAt, stringOf, walkFile } from './be-compose-shared.mjs';
 
 const RULE = 'BE_CONNECTION_DUPLICATE';
 const DATABASE_DIR = 'src/modules/platform/database';
@@ -93,10 +92,8 @@ const judgeCalls = (judging: Judging, file: TreeFile, databases: Databases): voi
       if (!file.rel.startsWith(`${DATABASE_DIR}/`) && !isRunner) report(RULE, file.rel, call.at, `${origin.name}() reaches the DataSource outside platform/database and the cli; inject the shared EntityManager with InjectEntityManagerOf("<database>") instead.`);
     } else if (origin.file === DECORATORS_FILE && (origin.name === INJECTOR || origin.name === TOKEN)) {
       const value = stringOf(judging, file.rel, call.args[0]);
-      // The injector file forwards the name its own caller passes, which only the type of the parameter says.
-      if (value === null ? file.rel === DECORATORS_FILE : databases.some(item => item.name === value)) continue;
-      const named = value === null ? 'a database that cannot be resolved to a string' : `database ${value}, which hfs.json does not declare`;
-      report(RULE, file.rel, call.at, `${origin.name}() names ${named}; only the declared databases (${databases.map(item => item.name).sort(byCodeUnit).join(', ') || 'none'}) have an entity manager.`);
+      if (value === null || databases.some(item => item.name === value)) continue;
+      report(RULE, file.rel, call.at, `${origin.name}() names database ${value}, which hfs.json does not declare; only the declared databases (${databases.map(item => item.name).sort(byCodeUnit).join(', ') || 'none'}) have an entity manager.`);
     }
   }
 };
@@ -105,29 +102,6 @@ const judgeInjectorExports = ({ report }: Judging, file: TreeFile): void => {
   for (const item of file.skeleton.declarations) {
     if ((item.is !== 'variable' && item.is !== 'function') || item.exported === undefined || !INJECTOR_NAME.test(item.name)) continue;
     if (item.name !== INJECTOR || file.rel !== DECORATORS_FILE) report(RULE, file.rel, item.at, `${item.name} is exported here, but the only injector of an entity manager is ${INJECTOR}("<database>") in ${DECORATORS_FILE}; a capability-specific injector or an alias is a second door to the same database.`);
-  }
-};
-
-/** The root and its composition groups are one composition: a database is passed once across them. */
-const judgeRegistrations = (judging: Judging, databases: Databases): void => {
-  for (const app of judging.tree.config.apps) {
-    const passed = new Set<string>();
-    for (const rel of compositionOf(judging, app.name)) {
-      const file = judging.tree.files.get(rel);
-      if (!file) continue;
-      walkFile(file.skeleton, (value) => {
-        if (value.is !== 'call' || !isDatabaseRegistration(judging, rel, value)) return;
-        for (const argument of value.args) {
-          walkValue(argument, (inner) => {
-            if (inner.is !== 'literal' && inner.is !== 'name') return;
-            const name = stringOf(judging, rel, inner);
-            if (name === null || !databases.some(item => item.name === name)) return;
-            if (passed.has(name)) judging.report(RULE, compositionOf(judging, app.name)[0] ?? rel, inner.at, `App ${app.name} passes database ${name} to the database module registration more than once; one database is registered once per app.`);
-            passed.add(name);
-          });
-        }
-      });
-    }
   }
 };
 
@@ -198,7 +172,6 @@ export const COMPOSE_CONNECTION_RULES: readonly TreeRule[] = [{
       judgeCalls(judging, file, databases);
       judgeInjectorExports(judging, file);
     }
-    judgeRegistrations(judging, databases);
     judgeStacks(judging, databases);
   },
 }];

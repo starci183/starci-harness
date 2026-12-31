@@ -34,7 +34,7 @@ export type Value = { readonly at: At; readonly cast?: true } & (
   | { readonly is: 'object'; readonly entries: readonly Entry[]; readonly spreads?: readonly Value[] }
   | { readonly is: 'array'; readonly items: readonly Value[] }
   | { readonly is: 'spread' | 'await'; readonly of: Value }
-  /** `gives`: the expression of an arrow without a block, or the only `return` of a body that holds nothing else. */
+  /** `gives`: the expression of an arrow without a block, or what the `return` at the end of the body gives. */
   | { readonly is: 'function'; readonly parameters: readonly Parameter[]; readonly result?: Written; readonly gives?: Value }
   | { readonly is: 'class'; readonly class: Class }
   /** A member of something that is no name: `defineModule().Class`. */
@@ -113,7 +113,8 @@ export type Declaration = {
 } & (
   /** `of` is the key of a name taken out of a destructuring pattern, whose right side is `value`. */
   | { readonly is: 'variable'; readonly keyword: 'const' | 'let' | 'var' | 'using'; readonly type?: Written; readonly value?: Value; readonly of?: string }
-  | { readonly is: 'function'; readonly parameters: readonly Parameter[]; readonly result?: Written; readonly body?: true; readonly async?: true }
+  /** `gives`: what the `return` at the end of its body gives. */
+  | { readonly is: 'function'; readonly parameters: readonly Parameter[]; readonly result?: Written; readonly body?: true; readonly gives?: Value; readonly async?: true }
   | { readonly is: 'class'; readonly class: Class }
   | { readonly is: 'interface'; readonly extends?: readonly Written[]; readonly members: readonly Member[] }
   | { readonly is: 'type'; readonly type: Written }
@@ -169,7 +170,7 @@ export interface Skeleton {
   readonly errors?: readonly { readonly message: string; readonly at: At }[];
   /** It imports and exports nothing: what it declares is known everywhere. */
   readonly script?: true;
-  /** What its code reads, wherever it stands: each name the file imports or declares with what is asked of it (`Status.open`, `Status['open']` the same, `Status[key]` as `Status`),
+  /** Of a contract spec, what its code reads, wherever it stands: each name the file imports or declares with what is asked of it (`Status.open`, `Status['open']` the same, `Status[key]` as `Status`),
    *  and each string without a blank. What only declares, passes on or types is left out: imports, exports, enums, types, tables of errors. */
   readonly reads?: readonly Path[];
   readonly texts?: readonly string[];

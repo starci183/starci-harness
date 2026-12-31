@@ -38,14 +38,3 @@ test('an app of the front end imports no other app, and a component only the lay
   } });
   assert.deepEqual(only('FE_', findings), ['FE_APP_ISOLATION apps/web/src/features/pages/home/index.tsx:1', 'FE_TIER_DIRECTION apps/web/src/components/blocks/card/index.tsx:1']);
 });
-
-test('owners stand in no ring, and one finding names the whole of it', (t) => {
-  const findings = judged(t, TIER_RULES, { files: {
-    'src/modules/domain/a/index.ts': "import type { B } from '../b';\nexport type A = B;\n",
-    'src/modules/domain/b/index.ts': "import { c } from '../c';\nexport type B = typeof c;\n",
-    'src/modules/domain/c/index.ts': "import type { A } from '../a';\nexport const c: A | null = null;\n",
-    'src/modules/domain/d/index.ts': "import { c } from '../c';\nexport const d = c;\n",
-  } });
-  assert.deepEqual(only('ARCH_', findings), ['ARCH_OWNER_CYCLE src/modules/domain/a/index.ts:1']);
-  assert.match(findings.find(item => item.ruleId === 'ARCH_OWNER_CYCLE')?.message ?? '', /^Owner cycle: src\/modules\/domain\/a -> src\/modules\/domain\/b -> src\/modules\/domain\/c -> src\/modules\/domain\/a; type-only/u);
-});

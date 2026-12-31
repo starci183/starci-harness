@@ -15,9 +15,9 @@ const SOUND: FileMap = {
 };
 const judge = (t: TestContext, files: FileMap) => said(judged(t, COMPOSE_CONNECTION_RULES, { files: { '../hfs.json': manifest(), ...SOUND, ...files } }));
 
-test('one injector, its keys and one registration of each database are silent', (t) => {
+test('one injector and its keys are silent, and so is a name that cannot be followed', (t) => {
   assert.deepEqual(judge(t, {
-    'src/modules/domain/orders/orders.service.ts': "import { InjectEntityManagerOf } from '@modules/platform/database/database.decorators';\nexport class OrdersService { constructor(@InjectEntityManagerOf('core') private readonly manager: unknown) {} }\n",
+    'src/modules/domain/orders/orders.service.ts': "import { InjectEntityManagerOf } from '@modules/platform/database/database.decorators';\nexport class OrdersService { constructor(@InjectEntityManagerOf('core') private readonly manager: unknown, @InjectEntityManagerOf(process.env.DATABASE) other: unknown) {} }\n",
   }), []);
 });
 
@@ -34,7 +34,7 @@ test('the injector file, the config keys and the per-database files', (t) => {
   ].sort());
 });
 
-test('a second door to a database, an undeclared name, a second injector and a database passed twice', (t) => {
+test('a second door to a database, an undeclared name and a second injector', (t) => {
   const SERVICE = 'src/modules/domain/orders/orders.service.ts';
   assert.deepEqual(judge(t, {
     [SERVICE]: `import { InjectDataSource, InjectEntityManager } from '@nestjs/typeorm';
@@ -44,9 +44,7 @@ export class OrdersService { constructor(@InjectEntityManager() a: unknown,
   @InjectEntityManagerOf('other') c: unknown) {} }
 export const InjectOrderEntityManager = 1;
 `,
-    [ROOT]: "import { DatabaseModule } from '@modules/platform/database/database.module';\nexport const AppModule = [DatabaseModule.register({ name: 'core' }),\n  DatabaseModule.register({ name: 'core' })];\n",
   }), [
-    `BE_CONNECTION_DUPLICATE ${ROOT}:3`,
     `BE_CONNECTION_DUPLICATE ${SERVICE}:3`,
     `BE_CONNECTION_DUPLICATE ${SERVICE}:4`,
     `BE_CONNECTION_DUPLICATE ${SERVICE}:5`,

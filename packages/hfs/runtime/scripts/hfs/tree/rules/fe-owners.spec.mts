@@ -35,11 +35,10 @@ test('navigation knows the locale, and one module loads the font', (t) => {
 test('a page exports its metadata and is a server adapter with one local default', (t) => {
   const page = `${S}/app/[locale]/page.tsx`;
   const right = { [page]: 'export const metadata = {};\nconst Page = () => null;\nexport default Page;\n' };
-  for (const code of ['FE_PAGE_METADATA_MISSING', 'FE_ROUTE_DEFAULT_EXPORT', 'FE_ROUTE_CLIENT_BOUNDARY', 'FE_ROUTE_CLIENT_HOOK']) assert.deepEqual(of(t, code, right), []);
+  for (const code of ['FE_PAGE_METADATA_MISSING', 'FE_ROUTE_DEFAULT_EXPORT', 'FE_ROUTE_CLIENT_BOUNDARY']) assert.deepEqual(of(t, code, right), []);
   const wrong = { [page]: "'use client';\nimport { useRouter } from 'next/navigation';\nexport default function Page() {}\n" };
   assert.deepEqual(of(t, 'FE_PAGE_METADATA_MISSING', wrong), [`FE_PAGE_METADATA_MISSING ${page}:1`]);
   assert.deepEqual(of(t, 'FE_ROUTE_CLIENT_BOUNDARY', wrong), [`FE_ROUTE_CLIENT_BOUNDARY ${page}:1`]);
-  assert.deepEqual(of(t, 'FE_ROUTE_CLIENT_HOOK', wrong), [`FE_ROUTE_CLIENT_HOOK ${page}:2`]);
   assert.deepEqual(of(t, 'FE_ROUTE_DEFAULT_EXPORT', { [page]: "export { Page as default } from './other';\n" }), [`FE_ROUTE_DEFAULT_EXPORT ${page}:1`]);
 });
 
