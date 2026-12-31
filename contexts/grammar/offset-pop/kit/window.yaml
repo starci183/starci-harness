@@ -1,5 +1,0 @@
-ask: How do I draw a throwaway window?
-answer: "Copy the files of this folder beside the drawing, write inside `<main>` of `blank.html`, and picture it at 1440 and 390 with the command below, from a folder whose packages or the harness' hold `playwright-core`."
-data:
-  lang: bash
-  code: node <this checkout>/skills/design/kit/look.mjs <drawing.html or public address> [folder]

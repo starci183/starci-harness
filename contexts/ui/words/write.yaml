@@ -2,6 +2,7 @@ ask: How do I write the words of a screen, and for whom?
 answer: "For the `audience` the front end declares in `hfs.json` (`sides.fe.apps[]`); none declared is `business`: a shop owner and their staff, who read business words only. `technical`, a developer or an operator, may read technical terms, the human sentence first, the code after it."
 do:
   - "Say what happened or will happen, to whom, and what to do next, from the states and figures the operation returns. How the system got there may stand behind it, for the reader who asks."
+  - "Say 'Báo giá cho chị Hoa: chờ bạn duyệt', not 'Run #48213, 3/5 steps'; 'Không nhận được tin nhắn mới từ Facebook. Hãy kết nối lại trang.', not 'Webhook failed: 401'."
   - "Use the name the concepts and the catalog already give a thing (`project/concept/what-it-holds`), never an id; a new name only for a new thing."
   - "Speak as `brand.md` says (`media/brand/sheet`), and address the reader as the catalog does now. A help text is one sentence."
   - "Write it for every language of the catalog as its own readers say it (`code/fe/i18n/catalog-keys`); an engine's own sentence is never shown."
@@ -9,4 +10,4 @@ do:
 never:
   - "a time, a number, a cause or a promise nobody stands behind"
 held: [review]
-see: [ui/lines, ui/words/right-and-wrong, every-task/made-up]
+see: [ui/lines, every-task/made-up]

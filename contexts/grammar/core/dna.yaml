@@ -1,9 +1,8 @@
-ask: What does Core do that I would not guess?
-answer: "White sheets on a grey desk, painted by HeroUI as it comes. Only what is easily chosen wrong stands here; the components hold the rest by themselves."
+ask: Where does one choose wrong in Core, though every check passes?
+answer: "White sheets on a grey desk. What a type, a lint or a component refuses by itself is not written here."
 rows:
-  - { when: "it is worked on", then: "one white sheet, or a few equal cards. Never a card on a card: inside, room and hairlines part things" }
-  - { when: "it shows the way, or is only read", then: "bare on the grey, in no card: bar, sidebar, headings, key figures" }
-  - { when: "it has a colour", then: "accent: the one main act, a chosen value, a measure, the focus. Status colours: what waits, runs, failed or destroys. All else ink and grey" }
+  - { when: "it is only read or shows the way: key figures, headings, the list beside", then: "bare on the grey; a card would pass and is wrong. Cards are for what is worked on" }
+  - { when: "it takes a tone", then: "only for a state the system reported: waits, runs, failed, done; never to brighten a page" }
   - { when: "anything else", then: "yours" }
-held: [DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE, DNA-COMMON-ONE-PRIMARY-PER-REGION, DNA-COMMON-ONE-ACCENT-FILL, review]
-see: [ui/lines, grammar/core/models]
+held: [review]
+see: [ui/lines]
