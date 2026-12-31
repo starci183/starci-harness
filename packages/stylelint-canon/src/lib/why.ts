@@ -68,11 +68,6 @@ export const why: Record<string, Why> = {
     en: "`<file>` defines an app palette token (`<what>`). The palette a brand package declares by its `starci.brand.prefix` is defined only in that package's `modules/brand/brand.css`; every other stylesheet reads it with `var()`.",
     fix: "Delete the declaration here; define the token in the brand package's `modules/brand/brand.css`, as a colour, for light and dark, and read it with `var(--...)`.",
   },
-  "no-inline-lint-config": {
-    code: "HFS_INLINE_SUPPRESSION",
-    en: "A comment disabling a rule sits at `<file>:<line>`. HFS does not allow in-place suppression - fix the code, or propose a rule change.",
-    fix: "Remove `stylelint-disable` and fix the cause.",
-  },
   "no-css-module": {
     code: "FE_STYLE_TOKEN_ONLY",
     en: "`<file>` is a CSS module. HFS forbids `*.module.css`: a private stylesheet per component is where a second design system begins.",
@@ -102,10 +97,5 @@ export const why: Record<string, Why> = {
     code: "FE_SPACING_OFF_SCALE",
     en: "CSS in `<file>` spaces content with `<what>`, which is not a step of the spacing scale (0 4 8 12 16 24 32 48), or with a fluid value.",
     fix: "Use the Grammar token of the role (`--grammar-inset`, `--grammar-row-gap`, `--grammar-section-gap`, ...); a value between steps belongs to the nearer step.",
-  },
-  "source-resolves": {
-    code: "FE_STYLE_SOURCE_UNRESOLVED",
-    en: "`@source` in `<file>` points at a path that does not exist (`<what>`). Tailwind scans no file and silently drops the utilities the components use.",
-    fix: "Fix the `@source` path so it points at a real directory, resolved from the CSS file itself.",
   },
 }

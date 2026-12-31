@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## Unreleased
+
+- Removed: `starci/no-inline-lint-config` (`ignoreDisables` makes the comment do nothing), `starci/source-resolves`, and the exports nobody read: `crossFileInputs` and the token constants. App follow-up: none.
+
 ## 2.10.11 - 2027-01-01
 
 - Changed: takes @starci/eslint-grammar 0.65. App follow-up: none.

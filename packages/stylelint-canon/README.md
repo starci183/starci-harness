@@ -1,7 +1,7 @@
 # @starci/stylelint-canon
 
 The CSS half of the StarCi lint canon (HFS `fe-style-token-only` `FE_STYLE_TOKEN_ONLY`). The TypeScript half is
-`starci-fe/no-raw-brand-value` in `@starci/eslint-canon-fe`; both use one definition of a *raw brand value*
+`starci-grammar/no-raw-brand-value` in `@starci/eslint-grammar`; both use one definition of a *raw brand value*
 (`src/lib/brand-value.ts`: a hex colour, a colour function such as `rgb`/`hsl`/`oklch`/`color-mix`, or a `px` length).
 The selected Grammar's lint package owns its component and token API checks.
 
@@ -27,7 +27,7 @@ turns a rule off, downgrades it, omits it, ignores a file or honours inline disa
 
 A `*.fragment.css` file is the app's own CSS of a Grammar `<Fragment reason>` region; nothing of it goes into `globals.css`.
 On it the **look rules do not run** (`token-only`, `raw-brand-value`, `no-apply-raw`, `radius-role`, `breakpoint-scale`, `spacing-scale`, `no-class-selector`), and
-the **integrity rules do** (`no-important`, `no-inline-lint-config`, `no-token-redefinition`, `no-grammar-private-token`, `source-resolves`, `no-css-module`), plus
+the **integrity rules do** (`no-important`, `no-token-redefinition`, `no-grammar-private-token`, `no-css-module`), plus
 `starci/fragment-scope`, which keeps the file inside its region by name. `globals.css` keeps its shape (`globals-shape`). The Grammar names it refuses (the `[data-grammar-*]`, `[data-starci-*]`, `[data-slot]` stamps, the `.starci-*`, `.grammar-*`, `.offset-pop-*` classes) and the family token prefixes of the vocabulary are read from the family registry of `@starci/eslint-grammar/families`, the one list the Fragment region detection reads too.
 
 ## The law
@@ -46,13 +46,11 @@ Colour values exist only in `modules/brand/brand.css`, on HeroUI's tokens, which
 | `starci/no-grammar-private-token` | A private token of the grammar (`--grammar-*`, `--starci-core-*`, `--offset-pop-*`) read with `var()` or written, in any app stylesheet. |
 | `starci/theme-layer-shape` | `brand.css` with a selector other than a light or dark scope (`:root`, `.light`, `.dark`, `[data-theme]`; a compound `:root, .light, .dark` is both), a non-token property, a token that neither HeroUI, the grammar nor the brand package's own app palette publishes, or an app palette token whose value is not a colour. It judges the file's shape and never which colour: no contrast, no pairing of light and dark. |
 | `starci/palette-owner` | A custom property under a brand package's declared palette prefix, or an `@property` of one, in any stylesheet but that package's own `modules/brand/brand.css` (a CSS module, `globals.css`, another package's brand.css). Reading one with `var()` is free. See "The app palette". |
-| `starci/no-inline-lint-config` | `stylelint-disable`, `-enable` and `-disable-next-line` comments. |
 | `starci/no-css-module` | Any `*.module.css`. |
 | `starci/fragment-scope` | In a Fragment stylesheet (`<kebab-name>.fragment.css`, the app-wide one `src/app/site.fragment.css`): a top-level selector that does not start with a class named after the file (`site-hero.fragment.css` allows `.site-hero`, `.site-hero-art`), an `@keyframes`, `@property` or custom property without that prefix, `:root`, `html`, `body`, a Grammar stamp (`[data-grammar-*]`, `[data-starci-*]`, `[data-slot]`) and a Grammar-owned class (`.starci-*`, `.grammar-*`, `.offset-pop-*`) anywhere in a selector. |
 | `starci/no-class-selector` | A class selector in a plain app stylesheet (`globals.css`, `brand.css` have their own shape rules). |
 | `starci/breakpoint-scale` | A width in `@media` that is not on the grammar's scale (rem, or px at 16px to the rem). |
 | `starci/spacing-scale` | A padding, margin, gap or scroll inset (and a custom property carrying one) whose length is off the spacing scale 0 4 8 12 16 24 32 48 (rem, or px at 16px to the rem; a 1px or 2px line passes), or fluid (`clamp()`, a viewport unit). Its spec also judges every `@starci/grammar` stylesheet (finding `FE_SPACING_OFF_SCALE`). |
-| `starci/source-resolves` | A Tailwind `@source` path that does not exist, resolved from the stylesheet's folder (finding `FE_STYLE_SOURCE_UNRESOLVED`). |
 
 The file kind comes from the path: `**/modules/brand/brand.css` is the brand layer, `globals.css` the global sheet,
 `*.module.css` a CSS module, anything else a plain stylesheet. There is no per-file override to turn a rule off.
@@ -102,8 +100,8 @@ queries are not judged.
 ## Why
 
 `src/lib/why.ts` (exported as `why`) maps each rule to its finding code (`FE_STYLE_TOKEN_ONLY`, or
-`HFS_INLINE_SUPPRESSION` for the suppression rule), a Vietnamese headline with `<file>` / `<what>` placeholders and a
-Vietnamese next step, in the shape of eslint-canon-fe's `why`.
+`FE_SPACING_OFF_SCALE` for the spacing scale), an English headline with `<file>` / `<what>` placeholders and an
+English next step, in the shape of eslint-canon-fe's `why`.
 
 ```sh
 npm run build       # tsc: src/ to dist/

@@ -83,10 +83,8 @@ test("every rule fires through the factory config on a stylesheet that breaks it
     [".a { color: var(--accent); }", "repo/src/app/globals.css"],
     [".a { --accent: var(--muted); }", undefined],
     [".card { --accent: #fff; }", "repo/src/modules/brand/brand.css"],
-    ["/* stylelint-disable */", undefined],
     [".a { color: var(--accent); }", FILES.css],
     ["@media (min-width: 500px) { [data-a] { color: var(--accent); } }", FILES.css],
-    ["@source \"./nowhere-at-all\";", FILES.globals],
     ["@import \"other.css\";", FILES.globals],
     ["[data-a] { gap: var(--grammar-row-gap, 0.375rem); }", FILES.css],
     [".a { color: red; }", "repo/src/components/site-hero.fragment.css"],
@@ -110,9 +108,9 @@ test("every rule has a why with a code, an English headline and an English next 
   }
 })
 
-const CODES: Record<string, string> = { "no-inline-lint-config": "HFS_INLINE_SUPPRESSION", "source-resolves": "FE_STYLE_SOURCE_UNRESOLVED", "spacing-scale": "FE_SPACING_OFF_SCALE" }
+const CODES: Record<string, string> = { "spacing-scale": "FE_SPACING_OFF_SCALE" }
 
-test("no why names a rule that does not exist, and the rules share the `fe-style-token-only` code except suppression, unresolved @source and the spacing scale", () => {
+test("no why names a rule that does not exist, and the rules share the `fe-style-token-only` code except the spacing scale", () => {
   assert.deepEqual(Object.keys(why).sort(), Object.keys(rules).sort())
   for (const name of Object.keys(rules)) {
     assert.equal(why[name]?.code, CODES[name] ?? "FE_STYLE_TOKEN_ONLY", name)
