@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { spawnSync } from 'node:child_process';
+import { node } from './spawn.ts';
 
 const require = createRequire(import.meta.url);
 const preset: typeof import('../src/index.ts') = require('../dist/index.js');
@@ -42,10 +42,10 @@ module.exports = config
   return { root, be };
 }
 
-function jest(be: string, args: string[], env: Record<string, string> = {}): void {
+async function jest(be: string, args: string[], env: Record<string, string> = {}): Promise<void> {
   const jestPackage = require.resolve('jest/package.json');
-  const result = spawnSync(process.execPath, [path.join(path.dirname(jestPackage), 'bin', 'jest.js'), '--selectProjects', 'unit', '--coverage', '--ci', '--runInBand', '--cacheDirectory', path.join(be, '.jest-cache'), ...args], {
-    cwd: be, encoding: 'utf8', env: { ...process.env, NODE_PATH: path.dirname(path.dirname(jestPackage)), ...env }, timeout: 180_000,
+  const result = await node([path.join(path.dirname(jestPackage), 'bin', 'jest.js'), '--selectProjects', 'unit', '--coverage', '--ci', '--runInBand', '--cacheDirectory', path.join(be, '.jest-cache'), ...args], {
+    cwd: be, env: { ...process.env, NODE_PATH: path.dirname(path.dirname(jestPackage)), ...env }, timeout: 180_000,
   });
   assert.equal(result.status, 0, result.stdout + result.stderr);
 }
@@ -166,11 +166,13 @@ for (const mount of ['_work', '__w']) test(`shards share source identity inside 
   }
 });
 
-test('the merged shards equal the unsharded run per file; a file no shard loads is absent', () => {
+test('the merged shards equal the unsharded run per file; a file no shard loads is absent', async () => {
   const { root, be } = fixture();
   try {
-    jest(be, ['--coverageThreshold={}', '--coverageDirectory', path.join(be, 'coverage', 'whole')]);
-    for (const shard of [1, 2, 3]) jest(be, [`--shard=${shard}/3`, '--coverageDirectory', path.join(be, 'coverage', 'shards', `shard-${shard}`)], { STARCI_COVERAGE_SHARD: '1' });
+    // The whole run and the three shards write folders of their own: they run side by side.
+    const unsharded = jest(be, ['--coverageThreshold={}', '--coverageDirectory', path.join(be, 'coverage', 'whole')]);
+    const shards = [1, 2, 3].map((shard) => jest(be, [`--shard=${shard}/3`, '--coverageDirectory', path.join(be, 'coverage', 'shards', `shard-${shard}`)], { STARCI_COVERAGE_SHARD: '1' }));
+    await Promise.all([unsharded, ...shards]);
     const previous = process.cwd();
     process.chdir(be);
     let merged: { reports: number; files: number };

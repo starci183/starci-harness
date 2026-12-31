@@ -1,11 +1,11 @@
-import test from 'node:test';
+import test, { describe } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { spawnSync } from 'node:child_process';
+import { node } from './spawn.ts';
 
 // The root workspace packages of an app (`packages/<name>` beside `be/`, contexts/app/stack.md) run their specs in the back end's unit project, so the
 // test gate, the CI shards and the merged coverage proof count them: the packages option adds each package's `src/` to the unit roots, and
@@ -63,9 +63,9 @@ module.exports = config
   return app;
 }
 
-function run(app: string): { status: number | null; output: string; files: string[] } {
+async function run(app: string): Promise<{ status: number | null; output: string; files: string[] }> {
   const args = [jestBin, '--selectProjects', 'unit', '--coverage', '--ci', '--runInBand', '--no-cache', '--coverageReporters=json-summary', '--coverageReporters=text'];
-  const result = spawnSync(process.execPath, args, { cwd: path.join(app, 'be'), encoding: 'utf8', timeout: 300_000 });
+  const result = await node(args, { cwd: path.join(app, 'be'), timeout: 300_000 });
   const output = `${result.stdout}\n${result.stderr}`;
   assert.equal(result.error, undefined, output);
   const report = path.join(app, 'be', 'coverage', 'coverage-summary.json');
@@ -74,8 +74,10 @@ function run(app: string): { status: number | null; output: string; files: strin
   return { status: result.status, output, files };
 }
 
-test('the unit project runs the specs of a root package beside the back end and measures its logic, not its barrels or its workbench', (t) => {
-  const { status, output, files } = run(fixture(t, { covered: true }));
+// Every case has a scratch folder of its own: two run at a time. The cases that change the working directory do it without yielding.
+describe('the root packages of an app', { concurrency: 2 }, () => {
+test('the unit project runs the specs of a root package beside the back end and measures its logic, not its barrels or its workbench', async (t) => {
+  const { status, output, files } = await run(fixture(t, { covered: true }));
   assert.equal(status, 0, output);
   assert.match(output, /Test Suites:\s+2 passed/, 'the back-end spec and the package spec');
   assert.ok(files.some((file) => file.endsWith('/packages/sdk/src/pick.ts')), 'the package logic is measured');
@@ -84,16 +86,16 @@ test('the unit project runs the specs of a root package beside the back end and 
   assert.ok(!files.some((file) => file.includes('/packages/sdk/src/workbench/')), 'the workbench is a front end');
 });
 
-test('a root package file below 100 fails the per-file threshold of the unit run', (t) => {
-  const { status, output } = run(fixture(t, { covered: false }));
+test('a root package file below 100 fails the per-file threshold of the unit run', async (t) => {
+  const { status, output } = await run(fixture(t, { covered: false }));
   assert.equal(status, 1, output);
   assert.match(output, /pick\.ts.*coverage threshold for branches \(100%\) not met/is);
 });
 
-test('the per-spec records of the check cache name a package spec and its sources from the jest root, as the back end names its own', (t) => {
+test('the per-spec records of the check cache name a package spec and its sources from the jest root, as the back end names its own', async (t) => {
   const app = fixture(t, { covered: true });
   const dir = path.join(app, 'records');
-  const result = spawnSync(process.execPath, [jestBin, '--selectProjects', 'unit', '--coverage', '--ci', '--runInBand', '--no-cache'], { cwd: path.join(app, 'be'), encoding: 'utf8', timeout: 300_000, env: { ...process.env, STARCI_SPEC_COVERAGE_DIR: dir } });
+  const result = await node([jestBin, '--selectProjects', 'unit', '--coverage', '--ci', '--runInBand', '--no-cache'], { cwd: path.join(app, 'be'), timeout: 300_000, env: { ...process.env, STARCI_SPEC_COVERAGE_DIR: dir } });
   assert.equal(result.status, 0, `${result.stdout}
 ${result.stderr}`);
   const records = fs.readdirSync(dir).map((name) => JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')) as { spec: string; passed: boolean; sources: Record<string, unknown> });
@@ -104,9 +106,9 @@ ${result.stderr}`);
   assert.ok(records.some((record) => record.spec === 'src/modules/domain/cart/cart.service.spec.ts'));
 });
 
-test('a CI shard measures the package files its specs load, for the merged proof', (t) => {
+test('a CI shard measures the package files its specs load, for the merged proof', async (t) => {
   const app = fixture(t, { covered: true });
-  const result = spawnSync(process.execPath, [jestBin, '--selectProjects', 'unit', '--coverage', '--ci', '--runInBand', '--no-cache', '--shard=1/1'], { cwd: path.join(app, 'be'), encoding: 'utf8', timeout: 300_000, env: { ...process.env, STARCI_COVERAGE_SHARD: '1' } });
+  const result = await node([jestBin, '--selectProjects', 'unit', '--coverage', '--ci', '--runInBand', '--no-cache', '--shard=1/1'], { cwd: path.join(app, 'be'), timeout: 300_000, env: { ...process.env, STARCI_COVERAGE_SHARD: '1' } });
   assert.equal(result.status, 0, `${result.stdout}
 ${result.stderr}`);
   const final = Object.keys(JSON.parse(fs.readFileSync(path.join(app, 'be', 'coverage', 'coverage-final.json'), 'utf8')) as Record<string, unknown>).map((name) => name.replaceAll('\\', '/'));
@@ -191,4 +193,5 @@ test('a package listed under tests runs its specs in a unit project with the ext
   const measured = JSON.stringify(preset.starciJestConfig({ coverage: scope, packages: { folders: [], files: [], excludes: [], tests: ['packages/biz'] } }));
   assert.equal(measured.includes('packages/biz/src/**'), false, 'a tests-only package is no coverage subject');
   assert.throws(() => preset.starciJestConfig({ coverage: scope, packages: { folders: [], files: [], excludes: [], tests: 'packages/biz' } }), /needs the root packages the managed templates render/);
+});
 });

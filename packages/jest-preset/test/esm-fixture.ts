@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import type { TestContext } from 'node:test';
 import { createRequire } from 'node:module';
-import { spawnSync } from 'node:child_process';
+import { node } from './spawn.ts';
 
 /** The helpers the ESM-only dependency specs share: a scratch workspace, the patterns the preset renders for it, and a real jest run over it. */
 const require = createRequire(import.meta.url);
@@ -66,7 +66,7 @@ export function compiles(cwd: string): (file: string) => boolean {
 }
 
 /** The module ids a suite requires, each in a test of its own, run by jest itself under the generated preset (never Node's `require`, which loads ESM since Node 22.12). */
-export function jestLoad(root: string, modules: string[]): { status: number | null; output: string } {
+export async function jestLoad(root: string, modules: string[]): Promise<{ status: number | null; output: string }> {
   const be = path.join(root, 'be');
   write(be, {
     'package.json': { name: 'esm-load-fixture', private: true },
@@ -91,6 +91,6 @@ for (const project of config.projects) {
 module.exports = config
 `,
   });
-  const result = spawnSync(process.execPath, [jestBin, '--selectProjects', 'unit', '--ci', '--runInBand', '--cacheDirectory', path.join(be, '.jest-cache')], { cwd: be, encoding: 'utf8', timeout: 300_000 });
+  const result = await node([jestBin, '--selectProjects', 'unit', '--ci', '--runInBand', '--cacheDirectory', path.join(be, '.jest-cache')], { cwd: be, timeout: 300_000 });
   return { status: result.status, output: `${result.stdout}\n${result.stderr}` };
 }

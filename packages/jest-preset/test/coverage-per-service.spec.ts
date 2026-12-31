@@ -2,14 +2,14 @@
 // functions and statements ON ITS OWN. A large fully covered service cannot carry a small one that misses a single branch,
 // however high the average is. The fixture app lives in a temporary folder inside this package (so jest, ts-jest and
 // typescript resolve from this package's own devDependencies; no link is ever made) and is removed afterwards.
-import test from 'node:test';
+import test, { describe } from 'node:test';
 import type { TestContext } from 'node:test';
-import type { SpawnSyncReturns } from 'node:child_process';
+import type { Ran } from './spawn.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { spawnSync } from 'node:child_process';
+import { node } from './spawn.ts';
 
 // The fixture apps live in the package root (one level above this folder), so jest, ts-jest and typescript resolve from its node_modules.
 const here = path.dirname(import.meta.dirname);
@@ -29,7 +29,7 @@ function spec(name: string, file: string, n: number, missBranch: boolean): strin
   return `import { ${name} } from "./${file}"\n\ndescribe("${name}", () => {\n  it("works", () => {\n    const s = new ${name}()\n${calls}\n${branch}  })\n})\n`;
 }
 
-function runFixture(t: TestContext, missBranch: boolean): SpawnSyncReturns<string> {
+async function runFixture(t: TestContext, missBranch: boolean): Promise<Ran> {
   const app = fs.mkdtempSync(path.join(here, '.coverage-fixture-'));
   t.after(() => fs.rmSync(app, { recursive: true, force: true }));
   const write = (rel: string, text: string): void => { fs.mkdirSync(path.dirname(path.join(app, rel)), { recursive: true }); fs.writeFileSync(path.join(app, rel), text); };
@@ -42,21 +42,23 @@ function runFixture(t: TestContext, missBranch: boolean): SpawnSyncReturns<strin
   write('src/modules/big/big.service.spec.ts', spec('BigService', 'big.service', 40, false));
   write('src/modules/big/small.service.ts', service('SmallService', 1, missBranch));
   write('src/modules/big/small.service.spec.ts', spec('SmallService', 'small.service', 1, missBranch));
-  return spawnSync(process.execPath, [jestBin, '--selectProjects', 'unit', '--coverage', '--ci', '--coverageReporters=text-summary'], { cwd: app, encoding: 'utf8', timeout: 300_000 });
+  return await node([jestBin, '--selectProjects', 'unit', '--coverage', '--ci', '--coverageReporters=text-summary'], { cwd: app, timeout: 300_000 });
 }
 
-test('one service below 100 fails the run although the average across services is above 99', (t) => {
-  const r = runFixture(t, true);
+// Every case has a scratch folder of its own: two run at a time.
+describe('the per-file coverage gate', { concurrency: 2 }, () => {
+test('one service below 100 fails the run although the average across services is above 99', async (t) => {
+  const r = await runFixture(t, true);
   assert.notEqual(r.status, 0, `jest must fail: ${r.stdout}\n${r.stderr}`);
   assert.match(`${r.stdout}\n${r.stderr}`, /small\.service\.ts.*threshold|coverage threshold.*small\.service/is, 'the failure names the small service');
 });
 
-test('every service at 100 passes', (t) => {
-  const r = runFixture(t, false);
+test('every service at 100 passes', async (t) => {
+  const r = await runFixture(t, false);
   assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
 });
 
-test('a guard (a logic role other than service) below 100 fails the run, and a none directory inside a root is never measured', (t) => {
+test('a guard (a logic role other than service) below 100 fails the run, and a none directory inside a root is never measured', async (t) => {
   const app = fs.mkdtempSync(path.join(here, '.coverage-fixture-'));
   t.after(() => fs.rmSync(app, { recursive: true, force: true }));
   const write = (rel: string, text: string): void => { fs.mkdirSync(path.dirname(path.join(app, rel)), { recursive: true }); fs.writeFileSync(path.join(app, rel), text); };
@@ -67,18 +69,18 @@ test('a guard (a logic role other than service) below 100 fails the run, and a n
   write('src/modules/a/a.guard.ts', 'export class AGuard {\n  pick(flag: boolean): string {\n    if (flag) return "yes"\n    return "no"\n  }\n}\n');
   write('src/modules/a/a.guard.spec.ts', 'import { AGuard } from "./a.guard"\n\ndescribe("AGuard", () => {\n  it("works", () => {\n    expect(new AGuard().pick(false)).toBe("no")\n  })\n})\n');
   write('src/modules/a/persistence/p.service.ts', 'export class PService {\n  unused(): number {\n    return 1\n  }\n}\n');
-  const run = () => spawnSync(process.execPath, [jestBin, '--selectProjects', 'unit', '--coverage', '--ci', '--coverageReporters=text-summary'], { cwd: app, encoding: 'utf8', timeout: 300_000 });
-  const failed = run();
+  const run = () => node([jestBin, '--selectProjects', 'unit', '--coverage', '--ci', '--coverageReporters=text-summary'], { cwd: app, timeout: 300_000 });
+  const failed = await run();
   assert.notEqual(failed.status, 0, `jest must fail: ${failed.stdout}\n${failed.stderr}`);
   assert.match(`${failed.stdout}\n${failed.stderr}`, /a\.guard\.ts/, 'the failure names the guard');
   assert.doesNotMatch(`${failed.stdout}\n${failed.stderr}`, /p\.service\.ts/, 'the none directory is not measured');
   write('src/modules/a/a.guard.spec.ts', 'import { AGuard } from "./a.guard"\n\ndescribe("AGuard", () => {\n  it("takes both paths", () => {\n    expect(new AGuard().pick(false)).toBe("no")\n    expect(new AGuard().pick(true)).toBe("yes")\n  })\n})\n');
-  const passed = run();
+  const passed = await run();
   assert.equal(passed.status, 0, `${passed.stdout}\n${passed.stderr}`);
 });
 
 /** Decorated imported dependencies retain their metadata while only real source branches affect the per-file gate. */
-function decoratedFixture(t: TestContext, covered: boolean): SpawnSyncReturns<string> {
+async function decoratedFixture(t: TestContext, covered: boolean): Promise<Ran> {
   const app = fs.mkdtempSync(path.join(here, '.coverage-fixture-'));
   t.after(() => fs.rmSync(app, { recursive: true, force: true }));
   const write = (rel: string, text: string): void => { fs.mkdirSync(path.dirname(path.join(app, rel)), { recursive: true }); fs.writeFileSync(path.join(app, rel), text); };
@@ -112,7 +114,7 @@ test("metadata and source branches", () => {
   ${covered ? 'expect(service.pick(true)).toBe(1)' : ''}
 })
 `);
-  const result = spawnSync(process.execPath, [jestBin, '--selectProjects', 'unit', '--coverage', '--ci', '--runInBand', '--no-cache', '--coverageReporters=json-summary', '--coverageReporters=text-summary', '--coverageReporters=' + path.join(dist, 'lcov.js')], { cwd: app, encoding: 'utf8', timeout: 120_000 });
+  const result = await node([jestBin, '--selectProjects', 'unit', '--coverage', '--ci', '--runInBand', '--no-cache', '--coverageReporters=json-summary', '--coverageReporters=text-summary', '--coverageReporters=' + path.join(dist, 'lcov.js')], { cwd: app, timeout: 120_000 });
   const lcov = fs.readFileSync(path.join(app, 'coverage/lcov.info'), 'utf8');
   assert.doesNotMatch(lcov, /^SF:.*unit-metadata\.generated\.js/m, 'the generated anchor is absent');
   for (const record of lcov.split('end_of_record')) {
@@ -122,14 +124,14 @@ test("metadata and source branches", () => {
   return result;
 }
 
-test('isolated decorated services preserve metadata and reach every per-file metric at 100', (t) => {
-  const result = decoratedFixture(t, true);
+test('isolated decorated services preserve metadata and reach every per-file metric at 100', async (t) => {
+  const result = await decoratedFixture(t, true);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stdout, /Branches\s*:\s*100%/);
 });
 
-test('a source ternary on a decorated service still fails per-file branch coverage', (t) => {
-  const result = decoratedFixture(t, false);
+test('a source ternary on a decorated service still fails per-file branch coverage', async (t) => {
+  const result = await decoratedFixture(t, false);
   assert.notEqual(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stdout + result.stderr, /a\.service\.ts.*threshold|coverage threshold.*a\.service/is);
 });
@@ -162,9 +164,9 @@ function reporterFixture(t: TestContext): string {
   return app;
 }
 
-test('custom LCOV preserves stock records and only suffixes function names with coverage ids', (t) => {
+test('custom LCOV preserves stock records and only suffixes function names with coverage ids', async (t) => {
   const app = reporterFixture(t);
-  const result = spawnSync(process.execPath, [jestBin, '--selectProjects', 'unit', '--coverage', '--ci', '--runInBand', '--no-cache'], { cwd: app, encoding: 'utf8', timeout: 120_000 });
+  const result = await node([jestBin, '--selectProjects', 'unit', '--coverage', '--ci', '--runInBand', '--no-cache'], { cwd: app, timeout: 120_000 });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const stock = lcovRecords(fs.readFileSync(path.join(app, 'coverage/stock/lcov.info'), 'utf8'));
   const custom = lcovRecords(fs.readFileSync(path.join(app, 'coverage/custom/lcov.info'), 'utf8'));
@@ -193,4 +195,5 @@ test('custom LCOV preserves stock records and only suffixes function names with 
   const stockFunctions = (stock.get(uniqueFile) ?? []).filter(row => row.startsWith('FN:')).sort();
   assert.equal(stockFunctions.length, 1, 'the unique-name file has one function');
   assert.deepEqual(functionRows(custom.get(sonarSource(uniqueFile)) ?? [], true).filter(row => row.startsWith('FN:')), stockFunctions, 'unique FN rows equal stock exactly');
+});
 });
