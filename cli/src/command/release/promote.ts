@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { Refusal } from "../../shared/errors.js"
+import { asRefusal, Refusal } from "../../shared/errors.js"
 import { gitOutcome, repositoryRoot } from "../../shared/git.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbContext } from "../../shared/verb.js"
@@ -7,13 +7,14 @@ import { backMergeSettled } from "./back-merge.js"
 import type { BackMerge, BackMergeGit } from "./back-merge.js"
 import { findingLines } from "../../shared/release/check-steps.js"
 import { isHarnessCheckout } from "../../shared/harness-checkout.js"
+import { assertJudged, githubSource } from "../../shared/release/judged-run.js"
 import { pushJudged } from "./push.js"
 import { owedAt, settledTrailer } from "../../shared/lane/owed-check.js"
 
 /**
  * The harness's release train (CONTRIBUTING.md): `.github/workflows/promote.yml` runs it when a dispatched `ci`
  * run of dev succeeds, in a checkout of that run's commit. The train is the one the coordinator ran by hand, every gate kept: the dev tip CI found
- * green, `starci check --release --ci-run` on it (that run's records stand, so nothing it judged runs again), the check cache records committed as the release record, then the push gate's judgements (clean,
+ * green (that run judged the whole tree, so it is proven here and not judged again; without it `starci check` runs), then the push gate's judgements (clean,
  * fast-forward, no secret, the publish plan CI judges: RELEASE_VERSION_NOT_BUMPED, RELEASE_DEPENDENCY_SKEW, RELEASE_PIN_UNPUBLISHED, the anchors) and the push
  * of main, never forced. The push of main starts main's ci, whose green run publish.yml publishes; publish.yml's back-merge job then brings main back into dev.
  */
@@ -29,7 +30,7 @@ export interface Promote {
     readonly state: PromoteState
     readonly dev: string
     readonly main: string
-    /** The commit pushed to main: the dev tip, or the release record on it. */
+    /** The commit pushed to main: the dev tip, or the commit on it that says an owed check is done. */
     readonly pushed?: string
     readonly lines: readonly string[]
 }
@@ -37,23 +38,20 @@ export interface Promote {
 /** The seams of a train, real by default; a spec hands in its own. */
 export interface PromoteDeps {
     readonly git: BackMergeGit
-    /** `starci check --release` on the checkout, with the ci run that judged its commit when there is one: green or red, and its report. */
+    /** The judgement of the checkout: the ci run that judged its commit when there is one, else `starci check`; green or red, and its report. */
     readonly check: (root: string, run: string | undefined) => Promise<{ readonly green: boolean; readonly message: string }>
     readonly backMerge: (root: string, remote: string) => Promise<BackMerge>
     /** The push gate's judgements and the push of HEAD to `<remote>/main`. */
     readonly push: (root: string, remote: string) => Promise<{ readonly message: string }>
 }
 
-/** Paths that are no release of their own: a dev ahead of main only by the check cache records (a back-merge of a release record) has nothing to release. */
-const RECORDS = ".cache"
-
-/** The message of the release record commit. Pure. */
-export const releaseRecordMessage = (sha: string): string => `check: release record for ${sha.slice(0, 9)}`
+/** The message of the commit that says an owed full check is done. Pure. */
+export const settledCheckMessage = (sha: string): string => `check: full check settled for ${sha.slice(0, 9)}`
 
 /**
  * Runs one train in the checkout at `root`. Refuses RELEASE_PROMOTE_NOT_AT_DEV when HEAD is not origin/dev's tip (the check judges HEAD) and
- * RELEASE_PROMOTE_RED when the release check is red: nothing is committed or pushed then. `sha` is the commit dev's green ci run tested: a dev that moved
- * past it releases nothing: main is prepared again. `run` is that run, whose records the check takes.
+ * RELEASE_PROMOTE_RED when the judgement is red: nothing is committed or pushed then. `sha` is the commit dev's green ci run tested: a dev that moved
+ * past it releases nothing: main is prepared again. `run` is that run.
  */
 export const promote = async (given: { readonly root: string; readonly remote?: string | undefined; readonly sha?: string | undefined; readonly run?: string | undefined; readonly execute: boolean; readonly say?: (line: string) => void }, deps: PromoteDeps): Promise<Promote> => {
     const { root, execute } = given
@@ -72,38 +70,48 @@ export const promote = async (given: { readonly root: string; readonly remote?: 
         const merged = await deps.backMerge(root, remote)
         return { state: "back-merged", dev, main, lines: [`main ${main.slice(0, 9)} held commits dev lacked: brought back into dev (${merged.kind}${merged.pushed === undefined ? "" : ` ${merged.pushed.slice(0, 9)}`}); prepare main again for that dev (${PREPARE_MAIN})`] }
     }
-    if ((await deps.git(root, ["diff", "--quiet", main, dev, "--", ".", `:(exclude)${RECORDS}`])).ok) return { state: "even", dev, main, lines: [`dev ${dev.slice(0, 9)} holds nothing main ${main.slice(0, 9)} lacks beyond check records: nothing to release`] }
+    if ((await deps.git(root, ["diff", "--quiet", main, dev])).ok) return { state: "even", dev, main, lines: [`dev ${dev.slice(0, 9)} holds nothing main ${main.slice(0, 9)} lacks: nothing to release`] }
     const commits = (await deps.git(root, ["rev-list", "--count", `${main}..${dev}`])).out
-    if (!execute) return { state: "would-promote", dev, main, lines: [`would release ${commits} commit(s) of dev ${dev.slice(0, 9)}: starci check --release, its release record, then the push of main (dry run; add --execute)`] }
-    say(`releasing ${commits} commit(s) of dev ${dev.slice(0, 9)} over main ${main.slice(0, 9)}: starci check --release`)
+    if (!execute) return { state: "would-promote", dev, main, lines: [`would release ${commits} commit(s) of dev ${dev.slice(0, 9)}: ${given.run === undefined ? "starci check" : `ci run ${given.run} proven`}, then the push of main (dry run; add --execute)`] }
+    say(`releasing ${commits} commit(s) of dev ${dev.slice(0, 9)} over main ${main.slice(0, 9)}`)
     const checked = await deps.check(root, given.run)
-    if (!checked.green) throw new Refusal("RELEASE_PROMOTE_RED", `starci check --release is red on dev ${dev.slice(0, 9)}: nothing was pushed; fix it in a lane on dev, then prepare main again (${PREPARE_MAIN})\n${checked.message}`)
-    const added = await deps.git(root, ["add", "--all", "--", RECORDS])
-    if (!added.ok) throw new Refusal("RELEASE_PROMOTE_RECORD", `git add ${RECORDS}: ${added.err}`)
-    const staged = !(await deps.git(root, ["diff", "--cached", "--quiet"])).ok
-    // The release check judged the whole of this tree: green, it is the full check a landing may still owe, and the commit main moves to says so.
+    if (!checked.green) throw new Refusal("RELEASE_PROMOTE_RED", `the check is red on dev ${dev.slice(0, 9)}: nothing was pushed; fix it in a lane on dev, then prepare main again (${PREPARE_MAIN})\n${checked.message}`)
+    // The judgement was of the whole of this tree: green, it is the full check a landing may still owe, and the commit main moves to says so.
     const owed = await owedAt(root, dev, deps.git)
-    const tree = owed.length === 0 ? "" : (await deps.git(root, ["write-tree"])).out
-    if (staged || owed.length > 0) {
-        const message = [releaseRecordMessage(dev), ...(owed.length === 0 ? [] : ["", settledTrailer(tree)])].join("\n")
-        const committed = await deps.git(root, ["-c", "commit.gpgsign=false", "commit", "--quiet", ...(staged ? [] : ["--allow-empty"]), "-m", message])
-        if (!committed.ok) throw new Refusal("RELEASE_PROMOTE_RECORD", `git commit (the release record): ${committed.err}`)
+    if (owed.length > 0) {
+        const message = [settledCheckMessage(dev), "", settledTrailer((await deps.git(root, ["write-tree"])).out)].join("\n")
+        const committed = await deps.git(root, ["-c", "commit.gpgsign=false", "commit", "--quiet", "--allow-empty", "-m", message])
+        if (!committed.ok) throw new Refusal("RELEASE_PROMOTE_RECORD", `git commit (the settled check): ${committed.err}`)
     }
     const pushed = await deps.push(root, remote)
     const tip = (await deps.git(root, ["rev-parse", "HEAD"])).out
-    return { state: "promoted", dev, main, pushed: tip, lines: [checked.message.split("\n").filter((line) => line.includes(" gate ")).join("\n"), staged || owed.length > 0 ? `release record ${tip.slice(0, 9)} committed on dev ${dev.slice(0, 9)}` : "no record to commit", pushed.message].filter((line) => line !== "") }
+    return { state: "promoted", dev, main, pushed: tip, lines: [checked.message.split("\n").filter((line) => line.includes(" gate ") || line.startsWith("ci run ")).join("\n"), owed.length > 0 ? `settled check ${tip.slice(0, 9)} committed on dev ${dev.slice(0, 9)}` : "", pushed.message].filter((line) => line !== "") }
 }
 
-/** What the train reads of the answer of `starci check --release`: its last word and what was red. */
+/** What the train reads of the answer of `starci check`: its last word and what was red. */
 const checkAnswer = z.object({ line: z.string(), findings: z.array(z.object({ code: z.string(), path: z.string(), message: z.string() })) })
 
-/** The real seams: git, `starci check --release` as a step, the back-merge verb's core and the push gate. */
+/** Whether the green ci run `run` judged HEAD of a clean checkout: that run read the commit, so a work tree that differs from it proves nothing. */
+const judgedBy = async (root: string, run: string): Promise<{ readonly green: boolean; readonly message: string }> => {
+    const status = await gitOutcome(root, ["status", "--porcelain=v1"])
+    if (!status.ok || status.out !== "") return { green: false, message: `${root} holds changes no commit has, and run ${run} judged the commit: promote from a clean checkout of it` }
+    const head = (await gitOutcome(root, ["rev-parse", "HEAD"])).out
+    try {
+        await assertJudged(githubSource(root), head, run)
+    } catch (error: unknown) {
+        return { green: false, message: asRefusal(error).message }
+    }
+    return { green: true, message: `ci run ${run} judged ${head.slice(0, 9)}: green over the whole tree` }
+}
+
+/** The real seams: git, the proof of the ci run or `starci check` as a step, the back-merge verb's core and the push gate. */
 export const realPromoteDeps = (context: VerbContext): PromoteDeps => ({
     git: gitOutcome,
     check: async (root, given) => {
-        const run = await context.call({ id: "check", command: "check", args: ["--release", ...(given === undefined ? [] : ["--ci-run", given])], cwd: root })()
+        if (given !== undefined) return judgedBy(root, given)
+        const run = await context.call({ id: "check", command: "check", args: [], cwd: root })()
         const answer = checkAnswer.safeParse(run.output)
-        const message = answer.success ? [answer.data.line, ...answer.data.findings.flatMap(findingLines)].join("\n") : `starci check --release ${run.state}: ${run.reason ?? "it gave no report"}`
+        const message = answer.success ? [answer.data.line, ...answer.data.findings.flatMap(findingLines)].join("\n") : `starci check ${run.state}: ${run.reason ?? "it gave no report"}`
         return { green: run.state === "passed" && answer.success, message }
     },
     backMerge: (root, remote) => backMergeSettled({ root, remote, execute: true, say: context.progress }),
@@ -116,15 +124,15 @@ export const realPromoteDeps = (context: VerbContext): PromoteDeps => ({
  */
 export const releasePromoteVerb = defineVerb({
     path: ["release", "promote"],
-    summary: "the harness release train (promote.yml runs it after a green dispatched ci of dev): dev's green tip checked with starci check --release over the records of that run, the records committed as the release record and main fast-forwarded to it by the push gate's judgements; a main dev lacks is brought back into dev first; dry until --execute",
+    summary: "the harness release train (promote.yml runs it after a green dispatched ci of dev): dev's green tip proven by that run (else checked with starci check) and main fast-forwarded to it by the push gate's judgements; a main dev lacks is brought back into dev first; dry until --execute",
     effect: "remote",
     roles: ["owner", "release", "coordinator", "lead", "debug"],
     schema: "starci/release-promote",
     flags: {
         remote: { kind: "string", summary: "the remote holding main and dev (default origin)" },
         sha: { kind: "string", summary: "the dev commit the green ci run tested; a dev that moved past it releases nothing (its newer run does)" },
-        "ci-run": { kind: "string", summary: "the id of the green dispatched ci run of dev that tested this commit: its records are taken and what it judged is not judged again (without it everything no committed record proves runs here)" },
-        execute: { kind: "boolean", summary: "check, commit the release record and push main (default: say what the train would do)" },
+        "ci-run": { kind: "string", summary: "the id of the green dispatched ci run of dev that tested this commit: it is proven whole and green, and the commit is not judged again (without it starci check runs here)" },
+        execute: { kind: "boolean", summary: "judge and push main (default: say what the train would do)" },
     },
     run: async (context, flags) => {
         const root = await repositoryRoot(context.cwd)

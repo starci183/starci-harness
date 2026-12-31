@@ -7,13 +7,12 @@ import type { GithubReader, RunJob } from "../check/ci-evidence.js"
 import { asRefusal, Refusal } from "../errors.js"
 import { captureTool } from "../exec.js"
 import { captureGit } from "../git.js"
-import { CACHED_STEPS, CHECK_FOLDER, gatherFiles, LOADS } from "./check-cache.js"
 import { CI_FILE } from "./ci-files.js"
 import { ciGateJobs } from "./harness-gate.js"
 
 /**
- * The one run that judges a commit of the harness for main (contexts/work/lane.md): the dispatched `ci` run of dev that prepares it. Its jobs run every step no trusted record
- * proves and hand on the records they wrote; the release check takes them (`starci check --release --ci-run`) and main's own run repeats none of it (`release affected --judged`). What a run
+ * The one run that judges a commit of the harness for main (contexts/work/lane.md): the dispatched `ci` run of dev that prepares it, whose jobs run every step of the whole tree.
+ * The train does not judge that commit again (`starci release promote --ci-run`) and main's own run repeats none of it (`release affected --judged`). What a run
  * proves is decided here alone: it must be of this repository's own dev, of exactly the commit, green, and hold every job its plan and the workflow name.
  */
 
@@ -35,10 +34,9 @@ export type CiRun = z.infer<typeof runSchema>
 const planSchema = z.looseObject({ sha: z.string(), every: z.boolean(), jobs: z.array(z.string()).min(1) })
 export type CiPlan = z.infer<typeof planSchema>
 
-/** The artifacts of a run: its plan, and the records of each job. */
+/** The artifact of a run that holds its plan. */
 const PLAN_ARTIFACT = "ci-plan"
 const PLAN_FILE = "ci-plan.json"
-const RECORDS = "check-records-*"
 
 const AGAIN = "prepare main again: gh workflow run ci.yml --ref dev"
 
@@ -125,38 +123,31 @@ const provenPlan = async (source: RunSource, sha: string, raw: unknown): Promise
 }
 
 /**
- * The records the green dispatched ci run `id` of dev wrote for `sha`, by repository path. Refuses CI_RUN_USAGE, CI_RUN_SHA_MISMATCH, CI_RUN_WORKFLOW, CI_NOT_GREEN or CI_RUN_UNREADABLE when
- * the run does not prove the commit. The records are a claim still: whoever opens them finds an edited one, and one that rests on something else than this tree stands for nothing.
+ * The green dispatched ci run `id` of dev that judged `sha`. Refuses CI_RUN_USAGE, CI_RUN_SHA_MISMATCH, CI_RUN_WORKFLOW, CI_NOT_GREEN or CI_RUN_UNREADABLE when
+ * the run does not prove the commit.
  */
-export const judgedRecords = async (source: RunSource, sha: string, id: string): Promise<ReadonlyMap<string, string>> => {
+export const assertJudged = async (source: RunSource, sha: string, id: string): Promise<void> => {
     if (!/^[1-9]\d{0,15}$/u.test(id)) throw new Refusal("CI_RUN_USAGE", `--ci-run takes the numeric id of a GitHub Actions run, not ${JSON.stringify(id.slice(0, 40))}`)
     const { run } = await provenPlan(source, sha, await source.read(`actions/runs/${id}`))
     if (String(run.id) !== id) throw new Refusal("CI_RUN_UNREADABLE", `GitHub answered with run ${String(run.id)} for run ${id}`)
-    return withArtifacts(source, run.id, RECORDS, gatherFiles)
 }
-
-/** The path of a record file, exactly as the gate writes it: nothing else may lie between a judged commit and the one main moves to. */
-const RECORD_FILE = new RegExp(`^${CHECK_FOLDER.replaceAll(".", String.raw`\.`)}/(?:${[...Object.values(CACHED_STEPS), LOADS.step].join("|")})/[A-Za-z0-9-]+\\.jsonl$`, "u")
-
-/** Whether a diff holds nothing but check records. Pure. */
-export const isRecordsAlone = (changed: readonly string[]): boolean => changed.every((file) => RECORD_FILE.test(file))
 
 /** The run that judged the tree of a commit of main, with its plan; or why none did. */
 export type JudgedRelease = { readonly run: number; readonly sha: string; readonly plan: CiPlan } | { readonly why: string }
 
 const runsSchema = z.looseObject({ workflow_runs: z.array(z.unknown()) })
 
-/** The commits whose judgement holds for `head`: itself, and its one parent when only check records lie between them. */
+/** The commits whose judgement holds for `head`: itself, and its one parent when their trees are the same (the train's commit that only says a check is done). */
 const judgedCommits = async (root: string, head: string): Promise<string[]> => {
     const parents = await captureGit(["rev-list", "--parents", "--max-count=1", head], root)
     const [, parent, second] = parents.stdout.trim().split(" ")
     if (parents.exitCode !== 0 || parent === undefined || second !== undefined) return [head]
-    const diff = await captureGit(["diff", "--name-only", "--no-renames", "-z", parent, head], root)
-    return diff.exitCode === 0 && isRecordsAlone(diff.stdout.split("\0").filter((path) => path !== "")) ? [head, parent] : [head]
+    const diff = await captureGit(["diff", "--quiet", parent, head], root)
+    return diff.exitCode === 0 ? [head, parent] : [head]
 }
 
 /**
- * The green dispatched ci run of dev that judged the tree of `head`, a commit of main: of that commit, or of the one below it when the release record alone was added. Without one, or when GitHub
+ * The green dispatched ci run of dev that judged the tree of `head`, a commit of main: of that commit, or of the one below it when the commit changes nothing. Without one, or when GitHub
  * does not answer, it says why, and the caller runs every job: that costs time and proves the same.
  */
 export const judgedReleaseOf = async (root: string, head: string, source: RunSource = githubSource(root)): Promise<JudgedRelease> => {

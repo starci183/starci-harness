@@ -1,16 +1,14 @@
 // The harness's own gate has one level: CI's light gates, then every package of the plan and the CLI with their lint and tests; a lane's gate and
-// the train's run the same, closing with `check esm-dist`, and a step a record proves is reused (shared/release/harness-gate.ts).
+// CI's jobs run the same steps, closing with `check esm-dist` (shared/release/harness-gate.ts).
 import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { blockingFindings } from "../../shared/lane/lane-state.js"
-import { verifyLightGates } from "./check.js"
 import { ciGateJobs, ciLightGates, ESM_DIST, failingTests, failureMessage, harnessGateSteps, PREPARED_AT_ONCE, runHarnessGate } from "../../shared/release/harness-gate.js"
 import { judgeSkews } from "./pins.js"
 import { findingLines, tsSpecifierDeclarations } from "../../shared/release/check-steps.js"
-import type { GateCache } from "../../shared/release/harness-gate.js"
 import type { GateStep } from "../../shared/release/check-steps.js"
 import type { Affected } from "../../shared/release/affected.js"
 import { grammarProofNotices } from "../../shared/release/grammar-proof.js"
@@ -29,7 +27,7 @@ const plan = (over: Partial<Affected> = {}): Affected => ({
         { name: "@starci/grammar", dir: "packages/grammar", build: ["packages/tsconfig", "packages/grammar"] },
         { name: "@starci/gallery", dir: "packages/gallery", build: ["packages/tsconfig", "packages/grammar", "packages/gallery"] },
     ],
-    cliBuild: ["cli"], harness: false, matrix: { include: [] }, summary: ["base b head h", "packages: grammar, gallery"], graph: [],
+    cliBuild: ["cli"], harness: false, matrix: { include: [] }, summary: ["base b head h", "packages: grammar, gallery"],
     ...over,
 })
 
@@ -75,38 +73,31 @@ void test("a typecheck and a lint a package's npm test runs are steps of their o
     assert.deepEqual(steps.filter((step) => step.endsWith(" packages/mail")), ["install packages/mail", "build packages/mail", "typecheck packages/mail", "declarations packages/mail", "lint packages/mail", "test packages/mail"])
 })
 
-void test("a red light gate refuses the gate at once: the other light gates still run, no package step does; a run that judges every step (--fresh) goes on", async () => {
+void test("a red light gate refuses the gate at once: the other light gates still run, no package step does", async () => {
     const red = (ran: string[]) => (_root: string, step: GateStep) => {
         ran.push(named([step])[0] ?? "")
         return Promise.resolve(step.args?.includes("shape") === true ? { ok: false, output: "verdict: red" } : { ok: true, output: "" })
     }
     const ran: string[] = []
-    const gate = await runHarnessGate("/r", plan(), scriptsOf, LIGHT, red(ran), undefined, undefined, undefined, false, [ESM_DIST])
+    const gate = await runHarnessGate("/r", plan(), scriptsOf, LIGHT, red(ran), undefined, undefined, [ESM_DIST])
     assert.deepEqual(ran, ["install cli", "build cli", "check . check shape", "check . contexts anchor"])
     assert.equal(gate.verdict, "red")
     assert.deepEqual(gate.findings.map((finding) => [finding.code, finding.message]), [["HARNESS_GATE_CHECK", "check check shape in . failed: verdict: red"]])
-    const all: string[] = []
-    await runHarnessGate("/r", plan(), scriptsOf, LIGHT, red(all), undefined, undefined, undefined, true, [ESM_DIST])
-    assert.ok(all.includes("test cli") && all.includes("test packages/gallery"), all.join(", "))
 })
 
-/** A cache that proves the steps `stands` says and asks for nothing. */
-const cacheOf = (stands: (step: GateStep) => boolean): GateCache => ({ line: "", forged: [], answer: (step) => (stands(step) ? { state: "stands" } : { state: "moved", units: [""] }), restored: () => Promise.resolve(false), keep: () => Promise.resolve(undefined), kept: () => Promise.resolve([]), built: () => undefined, ran: () => undefined, record: () => Promise.resolve({ files: [], contradicted: [] }) })
-
-void test("the gate names what is to run before its first step starts, with the labels of the runs, and leaves out what a record proves", async () => {
+void test("the gate names what is to run before its first step starts, with the labels of the runs", async () => {
     const order: string[] = []
     const plannedSteps: string[] = []
     await runHarnessGate("/r", plan(), scriptsOf, LIGHT, (_root, step) => {
         order.push(step.kind)
         return Promise.resolve({ ok: true, output: "" })
-    }, () => undefined, cacheOf((step) => step.kind === "typecheck"), (steps) => {
+    }, () => undefined, (steps) => {
         order.push("plan")
         plannedSteps.push(...steps.map((step) => `${step.kind ?? ""}: ${step.label}`))
     })
     assert.equal(order[0], "plan")
     assert.equal(order.length - 1, plannedSteps.length, "every step that ran was named, and no other")
     assert.deepEqual(plannedSteps.slice(0, 4), ["install: npm ci cli", "build: release gate: npm run build cli", "check: check shape", "task: contexts anchor"])
-    assert.ok(!plannedSteps.some((step) => step.startsWith("tsc")))
 })
 
 void test("the light gates are the list of ci.yml's gates job itself, and a workflow without one is refused, never an empty list", () => {
@@ -252,19 +243,12 @@ void test("a family's context counts as the proof of its component's change", ()
     assert.equal(grammarProofNotices([...changed, "contexts/grammar/core.md"], read).length, 1)
 })
 
-void test("only the run that proves the cache writes a CLI that trails this repository's own versions as a note; the release gate keeps it red", () => {
-    const list = [["check", "shape"], ["check", "pins"]]
-    assert.deepEqual(verifyLightGates(list, true), [["check", "shape"], ["check", "pins", "--note-own-version"]])
-    assert.deepEqual(verifyLightGates(list, false), list)
+void test("a CLI that trails a pin is red, unless npm does not serve the pin yet", () => {
     const skew = (name: string, expected: string): Parameters<typeof judgeSkews>[0][number] => ({ code: "CLI_PIN_SKEW", package: name, where: "cli/package.json dependencies", expected, found: "1.0.0" })
     const own = skew("@starci/hfs", "1.0.1")
     const foreign = skew("@starci/common", "9.0.0")
-    const due = new Map([["@starci/hfs", "1.0.1"], ["@starci/common", "1.0.4"]])
-    // npm serves both pins: the release gate and `check pins` by itself refuse both
-    assert.deepEqual(judgeSkews([own, foreign], [false, false], due, false), { notes: [], pending: [], red: [own, foreign] })
-    // the verify notes the own one and still refuses a pin that is not this repository's version
-    assert.deepEqual(judgeSkews([own, foreign], [false, false], due, true), { notes: [own], pending: [], red: [foreign] })
-    assert.deepEqual(judgeSkews([own], [true], due, true), { notes: [own], pending: [], red: [] })
+    assert.deepEqual(judgeSkews([own, foreign], [false, false]), { pending: [], red: [own, foreign] })
+    assert.deepEqual(judgeSkews([own, foreign], [true, false]), { pending: [own], red: [foreign] })
 })
 
 /** One package on five folders: `base` alone, `left` and `right` on it, `free` alone, then the package on `left`, `right` and `free`. */

@@ -32,10 +32,9 @@ void test("the CLI moved onto the pins runs its whole suite before it is publish
 interface Tested {
     readonly affected: readonly string[]
     readonly parts: { readonly include: readonly { readonly package: string; readonly part: string }[] }
-    readonly reused: { readonly packages: readonly string[]; readonly harness: boolean }
     readonly harness: boolean
 }
-const TESTED: Tested = { affected: ["packages/seed"], parts: { include: [] }, reused: { packages: [], harness: false }, harness: true }
+const TESTED: Tested = { affected: ["packages/seed"], parts: { include: [] }, harness: true }
 
 const gate = (jobs: readonly { readonly name: string; readonly conclusion: string }[], tested: Tested = TESTED): Record<string, string> => {
     const dir = mkdtempSync(join(tmpdir(), "publish-gate-"))
@@ -78,11 +77,10 @@ void test("publish-gate publishes a green run, and a red Sonar or harness job ho
     }
 })
 
-void test("a package without a job publishes only when the plan names it as proven; one that has neither holds the release, and so does a harness job that was wanted and did not run", () => {
+void test("an affected package without a job holds the release, and so does a harness job that was wanted and did not run", () => {
     const without = GREEN.filter((job) => !job.name.startsWith("package ("))
-    assert.equal(gate(without, { ...TESTED, reused: { packages: ["packages/seed"], harness: false } }).publish, "packages/seed", "proven by a record")
     const neither = gate(without)
-    assert.equal(neither.publish, "", "affected, with no job and no record")
+    assert.equal(neither.publish, "", "affected, with no job")
     assert.equal(neither.held, "packages/seed")
     assert.equal(gate(without, { ...TESTED, affected: [] }).publish, "packages/seed", "not affected: as it was at a green base")
     const skipped = GREEN.map((job) => (job.name === "harness" ? { ...job, conclusion: "skipped" } : job))
@@ -135,7 +133,7 @@ void test("a job of several gates runs every one, and one red gate or an empty l
     assert.equal(judge("").status, 1)
 })
 
-void test("the plan of ci.yml hands publish.yml what it reads, a judged tree runs no job again, and only the run that speaks for the whole tree hands on records", () => {
+void test("the plan of ci.yml hands publish.yml what it reads, a judged tree runs no job again, and no job leaves or takes a verdict of an earlier run", () => {
     const ci = readFileSync(join(repo, ".github", "workflows", "ci.yml"), "utf8")
     const { jobs } = parse(ci) as { jobs: Record<string, { name?: string; if?: string; needs?: string | readonly string[]; steps: { if?: string; run?: string; uses?: string; with?: Record<string, unknown> }[] }> }
     assert.equal(jobs.gates?.if, "needs.plan.outputs.judged == ''")
@@ -146,13 +144,11 @@ void test("the plan of ci.yml hands publish.yml what it reads, a judged tree run
     for (const name of ["package", "part", "harness", "esm-dist"]) {
         const steps = jobs[name]?.steps ?? []
         assert.ok(steps.some((step) => step.run?.startsWith("node cli/dist/main.js check job ")), name)
-        const hands = steps.find((step) => String(step.with?.name).startsWith("check-records-"))
-        assert.equal(hands?.if, "needs.plan.outputs.every == 'true'", name)
-        assert.equal(hands.with?.["include-hidden-files"], true, "the records lie in a hidden folder")
     }
+    assert.doesNotMatch(ci, /check-records|cache-base|cache-verify/u)
     assert.equal(ci.match(/from-plan: "true"/gu)?.length, 5)
     assert.match(ci, /path: ~\/\.sonar\/cache/u)
     assert.match(ci, /sonar\.qualitygate\.wait=true/u)
-    for (const key of ["affected:", "matrix:", "parts", "reused", "harness:"]) assert.ok(/const plan = \{.*\}/u.exec(ci)?.[0].includes(key), key)
-    assert.match(readFileSync(join(repo, ".github", "workflows", "publish.yml"), "utf8"), /jq -c '\{affected, matrix, parts, reused, harness\}'/u)
+    for (const key of ["affected:", "matrix:", "parts", "harness:"]) assert.ok(/const plan = \{.*\}/u.exec(ci)?.[0].includes(key), key)
+    assert.match(readFileSync(join(repo, ".github", "workflows", "publish.yml"), "utf8"), /jq -c '\{affected, matrix, parts, harness\}'/u)
 })

@@ -1,10 +1,9 @@
 import { globSync } from "node:fs"
 import { join } from "node:path"
-import type { TreeView } from "./tree-view.js"
 
 /**
  * How a package's `npm test` falls into the steps of the harness gate. For a person it stays one command (`npm run typecheck && npm run lint && node --test ...`); the gate runs
- * its typecheck and its lint as the steps they are and the rest as the test, so that each keeps a verdict of its own. Every part of the script runs in one of them.
+ * its typecheck and its lint as the steps they are and the rest as the test, so that neither runs twice. Every part of the script runs in one of them.
  */
 
 export interface TestSplit {
@@ -43,36 +42,16 @@ export const splitTest = (scripts: Readonly<Record<string, string>>): TestSplit 
 const expression = (pattern: string): RegExp =>
     new RegExp(`^${pattern.split(/(\*\*\/|\*)/u).map((part) => (part === "**/" && "(?:.*/)?") || (part === "*" && "[^/]*") || part.replaceAll(/[.+?^${}()|[\]\\]/gu, String.raw`\$&`)).join("")}$`, "u")
 
-/** The spec files of a node's test step, by repository path: those of the tree, `built` when a build writes them, undefined when the step has one verdict for all. */
-export const specsOf = (dir: string, scripts: Readonly<Record<string, string>>, tree: Pick<TreeView, "ids">): readonly string[] | "built" | undefined => {
+/** The spec files the pattern of a test step names in the folder `dir`, by path below it: what a package installs or renders into an app is none of its own. */
+export const specFiles = (folder: string, pattern: string): readonly string[] =>
+    globSync(pattern, { cwd: folder, exclude: (name) => name === "node_modules" || name === "templates" }).map((file) => file.replaceAll("\\", "/")).toSorted((left, right) => (left < right ? -1 : 1))
+
+/** The spec files of a node's test step, by repository path: those of the checkout, `built` when a build writes them, undefined when the step has one verdict for all. */
+export const specsOf = (root: string, dir: string, scripts: Readonly<Record<string, string>>): readonly string[] | "built" | undefined => {
     const pattern = splitTest(scripts)?.specs
     if (pattern === undefined) return undefined
     if (pattern.startsWith("dist/")) return "built"
-    const matches = expression(`${dir}/${pattern}`)
-    return [...tree.ids.keys()].filter((path) => matches.test(path)).toSorted((left, right) => (left < right ? -1 : 1))
-}
-
-/** The spec files a build wrote for a node's test step, by repository path. */
-export const builtSpecs = (root: string, dir: string, scripts: Readonly<Record<string, string>>): readonly string[] => {
-    const pattern = splitTest(scripts)?.specs
-    if (pattern === undefined) return []
-    return globSync(pattern, { cwd: join(root, dir) }).map((file) => `${dir}/${file.replaceAll("\\", "/")}`).toSorted((left, right) => (left < right ? -1 : 1))
-}
-
-/** The names one command holds at most, in characters: with the rest of the command and what npm puts round it they stay below MOST_CHARS of read-names.ts, so its note is whole. */
-const MOST_NAMED = 6000
-
-/** The rest of the script for some of its spec files (repository paths below `dir`), as the commands to run one after the other: as many as it takes to name every file. Pure. */
-export const testCommands = (split: TestSplit, dir: string, files: readonly string[] | undefined): readonly string[] => {
-    if (split.specs === undefined || files === undefined || files.length === 0) return [split.rest]
-    const commands: string[] = []
-    for (const file of files) {
-        const name = `"${file.slice(dir.length + 1)}"`
-        const last = commands.at(-1)
-        if (last === undefined || last.length + 1 + name.length > MOST_NAMED) commands.push(name)
-        else commands[commands.length - 1] = `${last} ${name}`
-    }
-    return commands.map((names) => split.rest.replace(`"${String(split.specs)}"`, () => names))
+    return specFiles(join(root, dir), pattern).map((file) => `${dir}/${file}`)
 }
 
 /** A spec file that takes long (CONTRIBUTING.md#prove-it). */
@@ -97,25 +76,45 @@ const partsOf = (command: string, group: "light" | "heavy", of: number): CiTests
     Array.from({ length: of }, (_, at) => `${String(at + 1)}/${String(of)}`).map((shard) => ({ part: `${group} ${shard}`, test: group === "light" && of === 1 ? command : `${command} --shard ${shard}` }))
 
 /**
- * The commands of the spec files `moved` names, or of all of them when it is undefined. `specs` are the ones the tree holds. A step whose files have no verdict of their own,
+ * The commands of the spec files CI runs of a package; `specs` are the ones the checkout holds. A step whose files have no verdict of their own,
  * or one npm runs something before or after, stays `npm test`. Light files worth more than one machine take long: every part of them has a job
  * of its own, beside the heavy ones, and the package's own job runs no spec file. A single light part is its own job's. Pure.
  */
-export const ciTests = (scripts: Readonly<Record<string, string>>, dir: string, specs: readonly string[] | "built" | undefined, moved: readonly string[] | undefined): CiTests => {
+export const ciTests = (scripts: Readonly<Record<string, string>>, specs: readonly string[] | "built" | undefined): CiTests => {
     const split = splitTest(scripts)
     if (split?.specs === undefined || specs === undefined || specs === "built" || scripts.pretest !== undefined || scripts.posttest !== undefined) return { test: "npm test", parts: [] }
-    const files = moved ?? specs
     const deals = DEALS.test(split.rest)
-    const heavy = deals ? files.filter((file) => HEAVY.test(file)) : []
-    const light = files.filter((file) => !heavy.includes(file))
+    const heavy = deals ? specs.filter((file) => HEAVY.test(file)) : []
+    const light = specs.filter((file) => !heavy.includes(file))
     const lights = deals ? Math.min(LIGHT_PARTS, Math.floor(light.length / LIGHT_PART_FILES) || 1) : 1
-    if (moved === undefined && heavy.length === 0 && lights === 1) return { test: "npm test", parts: [] }
-    const command = (some: readonly string[], group: string): string =>
-        (moved === undefined ? `${split.rest} --group ${group}` : split.rest.replace(`"${String(split.specs)}"`, () => some.map((file) => `"${file.slice(dir.length + 1)}"`).join(" ")))
-    const lightParts = light.length === 0 ? [] : partsOf(command(light, "light"), "light", lights)
+    if (heavy.length === 0 && lights === 1) return { test: "npm test", parts: [] }
+    const command = (group: "light" | "heavy"): string => `${split.rest} --group ${group}`
+    const lightParts = light.length === 0 ? [] : partsOf(command("light"), "light", lights)
     const own = lights > 1 ? undefined : lightParts[0]
     return {
         test: own?.test ?? "",
-        parts: [...lightParts.slice(own === undefined ? 0 : 1), ...partsOf(command(heavy, "heavy"), "heavy", Math.min(HEAVY_PARTS, heavy.length))],
+        parts: [...lightParts.slice(own === undefined ? 0 : 1), ...partsOf(command("heavy"), "heavy", Math.min(HEAVY_PARTS, heavy.length))],
     }
+}
+
+/** The steps a package's job can take, by the name `check job --steps` gives them. */
+export type CiStep = "build" | "declarations" | "types" | "lint" | "test"
+
+/** The steps CI judges a package by, from its scripts. */
+export const ciPackageSteps = (scripts: Readonly<Record<string, string>>): CiStep[] => [
+    ...(scripts.build === undefined ? [] : (["build", "declarations"] as const)),
+    ...(scripts.typecheck === undefined ? [] : (["types"] as const)),
+    ...(scripts.lint === undefined ? [] : (["lint"] as const)),
+    ...(scripts.test === undefined ? [] : (["test"] as const)),
+]
+
+/**
+ * What the package job runs besides its build, which it always makes: `steps` its declarations (looked through for one nobody can read), its typecheck and its lint,
+ * and `test`, the command of the spec files it takes itself; none where `npm test` is those steps alone. Pure.
+ */
+export const packageJob = (scripts: Readonly<Record<string, string>>, specs: string): { steps: string; test: string } => {
+    const split = splitTest(scripts)
+    const skipTest = split !== undefined && scripts.pretest === undefined && scripts.posttest === undefined && split.rest === ""
+    const steps = ciPackageSteps(scripts).filter((step) => step === "declarations" || step === "types" || step === "lint")
+    return { steps: steps.join(" "), test: skipTest ? "" : specs }
 }

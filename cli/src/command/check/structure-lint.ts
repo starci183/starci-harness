@@ -98,7 +98,7 @@ const FS_READS = new Set(["access", "accessSync", "constants", "createReadStream
 const RUNNERS: readonly (readonly [RegExp, ReadonlySet<string>])[] = [
     [/^shared\/exec\.[jt]s$/, new Set(["EXIT_TIMEOUT", "ToolNotStarted", "headline", "npmVersion", "pidAlive", "stderrTail"])],
     // The named readers of git: a plan needs the branch and the changed files. The runners that take any arguments are a tool's.
-    [/^shared\/git\.[jt]s$/, new Set(["CHECK_CACHE_DIR", "HARNESS_CACHE_DIR", "branchBase", "changedFiles", "currentBranch", "gitCommonDir", "isAncestor", "isCacheRecordPath", "mainCheckout", "nulPaths", "refExists", "repositoryRoot", "resolveSha", "samePath", "trackedChanges", "trackedWorkChanges"])],
+    [/^shared\/git\.[jt]s$/, new Set(["CHECK_CACHE_DIR", "branchBase", "changedFiles", "currentBranch", "gitCommonDir", "isAncestor", "isCacheRecordPath", "mainCheckout", "nulPaths", "refExists", "repositoryRoot", "resolveSha", "samePath", "trackedChanges", "trackedWorkChanges"])],
     [/^shared\/relay\.[jt]s$/, new Set()],
     [/^shared\/heavy(?:\/|$)/, new Set()],
 ]

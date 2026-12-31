@@ -1,7 +1,0 @@
-ask: What does harness slot cache.esm-dist hold?
-data:
-  order: 295
-  path: ".cache/check/esm-dist/packages.jsonl"
-  presence: optional
-  holds: the single verdict for loading the built packages together in the harness
-  rule: contexts/work/lane.md

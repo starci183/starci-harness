@@ -1,11 +1,11 @@
 // What a ci run must be to prove a commit of the harness (judged-run.ts, contexts/work/lane.md): the finished, green, whole, dispatched run of this repository's own dev, of exactly
-// that commit. Each case gives a run that lacks one of these, and it proves nothing. Then what main's own run takes over: the run that judged its tree, when records alone lie between.
+// that commit. Each case gives a run that lacks one of these, and it proves nothing. Then what main's own run takes over: the run that judged its tree.
 import assert from "node:assert/strict"
 import { mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import test from "node:test"
-import { harnessLike } from "./check-cache-fixture.js"
-import { isRecordsAlone, judgedRecords, judgedReleaseOf } from "./judged-run.js"
+import { harnessLike } from "./harness-fixture.js"
+import { assertJudged, judgedReleaseOf } from "./judged-run.js"
 import type { RunSource } from "./judged-run.js"
 
 const SHA = "a".repeat(40)
@@ -14,7 +14,6 @@ const WORKFLOW = "jobs:\n  gates:\n    strategy:\n      matrix:\n        include
 const RUN = { id: 7, path: ".github/workflows/ci.yml", event: "workflow_dispatch", head_branch: "dev", head_sha: SHA, status: "completed", conclusion: "success", repository: { full_name: HERE }, head_repository: { full_name: HERE } }
 const PLAN = { sha: SHA, every: true, jobs: ["plan", "package (@starci/bus)", "package (@starci/bus, light 2/2)", "package (@starci/bus, heavy 1/1)", "ci"], affected: ["packages/bus"] }
 const GREEN = ["plan", "gate (repo) shape", "package (@starci/bus)", "package (@starci/bus, light 2/2)", "package (@starci/bus, heavy 1/1)", "ci"].map((name) => ({ name, status: "completed", conclusion: "success" }))
-const RECORD = ".cache/check/test/packages-bus.jsonl"
 
 interface Shape {
     readonly run?: Readonly<Record<string, unknown>>
@@ -41,11 +40,7 @@ const github = (shape: Shape): { readonly source: RunSource; readonly fetched: s
             },
             download: (_run, pattern, folder) => {
                 fetched.push(pattern)
-                if (pattern === "ci-plan") put(folder, "ci-plan/ci-plan.json", typeof shape.plan === "string" ? shape.plan : JSON.stringify(shape.plan ?? PLAN))
-                else {
-                    put(folder, `check-records-package-0/${RECORD}`, "one\n")
-                    put(folder, `check-records-part-0/${RECORD}`, "two\none\n")
-                }
+                put(folder, "ci-plan/ci-plan.json", typeof shape.plan === "string" ? shape.plan : JSON.stringify(shape.plan ?? PLAN))
                 return Promise.resolve()
             },
             workflowAt: () => Promise.resolve(WORKFLOW),
@@ -53,10 +48,10 @@ const github = (shape: Shape): { readonly source: RunSource; readonly fetched: s
     }
 }
 
-void test("the green dispatched run of dev at the commit hands on the records of all its jobs, those of one step in one file", async () => {
+void test("the green dispatched run of dev at the commit proves it", async () => {
     const { source, fetched } = github({})
-    assert.deepEqual([...(await judgedRecords(source, SHA, "7"))], [[RECORD, "one\ntwo\n"]], "a line two jobs wrote stands once")
-    assert.deepEqual(fetched, ["ci-plan", "check-records-*"])
+    await assertJudged(source, SHA, "7")
+    assert.deepEqual(fetched, ["ci-plan"])
 })
 
 /** Each run that proves nothing: what it is, and the refusal. */
@@ -86,23 +81,16 @@ const REFUSED: readonly (readonly [string, string, Shape])[] = [
 ]
 
 for (const [what, code, shape] of REFUSED) {
-    void test(`a run ${what} proves nothing, and none of its records is fetched`, async () => {
-        const { source, fetched } = github(shape)
-        await assert.rejects(judgedRecords(source, SHA, "7"), { code })
-        assert.ok(!fetched.includes("check-records-*"))
+    void test(`a run ${what} proves nothing`, async () => {
+        await assert.rejects(assertJudged(github(shape).source, SHA, "7"), { code })
     })
 }
 
 void test("a run is named by its number alone", async () => {
-    for (const id of ["", "0", "7/jobs", "7?x=1", "latest"]) await assert.rejects(judgedRecords(github({}).source, SHA, id), { code: "CI_RUN_USAGE" })
+    for (const id of ["", "0", "7/jobs", "7?x=1", "latest"]) await assert.rejects(assertJudged(github({}).source, SHA, id), { code: "CI_RUN_USAGE" })
 })
 
-void test("nothing but the record files the gate writes counts as records", () => {
-    assert.ok(isRecordsAlone([RECORD, ".cache/check/esm-dist/packages.jsonl", ".cache/check/build/cli.jsonl"]))
-    for (const other of ["cli/src/main.ts", ".cache/other.json", ".cache/check/other/cli.jsonl", ".cache/check/test/cli.js", ".cache/check/test/../../x.jsonl", ".cache/check/test/cli.jsonl.ts", "x/.cache/check/test/cli.jsonl"]) assert.ok(!isRecordsAlone([RECORD, other]), other)
-})
-
-void test("main's run takes over the run of dev that judged its tree: of its own commit, or of the one below the release record; anything else between them has every job run", async () => {
+void test("main's run takes over the run of dev that judged its tree: of its own commit, or of the one below a commit that changes nothing; anything else between them has every job run", async () => {
     const repo = harnessLike()
     try {
         const dev = repo.commit({ "cli/src/main.ts": "export const one = 1\n" })
@@ -111,13 +99,10 @@ void test("main's run takes over the run of dev that judged its tree: of its own
         assert.ok("run" in same && same.run === 7 && same.sha === dev)
         assert.deepEqual(same.plan.affected, ["packages/bus"], "its plan comes with it whole")
         const settled = repo.commit()
-        assert.ok("run" in (await judgedReleaseOf(repo.root, settled, runsOf(dev))), "a commit that says the check is done and changes nothing")
-        const record = repo.commit({ [RECORD]: "{}\n" })
-        const taken = await judgedReleaseOf(repo.root, record, runsOf(settled))
-        assert.ok("run" in taken && taken.sha === settled)
-        assert.ok("why" in (await judgedReleaseOf(repo.root, record, runsOf(dev))), "two commits above it")
-        const more = repo.commit({ [RECORD]: "{ }\n", "packages/heroicons/src/index.ts": "export const icon = 2\n" })
-        assert.ok("why" in (await judgedReleaseOf(repo.root, more, runsOf(record))), "a source beside the record")
+        const taken = await judgedReleaseOf(repo.root, settled, runsOf(dev))
+        assert.ok("run" in taken && taken.sha === dev, "a commit that says the check is done and changes nothing")
+        const more = repo.commit({ "packages/heroicons/src/index.ts": "export const icon = 2\n" })
+        assert.ok("why" in (await judgedReleaseOf(repo.root, more, runsOf(settled))), "a source that moved")
     } finally {
         repo.done()
     }

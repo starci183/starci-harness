@@ -26,12 +26,12 @@ const repository = (): string => {
     return root
 }
 
-/** A harness worktree whose `.cache/check` records are tracked and union-merged, as the harness's are. */
+/** An app worktree whose check cache records are tracked and union-merged. */
 const cached = (): string => {
     const root = repository()
-    put(root, ".gitattributes", ".cache/** merge=union\n")
+    put(root, ".gitattributes", ".starcistacks/cache/** merge=union\n")
     put(root, ".gitignore", "ignored/\ncli/dist/\n")
-    put(root, ".cache/check/test/packages-a.jsonl", '{"hash":"one"}\n')
+    put(root, ".starcistacks/cache/test/be.jsonl", '{"hash":"one"}\n')
     git(root, "add", "-A")
     git(root, "commit", "-q", "-m", "records")
     return root
@@ -44,14 +44,14 @@ void test("check records an earlier gate left modified are committed with the la
         git(root, "checkout", "-q", "-b", "lane/x")
         // dev moved the same record; the lane's earlier gate rewrote it in the tree and committed nothing
         git(root, "checkout", "-q", "base")
-        put(root, ".cache/check/test/packages-a.jsonl", '{"hash":"one"}\n{"hash":"dev"}\n')
+        put(root, ".starcistacks/cache/test/be.jsonl", '{"hash":"one"}\n{"hash":"dev"}\n')
         git(root, "commit", "-q", "-am", "dev record")
         git(root, "checkout", "-q", "lane/x")
-        put(root, ".cache/check/test/packages-a.jsonl", '{"hash":"one"}\n{"hash":"lane"}\n')
+        put(root, ".starcistacks/cache/test/be.jsonl", '{"hash":"one"}\n{"hash":"lane"}\n')
         assert.throws(() => git(root, "merge", "--no-edit", "base"), /would be overwritten|overwritten by merge/u, "the failure the settle step prevents")
-        const settled = await settleCacheRecords(root, "harness")
-        assert.deepEqual(settled.files, [".cache/check/test/packages-a.jsonl"])
-        assert.equal(git(root, "log", "-1", "--format=%s"), "chore(cache): harness check records (lane gate)")
+        const settled = await settleCacheRecords(root)
+        assert.deepEqual(settled.files, [".starcistacks/cache/test/be.jsonl"])
+        assert.equal(git(root, "log", "-1", "--format=%s"), "chore(cache): check records (lane gate)")
         assert.equal(git(root, "status", "--porcelain"), "")
         git(root, "merge", "--no-edit", "base")
         assert.equal(git(root, "status", "--porcelain"), "")
@@ -63,10 +63,10 @@ void test("check records an earlier gate left modified are committed with the la
 void test("a tree with work changes beside the records is left to the dirty-tree refusal: nothing is committed for it", async () => {
     const root = cached()
     try {
-        put(root, ".cache/check/test/packages-a.jsonl", '{"hash":"one"}\n{"hash":"two"}\n')
+        put(root, ".starcistacks/cache/test/be.jsonl", '{"hash":"one"}\n{"hash":"two"}\n')
         put(root, "notes.md", "work\n")
         const head = git(root, "rev-parse", "HEAD")
-        assert.deepEqual((await settleCacheRecords(root, "harness")).files, [])
+        assert.deepEqual((await settleCacheRecords(root)).files, [])
         assert.equal(git(root, "rev-parse", "HEAD"), head)
     } finally {
         rmSync(root, { recursive: true, force: true })
@@ -79,9 +79,9 @@ void test("the last step of a gate: a clean tree passes, a tracked change or an 
         await assertCleanAfterGate(root)
         put(root, "ignored/scratch.txt", "x\n")
         await assertCleanAfterGate(root)
-        put(root, ".cache/check/test/packages-a.jsonl", '{"hash":"one"}\n{"hash":"two"}\n')
-        await assert.rejects(assertCleanAfterGate(root), (error: unknown) => error instanceof Refusal && error.code === "LANE_GATE_DIRTY_AFTER" && error.message.includes("packages-a.jsonl"))
-        await commitCacheRecords(root, "harness")
+        put(root, ".starcistacks/cache/test/be.jsonl", '{"hash":"one"}\n{"hash":"two"}\n')
+        await assert.rejects(assertCleanAfterGate(root), (error: unknown) => error instanceof Refusal && error.code === "LANE_GATE_DIRTY_AFTER" && error.message.includes("be.jsonl"))
+        await commitCacheRecords(root)
         await assertCleanAfterGate(root)
         put(root, "stray.txt", "left by a gate\n")
         await assert.rejects(assertCleanAfterGate(root), (error: unknown) => error instanceof Refusal && error.code === "LANE_GATE_DIRTY_AFTER" && error.message.includes("stray.txt"))
