@@ -66,6 +66,11 @@
         margin-block-end: var(--grammar-inline-gap);
     }
 
+    /* A plain column of choices keeps one step: from the label (or the guidance) to the first row as far as from row to row. */
+    @media not (pointer: coarse) {
+        :is([data-component="CheckboxGroup"], [data-grammar-radio-appearance="plain"]):not([data-grammar-orientation="horizontal"]) > .starci-core-choice-group-options { margin-block-start: calc(var(--grammar-item-gap) - var(--starci-core-field-gap)); }
+    }
+
     /* The vendor puts `mt-4` on every option of a checkbox or radio group: the options stand on their own gap and the first one on the label's step. */
     :is(.starci-core-choice-group-options, .starci-core-choice-row) > .starci-core-choice {
         margin-block-start: 0 !important;
@@ -1136,7 +1141,10 @@
             --_choice-room: calc((var(--starci-core-control-min-size) - var(--grammar-leading-sm)) / 2);
         }
         :is([data-component="CheckboxGroup"], [data-component="Checkbox"], [data-grammar-radio-appearance="plain"]):not([data-grammar-family="offset-pop"] *) .starci-core-choice-content { padding-block: var(--_choice-room); }
-        :is([data-component="CheckboxGroup"], [data-grammar-radio-appearance="plain"]):not([data-grammar-family="offset-pop"] *) > .starci-core-choice-group-options { margin-block-start: calc(-1 * var(--_choice-room)); }
+        /* Where the rows are a press tall, the words of two rows stand two rooms apart, or one under a described row; the label stands as far from the first words. */
+        :is([data-component="CheckboxGroup"], [data-grammar-radio-appearance="plain"]):not([data-grammar-family="offset-pop"] *):not([data-grammar-orientation="horizontal"]) > .starci-core-choice-group-options { margin-block-start: calc(var(--_choice-room) - var(--starci-core-field-gap)); }
+        :is([data-component="CheckboxGroup"], [data-grammar-radio-appearance="plain"]):not([data-grammar-family="offset-pop"] *):not([data-grammar-orientation="horizontal"]) > .starci-core-choice-group-options:has(.starci-core-field-description) { margin-block-start: calc(-1 * var(--starci-core-field-gap)); }
+        :is([data-component="CheckboxGroup"], [data-grammar-radio-appearance="plain"]):not([data-grammar-family="offset-pop"] *)[data-grammar-orientation="horizontal"] > .starci-core-choice-group-options { margin-block-start: calc(-1 * var(--_choice-room)); }
         :is([data-component="CheckboxGroup"], [data-component="Checkbox"], [data-grammar-radio-appearance="plain"]):not([data-grammar-family="offset-pop"] *) .starci-core-choice-content + .starci-core-field-description {
             margin-block-start: calc(-1 * var(--_choice-room));
             pointer-events: none;
