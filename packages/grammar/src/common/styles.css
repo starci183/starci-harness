@@ -8740,13 +8740,16 @@
         background: var(--accent) !important;
     }
 
-    .starci-core-list-row[data-grammar-row-pressable="true"]:hover{ background: var(--surface-secondary) !important;
+    .starci-core-list-row[data-grammar-row-pressable="true"]:hover{
+        --_row-fill: var(--surface-secondary);
+        background: var(--_row-fill) !important;
     }
 
     /* The current row of a list navigation (`isCurrent`): the sidebar's current fill, else the quiet ground; no bar and no accent. */
     .starci-core-list-row[data-grammar-current="true"],
     .starci-core-list-row[data-grammar-current="true"]:hover{
-        background: var(--starci-core-sidebar-selected, var(--default)) !important;
+        --_row-fill: var(--starci-core-sidebar-selected, var(--default));
+        background: var(--_row-fill) !important;
     }
 
     .starci-core-list-row[data-grammar-current="true"] :is(.starci-core-list-row-name, .starci-core-list-row-name a, .starci-core-list-row-chevron){
@@ -8758,14 +8761,8 @@
      * in a flush list. It is the same ground painted outside the box (no blur, no elevation), so the words stay on the title's edge and nothing moves.
      */
     .starci-core-list-row:is([data-grammar-row-pressable="true"]:hover, [data-grammar-current="true"]):not([data-grammar-diff], [data-grammar-board-card]){
-        --_row-fill: var(--surface-secondary);
-
         /* The row's edge tone is part of the same shadow, or the hover would wipe it. */
         box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--_row-edge-color, transparent), calc(-1 * var(--_row-fill-reach)) 0 0 var(--_row-fill), var(--_row-fill-reach) 0 0 var(--_row-fill) !important;
-    }
-
-    .starci-core-list-row[data-grammar-current="true"]:not([data-grammar-diff], [data-grammar-board-card]){
-        --_row-fill: var(--starci-core-sidebar-selected, var(--default));
     }
 
     /* An unavailable command fades, the reason it is unavailable does not: its description stays the muted ink at full strength. */
