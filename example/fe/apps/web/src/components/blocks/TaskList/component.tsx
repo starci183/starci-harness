@@ -1,4 +1,4 @@
-import { Button, EmptyNotice, Section, type SectionRow } from "@starci/grammar/common"
+import { Button, EmptyNotice, Section, type ListRowData } from "@starci/grammar/common"
 import { SlotView } from "@/components/composites/SlotView"
 import type { DataSlot, SlotLabels, Task } from "@/modules/types"
 
@@ -40,7 +40,7 @@ export interface TaskListBaseProps {
 
 const TASKS_PLACEHOLDER: ReadonlyArray<TaskItem> = []
 
-const rowOf = (item: TaskItem, { props, on }: TaskListBaseProps): SectionRow => ({
+const rowOf = (item: TaskItem, { props, on }: TaskListBaseProps): ListRowData => ({
     id: item.task.id,
     title: item.task.title,
     description: item.statusLabel,
