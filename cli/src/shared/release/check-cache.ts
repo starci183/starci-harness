@@ -797,7 +797,7 @@ export const verifyTrust = (runs: readonly VerifyRun[] | undefined, head: string
  * failed step are named by the verdict itself: a green record stands on no other step's verdict, its key holds its whole closure), and only when its verdict (`verdict` reads the file the run uploaded) is readable,
  * is for the sha the run ran on, found no forged or contradicted record, and names at least one step that did not verify. A red verify whose verdict names
  * no step, found nothing forged and says it reused nothing (`reused: 0`) ran every cached step green: it is red for a check no record stands for (a light
- * gate such as the anatomy or the secret scan, which the full gate runs fresh anyway), so every record is trusted. A red verify with no readable verdict, a
+ * gate such as the catalog check or the secret scan, which the full gate runs fresh anyway), so every record is trusted. A red verify with no readable verdict, a
  * forged record, or no step to blame and no proof that every step ran trusts nothing: that is the security case, and a record whose replay disagreed may
  * be anywhere. Never throws.
  */

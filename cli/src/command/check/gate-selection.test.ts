@@ -93,7 +93,7 @@ void test("a change to a leaf package tests that package alone", async () => {
     }
 })
 
-void test("a change to a truth a package is built from tests that package and every one that needs it", async () => {
+void test("a change to a file a package is built from tests that package and every one that needs it", async () => {
     const repo = harnessLike()
     try {
         const built = JSON.stringify({ name: "@starci/grammar", version: "1.0.0", scripts: { build: "tsc", test: "node --test" }, starci: { builtFrom: ["contexts/ui/screen.md"] } })

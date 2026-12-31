@@ -11,7 +11,7 @@ import { WORKTREE_BORROWED, planRemoval, removeWorktree } from "../../shared/wor
 import type { RemovePlan, Removed } from "../../shared/worktree/worktree-remove.js"
 
 /**
- * The cleanup after a landing (`lane gate --push --land`, hooks/worktree.yaml): once the push of dev
+ * The cleanup after a landing (`lane gate --push --land`, contexts/work/lane.md): once the push of dev
  * succeeded, the lane's worktree is removed to save disk, the branch kept, local and remote. It is the same removal as `starci lane remove`
  * (shared/worktree/worktree-remove.ts: the removal lock, every link unlinked as a link, a lstat-checked delete) behind the install janitor's in-use guard
  * (command/lane/install-janitor.ts `liveReasons`, told the lane just landed): a removal lock, a lock of the lane, a git operation, a process working

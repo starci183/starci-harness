@@ -5,7 +5,7 @@ The npm package `starci-harness` is the `starci` command (its bins `starci` and 
 in a checkout builds it (`prepare`, which builds nothing where no `src/` is, as in an installed package);
 `prepublishOnly` gates on typecheck and lint. `npm pack` and `npm publish` build in `prepack` instead (their `prepare`
 builds nothing), which then copies the runtime's `infra/`,
-`contexts/`, `flows/`, `hooks/`, `skills/`, the harness documents and `LICENSE` into the package (`files` of
+`contexts/`, `skills/`, the Grammar's contract, the hfs catalog, the harness documents and `LICENSE` into the package (`files` of
 [package.json](package.json)), with the repository's README as the package's own and this file as `cli/README.md`; `postpack` puts this README back and removes the copies. A published CLI therefore carries its data. The checks a change must pass are in
 [CONTRIBUTING.md](../CONTRIBUTING.md); publishing is CI's ([workflows](../CONTRIBUTING.md)). The CLI runs the
 `@starci` packages its lockfile installs, so `check pins` (`shared/check/cli-pins.ts`, a CI gate) and `release publish`
@@ -48,7 +48,7 @@ What a command may do and call is [CONTRIBUTING.md](../CONTRIBUTING.md); this se
 
   | meaning | flag |
   |---|---|
-  | do it for real | `--execute`. Every effect is dry by default: a generator's write (`contexts anatomy`) and a remote write (`app ci secret set`, `app ci var set`, `app secret recipients --add/--remove`) included. A generator's dry run reports drift and exits 1 on it, so no verb has a `--check` mode. A verb that only runs the command it names (`npm ci`, `npm install`, `npm run`, `npm exec`, `docker *`, `lane lock`) runs it at once |
+  | do it for real | `--execute`. Every effect is dry by default: a generator's write and a remote write (`app ci secret set`, `app ci var set`, `app secret recipients --add/--remove`) included. A generator's dry run reports drift and exits 1 on it, so no verb has a `--check` mode. A verb that only runs the command it names (`npm ci`, `npm install`, `npm run`, `npm exec`, `docker *`, `lane lock`) runs it at once |
   | machine output | `--json`; `--format` only where a second, non-JSON format exists |
   | only measure a command's memory | `--smoke`: it exits 4 and is never a pass |
   | what a heavy command is | `--kind <kind>`, only where the command does not say it |
@@ -103,13 +103,11 @@ What a command may do and call is [CONTRIBUTING.md](../CONTRIBUTING.md); this se
 - **Host processes** run without a shell (`shared/exec.ts`; npm through the running Node), so no quoting breaks on
   Windows; git goes through `shared/git.ts`.
 
-## Picks of the gallery
+## Records of the gallery
 
-`starci check shape-pick`, run in an app, reads the records `fe/**/shape.yaml` against the choices of `contexts/` this CLI ships: each part
-drawn there names its `component` and a `pick` whose choice and row exist (`none` with a `why`), and a part drawn by another component than its row's
-`use`, with one pick and no `why`, is red. A page record writes a `why` on every part, so this last is judged on blocks and layouts
-only, and on a page review holds it; component, choice and row are judged on pages too. It judges the records changed against `origin/dev`, uncommitted ones included; `--all` judges every record. The
-family is `sides.fe.grammar` of the app's `hfs.json`. The app gate judges only the form of a `pick` ([media/shape/gate](../contexts/app/brand.md)).
+`starci check shape-pick`, run in an app, reads the records `fe/**/shape.yaml`: each part drawn there names its `component`, one the Grammar family of the
+app (`sides.fe.grammar` of `hfs.json`) exports, and may say why in plain words. It judges the records changed against `origin/dev`, uncommitted ones included;
+`--all` judges every record. A record the branch adds is written in English ([the brand page](../contexts/app/brand.md)).
 
 ## The harness inside the CLI
 
@@ -361,9 +359,7 @@ materialize a private install, or unlink the link itself and install that checko
 `node_modules` another worktree of the repository links to is refused `DEPS_INSTALL_SHARED` the same way. Both hazards are the install
 guard's (`shared/packages/install-guard.ts`, contexts/machine/computer.md), which `host guard <line>` applies to any shell
 command line (every npm, pnpm or yarn command that writes `node_modules`, chained, in the background or wrapped; exit 1 on a deny) and
-`host guard --hook` to a host's pre-tool hook input on stdin, answering its deny decision (`command/host/guard.ts`). For a file edit it names the
-truths of `contexts/` that hold for the file, each with its question (`shared/truth-paths.ts`).
-
+`host guard --hook` to a host's pre-tool hook input on stdin, answering its deny decision (`command/host/guard.ts`). 
 #### CI verdict and publication
 
 `release publish` judges the whole plan before anything reaches npm: a due package requiring a sibling at another version than the
@@ -500,7 +496,7 @@ environment's `hostServices` (contexts/machine/server.md) is judged before `app 
 ### Host secrets
 
 `shared/config/secret-env.ts` is the one reader of a credential: `lookupSecret(key)` returns the key from the
-process environment, else from `.config/secret.env` at the harness root (the folder above contexts/; the private, git-ignored
+process environment, else from `.config/secret.env` at the harness root (the root of the harness checkout; the private, git-ignored
 `.config/` beside settings.yaml, the one place: a `secret.env` at the root is not read), parsing dotenv lines (`KEY=VALUE`, `export`, quotes, `#` comments) and
 keeping no other key. It reads only the keys [cli/data/security.yaml](../cli/data/security.yaml) `secretKeys` lists and refuses any
 other `SECRET_KEY_UNLISTED` before it opens the file; no message, envelope or evidence carries a value. A host service

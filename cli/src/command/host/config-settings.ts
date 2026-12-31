@@ -92,8 +92,8 @@ const TREE_FILES: Readonly<Record<string, readonly [folder: string, path: string
     hotfix: ["cli/data", "hotfix.yaml"],
 }
 
-/** The files whose settings lie under `data`, since they are truths of contexts/. */
-const TRUTHS: ReadonlySet<string> = new Set(["uat", "hotfix"])
+/** The policy files of cli/data whose settings lie under their `data` key. */
+const UNDER_DATA: ReadonlySet<string> = new Set(["uat", "hotfix"])
 
 /** The folder a file's loader reads, below `root`; a private file reads none. */
 const folderOf = (root: string, file: string): string => join(root, TREE_FILES[file]?.[0] ?? ".")
@@ -160,7 +160,7 @@ export const setSetting = (key: string, value: unknown, root: string = dirname(l
     const doc = documentOf(filePath, text)
     if (doc.toString(PRINT) !== text) throw new Refusal("CONFIG_UNPRESERVED", `${filePath} does not reprint byte for byte, so a write would reformat it; edit it by hand`)
     const current = name ? effective(root, file) : doc
-    const at = TRUTHS.has(file) ? ["data", ...path] : path
+    const at = UNDER_DATA.has(file) ? ["data", ...path] : path
     const previous = current.getIn(at, true)
     if (name && previous === undefined) throw new Refusal("CONFIG_KEY_UNKNOWN", key + " is not in " + name)
     if (name) copyList(doc, current, path)
