@@ -306,8 +306,8 @@ export const renderService = (service: SharedService, selected: readonly string[
 }
 
 /** The images of the selected components, pinned by cli/data/pins.yaml. */
-export const serviceImages = (service: SharedService, selected: readonly string[], infraDir: string): Record<string, string> =>
-    resolveImages(Object.fromEntries(selected.map((name) => [name, service.components[name]?.image ?? { image: "", pin: "" }])), infraDir)
+export const serviceImages = (service: SharedService, selected: readonly string[]): Record<string, string> =>
+    resolveImages(Object.fromEntries(selected.map((name) => [name, service.components[name]?.image ?? { image: "", pin: "" }])))
 
 /** The secret a service step reads from its environment: the gate's key. */
 export const SERVICE_KEY = "SERVICE_KEY" as const

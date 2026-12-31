@@ -388,6 +388,8 @@
         --starci-core-pane-aside-track: clamp(20rem, 26%, 26.25rem);
         --starci-core-pane-list-track: clamp(17.5rem, 28%, 22.5rem);
         --starci-core-sidebar-width: 16rem;
+        --starci-core-sidebar-list-start: 0.75rem;
+        --starci-core-composer-inset: calc(var(--grammar-inset) / 2);
         --starci-core-sidebar-collapsed-width: 4rem;
         --starci-core-workspace-navigation-width: 18rem;
         --starci-core-workspace-floating-max: 22rem;
@@ -433,7 +435,7 @@
         /* The message hover rail: the opacity fade, and the reaction picker's emoji (28px) in their cells (the control size) with the small hover grow. */
         --grammar-message-actions-fade: 120ms;
         /* The room of the whole rail beside a bubble: its three controls, the gaps between them and the gap to the bubble. */
-        --grammar-message-actions-room: calc(3 * (var(--starci-core-control-min-size) + var(--grammar-inline-gap)));
+        --grammar-message-actions-room: calc(3 * var(--starci-core-control-min-size) + 2 * var(--grammar-hairline));
         --grammar-message-emoji-size: 1.75rem;
         --grammar-message-emoji-cell: var(--starci-core-control-min-size);
         --grammar-message-emoji-grow: 1.15;

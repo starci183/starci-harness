@@ -60,7 +60,7 @@ export const deploy = async (scope: MachineScope, reach: Reach | null, step: UpS
         const own = serverDeploy(scope, reach, placement, context, extras, true)
         if (own !== undefined) return own
         if (placement.via === "gh-runners") {
-            const deployed = await deployRunners(reach, scope.catalog, scope.machine, resolvePins(reach.policy, scope.infraDir).docker, context.progress)
+            const deployed = await deployRunners(reach, scope.catalog, scope.machine, resolvePins(reach.policy).docker, context.progress)
             return { data: {}, message: deployed.detail, ...(deployed.ok ? {} : { exitCode: 1 }) }
         }
         const adapter = placement.via === "host-compose" ? HOST_COMPOSE_ADAPTERS.get(placement.project) : undefined

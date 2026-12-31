@@ -174,6 +174,12 @@ export const ListBox = ({
             <AgentName isAgent={item.isAgent === true} {...(item.agentLabel === undefined ? {} : { agentLabel: item.agentLabel })} name={item.label} />
         </HeroLabel>
     )
+    const renderDescription = (item: ListBoxRow) => item.description === undefined ? null : (
+        <HeroDescription data-grammar-item-description="true" data-grammar-description-lines={item.descriptionLines ?? descriptionLines}>{item.description}</HeroDescription>
+    )
+    const trailingOf = (item: ListBoxRow) => item.trailing === undefined ? null : <span data-grammar-list-trailing="true">{item.trailing}</span>
+    /** A talk: the time ends the name's line and the count the last message's, so the words take the whole width between. */
+    const isTrailingUnderMeta = (item: ListBoxRow) => item.meta !== undefined && item.description !== undefined && item.trailing !== undefined
     const inPalette = usePaneHost() === "command-palette"
     const renderItem = (item: ListBoxRow) => (
         <HeroListBox.Item
@@ -197,16 +203,11 @@ export const ListBox = ({
                     {item.meta === undefined ? renderLabel(item) : (
                         <div data-grammar-list-head="true">{renderLabel(item)}<span data-grammar-list-meta="true">{item.meta}</span></div>
                     )}
-                    {item.description === undefined ? null : (
-                        <HeroDescription
-                            data-grammar-item-description="true"
-                            data-grammar-description-lines={item.descriptionLines ?? descriptionLines}
-                        >{item.description}</HeroDescription>
-                    )}
+                    {isTrailingUnderMeta(item) ? <div data-grammar-list-head="true">{renderDescription(item)}{trailingOf(item)}</div> : renderDescription(item)}
                     {item.footer === undefined ? null : <div data-grammar-list-footer="true">{item.footer}</div>}
                 </div>
             )}
-            {item.trailing === undefined ? null : <span data-grammar-list-trailing="true">{item.trailing}</span>}
+            {isTrailingUnderMeta(item) ? null : trailingOf(item)}
             {selectionMode === "none" || selectionIndicator === "none" ? null : <HeroListBox.ItemIndicator>{selectionTick}</HeroListBox.ItemIndicator>}
             </>
         </HeroListBox.Item>

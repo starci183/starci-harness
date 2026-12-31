@@ -39,23 +39,10 @@ export const STARCI_CORE_DNA = Object.freeze({
         descriptionLines: 1,
         unreadWeight: 600,
     }),
-    /**
-     * The avatar's solid backgrounds: Grammar's own theme tones (`theme.css`) as the hex each resolves to, because the generated avatar is an SVG in an
-     * `<img>` and cannot read a CSS variable. `token` and `mode` name the theme token; a spec checks every hex against `theme.css` and its contrast.
-     */
+    /** The solid grounds of an avatar with no image, ink first, each at 4.5:1 or more under white letters; as hex, because the drawn avatar is an SVG in an `<img>`. */
     avatar: Object.freeze({
-        palette: Object.freeze([
-            Object.freeze({ token: "--accent", mode: "light", hex: "#7547ff" }),
-            Object.freeze({ token: "--success", mode: "light", hex: "#00aa65" }),
-            Object.freeze({ token: "--warning", mode: "light", hex: "#c28a00" }),
-            Object.freeze({ token: "--danger", mode: "light", hex: "#cb3000" }),
-            Object.freeze({ token: "--success", mode: "dark", hex: "#00cc84" }),
-            Object.freeze({ token: "--warning", mode: "dark", hex: "#e9bf4b" }),
-            Object.freeze({ token: "--danger", mode: "dark", hex: "#f4714c" }),
-            Object.freeze({ token: "--foreground", mode: "light", hex: "#191818" }),
-        ] as const),
-        /** The letter inks: white on a dark tone, the light theme's foreground on a light one (identity.ts avatarInk picks per tone). */
-        inks: Object.freeze({ light: "#ffffff", dark: "#191818" } as const),
+        palette: Object.freeze(["#18181b", "#7547ff", "#087f4f", "#c93f08", "#0b66c4", "#b4308b"] as const),
+        ink: "#ffffff",
     }),
     color: Object.freeze({
         accent: "#7547ff",

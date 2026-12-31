@@ -91,8 +91,8 @@
     /* @grammar-owner: Section */
     /* A list in a dialog or a drawer has a card row's room above and below, so its words and commands stay off the hairlines. */
     .grammar-common-root[data-grammar-family="core"] :is(.starci-core-dialog, .starci-core-drawer) .starci-core-section-list > .starci-core-list-row:not([data-grammar-diff], [data-grammar-diff-skeleton]) { padding-block: var(--grammar-row-inset-block) !important; }
-    /* A row of two lines keeps the same 12 on every ground, a pane's too; the 4 of a navigation row is for one line. A side column stays dense. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-section-list:not([data-grammar-list-layout], :is(.starci-core-side-panel, .starci-core-sidebar) *) > .starci-core-list-row:has(> .starci-core-list-row-copy .starci-core-list-row-description):not([data-grammar-diff], [data-grammar-diff-skeleton], [data-grammar-board-card]) { padding-block: var(--grammar-row-inset-block) !important; }
+    /* Rows with commands of their own stand 12 from the line between them: 40 of button needs the room. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-section-list:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-actions="true"]:has(> .starci-core-list-row-copy .starci-core-list-row-description):not([data-grammar-diff], [data-grammar-diff-skeleton], [data-grammar-board-card], [data-grammar-chevron-only], [data-grammar-menu-only]) { padding-block: var(--grammar-row-inset-block) !important; }
 
     /* @grammar-owner: DataTable */
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-placeholder[data-grammar-table-empty="true"] { padding-inline: var(--grammar-inset-card) !important; }

@@ -44,6 +44,10 @@
     /* Plain words run as wide with a footer (answers, sources) as without one. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="incoming"][data-grammar-bubble-footer="true"]:not([data-grammar-bubble-content="card"]) .starci-core-message-bubble-stack { width: 100% !important; }
 
+    /* Who sent the reader's side of it and when stands under the bubble: the words come first. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-head { order: 1 !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-footer { order: 2 !important; }
+
     /* Words with no name line above them meet the middle of the avatar. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="incoming"][data-grammar-bubble-avatar="true"]:not([data-grammar-bubble-content="card"]) .starci-core-message-bubble-stack:not(:has(> .starci-core-message-bubble-head)) { padding-block-start: var(--grammar-identity-gap) !important; }
 
@@ -121,21 +125,12 @@
     }
 
     /* @grammar-owner: Textarea */
-    /* The composer is a soft field with no outline; the focus ring and the invalid edge stay. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-textarea:not([data-grammar-in-composer]) .starci-core-textarea-control[data-grammar-composer="true"] {
-        background-color: var(--fill) !important;
-    }
-
-    .grammar-common-root[data-grammar-family="core"] .starci-core-textarea:not([data-grammar-in-composer]) .starci-core-textarea-control[data-grammar-composer="true"]:not(:disabled, :focus, [data-focused="true"]):hover {
-        background-color: var(--fill-hover) !important;
-    }
-
-    .grammar-common-root[data-grammar-family="core"] .starci-core-textarea:not([data-grammar-in-composer], [data-grammar-invalid="true"]) .starci-core-textarea-control[data-grammar-composer="true"]:not([aria-invalid="true"], [data-invalid="true"]) {
+    /* The composer is one soft field with no outline; the focus ring and the invalid edge stay. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-textarea-box[data-grammar-composer-box="own"] {
+        --starci-core-control-face: var(--surface);
         border-color: transparent !important;
-    }
-
-    .grammar-common-root[data-grammar-family="core"] .starci-core-textarea:not([data-grammar-in-composer]) .starci-core-textarea-control[data-grammar-composer="true"]:not(:focus, [data-focused="true"], [data-focus-visible="true"], [aria-invalid="true"]) {
-        box-shadow: none !important;
+        border-radius: var(--grammar-radius-item) !important;
+        background: var(--fill) !important;
     }
 
     /* @grammar-owner: ReplyStrip */
@@ -156,7 +151,10 @@
 
     /* @grammar-owner: ListRow */
     /* A pressable row of a pane list (a conversation) hovers as a list item. */
-    /* In every list host (card, pane, page) a filled row (hover, current) has the item corner, like a rail item, and no divider touches it: neither its own line nor the next row's. The other dividers stay straight. */
+    /* A line stands between rows that each carry their own command or control: it leads the eye from the words to the button at the far end. A row that is itself what one presses, or is only read, has none. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:not([data-grammar-diff], [data-grammar-diff-skeleton], [data-grammar-board-card]) { --_row-rule: transparent; border-top-color: transparent !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:is([data-grammar-actions="true"], :has(> .starci-core-list-row-detail .starci-core-button)):not([data-grammar-diff], [data-grammar-diff-skeleton], [data-grammar-board-card], [data-grammar-menu-only], [data-grammar-chevron-only]) { --_row-rule: var(--separator); border-top-color: var(--_row-rule) !important; }
+    /* A filled row (hover, current) has the item corner, like a rail item, and no line touches it: neither its own nor the next row's. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:is([data-grammar-row-pressable="true"]:hover, [data-grammar-current="true"]):not([data-grammar-diff], [data-grammar-board-card]) { --_row-rule: transparent; border-radius: var(--grammar-radius-item) !important; border-top-color: transparent !important; }
     /* A hovered or current row is filled about as dark as the empty track: it publishes a darker track for the bars standing on it. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:is([data-grammar-row-pressable="true"]:hover, [data-grammar-current="true"]) { --_ground-bar-track: color-mix(in oklab, var(--foreground) 14%, var(--surface-secondary)); }
@@ -252,7 +250,7 @@
     /* From 48rem the main pane stands off the ground; every pane of its grid takes the same block margin so the heads stay level. */
     @container starci-core-pane-grid (min-width: 48rem) {
         .grammar-common-root[data-grammar-family="core"] .starci-core-pane-grid-tracks:not(.starci-core-surface *):has(> :is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"])) > .starci-core-pane {
-            margin-block: .5rem !important;
+            margin-block: var(--starci-core-pane-over) 1rem !important;
         }
 
         .grammar-common-root[data-grammar-family="core"] .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not(:has(.starci-core-pane-grid), [data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"], .starci-core-surface *) {
@@ -264,6 +262,16 @@
         /* A raised pane beside another is a card with two like sides: its content stands the container inset from both, never the page inset on the side at the page's edge, alone or beside another. */
         .grammar-common-root[data-grammar-family="core"] .starci-core-pane-grid-tracks > .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not(:has(.starci-core-pane-grid), [data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"], .starci-core-surface *) {
             --grammar-pane-outer-inset-inline: var(--grammar-pane-inset-inline) !important;
+        }
+    }
+
+    /*
+     * The panes beside the raised one have no edge, so their words stand 16 from the outer side and 8 from the white sheet's own room: a filled row reaches 8 past them.
+     */
+    @container starci-core-pane-grid (min-width: 48rem) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-pane-grid-tracks:not(.starci-core-surface *, .starci-core-pane *, [data-grammar-page-header="true"] *):has(> :is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"])) > .starci-core-pane:not([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]) {
+            --grammar-pane-inset-inline: var(--grammar-inline-gap) !important;
+            --grammar-pane-outer-inset-inline: var(--grammar-inset-card) !important;
         }
     }
 
@@ -317,7 +325,7 @@
     }
     @container starci-core-pane-grid (min-width: 48rem) {
         .grammar-common-root[data-grammar-family="core"] .starci-core-page > :is(.starci-core-page-header[data-grammar-page-header-tabs="true"], .starci-core-page-trail) + .starci-core-page-body:has(> .starci-core-pane-grid:first-child) > .starci-core-pane-grid:first-child > .starci-core-pane-grid-tracks:has(> :is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"])) {
-            padding-block-start: calc(var(--grammar-tab-line-gap) - .5rem) !important;
+            padding-block-start: calc(var(--grammar-tab-line-gap) - var(--starci-core-pane-over)) !important;
         }
     }
 

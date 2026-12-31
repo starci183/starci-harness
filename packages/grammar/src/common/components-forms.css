@@ -279,8 +279,7 @@
     @media (min-width: 40rem) {
         .starci-core-field-skeleton-bone[data-part="area"] { font-size: var(--grammar-text-sm); line-height: var(--grammar-leading-sm); }
     }
-    .starci-core-field-skeleton-bone[data-part^="composer-"] { inline-size: 100%; block-size: var(--starci-core-field-min-height); }
-    .starci-core-field-skeleton-bone[data-part="composer-start"] { block-size: calc(var(--starci-core-control-min-size) + 0.5rem); }
+    .starci-core-field-skeleton-bone[data-part="composer"] { inline-size: 100%; block-size: calc(var(--starci-core-control-min-size) + 2 * var(--starci-core-composer-inset)); }
     /* The bar stands in the middle of the line its thumb needs. */
     .starci-core-field-skeleton-control[data-kind="slider"] { min-block-size: 1.25rem; }
     .starci-core-field-skeleton-bone[data-part="slider"] { block-size: var(--grammar-skeleton-track-height); }
@@ -1393,6 +1392,22 @@
         border-color: var(--danger) !important;
     }
     /* @grammar-owner: Textarea */
+    /* The box of a chat composer is the field: it holds the words and every command, and wears the edge, the ground and the focus ring. */
+    .starci-core-textarea-box[data-grammar-composer-box="own"] {
+        border: var(--grammar-hairline) solid var(--field-border) !important;
+        border-radius: var(--grammar-radius-field) !important;
+        background: var(--field-background) !important;
+        cursor: text !important;
+    }
+    /* The hint is one line: it never makes an empty box two lines tall on a phone. */
+    .starci-core-textarea-box[data-grammar-composer-box] > .starci-core-textarea-control::placeholder { overflow: hidden !important; white-space: nowrap !important; text-overflow: ellipsis !important; }
+    .starci-core-textarea-box[data-grammar-composer-box="own"]:has(> .starci-core-textarea-control:focus) {
+        box-shadow: 0 0 0 var(--starci-core-field-ring-width, var(--grammar-ring-width)) var(--starci-core-field-ring, var(--focus)) !important;
+    }
+    .starci-core-textarea:is([data-invalid="true"], [data-grammar-invalid="true"]) .starci-core-textarea-box[data-grammar-composer-box="own"] {
+        outline: var(--grammar-hairline) solid var(--danger) !important;
+        box-shadow: none !important;
+    }
     .starci-core-textarea[data-grammar-in-composer] .starci-core-textarea-control {
         border: 0 !important;
         border-radius: 0 !important;
@@ -1410,7 +1425,7 @@
     [data-shape="swatches"] .starci-core-field-skeleton-bone[data-part="line"] { border-radius: var(--grammar-radius-round) !important; }
     .starci-core-field-skeleton-bone[data-part="field"] { border-radius: var(--grammar-radius-field) !important;
     }
-    .starci-core-field-skeleton-bone:is([data-part="area"], [data-part^="composer-"]) { border-radius: var(--grammar-radius-field) !important;
+    .starci-core-field-skeleton-bone:is([data-part="area"], [data-part="composer"]) { border-radius: var(--grammar-radius-field) !important;
     }
     .starci-core-field-skeleton-bone[data-part="slider"] { border-radius: var(--grammar-radius-pill) !important;
     }
