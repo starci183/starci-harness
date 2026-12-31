@@ -206,7 +206,9 @@ async function checkApp(t: TestContext): Promise<void> {
       }));
     }),
   ]);
-  assert.deepEqual(failures.filter((failure) => failure !== null), []);
+  // The compiler's own lines, whole: a compared list is cut to a few words by the reporter.
+  const broken = failures.filter((failure) => failure !== null);
+  assert.ok(broken.length === 0, broken.join('\n\n'));
 }
 
 describe('a fresh app type-checks and builds on every side', { concurrency: 2 }, () => {
