@@ -1,5 +1,9 @@
 import assert from "node:assert/strict"
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { dirname, join } from "node:path"
 import test from "node:test"
+import type { TestContext } from "node:test"
 import { FILES, lintRule, textAt } from "./testing.ts"
 
 const REGION = "apps/landing/src/components/blocks/SiteDemo/site-demo.fragment.css"
@@ -217,4 +221,23 @@ test("does not run on non-fragment stylesheets (globals.css, brand.css, plain cs
   assert.deepEqual(await rule(tile, FILES.globals), [])
   assert.deepEqual(await rule(tile, FILES.brand), [])
   assert.deepEqual(await rule(tile, FILES.css), [])
+})
+
+test("leaves a sheet whose Fragments all draw another company's product, and judges every other one", async (t: TestContext) => {
+  const dir = mkdtempSync(join(tmpdir(), "stylelint-owner-"))
+  t.after(() => { rmSync(dir, { recursive: true, force: true }) })
+  const sheet = (name: string, modules: Record<string, string>) => {
+    const file = join(dir, "apps/web/src/components/blocks", name, "parcel-desk.fragment.css")
+    mkdirSync(dirname(file), { recursive: true })
+    for (const [module, text] of Object.entries(modules)) writeFileSync(join(dirname(file), module), text)
+    return rule(".parcel-desk .parcel-dialog { border: 1px solid #ccc; border-radius: 12px; padding: 16px; }", file)
+  }
+  const drawn = (...reasons: string[]) => ['import "./parcel-desk.fragment.css"', ...reasons.map((reason) => `export const A = () => <GrammarFragment id="a" reason=${reason}><div /></GrammarFragment>`)].join("\n")
+  assert.equal((await sheet("Vendor", { "component.tsx": drawn('"external: Parcel Desk"', '"external: Parcel Desk"') })).length, 0)
+  assert.equal((await sheet("Own", { "component.tsx": drawn('"own: the seat map"') })).length, 1, "the app's own drawing")
+  assert.equal((await sheet("Mixed", { "component.tsx": drawn('"external: Parcel Desk"', '"own: the seat map"') })).length, 1, "one reason of its own")
+  assert.equal((await sheet("Second", { "component.tsx": drawn('"external: Parcel Desk"'), "other.tsx": drawn('"own: the seat map"') })).length, 1, "a second module that imports it")
+  assert.equal((await sheet("Computed", { "component.tsx": drawn("{reason}") })).length, 1, "a computed reason")
+  assert.equal((await sheet("Said", { "component.tsx": 'import "./parcel-desk.fragment.css"\n// <Fragment reason="external: Parcel Desk">\nexport const A = null' })).length, 1, "a comment says nothing")
+  assert.equal((await sheet("Beside", { "component.tsx": 'export const A = () => <Fragment reason="external: Parcel Desk" />' })).length, 1, "a module that does not import the sheet")
 })

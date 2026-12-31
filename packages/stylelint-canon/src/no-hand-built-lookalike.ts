@@ -12,10 +12,12 @@
  * - `SurfaceCard`: card corner radius (`>= 8px`, non-pill) with full border or shadow and card padding (or flush-bleed overflow-hidden card container)
  *
  * Plain layout boxes, decorative dots (`< 20px` or uncentered), progress bars without padding, single-side dividers,
- * image-only frames and external third-party product token sheets pass cleanly.
+ * and image-only frames pass cleanly. A sheet whose Fragment says `reason="external: <product>"` is not judged: it draws another company's
+ * screen, whose tiles and cards are that company's (`lib/fragment-owner.ts`).
  */
 import type { Rule } from "postcss"
 import { makeRule } from "./lib/make-rule.ts"
+import { drawsExternalProduct } from "./lib/fragment-owner.ts"
 import { fileKind, fileOf } from "./lib/scope.ts"
 
 export type LookalikeKind = "DataTable" | "Quote" | "Tabs" | "Avatar" | "IconTile" | "Badge" | "SurfaceCard"
@@ -624,11 +626,11 @@ export const noHandBuiltLookalike = makeRule(
   "no-hand-built-lookalike",
   {
     lookalike: (selector: string, kind: LookalikeKind) =>
-      `\`${selector}\` hand-builds a \`${kind}\` lookalike in a Fragment stylesheet. Compose Grammar's \`${SUGGESTION[kind]}\` instead; Fragment CSS is only for external third-party products.`,
+      `\`${selector}\` hand-builds a \`${kind}\` lookalike in a Fragment stylesheet. Compose Grammar's \`${SUGGESTION[kind]}\` instead; only a sheet whose Fragment says \`reason="external: <product>"\` draws such a part itself.`,
   },
   ({ root, report }) => {
     const file = fileOf(root)
-    if (fileKind(file) !== "fragment") return
+    if (fileKind(file) !== "fragment" || drawsExternalProduct(file)) return
 
     const collected: RuleTraits[] = []
     root.walkRules((rule) => {

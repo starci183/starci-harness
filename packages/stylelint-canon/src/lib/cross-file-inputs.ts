@@ -43,6 +43,8 @@ export const crossFileInputs: readonly CrossFileInput[] = [
   // the palette prefix a brand package declares in its manifest, read beside the stylesheet that is judged
   { rule: "starci/theme-layer-shape", kind: "content", relativeTo: "side", globs: ["{apps,packages}/*/package.json"], appliesTo: ["**/*.css"], reader: "lib/brand-palette.ts" },
   { rule: "starci/palette-owner", kind: "content", relativeTo: "side", globs: ["{apps,packages}/*/package.json"], appliesTo: ["**/*.css"], reader: "lib/brand-palette.ts" },
+  // whose screen a Fragment sheet draws is said by the modules beside it that import it
+  { rule: "starci/no-hand-built-lookalike", kind: "content", relativeTo: "file", globs: ["*.{js,jsx,ts,tsx}"], appliesTo: ["**/*.fragment.css"], reader: "lib/fragment-owner.ts" },
   // an @source path must exist beside the stylesheet that names it
   { rule: "starci/source-resolves", kind: "exists", relativeTo: "side", globs: ["**/*"], appliesTo: ["**/*.css"], reader: "source-resolves.ts" },
 ]

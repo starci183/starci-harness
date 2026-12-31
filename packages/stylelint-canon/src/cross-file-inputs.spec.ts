@@ -96,6 +96,16 @@ test("source-resolves asks only whether a path exists, below what its declaratio
   assert.ok(uncoveredReads(none, { rule: "starci/source-resolves", file, root: dir, text: "" }, mine).length > 0, "without the declaration the same reads are reported")
 })
 
+test("whose screen a Fragment sheet draws is read from the modules beside it, as declared", async (t) => {
+  const dir = repo(t, { "apps/web/src/components/blocks/Desk/desk.fragment.css": "", "apps/web/src/components/blocks/Desk/component.tsx": 'import "./desk.fragment.css"' })
+  const file = join(dir, "apps/web/src/components/blocks/Desk/desk.fragment.css")
+  const { reads } = await recordFsReadsAsync(() => lintRule("no-hand-built-lookalike", ".desk { color: red; }", file))
+  const mine = reads.filter((read) => resolve(read.target).startsWith(dir))
+  assert.ok(mine.some((read) => read.op === "read"), "the rule read the module")
+  assert.deepEqual(uncoveredReads(canon, { rule: "starci/no-hand-built-lookalike", file, root: dir, text: "" }, mine), [])
+  assert.ok(uncoveredReads(none, { rule: "starci/no-hand-built-lookalike", file, root: dir, text: "" }, mine).length > 0, "without the declaration the same reads are reported")
+})
+
 test("the palette a brand package declares is read only where its rules declare it", async (t) => {
   const dir = repo(t, {
     "packages/brand/package.json": JSON.stringify({ starci: { brand: { prefix: "--nivo-" } } }),
