@@ -30,7 +30,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Look, both families: `MessageActions` floats over the message's top end corner on a small sheet; no room is kept beside a message, so words run the thread's width.
 - Look, Core: a `MessageBubble measure="wide"` reaches the thread's width less 24.
 - Look, Core: the words of a pane beside the white one stand 16 from its outer side and 8 from its inner one; an aside is 352 and a list 264 wide at 1440.
-- Look, Core: in a narrow list a `ListRow` `detail` (buttons, a bar of steps) takes the row's whole width from under its mark; between rows with buttons there one line stands, on the grey too.
+- Look, Core: in a narrow list a `ListRow` `detail` (buttons, a bar of steps) stands 12 under its words: buttons begin where the words begin, a bar of steps takes the row's whole width from under its mark.
 - Look, Core: no line between two sections of a `ListBox`; a short strip of `Tabs` in a side pane fills it.
 - Added: a `border` `Button` takes `startContent` when it also has `endContent`: a thing named in a talk, with its state.
 - Look, both families: the icon buttons of a `PaneHeader` (back, "...", close, its own) are bare, without a ring. On a phone one `Button` in `actions` stands on the title's row beside the "..." while 9rem are left for the title.
@@ -61,6 +61,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - PaneGrid (Core): a `list` beside one other column is 300 in a window of 1440; beside two it stays 264.
 - Alert in a MessageBubble: its one button stays at the end of the row at every width, centred on the mark and the words; from 48rem the card is as wide as its words need.
 - ListRow (Core): the line between rows with a command of their own stands on the white only; on the grey there is none.
+- Look, Core: words of somebody else (`Quote`, a quote in `Markdown` or a rich note, `ReplyStrip`) stand behind one thin neutral line, without a mark or a block, in the body's type and colour; the line of a reply keeps its author's tone.
 - 2026-12-31
 - Look, Core, every width, light and dark: the console has four type sizes (24, 18, 14, 12) and two weights (400, 500). `title.page` is 18 / 26 (was 22) and `label.field` 12 (was 13): table heads, graph card subtitles and counts, Markdown labels, the code block's path. `title.section` is 14 / 500 (was 16) where it heads a group: `Section`, `SurfaceCard` label, `Label`, `Heading` 2 and 3, a side pane's `PaneHeader`, `Wizard` step, `Board` column, `PlaceholderSlot`, an empty state in a section or card; in the white pane a `PaneHeader`, an opening `Heading` and an empty state are 18. The title of `Dialog`, `AlertDialog` and `Drawer` is 18 (was 16), of `PageHeader` 18 (was 24; `titleScale="title"` stays 24). The `amounts` `RadioGroup` label and a `FunnelChart` step count are 14 (were 16), the letters of a large `Avatar` 18. The current name of `BottomNav` is 500 (was 600). `Footer`, articles, code, the reading and site roles and Offset Pop are unchanged.
 - Look, Core: the white pane keeps its full size however little it holds, and reaches the foot of the window, on a phone too and with no `Page` round the grid.
