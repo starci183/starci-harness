@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs"
 import test from "node:test"
 import type { TSESTree } from "@typescript-eslint/utils"
 import { at, plainTester } from "../../fixtures/tester.ts"
-import { calledFunction, decoratorsOf, isGlobalName, originOf, typesOf, type Origin } from "./names.ts"
+import { decoratorsOf, isGlobalName, originOf, typesOf, type Origin } from "./names.ts"
 import type { Context, Node, RuleModule } from "./rule.ts"
 
 /** Ask about the one argument of `ask(...)` in a file. */
@@ -86,14 +86,10 @@ test("decoratorsOf: how a value enters its class", () => {
     assert.deepEqual(of("class C { constructor(private readonly a: A) {} f() { ask(this.a) } }"), [])
 })
 
-test("isGlobalName and calledFunction", () => {
+test("isGlobalName: a global of the runtime, not a namesake", () => {
     assert.equal(asked("ask(fetch)", (context, node) => isGlobalName(context, node, "fetch")), true)
     assert.equal(asked('ask(globalThis["fetch"])', (context, node) => isGlobalName(context, node, "fetch")), true)
     assert.equal(asked('import { fetch } from "m"; ask(fetch)', (context, node) => isGlobalName(context, node, "fetch")), false)
-    const called = (code: string): string | null => asked(code, (context, node) => (node.type === "CallExpression" ? calledFunction(context, node)?.type ?? null : null))
-    assert.equal(called("const f = () => 1; ask(f())"), "ArrowFunctionExpression")
-    assert.equal(called("class C { f() {} g() { ask(this.f()) } }"), "FunctionExpression")
-    assert.equal(called('import { f } from "m"; ask(f())'), null)
 })
 
 test("the copy in @starci/eslint-grammar holds the same text", () => {

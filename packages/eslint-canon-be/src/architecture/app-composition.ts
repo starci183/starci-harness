@@ -1,13 +1,6 @@
 /**
- * The rules that hold the composition files of a back-end app (catalog `be-app-composition-budget`
- * `BE_APP_COMPOSITION_BUDGET` and `be-app-env-required` `BE_APP_ENV_REQUIRED`). An app's `src/` holds five roles, named by the entries of its `be.app.*` slot (`lib/app-roles.mjs`):
- * `main.ts`, `app.module.ts`, `<app>.env.ts`, `<app>.options.ts` and the composition groups `compose/<area>.ts`.
- *
- *   - `app-file-budget` (`BE_APP_COMPOSITION_BUDGET`) holds each composition file to the line budget its app slot names
- *     (`budget` of the slot, keyed by the same entry: `app.module.ts` 250, `<app>.env.ts` 150, `<app>.options.ts` 200, `compose/<area>.ts` 120,
- *     `main.ts` 80), counted in lines EXCLUDING import declarations (a multi-line import counts none of its lines): an import
- *     is the cost of naming a capability, not composition. The budget is absolute, not a ratchet: an app root that outgrows it moves
- *     an area into a new group.
+ * `app-file-budget`: each composition file of an app (`main.ts`, `app.module.ts`, `<app>.env.ts`, `<app>.options.ts`, `compose/<area>.ts`) stays within the
+ * lines its app slot names (`budget`), import declarations not counted. An app root that outgrows its budget moves an area into a new group.
  */
 import { APP_ENV_ROLE, APP_OPTIONS_ROLE, appRoleOf } from "../lib/app-roles.ts"
 import { hfsOf } from "../lib/hfs.ts"

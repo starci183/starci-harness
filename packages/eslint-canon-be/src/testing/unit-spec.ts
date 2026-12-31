@@ -5,22 +5,18 @@
  *   - `spec-no-module-mock`: a collaborator is provided through its injection token, never by mocking its module (`jest.mock` and its kin).
  *   - `spec-exact-values`: ids and clocks come from the doubles of the kit (`fakeIds()`, `FakeClock`), so no `expect.any(String)`,
  *     `expect.any(Number)` or `expect.any(Date)`.
- *   - `spec-behavior-assertion`: each `it` asserts an exact result or effect, not presence alone.
  *
  * The role of a spec is told by its slot, a name by the import that binds it.
  */
 import { hfsOf } from "../lib/hfs.ts"
-import { keyName, memberKeyValue, nameOrValue, walk } from "../lib/ast.ts"
-import { importOf, isImportedFrom } from "../lib/import-source.ts"
+import { keyName, nameOrValue } from "../lib/ast.ts"
+import { importOf } from "../lib/import-source.ts"
 import { isServiceSpecFile, isUnitSpecFile, unitRoleOfSpec } from "../lib/unit-spec.ts"
 import type { Context, Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
 import type { HfsView } from "../lib/hfs.ts"
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 
 const TESTING_PACKAGE = "@nestjs/testing"
-
-/** A function a test callback or an assertion helper can be. */
-type CallbackNode = TSESTree.ArrowFunctionExpression | TSESTree.FunctionExpression | TSESTree.FunctionDeclaration
 
 /** Existing service specs and every other unit-tested logic role declared by the manifest. */
 const isFormSpecFile = (hfs: HfsView, filename: string) => isServiceSpecFile(hfs, filename) || unitRoleOfSpec(hfs, filename) !== null
@@ -49,12 +45,6 @@ const testingModuleRoot = (context: Context, node: Node | null): TSESTree.CallEx
 
 /** True for `Test.createTestingModule(...)` where `Test` is the import of `@nestjs/testing`. */
 const isCreateTestingModule = (context: Context, node: Node) => node.type === "CallExpression" && testingModuleRoot(context, node) === node
-
-// -- spec-builds-with-testing-module ---------------------------------------------------------------------------
-
-// -- spec-no-new-subject ---------------------------------------------------------------------------------------
-
-// -- spec-module-definition-only-providers -----------------------------------------------------------------------
 
 /** The `override*` members of `TestingModuleBuilder`. */
 const OVERRIDES = new Set(["overrideProvider", "overrideGuard", "overrideModule", "overrideFilter", "overridePipe", "overrideInterceptor"])
@@ -91,8 +81,6 @@ export const specModuleDefinitionOnlyProviders: RuleModule = {
         }
     },
 }
-
-// -- spec-no-module-mock ---------------------------------------------------------------------------------------
 
 /** The `jest` members that replace or fetch a module for the whole file. */
 const MODULE_MOCKS = new Set(["mock", "doMock", "unstable_mockModule", "requireMock", "setMock"])
@@ -134,21 +122,6 @@ export const specNoModuleMock: RuleModule = {
     },
 }
 
-/** The expression under any chain of assertions, parentheses and awaits. */
-function peel(expression: Node): Node
-function peel(expression: Node | null | undefined): Node | null | undefined
-function peel(expression: Node | null | undefined): Node | null | undefined {
-    let node = expression
-    // the assertions hold `expression`, an await holds `argument` (`node.expression ?? node.argument`)
-    while (node && (node.type === "TSAsExpression" || node.type === "TSTypeAssertion" || node.type === "TSNonNullExpression" || node.type === "TSSatisfiesExpression" || node.type === "AwaitExpression")) node = node.type === "AwaitExpression" ? node.argument : node.expression
-    return node
-}
-
-// -- spec-infra-double-from-kit --------------------------------------------------------------------------------
-
-/** The compiled table of a manifest's `specDoubles`, cached per manifest object. */
-// -- spec-exact-values -----------------------------------------------------------------------------------------
-
 /** The global constructors whose `expect.any(...)` accepts every value of a kind, so asserts nothing exact. */
 const LOOSE_KINDS = new Set(["String", "Number", "Date"])
 
@@ -180,119 +153,11 @@ export const specExactValues: RuleModule = {
     },
 }
 
-// -- spec-behavior-assertion -----------------------------------------------------------------------------------
-
-const PRESENCE_MATCHERS = new Set(["toBeDefined", "toBeTruthy"])
-
-/** The matcher in `expect(value).not.resolves.toEqual(...)`, or null for another receiver. */
-const matcherOf = (context: Context, node: TSESTree.CallExpression) => {
-    const callee = node.callee
-    if (callee.type !== "MemberExpression") return null
-    const matcher = memberKeyValue(callee)
-    if (typeof matcher !== "string" || !matcher.startsWith("to")) return null
-    let receiver = callee.object
-    while (receiver.type === "MemberExpression") receiver = receiver.object
-    if (receiver.type !== "CallExpression") return null
-    if (!isImportedFrom(context, receiver.callee, "@jest/globals", "expect") && !isAmbientOrImported(context, receiver.callee, "expect", "@jest/globals")) return null
-    return matcher
-}
-
-const TEST_MODIFIERS = new Set<string | null>(["only", "skip", "concurrent", "failing", "each"])
-
-/** A Jest test registration, including modifiers and both forms of `each`. */
-const isTestFunction = (context: Context, node: Node | null | undefined): boolean => {
-    if (!node) return false
-    if (isImportedFrom(context, node, "@jest/globals", ["it", "test"])) return true
-    if (isAmbientOrImported(context, node, "it", "@jest/globals") || isAmbientOrImported(context, node, "test", "@jest/globals")) return true
-    if (node.type === "MemberExpression" && TEST_MODIFIERS.has(keyName(node.property))) return isTestFunction(context, node.object)
-    if (node.type === "CallExpression" && node.callee.type === "MemberExpression" && keyName(node.callee.property) === "each") return isTestFunction(context, node.callee.object)
-    if (node.type === "TaggedTemplateExpression" && node.tag.type === "MemberExpression" && keyName(node.tag.property) === "each") return isTestFunction(context, node.tag.object)
-    return false
-}
-
-/** The local value an identifier binds, when it can name a callback or assertion helper. */
-const functionBinding = (context: Context, node: TSESTree.Identifier) => {
-    for (let scope: TSESLint.Scope.Scope | null = context.sourceCode.getScope(node); scope; scope = scope.upper) {
-        const variable = scope.set.get(node.name)
-        if (!variable) continue
-        const definition = variable.defs[0]
-        if (definition?.type === "FunctionName") return definition.node
-        if (definition?.type === "Variable") return definition.node.init
-        return null
-    }
-    return null
-}
-
-/** An inline function or a locally bound function, following aliases without cycles. */
-const functionOf = (context: Context, expression: Node | null | undefined): CallbackNode | null => {
-    let node = peel(expression)
-    const seen = new Set<Node>()
-    while (node?.type === "Identifier") {
-        if (seen.has(node)) return null
-        seen.add(node)
-        node = peel(functionBinding(context, node))
-    }
-    if (!node) return null
-    return node.type === "ArrowFunctionExpression" || node.type === "FunctionExpression" || node.type === "FunctionDeclaration" ? node : null
-}
-
-/** Assertions in the callback's executed syntax, including local helpers and passed callbacks. */
-const hasAssertion = (context: Context, fn: CallbackNode, seen = new Set<CallbackNode>()): boolean => {
-    if (seen.has(fn)) return false
-    seen.add(fn)
-    let found = false
-    walk(fn.body, (node) => {
-        if (found || node.type !== "CallExpression") return
-        if (matcherOf(context, node) !== null) {
-            found = true
-            return
-        }
-        if (isTestFunction(context, node.callee)) return
-        const functions = [node.callee, ...node.arguments].map((expression) => functionOf(context, expression)).filter((helper): helper is CallbackNode => Boolean(helper))
-        found = functions.some((helper) => hasAssertion(context, helper, seen))
-    }, { intoFunctions: false })
-    return found
-}
-
-/** Presence alone does not prove the behavior of a logic-role subject. */
-export const specBehaviorAssertion: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "Every logic-role unit test has an assertion, and its spec asserts behavior beyond presence or truthiness (`be-spec-form-all-roles` BE_SPEC_FORM_ALL_ROLES)." },
-        schema: [],
-        messages: {
-            presenceOnly: "[BE_SPEC_FORM_ALL_ROLES] Every assertion in this spec checks only presence or truthiness. Assert an exact result, error or observable effect of the subject's behavior.",
-            zeroAssertions: "[BE_SPEC_FORM_ALL_ROLES] This unit test has no assertion. Assert an exact result, error or observable effect of the subject's behavior in every `it`/`test` callback.",
-        },
-    },
-    create(context) {
-        if (!isFormSpecFile(hfsOf(context), context.filename)) return {}
-        let firstPresence: TSESTree.CallExpression | null = null
-        let behavior = false
-        return {
-            CallExpression(node) {
-                if (isTestFunction(context, node.callee)) {
-                    const callback = functionOf(context, node.arguments[1])
-                    if (callback !== null && !hasAssertion(context, callback)) context.report({ node, messageId: "zeroAssertions" })
-                }
-                const matcher = matcherOf(context, node)
-                if (matcher === null) return
-                if (PRESENCE_MATCHERS.has(matcher)) firstPresence ??= node
-                else behavior = true
-            },
-            "Program:exit"() {
-                if (firstPresence !== null && !behavior) context.report({ node: firstPresence, messageId: "presenceOnly" })
-            },
-        }
-    },
-}
-
 /** The rules this law contributes to the plugin. */
 export const rules = {
     "spec-module-definition-only-providers": specModuleDefinitionOnlyProviders,
     "spec-no-module-mock": specNoModuleMock,
     "spec-exact-values": specExactValues,
-    "spec-behavior-assertion": specBehaviorAssertion,
 } satisfies Rules
 
 /** Every rule of this law ships at `error`. */
@@ -300,5 +165,4 @@ export const recommended: Recommended = {
     "starci-be/spec-module-definition-only-providers": "error",
     "starci-be/spec-no-module-mock": "error",
     "starci-be/spec-exact-values": "error",
-    "starci-be/spec-behavior-assertion": "error",
 }

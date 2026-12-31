@@ -24,13 +24,14 @@ export type {
     HfsConnection,
     HfsPackageContract,
     HfsPackageDeclaredType,
-    HfsParamName,
     HfsRuleParams,
     HfsSlot,
-    HfsSpecDouble,
     HfsUnitRole,
     HfsView,
 } from "./hfs-view.ts"
+
+/** The view @starci/hfs returns, read through this package's own HfsView type (the runtime object is the same; the types are declared here). */
+const asView = (view: unknown): HfsView => view as HfsView
 
 /**
  * The HFS view of the side whose `eslint.config.mjs` (in be/) calls this.
@@ -38,9 +39,6 @@ export type {
  * @param configUrl - `import.meta.url` of the repository's `eslint.config.mjs`.
  * @returns The frozen HFS view (profile, apps, connections, ruleParams, slotOf, tierOf, ownerOf).
  */
-/** The view @starci/hfs returns, read through this package's own HfsView type (the runtime object is the same; the types are declared here). */
-const asView = (view: unknown): HfsView => view as HfsView
-
 export const loadHfs = (configUrl: string): HfsView => asView(openHfsView({ runtimeRoot: RUNTIME, repoRoot: dirname(fileURLToPath(configUrl)) }))
 
 /**

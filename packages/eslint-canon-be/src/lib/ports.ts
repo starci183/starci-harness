@@ -1,12 +1,4 @@
-/**
- * Questions a rule asks about WHERE a value's type or a file comes from, answered by the TypeScript checker and the HFS
- * slot view - never by a receiver name, a class name or a path pattern.
- *
- * A platform port (`Logger`, `Clock`, `Inbox`) is an interface a `platform/<capability>` owner declares; a rule that
- * needs to know "is this receiver the Logger" asks whether the receiver's type is declared by that owner
- * (`isOwnedType`), so a renamed receiver, a property injection and a lookalike class in another owner all get the
- * right answer. Everything here refuses to run without typed linting (see `types.mjs`).
- */
+/** Which capability a file belongs to, told by its slot. */
 import type { HfsView } from "./hfs.ts"
 
 /** The last segment of a forward-slash path. */

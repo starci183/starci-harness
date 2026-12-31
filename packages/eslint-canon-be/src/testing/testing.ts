@@ -42,8 +42,6 @@ const matcherOf = (expectCall: Node) => {
   return last
 }
 
-// -- contexts/code/test.md -------------------------------------------------------------
-
 /** A spec whose every assertion is about a call restates the source instead of testing it. */
 export const noCallOnlySpec: RuleModule = {
   meta: {
@@ -78,8 +76,6 @@ export const noCallOnlySpec: RuleModule = {
     }
   },
 }
-
-/** The rules this law contributes to the plugin. */
 
 /** The rules this law contributes to the plugin. */
 export const rules = {

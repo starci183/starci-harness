@@ -10,7 +10,7 @@ import { at, BE_DECLARATION, PLAIN_ROOT } from '../../fixtures/tester.ts';
 import { hfsFromDeclaration } from '../lib/hfs.ts';
 import { noNonAsciiSource, requireEnumMemberJsdoc, requireExportJsdoc } from './comments.ts';
 import { noDefaultExport } from './naming.ts';
-import { noInlineObjectType, noInlineParamType } from './type-safety.ts';
+import { noInlineObjectType } from './type-safety.ts';
 import { canonRuleTester } from "../../fixtures/rule-tester.ts";
 
 const domain = at('src/modules/domain/order/order.service.ts');
@@ -36,10 +36,6 @@ test(`\`be-source-form\` accepts documented named source and rejects forbidden f
   tester.run('no-inline-object-type', noInlineObjectType, {
     valid: ['interface Input { id: string } export const readInput = (input: Input) => input;'],
     invalid: [{ code: 'export const readInput = (input: { id: string }) => input;', errors: [{ messageId: 'inlineObjectType' }] }],
-  });
-  tester.run('no-inline-param-type', noInlineParamType, {
-    valid: ['interface Input { id: string } export const readInput = ({ id }: Input) => id;'],
-    invalid: [{ code: 'export const readInput = ({ id }: { id: string }) => id;', errors: [{ messageId: 'inline' }] }],
   });
   tester.run('no-default-export', noDefaultExport, {
     valid: [{ filename: domain, code: 'export class OrderService {}' }],

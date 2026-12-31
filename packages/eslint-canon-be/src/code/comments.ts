@@ -1,26 +1,10 @@
 /**
- * The rules that hold `contexts/code/be.md`.
+ * What a file says beside its code, and in which language.
  *
- * Six rules, and each is careful about a different false positive:
- *
- *   - `require-export-jsdoc` skips plain data constants. `export const MAX_ATTEMPTS = 3` is already
- *     fully described by its own name, and demanding a sentence there produces sentences that
- *     restate the name - which contexts/code/be.md forbids. Only declarations with a surface get the check.
- *   - `require-public-member-jsdoc` (`be-member-doc-missing`) judges only what a caller reaches: a private, protected or `#` member, the
- *     constructor and an index signature are not surface, overload signatures of one name share one doc, and a property
- *     set to a literal or a named constant is a data constant, for the same reason. Product source only: the test tiers
- *     (`e2e`, `fixtures` of the slot manifest) document their spec-read shapes at the type.
- *   - `require-enum-member-jsdoc` checks an adjacent non-empty description, never whether it states a
- *     consequence. That half is read by a person, and the rule says so rather than pretending.
- *   - `no-non-ascii-source` takes no exemption marker, so text a program depends on
- *     lives in a message catalog (slot be.domain.messages, of any module tier, or be.feature.messages), the only place Vietnamese may appear (a declared nivoos package
- *     is not judged by this rule at all: its business copy, comments included, is Vietnamese, lib/nivoos-profile.ts NIVOOS_RELAXED). In a
- *     spec the string literals, templates and regular expressions may hold another language, the titles of `describe` and `it` excepted: a spec
- *     proves the very sentence a customer reads, and a constant in its place hides what is proven, while a title is written for the reader of
- *     the repository (lib/spec-text.ts). Its comments and names stay English, an emoji or ornament is refused in its strings too, and
- *     a fixture outside the i18n slot gets no exemption. The same law reads the text a string or template DECODES to: a letter written as a `\u`, `\u{...}`
- *     or `\x` escape is refused like the letter itself (the line scan cannot see it), by Unicode category, while an escape that
- *     decodes to a control, whitespace, zero-width or punctuation character, and a regex literal, pass.
+ *   - `require-export-jsdoc`, `require-public-member-jsdoc`, `require-enum-member-jsdoc`: what other files reach opens with a sentence. A data constant
+ *     is told by its name and is left out, and so are private members, the constructor and the test tiers; the overloads of one name share one doc.
+ *   - `no-non-ascii-source`: source is English, with no emoji and no ornament for a word. Typographic punctuation stays. Vietnamese stands in a message
+ *     catalog, in an i18n fixture, and in the texts a spec quotes but its titles (lib/spec-text.ts); a letter written as an escape counts as the letter.
  */
 
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
@@ -34,28 +18,6 @@ import type { Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
 
 /** The slots of the per-owner message catalogs: the only source files that may hold Vietnamese. */
 const CATALOG_SLOTS = new Set<string | null>(["be.domain.messages", "be.feature.messages"])
-
-/**
- * The character classes this refuses, and why it is NOT simply "ASCII only".
- *
- * A first cut of this rule banned every non-ASCII codepoint. Measured against the reference
- * repository it reported 857 offenders -- and every one was an em dash, a box-drawing run in a
- * comment banner, or a middle dot. The code has used those freely and deliberately for its whole
- * life, so "ASCII only" was not the law being recorded; it was a stricter law being invented, which
- * is the one thing canon must not do.
- *
- * What the law actually refuses is three things, for three different reasons:
- *
- *   - VIETNAMESE letters, because a reader who does not share the author's first language loses
- *     exactly the half of the reasoning that explains the surprising parts. Matched precisely, so a
- *     European loanword (`naive`, `facade`, `Muller`) is never a false positive.
- *   - EMOJI, because they carry tone rather than information, and tone reads differently to
- *     everybody.
- *   - DECORATIVE symbols -- check marks, crosses, arrows used as ornament -- for the same reason.
- *
- * Typographic punctuation is none of those and stays.
- */
-// Vietnamese letters are detected by scripts/lib/language.mjs (`hasSecondLanguage`), structural on characters and folded to NFC so a decomposed spelling is caught too.
 
 /** Emoji and pictographs. */
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{1F000}-\u{1F0FF}\u{2600}-\u{27BF}\u{FE0F}\u{1F1E6}-\u{1F1FF}]/u
@@ -177,8 +139,6 @@ const nameOf = (declaration: DocumentedDeclaration): string => {
 /** The node a finding on a declaration points at: its name, else the declaration itself. */
 const reportedNode = (declaration: DocumentedDeclaration): Node => ("id" in declaration && declaration.id) || declaration
 
-// -- contexts/code/be.md ---------------------------------------------
-
 /** Every export with a surface opens with a doc block. */
 export const requireExportJsdoc: RuleModule = {
   meta: {
@@ -210,8 +170,6 @@ export const requireExportJsdoc: RuleModule = {
     }
   },
 }
-
-// -- contexts/code/be.md (`be-member-doc-missing`) --------------------------------------------------
 
 /** Class members a caller reaches: everything but the constructor, static blocks and index signatures. */
 const CLASS_MEMBER_KINDS = new Set([
@@ -314,8 +272,6 @@ export const requirePublicMemberJsdoc: RuleModule = {
   },
 }
 
-// -- contexts/code/be.md ---------------------------------------------------------
-
 /** Every member of an exported enum carries its own doc. */
 export const requireEnumMemberJsdoc: RuleModule = {
   meta: {
@@ -341,8 +297,6 @@ export const requireEnumMemberJsdoc: RuleModule = {
     }
   },
 }
-
-// -- contexts/code/be.md --------------------------------------------------
 
 /** Source prose is English; there is no exemption marker. */
 export const noNonAsciiSource: RuleModule = {
@@ -404,8 +358,6 @@ export const noNonAsciiSource: RuleModule = {
   },
 }
 
-// -- law 7 -------------------------------------------------------------------------------------
-
 /** The rules this law contributes to the plugin. */
 export const rules = {
   "require-export-jsdoc": requireExportJsdoc,
@@ -414,17 +366,8 @@ export const rules = {
   "no-non-ascii-source": noNonAsciiSource,
 } satisfies Rules
 
-/**
- * The level this law asks for, as the plugin's own opinion.
- *
- * `no-non-ascii-source` replaces three separate rules in the reference plugin - one for Vietnamese,
- * one for emoji, one for decorative symbols. They were three character classes answering one
- * question, and a reader who hit the emoji rule learned nothing about the other two. One rule with
- * one reason is easier to obey, and impossible to satisfy by switching alphabets.
- */
+/** The JSDoc rules are style (lib/config.ts STYLE): counted, never failing a land. */
 export const recommended: Recommended = {
-  // The JSDoc rules are style (lib/config.ts STYLE): reported and counted, never failing a land. no-non-ascii-source stays an error:
-  // a non-ASCII character in code is a homoglyph or a user string that skipped the catalog, never a matter of form.
   "starci-be/require-export-jsdoc": "warn",
   "starci-be/require-enum-member-jsdoc": "warn",
   "starci-be/require-public-member-jsdoc": "warn",

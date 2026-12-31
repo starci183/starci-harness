@@ -66,10 +66,6 @@ export interface HfsSlot {
     readonly allows?: readonly string[]
     /** The files of the slot that carry logic without a logic-role suffix (names relative to the slot path): measured like a logic role, each with its optional spec beside it. */
     readonly logic?: readonly string[]
-    /** The one special part a file slot plays that a rule reads: `entity-registry` (contexts/code/data.md). */
-    readonly role?: string
-    /** The side-relative path patterns of the only files that may import this file by deep path. */
-    readonly importedBy?: readonly string[]
     /** The lint profile the slot hands the canon (`nivoos`: the SDK authoring profile of a declared nivoos package). */
     readonly lintProfile?: string
 }
@@ -83,48 +79,17 @@ export interface HfsUnitRole {
     readonly exempt?: readonly string[]
 }
 
-/** A parameter-name rule (`ruleParams.be.paramNames`). */
-export type HfsParamName =
-    | { readonly type: string; readonly typeSuffix?: undefined; readonly names: readonly string[]; readonly nameSuffix?: string }
-    | { readonly type?: undefined; readonly typeSuffix: string; readonly names: readonly string[]; readonly nameSuffix?: string }
-
-/** A spec double (`ruleParams.be.specDoubles.doubles`). */
-export interface HfsSpecDouble {
-    readonly token: string
-    readonly double: string
-    readonly forms: readonly string[]
-}
-
-/** A declared receipt port (`ruleParams.receiptPorts`): the single form answers a repeat `false` or `undefined`; the many form answers the new events. */
-export type HfsReceiptPort = { readonly class: string; readonly method: string; readonly reason: string }
-    & ({ readonly repeat: "false" | "undefined"; readonly many?: undefined } | { readonly many: true; readonly repeat?: undefined })
-
 /** The rule parameters of the be profile (`ruleParams.common` merged with `ruleParams.be`), by the keys the rules read. */
 export interface HfsRuleParams {
     readonly functionLines?: number
-    readonly fileLines: { readonly soft: number; readonly hardGrowth: boolean }
     readonly infraOwners: Readonly<Record<string, readonly string[]>>
-    readonly eventBus: {
-        readonly imports: Readonly<Record<string, readonly string[]>>
-        readonly classes: Readonly<Record<string, readonly string[]>>
-    }
-    readonly specDoubles: { readonly kit: string; readonly doubles: readonly HfsSpecDouble[] }
-    readonly paramNames: readonly HfsParamName[]
     readonly unitRoles?: readonly HfsUnitRole[]
     readonly logicRoles?: readonly string[]
-    readonly valueRoles?: readonly string[]
     readonly thinRoles?: readonly string[]
     /** The database functions `callDbFunction` of platform/database may call, each with its reason (`ruleParams.be.dbFunctions` plus hfs.json `sides.be.dbFunctions`). */
     readonly dbFunctions?: readonly { readonly name: string; readonly reason: string }[]
     /** The files whose `.query(` passes through SQL text that is not the app's own, side-relative with a reason (`ruleParams.be.sqlPassThrough` plus hfs.json `sides.be.sqlPassThrough`). */
     readonly sqlPassThrough?: readonly { readonly file: string; readonly reason: string }[]
-    /** The root-package files that render DDL text only to return it, app-root-relative with a reason (hfs.json `sides.be.ddlRenderers`). */
-    readonly ddlRenderers?: readonly { readonly path: string; readonly reason: string }[]
-    /**
-     * The receipt ports the app declares (hfs.json `sides.be.receiptPorts`): a class of the app, its method that records a delivery once, and the
-     * answer it gives a repeat; or `many: true` for a delivery of several events, whose method answers the list of the new ones (`be-webhook-scope`).
-     */
-    readonly receiptPorts?: readonly HfsReceiptPort[]
 }
 
 /** The frozen view of one side of an app. */
@@ -135,7 +100,6 @@ export interface HfsView {
     readonly grammar?: string
     readonly apps: readonly HfsApp[]
     readonly connections?: readonly HfsConnection[]
-    readonly patterns: readonly string[]
     readonly ruleParams: HfsRuleParams
     /** The repository-relative, forward-slash form of a linted filename. */
     relative(file: string): string

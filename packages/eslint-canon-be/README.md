@@ -34,9 +34,9 @@ way to write it. The list of the rules is `Object.keys(rules)`.
 | Folder of `src/` | What it holds |
 | --- | --- |
 | `api/`, `auth/` | the doors, their data and who may enter |
-| `architecture/`, `background/` | how an app is put together; events, jobs and workers |
+| `architecture/` | how an app is put together |
 | `code/` | the form of any source file |
-| `data/`, `ops/` | the database; logs, health and outbound calls |
+| `data/`, `ops/` | the database; logs, the network and the environment |
 | `testing/` | specs, builders and the test world |
 | `lib/` | what the rules share |
 
