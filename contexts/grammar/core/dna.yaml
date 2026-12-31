@@ -4,7 +4,7 @@ rows:
   - { when: "it is worked on", then: "raised, on the sheet: one white pane, or a few equal cards. Never a sheet on a sheet; inside, room and hairlines part things" }
   - { when: "it shows the way, or is only read", then: "sunken, bare on the desk: bar, sidebar, the list beside, headings, key figures" }
   - { when: "it takes words, is pressed, or is current", then: "sunken, HeroUI's own quiet variants, the same on sheet and desk; the component picks them, never a class or a token" }
-  - { when: "it leads", then: "one fact or picture a page, what the reader came for, never the page's name. It leads by place, room and by being the only one: first, with air round it, or drawn large as a picture; its words stay within the largest size there is. Support is small and muted, logos too. A box gives no rank" }
+  - { when: "it leads", then: "one fact or picture a page, what the reader came for, never the page's name. It leads by place, room and by being the only one: first, with air round it, or drawn large as a picture; its words stay within the largest size there is. What supports it is quieter. How large a thing is comes from that, within the steps its component has; a box gives no rank" }
   - { when: "it has a colour", then: "accent: the one act, a chosen value, a measure, the focus. Status: what waits, runs, failed or destroys. All else: ink, grey, pictures" }
   - { when: "phone, dark", then: "phone: the sheet fills the screen. Dark: the same, each step lighter" }
   - { when: "anything else", then: "yours: the order, the room, what becomes a picture" }
