@@ -110,7 +110,7 @@ workload:
     perLockMiB: 128
   uat:
     baseMb: 4096
-# The heap of an app check and the size of its lint chunks.
+# The heap of an app check.
 plan:
   parent:
     baseMb: 1024
@@ -119,7 +119,3 @@ plan:
     perKlocMb: 4
     minMb: 2048
     maxMb: 16384
-  lintChunk:
-    files: 600
-    referenceHeapMb: 8192
-    sourceKiBPerFile: 8
