@@ -209,7 +209,9 @@ const settledValue = (tree: SideTree, file: string, value: Value | undefined, de
 
 /** `export const OPERATIONS = defineOperations({…})` of `platform/operations` with an operation in it: `app emit` reads it, so no import has to. */
 const isOperationTable = ({ tree, ask }: Judging, rel: string): boolean => {
-  const table = tree.names.exportsOf(rel).includes('OPERATIONS') ? settledValue(tree, rel, { is: 'name', name: 'OPERATIONS', at: 0 }) : null;
+  const found = tree.names.exported(rel, 'OPERATIONS');
+  const constant = found?.is === 'declared' ? found.declarations.find(item => item.is === 'variable') : undefined;
+  const table = found?.is === 'declared' && constant?.is === 'variable' ? settledValue(tree, found.file, constant.value) : null;
   if (table?.value.is !== 'call' || table.value.of.is !== 'name') return false;
   const entries = settledValue(tree, table.file, table.value.args[0])?.value;
   return entries?.is === 'object' && (entries.entries.length > 0 || (entries.spreads ?? []).length > 0) && ask.isPlatform([ask.origin(table.file, table.value.of.name)], 'defineOperations', 'operations');
