@@ -51,7 +51,8 @@ const CentredTask = ({ identity, tools, footer, children }: EntryFrameBase) => (
 /**
  * Use when the whole page is one step of the way into an app, with no app chrome round it; not for a task of a signed-in reader: `WorkspaceShell`.
  *
- * A full-height entry task: a desktop context pane beside one bounded form, or the form centred alone under a bar.
+ * A full-height entry task: a desktop context pane beside one bounded form, or the form centred alone under a bar. For a sign-in put one
+ * `SurfaceCard` in the centred form, headed `Heading level={1} scale="title"`: Core stands it 424 wide on the ground, edge to edge on a phone.
  */
 export const EntryFrame = (props: EntryFrameProps) => (
     <main
