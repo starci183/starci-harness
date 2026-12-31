@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { byCodeUnit } from '../runtime/engine/by-code-unit.mjs';
-import { chooseDatabase, databasesOf } from '../runtime/scripts/hfs/databases.mjs';
+import { chooseDatabase, databasesOf } from '../runtime/scripts/hfs/database/databases.mjs';
 import { refusal } from '../stack/errors.mjs';
 import { runVerb } from '../release/index.mjs';
 import type { FlagSpec, VerbContext, VerbIo, VerbResult } from '../release/index.mjs';

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { refuse, scopeArgs, scopeName } from './github.mjs';
 import type { CiDeclaration, CiEntry, CiOptions, Gh, StdinSource } from './github.mjs';
-import { boundSealedKey, type ServiceBinding } from '../runtime/scripts/hfs/ci-declaration.mjs';
+import { boundSealedKey, type ServiceBinding } from '../runtime/scripts/hfs/ci/ci-declaration.mjs';
 
 /** An input pipe or file is an input source even before its bytes arrive; fstat never consumes its value. */
 export function redirectedSecretInput(): boolean {

@@ -5,7 +5,7 @@
  * It asks the isolated declaration emit of TypeScript, on this file alone (`declarationSurface` of @starci/hfs).
  */
 import ts from "typescript"
-import { explicitSurfaceRule } from "@starci/hfs/runtime/scripts/hfs/explicit-surface-rule.mjs"
+import { explicitSurfaceRule } from "@starci/hfs/runtime/scripts/hfs/check/explicit-surface-rule.mjs"
 import type { Recommended, Rules } from "../lib/rule.ts"
 import { exemptFragmentRules } from "../lib/fragment.ts"
 

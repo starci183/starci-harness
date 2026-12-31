@@ -1,12 +1,12 @@
 import { databaseOf, entitiesListOf } from "./migrations-dir.mjs";
-import type { DatabaseScope } from "../runtime/scripts/hfs/databases.mjs";
+import type { DatabaseScope } from "../runtime/scripts/hfs/database/databases.mjs";
 import { nextMigrationStamp } from "./migration-stamp.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import {
   loadSlotManifest,
   readRepoDeclaration,
-} from "../runtime/scripts/hfs/slots.mjs";
+} from "../runtime/scripts/hfs/slot/slots.mjs";
 import { render, TEMPLATES_DIR } from "../managed/index.mjs";
 import { ScaffoldError, pascalOf } from "./service.mjs";
 import { filesBelow, registerDomainService, registerPackageExports, registrationFiles } from "./package-exports.mjs";

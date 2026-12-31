@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkGrammarLibraries } from './component-tiers.mjs';
-import { loadSlotManifest } from '../slots.mjs';
+import { loadSlotManifest } from '../slot/slots.mjs';
 
 const MATRIX = {
   leaf: { mayImport: ['leaf'] },

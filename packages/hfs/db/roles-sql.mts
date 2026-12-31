@@ -10,10 +10,10 @@
 //     privilege of the owner), and sequence use to the app role by default privilege. Table DML of the app role stays what the migrations grant it
 //     explicitly: this file never widens it.
 // The superuser is for this bootstrap and for the backup, nothing else. Pure: a string in, a string out.
-import { PLATFORM_ROLES } from '../runtime/scripts/hfs/platform-roles.mjs';
-import { LEDGER_SCHEMA } from '../runtime/scripts/hfs/databases.mjs';
-import { ROLE_KINDS } from '../runtime/scripts/hfs/db-roles.mjs';
-import type { DatabaseRoles, RoleKind } from '../runtime/scripts/hfs/db-roles.mjs';
+import { PLATFORM_ROLES } from '../runtime/scripts/hfs/database/platform-roles.mjs';
+import { LEDGER_SCHEMA } from '../runtime/scripts/hfs/database/databases.mjs';
+import { ROLE_KINDS } from '../runtime/scripts/hfs/database/db-roles.mjs';
+import type { DatabaseRoles, RoleKind } from '../runtime/scripts/hfs/database/db-roles.mjs';
 
 /** A password the bootstrap may carry into a statement: letters, digits, dash and underscore, at least 8 (the generated password kind). */
 export const SAFE_ROLE_PASSWORD = /^[A-Za-z0-9_-]{8,}$/u;
@@ -41,7 +41,7 @@ export interface RolesBootstrap {
   extraRoles?: readonly string[];
   /** The change-data-capture reader of the database (`databases.<name>.cdc`): LOGIN, REPLICATION, SELECT on the declared tables that exist; absent when the database declares none. */
   cdc?: { readonly role: string; readonly tables: readonly string[] } | null;
-  /** Ensure the platform roles (runtime/scripts/hfs/platform-roles.mts; an app whose db/bootstrap.sql grants to them). */
+  /** Ensure the platform roles (runtime/scripts/hfs/database/platform-roles.mts; an app whose db/bootstrap.sql grants to them). */
   platformRoles?: boolean;
 }
 

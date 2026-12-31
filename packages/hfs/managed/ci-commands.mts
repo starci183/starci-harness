@@ -4,8 +4,8 @@ import { refusal } from '../stack/errors.mjs';
 import { byCodeUnit } from '../lint/order.mjs';
 import { ENTITY_LIST } from '../db/entity-list.mjs';
 import { idleJobs, isBranchPattern, landsUnchecked, readBranchProfiles, readGateDeclarations, type BranchProfiles, type ProfileGate } from '../runtime/scripts/lib/stack-declaration.mjs';
-import { sideDeclared } from '../runtime/scripts/hfs/project-sides.mjs';
-import { qualityServices } from '../runtime/scripts/hfs/ci-declaration.mjs';
+import { sideDeclared } from '../runtime/scripts/hfs/slot/project-sides.mjs';
+import { qualityServices } from '../runtime/scripts/hfs/ci/ci-declaration.mjs';
 import { GITHUB_RUNNER, NPM_CACHE, runnerVariables, type CiRunner } from './ci-runner.mjs';
 import { levelOf } from '../runtime/scripts/lib/stack-units.mjs';
 
@@ -27,7 +27,7 @@ const DOWNLOAD_ARTIFACT = 'actions/download-artifact@d3f86a106a0bac45b974a628896
 // on a full run alone, so a report run analyses and uploads but its findings never fail it.
 const FULL_RUN = "needs.plan.outputs.full == 'true'";
 const reportRun = (gate: 'sonar' | 'codecov'): string => `needs.plan.outputs.${gate} == 'report'`;
-/** A push of dev or main: the Sonar server is asked there on every run (cache/outside-gates.mts), and its gate judges where the branch profile does not only report it. */
+/** A push of dev or main: the Sonar server is asked there on every run (check/outside-gates.mts), and its gate judges where the branch profile does not only report it. */
 const OUTSIDE_RUN = "needs.plan.outputs.outside == 'true'";
 const sonarRuns = `${FULL_RUN} || ${reportRun('sonar')} || ${OUTSIDE_RUN}`;
 const runsOn = (gate: 'sonar' | 'codecov'): string => `\${{ !cancelled() && (${gate === 'sonar' ? sonarRuns : `${FULL_RUN} || ${reportRun(gate)}`}) }}`;

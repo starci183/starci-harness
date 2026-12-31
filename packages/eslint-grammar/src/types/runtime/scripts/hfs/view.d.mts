@@ -1,4 +1,4 @@
-// The types of runtime/scripts/hfs/view.mjs, the bundled runtime the canon reads through `#runtime/*` until the runtime is built
+// The types of runtime/scripts/hfs/slot/view.mjs, the bundled runtime the canon reads through `#runtime/*` until the runtime is built
 // from packages/hfs with its own declarations.
 import type { HfsView } from "../../../../shared/hfs-view.ts"
 

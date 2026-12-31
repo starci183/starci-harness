@@ -3,9 +3,9 @@
 // `auth.<action>` operationId, a named answer schema for every 2xx body, the one error schema as `default`, and `security: []` with an
 // `x-public-reason` on each door (every sign-in door is public). The template names these as variable-only lines, so a graphql back end, which
 // has no @nestjs/swagger, renders the controller byte for byte as before (every variable empty).
-import { contractOf } from '../runtime/scripts/hfs/contract-kind.mjs';
-import { isHttpApp } from '../runtime/scripts/hfs/slots.mjs';
-import { DEFAULT_SIGN_UP, type SignUpMode } from '../runtime/scripts/hfs/sign-up.mjs';
+import { contractOf } from '../runtime/scripts/hfs/app/contract-kind.mjs';
+import { isHttpApp } from '../runtime/scripts/hfs/slot/slots.mjs';
+import { DEFAULT_SIGN_UP, type SignUpMode } from '../runtime/scripts/hfs/app/sign-up.mjs';
 
 /** The doors of the auth controller: the template variable of each, its operationId and the answer it documents (a 2xx DTO, a redirect, or none for 204). */
 const DOORS: ReadonlyArray<{ readonly name: string; readonly answer: 'grant' | 'jwks' | 'redirect' | 'none' }> = Object.freeze([

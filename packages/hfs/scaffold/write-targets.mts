@@ -2,7 +2,7 @@
 // adds, and `app desktop init` the desktop files that do not exist. Nothing else writes a managed file: the check names the difference.
 import fs from 'node:fs';
 import path from 'node:path';
-import { bootstrapSection } from '../runtime/scripts/hfs/rules/database-constants.mjs';
+import { bootstrapSection } from '../runtime/scripts/hfs/rules/database/database-constants.mjs';
 import { ManagedError, checkTargets, lf, managedPart, trailingNewline, type RenderedTarget } from '../managed/index.mjs';
 
 function insertAfterTitle(existing: string, content: string): string {

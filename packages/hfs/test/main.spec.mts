@@ -120,11 +120,11 @@ test('the usage is generated from the parser tables: every flag every verb parse
   const { out } = await app(t, ['--help']);
   const { FLAGS: STACK_FLAGS, ACTIONS: STACK_ACTIONS } = await import('../stack/cli.mjs');
   const { RELEASE_CHECK_FLAGS, RELEASE_FLAGS } = await import('../release/index.mjs');
-  const { SECRET_FLAGS } = await import('../runtime/scripts/hfs/secret.mjs');
+  const { SECRET_FLAGS } = await import('../runtime/scripts/hfs/secret/secret.mjs');
   const { COMMANDS: CI_COMMANDS } = await import('../ci/cli.mjs');
   const { LOCAL_FLAGS } = await import('../ci/local.mjs');
-  const { BASELINE_OPTIONS } = await import('../runtime/scripts/hfs/db-baseline-verb.mjs');
-  const { RESTAMP_OPTIONS } = await import('../runtime/scripts/hfs/db-restamp-verb.mjs');
+  const { BASELINE_OPTIONS } = await import('../runtime/scripts/hfs/database/db-baseline-verb.mjs');
+  const { RESTAMP_OPTIONS } = await import('../runtime/scripts/hfs/database/db-restamp-verb.mjs');
   const db = Object.fromEntries(await Promise.all(['migrate', 'post-cutover', 'dump', 'new', 'drift'].map(async (verb: string): Promise<[string, FlagsSpec]> => [verb, (await import(`../db/${verb}.mjs`)).SPEC])));
   const flagsOfSpec = (spec: FlagsSpec) => [...(spec.boolean ?? []), ...(spec.value ?? []), ...(spec.list ?? [])];
   const lines = (prefix: string) => out.split('\n').filter((text) => text.startsWith(`starci app ${prefix} `) || text === `starci app ${prefix}`);

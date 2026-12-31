@@ -10,7 +10,7 @@ import { ensureQueuesCli } from './queues-cli.mjs';
 import { skeletonOf, starterDeclaration } from './app.mjs';
 import { refuseUntemplatedAdapter, AdapterRefusal } from './scaffold-gate.mjs';
 import { derivePatternFileSlots } from './pattern-file-slots.mjs';
-import { openHfs } from '../runtime/scripts/hfs/slots.mjs';
+import { openHfs } from '../runtime/scripts/hfs/slot/slots.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { specPins } from '../test/helpers/spec-pins.mjs';
 

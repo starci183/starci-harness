@@ -1,7 +1,7 @@
 import { badgeTokenNotices } from '../managed/readme-badges.mjs';
 import { refuse, scopeArgs, scopeName } from './github.mjs';
 import type { CiDeclaration, CiEntry, CiOptions, CiScope, Gh } from './github.mjs';
-import { boundSealedKey, type ServiceBinding } from '../runtime/scripts/hfs/ci-declaration.mjs';
+import { boundSealedKey, type ServiceBinding } from '../runtime/scripts/hfs/ci/ci-declaration.mjs';
 
 /** One name a store lists (and, for a variable, its value). */
 interface StoreRow { name: string; value?: string }

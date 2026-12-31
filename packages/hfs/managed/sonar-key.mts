@@ -4,8 +4,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseYaml as bundledParseYaml } from '../runtime/engine/yaml.mjs';
-import { repositoryName, identityQueryEnvironment } from '../runtime/scripts/hfs/repo-identity.mjs';
-import { serviceCredentialNames } from '../runtime/scripts/hfs/ci-declaration.mjs';
+import { repositoryName, identityQueryEnvironment } from '../runtime/scripts/hfs/check/repo-identity.mjs';
+import { serviceCredentialNames } from '../runtime/scripts/hfs/ci/ci-declaration.mjs';
 export { repositoryName };
 
 // reason: the stack declaration is YAML parsed from disk; the readers below check each field they use

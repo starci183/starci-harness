@@ -1,7 +1,7 @@
 // What `app check --files` finds on the named files, as a spec reads it: the real command of `main`, its json report.
 import path from 'node:path';
 import { main } from '../../src/main.mjs';
-import type { CheckFinding } from '../../runtime/scripts/hfs/check.mjs';
+import type { CheckFinding } from '../../runtime/scripts/hfs/check/check.mjs';
 import { nativeOrchestrate } from './orchestrate.mts';
 
 export async function namedFindings(root: string, files: string[], gate = 'hfs'): Promise<CheckFinding[]> {

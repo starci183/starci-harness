@@ -29,8 +29,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { emitEvents, eventServices, eventsSnapshotPath } from './events.mjs';
 import { openapiPath, operationsPath } from './operations.mjs';
-import { contractOf } from '../runtime/scripts/hfs/contract-kind.mjs';
-import { isHttpApp } from '../runtime/scripts/hfs/slots.mjs';
+import { contractOf } from '../runtime/scripts/hfs/app/contract-kind.mjs';
+import { isHttpApp } from '../runtime/scripts/hfs/slot/slots.mjs';
 import { readEnv } from '../runtime/scripts/lib/env.mjs';
 
 /** The parts of the parsed hfs.json this module reads. */

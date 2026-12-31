@@ -7,8 +7,8 @@ import { isInside, slash } from '../architecture/config.mjs';
 import type { ArchitectureConfig, TypeScriptApi } from '../architecture/config.mjs';
 import { compilerError } from '../architecture/typescript.mjs';
 import type { ArchitectureError } from '../architecture/typescript.mjs';
-import { isGeneratedCode } from '../program-artifacts.mjs';
-import { readTypeScriptProject, typeScriptProjectReferencePath } from '../typescript-programs.mjs';
+import { isGeneratedCode } from '../check/program-artifacts.mjs';
+import { readTypeScriptProject, typeScriptProjectReferencePath } from '../check/typescript-programs.mjs';
 
 export interface Project {
   /** The tsconfig, from the root of the side. */

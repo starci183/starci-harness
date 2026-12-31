@@ -1,8 +1,8 @@
 import type { ArchitectureConfig } from './config.mjs';
 import { treeOf } from './required-files.mjs';
-import { allowsFile } from '../allows.mjs';
-import type { Resolver } from '../slots.mjs';
-import { isFeTestPath } from '../rules/fe-no-tests.mjs';
+import { allowsFile } from '../slot/allows.mjs';
+import type { Resolver } from '../slot/slots.mjs';
+import { isFeTestPath } from '../rules/test/fe-no-tests.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 
 const RULE = 'FE_SLOT_FILE_ROLE';

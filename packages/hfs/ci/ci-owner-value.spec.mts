@@ -4,8 +4,8 @@ import { setVariable, syncVariables } from './vars.mjs';
 import { verifyCi } from './verify.mjs';
 import { declaredEntry } from './secret.mjs';
 import type { CiOptions, Gh, StdinSource } from './github.mjs';
-import type { ValidCiDeclaration } from '../runtime/scripts/hfs/ci-declaration.mjs';
-import { isValidCiDeclaration, readCiDeclaration } from '../runtime/scripts/hfs/ci-declaration.mjs';
+import type { ValidCiDeclaration } from '../runtime/scripts/hfs/ci/ci-declaration.mjs';
+import { isValidCiDeclaration, readCiDeclaration } from '../runtime/scripts/hfs/ci/ci-declaration.mjs';
 
 const owner = { name: 'VPS_USER', scope: 'environment', environment: 'prod/app', ownerValue: true };
 const literal = { name: 'PUBLIC_HOST', scope: 'repository', value: 'https://example.invalid' };

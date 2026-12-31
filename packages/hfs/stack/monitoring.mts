@@ -2,7 +2,7 @@
 // contexts/machine/server.md): what the monitoring collector of the server scrapes, keeps and receives from this stack. Absent, nothing here
 // runs and the render is byte for byte what it was. Present, the render (render.mts) adds labels, the external monitoring network, exporter sidecars and the
 // OpenTelemetry endpoint from what this module returns. Generic: it names services, ports and kinds of backing service, never an app's words.
-import { DEPLOY_CONFIG_CODE } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
+import { DEPLOY_CONFIG_CODE } from '../runtime/scripts/hfs/stack/stack-deploy-config.mjs';
 import { refusal } from './errors.mjs';
 import type { SecretGrant } from './config.mjs';
 

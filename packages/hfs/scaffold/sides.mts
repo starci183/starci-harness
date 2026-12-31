@@ -2,8 +2,8 @@
 // line above it, and, for a project without a front end, the starter's fe components, images, local processes, probes, origins, Swarm services,
 // locked images and ingress sites taken out of the templates (each YAML edit is comment-preserving and refused unless the text parses
 // to the edited document, yaml-block-edit.mts), with a README that cites only the declared sides.
-import { PROJECT_SIDES, type ProjectSide } from '../runtime/scripts/hfs/project-sides.mjs';
-import type { ContractKind } from '../runtime/scripts/hfs/contract-kind.mjs';
+import { PROJECT_SIDES, type ProjectSide } from '../runtime/scripts/hfs/slot/project-sides.mjs';
+import type { ContractKind } from '../runtime/scripts/hfs/app/contract-kind.mjs';
 import { YamlBlockEdit, type YamlDocument, type YamlStep } from './yaml-block-edit.mjs';
 import { UNIT_PATH_SOURCE } from '../runtime/scripts/lib/stack-units.mjs';
 

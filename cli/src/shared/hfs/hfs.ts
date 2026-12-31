@@ -228,9 +228,9 @@ export interface AppStore {
 
 /** The app's sealed store: opens and re-seals a member with the identity and the recipients `starci app secret` uses (the member's own recipients). */
 export const appStore = async (root: string): Promise<AppStore> => {
-    const { defaultSops } = await import("@starci/hfs/runtime/scripts/hfs/secret-sops.mjs")
-    const { readMap, writeSecret } = await import("@starci/hfs/runtime/scripts/hfs/secret-store.mjs")
-    const { envelopeOf } = await import("@starci/hfs/runtime/scripts/hfs/secret-document.mjs")
+    const { defaultSops } = await import("@starci/hfs/runtime/scripts/hfs/secret/secret-sops.mjs")
+    const { readMap, writeSecret } = await import("@starci/hfs/runtime/scripts/hfs/secret/secret-store.mjs")
+    const { envelopeOf } = await import("@starci/hfs/runtime/scripts/hfs/secret/secret-document.mjs")
     const sops = (): unknown => defaultSops(process.env, root, process.platform, undefined, hostAgeIdentity(root))
     return {
         open: (file) => readMap(file, sops()),

@@ -1,9 +1,9 @@
 /**
- * The REST contract of an api app whose hfs.json entry declares `contract: "rest"` (runtime/scripts/hfs/contract-kind.mts): the OpenAPI 3
+ * The REST contract of an api app whose hfs.json entry declares `contract: "rest"` (runtime/scripts/hfs/app/contract-kind.mts): the OpenAPI 3
  * document rest-worker.mts builds, written to `contracts/<app>/openapi.json` with every object's keys sorted, so the file is a function of
  * the code and a drift is a real change.
  */
-export { openapiHeadPath } from '../runtime/scripts/hfs/contract-kind.mjs';
+export { openapiHeadPath } from '../runtime/scripts/hfs/app/contract-kind.mjs';
 
 /** `value` with the keys of every object sorted (arrays keep their order). Pure. */
 export function sortedKeys(value: unknown): unknown {

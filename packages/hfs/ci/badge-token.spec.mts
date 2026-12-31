@@ -4,7 +4,7 @@ import { renderReadmeBadges, badgeTokenNotices } from '../managed/readme-badges.
 import { badgeVisibilityNotices, verifyCi } from './verify.mjs';
 import type { Gh } from './github.mjs';
 import { secretHits, secretHitsInFile } from '../runtime/scripts/lib/secret-patterns.mjs';
-import { secretFileFindings } from '../runtime/scripts/hfs/rules/secrets.mjs';
+import { secretFileFindings } from '../runtime/scripts/hfs/rules/secret/secrets.mjs';
 
 const begin = '<!-- >>> starci managed block >>> -->';
 const end = '<!-- <<< starci managed block <<< -->';

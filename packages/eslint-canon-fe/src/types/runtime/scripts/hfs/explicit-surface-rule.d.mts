@@ -1,4 +1,4 @@
-// The types of runtime/scripts/hfs/explicit-surface-rule.mjs.
+// The types of runtime/scripts/hfs/check/explicit-surface-rule.mjs.
 import type { TSESLint } from "@typescript-eslint/utils"
 import type ts from "typescript"
 

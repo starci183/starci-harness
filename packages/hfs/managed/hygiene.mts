@@ -1,18 +1,18 @@
 // starci app check --staged: the guard for the tree an app tracks besides source, the app root's .starcistacks. A file of its Work (concepts/, writing/, uat/, or an entry
 // that is neither a reserved folder nor an environment) must be product content (the managed .gitignore block admits it, so agent output is refused), and no
 // file there may be a plaintext secret (only *.enc is sealed). It is also the secrets guard of the commit: every staged file, in
-// any tree, is read from the index and judged with the one secret judgement of `starci app check` (scripts/hfs/rules/secrets.mts: a secret by
+// any tree, is read from the index and judged with the one secret judgement of `starci app check` (scripts/hfs/rules/secret/secrets.mts: a secret by
 // being, an .enc that is no sops envelope, a line that matches a secret pattern), so no plaintext secret reaches the history whatever
 // .gitignore says (`git add -f`, a path tracked before a rule tightened). There is no override. It also
 // refuses every bypass marker the index holds (`bypass-marker`: an inline disable, a type-check escape, a skipped test, a failure swallowed in a hook or
 // workflow; scripts/lib/bypass-markers.mts), so a bypass fails at the commit and not only at the release, and every canvas generator that writes a colour
-// (`fe-brand-not-one`, scripts/hfs/rules/brand-one.mts). Its data guard (`data-in-code`,
-// scripts/hfs/rules/data-copies.mts) refuses a copy document in any repository but a copy repository, and in a copy repository
+// (`fe-brand-not-one`, scripts/hfs/rules/app/brand-one.mts). Its data guard (`data-in-code`,
+// scripts/hfs/rules/database/data-copies.mts) refuses a copy document in any repository but a copy repository, and in a copy repository
 // an unsealed backup file, a sealed standard, a manifest that disagrees with the data files, a file over 4 MiB or a snapshot over 500 MiB (raw/
-// included), and in a standard with an adapter/ (`data-adapter-drift`, scripts/hfs/rules/data-adapter.mts) an output the adapter does not write from raw/ or a
+// included), and in a standard with an adapter/ (`data-adapter-drift`, scripts/hfs/rules/database/data-adapter.mts) an output the adapter does not write from raw/ or a
 // missing guard. At an HFS app root (hfs.json) it also
 // refuses a back-end logic file the index adds without its unit spec beside it (BE_UNIT_SPEC_NOT_STAGED,
-// scripts/hfs/rules/staged-specs.mts over the coverage scope; a constants-only file has nothing to test), naming the file. The commit hook of a data repository
+// scripts/hfs/rules/test/staged-specs.mts over the coverage scope; a constants-only file has nothing to test), naming the file. The commit hook of a data repository
 // (`starci app data standard`) and whoever asks run it; an app has no commit hook, and `starci app check` holds the same rules: secrets, bypass markers, canvas colours and data over the tree,
 // agent output and the missing spec over what the branch adds (branchHygieneFindings).
 // A merge commit (MERGE_HEAD set) is judged against the merged-in parent: what that branch brought in is its own gates' to judge, and a secret or bypass marker the commit adds against it is refused.
@@ -25,18 +25,18 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { secretFileFindings } from '../runtime/scripts/hfs/rules/secrets.mjs';
-import { stagedSpecFindings } from '../runtime/scripts/hfs/rules/staged-specs.mjs';
-import { activeProfile } from '../runtime/scripts/hfs/branch-profile.mjs';
-import { RESERVED_STACK_FOLDERS } from '../runtime/scripts/hfs/rules/stacks.mjs';
+import { secretFileFindings } from '../runtime/scripts/hfs/rules/secret/secrets.mjs';
+import { stagedSpecFindings } from '../runtime/scripts/hfs/rules/test/staged-specs.mjs';
+import { activeProfile } from '../runtime/scripts/hfs/check/branch-profile.mjs';
+import { RESERVED_STACK_FOLDERS } from '../runtime/scripts/hfs/rules/stack/stacks.mjs';
 import { ENVIRONMENT_LEVELS } from '../runtime/scripts/lib/stack-units.mjs';
-import { DATA_MANIFEST, copyManifestOf, copyRepositoryDeclared, dataCopyFindings, dataInCodeFindings } from '../runtime/scripts/hfs/rules/data-copies.mjs';
-import { ADAPTER_DIR, ADAPTER_OUTPUTS, RAW_DIR, adapterDriftOf, blobId, adapterGuardFindings, isAdapterOutput, isAdapterRepository } from '../runtime/scripts/hfs/rules/data-adapter.mjs';
-import { HFS_BYPASS_MARKER, bypassMessage, productBypassHits } from '../runtime/scripts/hfs/rules/bypass-markers.mjs';
-import { canvasLiteralFindings, isCanvasGenerator } from '../runtime/scripts/hfs/rules/brand-one.mjs';
+import { DATA_MANIFEST, copyManifestOf, copyRepositoryDeclared, dataCopyFindings, dataInCodeFindings } from '../runtime/scripts/hfs/rules/database/data-copies.mjs';
+import { ADAPTER_DIR, ADAPTER_OUTPUTS, RAW_DIR, adapterDriftOf, blobId, adapterGuardFindings, isAdapterOutput, isAdapterRepository } from '../runtime/scripts/hfs/rules/database/data-adapter.mjs';
+import { HFS_BYPASS_MARKER, bypassMessage, productBypassHits } from '../runtime/scripts/hfs/rules/ci/bypass-markers.mjs';
+import { canvasLiteralFindings, isCanvasGenerator } from '../runtime/scripts/hfs/rules/app/brand-one.mjs';
 import { STACK_ROOT, idleJobs, readGateDeclarations } from '../runtime/scripts/lib/stack-declaration.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
-import { loadSlotManifest } from '../runtime/scripts/hfs/slots.mjs';
+import { loadSlotManifest } from '../runtime/scripts/hfs/slot/slots.mjs';
 import { ManagedError } from './index.mjs';
 import { runGit } from '../runtime/scripts/api/git/lib.mjs';
 import { loadTypescript } from '../runtime/scripts/lib/package-at.mjs';
@@ -270,7 +270,7 @@ const parseJson = (text: string | null): unknown => {
 };
 
 /**
- * `data-adapter-drift` over the index of an adapter repository (scripts/hfs/rules/data-adapter.mts): raw/ as the index holds it is checked out into a scratch
+ * `data-adapter-drift` over the index of an adapter repository (scripts/hfs/rules/database/data-adapter.mts): raw/ as the index holds it is checked out into a scratch
  * folder, the adapter of the working tree (adapter/ with its node_modules) runs over it twice, and what it writes is compared by blob id with the
  * index's manifest.json, data/, blobs/ and index/. An adapter/ the index does not hold as it stands is refused first: the check would judge
  * code the commit does not record.
@@ -296,7 +296,7 @@ function adapterIndexDrift(cwd: string, tracked: readonly string[]): Array<{ cod
 }
 
 /**
- * The data guard (`data-in-code`, scripts/hfs/rules/data-copies.mts) over `files` as the index holds them. In a copy repository (a root
+ * The data guard (`data-in-code`, scripts/hfs/rules/database/data-copies.mts) over `files` as the index holds them. In a copy repository (a root
  * manifest.json of schema starci/data-manifest, no hfs.json) every commit has the whole index judged: sealing by purpose, the manifest
  * against the data files, the size of a file and of the snapshot. In any other repository a staged copy document (a data manifest, a
  * sops binary-mode envelope) is refused: data lives in git only in a copy repository.

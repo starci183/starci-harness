@@ -1,13 +1,13 @@
-// artifact.mts - `starci app artifact key --kind <image|chart> --name <name> ...`: the content key of one built artifact (cache/artifact-key.mts), printed alone on stdout so the app's CI can
-// put it in a tag (`in-<key>`) and a label. An image's inputs are derived from its Dockerfile (cache/image-inputs.mts: the COPY/ADD sources, .dockerignore, the lockfiles, the pinned base
+// artifact.mts - `starci app artifact key --kind <image|chart> --name <name> ...`: the content key of one built artifact (check/artifact-key.mts), printed alone on stdout so the app's CI can
+// put it in a tag (`in-<key>`) and a label. An image's inputs are derived from its Dockerfile (check/image-inputs.mts: the COPY/ADD sources, .dockerignore, the lockfiles, the pinned base
 // digests); a chart's are the files of its folder (its Chart.lock among them). `--part name=value` adds a named part (the platforms, the builder kind, the image digests a chart names);
 // `--build-args-file` is the file of `KEY=VALUE` lines the image is built with (hashed, never printed). A refusal prints its code and message on stderr and exits 1, and the workflow builds
 // without a key; a usage error exits 2.
 import fs from 'node:fs';
 import path from 'node:path';
-import { artifactKey, blobIds, ARTIFACT_KEY_FORMAT } from '../cache/artifact-key.mjs';
-import { hashText } from '../cache/hash.mjs';
-import { folderFiles, imageInputs, ImageInputsError } from '../cache/image-inputs.mjs';
+import { artifactKey, blobIds, ARTIFACT_KEY_FORMAT } from '../check/artifact-key.mjs';
+import { hashText } from '../check/hash.mjs';
+import { folderFiles, imageInputs, ImageInputsError } from '../check/image-inputs.mjs';
 
 export const USAGE = 'usage: starci app artifact key --kind image --name <image> --file <Dockerfile> [--context <dir>] [--build-args-file <file>] [--part <name=value>]... [--json] [--cwd <dir>] | starci app artifact key --kind chart --name <chart> --path <chart folder> [--part <name=value>]... [--json] [--cwd <dir>]';
 

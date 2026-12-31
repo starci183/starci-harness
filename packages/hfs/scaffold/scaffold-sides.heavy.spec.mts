@@ -13,10 +13,10 @@ import { scaffoldApp } from './app.mjs';
 import type { LockResult } from './app.mjs';
 import { ScaffoldError } from './service.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
-import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
+import { checkRepo } from '../runtime/scripts/hfs/check/check.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { scaffoldSides } from '../src/main.mjs';
-import type { ProjectSide } from '../runtime/scripts/hfs/project-sides.mjs';
+import type { ProjectSide } from '../runtime/scripts/hfs/slot/project-sides.mjs';
 import { specPins } from '../test/helpers/spec-pins.mjs';
 
 const HARNESS = { version: '1.1.0-alpha.3' };

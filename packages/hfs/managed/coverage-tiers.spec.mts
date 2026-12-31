@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { coverageBar, loadSonarGate } from '../runtime/scripts/gates/sonar-gate.mjs';
-import { moduleKeyOf, tierComponentId, tierDeclarationProblems, tierOf, tierScopes } from '../runtime/scripts/hfs/coverage-tiers.mjs';
+import { moduleKeyOf, tierComponentId, tierDeclarationProblems, tierOf, tierScopes } from '../runtime/scripts/hfs/ci/coverage-tiers.mjs';
 import { jestCoverageSource, renderTargets, tierComponentsYaml } from './index.mjs';
 import type { AppSourceFacts, Presets } from './index.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';

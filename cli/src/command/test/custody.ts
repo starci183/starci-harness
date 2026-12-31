@@ -239,8 +239,8 @@ const holdersOf = async (tree: string, keys: readonly string[]): Promise<{ reado
     const directory = join(tree, ".starcistacks", environment, "secrets")
     const holder = new Map<string, string>()
     if (!existsSync(directory)) return { app, environment, directory, holder }
-    const store = await import("@starci/hfs/runtime/scripts/hfs/secret-store.mjs")
-    const document = await import("@starci/hfs/runtime/scripts/hfs/secret-document.mjs")
+    const store = await import("@starci/hfs/runtime/scripts/hfs/secret/secret-store.mjs")
+    const document = await import("@starci/hfs/runtime/scripts/hfs/secret/secret-document.mjs")
     for (const name of store.sealedFiles(directory)) {
         let names: readonly string[]
         try {
@@ -269,8 +269,8 @@ export interface Custody {
 /** Reads the values of the keys a run declares from the sealed files that hold them; a file that cannot be read is refused without naming a value. */
 const readCustodyEnv = async (found: Awaited<ReturnType<typeof holdersOf>>): Promise<Record<string, string>> => {
     const { app, environment, directory, holder } = found
-    const store = await import("@starci/hfs/runtime/scripts/hfs/secret-store.mjs")
-    const { defaultSops } = await import("@starci/hfs/runtime/scripts/hfs/secret-sops.mjs")
+    const store = await import("@starci/hfs/runtime/scripts/hfs/secret/secret-store.mjs")
+    const { defaultSops } = await import("@starci/hfs/runtime/scripts/hfs/secret/secret-sops.mjs")
     const env: Record<string, string> = {}
     for (const member of new Set(holder.values())) {
         let map: Readonly<Record<string, string>>

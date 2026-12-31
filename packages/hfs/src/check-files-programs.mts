@@ -1,9 +1,9 @@
 import fs from "node:fs"
 import path from "node:path"
-import { createJestEnvironment, installedSpecMerge, snapshotOf } from "../cache/test-family.mjs"
-import type { CommandRun } from "../cache/steps.mjs"
+import { createJestEnvironment, installedSpecMerge, snapshotOf } from "../check/test-family.mjs"
+import type { CommandRun } from "../check/steps.mjs"
 import type { HeavyNodeRun } from "../runtime/scripts/api/node/run-node.mjs"
-import type { CheckFinding } from "../runtime/scripts/hfs/check.mjs"
+import type { CheckFinding } from "../runtime/scripts/hfs/check/check.mjs"
 import { makeTempDir } from "../runtime/scripts/api/fs/make-temp-dir.mjs"
 
 interface Request {

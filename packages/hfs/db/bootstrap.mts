@@ -21,7 +21,7 @@ import { BOOTSTRAP_FILE, declaredScopes, isLoopback, requireArmed } from './migr
 import { dbTarget, parseConnection, pgTool } from './postgres.mjs';
 import { grantsScript, waitingGrants } from './grants-sql.mjs';
 import { SAFE_ROLE_PASSWORD, SHARED_OWNER, SHARED_SCHEMAS, rolesBootstrapSql, sharedBootstrapSql } from './roles-sql.mjs';
-import type { DatabaseScope } from '../runtime/scripts/hfs/databases.mjs';
+import type { DatabaseScope } from '../runtime/scripts/hfs/database/databases.mjs';
 import type { FlagSpec, VerbContext, VerbIo, VerbResult } from '../release/index.mjs';
 
 /** The flags of `starci app db bootstrap`; the parser refuses every other. */

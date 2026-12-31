@@ -7,7 +7,7 @@ import { relativePath } from '../architecture/typescript.mjs';
 import { globExpression } from '../../lib/glob.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import { walkFiles } from '../../lib/walk.mjs';
-import { openPackagesHfsView } from '../view.mjs';
+import { openPackagesHfsView } from '../slot/view.mjs';
 
 /** A file of a root package by its path from the side (`../packages/<name>/src/…`). `nivoos`: it is authored with the SDK of an app and holds that profile. */
 interface PackageFile { readonly rel: string; readonly nivoos: boolean }

@@ -9,7 +9,7 @@ import { belongingTo, normaliseDefinition, pinnedImageOf } from './adopt.mjs';
 import { DB_BASE_IMAGE } from './image.mjs';
 import { PREVIOUS_MAJOR_IMAGES } from '../stack/db-upgrade-core.mjs';
 import { loadDatabase } from './migrate.mjs';
-import { dumpEntries } from '../runtime/scripts/hfs/db-squash.mjs';
+import { dumpEntries } from '../runtime/scripts/hfs/database/db-squash.mjs';
 import { SEED_RECEIPTS } from '../stack/seeds.mjs';
 
 const entry = (name: string, type: string, body = '') => `--\n-- Name: ${name}; Type: ${type}; Schema: public; Owner: -\n--\n\n${body}\n\n`;

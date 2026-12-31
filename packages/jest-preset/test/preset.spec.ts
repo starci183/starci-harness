@@ -322,7 +322,7 @@ test('the unit run writes the lcov Sonar imports, keeps the text summary, and re
   assert.ok(config.coverageReporters.some((reporter) => Array.isArray(reporter) && reporter[0] === distPath('lcov.js')), 'lcov is the report Sonar imports (sonar.javascript.lcov.reportPaths)');
   assert.ok(config.coverageReporters.includes('text-summary'));
   assert.equal(config.coverageDirectory, 'coverage');
-  // The scope is NOT a constant of the preset: the managed template derives it from the slot manifest (scripts/hfs/coverage-scope.mjs) into the repository's jest.config.js.
+  // The scope is NOT a constant of the preset: the managed template derives it from the slot manifest (scripts/hfs/ci/coverage-scope.mjs) into the repository's jest.config.js.
   assert.equal(Reflect.get(preset, 'COVERAGE_SOURCES'), undefined);
 });
 

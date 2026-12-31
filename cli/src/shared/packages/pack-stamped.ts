@@ -9,7 +9,7 @@ import { withFileManifest } from "./tarball.js"
 
 /**
  * The manifest field that carries the source digest of a packed harness or tool package. The unit specs of an app are keyed on it, not on its version or
- * integrity (`@starci/hfs` `cache/lockfile.mts` SOURCE_FIELD), so the build `starci npm publish-local` packs and the build CI publishes to npm from one
+ * integrity (`@starci/hfs` `check/lockfile.mts` SOURCE_FIELD), so the build `starci npm publish-local` packs and the build CI publishes to npm from one
  * source are one key. It is stamped into the tarball's manifest; the folder's `package.json` in git never holds it.
  */
 export const SOURCE_FIELD = "starciSource"

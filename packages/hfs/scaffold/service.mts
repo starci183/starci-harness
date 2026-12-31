@@ -15,11 +15,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import type TypeScript from 'typescript';
-import { explainPath } from '../runtime/scripts/hfs/check.mjs';
-import { loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
-import type { SlotManifest } from '../runtime/scripts/hfs/manifest-shape.mjs';
+import { explainPath } from '../runtime/scripts/hfs/check/check.mjs';
+import { loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slot/slots.mjs';
+import type { SlotManifest } from '../runtime/scripts/hfs/slot/manifest-shape.mjs';
 import { byCodeUnit } from '../lint/order.mjs';
-import { databasePrefix } from '../runtime/scripts/hfs/databases.mjs';
+import { databasePrefix } from '../runtime/scripts/hfs/database/databases.mjs';
 
 export class ScaffoldError extends Error {
   readonly code: string;

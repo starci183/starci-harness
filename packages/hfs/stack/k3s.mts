@@ -25,8 +25,8 @@ import type { SeedSeams } from './k3s-seed.mjs';
 import { seedPlanLine } from './seeds.mjs';
 import type { ActionResult, Runner, RunnerDeps, SshOptions } from './remote.mjs';
 import { openMember, requireAgeIdentity } from './sealed.mjs';
-import { imageRepository } from '../runtime/scripts/hfs/stack-images-registry.mjs';
-import { imageNameOf } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
+import { imageRepository } from '../runtime/scripts/hfs/stack/stack-images-registry.mjs';
+import { imageNameOf } from '../runtime/scripts/hfs/stack/stack-deploy-config.mjs';
 import { eachInOrder } from '../runtime/scripts/lib/in-order.mjs';
 import fs from 'node:fs';
 

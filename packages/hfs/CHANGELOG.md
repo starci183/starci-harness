@@ -4,6 +4,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## Unreleased
 
+- Changed: a folder of the source is a domain. `cache/` is `check/` (the steps of `app check`); `runtime/scripts/hfs/` and its `rules/` are sorted into `slot`, `check`, `app`, `be`, `fe`, `database`, `secret`, `stack`, `gallery`, `ci` and `test`. The paths under `@starci/hfs/runtime/` move with them. App follow-up: none.
 - Removed: every rule and finding code that judged a plain fault or a body and not the mold: missing doc paths, commands and rule names in docs, corrupt text, workflow step context, swallowed flow failures, the exit of a cli or a worker, uncreated database functions, GraphQL documents against the snapshot, deep Grammar imports.
 - Removed: `BE_PUBLIC_CONTRACT_FORM` (`no-inline-object-type` and `explicit-handler-return-type` of the back-end canon hold it), `HFS_DUPLICATE_CODE`, `HFS_DUPLICATE_SYMBOL`, `FE_CROSS_APP_DUPLICATE`, `HFS_FEATURE_FILE_BUDGET` and the number of names a public entry may export.
 - Changed: an import is told once: past another owner's entry is `ARCH_OWNER_EXPORT_BYPASS` everywhere (`FE_COMPONENT_DEEP_HOOK_IMPORT` is gone), and an import its tier refuses is not told of the entry too.

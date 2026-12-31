@@ -12,7 +12,7 @@ import { loadDeployConfig } from './config.mjs';
 import { stackContext } from './context.mjs';
 import { PLACEHOLDER_TAG, SECRET_KEYS_TEMPLATE, parseSecretKeys, preflightK3s, probeCommand, renderedObjects, secretChecks, secretUses } from './preflight.mjs';
 import type { Runner } from './remote.mjs';
-import { stacksDeployFindings } from '../runtime/scripts/hfs/rules/stacks-deploy.mjs';
+import { stacksDeployFindings } from '../runtime/scripts/hfs/rules/stack/stacks-deploy.mjs';
 import { stackWorkflowVariables, type DeclaredStack } from '../managed/stack-images.mjs';
 
 const IMAGE = `busybox:1.37@sha256:${'ab'.repeat(32)}`;

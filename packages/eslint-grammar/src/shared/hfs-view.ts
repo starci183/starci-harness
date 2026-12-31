@@ -1,5 +1,5 @@
 /**
- * The shapes of the HFS view a rule reads from `settings.starci.hfs` (runtime/scripts/hfs/view.mjs builds it): the slot that
+ * The shapes of the HFS view a rule reads from `settings.starci.hfs` (runtime/scripts/hfs/slot/view.mjs builds it): the slot that
  * owns a file, the slot definitions of the manifest and the rule parameters of the side. Only the fields the canon reads are
  * named; the runtime objects carry more.
  */

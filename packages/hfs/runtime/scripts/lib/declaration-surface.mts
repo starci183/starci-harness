@@ -1,7 +1,7 @@
 // declaration-surface.mts — the one classifier of a TypeScript file's exported type surface: the isolated declaration emit
 // (`ts.transpileDeclaration`, TypeScript 5.5 and later, which reads the file alone) and the exports it cannot write without inference.
 //
-// The `explicit-export-surface` rule of both lint canons (scripts/hfs/explicit-surface-rule.mts) reports each problem with what to annotate. A component that returns only JSX has the type the JSX namespace gives it, whatever its body reads, so it
+// The `explicit-export-surface` rule of both lint canons (scripts/hfs/check/explicit-surface-rule.mts) reports each problem with what to annotate. A component that returns only JSX has the type the JSX namespace gives it, whatever its body reads, so it
 // is not a problem, and a destructured export of a module-definition helper of @starci/nest-kit has the type that helper's declaration writes. `ts` is the caller's compiler (the app's own install); nothing here resolves a package.
 import type { Diagnostic, Expression, FunctionLikeDeclaration, Node, SourceFile } from 'typescript';
 import type { TypeScript } from './ts-ast.mjs';

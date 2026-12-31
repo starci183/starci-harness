@@ -1,5 +1,5 @@
 // migrate.mts - `starci app db migrate`: puts a self-hosted database's migration history in the state the app's repository declares, idempotently.
-// An app declares its databases BY NAME (hfs.json `databases`, `db-databases-missing`, runtime/scripts/hfs/databases.mts): each is migrated on its own, from
+// An app declares its databases BY NAME (hfs.json `databases`, `db-databases-missing`, runtime/scripts/hfs/database/databases.mts): each is migrated on its own, from
 // db/migrations/<name>/, into its own ledger (starci_migrations."<name>"), through its own URL (`<NAME>_DB_URL`, or the variable `--db-url-env` names) and
 // inside its own schema. Without `--database` every declared database runs, in declaration order. psql applies each migration and records it in the ledger
 // in ONE transaction (db/postgres.mts).
@@ -15,13 +15,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { isPlainObject as plain } from '../runtime/engine/plain-object.mjs';
 import { byCodeUnit } from '../runtime/engine/by-code-unit.mjs';
-import { BOOTSTRAP_FILE } from '../runtime/scripts/hfs/rules/database-constants.mjs';
+import { BOOTSTRAP_FILE } from '../runtime/scripts/hfs/rules/database/database-constants.mjs';
 import { StackError, approvalMissing, failure, refusal } from '../stack/errors.mjs';
 import { readDeclaration, runVerb } from '../release/index.mjs';
-import { DbVerbError } from '../runtime/scripts/hfs/db-errors.mjs';
-import { planInventory, summaryDrifts, summaryLine } from '../runtime/scripts/hfs/db-plan-verb.mjs';
-import type { Kind, PlanInventory, Summary } from '../runtime/scripts/hfs/db-plan-verb.mjs';
-import { databasesOf, chooseDatabase, type DatabaseScope } from '../runtime/scripts/hfs/databases.mjs';
+import { DbVerbError } from '../runtime/scripts/hfs/database/db-errors.mjs';
+import { planInventory, summaryDrifts, summaryLine } from '../runtime/scripts/hfs/database/db-plan-verb.mjs';
+import type { Kind, PlanInventory, Summary } from '../runtime/scripts/hfs/database/db-plan-verb.mjs';
+import { databasesOf, chooseDatabase, type DatabaseScope } from '../runtime/scripts/hfs/database/databases.mjs';
 import { historyDdl, schemaTableCount, dbTarget, historyVersions, markApplied, markReverted, psqlTransaction, queryRows, quoteIdent } from './postgres.mjs';
 import type { DbTarget } from './postgres.mjs';
 import { cdcGrantsSql } from './roles-sql.mjs';

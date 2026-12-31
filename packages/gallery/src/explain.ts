@@ -1,6 +1,6 @@
 // Reads one explain.md: a front matter (title, route, area) and one "## <Region>" per visible region, each with the lines "Vì sao:", "Luật:" and "Grammar:".
 // A region is a bug when it lacks a Vì sao or Grammar value, or when a value starts with CHƯA RÕ or SAI. `starci app check` judges the same file by the same rules
-// (HFS_APP_GALLERY_*, packages/hfs/runtime/scripts/hfs/gallery-explain.mts); the hfs specs keep the two readers answering alike.
+// (HFS_APP_GALLERY_*, packages/hfs/runtime/scripts/hfs/gallery/gallery-explain.mts); the hfs specs keep the two readers answering alike.
 export const FIELDS = ["Vì sao", "Luật", "Grammar"] as const
 export type Field = (typeof FIELDS)[number]
 const REQUIRED: readonly Field[] = ["Vì sao", "Grammar"]

@@ -7,7 +7,7 @@
 // the environment's URL key serves takes `database.appPassword` when the manifest declares one (a custody key the owner may rotate on its own).
 import { createHmac } from 'node:crypto';
 import { declaredScopes } from '../db/migrate.mjs';
-import type { DatabaseScope } from '../runtime/scripts/hfs/databases.mjs';
+import type { DatabaseScope } from '../runtime/scripts/hfs/database/databases.mjs';
 import { refusal } from './errors.mjs';
 import type { Custody } from './local-custody.mjs';
 import type { LocalConfig } from './local-config.mjs';

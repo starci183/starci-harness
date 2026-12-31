@@ -1,6 +1,6 @@
 // ask.mts - the questions the rules put to a tree: where a file stands, and what a written name is declared as.
 import type { ArchitectureConfig } from '../architecture/config.mjs';
-import { allowsFile } from '../allows.mjs';
+import { allowsFile } from '../slot/allows.mjs';
 import type { Found } from './names.mjs';
 import type { SideTree } from './side-tree.mjs';
 import type { Class, Declaration, Decorator, Path, Skeleton, Value, Written } from './skeleton.mjs';

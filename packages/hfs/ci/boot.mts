@@ -1,11 +1,11 @@
 // CI judges the regular app modules and the command roots independently.
-import { runBootEntryChecks } from '../cache/boot-entry-check.mjs';
-import { asOneStep } from '../cache/steps.mjs';
+import { runBootEntryChecks } from '../check/boot-entry-check.mjs';
+import { asOneStep } from '../check/steps.mjs';
 import type { Orchestrate } from '../runtime/scripts/api/node/plan.mjs';
 import { childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
-import { appWiringAsync } from '../runtime/scripts/hfs/app-wiring.mjs';
-import { activeProfile, offLine } from '../runtime/scripts/hfs/branch-profile.mjs';
-import { trackedFiles } from '../runtime/scripts/hfs/check.mjs';
+import { appWiringAsync } from '../runtime/scripts/hfs/app/app-wiring.mjs';
+import { activeProfile, offLine } from '../runtime/scripts/hfs/check/branch-profile.mjs';
+import { trackedFiles } from '../runtime/scripts/hfs/check/check.mjs';
 import { readJson } from '../runtime/scripts/hfs/rules/read.mjs';
 
 interface BootIo {

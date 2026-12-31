@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { replaySql, withReplayFile } from './role-replay.mjs';
-import { databasesOf } from '../runtime/scripts/hfs/databases.mjs';
+import { databasesOf } from '../runtime/scripts/hfs/database/databases.mjs';
 
 const file = '20260101120000_baseline.sql';
 const alter = 'alter role shop_app login noinherit nocreatedb nocreaterole;';

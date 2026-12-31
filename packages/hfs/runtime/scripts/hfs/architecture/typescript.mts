@@ -7,7 +7,7 @@ import type { ArchitectureConfig, RootPackage, TypeScriptApi } from './config.mj
 import { sameOrUnder } from '../../lib/path-key.mjs';
 import { readJsonFile } from '../../lib/json.mjs';
 import { unpinnedManifestOr } from '../../lib/unpinned-manifest.mjs';
-import { locateDeclaration } from '../slots.mjs';
+import { locateDeclaration } from '../slot/slots.mjs';
 export { unwrapExpression } from '../../lib/ts-analysis.mjs';
 
 /** The target repository's loaded TypeScript: the API, where it resolved from and its version. */

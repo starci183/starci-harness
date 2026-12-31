@@ -19,7 +19,7 @@ import type { LocalDeps, ProcessMode } from './local-run.mjs';
 import { readRecord, writeRecord } from './local-state.mjs';
 import { buildProcess, launchProcess, processPlan } from './local-up.mjs';
 import { edgeDirectory, endEarlierTrees, needsEdge, readEdgeStatus } from './local-edge.mjs';
-import type { HttpProbe, LocalProcess } from '../runtime/scripts/hfs/stack-local-config.mjs';
+import type { HttpProbe, LocalProcess } from '../runtime/scripts/hfs/stack/stack-local-config.mjs';
 
 /** The suffix of a restart probe over a tunnel hostname (restartProbes). */
 const TUNNEL_SUFFIX = '-tunnel';

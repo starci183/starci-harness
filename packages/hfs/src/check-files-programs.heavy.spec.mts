@@ -5,7 +5,7 @@ import test from "node:test"
 import { appRepo, FILES } from "../test/helpers/structure-fixture.mts"
 import { nativeTestNode } from "../test/fixtures/heavy-node.mts"
 import { checkProgramFiles } from "./check-files-programs.mjs"
-import type { JestEnvironment } from "../cache/test-family.mjs"
+import type { JestEnvironment } from "../check/test-family.mjs"
 
 function input(repoRoot: string, files: string[]) {
     const reasons: string[] = []

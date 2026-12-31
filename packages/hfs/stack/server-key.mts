@@ -17,10 +17,10 @@
 import path from 'node:path';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { readFileSync } from 'node:fs';
-import { configuredRecipients, environmentRecipients } from '../runtime/scripts/hfs/secret-init.mjs';
-import { recordServerRecipient } from '../runtime/scripts/hfs/secret-standard.mjs';
-import { sealedFiles } from '../runtime/scripts/hfs/secret-store.mjs';
-import { envelopeOf } from '../runtime/scripts/hfs/secret-document.mjs';
+import { configuredRecipients, environmentRecipients } from '../runtime/scripts/hfs/secret/secret-init.mjs';
+import { recordServerRecipient } from '../runtime/scripts/hfs/secret/secret-standard.mjs';
+import { sealedFiles } from '../runtime/scripts/hfs/secret/secret-store.mjs';
+import { envelopeOf } from '../runtime/scripts/hfs/secret/secret-document.mjs';
 import { AGE_INSTALL, installAge } from './age-install.mjs';
 import { STACKS_DIR, STACKS_FILE, loadDeployConfig } from './config.mjs';
 import type { DeployConfig } from './config.mjs';

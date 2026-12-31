@@ -12,9 +12,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { TEMPLATES_DIR, render, renderTargets, targetsOf } from './index.mjs';
-import { SCOPES } from '../runtime/scripts/hfs/slot-manifest-shape.mjs';
+import { SCOPES } from '../runtime/scripts/hfs/slot/slot-manifest-shape.mjs';
 import { bypassesIn } from '../runtime/scripts/lib/bypass-markers.mjs';
-import { bypassMarkerFindings } from '../runtime/scripts/hfs/rules/bypass-markers.mjs';
+import { bypassMarkerFindings } from '../runtime/scripts/hfs/rules/ci/bypass-markers.mjs';
 import { APP, PRESETS } from '../test/helpers/hfs-cli-fixture.mjs';
 import { mkdtemp } from '../test/helpers/tmpdir.mjs';
 

@@ -17,7 +17,7 @@
 //                                            (oxlint/oxlintrc.json); both do so on every run and keep nothing.
 //                                            ESLint executes once per side through the installed managed config; the FE config composes
 //                                            the universal canon and the explicitly selected Grammar-family canon.
-//                                            The unit specs keep what they judged on this computer (cache/spec-store.mts), never in a commit, and CI runs every one of them. No other
+//                                            The unit specs keep what they judged on this computer (check/spec-store.mts), never in a commit, and CI runs every one of them. No other
 //                                            gate keeps anything: it judges every file on every run. --fresh runs every unit spec again, whatever this computer kept of it.
 //                                            Repeat --gate to select gates (a selector runs those gates alone, with no parity); sonar and codecov select the same combined
 //                                            predictions, not server verdicts.
@@ -27,7 +27,7 @@
 //                                            progress goes to stderr (--quiet silences it).
 //                                            There is one level (contexts/work/lane.md): a lane's gate, a push of dev or main, the release and CI run this same check, which judges the
 //                                            whole tree; `--level` is refused. `audit` and the Sonar server's answer ask an outside service
-//                                            (cache/outside-gates.mts): on a person's computer only `--gate audit` and `--gate sonar` ask them, CI asks them on every run.
+//                                            (check/outside-gates.mts): on a person's computer only `--gate audit` and `--gate sonar` ask them, CI asks them on every run.
 //                                            --coverage-from <lcov> judges a coverage report produced elsewhere (the merge of a sharded unit run) and records nothing.
 //                                            --side be|fe|packages limits the lint gate to one side or to the root packages (a CI matrix runs one per scope). --out <file> writes every finding of the run as ONE
 //                                            Sonar Generic Issue Import document (engine ids starci-hfs, eslint, stylelint). --fix runs ESLint and stylelint with --fix before the
@@ -35,7 +35,7 @@
 //                                            --staged: the guard of the staged files alone (the managed files against their templates, managed/managed.mts, and managed/hygiene.mts: staged .starcistacks paths, the secrets
 //                                            guard, the bypass guard and the data guard (`data-in-code`) over every staged file read from the index, a new back-end
 //                                            logic file staged without its unit spec); it takes no other flag.
-//                                            Every run is under the branch profile of the branch it judges (runtime/scripts/hfs/branch-profile.mts, `branches` of
+//                                            Every run is under the branch profile of the branch it judges (runtime/scripts/hfs/check/branch-profile.mts, `branches` of
 //                                            .starcistacks/application-stacks.yaml; contexts/work/lane.md): a gate the profile reports runs and records,
 //                                            its findings marked `report` and outside the verdict; an off gate does not run; each prints one notice. Where lint
 //                                            reports, the lint ratchet (lint/ratchet.mts) refuses the commits since the base that add lint findings to a file they touch.
@@ -103,20 +103,20 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isMain } from '../runtime/scripts/lib/is-main.mjs';
-import { checkSelectedStructure, explainPath, readWhy, trackedFiles, untrackedFiles, withCheckProofs, type CheckFinding } from "../runtime/scripts/hfs/check.mjs"
+import { checkSelectedStructure, explainPath, readWhy, trackedFiles, untrackedFiles, withCheckProofs, type CheckFinding } from "../runtime/scripts/hfs/check/check.mjs"
 import { checkProgramFiles } from "./check-files-programs.mjs"
 import { checkProjectFiles, selectedCoverage } from "./check-files-project.mjs"
 import { containedPath } from "../runtime/scripts/lib/path-key.mjs"
-import { judgedCounts, withWhy } from '../runtime/scripts/hfs/check-results.mjs';
+import { judgedCounts, withWhy } from '../runtime/scripts/hfs/check/check-results.mjs';
 import { skillRoot } from '../runtime/engine/runtime-root.mjs';
-import { secretMain } from '../runtime/scripts/hfs/secret.mjs';
-import { dbBaselineMain } from '../runtime/scripts/hfs/db-baseline-verb.mjs';
-import { dbRestampMain } from '../runtime/scripts/hfs/db-restamp-verb.mjs';
-import { formatCoverageReport } from '../runtime/scripts/hfs/coverage-from.mjs';
-import { gateVerdict } from '../runtime/scripts/hfs/gate-verdict.mjs';
-import { activeProfile, familyModes, offLine, profileLabel, profileNotices, selectedModes, type ActiveProfile } from "../runtime/scripts/hfs/branch-profile.mjs"
+import { secretMain } from '../runtime/scripts/hfs/secret/secret.mjs';
+import { dbBaselineMain } from '../runtime/scripts/hfs/database/db-baseline-verb.mjs';
+import { dbRestampMain } from '../runtime/scripts/hfs/database/db-restamp-verb.mjs';
+import { formatCoverageReport } from '../runtime/scripts/hfs/ci/coverage-from.mjs';
+import { gateVerdict } from '../runtime/scripts/hfs/check/gate-verdict.mjs';
+import { activeProfile, familyModes, offLine, profileLabel, profileNotices, selectedModes, type ActiveProfile } from "../runtime/scripts/hfs/check/branch-profile.mjs"
 import { PROFILE_GATES } from '../runtime/scripts/lib/stack-declaration.mjs';
-import { HfsSlotsError, SIDES, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
+import { HfsSlotsError, SIDES, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slot/slots.mjs';
 import { branchHygieneFindings, indexedApp, runWorkHygiene } from '../managed/hygiene.mjs';
 import { managedFileFindings } from '../managed/managed.mjs';
 import { ManagedError, bundledPresets } from '../managed/index.mjs';
@@ -127,41 +127,41 @@ import { addKind } from '../scaffold/add.mjs';
 import { DESKTOP_USAGE, DesktopRefusal, desktopMain } from '../desktop/cli.mjs';
 import { scaffoldApp, scaffoldBase, settleScaffoldBranches, type LockResult, type ScaffoldBranches } from '../scaffold/app.mjs';
 import { machinePeers, type MachinePeers } from '../stack/local-peers.mjs';
-import { PROJECT_SIDES, isProjectSide, type ProjectSide } from '../runtime/scripts/hfs/project-sides.mjs';
-import { CONTRACT_KINDS, type ContractKind } from '../runtime/scripts/hfs/contract-kind.mjs';
-import { SideRefusal, addNounSides, requireSides } from '../runtime/scripts/hfs/side-gate.mjs';
+import { PROJECT_SIDES, isProjectSide, type ProjectSide } from '../runtime/scripts/hfs/slot/project-sides.mjs';
+import { CONTRACT_KINDS, type ContractKind } from '../runtime/scripts/hfs/app/contract-kind.mjs';
+import { SideRefusal, addNounSides, requireSides } from '../runtime/scripts/hfs/check/side-gate.mjs';
 import { newImages } from '../scaffold/image.mjs';
 import { PACKAGES, lintRepository, runLinter as nativeLinter, type LintAnswer } from "../lint/run.mjs"
-import { devBranchFinding } from '../runtime/scripts/hfs/dev-branch.mjs';
-import { changedSince, regionLostFindings } from '../runtime/scripts/hfs/rules/gallery-coupling.mjs';
+import { devBranchFinding } from '../runtime/scripts/hfs/check/dev-branch.mjs';
+import { changedSince, regionLostFindings } from '../runtime/scripts/hfs/rules/gallery/gallery-coupling.mjs';
 import { liveStateFindings } from '../stack/local-live-checks.mjs';
 import { stackContext } from '../stack/context.mjs';
-import { COVERAGE_NEW_CODE, LINT_NEW_CODE, newCodeCoverageFindings, newCodeLintFinding, onChangedLine } from '../cache/new-code.mjs';
+import { COVERAGE_NEW_CODE, LINT_NEW_CODE, newCodeCoverageFindings, newCodeLintFinding, onChangedLine } from '../check/new-code.mjs';
 import { landingBase, rangeTouched, ratchetBase, ratchetFindings, stagedTouched } from '../lint/ratchet.mjs';
-import { checkTypesOfFiles, newCodeSince, runSonarForApp, runTestForApp, runTestShard, runTypesForApp } from '../cache/app-families.mjs';
-import { oxlintFiles, runOxlintForApp } from '../cache/oxlint-family.mjs';
-import { asksOutside } from '../cache/outside-gates.mjs';
-import { createSession } from '../cache/session.mjs';
-import { installDifference, installRemedy } from '../cache/install-record.mjs';
-import { CHECK_ENVS, checkEnvOf, judgedForEnv, localOnlyCodes, localReported, localVerdictLine, type CheckEnv } from '../runtime/scripts/hfs/check-env.mjs';
-import { identityGuardFindings } from '../runtime/scripts/hfs/secret-identity-guard.mjs';
-import { cutoverDeclarationFindings, cutoverLines, cutoverReports, judgedForCutover, type CutoverReport } from '../runtime/scripts/hfs/check-cutover.mjs';
+import { checkTypesOfFiles, newCodeSince, runSonarForApp, runTestForApp, runTestShard, runTypesForApp } from '../check/app-families.mjs';
+import { oxlintFiles, runOxlintForApp } from '../check/oxlint-family.mjs';
+import { asksOutside } from '../check/outside-gates.mjs';
+import { createSession } from '../check/session.mjs';
+import { installDifference, installRemedy } from '../check/install-record.mjs';
+import { CHECK_ENVS, checkEnvOf, judgedForEnv, localOnlyCodes, localReported, localVerdictLine, type CheckEnv } from '../runtime/scripts/hfs/check/check-env.mjs';
+import { identityGuardFindings } from '../runtime/scripts/hfs/secret/secret-identity-guard.mjs';
+import { cutoverDeclarationFindings, cutoverLines, cutoverReports, judgedForCutover, type CutoverReport } from '../runtime/scripts/hfs/check/check-cutover.mjs';
 import { declaredCutovers, todayOf } from '../runtime/scripts/lib/stack-cutover.mjs';
-import { DEFAULT_FAMILIES, mergeAppPass, runFormatStep, runStructureStep, type AppPassParts, type AppRunInput } from '../cache/run.mjs';
-import { CHECK_GRAPH, READS_PREPARED, brokenSteps, formatStepRows, partsInTurn, runPlan, stepRow, type StepBody, type StepId, type StepVerdict } from '../cache/schedule.mjs';
+import { DEFAULT_FAMILIES, mergeAppPass, runFormatStep, runStructureStep, type AppPassParts, type AppRunInput } from '../check/run.mjs';
+import { CHECK_GRAPH, READS_PREPARED, brokenSteps, formatStepRows, partsInTurn, runPlan, stepRow, type StepBody, type StepId, type StepVerdict } from '../check/schedule.mjs';
 import type { Orchestrate } from '../runtime/scripts/api/node/plan.mjs';
-import { asOneStep, orchestratorOf, type CommandRun } from '../cache/steps.mjs';
-import { prepareFindings, prepareInputs, unmadeOf, type Prepared } from '../cache/prepare.mjs';
-import { driftNotJudged, runAuditFamily } from '../cache/audit-family.mjs';
-import { PROJECT_CHECK_FAILED, runProjectChecks } from '../cache/project-checks.mjs';
-import { NIVOOS_PACKAGE_CHECK, runNivoosPackageChecks } from '../cache/nivoos-package-check.mjs';
-import { DIST_CHECK_FAILED, DIST_DRIFT, DIST_TOOL_MISSING, inCi, runDistributionChecks } from "../cache/distribution-checks.mjs"
-import { LINT_REPORT, runSonarScan } from '../cache/sonar-scan-family.mjs';
-import { createProgress, elapsedText, silentProgress } from '../cache/progress.mjs';
-import { familyLine } from '../cache/report.mjs';
-import { writeRunLog } from '../cache/run-log.mjs';
-import { FAMILIES, type CheckSession, type FamilyId, type FamilyReport } from '../cache/types.mjs';
-import { SECRET_CODES as SECRET_CODE_LIST } from '../cache/hfs-family.mjs';
+import { asOneStep, orchestratorOf, type CommandRun } from '../check/steps.mjs';
+import { prepareFindings, prepareInputs, unmadeOf, type Prepared } from '../check/prepare.mjs';
+import { driftNotJudged, runAuditFamily } from '../check/audit-family.mjs';
+import { PROJECT_CHECK_FAILED, runProjectChecks } from '../check/project-checks.mjs';
+import { NIVOOS_PACKAGE_CHECK, runNivoosPackageChecks } from '../check/nivoos-package-check.mjs';
+import { DIST_CHECK_FAILED, DIST_DRIFT, DIST_TOOL_MISSING, inCi, runDistributionChecks } from "../check/distribution-checks.mjs"
+import { LINT_REPORT, runSonarScan } from '../check/sonar-scan-family.mjs';
+import { createProgress, elapsedText, silentProgress } from '../check/progress.mjs';
+import { familyLine } from '../check/report.mjs';
+import { writeRunLog } from '../check/run-log.mjs';
+import { FAMILIES, type CheckSession, type FamilyId, type FamilyReport } from '../check/types.mjs';
+import { SECRET_CODES as SECRET_CODE_LIST } from '../check/hfs-family.mjs';
 import { linterReport, mergeReports, sonarReport, sourceRootsOf, writeReport } from '../lint/sonar.mjs';
 import { stylelintFindings } from '../lint/stylelint-findings.mjs';
 import { ACTIONS as STACK_ACTIONS, FLAGS as STACK_FLAGS, OPERANDS as STACK_OPERANDS, READ_ONLY as STACK_READ_ONLY, REPEAT as STACK_REPEAT, VALUE as STACK_VALUE, stackMain as deployStackMain } from '../stack/cli.mjs';
@@ -176,9 +176,9 @@ import { DATA_USAGE, dataMain } from '../data/cli.mjs';
 import { SPEC as DB_NEW_FLAGS, dbNewMain } from '../db/new.mjs';
 import { SPEC as DB_DRIFT_FLAGS, dbDriftMain } from '../db/drift.mjs';
 import { SPEC as DB_ADOPT_FLAGS, dbAdoptMain } from '../db/adopt.mjs';
-import { BASELINE_OPTIONS, DB_BOOLEAN_OPTIONS } from '../runtime/scripts/hfs/db-baseline-verb.mjs';
-import { RESTAMP_OPTIONS } from '../runtime/scripts/hfs/db-restamp-verb.mjs';
-import { SECRET_VERBS, secretUsage } from '../runtime/scripts/hfs/secret.mjs';
+import { BASELINE_OPTIONS, DB_BOOLEAN_OPTIONS } from '../runtime/scripts/hfs/database/db-baseline-verb.mjs';
+import { RESTAMP_OPTIONS } from '../runtime/scripts/hfs/database/db-restamp-verb.mjs';
+import { SECRET_VERBS, secretUsage } from '../runtime/scripts/hfs/secret/secret.mjs';
 import { BOOLEAN as CI_BOOLEAN, COMMANDS as CI_COMMANDS } from '../ci/cli.mjs';
 import { LOCAL_FLAGS as CI_LOCAL_FLAGS } from '../ci/local.mjs';
 import { USAGE as COVERAGE_USAGE } from '../coverage/cli.mjs';
@@ -188,9 +188,9 @@ import { declaredUnits, resolveUnit, undeclaredEnvironmentKeys, undeclaredStackM
 import { findStackDeclaration } from '../runtime/scripts/lib/stack-declaration.mjs';
 import type { VerbIo } from '../release/index.mjs';
 import type { GhSpawn } from '../ci/github.mjs';
-import type { Prompt } from '../runtime/scripts/hfs/secret-prompt.mjs';
-import type { AgeHost, SecretToolOverrides } from '../runtime/scripts/hfs/secret-init.mjs';
-import type { SecretSops } from '../runtime/scripts/hfs/secret-sops.mjs';
+import type { Prompt } from '../runtime/scripts/hfs/secret/secret-prompt.mjs';
+import type { AgeHost, SecretToolOverrides } from '../runtime/scripts/hfs/secret/secret-init.mjs';
+import type { SecretSops } from '../runtime/scripts/hfs/secret/secret-sops.mjs';
 import { checkBatch, formatFiles, loadPrettier, type Prettier } from "../managed/format.mjs"
 import { lsFiles } from '../runtime/scripts/api/git/ls-files.mjs';
 import { createHash } from 'node:crypto';
@@ -222,7 +222,7 @@ interface AppIo {
   run?: unknown; stackMain?: ((argv: string[], io: { cwd: string; out: unknown; err: unknown }) => unknown) | undefined; env: NodeJS.ProcessEnv; stdin?: (() => string) | undefined; prompt?: Prompt | undefined;
   hostIdentity?: AgeHost | null | undefined; sops?: SecretSops | null | undefined; tools?: ({ spawn?: GhSpawn | undefined } & SecretToolOverrides) | undefined; platform?: NodeJS.Platform | undefined; stackIo?: Record<string, unknown> | undefined; runLinter?: LinterRunner | undefined;
   checkApp?: ((args: Dynamic) => Dynamic) | undefined;
-  /** The CLI's orchestrator: it runs the plan a verb hands it, every step a CLI command or a judge of this package (cache/steps.mts). */
+  /** The CLI's orchestrator: it runs the plan a verb hands it, every step a CLI command or a judge of this package (check/steps.mts). */
   orchestrate?: Orchestrate | undefined;
   /** --quiet: no progress on stderr (the diagnosis stays). */
   quiet?: boolean | undefined; stderrIsTty?: boolean | undefined;
@@ -591,7 +591,7 @@ const familyLeftBy = (id: StepId): FamilyId => FAMILY_OF_STEP[id] ?? ({ ratchet:
 
 /**
  * One run of the selected families, then the coverage proof on top; returns the result, what it took and the raw linter results.
- * The families are the steps of the plan (cache/schedule.mts) the CLI's orchestrator runs: each starts once the steps it waits for have ended, and every child it needs is a
+ * The families are the steps of the plan (check/schedule.mts) the CLI's orchestrator runs: each starts once the steps it waits for have ended, and every child it needs is a
  * step of its own. A red family never stops another, and neither does a step that throws: it becomes one error finding of its family (stepFailed) beside what the others found.
  */
 async function checkRun({ io, selected: requested, fresh = false, coverageFrom, side, fix = false, whole = false, env = 'local', asked = [] }: { io: AppIo; selected: Set<FamilyId>; fresh?: boolean; coverageFrom: string | undefined; side?: string | undefined; fix?: boolean; whole?: boolean; env?: CheckEnv; asked?: readonly string[] }): Promise<{ result: Dynamic; seconds: number; raw: LinterRaw }> {
@@ -601,7 +601,7 @@ async function checkRun({ io, selected: requested, fresh = false, coverageFrom, 
   const profile = activeProfile(repoRoot, io.env);
   const modes = familyModes(profile);
   const selected = new Set([...requested].filter((family) => modes[family] !== 'off'));
-  // New code is never loosened (cache/new-code.mts): where a profile reports lint or sonar, the lines changed since the merge-base with main are judged as main judges them.
+  // New code is never loosened (check/new-code.mts): where a profile reports lint or sonar, the lines changed since the merge-base with main are judged as main judges them.
   const profiled = profile.profile !== null && (modes.lint === 'report' || modes.sonar === 'report');
   const since = profiled ? newCodeSince(repoRoot) : undefined;
   const branchName = profile.branch ?? profile.profile ?? 'this branch';
@@ -757,7 +757,7 @@ async function checkRun({ io, selected: requested, fresh = false, coverageFrom, 
   }
   /** What the steps before the scan found, in graph order: what the Sonar scan uploads and what holds it back. */
   const scanned = (): Dynamic[] => [...proof().findings, ...SCAN_INPUTS.flatMap((id) => found.get(id) ?? [])];
-  // Where the server is asked (cache/outside-gates.mts) the run also does the app's CI sonar job (cache/sonar-scan-family.mts), when everything before it is green, as CI's sonar job needs lint and coverage.
+  // Where the server is asked (check/outside-gates.mts) the run also does the app's CI sonar job (check/sonar-scan-family.mts), when everything before it is green, as CI's sonar job needs lint and coverage.
   // Whenever it does not run, the run says why in one line.
   if (!selected.has('sonar') || !(whole || asked.includes('sonar')) || !asksOutside('sonar', io.env, asked)) said.set('sonar-scan', ['  sonar scan: not run, the server is asked in CI and by --gate sonar']);
   else if (session === undefined) said.set('sonar-scan', ['  sonar scan: not run, this run judges through a seam']);
@@ -1338,7 +1338,7 @@ function errorMessage(error: unknown): string {
 
 /**
  * `harness` ({ version }) is the CLI that runs this package in-process: its version is the starci-harness an app is judged and
- * scaffolded at (runtime/scripts/hfs/canon-pins.mjs). `run` injects the database runner, `runLinter` the linter transport, `checkApp`
+ * scaffolded at (runtime/scripts/hfs/check/canon-pins.mjs). `run` injects the database runner, `runLinter` the linter transport, `checkApp`
  * the HFS check and `stackIo` Swarm tools; production defaults execute every check. `hostIdentity` ({ label, read }) is the
  * harness CLI's own secret.env SOPS_AGE_KEY, which every verb that opens a sealed member (secret, stack, release, db) reads last for the age identity (decryptionIdentity); `prompt` replaces its masked prompt.
  */

@@ -12,8 +12,8 @@ import { renderTargets } from './index.mjs';
 import { DEFAULT_IMAGE_MAX_PARALLEL, NPM_FETCH_ENV, RETRY_DELAYS_SECONDS, TRANSIENT_FAILURE_PATTERNS, declaredStack } from './stack-images.mjs';
 import type { DeclaredStack } from './stack-images.mjs';
 import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
-import { supplyChainFindings } from '../runtime/scripts/hfs/rules/supply-chain.mjs';
-import { releaseProvenanceFindings } from '../runtime/scripts/hfs/rules/release-provenance.mjs';
+import { supplyChainFindings } from '../runtime/scripts/hfs/rules/ci/supply-chain.mjs';
+import { releaseProvenanceFindings } from '../runtime/scripts/hfs/rules/ci/release-provenance.mjs';
 import { validateAgainstSchema } from '../runtime/scripts/lib/json-schema.mjs';
 import { APP, PRESETS } from '../test/helpers/hfs-cli-fixture.mjs';
 

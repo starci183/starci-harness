@@ -1,0 +1,42 @@
+// proves: HFS_CANON_PIN_DRIFT
+// proves: HFS_CANON_PIN_DRIFT
+import test from 'node:test';
+import type { TestContext } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { openHfs } from './slots.mjs';
+import { pinFindings } from '../check/pin-findings.mjs';
+import { specPins } from '../../../../test/helpers/spec-pins.mjs';
+
+const CODE = 'HFS_CANON_PIN_DRIFT';
+const pins = specPins();
+
+/** A temp repository whose package.json declares typescript at `version` under `section`; returns the pin findings. */
+function pinCheck(t: TestContext, section: string, version: string) {
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-pins-'));
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(repoRoot, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'proof', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } }));
+  const { repo } = openHfs({ repoRoot });
+  fs.writeFileSync(path.join(repoRoot, 'package.json'), JSON.stringify({ private: true, [section]: { typescript: version } }));
+  return pinFindings({ repoRoot, files: ['package.json'], profile: repo.profile, pins });
+}
+
+for (const section of ['dependencies', 'devDependencies']) {
+  test(`${CODE}@${section} with a drifting range is a violation`, (t) => {
+    const [drift, ...rest] = pinCheck(t, section, `^${pins['typescript']!.version}`);
+    assert.ok(drift);
+    assert.equal(rest.length, 0);
+    assert.equal(drift.code, CODE);
+    assert.equal(drift.path, 'package.json');
+    assert.equal(drift.dependency, 'typescript');
+    assert.equal(drift.section, section);
+    assert.equal(drift.pinned, pins['typescript']!.version);
+    assert.equal(drift.declared, `^${pins['typescript']!.version}`);
+  });
+
+  test(`${CODE}@${section} with the exact canon version is valid and passes`, (t) => {
+    assert.deepEqual(pinCheck(t, section, pins['typescript']!.version), []);
+  });
+}

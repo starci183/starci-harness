@@ -1,6 +1,6 @@
 // mold.mts - the molds the slots declare (`molds:` of packages/hfs/catalog/slot): the least a file of a slot must hold, and what is forbidden to it.
 import path from 'node:path';
-import { loadSlotManifest } from '../slots.mjs';
+import { loadSlotManifest } from '../slot/slots.mjs';
 import { classesIn, lastName, packageOf, type Origin } from './ask.mjs';
 import type { Judging, TreeRule } from './rule.mjs';
 import type { TreeFile } from './side-tree.mjs';

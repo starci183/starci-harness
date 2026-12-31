@@ -12,7 +12,7 @@
  */
 import { dirname } from "node:path"
 import { fileURLToPath } from "node:url"
-import { declaredHfsView, declaredPackagesHfsView, openHfsView, openPackagesHfsView } from "@starci/hfs/runtime/scripts/hfs/view.mjs"
+import { declaredHfsView, declaredPackagesHfsView, openHfsView, openPackagesHfsView } from "@starci/hfs/runtime/scripts/hfs/slot/view.mjs"
 import type { HfsSlot, HfsView } from "./hfs-view.ts"
 import { RUNTIME_ROOT } from "./runtime-root.ts"
 import type { AnyContext } from "./rule.ts"

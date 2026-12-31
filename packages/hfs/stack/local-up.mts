@@ -23,7 +23,7 @@ import type { Custody } from './local-custody.mjs';
 import { hostRefusal, preflight, runSetup } from './local-prepare.mjs';
 import { DEFAULT_TIMEOUT_SECONDS, SERVE_SLOT_ENV, buildCommand, nextSlot, launchedCommand, modeOf, makeDataDirectories, commandDigest, processCommand, compose, composeValues, databaseUrl, ownedProcess, portHolder, probe, runCommand, runEnvironment, serviceReady, startProcess, stateOf, stopProcess, waitFor } from './local-run.mjs';
 import type { LocalDeps, ProcessMode } from './local-run.mjs';
-import type { LocalDatabaseCore, LocalProcess } from '../runtime/scripts/hfs/stack-local-config.mjs';
+import type { LocalDatabaseCore, LocalProcess } from '../runtime/scripts/hfs/stack/stack-local-config.mjs';
 import { launch } from './local-host.mjs';
 import { baseOverlap, overlapLine, peersOf } from './local-peers.mjs';
 import { readRecord, writeRecord } from './local-state.mjs';

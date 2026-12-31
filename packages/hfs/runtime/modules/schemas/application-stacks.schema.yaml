@@ -859,8 +859,8 @@ $defs:
         description: >-
           The dev declaration `starci app stack up|down|doctor|prepare|status|logs|verify` runs for a docker-compose environment (contexts/app/stack.md):
           ports, compose services, the environment's own database role, dev-only custody to generate once, setup and seed commands, native app
-          processes, readiness and verification probes. Names, ports and argv lists only, never a value. The authority is scripts/hfs/stack-local-config.mjs; rule `fe-raised-surface-in-surface` judges it.
-          `basePort` (a whole port, 1024 to 65436) is the project base port: the native process ports follow the role table of scripts/hfs/stack-base-port.mjs
+          processes, readiness and verification probes. Names, ports and argv lists only, never a value. The authority is scripts/hfs/stack/stack-local-config.mjs; rule `fe-raised-surface-in-surface` judges it.
+          `basePort` (a whole port, 1024 to 65436) is the project base port: the native process ports follow the role table of scripts/hfs/stack/stack-base-port.mjs
           (front end base, api base+1, AI gateway base+2, the rest above, all within base..base+99; rule `stacks-base-port-undeclared`).
           `tunnel` ({name, routes: [{name, host, port}]}) names the machine's locally managed named tunnel and the public hosts it routes to declared ports (a route named `gallery` with port `gallery` publishes the screenshot gallery on its derived port, base + 50: contexts/app/brand.md); a `services[]` entry of `kind: object-store` (with an optional `console` port) is an S3 store whose S3 port must be routed there, and its processes set `STORAGE_PUBLIC_URL` to that host (contexts/app/stack.md; rule `storage-public-route-console`).
           A `services[]` entry with `after: migrate` is started and waited for only once the database is migrated (a reader of an object the migrations create, such as a Debezium publication); never the database service (contexts/app/stack.md).
@@ -1135,7 +1135,7 @@ $defs:
     description: >-
       The Swarm deploy configuration `starci app stack` verbs read (optional; rule `stacks-deploy-config-invalid` judges it). It holds names, paths and shapes
       only, never a value: sealed members and keys are references into .starcistacks/<environment>/secrets. The authority is
-      scripts/hfs/stack-deploy-config.mjs, which normalises exactly this shape (service, volume and member names, paths
+      scripts/hfs/stack/stack-deploy-config.mjs, which normalises exactly this shape (service, volume and member names, paths
       inside the environment directory and the existence of the files they name are checked there, not here).
     type: object
     additionalProperties: false

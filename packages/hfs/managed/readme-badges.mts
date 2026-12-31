@@ -1,4 +1,4 @@
-import { qualityServices } from '../runtime/scripts/hfs/ci-declaration.mjs';
+import { qualityServices } from '../runtime/scripts/hfs/ci/ci-declaration.mjs';
 
 /** Package repository fallbacks must name a GitHub HTTPS or Git transport URL. */
 function githubRepository(repository: string | { url?: string } | undefined): string {

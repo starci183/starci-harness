@@ -31,9 +31,9 @@ const reason = (error: unknown): string => (error instanceof Error ? (error.mess
 export const ownerStore = async (): Promise<SealedStore> => {
     const root = runtimeRoot()
     const identity = hostAgeIdentity(root)
-    const { defaultSops } = await import("@starci/hfs/runtime/scripts/hfs/secret-sops.mjs")
-    const { writeSecret } = await import("@starci/hfs/runtime/scripts/hfs/secret-store.mjs")
-    const { ownerRecipient } = await import("@starci/hfs/runtime/scripts/hfs/secret-init.mjs")
+    const { defaultSops } = await import("@starci/hfs/runtime/scripts/hfs/secret/secret-sops.mjs")
+    const { writeSecret } = await import("@starci/hfs/runtime/scripts/hfs/secret/secret-store.mjs")
+    const { ownerRecipient } = await import("@starci/hfs/runtime/scripts/hfs/secret/secret-init.mjs")
     const sops = (): Sops => defaultSops(process.env, root, process.platform, undefined, identity) as Sops
     return {
         open: (file) => {

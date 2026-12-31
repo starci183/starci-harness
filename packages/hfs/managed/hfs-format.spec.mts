@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { openHfs } from '../runtime/scripts/hfs/slots.mjs';
+import { openHfs } from '../runtime/scripts/hfs/slot/slots.mjs';
 import { formatFindings, loadPrettier } from './format.mjs';
 
 const CODE = 'HFS_FORMAT';

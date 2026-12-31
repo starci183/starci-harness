@@ -1,4 +1,4 @@
-// `stacks-base-port-undeclared` (rules/stacks-local.mts, scripts/hfs/stack-base-port.mts): the project base port of a dev environment, the role table its native process
+// `stacks-base-port-undeclared` (rules/stacks-local.mts, scripts/hfs/stack/stack-base-port.mts): the project base port of a dev environment, the role table its native process
 // ports follow, the warning of an app that declares none, and the overlap against the other apps of the machine: the row of `starci app stack doctor`,
 // the report-only finding of `starci app check --env local` and the refusal of `starci app stack up`.
 import test from 'node:test';
@@ -7,9 +7,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { withMachine } from '../runtime/engine/db/machine.mjs';
-import { stacksLocalFindings } from '../runtime/scripts/hfs/rules/stacks-local.mjs';
-import { basePortProblems, BASE_PORT_SPAN, COMPOSE_BAND, COMPOSE_ROLES, composePort, composePorts, literalPublishes, overlapsReserved, rangesOverlap, roleOf } from '../runtime/scripts/hfs/stack-base-port.mjs';
-import { normalizeLocal } from '../runtime/scripts/hfs/stack-local-config.mjs';
+import { stacksLocalFindings } from '../runtime/scripts/hfs/rules/stack/stacks-local.mjs';
+import { basePortProblems, BASE_PORT_SPAN, COMPOSE_BAND, COMPOSE_ROLES, composePort, composePorts, literalPublishes, overlapsReserved, rangesOverlap, roleOf } from '../runtime/scripts/hfs/stack/stack-base-port.mjs';
+import { normalizeLocal } from '../runtime/scripts/hfs/stack/stack-local-config.mjs';
 import type { LocalConfig } from './local-config.mjs';
 import { spawnSync } from 'node:child_process';
 import { basePortRows, harnessHomeOf, machinePeers, machineRegistries, nextFreeBase, overlapsOf } from './local-peers.mjs';

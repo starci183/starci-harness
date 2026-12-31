@@ -7,10 +7,10 @@ import { spawnSync } from 'node:child_process';
 import { createGitDriver } from '@starci/seed/git';
 import { manifestProblems } from '@starci/seed';
 import type { CopyRef, DriverAdapter, OpenContext } from '@starci/seed';
-import { formatPurpose } from '../runtime/scripts/hfs/rules/data-copies.mjs';
+import { formatPurpose } from '../runtime/scripts/hfs/rules/database/data-copies.mjs';
 import { starciLocalRoot } from '../runtime/engine/runtime-root.mjs';
-import { decryptionIdentity } from '../runtime/scripts/hfs/secret-init.mjs';
-import type { AgeHost } from '../runtime/scripts/hfs/secret-init.mjs';
+import { decryptionIdentity } from '../runtime/scripts/hfs/secret/secret-init.mjs';
+import type { AgeHost } from '../runtime/scripts/hfs/secret/secret-init.mjs';
 import { refusal } from '../stack/errors.mjs';
 import type { VerbContext } from '../release/index.mjs';
 

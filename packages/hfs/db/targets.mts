@@ -5,7 +5,7 @@
 // one database `--db-url-env` (default DATABASE_URL) names, the way `db dump` always did.
 import { StackError, refusal } from '../stack/errors.mjs';
 import type { VerbContext } from '../release/index.mjs';
-import { chooseDatabase } from '../runtime/scripts/hfs/databases.mjs';
+import { chooseDatabase } from '../runtime/scripts/hfs/database/databases.mjs';
 import { declaredScopes } from './migrate.mjs';
 import { DEFAULT_DB_URL_ENV, dbTarget, queryRows } from './postgres.mjs';
 import type { DbTarget } from './postgres.mjs';

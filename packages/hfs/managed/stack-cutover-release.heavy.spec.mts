@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ciStandardFindings } from '../runtime/scripts/hfs/rules/ci-standard.mjs';
+import { ciStandardFindings } from '../runtime/scripts/hfs/rules/ci/ci-standard.mjs';
 import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
 import { stackMain } from '../stack/cli.mjs';
 import { renderTargets } from './index.mjs';

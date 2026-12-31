@@ -21,7 +21,7 @@
 //                                 eslint.config.*) are refused by hfs-check through the slot manifest under the same code.
 //   HFS_COVERAGE_SCOPE_DRIFT (`coverage-scope-drift`)
 //                                 a file that states the coverage scope no longer states what the slot manifest derives (the `coverage` field of
-//                                 packages/hfs/catalog/slot through scripts/hfs/coverage-scope.mts): be/jest.config.js, codecov.yml, or the
+//                                 packages/hfs/catalog/slot through scripts/hfs/ci/coverage-scope.mts): be/jest.config.js, codecov.yml, or the
 //                                 `sonar.coverage.exclusions` line of sonar-project.properties. The scope is never edited by hand.
 //   HFS_SONAR_CONFIG (`sonar-config`)        sonar-project.properties differs from its render (the render names no host URL, the source folders as
 //                                 `sonar.tests` too, the jest preset's test patterns as `sonar.test.inclusions` moved out of the sources by
@@ -33,7 +33,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { managedIndex, type ManagedIndex } from './hygiene.mjs';
 import { ManagedError, checkTargets, lf, loadHfs, renderRepo, retiredFiles, retiredReason, signUpRetiredFiles, validateHfs } from './index.mjs';
-import { signUpOf } from '../runtime/scripts/hfs/sign-up.mjs';
+import { signUpOf } from '../runtime/scripts/hfs/app/sign-up.mjs';
 import type { Presets, RenderedTarget, SlotManifest, TargetCheck } from './index.mjs';
 import { parseYaml as bundledParseYaml } from '../runtime/engine/yaml.mjs';
 import { readDeclaredSonarGate, sonarGateName } from './sonar-key.mjs';
@@ -41,7 +41,7 @@ import { TS_STRICT_FILE, tsStrictFindings } from './ts-strict.mjs';
 import { nestedLockDrift, nestedLockFix } from './nested-lock.mjs';
 import { readDeclaredStack } from './stack-images.mjs';
 import { declaredLintFiles } from '../runtime/scripts/lib/project-ext.mjs';
-import type { CanonPins } from '../runtime/scripts/hfs/canon-pins.mjs';
+import type { CanonPins } from '../runtime/scripts/hfs/check/canon-pins.mjs';
 
 // reason: the stack declaration is YAML parsed from disk
 type ParseYaml = (text: string) => any;

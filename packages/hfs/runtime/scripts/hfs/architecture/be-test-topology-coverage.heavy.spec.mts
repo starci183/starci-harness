@@ -6,12 +6,12 @@ import assert from 'node:assert/strict';
 import { appDeclaration, sideFixture, ts } from '../../../../test/helpers/side-fixture.mjs';
 import type { FileMap, Side } from '../../../../test/helpers/side-fixture.mjs';
 import { checkHfs } from './hfs.mjs';
-import { checkSelectedStructure } from "../check-structure.mjs"
+import { checkSelectedStructure } from "../check/check-structure.mjs"
 import { appRepo, FILES, runPass, write } from "../../../../test/helpers/structure-fixture.mjs"
-import { testTopologyFindings } from '../rules/test-topology.mjs';
+import { testTopologyFindings } from '../rules/test/test-topology.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
-import { stagedSpecFindings } from '../rules/staged-specs.mjs';
-import { loadSlotManifest } from '../slots.mjs';
+import { stagedSpecFindings } from '../rules/test/staged-specs.mjs';
+import { loadSlotManifest } from '../slot/slots.mjs';
 
 function fixture(t: TestContext, profile: Side, files: FileMap) {
   return sideFixture(t, { profile, files: {

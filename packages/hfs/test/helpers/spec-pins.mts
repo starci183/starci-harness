@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { canonPins, type CanonPins } from '../../runtime/scripts/hfs/canon-pins.mjs';
+import { canonPins, type CanonPins } from '../../runtime/scripts/hfs/check/canon-pins.mjs';
 
 /**
  * The table of pins of a spec that is not about the numbers of the canon: its own (test/fixtures/pins), where every @starci package stands at a number no

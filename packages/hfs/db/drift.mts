@@ -23,14 +23,14 @@ import { failure, refusal } from '../stack/errors.mjs';
 import { firstLine, tool } from '../stack/context.mjs';
 import { ENTITY_LIST, hasEntityList } from './entity-list.mjs';
 import { DB_BASE_IMAGE } from './image.mjs';
-import { BOOTSTRAP_FILE } from '../runtime/scripts/hfs/rules/database-constants.mjs';
+import { BOOTSTRAP_FILE } from '../runtime/scripts/hfs/rules/database/database-constants.mjs';
 import { bootstrapScript } from './bootstrap.mjs';
 import { asOwner } from './migrate.mjs';
 import { cdcGrantsSql } from './roles-sql.mjs';
-import { chooseDatabase, databasesOf, type DatabaseScope } from '../runtime/scripts/hfs/databases.mjs';
+import { chooseDatabase, databasesOf, type DatabaseScope } from '../runtime/scripts/hfs/database/databases.mjs';
 import { replaySql } from './role-replay.mjs';
-import type { EngineOwned } from '../runtime/scripts/hfs/engine-owned.mjs';
-import { engineOwnedOk } from '../runtime/scripts/hfs/engine-owned.mjs';
+import type { EngineOwned } from '../runtime/scripts/hfs/database/engine-owned.mjs';
+import { engineOwnedOk } from '../runtime/scripts/hfs/database/engine-owned.mjs';
 import { slash } from '../runtime/scripts/lib/path-key.mjs';
 
 /** The schemas PostgreSQL itself provides: their relations exist in every database, made by no migration. */

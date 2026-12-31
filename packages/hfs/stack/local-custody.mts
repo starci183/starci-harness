@@ -3,8 +3,8 @@
 // value is never answered by minting a replacement (only the owner-armed `starci app secret init --env <env>` creates dev values, once).
 import fs from 'node:fs';
 import path from 'node:path';
-import { envelopeOf } from '../runtime/scripts/hfs/secret-document.mjs';
-import { materializedDirectory, writeSecretFile } from '../runtime/scripts/hfs/secret-files.mjs';
+import { envelopeOf } from '../runtime/scripts/hfs/secret/secret-document.mjs';
+import { materializedDirectory, writeSecretFile } from '../runtime/scripts/hfs/secret/secret-files.mjs';
 import { isSealedName, memberOfName } from '../runtime/scripts/lib/sealed-member.mjs';
 import type { StackContext } from './context.mjs';
 import { refusal } from './errors.mjs';

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { createSlotResolver, loadSlotManifest, readRepoDeclaration, ruleParams } from '../runtime/scripts/hfs/slots.mjs';
+import { createSlotResolver, loadSlotManifest, readRepoDeclaration, ruleParams } from '../runtime/scripts/hfs/slot/slots.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { TEMPLATES_DIR } from '../managed/index.mjs';
 import { ScaffoldError, pascalOf } from './service.mjs';
@@ -9,10 +9,10 @@ import { selectWebhookEntries } from './add-webhook-inbox.mjs';
 import { ADAPTED_TOPICS, selectQueueEntries } from './add-queue.mjs';
 import { ensureCliApp } from './add-cli.mjs';
 import { queuesCliNotes } from './queues-cli.mjs';
-import { isMigrationName, migrationStamp } from '../runtime/scripts/hfs/rules/database-migrations.mjs';
+import { isMigrationName, migrationStamp } from '../runtime/scripts/hfs/rules/database/database-migrations.mjs';
 import { patternFilePath } from './pattern-file-slots.mjs';
-import { contractOf, type ContractKind } from '../runtime/scripts/hfs/contract-kind.mjs';
-import type { CanonPins } from '../runtime/scripts/hfs/canon-pins.mjs';
+import { contractOf, type ContractKind } from '../runtime/scripts/hfs/app/contract-kind.mjs';
+import type { CanonPins } from '../runtime/scripts/hfs/check/canon-pins.mjs';
 
 const KEBAB = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const VARIABLE = /<([A-Za-z][A-Za-z0-9]*)>/g;

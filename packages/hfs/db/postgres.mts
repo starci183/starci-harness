@@ -7,7 +7,7 @@ import path from 'node:path';
 import { failure, refusal } from '../stack/errors.mjs';
 import { firstLine, tool } from '../stack/context.mjs';
 import { clientImageArgs } from './client-image.mjs';
-import { LEDGER_SCHEMA } from '../runtime/scripts/hfs/databases.mjs';
+import { LEDGER_SCHEMA } from '../runtime/scripts/hfs/database/databases.mjs';
 import type { SpawnResult, VerbContext } from '../release/index.mjs';
 
 /** The default environment variable that names the app's database. */

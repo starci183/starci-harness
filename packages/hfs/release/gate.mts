@@ -9,10 +9,10 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { isPlainObject as plain } from '../runtime/engine/plain-object.mjs';
-import { qualityServices, serviceBindings, projectServiceCredential, serviceCredentialNames } from '../runtime/scripts/hfs/ci-declaration.mjs';
-import { repositoryName, identityQueryEnvironment } from '../runtime/scripts/hfs/repo-identity.mjs';
-import { serviceCredentialFile, serviceCredentialValue } from '../runtime/scripts/hfs/secret-store.mjs';
-import { openHfs } from '../runtime/scripts/hfs/slots.mjs';
+import { qualityServices, serviceBindings, projectServiceCredential, serviceCredentialNames } from '../runtime/scripts/hfs/ci/ci-declaration.mjs';
+import { repositoryName, identityQueryEnvironment } from '../runtime/scripts/hfs/check/repo-identity.mjs';
+import { serviceCredentialFile, serviceCredentialValue } from '../runtime/scripts/hfs/secret/secret-store.mjs';
+import { openHfs } from '../runtime/scripts/hfs/slot/slots.mjs';
 import { firstLine, lines, tool } from '../stack/context.mjs';
 import { failure, refusal } from '../stack/errors.mjs';
 import { produceLintReports } from './lint-report.mjs';
@@ -21,7 +21,7 @@ import { sonarQualityGate } from './sonar-quality-gate.mjs';
 import type { SpawnResult, VerbContext, VerbResult } from './index.mjs';
 import type { HeavyRequest } from '../stack/context.mjs';
 import { judgedRun } from '../runtime/scripts/api/node/run-node.mjs';
-import { activeProfile } from '../runtime/scripts/hfs/branch-profile.mjs';
+import { activeProfile } from '../runtime/scripts/hfs/check/branch-profile.mjs';
 import type { ProfileGate } from '../runtime/scripts/lib/stack-declaration.mjs';
 
 /** One gate of the release: a name, an argument array (never a shell string), an optional jest summary and extra environment. */
@@ -91,7 +91,7 @@ const DB_DRIFT: Gate = { name: 'db-drift', command: ['npx', 'starci', 'app', 'db
  * the `app-check` row of the same run passed: it takes that row's verdict. A row an app declares with another command under one of these names still runs.
  * The release runs its typecheck script, both deployable builds and entity drift directly. Local types alone cannot certify them.
  * Not here, so always real rows: Sonar on the main project key (`app check` scans the derived `<key>-local`), and every row an app declares of its own, and the audit: it asks the registry,
- * which `app check` does on a person's computer only when `--gate audit` names it (cache/outside-gates.mts), so the release's `audit` row is always a real row.
+ * which `app check` does on a person's computer only when `--gate audit` names it (check/outside-gates.mts), so the release's `audit` row is always a real row.
  */
 const COVERED: ReadonlyMap<string, { script: string; family: string }> = new Map([
   ['format-check', { script: 'format:check', family: 'format (Prettier over every tracked file)' }],
@@ -283,7 +283,7 @@ const versionTagsOnHead = (ctx: VerbContext): string[] => lines(git(ctx, ['tag',
 
 /** The rewrittenBy predicate of the app's slots: true for a path a dev server writes (hfs slots `rewrittenBy`); without a readable hfs.json, for none. */
 function rewrittenByDevServer(root: string): (file: string) => boolean {
-  let hfs: any; // reason: openHfs is the slot machine of the app's hfs.json (runtime/scripts/hfs/slots.mts)
+  let hfs: any; // reason: openHfs is the slot machine of the app's hfs.json (runtime/scripts/hfs/slot/slots.mts)
   try { hfs = openHfs({ repoRoot: root }); } catch { return () => false; }
   return (file: string) => typeof hfs.slotOf(file)?.rewrittenBy === 'string';
 }

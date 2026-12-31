@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { checkRepo } from '../../runtime/scripts/hfs/check.mjs';
+import { checkRepo } from '../../runtime/scripts/hfs/check/check.mjs';
 import { imageFiles, validateHfs } from '../../managed/index.mjs';
 import { APP, appOf } from './hfs-cli-fixture.mjs';
 import { dockerRuleFixtureFiles, dockerRulesRepoOf, DOCKER_RULES_MANIFEST } from './hfs-hfs-docker-rules-fixture.mjs';

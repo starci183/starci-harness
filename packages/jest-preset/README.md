@@ -10,7 +10,7 @@ module.exports = require("@starci/jest-preset").starciJestConfig({
 ```
 
 The only option is `coverage`: the measured scope the managed template derives once from the slot manifest
-(`scripts/hfs/coverage-scope.mjs`, `coverage-scope-drift` `HFS_COVERAGE_SCOPE_DRIFT`) — the measured roots, the roles a measured file carries,
+(`scripts/hfs/ci/coverage-scope.mjs`, `coverage-scope-drift` `HFS_COVERAGE_SCOPE_DRIFT`) — the measured roots, the roles a measured file carries,
 the logic files a slot declares (`logic`) and the exclusions. A repository has no other jest setting to tune.
 
 ## What it sets
@@ -62,7 +62,7 @@ the logic files a slot declares (`logic`) and the exclusions. A repository has n
   come from `tslib`, which the repository lists in its devDependencies (`UNIT_COMPILER_OPTIONS`). Reporters are `text-summary`,
   `text` and the bundled LCOV reporter (which gives same-named callbacks unique function identities): the run writes `coverage/lcov.info` under the repository (be/) root.
 - **Sonar and Codecov import that lcov, scoped to the same measured files.** The managed templates render `sonar.coverage.exclusions` (the complement of the measured files: SonarQube has no coverage inclusions) and the `codecov.yml`
-  status paths and components from the one derivation (`scripts/hfs/coverage-scope.mjs`), so jest, Sonar and Codecov measure the same files;
+  status paths and components from the one derivation (`scripts/hfs/ci/coverage-scope.mjs`), so jest, Sonar and Codecov measure the same files;
   the Sonar gate holds new code at the patch bar and every measured file at the per-file floor. `sonarExclusions()` still renders `sonar.exclusions`
   (`**/*.spec.ts,**/*.e2e-spec.ts,**/dist/**,**/coverage/**`). There is no coverage exclusion list.
 

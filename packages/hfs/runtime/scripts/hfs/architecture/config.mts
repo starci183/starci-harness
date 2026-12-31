@@ -4,7 +4,7 @@ import path from 'node:path';
 import { slash } from '../../lib/path-key.mjs';
 import { unpinnedManifestOr } from '../../lib/unpinned-manifest.mjs';
 import { isInside } from '../../lib/walk.mjs';
-import { createSlotResolver, openHfs, readRepoDeclaration } from '../slots.mjs';
+import { createSlotResolver, openHfs, readRepoDeclaration } from '../slot/slots.mjs';
 import { ROOT_PACKAGE_SLOTS, rootPackageRecord, rootWorkspaceDirectories } from './root-packages.mjs';
 import type { RootPackage } from './root-packages.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';

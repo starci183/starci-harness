@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { loadDeployConfig } from './config.mjs';
 import { stackContext } from './context.mjs';
 import { stackMain } from './cli.mjs';
-import { stacksDeployFindings } from '../runtime/scripts/hfs/rules/stacks-deploy.mjs';
+import { stacksDeployFindings } from '../runtime/scripts/hfs/rules/stack/stacks-deploy.mjs';
 import { OUTPUT_MARK, WITHHELD_MARK, commandArgv, parseArgs, readAnswer, readOutput, runCommand, runCommandScript } from './run-command.mjs';
 import { USER_AGE_PATH, userAgeInstallScript } from './age-install.mjs';
 import type { Runner } from './remote.mjs';

@@ -7,7 +7,7 @@ declare module "*/runtime/scripts/lib/language.mjs" {
     export function hasSecondLanguage(text: unknown): boolean
 }
 
-declare module "*/runtime/scripts/hfs/explicit-surface-rule.mjs" {
+declare module "*/runtime/scripts/hfs/check/explicit-surface-rule.mjs" {
     import type { TSESLint } from "@typescript-eslint/utils"
     import type ts from "typescript"
     /** The rule reporting each export of a TypeScript source whose type the isolated declaration emit cannot write explicitly. */

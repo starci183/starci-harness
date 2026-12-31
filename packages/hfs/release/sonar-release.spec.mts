@@ -7,7 +7,7 @@ import {tempRoot} from '../runtime/engine/temp-root.mjs';
 import {normalizeRelease, releaseGate} from './gate.mjs';
 import type { VerbContext } from './index.mjs';
 import { releaseMain } from './index.mjs';
-import { qualityServices } from '../runtime/scripts/hfs/ci-declaration.mjs';
+import { qualityServices } from '../runtime/scripts/hfs/ci/ci-declaration.mjs';
 
 /** What a gate spawn double reads of the options, and the rows of a gate run it inspects. */
 interface SpawnOptions { env?: NodeJS.ProcessEnv; cwd?: string }

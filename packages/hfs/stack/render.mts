@@ -18,7 +18,7 @@ import { hasPlaceholderDigest, isImageReference, isReleaseId } from './digest.mj
 import { failure, refusal } from './errors.mjs';
 import type { ActionResult } from './remote.mjs';
 import { configObjects, loadSealed, openMember, sha } from './sealed.mjs';
-import { runtimePublicArgs } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
+import { runtimePublicArgs } from '../runtime/scripts/hfs/stack/stack-deploy-config.mjs';
 import type { ConfigObject, LoadedSealed } from './sealed.mjs';
 
 /** What `render` takes. */

@@ -3,16 +3,16 @@
 // coverage proof, the Codecov upload and the Sonar import read. The merge is the app's installed @starci/jest-preset (`@starci/jest-preset/merge`):
 // istanbul-lib-coverage merges the shard maps by source location, and the preset's own lcov reporter writes the result exactly as an unsharded run
 // would. A path is a coverage-final.json or a directory searched for every one below it; no report found refuses (exit 2), never an empty report.
-// `starci app coverage verify <lcov>`: the coverage proof alone (scripts/hfs/coverage-from.mts, the judgement `starci app check --coverage-from`
+// `starci app coverage verify <lcov>`: the coverage proof alone (scripts/hfs/ci/coverage-from.mts, the judgement `starci app check --coverage-from`
 // adds to the whole check): every measured logic file is in the merged lcov at its coverage tier and the per-file floor. The managed CI's coverage job runs it after the merge,
 // so the job re-runs none of the rules the fast and lint jobs already judged. Exit 0 proved, 1 refused (the report lists every finding), 2 bad usage.
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { coverageFrom, formatCoverageReport } from '../runtime/scripts/hfs/coverage-from.mjs';
+import { coverageFrom, formatCoverageReport } from '../runtime/scripts/hfs/ci/coverage-from.mjs';
 
 /** The preset's merge: shard coverage maps in, one lcov out. */
 type MergeCoverage = (args: { inputs: string[]; outDir: string }) => { reports: number; files: number };
-/** The coverage proof (runtime/scripts/hfs/coverage-from.mts). */
+/** The coverage proof (runtime/scripts/hfs/ci/coverage-from.mts). */
 type Prove = (args: { repoRoot: string; coverageFrom: string }) => { ok: boolean };
 
 export const USAGE = 'usage: starci app coverage merge --out <lcov> <coverage-final.json-or-dir>... [--cwd <dir>] | starci app coverage verify <lcov> [--cwd <dir>]';

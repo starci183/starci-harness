@@ -7,7 +7,7 @@
 //            against the base, the merge-base of HEAD with STARCI_BASE_REF (CI's pushed range), else with origin/<branch>, else HEAD^
 import { runGit } from '../runtime/scripts/api/git/lib.mjs';
 import { allChildren } from '../runtime/scripts/api/node/run-node.mjs';
-import { SIDES } from '../runtime/scripts/hfs/slots.mjs';
+import { SIDES } from '../runtime/scripts/hfs/slot/slots.mjs';
 import { PACKAGES, PART_FILES, lintScopeOf, runLinter, type LintScope, type LintText, type LinterRunner } from './run.mjs';
 
 export const LINT_RATCHET_RAISED = 'LINT_RATCHET_RAISED';

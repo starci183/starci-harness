@@ -5,7 +5,7 @@ import { sideFixture, judged } from '../../../../test/helpers/side-fixture.mjs';
 import type { FileMap, Side } from '../../../../test/helpers/side-fixture.mjs';
 import fs from "node:fs"
 import { canonical, withCanonicalPaths, loadArchitectureConfig } from './config.mjs';
-import { createSlotResolver, loadSlotManifest, resolveRepoDeclaration } from '../slots.mjs';
+import { createSlotResolver, loadSlotManifest, resolveRepoDeclaration } from '../slot/slots.mjs';
 
 test("a lint graph resolves a file once and the next graph asks the disk again", t => {
     const file = path.resolve("package.json")

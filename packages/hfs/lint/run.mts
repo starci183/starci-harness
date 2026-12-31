@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
 import { allChildren, completedNode, isDeferred, isMeasured, isNodeExecutionRefusal, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
-import { appRelativeMessages, declaredAppSides, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
+import { appRelativeMessages, declaredAppSides, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slot/slots.mjs';
 import { STYLE_GLOB } from '../managed/index.mjs';
 import { eslintBudgetMinutes } from '../managed/ci-commands.mjs';
 import { byCodeUnit } from './order.mjs';

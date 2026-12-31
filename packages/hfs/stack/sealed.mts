@@ -6,7 +6,7 @@ import type { BinaryLike } from 'node:crypto';
 import { memberFile } from '../runtime/scripts/lib/sealed-member.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import { readMap } from '../runtime/scripts/hfs/secret-store.mjs';
+import { readMap } from '../runtime/scripts/hfs/secret/secret-store.mjs';
 import type { DeployConfig, SecretGrant, SecretSource } from './config.mjs';
 import type { StackContext } from './context.mjs';
 import { refusal } from './errors.mjs';

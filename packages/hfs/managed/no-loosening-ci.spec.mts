@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import { renderTargets } from './index.mjs';
 import { filledShards } from './ci-commands.mjs';
 import { normalizeRelease, releaseGate } from '../release/gate.mjs';
-import { qualityServices } from '../runtime/scripts/hfs/ci-declaration.mjs';
-import { ciStandardFindings } from '../runtime/scripts/hfs/rules/ci-standard.mjs';
+import { qualityServices } from '../runtime/scripts/hfs/ci/ci-declaration.mjs';
+import { ciStandardFindings } from '../runtime/scripts/hfs/rules/ci/ci-standard.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import type { VerbContext } from '../release/index.mjs';
 

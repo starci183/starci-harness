@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { firstLine } from './context.mjs';
 import type { RunResult, StackContext } from './context.mjs';
-import type { LocalBlock } from '../runtime/scripts/hfs/stack-local-config.mjs';
+import type { LocalBlock } from '../runtime/scripts/hfs/stack/stack-local-config.mjs';
 import { bindFree, holderOf } from './local-ports.mjs';
 import { readRecord } from './local-state.mjs';
 

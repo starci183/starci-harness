@@ -1,14 +1,14 @@
 // brand-draw.mts - `starci app draw <shot> [--execute] [--redraw] [--json]` (contexts/app/brand.md): joins a base of `.starcistacks/brand/` and `shots/<shot>.yaml` in one fixed
-// order (runtime/scripts/hfs/brand-prompt.mts) and prints the prompt. With --execute the Codex CLI of this machine draws it (codex.mts); the picture and its `<name>.prompt.yaml` are written under statics/.
+// order (runtime/scripts/hfs/gallery/brand-prompt.mts) and prints the prompt. With --execute the Codex CLI of this machine draws it (codex.mts); the picture and its `<name>.prompt.yaml` are written under statics/.
 // Exit 0 done, 1 the sheets or Codex gave no picture (nothing is written), 2 bad usage.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseYaml, stringifyYaml } from '../runtime/engine/yaml.mjs';
 import { isPlainObject as plain } from '../runtime/engine/plain-object.mjs';
-import { lostColours, promptOf, readShot, unreadOfBase, type BrandBase, type Shot } from '../runtime/scripts/hfs/brand-prompt.mjs';
-import { BRAND_DIR, BRAND_ILLUSTRATION_FILE, BRAND_MEDIA_FILE, DEFAULT_BASE, parseBasePrompt, parseMediaBases, PROMPT_SUFFIX, STATICS_DIR } from '../runtime/scripts/hfs/rules/brand.mjs';
-import { STATICS_MEDIA, STATICS_WARN_BYTES } from '../runtime/scripts/hfs/rules/statics-shape.mjs';
+import { lostColours, promptOf, readShot, unreadOfBase, type BrandBase, type Shot } from '../runtime/scripts/hfs/gallery/brand-prompt.mjs';
+import { BRAND_DIR, BRAND_ILLUSTRATION_FILE, BRAND_MEDIA_FILE, DEFAULT_BASE, parseBasePrompt, parseMediaBases, PROMPT_SUFFIX, STATICS_DIR } from '../runtime/scripts/hfs/rules/app/brand.mjs';
+import { STATICS_MEDIA, STATICS_WARN_BYTES } from '../runtime/scripts/hfs/rules/app/statics-shape.mjs';
 import { sharpOf, webpUnder, withMargin, type Frame } from './picture-frame.mjs';
 import { CodexRefusal, drawPicture, type CodexHost } from './codex.mjs';
 

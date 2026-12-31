@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { tempRoot } from '../runtime/engine/temp-root.mjs';
-import { qualityServices } from '../runtime/scripts/hfs/ci-declaration.mjs';
+import { qualityServices } from '../runtime/scripts/hfs/ci/ci-declaration.mjs';
 import { coveredBy, heavyKindOf, normalizeRelease, releaseGate } from './gate.mjs';
 import type { Gate } from './gate.mjs';
 import type { VerbContext } from './index.mjs';

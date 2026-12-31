@@ -3,8 +3,8 @@ import os from 'node:os';
 import path from 'node:path';
 import type { TestContext } from 'node:test';
 import { stringifyYaml } from '../../runtime/engine/yaml.mjs';
-import { openHfs } from '../../runtime/scripts/hfs/slots.mjs';
-import { stacksFindings } from '../../runtime/scripts/hfs/rules/stacks.mjs';
+import { openHfs } from '../../runtime/scripts/hfs/slot/slots.mjs';
+import { stacksFindings } from '../../runtime/scripts/hfs/rules/stack/stacks.mjs';
 
 // reason: manifest and compose model are YAML-shaped documents that specs mutate at arbitrary depth (the same shape parseYaml hands back), so they stay loosely typed.
 export type Doc = Record<string, any>;

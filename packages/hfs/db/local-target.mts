@@ -7,7 +7,7 @@ import { refusal } from '../stack/errors.mjs';
 import { firstLine } from '../stack/context.mjs';
 import { dbTarget } from './postgres.mjs';
 import type { DbTarget } from './postgres.mjs';
-import type { DatabaseScope } from '../runtime/scripts/hfs/databases.mjs';
+import type { DatabaseScope } from '../runtime/scripts/hfs/database/databases.mjs';
 import type { VerbContext } from '../release/index.mjs';
 
 /** The variable the local target's URL travels in, inside this process only. */

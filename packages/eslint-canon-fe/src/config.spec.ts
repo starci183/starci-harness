@@ -20,7 +20,7 @@ import plugin, {
 } from "./index.ts"
 import { hfsFromDeclaration } from "./lib/hfs.ts"
 import { PACKAGE_ROOT, RUNTIME_ROOT } from "./lib/package-root.ts"
-import { declaredHfsView } from "@starci/hfs/runtime/scripts/hfs/view.mjs"
+import { declaredHfsView } from "@starci/hfs/runtime/scripts/hfs/slot/view.mjs"
 import { hasSecondLanguage } from "@starci/hfs/runtime/scripts/lib/language.mjs"
 import { appDeclaration } from "../../eslint-canon-be/fixtures/app.ts"
 

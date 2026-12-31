@@ -28,7 +28,7 @@ export const judgeHostServices = (context: VerbContext, env?: string): void => {
 /** The app's branch profile of this run, read by @starci/hfs's one reader. */
 const profileOf = async (root: string): Promise<{ readonly modes: Readonly<Record<string, string>>; readonly profile: string | null }> => {
     applyHfsEnv()
-    const { activeProfile } = await import("@starci/hfs/runtime/scripts/hfs/branch-profile.mjs")
+    const { activeProfile } = await import("@starci/hfs/runtime/scripts/hfs/check/branch-profile.mjs")
     return activeProfile(root, process.env)
 }
 

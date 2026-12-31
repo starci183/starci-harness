@@ -10,11 +10,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseYaml as bundledParseYaml } from '../runtime/engine/yaml.mjs';
 import { DECLARATION } from './sonar-key.mjs';
-import { buildTimeArgs } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
+import { buildTimeArgs } from '../runtime/scripts/hfs/stack/stack-deploy-config.mjs';
 import { byCodeUnit } from '../lint/order.mjs';
-import { declaredBasePort, declaredGalleryHosts } from '../runtime/scripts/hfs/gallery.mjs';
+import { declaredBasePort, declaredGalleryHosts } from '../runtime/scripts/hfs/gallery/gallery.mjs';
 import { REMOTE_BUILDER, RUNNER_FALLBACK } from '../stack/remote-builder.mjs';
-import { DEFAULT_REGISTRY_HOST, imageChartsBlock, imageChecksBlock, imagePrefix, imagesRegistryBlock, normalizeImageCharts, normalizeImageChecks, normalizeImagesRegistry, type ChartPublish, type ImagesRegistry } from '../runtime/scripts/hfs/stack-images-registry.mjs';
+import { DEFAULT_REGISTRY_HOST, imageChartsBlock, imageChecksBlock, imagePrefix, imagesRegistryBlock, normalizeImageCharts, normalizeImageChecks, normalizeImagesRegistry, type ChartPublish, type ImagesRegistry } from '../runtime/scripts/hfs/stack/stack-images-registry.mjs';
 import { declaredRunner, GITHUB_RUNNER, NPM_CACHE, runsOn as runnerRunsOn, type CiRunner } from './ci-runner.mjs';
 import { isUnitId, levelOf, parseUnit, unitSlug, type StackUnit } from '../runtime/scripts/lib/stack-units.mjs';
 
@@ -564,7 +564,7 @@ function lookupDigestFunction(indent: string): string[] {
   return body.map(line => `${indent}${line}`);
 }
 
-/** The label that says what content an image is: its source key (cache/artifact-key.mts), the one `starci app artifact key` printed. */
+/** The label that says what content an image is: its source key (check/artifact-key.mts), the one `starci app artifact key` printed. */
 export const SOURCE_KEY_LABEL = 'org.starci.source-key';
 
 /** The step that derives the key of the image from what its Dockerfile reads (`starci app artifact key`); with no key (an unpinned base, a remote ADD) the image is built and never reused. */

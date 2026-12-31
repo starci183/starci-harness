@@ -1,5 +1,5 @@
 // stack-declaration.mts - the one reader of a repository's stack declaration (.starcistacks/application-stacks.yaml): where it
-// lives, its bounded read and parse, and the stack block of one service as declared. scripts/hfs/rules/stacks.mts (the .starcistacks shape, `stacks-shape`) both read it here; this file imports
+// lives, its bounded read and parse, and the stack block of one service as declared. scripts/hfs/rules/stack/stacks.mts (the .starcistacks shape, `stacks-shape`) both read it here; this file imports
 // nothing of the kernel, so the published @starci/hfs bundle carries it without the ledger.
 import fs from 'node:fs';
 import path from 'node:path';

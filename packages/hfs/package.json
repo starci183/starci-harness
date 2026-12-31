@@ -21,12 +21,12 @@
       "default": "./src/main.mjs"
     },
     "./tool-cache": {
-      "types": "./cache/run-log.d.mts",
-      "default": "./cache/run-log.mjs"
+      "types": "./check/run-log.d.mts",
+      "default": "./check/run-log.mjs"
     },
     "./install-record": {
-      "types": "./cache/install-record.d.mts",
-      "default": "./cache/install-record.mjs"
+      "types": "./check/install-record.d.mts",
+      "default": "./check/install-record.mjs"
     },
     "./form-bounds": {
       "types": "./emit/form-bounds.d.mts",
@@ -87,7 +87,7 @@
     "data/**",
     "desktop/**",
     "ci/**",
-    "cache/**",
+    "check/**",
     "coverage/**",
     "audit/**",
     "lint/**",

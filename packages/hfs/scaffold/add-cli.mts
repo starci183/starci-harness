@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import { resolveAppDeclaration } from "../runtime/scripts/hfs/slots.mjs";
-import type { SlotManifest } from "../runtime/scripts/hfs/manifest-shape.mjs";
-import { bundledPins, type CanonPins } from "../runtime/scripts/hfs/canon-pins.mjs";
+import { resolveAppDeclaration } from "../runtime/scripts/hfs/slot/slots.mjs";
+import type { SlotManifest } from "../runtime/scripts/hfs/slot/manifest-shape.mjs";
+import { bundledPins, type CanonPins } from "../runtime/scripts/hfs/check/canon-pins.mjs";
 import { appScripts, appSource, bundledPresets, imageFiles, renderTargets, settleSource, TEMPLATES_DIR, type AppSourceFacts, type RenderedTarget, type ResolvedApp } from "../managed/index.mjs";
 import { writeTargets } from "./write-targets.mjs";
 import { ScaffoldError } from "./service.mjs";

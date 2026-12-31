@@ -1,7 +1,7 @@
 // managed-scripts.mts - reads the script names from the managed package-script template for one HFS profile. Templates stay the source of truth; README presentation checks consume only this cached name set.
 import fs from 'node:fs';
 import path from 'node:path';
-import { loadSlotManifest } from '../slots.mjs';
+import { loadSlotManifest } from '../slot/slots.mjs';
 
 const TEMPLATE_ROOTS = [
   path.resolve(import.meta.dirname, '..', '..', '..', 'packages', 'hfs', 'templates'),

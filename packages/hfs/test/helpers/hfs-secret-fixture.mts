@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { mkdtemp } from "./tmpdir.mjs";
-import { secretMain } from "../../runtime/scripts/hfs/secret.mjs";
+import { secretMain } from "../../runtime/scripts/hfs/secret/secret.mjs";
 import { readEnv } from "../../runtime/scripts/lib/env.mjs";
 
 import type { TestContext } from "node:test";
 
-import type { SecretMainPorts } from "../../runtime/scripts/hfs/secret.mjs";
+import type { SecretMainPorts } from "../../runtime/scripts/hfs/secret/secret.mjs";
 
 type SecretRunOptions = Omit<SecretMainPorts, "stdout" | "stderr">;
 

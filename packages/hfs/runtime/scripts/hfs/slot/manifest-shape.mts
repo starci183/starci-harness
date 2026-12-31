@@ -1,0 +1,461 @@
+// manifest-shape.mts - the shape rules of the slots and the tier map of an HFS slot manifest. scripts/hfs/slot/slots.mts (loadSlotManifest) is the only reader; a manifest with any problem is
+// refused whole (HFS_MANIFEST_INVALID). Pure: every function takes a parsed manifest or slot and returns a list of problems.
+import { isPlainObject } from '../../../engine/plain-object.mjs';
+import { stringList, byCodeUnit } from '../../lib/list.mjs';
+import { braceVariants } from '../../lib/glob.mjs';
+import { SIGN_UP_FACTS } from '../app/sign-up.mjs';
+import { moldProblems } from './mold-shape.mjs';
+import type { SlotMold } from '../tree/mold.mjs';
+
+// reason: a manifest or declaration parsed from YAML/JSON on disk; the shape validators of this folder are what check (and so narrow) it
+export type Parsed = any;
+
+export type SlotPresence = 'required' | 'optional' | 'opt-in' | 'forbidden';
+export type SlotTracking = 'tracked' | 'ignored' | 'external';
+export type SlotTests = 'unit-beside' | 'e2e' | 'none';
+export type SlotCoverage = 'required' | 'none';
+
+/** One slot of the manifest (packages/hfs/catalog/slot), as the loader validated it. */
+export interface Slot {
+  id: string;
+  profiles: string[];
+  path: string;
+  presence: SlotPresence;
+  tracked: SlotTracking;
+  tier: string;
+  tests: SlotTests;
+  owner?: boolean;
+  appKind?: string;
+  /** The app kinds whose `<app>` folders the slot does not own or require (an app of that kind has no instance of it). */
+  exceptAppKinds?: string[];
+  /** The slot exists only for the names of this declared list (`nivoos`: sides.nivoos.packages; `docs`: docs.sites) bound to the first variable of its path; other names fall to the slot beside it. */
+  declaredBy?: string;
+  /** The declared lists whose names (variable <name>) the slot leaves to a `declaredBy` slot. */
+  exceptDeclaredBy?: string[];
+  /** The lint profile the canon applies to the files of the slot (`nivoos`: the SDK authoring profile of @starci/eslint-canon-be); absent: the side's own canon. */
+  lintProfile?: string;
+  minInstances?: number;
+  requiredWhen?: string;
+  requiredInstances?: Record<string, string[]>;
+  requires?: string[];
+  pattern?: string;
+  trigger?: string;
+  allows?: string[];
+  forbids?: string[];
+  layers?: string[];
+  kinds?: string[];
+  roles?: Record<string, string>;
+  composedBy?: string[];
+  budget?: Record<string, number>;
+  managedBy?: string;
+  /** The sides (be, fe, packages) a project declares for sync to render the slot's managed files; absent: every project. */
+  managedWhenSides?: string[];
+  managedWhen?: string[];
+  /** The files of `path` that are rendered only while a condition of the declaration holds, by condition (sign-up.mts); every other file always is. */
+  managedFilesWhen?: Record<string, string[]>;
+  rules?: string[];
+  goesTo?: string;
+  perConnection?: string[];
+  parent?: string;
+  /** The presence of a both-sides slot on one side, where it differs from `presence`. */
+  sidePresence?: Record<string, SlotPresence>;
+  provider?: string;
+  coverage?: SlotCoverage;
+  entries?: string[];
+  outcomeHome?: boolean;
+  role?: string;
+  importedBy?: string[];
+  rewrittenBy?: string;
+  managedOnly?: boolean;
+  logic?: string[];
+  /** What its files must hold and may not hold, file name by file name (tree/mold.mts). */
+  molds?: readonly SlotMold[];
+}
+
+/** One tier of the direction matrix of a profile. */
+export interface TierDef {
+  mayImport: string[];
+  mayImportKinds?: Record<string, { from: string[]; to: string[] }>;
+  /** By target tier: the only places that may import it (`from`) and the only places of it that may be imported (`to`), each a slot id or `<slot id>#<role>`. */
+  mayImportSlots?: Record<string, { from?: string[]; to?: string[] }>;
+  acyclic?: boolean;
+  lowerLayerOnly?: boolean;
+}
+
+/** A unit-tested role of a back end (ruleParams.be.unitRoles). */
+export interface UnitRole {
+  role: string;
+  spec: string;
+  /** The slots the role is unit-tested in (the cli role: the ops and the client cli feature roots); absent, every slot. */
+  slots?: string[];
+  exempt?: string[];
+}
+
+/** A database function an app or the canon lists (ruleParams.be.dbFunctions, hfs.json sides.be.dbFunctions). */
+export interface DbFunction {
+  name: string;
+  reason: string;
+}
+
+/** A file of a root package that renders DDL text only to return it (ruleParams.be.ddlRenderers, hfs.json sides.be.ddlRenderers). */
+export interface DdlRenderer {
+  path: string;
+  reason: string;
+}
+
+/** A file whose `.query(` passes through SQL text that is not the app's own (ruleParams.be.sqlPassThrough, hfs.json sides.be.sqlPassThrough). */
+export interface SqlPassThrough {
+  file: string;
+  reason: string;
+}
+
+/** The rule parameters of one profile (ruleParams.common merged with ruleParams.<profile>); the keys not named here are parsed manifest data. */
+export interface RuleParams {
+  // reason: ruleParams entries are parsed YAML read by key from many rules; the shape validators check them
+  [key: string]: Parsed;
+  fileLines?: { soft: number; hardGrowth: boolean };
+  duplicateBlock?: { lines: number; tokens: number };
+  logicRoles?: string[];
+  suffixes?: string[];
+  bannedSuffixes?: string[];
+  dbFunctions?: DbFunction[];
+  sqlPassThrough?: SqlPassThrough[];
+  ddlRenderers?: DdlRenderer[];
+}
+
+/** ruleParams.be: the back end's own parameters, which the validators of this folder require. */
+export interface BeRuleParams extends RuleParams {
+  unitRoles: UnitRole[];
+  logicRoles: string[];
+  suffixes: string[];
+  bannedSuffixes: string[];
+}
+
+/** The `ruleParams` of a manifest, by profile; `common` is shared. */
+export interface ManifestRuleParams {
+  [profile: string]: RuleParams | undefined;
+  common: RuleParams;
+  be: BeRuleParams;
+}
+
+/** The parsed and validated slot manifest of loadSlotManifest, with the numeric parts of `version` added. */
+export interface SlotManifest {
+  schema: string;
+  kind?: string;
+  version: string;
+  major: number;
+  minor: number;
+  patch: number;
+  sides: Record<string, { reads: string[] }>;
+  appKinds: Record<string, string[]>;
+  triggerKinds?: string[];
+  tiers: Record<string, Record<string, TierDef>>;
+  ruleParams: ManifestRuleParams;
+  slots: Slot[];
+  crossOwner?: string;
+}
+
+export const SEMVER = /^(\d+)\.(\d+)\.(\d+)$/;
+export const NAME = /^[a-z][a-z0-9-]*$/;
+/** An npm package name, scoped or not. */
+export const PACKAGE_NAME = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
+const ENV_PREFIX =/^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$/;
+/** How a bounded context (a connection) is isolated: its own logical database, or its own schema of a shared one. */
+const CONTEXT_ISOLATIONS = Object.freeze(["database", "schema"]);
+/** The app kinds that may own a context: the services, never the migrate or cli apps that only run migrations. */
+const CONTEXT_OWNER_KINDS = Object.freeze(["api", "worker", "server"]);
+/** The database engine a connection runs on. */
+const CONNECTION_PROVIDERS = Object.freeze(["postgres"]);
+/**
+ * The shape problems of the `connections` of one side: a list of {name, envPrefix, owner, isolation}, the owner an api or worker app
+ * of the same side (a connection is a bounded context and one service owns it), isolation `database` or `schema`.
+ *
+ * @param {unknown} list - The declared connections (null when it is not an array).
+ * @param {unknown} apps - The declared apps of the same side.
+ * @returns {string[]} The problems, none when the shape is right.
+ */
+export function connectionShapeProblems(list: Parsed, apps: Parsed): string[] {
+  const keys = (c: Parsed) => isPlainObject(c) && NAME.test(String(c.name)) && ENV_PREFIX.test(String(c.envPrefix)) && NAME.test(String(c.owner)) && CONTEXT_ISOLATIONS.includes(c.isolation)
+    && (c.provider === undefined || CONNECTION_PROVIDERS.includes(c.provider))
+    && Object.keys(c).every((k: Parsed) => ['name', 'envPrefix', 'owner', 'isolation', 'provider'].includes(k)) && ['name', 'envPrefix', 'owner', 'isolation'].every((k: Parsed) => k in c);
+  if (!list?.every(keys)) return [`connections must be a list of {name: kebab-case context name, envPrefix: UPPER_SNAKE prefix of its env keys, owner: the service app that owns the context, isolation: ${CONTEXT_ISOLATIONS.join(' | ')}, provider?: ${CONNECTION_PROVIDERS.join(' | ')}}`];
+  const owns = (c: Parsed) => Array.isArray(apps) && apps.some((app: Parsed) => isPlainObject(app) && app.name === c.owner && CONTEXT_OWNER_KINDS.includes(app.kind));
+  return list.filter((c: Parsed) => !owns(c)).map((c: Parsed) => `connections ${c.name} is owned by ${c.owner}, which is not a ${CONTEXT_OWNER_KINDS.join(' or ')} app declared in the same side`);
+}
+export const SLOT_ID = /^(app|repo|be|fe)\.[a-z0-9-]+(\.[a-z0-9-]+)*$/;
+export const PRESENCE = ['required', 'optional', 'opt-in', 'forbidden'];
+export const TRACKED = ['tracked', 'ignored', 'external'];
+export const TESTS = ['unit-beside', 'e2e', 'none'];
+/** The coverage mode of a tracked slot of the be profile (scripts/hfs/ci/coverage-scope.mts derives the coverage consumers from it). */
+export const COVERAGE = ['required', 'none'];
+export const APP_KIND = 'app';
+
+/** The roles that carry logic (ruleParams.be.logicRoles): measured at its coverage tier (contexts/code/test.md) inside a coverage-required slot. */
+export const logicRolesOf = (manifest: SlotManifest): string[] => manifest.ruleParams.be.logicRoles;
+
+/** A declared logic file: `<name>.<part>.ts` below the slot path, kebab-case parts, no placeholder, glob or spec. */
+const LOGIC_FILE = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)*[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)+\.ts$/;
+
+/** The role suffix of a file name (`passport.tokens.ts` gives `tokens`). */
+export const suffixOf = (file: string): string | null => /\.([a-z0-9-]+)\.ts$/.exec(file)?.[1] ?? null;
+
+/**
+ * The files a slot declares as logic (`logic`, names relative to the slot path): a file that carries logic without a logic-role suffix.
+ * Each is measured like a logic-role file (its coverage tier and the per-file floor, contexts/code/test.md) (scripts/hfs/ci/coverage-scope.mts), and its `<stem>.spec.ts` beside it is a
+ * legitimate unit spec its slot admits (scripts/hfs/slot/allows.mts, eslint-canon-be unit-test-colocated). No role name is added for it.
+ */
+export const declaredLogicOf = (slot: Pick<Slot, 'logic'> | null | undefined): string[] => (Array.isArray(slot?.logic) ? slot.logic : []);
+
+/**
+ * Shape problems of a slot's `logic`: a non-empty list of unique `<name>.<part>.ts` files, each one the slot requires or allows by that
+ * exact name, on a tracked directory slot of profile be that is coverage: required and unit-beside, and (given the logic roles) none
+ * already of a logic role, which its role measures.
+ */
+export function slotLogicProblems(slot: Parsed, at: string, logicRoles: readonly unknown[] = []): string[] {
+  if (slot.logic === undefined) return [];
+  const list = slot.logic;
+  if (!strList(list) || !list.length || new Set(list).size !== list.length || !list.every((file: Parsed) => LOGIC_FILE.test(file) && !file.endsWith('.spec.ts'))) return [`${at}: logic must be a non-empty list of unique <name>.<part>.ts files relative to the slot path`];
+  const bad = [];
+  const home = typeof slot.path === 'string' && slot.path.endsWith('/') && slot.tracked === 'tracked' && Array.isArray(slot.profiles) && slot.profiles.includes('be') && slot.coverage === 'required' && slot.tests === 'unit-beside';
+  if (!home) bad.push(`${at}: logic belongs to a tracked directory slot of profile be whose coverage is required and whose tests are unit-beside`);
+  const named = [...(slot.requires ?? []), ...(slot.allows ?? [])];
+  for (const file of list.filter((entry: Parsed) => !named.includes(entry))) bad.push(`${at}: logic file ${file} must be one the slot requires or allows by that name`);
+  for (const file of list.filter((entry: Parsed) => logicRoles.includes(suffixOf(entry)))) bad.push(`${at}: logic file ${file} is of the logic role ${suffixOf(file)}, which measures it already`);
+  return bad;
+}
+
+
+/** Shape problems of ruleParams.be.unitRoles: unique roles of the suffix vocabulary, each spec `<role>.spec`. */
+export function unitRolesProblems(be: Parsed): string[] {
+  const roles = be.unitRoles;
+  const roleOk = (r: Parsed) => r !== null && typeof r === 'object' && !Array.isArray(r) && Object.keys(r).every((k: Parsed) => ['role', 'spec', 'slots', 'exempt'].includes(k)) && NAME.test(String(r.role)) && String(r.spec) === `${r.role}.spec` && (r.slots === undefined || (Array.isArray(r.slots) && r.slots.length > 0 && r.slots.every((id: Parsed) => /^be\.[a-z0-9.-]+$/.test(String(id))))) && (r.exempt === undefined || (Array.isArray(r.exempt) && r.exempt.every((c: Parsed) => /^[A-Z][A-Z0-9_]+$/.test(String(c)))));
+  if (!Array.isArray(roles) || !roles.length || !roles.every(roleOk) || new Set(roles.map((r: Parsed) => r.role)).size !== roles.length) return ['ruleParams.be.unitRoles must be a non-empty list of unique {role, spec: <role>.spec, slots?: [slot ids], exempt?: [rule codes]}'];
+  if (Array.isArray(be.suffixes) && roles.some((r: Parsed) => !be.suffixes.includes(r.role))) return ['ruleParams.be.unitRoles names a role that is not in ruleParams.be.suffixes'];
+  return [];
+}
+
+/** Shape problems of ruleParams.be.logicRoles and thinRoles: each a non-empty list of unique roles of the suffix vocabulary; every unit role is a logic role. */
+export function roleListProblems(be: Parsed): string[] {
+  const bad = [];
+  for (const key of ['logicRoles', 'thinRoles']) {
+    const list = be[key];
+    if (!strList(list) || !list.length || new Set(list).size !== list.length || !list.every((role: Parsed) => NAME.test(role))) bad.push(`ruleParams.be.${key} must be a non-empty list of unique kebab-case roles`);
+    else if (Array.isArray(be.suffixes) && list.some((role: Parsed) => !be.suffixes.includes(role))) bad.push(`ruleParams.be.${key} names a role that is not in ruleParams.be.suffixes`);
+  }
+  if (strList(be.logicRoles) && Array.isArray(be.unitRoles) && be.unitRoles.some((r: Parsed) => r?.slots === undefined && !be.logicRoles.includes(r?.role))) bad.push('every ruleParams.be.unitRoles role that is not tied to a slot is a logic role (ruleParams.be.logicRoles)');
+  return bad;
+}
+const strList = (v: Parsed) => stringList(v);
+
+const APP_SLOT_KEYS = new Set(['id', 'profiles', 'path', 'presence', 'tracked', 'tier', 'tests', 'owner', 'appKind', 'exceptAppKinds', 'declaredBy', 'exceptDeclaredBy', 'lintProfile', 'minInstances', 'requiredWhen', 'requiredInstances', 'requires', 'pattern', 'trigger', 'allows', 'forbids', 'layers', 'kinds', 'roles', 'composedBy', 'budget', 'managedBy', 'rules', 'goesTo', 'perConnection', 'parent', 'sidePresence', 'provider', 'coverage', 'entries', 'outcomeHome', 'role', 'importedBy', 'rewrittenBy', 'logic', 'managedOnly', 'managedWhenSides', 'managedWhen', 'managedFilesWhen', 'molds']);
+/** The roles a file slot may play that a rule reads (`role`): the entity registry of contexts/code/data.md (architecture/entity-registry.mts). */
+const SLOT_ROLES = ['entity-registry'];
+
+const isPositiveInt = (v: Parsed) => Number.isInteger(v) && v >= 1;
+const instancesShapeOk = (v: Parsed) => isPlainObject(v) && Object.values(v).every((list: Parsed) => strList(list) && list.length);
+
+const profilesInvalid = (profiles: Parsed, appScope: Parsed, scopes: Parsed) => !Array.isArray(profiles) || !profiles.length || !profiles.every((p: Parsed) => scopes.includes(p)) || new Set(profiles).size !== profiles.length || (profiles.includes(appScope) && profiles.length !== 1);
+
+function appIdentityProblems(slot: Parsed, at: string, appScope: string, scopes: string[]): string[] {
+  const bad = [];
+  if (!SLOT_ID.test(String(slot.id))) bad.push(`${at}: id must look like be.transport.http`);
+  if (profilesInvalid(slot.profiles, appScope, scopes)) bad.push(`${at}: profiles must be [app] or a unique non-empty subset of be, fe`);
+  else if ((slot.profiles[0] === appScope) !== String(slot.id).startsWith(`${appScope}.`)) bad.push(`${at}: an app-root slot has profiles [app] and an id app.<name>, and only it`);
+  if (slot.rewrittenBy !== undefined && (typeof slot.rewrittenBy !== 'string' || !slot.rewrittenBy.trim() || slot.tracked !== 'ignored' || String(slot.path).endsWith('/'))) bad.push(`${at}: rewrittenBy names the dev server that writes the files of an ignored file slot`);
+  return bad;
+}
+
+function slotIdentityProblems(slot: Parsed, at: string, appScope: string, scopes: string[]): string[] {
+  const bad = [];
+  for (const key of Object.keys(slot)) if (!APP_SLOT_KEYS.has(key)) bad.push(`${at}: unknown field ${key}`);
+  bad.push(...appIdentityProblems(slot, at, appScope, scopes));
+  return bad;
+}
+
+function slotCoverageProblems(slot: Parsed, at: string): string[] {
+  const bad = [];
+  const measured = slot.tracked === 'tracked' && Array.isArray(slot.profiles) && slot.profiles.includes('be');
+  if (measured && !COVERAGE.includes(slot.coverage)) bad.push(`${at}: coverage must be one of ${COVERAGE.join(', ')} (every tracked slot of the be profile declares it)`);
+  if (!measured && slot.coverage !== undefined) bad.push(`${at}: coverage belongs to a tracked slot of the be profile only`);
+  return bad;
+}
+
+function slotLocationProblems(slot: Parsed, at: string): string[] {
+  const bad = [];
+  if (typeof slot.path !== 'string' || !slot.path) bad.push(`${at}: path is required`);
+  if (slot.parent !== undefined && !/^[a-z][a-z0-9-]*(\.[a-z0-9-]+)+$/.test(String(slot.parent))) bad.push(`${at}: parent must be a slot id`);
+  if (!PRESENCE.includes(slot.presence)) bad.push(`${at}: presence must be one of ${PRESENCE.join(', ')}`);
+  if (!TRACKED.includes(slot.tracked)) bad.push(`${at}: tracked must be one of ${TRACKED.join(', ')}`);
+  if (!NAME.test(String(slot.tier))) bad.push(`${at}: tier must be a tier name, none or inherit`);
+  if (!TESTS.includes(slot.tests)) bad.push(`${at}: tests must be one of ${TESTS.join(', ')}`);
+  if (slot.owner !== undefined && typeof slot.owner !== 'boolean') bad.push(`${at}: owner must be a boolean`);
+  bad.push(...slotCoverageProblems(slot, at));
+  return bad;
+}
+
+const NAMED_SLOT_FIELDS: Array<[string, string]> = [['appKind', 'appKind must be a name'], ['trigger', 'trigger must be a trigger kind name'], ['pattern', 'pattern must be a pattern name']];
+
+function slotInstanceProblems(slot: Parsed, at: string): string[] {
+  const bad = [];
+  if (slot.declaredBy !== undefined && !NAME.test(String(slot.declaredBy))) bad.push(`${at}: declaredBy must be the name of a declared list`);
+  if (slot.declaredBy !== undefined && !/<[a-z][a-z0-9-]*>/u.test(String(slot.path))) bad.push(`${at}: a declaredBy slot names its instance by a path variable (the first <variable> of its path)`);
+  if (slot.exceptDeclaredBy !== undefined && !(Array.isArray(slot.exceptDeclaredBy) && slot.exceptDeclaredBy.length > 0 && slot.exceptDeclaredBy.every((name: Parsed) => NAME.test(String(name))))) bad.push(`${at}: exceptDeclaredBy must be a non-empty list of declared list names`);
+  if (slot.lintProfile !== undefined && !NAME.test(String(slot.lintProfile))) bad.push(`${at}: lintProfile must be a lint profile name`);
+  if (slot.exceptAppKinds !== undefined && !(Array.isArray(slot.exceptAppKinds) && slot.exceptAppKinds.length > 0 && slot.exceptAppKinds.every((kind: Parsed) => NAME.test(String(kind))))) bad.push(`${at}: exceptAppKinds must be a non-empty list of app kind names`);
+  if (slot.pattern !== undefined && !/^[a-z][a-z0-9-]*$/.test(String(slot.pattern))) bad.push(`${at}: pattern must be a kebab-case pattern name`);
+  if (slot.requiredInstances !== undefined && !instancesShapeOk(slot.requiredInstances)) bad.push(`${at}: requiredInstances must map a variable to a non-empty list of names`);
+  return bad;
+}
+
+function slotPatternProblems(slot: Parsed, at: string): string[] {
+  const bad = [];
+  for (const [key, what] of NAMED_SLOT_FIELDS) if (slot[key] !== undefined && !NAME.test(String(slot[key]))) bad.push(`${at}: ${what}`);
+  if (slot.minInstances !== undefined && !isPositiveInt(slot.minInstances)) bad.push(`${at}: minInstances must be a positive integer`);
+  if (slot.requiredWhen !== undefined && slot.requiredWhen !== 'connections' && !Object.hasOwn(SIGN_UP_FACTS, slot.requiredWhen)) bad.push(`${at}: requiredWhen may only be connections, ${Object.keys(SIGN_UP_FACTS).join(', ')}`);
+  bad.push(...slotInstanceProblems(slot, at));
+  return bad;
+}
+
+const kindsInvalid = (slot: Parsed) => {
+  if (slot.kinds === undefined || !strList(slot.kinds)) return false;
+  return !slot.kinds.length || new Set(slot.kinds).size !== slot.kinds.length || slot.kinds.some((k: Parsed) => !NAME.test(k) || (slot.layers ?? []).includes(k));
+};
+const rolesValid = (roles: Parsed) => isPlainObject(roles) && Object.keys(roles).length && Object.entries(roles).every(([role, file]) => NAME.test(role) && typeof file === 'string' && file && !file.includes('/'));
+const composedByValid = (list: Parsed) => strList(list) && list.length && new Set(list).size === list.length;
+const budgetValid = (budget: Parsed) => isPlainObject(budget) && Object.keys(budget).length && Object.values(budget).every(isPositiveInt);
+
+const managedFilesWhenValid = (slot: Parsed): boolean => {
+  const files = new Set(braceVariants(String(slot.path)));
+  return isPlainObject(slot.managedFilesWhen) && slot.managedBy !== undefined && Object.keys(slot.managedFilesWhen).length > 0 && Object.entries(slot.managedFilesWhen)
+    .every(([fact, list]: [string, Parsed]) => Object.hasOwn(SIGN_UP_FACTS, fact) && strList(list) && list.length > 0 && list.every((file: string) => files.has(file)));
+};
+
+function slotListProblems(slot: Parsed, at: string): string[] {
+  const bad = [];
+  for (const key of ['requires', 'allows', 'forbids', 'layers', 'kinds']) if (slot[key] !== undefined && !strList(slot[key])) bad.push(`${at}: ${key} must be a list of strings`);
+  if (kindsInvalid(slot)) bad.push(`${at}: kinds must be a non-empty list of unique folder names that are not layers`);
+  if (slot.roles !== undefined && !rolesValid(slot.roles)) bad.push(`${at}: roles must map a role name to a file name`);
+  if (slot.composedBy !== undefined && !composedByValid(slot.composedBy)) bad.push(`${at}: composedBy must be a non-empty list of unique app kinds`);
+  if (slot.budget !== undefined && !budgetValid(slot.budget)) bad.push(`${at}: budget must map names to positive integers`);
+  if (slot.managedOnly !== undefined && (slot.managedOnly !== true || slot.managedBy === undefined)) bad.push(`${at}: managedOnly is true and needs managedBy: the slot only lists files sync renders, and the slot owning the path judges them`);
+  if (slot.managedBy !== undefined && !NAME.test(String(slot.managedBy))) bad.push(`${at}: managedBy must be a template id`);
+  if (slot.managedWhenSides !== undefined && !(Array.isArray(slot.managedWhenSides) && slot.managedWhenSides.length > 0 && slot.managedWhenSides.every((side: Parsed) => ['be', 'fe', 'packages', 'desktop'].includes(side)))) bad.push(`${at}: managedWhenSides must be a non-empty list of be, fe, packages, desktop`);
+  if (slot.managedWhen !== undefined && !(Array.isArray(slot.managedWhen) && slot.managedWhen.length > 0 && slot.managedWhen.every((fact: Parsed) => fact === 'swarm' || fact === 'k3s-ci' || fact === 'screen-gallery' || fact === 'gallery-site'))) bad.push(`${at}: managedWhen must be a non-empty list of conditions (swarm, k3s-ci, screen-gallery, gallery-site)`);
+  if (slot.managedFilesWhen !== undefined && !managedFilesWhenValid(slot)) bad.push(`${at}: managedFilesWhen must map conditions (${Object.keys(SIGN_UP_FACTS).join(', ')}) to non-empty lists of files its path names`);
+  return bad;
+}
+
+function slotAppOptionProblems(slot: Parsed, at: string): string[] {
+  const bad = [];
+  if (slot.sidePresence !== undefined && !(isPlainObject(slot.sidePresence) && Object.keys(slot.sidePresence).length && Object.entries(slot.sidePresence).every(([side, value]: [string, Parsed]) => ['be', 'fe'].includes(side) && PRESENCE.includes(value)))) bad.push(`${at}: sidePresence must map sides (be, fe) to presence values`);
+  if (slot.provider !== undefined) {
+    if (!CONNECTION_PROVIDERS.includes(slot.provider)) bad.push(`${at}: provider must be one of ${CONNECTION_PROVIDERS.join(' | ')}`);
+    else if (slot.presence !== 'opt-in' || slot.appKind !== undefined) bad.push(`${at}: provider belongs to an opt-in slot that is not an app kind (a connection with that provider enables it)`);
+  }
+  return bad;
+}
+
+function slotEntryProblems(slot: Parsed, at: string): string[] {
+  const bad = [];
+  if (slot.entries !== undefined) {
+    const listed = strList(slot.entries) && slot.entries.length > 0 && new Set(slot.entries).size === slot.entries.length && slot.entries.every(relPath);
+    if (!listed) bad.push(`${at}: entries must be a non-empty list of unique relative file paths`);
+    else if (typeof slot.path !== 'string' || !slot.path.endsWith('/')) bad.push(`${at}: entries belong to a directory slot (they name its explicit public API files)`);
+    else if (Array.isArray(slot.allows) && slot.entries.some((entry: Parsed) => !slot.allows.includes(entry))) bad.push(`${at}: every entry must be one of the names the slot allows`);
+  }
+  if (slot.outcomeHome !== undefined && !(slot.outcomeHome === true && typeof slot.path === 'string' && slot.path && !slot.path.endsWith('/'))) bad.push(`${at}: outcomeHome is true and belongs to a file slot (the one file that declares the repository's Outcome union)`);
+  if (slot.role !== undefined && !(SLOT_ROLES.includes(slot.role) && typeof slot.path === 'string' && slot.path && !slot.path.endsWith('/'))) bad.push(`${at}: role is one of ${SLOT_ROLES.join(', ')} and belongs to a file slot`);
+  if (slot.importedBy !== undefined && !(slot.role !== undefined && strList(slot.importedBy) && slot.importedBy.length && new Set(slot.importedBy).size === slot.importedBy.length && slot.importedBy.every(relPath))) bad.push(`${at}: importedBy is a non-empty list of unique relative path patterns of the only files that import the slot's file by deep path, on a slot with a role`);
+  return bad;
+}
+
+function slotPolicyProblems(slot: Parsed, at: string): string[] {
+  const bad = [];
+  if (slot.rules !== undefined && !(Array.isArray(slot.rules) && slot.rules.every((r: Parsed) => /^[A-Z][A-Z0-9_]*\*?$/.test(String(r))) && new Set(slot.rules).size === slot.rules.length)) bad.push(`${at}: rules must be unique rule ids`);
+  if (slot.perConnection !== undefined && !(slot.id === 'be.persistence' && strList(slot.perConnection) && slot.perConnection.length && new Set(slot.perConnection).size === slot.perConnection.length && slot.perConnection.every((name: Parsed) => NAME.test(name)))) bad.push(`${at}: perConnection is a unique list of capability names, only on be.persistence (the platform capabilities whose tables exist on every connection that uses them)`);
+  if (slot.tracked === 'external' && (typeof slot.goesTo !== 'string' || slot.presence !== 'forbidden')) bad.push(`${at}: an external slot is forbidden and says where it goes (goesTo)`);
+  if (slot.presence === 'forbidden' && slot.tracked !== 'external') bad.push(`${at}: a forbidden slot is external`);
+  return bad;
+}
+
+export function slotProblems(slot: Parsed, index: number, { appScope = 'app', scopes = [], logicRoles = [] }: { appScope?: string; scopes?: string[]; logicRoles?: readonly unknown[] } = {}): string[] {
+  const at = isPlainObject(slot) && typeof slot.id === 'string' ? `slot ${slot.id}` : `slots[${index}]`;
+  if (!isPlainObject(slot)) return [`${at} is not a map`];
+  const bad = slotIdentityProblems(slot, at, appScope, scopes);
+  bad.push(...slotLocationProblems(slot, at), ...slotPatternProblems(slot, at), ...slotListProblems(slot, at));
+  bad.push(...slotAppOptionProblems(slot, at), ...slotEntryProblems(slot, at), ...slotPolicyProblems(slot, at), ...moldProblems(slot, at), ...slotLogicProblems(slot, at, logicRoles));
+  return bad;
+}
+const relPath = (v: Parsed) => typeof v === 'string' && v.length > 0 && !v.startsWith('/') && !v.includes('..') && !v.includes('\\');
+
+const folderKindsValid = (list: Parsed) => strList(list) && list.length > 0 && new Set(list).size === list.length && list.every((kind: Parsed) => NAME.test(kind));
+const kindPairValid = (pair: Parsed) => isPlainObject(pair) && Object.keys(pair).sort(byCodeUnit).join() === 'from,to'
+  && ['from', 'to'].every(side => folderKindsValid(pair[side]));
+/** A non-empty map whose every key is a name and every value satisfies `valid`. */
+export const namedMapValid = (map: Parsed, valid: Parsed) => isPlainObject(map) && Object.keys(map).length > 0
+  && Object.entries(map).every(([name, entry]) => NAME.test(name) && valid(entry));
+const kindRestrictionValid = (kinds: Parsed) => namedMapValid(kinds, kindPairValid);
+/** A place of `mayImportSlots`: a slot id, alone or with one role of that slot (`fe.hooks#server`). */
+const slotPlaceValid = (place: Parsed) => {
+  const [id = '', role, ...rest] = String(place).split('#');
+  return rest.length === 0 && SLOT_ID.test(id) && (role === undefined || NAME.test(role));
+};
+const slotPlacesValid = (list: Parsed) => strList(list) && list.length > 0 && new Set(list).size === list.length && list.every(slotPlaceValid);
+const slotRestrictionPairValid = (pair: Parsed) => isPlainObject(pair) && Object.keys(pair).length > 0
+  && Object.entries(pair).every(([side, places]) => ['from', 'to'].includes(side) && slotPlacesValid(places));
+const slotRestrictionValid = (slots: Parsed) => namedMapValid(slots, slotRestrictionPairValid);
+
+function tierDefinitionProblems(profile: string, tier: string, def: Parsed): string[] {
+  const bad = [];
+  const at = `tiers.${profile}.${tier}`;
+  if (!isPlainObject(def) || !Array.isArray(def.mayImport) || !def.mayImport.every((t: Parsed) => NAME.test(String(t)))) bad.push(`${at}.mayImport must be a list of tier names`);
+  if (def?.mayImportKinds !== undefined && !kindRestrictionValid(def.mayImportKinds)) bad.push(`${at}.mayImportKinds must map tier names to {from, to} non-empty lists of unique folder kinds`);
+  if (def?.mayImportSlots !== undefined && !slotRestrictionValid(def.mayImportSlots)) bad.push(`${at}.mayImportSlots must map tier names to {from, to} non-empty lists of unique slot ids, each alone or as <slot id>#<role>`);
+  for (const key of Object.keys(def ?? {})) if (!['mayImport', 'mayImportKinds', 'mayImportSlots', 'acyclic', 'lowerLayerOnly'].includes(key)) bad.push(`${at}.${key} is not a tier field`);
+  return bad;
+}
+
+/** Shape problems of the tier map of one profile. */
+export function tierMapProblems(profile: string, tiers: Parsed): string[] {
+  const bad = [];
+  if (!isPlainObject(tiers) || !Object.keys(tiers).length) return [`tiers.${profile} must be a non-empty map`];
+  for (const [tier, def] of Object.entries(tiers)) {
+    if (!NAME.test(tier)) bad.push(`tiers.${profile}.${tier} is not a tier name`);
+    bad.push(...tierDefinitionProblems(profile, tier, def));
+  }
+  return bad;
+}
+
+function tierFolderKindProblems(manifest: SlotManifest, profile: string, tier: string, kinds: string[], at: string): string[] {
+  const known = new Set(manifest.slots.filter((slot) => slot.profiles.includes(profile) && slot.tier === tier).flatMap((slot) => [...(slot.kinds ?? []), ...(slot.layers ?? [])]));
+  return kinds.filter((kind: Parsed) => !known.has(kind)).map((kind: Parsed) => `${at} names ${kind}, which is not a folder kind of the ${tier} tier`);
+}
+
+function tierSlotRestrictionProblems(manifest: SlotManifest, profile: string, tier: string, def: TierDef): string[] {
+  const bad = [];
+  const placesOf = (owner: string) => new Set(manifest.slots.filter(slot => slot.profiles.includes(profile) && slot.tier === owner)
+    .flatMap(slot => [slot.id, ...Object.keys(slot.roles ?? {}).map(role => `${slot.id}#${role}`)]));
+  for (const [target, restriction] of Object.entries(def.mayImportSlots ?? {})) {
+    const at = `tiers.${profile}.${tier}.mayImportSlots.${target}`;
+    if (!def.mayImport.includes(target)) bad.push(`${at} restricts a tier that mayImport does not allow`);
+    for (const [side, owner] of [['from', tier], ['to', target]] as const) {
+      const known = placesOf(owner);
+      for (const id of restriction[side] ?? []) if (!known.has(id)) bad.push(`${at}.${side} names ${id}, which is not a slot of the ${profile} ${owner} tier`);
+    }
+  }
+  return bad;
+}
+
+/** Kind and slot restrictions narrow allowed tier edges and name declared source and target roles. */
+export function tierKindProblems(manifest: SlotManifest, profile: string): string[] {
+  const bad = [];
+  for (const [tier, def] of Object.entries(manifest.tiers[profile] as Record<string, TierDef>)) {
+    bad.push(...tierSlotRestrictionProblems(manifest, profile, tier, def));
+    for (const [target, kinds] of Object.entries(def.mayImportKinds ?? {})) {
+      const at = `tiers.${profile}.${tier}.mayImportKinds.${target}`;
+      if (!def.mayImport.includes(target)) bad.push(`${at} restricts a tier that mayImport does not allow`);
+      bad.push(...tierFolderKindProblems(manifest, profile, tier, kinds.from, `${at}.from`), ...tierFolderKindProblems(manifest, profile, target, kinds.to, `${at}.to`));
+    }
+  }
+  return bad;
+}

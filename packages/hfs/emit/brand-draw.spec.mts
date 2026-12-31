@@ -13,8 +13,8 @@ import { drawMain } from './brand-draw.mjs';
 import { frameOf, webpUnder, withMargin } from './picture-frame.mjs';
 import { codexCommand } from './codex.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
-import { lostColours, readShot } from '../runtime/scripts/hfs/brand-prompt.mjs';
-import { brandFindings } from '../runtime/scripts/hfs/rules/brand.mjs';
+import { lostColours, readShot } from '../runtime/scripts/hfs/gallery/brand-prompt.mjs';
+import { brandFindings } from '../runtime/scripts/hfs/rules/app/brand.mjs';
 
 const BRAND = `basePrompt:
   version: 3

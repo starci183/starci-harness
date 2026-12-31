@@ -10,7 +10,7 @@
 // side (be, fe) for a side slot, whose files land under that side's folder. Two targets are not whole files of a managedBy slot
 // and are listed in this module: the marked blocks of the root .gitignore and README.md. Every file is rendered with the app's hfs.json (both sides and their apps) and, for the Sonar
 // exclusions, the jest preset the app installs for its be side and the one coverage scope derived from the slot manifest
-// (scripts/hfs/coverage-scope.mts: the be/jest.config.js scope, sonar.coverage.exclusions and the codecov.yml paths, components and exclusions). `.gitignore` and README.md are shared files: only the marked
+// (scripts/hfs/ci/coverage-scope.mts: the be/jest.config.js scope, sonar.coverage.exclusions and the codecov.yml paths, components and exclusions). `.gitignore` and README.md are shared files: only the marked
 // block is managed and the app's own lines around it are left alone. The root package.json is managed by its `scripts` block
 // only (mode scripts, compared as parsed JSON): the rest of the file (dependencies, the npm workspaces fe/apps/* and fe/packages/*,
 // HFS_MONO_WORKSPACES) is the app's. The fe side runs through turbo (turbo.json, app.task-graph): each fe app and package is a workspace.
@@ -22,22 +22,22 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { braceVariants } from '../runtime/scripts/lib/glob.mjs';
 import { coverageBar } from '../runtime/scripts/gates/sonar-gate.mjs';
-import { tierComponentId, tierScopes, type TierScope } from '../runtime/scripts/hfs/coverage-tiers.mjs';
-import { codecovPaths, coverageComponents, coverageScope, declaredPackageScopes, jestCoverage, packageComponents, packagesCoverage, sonarCoverageExclusions, type PackagesCoverage } from '../runtime/scripts/hfs/coverage-scope.mjs';
+import { tierComponentId, tierScopes, type TierScope } from '../runtime/scripts/hfs/ci/coverage-tiers.mjs';
+import { codecovPaths, coverageComponents, coverageScope, declaredPackageScopes, jestCoverage, packageComponents, packagesCoverage, sonarCoverageExclusions, type PackagesCoverage } from '../runtime/scripts/hfs/ci/coverage-scope.mjs';
 import { restDoorVariables } from './rest-doors.mjs';
-import { signUpFactHolds, signUpOf } from '../runtime/scripts/hfs/sign-up.mjs';
-import { APP_SCOPE, SIDES, declaredAppSides, isHttpApp, loadSlotManifest, presenceOf, resolveAppDeclaration, sideDeclared, type ProjectSide, type RepoView } from '../runtime/scripts/hfs/slots.mjs';
-import type { AppRepo } from '../runtime/scripts/hfs/slot-app-view.mjs';
-import type { Slot, SlotManifest } from '../runtime/scripts/hfs/manifest-shape.mjs';
-import { declaredSlotEnabled } from '../runtime/scripts/hfs/declaration-slots.mjs';
-import { DESKTOP_SIDE } from '../runtime/scripts/hfs/desktop-side.mjs';
+import { signUpFactHolds, signUpOf } from '../runtime/scripts/hfs/app/sign-up.mjs';
+import { APP_SCOPE, SIDES, declaredAppSides, isHttpApp, loadSlotManifest, presenceOf, resolveAppDeclaration, sideDeclared, type ProjectSide, type RepoView } from '../runtime/scripts/hfs/slot/slots.mjs';
+import type { AppRepo } from '../runtime/scripts/hfs/slot/slot-app-view.mjs';
+import type { Slot, SlotManifest } from '../runtime/scripts/hfs/slot/manifest-shape.mjs';
+import { declaredSlotEnabled } from '../runtime/scripts/hfs/slot/declaration-slots.mjs';
+import { DESKTOP_SIDE } from '../runtime/scripts/hfs/slot/desktop-side.mjs';
 import { desktopVariables } from './desktop.mjs';
 import { docsVariables } from './docs-sites.mjs';
-import { FE_PACKAGES_WORKSPACE, LIBRARY_WORKSPACES, ROOT_PACKAGES_WORKSPACE, feAppPackageName } from '../runtime/scripts/hfs/rules/monorepo.mjs';
-import { bundledPins, type CanonPins } from '../runtime/scripts/hfs/canon-pins.mjs';
-import { declaredDefaultLocale, galleryAllowedHosts, galleryHostFlags, galleryParams, galleryPort, galleryTexts } from '../runtime/scripts/hfs/gallery.mjs';
-import { DEFAULT_PORT, NODE_IMAGE, dockerfilePath } from '../runtime/scripts/hfs/rules/docker.mjs';
-import { IMAGE_ROOT_INPUTS } from '../runtime/scripts/hfs/rules/image-inputs.mjs';
+import { FE_PACKAGES_WORKSPACE, LIBRARY_WORKSPACES, ROOT_PACKAGES_WORKSPACE, feAppPackageName } from '../runtime/scripts/hfs/rules/app/monorepo.mjs';
+import { bundledPins, type CanonPins } from '../runtime/scripts/hfs/check/canon-pins.mjs';
+import { declaredDefaultLocale, galleryAllowedHosts, galleryHostFlags, galleryParams, galleryPort, galleryTexts } from '../runtime/scripts/hfs/gallery/gallery.mjs';
+import { DEFAULT_PORT, NODE_IMAGE, dockerfilePath } from '../runtime/scripts/hfs/rules/stack/docker.mjs';
+import { IMAGE_ROOT_INPUTS } from '../runtime/scripts/hfs/rules/stack/image-inputs.mjs';
 import { isFile } from '../runtime/scripts/lib/fs-kind.mjs';
 import { readDeclaredSonarKey } from './sonar-key.mjs';
 import { differenceOf } from './difference.mjs';
@@ -49,14 +49,14 @@ import { isRuntimeExampleApp } from '../runtime/scripts/lib/runtime-example.mjs'
 import { BUILD_MODULES, ciWorkflowCommands } from './ci-commands.mjs';
 import { canonImport, canonList } from './canon-layout.mjs';
 import { dependabotUpdates, readDeclaredQuality, readDeclaredBadges, sonarHostLine } from './quality-services.mjs';
-import { qualityServices } from '../runtime/scripts/hfs/ci-declaration.mjs';
+import { qualityServices } from '../runtime/scripts/hfs/ci/ci-declaration.mjs';
 import { grammarLintFor } from '../runtime/scripts/lib/grammar-lint.mjs';
 import { LIST } from '../runtime/scripts/lib/loosening-config.mjs';
 import { README_BLOCK_BEGIN, README_BLOCK_END } from '../runtime/scripts/lib/secret-patterns.mjs';
 import { readTruths } from '../runtime/scripts/lib/loosening-state.mjs';
 import { parseYaml as bundledParseYaml } from '../runtime/engine/yaml.mjs';
-import { defaultBootModule } from '../runtime/scripts/hfs/app-boot.mjs';
-import { bootstrapSection } from '../runtime/scripts/hfs/rules/database-constants.mjs';
+import { defaultBootModule } from '../runtime/scripts/hfs/app/app-boot.mjs';
+import { bootstrapSection } from '../runtime/scripts/hfs/rules/database/database-constants.mjs';
 import { DB_BASE_IMAGE } from '../db/image.mjs';
 
 export const TEMPLATES_DIR = path.join(import.meta.dirname, '..', 'templates');

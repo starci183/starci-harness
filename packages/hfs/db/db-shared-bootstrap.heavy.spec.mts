@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { main } from '../src/main.mjs';
-import { cdcProblems, databasesOf, databasesShapeProblems, extensionsProblems } from '../runtime/scripts/hfs/databases.mjs';
+import { cdcProblems, databasesOf, databasesShapeProblems, extensionsProblems } from '../runtime/scripts/hfs/database/databases.mjs';
 import { passwordsOf, planBootstrap, selectionOf, serverOf } from './bootstrap.mjs';
 import { SHARED_OWNER, sharedBootstrapSql } from './roles-sql.mjs';
 

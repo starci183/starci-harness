@@ -11,8 +11,8 @@ import type { DeployConfig } from './config.mjs';
 import { inventoryProblems, parseCluster, parseDatabase } from './db-upgrade-core.mjs';
 import type { ClusterInventory } from './db-upgrade-core.mjs';
 import { sealedPassword, upgradePair } from './db-upgrade.mjs';
-import { normalizeDeploy } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
-import { normalizeLocal } from '../runtime/scripts/hfs/stack-local-config.mjs';
+import { normalizeDeploy } from '../runtime/scripts/hfs/stack/stack-deploy-config.mjs';
+import { normalizeLocal } from '../runtime/scripts/hfs/stack/stack-local-config.mjs';
 
 const STACK = ['services:', '  db:', '    image: shop/db', '    volumes:', '      - db-data:/var/lib/postgresql/data', 'volumes:', '  db-data:', '    external: true', '    name: shop-production-db-data', ''].join('\n');
 

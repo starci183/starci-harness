@@ -17,7 +17,7 @@ import { add } from '../runtime/scripts/api/git/add.mjs';
 import { commit } from '../runtime/scripts/api/git/commit.mjs';
 import { switchBranch } from '../runtime/scripts/api/git/switch.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
-import { normalizeDeploy } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
+import { normalizeDeploy } from '../runtime/scripts/hfs/stack/stack-deploy-config.mjs';
 import { renderRelease } from '../stack/render.mjs';
 import type { StackContext } from '../stack/context.mjs';
 

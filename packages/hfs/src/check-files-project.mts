@@ -1,16 +1,16 @@
 import fs from "node:fs"
 import path from "node:path"
 import { EXCEPTIONS_FILE } from "../audit/judge.mjs"
-import { CI_WORKFLOW, auditStepsFor, shellArgv } from "../cache/audit-family.mjs"
-import { formatPredictions, predict, readCodecovTargets, readSonarGate } from "../cache/quality-predictions.mjs"
-import { propertiesOf } from "../cache/sonar-scan-family.mjs"
-import type { CommandRun } from "../cache/steps.mjs"
+import { CI_WORKFLOW, auditStepsFor, shellArgv } from "../check/audit-family.mjs"
+import { formatPredictions, predict, readCodecovTargets, readSonarGate } from "../check/quality-predictions.mjs"
+import { propertiesOf } from "../check/sonar-scan-family.mjs"
+import type { CommandRun } from "../check/steps.mjs"
 import { skillRoot } from "../runtime/engine/runtime-root.mjs"
 import { makeTempDir } from "../runtime/scripts/api/fs/make-temp-dir.mjs"
 import type { HeavyNodeRun } from "../runtime/scripts/api/node/run-node.mjs"
 import { coverageScopeOf, coverageTargetOf } from "../runtime/scripts/gates/sonar-gate.mjs"
-import type { CheckFinding } from "../runtime/scripts/hfs/check.mjs"
-import { parseLcov } from "../runtime/scripts/hfs/rules/coverage-below.mjs"
+import type { CheckFinding } from "../runtime/scripts/hfs/check/check.mjs"
+import { parseLcov } from "../runtime/scripts/hfs/rules/test/coverage-below.mjs"
 
 /** A direct selection, with the whole tracked path list available for rules spanning several files. */
 export interface ProjectFiles {

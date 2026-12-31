@@ -3,7 +3,7 @@
 // this stack calls. Absent, nothing here runs and the render is byte for byte what it was. Present, the render (render.mts) joins each consumer to the
 // service's external network, sets its endpoint URL, and grants the sealed key the service's gate checks. Generic: a service is a name, a network, a URL
 // and a key; the harness catalog (infra/vps/services/<name>/components.yaml `app`) holds the same defaults the table below does.
-import { DEPLOY_CONFIG_CODE } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
+import { DEPLOY_CONFIG_CODE } from '../runtime/scripts/hfs/stack/stack-deploy-config.mjs';
 import { refusal } from './errors.mjs';
 import type { SecretGrant } from './config.mjs';
 

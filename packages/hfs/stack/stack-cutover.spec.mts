@@ -11,7 +11,7 @@ import path from 'node:path';
 import { stackMain } from './cli.mjs';
 import { parseYaml as parse } from '../runtime/engine/yaml.mjs';
 import { readCutoverDeclarations } from '../runtime/scripts/lib/stack-cutover.mjs';
-import { CUTOVER_EXPIRED, CUTOVER_DECLARATION_INVALID, cutoverDeclarationFindings, judgedForCutover, type CutoverFinding } from '../runtime/scripts/hfs/check-cutover.mjs';
+import { CUTOVER_EXPIRED, CUTOVER_DECLARATION_INVALID, cutoverDeclarationFindings, judgedForCutover, type CutoverFinding } from '../runtime/scripts/hfs/check/check-cutover.mjs';
 
 const TODAY = '2026-11-20';
 const pending = (until: string, extra = ''): string => `schema: starci/application-stacks

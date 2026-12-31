@@ -5,8 +5,8 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileCache } from './file-cache.mjs';
 import { fileURLToPath } from 'node:url';
-import { declaredPackagesHfsView } from '../hfs/view.mjs';
-import { loadSlotManifest } from '../hfs/slots.mjs';
+import { declaredPackagesHfsView } from '../hfs/slot/view.mjs';
+import { loadSlotManifest } from '../hfs/slot/slots.mjs';
 
 const folder = (t: { after: (done: () => void) => void }): string => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-file-cache-'));

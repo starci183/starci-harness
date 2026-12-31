@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import type { Presets } from './index.mjs';
 import { renderTargets } from './index.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
-import { ciStandardFindings } from '../runtime/scripts/hfs/rules/ci-standard.mjs';
+import { ciStandardFindings } from '../runtime/scripts/hfs/rules/ci/ci-standard.mjs';
 
 interface Step { name?: string; run?: string; env?: Record<string, string> }
 interface Job { steps?: Step[] }

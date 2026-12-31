@@ -1,5 +1,5 @@
 // tiers.mts - who may import whom: the matrix of tiers (packages/hfs/catalog/slot `tiers`), the layers of components, one app and one trigger kind apart from another.
-import type { ImportVerdict } from '../../slots.mjs';
+import type { ImportVerdict } from '../../slot/slots.mjs';
 import type { Link } from '../leads.mjs';
 import { isEntityListImport } from '../registry.mjs';
 import type { Judging, TreeRule } from '../rule.mjs';

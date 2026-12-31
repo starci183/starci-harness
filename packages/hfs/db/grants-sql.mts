@@ -1,4 +1,4 @@
-// grants-sql.mts - the SQL a SUPERUSER runs for the grants files of an app (slot app.db.grants, runtime/scripts/hfs/db-grants.mts): the end of `starci app db bootstrap`, of the
+// grants-sql.mts - the SQL a SUPERUSER runs for the grants files of an app (slot app.db.grants, runtime/scripts/hfs/database/db-grants.mts): the end of `starci app db bootstrap`, of the
 // local stack's and of a deploy's roles bootstrap, and again after their migrations. Idempotent: a grant or a revoke says the state, not a step.
 // The bootstrap also runs before the first migration, so an object that is not there yet WAITS (a notice, no failure). Once the ledger of the database that owns
 // the object records its newest migration, a missing object can come from nothing any more: the run fails with its name (ACCOUNT_DOORS of the split was this).
@@ -6,11 +6,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { refusal } from '../stack/errors.mjs';
-import { databasesOf } from '../runtime/scripts/hfs/databases.mjs';
-import { GRANTS_DIR, grantProblem, grantee, isGrantsFile, readGrants } from '../runtime/scripts/hfs/db-grants.mjs';
+import { databasesOf } from '../runtime/scripts/hfs/database/databases.mjs';
+import { GRANTS_DIR, grantProblem, grantee, isGrantsFile, readGrants } from '../runtime/scripts/hfs/database/db-grants.mjs';
 import { byCodeUnit } from '../lint/order.mjs';
-import type { DatabaseScope } from '../runtime/scripts/hfs/databases.mjs';
-import type { DatabaseGrant } from '../runtime/scripts/hfs/db-grants.mjs';
+import type { DatabaseScope } from '../runtime/scripts/hfs/database/databases.mjs';
+import type { DatabaseGrant } from '../runtime/scripts/hfs/database/db-grants.mjs';
 
 const lit = (value: string): string => `'${value.replaceAll("'", "''")}'`;
 const WAITS = 'grant waits: ';

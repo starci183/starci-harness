@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { firstLine } from './context.mjs';
-import { materializedDirectory } from '../runtime/scripts/hfs/secret-files.mjs';
+import { materializedDirectory } from '../runtime/scripts/hfs/secret/secret-files.mjs';
 import type { RunResult, StackContext } from './context.mjs';
 import { failure, refusal } from './errors.mjs';
 import type { LocalConfig } from './local-config.mjs';
@@ -12,7 +12,7 @@ import { fileEnvironment, grantDirectory } from './local-custody.mjs';
 import type { Custody } from './local-custody.mjs';
 import { appDatabase, devPassword, heldDatabase, localDatabases, loginOf } from './local-roles.mjs';
 import type { LocalLogin } from './local-roles.mjs';
-import type { DatabaseScope } from '../runtime/scripts/hfs/databases.mjs';
+import type { DatabaseScope } from '../runtime/scripts/hfs/database/databases.mjs';
 import { hostTool, launch } from './local-host.mjs';
 import type { HostDeps } from './local-host.mjs';
 import type { EdgeDeps } from './local-edge.mjs';
@@ -20,8 +20,8 @@ import { tcpOpen } from './local-ports.mjs';
 import type { PeerBase } from './local-peers.mjs';
 import { logFile, stateDirectory } from './local-state.mjs';
 import type { ServeSlot } from './local-state.mjs';
-import { expandPorts } from '../runtime/scripts/hfs/stack-local-config.mjs';
-import type { HttpProbe, LocalCommand, LocalDatabaseCore, LocalProcess, ProcessDatabase } from '../runtime/scripts/hfs/stack-local-config.mjs';
+import { expandPorts } from '../runtime/scripts/hfs/stack/stack-local-config.mjs';
+import type { HttpProbe, LocalCommand, LocalDatabaseCore, LocalProcess, ProcessDatabase } from '../runtime/scripts/hfs/stack/stack-local-config.mjs';
 
 /** The seams a spec replaces besides the context's own. */
 export interface LocalDeps extends HostDeps, EdgeDeps {

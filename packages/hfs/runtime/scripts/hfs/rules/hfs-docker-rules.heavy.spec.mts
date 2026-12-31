@@ -1,4 +1,4 @@
-// The image rules of an app (scripts/hfs/rules/docker.mts over scripts/lib/dockerfile.mts): `docker-build-context` HFS_DOCKER_BUILD_CONTEXT, `docker-stages`
+// The image rules of an app (scripts/hfs/rules/stack/docker.mts over scripts/lib/dockerfile.mts): `docker-build-context` HFS_DOCKER_BUILD_CONTEXT, `docker-stages`
 // HFS_DOCKER_STAGES, `docker-entry` HFS_DOCKER_ENTRY, `docker-base-pin` HFS_DOCKER_BASE_PIN and `docker-secrets` HFS_DOCKER_SECRETS. The clean app of
 // test/helpers/hfs-cli-fixture.mts holds the Dockerfile each declared app's template renders (the passing base); each violating
 // case changes one fact of one Dockerfile.

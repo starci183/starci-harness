@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { z } from "zod"
-import { recordOf, SHAPE_FILE } from "@starci/hfs/runtime/scripts/hfs/shape-yaml.mjs"
+import { recordOf, SHAPE_FILE } from "@starci/hfs/runtime/scripts/hfs/gallery/shape-yaml.mjs"
 import { Refusal } from "../../shared/errors.js"
 import { captureGit, changedFiles, refExists, repositoryRoot } from "../../shared/git.js"
 import { componentNamesOf, findGrammar } from "../../shared/grammar-components.js"

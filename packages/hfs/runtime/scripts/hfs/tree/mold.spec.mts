@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
 import type { FileMap } from '../../../../test/helpers/side-fixture.mjs';
 import { judged, said } from '../../../../test/helpers/tree-fixture.mjs';
-import { moldProblems } from '../mold-shape.mjs';
+import { moldProblems } from '../slot/mold-shape.mjs';
 import { DECLARED_MOLDS, judgeByMolds, pascal, type SlotMold } from './mold.mjs';
 import type { TreeRule } from './rule.mjs';
 

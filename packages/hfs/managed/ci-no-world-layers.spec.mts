@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { renderTargets } from './index.mjs';
-import { ciStandardFindings } from '../runtime/scripts/hfs/rules/ci-standard.mjs';
+import { ciStandardFindings } from '../runtime/scripts/hfs/rules/ci/ci-standard.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 
 const FILE = '.github/workflows/ci.yml';

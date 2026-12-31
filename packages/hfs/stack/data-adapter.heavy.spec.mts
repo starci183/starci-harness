@@ -10,8 +10,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import {
   ADAPTER_ENTRY, STANDARD_GUARD, STANDARD_HOOK, STANDARD_WORKFLOW, adapterDriftFindings, adapterGuardFindings, blobId, isAdapterOutput, renderAdapter, stripTypesFlags,
-} from '../runtime/scripts/hfs/rules/data-adapter.mjs';
-import type { Rendered } from '../runtime/scripts/hfs/rules/data-adapter.mjs';
+} from '../runtime/scripts/hfs/rules/database/data-adapter.mjs';
+import type { Rendered } from '../runtime/scripts/hfs/rules/database/data-adapter.mjs';
 import { judge } from '../managed/hygiene.mjs';
 import { pinnedStandardVerifier, standardGate, standardPins } from './standard-gate.mjs';
 import type { PinVerifier, StandardPin } from './standard-gate.mjs';

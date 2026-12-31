@@ -1,7 +1,7 @@
 // straight-imports.ts - straight imports at test time: `import { X } from "@modules/domain/workspaces"` names a barrel, an index.ts that only hands on what other
 // files define, and loading it loads every service of the module and of the modules those use. The unit transform (unit-metadata.ts) turns such an import into one of
 // the file that defines X, so a spec loads what it uses; the app's code stays as it is, and so does the import when any name on the way cannot be followed for certain.
-// The check (@starci/hfs, `cache/test-family.mts`) follows the same imports through `straightImportsOf`, so the key of a spec and what the spec loads are one answer.
+// The check (@starci/hfs, `check/test-family.mts`) follows the same imports through `straightImportsOf`, so the key of a spec and what the spec loads are one answer.
 import fs from "node:fs"
 import path from "node:path"
 import type TS from "typescript"

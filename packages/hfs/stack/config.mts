@@ -1,11 +1,11 @@
 // config.mts - loads `environments.<env>/<stack>.deploy` (one unit, stack-units.mts) of .starcistacks/application-stacks.yaml for the stack verbs.
-// The block is read and judged by the same module `starci app check` uses (runtime/scripts/hfs/stack-deploy-config.mts).
+// The block is read and judged by the same module `starci app check` uses (runtime/scripts/hfs/stack/stack-deploy-config.mts).
 import fs from 'node:fs';
 import { isSealedName, memberOfName } from '../runtime/scripts/lib/sealed-member.mjs';
 import path from 'node:path';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
-import { DEPLOY_CONFIG_CODE, normalizeDeploy, pendingOf, type DbUpgrade, type K3sConfig, type PendingSource, type RenamedFrom, type SealedRoles } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
-import { imagesRegistryBlock, normalizeImagesRegistry, type ImagesRegistry, type PullSecret, type PushSecret } from '../runtime/scripts/hfs/stack-images-registry.mjs';
+import { DEPLOY_CONFIG_CODE, normalizeDeploy, pendingOf, type DbUpgrade, type K3sConfig, type PendingSource, type RenamedFrom, type SealedRoles } from '../runtime/scripts/hfs/stack/stack-deploy-config.mjs';
+import { imagesRegistryBlock, normalizeImagesRegistry, type ImagesRegistry, type PullSecret, type PushSecret } from '../runtime/scripts/hfs/stack/stack-images-registry.mjs';
 import { refusal } from './errors.mjs';
 import { isUnitId } from '../runtime/scripts/lib/stack-units.mjs';
 import type { TargetBinding } from './target-binding.mjs';
@@ -13,7 +13,7 @@ import { monitoringOf, sidecarGrants } from './monitoring.mjs';
 import type { MonitoringOptIn } from './monitoring.mjs';
 import { sharedServiceGrants, sharedServicesOf } from './shared-services.mjs';
 import type { SharedServiceOptIn } from './shared-services.mjs';
-export type { DbUpgrade, K3sCommand, K3sCommandArgKind, K3sConfig, K3sPreflight, K3sProbe, K3sSecret, K3sSeed, PendingSource, RenamedFrom } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
+export type { DbUpgrade, K3sCommand, K3sCommandArgKind, K3sConfig, K3sPreflight, K3sProbe, K3sSecret, K3sSeed, PendingSource, RenamedFrom } from '../runtime/scripts/hfs/stack/stack-deploy-config.mjs';
 export type { MonitoringOptIn } from './monitoring.mjs';
 export type { SharedServiceOptIn } from './shared-services.mjs';
 

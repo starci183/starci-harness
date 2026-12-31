@@ -1,9 +1,9 @@
-// desktop.mts - the managed files of the desktop app a project declares (hfs.json `sides.desktop`, runtime/scripts/hfs/desktop-side.mts): the Tauri
+// desktop.mts - the managed files of the desktop app a project declares (hfs.json `sides.desktop`, runtime/scripts/hfs/slot/desktop-side.mts): the Tauri
 // config, the Cargo manifest, the Rust of the shell, the page Tauri bundles beside it, the release workflow's matrix and the ignore lines. Each is a pure
 // function of the declaration, and the templates under templates/app/desktop-config and desktop-workflow hold nothing but the variables these return, so
 // the managed templates render the shell from the declaration and HFS_MANAGED_FILE_DRIFT is what a hand edit of it meets.
 // A project that declares no desktop app gets every variable empty, and an empty variable-only line disappears from a template (managed/index.mts render).
-import { DESKTOP_CI_SECRETS, TAURI_CLI_VERSION, TAURI_CRATE_RANGE, crateName, tauriConfigText, type DesktopDeclaration } from '../runtime/scripts/hfs/desktop-side.mjs';
+import { DESKTOP_CI_SECRETS, TAURI_CLI_VERSION, TAURI_CRATE_RANGE, crateName, tauriConfigText, type DesktopDeclaration } from '../runtime/scripts/hfs/slot/desktop-side.mjs';
 
 /** The variables of the desktop templates; every key is present, empty when the project declares no desktop app. */
 export interface DesktopVariables {

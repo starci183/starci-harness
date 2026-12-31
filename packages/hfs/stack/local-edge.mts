@@ -24,7 +24,7 @@ import type { LocalDeps } from './local-run.mjs';
 import { ownedProcess, stateOf, stopProcess } from './local-run.mjs';
 import type { LocalRecord } from './local-state.mjs';
 import { logFile } from './local-state.mjs';
-import type { LocalProcess } from '../runtime/scripts/hfs/stack-local-config.mjs';
+import type { LocalProcess } from '../runtime/scripts/hfs/stack/stack-local-config.mjs';
 
 /** One row of the host's process table. */
 export interface TableRow { pid: number; ppid: number; command: string }

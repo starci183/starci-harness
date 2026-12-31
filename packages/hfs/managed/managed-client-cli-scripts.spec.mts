@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { appScripts, imageApps } from './index.mjs';
-import { loadSlotManifest, resolveAppDeclaration } from '../runtime/scripts/hfs/slots.mjs';
+import { loadSlotManifest, resolveAppDeclaration } from '../runtime/scripts/hfs/slot/slots.mjs';
 
 // The root scripts and the images of an app that holds a client cli beside its ops cli (contexts/code/be.md): the root `cli` and `migrate`
 // scripts are the ops cli's, the client cli gets `build:<app>` and neither a start script nor an image.

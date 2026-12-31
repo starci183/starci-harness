@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { loadSlotManifest } from '../runtime/scripts/hfs/slots.mjs';
+import { loadSlotManifest } from '../runtime/scripts/hfs/slot/slots.mjs';
 import type { LockResult } from './app.mjs';
 import { bundledPresets } from '../managed/index.mjs';
 import { coreFeStackPackages, scaffoldApp } from './app.mjs';

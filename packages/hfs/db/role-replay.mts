@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { DatabaseScope } from '../runtime/scripts/hfs/databases.mjs';
+import type { DatabaseScope } from '../runtime/scripts/hfs/database/databases.mjs';
 import { refusal } from '../stack/errors.mjs';
 
 /** Only the historical, bootstrap-equivalent role preamble can be replayed as a check. */

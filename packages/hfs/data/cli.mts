@@ -11,7 +11,7 @@ import type { CopyRef, CopyVerdict, ImportReport, OpenContext, StoreAdapter } fr
 import { runVerb } from '../release/index.mjs';
 import type { FlagSpec, VerbContext, VerbFlags, VerbIo, VerbResult } from '../release/index.mjs';
 import { StackError, refusal } from '../stack/errors.mjs';
-import type { AgeHost } from '../runtime/scripts/hfs/secret-init.mjs';
+import type { AgeHost } from '../runtime/scripts/hfs/secret/secret-init.mjs';
 import { gitDestination, loadDataDeclaration, requireEnvironment } from './declaration.mjs';
 import type { DataDeclaration, DeclaredSet } from './declaration.mjs';
 import { openCopy, openIdentity } from './copies.mjs';

@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { dbNewMain } from './new.mjs';
-import { isMigrationName } from '../runtime/scripts/hfs/rules/database-migrations.mjs';
+import { isMigrationName } from '../runtime/scripts/hfs/rules/database/database-migrations.mjs';
 
 const FORM = 'starci app db new --contract <kebab-name>';
 

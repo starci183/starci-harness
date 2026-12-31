@@ -6,7 +6,7 @@ import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildTimeArgs, normalizeDeploy, runtimePublicArgs } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
+import { buildTimeArgs, normalizeDeploy, runtimePublicArgs } from '../runtime/scripts/hfs/stack/stack-deploy-config.mjs';
 import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
 import { buildArgs } from './build-args.mjs';
 import type { DeployConfig } from './config.mjs';

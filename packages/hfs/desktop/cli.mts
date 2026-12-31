@@ -1,4 +1,4 @@
-// cli.mts - `starci app desktop <init|doctor|build|dev|keygen>`: the desktop app of a project (hfs.json `sides.desktop`, runtime/scripts/hfs/desktop-side.mts, contexts/app/stack.md).
+// cli.mts - `starci app desktop <init|doctor|build|dev|keygen>`: the desktop app of a project (hfs.json `sides.desktop`, runtime/scripts/hfs/slot/desktop-side.mts, contexts/app/stack.md).
 //   init     declares the desktop app (hfs.json sides.desktop and the CI secret names its release workflow reads), then writes the desktop files that do not exist yet.
 //   doctor   says whether this machine can build the installers: the Rust toolchain and the Tauri CLI. A machine without Rust is not an error anywhere else: the checks never run cargo.
 //   build    builds the installers on this machine (`cargo tauri build`), for this machine's operating system; the release builds every system in CI.
@@ -9,8 +9,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
-import { DESKTOP_CI_SECRETS, DESKTOP_DIR, DESKTOP_SIDE, DESKTOP_TARGETS, TAURI_CLI_VERSION, TAURI_CONFIG_FILE, TAURI_DIR, desktopOf, desktopSideProblems, feAppNames, type DesktopDeclaration } from '../runtime/scripts/hfs/desktop-side.mjs';
-import { SideRefusal } from '../runtime/scripts/hfs/side-gate.mjs';
+import { DESKTOP_CI_SECRETS, DESKTOP_DIR, DESKTOP_SIDE, DESKTOP_TARGETS, TAURI_CLI_VERSION, TAURI_CONFIG_FILE, TAURI_DIR, desktopOf, desktopSideProblems, feAppNames, type DesktopDeclaration } from '../runtime/scripts/hfs/slot/desktop-side.mjs';
+import { SideRefusal } from '../runtime/scripts/hfs/check/side-gate.mjs';
 import { YamlBlockEdit } from '../scaffold/yaml-block-edit.mjs';
 import { formatFiles, loadPrettier, type Prettier } from '../managed/format.mjs';
 

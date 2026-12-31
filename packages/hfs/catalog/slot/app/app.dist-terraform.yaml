@@ -2,7 +2,7 @@ data:
   order: 250
   profiles: [app]
   # The Terraform of a self-hosted distribution (`dist-check-failed`): the vendor's own infrastructure (terraform/<vendor>/) and the customer examples (terraform/customer/<module>/).
-  # A root module is any folder holding .tf files; `terraform fmt -check` and `terraform validate` judge each (cache/distribution-checks.mts).
+  # A root module is any folder holding .tf files; `terraform fmt -check` and `terraform validate` judge each (check/distribution-checks.mts).
   path: "terraform/"
   presence: optional
   tracked: tracked

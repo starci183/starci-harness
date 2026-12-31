@@ -13,7 +13,7 @@ import { init } from '../runtime/scripts/api/git/init.mjs';
 import { bundledPresets } from '../managed/index.mjs';
 import { scaffoldApp } from './app.mjs';
 import { addKind } from './add.mjs';
-import { addNounSides } from '../runtime/scripts/hfs/side-gate.mjs';
+import { addNounSides } from '../runtime/scripts/hfs/check/side-gate.mjs';
 import { refuseUntemplatedAdapter, AdapterRefusal } from './scaffold-gate.mjs';
 import { YamlBlockEdit } from './yaml-block-edit.mjs';
 import { specPins } from '../test/helpers/spec-pins.mjs';

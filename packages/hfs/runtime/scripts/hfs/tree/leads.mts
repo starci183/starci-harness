@@ -7,7 +7,7 @@ import type { ArchitectureConfig, TypeScriptApi } from '../architecture/config.m
 import { crossesSide } from '../architecture/side-boundary.mjs';
 import { assetFileSpecifiers, isProductionFile, pathAliasMatches, rootPackageEntries, rootPackageEntryDeclared, rootPackageOf, workspaceExportSources, workspaceMetadata, workspaceSourceEntry } from '../architecture/typescript.mjs';
 import type { ArchitectureError, WorkspaceRecord } from '../architecture/typescript.mjs';
-import { resolveTypeScriptModule } from '../typescript-programs.mjs';
+import { resolveTypeScriptModule } from '../check/typescript-programs.mjs';
 import { sameOrUnder } from '../../lib/path-key.mjs';
 import type { Disk } from './disk.mjs';
 import { readProjects } from './projects.mjs';

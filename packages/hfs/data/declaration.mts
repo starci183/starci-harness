@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { isPlainObject as plain } from '../runtime/engine/plain-object.mjs';
-import { environmentLabel, repositoryName, resolveRepository } from '../runtime/scripts/hfs/rules/data-sets.mjs';
+import { environmentLabel, repositoryName, resolveRepository } from '../runtime/scripts/hfs/rules/database/data-sets.mjs';
 import { readDeclaration } from '../release/index.mjs';
 import { refusal } from '../stack/errors.mjs';
 import { declaredUnits, unitSlug } from '../runtime/scripts/lib/stack-units.mjs';

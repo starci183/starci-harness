@@ -1,5 +1,5 @@
 import { databaseOf, entitiesListOf } from "./migrations-dir.mjs";
-import type { DatabaseScope } from "../runtime/scripts/hfs/databases.mjs";
+import type { DatabaseScope } from "../runtime/scripts/hfs/database/databases.mjs";
 import { nextMigrationStamp } from "./migration-stamp.mjs";
 import fs from "node:fs";
 import path from "node:path";

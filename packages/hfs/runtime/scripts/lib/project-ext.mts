@@ -12,7 +12,7 @@
 //   lint   { tool: 'eslint', file: '<file>' }        a file of ext/rules/eslint/; loaded for the files `appliesTo` matches in the config that owns them
 // Every secret target is { id, why, root, environments: {<env>/<stack>: <file>}, recipients, under?, depth? }: a sealed file outside the stack's members that
 // `starci app secret set|unset|list --env <env> --ext <id>` writes (contexts/app/secret.md, `secret-target-missing`); the harness resolves it here and knows nothing of its content.
-// Every check is { id, run, why }: a kebab-case id, `run` the file `ext/rules/project/<id>.mts` and what it guards. It runs on every run that selects hfs (cache/project-checks.mts), so it declares nothing of what it reads.
+// Every check is { id, run, why }: a kebab-case id, `run` the file `ext/rules/project/<id>.mts` and what it guards. It runs on every run that selects hfs (check/project-checks.mts), so it declares nothing of what it reads.
 // An extension only adds: a rule or manifest with any other key (an `off`, `overrides` or `disable`), a code the harness already reports, an id or a
 // code declared twice, a declared file that is not there and a manifest of another API version refuse the whole extension (HFS_EXT_INVALID,
 // HFS_EXT_API_MISMATCH), which then lends nothing while the check is red. Findings go through the same policy as the harness's own: an hfs rule and
@@ -407,7 +407,7 @@ export interface ExtCheckFinding { code: string; level: ExtSeverity; path: strin
 /**
  * The findings of the app's extension over `files` (the tracked app-relative files): one HFS_EXT_INVALID or HFS_EXT_API_MISMATCH per problem of a
  * refused extension; else the findings of every hfs rule over the files its `appliesTo` matches. The project checks run as their own step
- * (cache/project-checks.mts).
+ * (check/project-checks.mts).
  */
 export function projectExtFindings({ repoRoot, files, reserved, read }: { repoRoot: string; files: readonly string[]; reserved: ReadonlySet<string>; read: (file: string) => string | null }): ExtCheckFinding[] {
   const ext = loadProjectExt(repoRoot, reserved);

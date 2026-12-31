@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { loadSlotManifest, resolveAppDeclaration } from "../runtime/scripts/hfs/slots.mjs";
-import type { SlotManifest } from "../runtime/scripts/hfs/manifest-shape.mjs";
+import { loadSlotManifest, resolveAppDeclaration } from "../runtime/scripts/hfs/slot/slots.mjs";
+import type { SlotManifest } from "../runtime/scripts/hfs/slot/manifest-shape.mjs";
 import { appSource, imageFiles } from "../managed/index.mjs";
 import { jsonText } from "./app.mjs";
 import { databaseOf, entitiesListOf } from "./migrations-dir.mjs";

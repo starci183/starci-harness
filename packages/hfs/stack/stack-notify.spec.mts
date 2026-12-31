@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import { normalizeDeploy } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
+import { normalizeDeploy } from '../runtime/scripts/hfs/stack/stack-deploy-config.mjs';
 import { notifyBody, notifyOutcome, notifyText } from './notify.mjs';
 import { recordedAttempt } from './journal.mjs';
 import type { AttemptSummary } from './journal.mjs';

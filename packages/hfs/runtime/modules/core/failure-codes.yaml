@@ -826,7 +826,7 @@ FE_BRAND_CANVAS_TOKENS_STALE:
   title: "The canvas tokens are not generated from the brand file"
   title_vi: "Token của canvas không được sinh từ file thương hiệu"
   meaning_vi: "`.starcistacks/canvas/tokens.css` không có, đã bị sửa tay, hoặc cũ hơn brand.css: nội dung khác với bản `canvas-tokens.mjs` sinh ra."
-  nextStep_vi: "Chạy `node node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs` ở gốc ứng dụng rồi commit `tokens.css` (`fe-brand-not-one`; contexts/app/brand.md)."
+  nextStep_vi: "Chạy `node node_modules/@starci/hfs/runtime/scripts/hfs/gallery/canvas-tokens.mjs` ở gốc ứng dụng rồi commit `tokens.css` (`fe-brand-not-one`; contexts/app/brand.md)."
 
 FE_FONT_LOAD:
   title: "The app's typeface is not served whole from its own origin"
@@ -1229,7 +1229,7 @@ HFS_COVERAGE_BELOW:
 HFS_COVERAGE_SCOPE_DRIFT:
   title: "A file states a coverage scope the slot manifest does not derive"
   title_vi: "Tệp nêu phạm vi độ phủ khác với phạm vi suy ra từ slot manifest"
-  meaning_vi: "Phạm vi độ phủ (những tệp nào bị đo 100% từng tệp) chỉ có một nguồn: trường `coverage: required|none` của từng slot be trong packages/hfs/catalog/slot cùng ruleParams.be.logicRoles, qua scripts/hfs/coverage-scope.mjs. Ba nơi dùng phạm vi đó đều theo template: be/jest.config.js (ngưỡng từng tệp), dòng sonar.coverage.exclusions của sonar-project.properties và codecov.yml (đường dẫn cùng các component theo từng service app và platform). `<detail>` nêu tệp đã lệch khỏi bản sinh; không ai được sửa tay phạm vi này."
+  meaning_vi: "Phạm vi độ phủ (những tệp nào bị đo 100% từng tệp) chỉ có một nguồn: trường `coverage: required|none` của từng slot be trong packages/hfs/catalog/slot cùng ruleParams.be.logicRoles, qua scripts/hfs/ci/coverage-scope.mjs. Ba nơi dùng phạm vi đó đều theo template: be/jest.config.js (ngưỡng từng tệp), dòng sonar.coverage.exclusions của sonar-project.properties và codecov.yml (đường dẫn cùng các component theo từng service app và platform). `<detail>` nêu tệp đã lệch khỏi bản sinh; không ai được sửa tay phạm vi này."
   nextStep_vi: "Chạy `starci app check` và sửa tay theo nội dung nó in ra để ba tệp khớp lại từ slot manifest; muốn đổi phạm vi thì đổi trường `coverage` của slot (và ruleParams.be.logicRoles) trong .claude runtime, không sửa tệp sinh. Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
 
 HFS_DB_DEPLOY_UNGUARDED:
@@ -1284,7 +1284,7 @@ HFS_DOCKER_BASE_PIN:
   title: "A Dockerfile base image is not pinned"
   title_vi: "Image nền của Dockerfile không được ghim"
   meaning_vi: "Mọi FROM của Dockerfile phải là một stage trước đó, image node duy nhất của chuẩn (phiên bản node và bản alpine cụ thể), hoặc image ghim bằng digest `@sha256`; không dùng tag trôi nổi (`latest`, `node:22`) và không để build argument chưa xác định."
-  nextStep_vi: "Đổi FROM thành image node của chuẩn (xem `NODE_IMAGE` trong scripts/hfs/rules/docker.mjs) hoặc ghim image bằng digest `@sha256`."
+  nextStep_vi: "Đổi FROM thành image node của chuẩn (xem `NODE_IMAGE` trong scripts/hfs/rules/stack/docker.mjs) hoặc ghim image bằng digest `@sha256`."
 
 HFS_DOCKER_BUILD_CONTEXT:
   title: "The Dockerfile does not build from the app root"

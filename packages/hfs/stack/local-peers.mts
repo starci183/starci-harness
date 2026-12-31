@@ -14,7 +14,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { machineFileFor, TEST_REGISTRY_ENV } from '../runtime/engine/db/machine.mjs';
 import { LOCAL_ROOT_ENV } from '../runtime/engine/runtime-root.mjs';
-import { BASE_PORT_SPAN, basePortProblems, overlapsReserved, rangesOverlap, RESERVED_PORTS } from '../runtime/scripts/hfs/stack-base-port.mjs';
+import { BASE_PORT_SPAN, basePortProblems, overlapsReserved, rangesOverlap, RESERVED_PORTS } from '../runtime/scripts/hfs/stack/stack-base-port.mjs';
 import { declaredUnits, levelOf } from '../runtime/scripts/lib/stack-units.mjs';
 import { readYaml, STACKS_DIR, STACKS_FILE } from './config.mjs';
 import type { StackContext } from './context.mjs';

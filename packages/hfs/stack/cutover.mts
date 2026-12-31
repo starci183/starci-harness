@@ -49,7 +49,7 @@ const commandData = (value: string): string => value.replaceAll('%', '%25').repl
 export async function reportCutovers(ctx: StackContext, argv: readonly string[]): Promise<number> {
   const unknown = argv.find((arg) => arg !== '--json');
   if (unknown !== undefined) throw refusal('STACK_USAGE', `stack cutover takes no ${unknown}: it reads every unit of the declaration, and its one flag is --json`);
-  const { CUTOVER_DECLARATION_INVALID, cutoverDeclarationFindings } = await import('../runtime/scripts/hfs/check-cutover.mjs');
+  const { CUTOVER_DECLARATION_INVALID, cutoverDeclarationFindings } = await import('../runtime/scripts/hfs/check/check-cutover.mjs');
   const file = readDeclaration(path.join(ctx.cwd, STACK_ROOT, DECLARATION));
   const today = todayOf();
   const read = declaredCutovers(ctx.cwd, today);

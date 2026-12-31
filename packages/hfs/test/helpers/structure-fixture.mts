@@ -4,12 +4,12 @@ import module, { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import type { TestContext } from 'node:test';
-import { git } from '../../cache/git.mjs';
-import { silentProgress } from '../../cache/progress.mjs';
-import { createSession } from '../../cache/session.mjs';
-import { structurePass, type PassResult } from '../../cache/hfs-family.mjs';
-import type { Unmade } from '../../cache/prepare.mjs';
-import { trackedFiles } from '../../runtime/scripts/hfs/check.mjs';
+import { git } from '../../check/git.mjs';
+import { silentProgress } from '../../check/progress.mjs';
+import { createSession } from '../../check/session.mjs';
+import { structurePass, type PassResult } from '../../check/hfs-family.mjs';
+import type { Unmade } from '../../check/prepare.mjs';
+import { trackedFiles } from '../../runtime/scripts/hfs/check/check.mjs';
 import { runNode, type HeavyNodeRun } from '../../runtime/scripts/api/node/run-node.mjs';
 import { bundledPresets } from '../../managed/index.mjs';
 

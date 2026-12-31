@@ -3,9 +3,9 @@
 import { spawn, spawnSync } from 'node:child_process';
 import type { ChildProcess, SpawnOptions as NodeSpawnOptions } from 'node:child_process';
 import type { SshConnection } from './ssh-session.mjs';
-import { defaultSops } from '../runtime/scripts/hfs/secret-sops.mjs';
+import { defaultSops } from '../runtime/scripts/hfs/secret/secret-sops.mjs';
 import type { HeavyRunFacts } from '../runtime/scripts/api/node/run-node.mjs';
-import type { AgeHost } from '../runtime/scripts/hfs/secret-init.mjs';
+import type { AgeHost } from '../runtime/scripts/hfs/secret/secret-init.mjs';
 
 const MAX_BUFFER = 1 << 24;
 

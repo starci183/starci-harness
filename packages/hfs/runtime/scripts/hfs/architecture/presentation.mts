@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { repositoryName } from '../repo-identity.mjs';
+import { repositoryName } from '../check/repo-identity.mjs';
 import { managedScriptNames } from './managed-scripts.mjs';
-import { trimTrailingChars } from '../linear-text.mjs';
+import { trimTrailingChars } from '../slot/linear-text.mjs';
 import type { ArchitectureViolation } from './hfs-graph.mjs';
 
 /** The repository tree view the presentation checks read. */

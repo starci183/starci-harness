@@ -40,7 +40,7 @@ declare module "@starci/hfs/form-bounds" {
 }
 
 // The custody readers `starci app secret materialize` uses, with which a live suite's verify reads its declared keys (command/test/custody.ts).
-declare module "@starci/hfs/runtime/scripts/hfs/secret-store.mjs" {
+declare module "@starci/hfs/runtime/scripts/hfs/secret/secret-store.mjs" {
     /** The sealed member files (`<slug>.enc.yaml`) of an environment's secrets folder, sorted; none when the folder is absent. */
     export function sealedFiles(directory: string): string[]
     /** The decrypted KEY map of one sealed member, through the sops seam. */
@@ -49,18 +49,18 @@ declare module "@starci/hfs/runtime/scripts/hfs/secret-store.mjs" {
     export function writeSecret(request: { readonly file: string; readonly values: Record<string, string>; readonly age: string[]; readonly sops: unknown }): void
 }
 
-declare module "@starci/hfs/runtime/scripts/hfs/secret-document.mjs" {
+declare module "@starci/hfs/runtime/scripts/hfs/secret/secret-document.mjs" {
     /** The key names a sealed document holds, its format and recipients, read without decrypting anything. */
     export function envelopeOf(text: string): { readonly format: string; readonly keys: readonly string[]; readonly recipients: readonly string[] }
 }
 
-declare module "@starci/hfs/runtime/scripts/hfs/secret-sops.mjs" {
+declare module "@starci/hfs/runtime/scripts/hfs/secret/secret-sops.mjs" {
     /** The sops seam of the app at `repoRoot`, with its age identity resolved as `starci app secret` resolves it (`host` its last source). */
     export function defaultSops(env?: NodeJS.ProcessEnv, repoRoot?: string, platform?: NodeJS.Platform, tools?: undefined, host?: { readonly label: string; readonly read: () => string | undefined }): unknown
 }
 
 // The slot reader opt-in pattern ownership uses (harness/hfs-patterns.ts): the manifest, and the slot owning one app-relative path.
-declare module "@starci/hfs/runtime/scripts/hfs/slots.mjs" {
+declare module "@starci/hfs/runtime/scripts/hfs/slot/slots.mjs" {
     /** One slot of the manifest, as far as the CLI reads it. */
     interface ManifestSlot {
         readonly id: string
@@ -72,7 +72,7 @@ declare module "@starci/hfs/runtime/scripts/hfs/slots.mjs" {
     export function loadSlotManifest(): { readonly slots: readonly ManifestSlot[] }
 }
 
-declare module "@starci/hfs/runtime/scripts/hfs/check.mjs" {
+declare module "@starci/hfs/runtime/scripts/hfs/check/check.mjs" {
     /** Which slot owns one path relative to the app root at `repoRoot`, judged against that app's hfs.json. */
     export function explainPath(input: { readonly repoRoot: string; readonly input: string; readonly manifest?: unknown }): { readonly status: string; readonly slot?: string }
 }

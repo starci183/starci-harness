@@ -1,11 +1,11 @@
 // local-config.mts - loads `environments.<env>/<stack>.local` (a unit id) of .starcistacks/application-stacks.yaml for the dev verbs of `starci app stack`.
-// The block is read and judged by the module `starci app check` uses (runtime/scripts/hfs/stack-local-config.mts).
+// The block is read and judged by the module `starci app check` uses (runtime/scripts/hfs/stack/stack-local-config.mts).
 import fs from 'node:fs';
 import path from 'node:path';
-import { normalizeLocal, LOCAL_CONFIG_CODE, GALLERY_ROUTE } from '../runtime/scripts/hfs/stack-local-config.mjs';
-import type { LocalBlock } from '../runtime/scripts/hfs/stack-local-config.mjs';
-import { devRegistryHost } from '../runtime/scripts/hfs/stack-images-registry.mjs';
-import { galleryParams, galleryPort } from '../runtime/scripts/hfs/gallery.mjs';
+import { normalizeLocal, LOCAL_CONFIG_CODE, GALLERY_ROUTE } from '../runtime/scripts/hfs/stack/stack-local-config.mjs';
+import type { LocalBlock } from '../runtime/scripts/hfs/stack/stack-local-config.mjs';
+import { devRegistryHost } from '../runtime/scripts/hfs/stack/stack-images-registry.mjs';
+import { galleryParams, galleryPort } from '../runtime/scripts/hfs/gallery/gallery.mjs';
 import { readYaml, STACKS_DIR, STACKS_FILE } from './config.mjs';
 import { refusal } from './errors.mjs';
 

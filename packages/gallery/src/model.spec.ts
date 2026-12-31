@@ -211,8 +211,8 @@ test("a screen.yaml carries the place of each region; one of another schema numb
     for (const schema of [1, 3, undefined]) assert.equal(readScreen({ schema, sections: [{ id: "header", why: "x" }] }), null, String(schema))
 })
 
-test("the places are the gate's own list (packages/hfs/runtime/scripts/hfs/screen-yaml.mts)", () => {
-    const gate = fs.readFileSync(new URL("../../hfs/runtime/scripts/hfs/screen-yaml.mts", import.meta.url), "utf8")
+test("the places are the gate's own list (packages/hfs/runtime/scripts/hfs/gallery/screen-yaml.mts)", () => {
+    const gate = fs.readFileSync(new URL("../../hfs/runtime/scripts/hfs/gallery/screen-yaml.mts", import.meta.url), "utf8")
     const listed = /export const PLACES = \[(?<list>[^\]]+)\]/u.exec(gate)?.groups?.list ?? ""
     assert.deepEqual([...listed.matchAll(/'(?<place>[a-z]+)'/gu)].map((match) => match.groups?.place), [...PLACES])
 })

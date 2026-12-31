@@ -17,7 +17,7 @@ import type { DeclaredStack } from '../managed/stack-images.mjs';
 import { declaredStack } from '../managed/stack-images.mjs';
 import { BUILDER_SECRETS, REMOTE_BUILDER, RUNNER_FALLBACK } from './remote-builder.mjs';
 import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
-import { supplyChainFindings } from '../runtime/scripts/hfs/rules/supply-chain.mjs';
+import { supplyChainFindings } from '../runtime/scripts/hfs/rules/ci/supply-chain.mjs';
 import { ensureRemoteBuilder, remoteBuilderEndpoint } from './build.mjs';
 import type { DeployConfig } from './config.mjs';
 import type { RunResult, StackContext } from './context.mjs';

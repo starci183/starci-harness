@@ -6,12 +6,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { normalizeLocal } from '../runtime/scripts/hfs/stack-local-config.mjs';
+import { normalizeLocal } from '../runtime/scripts/hfs/stack/stack-local-config.mjs';
 import { stackMain } from './cli.mjs';
 import type { RunResult, Sops, Spawn } from './context.mjs';
 import type { LocalDeps } from './local-run.mjs';
 import { redact } from './local-run.mjs';
-import { seedDevCustody } from '../runtime/scripts/hfs/secret-dev-init.mjs';
+import { seedDevCustody } from '../runtime/scripts/hfs/secret/secret-dev-init.mjs';
 
 const BLOCK = `
       ports: {db: 54322, api: 3001}

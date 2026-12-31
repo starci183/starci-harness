@@ -3,7 +3,7 @@ id: starci/tech-debt
 title: One known debt of an app
 description: >-
   `.starcistacks/tech-debt/<id>.yaml`, one file a debt, the file name its kebab-case id (contexts/app/docs.md). What a schema cannot
-  say is judged by scripts/hfs/rules/tech-debt.mts: every path exists, the release has not reached `review`, and `moved` ends at `review` with a why.
+  say is judged by scripts/hfs/rules/app/tech-debt.mts: every path exists, the release has not reached `review`, and `moved` ends at `review` with a why.
 type: object
 additionalProperties: false
 required: [schema, title, kind, harm, workaround, paths, since, review, moved]

@@ -3,9 +3,9 @@ import path from 'node:path';
 import { lsFiles } from '../../api/git/ls-files.mjs';
 import { revParseQuery } from '../../api/git/rev-parse-query.mjs';
 import { gitOutputOf } from '../../lib/git.mjs';
-import { trimTrailingSlashes } from '../trailing-slashes.mjs';
-import { requiredFileApplies } from '../slot-required.mjs';
-import type { OwnerUnit, RequiredMinimum, RequiredPaths, Resolver } from '../slots.mjs';
+import { trimTrailingSlashes } from '../slot/trailing-slashes.mjs';
+import { requiredFileApplies } from '../slot/slot-required.mjs';
+import type { OwnerUnit, RequiredMinimum, RequiredPaths, Resolver } from '../slot/slots.mjs';
 import type { ArchitectureConfig } from './config.mjs';
 import type { GitSpawnResult } from '../../lib/git.mjs';
 import type { Violation } from './ast-walks.mjs';
@@ -29,7 +29,7 @@ type Report = (ruleId: string, target: string, slotId: string, root: string, ext
 /**
  * HFS check 5: the files and directories the slot manifest requires (packages/hfs/catalog/slot `requires`,
  * `requiredInstances`, `minInstances`, required app kinds) must exist in the repository tree. Everything is read through the
- * resolver of scripts/hfs/slots.mts; nothing here names a path.
+ * resolver of scripts/hfs/slot/slots.mts; nothing here names a path.
  *
  *   FE_ERROR_BOUNDARY_MISSING    a fe.app.next app lacks global-error, error, not-found or loading under src/app
  *   HFS_REQUIRED_FILE_MISSING    any other required file or directory of any slot (backend app, feature, domain, integrations and

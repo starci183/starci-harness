@@ -15,7 +15,7 @@ import { graphqlInputBounds, withInputBounds } from './graphql-input-bounds.mjs'
 import type { DocumentLike, InputBoundsMap } from './graphql-input-bounds.mjs';
 import { readOperations, openApiText } from './operations.mjs';
 import { inputBoundsPlugin } from './form-bounds.mjs';
-import { contractEmitFindings } from '../runtime/scripts/hfs/rules/contract.mjs';
+import { contractEmitFindings } from '../runtime/scripts/hfs/rules/be/contract.mjs';
 
 // reason: schemas read back from the emitted OpenAPI contract and the operation reader are JSON trees whose members the assertions judge.
 type Json = any;

@@ -8,7 +8,7 @@ import type { StackContext } from './context.mjs';
 import { refusal } from './errors.mjs';
 import type { ActionResult } from './remote.mjs';
 import { openMember } from './sealed.mjs';
-import { buildTimeArgs, imageNameOf } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
+import { buildTimeArgs, imageNameOf } from '../runtime/scripts/hfs/stack/stack-deploy-config.mjs';
 
 const OUTPUT_DELIMITER = 'BUILD_ARGS_OUTPUT_END';
 const ONE_LINE = /^[^\r\n]+$/u;

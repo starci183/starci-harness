@@ -1,4 +1,4 @@
-// The types of runtime/scripts/hfs/view.mjs (a bundled copy of @starci/hfs's runtime, untyped JavaScript), read through
+// The types of runtime/scripts/hfs/slot/view.mjs (a bundled copy of @starci/hfs's runtime, untyped JavaScript), read through
 // `#runtime/*`; the view's shapes are src/lib/hfs-view.ts.
 import type { HfsView } from "../../../../lib/hfs-view.ts"
 

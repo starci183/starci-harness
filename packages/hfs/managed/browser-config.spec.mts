@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { renderTargets } from './index.mjs';
 import type { AppSourceFacts, Presets } from './index.mjs';
-import { createSlotResolver, loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
+import { createSlotResolver, loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slot/slots.mjs';
 
 const templateText = fs.readFileSync(new URL('../templates/app/browser-config/browser/tsconfig.json', import.meta.url), 'utf8');
 

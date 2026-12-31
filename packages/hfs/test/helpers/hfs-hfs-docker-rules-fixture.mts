@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { byCodeUnit } from '../../runtime/scripts/lib/list.mjs';
-import { loadSlotManifest } from '../../runtime/scripts/hfs/slots.mjs';
+import { loadSlotManifest } from '../../runtime/scripts/hfs/slot/slots.mjs';
 import { cleanup, gitAdd, installTypeScript, writeCleanRepo } from './hfs-cli-fixture.mjs';
 
 interface DockerRuleFixture { dir: string; snapshot: Map<string, Buffer> }
