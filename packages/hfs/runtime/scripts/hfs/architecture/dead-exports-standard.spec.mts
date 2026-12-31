@@ -31,3 +31,26 @@ test('HFS_UNUSED_EXPORT: the byte bound of platform/graphql is no dead export be
   assert.deepEqual(unused(t, 'be/src/modules/platform/graphql'), ['Dead']);
   assert.deepEqual(unused(t, 'be/src/modules/platform/cache'), ['Dead', 'MaxJsonBytes']);
 });
+
+test('HFS_UNUSED_FILE: the openapi.ts of a rest app is read by app emit, so it is used', (t) => {
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-rest-head-'));
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  const rel = 'apps/site/src/openapi.ts';
+  const sourceFile = ts.createSourceFile(path.join(repoRoot, rel), 'export const OPENAPI = {};', ts.ScriptTarget.Latest, true);
+  const owner = { root: 'apps/site/src', tier: 'app', slot: 'be.app.server' };
+  const graph = {
+    files: new Map([[rel, { sourceFile, ...owner, owner }]]),
+    ownerRoots: new Map(),
+    edges: [],
+    unit: () => 'owner',
+    resolver: { classifyPath: () => ({ slot: null }), ruleParams: () => ({}), slot: () => ({ tier: 'app' }), ownerOf: () => null },
+  };
+  const dead = (contract?: string): (string | undefined)[] => {
+    const apps = [{ name: 'site', kind: 'server', transports: ['http'], ...(contract === undefined ? {} : { contract }) }];
+    // reason: the same hand-built minimum as above.
+    const input = { context: { ts }, graph, config: { root: repoRoot, apps } } as unknown as Parameters<typeof checkDeadExports>[0];
+    return checkDeadExports(input).violations.filter((finding) => finding.ruleId === 'HFS_UNUSED_FILE').map((finding) => finding.path);
+  };
+  assert.deepEqual(dead('rest'), []);
+  assert.deepEqual(dead(), [rel]);
+});

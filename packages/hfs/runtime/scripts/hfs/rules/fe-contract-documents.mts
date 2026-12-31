@@ -9,6 +9,7 @@ import { operationProblems, parseDocument, parseSchema, rootFieldsOf } from '../
 import { found, readText } from './read.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 import { loadTypescript } from '../../lib/package-at.mjs';
 import { isConstVariable, sourceLocation } from '../../lib/ts-ast.mjs';
 import { lexicalChecker } from '../../lib/ts-analysis.mjs';
@@ -42,21 +43,73 @@ function gqlNames(ts: Ts, source: Parsed) {
 
 const isGqlTag = (ts: Ts, tag: Parsed, names: Parsed) => (ts.isIdentifier(tag) && names.has(tag.text)) || (ts.isPropertyAccessExpression(tag) && tag.name.text === 'gql');
 
-/** Resolve literal fragment substitutions without evaluating source code. Unknown or cyclic values cannot be judged. */
-function templateText(ts: Ts, node: Parsed, checker: Parsed, names: Parsed, visiting = new Set()) {
-  if (ts.isStringLiteralLike(node)) return node.text;
-  if (ts.isIdentifier(node)) {
-    const symbol = checker.getSymbolAtLocation(node);
-    const declaration = symbol?.valueDeclaration;
-    if (symbol?.declarations?.length !== 1 || !declaration || !ts.isVariableDeclaration(declaration)
-      || !ts.isIdentifier(declaration.name) || !isConstVariable(ts, declaration) || !declaration.initializer || visiting.has(declaration)) return null;
-    return templateText(ts, declaration.initializer, checker, names, new Set([...visiting, declaration]));
+/** One parsed front-end source, its names bound in isolation. */
+interface SourceModule { repoRoot: string; file: string; source: Parsed; checker: Parsed; names: Parsed }
+
+function moduleOf(ts: Ts, repoRoot: string, file: string, source: Parsed): SourceModule {
+  return { repoRoot, file, source, checker: lexicalChecker(ts, source), names: gqlNames(ts, source) };
+}
+
+const EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx', '.mts', '.mjs', '/index.ts', '/index.tsx', '/index.js'];
+
+/** The source a relative specifier of `from` names, or null: a package or a path alias is not followed. */
+function importedModule(ts: Ts, from: SourceModule, moduleSpecifier: Parsed): SourceModule | null {
+  const specifier: string = moduleSpecifier.text;
+  if (!specifier.startsWith('.')) return null;
+  const base = path.posix.join(path.posix.dirname(from.file), specifier);
+  for (const file of [base, ...EXTENSIONS.map((extension) => `${base}${extension}`)]) {
+    if (!isSource(file)) continue;
+    const text = readText(from.repoRoot, file);
+    if (text !== null) return moduleOf(ts, from.repoRoot, file, ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true));
   }
-  if (ts.isTaggedTemplateExpression(node) && isGqlTag(ts, node.tag, names)) return templateText(ts, node.template, checker, names, visiting);
+  return null;
+}
+
+/** The text of the const a module exports as `name`, followed through `export { a as b } [from]`. */
+function exportedText(ts: Ts, module: SourceModule, name: string, visiting: Set<string>): string | null {
+  const key = `${module.file}#${name}`;
+  if (visiting.has(key)) return null;
+  const seen = new Set([...visiting, key]);
+  for (const statement of module.source.statements) {
+    if (ts.isVariableStatement(statement)) {
+      const declaration = statement.declarationList.declarations.find((entry: Parsed) => ts.isIdentifier(entry.name) && entry.name.text === name);
+      if (declaration && statement.modifiers?.some((modifier: Parsed) => modifier.kind === ts.SyntaxKind.ExportKeyword)) return templateText(ts, declaration.name, module, seen);
+    }
+    if (!ts.isExportDeclaration(statement) || !statement.exportClause || !ts.isNamedExports(statement.exportClause)) continue;
+    const element = statement.exportClause.elements.find((entry: Parsed) => entry.name.text === name);
+    if (!element) continue;
+    const local = element.propertyName ?? element.name;
+    if (!statement.moduleSpecifier) return templateText(ts, local, module, seen);
+    const target = importedModule(ts, module, statement.moduleSpecifier);
+    return target ? exportedText(ts, target, local.text, seen) : null;
+  }
+  return null;
+}
+
+/** The text behind a name: a `const` of this module, or one a relative import brings. */
+function namedText(ts: Ts, node: Parsed, module: SourceModule, visiting: Set<string>): string | null {
+  // `export { local }` names a symbol of its own, so the local one is asked for
+  const symbol = ts.isExportSpecifier(node.parent) ? module.checker.getExportSpecifierLocalTargetSymbol(node.parent) : module.checker.getSymbolAtLocation(node);
+  if (symbol?.declarations?.length !== 1) return null;
+  const [declaration] = symbol.declarations;
+  if (ts.isImportSpecifier(declaration)) {
+    const target = importedModule(ts, module, declaration.parent.parent.parent.moduleSpecifier);
+    return target ? exportedText(ts, target, (declaration.propertyName ?? declaration.name).text, visiting) : null;
+  }
+  if (!ts.isVariableDeclaration(declaration) || !ts.isIdentifier(declaration.name) || !isConstVariable(ts, declaration) || !declaration.initializer) return null;
+  const key = `${module.file}@${declaration.pos}`;
+  return visiting.has(key) ? null : templateText(ts, declaration.initializer, module, new Set([...visiting, key]));
+}
+
+/** Resolve literal fragment substitutions without evaluating source code. Unknown or cyclic values cannot be judged. */
+function templateText(ts: Ts, node: Parsed, module: SourceModule, visiting = new Set<string>()): string | null {
+  if (ts.isStringLiteralLike(node)) return node.text;
+  if (ts.isIdentifier(node)) return namedText(ts, node, module, visiting);
+  if (ts.isTaggedTemplateExpression(node) && isGqlTag(ts, node.tag, module.names)) return templateText(ts, node.template, module, visiting);
   if (!ts.isTemplateExpression(node)) return null;
   let text = node.head.text;
   for (const span of node.templateSpans) {
-    const value = templateText(ts, span.expression, checker, names, visiting);
+    const value = templateText(ts, span.expression, module, visiting);
     if (value === null) return null;
     text += value + span.literal.text;
   }
@@ -64,7 +117,7 @@ function templateText(ts: Ts, node: Parsed, checker: Parsed, names: Parsed, visi
 }
 
 /** Actual tagged-template AST nodes: comments, quoted examples and other template tags are not operations. */
-function gqlDocuments(ts: Ts, file: string, text: string) {
+function gqlDocuments(ts: Ts, repoRoot: string, file: string, text: string) {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const names = gqlNames(ts, source);
   const templates: Parsed[] = [];
@@ -74,8 +127,8 @@ function gqlDocuments(ts: Ts, file: string, text: string) {
   };
   visit(source);
   if (templates.length === 0) return [];
-  const checker = lexicalChecker(ts, source);
-  return templates.map((node) => ({ text: templateText(ts, node.template, checker, names), ...sourceLocation(source, node) }));
+  const module = moduleOf(ts, repoRoot, file, source);
+  return templates.map((node) => ({ text: templateText(ts, node.template, module), ...sourceLocation(source, node) }));
 }
 
 /** The parsed contracts of the app: [{ service, path, schema }], or a finding for a snapshot that does not parse. */
@@ -122,13 +175,13 @@ function documentFindings(file: string, text: string, contracts: Parsed) {
 /** A GraphQL document to judge: its file and text, plus the line and column of an embedded gql template. */
 interface SourceDocument { file: string; text: string; line?: number; column?: number }
 
-function sourceDocuments(ts: Ts | null, file: string, text: string, findings: Finding[]) {
+function sourceDocuments(ts: Ts | null, repoRoot: string, file: string, text: string, findings: Finding[]) {
   if (!ts) {
     findings.push(found(FE_GRAPHQL_CONTRACT, file, `${file} gql templates cannot be judged: no TypeScript resolves from the app; install the app's dependencies.`));
     return [];
   }
   const documents: SourceDocument[] = [];
-  for (const template of gqlDocuments(ts, file, text)) {
+  for (const template of gqlDocuments(ts, repoRoot, file, text)) {
     if (template.text === null) findings.push(found(FE_GRAPHQL_CONTRACT, file, `${file}:${template.line} gql template has a substitution that cannot be resolved to static GraphQL text.`, { line: template.line, column: template.column }));
     else documents.push({ file, ...template, text: template.text });
   }
@@ -143,7 +196,7 @@ function documentsOf(repoRoot: string, files: string[], findings: Finding[]) {
     const text = readText(repoRoot, file);
     if (text === null) continue;
     if (isDocument(file)) documents.push({ file, text });
-    else documents.push(...sourceDocuments(ts, file, text, findings));
+    else documents.push(...sourceDocuments(ts, repoRoot, file, text, findings));
   }
   return documents;
 }

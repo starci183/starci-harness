@@ -4,6 +4,9 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 6.18.135 - 2026-12-31
 
+- Fixed: `FE_GRAPHQL_CONTRACT` reads a fragment an operation takes from another file by a relative import or re-export; it was reported as unresolved. App follow-up: none.
+- Fixed: `HFS_UNUSED_FILE` roots `apps/<app>/src/openapi.ts` of a `rest` app, which `app emit` reads. App follow-up: none.
+- Fixed: `STACKS_CODE_BIND_MOUNT` takes a volume of one container path (`/data`) for the anonymous volume it is. App follow-up: none.
 - Changed: the slot manifest, rule catalog and params are published from the package's own catalog; pins, comments and messages name the pages of 2.0.0.
 - Changed: what the shape does not declare is refused by the general path and layout rules; the special refusals for the Work folder, the one-level `.starcistacks` layout, the primary database and the commit hook are gone, with their codes. Twenty rules about how a front end is laid out are gone; `fe-pane-grid` holds what two of the pane rules held; `capability-wiring` replaces the rule `starciwork-forbidden`.
 - Removed: `database.adopt.legacyHistory` and the move of the shared ledger `supabase_migrations.schema_migrations` in `app db adopt`; a database with tables records its history in its own ledger or is refused.

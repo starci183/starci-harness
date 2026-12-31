@@ -26,7 +26,10 @@ type Finding = ReturnType<typeof found>;
 /** One volume entry as { source, readOnly } when it is a bind mount (a host path), else null. */
 function bindOf(entry: unknown): { source: string; readOnly: boolean } | null {
   if (typeof entry === 'string') {
-    const [source = '', , mode = ''] = entry.split(':');
+    const parts = entry.split(':');
+    const [source = '', , mode = ''] = parts;
+    // one absolute path and nothing else is an anonymous volume: it names where the container keeps data, no host path
+    if (parts.length === 1 && source.startsWith('/')) return null;
     if (!/^(?:\.|\/|~|\$\{|\$[A-Za-z])/u.test(source)) return null;
     return { source, readOnly: mode.split(',').includes('ro') };
   }

@@ -3,7 +3,7 @@
  *   HFS_UNUSED_EXPORT  an export of an owner's public entry that no production file outside the owner imports is dead.
  *   HFS_UNUSED_FILE    a production source file that no root reaches is dead. Roots: the files an app slot requires
  *                      (main.ts, app.module.ts), every route file (slot tier `route`), the public entry of every package,
- *                      the declared API app's registered operation contract consumed by app emit,
+ *                      the declared API app's registered operation contract and a `rest` app's `openapi.ts`, both consumed by app emit,
  *                      and a source file a framework config of the app names by a relative string literal
  *                      (next.config.ts pointing next-intl at its request config). Specs and tests are not in the graph,
  *                      so a file only a spec imports is dead, on purpose. Type-only imports reach a file.
@@ -44,6 +44,7 @@ import { stagedConsumerSources } from './staged-consumers.mjs';
 import { bindingsOf } from './dead-exports-bindings.mjs';
 import type { BindingsContext } from './dead-exports-bindings.mjs';
 import { operationContractRoots } from './operation-contract-roots.mjs';
+import { contractOf, openapiHeadPath } from '../contract-kind.mjs';
 import type { BindingName, CompilerOptions, ExportDeclaration, Node, SourceFile, Statement } from 'typescript';
 import type { ArchitectureConfig, TypeScriptApi } from './config.mjs';
 import type { ArchitectureViolation, CheckContext, GraphFile, HfsGraph, OwnerRoot } from './hfs-graph.mjs';
@@ -200,7 +201,15 @@ const addFrameworkConfigRoots = (graph: HfsGraph, config: ArchitectureConfig, ro
   for (const app of config.apps ?? []) addAppConfigRoots(graph, config, app, roots);
 };
 
-/** Roots are required app files, registered operation contracts, routes, package entries and config-named files. */
+/** `app emit` reads the OpenAPI document head of a `rest` app from its file, so no import has to reach it. */
+const addContractHeadRoots = (graph: HfsGraph, config: ArchitectureConfig, roots: Set<string>): void => {
+  for (const app of config.apps ?? []) {
+    const head = openapiHeadPath(app.name);
+    if (contractOf(app) === 'rest' && graph.files.has(head)) roots.add(head);
+  }
+};
+
+/** Roots are required app files, contract files app emit reads, routes, package entries and config-named files. */
 function rootFiles(graph: HfsGraph, config: ArchitectureConfig, context: CheckContext): Set<string> {
   const roots = new Set<string>();
   for (const [rel, node] of graph.files) {
@@ -218,6 +227,7 @@ function rootFiles(graph: HfsGraph, config: ArchitectureConfig, context: CheckCo
   // A framework config of an app (slot fe.app.next) names sources by string, never by import.
   addFrameworkConfigRoots(graph, config, roots);
   for (const entry of operationContractRoots(context, graph, config)) roots.add(entry);
+  addContractHeadRoots(graph, config, roots);
   return roots;
 }
 
@@ -225,7 +235,7 @@ const unusedFileViolation = (rel: string, node: GraphFile): ArchitectureViolatio
   ruleId: 'HFS_UNUSED_FILE',
   path: rel, line: 1, column: 1,
   slot: node.slot, owner: node.owner?.root ?? null,
-  message: `${rel} is not reached from any root (an app main.ts or app.module.ts, a registered operation contract, a route file, a package entry): nothing consumes it. Delete the file, or import it where it is used (a spec alone does not count).`,
+  message: `${rel} is not reached from any root (an app main.ts or app.module.ts, a registered operation contract, the openapi.ts of a rest app, a route file, a package entry): nothing consumes it. Delete the file, or import it where it is used (a spec alone does not count).`,
 });
 
 /** HFS_UNUSED_FILE: production files no root reaches through runtime or type-only imports and re-exports. */
