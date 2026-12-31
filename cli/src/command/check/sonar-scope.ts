@@ -4,7 +4,7 @@ import { dirname, join, resolve } from "node:path"
 import { parse } from "yaml"
 import { runtimeRoot } from "../../shared/state/ledger.js"
 import { Refusal } from "../../shared/errors.js"
-import { readHfsSlots } from "../../shared/hfs-source.js"
+import { catalogDir, readHfsSlots } from "../../shared/hfs-source.js"
 
 /** The first line of the generated Sonar block of an app's sonar-project.properties. */
 export const SONAR_BEGIN = "# starci:sonar-scope begin (managed: derived from packages/hfs/catalog/slot)"
@@ -76,11 +76,11 @@ interface Manifest {
 
 /** Reads the slot manifest of packages/hfs/catalog of the runtime this CLI belongs to. */
 const readManifest = (): Manifest => {
-    const knowledge = join(runtimeRoot(), "contexts")
-    if (!existsSync(join(knowledge, "hfs", "slot"))) throw new Refusal("CONTEXTS_NOT_FOUND", `no packages/hfs/catalog/slot under ${runtimeRoot()}`)
-    const parsed: unknown = readHfsSlots(knowledge)
+    const root = runtimeRoot()
+    if (!existsSync(join(catalogDir(root), "slot"))) throw new Refusal("CATALOG_NOT_FOUND", `no packages/hfs/catalog/slot under ${root}`)
+    const parsed: unknown = readHfsSlots(root)
     if (!isRecord(parsed) || !Array.isArray(parsed.slots) || !isRecord(parsed.ruleParams) || !isRecord(parsed.ruleParams.be)) {
-        throw new Refusal("SLOTS_INVALID", `${join(knowledge, "hfs")} has no slots or ruleParams.be`)
+        throw new Refusal("SLOTS_INVALID", `${catalogDir(root)} has no slots or ruleParams.be`)
     }
     return { slots: parsed.slots.filter(isRecord), be: parsed.ruleParams.be }
 }

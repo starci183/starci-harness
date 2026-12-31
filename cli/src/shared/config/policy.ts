@@ -6,9 +6,9 @@ import { z } from "zod"
 import { Refusal } from "../errors.js"
 import { checkoutOfSync } from "../git.js"
 import type { RefusalRules } from "../secrets.js"
-import { truthData } from "../truth-data.js"
+import { dataFile } from "../data-file.js"
 import { runtimeRoot } from "../state/ledger.js"
-import { ruleBookIds } from "./rule-book.js"
+import { isCitable } from "./cites.js"
 
 /** The actions that can wait for a green CI; deploy.prod is held by `app stack deploy --env prod --execute` (command/app/stack.ts). */
 export const CI_GATED_ACTIONS = ["release.publish", "deploy.prod"] as const
@@ -71,9 +71,9 @@ const match = z
     .transform((value) => (typeof value === "string" ? [value] : value))
     .refine((entries) => new Set(entries).size === entries.length, "an exception lists each match once")
 
-const REMOVED_CITATION = "`kind: ruling` and `decision:` are removed: an exception resting on a rule is `kind: rule` with `cites: <rule>` (a rule of contexts/, by its path or its id)"
+const REMOVED_CITATION = "`kind: ruling` and `decision:` are removed: an exception resting on a rule is `kind: rule` with `cites: <rule>` (a page of contexts/, a heading of one, or a heading of CONTRIBUTING.md)"
 
-// A rule id of the rule book (rule-book.ts); `refuseUnqualified` resolves it.
+// A page, a page heading or a heading of CONTRIBUTING.md (cites.ts); `refuseUnqualified` resolves it.
 const cites = z.string().trim().min(1)
 
 // A `rule` exception cites the rule it rests on; no other kind cites one.
@@ -108,7 +108,7 @@ const unique = (entries: readonly string[]): boolean => new Set(entries).size ==
 // the polish gates they may lower, citing the rule it rests on; `starci app` hands both to @starci/hfs, which refuses any other branch or gate.
 const branchProfiles = z.object({
     cites,
-    decision: z.never({ error: "`decision:` is removed: branchProfiles cites its rule with `cites: <rule id>`" }).optional(),
+    decision: z.never({ error: "`decision:` is removed: branchProfiles cites its rule with `cites: <page or heading>`" }).optional(),
     branches: z.array(branchName).refine(unique, "each branch once"),
     gates: z.array(z.enum(POLISH_GATES)).refine(unique, "each gate once"),
     reason,
@@ -174,11 +174,11 @@ type KindView = Pick<LooseningException, "path" | "kind" | "match" | "cites">
  * folder, or a spec (`*.spec.*`, `*.test.*`); a `template` is a file of a `templates/` folder; a `detector` is a scanner or
  * rule implementation of a runtime that ships detectors (a file under a `runtime/` folder and, below it, a `rules/`,
  * `guards/` or `lib/` folder) whose every `match` holds a string or regular-expression literal, the pattern it detects; a
- * `rule` is any file, and names in `cites` the rule of the rule book it rests on (`refuseUnqualified` resolves the id). Only a
+ * `rule` is any file, and names in `cites` the page or heading that holds the rule it rests on (`refuseUnqualified` resolves it). Only a
  * `rule` exception cites a rule.
  */
 export const exceptionKindProblem = (exception: KindView): string | undefined => {
-    if (exception.kind === "rule") return exception.cites === undefined ? "a rule exception cites its rule (`cites: <rule id>`)" : undefined
+    if (exception.kind === "rule") return exception.cites === undefined ? "a rule exception cites its rule (`cites: <page or heading>`)" : undefined
     if (exception.cites !== undefined) return "only a rule exception cites a rule"
     const dirs = exception.path.split("/").slice(0, -1)
     const name = exception.path.slice(exception.path.lastIndexOf("/") + 1)
@@ -196,7 +196,7 @@ export const exceptionKindProblem = (exception: KindView): string | undefined =>
 
 /**
  * Refuses EXCEPTION_KIND_REFUSED when an exception of `file` names a file its kind does not qualify, and
- * EXCEPTION_RULE_UNKNOWN when a rule exception cites an id the rule book does not hold.
+ * EXCEPTION_RULE_UNKNOWN when a rule exception cites a page or a heading that is not there.
  */
 const refuseUnqualified = (file: string, exceptions: readonly KindView[] | undefined): void => {
     const declared = exceptions ?? []
@@ -207,19 +207,18 @@ const refuseUnqualified = (file: string, exceptions: readonly KindView[] | undef
     if (problems.length > 0) throw new Refusal("EXCEPTION_KIND_REFUSED", `${file}: only a fixture, template, detector or rule exception is taken; ${problems.join("; ")}`)
     const cited = declared.flatMap((exception) => (exception.cites === undefined ? [] : [{ path: exception.path, cites: exception.cites }]))
     if (cited.length === 0) return
-    const known = ruleBookIds(runtimeRoot(), cited.map(item => item.cites))
-    const unknown = cited.filter((exception) => !known.has(exception.cites))
+    const unknown = cited.filter((exception) => !isCitable(runtimeRoot(), exception.cites))
     if (unknown.length > 0) {
         const named = unknown.map((exception) => `${exception.path} cites ${exception.cites}`).join("; ")
-        throw new Refusal("EXCEPTION_RULE_UNKNOWN", `${file}: a rule exception cites a rule of contexts/ by its path or its id; ${named}`)
+        throw new Refusal("EXCEPTION_RULE_UNKNOWN", `${file}: a rule exception cites a page of contexts/, a heading of one or a heading of CONTRIBUTING.md, and these are not there; ${named}`)
     }
 }
 
-/** EXCEPTION_RULE_UNKNOWN when the branch profile exception cites an id the rule book does not hold. */
+/** EXCEPTION_RULE_UNKNOWN when the branch profile or the gates exception cites what is not there. */
 const refuseUncited = (file: string, profiles: BranchProfilePolicy, optional: OptionalGatesPolicy): void => {
-    const ids = ruleBookIds(runtimeRoot(), [profiles.cites, optional.cites])
-    if (!ids.has(profiles.cites)) throw new Refusal("EXCEPTION_RULE_UNKNOWN", `${file}: branchProfiles cites ${profiles.cites}, which is no rule of contexts/`)
-    if (!ids.has(optional.cites)) throw new Refusal("EXCEPTION_RULE_UNKNOWN", `${file}: optionalGates cites ${optional.cites}, which is no rule of contexts/`)
+    for (const [name, cite] of [["branchProfiles", profiles.cites], ["optionalGates", optional.cites]] as const) {
+        if (!isCitable(runtimeRoot(), cite)) throw new Refusal("EXCEPTION_RULE_UNKNOWN", `${file}: ${name} cites ${cite}, which is no page of contexts/, no heading of one and no heading of CONTRIBUTING.md`)
+    }
 }
 
 /** The policy files of cli/data/, validated. */
@@ -236,20 +235,12 @@ export interface ProfileChoice {
     readonly source: string
 }
 
-/**
- * The contexts/ folder the CLI reads its data from: the one beside the CLI package (a published copy), else the repository's
- * contexts/ above it. It is found by the policy it holds, so an installed package needs no checkout around it.
- */
-export const locateContexts = (): string => {
-    const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..")
-    const candidates = [join(packageRoot, "contexts"), join(packageRoot, "..", "contexts")]
-    const found = candidates.find((path) => existsSync(join(path, "lane", "data", "quality.yaml")))
-    if (found === undefined) throw new Refusal("POLICY_NOT_FOUND", `no contexts/ folder with lane/data/quality.yaml (looked in ${candidates.join(", ")})`)
-    return found
+/** The data/ folder of the CLI package, the same in a checkout and in an installed copy: quality.yaml, loosening.yaml, security.yaml, uat.yaml, hotfix.yaml, pins.yaml and more. */
+export const locateLaneData = (): string => {
+    const dir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "data")
+    if (!existsSync(join(dir, "quality.yaml"))) throw new Refusal("POLICY_NOT_FOUND", `no quality.yaml in ${dir}: the CLI carries it in its data/ folder, so reinstall the CLI`)
+    return dir
 }
-
-/** The cli/data/ folder, the data of a lane that code reads: quality.yaml, loosening.yaml, security.yaml, uat.yaml and hotfix.yaml. */
-export const locateLaneData = (): string => join(locateContexts(), "lane", "data")
 
 const readYaml = <T>(file: string, schema: z.ZodType<T>): T => {
     let raw: unknown
@@ -284,8 +275,8 @@ const worktreeRepository = (root: string): string | undefined => {
  * the root above `cli/data/` must be the top of its worktree, so a published copy under an app's node_modules is never the app's runtime.
  */
 const isRuntimeRepository = (repositoryRoot: string, dir: string): boolean => {
-    if (sameDir(join(repositoryRoot, "contexts", "lane", "data"), dir)) return true
-    const runtime = worktreeRepository(dirname(dirname(dirname(dir))))
+    if (sameDir(join(repositoryRoot, "cli", "data"), dir)) return true
+    const runtime = worktreeRepository(dirname(dirname(dir)))
     if (runtime === undefined) return false
     const project = worktreeRepository(repositoryRoot)
     return project !== undefined && sameDir(runtime, project)
@@ -303,9 +294,9 @@ const checkCrossReferences = (dir: string, quality: QualityPolicy, security: Sec
  * other `repositoryRoot` starts with none; a project picks its profile in hfs.json and carries no policy file of its own.
  */
 export const loadPolicy = (repositoryRoot?: string, dir: string = locateLaneData()): Policy => {
-    const quality = readYaml(join(dir, "quality.yaml"), truthData(qualitySchema))
-    let loosening = readYaml(join(dir, "loosening.yaml"), truthData(looseningSchema))
-    let security = readYaml(join(dir, "security.yaml"), truthData(securitySchema))
+    const quality = readYaml(join(dir, "quality.yaml"), dataFile(qualitySchema))
+    let loosening = readYaml(join(dir, "loosening.yaml"), dataFile(looseningSchema))
+    let security = readYaml(join(dir, "security.yaml"), dataFile(securitySchema))
     refuseUnqualified(join(dir, "loosening.yaml"), loosening.exceptions)
     refuseUnqualified(join(dir, "security.yaml"), security.exceptions)
     refuseUncited(join(dir, "loosening.yaml"), loosening.branchProfiles, loosening.optionalGates)

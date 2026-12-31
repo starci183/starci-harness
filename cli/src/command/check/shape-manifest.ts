@@ -79,7 +79,7 @@ export const loadShapeManifest = (root: string): ShapeManifest => {
     if (!existsSync(file)) {
         throw new Refusal("SHAPE_MANIFEST_MISSING", `${SHAPE_MANIFEST} is missing: check shape judges the harness repository's own shape (an app's shape is packages/hfs/catalog/slot, judged by starci app check)`)
     }
-    const parsed = manifestSchema.safeParse(readHarnessShape(join(root, "contexts")))
+    const parsed = manifestSchema.safeParse(readHarnessShape(root))
     if (!parsed.success) throw new Refusal("SHAPE_MANIFEST_INVALID", `${SHAPE_MANIFEST} is invalid: ${z.prettifyError(parsed.error)}`)
     const seen = new Set<string>()
     for (const slot of parsed.data.slots) {

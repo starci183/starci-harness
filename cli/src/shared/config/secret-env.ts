@@ -2,7 +2,8 @@ import { readFileSync, statSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { Refusal } from "../errors.js"
 import { isHarnessCheckout } from "../harness-checkout.js"
-import { loadPolicy, locateContexts } from "./policy.js"
+import { loadPolicy } from "./policy.js"
+import { runtimeRoot } from "../state/ledger.js"
 
 /**
  * The host secret file of a harness root: `.config/secret.env`, beside settings.yaml in the root's private, git-ignored `.config/`
@@ -11,7 +12,7 @@ import { loadPolicy, locateContexts } from "./policy.js"
 export const secretEnvIn = (root: string): string => join(root, ".config", "secret.env")
 
 /** The root this CLI runs from: the checkout or the installed package, the folder that holds contexts/. */
-const cliRoot = (): string => dirname(locateContexts())
+const cliRoot = (): string => runtimeRoot()
 
 /** The host secret file of this CLI: secretEnvIn of its root `root`. */
 export const secretEnvPath = (root: string = cliRoot()): string => secretEnvIn(root)

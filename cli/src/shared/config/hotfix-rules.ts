@@ -3,7 +3,7 @@ import { join } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../errors.js"
-import { truthData } from "../truth-data.js"
+import { dataFile } from "../data-file.js"
 import { locateLaneData } from "./policy.js"
 
 const hotfixSchema = z.strictObject({
@@ -24,7 +24,7 @@ export const loadHotfixRules = (dir: string = locateLaneData()): HotfixRules => 
     } catch (error: unknown) {
         throw new Refusal("INFRA_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
     }
-    const parsed = truthData(hotfixSchema).safeParse(raw)
+    const parsed = dataFile(hotfixSchema).safeParse(raw)
     if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
     return parsed.data
 }

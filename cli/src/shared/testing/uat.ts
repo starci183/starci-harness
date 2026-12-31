@@ -10,8 +10,8 @@ import { captureTool, headline } from "../exec.js"
 import { asToolRun, run as runHeavy } from "../heavy/index.js"
 import { heavyRules } from "../heavy/host.js"
 import type { ToolRun } from "../exec.js"
-import { locateContexts, locateLaneData } from "../config/policy.js"
-import { truthData } from "../truth-data.js"
+import { locateLaneData } from "../config/policy.js"
+import { dataFile } from "../data-file.js"
 import { WORK_DIR } from "../state/work.js"
 
 const uatSchema = z.object({
@@ -42,8 +42,8 @@ const readData = <T>(file: string, schema: z.ZodType<T>): T => {
 
 /** Loads and validates cli/data/uat.yaml from `dir`. */
 export const loadUat = (dir: string = locateLaneData()): UatConfig => {
-    const config = readData(join(dir, "uat.yaml"), truthData(uatSchema))
-    const pins = join(locateContexts(), "package", "stack", "pins.yaml")
+    const config = readData(join(dir, "uat.yaml"), dataFile(uatSchema))
+    const pins = join(locateLaneData(), "pins.yaml")
     const version = readData(pins, pinsSchema).images[config.image.pin]?.version
     if (version === undefined) throw new Refusal("INFRA_INVALID", `${pins} holds no image pin ${config.image.pin}`)
     return { ...config, image: `${config.image.image}:${version}` }

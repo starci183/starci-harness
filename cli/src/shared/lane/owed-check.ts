@@ -5,7 +5,7 @@ import { z } from "zod"
 import { loadDevSettings } from "../config/machines.js"
 import { Refusal } from "../errors.js"
 import { gitOutcome } from "../git.js"
-import { truthData } from "../truth-data.js"
+import { dataFile } from "../data-file.js"
 import type { LandProfileName } from "./land-profile.js"
 import { landedLanesOf } from "./lane-state.js"
 
@@ -84,7 +84,7 @@ const switchSchema = z.object({ land: z.object({ unchecked: z.boolean() }).optio
 
 /** Whether the text of a switch file turns the switch on; text that does not say so leaves it off. */
 const onIn = (text: string, profile: LandProfileName): boolean => {
-    const parsed = (profile === "harness" ? truthData(switchSchema) : switchSchema).safeParse(parse(text))
+    const parsed = (profile === "harness" ? dataFile(switchSchema) : switchSchema).safeParse(parse(text))
     return parsed.success && parsed.data.land?.unchecked === true
 }
 

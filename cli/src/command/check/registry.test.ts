@@ -12,7 +12,7 @@ import { compilePattern, loadShapeManifest } from "./shape-manifest.js"
 import { ALL_VERBS } from "../../registry.js"
 import { spellingOf } from "../../shared/verb.js"
 import type { AnyVerb } from "../../shared/verb.js"
-import { truthData } from "../../shared/truth-data.js"
+import { dataFile } from "../../shared/data-file.js"
 
 const DIST = fileURLToPath(new URL("../../", import.meta.url))
 const ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
@@ -125,7 +125,7 @@ const registered = async (): Promise<Command[]> => {
     })
 }
 
-const readExceptions = (): Exceptions => truthData(exceptionsSchema).parse(parse(readFileSync(join(ROOT, "contexts", "harness", "cli", "structure-exceptions.yaml"), "utf8")))
+const readExceptions = (): Exceptions => dataFile(exceptionsSchema).parse(parse(readFileSync(join(ROOT, "contexts", "harness", "cli", "structure-exceptions.yaml"), "utf8")))
 
 void test("the registry holds the structure, outside the exceptions cli/data/structure-exceptions.yaml names", async () => {
     assert.deepEqual(outcome(await registered(), readExceptions(), new Date().toISOString().slice(0, 10)), [])

@@ -96,21 +96,21 @@ data:
     - path: charts/minio/README.md
       rule: server-password-key
       kind: rule
-      cites: charts.chart
+      cites: contexts/machine/server.md
       match:
         - "kubectl create secret generic my-minio-auth --from-literal=root-user=admin --from-literal=root-password='<choose-one>'"
       reason: "the chart README's install example creates the existing Secret the chart requires, with a placeholder the reader replaces"
     - path: charts/minio/ci/default-values.yaml
       rule: server-password-key
       kind: rule
-      cites: charts.chart
+      cites: contexts/machine/server.md
       match:
         - "root-password: ci-only-password"
       reason: "the chart's ct install values create a throwaway Secret for the kind cluster of CI, a made-up value that guards nothing"
     - path: charts/minio/values.yaml
       rule: assigned-secret
       kind: rule
-      cites: charts.chart
+      cites: contexts/machine/server.md
       match:
         - "rootPasswordSecretKey: \"root-password\""
       reason: "the default name of the key inside the existing Secret, not a value"
