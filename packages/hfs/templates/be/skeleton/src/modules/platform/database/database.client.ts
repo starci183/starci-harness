@@ -75,7 +75,7 @@ const parameterList = (count: number): DbParameterList => {
 /**
  * Calls one database function TypeORM cannot express (a pg built-in or a SECURITY DEFINER function of a migration) with
  * numbered parameters. The name is schema-qualified (`public.job_claim`) or a bare built-in of the canon's list, each part
- * is checked and double-quoted, and the arguments are values, never text of the statement (`be-persistence-no-raw-sql`, `be-sql-interpolated`).
+ * is checked and double-quoted, and the arguments are values, never text of the statement (`be-persistence-no-raw-sql`).
  */
 export const callDbFunction = <T>(
     manager: EntityManager,

@@ -7,5 +7,5 @@ data:
   tracked: tracked
   tier: foundation
   tests: none
-  why: every href builder; FE_HREF_RESOLVES checks each against app/
+  why: every href builder
   rules: [FE_ROUTE_HARDCODED]

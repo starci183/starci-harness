@@ -7,8 +7,8 @@
  * the standard's own example, two i18n stacks in one app so that `/` redirected into a 404, and a
  * `middleware.ts` that Next 16 no longer accepts under that name. Each is invisible to a type
  * check and each is found by a reader hitting the wrong page. The rules below hold the spellings a
- * single file can show; whether `routing.ts` carries `localePrefix: "as-needed"` is the
- * architecture machine's read of `modules/i18n`.
+ * single file can show; whether `routing.ts` carries `localePrefix: "as-needed"` is
+ * hfs's read of `modules/i18n`.
  */
 
 import type { TSESTree } from "@typescript-eslint/utils"

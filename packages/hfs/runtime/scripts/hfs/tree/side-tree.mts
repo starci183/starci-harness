@@ -38,7 +38,7 @@ export interface SideTree {
   readonly ts: TypeScriptApi;
   readonly config: ArchitectureConfig;
   readonly profile: string;
-  /** The source the machine judges. */
+  /** The source hfs judges. */
   readonly files: ReadonlyMap<string, TreeFile>;
   /** What the molds judge: every tracked or new script file of the side, specs and test world included, and the source of the root packages (`../packages/…`). Sorted. */
   readonly sources: ReadonlyMap<string, TreeFile>;

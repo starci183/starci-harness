@@ -7,7 +7,7 @@ data:
   pattern: webhooks
   tracked: tracked
   tier: feature
-  allows: ["<event>.request.ts"] # the typed provider payload, validated and bounded (BE_INPUT_BOUNDED)
+  allows: ["<event>.request.ts"] # the typed provider payload, validated and bounded
   tests: none
   coverage: none
   composedBy: [api]

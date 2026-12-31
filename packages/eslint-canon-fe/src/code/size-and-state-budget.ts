@@ -9,7 +9,7 @@
  *
  * WHAT THE LINT HOLDS, AND WHAT IT LEAVES. Absolute limits per file and per component are file-local
  * facts and are held here. "Size may not GROW against the parent commit" (`HFS_SIZE_GROWTH`) is a
- * repository fact needing the previous revision, so it belongs to the architecture machine; the two
+ * repository fact needing the previous revision, so it belongs to hfs; the two
  * are complementary, not duplicates - this catches the new giant, that catches the old one growing.
  *
  * POLLING. A hand-rolled `setInterval` or self-scheduling `setTimeout` is a second refresh mechanism

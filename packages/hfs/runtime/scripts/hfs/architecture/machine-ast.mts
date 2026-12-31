@@ -255,7 +255,7 @@ function providersOf(env: MachineEnv, file: { sourceFile: SourceFile }, name: st
 }
 
 /**
- * The small TypeScript reading kit the `be-entrypoint-only-in-apps`/`be-error-home`/`be-error-masked`/`be-default-deny`/`be-module-shape`/`be-connection-duplicate`/`be-sql-table-owner` machine checks share (connection-map, sql-owner,
+ * The small TypeScript reading kit the `be-entrypoint-only-in-apps`/`be-error-home`/`be-error-masked`/`be-default-deny`/`be-module-shape`/`be-connection-duplicate` checks share (connection-map,
  * register-once, error-masked, default-deny-app-guard, entrypoint-only-in-apps, error-home). Everything is decided by
  * the checker and by where a declaration lives (the HFS graph), never by a variable name: a framework symbol is
  * recognised by the package it is imported from, a capability class by the file that declares it.

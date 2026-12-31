@@ -1,4 +1,4 @@
-// What `input-bounded` (`be-input-bounded`) asks of a free-form object, run through the real `class-validator` with the options of the app's validation pipe: the nested
+// What a bounded input asks of a free-form object, run through the real `class-validator` with the options of the app's validation pipe: the nested
 // pair on `Object` refuses a filled object, and the byte bound of the platform/graphql template lets it through.
 import test from 'node:test';
 import assert from 'node:assert/strict';

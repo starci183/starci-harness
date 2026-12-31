@@ -1,6 +1,6 @@
 // The linters of `starci app check --gate lint`: ESLint once per side (and once for the root workspace packages) and stylelint over the fe stylesheets, through the app's own install.
 //
-//   1. Each side's ESLint checks file rules. APP CHECK runs the shared architecture machine in HFS.
+//   1. Each side's ESLint checks file rules. What holds between files is hfs's.
 //   1b. the root workspace packages (packages/<pkg>/src/**) are a third scope: ESLint runs from the app root with the managed root eslint.config.mjs (sync renders it), the files
 //      app-relative, whole on every run (no result records), the project graph left to the sides;
 //   2. stylelint judges the fe side's stylesheets (sync STYLE_GLOB) from fe/ with its stylelint.config.mjs.

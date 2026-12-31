@@ -12,6 +12,6 @@ const OTHER_SIDE = /^(be|fe)\//;
 const readsAppTree = (config: ArchitectureConfig, target: string): boolean => (config.hfs?.repo?.reads ?? [])
   .some((read: string) => !OTHER_SIDE.test(read) && isInside(path.join(config.packageRoot, read), target));
 
-/** Whether an import of `target` leaves the side the machine judges (config.root) for the app (config.packageRoot), declared app-root reads excepted. */
+/** Whether an import of `target` leaves the side under judgement (config.root) for the app (config.packageRoot), declared app-root reads excepted. */
 export const crossesSide = (config: ArchitectureConfig, target: string): boolean => config.packageRoot !== undefined && config.packageRoot !== config.root
   && isInside(config.packageRoot, target) && !isInside(config.root, target) && !slash(target).includes('/node_modules/') && !readsAppTree(config, target);

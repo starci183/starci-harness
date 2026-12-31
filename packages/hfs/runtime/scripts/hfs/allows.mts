@@ -26,7 +26,7 @@ export interface AllowsResult {
 
 /**
  * What a slot's `requires`, `allows` and `forbids` entries (packages/hfs/catalog/slot) say about a file, read through the
- * resolver of scripts/hfs/slots.mts. The machine checks that judge "this folder holds only what its slot allows"
+ * resolver of scripts/hfs/slots.mts. The checks that judge "this folder holds only what its slot allows"
  * (feature-shape, fe-slot-allows) and the front-end lint rules (through `hfs.allows(file)` of scripts/hfs/view.mts) read it here so no check keeps a path list.
  *
  * An entry is a name relative to the slot instance root: `<var>` is the instance's bound variable when the slot binds it

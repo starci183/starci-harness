@@ -465,7 +465,7 @@ const declaresCliApp = (app: SkeletonApp) => app.sides!.be.apps.some(entry => en
 
 /**
  * The be files a generator writes when it first needs them, never the starter, so a fresh app carries no file and no export that
- * nothing reads (`unused-export`): the entity bases of platform/database (abstract.entity.ts, contexts/code/data.md), written by
+ * nothing reads: the entity bases of platform/database (abstract.entity.ts, contexts/code/data.md), written by
  * the first table whose entity extends them, since no starter table has both timestamps; and the cli's runners and
  * the sql tag of platform/database, which only the table and webhook capabilities call; a fresh app reads and
  * writes through entities and, for the account doors of its sign-in, the database-function call of database.client.ts (`be-persistence-no-raw-sql`).

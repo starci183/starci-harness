@@ -11,7 +11,7 @@
  * `fix` strings are the keys of `modules/i18n/messages/canon.yaml`, so `translator('vi')(entry.en)` and
  * `translator('vi')(entry.fix)` hand back the Vietnamese of the same sentence.
  *
- * Every rule that carries a catalogue id (`inline-suppression`, `ts-strict`, `fe-env-owner`, `fe-transport-owner`, `fe-http-status-collapse`, `fe-wire-generated`, `fe-error-boundary-missing`, `fe-route-files-thin`, `fe-client-boundary`, `fe-hooks-are-hooks`, `fe-owner-reachable`, `fe-i18n-literal`, `fe-i18n-placement`, `fe-i18n-catalog`, `fe-style-token-only`, `fe-native-form-control`, `fe-size-and-state-budget`, the fe-stack catalog) has an entry;
+ * Every rule that carries a catalogue id (`inline-suppression`, `ts-strict`, `fe-env-owner`, `fe-transport-owner`, `fe-wire-generated`, `fe-error-boundary-missing`, `fe-route-files-thin`, `fe-client-boundary`, `fe-hooks-are-hooks`, `fe-owner-reachable`, `fe-i18n-literal`, `fe-i18n-placement`, `fe-i18n-catalog`, `fe-style-token-only`, `fe-native-form-control`, `fe-size-and-state-budget`, the fe-stack catalog) has an entry;
  * the twin test refuses a rule of those laws with no entry and an entry for a rule that does not exist.
  */
 

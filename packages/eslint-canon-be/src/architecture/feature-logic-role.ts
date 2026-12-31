@@ -72,7 +72,7 @@ const isEnumRegistration = (context: Context, hfs: HfsView, node: TSESTree.CallE
     && node.parent?.type === "ExpressionStatement" && node.parent.parent?.type === "Program"
     && isImportedFrom(context, node.callee, "@nestjs/graphql", ["registerEnumType"])
 
-/** Non-door feature roles declare data; renaming a policy or a guard must never hide business logic from `be-feature-thin`. */
+/** Non-door feature roles declare data; renaming a policy or a guard never makes business logic at home here. */
 export const featureLogicRole: RuleModule = {
     meta: {
         type: "problem",

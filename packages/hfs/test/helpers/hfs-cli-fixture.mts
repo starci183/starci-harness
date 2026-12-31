@@ -108,7 +108,7 @@ function writeFrontend(declaration: AppDeclaration, required: readonly string[],
     put(`${base}/src/modules/i18n/messages/en.json`, '{}');
     put(`${base}/src/modules/i18n/messages/vi.json`, '{}');
     put(`${base}/src/proxy.ts`);
-    // The machine judges reachability: every module entry imports its siblings and the app's route handler imports every module entry.
+    // The molds judge reachability: every module entry imports its siblings and the app's route handler imports every module entry.
     const entries = required.filter((p) => p.startsWith(`${base}/src/modules/`) && p.endsWith('/index.ts'));
     for (const entry of entries) {
       const siblings = required.filter((p) => path.posix.dirname(p) === path.posix.dirname(entry) && p !== entry && /\.tsx?$/.test(p));
@@ -178,7 +178,7 @@ function writeApiApp(app: AppEntry, write: Write): void {
 function writeBackend(declaration: AppDeclaration, required: readonly string[], { put, write }: Writers): void {
   writeFeature(put, write);
   writePlatform(write);
-  // The machine judges reachability: the app composes the feature and every required module.
+  // The molds judge reachability: the app composes the feature and every required module.
   const owners = ['src/features/api/orders/index.ts', ...required.filter((p) => /^be\/src\/modules\/[^/]+\/[^/]+\/index\.ts$/.test(p)).map((p) => p.slice('be/'.length))];
   for (const app of declaration.sides.be.apps) {
     writeAppEnv(app, owners, write);

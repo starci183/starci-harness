@@ -10,15 +10,15 @@
 //                                            directory, no untracked entry outside an ignored slot; plaintext secrets, the .starcistacks shape, CI
 //                                            and pre-push canon steps, dependency version skew, the contract snapshot and the test, wire and i18n
 //                                            trees; prettier over every tracked file through the repository's own install (managed/format.mts; a repository
-//                                            without prettier is a refusal); soft-size backlog (report only); then the whole
-//                                            architecture machine (tiers, owners, clones, dead exports, module registration, the
-//                                            front-end and back-end source rules), each violation a finding with its why.
+//                                            without prettier is a refusal); soft-size backlog (report only); then the
+//                                            molds of each side (runtime/scripts/hfs/tree/): places, names, the form of a class, its members, what it injects and
+//                                            imports, each violation a finding with its why.
 //                                            tsc is TypeScript 7 over every program, and oxlint judges every source file with the one configuration of this package
 //                                            (oxlint/oxlintrc.json); both do so on every run and keep nothing.
 //                                            ESLint executes once per side through the installed managed config; the FE config composes
 //                                            the universal canon and the explicitly selected Grammar-family canon.
 //                                            The unit specs keep what they judged on this computer (cache/spec-store.mts), never in a commit, and CI runs every one of them.
-//                                            The records of lint and hfs are committed in .starcistacks/cache/ (cache/, contexts/work/lane.md): a run with no selector
+//                                            The records of lint are committed in .starcistacks/cache/ (cache/, contexts/work/lane.md): a run with no selector
 //                                            runs every family diff-only against the cache (reusing every valid record and recomputing what a change or a moved pin
 //                                            invalidated), the audit when selected and CI's coverage step, writes what it judged back, and reports a
 //                                            tree whose committed cache that run changed or that holds uncommitted cache files (HFS_CHECK_CACHE_UNWARMED: info, an error only in the pre-push hook's run, STARCI_PUSH_GATE=1), a host
@@ -49,7 +49,7 @@
 //                                            --profile prints the profile (with one --gate, only that gate's mode: one word);
 //                                            --ratchet is the lint ratchet over the staged files against HEAD. Both take no other flag.
 //                                            Exit 1 with any error finding that is not report-only (gate-verdict.mts). The root checks run once and
-//                                            the side checks and the machine once per side, the side folder as their root; every path is app-relative.
+//                                            the side checks and the molds once per side, the side folder as their root; every path is app-relative.
 //   starci app scaffold <name> [--cwd <dir>] [--without <side[,side]>] [--contract graphql|rest] [--base-port <n>]  a new app <dir>/<name>/ (<dir> is the global --cwd): the root
 //                                            (hfs.json, package.json, managed files, .starcistacks) and the skeletons of the sides it declares, be and fe unless
 //                                            --without leaves one out (contexts/app/stack.md; scaffold/app.mts); --contract rest makes the be api app a rest app. Accepts an empty unborn main Git root.

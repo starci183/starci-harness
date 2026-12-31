@@ -5,7 +5,7 @@ import { slash } from '../lib/path-key.mjs';
 
 // One TypeScript program per (compiler, root names, compiler options, project references) inside a program run, and
 // one value per (kind, compiler, input) for what callers derive from those programs (the architecture context).
-// A caller (canon-scan's architecture machine, a script checker) opens one run around its work and releases it after,
+// A caller opens one run around its work and releases it after,
 // so nothing built here outlives the run that built it. Outside a run every call
 // builds afresh.
 /** The caller's TypeScript compiler module. */

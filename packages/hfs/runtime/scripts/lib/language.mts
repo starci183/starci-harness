@@ -1,5 +1,5 @@
 // language.mts - the one home of "is this text English?" for source, comments, tests and docs (HFS_LANGUAGE_NOT_ENGLISH,
-// BE_SOURCE_FORM, FE_SOURCE_FORM). Shared by the architecture machine (docs) and by both lint canons, which read it from
+// BE_SOURCE_FORM, FE_SOURCE_FORM). Shared by hfs (docs) and by both lint canons, which read it from
 // the installed @starci/hfs.
 //
 // Detection is structural on characters, never a word list: the letters Vietnamese adds to the Latin alphabet (a-breve, a-circumflex,

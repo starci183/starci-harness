@@ -62,7 +62,7 @@ test('a failed generation is the finding; what reads the code is named as not ju
   assert.ok(!codes(report).some((code) => code === 'FE_WIRE_GENERATED' || code === 'TS_DIAGNOSTIC' || code.includes('unsafe')), codes(report).join(' '));
   assert.ok(codes(report).includes('HFS_PLAINTEXT_SECRET') || report.findings.some((finding) => finding.path === 'be/.env.production'), 'the other rules still speak');
   const said = report.predictions.find((line) => line.includes('not judged')) ?? '';
-  for (const part of ['lint', 'machine (be)', 'machine (fe)', 'unused-symbol (fe)', 'types be', 'generated code']) assert.ok(said.includes(part), `${part} is named: ${said}`);
+  for (const part of ['lint', 'types be', 'generated code']) assert.ok(said.includes(part), `${part} is named: ${said}`);
   const mended = await checkApp(root, ['lint'], typedLint(root, judged), codegen(root, ran));
   assert.deepEqual([codes(mended), mended.exit, judged.includes(READER)], [[], 0, true], 'the next run judges it');
 });

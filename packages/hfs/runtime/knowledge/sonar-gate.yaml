@@ -122,7 +122,7 @@ reasoning: |
   (A 85/80 lines/branches for money, authz and the engine core; B 75/65 for the product domain; C 60 for the rest) and the project
   never less than at its base commit. Sonar imports the same run's lcov with the same scope, so the dashboard, the slice verdict
   and the server gate read the numbers the runner and `coverage-below` enforce. Only the modules' logic counts: business logic
-  lives there, the feature tier is thin (`be-feature-thin`) and proven by integration and e2e, and the front end has no unit tests.
+  lives there, the feature tier is thin and proven by integration and e2e, and the front end has no unit tests.
   duplication 3: the Sonar way value; the worst project today is 2.1, so 3 rejects a real copy-paste block and
   passes ordinary work.
   issues 0 at every severity (blocker, critical, major, minor, info), with no loosening: a lesser severity is not a

@@ -1,5 +1,5 @@
 ask: What does HFS_ARCH_CONFIG_UNREAD require?
-answer: The machine reads `hfs.json`; zero files analysed is red.
+answer: The molds read `hfs.json`; zero files analysed is red.
 data:
   code: "HFS_ARCH_CONFIG_UNREAD"
   failureCodes: ["HFS_ARCH_CONFIG_UNREAD"]

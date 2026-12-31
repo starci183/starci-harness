@@ -8,7 +8,7 @@
 // An app whose stack declaration switches the lint gate off (contexts/work/lane.md) renders no lint step and is not required one; one that drops the step
 // without the declaration is refused.
 // A missing file is the slot manifest's finding (HFS_SLOT_REQUIRED_MISSING); a file that is present and lacks the step is this rule's.
-// The redirect of `core.hooksPath` away from husky is the architecture machine's (HFS_HOOKS_PATH_REDIRECTED).
+// The redirect of `core.hooksPath` away from husky is another hfs rule's (HFS_HOOKS_PATH_REDIRECTED).
 import { found, readJson, readText } from './read.mjs';
 import { isRuntimeExampleApp } from '../../lib/runtime-example.mjs';
 import { declaredGatesOff } from '../../lib/stack-declaration.mjs';

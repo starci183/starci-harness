@@ -1,4 +1,4 @@
-ask: What does BE_READY_REAL require?
+ask: What does BE_HEALTH_SIGNALS require?
 answer: Every back-end API serves distinct live and ready signals, readiness probes a required dependency with a bounded timeout, and the Docker HEALTHCHECK reaches the live route.
 data:
   code: "BE_HEALTH_SIGNALS"

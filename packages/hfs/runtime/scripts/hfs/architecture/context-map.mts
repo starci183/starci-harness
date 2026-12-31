@@ -4,7 +4,7 @@ import type { TypeScriptApi } from './config.mjs';
 import type { ArchitectureViolation, HfsGraph } from './hfs-graph.mjs';
 import type { MachineKit } from './machine-ast.mjs';
 
-/** The TypeScript reading kit `machineKit` builds for the machine checks. */
+/** The TypeScript reading kit `machineKit` builds for the checks. */
 export type { MachineKit };
 
 /** What a check returns: its findings and how much of the program it could judge. */

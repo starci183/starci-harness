@@ -3,7 +3,7 @@ data:
   order: 1330
   profiles: [be]
   path: "src/modules/{domain,platform,projections}/<capability>/persistence/"
-  # `be-schema-owner`/`be-context-platform-tables`: the platform capabilities whose tables are per-service infrastructure state and exist on EVERY connection that uses them (the event-bus outbox, the
+  # `be-schema-owner`: the platform capabilities whose tables are per-service infrastructure state and exist on EVERY connection that uses them (the event-bus outbox, the
   # inbox of every service, the job table, the rate-limit windows of http-security), so each service keeps its own rows in its own domain database and never opens a
   # connection to another's; their arrays may be registered on several declared connections. Any other capability registers its arrays on exactly one
   # (BE_SCHEMA_OWNER). The list is the harness's alone: no hfs.json key extends it.

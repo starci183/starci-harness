@@ -434,7 +434,7 @@ export function loadArchitectureConfig(repositoryRoot: string, { hfs }: { hfs?: 
   if (!fs.lstatSync(root).isDirectory()) throw new Error('Repository root must be a directory.');
   const opened = hfs ?? openHfs({ repoRoot: root });
   const { profile, apps } = opened.repo;
-  // A side of an app (the side folder is the root the machine judges) keeps its dependencies in the app root's one package.json.
+  // A side of an app (the side folder is the root that is judged) keeps its dependencies in the app root's one package.json.
   const side = opened.repo.side ?? null;
   const packageRoot = side === null ? root : path.dirname(root);
   const workspaces = workspaceDirectories(root, { packageRoot, side });

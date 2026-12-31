@@ -5,7 +5,7 @@ import { defineFamilyRules, defineRule } from "../../lib/rule-contract.ts"
 import { leavesFragments } from "../../lib/leaves-fragments.ts"
 
 /**
- * The laws of text and emphasis (HFS `fe-text-block`, `fe-text-heading`, `fe-button-intent`).
+ * The laws of text and emphasis (HFS `fe-text-heading`, `fe-button-intent`).
  *
  *   no-text-heading (`fe-text-heading`)           a strong `Text` that only heads a group of blocks is a hand heading: use `Section`, a card
  *                                    `label` or `Heading`, which own the level, the spacing and the outline.
@@ -129,5 +129,6 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "one-highlight-per-render": oneHighlightPerRender,
 })
 
-defineFamilyRules(rules, "packages/hfs/catalog/rule/fe-ui/fe-text-block.yaml")
+defineFamilyRules({ "no-text-heading": noTextHeading }, "packages/hfs/catalog/rule/fe-ui/fe-text-heading.yaml")
+defineFamilyRules({ "one-highlight-per-render": oneHighlightPerRender }, "packages/hfs/catalog/rule/fe-ui/fe-button-intent.yaml")
 

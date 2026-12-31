@@ -79,7 +79,7 @@ export type StarciJestConfig = Omit<Config, "projects" | "coverageReporters" | "
  * Coverage is measured where logic runs: every file `<name>.<role>.ts` of a LOGIC role (service, policy, projection, guard, mapper, client, ...)
  * inside the roots the slot manifest marks `coverage: required` (the modules of the back end: domain, integrations, platform, projections), and
  * every logic file such a slot declares (`logic`: a file that carries logic without a logic-role suffix).
- * The features (handlers, resolvers, controllers, consumers, processors, steps, sagas, cli commands) are thin by rule (BE_FEATURE_THIN) and are
+ * The features (handlers, resolvers, controllers, consumers, processors, steps, sagas, cli commands) are thin and are
  * never measured. The scope is NOT written here: the managed templates render it from the manifest (scripts/hfs/coverage-scope.mjs) into the repository's
  * jest.config.js as `starciJestConfig({ coverage: { roots, roles, files, excludes } })`, and the same derivation renders Sonar's
  * `sonar.coverage.exclusions` and the Codecov paths and components, so the three can never disagree. Every measured file must reach the rendered per-file

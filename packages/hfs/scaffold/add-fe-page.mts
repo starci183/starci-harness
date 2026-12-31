@@ -5,7 +5,7 @@
 //   starci app add page settings --tabs profile,billing   header.tabs: Profile at /settings, Billing at /settings/billing
 //
 // The route files only adapt (contexts/code/fe.md). The page owner `features/pages/<Name>Page` is a server component that resolves its copy and draws one Grammar
-// `Page` (`fe-route-page-outside-page`) whose header carries the trail and the heading (page commands and page tabs go to the header, `fe-page-tabs-outside-header`), and whose body
+// `Page` whose header carries the trail and the heading (page commands and page tabs go to the header, `fe-page-tabs-outside-header`), and whose body
 // composes the `--blocks` (blocks of components/blocks that already exist), or the page's empty sentence when none is named. With
 // `--tabs`, the header carries the page tabs as link tabs (page tabs): the first tab is the route
 // itself and every other one its sub-route `<route>/<tab>`, which the author adds as its own page; Grammar selects the tab of the

@@ -15,7 +15,7 @@ import type { Project } from './projects.mjs';
 import { isSourceName, placeOf } from './skeleton.mjs';
 import type { At, Skeleton, Use } from './skeleton.mjs';
 
-/** One import between two files the machine judges, paths from the root of the side. */
+/** One import between two files hfs judges, paths from the root of the side. */
 export interface Link {
   readonly from: string;
   readonly to: string;
@@ -30,7 +30,7 @@ export interface Link {
 
 export interface SideReading {
   readonly projects: readonly Project[];
-  /** The source the machine judges, sorted. */
+  /** The source hfs judges, sorted. */
   readonly files: ReadonlyMap<string, Skeleton>;
   /** What else the projects reach below the side: specs and declaration files. */
   readonly beside: ReadonlyMap<string, Skeleton>;

@@ -608,18 +608,6 @@ BE_FEATURE_SHAPE:
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
   kind: check-finding
 
-BE_FEATURE_THIN:
-  title: "A feature file holds logic"
-  title_vi: "Tệp feature chứa logic thay vì chỉ ủy quyền"
-  meaning_vi: "Các vai trò trong ruleParams.be.thinRoles ánh xạ tham số và không tính toán nghiệp vụ. Mapper chỉ đổi dạng dữ liệu. BE_CQRS_SHAPE và BE_TRANSPORT_SHAPE kiểm tra việc ủy quyền và rẽ nhánh trong các phương thức tương ứng. Các vai trò còn lại thực hiện tối đa một lệnh gọi ủy quyền ngoài các bước kiểm tra bắt buộc. Đặt logic nghiệp vụ tại modules/ và điều phối tại platform/."
-  causes_vi:
-    - "Handler, consumer hoặc processor có if/switch/vòng lặp/try để quyết định nghiệp vụ thay vì để service quyết định"
-    - "Step hoặc saga service gọi hai service liên tiếp (điều phối nằm sai chỗ, phải thuộc platform/*)"
-    - "Mapper tính toán hoặc rẽ nhánh (giá trị mặc định bằng ||, so sánh, nối chuỗi) thay vì chỉ đổi tên và sao chép trường"
-    - "Lệnh cli chứa vòng lặp, try/catch hoặc phép gán thay vì gọi một service của platform"
-  nextStep_vi: "Chuyển phần logic vào service/policy/mapper thuộc modules/** (domain hoặc platform tùy loại), viết unit spec đạt 100% từng tệp ở đó, rồi để tệp feature chỉ gọi đúng một phương thức. Điều phối nhiều bước chuyển vào platform/* (saga, jobs, event-bus, queue). Sửa theo thông báo của bộ kiểm tra và contexts/code/be.md; không thêm ngoại lệ, không tắt luật."
-  kind: check-finding
-
 BE_HEALTH_SIGNALS:
   title: "API does not expose both live and ready health signals"
   title_vi: "API chưa cung cấp đủ tín hiệu live và ready"
@@ -784,18 +772,6 @@ BE_MODULE_SHAPE:
   nextStep_vi: "Bỏ @Global, để app đăng ký capability đúng một lần với isGlobal: true, dùng capability khác qua Inject<Thing>(), khai kiểu options, chỉ dùng static register, tách module, để container dựng provider; sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
-BE_MUTATION_IDEMPOTENT:
-  title: "Effectful client command lacks transaction-owned idempotency"
-  title_vi: "Lệnh có tác dụng phụ thiếu khóa chống lặp trong giao dịch"
-  meaning_vi: "Lệnh được đánh dấu Effectful thiếu idempotencyKey bắt buộc, đầu vào không kiểm tra giới hạn khóa, hoặc đường gọi từ handler đến miền không trả về Inbox.runClient trong giao dịch EntityManager của miền."
-  causes_vi:
-    - "Không khai báo pattern idempotency nên thiếu kiểm chứng kịch bản chống lặp"
-    - "Khóa tùy chọn hoặc không được kiểm tra ở cửa vào"
-    - "Dịch vụ gọi runClient ngoài giao dịch hoặc truyền manager dùng chung"
-    - "Handler bỏ khóa khi chuyển yêu cầu vào miền"
-  nextStep_vi: "Khai báo pattern idempotency, giữ khóa bắt buộc đã được kiểm tra, chuyển nguyên khóa vào miền, trả về giao dịch miền và runClient với manager của callback; không tắt luật."
-  kind: check-finding
-
 BE_PATTERN_SPEC_MISSING:
   title: "A declared pattern has its proof scenarios on the test world"
   title_vi: "Pattern đã khai báo thiếu kịch bản chứng minh trên test world"
@@ -853,7 +829,7 @@ BE_QUERY_UNBOUNDED:
     - "manager.find(Entity, { where }) không có take"
     - "findBy không thể mang giới hạn"
     - "Tùy chọn find là biến, không viết take ngay tại chỗ gọi"
-  nextStep_vi: "Viết take với hằng có tên ngay trong đối tượng tùy chọn (manager.find(Entity, { where, take: LIST_ROWS_MAX })), hoặc phân trang theo con trỏ; câu SELECT thô do máy kiểm tra `be-sql-table-owner` xét; việc cần đủ mọi dòng (batch, xuất) lặp theo trang keyset chứ không cắt cụt kết quả âm thầm. Sửa theo thông báo của bộ kiểm tra."
+  nextStep_vi: "Viết take với hằng có tên ngay trong đối tượng tùy chọn (manager.find(Entity, { where, take: LIST_ROWS_MAX })), hoặc phân trang theo con trỏ; việc cần đủ mọi dòng (batch, xuất) lặp theo trang keyset chứ không cắt cụt kết quả âm thầm. Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
 BE_WORKER_STALL_LIMIT:
@@ -889,15 +865,6 @@ BE_READONLY_BOUNDARY:
     - "Thiếu readonly trên trường"
     - "Có setter hay index signature"
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
-
-BE_READY_REAL:
-  title: "Readiness does not probe a required dependency"
-  title_vi: "Readiness chưa kiểm tra phụ thuộc bắt buộc"
-  meaning_vi: "Endpoint readiness có thể trả thành công khi phụ thuộc bắt buộc không sẵn sàng."
-  causes_vi:
-    - "Readiness dùng lại liveness hoặc không có probe phụ thuộc với timeout hữu hạn"
-  nextStep_vi: "Gọi probe của phụ thuộc bắt buộc, giới hạn thời gian chờ và trả unavailable khi probe lỗi hoặc hết hạn."
   kind: check-finding
 
 BE_REALTIME_SHAPE:
@@ -993,7 +960,7 @@ BE_SCHEMA_PLACE:
   title_vi: "Schema zod đặt sai vùng"
   meaning_vi: "Tệp `<file>` import `zod` ngoài tệp `<name>.schema.ts` của một chủ sở hữu domain, platform hoặc integrations và ngoài một gói workspace gốc (`packages/<name>/`, nơi hợp đồng node, block và từ vựng là schema zod); hoặc import `zod` trong feature, cửa transport hay thư mục `dto/`; hoặc tệp schema còn import `class-validator`, `class-transformer` hay `@nestjs/graphql`."
   causes_vi:
-    - "Vi phạm luật `be-schema-place`: đầu vào của cửa transport được class-validator kiểm (`be-input-bounded`), còn dữ liệu không đi qua DTO (phản hồi của nhà cung cấp, đầu ra có cấu trúc của mô hình, payload hàng đợi hoặc outbox đọc lại) mới đi qua schema zod của chủ sở hữu"
+    - "Vi phạm luật `be-schema-place`: đầu vào của cửa transport được class-validator kiểm , còn dữ liệu không đi qua DTO (phản hồi của nhà cung cấp, đầu ra có cấu trúc của mô hình, payload hàng đợi hoặc outbox đọc lại) mới đi qua schema zod của chủ sở hữu"
     - "Schema zod viết thẳng trong service, mapper hay lớp DTO thay vì tệp `<name>.schema.ts`"
   nextStep_vi: "Chuyển schema sang `<name>.schema.ts` cạnh bộ đọc trong chủ sở hữu domain, platform hoặc integrations, để bộ đọc import schema (và kiểu suy ra) từ đó và ánh xạ lỗi parse sang họ lỗi của chủ sở hữu; đầu vào của cửa transport dùng class-validator. Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
@@ -1054,7 +1021,7 @@ BE_SPEC_PLACEMENT:
 BE_SPEC_QUALITY:
   title: "Spec reads source, or an e2e breaks its flow shape"
   title_vi: "Spec đọc mã nguồn hoặc e2e phá dạng luồng"
-  meaning_vi: "Một spec đọc mã nguồn của repo bằng fs để kiểm tra chữ, một spec chỉ khẳng định lời gọi thay vì kết quả, hoặc một e2e đi vòng qua transport, ngủ theo thời lượng, rẽ nhánh trong bước, tự dựng module, gọi nhà cung cấp mô hình hay không đọc lại trạng thái đã lưu. Ép kiểu (as, x!) trong spec do các luật mượn của typescript-eslint chặn, cùng mã BE_TYPE_ESCAPE. Một spec của bất kỳ tầng nào bỏ qua hoặc đánh dấu test (skip, skipIf, runIf, todo, only, xit, xdescribe, xtest) hay chọn runner theo điều kiện cũng bị chặn; việc bỏ qua duy nhất là của contract helper trong world khi thiếu cấu hình sandbox."
+  meaning_vi: "Một spec đọc mã nguồn của repo bằng fs để kiểm tra chữ, một spec chỉ khẳng định lời gọi thay vì kết quả, hoặc một e2e đi vòng qua transport, ngủ theo thời lượng, rẽ nhánh trong bước, tự dựng module, gọi nhà cung cấp mô hình hay không đọc lại trạng thái đã lưu. Ép kiểu (as, x!) trong spec do các luật mượn của typescript-eslint chặn. Một spec của bất kỳ tầng nào bỏ qua hoặc đánh dấu test (skip, skipIf, runIf, todo, only, xit, xdescribe, xtest) hay chọn runner theo điều kiện cũng bị chặn; việc bỏ qua duy nhất là của contract helper trong world khi thiếu cấu hình sandbox."
   causes_vi:
     - "readFileSync hay readdirSync trên mã nguồn hoặc __dirname trong spec"
     - "Spec chỉ có toHaveBeenCalled*, không khẳng định kết quả hay trạng thái"
@@ -1669,15 +1636,6 @@ FE_HOOKS_ARE_HOOKS:
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
   kind: check-finding
 
-FE_HTTP_STATUS_COLLAPSE:
-  title: "One `GraphQLResponse<T>` envelope; 401 and 403 become `refused`"
-  title_vi: "Gộp mọi lỗi thành một nhánh"
-  meaning_vi: "`<file>` gộp mọi lỗi thành một nhánh hoặc biến lỗi thành dữ liệu rỗng. UNAUTHENTICATED/FORBIDDEN (401/403) phải thành `refused`."
-  causes_vi:
-    - "Vi phạm luật `fe-http-status-collapse`: Một envelope `GraphQLResponse<T>` (`success`, `message`, `error`, `data`) trong `modules/api/graphql/types.ts`; 401/403 → `refused` (error link làm mới token một lần rồi đưa về đăng nhập); cấm `return null` khi lỗi; không hiển thị nguyên văn lỗi server làm lý do."
-  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra và mục của luật trong tiêu chuẩn HFS; nợ cũ cần quyết định thiết kế nên không thêm ngoại lệ, chỉ tách hoặc chuyển về đúng chủ."
-  kind: check-finding
-
 FE_I18N_CATALOG:
   title: "Same keys in every catalog, real catalog in specs, `pick` for clients"
   title_vi: "Catalog ngôn ngữ lệch key"
@@ -1999,15 +1957,6 @@ FE_ROUTE_HARDCODED:
   causes_vi:
     - "Vi phạm luật `fe-owner-reachable`: Mọi href và lời gọi điều hướng (`router.push`, `redirect`) dùng hàm dựng href của `modules/routes`, không viết chuỗi đường dẫn ở nơi gọi."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra; chia phần nợ cũ thành các lane sửa cơ học. Không thêm ngoại lệ hoặc tắt luật."
-  kind: check-finding
-
-FE_ROUTE_PAGE_OUTSIDE_PAGE:
-  title: "A page owner draws something outside its Page"
-  title_vi: "Trang vẽ nội dung nằm ngoài Page"
-  meaning_vi: "Tại <file>, page owner vẽ một phần tử bên cạnh Page: khoảng đệm và nhịp dọc của trang bị quyết định lại ngoài Page."
-  causes_vi:
-    - "Đặt banner, footer hay khối khác cạnh Page trong page owner."
-  nextStep_vi: "Vẽ đúng một Page: dải đầu trang là header, mọi thứ khác trong thân, measure là measure của Page (quy định page-frame)."
   kind: check-finding
 
 FE_SERVER_ACTION_FORBIDDEN:
@@ -2341,7 +2290,7 @@ HFS_APP_WORKFLOW_TRIGGER:
   kind: check-finding
 
 HFS_ARCH_CONFIG_UNREAD:
-  title: "The machine reads `hfs.json`; zero files analysed is red"
+  title: "The molds read `hfs.json`; zero files analysed is red"
   title_vi: "Máy kiến trúc không đọc được hfs.json"
   meaning_vi: "Kiểm tra kiến trúc không đọc được `hfs.json` phân tích 0 tệp — đây là đỏ, không phải 'chưa có dữ liệu'."
   causes_vi:

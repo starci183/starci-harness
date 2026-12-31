@@ -7,10 +7,10 @@ data:
   # rule is its yaml file under packages/hfs/catalog/rule. Read it only
   # through scripts/hfs/slots.mjs (loadRuleCatalog, rules).
   #
-  # An enforcer is a check that exists or one still owed. `status: planned` marks one owed: the architecture machine, the
-  # hfs CLI, stylelint and Sonar lanes fill them, and the entry's `status` is removed the day the check ships (the check
+  # An enforcer is a check that exists or one still owed. `status: planned` marks one owed: the hfs,
+  # stylelint and Sonar lanes fill them, and the entry's `status` is removed the day the check ships (the check
   # refuses a planned enforcer that already exists). An existing eslint enforcer is a rule id of the plugin
-  # the backend, universal frontend or selected Grammar family lint package; an existing machine or hfs enforcer names the file
+  # the backend, universal frontend or selected Grammar family lint package; an existing hfs enforcer names the file
   # (`at`) that emits one of the rule's codes.
   #
   # Every rule is an error, except the warning-level codes a law names (`stacks-base-port-undeclared` STACKS_BASE_PORT_UNDECLARED). There is no baseline, allowlist or suppression file for a product.

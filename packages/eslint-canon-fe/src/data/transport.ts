@@ -1,5 +1,5 @@
 /**
- * The rules that hold `contexts/code/fe.md` (HFS `fe-transport-owner` `FE_TRANSPORT_OWNER`, `fe-http-status-collapse` `FE_HTTP_STATUS_COLLAPSE`,
+ * The rules that hold `contexts/code/fe.md` (HFS `fe-transport-owner` `FE_TRANSPORT_OWNER`,
  * `fe-wire-generated` `FE_WIRE_GENERATED`).
  *
  * ONE WIRE, ONE VOCABULARY. A front end talks to its back end only through its API layer, `modules/api` (HFS slot

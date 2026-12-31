@@ -33,7 +33,7 @@ const ID = /^[a-z][A-Za-z0-9.]*@[1-9][0-9]*$/;
 /** The component name stem of an operation id: `sales.policy@1` gives `sales.policy.v1`. */
 const stemOf = (id: string) => id.replace('@', '.v');
 
-/** Preserve `be-operation-contract` on parsed values even when an input transform still has a closed JSON wire representation. */
+/** Hold the contract on parsed values even when an input transform still has a closed JSON wire representation. */
 function assertParsedTypes(builder: ReturnType<typeof createSchemaBuilder>, member: (name: string) => TypeScript.Type, fail: (why: string) => never): void {
   for (const label of ['input', 'output'] as const) {
     const type = member(label);
