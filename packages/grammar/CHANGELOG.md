@@ -9,6 +9,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Look, Core: below 48rem a `SurfaceCard` that is a sheet of a standard page runs from edge to edge, square, with no side line or shadow; its label and note stand the page inset in. A card inside a pane, overlay, grid of cards, cluster or another frame is unchanged.
 - Look, Core: the soft pair of success, warning, danger, info and pink is clear and fresh (`core/tones-soft.css`): the hue is the app's tone, the lightness and chroma are Core's, so a deep red no longer gives a brownish ground. Chips, notices, toned rows and tiles follow. The solid tones, the accent pair and Offset Pop are unchanged.
 - Look, Core: `Alert` is one white sheet: one thin line on white, none on grey; the tone is only in its mark, a 40 disc. On a phone its buttons keep their own width and begin under the words.
+- Look, Core: a line stands only between rows that each carry their own command or control, on white. A row that is itself pressed, one that is only read, the options of a `ListBox` and any list on the grey have none.
 - Added: `Avatar size="xs"` (16, a logo or a glyph mark; the default stays `md`); `dna.grounds` (ground, sheet, field, quiet) in both families.
 - Fixed: Core's `dna` equals HeroUI's default theme with the brand accent, and `check:parity` refuses a HeroUI token in Core's `theme.css`.
 - 2026-12-31
