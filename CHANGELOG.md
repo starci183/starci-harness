@@ -13,6 +13,9 @@ Earlier release notes are in Git at `85624cbbe`.
 - Changed: `starci app check` asks npm about the packages of a lockfile side by side, each version once, while the check loads.
 - Changed: `starci app check` lints a side in one ESLint child after another instead of many at once (@starci/hfs 6.18.135), so a large app needs far less memory.
 - Removed: `plan.lintChunk` of `.config/heavy.yaml`. A file that still holds it is refused, and the refusal names the key to delete.
+- Fixed: `starci check` keeps no record of a test that asked for a built file of a package nobody had built: it may have skipped itself, and its record stood wherever nothing is built.
+- Fixed: `starci check` runs a step again when `.gitignore` begins to ignore a file the step looked for in another package and did not find; from then on a build may bring it.
+- Changed: `starci app check` reads what npm serves of the packages of a lockfile from the registry itself, side by side and each version once, and starts npm only where that gives no answer; a pin at a version npm just served for the lockfile is not asked for again.
 - Changed: requires @starci/hfs 6.18.135 and @starci/seed 0.3.7 (moved by the publish run once npm serves them).
 
 App follow-up: the whole work list of an app taking 2.0.0, in this order. Run each find at the app's root. No command edits an app, except where one is named.
