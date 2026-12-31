@@ -315,7 +315,7 @@
         --grammar-layer-stack-float-loop: 6s;
 
         /* GEOMETRY of the parts: sizes, measures and layers that have no HeroUI token. Spacing is in styles.css. */
-        /* The one control height on a desk (contexts/grammar/token/size.yaml); THE PHONE below raises it to `--grammar-touch-size`. */
+        /* The one control height on a desk; THE PHONE below raises it to `--grammar-touch-size`. */
         --starci-core-control-min-size: 2.5rem;
         /* The compact Switch: a 32x18 track, a 14px thumb, the thumb 2px in from the track on every side. */
         --grammar-switch-compact-width: 2rem;
@@ -328,7 +328,7 @@
         --grammar-skeleton-button-sm-height: var(--starci-core-control-min-size);
         --grammar-skeleton-button-width: 6rem;
         --grammar-skeleton-box-height: 1rem;
-        /* The loading field's shapes (contexts/ui/state/loading-real-parts.yaml as if/else): a label or description line by its length, a text area, a slider track, a drop zone, a check box, a pill, a mark. */
+        /* The loading field's shapes: a label or description line by its length, a text area, a slider track, a drop zone, a check box, a pill, a mark. */
         --grammar-skeleton-line-xs: 2.5rem;
         --grammar-skeleton-line-s: 5rem;
         --grammar-skeleton-line-m: 9rem;
@@ -478,8 +478,8 @@
     }
 
     /*
-     * THE PHONE: a touch screen, or at most 40rem wide (`target.coarse` of contexts/ui/judge/thresholds.yaml). A control is as tall as a finger needs there,
-     * 44 (contexts/grammar/token/size.yaml). Every part of the one control height reads the token, so it is said here once and no component has a number of its own.
+     * THE PHONE: a touch screen, or at most 40rem wide (`target.coarse`). A control is as tall as a finger needs there,
+     * 44. Every part of the one control height reads the token, so it is said here once and no component has a number of its own.
      */
     @media (pointer: coarse), (max-width: 40rem) {
         .grammar-common-root {
