@@ -1,13 +1,13 @@
 // The per-spec coverage of the check cache (spec-coverage-reporter.ts): with STARCI_SPEC_COVERAGE_DIR the unit run writes, per spec file, the covered and the
 // not-covered items of each measured source (never hit counts); a failed spec stores nothing; a re-run of one spec merged with the other specs' records equals the
 // full run, and the same run writes the same bytes. Proven with real jest runs over a small back end.
-import test from 'node:test';
+import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { spawnSync } from 'node:child_process';
+import { node } from './spawn.ts';
 
 const require = createRequire(import.meta.url);
 const preset: typeof import('../src/index.ts') = require('../dist/index.js');
@@ -40,10 +40,10 @@ module.exports = config
   return { root, be };
 }
 
-function jest(be: string, args: string[], env: Record<string, string> = {}, status = 0): void {
+async function jest(be: string, args: string[], env: Record<string, string> = {}, status = 0): Promise<void> {
   const jestPackage = require.resolve('jest/package.json');
-  const result = spawnSync(process.execPath, [path.join(path.dirname(jestPackage), 'bin', 'jest.js'), '--selectProjects', 'unit', '--coverage', '--ci', '--runInBand', '--cacheDirectory', path.join(be, '.jest-cache'), ...args], {
-    cwd: be, encoding: 'utf8', env: { ...process.env, NODE_PATH: path.dirname(path.dirname(jestPackage)), ...env }, timeout: 180_000,
+  const result = await node([path.join(path.dirname(jestPackage), 'bin', 'jest.js'), '--selectProjects', 'unit', '--coverage', '--ci', '--runInBand', '--cacheDirectory', path.join(be, '.jest-cache'), ...args], {
+    cwd: be, env: { ...process.env, NODE_PATH: path.dirname(path.dirname(jestPackage)), ...env }, timeout: 180_000,
   });
   assert.equal(result.status, status, result.stdout + result.stderr);
 }
@@ -82,11 +82,13 @@ function mergeRecords(be: string, files: Array<import('../src/spec-coverage.ts')
   return totals(path.join(outDir, 'lcov.info'), be);
 }
 
-test('every passing spec writes covered and not-covered items of the measured sources only, as flags and never counts', () => {
+// Every case has a scratch folder of its own: two run at a time. A case that changes the working directory or the environment does it without yielding.
+describe('the per-spec coverage records', { concurrency: 2 }, () => {
+test('every passing spec writes covered and not-covered items of the measured sources only, as flags and never counts', async () => {
   const { root, be } = fixture();
   try {
     const dir = path.join(be, 'spec-cov');
-    jest(be, ['--coverageThreshold={}'], { STARCI_SPEC_COVERAGE_DIR: dir });
+    await jest(be, ['--coverageThreshold={}'], { STARCI_SPEC_COVERAGE_DIR: dir });
     const records = recordsOf(dir);
     assert.deepEqual(Object.keys(records), SPECS);
     const beta = records[SPECS[1] as string];
@@ -101,20 +103,20 @@ test('every passing spec writes covered and not-covered items of the measured so
   }
 });
 
-test('the merge of the per-spec records equals the unsharded run per file, and so does a partial re-run merged with the kept records', () => {
+test('the merge of the per-spec records equals the unsharded run per file, and so does a partial re-run merged with the kept records', async () => {
   const { root, be } = fixture();
   try {
-    jest(be, ['--coverageThreshold={}', '--coverageDirectory', path.join(be, 'coverage', 'whole')]);
+    await jest(be, ['--coverageThreshold={}', '--coverageDirectory', path.join(be, 'coverage', 'whole')]);
     const whole = totals(path.join(be, 'coverage', 'whole', 'lcov.info'), be);
     const dir = path.join(be, 'spec-cov');
-    jest(be, ['--coverageThreshold={}'], { STARCI_SPEC_COVERAGE_DIR: dir });
+    await jest(be, ['--coverageThreshold={}'], { STARCI_SPEC_COVERAGE_DIR: dir });
     const all = Object.values(recordsOf(dir));
     const merged = mergeRecords(be, all, path.join(be, 'coverage', 'merged'));
     for (const file of ['alpha', 'beta', 'gamma'].map((name) => `src/modules/domain/${name}/${name}.service.ts`)) assert.deepEqual(merged[file], whole[file], file);
     assert.equal(merged['src/modules/domain/delta/delta.service.ts'], undefined);
     // A warm run: only the gamma spec runs again; the other specs keep their records.
     const warm = path.join(be, 'spec-cov-warm');
-    jest(be, ['--coverageThreshold={}', '--runTestsByPath', SPECS[2] as string], { STARCI_SPEC_COVERAGE_DIR: warm });
+    await jest(be, ['--coverageThreshold={}', '--runTestsByPath', SPECS[2] as string], { STARCI_SPEC_COVERAGE_DIR: warm });
     const rerun = recordsOf(warm);
     assert.deepEqual(Object.keys(rerun), [SPECS[2]]);
     const kept = all.filter((file) => file.spec !== SPECS[2]);
@@ -127,14 +129,14 @@ test('the merge of the per-spec records equals the unsharded run per file, and s
   }
 });
 
-test('a failed spec stores no coverage, and the same run writes the same bytes', () => {
+test('a failed spec stores no coverage, and the same run writes the same bytes', async () => {
   const { root, be } = fixture();
   try {
     fs.writeFileSync(path.join(be, "src/modules/domain/gamma/gamma.service.spec.ts"), [`import { GammaService } from "./gamma.service";`, `test("id", () => expect(new GammaService().id()).toBe("other"));`, ""].join('\n'));
     const first = path.join(be, 'spec-cov-1');
     const second = path.join(be, 'spec-cov-2');
-    jest(be, ['--coverageThreshold={}'], { STARCI_SPEC_COVERAGE_DIR: first }, 1);
-    jest(be, ['--coverageThreshold={}'], { STARCI_SPEC_COVERAGE_DIR: second }, 1);
+    await jest(be, ['--coverageThreshold={}'], { STARCI_SPEC_COVERAGE_DIR: first }, 1);
+    await jest(be, ['--coverageThreshold={}'], { STARCI_SPEC_COVERAGE_DIR: second }, 1);
     const records = recordsOf(first);
     assert.equal(records[SPECS[2] as string]?.passed, false);
     assert.deepEqual(records[SPECS[2] as string]?.sources, {});
@@ -145,7 +147,7 @@ test('a failed spec stores no coverage, and the same run writes the same bytes',
   }
 });
 
-test('each spec file records the packages and files its module registry loaded, and the Jest parent holds no spec coverage once the spec file is written', () => {
+test('each spec file records the packages and files its module registry loaded, and the Jest parent holds no spec coverage once the spec file is written', async () => {
   const { root, be } = fixture();
   try {
     fs.mkdirSync(path.join(be, 'node_modules', '@demo', 'pad', 'lib'), { recursive: true });
@@ -170,7 +172,7 @@ test('each spec file records the packages and files its module registry loaded, 
     fs.writeFileSync(path.join(be, 'probe.js'), `module.exports = class { onRunComplete(_contexts, results) { require("node:fs").writeFileSync(${JSON.stringify(path.join(be, 'probe.json'))}, JSON.stringify({ held: results.testResults.filter((result) => result.v8Coverage !== undefined).length, results: results.testResults.length })) } }\n`);
     fs.appendFileSync(path.join(be, 'jest.config.js'), `if (config.reporters) config.reporters.push(${JSON.stringify(path.join(be, 'probe.js'))})\n`);
     const dir = path.join(be, 'spec-cov');
-    jest(be, ['--coverageThreshold={}'], { STARCI_SPEC_COVERAGE_DIR: dir });
+    await jest(be, ['--coverageThreshold={}'], { STARCI_SPEC_COVERAGE_DIR: dir });
     const records = recordsOf(dir);
     const beta = records[SPECS[1] as string];
     assert.ok(beta?.loaded?.includes('node_modules/@demo/pad'), JSON.stringify(beta?.loaded));
@@ -206,7 +208,7 @@ test('the spec coverage run keeps no threshold and instruments nothing it does n
   }
 });
 
-test('a spec that reads the repository through fs says what it read, looked for, listed and started', () => {
+test('a spec that reads the repository through fs says what it read, looked for, listed and started', async () => {
   const { root, be } = fixture();
   const spec = 'src/modules/domain/gamma/gamma.service.spec.ts';
   fs.writeFileSync(path.join(be, 'rules.txt'), 'one\n');
@@ -229,7 +231,7 @@ test("id", async () => {
 `);
   try {
     const dir = path.join(be, 'spec-coverage');
-    jest(be, ['--coverageThreshold={}'], { STARCI_SPEC_COVERAGE_DIR: dir });
+    await jest(be, ['--coverageThreshold={}'], { STARCI_SPEC_COVERAGE_DIR: dir });
     const records = recordsOf(dir);
     const loaded = records[spec]?.loaded ?? [];
     for (const entry of ['!noted', '!child:process', '!child:glob', '!child:worker', '!list:src/modules', 'rules.txt', 'absent.json', 'jest.config.js']) assert.ok(loaded.includes(entry), `${entry}: ${JSON.stringify(loaded.filter((one) => !one.includes('node_modules')))}`);
@@ -238,4 +240,5 @@ test("id", async () => {
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
 });
