@@ -79,6 +79,8 @@ export interface Member {
   readonly optional?: true;
   /** It has a body. */
   readonly body?: true;
+  /** Of a static method of a `@Module` class: the expression of the `return` its body ends in. A name bound by a statement before it is a name and no more. */
+  readonly gives?: Value;
 }
 
 export interface Class {

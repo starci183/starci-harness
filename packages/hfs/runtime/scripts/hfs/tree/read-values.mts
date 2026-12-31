@@ -165,6 +165,17 @@ export function valueReader(ts: TypeScriptApi, source: SourceFile, word: (text: 
     if (ts.isConstructorDeclaration(node)) return 'constructor';
     return ts.isConstructSignatureDeclaration(node) ? 'construct' : 'call';
   };
+  /** What the `return` at the end of a body gives, whatever stands before it. */
+  const lastReturn = (body: Node | undefined): Expression | undefined => {
+    const last = body && ts.isBlock(body) ? body.statements.at(-1) : undefined;
+    return last && ts.isReturnStatement(last) ? last.expression : undefined;
+  };
+  /** `static register()` of a module declares what it imports, provides and exports by what it returns. */
+  const moduleMember = (node: Node): Member | null => {
+    const found = member(node);
+    const gives = found?.static && ts.isMethodDeclaration(node) ? lastReturn(node.body) : undefined;
+    return found && gives ? { ...found, gives: value(gives) } : found;
+  };
   const member = (node: Node): Member | null => {
     const shared = { at: at(node), ...decorators(node), ...marks(node) };
     if (ts.isPropertyDeclaration(node) || ts.isPropertySignature(node)) {
@@ -184,9 +195,11 @@ export function valueReader(ts: TypeScriptApi, source: SourceFile, word: (text: 
     const heritage = (token: number) => (node.heritageClauses ?? []).filter(item => item.token === token).flatMap(item => [...item.types]);
     const base = heritage(kind.ExtendsKeyword)[0];
     const promised = heritage(kind.ImplementsKeyword);
+    const signs = decorators(node);
+    const isModule = signs?.decorators.some(item => item.name === 'Module') ?? false;
     return { name: node.name ? word(node.name.text) : null, at: at(node), ...('abstract' in marks(node) ? { abstract: true as const } : {}), ...types(node.typeParameters),
       ...(base ? { extends: { value: value(base.expression), ...args(base.typeArguments) } } : {}), ...(promised.length ? { implements: promised.map(written) } : {}),
-      ...decorators(node), members: members(node.members) };
+      ...signs, members: isModule ? node.members.flatMap(item => moduleMember(item) ?? []) : members(node.members) };
   };
 
   return { at, written, value, parameters, members, class: classShape, types, path, named };

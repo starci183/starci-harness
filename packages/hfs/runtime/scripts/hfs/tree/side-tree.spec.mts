@@ -95,6 +95,15 @@ test('a class keeps its base, decorators, members and constructor, and nothing o
   assert.ok(!JSON.stringify(item).includes('secret'));
 });
 
+test('a static method of a @Module class keeps what the return at its end gives, and no other body does', () => {
+  const body = "{ const imports = secret(); if (imports) { return early; } return { module: A, imports, exports: [B] }; }";
+  const givesOf = (text: string): readonly unknown[] => read(text).declarations.flatMap(item => (item.is === 'class' ? item.class.members : [])).map(({ gives }) => (gives?.is === 'object' ? gives.entries.map(({ name, value }) => [name, value.is]) : null));
+  const kept = [['module', 'name'], ['imports', 'name'], ['exports', 'array']];
+  assert.deepEqual(givesOf(`@Module({})\nexport class A { static register() ${body}\n own() ${body}\n static off() { return a; go(); } }`), [kept, null, null]);
+  assert.deepEqual(givesOf(`@Injectable()\nexport class A { static register() ${body} }`), [null]);
+  assert.ok(!JSON.stringify(read(`@Module({})\nexport class A { static register() ${body} }`)).includes('secret'));
+});
+
 test('values and types written outside a body are kept, a namespace import with what it is asked for', () => {
   const skeleton = read([
     '"use client";', 'import * as z from "zod";', 'import * as whole from "whole";', 'export const S = z.object({ a: z.string() });', 'send(whole);',
