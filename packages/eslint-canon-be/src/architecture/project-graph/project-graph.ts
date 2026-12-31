@@ -2,7 +2,7 @@
  * The rules that read the project graph: the findings of the architecture machine that sit on a TypeScript file.
  *
  * One graph per lint run: `scripts/hfs/project-graph.mjs` (a byte copy in this package's runtime/) builds the machine's module
- * graph and slot manifest for the repository, keeps it while the work tree stands, and each rule below reports the findings of its own codes on
+ * graph and slot manifest once for the repository, caches it, and each rule below reports the findings of its own codes on
  * the file ESLint is visiting, on the line the machine names. There is no second graph and no second judge: the list of
  * rules and their codes is `LINT_ENFORCERS` of the machine (scripts/hfs/architecture/surface.mjs); `starci app check` keeps the
  * findings that have no TypeScript file to sit on. A graph that cannot be built stops the run with the machine's message.
