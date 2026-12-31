@@ -7690,6 +7690,14 @@
     .starci-core-textarea-box[data-grammar-composer-box="own"] > .starci-core-icon-button + .starci-core-textarea-control { padding-inline-start: var(--grammar-identity-gap); }
     .starci-core-textarea-end { display: flex; flex: none; align-items: flex-end; gap: var(--grammar-identity-gap); }
 
+    /* On a phone, words that run over one line take the composer's width; its commands stand on a row under them, the start one at the start, the others at the end. */
+    @media (max-width: 40rem) {
+        .starci-core-textarea-box[data-grammar-composer-stacked] { flex-wrap: wrap; }
+        .starci-core-textarea-box[data-grammar-composer-stacked] > .starci-core-textarea-control { order: -1; flex-basis: 100%; }
+        .starci-core-textarea-box[data-grammar-composer-box="own"][data-grammar-composer-stacked] > .starci-core-textarea-control { padding-inline: calc(var(--grammar-inset-card) - var(--starci-core-composer-inset)); }
+        .starci-core-textarea-box[data-grammar-composer-stacked] > :is(.starci-core-textarea-end, .starci-core-textarea-control ~ .starci-core-icon-button:not(.starci-core-textarea-end ~ *)) { margin-inline-start: auto; }
+    }
+
     /*
      * The eye of a secret (`Textarea kind="secret"`): the in-field action of an `Input`, in the box's top end corner, one control size square, so a finger has
      * its 44 on a phone. The words keep clear of it at every line, and a box of one line is as tall as it.
