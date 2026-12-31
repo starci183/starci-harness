@@ -406,7 +406,7 @@ export const rootPackageFolders = (source: Partial<Pick<AppSourceFacts, 'rootPac
 
 /**
  * The root packages the back end measures and builds as libraries: the root workspace packages less the nivoos packages the project declares. A declared
- * nivoos package is SDK-authored business content that `nivoos package check` proves (contexts/app/stack.md): it has no unit specs, no dist and no `build`
+ * nivoos package is SDK-authored business content that `nivoos build --check` proves (contexts/app/stack.md): it has no unit specs, no dist and no `build`
  * script, so it is no jest project, Codecov path or component, Sonar source, test or tsconfig, and no `build:modules` or dev watch entry. Its source is
  * still linted (packagesLintTargets) and its seed output is kept out of the formatter (nivoosSeedIgnore).
  */
@@ -427,7 +427,7 @@ export const buildModulesCommand = (workspaces: readonly string[]): string => `t
 
 /**
  * The managed .prettierignore lines of the declared nivoos packages: the folder each seed document is built into (`packages/<name>/<out>/`, out defaults
- * to seed). `nivoos package build` writes it raw and `nivoos package check` needs it byte for byte, so no formatter may rewrite it.
+ * to seed). `nivoos build` writes it raw and `nivoos build --check` needs it byte for byte, so no formatter may rewrite it.
  */
 export const nivoosSeedIgnore = (app: Pick<ResolvedApp, 'nivoosPackages'>): string[] =>
   (app.nivoosPackages ?? []).map(entry => `packages/${entry.name}/${path.posix.normalize(entry.out).replace(/^(?:\.\/)+/, '').replace(/\/+$/, '')}/`);

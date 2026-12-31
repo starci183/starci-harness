@@ -8,7 +8,7 @@
 //                                `<name>.cell.ts` and `<name>.workflow.ts` files below src/, the spec of a cell is `<name>.cell.spec.ts` and of a flow
 //                                `<name>.flow.spec.ts` (or `<name>.workflow.spec.ts`), in the same folder. A test obligation: judged only while the app's test and
 //                                coverage gates run, `off (declared)` when the app switches either off (coverageObligationsOff).
-// The package check itself (`nivoos package check`, HFS_NIVOOS_PACKAGE_CHECK) runs as a step of `starci app check` (cache/nivoos-package-check.mts).
+// The package check itself (`nivoos build --check`, HFS_NIVOOS_PACKAGE_CHECK) runs as a step of `starci app check` (cache/nivoos-package-check.mts).
 import { dependsOnNivoosSdk, NIVOOS_SDK_DEPENDENCY, type NivoosPackage } from '../nivoos-side.mjs';
 import { coverageObligationsOff } from '../coverage-tiers.mjs';
 import { found, readJson } from './read.mjs';
@@ -34,7 +34,7 @@ export function nivoosFindings({ repoRoot, files, repo }: { repoRoot: string; fi
     if (match === null || names.has(match[1] as string) || published.has(`packages/${match[1] as string}`)) continue;
     const manifest = readJson(repoRoot, file);
     if (typeof (manifest as { name?: unknown } | null)?.name === 'string' && NIVOOS_SDK_DEPENDENCY.test((manifest as { name: string }).name)) continue;
-    if (dependsOnNivoosSdk(manifest)) findings.push(found('HFS_NIVOOS_UNDECLARED', file, `${file} depends on the nivoos SDK, so packages/${match[1] as string}/ is a business package, but hfs.json does not declare it: add { "name": "${match[1] as string}" } to sides.nivoos.packages so the SDK authoring lint profile and \`nivoos package check\` judge it, or drop the dependency (contexts/app/stack.md)`, { package: match[1] }));
+    if (dependsOnNivoosSdk(manifest)) findings.push(found('HFS_NIVOOS_UNDECLARED', file, `${file} depends on the nivoos SDK, so packages/${match[1] as string}/ is a business package, but hfs.json does not declare it: add { "name": "${match[1] as string}" } to sides.nivoos.packages so the SDK authoring lint profile and \`nivoos build --check\` judge it, or drop the dependency (contexts/app/stack.md)`, { package: match[1] }));
   }
   return findings;
 }
