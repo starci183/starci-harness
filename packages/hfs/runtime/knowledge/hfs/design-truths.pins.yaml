@@ -6,5 +6,5 @@ pins:
   knowledge/hfs/design-truths.yaml: 2dc582415c1dd2df077bba866f850eea2370fa118252d542beaeb757a0c489cb
   packages/hfs/test/fixtures/loosening/forms.mjs: c8b3bb3e2985bde59d180bd45c1d5232846e6d96e63c6cb1b4b98d6b283c3664
   packages/hfs/test/fixtures/loosening/swallows.mjs: 6d7a711037a680a01a522fa4fe41f374ff23868bac5f765eb1c2b591b2000581
-  packages/hfs/test/fixtures/loosening/adversarial.mjs: 7fd2ad12dd18d119194706ee3d0232f13ca2b77cf09d8bf2d7468b3a1b265b7f
+  packages/hfs/test/fixtures/loosening/adversarial.mjs: 7fd2ad12dd188fa33ffba2f5d2d51fe41c4c33225e39113e263eec063988f058
   engine/yaml.mjs: 2aa4226288715fc3f4adfdbfbf6e76abc3545f82972a50bb5444d07f7284ae72
