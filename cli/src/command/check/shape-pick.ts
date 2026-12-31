@@ -4,7 +4,7 @@ import { z } from "zod"
 import { recordOf, SHAPE_FILE } from "@starci/hfs/runtime/scripts/hfs/shape-yaml.mjs"
 import { Refusal } from "../../shared/errors.js"
 import { captureGit, changedFiles, refExists, repositoryRoot } from "../../shared/git.js"
-import { componentsOf, findGrammar } from "../../shared/grammar-components.js"
+import { componentNamesOf, findGrammar } from "../../shared/grammar-components.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 
 /**
@@ -50,7 +50,7 @@ const isFilled = (value: unknown): value is string => filled.safeParse(value).su
 const partFaults = (part: Readonly<Record<string, unknown>>, exported: ReadonlySet<string> | undefined, family: string): string[] => {
     const component = part.component
     if (!isFilled(component)) return ["has no component: write the one Grammar component that draws it (contexts/app/brand.md)"]
-    return exported === undefined || exported.has(component) ? [] : [`is drawn with ${component}, which @starci/grammar/${family} does not export: \`starci contexts components\` lists what it does`]
+    return exported === undefined || exported.has(component) ? [] : [`is drawn with ${component}, which @starci/grammar/${family} does not export: the types under node_modules/@starci/grammar/dist/${family}/ are what it does`]
 }
 
 /** The parts of one record: its own, and those of each view under the view's name. Undefined when the record holds neither. */
@@ -174,7 +174,7 @@ const newRecords = async (root: string, base: string, files: readonly string[]):
 /** What the app's Grammar family exports, or undefined where no Grammar is installed. */
 const exportedBy = (root: string, family: string): ReadonlySet<string> | undefined => {
     const place = findGrammar(root)
-    return place === undefined ? undefined : new Set(componentsOf(place, family).map((one) => one.name))
+    return place === undefined ? undefined : componentNamesOf(place, family)
 }
 
 /** Judges the records of the app at `root`: the changed ones, or all of them. */
@@ -191,7 +191,7 @@ export const judgeShapePicks = async (root: string, all: boolean): Promise<Shape
     })
     const picks = read.reduce((sum, one) => sum + one.picks, 0)
     const notices = [
-        ...(picks === 0 ? [] : [`${String(picks)} part(s) still carry \`pick\`, which nothing reads: the component's own line says when to use it, and \`why\` says it in plain words`]),
+        ...(picks === 0 ? [] : [`${String(picks)} part(s) still carry \`pick\`, which nothing reads: the component's doc comment says when to use it, and \`why\` says it in plain words`]),
         ...(exported === undefined ? ["no @starci/grammar is installed here, so no component name was checked"] : []),
     ]
     return { base, judged: files.length, findings: read.flatMap((one) => one.findings), notices }

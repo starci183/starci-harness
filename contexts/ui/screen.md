@@ -12,7 +12,7 @@ You compose it from the Grammar. How it is arranged, what is large and what beco
 ## In this order
 
 1. Look at the page as it runs, and at what it does, before the first edit.
-2. `starci app add <kind> <name>` lays down a new part (page, layout, overlay, block, composite, branch, leaf); `starci app slot <path>` says where any other file lies. `starci contexts components <word>` finds a component; its doc comment says when to take it.
+2. `starci app add <kind> <name>` lays down a new part (page, layout, overlay, block, composite, branch, leaf); `starci app slot <path>` says where any other file lies. The doc comments of the installed Grammar say what each component is for and when to take it: `node_modules/@starci/grammar/dist/core/<tier>/<Component>/index.d.ts` (Offset Pop: `dist/offset-pop/`).
 3. The Grammar cannot do it: ask it of the Grammar, or draw it in one Fragment whose reason begins with `own:`. Never flatten the idea, never copy a component.
 4. A value the screen shows is computed, filtered or sorted in a `.ts` file, not in the component: then [code/fe](../code/fe.md) is yours too.
 5. A `shape.yaml` that stands for what you change is changed with it.
