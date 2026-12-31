@@ -11,12 +11,13 @@ You compose it from the Grammar. How it is arranged, what is large and what beco
 
 ## Where it goes flat though every check passes
 
-- **One thing leads**: what the reader came for stands first, and everything else is quieter. Where all rows weigh the same, only pills and buttons stand out, and nothing is urgent.
+- **One thing leads**: what the reader came for stands first, and everything else is quieter. It is what stays broken unless this person acts, not the first of the list: what the system will try again by itself stands lower. Where all rows weigh the same, only pills and buttons stand out, and nothing is urgent.
 - **A row is a name, one line, at most one state.** A fact stands once, not as a tint and a pill, a badge and a word. Colour is for what needs somebody; "done" is plain text.
+- **What repeats becomes one picture.** Rows that each hold times, amounts or states share one axis, so a glance finds the odd one. Look first at what the data already keeps and the page never showed.
 
 ## In this order
 
-1. Look at the page as it runs, and list what it does, before the first edit. Then arrange it from what the reader came for, as if it were new: a redrawn page is not a tidier copy of its present layout.
+1. Look at the page as it runs, and list what it does, before the first edit. Then arrange it from what the reader came for, as if it were new: a redrawn page is not a tidier copy of its present layout. This choice decides how good the page gets; polishing the old arrangement does not.
 2. `starci app add <kind> <name>` lays down a new part (page, layout, overlay, block, composite, branch, leaf); `starci app slot <path>` says where any other file lies. The doc comments of the installed Grammar say what each component is for and when to take it: `node_modules/@starci/grammar/dist/core/<tier>/<Component>/index.d.ts` (Offset Pop: `dist/offset-pop/`).
 3. The Grammar cannot do it: ask it of the Grammar, or draw it in one Fragment whose reason begins with `own:`. Never flatten the idea, never copy a component.
 4. A value the screen shows is computed, filtered or sorted in a `.ts` file, not in the component: then [code/fe](../code/fe.md) is yours too.
