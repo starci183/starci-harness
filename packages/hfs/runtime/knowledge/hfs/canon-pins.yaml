@@ -388,7 +388,7 @@ pins:
     version: 6.9.0
     group: framework
     side: be
-    why: 'the queue transport of @starci/jobs, its own dependency (`starciwork-forbidden`); an app pins it only while it still has a platform/queue of its own.'
+    why: 'the queue transport of @starci/jobs, its own dependency (`capability-wiring`); an app pins it only while it still has a platform/queue of its own.'
   nats:
     version: 2.29.3
     group: framework

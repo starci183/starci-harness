@@ -96,7 +96,7 @@ configs:
 
 ## The app standard
 
-An app has exactly one edition (`starciwork-forbidden`): the same slot manifest, rule catalog, lint canons, grammar, security rules and Docker rules
+An app has exactly one edition (`capability-wiring`): the same slot manifest, rule catalog, lint canons, grammar, security rules and Docker rules
 apply to every app.
 
 `starci app scaffold <name>` creates the minimum single-api, single-Next-app product on its own PostgreSQL (`db/`,
@@ -231,7 +231,6 @@ Its own checks (`scripts/hfs/check.mts`, `scripts/hfs/rules/`; the rendered-file
 | `HFS_SLOT_AMBIGUOUS` | error | two slots own the path equally (a manifest gap) |
 | `HFS_TRACKED_MUST_BE_IGNORED` | error | a tracked path in an `ignored` slot (build output, generated) |
 | `HFS_FORBIDDEN_PRESENT` | error | a tracked path in a forbidden / `external` slot |
-| `HFS_STARCIWORK_FORBIDDEN` | error | the retired Work folder is still in the repository, tracked or on disk: one finding, which says where each part goes (`starciwork-forbidden`, `path-findings`) |
 | `HFS_SLOT_REQUIRED_MISSING` | error | a file or directory a required slot, app or instance must contain |
 | `HFS_MIN_INSTANCES` | error | fewer instances of a slot than `minInstances` |
 | `HFS_CANON_PIN_DRIFT` | error | a dependency not at the exact version of `knowledge/hfs/canon-pins.yaml`, or `starci-harness` not at the version of the CLI that runs the check (`runtime/scripts/hfs/canon-pins.mts`) |
@@ -243,8 +242,7 @@ Its own checks (`scripts/hfs/check.mts`, `scripts/hfs/rules/`; the rendered-file
 | `HFS_GHOST_TREE` | error | an empty directory beside a sibling whose name is within two edits of its own (`business` / `bussiness`) |
 | `HFS_UNTRACKED_ROOT_ENTRY` | error | an entry git neither tracks nor ignores (`git ls-files -o --exclude-standard`), outside an `ignored` slot |
 | `HFS_PLAINTEXT_SECRET` | error | a tracked plaintext secret: an env, key or credentials file, a value the push scan refuses (never printed), or an `.enc` that is no sops envelope (`plaintext-secret`) |
-| `HFS_STACKS_SHAPE` | error | a `.starcistacks` path outside the standard shape `<env>/<stack>/...` (a sealed file outside `<env>/<stack>/secrets/`, `runtime/files/`, root `DESIGN.md` or `k8s/`; a folder directly under an environment that is no stack; the one-level layout: `STACKS_LEGACY_LAYOUT`), a local Sonar not owned by the host, a service still rooted at `.stacks` (`stacks-shape`) |
-| `STACKS_LEGACY_LAYOUT` | error | the one-level layout: a folder directly under `.starcistacks/<env>/` that holds `infra`, `runtime`, `secrets`, `seeds`, `README.md` or `environment.json`, or an `environments` key that is no unit id `<env>/<stack>`; nothing reads it, and the message says where the folder belongs |
+| `HFS_STACKS_SHAPE` | error | a `.starcistacks` path outside the standard shape `<env>/<stack>/...` (a sealed file outside `<env>/<stack>/secrets/`, `runtime/files/`, root `DESIGN.md` or `k8s/`; a folder directly under an environment that is no stack; a folder or an `environments` key that is no `<env>/<stack>`), a local Sonar not owned by the host, a service still rooted at `.stacks` (`stacks-shape`) |
 | `HFS_CI_LINT_GATE_MISSING` | error | `ci.yml` without a `run:` step of `starci app check --gate lint` (`npm run lint`, or `npx --no-install starci app check --gate lint`, the app's pinned copy) (`ci-lint-gate-missing`) |
 | `HFS_DEP_VERSION_SKEW` | error | a dependency at two specs across the root and workspace `package.json` files, a dependency declared at another version than the root `overrides` pin, or a nested copy of a declared dependency in `package-lock.json` (`dep-version-skew`) |
 | `HFS_CONTRACT_SNAPSHOT_DRIFT` | error | a back-end api app serving GraphQL without `be/contracts/<app>/schema.graphql` (`contract-snapshot-drift`); the front end reads that snapshot in place, so there is no copy to drift |

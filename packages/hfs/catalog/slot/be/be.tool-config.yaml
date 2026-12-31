@@ -16,7 +16,7 @@ data:
   tracked: tracked
   tier: none
   tests: none
-  # The unit run and its coverage (`starciwork-forbidden`).
+  # The unit run and its coverage (`capability-wiring`).
   coverage: none
   managedBy: tool-config
   rules: [HFS_MANAGED_FILE_DRIFT, HFS_TOOL_CONFIG_LOCAL, HFS_TS_STRICT]

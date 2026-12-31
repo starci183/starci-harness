@@ -382,7 +382,7 @@ export function deployWorkflowFindings(ctx: Parsed) {
 
 /**
  * The units the stack declaration gives deploy.custody ci-key, each by its id `<env>/<stack>` and by its slug `<env>-<stack>` (its GitHub Environment
- * name, which a workflow binding carries); a key that is no unit id is the one-level layout, refused by the shape rule, and grants nothing.
+ * name, which a workflow binding carries); a key that is no unit id is refused by the shape rule, and grants nothing.
  */
 function ciKeyEnvironments(declaration: Parsed): ReadonlySet<string> {
   const environments = record(declaration) && record(declaration.environments) ? Object.entries<Parsed>(declaration.environments).filter(([name]) => isUnitId(name)) : [];

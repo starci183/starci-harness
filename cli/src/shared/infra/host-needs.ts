@@ -57,7 +57,7 @@ export const readHostNeeds = (text: string, file: string): HostNeeds[] => {
     }
     const environments = asRecord(asRecord(raw).environments)
     return Object.entries(environments).flatMap(([env, value]) => {
-        // A key that is no unit id is the one-level layout, refused by the hfs shape rule; it is never read as an environment here.
+        // A key that is no unit id is refused by the hfs shape rule; it is never read as an environment here.
         if (!isUnitId(env)) return []
         const block = asRecord(value).hostServices
         if (block === undefined || block === null) return []

@@ -418,7 +418,7 @@ test('the declaration projects deploy.auto, approval, platforms, ci.imageCache a
   assert.deepEqual(stack.environments, [
     { name: 'staging/app', auto: true, approval: 'none', platforms: ['linux/arm64'] },
     { name: 'prod/app', auto: false, approval: 'reviewers', platforms: ['linux/amd64'] },
-  ], 'a unit without deploy and a one-level key (the old layout, refused by HFS_STACKS_SHAPE) render nothing');
+  ], 'a unit without deploy and a key that is no unit id (refused by HFS_STACKS_SHAPE) render nothing');
   assert.equal(stack.images.find((image) => image.service === 'api')?.sealed, true);
   const ciKey = declaredStack({ environments: { 'prod/app': { deploy: { custody: 'ci-key' } }, 'staging/app': { deploy: { custody: 'environment' } } } });
   assert.deepEqual(ciKey.environments?.map((environment) => environment.custody), ['ci-key', undefined], 'custody is carried only when it is ci-key');

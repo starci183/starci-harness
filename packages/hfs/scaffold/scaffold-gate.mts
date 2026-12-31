@@ -13,7 +13,7 @@ export class ScaffoldRefusal extends Error {
 }
 
 /**
- * The refusal of a pattern noun whose topic carries an `adapter` (`starciwork-forbidden`) and no templates in this package: generating the topic's
+ * The refusal of a pattern noun whose topic carries an `adapter` (`capability-wiring`) and no templates in this package: generating the topic's
  * general file tree would write paths its adapter does not have. The pattern is written by hand, as contexts/code/be.md says, until
  * the package carries its templates.
  */

@@ -7,7 +7,6 @@
 //                            the rule catalog does not hold; `review` names no machine.
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { parseYaml } from '../../../engine/yaml.mjs';
-import { isLegacyWorkPath } from '../../lib/legacy-work.mjs';
 import { loadRuleCatalog } from '../rule-catalog.mjs';
 import { ignoredMessage } from './ignored.mjs';
 import { found, readText } from './read.mjs';
@@ -102,7 +101,6 @@ function catalogIds(): ReadonlySet<string> | null {
 export function masterPlanFindings({ repoRoot, repo, isRoot, files }: { repoRoot: string; repo: Parsed; isRoot: boolean; files: readonly string[] }): Finding[] {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   if (!files.includes(MASTER_PLAN_FILE)) {
-    if (files.some(isLegacyWorkPath)) return []; // the retired Work folder is one finding (`starciwork-forbidden`); the plan is judged once it moved
     return [found(HFS_MASTER_PLAN_MISSING, MASTER_PLAN_FILE, ignoredMessage(repoRoot, MASTER_PLAN_FILE) ?? `${MASTER_PLAN_FILE} is not tracked: write the project's Master Plan, the nine layers ${MASTER_PLAN_LAYERS.join(', ')}, each with its decisions, reason and always/never rules (\`starci app scaffold\` writes the skeleton; a briefed task reads the layers of its op) ${RULE}`, { level: 'warning' })];
   }
   const source = readText(repoRoot, MASTER_PLAN_FILE);

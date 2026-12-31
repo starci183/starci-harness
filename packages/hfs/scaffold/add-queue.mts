@@ -1,4 +1,4 @@
-// `starci app add queue|job` in an app (`starciwork-forbidden`): the queues and jobs are @starci/jobs on the declared Redis, and platform/jobs is its glue. The outbox and job
+// `starci app add queue|job` in an app (`capability-wiring`): the queues and jobs are @starci/jobs on the declared Redis, and platform/jobs is its glue. The outbox and job
 // tables are a copy of the package's migration; the SQL names the schema hfs.json `databases` gives the database; and the settings read the Redis password of its sealed secret. The verb also
 // declares redis in hfs.json sides.be.backing, adds the package at its canon pin, and renders the one declared Redis into every docker-swarm
 // environment of the stack: the stateful component, its backup and restore record, the sealed redis-password member and its grants,

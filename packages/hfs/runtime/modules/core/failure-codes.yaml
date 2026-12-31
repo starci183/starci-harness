@@ -2654,7 +2654,7 @@ FE_SERVER_ACTION_FORBIDDEN:
   title_vi: "Front end có Server Action (\"use server\")"
   meaning_vi: "`<path>` mang chỉ thị `\"use server\"` (ở đầu module hoặc trong một hàm); front end của mọi app không có Server Action."
   causes_vi:
-    - "Vi phạm luật `fe-server-action-forbidden`: front end gọi back end qua mutation GraphQL trong `modules/api/graphql/mutations` bọc bởi hook `useMutate*Swr`, kết quả báo bằng `modules/toast` (`starciwork-forbidden` case-2)."
+    - "Vi phạm luật `fe-server-action-forbidden`: front end gọi back end qua mutation GraphQL trong `modules/api/graphql/mutations` bọc bởi hook `useMutate*Swr`, kết quả báo bằng `modules/toast` (`capability-wiring` case-2)."
   nextStep_vi: "Xoá Server Action, thêm mutation GraphQL ở back end và `mutation-<x>.ts` trong `modules/api`, gọi qua `useMutate<X>Swr` và `useGraphQLWithToast`; việc nặng là mutation đưa job vào hàng đợi rồi theo dõi bằng status query hoặc socket."
   kind: check-finding
 
@@ -4504,15 +4504,6 @@ STACK_DEAD_LETTER_REPEAT:
   nextStep_vi: "Đọc thông điệp lỗi trong finding, sửa nguyên nhân (mã hoặc migration), rồi resume hoặc requeue job (contexts/code/jobs.md). Kiểm tra lại bằng starci app check sau khi log không còn dòng dead-letter mới."
   kind: check-finding
 
-HFS_STARCIWORK_FORBIDDEN:
-  title: "The retired folder .starciwork is still in the repository"
-  title_vi: "Kho còn thư mục .starciwork đã bỏ"
-  meaning_vi: "Kho còn thư mục .starciwork. Mọi thứ của nó giờ nằm trong .starcistacks/: concepts/, master-plan.yaml và brand/ giữ nguyên tên, prompts/ đổi thành writing/. Không công cụ nào còn đọc thư mục cũ, nên cả thư mục chỉ là một lỗi duy nhất."
-  causes_vi:
-    - "Ứng dụng chưa được sửa theo cấu trúc mới sau khi nâng @starci/hfs"
-    - "Nhánh cũ được gộp vào mang theo tệp trong thư mục cũ, hoặc máy còn sót tệp cục bộ ở đó"
-  nextStep_vi: "Tự sửa mã của ứng dụng: chuyển concepts/, brand/, master-plan.yaml sang .starcistacks/ giữ nguyên tên, prompts/ sang .starcistacks/writing/; bỏ workspace.yaml (hfs.json đã có tên dự án và các phía) và .gitignore; sửa mọi chỗ còn trỏ tới thư mục cũ rồi xoá thư mục. Danh sách từng tệp: contexts/app/docs.md."
-  kind: check-finding
 
 HFS_STEP_FAILED:
   title: "A step of the check threw, so its family has no verdict"
@@ -4622,15 +4613,6 @@ HFS_WORKFLOW_PIN:
   nextStep_vi: "Ghim uses của action từ xa bằng commit SHA gồm 40 ký tự hex; action cục bộ vẫn dùng đường dẫn trong kho."
   kind: check-finding
 
-HFS_WORK_IN_FE:
-  title: "Work tree inside the front end (fe/)"
-  title_vi: "Hồ sơ Work nằm trong repo giao diện"
-  meaning_vi: "Phía fe/ chứa thư mục Work, trong khi hồ sơ Work chỉ nằm trong .starcistacks ở gốc app."
-  causes_vi:
-    - "Tạo hồ sơ Work nhầm repo"
-    - "Sao chép nguyên cây Work sang repo giao diện"
-  nextStep_vi: "Bộ kiểm kiến trúc từ chối; chuyển hồ sơ về .starcistacks ở gốc app rồi chạy lại."
-  kind: check-finding
 
 RIGHTS_PUSH_NOT_RELEASE:
   title: "Pre-push gate refused the push"
@@ -6265,15 +6247,6 @@ DB_ENV_KEY_UNDOCUMENTED:
   nextStep_vi: "Thêm khoá vào bảng của .starcistacks/<env>/<stack>/runtime/env/KEYS.md."
   kind: check-finding
 
-DB_LEGACY_PRIMARY:
-  title: "A PRIMARY_DB_* key is still declared"
-  title_vi: "Còn khoá PRIMARY_DB_*"
-  meaning_vi: "KEYS.md, application-stacks.yaml, hfs.json hoặc compose còn khoá PRIMARY_DB_*: tên cơ sở dữ liệu cố định `primary` đã bị bỏ, mỗi cơ sở dữ liệu có khoá <TÊN>_DB_* theo tên."
-  causes_vi:
-    - "Vi phạm `db-databases-missing`: không còn khoá PRIMARY_DB_* ở bất kỳ đâu."
-    - "Ứng dụng chưa chuyển sang tên cơ sở dữ liệu theo databases."
-  nextStep_vi: "Đổi PRIMARY_DB_* thành <TÊN>_DB_* (ví dụ CORE_DB_URL) ở mọi nơi, kể cả secret và chart."
-  kind: check-finding
 
 DB_DATABASES_UNDECLARED:
   title: "The app declares no databases"

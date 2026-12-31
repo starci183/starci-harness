@@ -197,7 +197,7 @@ import { LOCAL_FLAGS as CI_LOCAL_FLAGS } from '../ci/local.mjs';
 import { USAGE as COVERAGE_USAGE } from '../coverage/cli.mjs';
 import { USAGE as AUDIT_USAGE } from '../audit/cli.mjs';
 import { USAGE as ARTIFACT_USAGE } from '../ci/artifact.mjs';
-import { declaredUnits, legacyEnvironmentKeys, legacyLayoutError, resolveUnit } from '../runtime/scripts/lib/stack-units.mjs';
+import { declaredUnits, resolveUnit, undeclaredEnvironmentKeys, undeclaredStackMessage } from '../runtime/scripts/lib/stack-units.mjs';
 import { findStackDeclaration } from '../runtime/scripts/lib/stack-declaration.mjs';
 import type { VerbIo } from '../release/index.mjs';
 import type { GhSpawn } from '../ci/github.mjs';
@@ -1498,15 +1498,15 @@ function findAppRoot(cwd: string): string {
 
 /**
  * The arguments of a unit verb with its `--env` resolved to a unit id (stack-units.mts resolveUnit): a bare `prod` names the app's one prod stack,
- * several refuse STACKS_UNIT_AMBIGUOUS. An app still on the one-level layout is refused STACKS_LEGACY_LAYOUT before any verb reads it;
- * nothing reads the old layout. An app without a declaration is left to the verb.
+ * several refuse STACKS_UNIT_AMBIGUOUS. A declaration with a key that is no unit id is refused
+ * STACKS_UNIT_UNKNOWN before any verb reads it. An app without a declaration is left to the verb.
  */
 export function unitArgv(verb: string, argv: readonly string[], cwd: string): string[] {
   if (!UNIT_VERBS.has(verb)) return [...argv];
   const declaration = findStackDeclaration(findAppRoot(cwd));
   if (!declaration.doc) return [...argv];
-  const legacy = legacyEnvironmentKeys(declaration.doc);
-  if (legacy.length) throw legacyLayoutError(`environments.${legacy.join(', environments.')} of .starcistacks/application-stacks.yaml`);
+  const unknown = undeclaredEnvironmentKeys(declaration.doc);
+  if (unknown.length) throw Object.assign(new Error(`STACKS_UNIT_UNKNOWN: ${undeclaredStackMessage(`environments.${unknown.join(', environments.')} of .starcistacks/application-stacks.yaml`)}`), { code: 'STACKS_UNIT_UNKNOWN' });
   const units = declaredUnits(declaration.doc);
   return argv.map((arg, index) => {
     if (arg.startsWith('--env=')) return `--env=${resolveUnit(units, arg.slice('--env='.length))}`;

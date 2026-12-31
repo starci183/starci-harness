@@ -1,7 +1,7 @@
 // proves: STACKS_LOCAL_CONFIG_INVALID, HFS_PACKAGE_BYPASS
 // A fresh starter passes its own check on what it declares: the dev environment carries the local block `starci app stack up`
 // runs and a runbook that names that verb (`stacks-local-config-invalid`), and every Dockerfile copies only folders the app holds (`docker-build-context`: a back end that emits no
-// contract has no be/contracts/, so no Next image copies it). The starter leaves out what a generator writes on first use, so the packages of `starciwork-forbidden`
+// contract has no be/contracts/, so no Next image copies it). The starter leaves out what a generator writes on first use, so the packages of `capability-wiring`
 // are judged on the app after `add cli` and `add job` too.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';

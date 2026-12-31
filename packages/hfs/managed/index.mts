@@ -296,7 +296,7 @@ export function trailingNewline(text: string): string {
  */
 export { DB_BASE_IMAGE };
 /**
- * The digest-pinned image of an app's declared Redis, in every environment that runs it (`starciwork-forbidden`): the Docker Official redis as is (cli/data/pins.yaml
+ * The digest-pinned image of an app's declared Redis, in every environment that runs it (`capability-wiring`): the Docker Official redis as is (cli/data/pins.yaml
  * images redis); the app's stack runs it with `--appendonly yes`.
  */
 export const REDIS_IMAGE = 'redis:7.4.11@sha256:c6eabf748fc7a61dbb5a705c78bcf3d6377b1127a97d0ce965c11c44ba46896f';
@@ -306,7 +306,7 @@ const redisDevText = (project: string): string => render(readBundled('app/packag
 /** The development scripts of an app's declared Redis (create once, then start and stop it), as a scripts object. */
 export const redisDevScripts = (project: string): Record<string, string> => JSON.parse(`{${redisDevText(project).trim().replace(/,$/, '')}}`);
 
-/** What the app's sync reads from the jest preset it installs for its be side: the Sonar exclusions ({ sonarExclusions }); every app installs it (`starciwork-forbidden`). */
+/** What the app's sync reads from the jest preset it installs for its be side: the Sonar exclusions ({ sonarExclusions }); every app installs it (`capability-wiring`). */
 export async function loadPresets(root: string): Promise<Presets> {
   const name = '@starci/jest-preset';
   const require = createRequire(path.join(root, 'package.json'));
@@ -767,7 +767,7 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     dbBaseImage: DB_BASE_IMAGE,
     minioImage: STORAGE_IMAGE,
     mcImage: MC_IMAGE,
-    // An app's declared Redis (sides.be.backing, `starciwork-forbidden`) runs in development as one container of its pinned image.
+    // An app's declared Redis (sides.be.backing, `capability-wiring`) runs in development as one container of its pinned image.
     backingScripts: (app.sides.be.backing ?? []).includes('redis') ? redisDevText(app.project) : '',
     // turbo builds every fe app workspace; ^build (turbo.json) builds the packages each app imports first, and caches both. A project without fe
     // (contexts/app/stack.md) has no fe build and no wire codegen (scripts/codegen.mts is rendered with fe only: managedWhenSides), and its typecheck and lint
@@ -797,7 +797,7 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     lcovReport: LCOV_REPORT,
     cpdExclusions: SONAR_CPD_EXCLUSIONS.join(','),
     ...ciWorkflowCommands(source, LCOV_REPORT, quality, { app, packages, rootPackages: moduleDirs.length > 0, runner: stack.runner }),
-    // The coverage scope measures exactly the source the unit run measures (`starciwork-forbidden`).
+    // The coverage scope measures exactly the source the unit run measures (`capability-wiring`).
     jestCoverage: scope === 'be' ? jestCoverageSource(jestCoverage(manifest, providers), bar.file) : '',
     jestPackages: scope === 'be' ? jestPackagesSource(measuredPackages, specOnlyFolders) : '',
     coverageExclusions: scope === APP_SCOPE ? [...sonarCoverageExclusions(manifest, providers), ...rootPackages.excludes].join(',') : '',

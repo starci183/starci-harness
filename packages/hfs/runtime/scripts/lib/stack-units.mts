@@ -3,8 +3,8 @@
 // (environment, stack) pair; its id is `<env>/<stack>`, which is at once its key under `environments:` of application-stacks.yaml and its folder
 // below .starcistacks/ (`.starcistacks/<env>/<stack>/{infra,runtime,secrets,seeds,README.md,environment.json}`). Every reader that names "an
 // environment" of the declaration names a unit id; the names that cannot carry a slash (a GitHub Environment, a CI job, a Docker stack, a
-// variable suffix) use its slug `<env>-<stack>`. The one-level layout of before (`.starcistacks/<env>/`, `environments.<env>` with any name) is
-// refused everywhere with STACKS_LEGACY_LAYOUT, which says how the app is edited; nothing reads it.
+// variable suffix) use its slug `<env>-<stack>`. A path or a key that names no unit is not part of the shape: every reader refuses it, saying what the
+// shape expects.
 // This file imports nothing of the kernel, so the published @starci/hfs bundle carries it.
 
 /** The environments, in promotion order: what a unit's first segment may be. */
@@ -14,17 +14,14 @@ export type EnvironmentLevel = (typeof ENVIRONMENT_LEVELS)[number];
 /** A stack name: lower case, a letter first, digits and hyphens, and none of the unit entries (infra, runtime, secrets, seeds). */
 export const STACK_NAME = /^(?!(?:infra|runtime|secrets|seeds)$)[a-z][a-z0-9-]*$/u;
 /**
- * The entries of a unit folder (infra, runtime, secrets, seeds, README.md, environment.json). Found directly under `.starcistacks/<env>/` they are the
- * one-level layout, refused with STACKS_LEGACY_LAYOUT; a stack is never named after one. `.starcistacks/<env>/` holds stack folders only.
+ * The entries of a unit folder (infra, runtime, secrets, seeds, README.md, environment.json). A stack is never named after one, so none of them may
+ * stand directly under `.starcistacks/<env>/`, which holds stack folders only.
  */
 export const UNIT_ENTRIES: ReadonlySet<string> = Object.freeze(new Set(['infra', 'runtime', 'secrets', 'seeds', 'README.md', 'environment.json']));
 /** The regex source of a unit id, for path expressions: `(?:dev|staging|prod)/<stack>` (a stack never named infra, runtime, secrets or seeds). */
 export const UNIT_SOURCE = String.raw`(?:dev|staging|prod)/(?!(?:infra|runtime|secrets|seeds)(?:/|$))[a-z][a-z0-9-]*`;
 /** A unit id, anchored: `<env>/<stack>`. */
 export const UNIT_ID = new RegExp(`^${UNIT_SOURCE}$`, 'u');
-/** The refusal code of the one-level layout. */
-export const LEGACY_LAYOUT = 'STACKS_LEGACY_LAYOUT';
-
 /** One deployable unit. */
 export interface StackUnit { id: string; env: EnvironmentLevel; stack: string }
 
@@ -44,25 +41,19 @@ export const levelOf = (id: unknown): EnvironmentLevel | null => parseUnit(id)?.
 /** The slug of a unit for names that carry no slash: `<env>-<stack>` (its GitHub Environment, its CI job suffix, its Docker stack suffix). */
 export const unitSlug = (id: string): string => id.replace('/', '-');
 
-/** The message of the one-level layout, naming what was found and where it belongs. */
-export const legacyLayoutMessage = (what: string): string =>
-  `${what} is the one-level layout (.starcistacks/<env>/); an app's stacks live at .starcistacks/<env>/<stack>/ with <env> one of ${ENVIRONMENT_LEVELS.join(', ')}, `
-  + `declared as environments.<env>/<stack>: move the folder, correct its key and every reference by hand (contexts/app/stack.md)`;
+/** What is said of a path or a key the shape does not declare: what was found and what the shape expects. */
+export const undeclaredStackMessage = (what: string): string =>
+  `${what} is not declared by the .starcistacks shape: a stack lives at .starcistacks/<env>/<stack>/ with <env> one of ${ENVIRONMENT_LEVELS.join(', ')}, `
+  + `and is declared as environments.<env>/<stack> (contexts/app/stack.md)`;
 
-/** A refusal of the one-level layout: an Error with `code` STACKS_LEGACY_LAYOUT. */
-export const legacyLayoutError = (what: string): Error & { code: string } => Object.assign(new Error(`${LEGACY_LAYOUT}: ${legacyLayoutMessage(what)}`), { code: LEGACY_LAYOUT });
-
-/**
- * The declared environment keys that are no unit id (each the one-level layout, or a malformed key), in declared order. An app whose
- * declaration has any is refused by every reader that needs its units.
- */
-export function legacyEnvironmentKeys(doc: unknown): string[] {
+/** The declared environment keys that are no unit id, in declared order. An app whose declaration has any is refused by every reader that needs its units. */
+export function undeclaredEnvironmentKeys(doc: unknown): string[] {
   const environments = doc !== null && typeof doc === 'object' ? (doc as Record<string, unknown>).environments : undefined;
   if (environments === null || typeof environments !== 'object' || Array.isArray(environments)) return [];
   return Object.keys(environments).filter((key) => !isUnitId(key));
 }
 
-/** The unit ids a parsed declaration declares, in declared order (keys that are no unit id are left out: legacyEnvironmentKeys reports them). */
+/** The unit ids a parsed declaration declares, in declared order (keys that are no unit id are left out: undeclaredEnvironmentKeys reports them). */
 export function declaredUnits(doc: unknown): string[] {
   const environments = doc !== null && typeof doc === 'object' ? (doc as Record<string, unknown>).environments : undefined;
   if (environments === null || typeof environments !== 'object' || Array.isArray(environments)) return [];
@@ -89,11 +80,10 @@ export const UNIT_PATH_SOURCE = String.raw`\.starcistacks/(${UNIT_SOURCE})/`;
 export const unitOfPath = (file: string): string | null => new RegExp(`^${UNIT_PATH_SOURCE}`, 'u').exec(file)?.[1] ?? null;
 
 /**
- * The one-level layout a repository-relative posix path shows, or null: a unit entry directly under `.starcistacks/<env>/` (`.starcistacks/dev/infra/...`,
- * `.starcistacks/prod/README.md`) or a top folder that is neither an environment nor in `reserved` (`.starcistacks/control/...`, `.starcistacks/production/...`).
- * The result is the folder or file to name in the refusal.
+ * The folder or file a repository-relative posix path shows to be outside the two levels of the shape, or null: a unit entry directly under
+ * `.starcistacks/<env>/` (`.starcistacks/dev/infra/...`) or a top folder that is neither an environment nor in `reserved` (`.starcistacks/control/...`).
  */
-export function legacyPathOf(file: string, reserved: ReadonlySet<string> | ReadonlyMap<string, unknown>): string | null {
+export function undeclaredPathOf(file: string, reserved: ReadonlySet<string> | ReadonlyMap<string, unknown>): string | null {
   const parts = file.split('/');
   if (parts[0] !== '.starcistacks' || parts.length < 3) return null;
   const top = parts[1] as string;

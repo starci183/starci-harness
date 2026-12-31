@@ -890,7 +890,7 @@ export function normalizeDeploy(block: Block, { project, probe, imagesRegistry =
 export function deployImageApps(doc: Block): DeployImageTie[] {
   const ties: DeployImageTie[] = [];
   for (const [environment, spec] of Object.entries(plain(doc?.environments) ? doc.environments : {}) as Array<[string, Block]>) {
-    if (!isUnitId(environment)) continue; // the one-level layout, refused by the shape rule
+    if (!isUnitId(environment)) continue; // which the shape rule refuses
     const block = plain(spec) && plain(spec.deploy) && plain(spec.deploy.images) ? spec.deploy.images : {};
     for (const [service, entry] of Object.entries(block) as Array<[string, Block]>) if (plain(entry) && typeof entry.app === 'string') ties.push({ environment, service, app: entry.app });
   }

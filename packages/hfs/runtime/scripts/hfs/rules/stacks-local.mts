@@ -19,7 +19,7 @@ import type { Parsed, Repo } from './rule-types.mjs';
 import { UNIT_ID } from '../../lib/stack-units.mjs';
 
 const DECLARATION = `${STACK_ROOT}/application-stacks.yaml`;
-/** An environments key judged here: a unit id `<env>/<stack>` (a key that is no unit id is the one-level layout, refused by the shape rule). */
+/** An environments key judged here: a unit id `<env>/<stack>` (a key that is no unit id is refused by the shape rule). */
 const ENV_NAME = UNIT_ID;
 const mapping = (value: Parsed) => (plain(value) ? value : {});
 

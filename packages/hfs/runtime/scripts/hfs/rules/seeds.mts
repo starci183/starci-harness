@@ -45,7 +45,7 @@ export { isSeedFile } from '../stack-seeds-config.mjs';
 export function declaredEnvironments(repoRoot: string): Map<string, string> | null {
   const environments = findStackDeclaration(repoRoot).doc?.environments;
   if (environments === null || typeof environments !== 'object' || Array.isArray(environments)) return null;
-  // A key that is no unit id is the one-level layout, refused by the shape rule (rules/stacks.mts); it names no seed level.
+  // A key that is no unit id is refused by the shape rule (rules/stacks.mts); it names no seed level.
   return new Map(Object.entries(environments as Record<string, Parsed>).filter(([name]) => isUnitId(name)).map(([name, entry]) => [name, String(entry?.runtime ?? '')]));
 }
 

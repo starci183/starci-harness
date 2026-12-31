@@ -16,7 +16,7 @@ export const levelOf = (id: unknown): EnvironmentLevel | null => (isUnitId(id) ?
 /** The slug of a unit for names that carry no slash: `<env>-<stack>`. */
 export const unitSlug = (id: string): string => id.replace("/", "-")
 
-/** The unit ids a parsed declaration declares, in declared order (a key that is no unit id is the one-level layout, refused by the hfs shape rule, never read here). */
+/** The unit ids a parsed declaration declares, in declared order (a key that is no unit id is refused by the hfs shape rule, never read here). */
 export const declaredUnits = (doc: unknown): string[] => {
     const environments = typeof doc === "object" && doc !== null ? (doc as Record<string, unknown>).environments : undefined
     return typeof environments === "object" && environments !== null && !Array.isArray(environments) ? Object.keys(environments).filter(isUnitId) : []

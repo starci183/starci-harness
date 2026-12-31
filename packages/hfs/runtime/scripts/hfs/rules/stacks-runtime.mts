@@ -16,7 +16,7 @@ const DECLARATION = '.starcistacks/application-stacks.yaml';
 const HOST_CRON_PATH = /^(?:\.github\/workflows|deploy|scripts|\.starcistacks(?!\/(?:concepts\/|uat\/|writing\/|master-plan\.yaml$)))\//;
 const HOST_CRON = /\bcrontab\s+(?:-l\b|-(?=\s|[;|&)]|$))|(?:\/etc\/)?\bcron\.d(?:\/|\b)|@reboot\b/i;
 const mapping = (value: Parsed) => plain(value) ? value : {};
-/** The units of `environments:` (keys `<env>/<stack>`); a key that is no unit id is the one-level layout, refused by the shape rule, and judged by nothing here. */
+/** The units of `environments:` (keys `<env>/<stack>`); a key that is no unit id is refused by the shape rule, and judged by nothing here. */
 const unitMapping = (value: Parsed) => Object.fromEntries(Object.entries<Parsed>(mapping(value)).filter(([key]) => isUnitId(key)));
 /** A Swarm source of a unit, `.starcistacks/<env>/<stack>/infra/swarm/...`, capturing the unit id. */
 const SWARM_SOURCE = new RegExp(`^${UNIT_PATH_SOURCE}infra/swarm/`, 'u');

@@ -1,5 +1,5 @@
 ask: What does HFS_STACKS_SHAPE require?
-answer: "`.starcistacks` has the standard shape (`.starcistacks/<env>/<stack>/` with `<env>` one of dev, staging, prod and `<stack>` what runs, declared as `stacks:` and `environments.<env>/<stack>`; the one-level layout is refused, STACKS_LEGACY_LAYOUT): dependencies run in Docker in development and the app runs on hardened Swarm stacks in production, with recurring work app-owned."
+answer: "`.starcistacks` has the standard shape (`.starcistacks/<env>/<stack>/` with `<env>` one of dev, staging, prod and `<stack>` what runs, declared as `stacks:` and `environments.<env>/<stack>`; any other folder or key is refused): dependencies run in Docker in development and the app runs on hardened Swarm stacks in production, with recurring work app-owned."
 data:
   code: "HFS_STACKS_SHAPE"
   failureCodes: ["HFS_STACKS_SHAPE"]

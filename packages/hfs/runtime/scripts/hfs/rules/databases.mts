@@ -12,7 +12,6 @@
 //                             `deploy.secrets.grants` hand the service) and the helm values of a k3s environment (the chart's values.yaml under the
 //                             environment's value files, `services.<service>.env` and `.secretFiles[].keys`); `<KEY>_FILE` declares `<KEY>`;
 //   DB_ENV_KEY_UNDOCUMENTED   the KEYS.md of an environment does not name one of those keys;
-//   DB_LEGACY_PRIMARY         a PRIMARY_DB_* key: the special `primary` database is gone, every database is named in `databases`.
 // Read from the tracked tree of the app root; nothing is started.
 import { parseYaml } from '../../../engine/yaml.mjs';
 import { isPlainObject } from '../../../engine/plain-object.mjs';
@@ -26,14 +25,12 @@ export const DB_MIGRATIONS_LAYOUT = 'DB_MIGRATIONS_LAYOUT';
 export const DB_MIGRATIONS_MISSING = 'DB_MIGRATIONS_MISSING';
 export const DB_ENV_KEY_MISSING = 'DB_ENV_KEY_MISSING';
 export const DB_ENV_KEY_UNDOCUMENTED = 'DB_ENV_KEY_UNDOCUMENTED';
-export const DB_LEGACY_PRIMARY = 'DB_LEGACY_PRIMARY';
 
 const RULE = 'contexts/code/data.md';
 const STACKS = '.starcistacks/application-stacks.yaml';
 /** The KEYS.md roster of a unit, `.starcistacks/<env>/<stack>/runtime/env/KEYS.md`, capturing the unit id. */
 const ROSTER = new RegExp(String.raw`^${UNIT_PATH_SOURCE}runtime/env/KEYS\.md$`, 'u');
 const ROSTER_KEY = /`([A-Za-z_]\w*)`/gu;
-const LEGACY = /\bPRIMARY_DB_[A-Z_]+/u;
 /** A line of an env file the deploy reads (`KEY=value`), as stack/render.mts reads it. */
 const ENV_LINE = /^([A-Z][A-Z0-9_]*)=/u;
 const EXAMPLE = '"databases": { "core": { "schema": "public", "apps": ["api"] } }';
@@ -277,18 +274,6 @@ function envFindings(repoRoot: string, files: readonly string[], databases: read
   return findings;
 }
 
-/** DB_LEGACY_PRIMARY: PRIMARY_DB_* keys left in the rosters, the stack declaration, the compose files or hfs.json. */
-function legacyFindings(repoRoot: string, files: readonly string[]): Finding[] {
-  const findings: Finding[] = [];
-  const candidates = files.filter((file) => ROSTER.test(file) || file === STACKS || file === 'hfs.json' || (file.startsWith('.starcistacks/') && /\/infra\/.+\.ya?ml$/u.test(file)));
-  for (const file of candidates) {
-    const text = readText(repoRoot, file);
-    const hit = text === null ? null : LEGACY.exec(text);
-    if (hit !== null) findings.push(found(DB_LEGACY_PRIMARY, file, `${file} names ${hit[0]}: the special \`primary\` database is gone; declare the database by name in hfs.json \`databases\` and use <NAME>_DB_URL, <NAME>_DB_SCHEMA, <NAME>_DB_POOL_MAX and <NAME>_DB_ACQUIRE_TIMEOUT (for the database called core: CORE_DB_*) (${RULE})`, { key: hit[0] }));
-  }
-  return findings;
-}
-
 /** The findings of `db-databases-missing` over the tracked tree `files` (app-relative, every tracked path) of the app root. */
 export function databasesFindings({ repoRoot, files, repo }: { repoRoot: string; files: readonly string[]; repo: Repo }): Finding[] {
   const databases = (repo.databases as readonly DatabaseScope[] | undefined) ?? [];
@@ -297,6 +282,5 @@ export function databasesFindings({ repoRoot, files, repo }: { repoRoot: string;
   return [
     ...missingFindings(repoRoot, files, repo),
     ...(databases.length === 0 ? [] : [...layoutFindings(files, databases), ...envFindings(repoRoot, files, databases)]),
-    ...legacyFindings(repoRoot, files),
   ];
 }

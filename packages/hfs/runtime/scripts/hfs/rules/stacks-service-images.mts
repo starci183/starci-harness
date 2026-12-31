@@ -15,7 +15,7 @@ import { found, readJson } from './read.mjs';
 import type { Parsed, Repo } from './rule-types.mjs';
 import { UNIT_ID } from '../../lib/stack-units.mjs';
 
-/** An environments key judged here: a unit id `<env>/<stack>` (a key that is no unit id is the one-level layout, refused by the shape rule). */
+/** An environments key judged here: a unit id `<env>/<stack>` (a key that is no unit id is refused by the shape rule). */
 const ENV_NAME = UNIT_ID;
 const DATA_ROOT = /^(?:\$\{(?:data|STACK_DATA_DIR|STACK_GRANT_[A-Z0-9_]+)\}|\$(?:data|STACK_DATA_DIR|STACK_GRANT_[A-Z0-9_]+))(?:[\\/]|$)/u;
 const DATA_FILE = /\.(?:json|ya?ml|toml|conf|cnf|cfg|ini|properties|txt|pem|crt|csv)$/iu;

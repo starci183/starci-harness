@@ -13,7 +13,7 @@
 import { braceVariants, globExpression } from '../../lib/glob.mjs';
 import { declaredStack, findStackDeclaration, readBranchProfiles, readGateDeclarations, STACK_ROOT, text } from '../../lib/stack-declaration.mjs';
 import { found } from './read.mjs';
-import { declaredUnits, ENVIRONMENT_LEVELS, legacyEnvironmentKeys, legacyLayoutMessage, legacyPathOf, UNIT_SOURCE } from '../../lib/stack-units.mjs';
+import { declaredUnits, ENVIRONMENT_LEVELS, undeclaredEnvironmentKeys, undeclaredStackMessage, undeclaredPathOf, UNIT_SOURCE } from '../../lib/stack-units.mjs';
 import { hostCrontabFindings, stacksRuntimeFindings } from './stacks-runtime.mjs';
 import type { Parsed, Resolver } from './rule-types.mjs';
 
@@ -38,19 +38,19 @@ const shapeFinding = (file: string, message: string, extra?: Parsed) => found(ST
 
 function treeFindings(files: string[], allowed: Parsed, prefix: string) {
   const findings = [];
-  // A folder that is neither reserved nor an environment is the one-level layout of before (.starcistacks/<env>/): one finding per folder, naming the verb.
-  const legacy = new Set<string>();
+  // A folder outside the two levels of the shape is one finding, however many files it holds.
+  const undeclared = new Set<string>();
   // `cache` and `canvas` are reserved, each its own slot and never an environment: .starcistacks/cache/ is the committed check cache (slot app.starcistacks.cache), written by
   // the CLI; .starcistacks/canvas/ is the design canvas (slot app.starcistacks.canvas, contexts/app/brand.md), written by the /design lanes; .starcistacks/brand/ is the brand
   // sheet the images are prompted from (slot app.starcistacks.brand, contexts/app/brand.md), scaffolded once and edited by the app.
   for (const file of files.filter((f: Parsed) => f.startsWith(prefix) && !f.startsWith(`${prefix}cache/`) && !f.startsWith(`${prefix}brand/`) && !f.startsWith(`${prefix}canvas/`) && !f.startsWith(`${prefix}security/`) && !f.startsWith(`${prefix}${DEBT_FOLDER}/`) && ![...WORK_SLOTS.keys()].some((folder) => f.startsWith(`${prefix}${folder}/`)))) {
     const rel = file.slice(prefix.length);
-    const old = legacyPathOf(file, RESERVED_STACK_FOLDERS);
-    if (old !== null) { legacy.add(old); continue; }
+    const outside = undeclaredPathOf(file, RESERVED_STACK_FOLDERS);
+    if (outside !== null) { undeclared.add(outside); continue; }
     if (/\.enc(?:\.yaml)?$/.test(rel) && !INSIDE_SECRETS.test(rel)) findings.push(shapeFinding(file, `${file} is a sealed secret outside <env>/<stack>/secrets/<slug>.enc.yaml; move it to .starcistacks/<env>/<stack>/secrets/`));
     else if (!allowed.some((expression: Parsed) => expression.test(rel))) findings.push(shapeFinding(file, `${file} is not part of the standard .starcistacks shape (application-stacks.yaml, master-plan.yaml, images/<name>/ and <env>/<stack>/{README.md, environment.json, infra, runtime/{config,env}, secrets/<slug>.enc.yaml} with <env> one of dev, staging, prod, and the seed levels seeds/ and <env>/<stack>/seeds/ with their seeds.yaml, sql/, data/ and files/); move or delete it`));
   }
-  for (const old of legacy) findings.push(shapeFinding(old, legacyLayoutMessage(old)));
+  for (const outside of undeclared) findings.push(shapeFinding(outside, undeclaredStackMessage(outside)));
   return findings;
 }
 
@@ -74,7 +74,7 @@ function declarationFindings(files: string[], prefix: string, declaration: Parse
     if (environments !== null && typeof environments === 'object' && Object.hasOwn(environments, name)) findings.push(shapeFinding(declared, `${declared} declares an environment named ${name}; the name is reserved for ${holds} (.starcistacks/${name}/)`));
   }
   if (declaration.error) return [shapeFinding(declared, `${declared} cannot be read: ${declaration.error}`)];
-  for (const key of legacyEnvironmentKeys(declaration.doc)) findings.push(shapeFinding(declared, `${declared} ${legacyLayoutMessage(`environments.${key}`)}`));
+  for (const key of undeclaredEnvironmentKeys(declaration.doc)) findings.push(shapeFinding(declared, `${declared} ${undeclaredStackMessage(`environments.${key}`)}`));
   const stacks = declaration.doc?.stacks;
   for (const unit of declaredUnits(declaration.doc)) {
     const stack = unit.split('/')[1] as string;
