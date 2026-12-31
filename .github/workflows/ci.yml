@@ -337,7 +337,18 @@ jobs:
         env:
           PACKAGE: ${{ matrix.package }}
           TEST: ${{ matrix.test }}
+          STARCI_SPEC_SECONDS: ${{ runner.temp }}/spec-seconds.json
         run: node cli/dist/main.js check job "$PACKAGE" --test "$TEST" --records "$RUNNER_TEMP/records"
+      # What packages/hfs/test/heavy-seconds.json is written from when the parts no longer end together.
+      - name: Keep the seconds of each spec file
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spec-seconds-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/spec-seconds.json
+          overwrite: true
+          retention-days: 14
+          if-no-files-found: ignore
       - name: Hand the records to the release
         if: needs.plan.outputs.every == 'true'
         uses: actions/upload-artifact@v4

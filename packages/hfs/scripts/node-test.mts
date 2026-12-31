@@ -12,9 +12,10 @@
 // red, and a file this run was given that never came to its end is red here (SPEC_NOT_ENDED), whatever node itself says of the run.
 // A spec process that does not end is named and ended while the run goes on, and the run is red (SPEC_HUNG, spec-watch.mts).
 // `--group light|heavy` takes one of the two groups of the files the patterns name and `--shard 2/4` one part of that (shard.mts): CI runs the parts of each group on machines of their own.
+// STARCI_SPEC_SECONDS names a file that takes the seconds of each file of the run: CI hands it on for each part, and test/heavy-seconds.json is written from it.
 // The run has one temporary folder of its own, removed when it ends (.github/scripts/spec-temp.mts).
 import { spawn } from 'node:child_process';
-import { existsSync, globSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
+import { existsSync, globSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -54,9 +55,14 @@ const status = await new Promise<number | null>((resolve) => {
   run.once('exit', resolve);
 });
 const hung = watch?.stop() ?? 0;
-const ended = new Set(recordsOf(existsSync(ends) ? readFileSync(ends, 'utf8') : '').flatMap((record) => (record.ended === undefined ? [] : [record.file])));
+const records = recordsOf(existsSync(ends) ? readFileSync(ends, 'utf8') : '');
+const ended = new Set(records.flatMap((record) => (record.ended === undefined ? [] : [record.file])));
 rmSync(folder, { recursive: true, force: true });
 const files = chosen.map((file) => realpathSync(file));
+if (process.env.STARCI_SPEC_SECONDS) {
+  const took = new Map(records.flatMap(({ file, started, ended: end }) => (end === undefined ? [] : [[file, Math.round((end - started) / 1000)] as const])));
+  writeFileSync(process.env.STARCI_SPEC_SECONDS, JSON.stringify(Object.fromEntries(chosen.flatMap((name, at) => { const s = took.get(files[at] as string); return s === undefined ? [] : [[name, s]]; })), null, 2));
+}
 const lost = files.filter((file) => !ended.has(file));
 for (const file of lost) process.stderr.write(`SPEC_NOT_ENDED ${file}: the run has no word from the end of this file, so what it reports of it may be incomplete\n`);
 process.exit(status !== 0 ? (status ?? 1) : Number(lost.length > 0 || hung > 0));
