@@ -3,6 +3,7 @@
 Earlier release notes are in Git at `85624cbbe`.
 
 ## 0.64.143 - Look, Core: Core is HeroUI. `core/theme.css` sets only the brand accent pair, the font and the Terminal tokens: every grey, status hue, shadow and field token is HeroUI's own, light and dark.
+- Fixed, both families: on a narrow list a row's `Select` in the `pill` or `compact` look keeps its own width under the text, the chevron beside its words; a `field` one still takes the width.
 - Look, Core: on a phone a tab has 8 each side and its count stands 4 after its words, so a strip of four counted filters fits its line.
 - Fixed, both families: in a column `CheckboxGroup` (and plain `RadioGroup`) the label stands as far from the first row as the rows stand from each other.
 - Fixed, both families: on a narrow `PaneHeader` a `status` beside a name takes the next line instead of squeezing a name that fits into two.

@@ -73,3 +73,19 @@ export const FileRefused: Story = {
     </G.SurfaceCard>
   ),
 };
+
+/** A picker that reads as words keeps its own width on a narrow list: under the text, the chevron beside its words. */
+export const PickerInRow: Story = {
+  render: () => (
+    <G.SurfaceCard>
+      <G.Section
+        kind="list"
+        title="Flows"
+        items={[
+          { id: 'remind', title: 'Remind guests', description: 'Runs when a booking arrives', control: <G.Select label="Who runs it" isLabelHidden appearance="compact" options={[{ id: 'alone', label: 'Assistant alone' }, { id: 'ask', label: 'Ask first' }]} value="ask" onValueChange={noop} /> },
+        ]}
+        empty={<G.EmptyNotice message="Nothing here." />}
+      />
+    </G.SurfaceCard>
+  ),
+};
