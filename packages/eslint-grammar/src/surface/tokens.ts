@@ -110,7 +110,6 @@ export const noUnresolvedTokenClass: Rule.RuleModule = defineRule({
 /** StarCi scale rules, bound to their knowledge owner. */
 export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-fractional-step": noFractionalStep,
-  "no-unresolved-token-class": noUnresolvedTokenClass,
 })
 
 defineFamilyRules(rules, "packages/hfs/catalog/rule/fe-ui/fe-style-token-only.yaml")

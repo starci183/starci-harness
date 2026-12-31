@@ -5,7 +5,7 @@
  */
 import test from "node:test"
 import { at, typedTester } from "../../fixtures/typed/tester.ts"
-import { builderArrangesOnly, persistingBuilderInBuildersSlot, specNoRawInsert, specNoRepeatedRowLiteral, testsKeepConstraints } from "./builders.ts"
+import { builderArrangesOnly, persistingBuilderInBuildersSlot, specNoRepeatedRowLiteral, testsKeepConstraints } from "./builders.ts"
 
 const UNIT = at("src/modules/domain/order/order.service.spec.ts")
 const E2E = at("src/tests/e2e/checkout/checkout.e2e-spec.ts")
@@ -17,40 +17,6 @@ const IMPORT = "import { EntityManager, DataSource, QueryRunner } from 'typeorm'
 const ENTITY = "import { Entity } from 'typeorm'\n@Entity()\nclass Order { id!: number; status!: string }\n@Entity()\nclass RecordEntry { id!: number }\nclass Plain { id!: number }\n"
 const RUNNER = "import { QueryRunner, EntityManager } from 'typeorm'\ndeclare const runner: QueryRunner\ndeclare const em: EntityManager\ndeclare const sql: (s: TemplateStringsArray) => string\n"
 const tester = typedTester()
-
-test("contexts/code/test.md: a spec never runs a raw INSERT/UPDATE/DELETE or writes through an EntityManager, DataSource or QueryRunner", () => {
-    tester.run("spec-no-raw-insert", specNoRawInsert, {
-        valid: [
-            // reads stay allowed: an e2e asserts persisted state
-            { filename: E2E, code: `${IMPORT}declare const em: EntityManager\nclass Order {}\nit("x", async () => { await em.find(Order); await em.findOne(Order, {}); await em.count(Order); await em.query("SELECT 1") })` },
-            { filename: E2E, code: `${IMPORT}declare const runner: QueryRunner\nit("x", async () => { await runner.query("select * from orders where id = $1", [1]) })` },
-            // a builder call is the arrangement; the builder is not a database receiver
-            { filename: E2E, code: `${IMPORT}declare const em: EntityManager\ndeclare const orderBuilder: (m: EntityManager) => { build(o: object): Promise<object> }\nit("x", async () => { await orderBuilder(em).build({}) })` },
-            // asserting on a mock method is not a call of it
-            { filename: UNIT, code: `${IMPORT}declare const em: EntityManager\ndeclare const expect: (x: unknown) => { toHaveBeenCalled(): void }\nit("x", () => { expect(em.save).toHaveBeenCalled() })` },
-            // a value that is not a database receiver with a write-shaped name
-            { filename: UNIT, code: 'declare const cache: { save(x: number): void; delete(k: string): void }\nit("x", () => { cache.save(1); cache.delete("k") })' },
-            // the builder is not a spec: it may write
-            { filename: BUILDER, code: `${IMPORT}declare const em: EntityManager\nexport const arrange = async (): Promise<unknown> => em.query("INSERT INTO orders (id) VALUES (1)")` },
-        ],
-        invalid: [
-            { filename: E2E, code: `${IMPORT}declare const em: EntityManager\nit("x", async () => { await em.query("INSERT INTO orders (id) VALUES (1)") })`, errors: [{ messageId: "sql" }] },
-            { filename: INTEGRATION, code: `${IMPORT}declare const source: DataSource\nit("x", async () => { await source.manager.query("update orders set status = 'paid'") })`, errors: [{ messageId: "sql" }] },
-            { filename: UNIT, code: `${IMPORT}declare const runner: QueryRunner\nit("x", async () => { await runner.query(\`DELETE FROM orders\`) })`, errors: [{ messageId: "sql" }] },
-            // a const holding the statement, and a template with a substitution
-            { filename: E2E, code: `${IMPORT}declare const em: EntityManager\nconst sql = "insert into orders (id) values (1)"\nit("x", async () => { await em.query(sql) })`, errors: [{ messageId: "sql" }] },
-            { filename: E2E, code: `${IMPORT}declare const em: EntityManager\ndeclare const table: string\nit("x", async () => { await em.query(\`INSERT INTO \${table} (id) VALUES (1)\`) })`, errors: [{ messageId: "sql" }] },
-            // a tagged template holding the statement
-            { filename: E2E, code: `${RUNNER}it("x", async () => { await em.query(sql\`INSERT INTO orders (id) VALUES (1)\`) })`, errors: [{ messageId: "sql" }] },
-            // direct writes on each receiver type, whatever the variable is called
-            { filename: E2E, code: `${IMPORT}declare const store: EntityManager\nit("x", async () => { await store.save({ id: 1 }) })`, errors: [{ messageId: "write" }] },
-            { filename: INTEGRATION, code: `${IMPORT}declare const store: EntityManager\nclass Order {}\nit("x", async () => { await store.insert(Order, {}); await store.upsert(Order, {}, ["id"]); await store.update(Order, {}, {}); await store.delete(Order, {}); await store.remove({ id: 1 }) })`, errors: [{ messageId: "write" }, { messageId: "write" }, { messageId: "write" }, { messageId: "write" }, { messageId: "write" }] },
-            { filename: E2E, code: `${IMPORT}declare const source: DataSource\nit("x", async () => { await source.manager.save({ id: 1 }) })`, errors: [{ messageId: "write" }] },
-            // inside a transaction callback the manager parameter is typed
-            { filename: E2E, code: `${IMPORT}declare const em: EntityManager\nit("x", async () => { await em.transaction(async (manager) => { await manager.save({ id: 1 }) }) })`, errors: [{ messageId: "write" }] },
-        ],
-    })
-})
 
 test("contexts/code/test.md: a spec builds the same persistence entity as an object literal at most once", () => {
     tester.run("spec-no-repeated-row-literal", specNoRepeatedRowLiteral, {

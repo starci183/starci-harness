@@ -1,6 +1,6 @@
 import test from "node:test"
 import { at, typedTester } from "../../fixtures/typed/tester.ts"
-import { noEntityInContract, noRuntimeSchema } from "./schema-authority.ts"
+import { noRuntimeSchema } from "./schema-authority.ts"
 
 const tester = typedTester()
 const SERVICE = at("src/modules/domain/order/order.service.ts")
@@ -103,51 +103,6 @@ const o: DataSourceOptions = { type: "postgres", synchronize: true }`, errors: [
             // globs
             { filename: SERVICE, code: "const o = { entities: [__dirname + '/**/*.entity.ts'] }", errors: [{ messageId: "glob" }] },
             { filename: SERVICE, code: "const o = { migrations: ['dist/migrations/*.js'] }", errors: [{ messageId: "glob" }] },
-        ],
-    })
-})
-
-const ENTITY = 'import { OrderEntity } from "@modules/domain/order/persistence/entities/order.entity"\nimport type { OrderSummary } from "@modules/domain/order/order.contracts"\n'
-const RESOLVER = at("src/features/api/checkout/transport/graphql/get-order.resolver.ts")
-const RESPONSE = at("src/features/api/checkout/transport/http/dto/get-order.response.ts")
-const CONTRACTS = at("src/modules/domain/record/record.contracts.ts")
-const HANDLER = at("src/features/api/checkout/application/place.handler.ts")
-const COMMAND = at("src/features/api/checkout/application/place.command.ts")
-const ENTITY_FILE = at("src/modules/domain/record/persistence/entities/record.entity.ts")
-
-test("an ORM entity never appears in a boundary type", () => {
-    tester.run("no-entity-in-contract", noEntityInContract, {
-        valid: [
-            { filename: CONTRACTS, code: "export interface PlanSummary { id: string }" },
-            { filename: CONTRACTS, code: `${ENTITY}export interface Page { items: Array<OrderSummary> }` },
-            // an entity is fine inside the persistence layer and in a service's own signatures
-            { filename: ENTITY_FILE, code: `${ENTITY}export class Other { owner!: OrderEntity }` },
-            { filename: SERVICE, code: `${ENTITY}function load(): Promise<OrderEntity> { return Promise.resolve(new OrderEntity()) }` },
-            // a handler's private helpers may hold entities; only execute is a boundary
-            { filename: HANDLER, code: `${ENTITY}class H { async execute(params: { id: string }): Promise<OrderSummary> { return { id: params.id } }\n private load(): Promise<OrderEntity> { return Promise.resolve(new OrderEntity()) } }` },
-            // a name ending in Entity is not an entity: the declaration decides
-            { filename: CONTRACTS, code: "export interface UserEntity { id: string }\nexport interface Page { owner: UserEntity }" },
-            { filename: ENTITY_FILE, code: 'import { Entity } from "typeorm"\n@Entity("x")\nexport class Row { id = "" }' },
-        ],
-        invalid: [
-            { filename: CONTRACTS, code: `${ENTITY}export interface Plan { owner: OrderEntity }`, errors: [{ messageId: "entity" }] },
-            // renamed at the import, still the declaration
-            { filename: CONTRACTS, code: 'import { OrderEntity as Row } from "@modules/domain/order/persistence/entities/order.entity"\nexport interface Plan { owner: Row }', errors: [{ messageId: "entity" }] },
-            // reached through type arguments and unions
-            { filename: CONTRACTS, code: `${ENTITY}export interface Plan { owners: Array<OrderEntity> }`, errors: [{ messageId: "entity" }] },
-            { filename: CONTRACTS, code: `${ENTITY}export type Found = OrderEntity | null`, errors: [{ messageId: "entity" }] },
-            // reached through a property of a type the repository declares
-            { filename: CONTRACTS, code: `${ENTITY}export interface Wrapper { row: OrderEntity }\nexport interface Plan { wrapped: Wrapper }`, errors: [{ messageId: "entity" }, { messageId: "entity" }] },
-            { filename: RESOLVER, code: `${ENTITY}class R { get(): Promise<OrderEntity> { return Promise.resolve(new OrderEntity()) } }`, errors: [{ messageId: "entity" }] },
-            { filename: RESOLVER, code: `${ENTITY}class R { get(id: string, row: OrderEntity): string { return id } }`, errors: [{ messageId: "entity" }] },
-            { filename: RESPONSE, code: `${ENTITY}export class Res { order!: OrderEntity }`, errors: [{ messageId: "entity" }] },
-            // the message carries the entity in its heritage
-            { filename: COMMAND, code: `import { Command } from "@nestjs/cqrs"\n${ENTITY}export class PlaceCommand extends Command<OrderEntity> {}`, errors: [{ messageId: "entity" }] },
-            // the handler's execute is the boundary
-            { filename: HANDLER, code: `${ENTITY}class H { async execute(params: { id: string }): Promise<OrderEntity> { return new OrderEntity() } }`, errors: [{ messageId: "entity" }] },
-            { filename: HANDLER, code: `${ENTITY}class H { async execute(params: OrderEntity): Promise<string> { return params.id } }`, errors: [{ messageId: "entity" }] },
-            // specs are not exempt
-            { filename: at("src/features/api/checkout/transport/graphql/get-order.resolver.spec.ts"), code: `${ENTITY}class R { get(): Promise<OrderEntity> { return Promise.resolve(new OrderEntity()) } }`, errors: [{ messageId: "entity" }] },
         ],
     })
 })

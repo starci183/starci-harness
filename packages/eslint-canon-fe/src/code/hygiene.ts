@@ -502,74 +502,10 @@ export const noDataFetchInEffect = defineRule({
   },
 })
 
-// -- contexts/code/be.md --------------------------------------------
-
-/** A `catch` block with nothing in it, or a promise `.catch` handler with nothing in it. */
-export const noEmptyCatch = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "A `catch` that does nothing hides the failure; handle it or return a typed outcome." },
-    schema: [],
-    messages: {
-      empty:
-        "This `catch` does nothing. The failure disappears: no message for the reader, no trace for the team. Return a typed outcome that carries the cause, show the error state, or rethrow.",
-      promise:
-        "This `.catch` handler does nothing, so a rejected promise disappears. Turn it into a typed outcome the caller renders, or let it propagate.",
-    },
-  },
-  create(context) {
-    if (!isProductSource(context)) return {}
-    return {
-      CatchClause(node) {
-        if (node.body.body.length === 0) context.report({ node, messageId: "empty" })
-      },
-      CallExpression(node) {
-        const callee = node.callee
-        if (callee.type !== "MemberExpression" || callee.computed || callee.property.type !== "Identifier" || callee.property.name !== "catch") return
-        const handler = node.arguments[0]
-        if (!handler || !isFn(handler)) return
-        const empty =
-          (handler.body.type === "BlockStatement" && handler.body.body.length === 0) ||
-          (handler.body.type === "Identifier" && handler.body.name === "undefined") ||
-          (handler.body.type === "Literal" && handler.body.value === null)
-        if (empty) context.report({ node: handler, messageId: "promise" })
-      },
-    }
-  },
-})
-
-// -- contexts/code/fe.md ---------------------------------------------------------
-
-/** No `console.*` in product source. */
-export const noConsole = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "No `console.*` call in product source." },
-    schema: [],
-    messages: {
-      console:
-        "`console.{{method}}` in product source. It reaches no log pipeline, leaks internals into a reader's devtools and hides the real handling. Return a typed outcome, render the error state, or let the error reach `error.tsx`.",
-    },
-  },
-  create(context) {
-    if (!isProductSource(context)) return {}
-    return {
-      CallExpression(node) {
-        const callee = node.callee
-        if (callee.type !== "MemberExpression" || callee.object.type !== "Identifier" || callee.object.name !== "console") return
-        const method = callee.property.type === "Identifier" ? callee.property.name : "*"
-        context.report({ node, messageId: "console", data: { method } })
-      },
-    }
-  },
-})
-
 /** The rules this law contributes to the plugin. */
 export const rules = {
   "effect-subscription-needs-cleanup": effectSubscriptionNeedsCleanup,
   "no-data-fetch-in-effect": noDataFetchInEffect,
-  "no-empty-catch": noEmptyCatch,
-  "no-console": noConsole,
 } satisfies Rules
 
 /** Every rule is an error. */

@@ -51,9 +51,9 @@ test("the packages config loads the extension's lint rule at its severity over t
     } finally { app.cleanup() }
 })
 
-test("an extension that tries to turn a rule off is refused, and the factory throws instead of linting without the project's law", async () => {
+test("an extension that tries to turn a rule off is refused, and the factory throws instead of linting without the project's law", () => {
     const app = appWith({ ...RULE, off: ["starci-be/dead-exports"] })
     try {
-        await assert.rejects(starciBePackagesConfig({ hfs: app.hfs }), /HFS_EXT_INVALID: ext\/manifest\.json rule 0 has off: an extension only adds rules/u)
+        assert.throws(() => starciBePackagesConfig({ hfs: app.hfs }), /HFS_EXT_INVALID: ext\/manifest\.json rule 0 has off: an extension only adds rules/u)
     } finally { app.cleanup() }
 })

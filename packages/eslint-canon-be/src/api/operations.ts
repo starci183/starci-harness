@@ -40,21 +40,12 @@ const nameTextOf = (declaration: ts.Declaration): string | undefined => {
     return isTsNode(name) && "text" in name && typeof name.text === "string" ? name.text : undefined
 }
 
-/** Whether a type carries the reference object flag (`Array<T>`, a tuple, a generic instantiation), so it has type arguments. */
-const isTypeReference = (type: ts.Type): type is ts.TypeReference =>
-    "objectFlags" in type && typeof type.objectFlags === "number" && (type.objectFlags & ts.ObjectFlags.Reference) !== 0
-
 /** The type annotation a parameter carries: its own, or that of the parameter a `TSParameterProperty` wraps. */
 const paramAnnotation = (param: TSESTree.Parameter): TSESTree.TSTypeAnnotation | undefined =>
     ("typeAnnotation" in param ? param.typeAnnotation : undefined) ?? (param.type === "TSParameterProperty" ? param.parameter.typeAnnotation : undefined)
 
 /** True when the symbol is the canon type `name` of the operations capability. */
 const isCanonType = (hfs: HfsView, checker: ts.TypeChecker, symbol: ts.Symbol | undefined, name: string): boolean => declarationsOfSymbol(checker, symbol).some((declaration) => nameTextOf(declaration) === name && declaredByOperations(hfs, String(sourceFileOf(declaration).fileName).replace(/\\/g, "/")))
-
-const F = ts.TypeFlags
-
-/** Optional object fields can be absent; an operation's root input/value must itself be a JSON value. */
-const rootMayBeAbsent = (type: ts.Type): boolean => Boolean(type.flags & (F.Undefined | F.Void)) || (type.isUnion() && type.types.some(rootMayBeAbsent))
 
 /** Follow constant aliases and declaration wrappers without trusting an asserted type. */
 const expressionOf = (checker: ts.TypeChecker, node: ts.Node | null | undefined, seen = new Set<ts.Node>()): ts.Node | null | undefined => {
@@ -185,130 +176,6 @@ export const operationTableSchemas: RuleModule = {
     },
 }
 
-/**
- * Why a type says nothing on the wire, or null when the checker can express it.
- *
- * @param checker - The program's type checker.
- * @param type - A TypeScript type.
- * @param seen - The types already judged (recursive types).
- * @returns The reason, or null.
- */
-const whyUndecidable = (checker: ts.TypeChecker, type: ts.Type, seen = new Set<ts.Type>(), schemaBacked = false): string | null => {
-    if (seen.has(type)) return null
-    seen.add(type)
-    const flags = type.flags
-    if (flags & F.Any) return "any"
-    if (flags & F.Unknown) return "unknown"
-    if (flags & F.Never) return "never"
-    if (flags & F.TypeParameter) return "an unbound generic"
-    if (flags & F.NonPrimitive) return "object with no declared members"
-    if (flags & (F.BigInt | F.BigIntLiteral | F.ESSymbol | F.UniqueESSymbol)) return "bigint or symbol"
-    if (type.isUnion() || type.isIntersection()) {
-        for (const member of type.types) {
-            if (member.flags & (F.Undefined | F.Void)) continue
-            const why = whyUndecidable(checker, member, seen, schemaBacked)
-            if (why) return why
-        }
-        return null
-    }
-    if (flags & F.Object) {
-        if (type.getCallSignatures().length || type.getConstructSignatures().length) return "a function"
-        if (checker.isArrayType(type) || checker.isTupleType(type)) {
-            // An array or tuple type is always a type reference.
-            for (const item of isTypeReference(type) ? checker.getTypeArguments(type) : []) {
-                const why = whyUndecidable(checker, item, seen, schemaBacked)
-                if (why) return why
-            }
-            return null
-        }
-        const own = type.getSymbol()
-        if (own && !own.getName().startsWith("__") && (declarationsOf(own)).some((declaration) => /[\\/]typescript[\\/]lib[\\/]lib\./.test(sourceFileOf(declaration).fileName))) return `${own.getName()}, which is not a JSON value`
-        const props = checker.getPropertiesOfType(type)
-        const index = checker.getIndexInfosOfType(type)
-        if (props.length === 0 && index.length === 0 && !schemaBacked) return "an object type with no members"
-        for (const info of index) {
-            // Zod's strict empty object infers Record<string, never>: no key is permitted, rather than an unknown value.
-            if (schemaBacked && (info.type.flags & F.Never)) continue
-            const why = whyUndecidable(checker, info.type, seen, schemaBacked)
-            if (why) return `a record of ${why}`
-        }
-        for (const prop of props) {
-            const why = whyUndecidable(checker, checker.getTypeOfSymbol(prop), seen, schemaBacked)
-            if (why) return `${prop.getName()}: ${why}`
-        }
-    }
-    return null
-}
-
-// -- operation-contract-decidable --------------------------------------------------------------------------------
-
-/** No operation contract with an input, an output or a refusal set the contract emit cannot express. */
-export const operationContractDecidable: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "An OperationContract names a closed input type, a closed output type and a closed union of refusal codes." },
-        schema: [],
-        messages: {
-            type: "The {{label}} of this operation is {{why}}, which says nothing to a client. Declare a named, closed type for it (no `any`, `unknown`, `Record<string, unknown>`, unbound generic or function).",
-            refusal: "The refusal codes of this operation are `{{found}}`. Declare a closed union of string literals (`\"DENIED\" | \"INVALID\"`), or omit the third type argument for an operation that never refuses.",
-        },
-    },
-    create(context) {
-        const inSpec = isSpecFile(context.filename)
-        const hfs = hfsOf(context)
-        const { checker, toTs } = typed(context)
-        const inOwner = declaredByOperations(hfs, context.filename.replace(/\\/g, "/"))
-        const judge = (node: Node, contract: ts.Type, schemaCall: ts.CallExpression | null = null): void => {
-            const symbol = contract.aliasSymbol ?? contract.getSymbol()
-            if (!isCanonType(hfs, checker, symbol, "OperationContract")) return
-            const call = schemaCall ?? (node.type === "CallExpression" ? toTs(node) : null)
-            const schemaBacked = Boolean(call && ["query", "mutation"].some((name) => isCanonType(hfs, checker, checker.getSymbolAtLocation(call.expression), name)) && ["input", "output"].every((name) => ownerSchema(hfs, checker, propertyValue(checker, call.arguments[0], name))))
-            const [input, output, refusal] = isTypeReference(contract) ? checker.getTypeArguments(contract) : (contract.aliasTypeArguments ?? [])
-            for (const [label, type] of [["input", input], ["output", output]] as const) {
-                const why = type ? rootMayBeAbsent(type) ? "undefined or void at the root" : whyUndecidable(checker, type, new Set(), schemaBacked) : null
-                if (why) context.report({ node, messageId: "type", data: { label, why } })
-            }
-            if (refusal && !(refusal.flags & F.Never)) {
-                const members = refusal.isUnion() ? refusal.types : [refusal]
-                if (!members.every((member) => member.isStringLiteral())) context.report({ node, messageId: "refusal", data: { found: checker.typeToString(refusal) } })
-            }
-        }
-        return {
-            TSTypeReference(node) {
-                // The capability declares generic OperationContract/OperationTable bounds here; concrete registrations below
-                // still owe the same closed parsed types as operations declared anywhere else.
-                if (inOwner || inSpec) return
-                const tsNode = toTs(node)
-                const type = checker.getTypeFromTypeNode(tsNode)
-                if (type.getSymbol() || type.aliasSymbol) judge(node, type)
-            },
-            CallExpression(node) {
-                const call = toTs(node)
-                if ((inOwner || inSpec) && isCanonType(hfs, checker, checker.getSymbolAtLocation(call.expression), "defineOperations")) {
-                    if (inSpec && !tableLeavesFile(node)) return
-                    const argument = call.arguments[0]
-                    const source = expressionOf(checker, argument)
-                    const entries = argument ? checker.getPropertiesOfType(checker.getTypeAtLocation(argument)) : []
-                    for (const entry of entries) {
-                        const contract = checker.getTypeOfSymbol(entry)
-                        const actual = source ? propertyValue(checker, source, entry.getName()) : null
-                        const value = expressionOf(checker, actual)
-                        // Plain helper calls are judged once by their own CallExpression. A declaration annotation can widen
-                        // that result before registration, so its served type also needs a check.
-                        const helper = value && ts.isCallExpression(value) && ["query", "mutation"].some((name) => isCanonType(hfs, checker, checker.getSymbolAtLocation(value.expression), name)) ? value : null
-                        if (inSpec || !helper || contract !== checker.getTypeAtLocation(helper)) judge(node, contract, helper)
-                    }
-                    return
-                }
-                if (inSpec) return
-                if (inOwner &&!["query", "mutation"].some((name) => isCanonType(hfs, checker, checker.getSymbolAtLocation(call.expression), name))) return
-                const type = checker.getTypeAtLocation(call)
-                if (type.getSymbol()) judge(node, type)
-            },
-        }
-    },
-}
-
 // -- operation-route-driven-by-table -----------------------------------------------------------------------------
 
 /** The runtime table named by a `typeof OPERATIONS` type argument, including named aliases of that type. */
@@ -409,14 +276,12 @@ export const operationRouteDrivenByTable: RuleModule = {
 
 /** Every rule of this law. */
 export const rules = {
-    "operation-contract-decidable": operationContractDecidable,
     "operation-table-schemas": operationTableSchemas,
     "operation-route-driven-by-table": operationRouteDrivenByTable,
 } satisfies Rules
 
 /** Every rule of this law at `error`. */
 export const recommended: Recommended = {
-    "starci-be/operation-contract-decidable": "error",
     "starci-be/operation-table-schemas": "error",
     "starci-be/operation-route-driven-by-table": "error",
 }

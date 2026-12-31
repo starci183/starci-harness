@@ -13,23 +13,12 @@ import test from "node:test"
 import { BE_DECLARATION, TYPED_ROOT, at, fixtureHfs, typedTester } from "../../fixtures/typed/tester.ts"
 import { appDeclaration } from "../../fixtures/app.ts"
 import { hfsFromDeclaration } from "../lib/hfs.ts"
-import {
-    noReturnOnlyGeneric,
-    rules,
-    specBehaviorAssertion,
-    specBuildsWithTestingModule,
-    specExactValues,
-    specInfraDoubleFromKit,
-    specModuleDefinitionOnlyProviders,
-    specNoModuleMock,
-    specNoNewSubject,
-} from "./unit-spec.ts"
+import { rules, specBehaviorAssertion, specBuildsWithTestingModule, specExactValues, specInfraDoubleFromKit, specModuleDefinitionOnlyProviders, specNoModuleMock, specNoNewSubject } from "./unit-spec.ts"
 
 const tester = typedTester()
 const SPEC = at("src/modules/domain/order/order.service.spec.ts")
 const HANDLER_SPEC = at("src/features/api/checkout/application/start-checkout.handler.spec.ts")
 const SERVICE = at("src/modules/domain/order/order.service.ts")
-const FIXTURE = at("src/tests/fixtures/orders.ts")
 const E2E = at("src/tests/e2e/checkout/project-enroll.e2e-spec.ts")
 
 const NEST = 'import { Test } from "@nestjs/testing"\nimport { OrderService } from "./order.service"\n'
@@ -117,42 +106,6 @@ test("spec-no-module-mock: a unit spec replaces no module, its own or a library'
             { filename: SPEC, code: 'import { jest } from "@jest/globals"\njest.mock("./a")', errors: [{ messageId: "moduleMock" }] },
             // a handler spec is a finding elsewhere, and here too if it mocks a module
             { filename: HANDLER_SPEC, code: `${JEST}jest.mock("./a")`, errors: [{ messageId: "moduleMock" }] },
-        ],
-    }) })
-})
-
-test("no-return-only-generic: a helper of a spec or a fixture is not a cast with a name", () => {
-    assert.doesNotThrow(() => { tester.run("no-return-only-generic", noReturnOnlyGeneric, {
-        valid: [
-            // the parameter drives the type argument
-            { filename: SPEC, code: "export const first = <T>(items: ReadonlyArray<T>): T => items[0]" },
-            { filename: SPEC, code: "export function wrap<T extends object>(overrides: Partial<T>): T { return overrides as never }" },
-            { filename: FIXTURE, code: "export function pick<K extends string, V>(key: K, bag: Record<K, V>): V { return bag[key] }" },
-            // a generic with no return type annotation says nothing about its return
-            { filename: SPEC, code: "export const id = <T>(value: T) => value" },
-            // an unknown parameter that is checked is not handed back as another type
-            { filename: SPEC, code: "export function text(value: unknown): string { return typeof value === 'string' ? value : '' }" },
-            { filename: SPEC, code: "export function same(value: unknown): unknown { return value }" },
-            // an entity builder returns the class it builds
-            { filename: FIXTURE, code: "class Order { id = 0 }\nexport const order = (id: number): Order => Object.assign(new Order(), { id })" },
-            // structuredClone is the honest clone; a plain JSON.parse of text is a parse
-            { filename: SPEC, code: "export const copy = <T extends object>(value: T): T => structuredClone(value)\nexport const parsed = JSON.parse('{}')" },
-            // production code and other slots are not judged
-            { filename: SERVICE, code: "export const read = <T>(value: unknown): T => value as T" },
-        ],
-        invalid: [
-            { filename: SPEC, code: "export const cast = <T>(value: unknown): T => value as T", errors: [{ messageId: "returnOnly" }] },
-            { filename: SPEC, code: "export function make<T>(): T { throw new Error('x') }", errors: [{ messageId: "returnOnly" }] },
-            { filename: FIXTURE, code: "export function fake<T extends object, U>(seed: U): T { return seed as never }", errors: [{ messageId: "returnOnly" }] },
-            { filename: E2E, code: "export const read = <T>(value: unknown): Promise<T> => Promise.resolve(value as T)", errors: [{ messageId: "returnOnly" }] },
-            { filename: SPEC, code: "declare function coerce<T>(value: unknown): T", errors: [{ messageId: "returnOnly" }] },
-            // an unknown or any parameter handed back as a concrete type
-            { filename: SPEC, code: "export const asManager = (fake: any): Manager => fake\ninterface Manager { find(): void }", errors: [{ messageId: "launder" }] },
-            { filename: SPEC, code: "export function asRow(fake: unknown): Row { return fake as Row }\ninterface Row { id: number }", errors: [{ messageId: "launder" }] },
-            // a JSON round trip typed by the receiver
-            { filename: SPEC, code: "interface Row { id: number }\nexport const row: Row = JSON.parse(JSON.stringify({ id: 1 }))", errors: [{ messageId: "json" }] },
-            // an object of one class returned as another
-            { filename: FIXTURE, code: "class Order { id = 0 }\nclass RecordEntry { total = 0 }\nexport const record = (): RecordEntry => Object.assign(new Order(), { total: 1 })", errors: [{ messageId: "assign" }] },
         ],
     }) })
 })

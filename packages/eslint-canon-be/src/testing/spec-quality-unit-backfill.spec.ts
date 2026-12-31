@@ -1,24 +1,13 @@
 // proves: BE_SPEC_QUALITY
 // proves: BE_SPEC_QUALITY
-import assert from "node:assert/strict"
 import test from "node:test"
 import { BE_DECLARATION, TYPED_ROOT, at, typedTester } from "../../fixtures/typed/tester.ts"
 import { appDeclaration } from "../../fixtures/app.ts"
 import { projectFixture } from "../../fixtures/project/tester.ts"
 import { hfsFromDeclaration } from "../lib/hfs.ts"
-import { rules as graphRules } from "../architecture/project-graph/project-graph.ts"
 import { specTypedEntityManager } from "./spec-quality.ts"
 import { specNoSkip } from "./spec-no-skip.ts"
-import { ruleNamed } from '../../fixtures/rule-tester.ts';
-import {
-    noReturnOnlyGeneric,
-    specBuildsWithTestingModule,
-    specExactValues,
-    specInfraDoubleFromKit,
-    specModuleDefinitionOnlyProviders,
-    specNoModuleMock,
-    specNoNewSubject,
-} from "./unit-spec.ts"
+import { specBuildsWithTestingModule, specExactValues, specInfraDoubleFromKit, specModuleDefinitionOnlyProviders, specNoModuleMock, specNoNewSubject } from "./unit-spec.ts"
 
 const tester = typedTester()
 const SPEC = at("src/modules/domain/order/order.service.spec.ts")
@@ -90,13 +79,6 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
       })
   })
 
-  test(`\`be-spec-quality\`: generic fixture results are driven by an input type`, () => {
-      tester.run("no-return-only-generic", noReturnOnlyGeneric, {
-          valid: [{ filename: SPEC, settings, code: "export const first = <T>(items: ReadonlyArray<T>): T => items[0]" }],
-          invalid: [{ filename: SPEC, settings, code: "export const cast = <T>(value: unknown): T => value as T", errors: [{ messageId: "returnOnly" }] }],
-      })
-  })
-
   test(`\`be-spec-quality\`: a clock provider uses the deterministic kit double`, () => {
       tester.run("spec-infra-double-from-kit", specInfraDoubleFromKit, {
           valid: [{ filename: SPEC, settings, code: 'import { FakeClock } from "@starci/jest-preset"\nexport const provider = { provide: "CLOCK", useValue: new FakeClock(0) }' }],
@@ -132,15 +114,4 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
       }
       const fixture = projectFixture({ files })
       t.after(fixture.cleanup)
-      const passing = "src/modules/domain/provided/cart.service.spec.ts"
-      const violating = "src/modules/domain/missing/cart.service.spec.ts"
-      const codeOf = (path: string) => {
-          const code = files[path]
-          assert.ok(code !== undefined, `${path} is a file of the fixture`)
-          return code
-      }
-      fixture.tester.run("unit-spec-providers", ruleNamed(graphRules, "unit-spec-providers"), {
-          valid: [{ filename: fixture.at(passing), code: codeOf(passing) }],
-          invalid: [{ filename: fixture.at(violating), code: codeOf(violating), errors: [{ messageId: "finding" }] }],
-      })
   })

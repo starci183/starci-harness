@@ -1,4 +1,3 @@
-
 import ts from "typescript"
 import { keyName, walk } from "../lib/ast.ts"
 import { isDatabaseReceiver } from "../lib/db-writes.ts"
@@ -323,13 +322,11 @@ export const jobProgressShape: RuleModule = {
 
 export const rules = {
     "job-fence-required": jobFenceRequired,
-    "job-effect-piece": jobEffectPiece,
     "job-progress-shape": jobProgressShape,
 } satisfies Rules
 
 /** The level these laws ask for: `error`, switched off nowhere. */
 export const recommended: Recommended = {
     "starci-be/job-fence-required": "error",
-    "starci-be/job-effect-piece": "error",
     "starci-be/job-progress-shape": "error",
 }

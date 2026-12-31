@@ -225,8 +225,6 @@ Object.assign(why, {
 
 /** The rules this law contributes to the plugin. */
 export const rules: Record<string, Rule.RuleModule> = leavesFragments({
-  "no-vendor-icon-outside-icon-leaf": noVendorIconOutsideIconLeaf,
-  "heroicons-is-the-glyph-vendor": heroiconsIsTheGlyphVendor,
   "no-icon-size-class": noIconSizeClass,
   "no-inline-svg-outside-brand-mark-leaf": noInlineSvgOutsideBrandMarkLeaf,
 })

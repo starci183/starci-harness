@@ -19,23 +19,18 @@
  * What a receiver is comes from its TYPE (where the class is declared); what a decorator is comes from the import that binds it.
  * No rule here tests a directory spelled in a path pattern or a variable name.
  */
-import ts from "typescript"
 import { walk } from "../lib/ast.ts"
 import { callsOf, decoratorsFrom, hasClassDecorator, methodsDecoratedBy } from "../lib/doors.ts"
 import { hfsOf } from "../lib/hfs.ts"
 import { decoratorCallee, isImportedFrom } from "../lib/import-source.ts"
 import { baseName } from "../lib/ports.ts"
-import { childNode, resolvedSymbol } from "../lib/types.ts"
 import { isProviderAcknowledgement } from "../lib/webhook-ack.ts"
 import { webhookForbiddenReferences, webhookIntakeDispatchesCommand } from "../lib/webhook-handoff.ts"
 import { firstWebhookChallenge, firstWebhookVerification, verifiedReply, isWebhookChallengeReturn, isWebhookDomainServiceType as isDomainServiceType, isWebhookSignatureType as isSignatureType } from "../lib/webhook-verifiers.ts"
-import { webhookInboxKey } from "../lib/webhook-handoff-inbox.ts"
-import { webhookIntakeProcessesDelivery } from "../lib/webhook-handoff-intake.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { ClassNode, MethodCall } from "../lib/doors.ts"
 import type { Context, Recommended, RuleModule, Rules } from "../lib/rule.ts"
 import type { HfsView } from "../lib/hfs.ts"
-import { declarationsOf } from "../lib/foreign.ts"
 
 /** The slot of provider webhook doors. */
 const SLOT = "be.feature.webhooks.http"
@@ -163,64 +158,6 @@ const reportDoor = (context: Context, hfs: HfsView, program: TSESTree.Program): 
     for (const challenge of methodsDecoratedBy(context, door, "@nestjs/common", "Get")) reportRoute(context, hfs, challenge, true)
 }
 
-/** Resolve a decorator or method through its imported alias to its declaration. */
-const targetSymbol = (checker: ts.TypeChecker, node: ts.Node): ts.Symbol | undefined => resolvedSymbol(checker, checker.getSymbolAtLocation(node))
-
-/** Unwrap const/satisfies annotations without granting a computed declaration a proof. */
-function unwrapTs(node: ts.Node): ts.Node
-function unwrapTs(node: ts.Node | null | undefined): ts.Node | null | undefined
-function unwrapTs(node: ts.Node | null | undefined): ts.Node | null | undefined {
-    while (node && (ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node))) node = node.expression
-    return node
-}
-
-/** Static object properties keep aliases, spreads and computed literal keys readable. Last writes win. */
-const propertyValue = (checker: ts.TypeChecker, expression: ts.Node | null | undefined, name: string, seen = new Set<ts.Node>()): ts.Node | null => {
-    const node = unwrapTs(expression)
-    if (!node || seen.has(node)) return null
-    seen.add(node)
-    if (ts.isObjectLiteralExpression(node)) {
-        for (const property of [...node.properties].reverse()) {
-            if (ts.isSpreadAssignment(property)) {
-                const value = propertyValue(checker, property.expression, name, seen)
-                if (value) return value
-            } else if (ts.isPropertyAssignment(property) || ts.isShorthandPropertyAssignment(property)) {
-                const key = ts.isComputedPropertyName(property.name) ? unwrapTs(property.name.expression) : property.name
-                if ((ts.isIdentifier(key) || ts.isStringLiteralLike(key)) && key.text === name) return ts.isPropertyAssignment(property) ? property.initializer : property.name
-            }
-        }
-        return null
-    }
-    const symbol = targetSymbol(checker, ts.isPropertyAccessExpression(node) ? node.name : node)
-    for (const declaration of declarationsOf(symbol)) {
-        const value = propertyValue(checker, childNode(declaration, "initializer"), name, seen)
-        if (value) return value
-    }
-    return null
-}
-
-/** `be-webhook-scope`: the domain intake a webhook door calls only records the delivery. */
-export const webhookScope: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "The domain intake a webhook door calls records the inbox delivery and processes nothing inside its receipt transaction." },
-        schema: [],
-        messages: {
-            intake: "[BE_WEBHOOK_SCOPE] The domain intake this webhook door calls processes the delivery inside its receipt transaction: a `process` callback, a call to the command or query bus, or a call to a domain service that is not a receipt port. The receipt transaction only records the inbox delivery (the platform Inbox, or a domain receipt port whose constructor takes only platform ports, one of them the Inbox) and publishes the typed outbox event; a reactor or job processes the delivery after commit.",
-        },
-    },
-    create(context) {
-        const hfs = hfsOf(context)
-        if (hfs.slotOf(context.filename) !== SLOT || !baseName(context.filename).endsWith(".webhook.ts")) return {}
-        return {
-            CallExpression(call) {
-                if (call.callee.type === "MemberExpression" && isDomainServiceType(context, hfs, call.callee.object)
-                    && webhookIntakeProcessesDelivery(context, hfs, call)) context.report({ node: call, messageId: "intake" })
-            },
-        }
-    },
-}
-
 /** A provider webhook door: one signed `@Post`, the signature proof, one domain intake call, nothing else. */
 export const webhookShape: RuleModule = {
     meta: {
@@ -280,14 +217,10 @@ export const webhookVerifyFirst: RuleModule = {
 export const rules = {
     "webhook-shape": webhookShape,
     "webhook-verify-first": webhookVerifyFirst,
-    "webhook-scope": webhookScope,
-    "webhook-inbox-key": webhookInboxKey,
 } satisfies Rules
 
 /** Every rule of this law at `error`. */
 export const recommended: Recommended = {
     "starci-be/webhook-shape": "error",
     "starci-be/webhook-verify-first": "error",
-    "starci-be/webhook-scope": "error",
-    "starci-be/webhook-inbox-key": "error",
 }

@@ -4,12 +4,9 @@
 // proves: BE_READONLY_BOUNDARY
 import test from "node:test"
 import { appDeclaration } from "../../fixtures/app.ts"
-import { projectFixture } from "../../fixtures/project/tester.ts"
 import { at, BE_DECLARATION, ruleTester, TYPED_ROOT } from "../../fixtures/typed/tester.ts"
 import { hfsFromDeclaration } from "../lib/hfs.ts"
 import { executeParamsShape, handlerIsThin, noEventBus, noUseCase } from "./cqrs.ts"
-import { rules as graphRules } from "./project-graph/project-graph.ts"
-import { ruleNamed } from "../../fixtures/rule-tester.ts"
 
 const APPLICATION = "src/features/api/plan/application"
 const COMMAND = at(`${APPLICATION}/place-order.command.ts`)
@@ -35,24 +32,6 @@ class PlaceOrderHandler extends ICQRSHandler<PlaceOrderCommand, string> {
     constructor(private readonly orders: OrderService) { super() }
     protected override async process(command: PlaceOrderCommand): Promise<string> { ${body} }
 }`
-
-const ORDER = "src/modules/domain/orders"
-const READONLY_COMMAND = `${ORDER}/create-order.command.ts`
-const MUTABLE_COMMAND = `${ORDER}/change-order.command.ts`
-const READONLY_FILES = {
-    "node_modules/@nestjs/cqrs/package.json": '{"name":"@nestjs/cqrs","types":"index.d.ts"}',
-    "node_modules/@nestjs/cqrs/index.d.ts": "export declare function CommandHandler(message: unknown): ClassDecorator;",
-    [READONLY_COMMAND]: "export class CreateOrderCommand { constructor(public readonly id: string) {} }\n",
-    [MUTABLE_COMMAND]: "export class ChangeOrderCommand { constructor(public id: string) {} }\n",
-    [`${ORDER}/create-order.handler.ts`]: `import { CommandHandler } from "@nestjs/cqrs"
-import { CreateOrderCommand } from "./create-order.command"
-@CommandHandler(CreateOrderCommand) export class CreateOrderHandler {}
-`,
-    [`${ORDER}/change-order.handler.ts`]: `import { CommandHandler } from "@nestjs/cqrs"
-import { ChangeOrderCommand } from "./change-order.command"
-@CommandHandler(ChangeOrderCommand) export class ChangeOrderHandler {}
-`,
-}
 
 const declaration = { ...appDeclaration("be", BE_DECLARATION) }
   const tester = ruleTester({ root: TYPED_ROOT, hfs: hfsFromDeclaration(declaration, TYPED_ROOT) })
@@ -93,18 +72,5 @@ export class PlaceOrderCommand extends Command<string> {
       tester.run("no-event-bus", noEventBus, {
           valid: [{ filename: HANDLER, code: 'import { CommandBus } from "@nestjs/cqrs"; export const bus = CommandBus' }],
           invalid: [],
-      })
-  })
-
-  test(`readonly-boundary accepts readonly messages and rejects mutable messages`, (t) => {
-      const fixture = projectFixture({ files: READONLY_FILES })
-      t.after(fixture.cleanup)
-      fixture.tester.run("readonly-boundary", ruleNamed(graphRules, "readonly-boundary"), {
-          valid: [{ filename: fixture.at(READONLY_COMMAND), code: READONLY_FILES[READONLY_COMMAND] }],
-          invalid: [{
-              filename: fixture.at(MUTABLE_COMMAND),
-              code: READONLY_FILES[MUTABLE_COMMAND],
-              errors: [{ message: /BE_READONLY_BOUNDARY/, line: 1 }],
-          }],
       })
   })

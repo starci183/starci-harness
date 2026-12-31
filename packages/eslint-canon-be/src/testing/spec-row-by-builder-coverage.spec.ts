@@ -1,7 +1,7 @@
 // proves: BE_TEST_ROW_BY_BUILDER
 // proves: BE_TEST_ROW_BY_BUILDER
 import test from "node:test"
-import { specNoRawInsert, specNoRepeatedRowLiteral } from "./builders.ts"
+import { specNoRepeatedRowLiteral } from "./builders.ts"
 import { appDeclaration } from "../../fixtures/app.ts"
 import { BE_DECLARATION, TYPED_ROOT, at, ruleTester } from "../../fixtures/typed/tester.ts"
 import { hfsFromDeclaration } from "../lib/hfs.ts"
@@ -138,22 +138,6 @@ test(`\`be-test-row-by-builder\` proves the immutable kit factory behind direct 
       ruleTester({ root: TYPED_ROOT, hfs }).run("spec-no-repeated-row-literal", specNoRepeatedRowLiteral, {
           valid: genuineBuilderOverrides,
           invalid: unprovenBuilderOverrides,
-      })
-  })
-
-  test(`\`be-test-row-by-builder\` accepts builder calls and reads and rejects direct database writes`, () => {
-      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
-      ruleTester({ root: TYPED_ROOT, hfs }).run("spec-no-raw-insert", specNoRawInsert, {
-          valid: [
-              { filename: INTEGRATION, code: `${DB_IMPORT}declare const db: EntityManager\ndeclare const orderBuilder: (manager: EntityManager) => { build(): Promise<object> }\nasync function arrange() { await orderBuilder(db).build(); await db.query("SELECT * FROM orders") }` },
-              { filename: UNIT, code: "declare const cache: { save(value: number): void }\ncache.save(1)" },
-          ],
-          invalid: [
-              { filename: UNIT, code: `${DB_IMPORT}declare const db: EntityManager\ndb.save({ id: 1 })`, errors: [{ messageId: "write" }] },
-              { filename: INTEGRATION, code: `${DB_IMPORT}declare const db: EntityManager\nclass Order {}\ndb.insert(Order, {}); db.upsert(Order, {}, ["id"]); db.update(Order, {}, {}); db.delete(Order, {}); db.remove({ id: 1 })`, errors: [{ messageId: "write" }, { messageId: "write" }, { messageId: "write" }, { messageId: "write" }, { messageId: "write" }] },
-              { filename: INTEGRATION, code: `${DB_IMPORT}declare const source: DataSource\nsource.manager.save({ id: 1 })`, errors: [{ messageId: "write" }] },
-              { filename: INTEGRATION, code: `${DB_IMPORT}declare const runner: QueryRunner\nrunner.query("INSERT INTO orders (id) VALUES (1)"); runner.query("UPDATE orders SET status = 'paid'"); runner.query("DELETE FROM orders")`, errors: [{ messageId: "sql" }, { messageId: "sql" }, { messageId: "sql" }] },
-          ],
       })
   })
 

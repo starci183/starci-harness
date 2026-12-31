@@ -17,8 +17,8 @@ import {
   typedTester,
 } from "../../fixtures/typed/tester.ts"
 import type { HfsView } from "../lib/hfs.ts"
-import { effectSubscriptionNeedsCleanup, noConsole, noEmptyCatch } from "./hygiene.ts"
-import { listItemHasKey, noIndexKey, noInlineLiteralPropInList } from "../ui/lists.ts"
+import { effectSubscriptionNeedsCleanup } from "./hygiene.ts"
+import { noInlineLiteralPropInList } from "../ui/lists.ts"
 import { componentLineBudget, noAppRelativeClock, noHandRolledPolling, unitHookBudget } from "./size-and-state-budget.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Feed/index.tsx")
@@ -112,20 +112,6 @@ test("`fe-size-and-state-budget` accepts Grammar live-time labels and rejects pr
   }))
 })
 
-test("`fe-size-and-state-budget` accepts valid keyed lists and rejects invalid unkeyed lists", () => {
-  assert.doesNotThrow(() => tester.run("list-item-has-key", listItemHasKey, {
-    valid: [{ filename: BLOCK, code: "const Feed = () => rows.map((row) => <Row key={row.id} row={row} />)" }],
-    invalid: [{ filename: BLOCK, code: "const Feed = () => rows.map((row) => <Row row={row} />)", errors: [{ messageId: "missing" }] }],
-  }))
-})
-
-test("`fe-size-and-state-budget` accepts valid stable keys and rejects invalid index keys", () => {
-  assert.doesNotThrow(() => tester.run("no-index-key", noIndexKey, {
-    valid: [{ filename: BLOCK, code: "const Feed = () => rows.map((row, index) => <Row key={row.id} row={row} position={index} />)" }],
-    invalid: [{ filename: BLOCK, code: "const Feed = () => rows.map((row, index) => <Row key={index} row={row} />)", errors: [{ messageId: "index" }] }],
-  }))
-})
-
 test("`fe-size-and-state-budget` accepts valid stable props and rejects invalid list literal props", () => {
   assert.doesNotThrow(() => tester.run("no-inline-literal-prop-in-list", noInlineLiteralPropInList, {
     valid: [{ filename: BLOCK, code: "const Feed = () => rows.map((row) => <Row key={row.id} row={row} options={options} />)" }],
@@ -144,22 +130,5 @@ test("`fe-size-and-state-budget` accepts valid released effects and rejects inva
       code: "import { useEffect } from 'react'\nuseEffect(() => { setTimeout(() => undefined, 300) }, [])",
       errors: [{ messageId: "unreleased" }],
     }],
-  }))
-})
-
-test("`fe-size-and-state-budget` accepts valid propagated errors and rejects invalid swallowed errors", () => {
-  assert.doesNotThrow(() => tester.run("no-empty-catch", noEmptyCatch, {
-    valid: [{ filename: BLOCK, code: "try { run() } catch (error) { throw error }" }],
-    invalid: [
-      { filename: BLOCK, code: "try { run() } catch {}", errors: [{ messageId: "empty" }] },
-      { filename: BLOCK, code: "load().catch(() => undefined)", errors: [{ messageId: "promise" }] },
-    ],
-  }))
-})
-
-test("`fe-size-and-state-budget` accepts valid product logging and rejects invalid console calls", () => {
-  assert.doesNotThrow(() => tester.run("no-console", noConsole, {
-    valid: [{ filename: BLOCK, code: "logger.error('unavailable')" }],
-    invalid: [{ filename: BLOCK, code: "console.error('unavailable')", errors: [{ messageId: "console" }] }],
   }))
 })

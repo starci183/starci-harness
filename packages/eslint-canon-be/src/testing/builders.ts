@@ -17,7 +17,7 @@
  */
 import { basename } from "node:path"
 import ts from "typescript"
-import { INSERTING_SQL, isDatabaseReceiver, methodOf, queryText, WRITING_SQL } from "../lib/db-writes.ts"
+import { INSERTING_SQL, isDatabaseReceiver, methodOf, queryText } from "../lib/db-writes.ts"
 import { hfsOf } from "../lib/hfs.ts"
 import { moduleOf, resolvedSymbol, typed } from "../lib/types.ts"
 import { isKitBuilderOverride } from "../lib/builder-provenance.ts"
@@ -28,44 +28,8 @@ import { declarationsOf, foreignMemo, programSourcesOf, sourceFileOf } from "../
 /** The file name of a linted path, in forward-slash form. */
 const baseOf = (filename: string) => basename(String(filename || "").replace(/\\/g, "/"))
 
-// -- spec-no-raw-insert ----------------------------------------------------------------------------
-
-const WRITE_METHODS = new Set(["save", "insert", "upsert", "update", "delete", "remove", "softDelete", "softRemove", "recover", "restore"])
-
 /** A unit service spec, an integration spec or an e2e spec. */
 const isSpecName = (name: string) => /\.(?:spec|integration-spec|e2e-spec)\.[cm]?ts$/.test(name)
-
-/** A spec arranges rows through a builder, never by writing them itself. */
-export const specNoRawInsert: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "A spec arranges rows through a builder, never through a raw INSERT or a direct write on an EntityManager." },
-        schema: [],
-        messages: {
-            write: "This spec writes rows itself with `{{method}}` on a database receiver. Arrange the row through the area's builder (`src/tests/fixtures/builders/<area>.builder.ts`), which creates the parent chain with constraints on; a spec reads state back, it does not write it.",
-            sql: "This spec runs a raw INSERT/UPDATE/DELETE. Arrange the row through the area's builder (`src/tests/fixtures/builders/<area>.builder.ts`); a spec reads state back through its entity with `find*` or `count`.",
-        },
-    },
-    create(context) {
-        if (!isSpecName(baseOf(context.filename))) return {}
-        const sourceCode = context.sourceCode
-        return {
-            CallExpression(node) {
-                const callee = node.callee
-                if (callee.type !== "MemberExpression" || callee.computed || callee.property.type !== "Identifier") return
-                const method = callee.property.name
-                if (!WRITE_METHODS.has(method) && method !== "query") return
-                if (!isDatabaseReceiver(context, callee.object)) return
-                if (method === "query") {
-                    const text = queryText(node.arguments[0], sourceCode.getScope(node))
-                    if (text !== null && WRITING_SQL.test(text)) context.report({ node, messageId: "sql" })
-                    return
-                }
-                context.report({ node, messageId: "write", data: { method } })
-            },
-        }
-    },
-}
 
 // -- spec-no-repeated-row-literal ------------------------------------------------------------------
 
@@ -366,7 +330,6 @@ export const testsKeepConstraints: RuleModule = {
 /** The rules this law contributes to the plugin. */
 export const rules = {
     "persisting-builder-in-builders-slot": persistingBuilderInBuildersSlot,
-    "spec-no-raw-insert": specNoRawInsert,
     "spec-no-repeated-row-literal": specNoRepeatedRowLiteral,
     "builder-arranges-only": builderArrangesOnly,
     "tests-keep-constraints": testsKeepConstraints,
@@ -375,7 +338,6 @@ export const rules = {
 /** Every rule of this law ships at `error`. */
 export const recommended: Recommended = {
     "starci-be/persisting-builder-in-builders-slot": "error",
-    "starci-be/spec-no-raw-insert": "error",
     "starci-be/spec-no-repeated-row-literal": "error",
     "starci-be/builder-arranges-only": "error",
     "starci-be/tests-keep-constraints": "error",

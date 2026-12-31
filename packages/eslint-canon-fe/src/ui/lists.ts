@@ -17,8 +17,7 @@
 
 import type { TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type Node, type Recommended, type Rules } from "../lib/rule.ts"
-import { attribute, attributeValue, calleeName, isFunction } from "../lib/ast.ts"
-import { absentValue, someValue, unwrap, variableOf } from "../lib/bindings.ts"
+import { attributeValue, calleeName, isFunction } from "../lib/ast.ts"
 import { exemptFragmentRules } from "../lib/fragment.ts"
 
 /** `.map(callback)` where the callback is written inline; the call node, else null. */
@@ -33,124 +32,6 @@ const mapCallback = (call: Node): Callback | null => {
   const callback = call.arguments[0]
   return callback && isFunction(callback) ? callback : null
 }
-
-/** The JSX a callback returns: its expression body, or the value of each of its own `return` statements. */
-const returnedJsx = (callback: Callback): (TSESTree.JSXElement | TSESTree.JSXFragment)[] => {
-  const found: (TSESTree.JSXElement | TSESTree.JSXFragment)[] = []
-  const take = (node: Node | null | undefined): void => {
-    if (!node) return
-    if (node.type === "JSXElement" || node.type === "JSXFragment") found.push(node)
-    else if (node.type === "ConditionalExpression") {
-      take(node.consequent)
-      take(node.alternate)
-    } else if (node.type === "LogicalExpression") take(node.right)
-  }
-  if (callback.body.type !== "BlockStatement") {
-    take(callback.body)
-    return found
-  }
-  const scan = (node: Node | null | undefined): void => {
-    if (!node || typeof node.type !== "string") return
-    if (node.type === "ReturnStatement") return take(node.argument)
-    if (node.type === "BlockStatement") node.body.forEach(scan)
-    else if (node.type === "IfStatement") {
-      scan(node.consequent)
-      scan(node.alternate)
-    } else if (node.type === "SwitchStatement") node.cases.forEach((entry) => entry.consequent.forEach(scan))
-    else if (node.type === "TryStatement") {
-      scan(node.block)
-      scan(node.handler?.body)
-    }
-  }
-  scan(callback.body)
-  return found
-}
-
-/**
- * True when the rows have no identity to lose: the receiver is an array written in place, or the callback
- * ignores the item (`(_, index) => ...`), which is how a skeleton or a placeholder count is rendered.
- */
-const isPositional = (call: TSESTree.CallExpression, callback: Callback): boolean => {
-  // mapCallback placed the call: its callee is the `.map` member
-  if (call.callee.type === "MemberExpression" && call.callee.object.type === "ArrayExpression") return true
-  const item = callback.params[0]
-  return item !== undefined && item.type === "Identifier" && item.name.startsWith("_")
-}
-
-// -- packages/hfs/catalog/rule/fe/fe-size-and-state-budget.yaml -----------------------------------------------------------------
-
-/** Every element a `.map` callback returns carries a `key`. */
-export const listItemHasKey = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "An element returned from `.map` carries a `key`." },
-    schema: [],
-    messages: {
-      missing:
-        "This element is returned from `.map` with no `key`. React then identifies rows by position, so deleting or reordering one hands its state (an open menu, typed text, focus) to its neighbour. Give it a stable key from the data: `key={row.id}`.",
-      fragment:
-        "A `<>...</>` returned from `.map` cannot carry a key. Use `<Fragment key={...}>` (import `Fragment` from `react`) so each row has an identity.",
-    },
-  },
-  create(context) {
-    return {
-      CallExpression(call) {
-        const callback = mapCallback(call)
-        if (!callback) return
-        for (const element of returnedJsx(callback)) {
-          if (element.type === "JSXFragment") context.report({ node: element, messageId: "fragment" })
-          else {
-              const value = attributeValue(attribute(element.openingElement, "key"))
-              if (!value || value.type === "JSXEmptyExpression" || absentValue(context, value)) context.report({ node: element.openingElement, messageId: "missing" })
-          }
-        }
-      },
-    }
-  },
-})
-
-// -- packages/hfs/catalog/rule/fe/fe-size-and-state-budget.yaml -----------------------------------------------------------------
-
-/** The key is never the position, and never made up on every render. */
-export const noIndexKey = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "A list key is stable data identity, never the map index or a random value." },
-    schema: [],
-    messages: {
-      index:
-        "`key` is built from the `.map` index. The index is the row's position, not its identity: after a delete or a reorder the wrong row keeps the state. Use an id the data carries (`key={row.id}`).",
-      random:
-        "`key` is generated during render (`Math.random`, `Date.now`, `crypto.randomUUID`). A new key on every render remounts every row, throwing away its state and its DOM. Use an id the data carries.",
-    },
-  },
-  create(context) {
-    return {
-      CallExpression(call) {
-        const callback = mapCallback(call)
-        if (!callback) return
-        const indexParam = callback.params[1]
-        const index = indexParam?.type === "Identifier" ? variableOf(context, indexParam) : null
-        for (const element of returnedJsx(callback)) {
-          if (element.type !== "JSXElement") continue
-          const key = attribute(element.openingElement, "key")
-          const value = attributeValue(key)
-          if (!key || !value) continue
-          const random = someValue(context, value, node => {
-              if (node.type !== "CallExpression") return false
-              const name = calleeName(unwrap(node.callee))
-              return name !== null && /(?:^|\.)(?:Math\.random|Date\.now|randomUUID|nanoid|uuid)$/.test(name)
-          })
-          if (random) {
-            context.report({ node: key, messageId: "random" })
-          } else if (index && !isPositional(call, callback) && someValue(context, value, node => node.type === "Identifier" && variableOf(context, node) === index)) {
-            context.report({ node: key, messageId: "index" })
-          }
-        }
-      },
-    }
-  },
-})
 
 /** True for `<Component>` and `<a.B>`, false for a DOM tag: only a component can be memoised. */
 const isComponentTag = (opening: TSESTree.JSXOpeningElement): boolean => {
@@ -196,8 +77,6 @@ export const noInlineLiteralPropInList = defineRule({
 
 /** The rules this law contributes to the plugin. */
 export const rules = exemptFragmentRules({
-  "list-item-has-key": listItemHasKey,
-  "no-index-key": noIndexKey,
   "no-inline-literal-prop-in-list": noInlineLiteralPropInList,
 } satisfies Rules)
 

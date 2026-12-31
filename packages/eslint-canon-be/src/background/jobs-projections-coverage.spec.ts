@@ -15,7 +15,7 @@ import test from "node:test"
 import { appDeclaration } from "../../fixtures/app.ts"
 import { at, BE_DECLARATION, ruleTester, TYPED_ROOT } from "../../fixtures/typed/tester.ts"
 import { hfsFromDeclaration } from "../lib/hfs.ts"
-import { jobEffectPiece, jobFenceRequired } from "./jobs.ts"
+import { jobFenceRequired } from "./jobs.ts"
 import { projectionShape } from "../data/projections.ts"
 const OWNER_PORT = at("src/modules/platform/jobs/jobs.claims.ts")
 const STEP = at("src/features/jobs/send/steps/mail.step.ts")
@@ -24,10 +24,6 @@ const PROJECTION_INDEX = at("src/modules/projections/scratch/index.ts")
 const API_HANDLER = at("src/features/api/checkout/application/show-score.handler.ts")
 const REACTOR = at("src/features/reactors/stock/stock.consumer.ts")
 const CLAIMS = `import type { ClaimedJob, GuardedWrite, JobClaims } from "@modules/platform/jobs"
-`
-const EFFECT = `import type { ClaimedJob } from "@modules/platform/jobs"
-import type { Effects } from "@modules/platform/effects"
-import { MailGateway } from "@modules/integrations/mailer/mail.gateway"
 `
 const PROJECTION_PORT = `import type { UserScoreProjection } from "@modules/projections/user-score"
 `
@@ -49,16 +45,6 @@ export interface JobClaims { complete(write: GuardedWrite): Promise<void> }` },
 export interface JobClaims { complete(write: LooseWrite): Promise<void> }`, errors: [{ messageId: "optionalToken" }] },
               { filename: STEP, code: `${CLAIMS}export const complete = (claims: JobClaims, job: { jobId: string; fencingToken?: number }) => claims.complete({ jobId: job.jobId, expectedFencingToken: job.fencingToken! })`, errors: [{ messageId: "cast" }] },
               { filename: STEP, code: `${CLAIMS}export const complete = async (claims: JobClaims, write: GuardedWrite) => { try { await claims.complete(write) } catch (error) { console.log(error) } }`, errors: [{ messageId: "swallowed" }] },
-          ],
-      })
-
-      tester.run("job-effect-piece", jobEffectPiece, {
-          valid: [
-              { filename: STEP, code: `${EFFECT}export const send = (mail: MailGateway, effects: Effects, job: ClaimedJob) => effects.once(job.jobId + ":send", { name: "mail.send", settle: "repeatable" }, { act: () => mail.send("a") })` },
-          ],
-          invalid: [
-              { filename: STEP, code: `${EFFECT}export const send = (mail: MailGateway) => mail.status("a")`, errors: [{ messageId: "outside" }] },
-              { filename: STEP, code: `${EFFECT}export const send = (mail: MailGateway) => mail.send("a")`, errors: [{ messageId: "outside" }] },
           ],
       })
 

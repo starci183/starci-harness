@@ -7,7 +7,6 @@
  *
  * Published IDs identify their owning law; a rule has one id and no alias.
  */
-import { noted } from "./lib/foreign.ts"
 import { extEslintConfigs } from "@starci/hfs/runtime/scripts/lib/project-ext.mjs"
 import { createRequire } from "node:module"
 import { join } from "node:path"
@@ -29,7 +28,6 @@ import { recommended as landmarkRecommended, rules as landmarkRules } from "./ui
 import { recommended as listsRecommended, rules as listsRules } from "./ui/lists.ts"
 import { recommended as loadingRecommended, rules as loadingRules } from "./data/loading.ts"
 import { recommended as directiveFirstRecommended, rules as directiveFirstRules } from "./boundary/directive-first.ts"
-import { recommended as importsFirstRecommended, rules as importsFirstRules } from "./code/imports-first.ts"
 import { recommended as rendererPurityRecommended, rules as rendererPurityRules } from "./boundary/renderer-purity.ts"
 import { recommended as explicitSurfaceRecommended, rules as explicitSurfaceRules } from "./code/explicit-surface.ts"
 import { recommended as skeletonStatesRecommended, rules as skeletonStatesRules } from "./ui/skeleton-states.ts"
@@ -43,18 +41,18 @@ import { recommended as servedLocaleRecommended, rules as servedLocaleRules } fr
 import { recommended as shapeSlotRecommended, rules as shapeSlotRules } from "./ui/shape-slot.ts"
 import { recommended as drawingRecommended, rules as drawingRules } from "./ui/drawing.ts"
 import { recommended as sizeBudgetRecommended, rules as sizeBudgetRules } from "./code/size-and-state-budget.ts"
-import { recommended as sizeGrowthRecommended, rules as sizeGrowthRules } from "./code/size-growth.ts"
 import { recommended as surfaceRulesRecommended, rules as surfaceRules } from "./ui/surface-rules.ts"
 import { recommended as splitRecommended, rules as splitRules } from "./boundary/the-split.ts"
 import { recommended as tokensRecommended, rules as tokensRules } from "./ui/tokens.ts"
 import { recommended as transportRecommended, rules as transportRules } from "./data/transport.ts"
 import { recommended as translationRecommended, rules as translationRules } from "./i18n/translation.ts"
 import { recommended as typeSafetyRecommended, rules as typeSafetyRules } from "./code/type-safety.ts"
-import { recommended as projectGraphRecommended, rules as projectGraphRules } from "./boundary/project-graph/project-graph.ts"
-import { recommended as sonarParityRecommended, rules as sonarParityRules } from "./code/sonar-parity.ts"
 import { recommended as spacingRecommended, rules as spacingRules } from "./ui/spacing.ts"
 import type { ESLint, Linter } from "eslint"
-import { PLAIN_TREE_RULES, buildFeConfig, buildPlainSourceConfig, scopeToPackages, type CanonPlugin, type SonarPlugins } from "./lib/config.ts"
+import { recommended as bidirectionalCharacterRecommended, rules as bidirectionalCharacterRules } from "./code/bidirectional-character.ts"
+import { recommended as unusedPropTypesRecommended, rules as unusedPropTypesRules } from "./ui/unused-prop-types.ts"
+import { buildFeConfig, scopeToPackages, type CanonPlugin } from "./lib/config.ts"
+import { OWED } from "./lib/owed.ts"
 import type { Rule, Rules } from "./lib/rule.ts"
 import { why } from "./lib/why.ts"
 import { recommended as uiRulingsRecommended, rules as uiRulingsRules } from "./ui/ui-rulings.ts"
@@ -76,7 +74,6 @@ interface RuleDeclaration {
 /** Each law's contribution, kept separate so a duplicate name is detectable rather than silent. */
 const CONTRIBUTIONS: Contribution[] = [
   { law: "ui-rulings", rules: uiRulingsRules, recommended: uiRulingsRecommended },
-    { law: "project-graph", rules: projectGraphRules, recommended: projectGraphRecommended },
   { law: "brand-values", rules: brandValuesRules, recommended: brandValuesRecommended },
   { law: "type-scale", rules: typeScaleRules, recommended: typeScaleRecommended },
   { law: "button-intent", rules: buttonIntentRules, recommended: buttonIntentRecommended },
@@ -98,7 +95,6 @@ const CONTRIBUTIONS: Contribution[] = [
   { law: "lists", rules: listsRules, recommended: listsRecommended },
   { law: "loading", rules: loadingRules, recommended: loadingRecommended },
   { law: "directive-first", rules: directiveFirstRules, recommended: directiveFirstRecommended },
-  { law: "imports-first", rules: importsFirstRules, recommended: importsFirstRecommended },
   { law: "renderer-purity", rules: rendererPurityRules, recommended: rendererPurityRecommended },
   { law: "explicit-surface", rules: explicitSurfaceRules, recommended: explicitSurfaceRecommended },
   { law: "skeleton-states", rules: skeletonStatesRules, recommended: skeletonStatesRecommended },
@@ -112,15 +108,16 @@ const CONTRIBUTIONS: Contribution[] = [
   { law: "shape-slot", rules: shapeSlotRules, recommended: shapeSlotRecommended },
   { law: "drawing", rules: drawingRules, recommended: drawingRecommended },
   { law: "size-and-state-budget", rules: sizeBudgetRules, recommended: sizeBudgetRecommended },
-  { law: "size-growth", rules: sizeGrowthRules, recommended: sizeGrowthRecommended },
   { law: "surface-rules", rules: surfaceRules, recommended: surfaceRulesRecommended },
   { law: "the-split", rules: splitRules, recommended: splitRecommended },
   { law: "tokens", rules: tokensRules, recommended: tokensRecommended },
   { law: "translation", rules: translationRules, recommended: translationRecommended },
   { law: "transport", rules: transportRules, recommended: transportRecommended },
   { law: "type-safety", rules: typeSafetyRules, recommended: typeSafetyRecommended },
-  { law: "sonar-parity", rules: sonarParityRules, recommended: sonarParityRecommended },
   { law: "spacing", rules: spacingRules, recommended: spacingRecommended },
+  { law: "function-budget", rules: functionBudgetRules, recommended: functionBudgetRecommended },
+  { law: "bidirectional-character", rules: bidirectionalCharacterRules, recommended: bidirectionalCharacterRecommended },
+  { law: "unused-prop-types", rules: unusedPropTypesRules, recommended: unusedPropTypesRecommended },
 ]
 
 /** Every gathered law. */
@@ -223,28 +220,19 @@ const loadReactHooks = (): ESLint.Plugin => {
   throw new Error("starciFeConfig needs eslint-plugin-react-hooks 7 or newer: npm i -D eslint-plugin-react-hooks")
 }
 
-/** The typescript-eslint plugin whose type-aware rules the factory borrows (Sonar S1874, S6551 and S7503); a dependency of this package. */
-const loadTsPlugin = (): ESLint.Plugin => asPlugin(createRequire(import.meta.url)("@typescript-eslint/eslint-plugin"), "@typescript-eslint/eslint-plugin")
-
-/** The Sonar way plugins (scripts/lib/sonar-way.mjs); dependencies of this package, pinned exactly. */
-const loadSonarPlugins = (): SonarPlugins => {
-  const require = createRequire(import.meta.url)
-  const unicorn: unknown = require("eslint-plugin-unicorn")
-  return { sonarjs: asPlugin(require("eslint-plugin-sonarjs"), "eslint-plugin-sonarjs"), unicorn: asPlugin(field(unicorn, "default") ?? unicorn, "eslint-plugin-unicorn") }
-}
+/** The two hooks rules oxlint judges (contexts/work/lane.md): one judge for each. */
+const OXLINT_HOOKS = new Set(["react-hooks/rules-of-hooks", "react-hooks/exhaustive-deps"])
 
 /**
- * The React Hooks rules of a plugin, all at error.
+ * The React Hooks rules of a plugin, all at error: its own recommended set less the classic pair, which oxlint judges.
  *
- * The plugin's own recommended set is the definition of "the hooks rules" - it carries the classic
- * pair and the compiler-derived ones (`set-state-in-effect`, `refs`, `purity`, `immutability`) - and
- * it ships several of them at `warn`. A warning is the level a team learns to scroll past, so the
- * canon states every one as `error`. Four rules are named on purpose: a plugin too old to carry them
- * would otherwise be adopted silently with the rules that catch effect-driven state and ref reads
- * during render missing.
+ * What is left are the compiler-derived ones (`set-state-in-effect`, `refs`, `purity`, `immutability` and their kind), each told from one file. The
+ * plugin ships several of them at `warn`; a warning is the level a team learns to scroll past, so the canon states every one as `error`. Two rules
+ * are named on purpose: a plugin too old to carry them would otherwise be adopted silently with the rules that catch effect-driven state and ref
+ * reads during render missing.
  *
  * @param reactHooks - The plugin object.
- * @returns Every recommended hooks rule at error.
+ * @returns Every recommended hooks rule ESLint judges, at error.
  */
 export const reactHooksRules = (reactHooks: unknown): Record<string, "error"> => {
   if (reactHooks === null || reactHooks === undefined) throw new TypeError(`Cannot read properties of ${String(reactHooks)} (reading 'configs')`)
@@ -252,32 +240,27 @@ export const reactHooksRules = (reactHooks: unknown): Record<string, "error"> =>
   if ((typeof configured !== "object" && typeof configured !== "function") || configured === null) {
     throw new TypeError("Cannot use 'in' operator to search in the React Hooks recommended rules")
   }
-  for (const required of [
-    "react-hooks/set-state-in-effect",
-    "react-hooks/refs",
-    "react-hooks/rules-of-hooks",
-    "react-hooks/exhaustive-deps",
-  ]) {
+  for (const required of ["react-hooks/set-state-in-effect", "react-hooks/refs"]) {
     if (!(required in configured)) {
       throw new Error(`eslint-plugin-react-hooks does not carry ${required}; install version 7 or newer`)
     }
   }
-  return Object.fromEntries(Object.keys(configured).map((name) => [name, "error"]))
+  return Object.fromEntries(Object.keys(configured).filter((name) => !OXLINT_HOOKS.has(name)).map((name) => [name, "error"]))
 }
 
-/** The canon's levels in an app and its root packages: all but the rules of a plain tree, which the machine judges there. */
-const appLevels = (): Record<string, "error"> => Object.fromEntries(Object.entries(recommended).filter(([name]) => !PLAIN_TREE_RULES.includes(name.slice("starci-fe/".length))))
+/** The levels the config switches on: every rule but those still owed (lib/owed.ts). */
+const switchedOn = (): Record<string, "error"> => Object.fromEntries(Object.entries(recommended).filter(([name]) => !OWED.has(name.slice("starci-fe/".length))))
 
 /**
  * The universal portion of a frontend's flat config, composed with its selected Grammar-family factory.
  *
  * It owns nothing the repository could choose: which files are linted comes from the HFS profile (every app's and every
  * workspace package's `src/`), not which rules are on, not their level, not whether an inline comment may
- * switch one off. NO RULE IS OFF BUT THOSE OF A PLAIN TREE (`PLAIN_TREE_RULES`, which `starci app check` judges here) - the factory throws rather than emit a block in which another published rule is missing or
+ * switch one off. NO RULE IS OFF - the factory throws rather than emit a block in which another published rule is missing or
  * below error, so a rule added to this package reaches every repository or the build of this package fails.
  *
  * @param input - The HFS view of the repository (`loadHfs(import.meta.url)`).
- * @returns The flat config: ignores and the typed source block.
+ * @returns The flat config: ignores and the source block.
  */
 export const starciFeConfig = ({ hfs }: { readonly hfs?: unknown } = {}): Linter.Config[] => {
   const published = Object.keys(rules).map((name) => `starci-fe/${name}`)
@@ -291,9 +274,7 @@ export const starciFeConfig = ({ hfs }: { readonly hfs?: unknown } = {}): Linter
       hfs,
       plugin,
       reactHooks,
-      tsPlugin: loadTsPlugin(),
-      sonar: loadSonarPlugins(),
-      source: { ...appLevels(), ...reactHooksRules(reactHooks) },
+      source: { ...switchedOn(), ...reactHooksRules(reactHooks) },
     }),
     ...withExtRules(hfs, "fe"),
   ]
@@ -315,59 +296,13 @@ const withExtRules = (hfs: unknown, side: "fe"): Linter.Config[] => {
 /**
  * The flat config of the front-end files of an app's root workspace packages (every `.tsx` file and the slots the project declares `lint: "fe"`), for the
  * managed root `eslint.config.mjs`: `starciFePackagesConfig({ hfs: loadPackagesHfs(import.meta.url) })`, composed with the Grammar family's
- * `...PackagesConfig`. The very rules of `starciFeConfig` over the package view, but the project-graph rules, which judge the import graph of a
- * side folder that a package is not part of.
+ * `...PackagesConfig`. The very rules of `starciFeConfig` over the package view.
  *
  * @param input - The package view of the app root.
  * @returns The flat config.
  */
 export const starciFePackagesConfig = ({ hfs }: { readonly hfs?: unknown } = {}): Linter.Config[] => {
   const reactHooks = loadReactHooks()
-  const graph = new Set(Object.keys(projectGraphRecommended))
-  const source = { ...Object.fromEntries(Object.entries(appLevels()).filter(([name]) => !graph.has(name))), ...reactHooksRules(reactHooks) }
   // The pack rules of the root packages come once, with starciBePackagesConfig of the same root config (one plugin per pack).
-  return scopeToPackages(buildFeConfig({ hfs, plugin, reactHooks, tsPlugin: loadTsPlugin(), sonar: loadSonarPlugins(), source }), hfs)
+  return scopeToPackages(buildFeConfig({ hfs, plugin, reactHooks, source: { ...switchedOn(), ...reactHooksRules(reactHooks) } }), hfs)
 }
-
-/**
- * The flat config of a TypeScript front-end tree that is no HFS app (a runtime package, the harness UI):
- * `export default starciPlainSourceConfig({ root: import.meta.dirname })`. It lints the tree's `src/` with types, with the inline-directive fence, the
- * React Hooks rules, the type-aware rules and the Sonar way rules, and with every canon rule that needs no slot view, all at `error`.
- *
- * @param input - The absolute directory holding the tree's `tsconfig.json` and `src/`.
- * @returns The flat config: ignores, the typed source block and the Sonar way block.
- */
-export const starciPlainSourceConfig = ({ root }: { readonly root?: unknown } = {}): Linter.Config[] => {
-  const reactHooks = loadReactHooks()
-  return buildPlainSourceConfig({ root, plugin, hooks: reactHooksRules(reactHooks), reactHooks, tsPlugin: loadTsPlugin(), sonar: loadSonarPlugins() })
-}
-
-/**
- * The flat config of a TypeScript front-end tree that adopts the typed half of the canon first: the inline-directive fence, typed linting, the
- * React Hooks rules, the type-aware typescript-eslint rules and the Sonar way rules over the tree's `src/`, all at `error`. It is
- * `starciPlainSourceConfig` without the canon's own product-structure rules (`SLOT_FREE_RULES`: jsdoc on exports, arrow exports, English-only
- * source, grammar controls, ...), for a tree that has not been brought to them yet; a tree that has uses `starciPlainSourceConfig`.
- *
- * @param input - The absolute directory holding the tree's `tsconfig.json` and `src/`.
- * @returns The flat config: ignores, the typed source block and the Sonar way block.
- */
-export const starciTypedSourceConfig = ({ root }: { readonly root?: unknown } = {}): Linter.Config[] => {
-  const reactHooks = loadReactHooks()
-  return buildPlainSourceConfig({ root, plugin, hooks: reactHooksRules(reactHooks), reactHooks, tsPlugin: loadTsPlugin(), sonar: loadSonarPlugins(), canon: false })
-}
-
-// A21 append-only registration: keep the already exported plugin and recommendation live.
-CONTRIBUTIONS.push({ law: "function-budget", rules: functionBudgetRules, recommended: functionBudgetRecommended })
-lawOwners.push("function-budget")
-ruleDeclarations.push(...Object.keys(functionBudgetRules).map((name) => ({ law: "function-budget", name })))
-Object.assign(ruleOwners, Object.fromEntries(Object.keys(functionBudgetRules).map((name) => [name, "function-budget"])))
-Object.assign(rules, functionBudgetRules)
-Object.assign(recommended, functionBudgetRecommended)
-
-// every rule runs under its own name, so what it reads through lib/foreign.ts is written down for it
-noted(rules)
-// The result cache of `starci app check --gate lint` (contexts/work/lane.md) reads these two declarations of the installed canon.
-export { crossFileInputs } from "./lib/cross-file-inputs.ts"
-export type { CrossFileInput } from "./lib/cross-file-inputs.ts"
-export { projectGraph, projectGraphSnapshot } from "./boundary/project-graph/project-graph.ts"
-export type { ProjectGraphFinding, ProjectGraphSnapshot } from "./boundary/project-graph/project-graph.ts"

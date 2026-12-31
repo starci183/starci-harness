@@ -13,6 +13,7 @@ import { packagesHfsFromDeclaration } from "./shared/hfs.ts"
 import type { HfsView } from "./shared/hfs-view.ts"
 import { PACKAGE_IGNORED, PACKAGE_SOURCE_FILES } from "./shared/config-scope.ts"
 import { grammarConfig, grammarPackagesConfig, recommended } from "./index.ts"
+import { OWED } from "./lib/owed.ts"
 
 const DECLARATION = { hfs: 3, kind: "app", project: "fixture", sides: { be: { apps: [{ name: "core", kind: "api" }] }, fe: { grammar: "core", apps: [{ name: "web", kind: "next" }] } } }
 
@@ -46,7 +47,7 @@ test("the family config for packages is the family config narrowed to the front-
     assert.equal(scoped.length, whole.length)
     for (const block of scoped) {
       assert.deepEqual(block.files, [...PACKAGE_SOURCE_FILES])
-      assert.deepEqual(block.rules, { ...recommended }, "every family rule is on, at error")
+      assert.deepEqual(block.rules, Object.fromEntries(Object.entries(recommended).filter(([name]) => !OWED.has(name.slice("starci-grammar/".length)))), "every family rule is on, at error")
       assert.equal(block.settings?.["starci"] && typeof block.settings["starci"] === "object" && "hfs" in block.settings["starci"] ? block.settings["starci"].hfs : null, app.hfs)
     }
     assert.ok(PACKAGE_IGNORED.length > 0)

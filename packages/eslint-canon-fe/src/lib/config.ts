@@ -4,23 +4,23 @@
  * A repository's `eslint.config.mjs` is managed by its template (`managed-file-drift`/`tool-config-local`/`rule-off-without-replacement`). Its template composes this universal
  * factory with the explicitly selected Grammar family's factory, passing the same HFS view to both.
  *
- * The factory owns everything else: which files are linted (the source of every app and every workspace package), typed linting on the source (`parserOptions.projectService`, so a rule asks what a node IS rather than what
- * it is called), the ignores, the linter options that make a disable comment impossible, every canon rule at `error`,
- * the React Hooks rules at `error`, and `settings.starci.hfs` - the slot view each path-scoped rule asks instead of a path
+ * The factory owns everything else: which files are linted (the source of every app and every workspace package), the ignores, the linter options that make a disable comment impossible, every canon rule at `error`,
+ * the React Hooks rules oxlint does not judge at `error`, and `settings.starci.hfs` - the slot view each path-scoped rule asks instead of a path
  * pattern. It takes no rule overrides, globs or ignores: there is no parameter through which a repository could weaken
  * the canon.
+ *
+ * ONE FILE AT A TIME. No TypeScript program is built and no rule opens a second file: a rule tells what it judges from the text of the file and from
+ * its path (`@starci/eslint-grammar/lib/names.mjs`), and says in its head what that lets through. What needs types is oxlint's and the compiler's,
+ * what needs the tree (folders, names, imports) is hfs's.
  */
 import tsParser from "@typescript-eslint/parser"
 import type { ESLint, Linter } from "eslint"
-import { OUTSIDE_THE_SCAN_FILES } from "#runtime/scripts/lib/sonar-syntax-rules.mjs"
-import { sonarWayRules, sonarWayTestRules } from "#runtime/scripts/lib/sonar-way.mjs"
 import { eslintPlugin } from "./eslint-boundary.ts"
 import { isHfsView } from "./hfs.ts"
-import { feParserOptions } from "./parser-options.ts"
 import type { Rules } from "./rule.ts"
-import { PACKAGE_IGNORED, PACKAGE_SOURCE_FILES, PACKAGE_SPEC_FILES, SOURCE_FILES, TEST_SCOPE_BLOCK, linterOptions, scopeToPackages } from "@starci/eslint-grammar/lib/config-scope.mjs"
+import { PACKAGE_IGNORED, PACKAGE_SOURCE_FILES, SOURCE_FILES, linterOptions, scopeToPackages } from "@starci/eslint-grammar/lib/config-scope.mjs"
 
-export { PACKAGE_IGNORED, PACKAGE_SOURCE_FILES, PACKAGE_SPEC_FILES, SOURCE_FILES, TEST_SCOPE_BLOCK, linterOptions, scopeToPackages }
+export { PACKAGE_IGNORED, PACKAGE_SOURCE_FILES, SOURCE_FILES, linterOptions, scopeToPackages }
 
 /** The canon plugin as this package builds it: its name and its rules. */
 export interface CanonPlugin {
@@ -28,36 +28,8 @@ export interface CanonPlugin {
   readonly rules: Rules
 }
 
-/** The plugins of the Sonar way rules (scripts/lib/sonar-way.mjs). */
-export interface SonarPlugins {
-  readonly sonarjs: ESLint.Plugin
-  readonly unicorn: ESLint.Plugin
-}
-
-/** The specs of that source, the positive `files` of the block that judges the specs alone (no negated selector: the lint scope of the harness proves a scope from plain globs only). */
-export const SPEC_FILES = Object.freeze(["apps/*/src/**/*.{spec,e2e-spec}.{ts,tsx}", "packages/*/src/**/*.{spec,e2e-spec}.{ts,tsx}"])
-
 /** Build output, installed packages, generated wire types and the harness's report directory are never linted. */
 export const IGNORED = Object.freeze(["**/node_modules/**", "**/.next/**", "**/dist/**", "**/coverage/**", "**/__generated__/**", ".starci/**"])
-
-/**
- * The type-aware typescript-eslint rules the canon borrows, all `error` and the same set the back-end canon borrows for the type-aware laws: a promise is awaited or
- * handled (`no-floating-promises`, `no-misused-promises`), a `switch` over a union names every member, nothing flows out of an `any` (the `no-unsafe-*` family),
- * and the Sonar rules that need the checker: S1874 (a deprecated API), S6551 (an object turned into text) and S7503 (an `async` function that never awaits).
- */
-export const BORROWED: Readonly<Record<string, "error">> = Object.freeze({
-  "@typescript-eslint/no-floating-promises": "error",
-  "@typescript-eslint/no-misused-promises": "error",
-  "@typescript-eslint/switch-exhaustiveness-check": "error",
-  "@typescript-eslint/no-unsafe-assignment": "error",
-  "@typescript-eslint/no-unsafe-member-access": "error",
-  "@typescript-eslint/no-unsafe-call": "error",
-  "@typescript-eslint/no-unsafe-return": "error",
-  "@typescript-eslint/no-unsafe-argument": "error",
-  "@typescript-eslint/no-deprecated": "error",
-  "@typescript-eslint/no-base-to-string": "error",
-  "@typescript-eslint/require-await": "error",
-})
 
 const levelOf = (setting: Linter.RuleEntry | undefined): Linter.RuleEntry | undefined => (Array.isArray(setting) ? setting[0] : setting)
 
@@ -69,17 +41,13 @@ const levelOf = (setting: Linter.RuleEntry | undefined): Linter.RuleEntry | unde
  * @param input.plugin - The canon plugin.
  * @param input.source - The source-tree levels (canon rules plus the React Hooks rules).
  * @param input.reactHooks - The React Hooks plugin.
- * @param input.tsPlugin - The typescript-eslint plugin.
- * @param input.sonar - The plugins of the Sonar way rules (scripts/lib/sonar-way.mjs).
- * @returns The flat config: one ignore block, one typed source block and the Sonar way block.
+ * @returns The flat config: one ignore block and one source block.
  */
-export const buildFeConfig = ({ hfs, plugin, source, reactHooks, tsPlugin, sonar }: {
+export const buildFeConfig = ({ hfs, plugin, source, reactHooks }: {
   readonly hfs: unknown
   readonly plugin: CanonPlugin
   readonly source: Linter.RulesRecord
   readonly reactHooks: ESLint.Plugin
-  readonly tsPlugin: ESLint.Plugin
-  readonly sonar: SonarPlugins
 }): Linter.Config[] => {
   if (!isHfsView(hfs) || typeof hfs.repoRoot !== "string") {
     throw new Error("starciFeConfig needs { hfs: loadHfs(import.meta.url) } - the rules read the repository's slots through it")
@@ -97,91 +65,12 @@ export const buildFeConfig = ({ hfs, plugin, source, reactHooks, tsPlugin, sonar
         parser: tsParser,
         ecmaVersion: "latest",
         sourceType: "module",
-        parserOptions: feParserOptions(hfs.repoRoot),
+        parserOptions: { ecmaFeatures: { jsx: true } },
       },
       linterOptions: { ...linterOptions },
-      plugins: { "starci-fe": eslintPlugin(plugin), "react-hooks": reactHooks, "@typescript-eslint": tsPlugin },
+      plugins: { "starci-fe": eslintPlugin(plugin), "react-hooks": reactHooks },
       settings,
-      rules: { ...source, ...BORROWED },
+      rules: source,
     },
-    // Sonar way: what the scan raises is refused while the code is written; a spec is outside the scan, so outside this block.
-    { files: [...SOURCE_FILES], ignores: [...OUTSIDE_THE_SCAN_FILES], plugins: { sonarjs: sonar.sonarjs, unicorn: sonar.unicorn }, rules: sonarWayRules(sonar.sonarjs, "fe").rules },
-    // Sonar way, test scope: the scan reads the specs with the rules of the tests (sonar.tests), so the specs of the source are judged by those and by no other.
-    { name: TEST_SCOPE_BLOCK, files: [...SPEC_FILES], plugins: { sonarjs: sonar.sonarjs }, rules: sonarWayTestRules(sonar.sonarjs) },
-  ]
-}
-
-/**
- * The canon rules that need no slot view: they judge a node and its types, never where the file sits in an app. A tree that is no HFS front end (a
- * runtime package, the harness UI) is linted by exactly these plus the type-aware, React Hooks and Sonar way rules. The set is closed by
- * config.spec.ts: every other rule of the plugin refuses to run without `settings.starci.hfs`, so a rule added to the plugin is either listed here
- * or proven slot-bound there.
- */
-export const SLOT_FREE_RULES = Object.freeze([
-  "client-no-server-import", "no-server-action", "no-dangerous-html", "response-cookie-attributes", "require-export-jsdoc", "no-vietnamese-in-source",
-  "no-hardcoded-endpoint-fallback", "no-runtime-namespace", "list-item-has-key", "no-index-key", "no-inline-literal-prop-in-list", "prefer-arrow-export",
-  "handler-on-prefix", "no-version-in-name", "no-native-form-control", "image-has-size", "no-second-i18n-stack", "html-lang-from-locale", "no-null-suspense-fallback",
-  "no-native-anchor", "no-inline-parameter-type", "no-inline-object-type", "no-hand-rolled-polling", "no-copy-in-call", "no-alert", "no-failure-collapse",
-  "outcome-kinds-exhaustive", "no-await-in-loop", "prefer-code-point", "prefer-string-raw", "no-nested-conditional", "no-void-operator", "no-unused-import",
-  "prefer-export-from", "no-unused-prop-types", "media-has-caption", "max-params", 
-  "no-bidirectional-character", "todo-tag", "no-duplicate-import", "no-useless-fragment", "no-nested-component", "no-children-prop", "use-state-destructured", "prefer-tag-over-role",
-   "no-app-surface-paint", "control-height", "no-grammar-shim",
-  "no-swr-default-array", "no-foreign-slot-status", "no-validating-as-loading", "no-placeholder-object", "no-hand-skeleton", "no-placeholder-as-data", "explicit-export-surface", "directive-first", "imports-first", "renderer-presentation-only",
-  "single-commit-per-render", "no-commit-in-collection-item",
-])
-
-/**
- * The slot-free rules that judge a plain tree alone: in an app and its root packages the HFS machine judges the same thing, and is its
- * one judge.
- */
-export const PLAIN_TREE_RULES: readonly string[] = Object.freeze(["client-no-server-import", "no-server-action", "no-second-i18n-stack"])
-
-/** The source of a plain front-end tree: its `src/`. */
-export const PLAIN_SOURCE_FILES = Object.freeze(["src/**/*.{ts,tsx}"])
-const PLAIN_SPEC_FILES = Object.freeze(["src/**/*.{spec,e2e-spec}.{ts,tsx}"])
-
-/**
- * The flat config of a TypeScript front-end tree that is no HFS app: the same fences as an app (typed linting, no inline directive, every rule at
- * `error`) over the rules that need no slot view. It takes the root of the tree and nothing else.
- *
- * @param input - Attachment options.
- * @param input.root - The absolute directory holding the tree's `tsconfig.json` and `src/`.
- * @param input.plugin - The canon plugin.
- * @param input.hooks - The React Hooks rules at error.
- * @param input.reactHooks - The React Hooks plugin.
- * @param input.tsPlugin - The typescript-eslint plugin.
- * @param input.sonar - The plugins of the Sonar way rules.
- * @param input.canon - Whether the slot-free canon rules are on.
- * @returns The flat config: one ignore block, one typed source block and the Sonar way block.
- */
-export const buildPlainSourceConfig = ({ root, plugin, hooks, reactHooks, tsPlugin, sonar, canon = true }: {
-  readonly root: unknown
-  readonly plugin: CanonPlugin
-  readonly hooks: Linter.RulesRecord
-  readonly reactHooks: ESLint.Plugin
-  readonly tsPlugin: ESLint.Plugin
-  readonly sonar: SonarPlugins
-  readonly canon?: boolean
-}): Linter.Config[] => {
-  if (typeof root !== "string" || root === "") throw new Error("starciPlainSourceConfig needs { root } - the directory of the tree's tsconfig.json and src/")
-  const canonRules: Linter.RulesRecord = canon ? Object.fromEntries(SLOT_FREE_RULES.map((name) => [`starci-fe/${name}`, "error"])) : {}
-  const missing = SLOT_FREE_RULES.filter((name) => !(name in plugin.rules))
-  if (missing.length > 0) throw new Error(`starciPlainSourceConfig lists rules the canon plugin does not publish: ${missing.join(", ")}`)
-  return [
-    { ignores: [...IGNORED] },
-    {
-      files: [...PLAIN_SOURCE_FILES],
-      languageOptions: {
-        parser: tsParser,
-        ecmaVersion: "latest",
-        sourceType: "module",
-        parserOptions: feParserOptions(root),
-      },
-      linterOptions: { ...linterOptions },
-      plugins: { "starci-fe": eslintPlugin(plugin), "react-hooks": reactHooks, "@typescript-eslint": tsPlugin },
-      rules: { ...canonRules, ...hooks, ...BORROWED },
-    },
-    { files: [...PLAIN_SOURCE_FILES], ignores: [...OUTSIDE_THE_SCAN_FILES], plugins: { sonarjs: sonar.sonarjs, unicorn: sonar.unicorn }, rules: sonarWayRules(sonar.sonarjs, "fe").rules },
-    { name: TEST_SCOPE_BLOCK, files: [...PLAIN_SPEC_FILES], plugins: { sonarjs: sonar.sonarjs }, rules: sonarWayTestRules(sonar.sonarjs) },
   ]
 }

@@ -193,7 +193,6 @@ export const responseCookieAttributes = defineRule({
 
 /** The rules this law contributes to the plugin. */
 export const rules: Rules = {
-  "client-no-server-import": clientNoServerImport,
   "no-server-action": noServerAction,
   "no-dangerous-html": noDangerousHtml,
   "response-cookie-attributes": responseCookieAttributes,

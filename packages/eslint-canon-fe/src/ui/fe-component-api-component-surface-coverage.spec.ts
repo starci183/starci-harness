@@ -64,10 +64,6 @@ test(`\`fe-component-api\` accepts canon component surfaces and rejects forbidde
     valid: [{filename: INDEX, code: 'import { useTranslations } from "next-intl"; import { HandoffBlockBase } from "./component"; export const HandoffBlock = () => <HandoffBlockBase props={{label: useTranslations("q")("l")}} />'}],
     invalid: [{filename: INDEX, code: 'import { useTranslations } from "next-intl"; export const HandoffBlock = () => <div>{useTranslations("q")("l")}</div>', errors: [{messageId: "missing"}]}],
   })
-  tester.run("no-resting-twin-component", ruleOf(loading, "no-resting-twin-component"), {
-    valid: [{filename: INDEX, code: 'export const HandoffBlock = () => null'}],
-    invalid: [{filename: at("apps/web/src/components/blocks/HandoffSkeleton/index.tsx"), code: 'export const HandoffSkeleton = () => null', errors: [{messageId: "twin"}]}],
-  })
   tester.run("no-placeholder-prop", ruleOf(loading, "no-placeholder-prop"), {
     valid: [{filename: BLOCK, code: 'const X = () => <Card isLoading={pending} />'}],
     invalid: [{filename: BLOCK, code: 'const X = () => <Card skeleton={<Rows />} />', errors: [{messageId: "prop"}]}],

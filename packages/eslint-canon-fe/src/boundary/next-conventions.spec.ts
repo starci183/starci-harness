@@ -6,38 +6,12 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, slotTester } from "../../fixtures/typed/tester.ts"
-import {
-  htmlLangFromLocale,
-  noHardcodedRoute,
-  noNativeAnchor,
-  noNullSuspenseFallback,
-  noSecondI18nStack,
-  rules,
-} from "./next-conventions.ts"
+import { htmlLangFromLocale, noHardcodedRoute, noNativeAnchor, noNullSuspenseFallback, rules } from "./next-conventions.ts"
 
 const tester = slotTester()
 
 test("every rule this law declares is a rule", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
-})
-
-test("contexts/code/fe.md: next-intl is the only i18n stack", () => {
-  assert.doesNotThrow(() => tester.run("no-second-i18n-stack", noSecondI18nStack, {
-    valid: [
-      { code: "import { useTranslations } from \"next-intl\"" },
-      { code: "import { getTranslations } from \"next-intl/server\"" },
-      { code: "import { useState } from \"react\"" },
-      // an i18n stack the fe-stack catalog forbids by name is fe-stack-import's finding, judged once there
-      { code: "import { useTranslation } from \"react-i18next\"" },
-      { code: "import i18n from \"i18next\"" },
-      { code: "import { useIntl } from \"react-intl\"" },
-    ],
-    invalid: [
-      { code: "import { t } from \"@lingui/core\"", errors: [{ messageId: "stack" }] },
-      { code: "import useTranslation from \"next-translate/useTranslation\"", errors: [{ messageId: "stack" }] },
-      { code: "import { createI18n } from \"typesafe-i18n\"", errors: [{ messageId: "stack" }] },
-    ],
-  }))
 })
 
 test("contexts/code/fe.md: html lang comes from the locale", () => {

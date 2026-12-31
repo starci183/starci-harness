@@ -44,9 +44,6 @@ import { declarationsOf, sourceFileOf } from "../lib/foreign.ts"
 
 const TESTING_PACKAGE = "@nestjs/testing"
 
-/** A function a helper rule judges: a declaration, an expression, an arrow or a `declare function`. */
-type FunctionNode = TSESTree.FunctionDeclaration | TSESTree.FunctionExpression | TSESTree.ArrowFunctionExpression | TSESTree.TSDeclareFunction
-
 /** A function a test callback or an assertion helper can be. */
 type CallbackNode = TSESTree.ArrowFunctionExpression | TSESTree.FunctionExpression | TSESTree.FunctionDeclaration
 
@@ -243,28 +240,6 @@ export const specNoModuleMock: RuleModule = {
     },
 }
 
-// -- no-return-only-generic --------------------------------------------------------------------------------------
-
-/** Names a type reference or type query spells, anywhere below a type node. */
-const typeNamesIn = (node: Node | null | undefined) => {
-    const names = new Set<string>()
-    walk(node, (child) => {
-        if (child.type === "TSTypeReference" && child.typeName.type === "Identifier") names.add(child.typeName.name)
-    })
-    return names
-}
-
-/** The expressions a function returns (its expression body, or each `return` of its own body). */
-const returnedExpressions = (fn: FunctionNode): TSESTree.Expression[] => {
-    if (!fn.body) return []
-    if (fn.body.type !== "BlockStatement") return [fn.body]
-    const found: TSESTree.Expression[] = []
-    walk(fn.body, (node) => {
-        if (node.type === "ReturnStatement" && node.argument) found.push(node.argument)
-    }, { intoFunctions: false })
-    return found
-}
-
 /** The expression under any chain of assertions, parentheses and awaits. */
 function peel(expression: Node): Node
 function peel(expression: Node | null | undefined): Node | null | undefined
@@ -273,139 +248,6 @@ function peel(expression: Node | null | undefined): Node | null | undefined {
     // the assertions hold `expression`, an await holds `argument` (`node.expression ?? node.argument`)
     while (node && (node.type === "TSAsExpression" || node.type === "TSTypeAssertion" || node.type === "TSNonNullExpression" || node.type === "TSSatisfiesExpression" || node.type === "AwaitExpression")) node = node.type === "AwaitExpression" ? node.argument : node.expression
     return node
-}
-
-/** Whether a call is `Object.assign(new X(), ...)`; gives X's name. */
-const assignedClassOf = (node: Node | null | undefined) => {
-    if (node?.type !== "CallExpression") return null
-    const callee = node.callee
-    if (callee.type !== "MemberExpression" || callee.computed || callee.object.type !== "Identifier" || callee.object.name !== "Object" || callee.property.name !== "assign") return null
-    const target = node.arguments[0]
-    return target?.type === "NewExpression" && target.callee.type === "Identifier" ? target.callee.name : null
-}
-
-/** The declared name of a function or the property that holds it. */
-const functionNameOf = (fn: FunctionNode): unknown => {
-    if (fn.id?.name) return fn.id.name
-    const parent = fn.parent
-    if (parent?.type === "VariableDeclarator" && parent.id.type === "Identifier") return parent.id.name
-    if (parent?.type === "Property" || parent?.type === "MethodDefinition") return nameOrValue(parent.key)
-    return "this function"
-}
-
-/** `param.typeAnnotation ?? param.left?.typeAnnotation` of a parameter of any kind. */
-const parameterAnnotationOf = (param: TSESTree.Parameter) => {
-    const own = "typeAnnotation" in param ? param.typeAnnotation : undefined
-    return own ?? ("left" in param ? param.left?.typeAnnotation : undefined)
-}
-
-/** Names that the parameter types mention. */
-const parameterTypeNames = (fn: FunctionNode) => {
-    const names = new Set<string>()
-    for (const param of fn.params) {
-        for (const spelled of typeNamesIn(parameterAnnotationOf(param))) names.add(spelled)
-    }
-    return names
-}
-
-/** Report type parameters chosen only by the caller's expected return type. */
-const reportReturnOnlyParameters = (context: Context, fn: FunctionNode, name: unknown) => {
-    const declared = fn.typeParameters?.params ?? []
-    const returned = fn.returnType?.typeAnnotation
-    if (declared.length === 0 || !returned) return false
-    const inReturn = typeNamesIn(returned)
-    const inParams = parameterTypeNames(fn)
-    let generic = false
-    for (const param of declared) {
-        const spelled = param.name.name
-        // A parameter mentioned by another parameter's bound is driven by the caller's arguments.
-        const inBounds = declared.some((other) => other !== param && (typeNamesIn(other.constraint).has(spelled) || typeNamesIn(other.default).has(spelled)))
-        if (inReturn.has(spelled) && !inParams.has(spelled) && !inBounds) {
-            generic = true
-            context.report({ node: param, messageId: "returnOnly", data: { name, param: spelled } })
-        }
-    }
-    return generic
-}
-
-/** Untyped parameters handed back by a spec helper. */
-const looseParameters = (fn: FunctionNode) => {
-    const loose = new Map<string, string>()
-    for (const param of fn.params) {
-        const target = param.type === "AssignmentPattern" ? param.left : param
-        const kind = target.type === "Identifier" ? target.typeAnnotation?.typeAnnotation?.type : undefined
-        // `kind` is set only for an identifier, so the type test adds no case
-        if (target.type === "Identifier" && (kind === "TSUnknownKeyword" || kind === "TSAnyKeyword")) loose.set(target.name, kind === "TSAnyKeyword" ? "any" : "unknown")
-    }
-    return loose
-}
-
-/** What a helper declares and takes, for judging each value it returns. */
-interface HelperShape {
-    readonly name: unknown
-    readonly generic: boolean
-    readonly loose: ReadonlyMap<string, string>
-    readonly returned: TSESTree.TypeNode | undefined
-}
-
-/** Report a helper return that launders an untyped value or a different class. */
-const reportHelperReturn = (context: Context, expression: TSESTree.Expression, { name, generic, loose, returned }: HelperShape) => {
-    const value = peel(expression)
-    const returnedType = returned?.type
-    const concrete = returnedType !== undefined && returnedType !== "TSUnknownKeyword" && returnedType !== "TSAnyKeyword"
-    if (!generic && value.type === "Identifier" && loose.has(value.name) && (concrete || value !== expression)) {
-        context.report({ node: expression, messageId: "launder", data: { name, kind: loose.get(value.name) } })
-        return true
-    }
-    const klass = assignedClassOf(value)
-    if (klass !== null && returned?.type === "TSTypeReference" && returned.typeName.type === "Identifier" && returned.typeName.name !== klass) {
-        context.report({ node: expression, messageId: "assign", data: { klass, returned: returned.typeName.name } })
-    }
-    return false
-}
-
-/** A helper of a spec or of the fixtures is not a cast with a name. */
-export const noReturnOnlyGeneric: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "A spec or a test fixture has no return-only generic, no `unknown`/`any` handed back as a concrete type, no `JSON.parse(JSON.stringify(x))` and no `Object.assign(new X(), y)` returned as another type." },
-        schema: [],
-        messages: {
-            returnOnly: "`{{name}}` declares the type parameter `{{param}}` only in its return type, so the caller picks any type and nothing checks it: `<T>(value: unknown): T` is a cast with a name. Build the double with `mock<T>()`, `mockEntityManager()` or a `builder<T>(defaults)` from `@starci/jest-preset`, which fail to compile when the shape changes.",
-            launder: "`{{name}}` takes `{{kind}}` and hands it back as another type: a cast with a name. It keeps compiling when the dependency's shape changes and the double stops matching. Use a typed double from `@starci/jest-preset`.",
-            json: "`JSON.parse(JSON.stringify(...))` returns `any`, so it launders whatever type the receiver declares. Build the value with its own type, or clone with `structuredClone`.",
-            assign: "`Object.assign(new {{klass}}(), ...)` is returned as `{{returned}}`: an object of one class typed as another. Return the class it builds, or build the other type with its own builder.",
-        },
-    },
-    create(context) {
-        const hfs = hfsOf(context)
-        const filename = context.filename
-        if (!/\.(?:e2e-|integration-|contract-)?spec\.[cm]?ts$/.test(baseOf(filename)) && hfs.slotOf(filename) !== "be.tests.fixtures") return {}
-        const check = (fn: FunctionNode) => {
-            const name = functionNameOf(fn)
-            const generic = reportReturnOnlyParameters(context, fn, name)
-            const returned = fn.returnType?.typeAnnotation
-            if (fn.body === null || fn.body === undefined) return
-            const loose = looseParameters(fn)
-            for (const expression of returnedExpressions(fn)) {
-                if (reportHelperReturn(context, expression, { name, generic, loose, returned })) return
-            }
-        }
-        return {
-            FunctionDeclaration: check,
-            FunctionExpression: check,
-            ArrowFunctionExpression: check,
-            TSDeclareFunction: check,
-            CallExpression(node) {
-                const callee = node.callee
-                if (callee.type !== "MemberExpression" || callee.computed || callee.object.type !== "Identifier" || callee.object.name !== "JSON" || callee.property.name !== "parse") return
-                const argument = node.arguments[0]
-                if (argument?.type === "CallExpression" && argument.callee.type === "MemberExpression" && argument.callee.object.type === "Identifier" && argument.callee.object.name === "JSON" && "name" in argument.callee.property && argument.callee.property.name === "stringify") {
-                    context.report({ node, messageId: "json" })
-                }
-            },
-        }
-    },
 }
 
 // -- spec-infra-double-from-kit --------------------------------------------------------------------------------
@@ -818,7 +660,6 @@ export const rules = {
     "spec-no-new-subject": specNoNewSubject,
     "spec-module-definition-only-providers": specModuleDefinitionOnlyProviders,
     "spec-no-module-mock": specNoModuleMock,
-    "no-return-only-generic": noReturnOnlyGeneric,
     "spec-infra-double-from-kit": specInfraDoubleFromKit,
     "spec-exact-values": specExactValues,
     "spec-behavior-assertion": specBehaviorAssertion,
@@ -830,7 +671,6 @@ export const recommended: Recommended = {
     "starci-be/spec-no-new-subject": "error",
     "starci-be/spec-module-definition-only-providers": "error",
     "starci-be/spec-no-module-mock": "error",
-    "starci-be/no-return-only-generic": "error",
     "starci-be/spec-infra-double-from-kit": "error",
     "starci-be/spec-exact-values": "error",
     "starci-be/spec-behavior-assertion": "error",

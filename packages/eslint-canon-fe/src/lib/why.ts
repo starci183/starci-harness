@@ -79,11 +79,6 @@ export const why = {
     en: "`<file>` has a `<what>` directive below another statement.",
     fix: "Put the directive on the first line of the module, above every import; Next.js reads it only there.",
   },
-  "imports-first": {
-    code: "HFS_IMPORTS_FIRST",
-    en: "`<file>` has an import below `<what>`.",
-    fix: "Move every import above the first other statement of the module; the lint fix moves the imports up and leaves the code where it is.",
-  },
   "explicit-export-surface": {
     code: "HFS_EXPLICIT_EXPORT_SURFACE",
     en: "`<file>` exports `<what>` with a type left to inference.",
@@ -104,20 +99,10 @@ export const why = {
     en: "`<file>` sets paint or typography in app CSS instead of composing Grammar's published components and props.",
     fix: "Keep app CSS layout-only and compose a painted Grammar surface such as SurfaceCard.",
   },
-  "no-env-outside-config": {
-    code: "FE_ENV_OWNER",
-    en: "`<file>` reads an environment variable. Only `modules/config` may read env.",
-    fix: "Read the value from a typed export of `modules/config` instead of `process.env`.",
-  },
   "no-hardcoded-endpoint-fallback": {
     code: "FE_ENV_OWNER",
     en: "`<file>` carries a hardcoded fallback for an address or a secret (`?? \"http://localhost…\"`). A variable missing in production must throw at config load, not silently point at a dev machine.",
     fix: "Delete the fallback; let `modules/config` throw when a variable is missing in production.",
-  },
-  "fetch-only-in-api-client": {
-    code: "FE_TRANSPORT_OWNER",
-    en: "`<file>` reaches the back end outside the API layer: `fetch` (or `Request`, `EventSource`, `sendBeacon`, another HTTP library) outside `modules/api`, or Apollo, axios or socket.io-client outside its home (`modules/api`, `modules/api/rest`, `hooks/socketio`).",
-    fix: "Call an operation of `modules/api` (Apollo GraphQL, or axios in `modules/api/rest`) through its SWR hook in `hooks/swr`; listen to realtime through `hooks/socketio`.",
   },
   "client-fetch-has-signal": {
     code: "FE_TRANSPORT_OWNER",
@@ -144,21 +129,6 @@ export const why = {
     en: "`<file>` hand-types a wire type, casts a response, or writes a GraphQL document outside the API layer. Use the types generated from `be/contracts/`.",
     fix: "Run codegen from the be contract snapshot (`be/contracts/`) and import the generated types; write each GraphQL document in its operation file under `modules/api/graphql/queries` or `modules/api/graphql/mutations`.",
   },
-  "use-client-only-at-boundary": {
-    code: "FE_CLIENT_BOUNDARY",
-    en: "`\"use client\"` in `<file>` (`<slot>` may not be a client component).",
-    fix: "Put `\"use client\"` on the `index.tsx` of an interactive block, a leaf, or `error.tsx`/`global-error.tsx`; keep layout and page as server components.",
-  },
-  "hooks-folder-holds-hooks-only": {
-    code: "FE_HOOKS_ARE_HOOKS",
-    en: "`<file>` inside `hooks/` is not a React hook, or is not a file its hooks family names. A call to the back end goes to `modules/api`, a helper to `<domain>.shared.ts`.",
-    fix: "One hook per `use*.ts` file under the name its family gives it (`hooks/swr/api/graphql/queries/useQuery<X>Swr.ts`, `hooks/rhf/use<X>Form.ts`, ...); a shared helper goes in `<domain>.shared.ts`; a back-end call is an operation of `modules/api`.",
-  },
-  "no-second-i18n-stack": {
-    code: "FE_I18N_PLACEMENT",
-    en: "`<file>` imports a second i18n library. The app uses only `next-intl` through `modules/i18n`.",
-    fix: "Switch to `next-intl`; delete the other library.",
-  },
   "html-lang-from-locale": {
     code: "FE_I18N_LITERAL",
     en: "`<html lang>` in `<file>` is a hardcoded string. The `lang` attribute must come from the `[locale]` segment.",
@@ -168,11 +138,6 @@ export const why = {
     code: "FE_I18N_LITERAL",
     en: "The text `\"<text>\"` in `<file>:<line>` does not go through `t()`.",
     fix: "Move the sentence into `modules/i18n/messages/<locale>.json` and read it with `t(\"key\")`; no exceptions.",
-  },
-  "next-font-owner": {
-    code: "FE_FONT_LOAD",
-    en: "`<file>` imports `next/font` outside the app's one brand font module.",
-    fix: "Load the face in `modules/brand/font.ts` alone and let `<body>` carry its class; everything else inherits it.",
   },
   "no-raw-brand-value": {
     code: "FE_STYLE_TOKEN_ONLY",
@@ -204,40 +169,10 @@ export const why = {
     en: "A comment disabling a rule sits at `<file>:<line>`. HFS does not allow in-place suppression - fix the code, or propose a rule change.",
     fix: "Remove `eslint-disable`, `@ts-ignore` or `@ts-expect-error` and fix the cause.",
   },
-  "no-double-cast": {
-    code: "FE_TYPE_ESCAPE",
-    en: "`<file>` casts through `unknown` (`as unknown as T`): the compiler forgets everything it knows right where the data enters.",
-    fix: "Narrow from `unknown` with a type guard or a parser; do not cast.",
-  },
-  "no-type-assertion": {
-    code: "FE_TYPE_ESCAPE",
-    en: "`<file>` uses `as T` or `<T>x`: an assertion the compiler cannot check. If it is wrong, the error lands in the user's browser.",
-    fix: "Narrow with a type guard, `in`, a discriminant or a parser where the data enters; use `satisfies` when you only mean to check a literal.",
-  },
-  "no-non-null-assertion": {
-    code: "FE_TYPE_ESCAPE",
-    en: "`<file>` uses `x!`: asserting a value is present without proving it.",
-    fix: "Handle the absent branch (`if`, `??`, an early return) or fix the type so the value cannot be absent.",
-  },
-  "no-explicit-any": {
-    code: "FE_TYPE_ESCAPE",
-    en: "`<file>` uses `any`: it switches off type checking for that value and for everything inferred from it.",
-    fix: "Use a real type, a generic, or `unknown` narrowed at the use site.",
-  },
   "no-inline-object-type": {
     code: "FE_TYPE_ESCAPE",
     en: "`<file>` writes an inline object type instead of a named type.",
     fix: "Move the object shape into a named `interface` or top-level `type` alias and reference that name.",
-  },
-  "list-item-has-key": {
-    code: "FE_LIST_KEY",
-    en: "An element returned from `.map` in `<file>` has no `key`, so React identifies the row by position and the row loses state on delete or reorder.",
-    fix: "Add a `key` taken from the data's id; for a fragment use `<Fragment key={...}>`.",
-  },
-  "no-index-key": {
-    code: "FE_LIST_KEY",
-    en: "A `key` in `<file>` comes from the `.map` index or a randomly generated value; an index is a position, not an identity.",
-    fix: "Use the id the data carries (`key={row.id}`); never the index, `Math.random`, `Date.now`.",
   },
   "no-inline-literal-prop-in-list": {
     code: "FE_LIST_KEY",
@@ -254,30 +189,10 @@ export const why = {
     en: "`useEffect` in `<file>` starts a promise (`await`, `fetch`, `.then`, `void load()`, `mutate()`/`refresh()` called directly): no cache, no request merging, no loading/error state, no abort. Freshness of data comes from the SWR key, not from an effect.",
     fix: "Read with an SWR hook of `hooks/swr` over an operation of `modules/api`, keyed by what changes; call `mutate()` from the event that changes the data (handler, socket message).",
   },
-  "no-empty-catch": {
-    code: "FE_SWALLOWED_ERROR",
-    en: "A `catch` or `.catch` in `<file>` does nothing: the error vanishes, no notice, no trace.",
-    fix: "Return a typed outcome carrying the cause, show an error state, or rethrow.",
-  },
-  "no-console": {
-    code: "FE_CONSOLE_CALL",
-    en: "`console.<method>` in `<file>`: it reaches no log pipeline and leaks internal detail to the user.",
-    fix: "Return a typed outcome, show an error state, or let the error reach `error.tsx`.",
-  },
-  "page-exports-metadata": {
-    code: "FE_PAGE_METADATA_MISSING",
-    en: "`<file>` is `page.tsx` but exports no `metadata` or `generateMetadata`; every page in the branch carries the same title.",
-    fix: "Export `metadata` (or `generateMetadata` when the title comes from data) with a title and description taken from the message catalog.",
-  },
   "no-null-suspense-fallback": {
     code: "FE_SUSPENSE_NULL_FALLBACK",
     en: "`<Suspense>` in `<file>` has an empty `fallback`: the user sees a blank instead of a loading state.",
     fix: "Pass the skeleton (loading state) of the very thing loading as the `fallback`.",
-  },
-  "navigation-from-intl": {
-    code: "FE_I18N_NAVIGATION",
-    en: "`<file>` imports `Link`, `useRouter`, `usePathname` or `redirect` from Next, which does not know the locale: the path loses the `[locale]` prefix.",
-    fix: "Import from the locale-aware public routes entry or shared i18n package, built from the one routing configuration.",
   },
   "no-native-anchor": {
     code: "FE_I18N_NAVIGATION",
@@ -294,25 +209,10 @@ export const why = {
     en: "`<file>` writes a route path inline at the call site; when the route moves, the copy points at a 404.",
     fix: "Build the href with a function of `modules/routes` and use that same function everywhere.",
   },
-  "client-no-server-import": {
-    code: "FE_CLIENT_SERVER_IMPORT",
-    en: "A client component in `<file>` imports code that exists only on the server (`server-only`, `next/headers`, a Node module, a server-only module).",
-    fix: "Read the data through an SWR hook of `hooks/swr` over an operation of `modules/api`; keep request-scoped server APIs in server components.",
-  },
-  "server-module-marks-server-only": {
-    code: "FE_SERVER_ONLY_MARK",
-    en: "Module `<file>` imports a server-only API (`next/headers`, `next/server`, `next-intl/server`, a Node module or an already server-only module) but does not open with `import \"server-only\"`.",
-    fix: "Make `import \"server-only\"` the file's first statement; route files (`page`, `layout`, `route`, `proxy`) are server components already and need none.",
-  },
   "no-server-action": {
     code: "FE_SERVER_ACTION_FORBIDDEN",
     en: "`<file>` carries a `\"use server\"` directive: a Server Action, an endpoint the front end serves. The front end serves no API.",
     fix: "Write it as a GraphQL mutation of the back end and call it through its operation in `modules/api` and its SWR hook in `hooks/swr`.",
-  },
-  "web-storage-only-in-modules": {
-    code: "FE_STORAGE_OUTSIDE_MODULES",
-    en: "`<file>` uses `localStorage`/`sessionStorage` outside `modules/`; storage does not exist on the server and throws when over quota.",
-    fix: "Put the read/write behind a hook or a module in `modules/` with a guard (`typeof window`, try/catch) and call it from the block.",
   },
   "no-dangerous-html": {
     code: "FE_DANGEROUS_HTML",
@@ -344,24 +244,9 @@ export const why = {
     en: "`<file>` declares another result union (`success`, `ok` or `kind`) outside `modules/api/graphql/types.ts`. A repo has only one result vocabulary, `GraphQLResponse<T>`.",
     fix: "Use `GraphQLResponse<T>` of `modules/api/graphql/types.ts` (or the shared api package); put the business detail in its `data` instead of declaring a new union.",
   },
-  "i18n-stack-in-one-module": {
-    code: "FE_I18N_PLACEMENT",
-    en: "`<file>` builds a layer of the next-intl stack itself (`defineRouting`, `createNavigation`, `getRequestConfig`, `createMiddleware`). The stack is written once, in `@starci/next-i18n`.",
-    fix: "Describe the languages with `defineI18n` and call `createProxy`, `createI18nNavigation`, `createRequestConfig` and `createReadLocaleSegment` of `@starci/next-i18n`; the proxy imports no navigation.",
-  },
   "no-app-relative-clock": {
     code: "FE_SIZE_AND_STATE_BUDGET",
     en: "`<file>` starts a recurring timer that reads the wall clock for live time labels.",
     fix: "Render Grammar RelativeTime with the target dateTime, locale and mode; its shared ticker owns live relative time and countdown updates.",
-  },
-  "fe-stack-import": {
-    code: "FE_STACK_FORBIDDEN",
-    en: "`<file>` imports `<what>`, a package or scoped package family the front-end stack forbids.",
-    fix: "Use the concern's canonical library from `knowledge/hfs/fe-stack.yaml` (the message names it). For @dicebear/*, pass the identity id as seed on Grammar Avatar, AvatarButton or AvatarGroup members.",
-  },
-  "file-size-growth": {
-    code: "HFS_SIZE_GROWTH",
-    en: "`<file>` exceeds the line budget: a new file already too long, or an existing file longer than at the parent commit. Every file must be small enough for one person to read through and one test to cover.",
-    fix: "Split the new part into its own file by responsibility; a file already over budget may only stay or shrink.",
   },
 }

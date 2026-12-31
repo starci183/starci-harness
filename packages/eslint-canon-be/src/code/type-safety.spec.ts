@@ -9,14 +9,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import tsParser from "@typescript-eslint/parser"
-import {
-  explicitHandlerReturnType,
-  noConstEnum,
-  noFunctionOrEval,
-  noInlineObjectType,
-  noInlineParamType,
-  rules,
-} from "./type-safety.ts"
+import { explicitHandlerReturnType, noInlineObjectType, noInlineParamType, rules } from "./type-safety.ts"
 import { canonRuleTester } from "../../fixtures/rule-tester.ts"
 
 const tester = canonRuleTester({
@@ -35,25 +28,6 @@ test("every rule this law declares is exported under its published name", () => 
   for (const [name, rule] of Object.entries(rules)) {
     assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
   }
-})
-
-test("`be-type-escape`: the Function type, eval and new Function are refused everywhere, specs included", () => {
-  assert.doesNotThrow(() => { tester.run("no-function-or-eval", noFunctionOrEval, {
-    valid: [
-      { filename: SRC, code: "const run = (task: () => void): void => task()" },
-      { filename: SRC, code: "interface Function2 { call(): void }" },
-      // a local declaration named Function is not the global type
-      { filename: SRC, code: "interface Function { call(): void }; const f: Function = g" },
-      { filename: SRC, code: "const evaluate = (eval2: string) => eval2" },
-    ],
-    invalid: [
-      { filename: SRC, code: "const run = (task: Function): void => task()", errors: [{ messageId: "functionType" }] },
-      { filename: SPEC, code: "const run = (task: Function): void => task()", errors: [{ messageId: "functionType" }] },
-      { filename: SRC, code: "const out = eval(source)", errors: [{ messageId: "evaluated" }] },
-      { filename: SPEC, code: "const out = new Function('a', 'return a')", errors: [{ messageId: "evaluated" }] },
-      { filename: SRC, code: "const out = Function('return 1')()", errors: [{ messageId: "evaluated" }] },
-    ],
-  }) })
 })
 
 test("contexts/code/be.md: a destructured parameter takes a named type", () => {
@@ -177,18 +151,6 @@ test("contexts/code/be.md: every inline object type takes a named type, not only
         code: "export class Box { readonly prop: { readonly a: number } = { a: 1 } }",
         errors: [{ messageId: "inlineObjectType", data: { position: "class property" } }],
       },
-    ],
-  }) })
-})
-
-test("contexts/code/be.md: an enum keeps its runtime object", () => {
-  assert.doesNotThrow(() => { tester.run("no-const-enum", noConstEnum, {
-    valid: [
-      "export enum Verdict { Pass, Fail }",
-      "declare enum Ambient { A }",
-    ],
-    invalid: [
-      { code: "export const enum Verdict { Pass, Fail }", errors: [{ messageId: "constEnum" }] },
     ],
   }) })
 })

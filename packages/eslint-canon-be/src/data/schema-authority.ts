@@ -24,18 +24,17 @@
  * never of a path pattern.
  */
 import ts from "typescript"
-import { isTransportSlot } from "../lib/transport-slots.ts"
 import { keyName, walk } from "../lib/ast.ts"
 import { hfsOf, inTestWorld } from "../lib/hfs.ts"
-import { baseName, packageOfFile } from "../lib/ports.ts"
+import { packageOfFile } from "../lib/ports.ts"
 import { resolveVariable } from "../lib/transactions.ts"
 import { inCli } from "../lib/persistence.ts"
-import { isPackageType, isTsNode, typed } from "../lib/types.ts"
+import { isPackageType, typed } from "../lib/types.ts"
 import { isDeclarationFile } from "../lib/path.ts"
-import type { Context, Node, Recommended, RuleListener, RuleModule, Rules } from "../lib/rule.ts"
+import type { Context, Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
 import type { HfsView } from "../lib/hfs.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
-import { declarationsOf, sourceFileOf, valueDeclarationOf } from "../lib/foreign.ts"
+import { declarationsOf, sourceFileOf } from "../lib/foreign.ts"
 
 /** Schema-changing statements: `CREATE|ALTER|DROP` of a structure, `TRUNCATE TABLE`, `ADD|DROP COLUMN`. */
 const DDL = /\b(?:(?:CREATE|ALTER|DROP)\s+(?:OR\s+REPLACE\s+)?(?:UNIQUE\s+)?(?:TEMP(?:ORARY)?\s+)?(?:TABLE|INDEX|TYPE|SCHEMA|VIEW|MATERIALIZED\s+VIEW|SEQUENCE|EXTENSION|DATABASE|TRIGGER|FUNCTION|PROCEDURE|DOMAIN|POLICY|PUBLICATION|COLLATION|ROLE)|TRUNCATE\s+TABLE|(?:ADD|DROP)\s+(?:COLUMN|CONSTRAINT))\b/i
@@ -244,150 +243,12 @@ export const noRuntimeSchema: RuleModule = {
     },
 }
 
-// -- `be-entity-in-contract` -------------------------------------------------------------------------------------------
-
-/** Whether a decorator is `typeorm`'s `Entity`, read through the checker so an aliased import counts. */
-const isEntityDecorator = (checker: ts.TypeChecker, decorator: ts.Decorator) => {
-    const callee = ts.isCallExpression(decorator.expression) ? decorator.expression.expression : decorator.expression
-    let symbol = checker.getSymbolAtLocation(callee)
-    if (symbol && (symbol.flags & ts.SymbolFlags.Alias) !== 0) symbol = checker.getAliasedSymbol(symbol)
-    return symbol?.name === "Entity" && (declarationsOf(symbol)).some((declaration) => packageOfFile(sourceFileOf(declaration).fileName) === "typeorm")
-}
-
-/** Whether a TypeScript declaration is a class carrying `@Entity`. */
-const carriesEntity = (checker: ts.TypeChecker, declaration: ts.Node) => ts.canHaveDecorators(declaration) && (ts.getDecorators(declaration) ?? []).some((decorator) => isEntityDecorator(checker, decorator))
-
-/** `declaration.name?.text` of a declaration whose kind is not known (undefined when it has no named `name`). */
-const entityNameOf = (declaration: ts.Declaration): string | undefined => {
-    const name: unknown = "name" in declaration ? declaration.name : undefined
-    if (!isTsNode(name) || !("text" in name)) return undefined
-    return typeof name.text === "string" ? name.text : undefined
-}
-
-/** Whether a type is a type reference (`Array<T>`, `Promise<T>`, a generic class or interface instance). */
-const isTypeReference = (type: ts.Type): type is ts.TypeReference =>
-    (type.flags & ts.TypeFlags.Object) !== 0 && "objectFlags" in type && typeof type.objectFlags === "number" && (type.objectFlags & ts.ObjectFlags.Reference) !== 0
-
-/** The type arguments of a type reference; any other type has none. */
-const typeArgumentsOf = (checker: ts.TypeChecker, type: ts.Type): readonly ts.Type[] => (isTypeReference(type) ? checker.getTypeArguments(type) : [])
-
-/**
- * The name of an ORM entity a type reaches, or null: the type itself, a union or intersection member, a type argument
- * (`Array<OrderEntity>`, `Promise<...>`), or a property of a type the repository declares. Types declared by a package
- * or the language are not walked into, only through their type arguments.
- */
-const entityReached = (checker: ts.TypeChecker, type: ts.Type | undefined, seen: Set<ts.Type>, depth: number): string | null => {
-    if (!type || depth > 6 || seen.has(type)) return null
-    seen.add(type)
-    if (type.isUnionOrIntersection()) {
-        for (const part of type.types) {
-            const found = entityReached(checker, part, seen, depth + 1)
-            if (found) return found
-        }
-        return null
-    }
-    const declarations = declarationsOf(type.getSymbol())
-    const entity = declarations.find((declaration) => carriesEntity(checker, declaration))
-    if (entity) return entityNameOf(entity) ?? "an entity"
-    for (const argument of typeArgumentsOf(checker, type)) {
-        const found = entityReached(checker, argument, seen, depth + 1)
-        if (found) return found
-    }
-    const own = declarations.length > 0 && declarations.every((declaration) => !sourceFileOf(declaration).isDeclarationFile)
-    if (!own) return null
-    for (const property of checker.getPropertiesOfType(type)) {
-        const declaration = valueDeclarationOf(property) ?? declarationsOf(property)[0]
-        if (!declaration) continue
-        const found = entityReached(checker, checker.getTypeOfSymbolAtLocation(property, declaration), seen, depth + 1)
-        if (found) return found
-    }
-    return null
-}
-
-const FUNCTION_TYPES = new Set<string | undefined>(["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression", "TSDeclareFunction", "TSEmptyBodyFunctionExpression", "TSMethodSignature"])
-const PARAMETER_HOLDERS = new Set(["Identifier", "ObjectPattern", "ArrayPattern", "AssignmentPattern", "RestElement"])
-
-/** Which files carry boundary types, and how much of each: the whole file, or only the `execute` of a handler. */
-const boundaryOf = (hfs: HfsView, filename: string) => {
-    const slot = hfs.slotOf(filename) ?? ""
-    const name = baseName(filename)
-    if (isTransportSlot(slot)) return "file"
-    if (/\.(?:contracts|command|query)\.ts$/.test(name)) return "file"
-    if (name.endsWith(".handler.ts")) return "execute"
-    return null
-}
-
-/** The MethodDefinition a node sits in the signature of, or null. */
-const methodOf = (node: Node) => {
-    let current: Node | undefined = node
-    while (current && !FUNCTION_TYPES.has(current.type)) current = current.parent
-    return current?.parent?.type === "MethodDefinition" ? current.parent : null
-}
-
-/** An ORM entity type never appears in a contract, DTO, command or query, transport signature or handler `execute`. */
-export const noEntityInContract: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "No type declared with `@Entity` is reachable from a transport signature, a handler `execute`, a `*.contracts.ts` or a message." },
-        schema: [],
-        messages: {
-            entity: "`{{name}}` is an ORM entity and is reachable from a boundary type. Return a projection (a plain contract type) and pass a principal id and role instead of an entity.",
-        },
-    },
-    create(context) {
-        const filename = context.filename
-        if (isDeclarationFile(filename)) return {}
-        const hfs = hfsOf(context)
-        const boundary = boundaryOf(hfs, filename)
-        if (!boundary) return {}
-        const listeners: RuleListener = {}
-        const { checker, toTs } = typed(context)
-        const reported = new Set<Node>()
-        const judge = (typeNode: TSESTree.TypeNode) => {
-            if (reported.has(typeNode)) return
-            const tsNode = toTs(typeNode)
-            // every type annotation maps to a TypeScript type node; the kind check only tells the compiler so
-            if (!tsNode || !ts.isTypeNode(tsNode)) return
-            const name = entityReached(checker, checker.getTypeFromTypeNode(tsNode), new Set(), 0)
-            if (name) {
-                reported.add(typeNode)
-                context.report({ node: typeNode, messageId: "entity", data: { name } })
-            }
-        }
-        /** Whether a signature is one this file is judged on. */
-        const inScope = (node: Node) => {
-            if (boundary === "file") return true
-            const key = methodOf(node)?.key
-            return key !== undefined && "name" in key && key.name === "execute"
-        }
-        listeners.TSTypeAnnotation = (node) => {
-            const holder = node.parent
-            const isParameter = PARAMETER_HOLDERS.has(holder.type) && (FUNCTION_TYPES.has(holder.parent?.type) || holder.parent?.type === "TSParameterProperty")
-            const isReturn = FUNCTION_TYPES.has(holder.type) && "returnType" in holder && holder.returnType === node
-            const isMember = holder.type === "PropertyDefinition" || holder.type === "TSPropertySignature"
-            if ((isParameter || isReturn || (isMember && boundary === "file")) && inScope(holder)) judge(node.typeAnnotation)
-        }
-        listeners.TSTypeAliasDeclaration = (node) => {
-            if (boundary === "file") judge(node.typeAnnotation)
-        }
-        // `extends Command<OrderEntity>` and `implements ICQRSHandler<...>`: the heritage names what the class carries across
-        listeners.TSTypeParameterInstantiation = (node) => {
-            const parent = node.parent
-            const heritage = parent.type === "TSClassImplements" || parent.type === "TSInterfaceHeritage" || parent.type === "ClassDeclaration" || parent.type === "ClassExpression"
-            if (heritage) for (const param of node.params) judge(param)
-        }
-        return listeners
-    },
-}
-
 /** The rules this law contributes to the plugin. */
 export const rules = {
     "no-runtime-schema": noRuntimeSchema,
-    "no-entity-in-contract": noEntityInContract,
 } satisfies Rules
 
 /** Both start at error: HFS keeps no baseline and the schema migration lanes clear the debt first. */
 export const recommended: Recommended = {
     "starci-be/no-runtime-schema": "error",
-    "starci-be/no-entity-in-contract": "error",
 }

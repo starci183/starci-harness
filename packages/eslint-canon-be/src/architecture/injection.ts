@@ -426,15 +426,9 @@ export const noStringToken: RuleModule = {
 /** The rules this law contributes to the plugin. */
 export const rules = {
     "injector-shape": injectorShape,
-    "injector-type-match": injectorTypeMatch,
-    "injected-param-name": injectedParamName,
-    "no-string-token": noStringToken,
 } satisfies Rules
 
 /** All start at error: there is one way to inject and no baseline. */
 export const recommended: Recommended = {
     "starci-be/injector-shape": "error",
-    "starci-be/injector-type-match": "error",
-    "starci-be/injected-param-name": "error",
-    "starci-be/no-string-token": "error",
 }

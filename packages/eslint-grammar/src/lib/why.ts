@@ -72,11 +72,6 @@ export const why: Record<string, WhyEntry> = {
     en: "A labelled `SurfaceCard` in `<file>` has a `description` under its label.",
     fix: "A card's label has no description under it: the line is the card's `note`, under it.",
   },
-  "outline-icons-only": {
-    code: "FE_OUTLINE_ICONS_ONLY",
-    en: "`<file>` imports a solid icon set (`@heroicons/react/<size>/solid`).",
-    fix: "Icons are OUTLINE only: import the same name from `@heroicons/react/24/outline`. A standalone mark of a row, card, empty state or graph step sits in an `IconTile`; an icon inline with text is a plain outline icon, and a status is a tone-coloured outline icon with no tile.",
-  },
   "link-look": {
     code: "FE_LINK_LOOK",
     en: "A `Link` in `<file>` sets a `size` or a size, underline or decoration class.",
@@ -136,11 +131,6 @@ export const why: Record<string, WhyEntry> = {
     code: "FE_PANE_GRID_FRAME",
     en: "A `PaneGrid` in `<file>` is drawn in a card or a page chrome other than `panes`, or a `Page chrome=\"panes\"` there holds something other than one written `PaneGrid` element (a wrapper, a component that renders the grid, a fragment, a variable).",
     fix: "Write the `<PaneGrid>` element as the one child of `<Page chrome=\"panes\">` (or as the one child of a `Pane`, nested), pass the panes into it, and drop the card or wrapper around it.",
-  },
-  "route-page-is-one-page": {
-    code: "FE_ROUTE_PAGE_OUTSIDE_PAGE",
-    en: "The page or layout owner `<file>` draws something beside its Page, a Page inside another (or inside the Page its tabbed segment's layout draws), a bare PageHeader or PageContainer, or no Page at all (itself, through its pure half, or through the one connected block it renders as its root).",
-    fix: "Draw one Page: the band as its header, everything else in its body, the measure as its measure. When client data builds the header, render as the root the one connected block that draws the Page and pass the body as its children. Under a segment layout whose Page carries header.tabs, a page draws its body only; that layout's Page has nothing beside it, its head in its header. A page mounted only under the (auth) route group is framed by that group's layout.",
   },
   "text-inline-only": {
     code: "FE_TEXT_BLOCK",

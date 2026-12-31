@@ -8,16 +8,13 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester, typedTester } from "../../fixtures/typed/tester.ts"
-import { effectSubscriptionNeedsCleanup, noConsole, noDataFetchInEffect, noEmptyCatch, rules } from "./hygiene.ts"
-
-const syntaxTester = slotTester()
+import { at, typedTester } from "../../fixtures/typed/tester.ts"
+import { effectSubscriptionNeedsCleanup, noDataFetchInEffect, rules } from "./hygiene.ts"
 const typed = typedTester()
 
 const FILE = at("apps/web/src/components/blocks/Feed/index.tsx")
 const HOOK = at("apps/web/src/hooks/item/useItem.ts")
 const MODULE = at("apps/web/src/modules/api/client.ts")
-const PLAIN_FILE = at("apps/web/src/components/blocks/Feed/index.tsx")
 
 /** The imports every effect case starts with. */
 const REACT = "import { useEffect, useLayoutEffect, useSyncExternalStore } from \"react\"\n"
@@ -223,48 +220,6 @@ test("contexts/code/fe.md: an effect does not start a load", () => {
       { filename: HOOK, code: withReact("import useSWR from \"swr\"\ndeclare const key: string\ndeclare const fetcher: () => Promise<number>\nexport const useX = () => { const { mutate } = useSWR(key, fetcher); useEffect(() => { void mutate() }, [key]) }"), errors: [{ messageId: "fetch" }] },
       { filename: HOOK, code: withReact("import { useSWRConfig } from \"swr\"\ndeclare const key: string\nexport const useX = () => { const { mutate } = useSWRConfig(); useEffect(() => { mutate(key) }, [key]) }"), errors: [{ messageId: "fetch" }] },
       { filename: HOOK, code: withReact("import useSWR from \"swr\"\ndeclare const key: string\ndeclare const fetcher: () => Promise<number>\nexport const useX = () => { const { mutate } = useSWR(key, fetcher); const refresh = () => mutate(); useEffect(() => { refresh() }, [key]) }"), errors: [{ messageId: "fetch" }] },
-    ],
-  })
-
-  })
-})
-
-test("contexts/code/be.md: a catch that does nothing hides the failure", () => {
-  assert.doesNotThrow(() => {
-  syntaxTester.run("no-empty-catch", noEmptyCatch, {
-    valid: [
-      { filename: PLAIN_FILE, code: "try { run() } catch (error) { return { kind: 'unavailable', cause: error } }" },
-      { filename: PLAIN_FILE, code: "try { run() } catch (error) { throw error }" },
-      { filename: PLAIN_FILE, code: "load().catch((error) => report(error))" },
-      { filename: PLAIN_FILE, code: "try { run() } finally { done() }" },
-    ],
-    invalid: [
-      { filename: PLAIN_FILE, code: "try { run() } catch {}", errors: [{ messageId: "empty" }] },
-      { filename: PLAIN_FILE, code: "try { run() } catch (error) { /* ignore */ }", errors: [{ messageId: "empty" }] },
-      { filename: PLAIN_FILE, code: "load().catch(() => {})", errors: [{ messageId: "promise" }] },
-      { filename: PLAIN_FILE, code: "load().catch(() => undefined)", errors: [{ messageId: "promise" }] },
-    ],
-  })
-
-  })
-})
-
-test("contexts/code/fe.md: no console in product source", () => {
-  assert.doesNotThrow(() => {
-  syntaxTester.run("no-console", noConsole, {
-    valid: [
-      { filename: PLAIN_FILE, code: "const consoleWidth = 80" },
-      { filename: PLAIN_FILE, code: "logger.error('x')" },
-      { filename: at("apps/web/scripts/build.mjs"), code: "console.log('building')" },
-      // a folder named src that no product slot owns is not product source
-      { filename: at("tools/src/build.ts"), code: "console.log('building')" },
-      { filename: at("packages/shop-ui/src/leaves/Chip/index.tsx"), code: "logger.info('x')" },
-    ],
-    invalid: [
-      { filename: PLAIN_FILE, code: "console.log('x')", errors: [{ messageId: "console" }] },
-      { filename: PLAIN_FILE, code: "console.error(error)", errors: [{ messageId: "console" }] },
-      { filename: at("apps/web/src/modules/api/client.ts"), code: "console.warn('slow')", errors: [{ messageId: "console" }] },
-      { filename: at("packages/shop-ui/src/leaves/Chip/index.tsx"), code: "console.log('x')", errors: [{ messageId: "console" }] },
     ],
   })
 

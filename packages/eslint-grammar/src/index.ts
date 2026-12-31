@@ -3,7 +3,6 @@
  * vendor and grammar boundaries), versioned with the Grammar line that owns their vocabulary. One package for every family: a grammar changes
  * paint inside its scope and judges nothing differently, and the family is the one the app's hfs view selects.
  */
-import { noted } from "./shared/foreign.ts"
 import type { ESLint, Linter, Rule } from "eslint"
 import tsParser from "@typescript-eslint/parser"
 import { SOURCE_FILES, linterOptions as canonLinterOptions, scopeToPackages } from "./shared/config-scope.ts"
@@ -32,7 +31,6 @@ import { rules as noRawScrollRules } from "./layout/no-raw-scroll.ts"
 import { rules as noRawSpacingStyleRules } from "./layout/no-raw-spacing-style.ts"
 import { rules as noRawTypeSizeRules } from "./type/no-raw-type-size.ts"
 import { rules as oneControlSizeRules } from "./control/one-control-size.ts"
-import { rules as outlineIconsRules } from "./art/outline-icons.ts"
 import { rules as pageRules } from "./layout/page.ts"
 import { rules as pageBreadcrumbsRules } from "./layout/page-breadcrumbs.ts"
 import { rules as paneRules } from "./surface/pane.ts"
@@ -52,7 +50,7 @@ import { rules as tabsRules } from "./layout/tabs.ts"
 import { rules as tableCellTypeRules } from "./type/table-cell-type.ts"
 import { rules as textRules } from "./type/text-rules.ts"
 import { rules as tokensRules } from "./surface/tokens.ts"
-import { rules as vendorRules } from "./boundary/vendor-boundary.ts"
+import { OWED } from "./lib/owed.ts"
 import { why as familyWhy } from "./lib/why.ts"
 
 /** The Grammar families the lint serves. */
@@ -94,7 +92,6 @@ const CONTRIBUTIONS: readonly { readonly law: string; readonly rules: Readonly<R
   { law: "no-raw-spacing-style", rules: noRawSpacingStyleRules },
   { law: "no-raw-type-size", rules: noRawTypeSizeRules },
   { law: "one-control-size", rules: oneControlSizeRules },
-  { law: "outline-icons", rules: outlineIconsRules },
   { law: "page", rules: pageRules },
   { law: "page-breadcrumbs", rules: pageBreadcrumbsRules },
   { law: "pane", rules: paneRules },
@@ -114,7 +111,6 @@ const CONTRIBUTIONS: readonly { readonly law: string; readonly rules: Readonly<R
   { law: "text-rules", rules: textRules },
   { law: "type-nesting", rules: typeNestingRules },
   { law: "tokens", rules: tokensRules },
-  { law: "vendor-boundary", rules: vendorRules },
 ]
 
 /** Each concrete Grammar law has one gathered owner. */
@@ -138,9 +134,6 @@ export const why: Readonly<Record<string, { readonly code: string; readonly en: 
 /** The linter options of the universal canon: no inline configuration, no unused disable directive. */
 export const linterOptions: Readonly<Linter.LinterOptions> = canonLinterOptions
 
-// every rule runs under its own name, so what it reads through shared/foreign.ts is written down for it
-noted(rules)
-
 const plugin: ESLint.Plugin = { meta: { name: "@starci/eslint-grammar" }, rules }
 export default plugin
 
@@ -150,7 +143,7 @@ const SERVED_FAMILIES: readonly string[] = Object.freeze(["core", "offset-pop"])
 /**
  * Add the complete Grammar contract to the universal front-end flat config; the family is the one the view selects.
  * @param input - The selected FE slot view.
- * @returns A typed source block with every family rule at error.
+ * @returns A source block with every family rule at error; no TypeScript program is built, each rule judges one file from that file.
  */
 export const grammarConfig: (input: { readonly hfs: GrammarHfsView }) => Linter.Config[] = ({ hfs }: { readonly hfs?: GrammarHfsView } = {}) => {
   if (!hfs || typeof hfs.slotOf !== "function" || typeof hfs.repoRoot !== "string" || hfs.profile !== "fe") {
@@ -167,12 +160,13 @@ export const grammarConfig: (input: { readonly hfs: GrammarHfsView }) => Linter.
       parser: tsParser,
       ecmaVersion: "latest",
       sourceType: "module",
-      parserOptions: { projectService: true, tsconfigRootDir: hfs.repoRoot, ecmaFeatures: { jsx: true } },
+      parserOptions: { ecmaFeatures: { jsx: true } },
     },
     linterOptions: { ...linterOptions },
     plugins: { "starci-grammar": plugin },
     settings: { starci: { hfs } },
-    rules: { ...recommended },
+    // every rule but those still owed (lib/owed.ts)
+    rules: Object.fromEntries(Object.entries(recommended).filter(([name]) => !OWED.has(name.slice("starci-grammar/".length)))),
   }]
 }
 
@@ -181,17 +175,13 @@ export const grammarConfig: (input: { readonly hfs: GrammarHfsView }) => Linter.
  * the config of `grammarConfig` over the package view (`loadPackagesHfs` of the universal canon), narrowed to those files, so a root
  * package draws with the Grammar's components alone under the very laws of the front end (contexts/code/fe.md).
  * @param input - The package view of the app root.
- * @returns A typed source block with every family rule at error over the package files.
+ * @returns A source block with every family rule at error over the package files.
  */
 export const grammarPackagesConfig: typeof grammarConfig = (input) => scopeToPackages(grammarConfig(input), input.hfs)
-
-// The result cache of `starci app check --gate lint` (contexts/work/lane.md) reads the disk inputs the family rules declare.
-export { crossFileInputs } from "./lib/cross-file-inputs.ts"
-export type { CrossFileInput } from "./lib/cross-file-inputs.ts"
 
 // The audit inventory of every `<Fragment reason="...">` region: a report, never a finding (the fragment inventory script prints it).
 export { fragmentInventory, fragmentUsesOf, formatFragmentInventory } from "./lib/fragment-inventory.ts"
 export type { FragmentUse } from "./lib/fragment-inventory.ts"
 
-// The Fragment-only library names and the Fragment stylesheet specifier test (the specs and the inventory read them).
-export { fragmentOnlyConcern, isFragmentStylesheet } from "./boundary/fragment.ts"
+// The Fragment stylesheet specifier test (the specs and the inventory read them).
+export { isFragmentStylesheet } from "./boundary/fragment.ts"

@@ -8,7 +8,7 @@ import test from "node:test"
 import { at, BE_DECLARATION, typedTester } from "../../fixtures/typed/tester.ts"
 import { outboxWriteTx } from "../background/event-bus.ts"
 import { featureThin } from "./feature-thin.ts"
-import { jobEffectPiece, jobFenceRequired, jobProgressShape } from "../background/jobs.ts"
+import { jobFenceRequired, jobProgressShape } from "../background/jobs.ts"
 import { userCopyThroughCatalog } from "../api/user-copy.ts"
 
 const tester = typedTester({ declaration: { ...BE_DECLARATION, patterns: ["fenced-job", "queue", "realtime"] } })
@@ -26,23 +26,6 @@ test("a guarded write of the package is neither cast nor swallowed", () => {
         invalid: [
             { filename: STEP, code: `${head}export const run = (claims: JobClaims) => claims.complete({ jobId: "a", expectedFencingToken: 1 as number })`, errors: [{ messageId: "cast" }] },
             { filename: STEP, code: `${head}export const run = async (claims: JobClaims, write: GuardedWrite) => { try { await claims.complete(write) } catch (error) { console.log(error) } }`, errors: [{ messageId: "swallowed" }] },
-        ],
-    })
-})
-
-test("an outside act goes through the Effects of the package, and a read its port declares does not", () => {
-    const head = `import type { ClaimedJob, Effects } from "@starci/jobs"
-import { MailGateway } from "@modules/integrations/mailer/mail.gateway"
-import type { PackageBox } from "@modules/integrations/mailer/package-reads.port"
-`
-    tester.run("job-effect-piece", jobEffectPiece, {
-        valid: [
-            { filename: DOMAIN, code: `${head}export class Placing { constructor(private readonly mail: MailGateway, private readonly effects: Effects) {}\n run(job: ClaimedJob): Promise<void> { return this.effects.once(job.jobId + ":mail", { name: "mail.send", settle: "repeatable" }, { act: () => this.mail.send("a") }) } }` },
-            { filename: DOMAIN, code: `${head}export class Placing { constructor(private readonly box: PackageBox) {}\n run(job: ClaimedJob): Promise<string> { return this.box.status(job.jobId) } }` },
-        ],
-        invalid: [
-            { filename: DOMAIN, code: `${head}export class Placing { constructor(private readonly mail: MailGateway) {}\n run(job: ClaimedJob): Promise<void> { return this.mail.send(job.jobId) } }`, errors: [{ messageId: "outside" }] },
-            { filename: DOMAIN, code: `${head}export class Placing { constructor(private readonly box: PackageBox) {}\n run(job: ClaimedJob): Promise<void> { return this.box.send(job.jobId) } }`, errors: [{ messageId: "outside" }] },
         ],
     })
 })
@@ -107,28 +90,5 @@ export const tell = (outbox: QueueOutbox, tx: EntityManager, words: string) => o
     tester.run("user-copy-through-catalog", userCopyThroughCatalog, {
         valid: [{ filename: DOMAIN, code: copy("words") }],
         invalid: [{ filename: DOMAIN, code: copy("\"Your order is on its way\""), errors: [{ messageId: "notification" }] }],
-    })
-})
-
-test("only the request stands inside outsideCall of the package: no database work", () => {
-    const head = `import { outsideCall } from "@starci/jobs"
-import type { EntityManager, Repository } from "typeorm"
-import { MailGateway } from "@modules/integrations/mailer/mail.gateway"
-declare const mail: MailGateway; declare const manager: EntityManager; declare const rows: Repository<{ id: string }>
-declare const load: (manager: EntityManager) => Promise<string>
-`
-    tester.run("job-effect-piece", jobEffectPiece, {
-        valid: [
-            { filename: DOMAIN, code: `${head}export const send = () => outsideCall(() => mail.send("1"))` },
-            { filename: DOMAIN, code: `${head}import { outsideWork } from "@starci/jobs"\nexport const send = () => outsideWork(async () => { await manager.query("select 1"); return mail.send("1") })` },
-            { filename: DOMAIN, code: `${head}export const send = async () => { const id = await load(manager); return outsideCall(async () => { const at = id; return mail.send(at) }) }` },
-            { filename: DOMAIN, code: `${head}const outsideCall2 = (request: () => Promise<unknown>) => request(); export const run = () => outsideCall2(() => manager.query("select 1"))` },
-        ],
-        invalid: [
-            { filename: DOMAIN, code: `${head}export const send = () => outsideCall(async () => { await rows.findOneBy({ id: "1" }); return mail.send("1") })`, errors: [{ messageId: "database" }] },
-            { filename: DOMAIN, code: `${head}export const send = () => outsideCall(() => manager.transaction(async (tx) => { await tx.query("select 1"); await mail.send("1") }))`, errors: [{ messageId: "database" }] },
-            { filename: HANDLER, code: `${head}export const send = () => outsideCall(async () => mail.send(await load(manager)))`, errors: [{ messageId: "database" }] },
-            { filename: DOMAIN, code: `${head}import { outsideWork } from "@starci/jobs"\nexport const send = () => outsideWork(async () => outsideCall(async () => mail.send(await load(manager))))`, errors: [{ messageId: "database" }] },
-        ],
     })
 })

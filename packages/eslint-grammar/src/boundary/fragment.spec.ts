@@ -6,23 +6,22 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { fragmentHasReason, fragmentOnlyConcern, isFragmentStylesheet, recommended, rules as fragmentRules } from "./fragment.ts"
+import { fragmentHasReason, isFragmentStylesheet, recommended, rules as fragmentRules } from "./fragment.ts"
 import { rules as grammarBoundaryRules } from "./grammar-boundary.ts"
-import { rules as vendorBoundaryRules } from "./vendor-boundary.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Runs/component.tsx")
 const SCRIPT = at("scripts/render.tsx")
 const IMPORTS = "import { Fragment, SurfaceCard } from \"@starci/grammar/core\"\n"
-const rules = { ...fragmentRules, ...grammarBoundaryRules, ...vendorBoundaryRules }
+const rules = { ...fragmentRules, ...grammarBoundaryRules }
 const rule = (name: string) => {
   const found = rules[name]
   assert.ok(found, `${name} is published`)
   return found
 }
 
-test("the law publishes its three rules and each is an error", () => {
-  assert.deepEqual(Object.keys(fragmentRules), ["fragment-has-reason", "fragment-only-library", "fragment-css-import"])
-  assert.deepEqual(recommended, { "starci-grammar/fragment-has-reason": "error", "starci-grammar/fragment-only-library": "error", "starci-grammar/fragment-css-import": "error" })
+test("the law publishes its two rules and each is an error", () => {
+  assert.deepEqual(Object.keys(fragmentRules), ["fragment-has-reason", "fragment-css-import"])
+  assert.deepEqual(recommended, { "starci-grammar/fragment-has-reason": "error", "starci-grammar/fragment-css-import": "error" })
 })
 
 test("a Fragment region names its reason", () => {
@@ -64,52 +63,6 @@ test("nothing inside Fragment is reported by a Grammar rule; outside it every ru
       { filename: BLOCK, code: "const Fragment = (p: { readonly children?: unknown }) => <>{p.children}</>\nexport const A = () => <Fragment><span /></Fragment>", errors: [{ messageId: "raw" }] },
     ],
   }))
-})
-
-test("the HeroUI import boundary: a primitive imported for Fragment alone is not judged", () => {
-  assert.doesNotThrow(() => slotTester().run("vendor-primitive-has-named-owner", rule("vendor-primitive-has-named-owner"), {
-    valid: [{ filename: BLOCK, code: IMPORTS + "import { Chip } from \"@heroui/react\"\nexport const A = () => <Fragment reason=\"vendor demo\"><Chip /></Fragment>" }],
-    invalid: [{ filename: BLOCK, code: IMPORTS + "import { Chip } from \"@heroui/react\"\nexport const A = () => <><Chip /><Fragment reason=\"x\"><Chip /></Fragment></>", errors: [{ messageId: "owner" }] }],
-  }))
-})
-
-test("fragment-only-library: a motion or graph library is imported only for use inside Fragment", () => {
-  assert.doesNotThrow(() => slotTester().run("fragment-only-library", rule("fragment-only-library"), {
-    valid: [
-      // every use inside the region
-      { filename: BLOCK, code: IMPORTS + "import { motion } from \"motion/react\"\nexport const A = () => <Fragment reason=\"entrance motion\"><motion.div animate={{ opacity: 1 }} /></Fragment>" },
-      // a same-file helper only the region renders
-      { filename: BLOCK, code: IMPORTS + "import { ReactFlow, useNodesState } from \"@xyflow/react\"\nconst Canvas = () => { const [nodes] = useNodesState([]); return <ReactFlow nodes={nodes} /> }\nexport const A = () => <Fragment reason=\"workflow graph\"><Canvas /></Fragment>" },
-      // an exported node renderer is a thin wrapper over a private component (memo and forwardRef included), as an svg group or a div
-      {
-        filename: BLOCK,
-        code: [
-          IMPORTS + "import { memo } from \"react\"",
-          "import { Handle, useStore } from \"@xyflow/react\"",
-          "const StepInner = memo(function StepInner() { const zoom = useStore((s) => s.transform[2]); return <Handle type=\"source\" position={zoom as never} /> })",
-          "export const StepNode = () => <Fragment reason=\"workflow step node\"><g><StepInner /></g></Fragment>",
-        ].join("\n"),
-      },
-      // a type carries no behaviour
-      { filename: BLOCK, code: "import type { Node } from \"@xyflow/react\"\nexport type Item = Node" },
-    ],
-    invalid: [
-      { filename: BLOCK, code: "import { motion } from \"framer-motion\"\nexport const A = () => <motion.div />", errors: [{ messageId: "library" }] },
-      { filename: BLOCK, code: IMPORTS + "import { motion } from \"motion/react\"\nexport const A = () => <div><motion.div /><Fragment reason=\"x\"><motion.div /></Fragment></div>", errors: [{ messageId: "library" }] },
-      // the helper is also rendered outside the region
-      { filename: BLOCK, code: IMPORTS + "import { ReactFlow } from \"@xyflow/react\"\nconst Canvas = () => <ReactFlow />\nexport const A = () => <><Canvas /><Fragment reason=\"x\"><Canvas /></Fragment></>", errors: [{ messageId: "library" }] },
-      // an exported helper can be rendered by any file
-      { filename: BLOCK, code: IMPORTS + "import { ReactFlow } from \"@xyflow/react\"\nexport const Canvas = () => <ReactFlow />\nexport const A = () => <Fragment reason=\"x\"><Canvas /></Fragment>", errors: [{ messageId: "library" }] },
-      { filename: BLOCK, code: "import \"motion\"\nexport const A = () => null", errors: [{ messageId: "library" }] },
-      { filename: BLOCK, code: "export const load = () => import(\"@xyflow/react\")", errors: [{ messageId: "library" }] },
-    ],
-  }))
-})
-
-test("fragment-only-library: the packages it names", () => {
-  for (const name of ["motion", "motion/react", "motion/mini", "framer-motion", "framer-motion/dom"]) assert.equal(fragmentOnlyConcern(name), "motion", name)
-  for (const name of ["@xyflow/react", "@xyflow/react/dist/style.css", "reactflow", "@reactflow/core"]) assert.equal(fragmentOnlyConcern(name), "graph", name)
-  for (const name of ["react", "motion-utils-fake", "@heroui/react", "dayjs"]) assert.equal(fragmentOnlyConcern(name), null, name)
 })
 
 test("fragment-css-import: a Fragment stylesheet is imported only by a module that renders a Grammar Fragment, or by the root layout for the sheet beside it", () => {

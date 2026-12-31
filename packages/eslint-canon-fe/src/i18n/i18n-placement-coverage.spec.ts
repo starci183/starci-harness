@@ -8,7 +8,7 @@ import test from 'node:test';
 import tsParser from '@typescript-eslint/parser';
 import { RuleTester } from 'eslint';
 import { at, canonTester, fixtureHfs, WEB_FE_DECLARATION } from '../../fixtures/typed/tester.ts';
-import { noNativeAnchor, noSecondI18nStack } from '../boundary/next-conventions.ts';
+import { noNativeAnchor } from '../boundary/next-conventions.ts';
 import { useIntlFormatter } from './formatting.ts';
 
 test(`locale-owned i18n passes while misplaced locale stacks, navigation and formatting fail`, () => {
@@ -17,10 +17,6 @@ test(`locale-owned i18n passes while misplaced locale stacks, navigation and for
     settings: { starci: { hfs: fixtureHfs(WEB_FE_DECLARATION) } },
   }));
   const block = at('apps/web/src/components/blocks/Nav/index.tsx');
-  tester.run('no-second-i18n-stack', noSecondI18nStack, {
-    valid: [{ filename: block, code: 'import { useTranslations } from "next-intl";' }],
-    invalid: [{ filename: block, code: 'import { t } from "@lingui/core";', errors: [{ messageId: 'stack' }] }],
-  });
   tester.run('no-native-anchor', noNativeAnchor, {
     valid: [{ filename: block, code: 'const Nav = () => <Link href={routes.home()} />;' }],
     invalid: [{ filename: block, code: 'const Nav = () => <a href="/projects" />;', errors: [{ messageId: 'internal' }] }],

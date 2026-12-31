@@ -17,14 +17,15 @@
  * leave two names for one rule and no way to tell which a message came from.
  */
 import { extEslintConfigs } from "@starci/hfs/runtime/scripts/lib/project-ext.mjs"
-import { BORROWED, buildBeConfig, buildBePackagesConfig, canonLevel } from "./lib/config.ts"
+import { recommended as bidirectionalCharacterRecommended, rules as bidirectionalCharacterRules } from "./code/bidirectional-character.ts"
+import { buildBeConfig, buildBePackagesConfig } from "./lib/config.ts"
+import { OWED } from "./lib/owed.ts"
 import { recommended as aiGatewayRecommended, rules as aiGatewayRules } from "./api/ai-gateway.ts"
 import { recommended as authPassportRecommended, rules as authPassportRules } from "./auth/auth-passport.ts"
 import { recommended as noRawSqlRecommended, rules as noRawSqlRules } from "./data/no-raw-sql.ts"
 import { recommended as eventBusShapeRecommended, rules as eventBusShapeRules } from "./background/event-bus-shape.ts"
 import { recommended as ambientIdRecommended, rules as ambientIdRules } from "./code/ambient-id.ts"
 import { recommended as appCompositionRecommended, rules as appCompositionRules } from "./architecture/app-composition.ts"
-import { recommended as asyncDisciplineRecommended, rules as asyncDisciplineRules } from "./code/async-discipline.ts"
 import { recommended as buildersRecommended, rules as buildersRules } from "./testing/builders.ts"
 import { recommended as commentsRecommended, rules as commentsRules } from "./code/comments.ts"
 import { recommended as configOwnerRecommended, rules as configOwnerRules } from "./architecture/config-owner.ts"
@@ -38,7 +39,6 @@ import { recommended as queueWorkerRecommended, rules as queueWorkerRules } from
 import { recommended as projectionsRecommended, rules as projectionsRules } from "./data/projections.ts"
 import { recommended as e2eFlowRecommended, rules as e2eFlowRules } from "./testing/e2e-flow.ts"
 import { recommended as errorHandlingRecommended, rules as errorHandlingRules } from "./api/error-handling.ts"
-import { recommended as idempotencyRecommended, rules as idempotencyRules } from "./background/idempotency.ts"
 import { recommended as injectionRecommended, rules as injectionRules } from "./architecture/injection.ts"
 import { recommended as boundarySchemaRecommended, rules as boundarySchemaRules } from "./api/boundary-schema.ts"
 import { recommended as inputBoundsRecommended, rules as inputBoundsRules } from "./api/input-bounds.ts"
@@ -51,8 +51,6 @@ import { recommended as querySafetyRecommended, rules as querySafetyRules } from
 import { recommended as resilienceRecommended, rules as resilienceRules } from "./ops/resilience.ts"
 import { recommended as schemaAuthorityRecommended, rules as schemaAuthorityRules } from "./data/schema-authority.ts"
 import { recommended as cliRecommended, rules as cliRules } from "./code/cli.ts"
-import { recommended as serviceDepsRecommended, rules as serviceDepsRules } from "./architecture/service-deps.ts"
-import { recommended as sizeBudgetRecommended, rules as sizeBudgetRules } from "./code/size-budget.ts"
 import { recommended as emptyOptionsRecommended, rules as emptyOptionsRules } from "./architecture/empty-options.ts"
 import { recommended as sharedStateRecommended, rules as sharedStateRules } from "./architecture/shared-state.ts"
 import { recommended as specNoSkipRecommended, rules as specNoSkipRules } from "./testing/spec-no-skip.ts"
@@ -69,17 +67,12 @@ import { recommended as userCopyRecommended, rules as userCopyRules } from "./ap
 import { recommended as webhooksRecommended, rules as webhooksRules } from "./api/webhooks.ts"
 import { recommended as realtimeRecommended, rules as realtimeRules } from "./api/realtime.ts"
 import { recommended as featureThinRecommended, rules as featureThinRules } from "./architecture/feature-thin.ts"
-import { recommended as projectGraphRecommended, rules as projectGraphRules } from "./architecture/project-graph/project-graph.ts"
-import { recommended as sonarParityRecommended, rules as sonarParityRules } from "./code/sonar-parity.ts"
-import { recommended as importsFirstRecommended, rules as importsFirstRules } from "./code/imports-first.ts"
-import { noted } from "./lib/foreign.ts"
 import type { TSESLint } from "@typescript-eslint/utils"
 import type { CanonPlugin } from "./lib/config.ts"
 import type { HfsView } from "./lib/hfs.ts"
 import type { Recommended, RuleEntry, RuleModule, Rules } from "./lib/rule.ts"
 import { recommended as functionBudgetRecommended, rules as functionBudgetRules } from "./code/function-budget.ts"
 import { recommended as edgeHardeningRecommended, rules as edgeHardeningRules } from "./api/edge-hardening.ts"
-import { recommended as healthReadyRecommended, rules as healthReadyRules } from "./ops/health-ready.ts"
 import { recommended as jwtAlgRecommended, rules as jwtAlgRules } from "./auth/jwt-alg.ts"
 
 /** One law's contribution: its name, its rules and the levels it asks for. */
@@ -97,14 +90,12 @@ interface RuleDeclaration {
 
 /** Each law's contribution, kept separate so a duplicate name is detectable rather than silent. */
 const CONTRIBUTIONS: Contribution[] = [
-    { law: "project-graph", rules: projectGraphRules, recommended: projectGraphRecommended },
     { law: "ai-gateway", rules: aiGatewayRules, recommended: aiGatewayRecommended },
     { law: "auth-passport", rules: authPassportRules, recommended: authPassportRecommended },
     { law: "no-raw-sql", rules: noRawSqlRules, recommended: noRawSqlRecommended },
     { law: "event-bus-shape", rules: eventBusShapeRules, recommended: eventBusShapeRecommended },
     { law: "ambient-id", rules: ambientIdRules, recommended: ambientIdRecommended },
     { law: "app-composition", rules: appCompositionRules, recommended: appCompositionRecommended },
-    { law: "async-discipline", rules: asyncDisciplineRules, recommended: asyncDisciplineRecommended },
     { law: "builders", rules: buildersRules, recommended: buildersRecommended },
     { law: "cli", rules: cliRules, recommended: cliRecommended },
     { law: "comments", rules: commentsRules, recommended: commentsRecommended },
@@ -119,7 +110,6 @@ const CONTRIBUTIONS: Contribution[] = [
     { law: "projections", rules: projectionsRules, recommended: projectionsRecommended },
     { law: "e2e-flow", rules: e2eFlowRules, recommended: e2eFlowRecommended },
     { law: "error-handling", rules: errorHandlingRules, recommended: errorHandlingRecommended },
-    { law: "idempotency", rules: idempotencyRules, recommended: idempotencyRecommended },
     { law: "injection", rules: injectionRules, recommended: injectionRecommended },
     { law: "boundary-schema", rules: boundarySchemaRules, recommended: boundarySchemaRecommended },
     { law: "input-bounds", rules: inputBoundsRules, recommended: inputBoundsRecommended },
@@ -131,8 +121,6 @@ const CONTRIBUTIONS: Contribution[] = [
     { law: "query-safety", rules: querySafetyRules, recommended: querySafetyRecommended },
     { law: "resilience", rules: resilienceRules, recommended: resilienceRecommended },
     { law: "schema-authority", rules: schemaAuthorityRules, recommended: schemaAuthorityRecommended },
-    { law: "service-deps", rules: serviceDepsRules, recommended: serviceDepsRecommended },
-    { law: "size-budget", rules: sizeBudgetRules, recommended: sizeBudgetRecommended },
     { law: "empty-options", rules: emptyOptionsRules, recommended: emptyOptionsRecommended },
     { law: "shared-state", rules: sharedStateRules, recommended: sharedStateRecommended },
     { law: "spec-no-skip", rules: specNoSkipRules, recommended: specNoSkipRecommended },
@@ -149,8 +137,10 @@ const CONTRIBUTIONS: Contribution[] = [
     { law: "webhooks", rules: webhooksRules, recommended: webhooksRecommended },
     { law: "realtime", rules: realtimeRules, recommended: realtimeRecommended },
     { law: "feature-thin", rules: featureThinRules, recommended: featureThinRecommended },
-    { law: "sonar-parity", rules: sonarParityRules, recommended: sonarParityRecommended },
-    { law: "imports-first", rules: importsFirstRules, recommended: importsFirstRecommended },
+    { law: "function-budget", rules: functionBudgetRules, recommended: functionBudgetRecommended },
+    { law: "edge-hardening", rules: edgeHardeningRules, recommended: edgeHardeningRecommended },
+    { law: "jwt-alg", rules: jwtAlgRules, recommended: jwtAlgRecommended },
+    { law: "bidirectional-character", rules: bidirectionalCharacterRules, recommended: bidirectionalCharacterRecommended },
 ]
 
 /** Every gathered law. */
@@ -197,13 +187,8 @@ export const recommended: Record<string, RuleEntry> = Object.fromEntries(
     CONTRIBUTIONS.flatMap((entry) => Object.entries(entry.recommended)),
 )
 
-/**
- * The level of every rule the canon config sets (its own rules and the borrowed ones), each `error` or `warn` (`STYLE`): the check cache
- * of @starci/hfs replays a recorded finding at the level its rule has here, in the canon installed now.
- */
-export const levels: Readonly<Record<string, "error" | "warn">> = Object.freeze(
-    Object.fromEntries([...Object.keys(recommended), ...Object.keys(BORROWED)].map((name) => [name, canonLevel(name)])),
-)
+/** The levels the config switches on: every rule but those still owed (lib/owed.ts). */
+const switchedOn: Recommended = Object.fromEntries(Object.entries(recommended).filter(([name]) => !OWED.has(name.slice("starci-be/".length))))
 
 /** The plugin object, shaped the way a flat config expects it. */
 const plugin: CanonPlugin = {
@@ -219,8 +204,8 @@ export default plugin
  * @param input - The HFS view of the repository.
  * @returns The flat config.
  */
-export const starciBeConfig = async ({ hfs }: { hfs?: HfsView | null | undefined }): Promise<TSESLint.FlatConfig.ConfigArray> => [
-    ...(await buildBeConfig({ hfs, plugin, recommended })),
+export const starciBeConfig = ({ hfs }: { hfs?: HfsView | null | undefined }): TSESLint.FlatConfig.ConfigArray => [
+    ...buildBeConfig({ hfs, plugin, recommended: switchedOn }),
     ...withExtRules(hfs, "be"),
 ]
 
@@ -237,54 +222,16 @@ const withExtRules = (hfs: HfsView | null | undefined, side: "be" | "packages"):
 
 /**
  * The flat config of the root workspace packages of an app (`packages/<pkg>/src/**` minus the front-end subpaths), for the managed root
- * `eslint.config.mjs`: `starciBePackagesConfig({ hfs: loadPackagesHfs(import.meta.url) })`. The same rules as `starciBeConfig`, minus
- * `projectGraphRecommended`, over the package view.
+ * `eslint.config.mjs`: `starciBePackagesConfig({ hfs: loadPackagesHfs(import.meta.url) })`. The same rules as `starciBeConfig`,
+ * over the package view.
  *
  * @param input - The package view of the app root.
  * @returns The flat config.
  */
-export const starciBePackagesConfig = async ({ hfs }: { hfs?: HfsView | null | undefined }): Promise<TSESLint.FlatConfig.ConfigArray> => [
-    ...(await buildBePackagesConfig({ hfs, plugin, recommended: packageRecommended })),
+export const starciBePackagesConfig = ({ hfs }: { hfs?: HfsView | null | undefined }): TSESLint.FlatConfig.ConfigArray => [
+    ...buildBePackagesConfig({ hfs, plugin, recommended: switchedOn }),
     ...withExtRules(hfs, "packages"),
 ]
 
 export { linterOptions } from "./lib/config.ts"
 export { loadHfs, loadPackagesHfs } from "./lib/hfs.ts"
-
-// A21 append-only registration: keep the already exported plugin and recommendation live.
-CONTRIBUTIONS.push({ law: "function-budget", rules: functionBudgetRules, recommended: functionBudgetRecommended })
-lawOwners.push("function-budget")
-ruleDeclarations.push(...Object.keys(functionBudgetRules).map((name) => ({ law: "function-budget", name })))
-Object.assign(ruleOwners, Object.fromEntries(Object.keys(functionBudgetRules).map((name) => [name, "function-budget"])))
-Object.assign(rules, functionBudgetRules)
-Object.assign(recommended, functionBudgetRecommended)
-// A06 registrations are appended: the coordinator union-merges this shared registry.
-
-for (const entry of [
-    { law: "edge-hardening", rules: edgeHardeningRules, recommended: edgeHardeningRecommended },
-    { law: "health-ready", rules: healthReadyRules, recommended: healthReadyRecommended },
-    { law: "jwt-alg", rules: jwtAlgRules, recommended: jwtAlgRecommended },
-]) {
-    lawOwners.push(entry.law)
-    ruleDeclarations.push(...Object.keys(entry.rules).map((name) => ({ law: entry.law, name })))
-    Object.assign(ruleOwners, Object.fromEntries(Object.keys(entry.rules).map((name) => [name, entry.law])))
-    Object.assign(rules, entry.rules)
-    Object.assign(recommended, entry.recommended)
-}
-
-// every rule runs under its own name, so what it reads through lib/foreign.ts is written down for it
-noted(rules)
-
-/**
- * The levels a package is judged by: every rule of the be side (including appended A21/A06 registrations) except
- * the project-graph rules (which judge a side folder's import graph).
- */
-const packageRecommended: Recommended = Object.fromEntries(
-    Object.entries(recommended).filter(([name]) => !(name in projectGraphRecommended)),
-)
-
-// The result cache of `starci app check --gate lint` (contexts/work/lane.md) reads these two declarations of the installed canon.
-export { crossFileInputs } from "./lib/cross-file-inputs.ts"
-export type { CrossFileInput } from "./lib/cross-file-inputs.ts"
-export { projectGraph, projectGraphSnapshot } from "./architecture/project-graph/project-graph.ts"
-export type { ProjectGraphFinding, ProjectGraphSnapshot } from "./architecture/project-graph/project-graph.ts"

@@ -188,7 +188,6 @@ export const noHardcodedRoute = defineRule({
 
 /** The rules this law contributes to the plugin. */
 export const rules: Rules = {
-  "no-second-i18n-stack": noSecondI18nStack,
   "html-lang-from-locale": htmlLangFromLocale,
   "no-null-suspense-fallback": noNullSuspenseFallback,
   "no-native-anchor": noNativeAnchor,

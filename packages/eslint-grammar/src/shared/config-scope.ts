@@ -5,9 +5,6 @@
  */
 import type { Linter } from "eslint"
 
-/** The name of the test-scope Sonar way block, which the package scoping narrows to the specs of the package subpaths. */
-export const TEST_SCOPE_BLOCK = "starci-fe/sonar-way-tests"
-
 /** A disable directive is a weakening of lint, and one that suppresses nothing is dead weight. */
 export const linterOptions: Readonly<{ noInlineConfig: true; reportUnusedDisableDirectives: "error" }> = Object.freeze({ noInlineConfig: true, reportUnusedDisableDirectives: "error" })
 
@@ -16,9 +13,7 @@ export const SOURCE_FILES = Object.freeze(["apps/*/src/**/*.{ts,tsx}", "packages
 
 /** The front-end files of a root workspace package every app has: each `.tsx` file of the package source wherever it sits (contexts/code/fe.md). The slots a project declares `lint: "fe"` join them (`scopeToPackages`). */
 export const PACKAGE_SOURCE_FILES = Object.freeze(["packages/*/src/**/*.tsx"])
-export const PACKAGE_SPEC_FILES = Object.freeze(["packages/*/src/**/*.{spec,e2e-spec}.tsx"])
 const SCRIPT = "**/*.{ts,tsx}"
-const SCRIPT_SPEC = "**/*.{spec,e2e-spec}.{ts,tsx}"
 
 /** One lint scope of a declared package, as the package view carries it: an app-relative glob and the globs an earlier back-end slot holds. */
 interface PackageLintScope { readonly files: string; readonly ignores: readonly string[] }
@@ -57,11 +52,9 @@ export const scopeToPackages = (config: readonly Linter.Config[], hfs?: unknown)
   const carved = scopes.filter((scope) => scope.ignores.length > 0)
   return config.flatMap((block): Linter.Config[] => {
     if (block.files === undefined) return [{ ...block, ignores: [...PACKAGE_IGNORED] }]
-    const tests = block.name === TEST_SCOPE_BLOCK
-    const script = tests ? SCRIPT_SPEC : SCRIPT
     return [
-      { ...block, files: [...(tests ? PACKAGE_SPEC_FILES : PACKAGE_SOURCE_FILES), ...whole.map((scope) => [scope.files, script])] },
-      ...carved.map((scope) => ({ ...block, files: [[scope.files, script]], ignores: [...(block.ignores ?? []), ...scope.ignores] })),
+      { ...block, files: [...PACKAGE_SOURCE_FILES, ...whole.map((scope) => [scope.files, SCRIPT])] },
+      ...carved.map((scope) => ({ ...block, files: [[scope.files, SCRIPT]], ignores: [...(block.ignores ?? []), ...scope.ignores] })),
     ]
   })
 }

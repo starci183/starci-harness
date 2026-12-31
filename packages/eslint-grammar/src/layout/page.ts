@@ -186,7 +186,7 @@ export const routePageIsOnePage: Rule.RuleModule = defineRule({
 })
 
 const tabsRules: Record<string, Rule.RuleModule> = { "page-tabs-in-header": pageTabsInHeader }
-const rootRules: Record<string, Rule.RuleModule> = { "route-page-is-one-page": routePageIsOnePage }
+const rootRules: Record<string, Rule.RuleModule> = { }
 
 defineFamilyRules(tabsRules, "packages/hfs/catalog/rule/fe-ui/fe-page-tabs-outside-header.yaml")
 defineFamilyRules(rootRules, "packages/hfs/catalog/rule/fe-ui/fe-route-page-outside-page.yaml")

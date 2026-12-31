@@ -12,11 +12,9 @@ import path from "node:path"
 import { runGit } from "@starci/hfs/runtime/scripts/api/git/lib.mjs"
 import tsParser from "@typescript-eslint/parser"
 import { RuleTester } from "eslint"
-import { resetProjectGraphs } from "../../runtime/scripts/hfs/project-graph.mjs"
 import { RUNTIME_ROOT } from "../../src/lib/runtime-root.ts"
 import { declaredHfsView } from "@starci/hfs/runtime/scripts/hfs/view.mjs"
 import { appDeclaration, type SideDeclaration } from "../app.ts"
-import { ts } from "../shared-ts.ts"
 import type { CanonRuleTester } from "../typed/tester.ts"
 
 const RUNTIME = RUNTIME_ROOT
@@ -67,14 +65,13 @@ export const projectFixture = ({ profile = "be", files = {}, rootFiles = {}, dec
       const run = runGit(args, { cwd: appRoot })
       if (run.error || run.status !== 0) throw run.error ?? new Error(`git ${args[0]} exited ${run.status}: ${run.stderr}`)
     }
-    resetProjectGraphs()
     const hfs = declaredHfsView({ runtimeRoot: RUNTIME, declaration: hfsJson, repoRoot: fs.realpathSync(root), side: profile })
     const runtimeRoot = manifestText === undefined ? undefined : fs.mkdtempSync(path.join(os.tmpdir(), `starci-manifest-${profile}-`))
     if (runtimeRoot !== undefined && manifestText !== undefined) write(runtimeRoot, "knowledge/hfs/slots.json", manifestText)
     // ESLint's RuleTester declares ESLint's rule type; the canon's rules are typescript-eslint's, and at run time they are one object.
     const tester = new RuleTester({
         languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" },
-        settings: { starci: { hfs, injectedTypeScript: () => ts, ...(runtimeRoot ? { injectedRuntimeRoot: runtimeRoot } : {}) } },
+        settings: { starci: { hfs } },
     }) as unknown as CanonRuleTester
     const cleanup = (): void => {
         fs.rmSync(appRoot, { recursive: true, force: true })

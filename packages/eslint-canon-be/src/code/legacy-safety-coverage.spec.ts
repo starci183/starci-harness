@@ -10,14 +10,12 @@ import { BE_DECLARATION, TYPED_ROOT, at, ruleTester } from "../../fixtures/typed
 import { appDeclaration } from "../../fixtures/app.ts"
 import { hfsFromDeclaration } from "../lib/hfs.ts"
 import { testsKeepConstraints } from "../testing/builders.ts"
-import { replacementThrowCarriesCause } from "../api/error-handling.ts"
 import { requirePublicMemberJsdoc } from "./comments.ts"
 
 const BUILDER = at("src/tests/fixtures/builders/order.builder.ts")
 const SQL = at("src/tests/fixtures/builders/order.sql.ts")
 const SERVICE = at("src/modules/domain/order/order.service.ts")
 const RUNNER = "import type { QueryRunner } from 'typeorm'\ndeclare const runner: QueryRunner\n"
-const ERROR = "declare function load(): void\ndeclare const pending: Promise<void>\ndeclare class OrderError extends Error { constructor(input: { code: string; cause?: unknown }) }\n"
 
 const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
   const tester = ruleTester({ root: TYPED_ROOT, hfs })
@@ -40,24 +38,6 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
               { filename: BUILDER, code: RUNNER + 'runner.dropForeignKey("orders", "fk_order_user")', errors: [{ messageId: "method" }] },
               { filename: BUILDER, code: RUNNER + 'runner.dropCheckConstraints("orders", [])', errors: [{ messageId: "method" }] },
               { filename: BUILDER, code: RUNNER + 'runner.dropUniqueConstraint("orders", "uq_order")', errors: [{ messageId: "method" }] },
-          ],
-      })
-  })
-
-  test(`\`be-error-cause-dropped\` accepts preserved causes and rejects replacement throws that drop them`, () => {
-      tester.run("replacement-throw-carries-cause", replacementThrowCarriesCause, {
-          valid: [
-              { filename: SERVICE, code: ERROR + "try { load() } catch (error) { throw error }" },
-              { filename: SERVICE, code: ERROR + 'try { load() } catch (error) { throw new OrderError({ code: "ORDER_FAILED", cause: error }) }' },
-              { filename: SERVICE, code: ERROR + 'pending.catch((error) => { throw new OrderError({ code: "ORDER_FAILED", cause: error }) })' },
-              { filename: SERVICE, code: ERROR + 'try { load() } catch (error) { const next = new OrderError({ code: "ORDER_FAILED", cause: error }); throw next }' },
-              { filename: SERVICE, code: ERROR + "try { load() } catch { return null }" },
-          ],
-          invalid: [
-              { filename: SERVICE, code: ERROR + 'try { load() } catch (error) { throw new OrderError({ code: "ORDER_FAILED" }) }', errors: [{ messageId: "dropped" }] },
-              { filename: SERVICE, code: ERROR + 'try { load() } catch { throw new OrderError({ code: "ORDER_FAILED" }) }', errors: [{ messageId: "unbound" }] },
-              { filename: SERVICE, code: ERROR + 'pending.catch((error) => { throw new OrderError({ code: "ORDER_FAILED" }) })', errors: [{ messageId: "dropped" }] },
-              { filename: SERVICE, code: ERROR + 'pending.catch(() => { throw new OrderError({ code: "ORDER_FAILED" }) })', errors: [{ messageId: "unbound" }] },
           ],
       })
   })

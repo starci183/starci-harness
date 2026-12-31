@@ -6,21 +6,20 @@
  *     import { loadHfs, starciBeConfig } from "@starci/eslint-canon-be"
  *     export default starciBeConfig({ hfs: loadHfs(import.meta.url) })
  *
- * The factory owns everything else: typed linting on every tracked TypeScript and JavaScript file
- * (`parserOptions.projectService`), the ignores (`dist/` of the back end and of each of its apps, `coverage/`, `node_modules/` and nothing more), the
- * linter options that make a disable comment impossible, the borrowed typescript-eslint rules, every canon rule at
- * `error`, the Sonar way rules over the files the scan judges (scripts/lib/sonar-way.mjs: eslint-plugin-sonarjs and unicorn), and
- * `settings.starci.hfs` - the slot view each path-scoped rule asks instead of a path pattern.
+ * The factory owns everything else: every tracked TypeScript and JavaScript file parsed on its own, the ignores (`dist/` of the back end and of
+ * each of its apps, `coverage/`, `node_modules/` and nothing more), the linter options that make a disable comment impossible, every canon rule at
+ * its level, and `settings.starci.hfs` - the slot view each path-scoped rule asks instead of a path pattern.
  *
- * NO RULE IS OFF. A rule that catches a real bug or holds the architecture (un-awaited promises, unsafe any, layer imports, feature-thin `be-feature-thin`,
- * unused code) ships `error` and blocks a land; a pure style rule (`STYLE`, contexts/work/lane.md) ships `warn`: reported and counted
- * by `starci app check --gate lint`, never failing it. The factory refuses a recommendation in which any rule is at another level than that, so a
- * rule cannot be published weakened and still look adopted. The factory takes no rule overrides, globs or ignores: there is no parameter through
- * which a repository could weaken the canon.
+ * ONE FILE AT A TIME. No TypeScript program is built and no rule opens a second file: a rule tells what it judges from the text of the file and from
+ * its path (lib/names.ts), and says in its head what that lets through. What needs types is oxlint's and the compiler's, what needs the
+ * tree (folders, names, injections, imports) is hfs's.
+ *
+ * NO RULE IS OFF. A rule that catches a real bug or holds the architecture ships `error` and blocks a land; a pure style rule (`STYLE`,
+ * contexts/work/lane.md) ships `warn`: reported and counted by `starci app check --gate lint`, never failing it. The factory refuses a
+ * recommendation in which any rule is at another level than that, so a rule cannot be published weakened and still look adopted. The factory takes
+ * no rule overrides, globs or ignores: there is no parameter through which a repository could weaken the canon.
  */
 import tsParser from "@typescript-eslint/parser"
-import { OUTSIDE_THE_SCAN_FILES } from "../../runtime/scripts/lib/sonar-syntax-rules.mjs"
-import { sonarWayRules, sonarWayTestRules } from "../../runtime/scripts/lib/sonar-way.mjs"
 import type { TSESLint } from "@typescript-eslint/utils"
 import type { HfsView } from "./hfs.ts"
 import { NIVOOS_FIXTURE_SLOT, NIVOOS_PROFILE, withoutRelaxed } from "./nivoos-profile.ts"
@@ -42,17 +41,10 @@ export const SOURCE_FILES = Object.freeze(["**/*.ts", "**/*.mts", "**/*.cts", "*
 export const IGNORED = Object.freeze(["dist/**", "apps/*/dist/**", "coverage/**", "**/node_modules/**"])
 
 /**
- * Root-level JavaScript (the managed `eslint.config.mjs`, `jest.config.js`) is outside `tsconfig.json`
- * (`allowJs: false`); the project service types it with a default project instead of skipping it.
- */
-const ROOT_SCRIPTS = Object.freeze(["*.js", "*.mjs", "*.cjs"])
-
-/**
  * The style rules of the canon (contexts/work/lane.md), each with why it is form and not a bug: they ship at `warn`. Every other rule
- * of the canon and every borrowed rule ships at `error`. A rule joins this list only when breaking it changes no behaviour and no boundary.
+ * of the canon ships at `error`. A rule joins this list only when breaking it changes no behaviour and no boundary.
  */
 export const STYLE: Readonly<Record<string, string>> = Object.freeze({
-    "@typescript-eslint/array-type": "Array<T> and T[] are one type to the compiler; the spelling is form",
     "starci-be/require-export-jsdoc": "a missing JSDoc on an export changes no behaviour; it is documentation form",
     "starci-be/require-enum-member-jsdoc": "a missing JSDoc on an enum member changes no behaviour; it is documentation form",
     "starci-be/require-public-member-jsdoc": "a missing JSDoc on a public member changes no behaviour; it is documentation form",
@@ -63,31 +55,6 @@ export const STYLE: Readonly<Record<string, string>> = Object.freeze({
 /** The level the canon asks for a rule: `warn` for a style rule (`STYLE`), `error` for every other. */
 export const canonLevel = (name: string): "error" | "warn" => (Object.hasOwn(STYLE, name) ? "warn" : "error")
 
-/** The typescript-eslint rules the canon borrows (BE-CONVENTION 1.17, `be-type-escape`/`be-async-no-await`; Sonar S1874, S6551 and S7503 through `scan-smell`), each at its canon level. */
-export const BORROWED: Recommended = Object.freeze<Recommended>({
-    "@typescript-eslint/consistent-type-assertions": ["error", { assertionStyle: "never" }],
-    "@typescript-eslint/no-explicit-any": "error",
-    "@typescript-eslint/no-non-null-assertion": "error",
-    "@typescript-eslint/no-floating-promises": "error",
-    "@typescript-eslint/no-misused-promises": "error",
-    "@typescript-eslint/switch-exhaustiveness-check": "error",
-    "@typescript-eslint/array-type": ["warn", { default: "generic", readonly: "generic" }],
-    "@typescript-eslint/no-deprecated": "error",
-    "@typescript-eslint/no-base-to-string": "error",
-    "@typescript-eslint/require-await": "error",
-    "@typescript-eslint/no-unsafe-assignment": "error",
-    "@typescript-eslint/no-unsafe-member-access": "error",
-    "@typescript-eslint/no-unsafe-call": "error",
-    "@typescript-eslint/no-unsafe-return": "error",
-    "@typescript-eslint/no-unsafe-argument": "error",
-    "no-console": "error",
-})
-
-/** The specs of the source, as the positive `files` of the block that judges the specs alone (no negated selector: the lint scope of the harness proves a scope from plain globs only). */
-export const SPEC_FILES: readonly string[] = Object.freeze(["**/*.{spec,e2e-spec}.{ts,mts,cts,js,mjs,cjs}"])
-/** The name of the test-scope Sonar way block, which the package config narrows to the specs of the package subpaths. */
-export const TEST_SCOPE_BLOCK = "starci-be/sonar-way-tests"
-
 const levelOf = (setting: RuleEntry): TSESLint.SharedConfig.RuleLevel => (Array.isArray(setting) ? setting[0] : setting)
 
 /**
@@ -97,13 +64,13 @@ const levelOf = (setting: RuleEntry): TSESLint.SharedConfig.RuleLevel => (Array.
  * @param {object} input.hfs - The HFS view of the repository (`loadHfs(import.meta.url)`).
  * @param {object} input.plugin - The canon plugin.
  * @param {Record<string, unknown>} input.recommended - The canon levels.
- * @returns {Promise<Array<object>>} The flat config (ESLint awaits an exported promise): one ignore block, one rule block and the Sonar way block.
+ * @returns {Array<object>} The flat config: one ignore block and the rule block.
  */
-export const buildBeConfig = async ({ hfs, plugin, recommended }: {
+export const buildBeConfig = ({ hfs, plugin, recommended }: {
     hfs: HfsView | null | undefined
     plugin: CanonPlugin | null | undefined
     recommended?: Recommended | undefined
-}): Promise<TSESLint.FlatConfig.ConfigArray> => {
+}): TSESLint.FlatConfig.ConfigArray => {
     if (!hfs || typeof hfs.slotOf !== "function" || typeof hfs.repoRoot !== "string") {
         throw new Error("starciBeConfig needs { hfs: loadHfs(import.meta.url) } - the rules read the repository's slots through it")
     }
@@ -113,9 +80,6 @@ export const buildBeConfig = async ({ hfs, plugin, recommended }: {
     if (Object.keys(rules).length === 0) throw new Error("starciBeConfig received an empty recommendation - a config with no rules is not adoption")
     const weak = Object.entries(rules).filter(([name, setting]) => levelOf(setting) !== canonLevel(name)).map(([name]) => name)
     if (weak.length > 0) throw new Error(`starciBeConfig refuses a recommendation with rules not at their canon level (error; warn for a STYLE rule): ${weak.join(", ")}`)
-    // Loaded here, not at import: the rule catalog check imports this package to list its rules and needs no linter plugin.
-    const { default: tsPlugin } = await import("@typescript-eslint/eslint-plugin")
-    const [{ default: sonarjs }, { default: unicorn }] = await Promise.all([import("eslint-plugin-sonarjs"), import("eslint-plugin-unicorn")])
     const fixtureSlot = hfs.packageLint === undefined && typeof hfs.slot === "function" ? hfs.slot(NIVOOS_FIXTURE_SLOT) : undefined
     const fixtureGlob = fixtureSlot?.lintProfile === NIVOOS_PROFILE && typeof fixtureSlot.path === "string"
         ? `${fixtureSlot.path.replace(/\/+$/, "")}/**`
@@ -127,12 +91,11 @@ export const buildBeConfig = async ({ hfs, plugin, recommended }: {
             parser: tsParser,
             ecmaVersion: "latest",
             sourceType: "module",
-            parserOptions: { projectService: { allowDefaultProject: [...ROOT_SCRIPTS] }, tsconfigRootDir: hfs.repoRoot },
         },
         linterOptions: { ...linterOptions },
-        plugins: { "starci-be": plugin, "@typescript-eslint": tsPlugin },
+        plugins: { "starci-be": plugin },
         settings: { starci: { hfs } },
-        rules: { ...rules, ...BORROWED },
+        rules,
     }
     const fixtureProfiledBlocks: TSESLint.FlatConfig.ConfigArray = fixtureGlob === null
         ? []
@@ -140,24 +103,18 @@ export const buildBeConfig = async ({ hfs, plugin, recommended }: {
             ...baseRuleBlock,
             files: [[fixtureGlob, SCRIPT]],
             ignores: [],
-            rules: { ...withoutRelaxed(rules), ...BORROWED },
+            rules: withoutRelaxed(rules),
         }]
     return [
         { ignores: [...IGNORED] },
         baseRuleBlock,
-        // Sonar way: what the scan raises is refused while the code is written; a spec is outside the scan, so outside this block.
-        { files: [...SOURCE_FILES], ignores: [...OUTSIDE_THE_SCAN_FILES], plugins: { sonarjs, unicorn }, rules: sonarWayRules(sonarjs, "be").rules },
-        // Sonar way, test scope: the scan reads the specs with the rules of the tests (sonar.tests), so the specs of the source are judged by those and by no other.
-        { name: TEST_SCOPE_BLOCK, files: [...SPEC_FILES], plugins: { sonarjs }, rules: sonarWayTestRules(sonarjs) },
         ...fixtureProfiledBlocks,
     ]
 }
 
 /** The back-end files of a root workspace package: every script file under `src/` no slot of the project hands to the front-end canon (`lint: fe`, ext/manifest.json packages). */
 export const PACKAGE_SOURCE_FILES = Object.freeze(["packages/*/src/**/*.{ts,mts,cts,js,mjs,cjs}"])
-const PACKAGE_SPEC_FILES = Object.freeze(["packages/*/src/**/*.{spec,e2e-spec}.{ts,mts,cts,js,mjs,cjs}"])
 const SCRIPT = "**/*.{ts,mts,cts,js,mjs,cjs}"
-const SCRIPT_SPEC = "**/*.{spec,e2e-spec}.{ts,mts,cts,js,mjs,cjs}"
 /** What a package folder never lints: build output, coverage output and installed packages. */
 export const PACKAGE_IGNORED = Object.freeze(["**/dist/**", "**/coverage/**", "**/node_modules/**"])
 
@@ -170,28 +127,22 @@ export const PACKAGE_IGNORED = Object.freeze(["**/dist/**", "**/coverage/**", "*
  * declares (`hfs.packageLint.nivoos`) is judged by the SDK authoring profile, which keeps the rule set but the rules lib/nivoos-profile.ts relaxes, each with its reason.
  *
  * @param {object} input - The attachment options of `buildBeConfig`.
- * @returns {Promise<Array<object>>} The flat config: one ignore block and the rule and Sonar way blocks over the package files.
+ * @returns {Array<object>} The flat config: one ignore block and the rule blocks over the package files.
  */
-export const buildBePackagesConfig = async (input: Parameters<typeof buildBeConfig>[0]): Promise<TSESLint.FlatConfig.ConfigArray> => {
-    const [, ...blocks] = await buildBeConfig(input)
+export const buildBePackagesConfig = (input: Parameters<typeof buildBeConfig>[0]): TSESLint.FlatConfig.ConfigArray => {
+    const [, ...blocks] = buildBeConfig(input)
     const lint = input.hfs?.packageLint ?? { frontEnd: [], fe: [], be: [], nivoos: [] }
     const nivoos = lint.nivoos ?? []
     // The nivoos packages the project declares (slot app.nivoos-package, `lintProfile: nivoos`) are judged by the SDK authoring profile instead: the same blocks over their source with the
     // recommendation less the rules the profile relaxes (lib/nivoos-profile.ts). Every other package file keeps the back end's canon, and the nivoos source is left out of it.
-    const profiled = nivoos.length === 0 ? [] : (await buildBeConfig({ ...input, recommended: withoutRelaxed(input.recommended ?? {}) })).slice(1)
+    const profiled = nivoos.length === 0 ? [] : buildBeConfig({ ...input, recommended: withoutRelaxed(input.recommended ?? {}) }).slice(1)
     return [
         { ignores: [...PACKAGE_IGNORED] },
-        ...blocks.flatMap((block) => {
-            const tests = block.name === TEST_SCOPE_BLOCK
-            return [
-                { ...block, files: [...(tests ? PACKAGE_SPEC_FILES : PACKAGE_SOURCE_FILES)], ignores: [...(block.ignores ?? []), ...lint.frontEnd, ...nivoos] },
-                // A back-end slot declared before a front-end slot that reaches it: its files, less the front-end slots declared before it.
-                ...lint.be.map((scope) => ({ ...block, files: [[scope.files, tests ? SCRIPT_SPEC : SCRIPT]], ignores: [...(block.ignores ?? []), ...scope.ignores] })),
-            ]
-        }),
-        ...profiled.flatMap((block) => {
-            const tests = block.name === TEST_SCOPE_BLOCK
-            return nivoos.map((glob) => ({ ...block, files: [[glob, tests ? SCRIPT_SPEC : SCRIPT]] }))
-        }),
+        ...blocks.flatMap((block) => [
+            { ...block, files: [...PACKAGE_SOURCE_FILES], ignores: [...(block.ignores ?? []), ...lint.frontEnd, ...nivoos] },
+            // A back-end slot declared before a front-end slot that reaches it: its files, less the front-end slots declared before it.
+            ...lint.be.map((scope) => ({ ...block, files: [[scope.files, SCRIPT]], ignores: [...(block.ignores ?? []), ...scope.ignores] })),
+        ]),
+        ...profiled.flatMap((block) => nivoos.map((glob) => ({ ...block, files: [[glob, SCRIPT]] }))),
     ]
 }
