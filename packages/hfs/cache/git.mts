@@ -11,10 +11,3 @@ export function git(root: string, args: readonly string[], input?: string): GitA
   const run = runGit(args, { dir: root, maxBuffer: 256 * 1024 * 1024, ...(input === undefined ? {} : { input }) });
   return { ok: !run.error && run.status === 0, stdout: run.stdout ?? '' };
 }
-
-/** `git args` in `root` as raw bytes. */
-export function gitBytes(root: string, args: readonly string[], input?: string): { ok: boolean; stdout: Buffer } {
-  const run = runGit(args, { dir: root, maxBuffer: 1024 * 1024 * 1024, encoding: 'buffer', ...(input === undefined ? {} : { input }) });
-  const out: unknown = run.stdout;
-  return { ok: !run.error && run.status === 0, stdout: Buffer.isBuffer(out) ? out : Buffer.from(String(out ?? '')) };
-}

@@ -196,9 +196,9 @@ test(`${code}: the shared seed level and the service image folders are reserved 
   fixture.put('.starcistacks/seeds/seeds.yaml', 'schema: starci/seeds\nentries: []\n');
   fixture.put('.starcistacks/images/worker/Dockerfile', 'FROM scratch\n');
   const undeclared = () => checkApplicationStacks({ repoRoot: fixture.root, environment: 'prod/app', deploymentModelFile: fixture.modelFile, repo: {} }).errors
-    .filter(item => /is not a unit the declaration admits/u.test(item.message));
+    .filter(item => item.code === 'STACKS_UNDECLARED_ENVIRONMENT');
   assert.deepEqual(undeclared(), []);
   fixture.put('.starcistacks/staging/other/README.md', '# staging other\n');
   fixture.put('.starcistacks/cache/check/records.jsonl', '');
-  assert.deepEqual(undeclared().map(item => item.path), ['.starcistacks/cache/check', '.starcistacks/staging/other']);
+  assert.deepEqual(undeclared().map(item => item.path), ['.starcistacks/cache', '.starcistacks/staging/other']);
 });

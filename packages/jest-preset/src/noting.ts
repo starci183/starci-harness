@@ -1,5 +1,5 @@
 // noting.ts - what a spec reads through Node's own modules (shared-runtime.ts). Jest's module registry names every module a spec loads, but a spec that reads
-// the repository with `fs` loads nothing: the check cache would keep its green while what it read changes. The registry hands the spec (and every library the spec
+// the repository with `fs` loads nothing: the check would keep its green while what it read changes. The registry hands the spec (and every library the spec
 // loads) these copies of `fs`, `child_process` and `worker_threads`, which say every path read or looked for, every folder listed and every process started.
 import path from "node:path"
 import { fileURLToPath } from "node:url"

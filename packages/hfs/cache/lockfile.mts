@@ -39,18 +39,6 @@ export function resolvedOnThisMachine(resolved: string | undefined): boolean {
   }
 }
 
-/**
- * Whether a lock entry is a workspace member of this repository: a link whose target is a relative folder inside the app root that the lockfile itself
- * records as a package. Its content is the repository's own tracked source, so it is portable on every host whether or not it is private or published.
- */
-export function workspaceMemberOf(entry: LockEntry | undefined, lock: Readonly<Record<string, LockEntry>>): string | null {
-  const target = entry?.link === true ? entry.resolved : undefined;
-  if (typeof target !== 'string' || target === '' || path.isAbsolute(target) || /^[a-z][a-z0-9+.-]*:/iu.test(target)) return null;
-  const parts = target.split(/[\\/]/u);
-  if (parts.includes('..') || parts.includes('node_modules')) return null;
-  return target in lock ? target : null;
-}
-
 /** The manifest field that carries the source digest of a packed harness or tool package: the digest of its tracked source files, equal for the local-registry and the npm build of one source. */
 export const SOURCE_FIELD = 'starciSource';
 

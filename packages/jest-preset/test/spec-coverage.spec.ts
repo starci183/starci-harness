@@ -1,4 +1,4 @@
-// The per-spec coverage of the check cache (spec-coverage-reporter.ts): with STARCI_SPEC_COVERAGE_DIR the unit run writes, per spec file, the covered and the
+// The per-spec coverage (spec-coverage-reporter.ts): with STARCI_SPEC_COVERAGE_DIR the unit run writes, per spec file, the covered and the
 // not-covered items of each measured source (never hit counts); a failed spec stores nothing; a re-run of one spec merged with the other specs' records equals the
 // full run, and the same run writes the same bytes. Proven with real jest runs over a small back end.
 import test, { describe } from 'node:test';

@@ -55,11 +55,8 @@ test('gate values accept separate and inline forms and deduplicate the existing 
   assert.deepEqual(comma.calls, [{ selected: ['hfs', 'lint'], fresh: false }]);
   assert.match(result.err, new RegExp(PROBE));
   assert.deepEqual(result.calls, [{ selected: ['sonar', 'hfs', 'test', 'lint'], fresh: false }]);
-  for (const gate of ['sonar', 'codecov']) {
-    const one = await probe(t, ['--gate', gate, '--fresh']);
-    const taken = gate === 'sonar' ? ['sonar', 'test', 'lint'] : ['sonar'];
-    assert.deepEqual(one.calls, [{ selected: taken, fresh: true }]);
-  }
+  assert.deepEqual((await probe(t, ['--gate', 'sonar', '--fresh'])).calls, [{ selected: ['sonar', 'test', 'lint'], fresh: true }]);
+  assert.match((await probe(t, ['--gate', 'codecov', '--fresh'])).err, /--fresh runs the unit specs again/u, 'a prediction runs no unit spec');
 });
 
 test('missing, empty, unknown and retired selectors refuse before a check', async (t) => {

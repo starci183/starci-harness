@@ -574,7 +574,7 @@ function starciJestConfig(options: StarciJestOptions): StarciJestConfig {
   // A shard of the managed CI (STARCI_COVERAGE_SHARD=1, one of npm test -- --shard=i/N) measures only the files its tests load, without the per-file threshold, and
   // writes istanbul JSON: the coverage job merges the shards by source location (merge.ts) and the coverage proof (`coverage-below`) enforces the per-file floor and the tiers on the merged report. The
   // all-files instrumentation of collectCoverageFrom is off there: it instruments an unloaded file with another transform (other functions and branches).
-  // The check cache's unit run (STARCI_SPEC_COVERAGE_DIR=<folder>, `starci app check --gate test`) is a partial run too: it runs the specs whose key changed, writes the coverage of
+  // The unit run of the check (STARCI_SPEC_COVERAGE_DIR=<folder>, `starci app check --gate test`) is a partial run too: it runs the specs whose key changed, writes the coverage of
   // each spec file on its own (spec-coverage-reporter.ts) with what it read (shared-runtime.ts), which the cache keys the spec's record on, and leaves the threshold to the merged total of every spec's record.
   const specCoverageDir = process.env.STARCI_SPEC_COVERAGE_DIR
   const shard = process.env.STARCI_COVERAGE_SHARD === "1" || Boolean(specCoverageDir)

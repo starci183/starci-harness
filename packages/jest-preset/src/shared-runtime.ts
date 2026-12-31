@@ -2,7 +2,7 @@
 // the app's files once per spec, as Jest does. A spec that resets the modules, or puts a mock on a library, gets libraries of its own from there on. The runtime also
 // decides what a straight import loads (straight-imports.ts): the file that defines the name or, in a spec that mocks a file of the app, what the source says.
 //
-// In the check cache's run (STARCI_SPEC_COVERAGE_DIR) it records what the spec read: the source of each module it requires, whoever loaded a shared one, and what
+// In the unit run of the check (STARCI_SPEC_COVERAGE_DIR) it records what the spec read: the source of each module it requires, whoever loaded a shared one, and what
 // its code and the libraries read through Node's own modules (noting.ts). At teardown, before the spec's result leaves the worker, it writes them reduced by
 // `loadedOf` to `<dir>/loaded/<specCoverageFileName(spec)>`; the reporter moves that list onto the spec's file, and the cache keys the spec's record on it.
 import fs from "node:fs"

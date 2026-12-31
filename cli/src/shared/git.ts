@@ -132,20 +132,6 @@ export const samePath = (left: string, right: string): boolean => {
     return spell(left) === spell(right)
 }
 
-/** The newest commit reachable from `head` (after `since`, when given) whose message is exactly `message`; undefined when none. */
-export const commitWithMessage = async (cwd: string, head: string, message: string, since?: string): Promise<string | undefined> => {
-    const range = since === undefined ? head : `${since}..${head}`
-    const trailer = /^Starci-Task: .+$/m.exec(message)?.[0]
-    const grep = trailer === undefined ? [] : ["--grep=^" + trailer.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`) + "$"]
-    const log = await git(cwd, ["log", "--max-count=200", ...grep, "--format=%H%x1f%B%x1e", range])
-    const wanted = message.trim()
-    for (const entry of log.split("\x1e")) {
-        const [sha = "", body = ""] = entry.split("\x1f")
-        if (sha.trim() !== "" && body.trim() === wanted) return sha.trim()
-    }
-    return undefined
-}
-
 /** The full sha of a revision. */
 export const resolveSha = async (cwd: string, revision: string): Promise<string> => git(cwd, ["rev-parse", `${revision}^{commit}`])
 

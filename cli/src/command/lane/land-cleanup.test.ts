@@ -1,6 +1,6 @@
 // The cleanup after `lane gate --push --land`: the landed lane's worktree is removed (the same removal as `lane remove`, behind the install janitor's in-use
-// guard) with its branch kept; --keep, uncommitted non-cache work and a non-lane folder keep it with the one line saying why; the check-cache records are
-// discarded; a busy host (EBUSY) is retried with backoff and then leaves a marker the janitor's sweep and `lane remove` consume, never an error.
+// guard) with its branch kept; --keep, uncommitted work and a non-lane folder keep it with the one line saying why;
+// a busy host (EBUSY) is retried with backoff and then leaves a marker the janitor's sweep and `lane remove` consume, never an error.
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs"

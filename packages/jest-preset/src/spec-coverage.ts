@@ -1,4 +1,4 @@
-// spec-coverage.ts - the per-spec coverage of the unit run, the input of the committed check cache (`starci app check --gate test`).
+// spec-coverage.ts - the per-spec coverage of the unit run, the input of the results @starci/hfs keeps (`starci app check --gate test`).
 // The reporter (spec-coverage-reporter.ts) turns the v8 coverage of ONE spec file into the instrumented items of each measured source and whether this spec
 // covered each: a statement, a function and every location of a branch is 1 (covered) or 0 (instrumented, not covered), never a hit count, so the same run
 // writes the same bytes. This module holds that record and its other direction: `mergeSpecCoverage` is the union of the records of every spec (an item is

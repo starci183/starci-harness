@@ -92,7 +92,7 @@ test('a root package file below 100 fails the per-file threshold of the unit run
   assert.match(output, /pick\.ts.*coverage threshold for branches \(100%\) not met/is);
 });
 
-test('the per-spec records of the check cache name a package spec and its sources from the jest root, as the back end names its own', async (t) => {
+test('the per-spec coverage names a package spec and its sources from the jest root, as the back end names its own', async (t) => {
   const app = fixture(t, { covered: true });
   const dir = path.join(app, 'records');
   const result = await node([jestBin, '--selectProjects', 'unit', '--coverage', '--ci', '--runInBand', '--no-cache'], { cwd: path.join(app, 'be'), timeout: 300_000, env: { ...process.env, STARCI_SPEC_COVERAGE_DIR: dir } });
