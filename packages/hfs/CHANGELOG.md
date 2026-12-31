@@ -20,6 +20,21 @@ Earlier release notes are in Git at `85624cbbe`.
 - Changed: the gate `oxlint` holds 29 rules, the same for both sides; `react/rules-of-hooks` judges the front end alone. A component handed over as a prop and a `switch` with a `default` pass. App follow-up: none.
 - Removed from the gate `oxlint`: what the compiler already refuses (`no-unused-vars`), taste, and what refused right code: `require-await`, `no-await-in-loop`, `no-empty-function`, `no-unnecessary-type-parameters` and `jest/expect-expect`.
 - Changed: `explicit-export-surface` is said once for each declaration. Removed: `runtime/scripts/hfs/function-budget.mjs`.
+- Removed: `FE_SOURCE_LAYOUT_INVALID`, `FE_ROUTE_HANDLER_FORBIDDEN`, the helper-folder and surface branches of `FE_SOURCE_FORM` and the stray files `FE_HOOKS_ARE_HOOKS` listed: a stray file is one finding of the slot manifest (`FE_SLOT_FILE_ROLE`, or `FE_PACKAGE_SHAPE` in a shared package). App follow-up: none.
+- Changed: the `fe.hooks` slot allows `index.ts`, `use<Name>.ts`, `<domain>.shared.ts` and `<reader>.server.ts`, and no `use*.server.ts`. App follow-up: rename a hook file or reader that does not fit.
+- Changed: a stylesheet of the app outside `brand.css`, `*.fragment.css` and `app/globals.css` is the slot's finding; `FE_GLOBALS_NOT_ONE` keeps only an import of a package's sheet from code, and `FE_GLOBALS_IMPORTS_MISSING` no longer takes `layers.css` or a theme for the Grammar's sheet. App follow-up: import the Grammar's stylesheet in `globals.css`.
+- Removed: `HFS_REQUIRED_FILE_MISSING`; a missing required file is `HFS_MIN_INSTANCES` or the slot's own finding, and `src/proxy.ts` is required by the `fe.app.next` slot. App follow-up: add `src/proxy.ts` to a Next app that lacks it.
+- Changed: a path in a forbidden slot is one finding, the slot's own code, not also a side-root or app-root finding. App follow-up: none.
+- Removed: `FE_ROUTE_DEFAULT_EXPORT`, `FE_ROUTE_CLIENT_BOUNDARY`, `FE_ERROR_BOUNDARY_MISSING`; the default export of a route file is `FE_SOURCE_FORM`, a required boundary is the slot's. App follow-up: none.
+- Changed: `FE_TRANSPORT_OWNER` no longer judges other HTTP libraries or a second client's construction; `FE_STACK_FORBIDDEN` holds the library, the import is told once. App follow-up: none.
+- Changed: the stack list is the one home of forbidden packages: `framer-motion`, `motion`, `react-spring`, `gsap` are forbidden, a graph library is imported by the Grammar alone, more HTTP, GraphQL and i18n alternatives are listed; `HFS_PACKAGE_BYPASS` no longer repeats them on the front end. App follow-up: remove those libraries and reach motion and graphs through `@starci/grammar`.
+- Changed: `why:` and `pattern:` left the stack list. App follow-up: none.
+- Changed: a missing `next-intl` is `FE_STACK_CORE_MISSING`; `vi` must be among the declared locales (`FE_I18N_LOCALE_MISSING`); `FE_I18N_PLACEMENT` keeps the catalog shape and the proxy that imports the routes barrel. App follow-up: declare `vi`.
+- Removed: `FE_I18N_CATALOG`, the `vietnamese` subset and CSP halves of `FE_FONT_LOAD`, `FE_PUBLIC_BUILD_ARG_MISSING`: plain faults the build or the page shows. App follow-up: none.
+- Changed: `next/font` outside its two places is `FE_FONT_OWNER`; an import of a shape record is `FE_SHAPE_IMPORT`. App follow-up: none.
+- Changed: in a leaf, branch, composite or frame a router, locale or data import is told once, by `FE_COMPONENT_WORLD_OWNERSHIP`; `FE_COMPONENT_API` leaves a deep import of another owner to `ARCH_OWNER_EXPORT_BYPASS`. App follow-up: none.
+- Changed: `ARCH_GRAMMAR_CONTRACT_INVALID` judges the installed Grammar only; what the app declares and imports is `FE_STACK_CORE_MISSING` and `FE_GLOBALS_IMPORTS_MISSING`. App follow-up: none.
+- Removed: the framework-pinned list and `ARCH_KNOWLEDGE_UNAVAILABLE`, which nothing raises. App follow-up: none.
 
 ## 6.19.0 - 2027-01-01
 

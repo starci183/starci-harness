@@ -31,20 +31,14 @@ ARCH_EXECUTION_UNAVAILABLE:
 ARCH_GRAMMAR_CONTRACT_INVALID:
   title: "Grammar contract invalid"
   title_vi: "Hợp đồng Grammar không hợp lệ"
-  meaning_vi: "Khai báo Grammar trong package.json của dự án không đúng khuôn."
-  nextStep_vi: "Sửa package.json cho đúng hợp đồng Grammar rồi chạy lại."
+  meaning_vi: "Bản Grammar đã cài không đúng hợp đồng (export, danh sách peer), hoặc globals import một stylesheet Grammar ngoài hợp đồng."
+  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra."
 
 ARCH_INTERNAL_IMPORT_OUTSIDE:
   title: "Import leaves its own project"
   title_vi: "Import trỏ ra ngoài dự án"
   meaning_vi: "Một import nội bộ trỏ tới tệp nằm ngoài các dự án được kiểm."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra."
-
-ARCH_KNOWLEDGE_UNAVAILABLE:
-  title: "Architecture knowledge unavailable"
-  title_vi: "Tri thức của bộ kiểm kiến trúc không đọc được"
-  meaning_vi: "Bộ kiểm kiến trúc cần một tệp tri thức đi kèm (danh sách tệp gốc do framework ghim) nhưng không đọc được hoặc sai khuôn, nên không phán xét bằng hợp đồng khác."
-  nextStep_vi: "Cài lại `@starci/hfs` đúng phiên bản đã ghim; tri thức đi kèm gói, nên `npm ci` ở gốc app cài lại đúng bản."
 
 ARCH_NO_SOURCE:
   title: "No production source found"
@@ -752,7 +746,7 @@ FE_COMPONENT_API:
 FE_COMPONENT_WORLD_OWNERSHIP:
   title: "Component owns product-world state"
   title_vi: "Thành phần nắm trạng thái của thế giới sản phẩm"
-  meaning_vi: "Một thành phần cấp thấp tự giữ dữ liệu, điều hướng, ngôn ngữ hoặc phiên, trong khi chỉ được xử lý tương tác trình duyệt đơn giản."
+  meaning_vi: "Một thành phần cấp thấp tự giữ dữ liệu, điều hướng, ngôn ngữ hoặc phiên, trong khi chỉ được xử lý tương tác trình duyệt đơn giản; component.tsx của nó không nhập module định tuyến, ngôn ngữ hay hook nào."
   nextStep_vi: "Chuyển phần này lên thành phần kết nối (index.tsx) của tầng sở hữu."
 
 FE_GRAMMAR_TIER_DIRECTION:
@@ -773,29 +767,17 @@ FE_CUSTOM_HOOK_LOCATION:
   meaning_vi: "Một hook useX do dự án tự viết được khai báo ngoài thư mục hooks đã cấu hình."
   nextStep_vi: "Chuyển hook vào thư mục hooks."
 
-FE_ERROR_BOUNDARY_MISSING:
-  title: "Next app lacks a required error or loading boundary"
-  title_vi: "Ứng dụng Next thiếu trang lỗi hoặc trang đang tải bắt buộc"
-  meaning_vi: "Mỗi ứng dụng Next phải có global-error.tsx, error.tsx, not-found.tsx và loading.tsx trong src/app theo bảng kê HFS. Thiếu chúng thì khi trang gặp lỗi, không tìm thấy hoặc đang tải, người dùng sẽ thấy màn hình mặc định của khung phần mềm hoặc màn hình trắng thay vì giao diện của sản phẩm."
-  nextStep_vi: "Thêm tệp còn thiếu vào đúng src/app hoặc src/app/[locale]; giao diện của các trang này do người thiết kế duyệt."
-
 FE_HOOKS_ARE_HOOKS:
   title: "`hooks/` hold hooks and one shared file per domain"
   title_vi: "hooks/ chứa thứ không phải hook"
-  meaning_vi: "`<file>` trong `hooks/` không phải React hook, hoặc một domain có nhiều hơn một tệp `.shared.ts` (hay tệp shared không mang tên domain), hoặc một helper được khai báo ở nhiều tệp của domain. Hàm gọi mạng về `modules/api`, helper về `<domain>.shared.ts`."
-  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
-
-FE_I18N_CATALOG:
-  title: "Same keys in every catalog, real catalog in specs, `pick` for clients"
-  title_vi: "Catalog ngôn ngữ lệch key"
-  meaning_vi: "Catalog `<locale>` thiếu/thừa key `<k>`."
+  meaning_vi: "Một file hook không export đúng một hàm `use*` gọi hook thật, file `.shared.ts` export hook, `hooks/` có import chỉ chạy ở server, hoặc một helper được khai báo ở nhiều file của domain."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra."
 
 FE_I18N_LOCALE_MISSING:
   title: "Every declared locale has its catalog, and every catalog is a declared locale"
   title_vi: "Locale khai báo thiếu catalog, hoặc catalog của locale không khai báo"
-  meaning_vi: "`defineI18n` của app khai báo một locale mà `modules/i18n/messages/<locale>.json` chưa được track, hoặc có một catalog cho locale mà `defineI18n` không khai báo. FE_I18N_CATALOG chỉ so key giữa các catalog đang có, nên một locale không có catalog nào lọt qua và next-intl phục vụ locale đó không có câu chữ."
-  nextStep_vi: "Viết catalog cho locale khai báo với đủ key như các locale khác, hoặc bỏ locale khỏi `defineI18n`; xóa catalog của locale không khai báo."
+  meaning_vi: "`defineI18n` của app khai báo một locale mà `modules/i18n/messages/<locale>.json` chưa được track, có catalog cho locale không khai báo, hoặc không khai báo `vi`, locale mặc định."
+  nextStep_vi: "Khai báo `vi`, viết catalog cho mỗi locale khai báo, hoặc bỏ locale khỏi `defineI18n`; xóa catalog của locale không khai báo."
   localOnly: true
 
 FE_I18N_NAVIGATION:
@@ -807,7 +789,7 @@ FE_I18N_NAVIGATION:
 FE_I18N_PLACEMENT:
   title: "`next-intl`, `[locale]`, `modules/i18n/`"
   title_vi: "i18n sai chuẩn next-intl"
-  meaning_vi: "i18n của app `<a>` không theo chuẩn (`<detail>`)."
+  meaning_vi: "Catalog của app không nằm phẳng tại `modules/i18n/messages/<locale>.json`, proxy kéo theo barrel routes, hoặc `[locale]/loading.tsx` làm địa chỉ lạ trả 200."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
 
 FE_BRAND_NOT_ONE:
@@ -830,21 +812,27 @@ FE_BRAND_CANVAS_TOKENS_STALE:
 
 FE_FONT_LOAD:
   title: "The app's typeface is not served whole from its own origin"
-  title_vi: "Phông chữ của ứng dụng không được phục vụ đầy đủ từ chính origin của nó"
-  meaning_vi: "Mã nguồn front end gọi máy chủ Google Fonts, hoặc gọi `next/font/google` thiếu subset `vietnamese` trong ứng dụng có tiếng Việt, hoặc gửi một Content-Security-Policy không cho trang tải tệp phông của chính nó, hoặc import `next/font` ngoài module phông của thương hiệu và root layout."
-  nextStep_vi: "Bỏ URL Google Fonts và dùng `next/font/google` trong `modules/brand/font.ts`; ghi `subsets: [\"latin\", \"vietnamese\"]`; thêm `font-src 'self'` vào policy của trang (`fe-font-load`; contexts/app/brand.md)."
+  title_vi: "Phông chữ lấy từ máy chủ Google Fonts"
+  meaning_vi: "Mã nguồn front end gọi máy chủ Google Fonts (URL, stylesheet hoặc Content-Security-Policy), nên trang lấy phông từ origin khác."
+  nextStep_vi: "Bỏ URL Google Fonts, dùng `next/font/google` trong `modules/brand/font.ts` và chỉ cho `font-src 'self'` (`fe-font-load`; contexts/app/brand.md)."
+
+FE_FONT_OWNER:
+  title: "next/font imported outside the brand font module"
+  title_vi: "Import next/font ngoài module phông của thương hiệu"
+  meaning_vi: "Một file ngoài module phông của thương hiệu và root layout import `next/font`."
+  nextStep_vi: "Nạp phông một lần trong `modules/brand/font.ts` (hoặc `font` của gói brand dùng chung) và gắn class của nó ở root layout."
 
 FE_GLOBALS_NOT_ONE:
   title: "A web app has a second global stylesheet"
-  title_vi: "Ứng dụng web có stylesheet toàn cục thứ hai"
-  meaning_vi: "Dưới `src/` của ứng dụng có file `.css` ngoài `app/globals.css` và `modules/brand/brand.css` (ví dụ `site.css` của một route group), hoặc một file TypeScript import stylesheet khác `globals.css`."
-  nextStep_vi: "Đưa token vào brand.css, phần bố cục vào tiện ích của Grammar, xóa stylesheet thừa và import duy nhất `globals.css` ở layout gốc (`fe-globals-not-one`; contexts/ui/screen.md)."
+  title_vi: "Mã import stylesheet từ ngoài ứng dụng"
+  meaning_vi: "Một file TypeScript của app import file `.css` của package khác. Stylesheet thừa nằm trong chính app là FE_SLOT_FILE_ROLE."
+  nextStep_vi: "Đưa `@import` của stylesheet đó vào `src/app/globals.css`, hoặc dùng component của Grammar (`fe-globals-not-one`; contexts/ui/screen.md)."
 
 FE_GLOBALS_IMPORTS_MISSING:
   title: "The global stylesheet is missing or lacks the Grammar or brand import"
   title_vi: "Stylesheet toàn cục thiếu hoặc không import Grammar hay file thương hiệu"
-  meaning_vi: "Ứng dụng có cây route nhưng không có `src/app/globals.css`, hoặc globals không `@import` stylesheet `@starci/grammar/...` hay `modules/brand/brand.css`."
-  nextStep_vi: "Thêm `@import \"@starci/grammar/<family>.css\"` và `@import \"../modules/brand/brand.css\"` đúng thứ tự vào `globals.css` (`fe-globals-not-one`; contexts/ui/screen.md)."
+  meaning_vi: "Ứng dụng có cây route nhưng không có `src/app/globals.css`, hoặc globals không `@import` stylesheet nền của Grammar (`common.css` hay `<family>/styles.css`) hay `modules/brand/brand.css`."
+  nextStep_vi: "Thêm `@import \"@starci/grammar/common.css\"` và `@import \"../modules/brand/brand.css\"` đúng thứ tự vào `globals.css` (`fe-globals-not-one`; contexts/ui/screen.md)."
 
 FE_STATE_PAGE_NOT_SHARED:
   title: "A system-state page is not the shared component of its kind"
@@ -876,12 +864,6 @@ FE_PAGE_METADATA_MISSING:
   meaning_vi: "`<file>` là `page.tsx` nhưng không export `metadata` hoặc `generateMetadata`, nên mọi trang cùng một tiêu đề trên tab, lịch sử, liên kết chia sẻ và kết quả tìm kiếm."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra; chia phần nợ cũ thành các lane sửa cơ học. Không thêm ngoại lệ hoặc tắt luật."
 
-FE_PUBLIC_BUILD_ARG_MISSING:
-  title: "Required public front-end build arguments are missing"
-  title_vi: "Thiếu tham số build công khai bắt buộc của front end"
-  meaning_vi: "Dockerfile thiếu giá trị mặc định ARG và ảnh triển khai thiếu tên NEXT_PUBLIC bắt buộc trong môi trường được báo."
-  nextStep_vi: "Thêm giá trị mặc định ARG trong Dockerfile hoặc buildArgs.values hay buildArgs.sealed.keys cho ảnh trong mọi môi trường triển khai; chỉ kiểm tra tên, không mở giá trị mã hóa."
-
 FE_PURE_REACHES_DATA:
   title: "Pure component reaches hooks or API"
   title_vi: "Thành phần thuần chạm tới hook hoặc API"
@@ -900,29 +882,11 @@ FE_PURE_WORLD_IMPORT:
   meaning_vi: "Tệp component.tsx thuần nhập module về định tuyến hoặc ngôn ngữ, việc chỉ index.tsx kết nối được làm."
   nextStep_vi: "Bỏ nhập này khỏi component.tsx và để index.tsx truyền vào."
 
-FE_ROUTE_CLIENT_BOUNDARY:
-  title: "Route page owns client boundary"
-  title_vi: "Trang route tự khai báo phía client"
-  meaning_vi: "Tệp page.tsx mang chỉ thị client, việc này route adapter phía máy chủ không được làm."
-  nextStep_vi: "Bỏ chỉ thị client khỏi page.tsx và đặt nó ở thành phần được mount."
-
-FE_ROUTE_DEFAULT_EXPORT:
-  title: "Page has no single default export"
-  title_vi: "Trang route thiếu một export mặc định duy nhất"
-  meaning_vi: "Tệp page.tsx phải mặc định export đúng một hàm route cục bộ nhưng không làm vậy."
-  nextStep_vi: "Khai báo const Page và kết thúc bằng export default Page."
-
 FE_ROUTE_FILES_THIN:
   title: "Route files mount one owner; Next conventions (`proxy.ts`, metadata)"
   title_vi: "Tệp route không mỏng"
   meaning_vi: "Tệp route `<file>` `<what>`. Route chỉ nhận input framework rồi mount một owner."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra."
-
-FE_ROUTE_HANDLER_FORBIDDEN:
-  title: "A front-end route handler is not health/live or the auth callback slot"
-  title_vi: "Route handler phía front end không thuộc hai cửa được phép"
-  meaning_vi: "`<path>` là `route.ts` phía fe nhưng không phải `app/health/live/route.ts` và không thuộc ô `fe.route.callback`; front end của mọi app không phục vụ API."
-  nextStep_vi: "Chuyển handler sang feature back end (GraphQL cho front end, REST cho webhook/public/OAuth) và gọi nó từ `modules/api`; chỉ giữ health/live và callback trong ô `fe.route.callback`."
 
 FE_SERVER_ONLY_MARK:
   title: "A module that uses the server starts with import server-only"
@@ -930,23 +894,23 @@ FE_SERVER_ONLY_MARK:
   meaning_vi: "Module `<file>` nhập `<what>` (`next/headers`, `next/server`, `next-intl/server`, module Node hoặc một module đã là server-only) nhưng không mở đầu bằng `import \"server-only\"`, nên không gì chặn client component nhập nó trực tiếp hoặc qua hook."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra; chia phần nợ cũ thành các lane sửa cơ học. Không thêm ngoại lệ hoặc tắt luật."
 
+FE_SHAPE_IMPORT:
+  title: "Shape record imported by code"
+  title_vi: "Mã import bản ghi shape"
+  meaning_vi: "Một module import `shape.yaml` hoặc `shape.json`; chỉ gallery đọc hai file này, nên chúng không vào bản build của app."
+  nextStep_vi: "Viết giá trị cần dùng ngay trong mã, hoặc chuyển giá trị dùng chung về `modules/` (contexts/app/brand.md)."
+
 FE_SLOT_FILE_ROLE:
   title: "A front-end file is owned by a slot and named by it"
   title_vi: "Tệp không đúng vai trò trong slot"
-  meaning_vi: "Tệp `<f>` nằm trong slot `<s>` nhưng tên của nó không thuộc danh sách `allows` của slot (ví dụ `page.tsx` trong hooks, đoạn `[lang]` dưới `app/`, `*.test.tsx` cạnh component), hoặc là tệp đặt ở chỗ slot cần một thư mục."
+  meaning_vi: "Tệp `<f>` nằm trong slot `<s>` nhưng tên của nó không thuộc danh sách `allows` của slot (ví dụ `page.tsx` trong hooks, route handler dưới `app/`, `utils/` trong thư mục component, stylesheet cạnh component), hoặc là tệp đặt ở chỗ slot cần một thư mục."
   nextStep_vi: "Đổi tên tệp về vai trò được phép hoặc chuyển nó về slot đúng; không thêm ngoại lệ."
 
 FE_SOURCE_FORM:
   title: "Front-end source file breaks the layout, naming or comment canon"
-  title_vi: "Tệp nguồn FE sai quy ước tên, vị trí hoặc chú thích"
-  meaning_vi: "Tệp FE phải nằm đúng thư mục tầng với tên cố định, export hàm mũi tên trùng tên thư mục, có JSDoc tiếng Anh, không emoji và không có chữ tiếng Việt trong định danh, chuỗi ký tự, chú thích hay tên test (trừ danh mục i18n và slot fixture i18n); luật ESLint nêu trong lời nhắn chỉ rõ phần sai."
-  nextStep_vi: "Chuyển tệp về đúng thư mục tầng, đổi tên export theo thư mục và thêm JSDoc tiếng Anh. Sửa theo thông báo của bộ kiểm tra; không thêm ngoại lệ."
-
-FE_SOURCE_LAYOUT_INVALID:
-  title: "Frontend source in wrong folder"
-  title_vi: "Mã giao diện nằm sai thư mục"
-  meaning_vi: "Mã sản phẩm frontend không thuộc app, features, components, hooks hoặc modules, cũng không phải tệp gốc framework yêu cầu."
-  nextStep_vi: "Chuyển tệp về đúng thư mục theo cấu trúc chuẩn."
+  title_vi: "Tên trong front end không khớp thư mục hay slot"
+  meaning_vi: "`index.tsx` của một thư mục component không export tên thuộc họ của thư mục, file route không default export đúng tên slot (page còn phải là một hàm của chính file), `meta.shape` khai báo tầng khác thư mục, hoặc tầng của app và gói dùng chung đặt nhầm chỗ."
+  nextStep_vi: "Đổi tên export theo thư mục hoặc slot, hoặc chuyển thư mục về đúng chủ (`fe-source-form`)."
 
 FE_STACK_CORE_MISSING:
   title: "A product front end lacks a core stack package"
@@ -957,7 +921,7 @@ FE_STACK_CORE_MISSING:
 FE_STACK_FORBIDDEN:
   title: "A front end declares or imports a package or scoped package family forbidden by the stack"
   title_vi: "Front end dùng thư viện hoặc họ package bị fe-stack cấm"
-  meaning_vi: "`<path>` khai báo hoặc import `<package>` thuộc `forbids` của concern `<concern>` trong packages/hfs/catalog/stack/fe.yaml; danh sách có thể cấm cả họ package theo scope."
+  meaning_vi: "`<path>` khai báo `<package>` thuộc `forbids` của concern `<concern>` trong packages/hfs/catalog/stack/fe.yaml, hoặc import một thư viện thuộc `forbiddenImports` (chỉ dùng được qua extension của Grammar)."
   nextStep_vi: "Gỡ dependency và import bị cấm, dùng thư viện chuẩn của concern. Với @dicebear/*, truyền id định danh qua prop seed trên Grammar Avatar, AvatarButton hoặc từng thành viên AvatarGroup; Grammar tự vẽ avatar."
 
 FE_STACK_UNLISTED:
@@ -1556,12 +1520,6 @@ HFS_REPO_UNREADABLE:
   title_vi: "Không đọc được kho Git"
   meaning_vi: "Bộ kiểm tra HFS chỉ xét những gì Git theo dõi nên cần một cây làm việc Git đọc được; thư mục được chỉ định thì không."
   nextStep_vi: "Trỏ --repo vào gốc một kho Git hợp lệ rồi chạy lại."
-
-HFS_REQUIRED_FILE_MISSING:
-  title: "Required file, directory or minimum instance is missing"
-  title_vi: "Thiếu tệp, thư mục hoặc số lượng tối thiểu bắt buộc theo bảng kê"
-  meaning_vi: "Bảng kê HFS đòi một tệp hoặc thư mục phải có trong mỗi phần của kho (gói dùng chung, module frontend, api, i18n, tuyến, layout...), hoặc đòi kho có ít nhất một ứng dụng hay tính năng thuộc loại bắt buộc. Mục đó không tồn tại; khi là số lượng tối thiểu thì báo tại hfs.json. Thiếu nó thì phần liên quan chưa hoạt động đầy đủ hoặc kho chưa phải một sản phẩm hoàn chỉnh."
-  nextStep_vi: "Tạo tệp còn thiếu đúng chỗ bảng kê chỉ định; nếu cấu trúc hiện có là chủ ý thì đó là việc sửa bảng kê, do người bảo trì HFS làm, không phải kho tự đổi."
 
 HFS_ROOT_ENTRY_FORBIDDEN:
   title: "Root entry not on HFS allowlist"
