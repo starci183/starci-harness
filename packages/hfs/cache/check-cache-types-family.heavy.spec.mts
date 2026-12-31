@@ -2,7 +2,7 @@
 // only the programs whose `tsc` listed the package, the `.tsbuildinfo` lives in the untracked tool cache and never in the app, and a tsc that did not complete stores
 // nothing. The last tests run the real TypeScript.
 import test, { describe } from 'node:test';
-import { nodeApart } from '../test/helpers/node-apart.mts';
+import { nodeApart } from '../test/fixtures/node-apart.mts';
 import type { HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

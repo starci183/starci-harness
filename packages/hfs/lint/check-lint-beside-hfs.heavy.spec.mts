@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { runLinter, type LinterRunner } from './run.mjs';
 import { askedFiles, checkApp, lintApp } from '../test/fixtures/lint-app.mts';
-import { commandApart } from '../test/helpers/node-apart.mts';
+import { commandApart } from '../test/fixtures/node-apart.mts';
 
 const verifier = (name: string): string => `import { jwtVerify } from 'jose';\nexport const ${name} = (token: string, key: unknown) => jwtVerify(token, key, { algorithms: ['HS256'] });\n`;
 

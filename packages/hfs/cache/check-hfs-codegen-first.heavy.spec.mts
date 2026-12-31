@@ -13,7 +13,7 @@ import { runAnalysesStep, runStructureStep, type AppPassParts, type AppRunInput 
 import type { CommandRun } from './steps.mjs';
 import { trackedFiles } from '../runtime/scripts/hfs/check.mjs';
 import { bundledPresets } from '../managed/index.mjs';
-import { nodeApart } from '../test/helpers/node-apart.mts';
+import { nodeApart } from '../test/fixtures/node-apart.mts';
 import type { HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { appRepo, FILES, GENERATED, PORTABLE } from '../test/helpers/check-cache-structure-support.mjs';
 

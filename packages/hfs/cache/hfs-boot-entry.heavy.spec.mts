@@ -20,7 +20,7 @@ import { declarationShapeProblems } from '../runtime/scripts/hfs/declaration-sha
 import type { HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { errorTail, maskValues, withTail } from '../runtime/scripts/lib/error-tail.mjs';
 import { mkdtemp } from '../test/helpers/tmpdir.mjs';
-import { nodeApart } from '../test/helpers/node-apart.mts';
+import { nodeApart } from '../test/fixtures/node-apart.mts';
 
 const FIXTURES = fileURLToPath(new URL('../.runtime/tmp-docs/', import.meta.url));
 after(() => {

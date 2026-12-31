@@ -2,7 +2,7 @@
 import { execFile } from 'node:child_process';
 import type { CommandStep, StepResult } from '../../runtime/scripts/api/node/plan.mjs';
 import type { HeavyNodeRequest, HeavyNodeRun } from '../../runtime/scripts/api/node/run-node.mjs';
-import { outcomeStep } from '../fixtures/orchestrate.mts';
+import { outcomeStep } from './orchestrate.mts';
 
 /** `node <args>` of a request, answered as the blocking transport answers it. */
 export const nodeApart: HeavyNodeRun = (request) => new Promise((resolve) => {
@@ -13,7 +13,7 @@ export const nodeApart: HeavyNodeRun = (request) => new Promise((resolve) => {
   });
 });
 
-/** A command step run natively as `nativeCommand` (test/fixtures/orchestrate.mts) runs it, without blocking: only `npm exec -- node <file>` has a native form. */
+/** A command step run natively as `nativeCommand` (orchestrate.mts) runs it, without blocking: only `npm exec -- node <file>` has a native form. */
 export const commandApart = async (step: CommandStep): Promise<StepResult> => {
   const at = step.args.indexOf('--');
   if (step.command !== 'npm exec' || step.args[at + 1] !== 'node') throw new Error(`this spec runs no ${step.command} ${step.args.join(' ')}`);
