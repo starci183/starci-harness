@@ -147,21 +147,14 @@ database (hfs.json `databases`) a history in its own ledger `starci_migrations."
 ledger is empty, where `db migrate` refuses it (`DB_MIGRATE_NOT_ADOPTED`) rather than replay `db/bootstrap.sql` and the chain over existing tables
 (`db/adopt.mts`). An app that declares several databases names one (`DB_DATABASE_REQUIRED`); the connection is `<N>_DB_URL`, the variable
 `--db-url-env` names, or with `--env` the database of that dev environment's local stack (its custody opened in memory, psql inside the db
-container, `db/local-target.mts`; `db migrate` takes `--env` too). A ledger that already holds rows is "nothing to adopt". Adoption takes one of three roads:
+container, `db/local-target.mts`; `db migrate` takes `--env` too). A ledger that already holds rows is "nothing to adopt". Adoption takes one of two roads:
 
-- **Ledger move.** A database migrated before the app named its databases holds its history in the one legacy ledger every database shared,
-  `supabase_migrations.schema_migrations` (`db/ledger-move.mts`). The rows of this database's files (`db/migrations/<name>/` and its archive, by
-  stamp, by the pre-move path `db/migrations/<file>` or by the source git's rename detection pairs a file with across the move, and its restamp
-  sources) are recorded in its ledger in ONE transaction; nothing runs, and the rows of the other databases and the legacy table stay. A row two
-  databases claim moves only where its recorded name is that database's file, else `DB_ADOPT_LEDGER_AMBIGUOUS`.
-- **Baseline.** A schema another tool built (TypeORM's `synchronize`, a hosted dashboard) with no legacy row of its own is compared with the
-  database's declared baseline (`database.databases.<name>.baseline` in `.starcistacks/application-stacks.yaml`; none is `DB_ADOPT_NO_BASELINE`,
-  which says why the first road did not apply). It dumps the live schema (`pg_dump --schema-only --no-owner --no-acl`, the platform schemas
+- **Baseline.** A schema another tool built (TypeORM's `synchronize`, a hosted dashboard) is compared with the
+  database's declared baseline (`database.databases.<name>.baseline` in `.starcistacks/application-stacks.yaml`; none is `DB_ADOPT_NO_BASELINE`). It dumps the live schema (`pg_dump --schema-only --no-owner --no-acl`, the platform schemas
   `auth`, `storage`, `extensions` and `starci_migrations` left out) and the same dump of a scratch database that received `db/bootstrap.sql` and
   the baseline (a throwaway container of the app's managed db image, or `--image`), compares them as entries (type, schema, name, body) and
   REFUSES with `DB_ADOPT_SCHEMA_DIFFERS` and a list of every difference (`-` only in the database, `+` only in the baseline, `~` changed).
-  `database.databases.<name>.adopt.legacyHistory: [<table>]` names the legacy history tables of the tool that built the database; they, with their
-  sequence, default, constraints and indexes, and the harness-owned seed receipts table leave the compare and are listed. When the two are equal,
+  The harness-owned seed receipts table leaves the compare and is listed. When the two are equal,
   `--execute` runs in ONE transaction: `db/bootstrap.sql` (idempotent), the ledger, the privileges the baseline replay holds, and the baseline
   recorded applied. The baseline never runs on that database.
 

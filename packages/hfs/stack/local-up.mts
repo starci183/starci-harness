@@ -212,9 +212,8 @@ async function migrate(ctx: StackContext, local: LocalConfig, custody: Custody, 
 
 /**
  * Adopts each held database (`database.holds`, else hfs.json `databases`, in order) that holds a schema and an empty ledger of its own, before migrate meets it
- * (`starci app db adopt --database <name> --execute --if-pending`, in this process): a database migrated before `db-databases-missing` named the databases gets the
- * rows of its files moved from the legacy ledger into its own (db/ledger-move.mts); a schema another tool built is compared with bootstrap + the
- * database's declared baseline and refused on any difference. A fresh empty database and an already migrated one adopt nothing. A refusal stops
+ * (`starci app db adopt --database <name> --execute --if-pending`, in this process): a schema another tool built is compared with bootstrap + the database's declared
+ * baseline and refused on any difference. A fresh empty database and an already migrated one adopt nothing. A refusal stops
  * `up` before migrate and names the per-database command that prints the whole report.
  */
 async function adopt(ctx: StackContext, local: LocalConfig, custody: Custody, deps: LocalDeps): Promise<string> {

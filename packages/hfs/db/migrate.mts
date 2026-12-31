@@ -26,7 +26,6 @@ import { historyDdl, schemaTableCount, dbTarget, historyVersions, markApplied, m
 import type { DbTarget } from './postgres.mjs';
 import { cdcGrantsSql } from './roles-sql.mjs';
 import { withReplayFile } from './role-replay.mjs';
-import { LEGACY_LEDGER, legacyRows } from './ledger-move.mjs';
 import { localDatabaseTarget, localHeldScopes } from './local-target.mjs';
 import type { FlagSpec, VerbContext, VerbIo, VerbResult } from '../release/index.mjs';
 
@@ -49,11 +48,10 @@ export interface DatabaseDecl {
   /** The stack service of a `stack` database. */
   service: string;
   /**
-   * `db adopt`: the legacy history tables of the tool that built the database (a TypeORM `migrations` table), left as they are by the compare; and
-   * `appliedThrough`, the stamp of the last migration of the chain that was applied by hand (psql) to a database whose ledger is empty, so adopt records
-   * every active migration up to it without running any (the declared-history road), or null.
+   * `db adopt`: `appliedThrough`, the stamp of the last migration of the chain that was applied by hand (psql) to a database whose ledger is empty, so adopt
+   * records every active migration up to it without running any (the declared-history road), or null.
    */
-  adopt: { legacyHistory: string[]; appliedThrough: string | null };
+  adopt: { appliedThrough: string | null };
   /** The sealed custody value the bootstrap and the first start give the app role of the database (hfs.json `databases.<name>.roles.app`, default `<name>_app`) as its password, or null when none is declared. */
   appPassword: SealedRef | null;
 }
@@ -92,7 +90,6 @@ const matches = (pattern: RegExp): Check => (value) => typeof value === 'string'
 const listOf = (item: Check): Check => (value) => Array.isArray(value) && value.every((entry) => item(entry));
 const pairOk: Check = (value) => plain(value) && Object.keys(value as Block).length === 2 && matches(STAMP)((value as Block).from) && matches(STAMP)((value as Block).to);
 const SERVICE = /^[a-z][a-z0-9_-]*$/u;
-const LEGACY_TABLE = /^[a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)?$/u;
 const POST_FIELDS = ['schema', 'functionPrefixes', 'functionNames', 'functions', 'minAgeHours'];
 const POST_CHECKS: Record<string, Check> = {
   schema: matches(IDENT), functionPrefixes: listOf(matches(IDENT)), functionNames: listOf(matches(IDENT)),
@@ -115,12 +112,12 @@ const OWN_CHECKS: Record<string, [Check, string]> = {
   heldBack: [listOf(matches(NAME)), 'must be a list of migration names'],
   restamp: [listOf(pairOk), 'must be a list of { from, to } fourteen-digit stamps'],
   postCutover: [postOk, `must use only ${POST_FIELDS.join(', ')} with valid values`],
-  adopt: [(value) => plain(value) && Object.keys(value as Block).every((key) => key === 'legacyHistory' || key === 'appliedThrough') && ((value as Block)['legacyHistory'] === undefined || listOf(matches(LEGACY_TABLE))((value as Block)['legacyHistory'])) && ((value as Block)['appliedThrough'] === undefined || matches(STAMP)(String((value as Block)['appliedThrough']))), 'must be { legacyHistory: [<table> or <schema.table>], appliedThrough: <14-digit stamp> }: the legacy history tables of the tool that built the database, and the last migration applied by hand to a database without a ledger'],
+  adopt: [(value) => plain(value) && Object.keys(value as Block).every((key) => key === 'appliedThrough') && ((value as Block)['appliedThrough'] === undefined || matches(STAMP)(String((value as Block)['appliedThrough']))), 'must be { appliedThrough: <14-digit stamp> }: the last migration applied by hand to a database without a ledger'],
 };
 
-const OWN_DEFAULTS = Object.freeze({ baseline: null, standard: null, heldBack: [] as string[], restamp: [] as RestampPair[], postCutover: null, adopt: { legacyHistory: [] as string[], appliedThrough: null } });
+const OWN_DEFAULTS = Object.freeze({ baseline: null, standard: null, heldBack: [] as string[], restamp: [] as RestampPair[], postCutover: null, adopt: { appliedThrough: null } });
 /** The adopt entry of a database as the verbs read it: YAML may give the stamp as a number, so it is read back as its fourteen digits. */
-const adoptOf = (block: Block | undefined): DatabaseDecl['adopt'] => ({ legacyHistory: [...(block?.['legacyHistory'] ?? [])], appliedThrough: block?.['appliedThrough'] === undefined ? null : String(block['appliedThrough']) });
+const adoptOf = (block: Block | undefined): DatabaseDecl['adopt'] => ({ appliedThrough: block?.['appliedThrough'] === undefined ? null : String(block['appliedThrough']) });
 const SHARED_DEFAULTS = Object.freeze({ target: 'stack' as DatabaseTarget, service: 'db', appPassword: null });
 
 /** Judges the shared fields and the entry of database `name` of the `database:` block. Returns { config } or { problems }; every field is optional (`standard` needs `baseline`). */
@@ -396,9 +393,7 @@ export async function migrateDatabase(ctx: VerbContext, decl: DatabaseDecl, opti
   if (remote.size === 0) {
     const tables = schemaTableCount(ctx, session.target, decl.database.schema);
     if (tables > 0) {
-      const legacy = legacyRows(ctx, session.target);
-      const why = legacy !== null && legacy.length > 0 ? `; the legacy ledger ${LEGACY_LEDGER} still holds ${legacy.length} row(s), which adopt moves into ${decl.database.ledger}` : '';
-      throw refusal('DB_MIGRATE_NOT_ADOPTED', `the schema ${decl.database.schema} of database ${decl.database.name} already holds ${tables} table(s) and its migration ledger is empty or missing${why}; adopt it first: starci app db adopt --database ${decl.database.name} (with the --env or --db-url-env of this run), then with --execute`);
+      throw refusal('DB_MIGRATE_NOT_ADOPTED', `the schema ${decl.database.schema} of database ${decl.database.name} holds ${tables} table(s) and ${decl.database.ledger} records no migration: a database with tables has its history there before the chain runs on it. Record it first with starci app db adopt --database ${decl.database.name} (the --env or --db-url-env of this run), which proves a declared baseline or adopt.appliedThrough, then with --execute`);
     }
   }
   const plan = planMigration(model, remote);

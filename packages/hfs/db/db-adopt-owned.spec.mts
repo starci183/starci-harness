@@ -1,5 +1,5 @@
 // proves: DB_ADOPT_SCHEMA_DIFFERS
-// `db adopt` leaves out of its schema compare the objects the harness owns and the legacy history tables the app declares (database.adopt.legacyHistory), with their sequence, default, constraints and indexes.
+// `db adopt` leaves out of its schema compare the objects the harness owns, with their sequence, default, constraints and indexes.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -26,7 +26,7 @@ const DUMP = [
 ].join('');
 const names = (picked: Set<{ name: string; type: string }>) => [...picked].map((item) => `${item.type}:${item.name}`).sort();
 
-test('the harness-owned receipts table and a declared legacy history table leave the compare with everything that depends on them; an undeclared table stays', () => {
+test('the harness-owned receipts table and a named table leave the compare with everything that depends on them; any other table stays', () => {
   const entries = dumpEntries(DUMP).entries;
   assert.deepEqual(names(belongingTo(entries, [SEED_RECEIPTS])), ['CONSTRAINT:starci_seed_receipts starci_seed_receipts_pkey', 'TABLE:starci_seed_receipts']);
   assert.deepEqual(names(belongingTo(entries, ['primary_migrations'])), ['CONSTRAINT:primary_migrations primary_migrations_pkey', 'DEFAULT:primary_migrations id', 'SEQUENCE OWNED BY:primary_migrations_id_seq', 'SEQUENCE:primary_migrations_id_seq', 'TABLE:primary_migrations']);
@@ -34,7 +34,7 @@ test('the harness-owned receipts table and a declared legacy history table leave
   assert.equal([...belongingTo(entries, ['users'])].some((item) => item.name === 'users_email_idx'), true, 'an index of a left-out table goes with it');
 });
 
-test('database.adopt.legacyHistory is a list of table names; anything else is refused', () => {
+test('database.adopt takes appliedThrough alone; a key the shape does not declare is refused', () => {
   const app = (database: string) => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-adopt-'));
     fs.mkdirSync(path.join(root, '.starcistacks'), { recursive: true });
@@ -42,10 +42,8 @@ test('database.adopt.legacyHistory is a list of table names; anything else is re
     fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'proof', sides: {}, databases: { core: { schema: 'public', apps: ['api'] } } }));
     return root;
   };
-  assert.deepEqual(loadDatabase(app('      baseline: baseline\n      adopt:\n        legacyHistory: [primary_migrations, public.typeorm_metadata]\n')).adopt.legacyHistory, ['primary_migrations', 'public.typeorm_metadata']);
-  assert.deepEqual(loadDatabase(app('      baseline: baseline\n')).adopt.legacyHistory, []);
-  assert.throws(() => loadDatabase(app('      adopt:\n        legacyHistory: ["drop table x"]\n')), /adopt/u);
-  assert.throws(() => loadDatabase(app('      adopt:\n        other: 1\n')), /adopt/u);
+  assert.deepEqual(loadDatabase(app('      baseline: baseline\n'), 'core').adopt, { appliedThrough: null });
+  assert.throws(() => loadDatabase(app('      adopt:\n        other: 1\n'), 'core'), /adopt/u);
 });
 
 test('a CHECK a newer server renders in another form (casts, `= ANY (ARRAY[...])`) is the same definition, and a changed allowed value is not (PG16 restored into PG17)', () => {
