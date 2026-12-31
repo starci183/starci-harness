@@ -1,6 +1,6 @@
 // proves: FE_SLOT_FILE_ROLE
 // The two files of a shape record (contexts/app/brand.md) in the slot manifest: `shape.yaml` and `shape.json` stand beside the component of a block, page,
-// layout or overlay and beside a route's page.tsx or layout.tsx; the gallery site is fe/gallery and no slot of a root gallery holds a record or a sample.
+// layout or overlay, never beside a route; those four folders are asked for `shape.yaml`, never for `shape.json`; the gallery site is fe/gallery and no slot of a root gallery holds a record or a sample.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { allowsFile } from './allows.mjs';
@@ -12,13 +12,30 @@ import { requiredFileApplies } from './slot-required.mjs';
 const resolver = openHfs({ root: fileURLToPath(new URL('../../..', import.meta.url)), declaration: structuredClone(APP) });
 const allowed = (file: string): boolean | undefined => allowsFile(resolver, file)?.allowed;
 
-test('a component, page, layout, overlay and route folder may hold shape.yaml and shape.json', () => {
+test('a component, page, layout and overlay folder may hold shape.yaml and shape.json', () => {
   for (const folder of [
     'fe/apps/web/src/components/blocks/TeamChat', 'fe/apps/web/src/features/pages/HomePage', 'fe/apps/web/src/features/layouts/AppLayout',
-    'fe/apps/web/src/features/overlays/EditorOverlay', 'fe/apps/web/src/app', 'fe/apps/web/src/app/[locale]/(pages)/about',
+    'fe/apps/web/src/features/overlays/EditorOverlay',
   ]) {
     for (const name of ['shape.yaml', 'shape.json']) assert.equal(allowed(`${folder}/${name}`), true, `${folder}/${name}`);
   }
+});
+
+test('a route folder holds none: the record of what it mounts stands with the feature', () => {
+  for (const folder of ['fe/apps/web/src/app', 'fe/apps/web/src/app/[locale]', 'fe/apps/web/src/app/[locale]/(pages)/about']) {
+    for (const name of ['shape.yaml', 'shape.json']) assert.equal(allowed(`${folder}/${name}`), false, `${folder}/${name}`);
+  }
+});
+
+test('a page, layout, overlay and block is asked for its shape.yaml and never for shape.json; nothing below a block is asked', () => {
+  const asked = (file: string) => resolver.requiredFiles(file).filter((required) => /\/shape\.(?:yaml|json)$/u.test(required));
+  for (const folder of [
+    'fe/apps/web/src/components/blocks/TeamChat', 'fe/apps/web/src/features/pages/HomePage', 'fe/apps/web/src/features/layouts/AppLayout', 'fe/apps/web/src/features/overlays/EditorOverlay',
+  ]) assert.deepEqual(asked(`${folder}/index.tsx`), [`${folder}/shape.yaml`], folder);
+  for (const folder of ['components/frames/Shell', 'components/composites/Row', 'components/branches/Disclosure', 'components/leaves/Chip']) {
+    assert.deepEqual(asked(`fe/apps/web/src/${folder}/index.tsx`), [], folder);
+  }
+  assert.deepEqual(asked('fe/apps/web/src/app/[locale]/about/page.tsx'), []);
 });
 
 test('no other name stands for them', () => {

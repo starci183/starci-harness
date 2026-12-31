@@ -35,7 +35,6 @@ test("a folder says what it holds", () => {
     assert.equal(kindOfFolder("apps/web/src/components/blocks/Order"), "block")
     assert.equal(kindOfFolder("packages/ui/src/frames/Frame"), "block")
     assert.equal(kindOfFolder("apps/web/src/features/pages/OrderPage"), "page")
-    assert.equal(kindOfFolder("apps/web/src/app/[locale]/(pages)/orders"), "page")
     assert.equal(kindOfFolder("apps/web/src/features/layouts/Shell"), "layout")
     assert.equal(kindOfFolder("apps/web/src/features/overlays/Sheet"), "overlay")
 })

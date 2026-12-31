@@ -1,6 +1,7 @@
 // gallery-shapes.mts - `app-gallery-invalid`, the gallery by shape (contexts/app/brand.md): `shape.yaml`, beside a component of `fe/apps/<app>/src` or `fe/packages/<pkg>`, lists what
 // the component is made of in each of its shapes, and `shape.json` beside it holds their data. Loading is the skeleton of a shape and a failed read is a mark on the page: neither
-// is a shape. A record is written when somebody wants the thing drawn or reviewed; what is written is judged:
+// is a shape. That every page, layout, overlay and block has its record is asked by the slots
+// and the pre-push gate (guards/shape-gate.mts); what is written is judged here:
 //   HFS_APP_GALLERY_SHAPE_INVALID    a record or its data is not of its form, two shapes have the same parts, a path or shared data it names does not exist, its data lacks a
 //                                    shape or has a key that is none, or a shared file is named by nothing (an error).
 import fs from 'node:fs';
@@ -28,20 +29,18 @@ const entriesOf = (dir: string): fs.Dirent[] => {
 };
 
 /** The folders under `dir` of the repository that hold a record or its data, and whether each holds code. */
-function recordFolders(repoRoot: string, dir: string): { folder: string; names: Set<string>; code: boolean }[] {
+function recordFolders(repoRoot: string, dir: string): { folder: string; code: boolean }[] {
   const entries = entriesOf(path.join(repoRoot, ...dir.split('/')));
   const below = entries.filter((entry) => entry.isDirectory() && !SKIPPED.has(entry.name) && !entry.name.startsWith('.')).flatMap((entry) => recordFolders(repoRoot, `${dir}/${entry.name}`));
   const names = new Set(entries.filter((entry) => entry.isFile()).map((entry) => entry.name));
   if (!names.has(SHAPE_FILE) && !names.has(DATA_FILE)) return below;
-  return [{ folder: dir, names, code: [...names].some((name) => CODE.test(name)) }, ...below];
+  return [{ folder: dir, code: [...names].some((name) => CODE.test(name)) }, ...below];
 }
 
 /** The kind a folder says of what stands in it (contexts/app/brand.md). */
-export function kindOfFolder(folder: string, names: ReadonlySet<string>): ShapeKind {
+export function kindOfFolder(folder: string): ShapeKind {
   const tier = /\/features\/(pages|layouts|overlays)(?:\/|$)/u.exec(folder)?.[1];
-  if (tier !== undefined) return tier.slice(0, -1) as ShapeKind;
-  if (!/^fe\/apps\/[^/]+\/src\/app(?:\/|$)/u.test(folder)) return 'block';
-  return !names.has('page.tsx') && names.has('layout.tsx') ? 'layout' : 'page';
+  return tier === undefined ? 'block' : tier.slice(0, -1) as ShapeKind;
 }
 
 /** The repository a record is checked against. */
@@ -58,12 +57,14 @@ export function shapeWorld(repoRoot: string, params: GalleryParams): RecordWorld
 /** Every folder of the front end that holds a record or its data, in order of its path. */
 export function shapeRecords(repoRoot: string, params: GalleryParams): ShapeRecord[] {
   const world = shapeWorld(repoRoot, params);
-  const roots = [...entriesOf(path.join(repoRoot, 'fe', 'apps')).filter((entry) => entry.isDirectory()).map((entry) => `fe/apps/${entry.name}/src`), 'fe/packages'];
-  return roots.flatMap((root) => recordFolders(repoRoot, root)).sort((a, b) => a.folder.localeCompare(b.folder, 'en')).map(({ folder, names, code }) => {
+  // A record beside a route is none: the slot manifest holds no place for one under src/app.
+  const apps = entriesOf(path.join(repoRoot, 'fe', 'apps')).filter((entry) => entry.isDirectory()).map((entry) => `fe/apps/${entry.name}/src`);
+  const roots = [...apps.flatMap((src) => [`${src}/components`, `${src}/features`]), 'fe/packages'];
+  return roots.flatMap((root) => recordFolders(repoRoot, root)).sort((a, b) => a.folder.localeCompare(b.folder, 'en')).map(({ folder, code }) => {
     const file = `${folder}/${SHAPE_FILE}`;
     const doc = recordOf(readText(repoRoot, file));
     const planned = doc !== null && doc['review'] === null && (!code || namesUnwritten(doc, world));
-    return { id: folder.slice('fe/'.length), folder, file, kind: kindOfFolder(folder, names), app: /^fe\/apps\/([^/]+)\//u.exec(folder)?.[1] ?? null, doc, planned };
+    return { id: folder.slice('fe/'.length), folder, file, kind: kindOfFolder(folder), app: /^fe\/apps\/([^/]+)\//u.exec(folder)?.[1] ?? null, doc, planned };
   });
 }
 

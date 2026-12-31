@@ -102,7 +102,7 @@ considered:
   - { option: "One line that answers, then only what is missing", chosen: true, why: "Most visits end at the first line" }
 review: null
 `;
-const HOURS = 'fe/apps/app/src/app/branch/hours';
+const HOURS = 'fe/apps/app/src/features/pages/BranchHoursPage';
 const invalid = (root: string): string => shapeFindings(root, galleryParams()).filter(({ code }) => code === 'HFS_APP_GALLERY_SHAPE_INVALID').map(({ message }) => message).join();
 const looked = (more: string): string => `review: {by: claude-sonnet-5-6, at: "2026-12-30T03:00:00.000Z", ${more}}`;
 const reviewed = (more: string): string => YAML.replace('review: null', looked(more));

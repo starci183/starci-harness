@@ -41,9 +41,11 @@ export function repository(t: Pick<TestContext, 'after'>, hookText: string, { de
   git(root, 'push', '-q', origin, 'dev');
   const pkg = path.join(root, 'node_modules', '@starci', 'hfs');
   fs.mkdirSync(pkg, { recursive: true });
-  fs.writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({ type: 'module', exports: { './runtime/scripts/guards/release-push-gate.mjs': './gate.mjs' } }));
+  fs.writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({ type: 'module', exports: { './runtime/scripts/guards/release-push-gate.mjs': './gate.mjs', './runtime/scripts/guards/shape-gate.mjs': './shape-gate.mjs' } }));
   const gate = pathToFileURL(path.resolve(import.meta.dirname, '../../runtime/scripts/guards/release-push-gate.mjs')).href;
   fs.writeFileSync(path.join(pkg, 'gate.mjs'), `export { main } from ${JSON.stringify(gate)};\n`);
+  const shapes = pathToFileURL(path.resolve(import.meta.dirname, '../../runtime/scripts/guards/shape-gate.mjs')).href;
+  fs.writeFileSync(path.join(pkg, 'shape-gate.mjs'), `export { main } from ${JSON.stringify(shapes)};\n`);
   const harness = path.join(root, 'node_modules', 'starci-harness', 'dist');
   fs.mkdirSync(harness, { recursive: true });
   fs.writeFileSync(path.join(harness, 'main.js'), [

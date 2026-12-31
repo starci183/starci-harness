@@ -23,7 +23,8 @@ export function missingShapes(files: readonly string[], requiredFiles: (file: st
 /** What the commit `sha` of the app at `cwd` lacks. */
 export function shapesLackedBy(cwd: string, sha: string): string[] {
   const names = gitOutputOf(lsTree(['-r', '-z', '--name-only', sha, '--', 'fe'], { cwd, maxBuffer: 256 * 1024 * 1024 }), 'git ls-tree').split('\0').filter(Boolean);
-  return missingShapes(names, openHfs({ repoRoot: cwd }).requiredFiles);
+  // A commit with no web asks nothing, whatever the checkout declares.
+  return names.length === 0 ? [] : missingShapes(names, openHfs({ repoRoot: cwd }).requiredFiles);
 }
 
 /** The refusal of one push, naming every folder that lacks its record; null when it may go. */

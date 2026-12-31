@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { git, push, ref, repository, ZERO } from '../../../test/helpers/pre-push-fixture.mjs';
+import { APP } from '../../../test/helpers/hfs-cli-fixture.mjs';
 
 const HOOK = fs.readFileSync(new URL('../../../templates/app/hooks/husky/pre-push', import.meta.url), 'utf8').split('\n').slice(1).join('\n');
 const fixture = (t: TestContext) => repository(t, HOOK);
@@ -50,7 +51,8 @@ test('a dirty secret range and an unreadable range fail closed without printing 
   assert.doesNotMatch(result.stderr, /fixture only/);
   const unavailable = push(repo, [ref('refs/heads/main', 'b'.repeat(40))]);
   assert.equal(unavailable.status, 1);
-  assert.match(unavailable.stderr, /secret scan.*could not run/);
+  // The record gate runs first and reads the pushed commit too: a range nobody can read is refused there, before the secret scan.
+  assert.match(unavailable.stderr, /the shapes could not be read.*refusing the push/);
 });
 
 test('annotated v tags can name any commit; lightweight tags and tag deletions refuse', t => {
@@ -97,4 +99,22 @@ test('a repository that lands before its full check has nothing judged on a push
     assert.equal(judged.status, 1, judged.stderr);
     assert.match(judged.stderr, /DEPS_PIN_UNPUBLISHED/);
   }
+});
+
+test('a page without its shape.yaml leaves with no push, a push of dev nobody else judges included', t => {
+  const repo = repository(t, HOOK.replace('{{devPush}}', 'unjudged'));
+  const page = 'fe/apps/web/src/features/pages/HomePage';
+  fs.writeFileSync(path.join(repo.root, 'hfs.json'), JSON.stringify(APP));
+  fs.mkdirSync(path.join(repo.root, page), { recursive: true });
+  fs.writeFileSync(path.join(repo.root, page, 'index.tsx'), 'export const HomePage = () => null\n');
+  git(repo.root, 'add', 'fe');
+  git(repo.root, 'commit', '-qm', 'a page');
+  const lacking = push(repo, [ref('refs/heads/dev', git(repo.root, 'rev-parse', 'HEAD'), repo.head)]);
+  assert.equal(lacking.status, 1, lacking.stderr);
+  assert.match(lacking.stderr, /HFS_SLOT_REQUIRED_MISSING[\s\S]*fe\/apps\/web\/src\/features\/pages\/HomePage\/shape\.yaml/);
+  fs.writeFileSync(path.join(repo.root, page, 'shape.yaml'), '');
+  git(repo.root, 'add', 'fe');
+  git(repo.root, 'commit', '-qm', 'its record');
+  const whole = push(repo, [ref('refs/heads/dev', git(repo.root, 'rev-parse', 'HEAD'), repo.head)]);
+  assert.equal(whole.status, 0, whole.stderr);
 });
