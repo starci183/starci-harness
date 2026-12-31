@@ -4,6 +4,10 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 2.10.11 - 2027-01-01
 
+- Changed: takes @starci/eslint-grammar 0.65. App follow-up: none.
+
+## 2.10.11 - 2027-01-01
+
 - Fixed: `starci/no-hand-built-lookalike` leaves a sheet that draws another company's screen: every Fragment of the modules beside it that import it says `reason="external: <product>"`. Any other Fragment sheet is judged as before.
   App follow-up: none.
 

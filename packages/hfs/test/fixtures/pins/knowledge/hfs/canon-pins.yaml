@@ -52,7 +52,7 @@ pins:
     install: registry
     side: fe
   '@starci/stylelint-canon':
-    version: 2.10.10
+    version: 2.10.11
     group: starci
     install: registry
     side: fe
