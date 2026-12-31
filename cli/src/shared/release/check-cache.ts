@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto"
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
@@ -608,10 +608,13 @@ class Judging implements Judge {
         return greenRecord(asked.dir, asked.step, this.base, proof, this.#combine)
     }
 
-    /** The inputs of a build: not what it wrote itself. A file of an earlier build that it read and did not write first is an input nothing names. */
+    /**
+     * The inputs of a build: not what it wrote itself. A file of an earlier build that it read and did not write first is an input nothing names; a folder is none, for a compiler asks
+     * whether its output folder is there and makes it, and no file it may hold has been read by that.
+     */
     #ofBuild(dir: string, inputs: readonly string[]): string[] {
         const isOwn = (input: string): boolean => input.startsWith("O") && nodeOf(input.slice(input.indexOf(" ") + 1)) === dir
-        const stale = inputs.some((input) => isOwn(input) && input.startsWith("Of ") && existsSync(join(this.#root, input.slice("Of ".length))))
+        const stale = inputs.some((input) => isOwn(input) && input.startsWith("Of ") && statSync(join(this.#root, input.slice("Of ".length)), { throwIfNoEntry: false })?.isFile() === true)
         return [...new Set([...inputs.filter((input) => !isOwn(input)), ...(stale ? [`w ${dir}`] : [])])]
     }
 

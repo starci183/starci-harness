@@ -180,6 +180,8 @@ export interface Affected {
     readonly full: boolean
     readonly changed: readonly string[]
     readonly packages: readonly { readonly name: string; readonly dir: string; readonly build: readonly string[] }[]
+    /** The build order of the CLI: the siblings it is installed on and what those install, each once, then the CLI. */
+    readonly cliBuild: readonly string[]
     readonly harness: boolean
     readonly matrix: { readonly include: readonly { readonly package: string; readonly name: string; readonly build: string }[] }
     /** The plan in two lines: what was measured, then the packages and jobs that run. */
@@ -316,6 +318,7 @@ export const affectedBy = async (cwd: string, baseFlag: string | undefined, head
         full,
         changed: changed ?? [],
         packages,
+        cliBuild: buildOrder("cli", new Map([...needs].map(([dir, { hard }]) => [dir, hard]))),
         harness,
         matrix: { include: packages.map((pkg) => ({ package: pkg.dir, name: pkg.name, build: pkg.build.join(" ") })) },
         summary,

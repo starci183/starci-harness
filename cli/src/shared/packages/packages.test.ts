@@ -9,7 +9,7 @@ import { captureGitSync } from "../git.js"
 import { runOn } from "../heavy/index.js"
 import type { DoorHost } from "../heavy/index.js"
 import { doorOn, ownStore, steadyMachine } from "../heavy/virtual-host-fixture.js"
-import { buildPackage, copiesStale, fileCopies, installStale, isManifest, npmFailure, siblingsAhead, tail } from "./packages.js"
+import { buildPackage, copiesStale, fileCopies, installPackage, installStale, isManifest, npmFailure, siblingsAhead, tail } from "./packages.js"
 
 void test("the root and workspace package.json files are manifests", () => {
     assert.equal(isManifest("package.json"), true)
@@ -186,6 +186,11 @@ void test("a CLI whose lockfile names an older package than the tree holds is in
         captureGitSync(["add", "."], root)
         await build()
         assert.equal(ran.filter((line) => line.startsWith("install cli")).length, 1, "a package the CLI stands on moved")
+        ran.length = 0
+        writeFileSync(join(root, "packages", "seed", "index.ts"), "export const seed = 1\n")
+        captureGitSync(["add", "."], root)
+        await installPackage({ name: "starci-harness", folder: join(root, "cli") }, (request) => runOn(host, request), true)
+        assert.deepEqual(ran, ["ci cli", "pack common", "pack seed", "pack hfs", "install cli common.tgz hfs.tgz seed.tgz"], "a gate that has built them packs them as they are")
     } finally {
         store.remove()
     }

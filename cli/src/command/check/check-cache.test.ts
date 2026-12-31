@@ -225,6 +225,21 @@ void test("two packages whose compilers look for each other's sources do not res
     }
 })
 
+void test("a build that asked for its output folder and made it names what it read; one that read a file an earlier build left counts as the whole source", async () => {
+    const asked = async (path: string): Promise<string> => {
+        const repo = harnessLike()
+        try {
+            fakeBuild(repo.root, "packages/grammar")
+            await gateOnce(repo, { reads: { "build packages/grammar": ["r packages/grammar/src/tabs.ts", `s packages/grammar/${path}`] } })
+            return readFileSync(join(repo.root, recordFile("build", "packages/grammar")), "utf8")
+        } finally {
+            repo.done()
+        }
+    }
+    assert.doesNotMatch(await asked("dist"), /"\d+:w packages/u)
+    assert.match(await asked("dist/index.js"), /"\d+:w packages/u)
+})
+
 void test("a step that looked into a package nobody had built stands where nobody has built it, and runs where somebody has", async () => {
     const step = "test packages/heroicons"
     const reads = { "packages/heroicons/src/names.spec.ts": ["r packages/heroicons/src/names.spec.ts", "l packages/gallery"] }

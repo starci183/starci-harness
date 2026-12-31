@@ -10,7 +10,7 @@ import { fakeRunner, fullPlan, harnessLike, scriptsIn } from "../../shared/relea
 import type { FakeRun, Repo } from "../../shared/release/check-cache-fixture.js"
 import { openGateCache, runGateSteps, runHarnessGate } from "../../shared/release/harness-gate.js"
 import type { HarnessGate } from "../../shared/release/harness-gate.js"
-import { jobSteps } from "./job.js"
+import { jobRecords, jobSteps } from "./job.js"
 import type { CiJob } from "./job.js"
 
 const ICONS = "packages/heroicons"
@@ -32,7 +32,7 @@ const jobOn = async (repo: Repo, job: (typeof JOBS)[number], records: string, op
     const runner = fakeRunner(options)
     const steps = jobSteps(plan, scriptsIn(repo), job)
     const gate = await runGateSteps(repo.root, plan, steps, scriptsIn(repo), (root, step, given) => runner.run(root, step, { ...given, ...(job.specs === undefined ? {} : { specs: job.specs }) }), () => undefined, cache, () => undefined, true)
-    if (gate.verdict === "green") await writeRecords(records, (await cache.kept()).filter((record) => record.path === job.node))
+    if (gate.verdict === "green") await writeRecords(records, jobRecords(await cache.kept(), job.node))
     return { gate, ran: runner.ran }
 }
 
@@ -63,13 +63,34 @@ const judged = async (work: (repo: Repo, folders: readonly string[]) => Promise<
     }
 }
 
-void test("a job runs its build order, the steps it is given and its spec files, and leaves the records of its own node alone", async () => {
+void test("a job runs its build order, the steps it is given and its spec files, and leaves the records of its own node and of the builds it stood on", async () => {
     const repo = harnessLike()
     const records = mkdtempSync(join(tmpdir(), "starci-job-records-"))
     try {
         const { ran } = await jobOn(repo, { node: "packages/gallery", steps: ["types"], test: "npm test" }, records)
         assert.deepEqual(ran, ["install packages/grammar", "build packages/grammar", "install packages/gallery", "build packages/gallery", "typecheck packages/gallery", "test packages/gallery"])
-        assert.deepEqual([...gatherFiles([records]).keys()].toSorted((left, right) => (left < right ? -1 : 1)), ["build", "test", "types"].map((step) => recordFile(step, "packages/gallery")))
+        assert.deepEqual([...gatherFiles([records]).keys()].toSorted((left, right) => (left < right ? -1 : 1)), [recordFile("build", "packages/gallery"), recordFile("build", "packages/grammar"), recordFile("test", "packages/gallery"), recordFile("types", "packages/gallery")])
+    } finally {
+        repo.done()
+        rmSync(records, { recursive: true, force: true })
+    }
+})
+
+void test("the CLI's job builds the packages the CLI is installed on as steps of its own, so the release builds none of them again to believe the CLI's specs", async () => {
+    const repo = harnessLike()
+    const records = mkdtempSync(join(tmpdir(), "starci-job-records-"))
+    const reads = { "test cli": ["r cli/src/main.ts", "r packages/grammar/dist/index.js"] }
+    try {
+        const manifest = JSON.parse(readFileSync(join(repo.root, "cli/package.json"), "utf8")) as object
+        repo.commit({ "cli/package.json": JSON.stringify({ ...manifest, dependencies: { "@starci/grammar": "1.0.0" } }) })
+        assert.deepEqual((await fullPlan(repo)).cliBuild, ["packages/grammar", "cli"])
+        const { ran } = await jobOn(repo, { node: "cli", steps: ["types"], test: "npm test" }, records, { reads })
+        assert.deepEqual(ran, ["install packages/grammar", "build packages/grammar", "install cli", "build cli", "typecheck cli", "test cli"])
+        for (const dir of ["packages/grammar", "cli"]) rmSync(join(repo.root, dir, "dist"), { recursive: true, force: true })
+        const plan = await fullPlan(repo)
+        const cache = await openGateCache(repo.root, plan, true, false, plan.head, scriptsIn(repo), () => Promise.resolve([]), undefined, { files: gatherFiles([records]), from: "ci run 7" })
+        const steps = jobSteps(plan, scriptsIn(repo), { node: "cli", steps: ["types"], test: "npm test" })
+        assert.deepEqual(steps.map((step) => cache.answer(step).state), ["moved", "stands", "moved", "stands", "stands", "stands"], "all but the installs, which keep no record")
     } finally {
         repo.done()
         rmSync(records, { recursive: true, force: true })

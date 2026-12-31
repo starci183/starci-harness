@@ -73,6 +73,9 @@ jobs:
       - name: Build the CLI
         working-directory: cli
         run: npm run build
+      # The install built the CLI's siblings in this checkout. The records of the run say what a step saw where nobody had built those: the gate starts from the commit, as each job of that run did.
+      - name: Take the built siblings away
+        run: git clean -fdXq packages
       - name: The train
         run: |
           set -euo pipefail

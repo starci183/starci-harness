@@ -60,10 +60,10 @@ export const ESM_DIST: LightGate = ["check", "esm-dist"]
  * The steps of one gate over a plan, in order and each once. CI's light gates (`light`) come first, run with the tree's built CLI; then every
  * folder of a package's build order is installed and built before the package's own typecheck, publish check (its built declarations when it
  * builds), lint and what else its `npm test` runs (CI's `package (...)` job runs the whole script at once, `splitTest`); then the CLI the same
- * way; then the `closing` gates (`starci check` closes with `check esm-dist`). `scriptsOf` reads a folder's npm scripts: a step whose script a folder lacks is left out. Pure.
+ * way, after the siblings it is installed on; then the `closing` gates (`starci check` closes with `check esm-dist`). `scriptsOf` reads a folder's npm scripts: a step whose script a folder lacks is left out. Pure.
  */
 export const harnessGateSteps = (
-    plan: Pick<Affected, "packages">,
+    plan: Pick<Affected, "packages" | "cliBuild">,
     scriptsOf: (dir: string) => Readonly<Record<string, string>>,
     light: readonly LightGate[],
     closing: readonly LightGate[] = [],
@@ -90,14 +90,14 @@ export const harnessGateSteps = (
         steps.push({ dir: ".", kind: "check", args })
     }
     if (light.length > 0) {
-        prepare(CLI_DIR)
+        plan.cliBuild.forEach(prepare)
         light.forEach(check)
     }
     for (const pkg of plan.packages) {
         for (const dir of pkg.build) prepare(dir)
         own(pkg.dir)
     }
-    prepare(CLI_DIR)
+    plan.cliBuild.forEach(prepare)
     own(CLI_DIR)
     closing.forEach(check)
     return steps
@@ -198,17 +198,17 @@ export const failureMessage = (step: GateStep, output: string): string => {
 
 /**
  * The folders a gate must install and build for the steps that run: for every step that is not reused (`reused[i]`), the build order of its folder (a
- * package's, the CLI alone), and the CLI for the light gates, which run its build. An install or build
+ * package's, the CLI's), and the CLI's for the light gates, which run its build. An install or build
  * of a folder outside this set is only preparation nobody needs (its own build verdict reused), so the gate skips it. Pure.
  */
-export const neededFolders = (steps: readonly GateStep[], reused: readonly boolean[], plan: Pick<Affected, "packages">): Set<string> => {
-    const orders = new Map(plan.packages.map((pkg) => [pkg.dir, pkg.build]))
+export const neededFolders = (steps: readonly GateStep[], reused: readonly boolean[], plan: Pick<Affected, "packages" | "cliBuild">): Set<string> => {
+    const orders = new Map([...plan.packages.map((pkg) => [pkg.dir, pkg.build] as const), [CLI_DIR, plan.cliBuild] as const])
     const orderOf = (dir: string): readonly string[] => orders.get(dir) ?? [dir]
     const needed = new Set<string>()
     steps.forEach((step, index) => {
         if (step.kind === "install" || reused[index] === true) return
         // `check esm-dist` loads every package from its built dist: all of them are built before it, whatever the cache already proves
-        const dirs = step.kind === "check" ? [CLI_DIR, ...(step.args?.includes("esm-dist") === true ? plan.packages.flatMap((pkg) => pkg.build) : [])] : orderOf(step.dir)
+        const dirs = step.kind === "check" ? [...plan.cliBuild, ...(step.args?.includes("esm-dist") === true ? plan.packages.flatMap((pkg) => pkg.build) : [])] : orderOf(step.dir)
         for (const dir of dirs) needed.add(dir)
     })
     return needed
@@ -240,9 +240,9 @@ const isPreparation = (step: GateStep): boolean => step.kind === "install" || st
 const RUN_ALL: Answer = { state: "moved", units: [""] }
 
 /** The order a folder is prepared in: its own build order, else the part of another's that leads to it. */
-const orderIn = (plan: Pick<Affected, "packages">, dir: string): readonly string[] => {
-    const own = plan.packages.find((pkg) => pkg.dir === dir)
-    if (own !== undefined) return own.build
+const orderIn = (plan: Pick<Affected, "packages" | "cliBuild">, dir: string): readonly string[] => {
+    const own = dir === CLI_DIR ? plan.cliBuild : plan.packages.find((pkg) => pkg.dir === dir)?.build
+    if (own !== undefined) return own
     const order = plan.packages.find((pkg) => pkg.build.includes(dir))?.build ?? [dir]
     return order.slice(0, order.indexOf(dir) + 1)
 }
@@ -252,7 +252,7 @@ class GateRun {
     readonly outcomes: (GateStep & { ok: StepOutcome })[] = []
     readonly failures: (GateFinding | undefined)[] = []
     readonly #root: string
-    readonly #plan: Pick<Affected, "packages">
+    readonly #plan: Pick<Affected, "packages" | "cliBuild">
     readonly #steps: readonly GateStep[]
     readonly #scriptsOf: (dir: string) => Readonly<Record<string, string>>
     readonly #run: StepRunner
@@ -263,7 +263,7 @@ class GateRun {
     /** The typechecks under way: each reads what its folder and the packages of its build order built before it, and writes nothing, so they run together (cli/src/shared/heavy/pool.ts bounds them). */
     readonly #pending: Promise<void>[] = []
 
-    constructor(root: string, plan: Pick<Affected, "packages">, steps: readonly GateStep[], scriptsOf: (dir: string) => Readonly<Record<string, string>>, run: StepRunner, say: (line: string) => void, cache: GateCache | undefined) {
+    constructor(root: string, plan: Pick<Affected, "packages" | "cliBuild">, steps: readonly GateStep[], scriptsOf: (dir: string) => Readonly<Record<string, string>>, run: StepRunner, say: (line: string) => void, cache: GateCache | undefined) {
         this.#root = root
         this.#plan = plan
         this.#steps = steps
@@ -376,7 +376,7 @@ class GateRun {
 }
 
 /** The folders a light gate needs built: the CLI it is a verb of, and for `check esm-dist`, which loads every package from its built dist, all of them. */
-const checkFolders = (step: GateStep, plan: Pick<Affected, "packages">): string[] => [CLI_DIR, ...(step.args?.includes("esm-dist") === true ? plan.packages.map((pkg) => pkg.dir) : [])]
+const checkFolders = (step: GateStep, plan: Pick<Affected, "packages" | "cliBuild">): string[] => [CLI_DIR, ...(step.args?.includes("esm-dist") === true ? plan.packages.map((pkg) => pkg.dir) : [])]
 
 /**
  * Runs the steps in order. A red install or build of a folder skips every later step in that folder and in each package whose build order needs it,

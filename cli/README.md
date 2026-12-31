@@ -388,7 +388,7 @@ commit whose CLI version npm serves (`isDoneFollow`).
 
 One run judges a commit for main (`shared/release/judged-run.ts`): the dispatched `ci` of dev, planned with `release affected --every`. Its jobs call
 `check job <node>` (`command/check/job.ts`), the part of the harness gate one job takes: the gate's own steps and recorder over one package, the CLI, or `packages`
-for `check esm-dist`, with the spec files or a part of them; a green job writes the records of its node to `--records`, and believes none of the commit it
+for `check esm-dist`, with the spec files or a part of them; a green job writes the records of its node, and of the builds it stood on, to `--records`, and believes none of the commit it
 judges. `check --release --ci-run <id>` refuses a run that is not green, finished, dispatched, of this repository's dev, of HEAD and whole (`CI_RUN_SHA_MISMATCH`,
 `CI_RUN_WORKFLOW`, `CI_NOT_GREEN`, `CI_RUN_UNREADABLE`) and a work tree that differs from HEAD (`HARNESS_GATE_NOT_CLEAN`); then it leaves out the light gates, which were jobs of that run, and runs each
 step neither a committed record nor one of the run proves. `release affected --judged` is main's side: when such a run judged HEAD, or the commit below it and only

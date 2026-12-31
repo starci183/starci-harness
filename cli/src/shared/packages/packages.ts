@@ -418,9 +418,9 @@ const npmStep = async (door: Door, kind: "install" | "build", label: string, cwd
 
 /**
  * Installs the CLI on the packages of its own checkout, as CI does (.github/actions/cli-install): its lockfile first, without the script that would build it on the
- * older ones, then its siblings, built and packed here, over the copies from npm. Installs nothing while all are as the last install recorded them.
+ * older ones, then its siblings, built and packed here, over the copies from npm; `areBuilt` says that whoever installs it has built them. Installs nothing while all are as the last install recorded them.
  */
-const installOnTree = async (pkg: Pick<LocalPackage, "name" | "folder">, door: Door): Promise<void> => {
+const installOnTree = async (pkg: Pick<LocalPackage, "name" | "folder">, door: Door, areBuilt: boolean): Promise<void> => {
     const root = dirname(pkg.folder)
     const steps = await siblingSteps(root)
     const sources = await inOrder(steps, async (step) => {
@@ -434,7 +434,7 @@ const installOnTree = async (pkg: Pick<LocalPackage, "name" | "folder">, door: D
     const scratch = mkdtempSync(join(tmpdir(), "starci-cli-siblings-"))
     try {
         await inOrder(steps, async (step) => {
-            await buildPackage(step.pkg, door)
+            if (!areBuilt) await buildPackage(step.pkg, door)
             if (step.packs) await npmStep(door, "build", `npm pack ${step.pkg.name}`, step.pkg.folder, ["pack", "--ignore-scripts", "--pack-destination", scratch])
         })
         await npmStep(door, "install", `npm install ${pkg.name} on this checkout's packages`, pkg.folder, ["install", "--no-save", "--ignore-scripts", "--no-audit", "--no-fund", ...readdirSync(scratch).map((file) => join(scratch, file))])
@@ -446,11 +446,11 @@ const installOnTree = async (pkg: Pick<LocalPackage, "name" | "folder">, door: D
 
 /**
  * Installs a package folder's private dependencies when they are missing or stale, its `file:` copies included (`npm ci`, else `npm install`), and records the
- * digest of the copies it installed; refuses DEPS_INSTALL_LINKED before reinstalling a linked install.
+ * digest of the copies it installed; refuses DEPS_INSTALL_LINKED before reinstalling a linked install. `areBuilt`: the siblings the CLI is installed on are built already.
  */
-export const installPackage = async (pkg: Pick<LocalPackage, "name" | "folder">, door: Door = runHeavy): Promise<void> => {
+export const installPackage = async (pkg: Pick<LocalPackage, "name" | "folder">, door: Door = runHeavy, areBuilt = false): Promise<void> => {
     if (siblingsAhead(pkg.folder).length > 0) {
-        await installOnTree(pkg, door)
+        await installOnTree(pkg, door, areBuilt)
         return
     }
     const copies = await copiesStale(pkg.folder)

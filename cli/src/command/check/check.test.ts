@@ -29,7 +29,7 @@ const plan = (over: Partial<Affected> = {}): Affected => ({
         { name: "@starci/grammar", dir: "packages/grammar", build: ["packages/tsconfig", "packages/grammar"] },
         { name: "@starci/gallery", dir: "packages/gallery", build: ["packages/tsconfig", "packages/grammar", "packages/gallery"] },
     ],
-    harness: false, matrix: { include: [] }, summary: ["base b head h", "packages: grammar, gallery"], graph: [],
+    cliBuild: ["cli"], harness: false, matrix: { include: [] }, summary: ["base b head h", "packages: grammar, gallery"], graph: [],
     ...over,
 })
 

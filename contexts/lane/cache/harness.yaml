@@ -11,7 +11,8 @@ answer: >-
   rule that changes runs the specs that loaded it, and what every spec loads runs them all. The install and the light gates keep no record; a red step, a file edited during the run and an install
   that belongs to another tree write none. The files a build wrote are also kept on this machine, in one store for every worktree: where an equal
   build has run, the gate takes them from it instead of building, unless the disk holds a built file that build did not write, and a folder with such a file is never stored; `--fresh`, `--release`
-  and records that are not trusted build for real. The jobs of CI run the same steps, a separate typecheck or lint script too when the test script omits it, and write the same records. A missing record
+  and records that are not trusted build for real. The jobs of CI run the same steps, a separate typecheck or lint script too when the test script omits it, and write the same records, each
+  with those of the builds it stood on; the job of the CLI builds the packages the CLI is installed on as such steps. A missing record
   for one step leaves the proofs of the others intact.
 held: ["`cli/src/shared/release/check-cache.ts`", "`cli/src/shared/release/build-store.ts`"]
 paths: [.cache/check/**]

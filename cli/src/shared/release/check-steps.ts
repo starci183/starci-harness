@@ -78,7 +78,8 @@ export const runStep: StepRunner = async (root, step, { notes, specs, scripts, p
     const folder = join(root, step.dir)
     try {
         if (step.kind === "install") {
-            await installPackage({ name: step.dir, folder })
+            // The siblings the CLI is installed on come before it in the gate's order, so they are built when it is reached.
+            await installPackage({ name: step.dir, folder }, undefined, step.dir === CLI_DIR)
             return { ok: true, output: "" }
         }
         if (step.kind === "build") return await npmStep(root, step.dir, "build", "build", notes)
