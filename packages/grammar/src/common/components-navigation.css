@@ -2560,6 +2560,11 @@
     }
 
     /* A lone `Disclosure` row keeps the same rule: its summary wraps under the title, the caret keeps its corner. */
+    /* What a row opens stands on the row's own edges: the vendor's inset would break the column of the fields above and under it. */
+    .starci-core-disclosure[data-grammar-disclosure-kind="row"] > * > .starci-core-disclosure-body {
+        padding-inline: 0;
+    }
+
     .starci-core-disclosure[data-grammar-disclosure-kind="row"] .starci-core-disclosure-trigger:has(> .starci-core-disclosure-summary) {
         position: relative;
         flex-wrap: wrap;
