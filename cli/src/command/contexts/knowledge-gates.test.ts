@@ -66,7 +66,7 @@ void test("a ui truth that names a family, a paint word or a family sheet is nam
 })
 
 void test("a ui truth cites a model page of a family by its path, which names no family", () => {
-    split({ "ui/field.yaml": "ask: How does it look?\nanswer: As grammar/offset-pop/models/list shows, and grammar/core/models/form.\n" }, (knowledge) => {
+    split({ "ui/field.yaml": "ask: How does it look?\nanswer: As grammar/offset-pop/models/list shows, and grammar/core/models/form and grammar/offset-pop/dna.\n" }, (knowledge) => {
         assert.deepEqual(judgeUiFamilies(knowledge), [])
     })
 })

@@ -13,6 +13,7 @@ import type { TruthFinding } from "./truth-gate.js"
 type Files = Readonly<Record<string, string>>
 
 const LOOK = "ask: What does each kind look like?\n"
+const DNA = "ask: How does this family think?\n"
 const GAP = "contexts/grammar/rule/space/gap.size.yaml"
 const CARD = "contexts/grammar/role/card.yaml"
 const LAW = "contexts/grammar/law/DNA-COMMON-CARD-FLAT.yaml"
@@ -30,6 +31,8 @@ const GREEN: Files = {
     [LAW]: "ask: Does a card cast a shadow?\nanswer: No.\ndata:\n  role: card\n  measure: { kind: style, select: .card, metric: shadow, op: '=', value: none }\n  owner: grammar/role/card\n",
     "contexts/hfs/rule/delivery/e2e-in-automatic-gate.yaml": "ask: What runs automatically?\nanswer: The gate.\n",
     [GAP]: "ask: Which gap parts two cards?\nanswer: \"The place decides, as `ui/structure/surface/depth:grid` says.\"\nrows:\n  - { when: in a grid, then: \"16\" }\nwhy: The eye groups by nearness.\nheld: [DNA-COMMON-CARD-FLAT, hfs/rule/delivery/e2e-in-automatic-gate]\nsee: [grammar/role/card, ui/structure]\n",
+    "contexts/grammar/core/dna.yaml": `${DNA}rows:\n  - { when: it is worked on, then: raised }\n  - { when: anything else, then: yours }\n`,
+    "contexts/grammar/offset-pop/dna.yaml": `${DNA}rows:\n  - { when: it is worked on, then: an outlined object }\n  - { when: anything else, then: the subject's own }\n`,
     "contexts/grammar/core/look/button.kind.yaml": `${LOOK}answer: A plain fill.\n`,
     "contexts/grammar/offset-pop/look/button.kind.yaml": `${LOOK}answer: A key on a wall.\n`,
     [DEPTH]: "ask: How deep may surfaces nest?\nrows:\n  - { row: grid, when: in a grid, then: one level }\n  - { when: anywhere else, then: two }\n",
@@ -182,10 +185,23 @@ void test("a page outside contexts/index/ is written by hand", () => {
     assert.deepEqual(judged({ "contexts/index/main.md": "# Where\n" }), [])
 })
 
-void test("every family draws each thing, and the pair asks one question", () => {
-    only({ "contexts/grammar/core/look/tabs.yaml": "ask: How do tabs look?\nanswer: A line.\n" }, "look-pair", "contexts/grammar/core/look/tabs.yaml", /has no pair grammar\/offset-pop\/look\/tabs\.yaml/)
-    const pop = "contexts/grammar/offset-pop/look/button.kind.yaml"
-    only(changed(pop, "each kind", "every kind"), "look-pair", pop, /asks otherwise/)
+void test("every family has a `dna.yaml`, and all of them ask the same `when`s in the same order", () => {
+    const pop = "contexts/grammar/offset-pop/dna.yaml"
+    only({ [pop]: "" }, "family-dna", pop, /is not there/)
+    only(changed(pop, "it is worked on", "it is pressed"), "family-dna", pop, /same `when`s in the same order/)
+    only({ [pop]: `${DNA}rows:\n  - { when: anything else, then: the subject's own }\n  - { when: it is worked on, then: an outlined object }\n` }, "family-dna", pop, /same order/)
+})
+
+void test("a family may draw a thing the other family does not", () => {
+    assert.deepEqual(judged({ "contexts/grammar/core/look/tabs.yaml": "ask: How do tabs look?\nanswer: A line.\n" }), [])
+})
+
+void test("a picture of `taste` holds the picture, the verdict, the words and the reason", () => {
+    const file = "contexts/grammar/core/taste/alike.yaml"
+    const ask = "ask: What did the owner say of this picture?\n"
+    assert.deepEqual(judged({ [file]: `${ask}data: { picture: alike.webp, verdict: "no", words: look the same, reason: tidied }\n` }), [])
+    assert.deepEqual(judged({ [file]: `${ask}data: { picture: a.webp, verdict: "no", words: the same, reason: tidied }\n`, "contexts/grammar/core/taste/logos.yaml": `${ask}data: { picture: b.webp, verdict: "no", words: too big, reason: louder than the work }\n` }), [])
+    only({ [file]: `${ask}answer: No.\n` }, "truth-form", file, /data/)
 })
 
 void test("a flow says when it is used, what must be known and the steps, a hook what opens and closes it, what is left when it stops and when it is done", () => {

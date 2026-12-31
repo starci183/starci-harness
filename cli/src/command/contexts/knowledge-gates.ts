@@ -36,7 +36,7 @@ const CODE_SPAN = /`[^`\n]+`/g
 const PAINT = /\b(?:whites?(?![\s-]+space)|gr[ae]ys?|pinks?|violets?)\b/gi
 
 /** A file of one family, named by its path. */
-const FAMILY_FILE = /\bgrammar\/[a-z][a-z-]*\/(?:why|look|models|part|pick|creative)\/[\w./-]*/g
+const FAMILY_FILE = /\bgrammar\/[a-z][a-z-]*\/(?:(?:why|look|models|part|pick|creative|taste|kit)\/[\w./-]*|dna\b)/g
 
 const uiPages = (knowledge: string, folder: string): Page[] => {
     const dir = join(knowledge, folder)

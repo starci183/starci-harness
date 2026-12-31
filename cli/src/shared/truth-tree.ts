@@ -11,7 +11,7 @@ import { issues, readForm, readText, wordList, words, yamlUnder } from "./yaml-f
  *
  *   <domain>/about.yaml              what the domain is about and what not; a folder below it may have one with its line for the index
  *   <domain>/<folders>/<name>.yaml   one truth: a question, and `answer`, `rows`, `do` or `data`
- *   grammar/                         rule/<topic>/  role/  law/<DNA-ID>  token/  vendor/  <family>/{why,look,models,part,creative}/, whose `data` code reads
+ *   grammar/                         rule/<topic>/  role/  law/<DNA-ID>  token/  vendor/  <family>/dna.yaml and <family>/{why,look,models,part,creative,taste,kit}/, whose `data` code reads
  *   <any>/pick/                      the choices between components, in the form of shared/pick-files.ts
  */
 
@@ -19,11 +19,11 @@ import { issues, readForm, readText, wordList, words, yamlUnder } from "./yaml-f
 export const DOMAINS = ["every-task", "creative", "ui", "grammar", "code", "project", "hfs", "media", "lane", "package", "release", "machine", "harness", "update"] as const
 export type Domain = (typeof DOMAINS)[number]
 
-/** The folders of grammar/ every family shares, and the folders one family holds: each is the kind of its truths. */
+/** The folders of grammar/ every family shares, and the folders one family holds: each is the kind of its truths. Beside its folders a family has its `dna.yaml`, of the kind `dna`. */
 const SHARED_KINDS = ["rule", "role", "law", "token", "vendor"] as const
-const FAMILY_KINDS = ["why", "look", "models", "part", "creative"] as const
+const FAMILY_KINDS = ["why", "look", "models", "part", "creative", "taste", "kit"] as const
 /** A `moment` is a truth that says what to do, a `choice` a file of a pick/ folder; a `rule` is any other truth outside the Grammar. */
-export type TruthKind = (typeof SHARED_KINDS)[number] | (typeof FAMILY_KINDS)[number] | "moment" | "choice"
+export type TruthKind = (typeof SHARED_KINDS)[number] | (typeof FAMILY_KINDS)[number] | "dna" | "moment" | "choice"
 
 /** The role a law names for what every grammar mounts. */
 export const ROOT_ROLE = "root"
@@ -103,10 +103,12 @@ const DATA = {
         code: wordList.optional(),
         regions: z.array(z.strictObject({ region: words, place: words, why: words })).min(1).optional(),
     }),
+    // one picture the owner spoke of (grammar/<family>/taste): what was said, and why
+    taste: z.strictObject({ picture: words, verdict: z.enum(["yes", "no"]), words, reason: words }),
 } as const
 
 /** The kinds code cannot do without: a page, a token or a vendor truth may also say something in words. */
-const MUST_HAVE_DATA: ReadonlySet<TruthKind> = new Set(["role", "law"])
+const MUST_HAVE_DATA: ReadonlySet<TruthKind> = new Set(["role", "law", "taste"])
 
 export type RoleData = z.infer<(typeof DATA)["role"]>
 export type LawData = z.infer<(typeof DATA)["law"]>
@@ -174,7 +176,7 @@ export const grammarFamilies = (grammar: string): readonly string[] => {
 const MACHINE_DATA: ReadonlySet<string> = new Set(["package/stack/pins.yaml"])
 
 /** Where a truth of the Grammar stands: its kind, or its family and kind. */
-const GRAMMAR_FILE = new RegExp(`^grammar/(?:(${SHARED_KINDS.join("|")})|([^/]+)/(${FAMILY_KINDS.join("|")}))/(?:[^/]+/)?[^/]+\\.yaml$`)
+const GRAMMAR_FILE = new RegExp(`^grammar/(?:(?:(${SHARED_KINDS.join("|")})|([^/]+)/(${FAMILY_KINDS.join("|")}))/(?:[^/]+/)?[^/]+|([^/]+)/(dna))\\.yaml$`)
 
 const isPick = (file: string): boolean => /^(?:ui|grammar\/[^/]+)\/pick\//.test(file)
 
@@ -204,9 +206,10 @@ const take = <T>(into: Gathered, file: string, schema: z.ZodType<T>, use: (data:
 const placeOf = (file: string, domain: Domain, families: readonly string[]): { readonly kind: TruthKind; readonly family: string | undefined } | undefined => {
     if (isPick(file)) return { kind: "choice", family: domain === "grammar" ? file.split("/")[1] : undefined }
     if (domain !== "grammar") return { kind: "rule", family: undefined }
-    const [whole, shared, family, own] = GRAMMAR_FILE.exec(file) ?? []
+    const [whole, shared, held, own, thinking, dna] = GRAMMAR_FILE.exec(file) ?? []
+    const family = held ?? thinking
     if (whole === undefined || (family !== undefined && !families.includes(family))) return undefined
-    return { kind: (shared ?? own) as TruthKind, family }
+    return { kind: (shared ?? own ?? dna) as TruthKind, family }
 }
 
 const hasData = (kind: TruthKind): kind is keyof typeof DATA => kind in DATA
@@ -220,7 +223,7 @@ const takeFile = (into: Gathered, domain: Domain, file: string): void => {
     }
     const place = placeOf(file, domain, into.families)
     if (place === undefined) {
-        into.faults.push({ file, detail: `lies in no folder of the Grammar: it holds ${SHARED_KINDS.join("/, ")}/ and <family>/{${FAMILY_KINDS.join(",")},pick}/` })
+        into.faults.push({ file, detail: `lies in no folder of the Grammar: it holds ${SHARED_KINDS.join("/, ")}/ and <family>/dna.yaml and <family>/{${FAMILY_KINDS.join(",")},pick}/` })
         return
     }
     const name = file.replace(/\.yaml$/, "")

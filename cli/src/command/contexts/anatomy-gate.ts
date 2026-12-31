@@ -25,7 +25,7 @@ export const GAP_CODES = {
     "truth-long": "ANATOMY_TRUTH_LONG",
     "truth-see": "ANATOMY_TRUTH_SEE",
     "page-by-hand": "ANATOMY_PAGE_BY_HAND",
-    "look-pair": "ANATOMY_LOOK_PAIR",
+    "family-dna": "ANATOMY_FAMILY_DNA",
     index: "ANATOMY_INDEX",
     flow: "ANATOMY_FLOW",
     "command-unknown": "ANATOMY_COMMAND_UNKNOWN",

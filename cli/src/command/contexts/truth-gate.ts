@@ -16,7 +16,7 @@ import { judgeFlows } from "./flow-gate.js"
 
 /** What is wrong, by kind; anatomy-gate.ts gives each its code. */
 export interface TruthFinding extends FormFault {
-    readonly kind: "truth-form" | "truth-twice" | "truth-long" | "truth-see" | "page-by-hand" | "look-pair" | "index" | "flow" | "command-unknown" | "command-unnamed" | "command-in-truth"
+    readonly kind: "truth-form" | "truth-twice" | "truth-long" | "truth-see" | "page-by-hand" | "family-dna" | "index" | "flow" | "command-unknown" | "command-unnamed" | "command-in-truth"
 }
 
 /** The most lines of a truth, and of one with steps or data. */
@@ -98,12 +98,12 @@ const runsOf = (text: string): ReadonlySet<string> => {
     return new Set(words.slice(0, Math.max(0, words.length - RUN + 1)).map((_, at) => words.slice(at, at + RUN).join(" ")))
 }
 
-/** A question asked twice where one reader meets both. */
+/** A question asked twice where one reader meets both; the pictures of `taste/` all ask what the owner said, so each may. */
 const askedTwice = (truths: readonly Truth[]): TruthFinding[] => {
     const asked = new Map<string, Truth[]>()
     return truths.flatMap((truth) => {
         const ask = wordsOf(truth.doc.ask ?? "").join(" ")
-        if (ask === "") return []
+        if (ask === "" || truth.kind === "taste") return []
         const before = asked.get(ask) ?? []
         asked.set(ask, [...before, truth])
         return before.filter((other) => meet(truth, other)).map((other) => finding("truth-twice", truth.file, `asks what ${other.file} asks: keep one file and name its path`))
@@ -188,21 +188,19 @@ const lawFindings = (tree: TruthTree, isThere: (name: string) => boolean): Truth
         })
 }
 
-/** The look files of the first family and of each other: the same names, each with the same question. */
-const lookFindings = (tree: TruthTree): TruthFinding[] => {
-    const looksOf = (family: string): Map<string, Truth> => new Map(tree.truths.filter((truth) => truth.family === family && truth.kind === "look").map((truth) => [truth.file.slice(`grammar/${family}/look/`.length), truth]))
-    const [first, ...others] = tree.families.map((family) => ({ family, looks: looksOf(family) }))
-    if (first === undefined) return []
-    const unpaired = (own: ReadonlyMap<string, Truth>, other: ReadonlyMap<string, Truth>, family: string): TruthFinding[] =>
-        [...own].filter(([name]) => !other.has(name)).map(([name, truth]) => finding("look-pair", truth.file, `has no pair grammar/${family}/look/${name}: every family says how it draws each thing`))
-    return others.flatMap(({ family, looks }) => [
-        ...unpaired(first.looks, looks, family),
-        ...unpaired(looks, first.looks, first.family),
-        ...[...looks].flatMap(([name, truth]) => {
-            const pair = first.looks.get(name)
-            return pair === undefined || pair.doc.ask === truth.doc.ask ? [] : [finding("look-pair", truth.file, `asks otherwise than ${pair.file}: the pair keeps one \`ask\`, only the answer differs`)]
-        }),
-    ])
+/** Every family that holds a truth says how it thinks in its `dna.yaml`, and all of them answer the same rows, by their `when`, in the same order. */
+const dnaFindings = ({ families, truths }: TruthTree): TruthFinding[] => {
+    const whens = (truth: Truth): string => JSON.stringify((truth.doc.rows ?? []).map((row) => row.when))
+    const [first, ...others] = families.filter((family) => truths.some((truth) => truth.family === family)).map((family) => ({ family, dna: truths.find((truth) => truth.family === family && truth.kind === "dna") }))
+    const missing = [first, ...others].flatMap((one) =>
+        one === undefined || one.dna !== undefined ? [] : [finding("family-dna", `grammar/${one.family}/dna.yaml`, "is not there: every family says how it thinks in its `dna.yaml`")],
+    )
+    const model = first?.dna
+    if (model === undefined) return missing
+    return [
+        ...missing,
+        ...others.flatMap(({ dna }) => (dna === undefined || whens(dna) === whens(model) ? [] : [finding("family-dna", dna.file, `asks other rows than ${model.file}: every \`dna\` asks the same \`when\`s in the same order`)])),
+    ]
 }
 
 /** The pages written by hand, and the yaml files no reader takes. */
@@ -261,7 +259,7 @@ export const judgeTruths = (knowledge: string, tree: TruthTree, { flows, verbs, 
         ...nameFindings(tree, isThere, isRule),
         ...wordFindings(knowledge, tree, flows, isThere),
         ...lawFindings(tree, isThere),
-        ...lookFindings(tree),
+        ...dnaFindings(tree),
         ...strayFindings(knowledge),
         ...readerFindings(knowledge, isThere),
         ...judgeFlows(knowledge, tree, flows, verbs),
