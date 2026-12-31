@@ -6,6 +6,7 @@
 // proves: BE_EVENT_CONSUMER_SHAPE
 // proves: BE_EVENT_BUS_SHAPE
 import test from 'node:test';
+import { withTypeScriptProgramRun } from '../typescript-programs.mjs';
 import { checkDoorOwners } from './mold-door-owners.mjs';
 import { cases, judgeRule, type Suite } from '../../../../test/helpers/mold-door-cases.mjs';
 
@@ -27,6 +28,7 @@ const SUITE: Suite = {
   apps: [{ name: 'api', kind: 'api' }, { name: 'cli', kind: 'cli' }],
 };
 
+// One program run for the cases of a rule, as a check opens one around its work: the compiler's library files are parsed once for all its fixtures.
 for (const rule of Object.keys(SUITE.codes)) {
-  test(`${SUITE.codes[rule]}: every case of the ${rule} mold`, (t) => judgeRule(t, SUITE, CASES, rule));
+  test(`${SUITE.codes[rule]}: every case of the ${rule} mold`, (t) => withTypeScriptProgramRun(() => judgeRule(t, SUITE, CASES, rule)));
 }
