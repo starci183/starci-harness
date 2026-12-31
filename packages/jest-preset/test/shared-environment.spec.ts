@@ -103,6 +103,14 @@ test("finds nothing of it", async () => {
     assert.doesNotMatch(said(ran), /JEST_PRESET_SHARED_STATE/u);
   });
 
+  test('keep what a library exports without running its getters', async (t) => {
+    const spec = 'import { Tool } from "lazy";\ntest("one", () => expect(new Tool({ size: 2 }).size).toBe(2));\n';
+    const ran = await run(t, { a: spec, b: spec }, library('lazy', 'COUNT class Tool { constructor(options) { this.options = options } get size() { return this.options.size } get list() { return this.options.size.list } }\nexports.Tool = Tool; Object.defineProperty(exports, "broken", { enumerable: true, get() { return missing.name } });'));
+    assert.equal(ran.status, 0, said(ran));
+    assert.doesNotMatch(said(ran), /JEST_PRESET_SHARED_STATE/u);
+    assert.deepEqual(loads(ran.be), ['lazy']);
+  });
+
   test('have what loading a library puts on a global or on another library only when they load it', async (t) => {
     const libraries = { ...library('meta', 'COUNT Reflect.note = () => "noted";'), ...library('base', 'exports.base = { plugins: 0 };'), ...library('plugin', 'COUNT require("meta"); require("base").base.plugged = true;'), ...library('other', 'exports.other = 1;') };
     const loading = 'import "plugin";\nimport { base } from "base";\ntest("has it", () => { expect(Reflect.get(Reflect, "note")).toBeDefined(); expect(Reflect.get(base, "plugged")).toBe(true) });\n';
