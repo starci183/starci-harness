@@ -1,7 +1,6 @@
 ask: What do I do when a rule about stacks, images, secrets or workflows fires?
 answer: "What the rule protects, then the repair. The law itself is one sentence in `packages/hfs/catalog/rule`."
 rows:
-  - { when: "`identity-custody`, identity custody", then: "Point an identity's secret at `secrets/identity-<slug>.enc`; UAT chooses an identity by role." }
   - { when: "`stacks-shape`, `.starcistacks` shape", then: "Fix the stack declaration to the app standard (`.starcistacks/<env>/<stack>/`, `environments.<env>/<stack>`; any other folder or key is refused); dependencies in Docker, the app on Swarm." }
   - { when: "`e2e-in-automatic-gate`, the world layers run on a local machine only", then: "Move the integration, e2e or contract run out of the hook, the coverage run or the workflow; run it only on request, locally (`npm run test:e2e`); the release gate has no world row either." }
   - { when: "`docker-build-context`, image builds are reproducible", then: "Build from the app root and copy only from inside the build context." }

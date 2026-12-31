@@ -10,7 +10,7 @@ data:
   # An enforcer is a check that exists or one still owed. `status: planned` marks one owed: the architecture machine, the
   # hfs CLI, stylelint and Sonar lanes fill them, and the entry's `status` is removed the day the check ships (the check
   # refuses a planned enforcer that already exists). An existing eslint enforcer is a rule id of the plugin
-  # the backend, universal frontend or selected Grammar family lint package; an existing machine, hfs or work-validate enforcer names the file
+  # the backend, universal frontend or selected Grammar family lint package; an existing machine or hfs enforcer names the file
   # (`at`) that emits one of the rule's codes.
   #
   # Every rule is an error, except the warning-level codes a law names (`stacks-base-port-undeclared` STACKS_BASE_PORT_UNDECLARED). There is no baseline, allowlist or suppression file for a product.

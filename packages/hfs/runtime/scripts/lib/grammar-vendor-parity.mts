@@ -1,7 +1,7 @@
 // grammar-vendor-parity.mjs - GRAMMAR_VENDOR_PARITY: a Grammar component that wraps HeroUI keeps HeroUI's anatomy and defaults.
 //
-// Grammar is a wrapper of HeroUI. The vendor reference (knowledge/vendor/heroui/<dir>.yaml, measured from the installed @heroui packages by
-// scripts/work/ui/vendor-heroui.mjs) states what HeroUI draws; the wrapper rows (`data.wrappers` of packages/grammar/contract/vendor/<component>.yaml) state what each
+// Grammar is a wrapper of HeroUI. The vendor reference (measured from the installed @heroui packages by
+// packages/grammar/scripts/vendor-heroui.mts) states what HeroUI draws; the wrapper rows (`data.wrappers` of packages/grammar/contract/vendor/<component>.yaml) state what each
 // Grammar file wraps, which parts it hands to its caller (`delegates`) and which vendor slots it restyles on purpose (`overrides`, empty by
 // default). This library is pure: the caller hands the parsed
 // reference, the parsed rows, the Grammar sources and stylesheets.
