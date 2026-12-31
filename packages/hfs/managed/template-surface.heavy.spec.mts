@@ -1,5 +1,5 @@
-// Every TypeScript template the harness ships is held to the two source laws the canons enforce on an app, so no template can carry a finding again:
-// `explicit-export-surface` (an exported declaration states its type, judged by the one classifier the lint cache and the explicit-export-surface rule read) and `fe-directive-first`
+// Every TypeScript template the harness ships is held to two laws, so no template can carry a finding again:
+// `explicit-export-surface` (an exported declaration states its type, judged by the one classifier the explicit-export-surface rule reads), and a module directive stands first
 // (a "use client" or "use server" directive is the first statement of its module). A `.tpl` is rendered the way the scaffolders fill it: a
 // placeholder that stands for a name becomes an identifier, a placeholder that stands for a whole line is dropped. The front-end units
 // (`fe/units/**`) are filled by structure (shapes, tabs, forms), so they are rendered by their generators and linted with the canons in
@@ -14,7 +14,6 @@ import { Linter } from 'eslint';
 import { declarationSurface } from '../runtime/scripts/lib/declaration-surface.mjs';
 import { TEMPLATES_DIR } from './index.mjs';
 import { rules as surfaceRules } from '../../eslint-canon-fe/src/code/explicit-surface.ts';
-import { rules as directiveRules } from '../../eslint-canon-fe/src/boundary/directive-first.ts';
 
 const SOURCE = /\.(?:tsx?|mts|cts)(?:\.tpl)?$/;
 const DECLARATION = /\.d\.[cm]?ts$/;
@@ -88,13 +87,13 @@ test('`explicit-export-surface`: no template exports a type the declaration emit
   assert.deepEqual(findings, []);
 });
 
-test('`explicit-export-surface` and `fe-directive-first`: the canon rules, run in one process over every rendered template, report nothing', () => {
+test('`explicit-export-surface`: the canon rule, run in one process over every rendered template, reports nothing', () => {
   const linter = new Linter();
   const config = [{
     files: ['**/*.{ts,tsx}'],
     languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: 'module', parserOptions: { ecmaFeatures: { jsx: true } } },
-    plugins: { starci: { rules: { ...surfaceRules, ...directiveRules } } },
-    rules: { 'starci/explicit-export-surface': 'error', 'starci/directive-first': 'error' },
+    plugins: { starci: { rules: surfaceRules } },
+    rules: { 'starci/explicit-export-surface': 'error' },
   }] as unknown as Linter.Config[];
   const reported: string[] = [];
   for (const { relative, text, kind } of judged()) {
@@ -112,7 +111,7 @@ test('`explicit-export-surface`: the front-end units are judged by their generat
   for (const kind of kinds) assert.match(generated, new RegExp(`\\b${kind === 'frame' ? 'frame' : kind}\\b`), `${kind} units are added and linted there`);
 });
 
-test('`fe-directive-first`: no template places a module directive below another statement', () => {
+test('no template places a module directive below another statement', () => {
   const misplaced: string[] = [];
   for (const { relative, text } of templates) {
     if (!/use (?:client|server)/.test(text)) continue;
