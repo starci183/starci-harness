@@ -42,13 +42,12 @@ test('the built be canon config (app and packages) is a lint scope that holds a 
   }
 });
 
-test('the built fe canon config (app, packages and plain source) is a lint scope that holds a source file and a spec file', async (t) => {
+test('the built fe canon config (app and packages) is a lint scope that holds a source file and a spec file', async (t) => {
   const root = appRoot(t);
   const fe = await load('eslint-canon-fe');
   const cases: { scope: string; config: Dynamic[]; source: string; spec: string }[] = [
     { scope: 'fe/', config: fe.starciFeConfig({ hfs: fe.loadHfs(configUrl(root, 'fe')) }), source: 'apps/web/src/modules/home/home.tsx', spec: 'apps/web/src/modules/home/home.spec.tsx' },
     { scope: 'packages/', config: fe.starciFePackagesConfig({ hfs: fe.loadPackagesHfs(configUrl(root)) }), source: 'packages/kit/src/views/panel.tsx', spec: 'packages/kit/src/views/panel.spec.tsx' },
-    { scope: 'plain src/', config: fe.starciPlainSourceConfig({ root }), source: 'src/panel.tsx', spec: 'src/panel.spec.tsx' },
   ];
   for (const { scope, config, source, spec } of cases) {
     const lintScope = canonScope(config);

@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.65.0 - 2027-01-01
+
+- Changed: three parts. `common` holds for every Grammar and forbids the raw elements a component stands for; `core` and `offset-pop` extend it and add their own. The entry an app imports is the same.
+- Added: the rules over elements, classes, tokens and looks that lay in `@starci/eslint-canon-fe`. App follow-up: name them `starci-grammar/<rule>` where a comment names one.
+
 ## 0.64.29 - 2026-12-31
 
 - Changed: the specs share one reading of the Grammar's sources; no rule changed. App follow-up: none.

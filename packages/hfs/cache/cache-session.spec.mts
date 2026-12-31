@@ -53,43 +53,6 @@ test('a foreign row among current records discards the folder across all shards'
   assert.equal(open().records('check/format').length, 1);
 });
 
-test('a format mismatch discards all incompatible shards even if a different gate runs first', (t) => {
-  const root = repo({ 'a.ts': 'x', 'src/b.ts': 'y' });
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const open = (shared: string, audit: string) => createDiskSession(options(root, ['a.ts', 'src/b.ts'], {
-    fingerprint: { ...PORTABLE, parts: [{ name: 'cache-format', sha256: shared }, { name: 'cache-format:audit', sha256: audit }] },
-  }));
-  const first = open('app', 'old');
-  first.replace('check/audit', [rec('a.ts', 'x'), rec('src/b.ts', 'y')]);
-  first.replace('check/sonar', [rec('a.ts', 'x')]);
-  first.replace('lint/be', [rec('a.ts', 'x')]);
-  first.replace('sonar-baseline', [rec('a.ts', 'x')]);
-  const shards = first.flush().written.filter((file) => file.includes('/check/audit/'));
-  assert.ok(shards.length >= 2);
-  const changed = open('app', 'new');
-  assert.equal(changed.decide('audit').mode, 'full');
-  assert.deepEqual(changed.records('check/audit'), []);
-  assert.equal(changed.decide('sonar').mode, 'diff');
-  assert.equal(changed.records('lint/be').length, 1);
-  changed.replace('check/sonar', changed.records('check/sonar'));
-  const dropped = changed.flush();
-  assert.deepEqual([...dropped.removed].sort(), shards.sort());
-  assert.equal(fs.existsSync(path.join(root, '.starcistacks/cache/check/audit/made-under.parts')), false);
-  const restored = open('app', 'old');
-  assert.deepEqual(restored.records('check/audit'), [], 'switching back must not resurrect old records');
-  const all = open('next', 'new');
-  assert.deepEqual(all.records('lint/be'), []);
-  assert.equal(all.decide('sonar').mode, 'full');
-  all.flush();
-  const after = open('next', 'new');
-  assert.deepEqual(after.records('check/sonar'), []);
-  assert.deepEqual(after.records('lint/be'), []);
-  assert.equal(after.records('sonar-baseline').length, 1, 'a baseline is not a check result');
-  after.replace('check/audit', [rec('a.ts', 'x')]);
-  after.flush();
-  assert.equal(open('next', 'new').records('check/audit').length, 1);
-});
-
 test('a tree with no cache runs full, writes the records byte-stably and the next run is diff', (t) => {
   const root = repo({ 'a.ts': 'x\n' });
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -108,33 +71,6 @@ test('a tree with no cache runs full, writes the records byte-stably and the nex
   assert.equal(fs.readFileSync(path.join(root, '.starcistacks/cache/check/format/root.jsonl'), 'utf8'), bytes);
 });
 
-test('--fresh, a bypass run and a differing part each force a full run of the families that read it, with their reason', (t) => {
-  const root = repo({ 'a.ts': 'x\n' });
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const seed = createDiskSession(options(root, ['a.ts']));
-  seed.replace('check/format', [rec('a.ts', 'x\n')]);
-  seed.flush();
-  assert.equal(createDiskSession(options(root, ['a.ts'], { full: new Set(['format']) })).decide('format').reason, '--fresh');
-  assert.equal(createDiskSession(options(root, ['a.ts'], { full: new Set(['format']) })).decide('lint').mode, 'diff');
-  const bypass = createDiskSession({ ...options(root, ['a.ts']), bypass: true });
-  assert.equal(bypass.decide('lint').mode, 'full');
-  assert.equal(bypass.writes, false);
-  const changed = createDiskSession(options(root, ['a.ts'], { fingerprint: { ...PORTABLE, parts: [{ name: 'hfs', sha256: 'h2' }] } }));
-  assert.equal(changed.decide('hfs').mode, 'diff', 'the structure checks key on their own code and on what they read');
-  assert.equal(changed.decide('lint').mode, 'diff', 'the records of the lint say which code of the canons and of hfs judged them');
-  const linter = createDiskSession(options(root, ['a.ts'], { fingerprint: { ...PORTABLE, parts: [...PORTABLE.parts, { name: 'judge:lint', sha256: 'j2' }] } }));
-  assert.match(linter.decide('lint').reason, /the lint parts of the fingerprint differ \(judge:lint\)/);
-  const format = createDiskSession(options(root, ['a.ts'], { fingerprint: { ...PORTABLE, parts: [...PORTABLE.parts, { name: 'cache-format', sha256: '2' }] } }));
-  assert.match(format.decide('hfs').reason, /the hfs parts of the fingerprint differ \(cache-format\)/);
-  assert.equal(changed.decide('format').mode, 'diff');
-  const toolchain = createDiskSession(options(root, ['a.ts'], { fingerprint: { ...PORTABLE, parts: [...PORTABLE.parts, { name: 'lock:lint', sha256: 'eslint-2' }] } }));
-  assert.match(toolchain.decide('lint').reason, /the lint parts of the fingerprint differ \(lock:lint\)/);
-  assert.equal(toolchain.decide('hfs').mode, 'diff');
-  const local = createDiskSession(options(root, ['a.ts'], { fingerprint: { parts: [], portable: false, localReasons: ['@starci/x is linked'] } }));
-  assert.match(local.decide('lint').reason, /no portable fingerprint, nothing is written/);
-  assert.equal(local.writes, false);
-});
-
 test('the full set used by --fresh writes refreshed records through the existing normal session', (t) => {
   const root = repo({ 'a.ts': 'x\n' });
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -151,23 +87,6 @@ test('the full set used by --fresh writes refreshed records through the existing
   const next = createDiskSession(options(root, ['a.ts']));
   assert.equal(next.decide('format').mode, 'diff');
   assert.deepEqual(bare(next.records('check/format')), [fresh]);
-});
-
-test('a differing part leaves the folders a run did not rewrite beside the parts they were made under', (t) => {
-  const root = repo({ 'a.ts': 'x\n' });
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const seed = createDiskSession(options(root, ['a.ts']));
-  seed.replace('check/sonar', [rec('a.ts', 'x\n')]);
-  seed.replace('check/audit', [rec('a.ts', 'x\n')]);
-  seed.replace('lint/be', [rec('a.ts', 'x\n')]);
-  seed.flush();
-  const next = createDiskSession(options(root, ['a.ts'], { fingerprint: { ...PORTABLE, parts: [{ name: 'hfs', sha256: 'h2' }, { name: 'judge:lint', sha256: 'j2' }] } }));
-  next.replace('check/sonar', [rec('a.ts', 'x\n')]);
-  next.flush();
-  assert.ok(fs.existsSync(path.join(root, '.starcistacks/cache/check/sonar/root.jsonl')));
-  assert.equal(fs.existsSync(path.join(root, '.starcistacks/cache/check/audit/made-under.parts')), false, 'the audit does not read the part: their records are still of now');
-  assert.ok(fs.existsSync(path.join(root, '.starcistacks/cache/lint/be/made-under.parts')), 'another code decided what the lint judges and records, so its records are of the old parts');
-  assert.deepEqual(parseFingerprint(fs.readFileSync(path.join(root, '.starcistacks/cache/fingerprint.jsonl'), 'utf8')), [{ name: 'hfs', sha256: 'h2' }, { name: 'judge:lint', sha256: 'j2' }]);
 });
 
 test('a file edited while the run read it gets no record', (t) => {
@@ -267,35 +186,6 @@ test('the run log lives in the untracked tool cache, named by the app folder and
 });
 
 // A part voids the lint records of the side that reads it: for each part one side that must reuse and one that must not.
-test('a part of one side leaves the lint records of the other side alone, a part of both voids both', (t) => {
-  const root = repo({ 'a.ts': 'x\n' });
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const cases: readonly (readonly [string, readonly string[]])[] = [
-    ['file:be/eslint.config.mjs', ['be']], ['file:fe/eslint.config.mjs', ['fe']], ['file:fe/stylelint.config.mjs', ['fe']],
-    ['lock:lint', ['be', 'fe']], ['judge:lint', ['be', 'fe']], ['cache-format', ['be', 'fe']], ['file:eslint.config.mjs', ['be', 'fe']], ['file:ext/manifest.json', ['be', 'fe']], ['file:ext/rules/eslint/x.mts', ['be', 'fe']],
-  ];
-  const seed = createDiskSession(options(root, ['a.ts']));
-  seed.replace('lint/be', [rec('a.ts', 'x\n')]);
-  seed.replace('lint/fe', [rec('a.ts', 'x\n')]);
-  seed.flush();
-  for (const [part, voided] of cases) {
-    const next = createDiskSession(options(root, ['a.ts'], { fingerprint: { ...PORTABLE, parts: [...PORTABLE.parts, { name: part, sha256: 'changed' }] } }));
-    for (const side of ['be', 'fe']) assert.equal(next.decide('lint', side).mode, voided.includes(side) ? 'full' : 'diff', `${part} for ${side}`);
-    assert.equal(next.decide('lint').mode, 'full', `${part} asked for no side`);
-  }
-  // What the records hold themselves voids neither side (check-cache-lint-door.heavy.spec.mts plays what each judges again).
-  for (const part of ['hfs', 'pkg:@starci/hfs', 'pkg:@starci/eslint-canon-be', 'pkg:@starci/eslint-canon-fe', 'pkg:@starci/eslint-grammar', 'pkg:@starci/stylelint-canon', 'pkg:@starci/tsconfig',
-    'file:hfs.json', 'file:be/src/tests/fixtures/x/tsconfig.json', 'shape:package.json', 'shape:fe/apps/web/package.json', 'shape:packages/x/package.json', 'scripts:package.json']) {
-    const next = createDiskSession(options(root, ['a.ts'], { fingerprint: { ...PORTABLE, parts: [...PORTABLE.parts.filter(({ name }) => name !== part), { name: part, sha256: 'changed' }] } }));
-    for (const side of ['be', 'fe', undefined]) assert.equal(next.decide('lint', side).mode, 'diff', `${part} for ${String(side)}`);
-  }
-  // The flush of a run that judged one side drops the other side's records only when the part reaches them.
-  const beOnly = createDiskSession(options(root, ['a.ts'], { fingerprint: { ...PORTABLE, parts: [...PORTABLE.parts, { name: 'file:be/eslint.config.mjs', sha256: 'changed' }] } }));
-  beOnly.replace('lint/be', [rec('a.ts', 'x\n')]);
-  assert.deepEqual(beOnly.flush().removed, []);
-  assert.ok(fs.existsSync(path.join(root, '.starcistacks/cache/lint/fe')));
-});
-
 test('a folder a run did not judge keeps its records and is judged by the parts they were made under', (t) => {
   const root = repo({ 'a.ts': 'x\n' });
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));

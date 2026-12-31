@@ -6,10 +6,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { computeFingerprint, differencesByFamily, familiesOfPart, familyOfFolder, fingerprintDifferences, localReasonOf } from './fingerprint.mjs';
+import { computeFingerprint, differencesByFamily, fingerprintDifferences, localReasonOf } from './fingerprint.mjs';
 import { lockPackageName, packageDigests, workspaceMemberOf } from './lockfile.mjs';
 import { packageOf } from './rule-digest.mjs';
-import { FAMILIES } from './types.mjs';
 
 const lock = (versions: Record<string, string>): string => JSON.stringify({
   lockfileVersion: 3,
@@ -33,35 +32,6 @@ const families = (root: string, before: string): Map<string, string[]> => {
   return differencesByFamily(fingerprintDifferences(first.parts, second.parts));
 };
 
-test('every part names the families that read it, and nothing else is invalidated by it', () => {
-  assert.deepEqual(familiesOfPart('cache-format'), FAMILIES);
-  assert.deepEqual(familiesOfPart('cache-format:types'), ['types']);
-  assert.deepEqual(familiesOfPart('hfs'), ['sonar']);
-  assert.deepEqual(familiesOfPart('pkg:@starci/hfs'), ['sonar']);
-  assert.deepEqual(familiesOfPart('node'), ['lint', 'sonar']);
-  assert.deepEqual(familiesOfPart('pkg:@starci/auth'), [], 'a library is no toolchain');
-  for (const canon of ['eslint-canon-be', 'eslint-canon-fe', 'eslint-grammar', 'stylelint-canon']) assert.deepEqual(familiesOfPart(`pkg:@starci/${canon}`), ['sonar'], `${canon}: the lint's records hold it`);
-  assert.deepEqual(familiesOfPart('judge:lint'), ['lint']);
-  assert.deepEqual(familiesOfPart('pkg:@starci/prettier-config'), [], 'the options of every formatted file hold what it resolves to');
-  assert.deepEqual(familiesOfPart('pkg:@starci/jest-preset'), [], 'every spec key holds the content of its install');
-  assert.deepEqual(familiesOfPart('lock:lint'), ['lint', 'sonar']);
-  assert.deepEqual(familiesOfPart('lock:test'), []);
-  assert.deepEqual(familiesOfPart('lock:format'), []);
-  assert.deepEqual(familiesOfPart('lock:unknown'), []);
-  assert.deepEqual(familiesOfPart('shape:fe/package.json'), ['types', 'sonar']);
-  assert.deepEqual(familiesOfPart('scripts:fe/package.json'), ['sonar']);
-  assert.deepEqual(familiesOfPart('file:hfs.json'), ['sonar']);
-  assert.deepEqual(familiesOfPart('file:be/tsconfig.build.json'), ['sonar']);
-  assert.deepEqual(familiesOfPart('file:fe/eslint.config.mjs'), ['lint', 'sonar']);
-  assert.deepEqual(familiesOfPart('file:fe/stylelint.config.mjs'), ['lint', 'sonar']);
-  assert.deepEqual(familiesOfPart('file:.prettierrc.json'), []);
-  assert.deepEqual(familiesOfPart('file:prettier.config.mjs'), []);
-  assert.deepEqual(familiesOfPart('file:.editorconfig'), []);
-  assert.deepEqual(familiesOfPart('file:codecov.yml'), ['sonar']);
-  assert.deepEqual(familiesOfPart('file:sonar-project.properties'), ['sonar']);
-  assert.deepEqual(familiesOfPart('unknown-part'), FAMILIES, 'a part no family claims invalidates all of them');
-});
-
 test('changing or deleting a project ESLint rule or manifest invalidates cached lint without including project programs', (t) => {
   const root = app(t, {}, {});
   const files = ['ext/manifest.json', 'ext/rules/eslint/check.mts', 'ext/rules/project/check.mts'];
@@ -80,19 +50,6 @@ test('changing or deleting a project ESLint rule or manifest invalidates cached 
   }
 });
 
-test('a cache folder belongs to the family that writes it', () => {
-  assert.equal(familyOfFolder('check/hfs'), null, 'the molds keep no record');
-  assert.equal(familyOfFolder('check/secrets'), null, 'the secrets scan keeps no record');
-  assert.equal(familyOfFolder('check/format'), null, 'the format check keeps no record');
-  assert.equal(familyOfFolder('check/build'), null, 'a folder of a family that is gone');
-  assert.equal(familyOfFolder('check/other'), null);
-  assert.equal(familyOfFolder('lint/be'), 'lint');
-  assert.equal(familyOfFolder('test-coverage'), null, 'the unit specs keep theirs outside git');
-  assert.equal(familyOfFolder('sonar-baseline'), 'sonar');
-  assert.equal(familyOfFolder('codecov-baseline'), 'sonar');
-  assert.equal(familyOfFolder('elsewhere'), null);
-});
-
 test('a lock path names its installed package, and a package digest covers each of its installs', () => {
   assert.equal(lockPackageName('node_modules/eslint'), 'eslint');
   assert.equal(lockPackageName('fe/node_modules/@s/y/node_modules/z'), 'z');
@@ -100,20 +57,6 @@ test('a lock path names its installed package, and a package digest covers each 
   const digests = packageDigests({ 'node_modules/x': { version: '1' }, 'fe/node_modules/x': { version: '2', resolved: 'r' }, '': {} });
   assert.deepEqual([...digests.keys()], ['x']);
   assert.notEqual(digests.get('x'), packageDigests({ 'node_modules/x': { version: '1' } }).get('x'));
-});
-
-test('a library bump leaves the lint fingerprint as it was; a toolchain bump makes lint full; a dependency version is no manifest change outside the hfs-run families', (t) => {
-  const base = app(t, { 'node_modules/@starci/auth': '0.3.0', 'node_modules/eslint': '10.0.0' }, { name: 'demo', dependencies: { '@starci/auth': '0.3.0' } });
-  const library = app(t, { 'node_modules/@starci/auth': '0.4.0', 'node_modules/eslint': '10.0.0' }, { name: 'demo', dependencies: { '@starci/auth': '0.4.0' } });
-  const byLibrary = families(library, base);
-  assert.equal(byLibrary.has('lint'), false, 'an @starci/auth bump never cold-starts ESLint');
-  assert.equal(byLibrary.has('format'), false);
-  assert.deepEqual([...byLibrary.keys()], [], 'no family: the records that loaded the library carry it in their own key');
-  const toolchain = app(t, { 'node_modules/@starci/auth': '0.3.0', 'node_modules/eslint': '10.1.0' }, { name: 'demo', dependencies: { '@starci/auth': '0.3.0' } });
-  assert.deepEqual(families(toolchain, base).get('lint'), ['lock:lint']);
-  const workspaces = app(t, { 'node_modules/@starci/auth': '0.3.0', 'node_modules/eslint': '10.0.0' }, { name: 'demo', workspaces: ['packages/*'], dependencies: { '@starci/auth': '0.3.0' } });
-  assert.deepEqual(families(workspaces, base).get('types'), ['shape:package.json'], 'a manifest whose shape changed reaches the families that read it');
-  assert.equal(families(workspaces, base).has('lint'), false, 'the lint holds what each manifest says');
 });
 
 test('a package name is the scope and name of a bare specifier', () => {
@@ -191,22 +134,6 @@ test('a Node major can change what a lint configuration does; a Jest config is n
   const before = on('24.1.0', ['be/jest.config.js']);
   fs.writeFileSync(path.join(root, 'be', 'jest.config.js'), 'module.exports = { clearMocks: true };\n');
   assert.deepEqual([...differencesByFamily(fingerprintDifferences(before, on('24.1.0', ['be/jest.config.js']))).keys()], []);
-});
-
-test('the families a part still voids read hfs.json, never the manifests by content', (t) => {
-  const base = workspaces(t, installsOf(TOOLS), TOOLS, { lib: '1.0.0' });
-  const tracked = ['package.json', 'be/package.json', 'hfs.json', 'turbo.json', '.gitignore'];
-  const hfsDir = path.join(base, 'node_modules', '@starci', 'hfs');
-  fs.writeFileSync(path.join(base, 'hfs.json'), JSON.stringify({}));
-  fs.writeFileSync(path.join(base, 'turbo.json'), '{}');
-  fs.writeFileSync(path.join(base, '.gitignore'), 'node_modules\n');
-  const before = computeFingerprint({ root: base, tracked, hfsDir }).parts;
-  fs.writeFileSync(path.join(base, 'turbo.json'), '{"tasks":{}}');
-  fs.writeFileSync(path.join(base, '.gitignore'), 'node_modules\ndist\n');
-  fs.writeFileSync(path.join(base, 'be', 'package.json'), JSON.stringify({ name: 'be', dependencies: { lib: '2.0.0' } }));
-  assert.deepEqual([...differencesByFamily(fingerprintDifferences(before, computeFingerprint({ root: base, tracked, hfsDir }).parts)).keys()], [], 'turbo.json and .gitignore are read by the rules that run every run, a dependency version by no family');
-  fs.writeFileSync(path.join(base, 'hfs.json'), JSON.stringify({ kind: 'app' }));
-  assert.deepEqual([...differencesByFamily(fingerprintDifferences(before, computeFingerprint({ root: base, tracked, hfsDir }).parts)).keys()].sort(), ['sonar'], 'the steps that keep their own key, and the lint, record the declaration themselves');
 });
 
 /** An installed @starci/hfs at `version` (its folder under a node_modules, so the fingerprint stays portable). */

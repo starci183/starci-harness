@@ -303,10 +303,10 @@ async function lintScope({ repoRoot, side, named, run, fix }: { repoRoot: string
 const stylePatterns = (braceVariants(STYLE_GLOB) as string[]).map(globExpression);
 const isStylesheet = (file: string): boolean => stylePatterns.some((pattern) => pattern.test(file));
 
-/** stylelint over the stylesheets of the front end: all of them, or the named ones, each of which must be answered. */
+/** stylelint over the stylesheets of the front end: all of them where it has any, or the named ones, each of which must be answered. */
 async function lintStyles({ repoRoot, named, run, fix }: { repoRoot: string; named: readonly string[] | null; run: LinterRunner; fix: boolean }): Promise<LintAnswer['stylelint']> {
-  if (named?.length === 0) return { results: [], errors: [] };
   const cwd = path.join(repoRoot, STYLE_SIDE);
+  if ((named ?? fs.globSync(STYLE_GLOB, { cwd })).length === 0) return { results: [], errors: [] };
   let answer: LinterRun;
   try { answer = await run({ linter: 'stylelint', cwd, files: named ?? [STYLE_GLOB], fix }); }
   catch (error) {
