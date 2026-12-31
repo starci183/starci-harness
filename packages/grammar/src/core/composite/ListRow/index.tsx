@@ -156,12 +156,15 @@ const NARROW_META = 12
 /** A badge that is only a count ("3", "99+"): it stays at a narrow row's end. */
 const COUNT_LABEL = /^\d[\d.,]*\+?$/
 
+/** A `meta` too long to stay at a narrow row's end. One such row sends the meta of every row of its list under the words: one list, one place. */
+export const hasLongMeta = (row: ListRowData): boolean => row.meta !== undefined && textLength(row.meta.text) > NARROW_META
+
 /**
- * What of a row's facts stands under its words on a narrow row, so the title and the description keep the row's width: a long `meta`, the badges with words, or both
- * (`all`: they share one line, the meta first). `undefined` when everything is short enough to stay at the row's end.
+ * What of a row's facts stands under its words on a narrow row, so the title and the description keep the row's width: a `meta` that is long (or whose list sends
+ * its metas under), the badges with words, or both (`all`: they share one line, the meta first). `undefined` when everything is short enough to stay at the row's end.
  */
-const narrowUnderOf = (row: ListRowData): "all" | "meta" | "badges" | undefined => {
-    const meta = row.meta !== undefined && textLength(row.meta.text) > NARROW_META
+const narrowUnderOf = (row: ListRowData, isMetaUnder: boolean): "all" | "meta" | "badges" | undefined => {
+    const meta = row.meta !== undefined && (isMetaUnder || hasLongMeta(row))
     const badges = row.badges?.some((badge) => !COUNT_LABEL.test(badge.label.trim())) === true
     if (badges) return meta || row.meta === undefined ? "all" : "badges"
     if (!meta) return undefined
@@ -183,7 +186,6 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
     const hasMark = !hasLeading && treatment.mark === "check"
     const hasActions = row.action !== undefined || row.menu !== undefined || row.control != null
     const hasTrail = row.meta !== undefined || row.badges !== undefined
-    const under = narrowUnderOf(row)
     // A pressable row (onPress or href) ends in a chevron, unless it has its own command, menu or control: those already end it, and a chevron after a button would read as a second one.
     const hasChevron = boardRole === null && (row.onPress !== undefined || row.href !== undefined) && !hasActions
     const chevronOnly = hasChevron && !hasTrail
@@ -193,6 +195,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
     const hintId = useId()
     const inSidePanel = useInSidePanel()
     const { list, isInPane, isInVaultPane } = useStanding()
+    const under = narrowUnderOf(row, list?.isMetaUnder === true)
     // Where the row stands: the list section it is a row of, and a pane around it.
     const standingAttrs = {
         ...(list === undefined ? {} : { "data-grammar-in-list": list.layout }),

@@ -89,3 +89,21 @@ export const PickerInRow: Story = {
     </G.SurfaceCard>
   ),
 };
+
+/** One long `meta` sends every `meta` of a narrow list under the words; a count stays at the end. */
+export const OneListOnePlace: Story = {
+  render: () => (
+    <G.SurfaceCard>
+      <G.Section
+        kind="list"
+        title="Runs"
+        items={[
+          { id: 'mail', title: 'Send the newsletter', description: 'Every Friday', meta: { text: 'Ran 20/12' } },
+          { id: 'booking', title: 'Remind guests', description: 'Runs when a booking arrives', meta: { text: 'Ran 10:36 yesterday' }, badges: [{ label: 'Stopped', tone: 'danger' }] },
+          { id: 'report', title: 'Write the report', description: 'Every Monday', meta: { text: '09:00' }, badges: [{ label: '3' }] },
+        ]}
+        empty={<G.EmptyNotice message="Nothing here." />}
+      />
+    </G.SurfaceCard>
+  ),
+};

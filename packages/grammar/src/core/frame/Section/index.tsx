@@ -2,7 +2,7 @@
 
 import { useId, type ReactNode } from "react"
 import { BandInkScope } from "../../bandInkContext.js"
-import { ListRow } from "../../composite/ListRow/index.js"
+import { ListRow, hasLongMeta } from "../../composite/ListRow/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { SectionDepthScope } from "../../nestedBlockContext.js"
 import { SectionFilterContext } from "../../sectionFilterContext.js"
@@ -196,7 +196,7 @@ const ListBody = ({ list, isLoading, error }: { readonly list: ListSection; read
                     {...(list.layout === "keyValue" || list.layout === "suggestions" || list.layout === "settings" ? { "data-grammar-list-layout": list.layout } : {})}
                     {...(list.trail === "aligned" && (list.layout === undefined || list.layout === "rows") ? { "data-grammar-list-trail": "aligned" } : {})}
                 >
-                    <Stand isRaised list={{ layout: list.layout ?? "rows" }}>{listRows(list, isLoading)}</Stand>
+                    <Stand isRaised list={{ layout: list.layout ?? "rows", isMetaUnder: list.items.some(hasLongMeta) }}>{listRows(list, isLoading)}</Stand>
                 </Rows>
             )}
         </>
