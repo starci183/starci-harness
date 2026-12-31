@@ -157,6 +157,13 @@ const ignoredOf = (root: string, paths: readonly string[]): ReadonlySet<string> 
     return new Set(nulPaths(asked.stdout).map((path) => path.replace(/\/$/u, "")))
 }
 
+/** Every place of the tree where a `.gitignore` says, or would say, whether git ignores `path`: its folders that are there, up to the root. */
+const ignoreFilesOf = (path: string, tree: TreeView): string[] => {
+    const files = [".gitignore"]
+    for (let at = posix.dirname(path); at !== "."; at = posix.dirname(at)) if (tree.dirs.has(at)) files.push(`${at}/.gitignore`)
+    return files
+}
+
 /** The inputs of one owner, gathered note by note. */
 class Gatherer {
     readonly inputs = new Set<string>()
@@ -375,6 +382,12 @@ export const ownerReads = (folder: string, context: ReadsContext): Map<Owner, Ow
         }
     }
     const ignored = ignoredOf(context.root, [...new Set([...found.values()].flatMap(({ absent }) => [...absent]))])
-    for (const { inputs, absent } of found.values()) for (const path of absent) if (ignored.has(path)) inputs.add(`Of ${path}`)
+    for (const { inputs, absent } of found.values()) {
+        for (const path of absent) {
+            if (ignored.has(path)) inputs.add(`Of ${path}`)
+            // That no build brings it is what git ignores by now: a pattern more, and one may.
+            else for (const file of ignoreFilesOf(path, context.tree)) inputs.add(`${context.tree.ids.has(file) ? "f" : "e"} ${file}`)
+        }
+    }
     return new Map([...found].map(([owner, { inputs, unnamed }]) => [owner, { inputs, unnamed: [...unnamed] }]))
 }
