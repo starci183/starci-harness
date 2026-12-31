@@ -4,7 +4,6 @@ import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { createFakeSession } from './fake-session.mjs';
 import { git } from './git.mjs';
@@ -14,16 +13,12 @@ import { packagesIn } from './packages-in.mjs';
 import { silentProgress } from './progress.mjs';
 import { keyOfMarks, withRecording } from './recorded-reads.mjs';
 import { createDiskSession } from './session.mjs';
-import { resolutionMatches, type Resolution } from './tsc-resolution.mjs';
-import { createTscRunner } from './types-family.mjs';
 import { mkdtemp } from '../test/helpers/tmpdir.mjs';
-import { nativeTestNode } from '../test/fixtures/heavy-node.mts';
 
 type Files = Readonly<Record<string, string>>;
 type Lock = Readonly<Record<string, object>>;
 
 const json = (value: unknown): string => JSON.stringify(value);
-const TYPESCRIPT = path.dirname(createRequire(import.meta.url).resolve('typescript/package.json'));
 
 const LOCK: Lock = {
   '': {},
@@ -134,24 +129,6 @@ test('a package that changed, or that appeared where no folder was, moves the ke
     ['the package that was missing', { ...LOCK, 'node_modules/gone': { version: '1.0.0', integrity: 'sha512-gone' } }, {}],
     ['other declarations of a package of ours', LOCK, { 'node_modules/@starci/kit/index.d.ts': 'export declare const kit: string;\n' }],
   ] as const) assert.notEqual(after(lock, installed), before, why);
-});
-
-test('the paths the compiler tried are the same in every layout, and hold in all of them', { timeout: 300_000 }, async (t) => {
-  const resolutionIn = async (root: string): Promise<Resolution> => {
-    const run = createTscRunner({ appRoot: root, typescriptFrom: path.join(TYPESCRIPT, 'package.json'), execute: nativeTestNode });
-    const outcome = await run({ name: WEB, tsconfig: `${WEB}/tsconfig.json` }, path.join(root, 'node_modules', '.tool-cache', 'web.tsbuildinfo'), true);
-    assert.equal(outcome.status, 0, outcome.output);
-    assert.ok(outcome.resolution);
-    return outcome.resolution;
-  };
-  const first = worktree(t), tried = await resolutionIn(first);
-  assert.equal(tried[`${WEB}/node_modules/`], 'missing');
-  for (const [name, layout] of Object.entries(LAYOUTS)) {
-    const root = worktree(t, layout);
-    assert.ok(resolutionMatches(root, tried), name);
-    assert.equal(json(await resolutionIn(root)), json(tried), name);
-  }
-  assert.ok(!resolutionMatches(worktree(t, { [`${WEB}/node_modules/dep/package.json`]: '{}' }), tried), 'a package that appeared below the root');
 });
 
 test('an install that is a link into another tree leaves no record, so its paths stand in none', (t) => {

@@ -16,7 +16,7 @@ import path from 'node:path';
 import { auditMain } from './cli.mjs';
 import { judge, parseExceptions, rootsReaching } from './judge.mjs';
 import type { AuditReport, Lockfile } from './judge.mjs';
-import { parityStepsOf, familyOfStep } from '../cache/parity-family.mjs';
+import { auditStepsOf } from '../cache/audit-family.mjs';
 import { ciWorkflowCommands } from '../managed/ci-commands.mjs';
 import { qualityServices } from '../runtime/scripts/hfs/ci-declaration.mjs';
 import { supplyChainFindings } from '../runtime/scripts/hfs/rules/supply-chain.mjs';
@@ -212,7 +212,7 @@ test('starci app audit runs npm audit itself, prints the active exceptions on a 
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 
-// ---- the step the CI renders, and the step the pre-push parity runs, are one command ----
+// ---- the step the CI renders, and the step the check runs, are one command ----
 
 const sha = 'a'.repeat(40);
 const workflow = (step: string) => `on:\n  push:\n    tags: [v*]\n  workflow_dispatch:\npermissions:\n  contents: read\nconcurrency: x\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n${step}\n`;
@@ -239,14 +239,13 @@ test(`HFS_AUDIT_STEP_MISSING accepts the rendered starci app audit step and reje
   assert.deepEqual(audit('      - run: npx --no-install starci app audit --omit-dev\n        if: false'), ['HFS_AUDIT_STEP_MISSING']);
 });
 
-test(`the managed ci.yml renders the audit step as starci app audit, and the pre-push parity runs that same command`, () => {
+test(`the managed ci.yml renders the audit step as starci app audit, and the check runs that same command`, () => {
   const targets = renderTargets({ ...structuredClone(APP) }, PRESETS, { source: { files: [], read: () => '', hasImage: () => true } as never });
   const ci = targets.find((target) => target.path === '.github/workflows/ci.yml')?.content ?? '';
   const command = ciWorkflowCommands(undefined)['auditCommand'];
   assert.equal(command, 'npx --no-install starci app audit --omit-dev --level=high');
-  const steps = parityStepsOf(ci).filter((step) => step.family === 'audit');
-  assert.deepEqual(steps.map((step) => [step.name, step.run]), [['production dependency audit', command]]);
-  assert.equal(familyOfStep('fast', 'production dependency audit'), 'audit');
+  const steps = auditStepsOf(ci);
+  assert.deepEqual(steps, [{ run: command, env: {} }]);
   assert.match(ci, /\n {6}- name: production dependency audit\n {8}run: npx --no-install starci app audit --omit-dev --level=high\n/u);
   const at = ci.indexOf('production dependency audit');
   assert.ok(!/continue-on-error|\|\| true/u.test(ci.slice(at, at + 200)));

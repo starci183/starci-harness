@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { asOneStep, childOf, commandStep, nodeStep } from './steps.mjs';
 import type { CommandStep } from '../runtime/scripts/api/node/plan.mjs';
-import { shellArgv } from './parity-family.mjs';
+import { shellArgv } from './audit-family.mjs';
 import { nativeCommand, nativeOrchestrate, orchestrateWith, outcomeStep } from '../test/fixtures/orchestrate.mts';
 
 const cwd = path.resolve('app');

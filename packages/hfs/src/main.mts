@@ -3,7 +3,7 @@
 //   starci app check --gate <gate>... --files <path>[,<path>...]... [--json]: local PARTIAL diagnostics, no cache or verdict
 //   starci app check --release [--execute] [--fresh] [--sha <ref>] [--tag-prefix <prefix>] [--backfill <tag>] [--json]: the release check (release/index.mts):
 //                                            every release row, the L4 record and the tag, reusing the trusted cache
-//   starci app check [--cwd <dir>] [--json] [--gate <hfs|format|secrets|types|lint|test|sonar|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--env local|prod] [--fresh] [--fresh-gate <family>]... [--verdict <file>] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
+//   starci app check [--cwd <dir>] [--json] [--gate <hfs|format|secrets|types|oxlint|lint|test|sonar|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--env local|prod] [--fresh] [--fresh-gate <family>]... [--verdict <file>] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
 //                                            every tracked path has a slot; required files exist; nothing forbidden or
 //                                            tracked-that-must-be-ignored; pins match; every managed file equals its render
 //                                            (managed/managed.mts, the .gitignore block and sonar-project.properties included); no empty or ghost
@@ -13,6 +13,8 @@
 //                                            without prettier is a refusal); soft-size backlog (report only); then the whole
 //                                            architecture machine (tiers, owners, clones, dead exports, module registration, the
 //                                            front-end and back-end source rules), each violation a finding with its why.
+//                                            tsc is TypeScript 7 over every program, and oxlint judges every source file with the one configuration of this package
+//                                            (oxlint/oxlintrc.json); both do so on every run and keep nothing.
 //                                            ESLint executes once per side through the installed managed config; the FE config composes
 //                                            the universal canon and the explicitly selected Grammar-family canon.
 //                                            The results are committed in .starcistacks/cache/ (cache/, contexts/work/lane.md): a run with no selector
@@ -57,7 +59,7 @@
 //                                            printSchema(lexicographicSortSchema) of the resolvers the app root composes; no env, no database, no network.
 //   starci app coverage merge --out <lcov> <lcov-or-dir>...  the lcov reports of the sharded unit run merged into one (coverage/cli.mts; the managed CI coverage job)
 //   starci app artifact key --kind image|chart --name <name> --file <Dockerfile>|--path <chart>  the content key of one built artifact (ci/artifact.mts; the managed images.yml)
-//   starci app audit [--omit-dev] [--level <level>]  the production dependency audit judged against .starcistacks/security/audit-exceptions.yaml (audit/cli.mts; the managed CI step and the pre-push parity)
+//   starci app audit [--omit-dev] [--level <level>]  the production dependency audit judged against .starcistacks/security/audit-exceptions.yaml (audit/cli.mts; the managed CI step and `app check`)
 //   starci app add service <dir> <name> [--inject <Decorator>=<module>:<Type> | <Class>=<module>]... [--cwd <dir>]
 //                                            a back-end `<name>.service.ts` and its `<name>.service.spec.ts` skeleton (scaffold/service.mts; <dir> is
 //                                            relative to be/): the spec is built
@@ -109,7 +111,7 @@ import { pathToFileURL } from 'node:url';
 import { isMain } from '../runtime/scripts/lib/is-main.mjs';
 import { checkSelectedStructure, explainPath, readWhy, trackedFiles, untrackedFiles, withCheckProofs, type CheckFinding } from "../runtime/scripts/hfs/check.mjs"
 import { selectedArchitecture } from "../cache/architecture-index.mjs"
-import { checkProgramFiles, dependantFiles } from "./check-files-programs.mjs"
+import { checkProgramFiles } from "./check-files-programs.mjs"
 import { checkProjectFiles, selectedCoverage } from "./check-files-project.mjs"
 import { containedPath } from "../runtime/scripts/lib/path-key.mjs"
 import { inputDiff, readBaseline, saveBaseline } from "../cache/input-diff.mjs"
@@ -123,7 +125,7 @@ import { formatCoverageReport } from '../runtime/scripts/hfs/coverage-from.mjs';
 import { gateVerdict } from '../runtime/scripts/hfs/gate-verdict.mjs';
 import { activeProfile, familyModes, offLine, profileLabel, profileNotices, selectedModes, type ActiveProfile } from "../runtime/scripts/hfs/branch-profile.mjs"
 import { PROFILE_GATES } from '../runtime/scripts/lib/stack-declaration.mjs';
-import {  HfsSlotsError, SIDES, declaredAppSides, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
+import { HfsSlotsError, SIDES, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { branchHygieneFindings, indexedApp, runWorkHygiene } from '../managed/hygiene.mjs';
 import { managedFileFindings } from '../managed/managed.mjs';
 import { STYLE_GLOB, ManagedError, bundledPresets } from '../managed/index.mjs';
@@ -145,11 +147,11 @@ import { liveStateFindings } from '../stack/local-live-checks.mjs';
 import { stackContext } from '../stack/context.mjs';
 import { COVERAGE_NEW_CODE, LINT_NEW_CODE, newCodeCoverageFindings, newCodeLintFinding, onChangedLine } from '../cache/new-code.mjs';
 import { committedLintCounts, landingBase, rangeTouched, ratchetBase, ratchetFindings, sessionLintCounts, stagedTouched } from '../lint/ratchet.mjs';
-import { newCodeSince, runSonarForApp, runTestForApp, runTestShard, runTypesForApp } from '../cache/app-families.mjs';
+import { checkTypesOfFiles, newCodeSince, runSonarForApp, runTestForApp, runTestShard, runTypesForApp } from '../cache/app-families.mjs';
+import { oxlintFiles, runOxlintForApp } from '../cache/oxlint-family.mjs';
 import { asksOutside } from '../cache/outside-gates.mjs';
-import type { EslintResult } from "../cache/lint-family.mjs"
 import { cacheStatus, createDiskSession, type DiskSession } from '../cache/session.mjs';
-import { type InstalledManifests, installDifference, installElsewhere, installRemedy } from '../cache/install-record.mjs';
+import { installDifference, installElsewhere, installRemedy } from '../cache/install-record.mjs';
 import { freshnessFindings } from '../cache/freshness.mjs';
 import { git as cacheGit } from '../cache/git.mjs';
 import { FORGED } from '../cache/trust.mjs';
@@ -164,17 +166,16 @@ import type { Orchestrate } from '../runtime/scripts/api/node/plan.mjs';
 import { asOneStep, orchestratorOf, type CommandRun } from '../cache/steps.mjs';
 import { prepareFindings, prepareInputs, unmadeOf, type Prepared } from '../cache/prepare.mjs';
 import type { StructureAnalyses } from '../cache/hfs-family.mjs';
-import { driftNotJudged, runParityFamilies } from '../cache/parity-family.mjs';
+import { driftNotJudged, runAuditFamily } from '../cache/audit-family.mjs';
 import { PROJECT_CHECK_FAILED, runProjectChecks } from '../cache/project-checks.mjs';
 import { unfollowedLines } from '../cache/unfollowed.mjs';
 import { NIVOOS_PACKAGE_CHECK, runNivoosPackageChecks } from '../cache/nivoos-package-check.mjs';
 import { DIST_CHECK_FAILED, DIST_DRIFT, DIST_TOOL_MISSING, inCi, runDistributionChecks } from "../cache/distribution-checks.mjs"
-import { machineStore } from '../cache/machine-store.mjs';
 import { LINT_REPORT, runSonarScan } from '../cache/sonar-scan-family.mjs';
 import { createProgress, elapsedText, silentProgress } from '../cache/progress.mjs';
 import { familyLine } from '../cache/report.mjs';
 import { writeRunLog } from '../cache/run-log.mjs';
-import { CACHE_DIR, APP_CHECK_FAMILIES as FAMILIES, type FamilyId, type FamilyReport } from '../cache/types.mjs';
+import { CACHE_DIR, FAMILIES, type FamilyId, type FamilyReport } from '../cache/types.mjs';
 import { SECRET_CODES as SECRET_CODE_LIST } from '../cache/hfs-family.mjs';
 import { linterReport, mergeReports, sonarReport, sourceRootsOf, writeReport } from '../lint/sonar.mjs';
 import { stylelintFindings } from '../lint/stylelint-findings.mjs';
@@ -235,14 +236,8 @@ interface AppIo {
   // stdin reaches ci (text or a function) and secret (a function or a stream): main passes the shape both take.
   run?: unknown; stackMain?: ((argv: string[], io: { cwd: string; out: unknown; err: unknown }) => unknown) | undefined; env: NodeJS.ProcessEnv; stdin?: (() => string) | undefined; prompt?: Prompt | undefined;
   hostIdentity?: AgeHost | null | undefined; sops?: SecretSops | null | undefined; tools?: ({ spawn?: GhSpawn | undefined } & SecretToolOverrides) | undefined; platform?: NodeJS.Platform | undefined; stackIo?: Record<string, unknown> | undefined; runLinter?: LinterRunner | undefined;
-  lintScopes?: Map<string, (file: string) => boolean> | undefined;
   /** The @starci/hfs whose digest the records are kept under, for a spec: the one that runs unless named. */
   hfsDir?: string | undefined;
-  structureResolver?: Parameters<typeof checkSelectedStructure>[5];
-  watcher?: Parameters<typeof selectedArchitecture>[0]["watcher"];
-  resident?: (((gate: string, files: string[], tracked: string[]) => Promise<(FileDiagnostics & { reasons: string[] }) | undefined>) & {
-    install?: (gates: string[]) => Promise<string | null | undefined>
-  }) | undefined;
   checkApp?: ((args: Dynamic) => Dynamic) | undefined;
   /** The CLI's orchestrator: it runs the plan a verb hands it, every step a CLI command or a judge of this package (cache/steps.mts). */
   orchestrate?: Orchestrate | undefined;
@@ -627,10 +622,10 @@ const STAGED_REFUSES = ['--json', '--fix', '--fresh', '--coverage-from', '--shar
 function familyOf(finding: { code?: string | null; engine?: string; family?: FamilyId }): FamilyId {
   const code = finding.code ?? '';
   if (finding.family !== undefined) return finding.family;
-  if (finding.engine === 'build' || finding.engine === 'audit' || finding.engine === 'sonar') return finding.engine;
+  if (finding.engine === 'audit' || finding.engine === 'sonar') return finding.engine;
+  if (finding.engine === 'oxlint') return 'oxlint';
   if (finding.engine === 'eslint' || finding.engine === 'stylelint') return 'lint';
   if (code === 'HFS_FORMAT') return 'format';
-  if (code === 'BE_APP_BOOT_PROOF_MISSING' || code === 'BOOT_PROOF_TIMEOUT' || code === 'BE_DI_RING') return 'wiring';
   return SECRET_CODE_LIST.has(code) ? 'secrets' : 'hfs';
 }
 
@@ -645,9 +640,8 @@ async function fixLint({ repoRoot, side, run }: { repoRoot: string; side: string
 }
 
 /** The `prepare` step for a lint that is no step of the check's plan: it reads the generated code and the built packages as that one does. */
-async function prepareAlone(io: AppIo, use: CacheUse, run: CommandRun, side?: string): Promise<Prepared> {
-  const tracked = trackedFiles(io.cwd);
-  return prepareInputs({ session: openSession({ repoRoot: io.cwd, tracked, io, use, planned: tracked.length }), repoRoot: io.cwd, tracked, env: io.env, run, side });
+async function prepareAlone(io: AppIo, run: CommandRun, side?: string): Promise<Prepared> {
+  return prepareInputs({ repoRoot: io.cwd, tracked: trackedFiles(io.cwd), env: io.env, run, side });
 }
 
 /** The linter transport of a step: the seam a spec gives, else the app's own linters through the step's governed node runner. */
@@ -662,7 +656,7 @@ const stepFailed = (step: string, family: FamilyId, error: unknown): Dynamic => 
   code: STEP_FAILED, level: 'error', family, step, path: 'hfs.json', message: `the ${step} step reached no verdict: ${error instanceof Error ? error.message : String(error)}`,
 });
 
-const FAMILY_OF_STEP: Partial<Record<StepId, FamilyId>> = { test: 'test', types: 'types', lint: 'lint', hfs: 'hfs', format: 'format', audit: 'audit', sonar: 'sonar' };
+const FAMILY_OF_STEP: Partial<Record<StepId, FamilyId>> = { test: 'test', types: 'types', oxlint: 'oxlint', lint: 'lint', hfs: 'hfs', format: 'format', audit: 'audit', sonar: 'sonar' };
 
 /** The family a step that threw leaves without a verdict: its own, or the one its work belongs to. */
 const familyLeftBy = (id: StepId): FamilyId => FAMILY_OF_STEP[id] ?? ({ ratchet: 'lint', coverage: 'test', 'sonar-scan': 'sonar' } as Partial<Record<StepId, FamilyId>>)[id] ?? 'hfs';
@@ -685,7 +679,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   const branchName = profile.branch ?? profile.profile ?? 'this branch';
   if (fix) await asOneStep(io.orchestrate, 'lint --fix', async (execute, run) => {
     // Nothing is rewritten without what the typed rules read; the check then reports what could not be made.
-    if (io.checkApp === undefined && unmadeOf(await prepareAlone(io, use, run, side)) !== undefined) return;
+    if (io.checkApp === undefined && unmadeOf(await prepareAlone(io, run, side)) !== undefined) return;
     await fixLint({ repoRoot, side, run: linterOf(io, execute) });
   });
   const tracked = io.checkApp === undefined ? trackedFiles(repoRoot) : [];
@@ -737,7 +731,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     if ([...selected].some((family) => READS_PREPARED.has(family as StepId))) bodies.set('prepare', async (step) => {
       // `--side` narrows the lint alone, so another step that reads the packages still needs them all.
       const lintOnly = [...selected].every((family) => family === 'lint' || !READS_PREPARED.has(family as StepId));
-      prepared = await prepareInputs({ session, repoRoot, tracked, env: io.env, run: step.run, side: lintOnly ? side : undefined });
+      prepared = await prepareInputs({ repoRoot, tracked, env: io.env, run: step.run, side: lintOnly ? side : undefined });
       const failed = prepareFindings(prepared);
       found.set('prepare', withWhy(failed, readWhy(skillRoot, [...new Set(failed.map((finding) => finding.code))])));
       return { findings: failed };
@@ -760,11 +754,13 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     // step.
     if (selected.has('hfs') && modes.checks !== 'off') reader('checks', async (step) => {
       const parts = partsInTurn();
-      const checked = await parts.of('project checks', () => runProjectChecks({ repoRoot, run: step.run, env: io.env, session, packagesLint }));
-      // The nivoos packages hfs.json declares (`nivoos-package-missing`) are checked here too, as their own lines and their own code.
-      const nivoos = await parts.of('nivoos packages', () => runNivoosPackageChecks({ repoRoot, run: step.run, env: io.env, session }));
-      // The self-hosted distribution an app carries at its root (`dist-check-failed`: charts/, terraform/, deploy/k3s/) is judged here too, when it tracks one.
-      const distribution = await parts.of('distribution', () => runDistributionChecks({ repoRoot, tracked: session.index.paths, run: step.run, env: io.env, store: machineStore(repoRoot, io.env), fresh: session.decide('hfs').reason === '--fresh' }));
+      const checked = await parts.of('project checks', () => runProjectChecks({ repoRoot, run: step.run, env: io.env, packagesLint }));
+      // The nivoos packages hfs.json declares (`nivoos-package-missing`) and the self-hosted distribution an app carries at its root (`dist-check-failed`: charts/, terraform/,
+      // deploy/k3s/) are judged here too, as their own lines and their own codes: side by side, once the project checks, which may write anything, have ended.
+      const [nivoos, distribution] = await Promise.all([
+        parts.of('nivoos packages', () => runNivoosPackageChecks({ repoRoot, run: step.run, env: io.env })),
+        parts.of('distribution', () => runDistributionChecks({ repoRoot, tracked: session.index.paths, run: step.run, env: io.env })),
+      ]);
       parts.end();
       if (checked === undefined || nivoos === undefined || distribution === undefined) throw new Error('a child of the checks reached no verdict');
       const findings: Dynamic[] = [...checked.findings, ...nivoos.findings, ...distribution.findings];
@@ -808,10 +804,15 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   if (session !== undefined && selected.has('types')) bodies.set('types', async (step) => {
     step.require('prepare');
     // A program that reads nothing `prepare` could not make is judged all the same.
-    const typed = await runTypesForApp(session, { repoRoot, tracked, env: io.env, execute: step.execute, prepared });
+    const typed = await runTypesForApp(session, { repoRoot, tracked, execute: step.execute, prepared });
     notJudged.push(...typed.unread.map((program) => `types ${program}`));
     found.set('types', typed.findings);
     return red(found.get('types'));
+  });
+  if (session !== undefined && selected.has('oxlint')) reader('oxlint', async (step) => {
+    const judged = await runOxlintForApp(session, { repoRoot, tracked, execute: step.execute });
+    found.set('oxlint', [...judged.findings]);
+    return red(found.get('oxlint'));
   });
   if (session !== undefined && selected.has('test')) {
     reader('test', async (step) => {
@@ -825,14 +826,11 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
       return red(found.get('coverage'));
     });
   }
-  if (session !== undefined && selected.has('audit')) {
-    const family = 'audit';
-    bodies.set(family, async (step) => {
-      const parity = await runParityFamilies(session, { repoRoot, families: new Set([family]), env: io.env, run: step.run });
-      found.set(family, withWhy(parity.findings, readWhy(skillRoot, [...new Set(parity.findings.map((finding) => String(finding.code)))])));
-      return red(found.get(family));
-    });
-  }
+  if (session !== undefined && selected.has('audit')) bodies.set('audit', async (step) => {
+    const audit = await runAuditFamily(session, { repoRoot, env: io.env, run: step.run });
+    found.set('audit', withWhy(audit.findings, readWhy(skillRoot, [...new Set(audit.findings.map((finding) => String(finding.code)))])));
+    return red(found.get('audit'));
+  });
   if (session !== undefined && selected.has('sonar')) {
     bodies.set('sonar', async () => {
       const quality = runSonarForApp(session, { repoRoot, ...(since === undefined ? {} : { since }) });
@@ -855,7 +853,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
       // A finding of a family the profile reports (old lint debt on dev) never makes the run red: the scan runs and reports; new-code findings still do.
       if (red(scanned()).findings.length > 0 || lintRed().length > 0) { said.set('sonar-scan', ['  sonar scan: not run, other families are red (CI runs the sonar job after lint and coverage are green)']); return { findings: [] }; }
       const progress = session.progress.step('sonar', 'Sonar scan against the server', 1);
-      const scan = await runSonarScan({ repoRoot, env: io.env, io: { cwd: repoRoot, stdout: io.stdout, stderr: io.stderr, env: io.env, sops: io.sops, hostIdentity: io.hostIdentity, stackIo: io.stackIo }, run: step.run, index: session.index, fresh: full?.has('sonar') === true,
+      const scan = await runSonarScan({ repoRoot, env: io.env, io: { cwd: repoRoot, stdout: io.stdout, stderr: io.stderr, env: io.env, sops: io.sops, hostIdentity: io.hostIdentity, stackIo: io.stackIo }, run: step.run,
         writeLintReport: () => writeSonarImport({ repoRoot, file: path.join(repoRoot, LINT_REPORT), findings: scanned(), raw, side: undefined }) });
       progress.tick(1, 0, 1);
       progress.end();
@@ -892,7 +890,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   const noDev = whole && session !== undefined ? devBranchFinding(repoRoot) : null;
   if (noDev !== null) extra.push(...withWhy([noDev] as Dynamic[], readWhy(skillRoot, [noDev.code])));
   // Entity drift is CI's build step and the release's own row: a plain local run that touches its inputs says that it compared nothing (contexts/work/lane.md).
-  if (whole && session !== undefined && !selected.has('build') && io.env.GITHUB_ACTIONS !== 'true') {
+  if (whole && session !== undefined && io.env.GITHUB_ACTIONS !== 'true') {
     const skipped = driftNotJudged(session, changedSince(repoRoot, landingBase(repoRoot, io.env, profile.branch).base));
     if (skipped !== null) extra.push(...withWhy([skipped] as Dynamic[], readWhy(skillRoot, [skipped.code])));
   }
@@ -1026,10 +1024,6 @@ function printProfile(opts: Opts, io: AppIo): number {
  * Stops a run whose install is not the one package-lock.json names, in front of everything that reads node_modules and keeps what it found under the lock file:
  * a tool reads the installed packages, the keys read the lock file. The staged guard of `git commit` reads no installed library and does not come here.
  */
-// Only the local worker holds this map. Full checks always read the installation directly.
-const manifests: InstalledManifests = new Map()
-export const residentInstall = (root: string) => installDifference(root, manifests)
-
 function requireInstall(repoRoot: string, behind = installDifference(repoRoot)): void {
   if (behind !== null) throw new UsageError(`CHECK_INSTALL_BEHIND: the install is not the one package-lock.json names (${behind}). ${installRemedy(repoRoot)}. No record was read or written`);
 }
@@ -1045,7 +1039,7 @@ async function stagedRatchet(io: AppIo): Promise<number> {
   // so no stamp is kept under a lock file the installed packages are not, and it fails no commit on what old packages say.
   const behind = installDifference(io.cwd);
   const ratchet = await asOneStep(io.orchestrate, 'lint ratchet', async (execute, run) => {
-    const failed = behind === null ? prepareFindings(await prepareAlone(io, 'normal', run)) : [];
+    const failed = behind === null ? prepareFindings(await prepareAlone(io, run)) : [];
     if (failed.length > 0) return { findings: [], errors: failed.map((finding) => `${finding.code}: ${String(finding.message)}`), compared: 0 };
     const touched = stagedTouched(io.cwd);
     const staged = behind === null && touched.length > 0 ? createDiskSession({ root: io.cwd, tracked: trackedFiles(io.cwd), env: io.env, progress: silentProgress, journalRoot: false }) : undefined;
@@ -1081,91 +1075,40 @@ function checkTargets(root: string, values: string[], listed: string[]): string[
     return [...files]
 }
 
-type FileGate = Exclude<typeof CHECK_GATES[number], "wiring" | "build">
+type FileGate = typeof CHECK_GATES[number]
 
-/** Only the admitted local worker calls this. No arbitrary executable or compiler arguments cross the channel. */
-export async function residentCheck(cwd: string, name: string, requested: string[], tracked: string[]) {
-    if (name !== "types" && name !== "lint" && name !== "test" && name !== "hfs") throw new Error("Unsupported diagnostic")
-    const files = checkTargets(cwd, requested, tracked)
-    if (!files.length || !files.every(file => /\.[cm]?[jt]sx?$/u.test(file))) throw new Error("Expected source files")
-    const { residentNode, residentLint, residentScopes, architectureWatcher, residentResolver, RESIDENT_SPEC_LIMIT } = await import("./check-resident.mjs")
-    const reasons: string[] = []
-    const io = { cwd, env: process.env, stdout: () => undefined, stderr: () => undefined, runLinter: residentLint, lintScopes: residentScopes, watcher: architectureWatcher, structureResolver: name === "hfs" || name === "lint" ? residentResolver(cwd) : undefined }
-    const outcomes = new Map<string, boolean>()
-    const execute = residentNode(outcomes)
-    const run = () => { throw new Error("No commands in a resident check") }
-    const explain = (reason: string) => { reasons.push(reason) }
-    const result = name === "test"
-        ? await checkProgramFiles({ gate: name, repoRoot: cwd, env: io.env, files, tracked, execute, run, explain, outcomes, residentSpecs: RESIDENT_SPEC_LIMIT })
-        : await fileDiagnostics(io, execute, run, name, files, tracked, explain, undefined)
-    return { ...result, reasons }
-}
-
-/**
- * What the lint records answer for `files` in this very tree: the results the lint gate would reuse (cachedLinters `held`). Records are read alone, never written: a partial
- * run proves nothing for a gate. A file no record holds for is not in the answer, nor is any when the records cannot be read.
- */
-async function recordedLint(io: AppIo, tracked: readonly string[], files: readonly string[]) {
-    const answer: Map<string, EslintResult> = new Map()
-    const app = readRepoDeclaration(loadSlotManifest(), io.cwd)
-    const sides = declaredAppSides(app).filter((side: string) => files.some(file => file.startsWith(side + "/")))
-    if (!sides.length || installElsewhere(io.cwd) !== null) return answer
-    try {
-        const held: Map<string, EslintResult> = new Map()
-        const session = createDiskSession({ root: io.cwd, tracked: [...tracked], env: io.env, progress: silentProgress, journalRoot: false, hfsDir: io.hfsDir })
-        for (const side of sides) await cachedLinters({ repoRoot: io.cwd, app, side, session, held })
-        for (const file of files) { const result = held.get(file); if (result) answer.set(file, result) }
-    } catch { answer.clear() }
-    return answer
-}
 
 interface FileDiagnostics {
     checked: number
     findings: CheckFinding[]
     expanded: string[]
     lines?: string[]
-    /** The resident worker's unit selection, too large to run inside it. */
-    cold?: string[]
 }
 
 async function fileDiagnostics(io: AppIo, execute: HeavyNodeRun, run: CommandRun, gate: FileGate, files: string[], tracked: string[], explain: (reason: string) => void, coverage: ReturnType<typeof selectedCoverage> | undefined): Promise<FileDiagnostics> {
     const { cwd: repoRoot, env } = io
     const input = { repoRoot, tracked, files, env, execute, run, explain }
-    let selected: string[] | undefined
-    if (io.resident && !coverage && ["lint", "types", "test", "hfs"].includes(gate) && files.every(file => /\.[cm]?[jt]sx?$/u.test(file))) {
-        const report = await io.resident(gate, files, tracked)
-        if (report) {
-            for (const reason of report.reasons) explain(reason)
-            if (!report.cold) return { checked: report.checked, expanded: report.expanded, findings: report.findings }
-            selected = report.cold
-        }
-    }
     if (coverage && (gate === "test" || gate === "sonar" || gate === "codecov")) return coverage({ ...input, gate })
-    if (gate === "types" || gate === "test") return checkProgramFiles({ ...input, gate, ...(selected ? { selected } : {}) })
+    if (gate === "types") return checkTypesOfFiles({ repoRoot, tracked, files, execute, explain })
+    if (gate === "oxlint") return oxlintFiles({ repoRoot, files, execute, explain })
+    if (gate === "test") return checkProgramFiles({ ...input, gate })
     if (gate === "format") {
         let checked = 0
         const findings = await checkBatch({ repoRoot, files, prettier: io.prettier ?? loadPrettier(repoRoot), onCheck: () => { checked += 1 } })
         return { checked, findings, expanded: [] }
     }
     if (gate === "lint") {
-        // A type-aware rule in an importer can newly report when a named file's exported types change.
-        const dependants = await dependantFiles(input)
-        const recorded = await recordedLint(io, tracked, dependants)
-        const asked = [...files, ...dependants.filter(file => !recorded.has(file))]
-        const result = await lintSelectedFiles(repoRoot, asked, linterOf(io, execute), explain, io.lintScopes, io.structureResolver?.repo, recorded)
-        const linted = result.linted.filter(file => !files.includes(file)), expanded = [...linted, ...recorded.keys()]
-        if (linted.length) explain(`Changed exported types reach ${linted.length} dependent files: ESLint judges them too, with every rule of their config.`)
-        if (recorded.size) explain(`Changed exported types reach ${recorded.size} dependent files that the lint gate judged as they stand: their recorded findings are given, ESLint does not judge them again.`)
+        const result = await lintSelectedFiles(repoRoot, files, linterOf(io, execute), explain)
         const findings = [...result.eslint, ...stylelintFindings(result.stylelint, repoRoot)].map(item => ({
             ...item, code: item.code ?? item.rule, level: "error", path: item.path ?? undefined,
             line: item.line ?? undefined, column: item.column ?? undefined
         }))
-        return { checked: result.checked, findings, expanded }
+        return { checked: result.checked, findings, expanded: [] }
     }
     if (gate === "hfs" || gate === "secrets") {
-        const result = checkSelectedStructure(repoRoot, gate, files, tracked, explain, io.structureResolver)
+        const result = checkSelectedStructure(repoRoot, gate, files, tracked, explain)
         if (gate === "secrets") return result
-        const graph = selectedArchitecture({ ...input, watcher: io.watcher })
+        const graph = selectedArchitecture(input)
         return { checked: result.checked, findings: [...result.findings, ...graph.findings], expanded: [...new Set([...result.expanded, ...graph.expanded])] }
     }
     return checkProjectFiles({ ...input, gate }, checkProgramFiles)
@@ -1177,7 +1120,7 @@ async function checkFiles(opts: Opts, io: AppIo, values: string[], selected?: { 
     const { cwd: repoRoot, stdout: out } = io
     const gates = [...new Set(listFlag(opts, "gate") ?? [])].map(value => {
         const gate = CHECK_GATES.find(candidate => candidate === value)
-        if (gate === undefined || gate === "build" || gate === "wiring") throw new UsageError(`--gate accepts ${CHECK_GATES.join("|")}. Correct ${JSON.stringify(value)}`)
+        if (gate === undefined) throw new UsageError(`--gate accepts ${CHECK_GATES.join("|")}. Correct ${JSON.stringify(value)}`)
         return gate
     })
     if (!gates.length) throw new UsageError("--files requires at least one explicit --gate")
@@ -1189,7 +1132,7 @@ async function checkFiles(opts: Opts, io: AppIo, values: string[], selected?: { 
     const files = checkTargets(repoRoot, values, tracked)
     const setup = performance.now()
     const selectionMillis = setup - selecting
-    if (!selected) requireInstall(repoRoot, await io.resident?.install?.(gates))
+    if (!selected) requireInstall(repoRoot)
     const modes = selectedModes(repoRoot, io.env, gates)
     const setupMillis = performance.now() - setup
     const coverage = gates.some(gate => (gate === "sonar" || gate === "codecov") && modes[gate] !== "off") ? selectedCoverage(checkProgramFiles) : undefined
@@ -1213,7 +1156,7 @@ async function checkFiles(opts: Opts, io: AppIo, values: string[], selected?: { 
             return { ...result, gate, reasons, findings, counts: judgedCounts(findings), elapsedMs: performance.now() - start }
         }
         // One governor plan. Only independent program jobs overlap. Jest and its coverage consumers stay ordered.
-        const parallel = new Set<FileGate>(["lint", "types"])
+        const parallel = new Set<FileGate>(["lint", "types", "oxlint"])
         const unit = new Set<FileGate>(["test", "sonar", "codecov"])
         const ordered = async (group: FileGate[]) => {
             const reports = []
@@ -1564,7 +1507,7 @@ function errorMessage(error: unknown): string {
  */
 export async function main(argv: string[], {
   cwd: baseCwd = process.cwd(), harness, stdout = (s: string): unknown => process.stdout.write(s), stderr = (s: string): unknown => process.stderr.write(s), presets, prettier, lock, run, stackMain,
-  env = process.env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, runLinter, orchestrate, resident, checkApp, hfsDir, stderrIsTty = process.stderr.isTTY === true,
+  env = process.env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, runLinter, orchestrate, checkApp, hfsDir, stderrIsTty = process.stderr.isTTY === true,
 }: MainOptions = {}): Promise<number> {
   try {
     const global = globalOptions(argv, path.resolve(baseCwd));
@@ -1573,7 +1516,7 @@ export async function main(argv: string[], {
     const out = global.quiet && verb !== 'check' ? () => {} : stdout;
     if (global.help) { out(usageOf(verb)); return 0; }
     if (!VERBS.includes(verb as string)) { stderr(USAGE); return 2; }
-    return await dispatchMain(verb as string, given, { cwd: global.cwd, harness, quiet: global.quiet, stderrIsTty, stdout: out, stderr, presets, prettier, lock, run, stackMain, env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, orchestrate, resident, runLinter, checkApp, hfsDir });
+    return await dispatchMain(verb as string, given, { cwd: global.cwd, harness, quiet: global.quiet, stderrIsTty, stdout: out, stderr, presets, prettier, lock, run, stackMain, env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, orchestrate, runLinter, checkApp, hfsDir });
   } catch (error) {
     stderr(errorMessage(error));
     return 2;

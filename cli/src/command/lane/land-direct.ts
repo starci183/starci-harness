@@ -111,7 +111,7 @@ export const realLandDeps: LandDeps = {
 export const recheckMoved = async (given: { readonly root: string; readonly profile: LandProfileName; readonly lane: string; readonly remote: string; readonly base: string; readonly fix: string; readonly say: (line: string) => void }, deps: Pick<LandDeps, "recheck">): Promise<void> => {
     const red = await deps.recheck(given.root, given.profile, given.lane, given.base)
     if (red !== undefined) throw new Refusal("LANE_LAND_RED", `the fast re-check of ${given.lane} after merging ${given.remote} ${given.base.slice(0, 10)} is red: ${red}; ${given.fix}`)
-    await commitCacheRecords(given.root, given.profile, given.say)
+    await commitCacheRecords(given.root, given.say)
 }
 
 /**
@@ -142,7 +142,7 @@ export const landLane = async (given: { readonly root: string; readonly lane: st
                 if (!based.ok || based.out === "") throw new Refusal("LANE_LAND_NO_BRANCH", `origin has no branch ${into}: create it from dev first (git push origin origin/dev:refs/heads/${into})`)
                 const base = based.out
                 // The records the gate wrote are the lane's (contexts/work/lane.md): committed with its code, never left to block the merge.
-                await commitCacheRecords(root, profile, say, withoutHooks(unchecked))
+                await commitCacheRecords(root, say, withoutHooks(unchecked))
                 const merge = await mergeOrAbort(root, remote, [], withoutHooks(unchecked))
                 if (!merge.ok) throw new Refusal("LANE_LAND_CONFLICT", merge.files.length > 0 ? `${remote} (${base.slice(0, 10)}) conflicts with ${lane} in ${merge.files.join(", ")}: merge ${remote} in the lane, resolve, commit, then run lane gate --push --land again` : `git merge ${remote}: ${merge.err}`)
                 if (judged === base) say(`${into} is where the gate merged it (${base.slice(0, 10)}): no re-check`)

@@ -11,11 +11,11 @@ export const READS_SHAPE = {
 /** Where the committed cache lives, app-relative and posix. */
 export const CACHE_DIR = '.starcistacks/cache';
 
-/** Record identifiers, including CI families that may still have stored results. */
-export const FAMILIES = ['hfs', 'format', 'secrets', 'wiring', 'types', 'lint', 'test', 'sonar', 'build', 'audit'] as const;
+/** The families of `starci app check`, its explicit external audit among them. The builds of an app and its boot proof are CI's. */
+export const FAMILIES = ['hfs', 'format', 'secrets', 'types', 'oxlint', 'lint', 'test', 'sonar', 'audit'] as const;
+/** The families that keep no records: every run judges what it selects, and a `check/<family>` folder an app still commits is removed at the next write (prune.mts). */
+export const RECORDLESS: ReadonlySet<(typeof FAMILIES)[number]> = new Set(['format', 'secrets', 'types', 'oxlint']);
 export type FamilyId = (typeof FAMILIES)[number];
-/** The only families selectable by app check, including its explicit external audit. */
-export const APP_CHECK_FAMILIES: readonly FamilyId[] = FAMILIES.filter((family) => family !== 'build' && family !== 'wiring');
 
 /** Whether a family judged everything (`full`) or only what differs from the trusted cache (`diff`). */
 export type RunMode = 'full' | 'diff';
@@ -119,7 +119,7 @@ export interface CheckSession {
   /** Whether the family may read the cache this run, and why not when it may not (no cache, `--fresh`, fingerprint, release). */
   /** `side` asks for one side's lint records alone (`lint/<side>`): a part of the other side does not void them. */
   decide(family: FamilyId, side?: string): FamilyDecision;
-  /** The trusted records of a folder (`lint/be`, `check/format`, `test-coverage`), unfiltered: the step compares hashes itself. */
+  /** The trusted records of a folder (`lint/be`, `check/types`, `test-coverage`), unfiltered: the step compares hashes itself. */
   records(folder: string): readonly CacheRecord[];
   /** Replaces every record of a folder with `records`; written on `flush`. `depth` is how many folders of a path name its area file (default 2). */
   replace(folder: string, records: readonly CacheRecord[], options?: { readonly depth?: number }): void;

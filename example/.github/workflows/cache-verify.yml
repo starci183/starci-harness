@@ -37,7 +37,6 @@ jobs:
           - "--gate hfs"
           - "--gate secrets"
           - "--gate format"
-          - "--gate db"
           - "--gate types"
           - "--gate test"
           - "--gate lint --side be"
@@ -50,23 +49,7 @@ jobs:
         with:
           node-version: 22
           cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        id: deps
-        with:
-          path: node_modules
-          key: ${{ runner.os }}-node22-modules-${{ hashFiles('package-lock.json') }}
-      # The build cache is restored in every job and saved by the build job always (build-cache-save.yml), keyed by the lockfile and the run.
-      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: |
-            .turbo
-            fe/apps/*/.next/cache
-          key: ${{ runner.os }}-node22-build-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
-          restore-keys: |
-            ${{ runner.os }}-node22-build-${{ hashFiles('package-lock.json') }}-
-            ${{ runner.os }}-node22-build-
       - run: npm ci --ignore-scripts
-        if: steps.deps.outputs.cache-hit != 'true'
       # The hfs shard checks the distribution files present in this checkout (`dist-check-failed`).
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         if: ${{ matrix.args == '--gate hfs' && hashFiles('charts/*/Chart.yaml') != '' }}
@@ -110,12 +93,6 @@ jobs:
           echo "$sha  archive" | sha256sum --check -
           tar -xf archive --strip-components=1 shellcheck-v0.12.0/shellcheck
           echo "$tools" >> "$GITHUB_PATH"
-      - name: generate the wire types
-        if: ${{ !startsWith(matrix.args, '--gate lint') }}
-        run: npm run codegen --silent
-      - name: build the lint inputs
-        if: ${{ startsWith(matrix.args, '--gate lint') }}
-        run: npm run codegen --silent
       - name: verify the committed cache
         run: npx --no-install starci app check --env prod --fresh ${{ matrix.args }} --verdict "${{ runner.temp }}/verify-verdict.json"
         env:
@@ -240,23 +217,7 @@ jobs:
         with:
           node-version: 22
           cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        id: deps
-        with:
-          path: node_modules
-          key: ${{ runner.os }}-node22-modules-${{ hashFiles('package-lock.json') }}
-      # The build cache is restored in every job and saved by the build job always (build-cache-save.yml), keyed by the lockfile and the run.
-      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: |
-            .turbo
-            fe/apps/*/.next/cache
-          key: ${{ runner.os }}-node22-build-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
-          restore-keys: |
-            ${{ runner.os }}-node22-build-${{ hashFiles('package-lock.json') }}-
-            ${{ runner.os }}-node22-build-
       - run: npm ci --ignore-scripts
-        if: steps.deps.outputs.cache-hit != 'true'
       - name: pinned images are still in their registries
         run: npx --no-install starci app images verify
   verdict:

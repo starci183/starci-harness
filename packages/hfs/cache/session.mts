@@ -14,7 +14,6 @@ import { createSink, hasJournal, journaledRaw, journaledRecords, journalFolder, 
 import { groupByArea, parseRecords, recordLine, serializeRecords, sortRecords, toLazyRecord } from './jsonl.mjs';
 import { pruneVerdict } from './prune.mjs';
 import { toolCacheDir } from './run-log.mjs';
-import { SECRETS_FOLDER, safeSecretRecords } from './secret-records.mjs';
 import { readCacheDir, resolveTrust, verifyCommitted, type CacheVerdict, type TrustSource } from './trust.mjs';
 import { CACHE_DIR, FAMILIES, type CacheRecord, type CheckSession, type ContentIndex, type FamilyDecision, type FamilyId, type FamilyReport, type FingerprintPart, type FlushResult, type JournalSink, type ProgressSink } from './types.mjs';
 
@@ -289,7 +288,7 @@ export function createDiskSession(options: DiskSessionOptions): DiskSession {
     const family = familyOfFolder(folder);
     const stale = family !== null && folderInvalid(folder) && (trustedCache().has(`${folder}/${MADE_UNDER}`) || planOf(family, sideOf(folder)).rescued);
     const inherited = judgedNow(folder, trustedRecords(folder));
-    const committed = stale ? [] : (folder === SECRETS_FOLDER ? safeSecretRecords(inherited) : inherited);
+    const committed = stale ? [] : inherited;
     let out = committed;
     if (journalsOn && family !== null && !isFresh(family)) {
       const entries = journaledRecords(journalDir(folder), digestOf(family, sideOf(folder)), LAZY_FOLDERS.has(folder));
@@ -365,8 +364,7 @@ export function createDiskSession(options: DiskSessionOptions): DiskSession {
       return replaced.get(folder)?.records ?? servedRecords(folder);
     },
     replace(folder, records, replaceOptions): void {
-      // The secrets family never stores secret material, whoever produced the records (secret-records.mts).
-      const held = stamped(folder, folder === SECRETS_FOLDER ? safeSecretRecords(records) : records);
+      const held = stamped(folder, records);
       replaced.set(folder, { records: held, depth: replaceOptions?.depth ?? 2 });
       checkpoint(folder, held);
     },

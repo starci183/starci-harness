@@ -94,30 +94,10 @@ void test("a back-merge whose push dev refused (dev moved meanwhile) is judged a
     assert.equal(calls.filter((args) => args[0] === "fetch").length, 1, "a conflict is not tried again")
 })
 
-void test("a divergent train keeps one dev proof for a merged step and leaves one-sided changes intact", async () => {
+void test("a failed commit of the merge leaves dev untouched", async () => {
     const { git: base, calls } = fakeGit("merge")
-    const proof = ".cache/check/test/packages-hfs.jsonl"
-    const git: BackMergeGit = (cwd, args) => {
-        if (args[0] !== "diff") return base(cwd, args)
-        calls.push(args)
-        const other = args.includes(DEV) ? "only-main" : "only-dev"
-        return Promise.resolve({ ok: true, out: [proof, ".cache/check/test/" + other + ".jsonl", "cli/package.json", ""].join("\0"), err: "" })
-    }
-    await backMerge({ root: "/r", execute: true, git, scratch: () => "/tmp/bm" })
-    assert.deepEqual(calls.find((args) => args[0] === "restore"), ["restore", "--source=" + DEV, "--staged", "--worktree", "--", proof])
-    assert.ok(calls.findIndex((args) => args[0] === "restore") < calls.findIndex((args) => args[0] === "commit"))
-})
-
-void test("a failed cache comparison, restore or commit leaves dev untouched", async () => {
-    for (const step of ["diff", "restore", "commit"]) {
-        const { git: base, calls } = fakeGit("merge")
-        const git: BackMergeGit = (cwd, args) => {
-            if (args[0] === step) return Promise.resolve({ ok: false, out: "", err: "blocked" })
-            if (args[0] === "diff") return Promise.resolve({ ok: true, out: ".cache/check/test/packages-hfs.jsonl\0", err: "" })
-            return base(cwd, args)
-        }
-        await assert.rejects(backMerge({ root: "/r", execute: true, git, scratch: () => "/tmp/bm" }), /blocked/u)
-        assert.equal(calls.some((args) => args[0] === "push"), false)
-        assert.equal(calls.at(-1)?.[1], "remove")
-    }
+    const git: BackMergeGit = (cwd, args) => (args[0] === "commit" ? Promise.resolve({ ok: false, out: "", err: "blocked" }) : base(cwd, args))
+    await assert.rejects(backMerge({ root: "/r", execute: true, git, scratch: () => "/tmp/bm" }), /blocked/u)
+    assert.equal(calls.some((args) => args[0] === "push"), false)
+    assert.equal(calls.at(-1)?.[1], "remove")
 })

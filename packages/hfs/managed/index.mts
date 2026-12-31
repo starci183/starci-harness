@@ -777,8 +777,6 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
       '"codegen": "node scripts/codegen.mts",',
       '"codegen:graphql": "node scripts/codegen.mts --graphql",',
     ].join('\n    ') : '',
-    // The be side with its tsc; every workspace with its own typecheck script through turbo (the packages are built first: ^build).
-    typecheck: `${modulesFirst}${[...(withFe ? ['npm run codegen --silent'] : []), ...(withBe ? ['tsc -p be/tsconfig.json'] : []), 'turbo run typecheck'].join(' && ')}`,
     // The typed lint reads the types the fe packages declare (their dist): modulesFirst (build:modules) builds them before the generation.
     lintPrefix: `${modulesFirst}${withFe ? 'npm run codegen --silent && ' : ''}`,
     // The unit run, the back-end build and every CI job that imports a root package find it built (build:modules precedes them); its specs run in the unit run and its shards.

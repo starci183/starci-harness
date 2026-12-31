@@ -260,26 +260,9 @@ export const listedOf = (line: string): ListedRow[] =>
         return { ...rowOf(fields), name: textOf(fields[5]) ?? "", commandLine: textOf(fields[6]), cwd: textOf(fields[7]) }
     })
 
-/** A reading as another process took it: what its helper answered and when it was asked. */
-export interface LentReading {
-    readonly askedMs: number
-    readonly line: string
-}
-
 let helper: Ask | undefined
 let last: HostReading | undefined
-let lastLine: string | undefined
-// Until then a reading lent to this process serves it, and no helper is started for it.
-let lentUntil = 0
 let coming: Promise<HostReading | undefined> | undefined
-
-// Asked before a helper of this process is started: it lends this process a reading (`borrowReading`) or does nothing.
-let elsewhere: (() => Promise<unknown>) | undefined
-
-/** From now on a process without a helper asks `source` for a reading first, and starts its own only when that gives none. */
-export const askElsewhereFirst = (source: (() => Promise<unknown>) | undefined): void => {
-    elsewhere = source
-}
 
 /** Asks the one helper of this process, started with the first question. */
 const ask: Ask = (question) => {
@@ -295,19 +278,13 @@ export const lastReading = (): HostReading | undefined => last
 
 /** Takes a reading now. Those who ask while one is on its way get that one. */
 export const readHost = (): Promise<HostReading | undefined> => {
-    if (helper === undefined && Date.now() < lentUntil) return Promise.resolve(last)
     coming ??= (async () => {
         try {
-            if (helper === undefined && elsewhere !== undefined) {
-                await elsewhere().catch(() => undefined)
-                if (Date.now() < lentUntil) return last
-            }
             const askedMs = Date.now()
             const line = await ask("table")
             const reading = line === undefined ? undefined : readingOf(line, askedMs)
             if (reading !== undefined) {
                 last = reading
-                lastLine = line
             }
             return reading
         } finally {
@@ -315,33 +292,6 @@ export const readHost = (): Promise<HostReading | undefined> => {
         }
     })()
     return coming
-}
-
-/** A reading of this process to hand to another; undefined when the host gave none. */
-export const lendReading = async (): Promise<LentReading | undefined> => {
-    // What is lent on must be newer than the one who asks: a borrowed reading is asked for anew.
-    if (helper === undefined && elsewhere !== undefined) lentUntil = 0
-    const reading = await readHost()
-    return reading === undefined || lastLine === undefined ? undefined : { askedMs: reading.askedMs, line: lastLine }
-}
-
-const finite = (value: number): boolean => Number.isFinite(value)
-
-/**
- * Takes the reading another process lent, when it is whole and younger than `maxAgeMs`: it is then this process's last reading and serves it until that age,
- * with no helper of its own. Anything else is no reading, and the host is read as if none had been offered.
- */
-export const borrowReading = (lent: unknown, maxAgeMs: number, now = Date.now()): boolean => {
-    if (typeof lent !== "object" || lent === null || !("askedMs" in lent) || !("line" in lent)) return false
-    const { askedMs, line } = lent
-    if (typeof askedMs !== "number" || !Number.isSafeInteger(askedMs) || typeof line !== "string" || askedMs > now || now - askedMs >= maxAgeMs) return false
-    const reading = readingOf(line, askedMs)
-    if (!reading?.rows.every((row) => finite(row.pid) && finite(row.ppid) && finite(row.workingSetMb) && finite(row.cpuMs) && (row.startedMs === null || finite(row.startedMs)))) return false
-    if (last !== undefined && last.askedMs >= askedMs) return false
-    last = reading
-    lastLine = line
-    lentUntil = askedMs + maxAgeMs
-    return true
 }
 
 /** Every process with its own facts, `folders` with its working folder too; undefined when the host could not be asked. */

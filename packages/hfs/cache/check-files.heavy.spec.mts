@@ -12,7 +12,6 @@ import { activeProfile, selectedModes } from "../runtime/scripts/hfs/branch-prof
 import { appRepo, FAKE_KEY, FILES, filesOf, recordFs, write } from "../test/helpers/check-cache-structure-support.mts"
 import { nativeCommand, nativeOrchestrate, orchestrateWith } from "../test/fixtures/orchestrate.mts"
 import { git } from "./git.mjs"
-import type { PlanStep } from "../runtime/scripts/api/node/plan.mjs"
 import { main, USAGE } from "../src/main.mjs"
 
 async function check(cwd: string, argv: string[], env: NodeJS.ProcessEnv = {}) {
@@ -257,6 +256,8 @@ test("selected lint and types share a plan, submit independently and report in r
     write(cwd, "node_modules/@starci/eslint-canon-be/package.json", JSON.stringify({ name: "@starci/eslint-canon-be", main: "index.mjs" }))
     write(cwd, "node_modules/@starci/eslint-canon-be/index.mjs", 'export const loadHfs = () => ({}), starciBeConfig = () => [{ files: ["src/**/*.ts"] }]')
     write(cwd, "node_modules/eslint/package.json", JSON.stringify({ name: "eslint", bin: "eslint.js" }))
+    write(cwd, "node_modules/@typescript/native/package.json", JSON.stringify({ name: "@typescript/native", exports: { "./sync": "./sync.js", "./package.json": "./package.json" } }))
+    write(cwd, "node_modules/@typescript/native/sync.js", "")
     const source = path.join(cwd, "be/src/notes.ts")
     let output = "", count = 0, plans = 0
     let bothStarted: () => void
@@ -268,7 +269,7 @@ test("selected lint and types share a plan, submit independently and report in r
     const orchestrate = orchestrateWith(async step => {
         if (++count === 2) bothStarted()
         await ready
-        const stdout = step.args.includes("tsc") ? source + "\n" : JSON.stringify([{ filePath: source, messages: [] }])
+        const stdout = step.args.some(arg => arg.includes("types-worker")) ? JSON.stringify({ files: 1, findings: [] }) : JSON.stringify([{ filePath: source, messages: [] }])
         return { id: step.id, state: "passed", output: { exitCode: 0, stdout, stderr: "" } }
     })
     const exit = await main(["check", "--gate=types,lint", "--files=be/src/notes.ts", "--json"], {
@@ -302,7 +303,7 @@ test("each public gate has a separate PARTIAL report, including the two coverage
     assert.equal(fs.existsSync(path.join(cwd, CACHE_DIR)), false)
 })
 
-test("selected lint also judges the dependants of changed exported types, and builds no program for a body-only change", async t => {
+test("selected lint judges the named files alone, whatever their exported types became", async t => {
     const a = "be/src/a.ts", b = "be/src/b.ts", c = "be/src/unrelated.ts"
     const all = { ...FILES, "package.json": "{}", [a]: "export const a = (): number => 1\n", [b]: "import { a } from './a'\nexport const b = a() + 1\n", [c]: "export const c = 1\n" }
     const cwd = appRepo(t, all)
@@ -310,26 +311,18 @@ test("selected lint also judges the dependants of changed exported types, and bu
     write(cwd, "node_modules/@starci/eslint-canon-be/index.mjs", 'export const loadHfs = () => ({}), starciBeConfig = () => [{ files: ["src/**/*.ts"] }]')
     git(cwd, ["checkout", "-q", "-b", "lane"])
     const run = async () => {
-        const linted: string[] = [], steps: PlanStep[] = []
+        const linted: string[] = []
         let output = ""
         await main(["check", "--gate=lint", "--files", a, "--json"], {
-            cwd, env: {}, orchestrate: orchestrateWith(nativeCommand, steps), stdout: text => { output += text }, stderr: () => {},
+            cwd, env: {}, orchestrate: orchestrateWith(nativeCommand, []), stdout: text => { output += text }, stderr: () => {},
             runLinter: async spec => {
                 linted.push(...(spec.list ?? []))
                 return { results: (spec.list ?? []).map(file => ({ filePath: path.join(spec.cwd, file), messages: [] })) }
             }
         })
-        const data = JSON.parse(output) as { expanded: string[], reasons: string[], reports: { checked: number }[] }
-        return { linted: linted.sort(), programs: steps.filter(step => JSON.stringify(step).includes("tsc-launch")).length, expanded: data.expanded, reasons: data.reasons.join(" "), checked: data.reports[0]?.checked }
+        const data = JSON.parse(output) as { expanded: string[], reports: { checked: number }[] }
+        return { linted, expanded: data.expanded, checked: data.reports[0]?.checked }
     }
-    write(cwd, a, "export const a = (): number => 2\n")
-    const body = await run()
-    assert.deepEqual([body.linted, body.expanded, body.programs], [["src/a.ts"], [], 0])
     write(cwd, a, "export const a = async (): Promise<number> => 1\n")
-    const signature = await run()
-    assert.deepEqual(signature.linted, ["src/a.ts", "src/b.ts"])
-    assert.deepEqual(signature.expanded, [b])
-    assert.equal(signature.checked, 2)
-    assert.equal(signature.programs, 1)
-    assert.match(signature.reasons, /exported types/iu)
+    assert.deepEqual(await run(), { linted: ["src/a.ts"], expanded: [], checked: 1 })
 })

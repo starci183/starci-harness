@@ -1,4 +1,4 @@
-// The catalog explanation of a finding: every code the Sonar scan and the CI parity family emit has an entry, and a code with none is a named internal error.
+// The catalog explanation of a finding: every code the Sonar scan and the audit family emit has an entry, and a code with none is a named internal error.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,7 +9,7 @@ import { withWhy } from '../runtime/scripts/hfs/check-results.mjs';
 import { GATE_FAILED, SCAN_FAILED, SCAN_SKIPPED } from './sonar-scan-family.mjs';
 import { TYPES_PACKAGE_BUILD_FAILED } from './built-packages.mjs';
 import { TYPES_CODEGEN_FAILED } from './codegen.mjs';
-import * as parity from './parity-family.mjs';
+import * as parity from './audit-family.mjs';
 
 test('every finding code of the Sonar scan, the skipped warning included, has a catalog entry that withWhy attaches', () => {
   const codes = [SCAN_SKIPPED, SCAN_FAILED, GATE_FAILED];
@@ -25,8 +25,8 @@ test('a code the catalog does not hold is refused by name when it is read', () =
   assert.throws(() => readWhy(skillRoot, ['NO_SUCH_CATALOG_CODE']), /NO_SUCH_CATALOG_CODE/u);
 });
 
-test('every CI_PARITY finding code the parity family can emit, its exported constants and its literals, has a catalog entry that withWhy attaches', () => {
-  const source = fs.readFileSync(path.join(import.meta.dirname, 'parity-family.mts'), 'utf8');
+test('every CI_PARITY finding code the audit family can emit, its exported constants and its literals, has a catalog entry that withWhy attaches', () => {
+  const source = fs.readFileSync(path.join(import.meta.dirname, 'audit-family.mts'), 'utf8');
   const literals = [...source.matchAll(/'(CI_PARITY_[A-Z0-9_]+)'/gu)].map((found) => found[1]!);
   const exported = (Object.values(parity) as unknown[]).filter((value): value is string => typeof value === 'string' && /^CI_PARITY_[A-Z0-9_]+$/u.test(value));
   const codes = [...new Set([...literals, ...exported])];

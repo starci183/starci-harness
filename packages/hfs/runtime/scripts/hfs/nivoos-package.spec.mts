@@ -13,10 +13,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NIVOOS_PACKAGE_CHECK, NIVOOS_PACKAGE_STEP, declaredNivoosPackages, nivoosCli, runNivoosPackageChecks, workbenchInstalled } from '../../../cache/nivoos-package-check.mjs';
-import { VerdictBook, verdictKey } from '../../../cache/check-verdicts.mjs';
-import { createFakeSession } from '../../../cache/fake-session.mjs';
-import { hashFile } from '../../../cache/hash.mjs';
+import { NIVOOS_PACKAGE_CHECK, declaredNivoosPackages, nivoosCli, runNivoosPackageChecks, workbenchInstalled } from '../../../cache/nivoos-package-check.mjs';
 import type { CommandRun } from '../../../cache/steps.mjs';
 import { declaredPackageScopes } from './coverage-scope.mjs';
 import { declarationShapeProblems } from './declaration-shape.mjs';
@@ -280,28 +277,32 @@ test('HFS_NIVOOS_PACKAGE_CHECK: a CLI that refuses the call has judged nothing: 
     assert.ok(message.includes(`do not speak the same verbs, so packages/biz was not judged: \`nivoos build src/biz.package.ts --check --out seed\` was refused (exit ${String(exit)}: ${said})`), message);
     assert.ok(message.includes(`raise ${raise}`), message);
     assert.doesNotMatch(message, /seed\/|usage:/u);
-    assert.deepEqual(result.lines, ['  nivoos build --check biz: red, the nivoos CLI refused the call (not judged, not recorded)']);
+    assert.deepEqual(result.lines, ['  nivoos build --check biz: red, the nivoos CLI refused the call (not judged)']);
   }
   // A red package may print the same words among others: it was judged.
   const judged = appWith(t, cliFiles("process.stderr.write('nivoos build is now `nivoos make`\\nsrc/a.ts: a type error\\n');\nprocess.exit(1);\n"));
   assert.match(String((await runNivoosPackageChecks({ repoRoot: judged, run: recordingRun().run, env: process.env })).findings[0]?.message), /biz failed \(exit 1\).*a type error/su);
 });
 
-test('a green is reused while the call, the package and the seed at the meeting point with origin/dev stand, and a verdict of another call never is', async (t) => {
-  const root = appWith(t, { ...cliFiles('process.exit(0);\n'), 'packages/biz/src/biz.package.ts': 'export {};\n', 'packages/biz/seed/biz@1.json': '{}\n' });
-  const git = (...args: string[]): string => { const ran = spawnSync('git', ['-c', 'user.name=x', '-c', 'user.email=x@example.test', '-c', 'commit.gpgsign=false', ...args], { cwd: root, encoding: 'utf8' }); assert.equal(ran.status, 0, ran.stderr); return ran.stdout.trim(); };
-  git('init', '-q'); git('add', 'packages/biz/src', 'packages/biz/seed', 'hfs.json'); git('commit', '-qm', 'base'); git('update-ref', 'refs/remotes/origin/dev', 'HEAD');
-  const session = createFakeSession({ root, mode: 'diff', files: { 'packages/biz/src/biz.package.ts': 'export {};\n', 'packages/biz/seed/biz@1.json': '{}\n' } });
-  // A green recorded for `nivoos package check`, under the key it had.
-  const old = new VerdictBook(session, NIVOOS_PACKAGE_STEP, true);
-  old.put(`${NIVOOS_PACKAGE_STEP}/biz`, verdictKey(session, ['packages/biz'], { '#cli': hashFile(String(nivoosCli(root, 'biz'))) ?? 'absent', '#entry': 'src/biz.package.ts|seed', 'ref:origin/dev': git('rev-parse', 'origin/dev:packages/biz/seed') }), { red: false, message: '' }, true);
-  old.finish();
-  const check = async (): Promise<number> => { const { run, asked } = recordingRun(); await runNivoosPackageChecks({ repoRoot: root, run, env: process.env, session }); return asked.length; };
-  assert.deepEqual([await check(), await check()], [1, 0], 'the green of the old call is not taken; judged once, then reused');
-  // origin/dev moves on without this lane: what the lane is judged against stays where the two meet.
-  fs.writeFileSync(path.join(root, 'packages/biz/seed/biz@1.json'), '{"moved":true}\n');
-  git('commit', '-qam', 'dev moves'); git('update-ref', 'refs/remotes/origin/dev', 'HEAD'); git('reset', '-q', '--hard', 'HEAD~1');
-  assert.equal(await check(), 0, 'the lane has not taken what dev brought');
+test('the packages are judged on every run, side by side, and reported in the order they are declared', async (t) => {
+  const packages = ['biz', 'shop'].map((name) => ({ name, entry: 'src/x.package.ts', out: 'seed' }));
+  const root = appWith(t, { ...cliFiles(''), 'node_modules/nivoos/package.json': JSON.stringify({ name: 'nivoos', bin: 'cli.js' }), 'node_modules/nivoos/cli.js': '', 'hfs.json': JSON.stringify(declarationOf({ be: BE, nivoos: { packages } })) });
+  const ended: string[] = [];
+  let waiting = 0;
+  const run: CommandRun = async ({ label }) => {
+    waiting += 1;
+    // The first package ends only once the second has started.
+    while (label.endsWith('biz') && waiting < 2) await new Promise<void>((resolve) => setImmediate(resolve));
+    ended.push(label);
+    return { status: 0, stdout: '', stderr: '' };
+  };
+  for (const _ of [1, 2]) {
+    waiting = 0;
+    ended.length = 0;
+    const { lines } = await runNivoosPackageChecks({ repoRoot: root, run, env: process.env });
+    assert.equal(ended.length, 2);
+    assert.deepEqual(lines.map((line) => line.replace(/^.*--check (\w+): (\w+).*$/u, '$1 $2')), ['biz green', 'shop green']);
+  }
 });
 
 test('HFS_NIVOOS_PACKAGE_CHECK: without the nivoos CLI nothing runs and the finding says how to add it', async (t) => {
@@ -325,7 +326,7 @@ const LOCK = lockOf('1.0.0');
 const WORKBENCH = { 'packages/biz/workbench/sales/package.json': JSON.stringify({ name: 'sales', dependencies: { vite: '1.0.0' } }), 'packages/biz/workbench/sales/package-lock.json': LOCK };
 const STAMP = 'packages/biz/workbench/sales/node_modules/.package-lock.json';
 
-test('a workbench without node_modules is installed before the package is judged, and a failed install is no verdict and nothing is recorded', async (t) => {
+test('a workbench without node_modules is installed before the package is judged, and a failed install is no verdict', async (t) => {
   const root = appWith(t, { ...cliFiles('process.exit(0);\n'), ...WORKBENCH });
   const calls: string[] = [];
   const installing: CommandRun = async ({ kind, label, cwd, argv, env }) => {
@@ -355,7 +356,7 @@ test('a workbench without node_modules is installed before the package is judged
   const red = await runNivoosPackageChecks({ repoRoot: broken, run: failing, env: process.env });
   assert.deepEqual(calls, ['install'], 'a failed install stops the package from being judged');
   assert.match(String(red.findings[0]?.message), /could not be installed.*not judged/s);
-  assert.deepEqual(red.lines, ['  nivoos build --check biz: red, the workbench install failed (not judged, not recorded)']);
+  assert.deepEqual(red.lines, ['  nivoos build --check biz: red, the workbench install failed (not judged)']);
 });
 
 test('an app that declares no nivoos package runs no check', async (t) => {

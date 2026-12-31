@@ -49,6 +49,7 @@ const TLS_OPTION = new RegExp(String.raw`\b${word("reject", "Unauthorized")}["'\
 const DETECTORS: readonly Detector[] = [
     { marker: "eslint-disable", label: "an inline ESLint disable", kinds: CODE, view: "comments", pattern: directive(word("eslint", "-disable")) },
     { marker: "eslint-disable", label: "inline ESLint configuration", kinds: CODE, view: "comments", pattern: directive(String.raw`(?:${word("eslint", "-env")}\b|${word("esl", "int")}\s+[@\w/.-]+\s*:)`) },
+    { marker: "oxlint-disable", label: "an inline oxlint disable", kinds: CODE, view: "comments", pattern: directive(word("oxlint", "-disable")) },
     { marker: "stylelint-disable", label: "an inline stylelint disable", kinds: CODE, view: "comments", pattern: directive(word("stylelint", "-disable")) },
     { marker: "ts-ignore", label: "a type error ignored", kinds: CODE, view: "comments", pattern: directive(word("@ts", "-ignore")) },
     { marker: "ts-nocheck", label: "a file the type checker skips", kinds: CODE, view: "comments", pattern: directive(word("@ts", "-nocheck")) },

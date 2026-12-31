@@ -59,13 +59,10 @@ test('coverage isolation keeps the runner, OIDC boundary and proof, independent 
   assert.equal((parseWorkflow(rendered().ci!) as Doc).jobs.coverage.container, undefined);
 });
 
-test('cache restores inherit caller ownership only inside the isolated coverage job', () => {
+test('unpacked archives inherit caller ownership only inside the isolated coverage job', () => {
   for (const use of ['self-hosted', 'variable', 'github'] as const) {
     const workflows = rendered({ use, labels: ['builder'], containerizedCoverage: true });
     const jobs = (parseWorkflow(workflows.ci!) as Doc).jobs;
-    const restores = jobs.coverage.steps.filter((step: Doc) => /^actions\/cache(?:\/restore)?@/u.test(step.uses ?? ''));
-    assert.deepEqual(restores.map((step: Doc) => step.with.path.trim()), ['node_modules', '.turbo\nfe/apps/*/.next/cache']);
-    assert.ok(restores.every((step: Doc) => step.env?.TAR_OPTIONS === undefined));
     const count = Object.values(workflows).join('\n').match(/TAR_OPTIONS/gu)?.length ?? 0;
     assert.equal(count, use === 'github' ? 0 : 1);
     assert.equal(jobs.coverage.env?.TAR_OPTIONS, use === 'github' ? undefined : '--no-same-owner');
@@ -96,7 +93,7 @@ const distinct = (text: string): string[] => [...new Set(runsOnLines(text))];
 /** The jobs of a workflow that run steps (a job that calls a reusable workflow has no runner of its own). */
 const stepJobs = (text: string): [string, Doc][] => Object.entries<Doc>((parseWorkflow(text) as Doc).jobs).filter(([, job]) => job.uses === undefined);
 
-test('setup-node restores npm only on hosted jobs and the install still checks the workspace cache', () => {
+test('a job restores npm downloads, on hosted runners only, and the transforms of its own unit tests; it always installs and always builds', () => {
   for (const use of ['github', 'self-hosted', 'variable'] as const) {
     const workflows = rendered({ use, labels: ['builder'] });
     for (const name of WORKFLOWS) {
@@ -105,9 +102,13 @@ test('setup-node restores npm only on hosted jobs and the install still checks t
       assert.ok(setup.length > 0, name);
       for (const step of setup) assert.equal(step.with.cache, "${{ runner.environment == 'github-hosted' && 'npm' || '' }}", name);
     }
-    const fast = (parseWorkflow(workflows.ci!) as Doc).jobs.fast.steps;
-    assert.equal(fast.find((step: Doc) => step.id === 'deps').with.path, 'node_modules');
-    assert.match(fast.find((step: Doc) => step.run === 'npm ci --ignore-scripts').if, /steps\.deps\.outputs\.cache-hit/u);
+    for (const name of WORKFLOWS) for (const [id, job] of stepJobs(workflows[name]!)) {
+      const steps = job.steps as Doc[];
+      const cached = steps.filter((step) => step.uses?.startsWith('actions/cache')).map((step) => step.with.path);
+      assert.deepEqual(cached, name === 'ci' && id === 'test' ? ['.jest-cache', '.jest-cache'] : [], `${name} ${id}`);
+      // The plan job installs on a release alone, to ask which units wait; no install anywhere depends on what a cache gave back.
+      for (const step of steps) if (step.run === 'npm ci --ignore-scripts') assert.doesNotMatch(step.if ?? '', /cache/u, `${name} ${id}`);
+    }
   }
 });
 

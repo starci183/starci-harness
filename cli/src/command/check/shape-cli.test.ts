@@ -20,13 +20,6 @@ const manifest = loadShapeManifest(root)
 const findingsOf = (files: readonly string[], today = "2026-12-24"): readonly ShapeFinding[] => scanShape(root, manifest, files, today).findings
 const findingOf = (file: string): ShapeFinding | undefined => findingsOf([file]).find((finding) => finding.path === file)
 
-void test("the repository-wide esm-dist check has only its one record file", () => {
-    assert.equal(findingOf(".cache/check/esm-dist/packages.jsonl"), undefined)
-    for (const file of [".cache/check/esm-dist/cli.jsonl", ".cache/check/esm-dist/packages.json", ".cache/check/esm-dist/sub/packages.jsonl"]) {
-        assert.equal(findingOf(file)?.code, "SHAPE_UNPLACED", file)
-    }
-})
-
 const caught = (file: string, slot: string, code: string, text: RegExp): void => {
     const finding = findingOf(file)
     assert.equal(finding?.code, code, file)

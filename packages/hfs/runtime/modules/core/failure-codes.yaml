@@ -3615,11 +3615,10 @@ HFS_CHECK_CACHE_MISSING:
 CI_PARITY_STEP_FAILED:
   title: "A step of the app's managed CI fails locally"
   title_vi: "Một bước của CI được quản lý của app thất bại khi chạy cục bộ"
-  meaning_vi: "`starci app check` (hook pre-push) chạy các bước CI không cần database đúng như CI chạy chúng (đọc từ .github/workflows/ci.yml: `starci app audit` (npm audit --omit=dev kèm ngoại lệ), script typecheck, npm run build:be, next build từng app fe; và `starci app coverage verify` trên lcov họ test đã gộp). Một bước thất bại ở đây sẽ thất bại trên CI, nên lần push bị chặn."
+  meaning_vi: "`starci app check` chạy bước kiểm tra dependency production đúng như CI chạy (đọc từ .github/workflows/ci.yml: `starci app audit`, tức npm audit --omit=dev kèm ngoại lệ). Bước này thất bại ở đây thì cũng thất bại trên CI, nên lần push bị chặn. Các bước build, typecheck, boot proof và so database chỉ chạy trên CI."
   causes_vi:
-    - "Vi phạm `ci-parity-step-failed`: next build hoặc build:be lỗi (prerender, cấu hình route, import) dù tsc đã xanh."
     - "Vi phạm `ci-parity-step-failed`: npm audit thấy lỗ hổng mức high trong dependency production."
-  nextStep_vi: "Đọc dòng cuối của bước trong thông báo, sửa đúng lỗi đó (chạy lại lệnh CI được nêu để tái hiện), rồi chạy lại starci app check --fresh."
+  nextStep_vi: "Đọc dòng cuối của bước trong thông báo, sửa đúng lỗi đó (chạy lại lệnh CI được nêu để tái hiện), rồi chạy lại starci app check."
   kind: check-finding
 CI_PARITY_SONAR_SCAN_FAILED:
   title: "The Sonar scanner fails locally as the CI sonar job would"
@@ -3663,10 +3662,8 @@ TYPES_PACKAGE_BUILD_FAILED:
 CI_PARITY_DB_SKIPPED:
   title: "The database migration checks were not run on this host"
   title_vi: "Chưa chạy các bước kiểm tra migration database trên máy này"
-  meaning_vi: "`starci app check` không chạy được các bước kiểm tra migration database của họ build parity (`starci app db drift`) vì máy này không có Docker và không có database trống nào được nêu bằng `--db-url-env`, hoặc lần kiểm tra thường không có họ build trong khi thay đổi chạm tới entity hay migration. Đây là cảnh báo, không bao giờ là kết quả xanh; CI vẫn chạy bước này và chính nó phát hiện BE_ENTITY_SCHEMA_DRIFT."
+  meaning_vi: "`starci app check` không so entity với migration, mà thay đổi này chạm tới một trong hai. Lệnh so hai bên là `starci app db drift`, cần Docker hoặc một database trống nêu bằng `--db-url-env`. Đây là cảnh báo, không bao giờ là kết quả xanh; CI vẫn chạy bước này và chính nó phát hiện BE_ENTITY_SCHEMA_DRIFT."
   causes_vi:
-    - "Vi phạm `ci-parity-step-failed`: máy không cài Docker hoặc Docker không chạy, nên không dựng được database tạm để áp migration."
-    - "Không truyền `--db-url-env` trỏ tới một database trống."
     - "Thay đổi chạm tới entity hoặc migration mà lần kiểm tra thường không so hai bên với nhau."
   nextStep_vi: "Bật Docker (hoặc truyền `--db-url-env` tới một database trống) rồi chạy `starci app db drift` trước khi push."
   kind: check-finding
@@ -3807,9 +3804,9 @@ HFS_IMAGE_UNPINNED:
 HFS_INLINE_SUPPRESSION:
   title: "Inline lint or type suppression"
   title_vi: "Chú thích tắt luật tại chỗ"
-  meaning_vi: "Có chú thích tắt luật hoặc miễn trừ trong mã: eslint-disable, eslint-enable, eslint-env, /* global */, stylelint-disable, @ts-ignore, @ts-expect-error, @ts-nocheck (ở bất kỳ vị trí nào trong chú thích), istanbul, c8 hay v8 ignore, NOSONAR, sonar-disable hoặc prettier-ignore. HFS không cho tắt luật, bỏ kiểm tra kiểu, giấu độ phủ hay giấu phát hiện Sonar tại chỗ."
+  meaning_vi: "Có chú thích tắt luật hoặc miễn trừ trong mã: eslint-disable, eslint-enable, eslint-env, /* global */, oxlint-disable, stylelint-disable, @ts-ignore, @ts-expect-error, @ts-nocheck (ở bất kỳ vị trí nào trong chú thích), istanbul, c8 hay v8 ignore, NOSONAR, sonar-disable hoặc prettier-ignore. HFS không cho tắt luật, bỏ kiểm tra kiểu, giấu độ phủ hay giấu phát hiện Sonar tại chỗ."
   causes_vi:
-    - "eslint-disable hoặc stylelint-disable (dòng, dòng kế tiếp hoặc cả tệp) để qua một luật"
+    - "eslint-disable, oxlint-disable hoặc stylelint-disable (dòng, dòng kế tiếp hoặc cả tệp) để qua một luật"
     - "@ts-ignore hoặc @ts-expect-error để qua lỗi kiểu"
     - "istanbul, c8 hay v8 ignore để giấu mã khỏi độ phủ; NOSONAR hay sonar-disable để giấu phát hiện; prettier-ignore để bỏ định dạng"
   nextStep_vi: "Sửa mã cho đúng luật, hoặc đề xuất đổi luật trong canon; sửa theo thông báo của bộ kiểm tra."

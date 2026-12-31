@@ -82,7 +82,7 @@ const before = (id: StepId): Set<StepId> => {
 };
 
 void test('a step waits for what it reads and for what it would disturb, and for nothing else', () => {
-  const readers: StepId[] = ['test', 'types', 'lint', 'analyses', 'hfs', 'ratchet'];
+  const readers: StepId[] = ['test', 'types', 'oxlint', 'lint', 'analyses', 'hfs', 'ratchet'];
   for (const reader of readers) assert.ok(before(reader).has('prepare'), `${reader} reads the generated code and the built packages`);
   for (const reader of readers) assert.ok(before('checks').has(reader), `checks may rewrite what ${reader} reads`);
   for (const id of ['build', 'wiring']) assert.ok(!CHECK_GRAPH.some((spec) => spec.id === id));
@@ -90,7 +90,7 @@ void test('a step waits for what it reads and for what it would disturb, and for
   assert.deepEqual([...before('sonar')].sort(), ['prepare', 'test'], 'so do the baselines');
   assert.ok(before('hfs').has('lint') && before('hfs').has('analyses'), 'the rules leave out what lint reports and read the analyses');
   assert.ok(!before('analyses').has('lint'), 'the analyses do not wait for lint');
-  for (const id of ['test', 'types', 'lint', 'analyses'] as const) assert.deepEqual([...before(id)], ['prepare'], `${id} runs beside the others`);
+  for (const id of ['test', 'types', 'oxlint', 'lint', 'analyses'] as const) assert.deepEqual([...before(id)], ['prepare'], `${id} runs beside the others`);
   for (const id of ['format', 'audit', 'prepare'] as const) assert.equal(before(id).size, 0, `${id} waits for nothing`);
   assert.deepEqual([...before('sonar-scan')].sort(), CHECK_GRAPH.map((spec) => spec.id).filter((id) => id !== 'sonar-scan').sort(), 'the scan is last');
   for (const spec of CHECK_GRAPH) {

@@ -1,1 +1,0 @@
-{"data":{"builds":{},"parts":{"judge":"f567de39adaea197f8da0f8dd636ca4ebdea33ea0c14ebdcb3b2ed4e534a4b3e","proof":"5ae1625b488b3935122d8dd627fe575b388a5aa360378fa4407aad08baaed1e2","tool":"node24 npm11"},"reads":[],"units":{},"verdict":"green"},"findings":[],"hash":"6eb77138e88a4e4d2749ca1e82e09682c09120d2e8a559011e54ac710e6035d8","path":"packages/hfs","step":"types"}

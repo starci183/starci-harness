@@ -6,7 +6,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { archFixture, runArch, writeFiles, type AppEntry, type FileMap } from '../../../../test/helpers/hfs-arch-fixture.mjs';
-import { residentCheck } from '../../../../src/main.mjs';
+import { namedFindings } from '../../../../test/fixtures/named-files.mts';
 
 const DOOR = 'BE_REST_DOOR_EVIDENCE';
 const TABLE_CODE = 'BE_REST_ROUTE_UNDECLARED';
@@ -212,10 +212,9 @@ test('a root package controller owes a door reason, and a named file is judged a
     'node_modules/typescript/index.js': `module.exports = require(${JSON.stringify(compiler)});\n`,
   });
   execFileSync('git', ['add', '-A'], { cwd: root });
-  const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
   assert.deepEqual(found(side, DOOR), ['../packages/tools/src/probe.controller.ts', bad].sort());
   assert.deepEqual(found(side, TABLE_CODE), [bad]);
-  const codes = async (file: string) => (await residentCheck(root, 'hfs', [file], tracked)).findings.map((item) => item.code).filter((code) => code === DOOR || code === TABLE_CODE).sort();
+  const codes = async (file: string) => (await namedFindings(root, [file])).map((item) => item.code).filter((code) => code === DOOR || code === TABLE_CODE).sort();
   assert.deepEqual(await codes(`be/${named}`), []);
   assert.deepEqual(await codes(`be/${controllerPath('credential')}`), []);
   assert.deepEqual(await codes(`be/${bad}`), [DOOR, TABLE_CODE]);

@@ -8,7 +8,6 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { createFakeSession } from './fake-session.mjs';
-import { VerdictBook, verdictKey } from './check-verdicts.mjs';
 import { contentOfPackage, keyOfMarks, keyOfRun, withRecording, type Covered, type RunReads } from './recorded-reads.mjs';
 import type { CacheRecord } from './types.mjs';
 import { mkdtemp } from '../test/helpers/tmpdir.mjs';
@@ -174,56 +173,28 @@ test('an installed manifest removed after an unpinned read cannot stand for a mi
     return recording.reads(session, {});
   });
   assert.match(untraced(reads), /changed during the run/u);
-  const book = new VerdictBook(session, 'project-check', true);
-  const key = verdictKey(session, ['run.mjs'], {});
-  for (const local of [false, true]) {
-    book.put('check', key, { red: false, message: 'before' }, local);
-    assert.ok(book.held('check', key, local));
-    book.put('check', key, { red: false, message: 'after' }, local, reads);
-    assert.equal(book.held('check', key, local), undefined);
-  }
 });
 
-test('a record that names what is gone is judged again: a file a package ships no more, a package, a file of the app; so is one that names what this version cannot read', (t) => {
+test('a key moves with what is gone: a file a package ships no more, a package, a file of the app; and with a mark this version cannot read', (t) => {
   const root = mkdtemp(t, 'starci-reads-');
   const kit = 'node_modules/@starci/kit', app = { 'run.mjs': '', 'helper.mjs': 'export {};\n' };
   const lock = { 'package-lock.json': JSON.stringify({ lockfileVersion: 3, packages: { '': {}, [kit]: { version: '1.0.0' } } }) };
   write(root, { ...app, ...lock, [`${kit}/package.json`]: '{"name":"@starci/kit","version":"1.0.0"}', [`${kit}/rules/gone.mjs`]: 'export const rule = 1;\n', [`${kit}/rules/gone.d.mts`]: 'export declare const rule: 1;\n' });
-  const held = (mark: string, gone: () => void): unknown => {
-    const kept = createFakeSession({ root, files: app });
-    const book = new VerdictBook(kept, 'project-check', true);
-    const key = verdictKey(kept, ['run.mjs'], {});
-    book.put('check', key, { red: false, message: '' }, false, { marks: [mark] });
-    assert.ok(book.held('check', key), mark);
-    book.finish();
+  const moves = (mark: string, gone: () => void): boolean => {
+    const before = keyOfMarks(createFakeSession({ root, files: app }), 'x', [mark]);
     gone();
     // the next check reads the tree anew
-    return new VerdictBook(createFakeSession({ root, files: { 'run.mjs': '' }, records: { 'check/build': kept.replaced.get('check/build') ?? [] } }), 'project-check', true).held('check', key);
+    return keyOfMarks(createFakeSession({ root, files: { 'run.mjs': '' } }), 'x', [mark]) !== before;
   };
   const remove = (file: string) => (): void => fs.rmSync(path.join(root, file), { recursive: true });
-  assert.equal(held(`code\t${kit}\trules/gone.mjs`, remove(`${kit}/rules/gone.mjs`)), undefined);
-  assert.equal(held(`declared\t${kit}\trules/gone.d.mts`, remove(`${kit}/rules/gone.d.mts`)), undefined);
-  assert.equal(held('file\thelper.mjs', remove('helper.mjs')), undefined);
-  assert.equal(held(`package\t@starci/kit`, () => { remove(kit)(); write(root, { 'package-lock.json': JSON.stringify({ lockfileVersion: 3, packages: { '': {} } }) }); }), undefined);
+  assert.ok(moves(`code\t${kit}\trules/gone.mjs`, remove(`${kit}/rules/gone.mjs`)));
+  assert.ok(moves(`declared\t${kit}\trules/gone.d.mts`, remove(`${kit}/rules/gone.d.mts`)));
+  assert.ok(moves('file\thelper.mjs', remove('helper.mjs')));
+  assert.ok(moves(`package\t@starci/kit`, () => { remove(kit)(); write(root, { 'package-lock.json': JSON.stringify({ lockfileVersion: 3, packages: { '': {} } }) }); }));
   // a rule file the installed harness ships no more, as a record of an older one names it
   const session = createFakeSession({ root, files: app });
   const known = keyOfMarks(session, 'x', []);
   for (const mark of ['code\thfs\truntime/scripts/hfs/rules/no-such-rule.mjs', 'another kind\tx']) assert.notEqual(keyOfMarks(session, 'x', [mark]), known, mark);
-});
-
-test('the key of an unfollowed run is worked out only for a check that has such a verdict', () => {
-  const files = { 'run.mjs': '' }, session = createFakeSession({ files });
-  const own = verdictKey(session, ['run.mjs'], {});
-  let asked = 0;
-  const key = { ...own, whole: () => { asked += 1; return own; } };
-  const book = new VerdictBook(session, 'project-check', true);
-  assert.equal(book.held('check', key), undefined);
-  assert.equal(asked, 0);
-  book.put('check', key, { red: true, message: 'said' });
-  asked = 0;
-  assert.deepEqual(book.held('check', key), { red: true, message: 'said' });
-  assert.equal(asked, 1);
-  assert.equal(book.held('check', { ...key, whole: () => ({ ...own, key: 'another' }) }), undefined);
 });
 
 test('a stack declaration read without its memory figures moves with everything in it but a figure; a plain read of it moves with a figure too', async (t) => {

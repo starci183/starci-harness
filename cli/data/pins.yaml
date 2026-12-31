@@ -44,6 +44,9 @@ pins:
   openai: {version: 7.62.0, group: framework, side: be, why: "the official OpenAI SDK of the bring-your-own-key streaming integration integrations/ai-byok, a workspace's own key only (`code/be/ai/gateway`)"}
   '@anthropic-ai/sdk': {version: 1.12.0, group: framework, side: be, why: "the official Anthropic SDK of the bring-your-own-key streaming integration integrations/ai-byok, a workspace's own key only (`code/be/ai/gateway`)"}
   typescript: {version: 5.9.3, group: tooling, side: both}
+  '@typescript/native': {version: "npm:typescript@7.1.2", group: tooling, side: both, why: "the native compiler, TypeScript 7, beside typescript 5.9.3: it alone judges types; ESLint's parser, hfs and Jest read code through 5.9.3"}
+  oxlint: {version: 1.100.0, group: tooling, side: both, why: "the linter of the rules any TypeScript project wants, with the one configuration of @starci/hfs"}
+  oxlint-tsgolint: {version: 7.1.2000, group: tooling, side: both, why: "the rules of oxlint that need types, built on TypeScript 7"}
   turbo: {version: 2.11.6, group: tooling, side: fe, why: "runs build, dev, lint and typecheck over the fe workspaces"}
   prettier: {version: 3.9.6, group: tooling, side: both}
   stylelint: {version: 17.15.0, group: tooling, side: fe, why: "the canon plugin needs the ESM-only 17 line"}

@@ -252,7 +252,7 @@ const STANDARD = new URL('../runtime/knowledge/hfs/ci-standard.yaml', import.met
 /**
  * The command that builds the app's library workspaces (the fe packages and the root packages, LIBRARY_WORKSPACES): the managed
  * `build:modules` script, which sync renders exactly when the app has either (managed/index.mts appScripts) and which the managed typecheck, lint,
- * test and build scripts already run first. A CI step that runs a check directly (the boot proof, the app check's lint, the Sonar analysis) reads the
+ * test and build scripts already run first. A CI step that runs a tool that builds nothing itself (the boot proof, the Sonar analysis) reads the
  * packages' declared types from their dist, so it runs this first; an app with no root package renders no such step and no prefix.
  */
 export const BUILD_MODULES = 'npm run build:modules --silent';
@@ -317,12 +317,12 @@ function ciJobSettings(declaration: Declaration, source: CiSource | undefined, s
 
 /**
  * The shards of the cache verify (cache-verify.yml), as the block list of the `args` of its matrix (the lines Prettier keeps for a list this long): one `starci app check --fresh` job per family the committed cache holds records of
- * (the families `app check` caches; the audit and the Sonar scan keep no record), the lint family once per side of the lint matrix of ci.yml. Each job recomputes its
+ * (the families `app check` caches; tsc, oxlint, the audit and the Sonar scan keep no record), the lint family once per side of the lint matrix of ci.yml. Each job recomputes its
  * family from scratch and fails when the committed records are not the ones it produced.
  */
 export function verifyShards(scopes: readonly string[], off: Partial<Record<ProfileGate, string>> = {}): string {
   // A gate the app declares off writes no records, so the nightly verify has no shard for it.
-  const gates = ['hfs', 'secrets', 'format', 'types', 'test'].filter((gate) => off[gate as ProfileGate] === undefined);
+  const gates = ['hfs', 'secrets', 'format', 'test'].filter((gate) => off[gate as ProfileGate] === undefined);
   return [...gates.map((gate) => `--gate ${gate}`), ...(off.lint === undefined ? scopes.map((side) => `--gate lint --side ${side}`) : [])].map((args) => `          - ${JSON.stringify(args)}`).join(String.fromCharCode(10));
 }
 
@@ -348,10 +348,6 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
   // The lint matrix: one job per side, and one for the root packages of an app that has them (their scope runs whatever became of the sides').
   const scopes = [...(['be', 'fe'] as const).filter(each => sideDeclared(app, each)), ...(rootPackages ? ['packages'] : [])];
   const settings = ciJobSettings(declaration, source, scopes);
-  // The lint reads generated fe wire types and built fe packages; a project without fe generates none (its root packages, when any, are built first).
-  const lintInputs = exampleCommand(source, sideDeclared(app, 'fe')
-    ? modulesFirst + 'npm run codegen --silent'
-    : (libraries ? BUILD_MODULES : 'true'));
   // A refused branches block renders no profile (readBranchProfiles keeps only the sound entries; the app check names the problems).
   const profiles = readBranchProfiles(declaration);
   const unchecked = landsUnchecked(declaration);
@@ -390,21 +386,16 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
       '        env:',
       '          NODE_OPTIONS: ' + settings.nodeOptions,
     ].join('\n') : '',
-    // The production audit is `starci app audit` (audit/cli.mts): it runs `npm audit --omit=dev --json` and judges the report against the time-boxed exceptions of .starcistacks/security/audit-exceptions.yaml (contexts/work/lane.md); CI and the pre-push parity run this one command.
+    // The production audit is `starci app audit` (audit/cli.mts): it runs `npm audit --omit=dev --json` and judges the report against the time-boxed exceptions of .starcistacks/security/audit-exceptions.yaml (contexts/work/lane.md); CI and `app check` run this one command.
     auditCommand: run('audit', `npx --no-install starci app audit${audit.omitDev ? ' --omit-dev' : ''} --level=${audit.level}`),
     sonarTokenSecret: sonar?.token ?? 'SONAR_TOKEN',
     sonarHostVar: sonar?.hostVar ?? 'SONAR_HOST_URL',
-    // One lint job per side (the lint matrix): with Sonar each side writes its own report, uploaded as sonar-lint-<side> and merged by the sonar job.
-    // The typed lint reads the generated code and the types the root packages and the fe packages declare (their dist), so all are built first, the way the root
-    // lint script does, on every side of the matrix: a side that imports a package it finds unbuilt reads it as any.
-    ciLintInputs: lintInputs,
+    // One lint job per side (the lint matrix); the check makes what the typed lint reads (the generated code, the built packages) itself, so no step does before it: with Sonar each side writes its own report, uploaded as sonar-lint-<side> and merged by the sonar job.
     ciVerifyShards: verifyShards(scopes, off),
-    // Every verify shard but lint (whose inputs step generates them) runs the app's codegen first, as ci.yml's jobs do before they read the fe: the generated
-    // wire types are gitignored, so a fresh checkout has none, and the hfs family refuses their absence (FE_WIRE_GENERATED) and locked the release gate every night.
-    ciVerifyCodegen: sideDeclared(app, 'fe') ? ['      - name: generate the wire types', "        if: ${{ !startsWith(matrix.args, '--gate lint') }}", '        run: ' + exampleCommand(source, 'npm run codegen --silent')].join('\n') : '',
     ciFormatRun: run('format', 'npx --no-install starci app check --gate format --env prod'),
     ciBootRun: 'npx --no-install starci app ci boot',
     ciTypecheckRun: run('types', 'npm run typecheck'),
+    ciOxlintRun: run('oxlint', 'npx --no-install starci app check --gate oxlint --env prod'),
     ciTestRun: run('test', 'npm test -- --ci --forceExit --cacheDirectory .jest-cache --shard=${{ matrix.shard }}/' + String(settings.testShardTotal)),
     ciBuildBeRun: run('build', 'npm run build:be'),
     // A job whose whole gate is off is left out by its `if`: skipped, which the verdict expects, and the plan summary names it.
@@ -414,7 +405,7 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
     verdictJobs: ['fast', 'lint', 'test', 'coverage', 'build'].filter((job) => !idle.has(job)).join(' '),
     verdictIdle: ['lint', 'test', 'coverage'].filter((job) => idle.has(job)).map((job) => `\n          expect ${job} idle`).join(''),
     planGatesOff: Object.entries(off).map(([gate, reason]) => `\n          echo "gate ${gate}: off (declared: ${String(reason).replaceAll('"', "'").replaceAll('`', "'").replaceAll('$', '')})" >> "$GITHUB_STEP_SUMMARY"`).join(''),
-    ciLintSteps: off.lint !== undefined ? ['      - name: lint', `        run: ${offStep('lint', off.lint)}`].join('\n') : ['      - name: build the lint inputs', `        run: ${lintInputs}`, ...(sonar ? [
+    ciLintSteps: off.lint !== undefined ? ['      - name: lint', `        run: ${offStep('lint', off.lint)}`].join('\n') : (sonar ? [
       '      - name: lint with Sonar import',
       `        run: ${exampleCommand(source, 'npx --no-install starci app check --gate lint --side ' + side + ' --out reports/lint.' + side + '.sonar.json')}`,
       '        env:',
@@ -430,7 +421,7 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
       `        run: ${exampleCommand(source, 'npx --no-install starci app check --gate lint --side ' + side)}`,
       '        env:',
       `          NODE_OPTIONS: ${settings.nodeOptions}`,
-    ])].join('\n'),
+    ]).join('\n'),
     codecovSteps: codecovSteps(lcovReport, codecov),
     verdictSonarNeed: sonar ? ', sonar' : '',
     verdictSonarCheck: sonar ? `\n          if [[ "$CHECKS" == true && ( "$FULL" == true || "$SONAR" == report || "$OUTSIDE" == true ) ]]; then expect sonar success; else expect sonar idle; fi` : '',

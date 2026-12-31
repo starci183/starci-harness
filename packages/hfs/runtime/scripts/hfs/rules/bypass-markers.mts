@@ -1,6 +1,6 @@
 // bypass-markers.mts - HFS_BYPASS_MARKER (`bypass-marker`): a product repository holds no bypass of a check. Whatever makes a check pass without
 // satisfying it is refused wherever it is written (a bypass is always red):
-//   - an inline disable of any tool (eslint, stylelint, tslint, prettier, biome), a type-check escape (the ts-ignore, ts-expect-error and
+//   - an inline disable of any tool (eslint, oxlint, stylelint, tslint, prettier, biome), a type-check escape (the ts-ignore, ts-expect-error and
 //     ts-nocheck directives), a Sonar exclusion comment, an istanbul / c8 / v8 coverage ignore;
 //   - a skipped, focused or todo test, or a skip option (a front end has no specs, but its source is still judged for the inline disables);
 //   - a failure swallowed in a hook, a script or a workflow: `|| true`, `continue-on-error`, `set +e`, `HUSKY=0`, `--no-verify`,
@@ -33,6 +33,7 @@ const LINTED_SOURCE = /\.tsx?$/;
 /** Inline disable and type-escape directives that HFS always refuses in app source, even in linted TypeScript files (A08 CI/HFS grep gate). */
 const DISABLE_DIRECTIVES = new Set([
   ['eslint', '-disable'].join(''),
+  ['oxlint', '-disable'].join(''),
   ['stylelint', '-disable'].join(''),
   ['@ts', '-ignore'].join(''),
   ['@ts', '-nocheck'].join(''),
@@ -50,7 +51,7 @@ const ownedElsewhere = (entry: Parsed): boolean => (entry.kind === 'rule-off' &&
 
 /**
  * The markers of one product file this rule owns: every marker, including inline disable and type-escape directives in TypeScript source
- * (eslint-disable, stylelint-disable, @ts-ignore, @ts-nocheck, @ts-expect-error), less the test markers of a TypeScript source file,
+ * (eslint-disable, oxlint-disable, stylelint-disable, @ts-ignore, @ts-nocheck, @ts-expect-error), less the test markers of a TypeScript source file,
  * which the canon lint owns (`be-spec-quality`). The tree rule and the staged guard (managed/hygiene.mts) both read a file through it.
  */
 export const productBypassHits = (file: string, text: string, idle: ReadonlySet<string>): Parsed[] => {

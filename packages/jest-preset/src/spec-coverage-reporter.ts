@@ -2,7 +2,7 @@
 // (`reporters: ["default", [require.resolve("./spec-coverage-reporter.js"), { dir, include }]]`) when STARCI_SPEC_COVERAGE_DIR names the folder. Jest runs custom
 // reporters before its coverage reporter, so the spec's v8 coverage is still on the test result when it arrives: the reporter takes it off the result, so
 // neither Jest's coverage reporter nor the aggregated results hold any spec's coverage, and the parent's memory stays flat however many specs run. It writes
-// the spec's file with the files the spec loaded (spec-loaded-runtime.ts). A failed spec writes `passed: false` and no source.
+// the spec's file with what the spec read (shared-runtime.ts). A failed spec writes `passed: false` and no source.
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"

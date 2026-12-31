@@ -1,4 +1,5 @@
-// The real command on a small app: a signature of A changes, B is not named, and the finding in B must come out, with a resident worker and without one.
+// The real command on a small app: a signature of A changes and B is not named, by `--files` and by `--compute-diff`. The type check must find what broke in B;
+// the lint judges each file from itself alone, so it says nothing of B.
 import assert from "node:assert/strict"
 import { execFile, execFileSync } from "node:child_process"
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
@@ -6,10 +7,9 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test, { type TestContext } from "node:test"
 import { fileURLToPath } from "node:url"
-import { toolCacheDir } from "@starci/hfs/tool-cache"
 import { ownStore } from "../../shared/heavy/virtual-host-fixture.js"
 
-// A pool of its own: in the one of the check that runs this spec, no worker would get its turn before the command stops waiting for it.
+// A pool of its own: in the one of the check that runs this spec, no step would get its turn before the command stops waiting for it.
 const store = ownStore("starci-check-files-")
 test.after(store.remove)
 
@@ -41,6 +41,9 @@ const fixture = (t: TestContext): { root: string; change: () => void; starci: (.
         mkdirSync(join(root, "node_modules"), { recursive: true })
         symlinkSync(join(installed, name), join(root, "node_modules", name), "junction")
     }
+    // The type check is run by TypeScript 7, which hfs installs beside 5.9 and the CLI does not.
+    mkdirSync(join(root, "node_modules", "@typescript"), { recursive: true })
+    symlinkSync(join(installed, "../../packages/hfs/node_modules/@typescript/native"), join(root, "node_modules/@typescript/native"), "junction")
     const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false", ...args], { cwd: root })
     git("init", "-q", "-b", "main")
     git("add", "-A")
@@ -54,42 +57,33 @@ const fixture = (t: TestContext): { root: string; change: () => void; starci: (.
         execFile(process.execPath, [main, ...args], { cwd: root, env: clean, maxBuffer: 1 << 26, timeout: 300_000 },
             (error, stdout, stderr) => { resolve({ exit: typeof error?.code === "number" ? error.code : error ? -1 : 0, output: stdout + stderr }) })
     })
-    t.after(async () => {
-        await starci("app", "daemon", "stop")
+    t.after(() => {
         rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
     })
     return { root, change, starci }
 }
 
-const FOUND = { types: /be\/src\/b\.ts:2/u, lint: /be\/src\/b\.ts.*floating|floating.*be\/src\/b\.ts/isu }
-
-for (const gate of ["types", "lint"] as const) {
-    void test(`app check --files judges the dependants of a changed signature: ${gate}`, async t => {
-        const { starci, change } = fixture(t)
-        change()
-        // The first call starts the worker, the second is answered by it.
-        for (const call of ["cold", "warm"]) {
-            const answer = await starci("app", "check", `--files=${A}`, "--gate", gate)
-            assert.match(answer.output, FOUND[gate], call)
-            assert.equal(answer.exit, 1, `${call}: ${answer.output}`)
-            assert.doesNotMatch(answer.output, /gave no answer/u, call)
-        }
-    })
-
-    void test(`app check --files judges them without a resident worker: ${gate}`, async t => {
-        const { root, change, starci } = fixture(t)
-        // A file where the workers' folder belongs: no worker can start, and the command runs the compiler and ESLint as its own steps.
-        mkdirSync(toolCacheDir(root), { recursive: true })
-        writeFileSync(join(toolCacheDir(root), "workers-v1"), "")
-        // `--compute-diff` compares with the inputs saved here, before the change.
-        const saved = await starci("app", "check", "--save-baseline")
-        assert.equal(saved.exit, 0, saved.output)
-        change()
-        for (const args of [[`--files=${A}`], ["--compute-diff"]]) {
-            const answer = await starci("app", "check", ...args, "--gate", gate)
-            assert.match(answer.output, FOUND[gate], args.join(" "))
-            assert.equal(answer.exit, 1, `${args.join(" ")}: ${answer.output}`)
-            assert.match(answer.output, /check worker gave no answer \(.+\)/u, args.join(" "))
-        }
-    })
+/** `app check --gate <gate>` over A alone, both ways of naming it, after its signature changed. */
+const judged = async (t: TestContext, gate: "types" | "lint", expect: (answer: { exit: number; output: string }, how: string) => void) => {
+    const { change, starci } = fixture(t)
+    // `--compute-diff` compares with the inputs saved here, before the change.
+    const saved = await starci("app", "check", "--save-baseline")
+    assert.equal(saved.exit, 0, saved.output)
+    change()
+    for (const args of [[`--files=${A}`], ["--compute-diff"]]) expect(await starci("app", "check", ...args, "--gate", gate), args.join(" "))
 }
+
+void test("app check --files judges the dependants of a changed signature: types", async t => {
+    await judged(t, "types", (answer, how) => {
+        assert.match(answer.output, /be\/src\/b\.ts:2/u, how)
+        assert.equal(answer.exit, 1, `${how}: ${answer.output}`)
+    })
+})
+
+void test("app check --files lints the changed file alone: a dependant is not linted", async t => {
+    await judged(t, "lint", (answer, how) => {
+        assert.doesNotMatch(answer.output, /be\/src\/b\.ts/u, how)
+        assert.match(answer.output, /lint checked 1 /u, how)
+        assert.equal(answer.exit, 0, `${how}: ${answer.output}`)
+    })
+})

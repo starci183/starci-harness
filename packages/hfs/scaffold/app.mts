@@ -224,7 +224,7 @@ const STARTER_DEPENDENCIES = Object.freeze({
     '@types/express': null, '@types/jest': null, '@types/node': null, '@types/react': null, '@types/react-dom': null,
     eslint: null, 'eslint-plugin-react-hooks': null, husky: null, jest: null, 'postcss-value-parser': null, prettier: null,
     stylelint: null, tailwindcss: null, 'ts-jest': null, 'ts-node-dev': null, 'tsc-alias': null,
-    'tsconfig-paths': null, typescript: null,
+    'tsconfig-paths': null, typescript: null, '@typescript/native': null, oxlint: null, 'oxlint-tsgolint': null,
   },
 });
 

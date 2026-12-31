@@ -1,4 +1,4 @@
-// CI judges the regular app modules and the command roots independently. Neither check consumes local verdicts.
+// CI judges the regular app modules and the command roots independently.
 import { runBootEntryChecks } from '../cache/boot-entry-check.mjs';
 import { asOneStep } from '../cache/steps.mjs';
 import type { Orchestrate } from '../runtime/scripts/api/node/plan.mjs';

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { archFixture, writeFiles } from '../../../../test/helpers/hfs-arch-fixture.mjs';
-import { residentCheck } from '../../../../src/main.mjs';
+import { namedFindings } from '../../../../test/fixtures/named-files.mts';
 
 const BAD = 'export const url = process.env.API_URL\nexport async function save() { "use server"; return 1 }\n';
 
@@ -24,9 +24,8 @@ test('a selected run judges a named file of a root package and of the side', asy
     'node_modules/typescript/index.js': `module.exports = require(${JSON.stringify(compiler)});\n`,
   });
   execFileSync('git', ['add', '-A'], { cwd: root });
-  const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
   for (const file of [`fe/${SIDE}`, 'packages/tools/src/view.tsx']) {
-    const { findings } = await residentCheck(root, 'hfs', [file], tracked);
+    const findings = await namedFindings(root, [file]);
     const mine = findings.filter((item) => item.code === 'FE_ENV_OWNER' || item.code === 'FE_SERVER_ACTION_FORBIDDEN');
     assert.deepEqual(mine.map((item) => [item.code, item.path]).sort(), [['FE_ENV_OWNER', file], ['FE_SERVER_ACTION_FORBIDDEN', file]], file);
   }
