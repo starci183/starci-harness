@@ -27,7 +27,7 @@ export const SOURCE_PARTS_FIELD = "starciSourceParts"
  */
 export const CONTENT_FIELD = "starciContent"
 
-/** SHA256 of the file table in the shipped archive. Existing consumers still read the source and content stamps. */
+/** SHA256 of the file table in the shipped archive. */
 export const FILES_FIELD = "starciFiles"
 
 /**
