@@ -8,7 +8,7 @@
  */
 import { makeRule } from "./lib/make-rule.ts"
 import { fileKind, fileOf } from "./lib/scope.ts"
-import { isGrammarToken } from "./lib/vocabulary.ts"
+import { isGrammarToken, isPrivateToken } from "./lib/vocabulary.ts"
 
 export const noTokenRedefinition = makeRule(
   "no-token-redefinition",
@@ -20,9 +20,10 @@ export const noTokenRedefinition = makeRule(
   },
   ({ root, report }) => {
     const kind = fileKind(fileOf(root))
-    if (kind === "brand") return
+    // globals.css is judged whole by `globals-shape`, and a private token's declaration by `no-grammar-private-token`
+    if (kind === "brand" || kind === "globals") return
     root.walkDecls((decl) => {
-      if (decl.prop.startsWith("--") && isGrammarToken(decl.prop)) report(decl, "declared", [decl.prop, kind], { word: decl.prop })
+      if (decl.prop.startsWith("--") && isGrammarToken(decl.prop) && !isPrivateToken(decl.prop)) report(decl, "declared", [decl.prop, kind], { word: decl.prop })
     })
     root.walkAtRules("property", (rule) => {
       const name = rule.params.trim()

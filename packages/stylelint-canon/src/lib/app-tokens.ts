@@ -2,7 +2,7 @@
  * The app tokens of a repository, read from the repository instead of chosen in its stylelint config.
  *
  * A token an app's `globals.css` declares is an alias of grammar tokens (`starci/globals-shape` refuses anything else there),
- * and other CSS of that repository may reference it (`starci/token-only`, `starci/no-apply-raw`). The managed
+ * and other CSS of that repository may reference it (`starci/raw-brand-value`, `starci/no-apply-raw`). The managed
  * `stylelint.config.mjs` is exactly
  *
  *     import { loadAppTokens, starciStylelintConfig } from "@starci/stylelint-canon"

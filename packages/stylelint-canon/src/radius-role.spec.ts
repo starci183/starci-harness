@@ -16,9 +16,11 @@ test("refuses a corner written in px, rem, em or %, in every stylesheet kind inc
 })
 
 test("refuses a radius property other than the one knob, and the deleted corner tokens", async () => {
-  for (const name of ["--field-radius", "--radius-lg", "--starci-core-card-radius", "--grammar-radius-surface"]) {
-    const warnings = await rule(`:root { ${name}: 0.75rem; }`, FILES.brand)
+  for (const name of ["--field-radius", "--radius-lg"]) {
+    const warnings = await rule(`.a { ${name}: 0.75rem; }`)
     assert.ok(warnings.some((warning) => /one knob/.test(warning.text)), name)
+    // in brand.css the corner is `theme-layer-shape`'s one finding
+    assert.deepEqual(await rule(`:root { ${name}: 0.75rem; }`, FILES.brand), [], name)
   }
   const read = await rule(".a { border-radius: var(--starci-core-surface-radius); }")
   assert.ok(read.some((warning) => /six roles replaced/.test(warning.text)))

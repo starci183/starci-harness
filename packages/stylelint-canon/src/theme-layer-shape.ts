@@ -26,7 +26,7 @@ import type { Rule } from "postcss"
 import { makeRule } from "./lib/make-rule.ts"
 import { isOwnBrandFile, palettesAround, usable } from "./lib/brand-palette.ts"
 import { fileKind, fileOf, isDarkMedia, isSystemSelector, themeOfSelector } from "./lib/scope.ts"
-import { isThemeToken } from "./lib/vocabulary.ts"
+import { isPrivateToken, isThemeToken } from "./lib/vocabulary.ts"
 import { isColourValue } from "./lib/values.ts"
 
 export const themeLayerShape = makeRule(
@@ -38,6 +38,7 @@ export const themeLayerShape = makeRule(
     property: (prop: string) => `\`${prop}\` in brand.css is not a token. The brand layer only declares tokens (and \`color-scheme\`).`,
     palette: (name: string, value: string) => `\`${name}: ${value}\` is an app palette token and its value is not a colour. A palette token holds one colour: a hex, a colour function (\`oklch()\`, \`color-mix()\`), a named colour or a \`var()\` of one token.`,
     prefix: (problem: string) => `The brand package's palette declaration is invalid: ${problem}.`,
+    corner: (name: string) => `\`${name}\` sets a corner beside the one knob. An app sets only \`--radius\`; every corner (fields through \`--field-radius\` included) derives from it.`,
     foreign: (name: string) => `\`${name}\` in brand.css is not a token HeroUI or the grammar publishes. The brand is set only on HeroUI's tokens.`,
   },
   ({ root, report }) => {
@@ -57,6 +58,9 @@ export const themeLayerShape = makeRule(
         if (child.type === "comment") return
         if (child.type !== "decl") return report(child, "property", [child.type === "rule" ? child.selector : `@${child.name}`])
         if (child.prop === "color-scheme") return
+        if (isPrivateToken(child.prop)) return
+        // a corner has one knob: any other property that sets one is refused here
+        if (child.prop.startsWith("--") && child.prop.includes("radius") && child.prop !== "--radius") return report(child, "corner", [child.prop], { word: child.prop })
         if (!child.prop.startsWith("--")) return report(child, "property", [child.prop], { word: child.prop })
         if (prefix !== null && child.prop.startsWith(prefix)) {
           if (!isColourValue(child.value, isTokenName)) report(child, "palette", [child.prop, child.value], { word: child.prop })

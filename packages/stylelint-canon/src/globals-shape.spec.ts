@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { FILES, lintRule, textAt } from "./testing.ts"
+import { FILES, lintRule, textAt, lint } from "./testing.ts"
 
 const rule = (code: string, file = FILES.globals) => lintRule("globals-shape", code, file)
 
@@ -81,3 +81,11 @@ test("only judges globals.css", async () => {
   assert.deepEqual(await rule(".card { color: var(--accent); }", FILES.module), [])
   assert.deepEqual(await rule(".card { color: var(--accent); }", FILES.css), [])
 })
+
+test("a value or a private token in globals.css is one finding", async () => {
+  const values = await lint(":root { --accent: #fff; --radius-lg: 8px }", FILES.globals)
+  assert.deepEqual(values.map((warning) => warning.rule), ["starci/globals-shape", "starci/globals-shape"])
+  const own = await lint(":root { --grammar-row-gap: 12px }", FILES.globals)
+  assert.deepEqual(own.map((warning) => warning.rule), ["starci/no-grammar-private-token"])
+})
+

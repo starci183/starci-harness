@@ -14,17 +14,14 @@ import { breakpointScale } from "./breakpoint-scale.ts"
 import { fragmentScope } from "./fragment-scope.ts"
 import { noHandBuiltLookalike } from "./no-hand-built-lookalike.ts"
 import { noClassSelector } from "./no-class-selector.ts"
-import { noCssModule } from "./no-css-module.ts"
 import { spacingScale } from "./spacing-scale.ts"
 import { globalsShape } from "./globals-shape.ts"
 import { noApplyRaw } from "./no-apply-raw.ts"
-import { noImportant } from "./no-important.ts"
 import { radiusRole } from "./radius-role.ts"
 import { noGrammarPrivateToken } from "./no-grammar-private-token.ts"
 import { noTokenRedefinition } from "./no-token-redefinition.ts"
 import { paletteOwner } from "./palette-owner.ts"
 import { rawBrandValue } from "./raw-brand-value.ts"
-import { tokenOnly } from "./token-only.ts"
 import { isGrammarToken } from "./lib/vocabulary.ts"
 import type { Config } from "stylelint"
 
@@ -33,17 +30,14 @@ export { loadAppTokens } from "./lib/app-tokens.ts"
 
 /** Every rule of the canon by short name; each is published as `starci/<name>`. */
 export const rules = {
-  "token-only": tokenOnly,
   "raw-brand-value": rawBrandValue,
   "no-apply-raw": noApplyRaw,
-  "no-important": noImportant,
   "radius-role": radiusRole,
   "globals-shape": globalsShape,
   "no-token-redefinition": noTokenRedefinition,
   "no-grammar-private-token": noGrammarPrivateToken,
   "theme-layer-shape": themeLayerShape,
   "palette-owner": paletteOwner,
-  "no-css-module": noCssModule,
   "no-class-selector": noClassSelector,
   "fragment-scope": fragmentScope,
   "no-hand-built-lookalike": noHandBuiltLookalike,
@@ -58,9 +52,12 @@ export const plugins = Object.values(rules).map((entry) => entry.plugin)
 export const ruleNames = Object.values(rules).map((entry) => entry.ruleName)
 
 /** The rules that take the repository's own token names. */
-const TAKES_APP_TOKENS = new Set(["starci/token-only", "starci/no-apply-raw"])
+const TAKES_APP_TOKENS = new Set(["starci/raw-brand-value", "starci/no-apply-raw"])
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null
+
+/** stylelint's own rules the canon turns on beside its own. */
+export const CORE_RULES: readonly string[] = ["declaration-no-important"]
 
 /** True when a rule entry is `true` or `[true, secondary]` with no severity other than error. */
 function isOn(entry: unknown): boolean {
@@ -89,7 +86,7 @@ export function assertEveryRuleOn(config: Config): void {
   const problems: string[] = []
   const scopes: [string, Record<string, unknown>][] = [["config", config.rules ?? {}], ...(config.overrides ?? []).map((entry, index): [string, Record<string, unknown>] => [`overrides[${index}]`, entry.rules ?? {}])]
   for (const [scope, set] of scopes) {
-    for (const name of ruleNames) {
+    for (const name of [...ruleNames, ...CORE_RULES]) {
       if (scope === "config" && !(name in set)) problems.push(`${name} is missing`)
       else if (name in set && !isOn(set[name])) problems.push(`${name} is off or downgraded in ${scope}`)
     }
@@ -122,7 +119,7 @@ export function starciStylelintConfig(options: StarciStylelintOptions = {}): Sta
     defaultSeverity: "error",
     ignoreDisables: true,
     rules: Object.fromEntries(
-      ruleNames.map((name): [string, true | [true, { appTokens: string[] }]] => [name, TAKES_APP_TOKENS.has(name) ? [true, { appTokens: [...appTokens] }] : true]),
+      [...ruleNames, ...CORE_RULES].map((name): [string, true | [true, { appTokens: string[] }]] => [name, TAKES_APP_TOKENS.has(name) ? [true, { appTokens: [...appTokens] }] : true]),
     ),
   }
   assertEveryRuleOn(config)

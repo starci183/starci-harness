@@ -4,6 +4,12 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## Unreleased
 
+- `starci/token-only` leaves: a colour, a type value and an unpublished `var()` are `raw-brand-value`'s, a distance `spacing-scale`'s (a step written as a length included), a corner `radius-role`'s. App follow-up: delete `starci/token-only` from a config or a disable comment that names it.
+- `starci/no-css-module` leaves: the module file is refused by hfs. App follow-up: delete the rule name from a config that names it.
+- `starci/no-important` leaves: stylelint's `declaration-no-important` is on in the factory config, and `no-apply-raw` refuses `!` on an `@apply` utility. App follow-up: delete the old rule name from a config that names it.
+- A private token of the Grammar is one finding (`no-grammar-private-token`); a value in `globals.css` is `globals-shape`'s; a corner in `brand.css` is `theme-layer-shape`'s, `--field-radius` included. App follow-up: none.
+- The advice of `spacing-scale` names a prop of the Grammar box or a theme-contract token; the scale and the colour patterns are read from `@starci/eslint-grammar`. App follow-up: none.
+- Each rule has its own finding code and `why` holds only the code (`en` and `fix` leave, with the hand-written breakpoint list of `breakpoint-scale`: its message lists the steps it checks). App follow-up: none.
 - Removed: `starci/no-inline-lint-config` (`ignoreDisables` makes the comment do nothing), `starci/source-resolves`, and the exports nobody read: `crossFileInputs` and the token constants. App follow-up: none.
 
 ## 2.10.11 - 2027-01-01

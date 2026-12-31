@@ -53,8 +53,7 @@ test("the look rules are off in a Fragment file and the integrity rules stay on"
   const look = ".site-hero { color: #fff; gap: 6px; border-radius: 9px; width: 4px; }"
   assert.deepEqual(await lint(look, REGION), [])
   const integrity = await lint(".site-hero { color: red !important; --accent: red; --grammar-gap: 1px; }", REGION)
-  assert.deepEqual([...new Set(integrity.map((warning) => warning.rule))].sort(), ["starci/fragment-scope", "starci/no-grammar-private-token", "starci/no-important", "starci/no-token-redefinition"].sort())
-  assert.equal((await lintRule("no-css-module", ".a { color: red; }", FILES.module)).length, 1)
+  assert.deepEqual([...new Set(integrity.map((warning) => warning.rule))].sort(), ["declaration-no-important", "starci/fragment-scope", "starci/no-grammar-private-token", "starci/no-token-redefinition"].sort())
 })
 
 test("the same CSS in an ordinary stylesheet is still judged by the look rules", async () => {
@@ -158,5 +157,5 @@ test("@layer starci-* and @layer grammar-* are also refused in globals.css, ordi
 test("a Grammar private token is refused inside a prefixed selector (integrity rule, not scope)", async () => {
   const warnings = await lint(".site-step { --starci-step-line: var(--info-border); --grammar-flow-edge: 1px; }", SHARED)
   assert.ok(warnings.some((warning) => warning.rule === "starci/no-grammar-private-token"))
-  assert.ok(warnings.some((warning) => warning.rule === "starci/no-token-redefinition"))
+  assert.equal(warnings.some((warning) => warning.rule === "starci/no-token-redefinition"), false, "a private token is one finding")
 })
