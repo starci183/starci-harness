@@ -4,16 +4,13 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import type { TestContext } from 'node:test';
-import type tsModule from 'typescript';
 import type { AppDeclaration, SideDeclaration } from './app.ts';
-
-const require = createRequire(import.meta.url);
+import { ts } from './shared-ts.ts';
 
 /** The TypeScript compiler the fixture's apps are typed with. */
-export const ts: typeof tsModule = require('typescript') as typeof tsModule;
+export { ts };
 
 /** One app of a side: its name and kind. */
 type AppEntry = { readonly name: string; readonly kind: string };
