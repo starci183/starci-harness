@@ -164,6 +164,16 @@ function unlessGone(read: () => string): string {
   }
 }
 
+/** Whether `file` was written after `since`, or is gone from a folder that changed after it. One that was not there when the run asked for it leaves its folder as it was. */
+function changedSince(file: string, since: number): boolean {
+  for (let at = file; ; at = path.dirname(at)) {
+    const stat = fs.statSync(at, { throwIfNoEntry: false });
+    // `since` is a whole millisecond, and no child has read anything within the one its recording began in.
+    if (stat !== undefined) return Math.floor(stat.mtimeMs) > since;
+    if (at === path.dirname(at)) return true;
+  }
+}
+
 /** What of a package no run is judged by: its notes and maps, the TypeScript its JavaScript was built from, its specs, and what is installed or kept inside it. */
 const NOT_CONTENT = /(?:^|\/)(?:node_modules|\.runtime|LICENSE)(?:\/|$)|\.(?:md|map|tsbuildinfo)$|\.spec\.(?:d\.)?[cm]?[jt]s$|^(?!templates\/)(?!.*\.d\.mts$).*\.mts$/u;
 
@@ -334,6 +344,12 @@ class Tree {
   #typescript(): typeof TypeScript | null {
     if (this.#compiler === undefined) this.#compiler = loadTypescript(path.join(this.#session.root, 'be'), path.join(this.#session.root, 'fe'), this.#session.root, HFS);
     return this.#compiler;
+  }
+
+  /** Whether the file of a package that a mark names changed after `since`. */
+  movedSince(mark: string, since: number): boolean {
+    const [kind, owner = '', inside = ''] = mark.split('\t');
+    return (kind === 'code' || kind === 'declared' || kind === 'data') && changedSince(path.join(this.#folderOf(owner), inside), since);
   }
 
   readonly #folderOf = (owner: string): string => (owner === 'hfs' ? HFS : path.join(this.#session.root, owner));
@@ -560,11 +576,14 @@ export class Recording {
       if (kind !== 'file' && kind !== 'unpinned' && kind !== 'unmeasured') continue;
       const known = session.index.hashOf(target);
       if (known === undefined) {
-        const stat = fs.statSync(path.join(session.root, target), { throwIfNoEntry: false });
-        if (stat === undefined ? kind !== 'unpinned' : stat.mtimeMs <= this.#startedAt) continue;
+        const file = path.join(session.root, target);
+        if ((kind !== 'unpinned' || fs.existsSync(file)) && !changedSince(file, this.#startedAt)) continue;
       } else if (session.unchanged([target], { [target]: known })) continue;
       return { untraced: `changed during the run: ${target}`, unstable: true };
     }
+    // Nor does anybody watch the installed packages: one that was written or removed meanwhile would be recorded as it lies there now, not as it was read.
+    const moved = [...marks].find((mark) => tree.movedSince(mark, this.#startedAt));
+    if (moved !== undefined) return { untraced: `changed during the run: ${moved.split('\t').slice(1).join('/')}`, unstable: true };
     if (question !== undefined) return { untraced: question, unstable: true };
     return gap === undefined ? { marks: [...marks].sort() } : { untraced: gap };
   }
