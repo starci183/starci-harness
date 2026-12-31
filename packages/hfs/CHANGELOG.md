@@ -5,6 +5,7 @@ Earlier release notes are in Git at `85624cbbe`.
 ## 6.18.135 - 2026-12-31
 
 - Fixed: the check of a nivoos package calls `nivoos build <entry> --check --out <out>`, the verb the CLI has now; a CLI that refuses the call is reported as that, with the side to raise, and no verdict of the old call is reused. App follow-up: a nivoos CLI that knows `nivoos build --check`.
+- Fixed: `HFS_DOC_PATH_MISSING` no longer takes a path in a source sample, the tail of an address, a build folder, a bare file name a tracked file bears, or the layout a published package describes for its reader, for a path of the repository. App follow-up: a README that cites a file of the harness links to it.
 - Fixed: `FE_GRAPHQL_CONTRACT` reads a fragment an operation takes from another file by a relative import or re-export; it was reported as unresolved. App follow-up: none.
 - Fixed: `HFS_UNUSED_FILE` roots `apps/<app>/src/openapi.ts` of a `rest` app, which `app emit` reads. App follow-up: none.
 - Fixed: `STACKS_CODE_BIND_MOUNT` takes a volume of one container path (`/data`) for the anonymous volume it is. App follow-up: none.
