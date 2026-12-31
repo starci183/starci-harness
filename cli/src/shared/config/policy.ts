@@ -19,6 +19,7 @@ export type CiGatedAction = (typeof CI_GATED_ACTIONS)[number]
 /** The loosening markers the CLI detects (cli/src/command/check/markers.ts). */
 export const LOOSENING_MARKERS = [
     "eslint-disable",
+    "oxlint-disable",
     "stylelint-disable",
     "ts-ignore",
     "ts-nocheck",
@@ -94,7 +95,7 @@ export type LooseningException = z.infer<typeof looseningException>
 /** The polish gates of an app check, the only gates an app's branch profile may lower (@starci/hfs keeps every other gate blocking). */
 export const POLISH_GATES = ["lint", "sonar", "codecov"] as const
 /** The gates an app may switch off for the whole app (`gates` of its .starcistacks/application-stacks.yaml, contexts/work/lane.md): every gate but the hfs ones (hfs and secrets). */
-export const OPTIONAL_GATES = ["lint", "format", "sonar", "codecov", "test", "coverage", "types", "build", "audit", "wiring", "checks", "deps"] as const
+export const OPTIONAL_GATES = ["lint", "format", "sonar", "codecov", "test", "coverage", "types", "oxlint", "build", "audit", "wiring", "checks", "deps"] as const
 
 // A branch name, or a pattern of @starci/hfs (`ui/*`: a literal first segment, then segments where `*` stands for any characters but `/`), which can never be a
 // one-segment branch such as main; @starci/hfs refuses again any entry that names or matches the app's default branch.

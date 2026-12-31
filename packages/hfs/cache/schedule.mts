@@ -1,6 +1,6 @@
 // schedule.mts - the plan of `starci app check` (contexts/work/lane.md): the steps of the run, what each waits for and its priority, declared once below.
 // `app check` is an orchestrator: it hands this plan to the CLI (steps.mts), which starts every step as soon as the steps it is `after` have ended, whatever they came to, so a
-// red family never stops another and one run reports every finding. Each step is a judge: it reads and decides, and every child it needs (a tsc program, an ESLint child, the jest
+// red family never stops another and one run reports every finding. Each step is a judge: it reads and decides, and every child it needs (a tsc program, an oxlint or ESLint child, the jest
 // run, a project check) is a CLI command it asks for, all it needs at once, but for the typed ESLint children of one side, each asked for when the one before has ended. How many children run together, and what a waiting row of another check may take first,
 // is the one pool's of the host to decide; the priority only orders the children of this run. The records each step writes stay its family's own folders (one writer each); the
 // fingerprint is taken once before the steps, the flush once after, and what the steps found is folded in the order of this list, whatever order they ended in.
@@ -9,20 +9,20 @@ import type { JudgeStep, More, Orchestrate } from '../runtime/scripts/api/node/p
 import { commandRunOf, nodeRunOf, type CommandRun } from './steps.mjs';
 
 /** A step of the run: a family, a part of one, or a part of the run that reads the results of others. */
-export type StepId = 'prepare' | 'test' | 'types' | 'lint' | 'analyses' | 'hfs' | 'format' | 'checks' | 'audit' | 'coverage' | 'sonar' | 'ratchet' | 'sonar-scan';
+export type StepId = 'prepare' | 'test' | 'types' | 'oxlint' | 'lint' | 'analyses' | 'hfs' | 'format' | 'checks' | 'audit' | 'coverage' | 'sonar' | 'ratchet' | 'sonar-scan';
 
 /** One step: what must have ended before it starts, and the place of its children in the queue. */
 export interface StepSpec {
   readonly id: StepId;
   readonly after: readonly StepId[];
-  /** Of the children this run has waiting, those of the step with the highest priority are admitted first: the unit run, then lint, the analyses, tsc, the rest. */
+  /** Of the children this run has waiting, those of the step with the highest priority are admitted first: the unit run, then lint, the analyses, tsc and oxlint, the rest. */
   readonly priority: number;
   /** Where the step's results live, app-relative (the committed cache folders) or the host folder it uses. */
   readonly cache: string;
 }
 
 /** What reads the sources, the generated code and the built packages: a step that writes any of them in place comes after all of these. */
-const READERS = ['test', 'types', 'lint', 'analyses', 'hfs', 'ratchet'] as const;
+const READERS = ['test', 'types', 'oxlint', 'lint', 'analyses', 'hfs', 'ratchet'] as const;
 
 /**
  * The steps of `app check` with what each waits for and its priority. A step waits only for what it reads or would disturb:
@@ -36,7 +36,8 @@ const READERS = ['test', 'types', 'lint', 'analyses', 'hfs', 'ratchet'] as const
 export const CHECK_GRAPH: readonly StepSpec[] = [
   { id: 'prepare', after: [], priority: 100, cache: 'tool cache codegen, built-packages (stamps)' },
   { id: 'test', after: ['prepare'], priority: 90, cache: '.starcistacks/cache/test-coverage' },
-  { id: 'types', after: ['prepare'], priority: 60, cache: '.starcistacks/cache/check/types' },
+  { id: 'types', after: ['prepare'], priority: 60, cache: 'none (every program, every run)' },
+  { id: 'oxlint', after: ['prepare'], priority: 60, cache: 'none (every file, every run)' },
   { id: 'lint', after: ['prepare'], priority: 80, cache: '.starcistacks/cache/lint' },
   { id: 'analyses', after: ['prepare'], priority: 70, cache: '.starcistacks/cache/check/hfs' },
   { id: 'hfs', after: ['prepare', 'analyses', 'lint'], priority: 70, cache: '.starcistacks/cache/check/hfs, check/secrets' },
@@ -46,7 +47,7 @@ export const CHECK_GRAPH: readonly StepSpec[] = [
   { id: 'coverage', after: ['test'], priority: 25, cache: 'none (reads the merged lcov)' },
   { id: 'sonar', after: ['test'], priority: 20, cache: '.starcistacks/cache/sonar-baseline, codecov-baseline' },
   { id: 'ratchet', after: ['prepare', 'lint'], priority: 15, cache: 'none (reads the lint records)' },
-  { id: 'sonar-scan', after: ['prepare', 'test', 'types', 'lint', 'analyses', 'hfs', 'format', 'checks', 'audit', 'coverage', 'sonar'], priority: 10, cache: 'tool cache sonar-scan' },
+  { id: 'sonar-scan', after: ['prepare', 'test', 'types', 'oxlint', 'lint', 'analyses', 'hfs', 'format', 'checks', 'audit', 'coverage', 'sonar'], priority: 10, cache: 'tool cache sonar-scan' },
 ];
 
 /** The steps that read what `prepare` makes: it runs wherever one of them does. */

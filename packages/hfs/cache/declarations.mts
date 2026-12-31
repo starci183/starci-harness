@@ -34,12 +34,8 @@ export const APP_GATES: Readonly<Record<AppGateId, GateDeclaration>> = {
     reads: 'the closure of the spec, of its setup files and of every file the config names, the packages it loaded, by content, and every file or folder it read or looked for through fs; a spec that lists a folder or starts a process keeps no record', unit: 'spec',
     wider: 'the Jest toolchain counts by the version the lockfile names; verified package files count individually, listings and opaque reads by package, unstamped dependencies by the lock entry',
   },
-  types: {
-    judge: 'the installed TypeScript and the settings the program resolves to',
-    reads: 'source paths, staged entries, configuration and compiler inputs, including imported declarations, generated sibling names and the verified package files read by the program',
-    unit: 'program',
-    wider: 'resolution depends on package entry points and available paths; opaque reads count by package, unstamped dependencies by the lock entry, TypeScript by its version',
-  },
+  types: { never: 'TypeScript 7 judges every program of the app faster than what a program reads could be compared' },
+  oxlint: { never: 'oxlint judges every file of the app faster than what its rules read could be compared' },
   lint,
   wiring: { judge: 'the code of the boot proof, by content; node', reads: 'the program and the modules the boot loaded, the names of the back end files and the content of its non-TypeScript files', unit: 'app', wider: 'a boot may read a file with no import' },
   analyses: {

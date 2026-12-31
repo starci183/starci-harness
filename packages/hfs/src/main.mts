@@ -3,7 +3,7 @@
 //   starci app check --gate <gate>... --files <path>[,<path>...]... [--json]: local PARTIAL diagnostics, no cache or verdict
 //   starci app check --release [--execute] [--fresh] [--sha <ref>] [--tag-prefix <prefix>] [--backfill <tag>] [--json]: the release check (release/index.mts):
 //                                            every release row, the L4 record and the tag, reusing the trusted cache
-//   starci app check [--cwd <dir>] [--json] [--gate <hfs|format|secrets|types|lint|test|sonar|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--env local|prod] [--fresh] [--fresh-gate <family>]... [--verdict <file>] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
+//   starci app check [--cwd <dir>] [--json] [--gate <hfs|format|secrets|types|oxlint|lint|test|sonar|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--env local|prod] [--fresh] [--fresh-gate <family>]... [--verdict <file>] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
 //                                            every tracked path has a slot; required files exist; nothing forbidden or
 //                                            tracked-that-must-be-ignored; pins match; every managed file equals its render
 //                                            (managed/managed.mts, the .gitignore block and sonar-project.properties included); no empty or ghost
@@ -13,6 +13,8 @@
 //                                            without prettier is a refusal); soft-size backlog (report only); then the whole
 //                                            architecture machine (tiers, owners, clones, dead exports, module registration, the
 //                                            front-end and back-end source rules), each violation a finding with its why.
+//                                            tsc is TypeScript 7 over every program, and oxlint judges every source file with the one configuration of this package
+//                                            (oxlint/oxlintrc.json); both do so on every run and keep nothing.
 //                                            ESLint executes once per side through the installed managed config; the FE config composes
 //                                            the universal canon and the explicitly selected Grammar-family canon.
 //                                            The results are committed in .starcistacks/cache/ (cache/, contexts/work/lane.md): a run with no selector
@@ -146,6 +148,7 @@ import { stackContext } from '../stack/context.mjs';
 import { COVERAGE_NEW_CODE, LINT_NEW_CODE, newCodeCoverageFindings, newCodeLintFinding, onChangedLine } from '../cache/new-code.mjs';
 import { committedLintCounts, landingBase, rangeTouched, ratchetBase, ratchetFindings, sessionLintCounts, stagedTouched } from '../lint/ratchet.mjs';
 import { checkTypesOfFiles, newCodeSince, runSonarForApp, runTestForApp, runTestShard, runTypesForApp } from '../cache/app-families.mjs';
+import { oxlintFiles, runOxlintForApp } from '../cache/oxlint-family.mjs';
 import { asksOutside } from '../cache/outside-gates.mjs';
 import { cacheStatus, createDiskSession, type DiskSession } from '../cache/session.mjs';
 import { type InstalledManifests, installDifference, installElsewhere, installRemedy } from '../cache/install-record.mjs';
@@ -627,6 +630,7 @@ function familyOf(finding: { code?: string | null; engine?: string; family?: Fam
   const code = finding.code ?? '';
   if (finding.family !== undefined) return finding.family;
   if (finding.engine === 'build' || finding.engine === 'audit' || finding.engine === 'sonar') return finding.engine;
+  if (finding.engine === 'oxlint') return 'oxlint';
   if (finding.engine === 'eslint' || finding.engine === 'stylelint') return 'lint';
   if (code === 'HFS_FORMAT') return 'format';
   if (code === 'BE_APP_BOOT_PROOF_MISSING' || code === 'BOOT_PROOF_TIMEOUT' || code === 'BE_DI_RING') return 'wiring';
@@ -661,7 +665,7 @@ const stepFailed = (step: string, family: FamilyId, error: unknown): Dynamic => 
   code: STEP_FAILED, level: 'error', family, step, path: 'hfs.json', message: `the ${step} step reached no verdict: ${error instanceof Error ? error.message : String(error)}`,
 });
 
-const FAMILY_OF_STEP: Partial<Record<StepId, FamilyId>> = { test: 'test', types: 'types', lint: 'lint', hfs: 'hfs', format: 'format', audit: 'audit', sonar: 'sonar' };
+const FAMILY_OF_STEP: Partial<Record<StepId, FamilyId>> = { test: 'test', types: 'types', oxlint: 'oxlint', lint: 'lint', hfs: 'hfs', format: 'format', audit: 'audit', sonar: 'sonar' };
 
 /** The family a step that threw leaves without a verdict: its own, or the one its work belongs to. */
 const familyLeftBy = (id: StepId): FamilyId => FAMILY_OF_STEP[id] ?? ({ ratchet: 'lint', coverage: 'test', 'sonar-scan': 'sonar' } as Partial<Record<StepId, FamilyId>>)[id] ?? 'hfs';
@@ -811,6 +815,11 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     notJudged.push(...typed.unread.map((program) => `types ${program}`));
     found.set('types', typed.findings);
     return red(found.get('types'));
+  });
+  if (session !== undefined && selected.has('oxlint')) reader('oxlint', async (step) => {
+    const judged = await runOxlintForApp(session, { repoRoot, tracked, execute: step.execute });
+    found.set('oxlint', [...judged.findings]);
+    return red(found.get('oxlint'));
   });
   if (session !== undefined && selected.has('test')) {
     reader('test', async (step) => {
@@ -1123,6 +1132,7 @@ async function fileDiagnostics(io: AppIo, execute: HeavyNodeRun, run: CommandRun
     }
     if (coverage && (gate === "test" || gate === "sonar" || gate === "codecov")) return coverage({ ...input, gate })
     if (gate === "types") return checkTypesOfFiles({ repoRoot, tracked, files, execute, explain })
+    if (gate === "oxlint") return oxlintFiles({ repoRoot, files, execute, explain })
     if (gate === "test") return checkProgramFiles({ ...input, gate, ...(selected ? { selected } : {}) })
     if (gate === "format") {
         let checked = 0
@@ -1188,7 +1198,7 @@ async function checkFiles(opts: Opts, io: AppIo, values: string[], selected?: { 
             return { ...result, gate, reasons, findings, counts: judgedCounts(findings), elapsedMs: performance.now() - start }
         }
         // One governor plan. Only independent program jobs overlap. Jest and its coverage consumers stay ordered.
-        const parallel = new Set<FileGate>(["lint", "types"])
+        const parallel = new Set<FileGate>(["lint", "types", "oxlint"])
         const unit = new Set<FileGate>(["test", "sonar", "codecov"])
         const ordered = async (group: FileGate[]) => {
             const reports = []

@@ -8,7 +8,7 @@ Data, forms, routes, languages. A screen also takes [ui/screen](../ui/screen.md)
 2. The server lacks the operation: write it first ([be](be.md)), with `starci app emit`.
 3. In `fe/`: `starci npm run codegen --kind build`.
 4. The operation, then the hook that owns the read or command, then the form or route. `starci app slot <path>` says where a file lies.
-5. `starci npm exec -- eslint <files>`, `-- tsc --noEmit -p apps/<app>` (or `packages/<name>`), and from the root `starci npm exec --kind eslint -- prettier --write <files>` where `--check` passed before your edit (else it rewrites lines that are not yours). There are no front-end specs.
+5. `starci npm exec -- eslint <files>`, and from the root `starci app check --files <files> --gate types --gate oxlint` and `starci npm exec --kind eslint -- prettier --write <files>` where `--check` passed before your edit (else it rewrites lines that are not yours). There are no front-end specs.
 
 ## Reading
 

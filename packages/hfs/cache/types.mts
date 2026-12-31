@@ -12,7 +12,7 @@ export const READS_SHAPE = {
 export const CACHE_DIR = '.starcistacks/cache';
 
 /** Record identifiers, including CI families that may still have stored results. */
-export const FAMILIES = ['hfs', 'format', 'secrets', 'wiring', 'types', 'lint', 'test', 'sonar', 'build', 'audit'] as const;
+export const FAMILIES = ['hfs', 'format', 'secrets', 'wiring', 'types', 'oxlint', 'lint', 'test', 'sonar', 'build', 'audit'] as const;
 export type FamilyId = (typeof FAMILIES)[number];
 /** The only families selectable by app check, including its explicit external audit. */
 export const APP_CHECK_FAMILIES: readonly FamilyId[] = FAMILIES.filter((family) => family !== 'build' && family !== 'wiring');
