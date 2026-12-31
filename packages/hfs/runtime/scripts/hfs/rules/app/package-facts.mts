@@ -12,6 +12,8 @@ export interface Use {
     runtime: boolean
     line: number
     registrations: string[]
+    /** Whether it takes `getRequestConfig` of `next-intl/server`, the one export of that entry an app does not build with itself. */
+    buildsRequestConfig?: boolean
 }
 
 function packageFacts(ts: Ts, node: SourceFile, refs: ModuleReference[]): Use[] {
@@ -24,6 +26,7 @@ function packageFacts(ts: Ts, node: SourceFile, refs: ModuleReference[]): Use[] 
         if (!runtime || !ts.isImportDeclaration(declaration)) continue
         const names = declaration.importClause?.namedBindings
         if (!names) continue
+        if (specifier === "next-intl/server" && ts.isNamedImports(names) && names.elements.some(item => !item.isTypeOnly && (item.propertyName ?? item.name).text === "getRequestConfig")) use.buildsRequestConfig = true
         if (ts.isNamespaceImport(names)) bindings.set(names.name.text, { use, imported: "*" })
         else for (const item of names.elements) {
             const imported = (item.propertyName ?? item.name).text

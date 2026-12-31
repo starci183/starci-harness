@@ -4,7 +4,7 @@ import path from 'node:path';
 import { forbiddingPackage } from '../../../rules/fe/fe-stack.mjs';
 import type { Judging, TreeRule } from '../../rule.mjs';
 import type { Skeleton } from '../../skeleton.mjs';
-import { belowRoot, feTreeOf, inSlot, isApiLayer, packageNameOf, referencesOf, topValues, importedFrom, type FeFile } from './fe-kit.mjs';
+import { belowRoot, feTreeOf, inSlot, isApiLayer, packageNameOf, referencesOf, type FeFile } from './fe-kit.mjs';
 
 const RULE = 'FE_TRANSPORT_OWNER';
 
@@ -21,10 +21,9 @@ const PLACED = new Map<string, { readonly where: string; readonly allowed: (file
   ['socket.io-client', { where: '`hooks/socketio/`', allowed: file => inSlot(file, 'fe.hooks.socketio') }],
   ['graphql-ws', { where: 'the Apollo clients of the API layer (`modules/api/graphql/clients/`)', allowed: file => inSlot(file, 'fe.transport.client', 'fe.package.api.client') }],
 ]);
-const OTHER = new Set(['ky', 'ky-universal', 'got', 'node-fetch', 'undici', 'cross-fetch', 'isomorphic-fetch', 'superagent', 'ofetch', 'whatwg-fetch', 'graphql-request', 'urql', 'next-urql', 'apollo-client']);
 const OTHER_PREFIXES = ['@apollo/', '@urql/', 'apollo-'];
 
-/** A library imported outside its home, and a second transport wherever it stands. */
+/** A library imported outside its home, and a second transport wherever it stands; one the stack forbids by name is FE_STACK_FORBIDDEN's. */
 const judgeHomes = ({ report }: Judging, file: FeFile): void => {
   for (const use of referencesOf(file.skeleton)) {
     if (!use.runtime) continue;
@@ -33,14 +32,12 @@ const judgeHomes = ({ report }: Judging, file: FeFile): void => {
     const placed = PLACED.get(name);
     if (placed) {
       if (!placed.allowed(file)) report(RULE, file.rel, use.from, `\`${name}\` is imported outside ${placed.where}, the one place the front-end stack gives it. Call an operation of \`modules/api\` through its SWR hook (\`hooks/swr/\`), or listen through \`hooks/socketio/\`.`);
-    } else if (OTHER.has(name) || OTHER_PREFIXES.some(prefix => name.startsWith(prefix))) {
+    } else if (OTHER_PREFIXES.some(prefix => name.startsWith(prefix))) {
       report(RULE, file.rel, use.from, `\`${use.specifier}\` is a second HTTP transport. The front end talks to its back end through Apollo (\`modules/api/graphql\`) and the axios REST calls (\`modules/api/rest\`).`);
     }
   }
 };
 
-/** Packages that send HTTP requests: a second transport when a file imports one (axios only outside the api owner). */
-const HTTP_LIBRARIES = new Set(['axios', 'ky', 'ky-universal', 'got', 'node-fetch', 'undici', 'cross-fetch', 'isomorphic-fetch', 'superagent', 'ofetch', 'whatwg-fetch']);
 const APP_CLIENT_SLOT = 'fe.transport.client';
 const APP_OUTCOME_SLOT = 'fe.transport.outcome';
 const PACKAGE_API_SLOT = 'fe.package.api';
@@ -50,7 +47,6 @@ const API_OWNER_SLOTS = new Set(['fe.modules.api', PACKAGE_API_SLOT, ...CLIENT_S
 const OPERATION_SLOTS = new Set(['fe.modules.api', PACKAGE_API_SLOT]);
 const OPERATION_FILE = /^(?:query|mutation|subscription)-[^/]+\.ts$/u;
 const STREAM_OPERATION_FILE = /^stream-[^/]+\.ts$/u;
-const NO_CLIENT = "the repository has no transport client. Create the one Apollo client folder (packages/<family>-api/src/graphql/clients/, or the only app's modules/api/graphql/clients/) and call the back end through it.";
 
 /** A file of a slot with the root of its slot instance. */
 interface TransportFile { readonly rel: string; readonly skeleton: Skeleton; readonly slot: string; readonly root: string; readonly app: string | undefined }
@@ -66,14 +62,8 @@ const reportMultiplicity = ({ report }: Judging, items: readonly TransportFile[]
   }
 };
 
-/** A `new ApolloClient` written outside a function body. */
-const constructions = (skeleton: Skeleton) => topValues(skeleton).filter((value) => {
-  if (value.is !== 'new' || value.of.is !== 'name') return false;
-  const from = importedFrom(skeleton, value.of.name);
-  return from?.name === 'ApolloClient' && from.specifier.startsWith('@apollo/client');
-});
-
-const oneTransport = (judging: Judging): void => {
+/** One client folder and one outcome union in the repository, and every operation through them. */
+const oneClient = (judging: Judging): void => {
   const { tree, report } = judging;
   const fe = feTreeOf(tree);
   const files: TransportFile[] = [...fe.files.values()].flatMap(file => (file.slot === null || file.tier === 'e2e' ? [] : [{ rel: file.rel, skeleton: file.skeleton, slot: file.slot, root: file.root || file.rel, app: file.bindings['app'] }]));
@@ -84,8 +74,6 @@ const oneTransport = (judging: Judging): void => {
   for (const file of [...clients].sort((a, b) => a.rel.localeCompare(b.rel))) if (!byRoot.has(file.root)) byRoot.set(file.root, file);
   const instances = [...byRoot.values()];
   const outcomes = files.filter(file => tree.config.hfs.slot(file.slot)?.outcomeHome === true).map(file => ({ ...file, root: file.rel }));
-  const transport = instances.length ? instances.map(item => item.root).join(', ') : 'no client exists yet';
-  const owned = instances.length ? `the repository has one transport (${transport}). Call the back end through a modules/api operation and take its GraphQLResponse.` : NO_CLIENT;
   const slotOfTo = (rel: string): string => byRel.get(rel)?.slot ?? '';
 
   // The apps that call the back end: those holding a file of an api owner slot or importing one of the api package.
@@ -99,14 +87,6 @@ const oneTransport = (judging: Judging): void => {
   reportMultiplicity(judging, outcomes, 'GraphQLResponse union', apps);
 
   for (const file of files) {
-    const isClientFile = clientRels.has(file.rel);
-    if (!isClientFile) for (const value of constructions(file.skeleton)) report(RULE, file.rel, value.at, `${file.rel} constructs an ApolloClient outside the transport client folder; ${owned}`);
-    for (const use of referencesOf(file.skeleton)) {
-      const library = use.specifier.split('/')[0] ?? '';
-      if (!HTTP_LIBRARIES.has(library) || (library === 'axios' && API_OWNER_SLOTS.has(file.slot))) continue;
-      const where = library === 'axios' ? 'axios belongs to the api owner (modules/api/rest, the api package) only: call their functions' : `the transport is Apollo GraphQL (${transport}) with axios for the rest calls of modules/api/rest`;
-      report(RULE, file.rel, use.from, `${use.specifier} is a second HTTP transport in ${file.rel}; ${where}.`);
-    }
     const links = (tree.from.get(file.rel) ?? []).filter(link => link.runtime);
     const base = path.posix.basename(file.rel);
     if (OPERATION_SLOTS.has(file.slot) && OPERATION_FILE.test(base)) {
@@ -127,7 +107,7 @@ const transportOwner: TreeRule = {
   codes: [RULE], sides: ['fe'],
   judge(judging) {
     for (const file of feTreeOf(judging.tree).sources) judgeHomes(judging, file);
-    oneTransport(judging);
+    oneClient(judging);
   },
 };
 

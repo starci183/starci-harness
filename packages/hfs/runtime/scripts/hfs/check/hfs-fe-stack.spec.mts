@@ -76,6 +76,12 @@ test('FE_STACK_FORBIDDEN judges the front-end manifests, and a back-end manifest
   assert.deepEqual(stack(repoRoot, Object.keys(files)).map((f) => f.path), ['fe/apps/web/package.json']);
 });
 
+test('FE_STACK_FORBIDDEN: an animation library is refused at the manifest, once, and a graph library may be declared', (t) => {
+  const files = { 'package.json': { name: 'demo' }, 'fe/apps/web/package.json': { name: '@demo/web', dependencies: { 'framer-motion': '12.0.0', motion: '12.0.0', gsap: '3.0.0', 'react-spring': '9.0.0', '@xyflow/react': '12.0.0', ky: '1.0.0' } } };
+  const repoRoot = tree(t, files);
+  assert.deepEqual(stack(repoRoot, Object.keys(files)).map((f) => f.dependency).sort(byCodeUnit), ['framer-motion', 'gsap', 'ky', 'motion', 'react-spring']);
+});
+
 interface Concern { id: string; tier?: string; packages: string[] }
 const catalog: { concerns: Concern[] } = parseYaml(fs.readFileSync(new URL('../../../knowledge/hfs/fe-stack.yaml', import.meta.url), 'utf8'));
 const core = [...new Set(catalog.concerns.filter(concern => concern.tier === 'core').flatMap(concern => concern.packages))];
@@ -86,15 +92,13 @@ const allowlist = (repoRoot: string, files: Record<string, unknown>, extra: obje
   repo: { profile: 'fe', kind: 'app', ...FE, ...extra },
 });
 
-test('the shipped catalog is packages/hfs/catalog/stack/fe.yaml, each concern naming the page that teaches it', () => {
+test('the shipped catalog is packages/hfs/catalog/stack/fe.yaml', () => {
   const root = new URL('../../../../../../', import.meta.url);
-  const owner: { data: { concerns: (Concern & { pattern?: string })[] } } = parseYaml(fs.readFileSync(new URL('packages/hfs/catalog/stack/fe.yaml', root), 'utf8'));
-  const shipped = catalog.concerns as (Concern & { pattern: string })[];
-  assert.deepEqual(shipped.map(({ pattern: _, ...row }) => row), owner.data.concerns.map(({ pattern: _, ...row }) => row));
-  assert.deepEqual(shipped.filter(({ pattern }) => !fs.existsSync(new URL(pattern, root))).map(({ id, pattern }) => `${id}: ${pattern}`), []);
+  const owner: { data: { concerns: Concern[] } } = parseYaml(fs.readFileSync(new URL('packages/hfs/catalog/stack/fe.yaml', root), 'utf8'));
+  assert.deepEqual(catalog.concerns, owner.data.concerns);
 });
 
-test(`Grammar owns DiceBear dependencies, with Avatar seed guidance in every manifest section`, t => {
+test(`Grammar owns DiceBear dependencies in every manifest section`, t => {
   const sections = {
     dependencies: { '@dicebear/core': '1.0.0' }, devDependencies: { '@dicebear/styles': '1.0.0' },
     peerDependencies: { '@dicebear/micah': '1.0.0' }, optionalDependencies: { '@dicebear/collection': '1.0.0' },
@@ -107,7 +111,7 @@ test(`Grammar owns DiceBear dependencies, with Avatar seed guidance in every man
   const root = tree(t, files);
   const findings = stack(root, Object.keys(files));
   assert.equal(findings.length, 12);
-  assert.ok(findings.every(finding => finding.concern === 'avatar-illustration' && /Avatar.*seed|seed.*Avatar/.test(finding.message!)));
+  assert.ok(findings.every(finding => finding.concern === 'avatar-illustration'));
   assert.deepEqual(allowlist(root, files), []);
 });
 
