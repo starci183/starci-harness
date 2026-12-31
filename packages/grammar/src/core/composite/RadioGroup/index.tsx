@@ -102,7 +102,7 @@ export type RadioGroupProps = NoChildren & FieldControlProps & {
      * picked colour goes to `onValueChange` as `#rrggbb`; a `value` that is no option's and starts with `#` is shown in it.
      */
     readonly ownColor?: { readonly label: string }
-    /** Initial unresolved content (contexts/ui/state/loading-and-failed.yaml): the same anatomy, inert, its control painted as a Skeleton. */
+    /** Initial unresolved content: the same anatomy, inert, its control painted as a Skeleton. */
     readonly isLoading?: boolean
 }
 
@@ -144,7 +144,7 @@ export const radioGroupShapeOf = (options: ReadonlyArray<RadioOption>, appearanc
  */
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity: `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const RadioGroupInner = ({ isLoading = false, ...props }: RadioGroupProps) => isLoading
@@ -292,7 +292,9 @@ const RadioGroupControl = ({
 }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
+ * Use when a form keeps one of a few options; not when the answer is graded: `GradedChoice`, or posted at once in a chat: `ChoiceCard`.
+ *
+ * Skeleton parity: `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 export const RadioGroup = withRegionLoading(RadioGroupInner)

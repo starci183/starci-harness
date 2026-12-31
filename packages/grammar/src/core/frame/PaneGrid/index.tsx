@@ -78,7 +78,7 @@ type PaneBandsProps = {
      */
     readonly inset?: PaneInset
     /**
-     * What the pane holds (contexts/ui/structure/width/start-edge.yaml). `cards`: a well of cards; its content is capped at `--grammar-content-max` (80rem) and centred INSIDE the pane,
+     * What the pane holds. `cards`: a well of cards; its content is capped at `--grammar-content-max` (80rem) and centred INSIDE the pane,
      * while the pane itself spans its grid track. `full`: a graph canvas, an editor or a side pane (a rail, an aside), full-bleed, never capped.
      * Default: `cards`.
      */
@@ -207,6 +207,8 @@ const usePaneRegistry = (area: string, inset: PaneInset, checks: boolean): PaneC
 }
 
 /**
+ * Use when a named area of a `PaneGrid` holds bands (`PaneSection`), one grid or one `ChatFrame`; not a `SurfaceCard` round it.
+ *
  * One pane of a PaneGrid, placed by `area`. Panes sit flush. The pane in area `main`, `room`, `thread` or
  * `chat` is the white sheet (`--surface`); the others stand on the desk (`--background`). Columns have no line between them; panes stacked in rows
  * keep one. The pane owns its content inset:
@@ -542,7 +544,7 @@ const useStackedMode = () => {
             // Stacked, the last row takes the height the page has left (never the first ones), and its panes say they stand at the grid's foot, so the bar under them knows their ground (`host`: the pane holds a grid of its own, whose foot panes say it).
             tracks.style.setProperty("--_pane-stacked-rows", `${"auto ".repeat(Math.max(0, rowCount - 1))}minmax(auto, 1fr)`)
             const footAreas = (areaRows.at(-1) ?? "").slice(1, -1).split(" ")
-            // A pane without a surface stands on the page ground, so its lists stand as a page's do (contexts/ui/structure/surface/bare-or-surface.yaml), at every width; only beside a pane that has a surface are they bare.
+            // A pane without a surface stands on the page ground, so its lists stand as a page's do, at every width; only beside a pane that has a surface are they bare.
             const shownRows = areaRows.map((row) => new Set(row.slice(1, -1).split(" ")))
             const surfaceAreas = new Set([...tracks.children].filter(showsSurface).map(areaOf))
             for (const pane of tracks.children) {
@@ -570,7 +572,7 @@ const useStackedMode = () => {
 const CHAT_MIN_PX = 384
 
 /**
- * A chat in a scrolling page (contexts/grammar/rule/talk/chat-frame.zones.yaml). A `report` page gives no height, so a grid holding a chat grew with the thread and the composer
+ * A chat in a scrolling page. A `report` page gives no height, so a grid holding a chat grew with the thread and the composer
  * went below the screen. The outermost such grid is bounded to the room between its own top (the page unscrolled) and the foot of the scroll port, never under
  * `CHAT_MIN_PX` nor over the port: the thread then scrolls and the head and composer stay whole. A workspace page already gives a height and is left alone.
  */
@@ -601,6 +603,8 @@ const useChatRoom = (ref: { readonly current: HTMLElement | null }) => {
 }
 
 /**
+ * Use when parts touch, fill the height and scroll each on its own; not when the page scrolls once: `Grid kind="main-rail"` or `DocsFrame`.
+ *
  * Generic bounded pane grid: named areas laid out flush, each pane optionally its own scroll owner.
  *
  * The host supplies a height; the grid fills it and owns the height chain below. Panes sit with no gap, and a change of ground separates

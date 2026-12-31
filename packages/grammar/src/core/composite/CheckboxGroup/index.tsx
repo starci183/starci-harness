@@ -32,7 +32,7 @@ export type CheckboxGroupProps = NoChildren & FieldControlProps & {
     readonly onValueChange?: (value: Array<string>) => void
     readonly orientation?: ChoiceOrientation
     /**
-     * Initial unresolved content (contexts/ui/state/loading-and-failed.yaml), with skeleton parity: the ready anatomy at the same props (label,
+     * Initial unresolved content, with skeleton parity: the ready anatomy at the same props (label,
      * description, control box, options) inside an inert, `aria-busy` scope, its control box painted as a Skeleton and its
      * value or mark not drawn, so the loading field keeps the ready box. Nothing is invalid or pending while it loads.
      */
@@ -52,7 +52,7 @@ export type CheckboxGroupProps = NoChildren & FieldControlProps & {
  */
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity: `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const CheckboxGroupInner = ({ isLoading = false, ...props }: CheckboxGroupProps) => isLoading
@@ -105,7 +105,9 @@ const CheckboxGroupControl = ({
 }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
+ * Use when the reader picks several of a few options; not when the points are only read: `CheckList`.
+ *
+ * Skeleton parity: `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 export const CheckboxGroup = withRegionLoading(CheckboxGroupInner)
