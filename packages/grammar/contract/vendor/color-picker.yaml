@@ -13,3 +13,4 @@ data:
         - kind: style
           target: "ColorPicker.Trigger:radius"
           reason: "colour picker trigger uses Grammar --grammar-radius-item corner role"
+        - { kind: slot, target: ".color-input-group", reason: "a colour field follows the ground it stands on, like every other field of Core" }

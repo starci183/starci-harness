@@ -26,7 +26,7 @@ const BASH = (process.platform === "win32" ? posixShOnPath() : undefined) ?? "/b
 
 const infraDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "infra")
 const policy = loadVpsPolicy(infraDir)
-const pins = resolvePins(policy, infraDir)
+const pins = resolvePins(policy)
 const exampleFile = join(infraDir, "..", ".config.example", "vps", "server.example.yaml")
 const example = parseServer(policy, parse(readFileSync(exampleFile, "utf8")), exampleFile, join(infraDir, "vps"))
 

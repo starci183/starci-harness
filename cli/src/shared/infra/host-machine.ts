@@ -167,9 +167,9 @@ export const unsupported = (catalog: HostRoles, id: string, site: Site): Service
 })
 
 /** The pinned images of a placement, or none when a pin cannot be read (the judgement still runs; the refusal comes at deploy). */
-export const imagesOf = (placement: Placement, infraDir: string): string[] => {
+export const imagesOf = (placement: Placement): string[] => {
     try {
-        return placementImages(placement, infraDir)
+        return placementImages(placement)
     } catch {
         return []
     }

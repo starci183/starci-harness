@@ -37,7 +37,7 @@ import type { ManagedServer } from "../../shared/infra/policy.js"
 
 const infraDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "infra")
 const service = loadBuildkit(infraDir)
-const image = buildkitImage(service, infraDir)
+const image = buildkitImage(service)
 const render = renderBuildkit(service, image)
 const PUBLIC = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFakeFakeFakeFakeFakeFakeFakeFakeFakeFakeFake"
 const refused = (code: string) => (error: unknown) => error instanceof Error && "code" in error && (error as { code: string }).code === code
