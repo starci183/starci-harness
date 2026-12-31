@@ -2,7 +2,7 @@
 // children that are waited for without blocking, so the analyses a pass hands over at once run side by side as they do under the CLI's runner; one warmed app per
 // spec file, copied for each case that starts after the first pass; and the app of the reads specs.
 import { execFile } from 'node:child_process';
-import import fs from 'node:fs';
+import fs from 'node:fs';
 import { after, type TestContext } from 'node:test';
 import { git } from '../../cache/git.mjs';
 import type { HeavyNodeRequest, HeavyNodeRun } from '../../runtime/scripts/api/node/run-node.mjs';
