@@ -184,4 +184,4 @@ public Grammar parts, and no animation library is used anywhere.
 
 [CHANGELOG.md](CHANGELOG.md) says what each version changes and what an app does to take it. What each component is, and when to
 use it, stands in its JSDoc beside its types. Who changes the package reads
-[MAINTAINING.md](MAINTAINING.md).
+[CONTRIBUTING.md](../../CONTRIBUTING.md#the-grammar).

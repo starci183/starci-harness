@@ -38,7 +38,7 @@ export type RadioOptionLead =
 
 /**
  * One option of a `RadioGroup`: a `ChoiceOption` with the facts that say WHAT is being chosen. The group draws itself from them
- * (a fact in, a look out: contexts/update/grammar); the app never names a shape.
+ * (a fact in, a look out: CONTRIBUTING.md); the app never names a shape.
  */
 export type RadioOption = ChoiceOption & RadioOptionLead & {
     /** Content shown under the description only while the option is selected (a people picker under "Only the people chosen"). */

@@ -13,7 +13,7 @@ body:
     id: proposal
     attributes:
       label: Proposal
-      description: The change you want. Name the problem and the root cause; a new check needs the conditions of contexts/update/rule/new-check.yaml.
+      description: The change you want. Name the problem and the root cause; a new check needs the conditions of CONTRIBUTING.md#ask-the-owner-first.
     validations:
       required: true
   - type: textarea

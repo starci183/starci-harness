@@ -8,4 +8,4 @@ rows:
 never:
   - "a peer range wider than one minor: a canon is tested against one runtime"
 held: [packages/hfs/runtime/scripts/hfs/canon-pins.heavy.spec.mts, CLI_PIN_SKEW]
-see: [update/grammar/release, package/registry/peer-line]
+see: [CONTRIBUTING.md#release-it, package/registry/peer-line]

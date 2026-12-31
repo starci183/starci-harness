@@ -306,7 +306,7 @@ jobs:
           if-no-files-found: error
 
   # The further spec parts of a package, each on a machine of its own: the light files dealt evenly (the package's own job runs the first part and packs), the heavy ones
-  # (`*.heavy.spec.mts`, contexts/update/rule/proof.yaml) by the seconds each takes. publish.yml publishes the package only when all of these are green too.
+  # (`*.heavy.spec.mts`, CONTRIBUTING.md#prove-it) by the seconds each takes. publish.yml publishes the package only when all of these are green too.
   part:
     permissions:
       contents: read

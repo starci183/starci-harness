@@ -10,11 +10,11 @@ rows:
   - { when: it does not, then: the app waits for npm }
   - { when: "the way back to npm, before `main` or a release", then: "always, by the last step of `flows/package`, from the worktree that installed, which holds the record of the pins; in another one the pins are written by hand and the lock entries that name the
       local registry are deleted" }
-  - { when: several apps take it, then: "one goes first. An unclear message or a missing follow-up line it met is mended in the harness (`update/harness/change-rule`) before the next one starts" }
+  - { when: several apps take it, then: "one goes first. An unclear message or a missing follow-up line it met is mended in the harness (`CONTRIBUTING.md#a-rule-or-a-check`) before the next one starts" }
 never:
   - a local version on `main`, under a tag or in production
   - a worktree that edits the app and the harness at once, or a feature in the same one
-  - an exception in the app for a rule that is wrong (`update/rule/repair-rule`)
+  - an exception in the app for a rule that is wrong (`CONTRIBUTING.md#every-change`)
   - a check record committed from a run made before the code was generated
 why: While `dev` holds local pins GitHub cannot reach the registry of this computer, so the landing marks its commit `[skip ci]` and waits for no run. Such a `dev` has no CI verdict and releases
   nothing by itself; the gate of the lane is the check until the pins are npm's again.

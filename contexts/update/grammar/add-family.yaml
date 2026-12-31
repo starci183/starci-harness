@@ -1,7 +1,0 @@
-ask: What do I do when I add a grammar, a family of its own?
-answer: Implement the contract over Common; nothing in `contexts/ui` or `contexts/code` changes.
-do:
-  - Read what every grammar provides, `contexts/grammar/role`, and what HeroUI ships and a grammar must keep, `contexts/grammar/vendor`.
-  - Add the family to `families` of `grammar/about.yaml` and fill its folder with what the other families have, `dna.yaml`, `why/`, `look/` and `models/`.
-  - Give it a root, a `dna.ts` and a sheet of its own in `packages/grammar/src/<id>/`, and nothing that Common owns (`grammar/rule/base/base.common`).
-held: ["ANATOMY_FAMILY_DNA: a family with no `dna.yaml`, or one that asks other rows", review]

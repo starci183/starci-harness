@@ -3,5 +3,5 @@ data:
   order: 170
   path: CONTRIBUTING.md
   presence: required
-  holds: the way in for a person on GitHub; the laws are contexts/update/
+  holds: the one place that says how the harness is changed, for a person and for an agent
   rule: CONTRIBUTING.md#every-change

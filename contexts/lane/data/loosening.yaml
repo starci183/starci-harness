@@ -49,7 +49,7 @@ data:
     - path: sonar-project.properties
       marker: gate-widening
       kind: rule
-      cites: update/rule/proof
+      cites: CONTRIBUTING.md#prove-it
       match: "sonar.coverage.exclusions=cli/src/**"
       reason: "the CLI is proven by its specs and by runs of the built CLI, and no job measures their coverage, so cli/src is excluded from coverage only; issues and duplication still analyse it"
     - path: packages/hfs/runtime/scripts/lib/bypass-markers.mts

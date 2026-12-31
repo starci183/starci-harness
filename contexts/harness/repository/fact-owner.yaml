@@ -14,4 +14,4 @@ rows:
   - { when: which file of an app may lie where, then: "`contexts/hfs/`" }
 why: A second copy is a defect even while both agree.
 held: [review]
-see: [update/rule/one-home]
+see: [CONTRIBUTING.md#every-change]
