@@ -1,7 +1,9 @@
 # Contributing to the harness
 
 For a person and for an agent. It says only what you would get wrong without it: what a type, a lint or a check refuses is not here, nor what you know already.
-What an app does to take a new version stands in [contexts/update/app/](contexts/update/app/).
+What an app does to take a new version stands in [contexts/work/package.md](contexts/work/package.md).
+
+Three parts, one job each: `contexts/` is read, `cli/` is called, `packages/` enforce. What a part of code can hold is never written in a page.
 
 ## Set up
 
@@ -48,7 +50,7 @@ Your report names, for each thing added, what you searched and the wrong choice 
 
 ### The CLI
 
-A command does one thing; a flag carries only what differs from call to call, in the spelling the flag dictionary of [cli/README.md](cli/README.md) has. A refusal says by itself what to do next. A command no flow or hook calls is never used: name it there.
+A command does one thing; a flag carries only what differs from call to call, in the spelling the flag dictionary of [cli/README.md](cli/README.md) has. A refusal says by itself what to do next. A command only wraps `git` or `npm` when it adds an order, a lock or a refusal. A command no page names is never used: name it there, or take it out.
 
 ### A rule or a check
 
@@ -62,11 +64,15 @@ Other copies of the CLI run beside yours, and you cannot change them.
 - A cache whose content changes gets a new key. A setting never gets a second meaning.
 - Never edit `.config/` or the state database by hand, and never delete a file another copy may hold.
 
-### Contexts, flows and hooks
+### Contexts
 
-- One question, one yaml file. The first true row wins, so the special row stands above the general one.
-- A flow names the folder that holds the rule and the commands in their order; a truth names no command.
-- A rule was there and was missed: mend why. Nobody opened it: give it `paths`, or a line in the flow. It was misread: rewrite that sentence. Never a note of lessons.
+One page for each job, named in the table of [AGENTS.md](AGENTS.md), and no other file. An agent reads the page whole before it works.
+
+- A sentence stands there only when a good engineer would choose wrong without it and nothing refuses that choice. Say the choice and what it costs, not how to think.
+- A page has an order only where the order matters. What loses data, money or a customer when it is done out of order is refused by the command as well.
+- 700 words at most, 900 for release and server. At the limit something goes out before something comes in.
+- A rule was there and was missed: rewrite that sentence, or let code hold it. Never a second sentence, never a note of lessons.
+- In doubt, give the same job to two agents, one without the page. The same result: the page goes.
 
 ### The Grammar
 
@@ -86,9 +92,9 @@ Other copies of the CLI run beside yours, and you cannot change them.
 
 ## Release it
 
-- In the last commit raise each package you changed, with its lockfile, its rows in `contexts/package/stack/pins.yaml` and `packages/hfs/runtime/knowledge/hfs/canon-pins.yaml`, and one CHANGELOG section. It ends with `App follow-up:`, the old form, the new form and the edit, or `none`.
+- In the last commit raise each package you changed, with its lockfile, its rows in `cli/data/pins.yaml` and `packages/hfs/runtime/knowledge/hfs/canon-pins.yaml`, and one CHANGELOG section. It ends with `App follow-up:`, the old form, the new form and the edit, or `none`.
 - The Grammar's section opens with `Look:`, what moved, at which width, family and mode, and every component that draws it. It is a patch; a minor only when it must not be mixed with the lint package of the line before, and then `@starci/hfs`, the canons and the CLI go with it.
 - Leave another lane's section where it stands; in a merge keep both.
 - Landing a file of `infra/` or an image pin applies nothing: say what still has to be applied.
 
-Branch from `dev` and open the pull request against it; `main` and npm are CI's work ([how](contexts/harness/publish/workflows.yaml)). Never commit a secret. A vulnerability goes the way of [SECURITY.md](SECURITY.md); be kind, as [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) says.
+Branch from `dev` and open the pull request against it; `main` and npm are CI's work ([how](contexts/work/release.md#the-harness)). Never commit a secret. A vulnerability goes the way of [SECURITY.md](SECURITY.md); be kind, as [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) says.
