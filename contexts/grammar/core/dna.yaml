@@ -1,11 +1,10 @@
 ask: How does Core think?
-answer: >-
-  A white sheet on a grey desk. The components draw every value; you decide what lies where, what leads and what has colour. Answer every row.
+answer: "A white sheet on a grey desk, painted by HeroUI as it comes: no token of it is set but the accent. You decide what lies where, what leads and what has colour. Answer every row."
 rows:
   - { when: "it is worked on", then: "raised, on the sheet: one white pane, or a few equal cards. Never a sheet on a sheet; inside, room and hairlines part things" }
   - { when: "it shows the way, or is only read", then: "sunken, bare on the desk: bar, sidebar, the list beside, headings, key figures" }
-  - { when: "it takes words, is pressed, or is current", then: "a shade of the ink, the same on sheet and desk: with a hairline to type in, deeper without one to press or to mark the current place" }
-  - { when: "it leads", then: "one fact or picture a page, what the reader came for, never the page's name: about twice the size of its support, which is small and muted, logos too. A box gives no rank" }
+  - { when: "it takes words, is pressed, or is current", then: "sunken, HeroUI's own quiet variants, the same on sheet and desk; the component picks them, never a class or a token" }
+  - { when: "it leads", then: "one fact or picture a page, what the reader came for, never the page's name. It leads by place, room and by being the only one: first, with air round it, or drawn large as a picture; its words stay within the largest size there is. Support is small and muted, logos too. A box gives no rank" }
   - { when: "it has a colour", then: "accent: the one act, a chosen value, a measure, the focus. Status: what waits, runs, failed or destroys. All else: ink, grey, pictures" }
   - { when: "phone, dark", then: "phone: the sheet fills the screen. Dark: the same, each step lighter" }
   - { when: "anything else", then: "yours: the order, the room, what becomes a picture" }

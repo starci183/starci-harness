@@ -5,7 +5,7 @@ rows:
   - { when: "it is worked on", then: "an outlined object with a hard shadow, never on another. Its shape says its job: enter a ticket, earn a sticker, answer in a bubble, walk a path" }
   - { when: "it shows the way, or is only read", then: "flat on the paper, no box: rows, notices, words" }
   - { when: "it takes words, is pressed, or is current", then: "words are carved in; a key stands on a wall, the main one highest, and lies down once chosen; the current place is underlined or outlined" }
-  - { when: "it leads", then: "one question or fact a screen, in heavy lettering about twice what is read; then one pink key, under the thumb" }
+  - { when: "it leads", then: "one question or fact a screen, in heavy lettering, no larger than the Grammar's largest; then one pink key, under the thumb" }
   - { when: "it has a colour", then: "pink: the decision, the chosen, a measure, the focus, each with a second sign. Outcomes: fills with ink on them, mint done, yellow not yet, red broken" }
   - { when: "phone, dark", then: "phone: one column, about five rows; a desk only adds room. Dark: plum paper, cream ink" }
   - { when: "anything else", then: "yours: the subject's own object, its voice, what moves once after a press. Words stand straight" }
