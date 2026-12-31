@@ -3,9 +3,10 @@ data:
   order: 650
   path:
     - "packages/<name>/fixtures/"
+    - "packages/hfs/oxlint/oxlintrc.json"
     - "packages/<name>/migrations/*.sql"
     - "packages/hfs/templates/"
     - "packages/<name>/**/*.{fixture,partial}"
   presence: optional
-  holds: data a package reads and never compiles (lint fixtures that keep their violations, app templates, emit partials, SQL migrations a package ships for the app to render)
+  holds: data a package reads and never compiles (the one oxlint configuration of the apps, lint fixtures that keep their violations, app templates, emit partials, SQL migrations a package ships for the app to render)
   rule: CONTRIBUTING.md#every-change
