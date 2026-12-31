@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
-import { completedNode, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
+import { answeredNode, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ManagedError } from './index.mjs';
@@ -125,8 +125,7 @@ async function inChild(execute: HeavyNodeRun | undefined, repoRoot: string, file
     const job = path.join(folder, 'job.json');
     const answer = path.join(folder, 'answer.json');
     fs.writeFileSync(job, JSON.stringify({ repoRoot, files, answer, threads: formatThreads(files.length) } satisfies FormatJob));
-    const ran = completedNode(await runHeavyNode(execute, { kind: 'eslint', cacheMode: 'no-cache', label, args: [WORKER, job], cwd: repoRoot, maxBuffer: 1024 * 1024 }), label);
-    if (ran.status !== 0) throw Object.assign(new Error(`${label} did not complete (exit ${String(ran.status)}): ${ran.stderr.trim().split('\n').slice(-5).join(' | ')}`), { code: 'HFS_NODE_INCOMPLETE' });
+    answeredNode(await runHeavyNode(execute, { kind: 'eslint', cacheMode: 'no-cache', label, args: [WORKER, job], cwd: repoRoot, maxBuffer: 1024 * 1024 }), label, 'eslint');
     const judged = JSON.parse(fs.readFileSync(answer, 'utf8')) as FormatAnswer;
     if ('findings' in judged) return judged.findings;
     throw judged.code === 'HFS_FORMAT_TOOL_MISSING' ? new ManagedError('HFS_FORMAT_TOOL_MISSING', judged.error) : new Error(judged.error);

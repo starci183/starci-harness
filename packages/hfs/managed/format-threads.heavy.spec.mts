@@ -50,5 +50,18 @@ test('a long list is judged in children of the pool with the repository\'s own p
   assert.equal(asked.length, 1, 'a short list starts no child');
   fs.rmSync(path.join(root, 'node_modules', 'prettier'), { recursive: true });
   await assert.rejects(formatFindings({ repoRoot: root, files: list, execute }), { code: 'HFS_FORMAT_TOOL_MISSING' });
-  await assert.rejects(formatFindings({ repoRoot: root, files: list, execute: async () => ({ status: 134, signal: null, stdout: '', stderr: 'heap' }) }), { code: 'HFS_NODE_INCOMPLETE' });
+  await assert.rejects(formatFindings({ repoRoot: root, files: list, execute: async () => ({ status: 134, signal: null, stdout: '', stderr: 'gone' }) }), { code: 'HFS_NODE_INCOMPLETE' });
+});
+
+test('a child whose threads fill their heap ends in the message that names the cap\'s setting', async (t) => {
+  const prettierRoot = path.dirname(createRequire(import.meta.url).resolve('prettier/package.json'));
+  const files: Record<string, string> = { 'package.json': '{}' };
+  const large = `export const rows = [${'{ a: 1, b: [2, 3] },'.repeat(20_000)}];\n`;
+  for (let i = 0; i < 300; i += 1) files[`src/f${String(i)}.ts`] = large;
+  const root = tree(files);
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, 'node_modules'));
+  fs.symlinkSync(prettierRoot, path.join(root, 'node_modules', 'prettier'), 'junction');
+  const execute = async (request: HeavyNodeRequest) => nativeTestNode({ ...request, env: { ...process.env, NODE_OPTIONS: '--max-old-space-size=48' } });
+  await assert.rejects(formatFindings({ repoRoot: root, files: Object.keys(files).filter((f) => f.endsWith('.ts')), execute }), { code: 'HFS_NODE_INCOMPLETE', message: /ran out of its JavaScript heap, so nothing was judged\. The cap is caps\.eslint\.capMb/u });
 });

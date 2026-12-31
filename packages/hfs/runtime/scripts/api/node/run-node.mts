@@ -149,5 +149,23 @@ export function incompleteReason(result: Pick<HeavyNodeResult, 'status' | 'signa
   return tail === '' ? named : `${named}; stderr: ${tail}`;
 }
 
+/** The cap a child ran under, in the line the CLI closes the output of one that reached it with. */
+const HEAP_CAP = /heap cap (\d+) MB reached/u;
+
+/**
+ * The result of a child that hands its answer over in a file: only exit 0 is an answer. A child out of heap, in its own process or in a thread of it, is named by
+ * its cap and the setting that raises it, without the native stack V8 writes; any other exit by its last lines.
+ */
+export function answeredNode(result: HeavyNodeResult, label: string, kind: HeavyNodeRequest['kind']): HeavyNodeResult {
+  const incomplete = (why: string): Error => Object.assign(new Error(`${label} did not complete: ${why}`), { code: 'HFS_NODE_INCOMPLETE' });
+  if (result.status !== 0 && HEAP_EXHAUSTED.test(result.stderr)) {
+    const cap = HEAP_CAP.exec(result.stderr)?.[1];
+    throw incomplete(`it ran out of its JavaScript heap${cap === undefined ? '' : ` of ${cap} MB`}, so nothing was judged. The cap is caps.${kind}.capMb of .config/heavy.yaml in the harness: raise it there`);
+  }
+  const ran = completedNode(result, label);
+  if (ran.status !== 0) throw incomplete(`exit ${String(ran.status)}: ${ran.stderr.trim().split('\n').slice(-5).join(' | ')}`);
+  return ran;
+}
+
 /** Runs `node <args>`; options (cwd, env, timeout, input, maxBuffer, stdio) pass through. */
 export const runNode = (args: readonly string[], options: SpawnSyncOptions = {}): SpawnSyncReturns<string> => nodeSpawn(args, options);
