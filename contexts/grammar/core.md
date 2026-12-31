@@ -3,7 +3,7 @@
 HeroUI, white sheets on a grey desk. Where you choose wrong though every check passes:
 
 - **Black, white and grey carry the page; colour is a small spot that tells you something.** Who: a person's or an agent's disc, a maker's logo. What state: a count, a short chip, a thin progress line. And the one main button in the accent. Never a surface: no tinted panel, no dark block. Without the spots the page dies into a table of grey text. Nothing is set above 24.
-- **A control follows its ground:** on the white, button and field are white with one thin line; on the grey both are grey, without a line. The components do it; you see that the accent button stands on the white, never on the grey.
+- **A control follows its ground:** on the white a field is white with one thin line, a button that line alone; on the grey both are grey, without a line. The components do it; you see that the accent button stands on the white, never on the grey.
 - **A page is drawn inside its frame, never alone:** menu and top bar on the grey, one white pane for the work, reaching the bottom of the window, and beside it on the grey what is running and what is only read. The regions share one height.
 - **Little content: the white pane keeps its full size on every page; what is in it gets narrow and stands in the middle.** Few rows, or settings: one column of about 560 in the middle of the pane. Nothing yet: one sentence and its action, in the middle both ways. The free space stays free. Before one is inside (sign-in, a confirmation) there is no frame: a card of about 420 in the middle of the grey, never a window all white.
 - A list of people, agents or jobs reads by its rhythm: a 40 disc, a bold line, a grey line, then its state and its action at the right edge, every row the same.
@@ -36,4 +36,4 @@ Pages the owner approved, each at its fullest: every region, control and kind of
 | a simulated screen beside its controls | act-as |
 | before one is inside | sign-in |
 
-At most fifteen, each on the owner's word; a better one replaces the old.
+At most fifteen, on the owner's word; a better one replaces the old.
