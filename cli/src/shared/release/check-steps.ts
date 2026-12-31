@@ -3,7 +3,6 @@ import { join } from "node:path"
 import { asToolRun, run as runHeavy } from "../heavy/index.js"
 import { captureTool } from "../exec.js"
 import { installPackage, tail } from "../packages/packages.js"
-import { inOrder } from "../sequential.js"
 import { specFiles, splitTest } from "./test-script.js"
 
 /** One step of the gate: where it runs and what it runs. */

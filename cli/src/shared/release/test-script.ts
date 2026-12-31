@@ -39,9 +39,6 @@ export const splitTest = (scripts: Readonly<Record<string, string>>): TestSplit 
     return { typecheck: runs("typecheck"), lint: runs("lint"), build: runs("build"), rest: rest.join(" && "), specs: apart ? PATTERN.exec(only)?.[1] : undefined }
 }
 
-const expression = (pattern: string): RegExp =>
-    new RegExp(`^${pattern.split(/(\*\*\/|\*)/u).map((part) => (part === "**/" && "(?:.*/)?") || (part === "*" && "[^/]*") || part.replaceAll(/[.+?^${}()|[\]\\]/gu, String.raw`\$&`)).join("")}$`, "u")
-
 /** The spec files the pattern of a test step names in the folder `dir`, by path below it: what a package installs or renders into an app is none of its own. */
 export const specFiles = (folder: string, pattern: string): readonly string[] =>
     globSync(pattern, { cwd: folder, exclude: (name) => name === "node_modules" || name === "templates" }).map((file) => file.replaceAll("\\", "/")).toSorted((left, right) => (left < right ? -1 : 1))
