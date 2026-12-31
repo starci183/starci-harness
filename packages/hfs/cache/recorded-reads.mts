@@ -13,6 +13,7 @@
 //   beside <owner> <folder> the names in a folder of a @starci package in which something was looked for
 //   file <path>             a file of the app
 //   unpinned <path>         an app or installed manifest read without release metadata or version ranges (runtime/scripts/lib/unpinned-manifest.mts)
+//   unmeasured <path>       the stack declaration read without the memory figures the check writes into it (runtime/scripts/lib/unmeasured-stacks.mts)
 //   built <folder>          a workspace package read through its build output: its tracked sources, never the output (side-key.mts)
 //   names <folder>          the names in a folder of the app in which something was looked for or listed: tracked ones, and any source file git does not track
 //   there <name>          whether the root of the app holds that name: the root is where everybody looks for something, so its names count one by one
@@ -40,12 +41,15 @@ import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
 import { tempRoot } from '../runtime/engine/temp-root.mjs';
 import { unpinnedManifestOr } from '../runtime/scripts/lib/unpinned-manifest.mjs';
 import { loadTypescript } from '../runtime/scripts/lib/package-at.mjs';
+import { unmeasuredStacks } from '../runtime/scripts/lib/unmeasured-stacks.mjs';
 import type { HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { OUTPUTS } from './output-folders.mjs';
 import { lockEntries, lockPackageName, packageDigests, platformOwners, workspaceMemberOf } from './fingerprint.mjs';
 import { combineHashes, hashFile, hashText } from './hash.mjs';
+import { canonicalJson } from './jsonl.mjs';
 import { installOf, sessionReadsContext, type ReadsContext } from './package-closure.mjs';
 import type { ProcessReads } from './read-recorder.mjs';
+import { localRecordsOf, replaceLocalRecords } from './records.mjs';
 import type { CheckSession, JsonValue } from './types.mjs';
 
 /** The folder of the @starci/hfs that runs. */
@@ -95,9 +99,53 @@ function listedBy(root: string, args: readonly string[], cwd: string): { kind: '
   return at.every((one) => one !== null) ? { kind: fresh ? 'new' : 'tracked', at: at.map((one) => (one === '' ? '.' : one)) } : null;
 }
 
+/** Where the printed code of this machine is kept (`recallPrinted`), beside the machine-local records of the structure step. */
+const PRINTED_FOLDER = 'check/hfs', PRINTED_STEP = 'printed-code';
+/** How many printed texts are kept: several times what one check asks for. */
+const PRINTED_MOST = 20_000;
+/** What a text says without its comments, by the digest of the very text, its kind and the printer: read from the machine's record, and asked for in this process. */
+const heldPrints = new Map<string, string>(), askedPrints = new Map<string, string>();
+let printedAnew = false;
+
+/** The printer of `ts`: the compiler and how it is asked. */
+const printers = new WeakMap<typeof TypeScript, string>();
+function printerOf(ts: typeof TypeScript): string {
+  let printer = printers.get(ts);
+  if (printer === undefined) printers.set(ts, printer = hashText(`${ts.version}\0${String(printedText)}`));
+  return printer;
+}
+
+const printedText = (ts: typeof TypeScript, file: string, text: string): string => ts.createPrinter({ removeComments: true })
+  .printFile(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, false, /js$/u.test(file) ? ts.ScriptKind.JS : ts.ScriptKind.TS));
+
+/** What a module or a declaration file says without its comments, as a digest; any other file by its text. The file is read each time, and a text is printed once on a machine. */
 function codeText(ts: typeof TypeScript | null, file: string): string {
-  const text = fs.readFileSync(file, 'utf8');
-  return hashText(ts === null || !/\.[cm]?js$|\.d\.[cm]?ts$/u.test(file) ? text : ts.createPrinter({ removeComments: true }).printFile(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, false, /js$/u.test(file) ? ts.ScriptKind.JS : ts.ScriptKind.TS)));
+  const text = fs.readFileSync(file, 'utf8'), kind = /(?:\.d)?\.[cm]?[jt]s$/u.exec(file)?.[0];
+  if (ts === null || !/\.[cm]?js$|\.d\.[cm]?ts$/u.test(file)) return hashText(text);
+  const key = hashText(`${printerOf(ts)}\0${String(kind)}\0${text}`), known = askedPrints.get(key) ?? heldPrints.get(key);
+  const digest = known ?? hashText(printedText(ts, file, text));
+  if (known === undefined) printedAnew = true;
+  askedPrints.set(key, digest);
+  return digest;
+}
+
+const recalled = new WeakSet<object>();
+/** Takes in what earlier runs of this machine printed. The answer follows from the text alone, so it holds in any tree; a record that is not what was written is none. */
+function recallPrinted(session: CheckSession): void {
+  if (recalled.has(session.index)) return;
+  recalled.add(session.index);
+  for (const { step, hash, data } of localRecordsOf(session, PRINTED_FOLDER)) {
+    if (step !== PRINTED_STEP || data === undefined || hash !== hashText(canonicalJson(data))) continue;
+    for (const [key, digest] of Object.entries(data as Readonly<Record<string, string>>)) heldPrints.set(key, digest);
+  }
+}
+
+/** Keeps what was printed since for the next run. */
+function rememberPrinted(session: CheckSession): void {
+  if (!printedAnew) return;
+  printedAnew = false;
+  const data = Object.fromEntries([...new Map([...askedPrints, ...heldPrints])].slice(0, PRINTED_MOST));
+  replaceLocalRecords(session, PRINTED_FOLDER, [...localRecordsOf(session, PRINTED_FOLDER).filter(({ step }) => step !== PRINTED_STEP), { path: '.', step: PRINTED_STEP, hash: hashText(canonicalJson(data)), findings: [], data }]);
 }
 
 /** The declarations in `file` as the compiler takes them: without their comments, but with those that lead to other files. */
@@ -106,6 +154,14 @@ function declaredText(ts: typeof TypeScript | null, file: string): string {
   const info = ts.preProcessFile(fs.readFileSync(file, 'utf8'), true, true);
   const named = (list: readonly TypeScript.FileReference[]): string[][] => list.map((one) => [one.fileName, String(one.resolutionMode ?? '')]);
   return hashText(JSON.stringify([codeText(ts, file), named(info.referencedFiles), named(info.typeReferenceDirectives), named(info.libReferenceDirectives), info.isLibFile]));
+}
+
+/** What `read` says of a file, `absent` when the file is gone: a package may ship it no more, and what read it is judged again. */
+function unlessGone(read: () => string): string {
+  try { return read(); } catch (error) {
+    if (['ENOENT', 'ENOTDIR', 'EISDIR'].includes((error as NodeJS.ErrnoException).code ?? '')) return 'absent';
+    throw error;
+  }
 }
 
 /** What of a package no run is judged by: its notes and maps, the TypeScript its JavaScript was built from, its specs, and what is installed or kept inside it. */
@@ -293,8 +349,8 @@ class Tree {
       }
       case 'install': return this.#packages.packageDigest(first);
       case 'dependency': { const manifest = readJson(path.join(HFS, 'node_modules', first, 'package.json')); return manifest === null ? 'absent' : String(manifest['version']); }
-      case 'code': return codeText(this.#typescript(), path.join(this.#folderOf(first), second));
-      case 'declared': { const file = path.join(this.#folderOf(first), second); return fs.existsSync(file) ? declaredText(this.#typescript(), file) : 'absent'; }
+      case 'code': return unlessGone(() => codeText(this.#typescript(), path.join(this.#folderOf(first), second)));
+      case 'declared': return unlessGone(() => declaredText(this.#typescript(), path.join(this.#folderOf(first), second)));
       case 'data': return hashFile(path.join(this.#folderOf(first), second)) ?? 'absent';
       case 'workspace-entry': {
         // A root probe can be answered by a file beside the target (resolution may add an extension) or the target directory itself.
@@ -315,6 +371,7 @@ class Tree {
       }
       case 'file': return index.hashOf(first) ?? hashFile(path.join(root, first)) ?? 'absent';
       case 'unpinned': return hashText(JSON.stringify(unpinnedManifestOr(path.join(root, first), 'absent')));
+      case 'unmeasured': try { return hashText(unmeasuredStacks(path.join(root, first))); } catch { return 'absent'; }
       case 'built': return hashText(index.paths.filter((file) => file.startsWith(`${first}/`)).map((file) => `${file}\0${index.hashOf(file) ?? 'absent'}`).join('\n'));
       case 'names': return hashText(this.#names(first).join('\n'));
       case 'tracked': return hashText(index.paths.filter((file) => first === '.' || file === first || file.startsWith(`${first}/`)).map((file) => `${file}\0${String(index.hashOf(file) === undefined)}`).join('\n'));
@@ -325,7 +382,8 @@ class Tree {
         for (let at = first; ; at = path.posix.dirname(at)) { above.push(entryFields(readJson(path.join(root, at, 'package.json')))); if (at === '.') break; }
         return above.join('\0');
       }
-      default: throw new Error(`no such mark: ${mark}`);
+      // A record of another version of the harness: what it read cannot be told, so it is judged again.
+      default: return 'unknown';
     }
   }
 
@@ -356,10 +414,10 @@ class Tree {
   }
 
   /** The marks of one path the run read or asked about; null for one no mark can name. */
-  marksOf(file: string, asked: 'module' | 'read' | 'manifest' | 'unpinned' | 'probe' | 'list', covered: Covered, leftovers: ReadonlySet<string>): string[] | null {
+  marksOf(file: string, asked: 'module' | 'read' | 'manifest' | 'unpinned' | 'unmeasured' | 'probe' | 'list', covered: Covered, leftovers: ReadonlySet<string>): string[] | null {
     const app = this.#inApp(file);
     const install = app === null ? null : installOf(app);
-    const seen = asked === 'module' || asked === 'read' || asked === 'unpinned' ? 'read' : 'probe';
+    const seen = asked === 'module' || asked === 'read' || asked === 'unpinned' || asked === 'unmeasured' ? 'read' : 'probe';
     if (app !== null && install === null) {
       if (app === '.git' || app.startsWith('.git/')) return asked === 'probe' ? [] : null;
       if (path.posix.basename(app) === 'node_modules') return asked === 'list' ? null : [];
@@ -368,7 +426,7 @@ class Tree {
       const built = this.#built.find((pkg) => at.startsWith(`${pkg.dir}/`));
       if (built !== undefined && this.#session.index.hashOf(at) === undefined) return [`built\t${built.dir}`];
       if ((asked === 'probe' || asked === 'list') && leftovers.has(at)) return [];
-      if (asked === 'unpinned') return [`unpinned\t${at}`];
+      if (asked === 'unpinned' || asked === 'unmeasured') return [`${asked}\t${at}`];
       if (asked === 'manifest') return [`scope\t${path.posix.dirname(at)}`];
       if (asked === 'list') return [`names\t${at}`];
       if (asked === 'probe' && path.posix.dirname(at) === '.') return at === '.' ? [] : [`there\t${at}`, ...(path.posix.extname(at) === '' ? [`names\t${at}`] : [])];
@@ -395,7 +453,7 @@ class Tree {
     if (asked === 'unpinned' && hfs === null && app !== null && inside === 'package.json') return [`unpinned\t${app}`, ...installs];
     if (asked === 'manifest') return [`manifest\t${owner}`, ...installs];
     if (asked === 'module') return [`code\t${owner}\t${inside}`, `manifest\t${owner}`, ...installs];
-    if (asked === 'read' || asked === 'unpinned') return [`${covered.declarations === true && /\.d\.[cm]?ts$/u.test(inside) ? 'declared' : 'data'}\t${owner}\t${inside}`, ...installs];
+    if (seen === 'read') return [`${covered.declarations === true && /\.d\.[cm]?ts$/u.test(inside) ? 'declared' : 'data'}\t${owner}\t${inside}`, ...installs];
     const folder = asked === 'list' || inside === '' ? inside : path.posix.dirname(inside);
     if (asked === 'probe' && (folder === '.' || folder === '') && hfs === null && workspaceMemberOf(this.#lock[owner], this.#lock) !== null) return [`workspace-entry\t${owner}\t${inside || '.'}`, ...installs];
     return [`beside\t${owner}\t${folder === '' ? '.' : folder}`, ...installs];
@@ -413,7 +471,10 @@ function treeOf(session: CheckSession): Tree {
 /** The key of a run that read `marks`, by the key of what else decides it. */
 export function keyOfMarks(session: CheckSession, base: string, marks: readonly string[]): string {
   const tree = treeOf(session);
-  return combineHashes({ '#base': base, '#nested': tree.nested(), ...Object.fromEntries(marks.map((mark) => [mark, tree.digest(mark)])) });
+  recallPrinted(session);
+  const key = combineHashes({ '#base': base, '#nested': tree.nested(), ...Object.fromEntries(marks.map((mark) => [mark, tree.digest(mark)])) });
+  rememberPrinted(session);
+  return key;
 }
 
 let ownContent: string | undefined;
@@ -421,8 +482,13 @@ let ownContent: string | undefined;
 const contentOfHfs = (): string => (ownContent ??= contentOfPackage(HFS));
 
 /** The key of a run by the key of what else decides it: what it read when that is known, else what the harness is and every installed package of the lockfile. */
-export const keyOfRun = (session: CheckSession, base: string, marks: readonly string[] | null, side?: string): string => (marks === null
-  ? combineHashes({ key: base, '#hfs': contentOfHfs(), '#installs': installsWithoutHfs(session.root), '#unrecorded': unrecordedBy(session, side) }) : keyOfMarks(session, base, marks));
+export function keyOfRun(session: CheckSession, base: string, marks: readonly string[] | null, side?: string): string {
+  if (marks !== null) return keyOfMarks(session, base, marks);
+  recallPrinted(session);
+  const key = combineHashes({ key: base, '#hfs': contentOfHfs(), '#installs': installsWithoutHfs(session.root), '#unrecorded': unrecordedBy(session, side) });
+  rememberPrinted(session);
+  return key;
+}
 
 /** The marks a record carries in `data.marks`, or null when it carries none: a record whose run was not traced. */
 export function marksOfData(data: JsonValue | undefined): readonly string[] | null {
@@ -477,7 +543,7 @@ export class Recording {
           if (!session.unchanged(['hfs.json'])) return { untraced: 'changed during the run: hfs.json', unstable: true };
         } else files.push(file);
       }
-      const lists = [['module', reads.modules], ['read', files], ['manifest', reads.manifests], ['unpinned', reads.unpinned], ['probe', reads.probes], ['list', reads.folders]] as const;
+      const lists = [['module', reads.modules], ['read', files], ['manifest', reads.manifests], ['unpinned', reads.unpinned], ['unmeasured', reads.unmeasured], ['probe', reads.probes], ['list', reads.folders]] as const;
       for (const [asked, paths] of lists) for (const one of paths) {
         const found = tree.marksOf(one, asked, covered, leftovers);
         if (found === null) {
@@ -490,7 +556,7 @@ export class Recording {
     // A file git does not track was hashed by nobody before the run: one written meanwhile may not be the one that was read.
     for (const mark of marks) {
       const [kind, target = ''] = mark.split('\t');
-      if (kind !== 'file' && kind !== 'unpinned') continue;
+      if (kind !== 'file' && kind !== 'unpinned' && kind !== 'unmeasured') continue;
       const known = session.index.hashOf(target);
       if (known === undefined) {
         const stat = fs.statSync(path.join(session.root, target), { throwIfNoEntry: false });

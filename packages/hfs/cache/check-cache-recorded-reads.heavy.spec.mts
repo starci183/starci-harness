@@ -5,10 +5,12 @@ import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { createFakeSession } from './fake-session.mjs';
 import { VerdictBook, verdictKey } from './check-verdicts.mjs';
 import { contentOfPackage, keyOfMarks, keyOfRun, withRecording, type Covered, type RunReads } from './recorded-reads.mjs';
+import type { CacheRecord } from './types.mjs';
 import { mkdtemp } from '../test/helpers/tmpdir.mjs';
 
 function write(root: string, files: Readonly<Record<string, string>>): void {
@@ -141,6 +143,73 @@ test('an installed manifest removed after an unpinned read cannot stand for a mi
     book.put('check', key, { red: false, message: 'after' }, local, reads);
     assert.equal(book.held('check', key, local), undefined);
   }
+});
+
+test('a record that names what is gone is judged again: a file a package ships no more, a package, a file of the app; so is one that names what this version cannot read', (t) => {
+  const root = mkdtemp(t, 'starci-reads-');
+  const kit = 'node_modules/@starci/kit', app = { 'run.mjs': '', 'helper.mjs': 'export {};\n' };
+  const lock = { 'package-lock.json': JSON.stringify({ lockfileVersion: 3, packages: { '': {}, [kit]: { version: '1.0.0' } } }) };
+  write(root, { ...app, ...lock, [`${kit}/package.json`]: '{"name":"@starci/kit","version":"1.0.0"}', [`${kit}/rules/gone.mjs`]: 'export const rule = 1;\n', [`${kit}/rules/gone.d.mts`]: 'export declare const rule: 1;\n' });
+  const held = (mark: string, gone: () => void): unknown => {
+    const kept = createFakeSession({ root, files: app });
+    const book = new VerdictBook(kept, 'project-check', true);
+    const key = verdictKey(kept, ['run.mjs'], {});
+    book.put('check', key, { red: false, message: '' }, false, { marks: [mark] });
+    assert.ok(book.held('check', key), mark);
+    book.finish();
+    gone();
+    // the next check reads the tree anew
+    return new VerdictBook(createFakeSession({ root, files: { 'run.mjs': '' }, records: { 'check/build': kept.replaced.get('check/build') ?? [] } }), 'project-check', true).held('check', key);
+  };
+  const remove = (file: string) => (): void => fs.rmSync(path.join(root, file), { recursive: true });
+  assert.equal(held(`code\t${kit}\trules/gone.mjs`, remove(`${kit}/rules/gone.mjs`)), undefined);
+  assert.equal(held(`declared\t${kit}\trules/gone.d.mts`, remove(`${kit}/rules/gone.d.mts`)), undefined);
+  assert.equal(held('file\thelper.mjs', remove('helper.mjs')), undefined);
+  assert.equal(held(`package\t@starci/kit`, () => { remove(kit)(); write(root, { 'package-lock.json': JSON.stringify({ lockfileVersion: 3, packages: { '': {} } }) }); }), undefined);
+  // a rule file the installed harness ships no more, as a record of an older one names it
+  const session = createFakeSession({ root, files: app });
+  const known = keyOfMarks(session, 'x', []);
+  for (const mark of ['code\thfs\truntime/scripts/hfs/rules/no-such-rule.mjs', 'another kind\tx']) assert.notEqual(keyOfMarks(session, 'x', [mark]), known, mark);
+});
+
+test('the key of an unfollowed run is worked out only for a check that has such a verdict', () => {
+  const files = { 'run.mjs': '' }, session = createFakeSession({ files });
+  const own = verdictKey(session, ['run.mjs'], {});
+  let asked = 0;
+  const key = { ...own, whole: () => { asked += 1; return own; } };
+  const book = new VerdictBook(session, 'project-check', true);
+  assert.equal(book.held('check', key), undefined);
+  assert.equal(asked, 0);
+  book.put('check', key, { red: true, message: 'said' });
+  asked = 0;
+  assert.deepEqual(book.held('check', key), { red: true, message: 'said' });
+  assert.equal(asked, 1);
+  assert.equal(book.held('check', { ...key, whole: () => ({ ...own, key: 'another' }) }), undefined);
+});
+
+test('a stack declaration read without its memory figures moves with everything in it but a figure; a plain read of it moves with a figure too', async (t) => {
+  const file = '.starcistacks/application-stacks.yaml';
+  const helper = new URL('../runtime/scripts/lib/unmeasured-stacks.mjs', import.meta.url);
+  const text = (figure: string, stack = 'be'): string => `schema: x\nstacks:\n  - ${stack}\nheavyMemoryMiB:\n  eslint:\n    be: ${figure}\n`;
+  const through = `import { unmeasuredStacks } from ${JSON.stringify(helper.href)}; unmeasuredStacks('${file}');`;
+  const plain = `import fs from 'node:fs'; fs.readFileSync('${file}', 'utf8');`;
+  const moves = async (program: string): Promise<(now: string | null) => boolean> => {
+    const { reads, root } = await readsOf(t, program, { [file]: text('100') });
+    const key = (now: string | null): string | null => {
+      if (now === null) fs.rmSync(path.join(root, file));
+      else write(root, { [file]: now });
+      return keyOfMarks(createFakeSession({ root, files: { 'run.mjs': program, ...(now === null ? {} : { [file]: now }) } }), 'x', marksOf(reads));
+    };
+    const before = key(text('100'));
+    return (now) => key(now) !== before;
+  };
+  const cut = await moves(through);
+  assert.equal(cut(text('250')), false, 'a figure');
+  assert.equal(cut(text('100', 'fe')), true, 'a stack');
+  assert.equal(cut(text('none')), true, 'a block that holds more than figures');
+  assert.equal(cut(null), true, 'the file is gone');
+  assert.equal((await moves(plain))(text('250')), true, 'a plain read holds the whole file');
+  assert.equal((await moves(`${through}\n${plain.replace('import fs', 'import raw').replace('fs.', 'raw.')}`))(text('250')), true, 'a run that reads it both ways holds the whole file');
 });
 
 test('a Grammar contract reads exports and required peers, while a raw read of the same manifest also sees a release', async (t) => {
@@ -312,4 +381,34 @@ test('which of a folder\'s files git ignores is held by the tracked names of tha
   // a path asked by argument is another question
   const other = await readsOf(t, "import { spawnSync } from 'node:child_process'; spawnSync('git', ['check-ignore', '-q', 'a.ts']);\n");
   assert.ok('unstable' in other.reads);
+});
+
+test('a module is printed once on a machine, by its own text: an edit prints that one again, and a kept record that is not what was written speaks for none', async (t) => {
+  const root = mkdtemp(t, 'starci-reads-');
+  const counter = globalThis as { printedModules?: number }, files = { 'package.json': '{"name":"app"}' };
+  const kit = (one: string): Record<string, string> => ({ 'node_modules/kit/package.json': '{"name":"kit"}', 'node_modules/kit/one.mjs': one, 'node_modules/kit/two.mjs': '// two\nexport const two = 2;\n' });
+  write(root, { ...files, ...kit('// one\nexport const one = 1;\n'), 'node_modules/typescript/package.json': '{"name":"typescript","main":"index.js"}',
+    'node_modules/typescript/index.js': `const ts = require(${JSON.stringify(createRequire(import.meta.url).resolve('typescript'))});\nmodule.exports = { ...ts, createPrinter: (options) => { globalThis.printedModules += 1; return ts.createPrinter(options); } };\n` });
+  let kept: readonly CacheRecord[] = [], processes = 0;
+  /** The key of a run that loaded both modules, as a process of its own tells it, and how many modules it printed. */
+  const ask = async (local: readonly CacheRecord[] = kept): Promise<[key: string, printed: number]> => {
+    processes += 1;
+    const own = await import(new URL(`./recorded-reads.mjs?process=${String(processes)}`, import.meta.url).href) as { keyOfMarks: typeof keyOfMarks };
+    const session = createFakeSession({ root, files, local: { 'check/hfs': local } });
+    counter.printedModules = 0;
+    const key = own.keyOfMarks(session, 'base', ['code\tnode_modules/kit\tone.mjs', 'code\tnode_modules/kit\ttwo.mjs']);
+    kept = session.replacedLocal.get('check/hfs') ?? local;
+    return [key, counter.printedModules];
+  };
+  const [first, printed] = await ask();
+  assert.equal(printed, 2);
+  assert.deepEqual(await ask(), [first, 0]);
+  write(root, kit('// another note\nexport const one = 1;\n'));
+  assert.deepEqual(await ask(), [first, 1], 'a comment is printed away');
+  write(root, kit('export const one = 3;\n'));
+  const [edited, again] = await ask();
+  assert.equal(again, 1);
+  assert.notEqual(edited, first);
+  const forged = kept.map((record) => ({ ...record, data: Object.fromEntries(Object.keys(record.data as object).map((key) => [key, 'forged'])) }));
+  assert.deepEqual(await ask(forged), [edited, 2]);
 });

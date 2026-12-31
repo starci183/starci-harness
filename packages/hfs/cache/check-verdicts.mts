@@ -78,9 +78,10 @@ export class VerdictBook {
   held(id: string, key: VerdictKey, local = false): Verdict | undefined {
     this.live.add(id);
     const found = this.reuse ? (local ? this.local : this.records).get(id, this.step) : undefined;
-    const record = found?.hash === this.hashOf(key, marksOfData(found?.data)) ? found : undefined;
-    const data = record?.data as { red?: unknown; message?: unknown } | undefined;
-    return record === undefined || data === undefined ? undefined : { red: data.red === true, message: typeof data.message === 'string' ? data.message : '' };
+    // The key of an unfollowed run reads the whole harness: it is not worked out for a check that has no verdict to compare it with.
+    if (found === undefined || found.hash !== this.hashOf(key, marksOfData(found.data))) return undefined;
+    const data = found.data as { red?: unknown; message?: unknown } | undefined;
+    return data === undefined ? undefined : { red: data.red === true, message: typeof data.message === 'string' ? data.message : '' };
   }
 
   private hashOf(key: VerdictKey, marks: readonly string[] | null): string {

@@ -51,6 +51,7 @@ const ALLOWED: Readonly<Record<string, string>> = {
   'nivoos-package-check.mts workbenchInstalled x2': 'compares the install with the lockfile, a key of nothing',
   'package-closure.mts readsContext x1': 'an install the lockfile does not name and that carries no digest of its content',
   'recorded-reads.mts Tree x3': 'the packages from elsewhere the harness runs on (the compiler), and how many installs of one version the compiler takes for one',
+  'recorded-reads.mts printerOf x1': 'the compiler that prints a module without its comments, in the machine-local record of what it printed: another one prints again and judges nothing',
   'rule-digest.mts outsideDigest x1': 'a package from elsewhere a rule reaches',
   'rule-digest.mts portable x1': 'a plugin object of the lint config, by the name and version it gives itself',
   'sonar-scan-family.mts runSonarScan x1': 'the version of the Sonar server that judges',
