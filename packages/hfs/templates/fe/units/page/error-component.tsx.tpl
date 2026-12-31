@@ -18,7 +18,7 @@ export interface {{ErrorName}}BaseProps {
     readonly on: {{ErrorName}}Actions
 }
 
-/** A failed {{route}} route keeps its page and puts one negative Alert where the first region would be (contexts/ui/screen.md). */
+/** A failed {{route}} route keeps its page and puts one negative Alert where the first region would be. */
 export const {{ErrorName}}Base = (props: {{ErrorName}}BaseProps) => (
     <Page header={{ title: props.props.title }}>
         <Alert title={props.props.message} tone="negative" action={{ label: props.props.retryLabel, onAction: props.on.retry }} />

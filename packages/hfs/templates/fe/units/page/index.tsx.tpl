@@ -25,5 +25,5 @@ const copyOf = async (isLoading: boolean): Promise<{{Name}}BaseProps["props"]> =
 /** The {{route}} page: a server owner that resolves its copy and composes its blocks; it reads no data. */
 export const {{Name}} = async (): Promise<ReactElement> => <{{Name}}Base props={await copyOf(false)} />
 
-/** The {{route}} route's loading view: the same page drawn in skeleton mode, never a separate layout (contexts/ui/screen.md). */
+/** The {{route}} route's loading view: the same page drawn in skeleton mode, never a separate layout. */
 export const {{LoadingName}} = async (): Promise<ReactElement> => <{{Name}}Base props={await copyOf(true)} />
