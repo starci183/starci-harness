@@ -43,7 +43,7 @@ const bare = (records: readonly CacheRecord[]) => records.map(({ under: _under, 
 
 test('only the exact current journal header is read', (t) => {
   const { journal } = world(t);
-  const dir = path.join(journal, 'check', 'format');
+  const dir = path.join(journal, 'check', 'types');
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, 'run1-inc.jsonl');
   const line = recordLine(rec('a.ts', 'x'));
@@ -56,7 +56,7 @@ test('only the exact current journal header is read', (t) => {
 
 test('a torn last line, a foreign fingerprint and a damaged header are never read; the lines before the tear stand', (t) => {
   const { journal } = world(t);
-  const dir = path.join(journal, 'check', 'format');
+  const dir = path.join(journal, 'check', 'types');
   const sink = createSink(path.join(dir, 'run1-inc.jsonl'), { kind: 'rec', fp: 'fp1', ctx: '' });
   const [one, two] = [rec('a.ts', 'x\n'), rec('b.ts', 'y\n')];
   sink.append([recordLine(one)]);
@@ -93,14 +93,14 @@ test('parallel writers append to files of their own, and the reader serves both,
 test('a run killed after a family finished keeps its records: the next plain run is diff against them and the committed folder was never touched', (t) => {
   const { root, open } = world(t);
   const killed = open();
-  assert.deepEqual(killed.decide('format'), { mode: 'full', reason: 'no cache in the tree' });
-  killed.replace('check/format', [rec('a.ts', 'x\n'), rec('b.ts', 'y\n')], { depth: 3 });
+  assert.deepEqual(killed.decide('types'), { mode: 'full', reason: 'no cache in the tree' });
+  killed.replace('check/types', [rec('a.ts', 'x\n'), rec('b.ts', 'y\n')], { depth: 3 });
   assert.equal(fs.existsSync(path.join(root, '.starcistacks')), false, 'nothing reached the cache folder before the flush');
   const next = open();
-  const decision = next.decide('format');
+  const decision = next.decide('types');
   assert.equal(decision.mode, 'diff');
   assert.match(decision.reason, /interrupted run/u);
-  assert.deepEqual(next.records('check/format').map((record) => record.path), ['a.ts', 'b.ts']);
+  assert.deepEqual(next.records('check/types').map((record) => record.path), ['a.ts', 'b.ts']);
   assert.equal(next.decide('wiring').mode, 'full', 'a family the killed run never reached still runs in full');
 });
 
@@ -120,18 +120,18 @@ test('a run killed in the middle of a family keeps what it had judged, and the h
 test('entries journaled under other fingerprint parts are not served, and a committed cache from other parts is replaced by the entries of the parts now', (t) => {
   const { root, journal, open } = world(t);
   const seed = open({ fingerprint: fingerprint('p1') });
-  seed.replace('check/format', [rec('a.ts', 'old\n')], { depth: 3 });
+  seed.replace('check/types', [rec('a.ts', 'old\n')], { depth: 3 });
   seed.flush();
   fs.rmSync(journal, { recursive: true, force: true });
   const killed = open({ fingerprint: fingerprint('p2') });
-  assert.equal(killed.decide('format').mode, 'full', 'the part the family reads differs: full');
-  killed.replace('check/format', [rec('a.ts', 'x\n')], { depth: 3 });
+  assert.equal(killed.decide('types').mode, 'full', 'the part the family reads differs: full');
+  killed.replace('check/types', [rec('a.ts', 'x\n')], { depth: 3 });
   const rescued = open({ fingerprint: fingerprint('p2') });
-  assert.equal(rescued.decide('format').mode, 'diff');
-  assert.deepEqual(bare(rescued.records('check/format')), [rec('a.ts', 'x\n')], 'only the entries computed under the parts now: the committed record is of the old parts');
+  assert.equal(rescued.decide('types').mode, 'diff');
+  assert.deepEqual(bare(rescued.records('check/types')), [rec('a.ts', 'x\n')], 'only the entries computed under the parts now: the committed record is of the old parts');
   const stale = open({ fingerprint: fingerprint('p3') });
-  assert.equal(stale.decide('format').mode, 'full', 'a third set of parts reads neither');
-  assert.ok(fs.existsSync(path.join(root, '.starcistacks/cache/check/format')));
+  assert.equal(stale.decide('types').mode, 'full', 'a third set of parts reads neither');
+  assert.ok(fs.existsSync(path.join(root, '.starcistacks/cache/check/types')));
 });
 
 test('at the end of a run the journal is compacted into the committed files, byte for byte what a run without one writes, and removed', (t) => {
@@ -139,14 +139,14 @@ test('at the end of a run the journal is compacted into the committed files, byt
   const plain = world(t);
   const records = [rec('a.ts', 'x\n'), rec('b.ts', 'y\n', 'prettier', [{ path: 'b.ts', line: 1, column: 1, rule: 'HFS_FORMAT', message: 'm' }])];
   const killed = journaled.open();
-  killed.journal?.('check/format', 'rec')?.append(records.map(recordLine));
+  killed.journal?.('check/types', 'rec')?.append(records.map(recordLine));
   const finishing = journaled.open();
-  finishing.replace('check/format', finishing.records('check/format'), { depth: 3 });
+  finishing.replace('check/types', finishing.records('check/types'), { depth: 3 });
   const flushed = finishing.flush();
   assert.deepEqual(flushed.warnings, []);
   assert.deepEqual(journalFolders(journaled.journal), [], 'the journal of a committed folder is removed');
   const normal = plain.open({ journalRoot: false });
-  normal.replace('check/format', records, { depth: 3 });
+  normal.replace('check/types', records, { depth: 3 });
   normal.flush();
   const files = (root: string): Array<[string, string]> => [...readCacheDir(root)].sort(([a], [b]) => (a < b ? -1 : 1));
   assert.deepEqual(files(journaled.root), files(plain.root));
@@ -156,12 +156,12 @@ test('at the end of a run the journal is compacted into the committed files, byt
 
 test('the files of the cache are written by a temp file and a rename: a kill between them leaves the old file, and the next flush sweeps the temp', (t) => {
   const { root, open } = world(t);
-  const target = path.join(root, '.starcistacks/cache/check/format/root.jsonl');
+  const target = path.join(root, '.starcistacks/cache/check/types/root.jsonl');
   writeAtomic(target, 'one\n');
   assert.equal(fs.readFileSync(target, 'utf8'), 'one\n');
   fs.writeFileSync(`${target}.tmp-4242`, 'half');
   const session = open({ journalRoot: false });
-  session.replace('check/format', [rec('a.ts', 'x\n')], { depth: 3 });
+  session.replace('check/types', [rec('a.ts', 'x\n')], { depth: 3 });
   session.flush();
   assert.equal(fs.existsSync(`${target}.tmp-4242`), false);
 });
@@ -169,27 +169,27 @@ test('the files of the cache are written by a temp file and a rename: a kill bet
 test('CI neither writes nor reads a journal: only the cache at the trusted base is trusted', (t) => {
   const { journal, open } = world(t);
   const host = open();
-  host.replace('check/format', [rec('a.ts', 'x\n')], { depth: 3 });
+  host.replace('check/types', [rec('a.ts', 'x\n')], { depth: 3 });
   assert.equal(journalFolders(journal).length, 1);
   const trust = { kind: 'base' as const, reason: 'the cache at abc', base: 'abc', files: (): ReadonlyMap<string, string> => new Map() };
   const ci = open({ trust, env: { CI: 'true' } });
-  assert.equal(ci.journal?.('check/format', 'rec'), undefined, 'no journal is opened');
-  assert.deepEqual(ci.journaled?.('check/format', ''), [], 'nothing is read back');
-  assert.deepEqual(ci.records('check/format'), [], 'the journaled records are not the base cache');
-  assert.equal(ci.decide('format').mode, 'full');
+  assert.equal(ci.journal?.('check/types', 'rec'), undefined, 'no journal is opened');
+  assert.deepEqual(ci.journaled?.('check/types', ''), [], 'nothing is read back');
+  assert.deepEqual(ci.records('check/types'), [], 'the journaled records are not the base cache');
+  assert.equal(ci.decide('types').mode, 'full');
 });
 
 test('a forged record that reaches the committed cache through a journal is caught like any forged record: CI recomputes and compares', (t) => {
   const { open } = world(t);
   const host = open();
   const forged = rec('a.ts', 'x\n', 'prettier');
-  host.journal?.('check/format', 'rec')?.append([recordLine(forged)]);
+  host.journal?.('check/types', 'rec')?.append([recordLine(forged)]);
   const next = open();
-  next.replace('check/format', next.records('check/format'), { depth: 3 });
+  next.replace('check/types', next.records('check/types'), { depth: 3 });
   next.flush();
   const trust = { kind: 'base' as const, reason: 'the cache at abc', base: 'abc', files: (): ReadonlyMap<string, string> => new Map() };
   const ci = open({ trust, env: { CI: 'true' }, journalRoot: false });
-  ci.replace('check/format', [rec('a.ts', 'x\n', 'prettier', [{ path: 'a.ts', line: 1, column: 1, rule: 'HFS_FORMAT', message: 'real finding' }])], { depth: 3 });
+  ci.replace('check/types', [rec('a.ts', 'x\n', 'prettier', [{ path: 'a.ts', line: 1, column: 1, rule: 'HFS_FORMAT', message: 'real finding' }])], { depth: 3 });
   const flushed = ci.flush();
   assert.deepEqual(flushed.written, [], 'CI writes nothing');
   assert.equal(ci.verdicts().some((verdict) => verdict.code === 'HFS_CHECK_CACHE_FORGED'), true, 'the committed record that says clean where the check finds something is forged');

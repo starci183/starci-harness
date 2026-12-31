@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { combineHashes, hashFile, hashText } from './hash.mjs';
 import { codeDigest } from './rule-digest.mjs';
 import { typescriptOf } from './app-typescript.mjs';
-import { RECORD_SHAPE, READS_SHAPE, FAMILIES, type FamilyId, type FingerprintPart } from './types.mjs';
+import { RECORD_SHAPE, READS_SHAPE, FAMILIES, RECORDLESS, type FamilyId, type FingerprintPart } from './types.mjs';
 
 /**
  * The tracked files (by base name) that are parts by content. `package-lock.json` is not one: each tool family reads its own toolchain from it (`lock:<family>`)
@@ -125,7 +125,7 @@ export function familiesReading(name: string): readonly FamilyId[] {
   if (name.startsWith('pkg:@starci/')) return STARCI_FAMILIES[name.slice('pkg:@starci/'.length)] ?? [];
   if (name.startsWith('lock:')) {
     const family = name.slice('lock:'.length);
-    return family === 'lint' || family === 'test' ? [family, 'sonar'] : (FAMILIES as readonly string[]).includes(family) ? [family as FamilyId] : [];
+    return family === 'lint' || family === 'test' ? [family, 'sonar'] : (FAMILIES as readonly string[]).includes(family) && !RECORDLESS.has(family as FamilyId) ? [family as FamilyId] : [];
   }
   if (name.startsWith('shape:')) return ['lint', 'types', 'test', 'sonar'];
   if (name.startsWith('scripts:')) return ['lint', 'sonar'];
