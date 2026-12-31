@@ -13,13 +13,36 @@ Earlier release notes are in Git at `85624cbbe`.
 - Added: `Avatar size="xs"` (16, a logo or a glyph mark; the default stays `md`); `dna.grounds` (ground, sheet, field, quiet) in both families.
 - Fixed: Core's `dna` equals HeroUI's default theme with the brand accent, and `check:parity` refuses a HeroUI token in Core's `theme.css`.
 - Fixed: the fill of a current or hovered `ListRow` in a flush list (in a `SurfaceCard`, a pane) is one shape in one colour; its reach at both sides was a shade paler.
+- Look, Core: the rows of a list are flush with their group's title, its first row 4 under it, title and second line touching. The second line, a value and the end facts are 12 grey. A row that opens wears no chevron, and on a phone keeps one line: words, then its state.
+- Look, Core: how many a `Section` holds is a round grey chip after its name, in the red pair with `isAttention` (both families: it was the accent). A `Tabs` count is plain grey figures, red only with attention; the count on an `IconButton` is red.
+- Look, Core: the `Sidebar` is 248 wide, its rows 38 with no gap, 32 in a menu of more than 20 lines, icons 20; no line before "more". Both families: the fold button stands at the rail's foot, so the first place is level with the page.
+- Look, Core: under the app's bar the white pane begins at the bar's foot.
+- Look, Core: the `TopBar` search is 280 wide and its keys are plain grey words. A `Link variant="head"` is 12 grey with no arrow.
+- Added: `IdentityLockup kind="person"`, the account of a `TopBar`; as the trigger of a `DropdownMenu` an `IdentityLockup` draws its own caret, fills the brand's place over the sidebar, and a person is the mark alone on a phone. App: drop a hand-drawn caret and an `Avatar` in a `PlainPressable` there.
+- Look: an `Avatar` with no image is one of six solid grounds with white letters of weight 500; the letters skip a Vietnamese word of address before a name of two words or more. Core: 32 beside a message and in the app's bar; Zalo's badge is readable.
+- Look, Core: a `DescriptionList` in a side pane has the term at the start and the value at the line's end, terms 12. Key figures have no line between them.
+- Look, Core: the commands of a `SurfaceCard` have no line over them; the author and time of the reader's own `MessageBubble` stand under it.
+- Look: a `ListBox` item with `meta`, a description and `trailing` puts the trailing at the end of the second line, under the meta.
+- Look, Core: `Progress steps` is green for the done, blue for the one at hand.
+- Added: `Alert` `action.isPending`. Fixed: a second button of a negative `Alert` was solid accent too when one of the two was a link.
+- Fixed, Core: on a phone a list in a side pane under the white one stands bare on the grey, as it does beside it.
+- Look, both families: a chat composer (a `Textarea` with `onSubmitShortcut`, `send` or an action) is one box that holds the words and every command. Send is a round accent icon button with an arrow up at every width; its label is its name. Added: `Textarea endActions`, the composer's other `IconButton`s before send. App: move the buttons beside a composer into it.
+- Look, both families: `MessageActions` floats over the message's top end corner on a small sheet; no room is kept beside a message, so words run the thread's width.
+- Look, Core: a `MessageBubble measure="wide"` reaches the thread's width less 24.
+- Look, Core: the words of a pane beside the white one stand 16 from its outer side and 8 from its inner one; an aside is 352 and a list 264 wide at 1440.
+- Look, Core: in a narrow list a `ListRow` `detail` (buttons, a bar of steps) takes the row's whole width from under its mark; between rows with buttons there one line stands, on the grey too.
+- Look, Core: no line between two sections of a `ListBox`; a short strip of `Tabs` in a side pane fills it.
+- Added: a `border` `Button` takes `startContent` when it also has `endContent`: a thing named in a talk, with its state.
+- Look, both families: the icon buttons of a `PaneHeader` (back, "...", close, its own) are bare, without a ring. On a phone one `Button` in `actions` stands on the title's row beside the "..." while 9rem are left for the title.
+- Look, both families: a `ListRow` with `actionsAtRest: "hidden"` keeps no room for its commands; they stand over the title's end on hover or focus. A touch screen shows them as before.
+- Look, Core: `Tabs` that head a side pane stand 12 from its top and 24 over the first section. A neutral count on tabs has no pill of its own.
+- Look, both families: the words of a labelled `Divider` (the day in a talk) are 12. In a `ListBox` the count under the time stands 4 from the last message.
 - 2026-12-31
 - Look, Core, every width, light and dark: the console has four type sizes (24, 18, 14, 12) and two weights (400, 500). `title.page` is 18 / 26 (was 22) and `label.field` 12 (was 13): table heads, graph card subtitles and counts, Markdown labels, the code block's path. `title.section` is 14 / 500 (was 16) where it heads a group: `Section`, `SurfaceCard` label, `Label`, `Heading` 2 and 3, a side pane's `PaneHeader`, `Wizard` step, `Board` column, `PlaceholderSlot`, an empty state in a section or card; in the white pane a `PaneHeader`, an opening `Heading` and an empty state are 18. The title of `Dialog`, `AlertDialog` and `Drawer` is 18 (was 16), of `PageHeader` 18 (was 24; `titleScale="title"` stays 24). The `amounts` `RadioGroup` label and a `FunnelChart` step count are 14 (were 16), the letters of a large `Avatar` 18. The current name of `BottomNav` is 500 (was 600). `Footer`, articles, code, the reading and site roles and Offset Pop are unchanged.
 - Look, Core: the white pane keeps its full size however little it holds, and reaches the foot of the window, on a phone too and with no `Page` round the grid.
 - Added: `Pane content="narrow"` (both families), one column of 560 in the middle of the pane, for few rows, settings or an empty state.
 - Look, Core: the form of `EntryFrame layout="centred"` is 424 wide; a `SurfaceCard` in it stands 32 in, and below 48rem runs from edge to edge, square, with no shadow.
 
-- Look, Core: a list row of two lines keeps 12 above and below on every ground, a pane's too (it was 4 there, so a 40 mark nearly touched the hairline). A row of one line, a side column and Offset Pop are unchanged.
 - Added: `FileDropzone` `image.size="sm"`, a frame of 96 for an optional picture beside other fields: its words stand beside it at every width and take the place of the pill.
 - Added: `ProportionBar` tones `ink` and `muted`; with `neutral` they are three greys, dark to pale, for a whole of many parts of which none is good or bad.
   App follow-up: `<Text role="title.section">` that heads a page, a pane or an open item becomes `role="title.page"`. A white `Pane` of few rows, settings or an empty state takes `content="narrow"`, and its own CSS for that width or centring goes. A sign-in is `EntryFrame layout="centred"` with one `SurfaceCard` and no `measure`, headed `Heading level={1} scale="title"`. Where the pane already says `content="cards"`, drop it for `narrow`. CSS an app wrote to stretch or shorten a pane goes.

@@ -65,11 +65,6 @@
             inset-block-end: 0 !important;
             inset-inline: 1rem !important;
         }
-        /* A neutral count would vanish on the track: unselected tabs give it the white ground. */
-        /* @grammar-owner: Badge */
-        .grammar-common-root[data-grammar-family="core"] [data-component="Badge"][data-tone="neutral"][data-grammar-nav="tab"][data-grammar-nav="tab"][data-grammar-nav-current="false"]:not([data-loading="true"]):not(.starci-core-top-bar-subnavigation *) {
-            background-color: var(--surface) !important;
-        }
         /* @grammar-owner: Tabs */
         /* The fold menu is its own small track after the strip; holding the selected tab it shows the same pill. */
         /* The fit counts the tabs and a 64 menu, not the two tracks' own padding nor the gap between them: the frame is that much narrower and its last part takes it back. */
@@ -182,12 +177,11 @@
             border-inline-end: 0 !important;
             background: var(--background) !important;
         }
-        /* No line parts two groups of the menu, nor the "more" item from them: room and the group's label do. The separator keeps its box as that room. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-sidebar :is(.starci-core-sidebar-list, .starci-core-sidebar-more) > [data-orientation] {
-        block-size: var(--grammar-inline-gap) !important;
-        border: 0 !important;
-        background: transparent !important;
-    }
+        /* No line and no box parts two groups of the menu, nor the "more" item from them: the group's label does. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-sidebar :is(.starci-core-sidebar-list, .starci-core-sidebar-more) > [data-orientation] { display: none !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-sidebar :is(.starci-core-sidebar-list, .starci-core-sidebar-section) { gap: 0 !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-sidebar-section-label { padding-block: var(--grammar-inline-gap) var(--grammar-identity-gap) !important; font-weight: var(--grammar-weight-regular) !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-sidebar-item:not([data-selected="true"], [data-grammar-current="true"]) .starci-core-sidebar-item-label { font-weight: var(--starci-core-sidebar-weight, var(--grammar-weight-regular)) !important; }
     /* @grammar-owner: DocsFrame */
         /* The side column has no rule either. */
         .grammar-common-root[data-grammar-family="core"] .starci-core-docs-frame-aside {
@@ -404,4 +398,45 @@
         }
 
     }
+}
+
+@layer starci-grammar-core {
+    /* @grammar-owner: Sidebar */
+    /* The rail is 248: with the white pane's own 8 the pane starts on 256. Its rows are 38 with no gap, or 32 in a menu too long for them (`data-grammar-sidebar-long`); a phone's drawer keeps the control size. */
+    .grammar-common-root[data-grammar-family="core"] {
+        --starci-core-sidebar-width: 15.5rem;
+        --grammar-nav-item-icon: 1.25rem;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-sidebar[data-presentation="rail"]:not([data-collapsed="true"]) { --grammar-nav-item-height: 2.375rem; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-sidebar[data-presentation="rail"][data-grammar-sidebar-long="true"]:not([data-collapsed="true"]) { --grammar-nav-item-height: 2rem; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-sidebar-item .starci-core-icon { inline-size: var(--grammar-nav-item-icon); block-size: var(--grammar-nav-item-icon); }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-sidebar:not([data-collapsed="true"]) .starci-core-sidebar-more { padding-block-start: 0; }
+    .grammar-common-root[data-grammar-family="core"] { --starci-core-sidebar-list-start: 0.25rem; }
+
+    /* @grammar-owner: WorkspaceShell */
+    /* Under the app's bar the panes begin right at its foot: the bar is the room over them. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-workspace-shell:has(> .starci-core-workspace-shell-header) { --starci-core-pane-over: 0px; }
+    @media (min-width: 48rem) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-workspace-shell:has(> .starci-core-workspace-shell-layout[data-grammar-workspace-navigation="present"] .starci-core-sidebar[data-presentation="rail"]:not([data-collapsed="true"])) > .starci-core-workspace-shell-header {
+            --_lockup-brand-size: calc(var(--starci-core-sidebar-width) - var(--grammar-sidebar-icon-inset) - var(--grammar-inline-gap));
+        }
+    }
+
+    /* @grammar-owner: IdentityLockup */
+    /* In the app's bar a mark is a step smaller than a button beside it; a workspace fills the place over the sidebar, its caret at the end. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-identity-lockup[data-grammar-lockup-bar] { --grammar-avatar-md-size: 2rem; gap: var(--grammar-inline-gap); }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-identity-lockup[data-grammar-lockup-bar="brand"] { --grammar-avatar-md-size: 1.75rem; }
+    @media (min-width: 48rem) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-identity-lockup[data-grammar-lockup-bar="brand"] { inline-size: var(--_lockup-brand-size, auto); }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-identity-lockup[data-grammar-lockup-bar="brand"] > .starci-core-identity-lockup-caret { margin-inline-start: auto; }
+    }
+
+    /* @grammar-owner: PressableField */
+    /* The search of the app's bar (TopBar publishes the width) is as wide as a field, not as its words. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-pressable-field-shortcut { padding: 0; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-pressable-field { inline-size: var(--starci-core-pressed-field-size); }
+
+    /* @grammar-owner: TopBar */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-top-bar-search { --starci-core-pressed-field-size: 17.5rem; }
 }

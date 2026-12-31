@@ -24,7 +24,7 @@ export type SectionHeadProps = {
      * "2". It is part of the heading's accessible name.
      */
     readonly count?: number
-    /** The count is work waiting for the owner (to handle, to approve, an error): it is then a chip in the accent soft pair. Default muted words. */
+    /** The count is work waiting for the owner (to handle, to approve, an error): it is then a chip in the danger soft pair. */
     readonly isAttention?: boolean
     /**
      * One short fact on the title line, right after it, drawn as the same muted 12 words as `count` (0.36.2; it was "Label \u00b7 fact" text, which is banned);

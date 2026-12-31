@@ -1208,6 +1208,24 @@
         overflow: hidden;
     }
 
+    .starci-core-identity-lockup-caret {
+        display: inline-flex;
+        flex: none;
+    }
+
+    /* The signed-in person on a phone's bar is the mark alone: the words leave the paint and stay the name of the control. */
+    @media (max-width: 47.999rem) {
+        .starci-core-identity-lockup[data-grammar-lockup-bar="actions"] > .starci-core-identity-lockup-copy {
+            position: absolute;
+            inline-size: 1px;
+            block-size: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        .starci-core-identity-lockup[data-grammar-lockup-bar="actions"] > .starci-core-identity-lockup-caret { display: none; }
+    }
+
     .starci-core-identity-lockup-subtitle {
         overflow: hidden;
     }

@@ -11,6 +11,7 @@ import { IconButton } from "../../leaf/IconButton/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { Text } from "../../leaf/Text/index.js"
 import { useIsLoading } from "../../regionScope.js"
+import { GroundScope } from "../../groundContext.js"
 import { PaneHostContext } from "../../paneContext.js"
 import type { NoChildren } from "../../tier.js"
 import { HeroArrowLeft } from "../../leaf/Icon/heroicons.js"
@@ -130,7 +131,9 @@ export const PaneHeader = ({ title, headingLevel = 2, description, meta, mark, s
             <div className="starci-core-pane-header-lead">
                 {back === undefined ? null : (
                     <span className="starci-core-pane-header-back" data-grammar-back-placement={back.placement ?? "narrow"}>
-                        <IconButton variant="border" source={HeroArrowLeft} label={back.label} {...(back.href === undefined ? { onPress: back.onPress } : { href: back.href })} />
+                        <GroundScope value={{ kind: "band" }}>
+                            <IconButton variant="border" source={HeroArrowLeft} label={back.label} {...(back.href === undefined ? { onPress: back.onPress } : { href: back.href })} />
+                        </GroundScope>
                     </span>
                 )}
                 {mark === undefined ? null : <span className="starci-core-pane-header-mark" aria-hidden={isLoading || undefined}>{isLoading ? <SkeletonPlaceholder shape="block">{mark}</SkeletonPlaceholder> : mark}</span>}
@@ -151,15 +154,18 @@ export const PaneHeader = ({ title, headingLevel = 2, description, meta, mark, s
                     {meta === undefined ? null : <div className="starci-core-pane-header-meta" aria-hidden={isLoading || undefined}><HeaderMetaHost>{isLoading ? <SkeletonPlaceholder>{meta}</SkeletonPlaceholder> : meta}</HeaderMetaHost></div>}
                 </div>
             </div>
+            {/* A head is a band: its icon buttons are bare, the way back too. */}
             {actions === undefined && secondaryControls === null && openerButton === null && close === undefined ? null : (
-                <span className="starci-core-pane-header-actions" aria-hidden={isLoading || undefined}>
-                    {secondaryControls === null ? null : isLoading ? <SkeletonPlaceholder shape="block">{secondaryControls}</SkeletonPlaceholder> : secondaryControls}
-                    {actions === undefined ? null : (
-                        <span className="starci-core-pane-header-primary">{isLoading ? <SkeletonPlaceholder shape="block">{actions}</SkeletonPlaceholder> : actions}</span>
-                    )}
-                    {isLoading ? null : openerButton}
-                    {close === undefined || isLoading ? null : <IconButton variant="border" label={close.label} onPress={close.onPress} />}
-                </span>
+                <GroundScope value={{ kind: "band" }}>
+                    <span className="starci-core-pane-header-actions" aria-hidden={isLoading || undefined}>
+                        {secondaryControls === null ? null : isLoading ? <SkeletonPlaceholder shape="block">{secondaryControls}</SkeletonPlaceholder> : secondaryControls}
+                        {actions === undefined ? null : (
+                            <span className="starci-core-pane-header-primary">{isLoading ? <SkeletonPlaceholder shape="block">{actions}</SkeletonPlaceholder> : actions}</span>
+                        )}
+                        {isLoading ? null : openerButton}
+                        {close === undefined || isLoading ? null : <IconButton variant="border" label={close.label} onPress={close.onPress} />}
+                    </span>
+                </GroundScope>
             )}
         </div>
     )

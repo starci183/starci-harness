@@ -79,7 +79,7 @@ const ProgressInner = ({ label, value = 0, isIndeterminate = false, isLoading = 
                             key={index}
                             className="starci-core-progress-step"
                             isFilled={index < completed}
-                            dataAttrs={{ "data-grammar-progress-step": index < completed ? "done" : "todo" }}
+                            dataAttrs={{ "data-grammar-progress-step": index < completed ? "done" : index === completed ? "current" : "todo" }}
                         />
                     ))}
                 </ProgressBar.Track>

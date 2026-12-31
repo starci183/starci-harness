@@ -550,13 +550,13 @@ const useStackedMode = () => {
             // Stacked, the last row takes the height the page has left (never the first ones), and its panes say they stand at the grid's foot, so the bar under them knows their ground (`host`: the pane holds a grid of its own, whose foot panes say it).
             tracks.style.setProperty("--_pane-stacked-rows", `${"auto ".repeat(Math.max(0, rowCount - 1))}minmax(auto, 1fr)`)
             const footAreas = (areaRows.at(-1) ?? "").slice(1, -1).split(" ")
-            // A pane without a surface stands on the page ground, so its lists stand as a page's do, at every width; only beside a pane that has a surface are they bare.
+            // A pane without a surface stands on the page ground, so its lists stand as a page's do, at every width; only in an arrangement that shows a pane with a surface, beside it or under it, are they bare.
             const shownRows = areaRows.map((row) => new Set(row.slice(1, -1).split(" ")))
             const surfaceAreas = new Set([...tracks.children].filter(showsSurface).map(areaOf))
             for (const pane of tracks.children) {
                 const area = areaOf(pane)
                 const ownRows = shownRows.filter((row) => row.has(area))
-                const isBesideSurface = ownRows.some((row) => [...row].some((other) => other !== area && surfaceAreas.has(other)))
+                const isBesideSurface = shownRows.some((row) => [...row].some((other) => other !== area && surfaceAreas.has(other)))
                 if (ownRows.length > 0 && !isSurface(pane) && !isBesideSurface) pane.setAttribute("data-grammar-pane-ground", "page")
                 else pane.removeAttribute("data-grammar-pane-ground")
                 if (footAreas.includes(area)) pane.setAttribute("data-grammar-pane-foot", pane.querySelector(".starci-core-pane-grid") === null ? "true" : "host")

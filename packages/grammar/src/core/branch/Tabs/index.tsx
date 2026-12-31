@@ -18,7 +18,7 @@ import {
 } from "./classNames.js"
 import type { NoChildren } from "../../tier.js"
 import { useRefuseInCardActions, useTabsLineDefault } from "../../zoneContext.js"
-import { usePaneHost } from "../../paneContext.js"
+import { READ_PANES, usePaneContext, usePaneHost } from "../../paneContext.js"
 import { BoardStageNameContext } from "../../boardStageNameContext.js"
 import { Stand } from "../../standingContext.js"
 
@@ -34,7 +34,7 @@ export type TabItem = {
      */
     readonly count?: number
     /**
-     * The count is work waiting for the owner (to handle, to approve, an error): its chip is pink (the accent soft pair). Only then; a plain quantity
+     * The count is work waiting for the owner (to handle, to approve, an error): its chip is red (the danger soft pair). Only then; a plain quantity
      * ("All 5") stays neutral, selected or not (0.36.0).
      */
     readonly isAttention?: boolean
@@ -337,6 +337,8 @@ const TabsInner = (props: TabsProps) => {
     const currentKey = none ? undefined : selectedKey
     // In a Board's filter row the strip says which tab it has chosen, so a lone column that tab already names draws no head of its own.
     const sayStage = useContext(BoardStageNameContext)
+    const paneArea = usePaneContext()?.area
+    const isInSidePane = paneArea !== undefined && !READ_PANES.has(paneArea)
     const stripId = useId()
     const saidItem = props.appearance !== "primary" && props.kind === "filter" ? items.find((item) => item.id === currentKey) : undefined
     const saidLabel = saidItem?.label
@@ -516,7 +518,7 @@ const TabsInner = (props: TabsProps) => {
     const hasEnd = !isPill && props.end !== undefined && props.end !== null && props.end !== false
     // A progress strip (0.64.65): `advance` or any underline tab carrying a `progress` share; the fill replaces the selected underline (the stylesheet hides the vendor indicator).
     const hasProgress = !isPillLook && (hasAdvance || items.some((item) => item.progress !== undefined))
-    const frameData = { ...(hasEnd ? { "data-grammar-tabs-has-end": "true" } : {}), ...(tabsHost === undefined ? {} : { "data-grammar-tabs-host": tabsHost }), "data-component": "Tabs", "data-tier": "branch", "data-grammar-tabs": "true", "data-grammar-tabs-inset": inset, "data-grammar-tabs-variant": isPillLook ? "primary" : "secondary", ...(isPillLook ? { "data-grammar-tabs-names": String(items.length) } : {}), "data-grammar-tabs-kind": isPill ? "switch" : kind, ...(filterPill ? { "data-grammar-tabs-shape": "pill" } : {}), "data-grammar-tabs-line": line, "data-grammar-tabs-folds": folds ? "true" : "false", ...(hasProgress ? { "data-grammar-tabs-progress": "true" } : {}), ...(hasAdvance ? { "data-grammar-tabs-advance": "true", "data-grammar-tabs-advance-state": isAdvancePaused ? "paused" : "running" } : {}), ...(none ? { "data-grammar-tabs-none": "true" } : {}) } as const
+    const frameData = { ...(hasEnd ? { "data-grammar-tabs-has-end": "true" } : {}), ...(tabsHost === undefined ? {} : { "data-grammar-tabs-host": tabsHost }), ...(isInSidePane ? { "data-grammar-tabs-pane": "side" } : {}), "data-component": "Tabs", "data-tier": "branch", "data-grammar-tabs": "true", "data-grammar-tabs-inset": inset, "data-grammar-tabs-variant": isPillLook ? "primary" : "secondary", ...(isPillLook ? { "data-grammar-tabs-names": String(items.length) } : {}), "data-grammar-tabs-kind": isPill ? "switch" : kind, ...(filterPill ? { "data-grammar-tabs-shape": "pill" } : {}), "data-grammar-tabs-line": line, "data-grammar-tabs-folds": folds ? "true" : "false", ...(hasProgress ? { "data-grammar-tabs-progress": "true" } : {}), ...(hasAdvance ? { "data-grammar-tabs-advance": "true", "data-grammar-tabs-advance-state": isAdvancePaused ? "paused" : "running" } : {}), ...(none ? { "data-grammar-tabs-none": "true" } : {}) } as const
 
     // `filter`: the tabs that do not fit fold into a "+n" menu. All tabs draw once to be measured (the widths are kept), then
     // the fit is recomputed from those widths whenever the frame resizes; the selected tab is always one of the shown.
@@ -720,7 +722,7 @@ const TabsInner = (props: TabsProps) => {
                 <span className={tabLabelClassName} style={props.labelVisibility === "always" || item.leading == null ? { display: "inline" } : undefined}>{item.label}</span>
                 {shownCount(item) === undefined ? null : (
                     <span className="starci-core-tab-count" data-grammar-tab-count="true" {...(item.isAttention === true ? { "data-grammar-attention": "true" } : {})}>
-                        {isLoading ? <SkeletonPlaceholder>{item.count}</SkeletonPlaceholder> : <Stand nav={{ kind: "tab", isCurrent: item.id === currentKey }}><Badge kind="count" tone={item.isAttention === true ? "accent" : "neutral"}>{String(item.count)}</Badge></Stand>}
+                        {isLoading ? <SkeletonPlaceholder>{item.count}</SkeletonPlaceholder> : <Stand nav={{ kind: "tab", isCurrent: item.id === currentKey }}><Badge kind="count" tone={item.isAttention === true ? "danger" : "neutral"}>{String(item.count)}</Badge></Stand>}
                     </span>
                 )}
             </span>

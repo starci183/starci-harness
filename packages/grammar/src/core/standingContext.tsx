@@ -27,6 +27,10 @@ export type Standing = {
     /** The step whose marker this is. */
     readonly step?: { readonly state: string; readonly mark: string } | undefined
     readonly slot?: StandingSlot | undefined
+    /** The words or mark whose press opens a menu. */
+    readonly isMenuTrigger?: boolean | undefined
+    /** A place of the app's bar: the brand at its start, the commands at its end. */
+    readonly bar?: "brand" | "actions" | undefined
 }
 
 const NOWHERE: Standing = {}

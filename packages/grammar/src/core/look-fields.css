@@ -1,5 +1,8 @@
 /* The HeroUI look of Core: fields. Only the Core family; Offset Pop keeps Common's paints. */
 @layer starci-grammar-lock-core {
+    /* @grammar-owner: PressableField */
+    /* The keys at the end of a pressed field are words in the muted ink, with no cap of their own. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-pressable-field-shortcut { border: 0 !important; background: transparent !important; }
     /* @grammar-owner: Input, Textarea, Select, ComboBox, SearchField, NumberField, DatePicker, OtpInput, CopyField, ColorPicker, PressableField */
     /*
      * A field follows its ground (look-surfaces.css): the grey fill on the grey, white with one thin line on white. HeroUI draws a field's edge in its composed
