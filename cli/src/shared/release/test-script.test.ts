@@ -65,12 +65,13 @@ void test("CI runs the spec files that moved, the heavy ones in jobs of their ow
 
 void test("the light spec files are dealt out in three parts at most, and no part is smaller than a machine is worth", () => {
     const whole = ciTests(DEALING, DIR, many(429), undefined)
-    assert.equal(whole.test, `${RUN} --group light --shard 1/3`)
-    assert.deepEqual(whole.parts, [2, 3].map((at) => ({ part: `light ${String(at)}/3`, test: `${RUN} --group light --shard ${String(at)}/3` })))
-    assert.deepEqual([199, 200, 299, 300].map((count) => ciTests(DEALING, DIR, many(count), undefined).parts.length), [0, 1, 1, 2])
+    assert.equal(whole.test, "", "parts that take long are all jobs of their own")
+    assert.deepEqual(whole.parts, [1, 2, 3].map((at) => ({ part: `light ${String(at)}/3`, test: `${RUN} --group light --shard ${String(at)}/3` })))
+    assert.deepEqual([199, 200, 299, 300].map((count) => ciTests(DEALING, DIR, many(count), undefined).parts.length), [0, 2, 2, 3])
     assert.deepEqual(ciTests(DEALING, DIR, many(199), undefined), { test: "npm test", parts: [] })
     const moved = ciTests(DEALING, DIR, many(429), many(200))
-    assert.deepEqual(moved.parts.map((job) => job.part), ["light 2/2"])
-    assert.ok(moved.test.startsWith('node scripts/node-test.mjs "m0.spec.mts" ') && moved.test.endsWith(" --shard 1/2"), moved.test.slice(-60))
+    assert.deepEqual(moved.parts.map((job) => job.part), ["light 1/2", "light 2/2"])
+    const first = moved.parts[0]?.test ?? ""
+    assert.ok(first.startsWith('node scripts/node-test.mjs "m0.spec.mts" ') && first.endsWith(" --shard 1/2"), first.slice(-60))
     assert.deepEqual(ciTests({ test: 'node --test "**/*.spec.mts"' }, DIR, many(429), undefined), { test: "npm test", parts: [] }, "a runner that deals no parts")
 })

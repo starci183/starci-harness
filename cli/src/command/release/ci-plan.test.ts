@@ -366,13 +366,15 @@ void test("many light spec files are dealt out over jobs of their own, and a red
     try {
         const specs = Object.fromEntries(Array.from({ length: 300 }, (_, at) => [`packages/hfs/src/s${String(at)}.spec.mts`, "export {}\n"]))
         const base = repo.commit({ "packages/hfs/package.json": manifest("@starci/hfs", { typecheck: "tsc", test: 'npm run typecheck && node scripts/node-test.mjs "**/*.spec.mts"' }), ...specs })
-        repo.commit({ "packages/hfs/src/recipients.ts": "export {}\n" })
+        repo.commit({ "packages/hfs/src/recipients.ts": "export {}\n", "packages/grammar/src/tabs.ts": "export const tabs = 2\n" })
         const { plan, output } = planOf(repo, base, [], "cold")
         assert.ok(plan !== undefined, output)
-        assert.match(plan.matrix.include.find((entry) => entry.package === HFS)?.test ?? "", / --group light --shard 1\/3$/u)
-        assert.deepEqual(plan.parts.include.map((entry) => entry.part), ["light 2/3", "light 3/3"])
+        assert.equal(plan.matrix.include.find((entry) => entry.package === HFS)?.test, "")
+        assert.deepEqual(plan.parts.include.map((entry) => entry.part), ["light 1/3", "light 2/3", "light 3/3"])
+        // The job that builds most folders is asked for first: gallery builds grammar before itself.
+        assert.deepEqual(plan.matrix.include.map((entry) => entry.package), ["packages/gallery", "packages/grammar", "packages/hfs"])
         assert.deepEqual(publishOf(plan, [HFS]), { publish: HFS, held: "" })
-        for (const part of ["light 2/3", "light 3/3"]) assert.ok(plan.jobs?.includes(`package (@starci/hfs, ${part})`), "a release needs each of them green")
+        for (const part of ["light 1/3", "light 2/3", "light 3/3"]) assert.ok(plan.jobs?.includes(`package (@starci/hfs, ${part})`), "a release needs each of them green")
         assert.deepEqual(publishOf(plan, [HFS], [`${HFS} light 3/3`]), { publish: "", held: HFS })
     } finally {
         repo.done()

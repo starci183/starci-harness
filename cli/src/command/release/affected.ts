@@ -69,11 +69,15 @@ export const releaseAffectedVerb = defineVerb({
         const tree = await openTree(root, plan.graph)
         /** The jobs of the plan's packages, a record's proof left out: one for each package, and those of its further spec parts. */
         const jobsOf = (proven?: Pick<CiReuse, "steps" | "moved">): CiJobs => {
-            const jobs = whole.matrix.include.map((entry) => {
+            // The longest first, by how many folders a job builds: GitHub tends to give a matrix's earlier legs their runners first.
+            // Only the jobs are in this order; `packages` keeps its own, which the publication reads.
+            const folders = (entry: { readonly build: string }): number => entry.build.split(" ").length
+            const jobs = whole.matrix.include.toSorted((left, right) => folders(right) - folders(left)).map((entry) => {
                 const scripts = scriptsOf(entry.package)
                 const tests = ciTests(scripts, entry.package, specsOf(entry.package, scripts, tree), proven?.moved[entry.package])
                 const job = packageJob(scripts, proven?.steps[entry.package] ?? [], tests.test)
-                const isProven = job.test === "" && tests.test !== ""
+                // A proven test step runs no spec file, in no job.
+                const isProven = packageJob(scripts, proven?.steps[entry.package] ?? [], "npm test").test === ""
                 return { own: { ...entry, ...job }, parts: isProven ? [] : tests.parts.map((part) => ({ ...entry, ...part })) }
             })
             return { matrix: { include: jobs.map((job) => job.own) }, parts: { include: jobs.flatMap((job) => job.parts) } }

@@ -289,7 +289,7 @@ jobs:
           overwrite: true
           retention-days: 14
           if-no-files-found: ignore
-      # The tested bits are the bits that publish: the package is packed here, once, after its specs and checks, and publish.yml
+      # The tested bits are the bits that publish: the package is packed here, once, after its checks and the specs this job runs (publish.yml waits for every part too), and publish.yml
       # publishes this tarball as it is (stamped with the commit, never rebuilt). A private package is never published.
       - name: Pack ${{ matrix.package }}
         id: pack
@@ -313,7 +313,7 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
-  # The further spec parts of a package, each on a machine of its own: the light files dealt evenly (the package's own job runs the first part and packs), the heavy ones
+  # The spec parts of a package, each on a machine of its own: light files worth more than one machine dealt evenly (the package's own job then packs and runs none), the heavy ones
   # (`*.heavy.spec.mts`, CONTRIBUTING.md#prove-it) by the seconds each takes. publish.yml publishes the package only when all of these are green too.
   part:
     permissions:

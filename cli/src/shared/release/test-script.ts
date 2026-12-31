@@ -98,7 +98,8 @@ const partsOf = (command: string, group: "light" | "heavy", of: number): CiTests
 
 /**
  * The commands of the spec files `moved` names, or of all of them when it is undefined. `specs` are the ones the tree holds. A step whose files have no verdict of their own,
- * or one npm runs something before or after, stays `npm test`. The package's own job runs the first light part. Pure.
+ * or one npm runs something before or after, stays `npm test`. Light files worth more than one machine take long: every part of them has a job
+ * of its own, beside the heavy ones, and the package's own job runs no spec file. A single light part is its own job's. Pure.
  */
 export const ciTests = (scripts: Readonly<Record<string, string>>, dir: string, specs: readonly string[] | "built" | undefined, moved: readonly string[] | undefined): CiTests => {
     const split = splitTest(scripts)
@@ -111,9 +112,10 @@ export const ciTests = (scripts: Readonly<Record<string, string>>, dir: string, 
     if (moved === undefined && heavy.length === 0 && lights === 1) return { test: "npm test", parts: [] }
     const command = (some: readonly string[], group: string): string =>
         (moved === undefined ? `${split.rest} --group ${group}` : split.rest.replace(`"${String(split.specs)}"`, () => some.map((file) => `"${file.slice(dir.length + 1)}"`).join(" ")))
-    const [own, ...more] = light.length === 0 ? [] : partsOf(command(light, "light"), "light", lights)
+    const lightParts = light.length === 0 ? [] : partsOf(command(light, "light"), "light", lights)
+    const own = lights > 1 ? undefined : lightParts[0]
     return {
         test: own?.test ?? "",
-        parts: [...more, ...partsOf(command(heavy, "heavy"), "heavy", Math.min(HEAVY_PARTS, heavy.length))],
+        parts: [...lightParts.slice(own === undefined ? 0 : 1), ...partsOf(command(heavy, "heavy"), "heavy", Math.min(HEAVY_PARTS, heavy.length))],
     }
 }
