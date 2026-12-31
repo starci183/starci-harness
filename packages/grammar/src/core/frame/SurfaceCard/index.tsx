@@ -196,8 +196,6 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
         : rawFace
 
     const inBentoFeatured = useBentoContext()?.isFeatured === true
-    // A second card on a white host, with no ground of its own, is a grey fill for what stands in it.
-    const isFill = isOnHost === true && props.isHighlight !== true && tileGround === undefined && !isFeatured
     const surface = (
         <Card.Content
             aria-label={labelled === undefined && !isTile ? accessibleName : undefined}
@@ -219,7 +217,7 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             data-grammar-surface-split={spotlightMedia === undefined ? undefined : "true"}
             data-grammar-surface-bleed={props.kind === "tile" && props.poster?.bleed === true ? "true" : undefined}
         >
-            <Stand isOnHost isRaised {...(isFill ? { isOnFill: true } : {})}>
+            <Stand isOnHost isRaised>
             {spotlightMedia === undefined || failure !== undefined ? null : (
                 <div className="starci-core-surface-media" data-grammar-surface-media="true">
                     <LoadingScope isLoading={isLoading}>{spotlightMedia}</LoadingScope>

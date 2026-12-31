@@ -270,8 +270,7 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
     } = props
     const variant: ButtonVariant = props.variant ?? "border"
     const hostGround = useGroundContext()
-    const { isOnFill, isFillRefused, slot } = useStanding()
-    const fillAttr = isOnFill === true && isFillRefused !== true ? { "data-grammar-on-fill": "true" } : {}
+    const { slot } = useStanding()
     const slotAttr = slot === "dropzone-actions" ? { "data-grammar-slot": slot } : {}
     const alertAttr = hostGround?.kind === "alert" && hostGround.tone !== undefined ? { "data-grammar-alert-tone": hostGround.tone } : {}
     const hostAttrs =
@@ -316,7 +315,6 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
                 data-grammar-variant={variant}
                 {...(props.ground === undefined ? {} : { "data-grammar-button-ground": props.ground })}
                 {...hostAttrs}
-                {...fillAttr}
                 {...alertAttr}
                 {...slotAttr}
                 {...toneAttr}
@@ -350,7 +348,6 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
             data-grammar-variant={variant}
             {...(props.ground === undefined ? {} : { "data-grammar-button-ground": props.ground })}
             {...hostAttrs}
-                {...fillAttr}
                 {...alertAttr}
                 {...slotAttr}
             {...toneAttr}

@@ -1,6 +1,5 @@
 "use client"
 
-import { useFieldVariant } from "../../collectionItem.js"
 import { FieldSkeletonScope } from "../Field/index.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { DateField as HeroDateField, type DateValue } from "@heroui/react"
@@ -63,10 +62,9 @@ export const DateFieldBox = ({ children, isInvalid, isDisabled }: {
     readonly isInvalid: boolean
     readonly isDisabled: boolean
 }) => {
-    const variant = useFieldVariant()
     return (
     <div
-        className={variant === "secondary" ? DATE_GROUP_CLASS.replace("date-input-group--primary", "date-input-group--secondary") : DATE_GROUP_CLASS}
+        className={DATE_GROUP_CLASS}
         data-slot="date-input-group"
         data-grammar-field-control="true"
         {...(isInvalid ? { "data-invalid": "true" } : {})}

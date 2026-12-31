@@ -150,6 +150,7 @@ for (const [family, dna] of [["core", STARCI_CORE_DNA], ["offset-pop", OFFSET_PO
         if (family === "core") {
             same("grounds.field", published.grounds[mode]["field"], read("--fill"))
             same("grounds.fieldEdge", published.grounds[mode]["fieldEdge"], read("--field-border"))
+            same("grounds.line", published.grounds[mode]["line"], read("--border"))
             same("elevation.surface", mode === "light" ? published.elevation.surface : published.elevation.surfaceDark, read("--surface-shadow"))
         } else same("grounds.field", published.grounds[mode]["field"], read("--field-background"))
     }

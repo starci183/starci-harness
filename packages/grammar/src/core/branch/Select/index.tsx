@@ -1,7 +1,7 @@
 "use client"
 
 import { LoadingScope, withRegionLoading } from "../../regionScope.js"
-import { useFieldVariant, useCollectionItemPresentation, type ItemDescriptionLines } from "../../collectionItem.js"
+import { useCollectionItemPresentation, type ItemDescriptionLines } from "../../collectionItem.js"
 import { useInSectionFilter } from "../../sectionFilterContext.js"
 import {
     Description as HeroDescription,
@@ -150,7 +150,6 @@ const SelectControl = ({
     isPending = false,
     ...field
 }: Omit<SelectProps, "isLoading">) => {
-    const fieldVariant = useFieldVariant()
     const [heldValue] = useState<string | null>(value ?? defaultValue ?? null)
     const { anchor, portalProps } = useGrammarPortal()
     const inSectionFilter = useInSectionFilter()
@@ -161,7 +160,7 @@ const SelectControl = ({
 
 
     return (
-        <HeroSelect variant={fieldVariant}
+        <HeroSelect
             data-tier="branch"
             data-component="Select"
             className="starci-core-select"

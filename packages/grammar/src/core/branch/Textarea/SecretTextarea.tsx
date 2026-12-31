@@ -1,6 +1,5 @@
 "use client"
 
-import { useFieldVariant } from "../../collectionItem.js"
 import { TextArea as HeroTextArea, TextField as HeroTextField } from "@heroui/react"
 import { useId, useRef, useState, type CSSProperties, type ClipboardEvent, type DragEvent } from "react"
 import { IconButton } from "../../leaf/IconButton/index.js"
@@ -35,7 +34,6 @@ export const SecretTextarea = ({
     autoFocus = false,
     ...field
 }: Omit<SecretTextareaProps, "isLoading">) => {
-    const fieldVariant = useFieldVariant()
     const generatedId = useId()
     const [isRevealed, setIsRevealed] = useState(false)
     const [isTyping, setIsTyping] = useState(false)
@@ -90,7 +88,7 @@ export const SecretTextarea = ({
             <FieldLabel isHidden={field.isLabelHidden} isRequired={field.isRequired}>{field.label}</FieldLabel>
             <div className="starci-core-textarea-anchor">
                 <div className="starci-core-textarea-box" data-grammar-textarea-secret={isHidden ? "hidden" : "shown"}>
-                    <HeroTextArea variant={fieldVariant}
+                    <HeroTextArea
                         id={id ?? `textarea-${generatedId}`}
                         rows={rows}
                         style={{ "--_textarea-rows": rows } as CSSProperties}

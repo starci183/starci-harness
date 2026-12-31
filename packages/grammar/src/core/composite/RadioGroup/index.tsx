@@ -1,6 +1,6 @@
 "use client"
 
-import { useFieldVariant } from "../../collectionItem.js"
+import { useChoiceVariant } from "../../collectionItem.js"
 import { keepUnit, textLength } from "../../textMeasure.js"
 import { useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react"
 import { withRegionLoading } from "../../regionScope.js"
@@ -174,7 +174,7 @@ const RadioGroupControl = ({
     isDataLoading = false,
     ...field
 }: Omit<RadioGroupProps, "isLoading"> & { readonly isDataLoading?: boolean }) => {
-    const fieldVariant = useFieldVariant()
+    const choiceVariant = useChoiceVariant()
     const look = radioGroupShapeOf(options, appearance)
     const isTextLook = look === "rows" || look === "plain"
     // `segments` keeps the app's orientation, so a family without that drawing shows the same plain radios as before.
@@ -199,7 +199,7 @@ const RadioGroupControl = ({
     }
     const isOwnColor = look === "swatches" && typeof current === "string" && current.startsWith("#") && !options.some((option) => option.value === current)
     return (
-        <HeroRadioGroup variant={fieldVariant}
+        <HeroRadioGroup variant={choiceVariant}
             data-tier="composite"
             data-component="RadioGroup"
             data-grammar-orientation={layout}

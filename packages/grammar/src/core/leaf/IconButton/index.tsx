@@ -10,7 +10,6 @@ import { glyphSource, type GlyphName } from "../Icon/glyphs.js"
 import { HeroXMark } from "../Icon/heroicons.js"
 import { BUTTON_VENDOR_VARIANT, type ButtonVariant } from "../Button/index.js"
 import type { NoChildren } from "../../tier.js"
-import { useStanding } from "../../standingContext.js"
 
 /**
  * The plate an icon-only action wears is one of the Button's four looks (`link` 2026-12-02 "icon as link"), from `variant`:
@@ -117,9 +116,7 @@ const IconButtonFace = ({
     const partClass = part === "row-more" ? "starci-core-row-more" : part === "field-action" ? "starci-core-field-action" : undefined
     const hostGround = useGroundContext()
     const hostGroundAttr = hostGround?.kind === "band" ? { "data-grammar-host-ground": "band" } : {}
-    const { isOnFill, isFillRefused } = useStanding()
     const standingAttrs = {
-        ...(isOnFill === true && isFillRefused !== true ? { "data-grammar-on-fill": "true" } : {}),
         ...(hostGround?.kind === "alert" ? { "data-grammar-in-alert": "true" } : {}),
         ...(hostGround?.kind === "toast" ? { "data-grammar-in-toast": "true" } : {}),
     }

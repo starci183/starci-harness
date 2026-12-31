@@ -1,6 +1,5 @@
 "use client"
 
-import { useFieldVariant } from "../../collectionItem.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { SearchField as HeroSearchField, Spinner as HeroSpinner } from "@heroui/react"
 import { HeroXMark } from "../Icon/heroicons.js"
@@ -87,10 +86,9 @@ const SearchFieldControl = ({
     measure = "fill",
     ...field
 }: Omit<SearchFieldProps, "isLoading">) => {
-    const fieldVariant = useFieldVariant()
     // A search box is the field tone wherever it stands (page ground or surface), with no border or shadow of its own.
     return (
-        <HeroSearchField variant={fieldVariant}
+        <HeroSearchField
             data-tier="leaf"
             data-component="SearchField"
             className="starci-core-field starci-core-search-field"

@@ -1,6 +1,6 @@
 "use client"
 
-import { useFieldVariant } from "../../collectionItem.js"
+import { useChoiceVariant } from "../../collectionItem.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { Checkbox as HeroCheckbox, CheckboxGroup as HeroCheckboxGroup } from "@heroui/react"
 import type { ReactNode } from "react"
@@ -72,7 +72,7 @@ const CheckboxGroupControl = ({
     isDataLoading = false,
     ...field
 }: Omit<CheckboxGroupProps, "isLoading"> & { readonly isDataLoading?: boolean }) => {
-    const fieldVariant = useFieldVariant()
+    const choiceVariant = useChoiceVariant()
     return (
         <HeroCheckboxGroup
             data-tier="composite"
@@ -88,7 +88,7 @@ const CheckboxGroupControl = ({
             <FieldDescription>{field.description}</FieldDescription>
             <div className="starci-core-choice-group-options" data-grammar-field-control="true">
                 {options.map((option) => (
-                    <HeroCheckbox variant={fieldVariant}
+                    <HeroCheckbox variant={choiceVariant}
                         key={option.value}
                         value={option.value}
                         isDisabled={option.isDisabled === true}

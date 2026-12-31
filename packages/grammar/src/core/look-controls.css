@@ -1,9 +1,9 @@
 /* The HeroUI 3.2.9 look of Core: controls. Only the Core family; Offset Pop keeps Common's paints. */
 @layer starci-grammar-lock-core {
     /* @grammar-owner: Button */
-    /* `border` is HeroUI's tertiary: a `--default` fill, no edge. Band, alert and card-key buttons keep their own paints. */
+    /* `border` is HeroUI's tertiary, painted by the ground it stands on (look-surfaces.css): grey with no edge, or clear with one line on white (HeroUI's outline). Band, alert and card-key buttons keep their own paints. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-variant="border"]:not([data-grammar-button-ground], [data-grammar-in-key], [data-grammar-host-ground="alert"]) {
-        background-color: var(--default) !important;
+        background-color: var(--starci-core-control-face) !important;
         color: var(--default-foreground) !important;
     }
 
@@ -11,13 +11,18 @@
         /* @grammar-owner: Button, IconButton */
         .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-variant="border"]:not([data-grammar-button-ground], [data-grammar-in-key], [data-grammar-host-ground="alert"]),
         .grammar-common-root[data-grammar-family="core"] .starci-core-icon-button[data-variant="border"] {
+            border-color: var(--starci-core-control-line) !important;
+        }
+
+        /* A floating circle is raised by its shadow and a band one is clear: neither takes the line. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-icon-button[data-variant="border"]:is([data-floating="true"], [data-grammar-host-ground="band"]) {
             border-color: transparent !important;
         }
     }
 
     /* Hover and press, which Common's locked rest paint would otherwise flatten. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-variant="border"]:not([data-grammar-button-ground], [data-grammar-in-key], [data-grammar-host-ground="alert"]):is(:hover, [data-hovered="true"], :active, [data-pressed="true"]) {
-        background-color: var(--default-hover) !important;
+        background-color: color-mix(in oklab, var(--starci-core-control-face), var(--foreground) 4%) !important;
     }
 
     .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-variant="primary"]:is(:hover, [data-hovered="true"], :active, [data-pressed="true"]):not([data-grammar-button-ground], [data-grammar-button-tone], [data-grammar-in-key], [data-grammar-host-ground]) {
@@ -50,18 +55,25 @@
     }
 
     .grammar-common-root[data-grammar-family="core"] .starci-core-icon-button[data-variant="border"]:is(:disabled, [aria-disabled="true"], [data-disabled="true"]):not([data-loading="true"], [data-action-pending="true"]):not([data-floating="true"], [data-grammar-host-ground="band"]) {
-        --button-bg: var(--default) !important;
-        --button-bg-hover: var(--default) !important;
-        --button-bg-pressed: var(--default) !important;
+        --button-bg: var(--starci-core-control-face) !important;
+        --button-bg-hover: var(--starci-core-control-face) !important;
+        --button-bg-pressed: var(--starci-core-control-face) !important;
         --button-fg: var(--default-foreground) !important;
     }
 
     /* @grammar-owner: IconButton */
-    /* The bordered circle is the same tertiary fill; a floating one stays white, a band one stays clear. */
+    /* The bordered circle is the same plain button; a floating one stays white, a band one stays clear. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-icon-button[data-variant="border"]:not([data-floating="true"], [data-grammar-host-ground="band"]) {
-        --button-bg: var(--default) !important;
-        --button-bg-hover: var(--default-hover) !important;
-        --button-bg-pressed: var(--default-hover) !important;
+        --button-bg: var(--starci-core-control-face) !important;
+        --button-bg-hover: color-mix(in oklab, var(--starci-core-control-face), var(--foreground) 4%) !important;
+        --button-bg-pressed: color-mix(in oklab, var(--starci-core-control-face), var(--foreground) 4%) !important;
+    }
+
+    /* A floating circle stands over a picture or a scrolling list, so it keeps its white fill. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-icon-button[data-variant="border"][data-floating="true"] {
+        --button-bg: var(--surface) !important;
+        --button-bg-hover: color-mix(in oklab, var(--surface), var(--foreground) 4%) !important;
+        --button-bg-pressed: color-mix(in oklab, var(--surface), var(--foreground) 4%) !important;
     }
 
     /* @grammar-owner: Button */
@@ -168,19 +180,9 @@
 
     /* @grammar-owner: Button, IconButton, Checkbox, RadioGroup, Switch */
     /*
-     * CONTROLS ON A GREY GROUND: a soft bubble, a card inside a white surface, an inset. The grey fill of a quiet button, of an unchosen mark and of a switch that is off is the
-     * ground's own grey there, so they lost their shape: the button and the mark are white, the track is mixed from the ink.
+     * A SWITCH ON A GREY GROUND: a soft bubble, a card inside a white surface, an inset. Its off track is the ground's own grey there, so it is mixed from the ink.
      */
-    /* @grammar-owner: Button, IconButton */
-    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-button[data-grammar-variant="border"], .starci-core-icon-button[data-variant="border"])[data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill]:not([data-grammar-button-ground], [data-grammar-host-ground]) {
-        background: var(--surface) !important;
-    }
-
-    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-button[data-grammar-variant="border"], .starci-core-icon-button[data-variant="border"])[data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill]:not([data-grammar-button-ground], [data-grammar-host-ground]):is(:hover, [data-hovered="true"], :active, [data-pressed="true"]):not(:disabled, [aria-disabled="true"], [data-disabled="true"]) {
-        background: color-mix(in oklab, var(--surface), var(--foreground) 6%) !important;
-    }
-    /* @grammar-owner: Button, IconButton, Checkbox, RadioGroup, Switch */
-
+    /* @grammar-owner: Switch */
     .grammar-common-root[data-grammar-family="core"] :is(.starci-core-message-bubble:is([data-grammar-bubble-side="outgoing"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body, :is(.starci-core-surface, .starci-core-dialog, .starci-core-drawer:not([data-grammar-drawer-chat]), .starci-core-popover) .starci-core-surface:not([data-grammar-surface-highlight], [data-grammar-surface-ground], [data-grammar-surface-featured]), .starci-core-inset:not(.starci-core-message-bubble-body *)) [data-component="Switch"]:not([data-selected="true"]) [data-grammar-switch-track]:not(.starci-core-message-bubble-body .starci-core-inset *) {
         background: var(--starci-core-switch-track-off, color-mix(in oklab, var(--default), var(--foreground) 12%)) !important;
     }

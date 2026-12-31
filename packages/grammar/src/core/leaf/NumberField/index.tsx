@@ -1,6 +1,5 @@
 "use client"
 
-import { useFieldVariant } from "../../collectionItem.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { NumberField as HeroNumberField } from "@heroui/react"
 import {
@@ -66,9 +65,8 @@ const NumberFieldControl = ({
     hideSteppers = false,
     ...field
 }: Omit<NumberFieldProps, "isLoading">) => {
-    const fieldVariant = useFieldVariant()
     return (
-        <HeroNumberField variant={fieldVariant}
+        <HeroNumberField
             data-tier="leaf"
             data-component="NumberField"
             className="starci-core-field starci-core-number-field"

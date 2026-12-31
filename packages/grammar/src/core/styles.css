@@ -1,4 +1,5 @@
 @import "../common/styles.css";
+@import "./tones-soft.css";
 @import "./ramps.css";
 @import "./look-controls.css";
 @import "./look-surfaces.css";

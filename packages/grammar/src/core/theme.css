@@ -1,5 +1,5 @@
 /*
- * Core's default theme, optional. Core is HeroUI: this file sets no token HeroUI's default theme defines, but for the brand accent pair. It adds
+ * Core's default theme, optional. Core is HeroUI: this file sets no token HeroUI's default theme defines, but for the brand accent pair (the soft pairs of the status tones are in `tones-soft.css`). It adds
  * the family's face and the tokens HeroUI does not have (the Terminal console). Grounds, greys, status hues, field paint, radius and shadows are
  * whatever `@heroui/styles` says, light and dark, and an app that brings its own palette writes HeroUI's tokens itself. `check:parity` refuses a
  * HeroUI token here. `@starci/grammar/core/theme.css`, after `@heroui/styles`, with `.dark` on `html` for the dark mode.

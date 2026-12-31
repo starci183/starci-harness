@@ -166,7 +166,7 @@ const SkeletonBubble = ({ side, hasAvatar, lines = 2 }: { readonly side: Message
         <div className="starci-core-message-bubble-stack">
             <OutgoingBubbleContext.Provider value={{ onAccent: side === "outgoing" && ownFace === "accent", isPicking: false }}>
                 <div className="starci-core-message-bubble-body starci-core-message-bubble-skeleton-body">
-                    <Stand bubble={{ ...bubble, inBody: true }} {...(side === "outgoing" ? { isOnFill: true } : {})}><Skeleton shape="text" lines={lines} /></Stand>
+                    <Stand bubble={{ ...bubble, inBody: true }}><Skeleton shape="text" lines={lines} /></Stand>
                 </div>
             </OutgoingBubbleContext.Provider>
         </div>
@@ -217,7 +217,7 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
             {...(replyKeyboard === undefined ? {} : { "data-grammar-card-reply": "true" })}
         >
             <OutgoingBubbleContext.Provider value={bodyHost}>
-                <Stand bubble={{ ...bubble, inBody: true }} {...(side === "outgoing" || content === "card" ? { isOnFill: true } : {})}>
+                <Stand bubble={{ ...bubble, inBody: true }}>
                     {body}{keyboard === undefined ? null : <CardKeyboard {...keyboard} />}
                 </Stand>
             </OutgoingBubbleContext.Provider>

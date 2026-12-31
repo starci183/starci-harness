@@ -1,14 +1,32 @@
 /* The HeroUI look of Core: fields. Only the Core family; Offset Pop keeps Common's paints. */
 @layer starci-grammar-lock-core {
     /* @grammar-owner: Input, Textarea, Select, ComboBox, SearchField, NumberField, DatePicker, OtpInput, CopyField, ColorPicker, PressableField */
-    /* A field is HeroUI's `variant="secondary"` on every ground (`useFieldVariant`); no host reassigns a field token. */
+    /*
+     * A field follows its ground (look-surfaces.css): the grey fill on the grey, white with one thin line on white. HeroUI draws a field's edge in its composed
+     * box-shadow, so the line goes in `--tw-shadow` and the focus and invalid rings stay. The composer keeps its own look.
+     */
+    .grammar-common-root[data-grammar-family="core"] :is(.input, .input-group, .textarea, .number-field__group, .search-field__group, .date-input-group, .input-otp__slot, .select__trigger, .color-input-group, .starci-core-pressable-field):not([data-grammar-composer], [data-grammar-in-composer] *, [data-grammar-schema-state="writing"] *, textarea:read-only:not(:disabled)) {
+        --tw-shadow: 0 0 0 var(--grammar-hairline) var(--starci-core-control-line) !important;
+        --input-autofill-base: var(--surface);
+        --input-bg: var(--starci-core-field-face) !important;
+        --input-bg-hover: var(--starci-core-field-face) !important;
+        --input-bg-focus: var(--starci-core-field-face) !important;
 
-    /* @grammar-owner: Input */
-    /* Common locks these fills, which flattened HeroUI's hover. */
+        background-color: var(--starci-core-field-face) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea) {
+        background-color: var(--starci-core-field-face) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea):not(:focus-visible) {
+        box-shadow: 0 0 0 var(--grammar-hairline) var(--starci-core-control-line) !important;
+    }
+
+    /* Hover is one ink step on whichever face the field wears. */
     @media (hover: hover) {
-        /* @grammar-owner: SearchField */
-        .grammar-common-root[data-grammar-family="core"] .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea):hover:not(:focus) {
-            background-color: var(--field-hover) !important;
+        /* @grammar-owner: Input, Textarea, Select, ComboBox, SearchField, NumberField, DatePicker, OtpInput, CopyField, ColorPicker, PressableField */
+        .grammar-common-root[data-grammar-family="core"] :is(.input, .input-group, .textarea, .number-field__group, .search-field__group, .date-input-group, .input-otp__slot, .select__trigger, .color-input-group, .starci-core-pressable-field):not([data-grammar-composer], [data-grammar-in-composer] *, [data-grammar-schema-state="writing"] *, textarea:read-only:not(:disabled)):not(:focus, :focus-within, :disabled):hover,
+        .grammar-common-root[data-grammar-family="core"] .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea):not(:focus, :disabled):hover {
+            background-color: color-mix(in oklab, var(--starci-core-field-face), var(--foreground) 3%) !important;
         }
     }
 

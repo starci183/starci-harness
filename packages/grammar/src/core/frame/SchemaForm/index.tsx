@@ -16,7 +16,6 @@ import { NumberField } from "../../leaf/NumberField/index.js"
 import { Switch } from "../../leaf/Switch/index.js"
 import { TypingDots } from "../../leaf/TypingDots/index.js"
 import { LoadingScope, useIsLoading } from "../../regionScope.js"
-import { Stand } from "../../standingContext.js"
 import type { NoChildren } from "../../tier.js"
 import {
     emptyOf,
@@ -203,22 +202,20 @@ const Decision = ({ kind, title, path, children, first, last }: {
     readonly first: { readonly label: string; readonly onPress: () => void }
     readonly last: { readonly label: string; readonly onPress: () => void }
 }) => (
-    <Stand isOnFill>
-        <div
-            className="starci-core-schema-decision"
-            data-grammar-schema-decision={kind}
-            {...(kind === "proposal" ? { role: "group", "aria-label": title, "data-grammar-schema-proposal": path } : { role: "status", "data-grammar-schema-unsaved": path })}
-        >
-            <div className="starci-core-schema-decision-words">
-                {title === undefined ? null : <span className="starci-core-schema-decision-title">{title}</span>}
-                <p className="starci-core-schema-decision-text">{children}</p>
-            </div>
-            <span className="starci-core-schema-decision-actions">
-                <Button onPress={first.onPress}>{first.label}</Button>
-                <Button onPress={last.onPress}>{last.label}</Button>
-            </span>
+    <div
+        className="starci-core-schema-decision"
+        data-grammar-schema-decision={kind}
+        {...(kind === "proposal" ? { role: "group", "aria-label": title, "data-grammar-schema-proposal": path } : { role: "status", "data-grammar-schema-unsaved": path })}
+    >
+        <div className="starci-core-schema-decision-words">
+            {title === undefined ? null : <span className="starci-core-schema-decision-title">{title}</span>}
+            <p className="starci-core-schema-decision-text">{children}</p>
         </div>
-    </Stand>
+        <span className="starci-core-schema-decision-actions">
+            <Button onPress={first.onPress}>{first.label}</Button>
+            <Button onPress={last.onPress}>{last.label}</Button>
+        </span>
+    </div>
 )
 
 const proposedAt = (path: SchemaFormPath, ctx: Context): unknown => {

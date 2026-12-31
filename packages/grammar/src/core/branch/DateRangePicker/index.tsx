@@ -1,6 +1,5 @@
 "use client"
 
-import { useFieldVariant } from "../../collectionItem.js"
 import { FieldSkeletonScope } from "../../leaf/Field/index.js"
 import { withRegionLoading } from "../../regionScope.js"
 import {
@@ -68,7 +67,6 @@ const DateRangePickerControl = ({
     endName,
     ...field
 }: Omit<DateRangePickerProps, "isLoading">) => {
-    const fieldVariant = useFieldVariant()
     const { anchor, portalProps } = useGrammarPortal()
     return (
         <HeroDateRangePicker
@@ -89,7 +87,7 @@ const DateRangePickerControl = ({
         >
             {anchor}
             <FieldLabel isHidden={field.isLabelHidden} isRequired={field.isRequired}>{field.label}</FieldLabel>
-            <HeroDateField.Group variant={fieldVariant} className="starci-core-date-group" data-grammar-field-control="true">
+            <HeroDateField.Group className="starci-core-date-group" data-grammar-field-control="true">
                 <DateSegments slot="start" />
                 <HeroDateRangePicker.RangeSeparator className="starci-core-date-range-separator" />
                 <DateSegments slot="end" />

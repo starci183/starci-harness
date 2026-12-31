@@ -3,9 +3,12 @@
 Earlier release notes are in Git at `85624cbbe`.
 
 ## 0.64.143 - Look, Core: Core is HeroUI. `core/theme.css` sets only the brand accent pair, the font and the Terminal tokens: every grey, status hue, shadow and field token is HeroUI's own, light and dark.
-- Look, Core: a field takes HeroUI's `variant="secondary"` on every ground, and no host reassigns a field token. Offset Pop keeps `primary`.
+- Look, Core: a plain button (`border` Button and IconButton) and a field follow the ground they stand on. On white (card, white pane, dialog, drawer, popover, white list card) a field is white and the button clear (HeroUI's `outline`), both with one thin `--border` line, so a hovered or selected row shows through the button; a floating button stays white; on grey (page, top bar, bare side column) grey with no line; on a grey fill inside white the button is one ink step darker than its ground. A field is HeroUI's default variant, painted by the `--starci-core-` ground properties; no HeroUI token is reassigned. `dna.grounds` gains `line`. Offset Pop, filled buttons, choices, tabs and chips are unchanged.
+- App: nothing to change, except that a style keyed on `data-grammar-on-fill` or on `input--secondary` (neither is stamped now) goes.
 - Look: in an inline form a field's message no longer moves the button beside it off the control.
 - Look, Core: below 48rem a `SurfaceCard` that is a sheet of a standard page runs from edge to edge, square, with no side line or shadow; its label and note stand the page inset in. A card inside a pane, overlay, grid of cards, cluster or another frame is unchanged.
+- Look, Core: the soft pair of success, warning, danger, info and pink is clear and fresh (`core/tones-soft.css`): the hue is the app's tone, the lightness and chroma are Core's, so a deep red no longer gives a brownish ground. Chips, notices, toned rows and tiles follow. The solid tones, the accent pair and Offset Pop are unchanged.
+- Look, Core: `Alert` is one white sheet: one thin line on white, none on grey; the tone is only in its mark, a 40 disc. On a phone its buttons keep their own width and begin under the words.
 - Added: `Avatar size="xs"` (16, a logo or a glyph mark; the default stays `md`); `dna.grounds` (ground, sheet, field, quiet) in both families.
 - Fixed: Core's `dna` equals HeroUI's default theme with the brand accent, and `check:parity` refuses a HeroUI token in Core's `theme.css`.
 - 2026-12-31

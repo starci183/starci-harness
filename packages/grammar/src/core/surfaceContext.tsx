@@ -13,7 +13,7 @@ import { StandingReset } from "./standingContext.js"
  * - `chrome` is a bar or a rail; it paints no surface a card could collide with.
  * - `chat` is a chat frame (`Pane content="chat"`).
  *
- * A field reads no host here: Core's one difference, the grey fill and no shadow on a white host, is CSS (`core/look-fields.css`).
+ * A field reads no host here: its face follows the ground in CSS (`core/look-surfaces.css`, `core/look-fields.css`).
  */
 export type SurfaceHost = "card" | "pane" | "overlay" | "chrome" | "chat"
 

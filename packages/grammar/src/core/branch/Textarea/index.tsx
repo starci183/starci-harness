@@ -1,6 +1,5 @@
 "use client"
 
-import { useFieldVariant } from "../../collectionItem.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { useInComposer } from "../../composerContext.js"
 import { TextArea as HeroTextArea, TextField as HeroTextField } from "@heroui/react"
@@ -239,7 +238,6 @@ const TextareaControl = ({
     autoFocus = false,
     ...field
 }: Omit<TextTextareaProps, "isLoading">) => {
-    const fieldVariant = useFieldVariant()
     const [uncontrolledLength, setUncontrolledLength] = useState((defaultValue ?? "").length)
     const length = value === undefined ? uncontrolledLength : value.length
     const showsCount = maxLength !== undefined && (isCountShown || length >= Math.ceil(maxLength * COUNT_NEAR_LIMIT))
@@ -372,7 +370,7 @@ const TextareaControl = ({
                             </>
                         </span>
                     )}
-                    <HeroTextArea variant={fieldVariant}
+                    <HeroTextArea
                         id={controlId}
                         rows={isComposer ? COMPOSER_MIN_ROWS : rows}
                         {...(isComposer ? {} : { style: { "--_textarea-rows": rows } as CSSProperties })}

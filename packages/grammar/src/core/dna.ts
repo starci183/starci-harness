@@ -9,9 +9,10 @@
  * the brand accent pair of `theme.css` (`check:parity` compares them). `info` and `infoForeground` are Grammar's own pair (`common/tones-info.css`);
  * `accentText` and `accentSoft` are the soft pair's ink and ground, which the tones own. `accent` is the brand FILL (and the focus ring).
  *
- * `grounds` names the four grounds a thing can stand on: `ground` (the desk), `sheet` (raised off it), `field` (sunken, HeroUI's secondary field on
- * `--fill`, its edge `fieldEdge`, which is none) and `quiet` (`--default`: a quiet button, what is pressed). `field` is ink over whatever it stands
- * on, so it is written as the mix HeroUI draws.
+ * `grounds` names what a control stands on and what it wears there. `ground` (the desk) and a grey fill inside a sheet: the grey plain button, `quiet`
+ * (`--default`, one ink step darker on a grey fill inside white), and the grey field, `field` (`--fill`), neither with a line. `sheet` (white, raised off
+ * the desk): every field is white and the plain button clear (HeroUI's outline), both with one line, `line` (`--border`). `fieldEdge` is HeroUI's field border, which is none. `field`
+ * is ink over whatever it stands on, so it is written as the mix HeroUI draws.
  */
 import { COMMON_SPACING_SCALE } from "../common/spacing.js"
 export const STARCI_CORE_DNA = Object.freeze({
@@ -108,6 +109,7 @@ export const STARCI_CORE_DNA = Object.freeze({
             sheet: "oklch(100% 0 0)",
             field: "color-mix(in oklab, var(--foreground) 4.5%, transparent)",
             fieldEdge: "transparent",
+            line: "oklch(90% 0.004 286.32)",
             quiet: "oklch(94% 0.001 286.375)",
         }),
         dark: Object.freeze({
@@ -115,6 +117,7 @@ export const STARCI_CORE_DNA = Object.freeze({
             sheet: "oklch(0.2103 0.0059 285.89)",
             field: "color-mix(in oklab, var(--foreground) 9%, transparent)",
             fieldEdge: "transparent",
+            line: "oklch(28% 0.006 286.033)",
             quiet: "oklch(27.4% 0.006 286.033)",
         }),
     }),

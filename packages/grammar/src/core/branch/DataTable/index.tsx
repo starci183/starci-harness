@@ -1,6 +1,6 @@
 "use client"
 
-import { useFieldVariant } from "../../collectionItem.js"
+import { useChoiceVariant } from "../../collectionItem.js"
 import { Checkbox as HeroCheckbox, Link as HeroLink, Table as HeroTable, type Selection, type SortDescriptor } from "@heroui/react"
 import { selectionTick } from "../../selectionTick.js"
 import { useEffect, useRef, useState, type CSSProperties, type DragEventHandler, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react"
@@ -393,9 +393,9 @@ const toIds = (selection: Selection): ReadonlyArray<string> | "all" => selection
 const toSelection = (ids: ReadonlyArray<string> | "all"): Selection => ids === "all" ? "all" : new Set(ids)
 
 const SelectionCheckbox = ({ label }: { readonly label: string | undefined }) => {
-    const fieldVariant = useFieldVariant()
+    const choiceVariant = useChoiceVariant()
     return (
-        <HeroCheckbox variant={fieldVariant} className="starci-core-data-table-checkbox" slot="selection" {...(label === undefined ? {} : { "aria-label": label })}>
+        <HeroCheckbox variant={choiceVariant} className="starci-core-data-table-checkbox" slot="selection" {...(label === undefined ? {} : { "aria-label": label })}>
             <HeroCheckbox.Content>
                 <HeroCheckbox.Control className="starci-core-data-table-check">
                     <HeroCheckbox.Indicator>{selectionTick}</HeroCheckbox.Indicator>

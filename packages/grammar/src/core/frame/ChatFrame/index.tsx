@@ -51,7 +51,7 @@ type ChatFrameWithDecision = ChatFrameBase & {
     readonly footer?: never
     /**
      * The decision the talk waits for, in place of a box to write in: a line that says what is decided and its Buttons. It stands on a ground of its own, edge to edge, and in
-     * Core its quiet Buttons are white on it.
+     * Core its quiet Buttons are one grey step darker than it.
      */
     readonly decision: ReactNode
 }
