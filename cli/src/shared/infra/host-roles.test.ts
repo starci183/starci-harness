@@ -69,7 +69,7 @@ void test("infra/roles.yaml loads: the options of a VPS (app-host on swarm with 
             assert.ok(["swarm-stack", "host-compose", "host-units", "host-schedule"].includes(placement.kind), `${id} ${site}`)
             assert.equal(placement.kind === "host-units", placement.via === "gh-runners", `${id} ${site}: host units are the runners' alone`)
             assert.equal(placement.kind === "host-schedule", placement.via === "host-schedule" && site === "local", `${id} ${site}: a job is this machine's alone`)
-            for (const image of placementImages(placement, infraDir)) assert.match(image, /@sha256:[0-9a-f]{64}$/u, `${id} ${site} pins ${image} by digest`)
+            for (const image of placementImages(placement)) assert.match(image, /@sha256:[0-9a-f]{64}$/u, `${id} ${site} pins ${image} by digest`)
         }
     }
 })
@@ -94,7 +94,7 @@ void test("starci.embed pins qwen3-embedding:4b at its native 2560 dimensions by
 
 void test("the catalog's pins and limits are the deployers' own: the host stack compose files, the VPS embeddings components, the CI components", () => {
     const composeImages = ["embeddings.yaml", "sonar.yaml", "registry.yaml", "tunnel.yaml"].flatMap((file) => [...readFileSync(join(infraDir, "host", "stack", file), "utf8").matchAll(/^ +image: (\S+)$/gmu)].map((match) => match[1] ?? ""))
-    for (const id of ["starci.embed", "starci.sonar", "starci.registry"]) for (const image of placementImages(local(id), infraDir)) assert.ok(composeImages.includes(image), `${id}: ${image} is what infra/host/stack runs`)
+    for (const id of ["starci.embed", "starci.sonar", "starci.registry"]) for (const image of placementImages(local(id))) assert.ok(composeImages.includes(image), `${id}: ${image} is what infra/host/stack runs`)
     const policy = loadVpsPolicy(infraDir)
     const embeddings = loadService(policy, infraDir, "embeddings")
     const embed = remote("starci.embed")
@@ -358,7 +358,7 @@ void test("a server's Docker is judged: a stack runs, a service under another na
         ].join("\n"),
     )
     assert.equal(seen.swarm, "active")
-    const images = (id: string): string[] => placementImages(remote(id), infraDir)
+    const images = (id: string): string[] => placementImages(remote(id))
     const embed = judgeRemote("starci.embed", "e", remote("starci.embed"), images("starci.embed"), seen, new Set())
     assert.equal(embed.state, "running")
     assert.deepEqual(embed.drift, [])
@@ -384,7 +384,7 @@ void test("host up plans keep, adopt, deploy and skip; it never redeploys what r
     registerMachine({ name: "box-1", host: "203.0.113.7", user: "starci-ops", roles: "app-host,starci,monitor,edge,+starci.buildkit,-starci.embed" }, infraDir)
     const scope = machineScope("box-1", infraDir)
     const seen = observed(`swarm=active\nsvc proxy_traefik|1/1|traefik:v3.6.12\nctr portainer|portainer/portainer-ce:2.33.8|`)
-    const states = scope.services.map((id) => judgeRemote(id, "s", remote(id), placementImages(remote(id), infraDir), seen, new Set(["collector"])))
+    const states = scope.services.map((id) => judgeRemote(id, "s", remote(id), placementImages(remote(id)), seen, new Set(["collector"])))
     const plan = planUp(scope, states)
     const byId = Object.fromEntries(plan.map((step) => [step.id, step]))
     assert.equal(byId["edge.traefik"]?.action, "adopt")
@@ -402,8 +402,8 @@ void test("host up brings ci up when the machine has the role: its own deployer 
     const scope = machineScope("box-1", infraDir)
     assert.ok(scope.services.includes("ci.jenkins"))
     // The collector runs; nothing of CI does.
-    const seen = observed(["swarm=active", ...placementImages(remote("monitor.collector"), infraDir).map((image, index) => `ctr collector-${String(index)}|${image}|collector`), "ctr portainer|portainer/portainer-ce:2.33.8|"].join("\n"))
-    const plan = planUp(scope, scope.services.map((id) => judgeRemote(id, "s", remote(id), placementImages(remote(id), infraDir), seen, new Set())))
+    const seen = observed(["swarm=active", ...placementImages(remote("monitor.collector")).map((image, index) => `ctr collector-${String(index)}|${image}|collector`), "ctr portainer|portainer/portainer-ce:2.33.8|"].join("\n"))
+    const plan = planUp(scope, scope.services.map((id) => judgeRemote(id, "s", remote(id), placementImages(remote(id)), seen, new Set())))
     const byId = Object.fromEntries(plan.map((step) => [step.id, step]))
     assert.equal(byId["ci.jenkins"]?.action, "deploy")
     assert.match(byId["ci.jenkins"].detail, /the CI stack \(jenkins\)/u)

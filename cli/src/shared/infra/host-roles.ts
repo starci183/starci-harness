@@ -238,9 +238,9 @@ export type Site = "local" | "remote"
 export const placementOf = (catalog: HostRoles, id: string, site: Site): Placement | undefined => roleService(catalog, id).on[site]
 
 /** The images of a placement as `repo:tag@digest`, pins resolved by cli/data/pins.yaml. */
-export const placementImages = (placement: Placement, infraDir: string = locateInfra()): string[] => {
+export const placementImages = (placement: Placement): string[] => {
     const pinned = Object.fromEntries(placement.images.flatMap((image, index) => ("pin" in image ? [[String(index), image]] : [])))
-    const resolved = resolveImages(pinned, infraDir)
+    const resolved = resolveImages(pinned)
     return placement.images.map((image, index) => ("ref" in image ? image.ref : (resolved[String(index)] ?? "")))
 }
 

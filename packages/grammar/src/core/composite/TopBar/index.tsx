@@ -4,6 +4,7 @@ import { Button as HeroButton } from "@heroui/react"
 import { createContext, useContext, useSyncExternalStore, type AriaAttributes, type AriaRole, type ReactNode } from "react"
 import { BadgeHostContext } from "../../badgeHostContext.js"
 import { GroundScope } from "../../groundContext.js"
+import { Stand } from "../../standingContext.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { Badge } from "../../leaf/Badge/index.js"
 import { OverlayCountContext } from "../../overlayCountContext.js"
@@ -201,7 +202,7 @@ export const TopBar = ({ brand, navigation, actions, customButtons, menu, search
             </HeroButton>
         )}
         <div className="starci-core-top-bar-brand" data-grammar-top-bar-brand="true">
-            <BadgeHostContext.Provider value="top-bar-brand">{typeof brand === "string" ? <span className="starci-core-top-bar-brand-name">{brand}</span> : brand}</BadgeHostContext.Provider>
+            <Stand bar="brand"><BadgeHostContext.Provider value="top-bar-brand">{typeof brand === "string" ? <span className="starci-core-top-bar-brand-name">{brand}</span> : brand}</BadgeHostContext.Provider></Stand>
         </div>
         {navigation === undefined ? null : <div className="starci-core-top-bar-navigation" data-grammar-top-bar-navigation="true">{navigation}</div>}
         {fit === undefined ? null : <TopBarFitRow navigationItems={fit.navigationItems ?? []} actionItems={fit.actionItems ?? []} overflowLabel={fit.overflowLabel} />}
@@ -215,7 +216,7 @@ export const TopBar = ({ brand, navigation, actions, customButtons, menu, search
             <div className="starci-core-top-bar-actions" data-grammar-top-bar-actions="true">
                 <GroundScope value={{ kind: "band" }}>
                     {customButtons === undefined || customButtons.length === 0 ? null : <CustomButtons buttons={customButtons} />}
-                    {actions}
+                    <Stand bar="actions">{actions}</Stand>
                 </GroundScope>
             </div>
         )}

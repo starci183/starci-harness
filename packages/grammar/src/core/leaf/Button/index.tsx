@@ -142,8 +142,21 @@ type ButtonPrimaryDoes = {
     readonly endArrow?: false
 }
 
-/** What a Button shows beside its label: nothing or the arrow of where it goes (any look), or, on the primary alone, the glyph of what it does. */
-export type ButtonIcons = ButtonText | ButtonPrimaryDoes
+/**
+ * A thing named in a talk or a sentence of the page (a quote, a post, a file), opened by the press: its glyph, its name and its state, a `Badge`. It is no command, so
+ * the glyph says what the thing is, and the state is always there: the types refuse the glyph without it.
+ */
+type ButtonReference = {
+    readonly variant?: "border"
+    readonly startContent: ReactNode
+    readonly endContent: ReactNode
+    readonly startGlyph?: never
+    readonly startBrand?: never
+    readonly endArrow?: never
+}
+
+/** What a Button shows beside its label: nothing or the arrow of where it goes (any look), on the primary alone the glyph of what it does, or the glyph and the state of a thing it names. */
+export type ButtonIcons = ButtonText | ButtonPrimaryDoes | ButtonReference
 
 /**
  * A real browser destination wearing the button appearance. It renders an anchor, so the platform
@@ -294,7 +307,9 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
     const endContent = givenEnd ?? (endArrow ? <span className="starci-core-button-arrow" data-grammar-button-arrow="true"><Icon source={glyphSource("arrow-end")} usage="control" /></span> : undefined)
     const unavailable = isDisabled || isPending || isLoading
     // The side a glyph stands on takes the control's glyph padding (one step less): the glyph carries its own room.
+    const isReference = variant === "border" && givenStart != null && givenEnd != null
     const glyphSides = {
+        "data-grammar-button-reference": isReference ? "true" : undefined,
         "data-grammar-button-start": (isPending && !isLoading) || startContent != null ? "glyph" : undefined,
         "data-grammar-button-end": !(isPending && !isLoading) && endContent != null ? "glyph" : undefined,
     }

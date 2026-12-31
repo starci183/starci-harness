@@ -13,7 +13,7 @@ import { iconButtonBadgeText } from "../../leaf/IconButton/index.js"
 import { KbdChord } from "../../leaf/Kbd/KbdChord.js"
 import type { NavigationBadgeTone } from "../../navigationBadgeTone.js"
 import type { NoChildren } from "../../tier.js"
-import { StandingReset } from "../../standingContext.js"
+import { Stand, StandingReset } from "../../standingContext.js"
 
 export type DropdownMenuItemTone = "neutral" | "danger"
 
@@ -289,7 +289,7 @@ export const DropdownMenu = ({
 
     return (
         <HeroDropdown {...overlayOpenProps(openState)}>
-            {trigger}
+            <Stand isMenuTrigger>{trigger}</Stand>
             {anchor}
             {container === null ? null : (
                 <HeroDropdown.Popover

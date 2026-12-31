@@ -1,4 +1,4 @@
-import { AVATAR_INKS, AVATAR_PALETTE, avatarHue, avatarInitials, avatarInk } from "./identity.js"
+import { AVATAR_INK, AVATAR_PALETTE, avatarHue, avatarInitials } from "./identity.js"
 
 const ENTITIES: Readonly<Record<string, string>> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&apos;" }
 const escapeText = (text: string): string => text.replace(/[&<>"']/g, (char) => ENTITIES[char] ?? char)
@@ -7,13 +7,13 @@ const escapeText = (text: string): string => text.replace(/[&<>"']/g, (char) => 
  * The avatar image: DiceBear's Initials drawing (CC0), two letters centred on a solid background, written out here. The style draws nothing but one plate
  * and one text, so the generator itself (`@dicebear/core`, about 33 KB gzipped, most of it a schema validator) is not shipped: every page with an `Avatar`
  * would load it. No network: nothing is fetched and no name leaves the page. The letters follow the initials rule, diacritics kept; the background is one
- * entry of the Grammar palette, chosen from the seed (the stable identity id, so a renamed member keeps their colour), and the letters take the ink
- * `avatarInk` picks for it. Two wide capitals at the style's own size of 50 run past the circle; 40 keeps both letters inside it.
+ * entry of the Grammar palette, chosen from the seed (the stable identity id, so a renamed member keeps their colour), and the letters are white, a third of the
+ * plate tall: 13 on the common 40.
  */
 export const avatarSvg = (name: string, seed?: string, text = avatarInitials(name)): string => {
-    const plate = AVATAR_PALETTE[avatarHue(seed ?? name)]?.hex ?? AVATAR_INKS.dark
+    const plate = AVATAR_PALETTE[avatarHue(seed ?? name)] ?? AVATAR_PALETTE[0]
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${plate}"/>`
-        + `<text x="50%" y="50%" font-family="system-ui" font-weight="400" font-size="40" fill="${avatarInk(plate)}" text-anchor="middle" dy="14.2">${escapeText(text)}</text></svg>`
+        + `<text x="50%" y="50%" font-family="system-ui" font-weight="500" font-size="33" fill="${AVATAR_INK}" text-anchor="middle" dy="11.7">${escapeText(text)}</text></svg>`
 }
 
 const cache = new Map<string, string>()

@@ -28,7 +28,7 @@ export const ciRunFor = (infraDir: string, id: string | undefined, toggled: { re
     const components = loadCiComponents(policy, infraDir)
     const selected = selectComponents(components, { ...Object.fromEntries(toggled.with.map((name) => [name, true])), ...Object.fromEntries(toggled.without.map((name) => [name, false])) })
     const budget = ciBudget(components, selected)
-    const render = renderCi(policy, ciDir(policy, infraDir), components, selected, ciImages(components, selected, infraDir), target)
+    const render = renderCi(policy, ciDir(policy, infraDir), components, selected, ciImages(components, selected), target)
     const base = target.kind === "local" ? join(stateBase(), "ci", "stack").replaceAll("\\", "/") : "/opt/starci/ci"
     return { policy, server, selected, budget, render, base, plan: ciUpPlan(policy, target, render, budget, base) }
 }

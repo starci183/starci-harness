@@ -81,8 +81,8 @@ export const loadBuildkit = (infraDir: string = locateInfra()): BuildkitService 
 }
 
 /** The image by digest from cli/data/pins.yaml; its tag must be the buildctl release, rootless. */
-export const buildkitImage = (service: BuildkitService, infraDir: string = locateInfra()): string => {
-    const image = resolveImages({ buildkit: service.image }, infraDir).buildkit
+export const buildkitImage = (service: BuildkitService): string => {
+    const image = resolveImages({ buildkit: service.image }).buildkit
     const tag = image.slice(service.image.image.length + 1, image.indexOf("@"))
     if (tag !== `${service.buildctl.version}-rootless`) throw new Refusal("INFRA_INVALID", `the buildkit image ${image} is not ${service.buildctl.version}-rootless, the release buildctl is pinned at: raise both together`)
     return image

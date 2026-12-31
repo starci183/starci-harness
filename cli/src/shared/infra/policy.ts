@@ -307,7 +307,7 @@ export interface VpsPins {
 }
 
 /** Resolves image refs of a policy file by cli/data/pins.yaml: each as `repo:tag@digest`; a pin without a digest, or one the file lacks, is refused by name. */
-export const resolveImages = <K extends string>(refs: Readonly<Record<K, { readonly image: string; readonly pin: string }>>, infraDir: string = locateInfra()): Record<K, string> => {
+export const resolveImages = <K extends string>(refs: Readonly<Record<K, { readonly image: string; readonly pin: string }>>): Record<K, string> => {
     const file = join(locateLaneData(), "pins.yaml")
     const parsed = pinsSchema.safeParse(readYaml(file))
     if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is not in the shape infra/vps/policy.yaml reads: ${z.prettifyError(parsed.error)}`)
@@ -322,7 +322,7 @@ export const resolveImages = <K extends string>(refs: Readonly<Record<K, { reado
 }
 
 /** Resolves the policy's pins; an image pinned without a digest, or a pin the file lacks, is refused by name. */
-export const resolvePins = (policy: VpsPolicy, infraDir: string = locateInfra()): VpsPins => {
+export const resolvePins = (policy: VpsPolicy): VpsPins => {
     const file = join(locateLaneData(), "pins.yaml")
     const parsed = pinsSchema.safeParse(readYaml(file))
     if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is not in the shape infra/vps/policy.yaml reads: ${z.prettifyError(parsed.error)}`)

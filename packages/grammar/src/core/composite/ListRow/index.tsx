@@ -181,8 +181,8 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
         ...(isInPane === true || isInVaultPane === true ? { "data-grammar-in-pane": "true" } : {}),
     }
     const isFoot = row.actionPlacement === "foot"
-    // A narrow row never puts its "..." on a line of its own: it stays at the end of the first line (not for a foot row, nor for commands hidden at rest).
-    const isRowMenu = row.menu !== undefined && row.actionPlacement !== "foot" && row.actionsAtRest !== "hidden"
+    // A narrow row never puts its "..." on a line of its own: it stays at the end of the first line (not for a foot row, nor for a Board card's commands hidden at rest).
+    const isRowMenu = row.menu !== undefined && row.actionPlacement !== "foot" && (row.actionsAtRest !== "hidden" || boardRole === null)
     const isMenuOnly = isRowMenu && row.action === undefined && row.control == null
     // Every row with commands but a foot row (they have their own line) and a Board card without a "..." takes the narrow row's command layout.
     const rowCommands = hasActions && !isFoot && (boardRole === null || isRowMenu) ? narrowCommandOf(row, hasLeading || hasMark || row.diff !== undefined) : undefined
@@ -242,6 +242,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 {...(isRowMenu ? { "data-grammar-row-menu": "true" } : {})}
                 {...(rowCommands === undefined ? {} : { "data-grammar-row-commands": rowCommands })}
                 {...(isMenuOnly ? { "data-grammar-menu-only": "true" } : {})}
+                {...(hasActions && row.actionsAtRest === "hidden" ? { "data-grammar-actions-at-rest": "hidden" } : {})}
                 {...(hasTrail ? { "data-grammar-trail": "true" } : {})}
                 {...(row.diff === undefined ? {} : { "data-grammar-diff-skeleton": row.diff })}
                 {...(row.value == null ? {} : { "data-grammar-value": "true" })}

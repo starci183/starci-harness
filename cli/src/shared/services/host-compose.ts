@@ -45,11 +45,11 @@ export const BUILDKIT_ADAPTER: HostComposeAdapter = {
     project: "buildkit",
     up: (_policy, server, infraDir) => {
         const service = loadBuildkit(infraDir)
-        return buildkitUpPlan(service, renderBuildkit(service, buildkitImage(service, infraDir)), server.id)
+        return buildkitUpPlan(service, renderBuildkit(service, buildkitImage(service)), server.id)
     },
     files: (_policy, _server, infraDir) => {
         const service = loadBuildkit(infraDir)
-        return buildkitDesiredFiles(service, renderBuildkit(service, buildkitImage(service, infraDir)))
+        return buildkitDesiredFiles(service, renderBuildkit(service, buildkitImage(service)))
     },
     down: (_policy, server) => buildkitDownPlan(loadBuildkit(locateInfra()), server.id),
     ping: () => [buildkitDoctorScript(loadBuildkit(locateInfra())), BUILDKIT_VERDICT.trim()].join("\n"),
@@ -60,11 +60,11 @@ export const COLLECTOR_ADAPTER: HostComposeAdapter = {
     project: "collector",
     up: (policy, server, infraDir) => {
         const service = loadCollector(infraDir)
-        return collectorUpPlan(service, renderCollector(policy, server, service, infraDir), policy.swarm.network, server.id)
+        return collectorUpPlan(service, renderCollector(policy, server, service), policy.swarm.network, server.id)
     },
     files: (policy, server, infraDir) => {
         const service = loadCollector(infraDir)
-        return collectorDesiredFiles(service, renderCollector(policy, server, service, infraDir))
+        return collectorDesiredFiles(service, renderCollector(policy, server, service))
     },
     down: (_policy, server) => collectorDownPlan(loadCollector(locateInfra()), server.id),
     ping: () => collectorPingScript(loadCollector(locateInfra())),

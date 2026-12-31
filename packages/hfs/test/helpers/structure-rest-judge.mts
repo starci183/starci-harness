@@ -1,6 +1,6 @@
 // structure-rest-judge.mts - one structure pass with the rules judged here or apart, for the specs of cache/structure-judge.mts (cache/check-structure-judge*.heavy.spec.mts).
 import assert from 'node:assert/strict';
-import { analyseStructure, judgeStructure, HFS_FOLDER, SECRETS_FOLDER, type JudgeInput, type PassResult } from '../../cache/hfs-family.mjs';
+import { analyseStructure, HFS_FOLDER, SECRETS_FOLDER, type JudgeInput, type judgeStructure, type PassResult } from '../../cache/hfs-family.mjs';
 import { silentProgress } from '../../cache/progress.mjs';
 import { createDiskSession } from '../../cache/session.mjs';
 import type { CacheRecord, FamilyReport } from '../../cache/types.mjs';

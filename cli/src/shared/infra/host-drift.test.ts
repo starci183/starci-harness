@@ -44,15 +44,15 @@ const boxScope = (t: { after: (fn: () => void) => void }): MachineScope => {
 
 /** The server's Docker: the CI stack and the collector at their pins; Portainer and Traefik under other names (adopted), Traefik off its pin. */
 const observedBox = (scope: MachineScope): ReturnType<typeof readObserved> => {
-    const jenkins = placementImages(remote("ci.jenkins"), infraDir)[0] ?? ""
-    const collector = placementImages(remote("monitor.collector"), infraDir).map((image, index) => `ctr collector-${String(index)}|${image}|collector`)
+    const jenkins = placementImages(remote("ci.jenkins"))[0] ?? ""
+    const collector = placementImages(remote("monitor.collector")).map((image, index) => `ctr collector-${String(index)}|${image}|collector`)
     assert.ok(scope.services.includes("monitor.collector"))
     return readObserved(["swarm=active", "stack starci-ci", `svc starci-ci_jenkins|1/1|${jenkins}`, ...collector, `svc proxy_traefik|1/1|traefik:v3.1.0@sha256:${"a".repeat(64)}`, "ctr portainer|portainer/portainer-ce:2.33.8|"].join("\n"))
 }
 
 const judged = (scope: MachineScope): ServiceState[] => {
     const seen = observedBox(scope)
-    return scope.services.map((id) => judgeRemote(id, "s", remote(id), placementImages(remote(id), infraDir), seen, new Set()))
+    return scope.services.map((id) => judgeRemote(id, "s", remote(id), placementImages(remote(id)), seen, new Set()))
 }
 
 /** The CI files `vps up` renders (the files its `cmp -s` compares before it redeploys). */
