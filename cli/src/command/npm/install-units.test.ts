@@ -92,6 +92,21 @@ void test("a name neither pinned nor locked is left out: an override cannot add 
     assert.deepEqual(calls, [""])
 })
 
+void test("a pin in a manifest outside the workspaces with no lockfile is written and named, and no unit has to resolve it", async (t) => {
+    const root = fixture(t)
+    const versions = [{ name: "@starci/grammar", version: "0.55.1-dev.1" }, { name: "@starci/gallery", version: "0.1.21-dev.1" }]
+    rmSync(join(root, "gallery/package-lock.json"))
+    const plan = await planInstall(root, versions, undefined)
+    assert.deepEqual(plan.unlocked, ["@starci/gallery in gallery/package.json"])
+    assert.deepEqual(plan.units, [{ folder: "", names: ["@starci/grammar"] }])
+    const calls: string[] = []
+    await applyInstall(root, plan, PORT, fakeNpm(root, { "@starci/grammar": "" }, () => LOCAL, calls))
+    assert.deepEqual(calls, [""])
+    assert.match(readFileSync(join(root, "gallery/package.json"), "utf8"), /"@starci\/gallery": "0\.1\.21-dev\.1"/)
+    assert.deepEqual(plan.packages.find((one) => one.name === "@starci/gallery")?.pins, [{ file: "gallery/package.json", field: "devDependencies", spec: "0.1.20" }])
+    await assert.rejects(applyInstall(root, plan, PORT, fakeNpm(root, { "@starci/grammar": "" }, () => NPMJS, [])), (error: unknown) => error instanceof Refusal && error.code === "INSTALL_LOCAL_NOT_RESOLVED")
+})
+
 void test("an install runs npm in each unit's folder and checks each unit's lockfile", async (t) => {
     const root = fixture(t)
     const plan = await planInstall(root, [{ name: "@starci/grammar", version: "0.55.1-dev.1" }, { name: "@starci/gallery", version: "0.1.21-dev.1" }], undefined)

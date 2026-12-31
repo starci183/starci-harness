@@ -8,6 +8,7 @@ import { installFlags, latestLocal, registryAnswers, registryUrl, registryVersio
 import { appNpm, packageName, parseManifest, readManifest, workingPins } from "./packages.js"
 import { installRecordFile, installUnitOf, LOCKFILE_NAME, readInstallRecord } from "./dev-local.js"
 import type { InstallRecord } from "./dev-local.js"
+import { workspaceTest } from "./workspace-pins.js"
 
 /** One package asked for: its name and, when given, the exact version of the registry. */
 export interface Requested {
@@ -93,6 +94,15 @@ export interface InstallPlan {
     readonly units: readonly InstallUnit[]
     /** Packages absent from both dependency lists and the root lockfile. An override alone installs nothing. */
     readonly absent: readonly string[]
+    /** The pins written into a manifest no lockfile carries, as `<package> in <file>`: no install of the app reads them. */
+    readonly unlocked: readonly string[]
+}
+
+/** True when an install in the manifest's unit reads it: it is the unit's own manifest or a workspace of it. A package beside the workspaces with no lockfile of its own is neither. */
+const carriedByLockfile = (root: string, file: string): boolean => {
+    const unit = installUnitOf(root, file)
+    const folder = posix.relative(unit, posix.dirname(file))
+    return folder === "" || (existsSync(join(root, unit, "package.json")) && workspaceTest(readManifest(join(root, unit, "package.json")))(folder))
 }
 
 /**
@@ -100,6 +110,7 @@ export interface InstallPlan {
  * manifest that holds it, and a package nothing requires but the root lockfile holds (hfs, brought in by starci-harness) gets an `overrides`
  * entry in the root manifest. An override can change the version of a dependency but cannot add one to the tree.
  * The plan leaves out packages absent from both dependency lists and the lockfile and reports them in `absent`.
+ * A pin in a manifest no lockfile carries is written and reported in `unlocked`: no unit installs it, so none is asked to resolve it.
  * Each edited manifest belongs to the install unit that owns it (`installUnitOf`). A package an earlier install already replaced keeps the
  * original specs that install recorded.
  */
@@ -111,11 +122,13 @@ export const planInstall = async (root: string, versions: readonly { readonly na
     const texts = new Map<string, string>()
     const originals = new Map<string, string>()
     const sites: { file: string; name: string }[] = []
+    const unlocked: string[] = []
     const textOf = (file: string): string => texts.get(file) ?? readFileSync(join(root, file), "utf8")
     const edit = (file: string, field: string, name: string, spec: string): void => {
         if (!originals.has(file)) originals.set(file, readFileSync(join(root, file), "utf8"))
         texts.set(file, withPin(textOf(file), field, name, spec))
-        sites.push({ file, name })
+        if (carriedByLockfile(root, file)) sites.push({ file, name })
+        else unlocked.push(`${name} in ${file}`)
     }
     const packages = versions.filter(({ name }) => !absent.includes(name)).map(({ name, version }) => {
         const own = pins.filter((pin) => pin.name === name)
@@ -125,7 +138,7 @@ export const planInstall = async (root: string, versions: readonly { readonly na
         const replaced = recorded ?? (own.length > 0 ? own.map((pin) => ({ file: pin.file, field: pin.field, spec: pin.spec })) : [{ file: "package.json", field: "overrides", spec: null }])
         return { name, version, pins: replaced }
     })
-    return { texts, originals, packages, units: unitsOf(root, sites), absent }
+    return { texts, originals, packages, units: unitsOf(root, sites), absent, unlocked }
 }
 
 export const writeTexts = (root: string, texts: ReadonlyMap<string, string>): void => {
@@ -188,16 +201,17 @@ export const installLocal = async (root: string, requested: readonly Requested[]
     const plan = await planInstall(root, versions, before)
     const lines = versions.filter((one) => !plan.absent.includes(one.name)).map((one) => `${one.name}@${one.version}`)
     const absentLine = plan.absent.length === 0 ? [] : [`left out ${plan.absent.join(", ")}: no matching dependency or lockfile entry to install`]
-    const lockfiles = plan.units.map((unit) => lockPath(unit.folder)).join(", ")
+    const unlockedLine = plan.unlocked.length === 0 ? [] : [`no lockfile carries ${plan.unlocked.join(", ")}: the pin alone is written, and an install in that folder takes it`]
+    const lockfiles = plan.units.map((unit) => lockPath(unit.folder)).join(", ") || "no lockfile"
     if (!execute) {
-        return { data: { mode: "plan", registry: registryUrl(port), installed: versions, restored: [], record: undefined }, message: [`would install ${lines.join(", ")} from ${registryUrl(port)} into ${lockfiles} (plan only, add --execute)`, ...absentLine, ...plan.packages.flatMap((one) => one.pins.map((pin) => `  ${pin.file} ${pin.field} ${one.name}: ${pin.spec ?? "(none)"} -> ${one.version}`))].join("\n") }
+        return { data: { mode: "plan", registry: registryUrl(port), installed: versions, restored: [], record: undefined }, message: [`would install ${lines.join(", ")} from ${registryUrl(port)} into ${lockfiles} (plan only, add --execute)`, ...absentLine, ...unlockedLine, ...plan.packages.flatMap((one) => one.pins.map((pin) => `  ${pin.file} ${pin.field} ${one.name}: ${pin.spec ?? "(none)"} -> ${one.version}`))].join("\n") }
     }
     await applyInstall(root, plan, port, npm)
     const kept = (before?.packages ?? []).filter((entry) => !plan.packages.some((one) => one.name === entry.name))
     writeInstallRecord(root, { schema: "starci/deps-install-local", registry: registryUrl(port), packages: [...kept, ...plan.packages].toSorted((left, right) => left.name.localeCompare(right.name)) })
     return {
         data: { mode: "install", registry: registryUrl(port), installed: versions, restored: [], record: installRecordFile(root) },
-        message: [`installed ${lines.join(", ")} from ${registryUrl(port)}; the pins and ${lockfiles} name them, and ${installRecordFile(root)} records what they replaced`, ...absentLine, RESTORE_STEP].join("\n"),
+        message: [`installed ${lines.join(", ")} from ${registryUrl(port)}; the pins and ${lockfiles} name them, and ${installRecordFile(root)} records what they replaced`, ...absentLine, ...unlockedLine, RESTORE_STEP].join("\n"),
     }
 }
 
