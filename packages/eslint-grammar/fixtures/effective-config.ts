@@ -40,6 +40,8 @@ export const ADDED: Readonly<Record<string, Level>> = Object.freeze({
 /** Rules retired or renamed after the split (dropped from the before-split baseline). */
 export const REMOVED: ReadonlySet<string> = new Set([
   "starci-grammar/mascot-asset-slot-required",
+  // Arrangement is free: the law that held report cards to one axis is gone.
+  "starci-grammar/layout-two-axis",
 ])
 
 /** Former counting-cohort rules promoted from warn (1) to error (2) in A18-06. */

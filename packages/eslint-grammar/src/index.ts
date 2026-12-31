@@ -22,7 +22,6 @@ import { rules as fieldLabelRules } from "./control/field-label.ts"
 import { rules as gapProximityRules } from "./layout/gap-proximity.ts"
 import { rules as grammarBoundaryRules } from "./boundary/grammar-boundary.ts"
 import { rules as iconRules } from "./art/icon.ts"
-import { rules as layoutTwoAxisRules } from "./layout/layout-two-axis.ts"
 import { rules as linkLookRules } from "./control/link-look.ts"
 import { rules as linkPlacementRules } from "./control/link-placement.ts"
 import { rules as illustrationAssetSlotRules } from "./art/illustration-asset-slot.ts"
@@ -86,7 +85,6 @@ const CONTRIBUTIONS: readonly { readonly law: string; readonly rules: Readonly<R
   { law: "gap-proximity", rules: gapProximityRules },
   { law: "grammar-boundary", rules: grammarBoundaryRules },
   { law: "icon", rules: iconRules },
-  { law: "layout-two-axis", rules: layoutTwoAxisRules },
   { law: "link-look", rules: linkLookRules },
   { law: "link-placement", rules: linkPlacementRules },
   { law: "illustration-asset-slot", rules: illustrationAssetSlotRules },

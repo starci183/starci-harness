@@ -8,6 +8,19 @@ Fragment is Common's: the law holds in every grammar, so all of it is in this pa
 
 Every rule below is an error in `grammarConfig`; none can be switched off or suppressed inline.
 
+## `starci-grammar/fragment-reason-form`
+
+Law module: `boundary/fragment-reason-form.ts`. The `reason` of a Grammar `<Fragment>` is a static string literal of one of two forms:
+
+- `external: <product>`: another company's product is depicted (`external: Zalo`), or a third-party editor is embedded (`external: Monaco`);
+- `own: <the thing only this page has>`: the one drawing no other page has. `own:` once a page; a second page that needs it asks the Grammar for a component.
+
+`"needs Grammar"`, a description of another shape, a blank, a computed or a spread reason is a finding. The rule reads one file: that `own:` stands once a page is read in review.
+
+```tsx
+<Fragment reason="own: seat map of the hall"><SeatMap /></Fragment>
+```
+
 ## `starci-grammar/fragment-has-reason`
 
 A Fragment region names its reason, a non-empty string literal saying why no Grammar component fits. A spread attribute may carry it and is not judged. The rule judges the `<Fragment>` element itself, so it is the one rule the region does not silence.

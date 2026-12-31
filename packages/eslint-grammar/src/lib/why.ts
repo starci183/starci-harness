@@ -207,11 +207,6 @@ export const why: Record<string, WhyEntry> = {
     en: "A Button in `<file>` types a pointing mark (› ») in its label, passes an arrow icon as `endContent`, or sets `endArrow` together with `startGlyph` or `startContent`.",
     fix: "A Button that leads somewhere takes `endArrow` (the Grammar arrow slides on hover and is mirrored in RTL); one that does something takes `startGlyph`; never both.",
   },
-  "layout-two-axis": {
-    code: "FE_LAYOUT_TWO_AXIS",
-    en: "A Grid or Cluster in `<file>` puts a SurfaceCard beside a Stack of SurfaceCards, or two SurfaceCards of different kinds side by side.",
-    fix: "A report page stacks its cards in one vertical column (24 apart); side by side is only for sibling cards of one role and height. A page with a persistent selection column or a full-height chat or editor is a workspace: `Page chrome=\"panes\"`, whose side panes are white surfaces, never cards.",
-  },
   "no-raw-scroll": {
     code: "FE_NO_RAW_SCROLL",
     en: "An element in `<file>` makes its own scroll area with an `overflow-auto`, `overflow-y-auto` or `overflow-scroll` class.",

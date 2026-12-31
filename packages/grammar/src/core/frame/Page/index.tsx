@@ -148,9 +148,8 @@ const isPaneGridElement = (child: ReactNode): boolean => {
  * never clips, with no gutter and no block padding, and a page with no header draws no box of its own, so it lays out as the same children with no Page.
  *
  * THE LAYOUT LAW. `layout` (`report` | `workspace`) declares the frame type, which `chrome` carries (`standard` is a report; `panes` and `bleed` are workspaces), so a page has one frame type. A REPORT page is `chrome="standard"`:
- * card surfaces stacked in ONE vertical column 24 apart (side by side only for sibling cards of one role and height; lint
- * `layout-two-axis`). A WORKSPACE page is `chrome="panes"` (a grid of panes split by dividers; side panes run at full height,
- * never cards; the main pane may hold cards that follow the report law) or `chrome="bleed"` (a full-height chat or editor). Every page, pane, rail and
+ * cards on the page, arranged as the page needs. A WORKSPACE page is `chrome="panes"` (a grid of panes split by dividers; side panes run at full height,
+ * never cards; the main pane may hold cards) or `chrome="bleed"` (a full-height chat or editor). Every page, pane, rail and
  * well stands on ONE white ground (full white, 0.64.18): regions are told apart by hairline dividers and spacing, never by a tinted ground. Ask:
  * is there a persistent selection column or a full-height chat/editor? Then a workspace, else a report.
  */

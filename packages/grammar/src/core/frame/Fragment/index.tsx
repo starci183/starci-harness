@@ -6,7 +6,7 @@ export type FragmentProps = {
     /** The app's own markup, code and libraries. Rendered as they are unless `box="fill"` requests a fill-container region box. */
     readonly children?: ReactNode
     /**
-     * Why no Grammar component fits, in a few words (for example "external: ChatGPT"). Required: Fragment is a last resort,
+     * Why no Grammar component fits, in a few words ("external: ChatGPT" for another company's product, "own: seat map" for the one thing only this page has). Required: Fragment is a last resort,
      * and the reason is the audit trail. With no element there is nothing to stamp: it serves the lint and the inventory.
      */
     readonly reason: string
