@@ -16,6 +16,7 @@ test('a hook is declared under hooks, whether by its own name or the name it is 
     [`${S}/hooks/cart/useCart.ts`]: 'export const useCart = () => 1;\n',
     [`${S}/redux/hooks.ts`]: 'export const useAppStore = () => 1;\n',
     [`${S}/modules/utils/a.ts`]: 'export const useful = () => 1;\nexport const useAge = 3;\n',
+    [`${S}/modules/utils/b.ts`]: "const kit = create(1);\nconst { useRouter } = kit;\nexport const go = () => useRouter();\n",
   }), []);
   assert.deepEqual(of(t, 'FE_CUSTOM_HOOK_LOCATION', {
     [`${S}/modules/utils/a.ts`]: 'export function useCart() { return 1; }\nexport const useStore = create(1);\nconst read = () => 1;\nexport { read as useRead };\nexport class A { useThing() {} }\n',

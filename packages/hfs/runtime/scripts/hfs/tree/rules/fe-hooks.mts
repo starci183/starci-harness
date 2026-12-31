@@ -16,6 +16,8 @@ const isCallable = (tree: SideTree, rel: string, declaration: Declaration, seen:
   if (declaration.is === 'function') return true;
   if (declaration.is !== 'variable') return false;
   const { value, type } = declaration;
+  // `const { useRouter } = navigation` takes a hook that is declared elsewhere.
+  if (declaration.of !== undefined && value?.is === 'name') return false;
   if (value?.is === 'function' || value?.is === 'call' || type?.is === 'function') return true;
   if (value?.is !== 'name') return false;
   const answer = tree.names.written(rel, value.name);

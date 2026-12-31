@@ -12,8 +12,8 @@ Earlier release notes are in Git at `85624cbbe`.
 - Removed: `app coverage merge --records`. App follow-up: none.
 - Changed: `app check --gate hfs` judges molds only: where a file lies, its name, the form of its class, its members, its injections and its imports. It reads every source file once a run, joins them in memory and keeps no verdict; there is no TypeScript program in it. App follow-up: none.
 - Removed: the hfs rules that followed values and types through files, and those against plain faults: unused files, exports and symbols, owner cycles, a feature no app composes, an unresolved import, an i18n key. App follow-up: delete `be/i18n-dynamic-keys.yaml` and `fe/i18n-dynamic-keys.yaml`, whose slot is gone.
-- Added: the gate `oxlint`, on for every app: Oxlint with its TypeScript 7 judge reads the rules that need types, one run a side, with one configuration of the harness. It keeps nothing. App follow-up: install, and run `starci app sync` for the CI step.
-- Changed: `types` is TypeScript 7 (`@typescript/native`): every program is judged on every run, and nothing is kept. App follow-up: install.
+- Added: the gate `oxlint`, on for every app: Oxlint with its TypeScript 7 judge reads the rules that need types, one run a side, with one configuration of the harness. It keeps nothing. App follow-up: declare `oxlint` and `oxlint-tsgolint` in the devDependencies of the root at their pins, install, and run `starci app sync` for the CI step.
+- Changed: `types` is TypeScript 7 (`@typescript/native`): every program is judged on every run, and nothing is kept. App follow-up: declare `@typescript/native` in the devDependencies of the root at its pin and install.
 - Changed: `app check --gate lint --files` judges the named files alone, no longer those that import them. App follow-up: none.
 - Removed: the local check daemon and the kept results of format and secrets. App follow-up: none.
 - Removed: `app check` builds nothing. The `build` gate with its flags and records and the wiring step are gone; CI and the dev stack build, and CI keeps the typecheck script, the boot proof, the boot entries and the entity drift. App follow-up: remove `--gate build` where a script names it.
@@ -24,6 +24,7 @@ Earlier release notes are in Git at `85624cbbe`.
   App follow-up: none; it needs the `@starci/jest-preset` of the same release.
 - Fixed: `shape.json` may say `storage`, what the browser remembers when the app starts, as `@starci/gallery` 0.1.92 reads it; it was told as an unknown key. App follow-up: none.
 - Fixed: a package of the author SDK under `be/src/tests/fixtures/e2e/packages/` is judged as a package: its steps are no job steps and its own media may lie beside it. App follow-up: none.
+- Fixed: `null` or `undefined` beside a named type (`View | null`) is a named contract, for `BE_PUBLIC_CONTRACT_FORM`; `const { useRouter } = navigation` takes a hook and declares none, for `FE_CUSTOM_HOOK_LOCATION`. App follow-up: none.
 
 ## 6.18.136 - 2026-12-31
 
