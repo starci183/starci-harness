@@ -1,4 +1,3 @@
-ask: What does slot app.ci-db hold?
 data:
   order: 180
   profiles: [app]

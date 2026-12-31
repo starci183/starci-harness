@@ -1,4 +1,3 @@
-ask: What does slot app.readme hold?
 data:
   order: 20
   profiles: [app]

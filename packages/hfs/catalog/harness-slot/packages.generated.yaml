@@ -1,6 +1,4 @@
-ask: What does harness slot packages.generated hold?
 data:
-
   order: 640
   path:
     - "packages/hfs/runtime/"

@@ -1,4 +1,3 @@
-ask: What does harness slot charts.chart hold?
 data:
   order: 350
   path: "charts/<chart>/"

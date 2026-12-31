@@ -1,4 +1,3 @@
-ask: What does slot app.starcistacks hold?
 data:
   order: 580
   profiles: [app]
@@ -16,4 +15,4 @@ data:
   # master-plan.yaml (3.42.0): the project's Master Plan, nine layers of decisions, reasons and rules (`master-plan-invalid`).
   allows: [application-stacks.yaml, master-plan.yaml, "images/<name>/**", "<env>/<stack>/.gitkeep", "<env>/<stack>/README.md", "<env>/<stack>/environment.json", "<env>/<stack>/infra/{compose,swarm,k3s}/**", "<env>/<stack>/infra/metadata.json", "<env>/<stack>/runtime/{config,env}/**", "<env>/<stack>/runtime/env/KEYS.md", "<env>/<stack>/secrets/<slug>.{enc.yaml,enc}", "<env>/<stack>/secrets/.gitkeep", "seeds/seeds.yaml", "seeds/{sql,data,files}/**", "<env>/<stack>/seeds/seeds.yaml", "<env>/<stack>/seeds/{sql,data,files}/**"]
   forbids: ["<env>/<stack>/runtime/files/**", "**/*.enc outside <env>/<stack>/secrets/", "<env>/{infra,runtime,secrets,seeds,README.md,environment.json} and any other <name>/ (the one-level layout)", DESIGN.md, deployment.json, "k8s/ at root", evidence/, logs/, reports/, captures/, runs/, "kernel-*/", "*.sqlite*"]
-  rules: [HFS_STACKS_SHAPE, HFS_STACKS_IN_SIDE, HFS_PLAINTEXT_SECRET, HFS_SEEDS_SHAPE, HFS_SEED_PII, HFS_AGENT_DATA_TRACKED, HFS_MASTER_PLAN_INVALID, HFS_MASTER_PLAN_MISSING]
+  rules: [HFS_STACKS_SHAPE, HFS_STACKS_IN_SIDE, HFS_PLAINTEXT_SECRET, HFS_SEEDS_SHAPE, HFS_SEED_PII, HFS_MASTER_PLAN_INVALID, HFS_MASTER_PLAN_MISSING]

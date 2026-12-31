@@ -1,4 +1,3 @@
-ask: What does harness slot charts.config hold?
 data:
   order: 340
   path: "charts/{charts.json,ct.yaml}"

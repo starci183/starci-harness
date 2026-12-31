@@ -1,4 +1,3 @@
-ask: What does slot fe.route hold?
 data:
   order: 1670
   profiles: [fe]
@@ -33,4 +32,4 @@ data:
   # providers.tsx (root or [locale]) is the client wrapper the server layout renders around its children to host context providers.
   roles: {page: page.tsx, layout: layout.tsx, template: template.tsx, loading: loading.tsx, error: error.tsx, not-found: not-found.tsx, default: default.tsx, route: route.ts, global-error: global-error.tsx, providers: providers.tsx}
   tests: none
-  rules: [FE_ROUTE_FILES_THIN, FE_CLIENT_BOUNDARY, FE_OWNER_REACHABLE, FE_ROUTE_HANDLER_FORBIDDEN, FE_SERVER_ACTION_FORBIDDEN, HFS_APP_GALLERY_SHAPE_INVALID, HFS_APP_GALLERY_REGION_LOST]
+  rules: [FE_ROUTE_FILES_THIN, FE_CLIENT_BOUNDARY, FE_ROUTE_HANDLER_FORBIDDEN, HFS_APP_GALLERY_SHAPE_INVALID, HFS_APP_GALLERY_REGION_LOST]

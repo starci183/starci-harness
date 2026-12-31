@@ -1,4 +1,3 @@
-ask: What does slot app.ci-cache-verify hold?
 data:
   order: 210
   profiles: [app]

@@ -1,4 +1,3 @@
-ask: Which paramNames parameters do the be rules read?
 data:
   # `be-raw-inject` BE_RAW_INJECT injected-param-name: the names of the ports every class injects the same way (BE-CONVENTION 1.6: the parameter name
   # is the camelCase of the port). An entry matches a constructor parameter that carries an injector and is annotated with a type

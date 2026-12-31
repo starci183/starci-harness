@@ -1,4 +1,3 @@
-ask: What does slot be.root-e2e hold?
 data:
   order: 960
   profiles: [be]

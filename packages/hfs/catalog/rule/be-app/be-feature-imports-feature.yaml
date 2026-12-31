@@ -1,8 +1,2 @@
-ask: What does BE_FEATURE_IMPORTS_FEATURE require?
-answer: A feature never imports another feature. An import across two known trigger kinds is reported by `hfs/rule/be-app/be-kind-isolation`.
-data:
-  code: "BE_FEATURE_IMPORTS_FEATURE"
-  failureCodes: ["BE_FEATURE_IMPORTS_FEATURE"]
-  enforcers:
-    - {kind: hfs, id: be-feature-imports-feature, at: scripts/hfs/tree/rules/tiers.mjs}
-  covers: repo/be-feature-imports-feature
+law: A feature never imports another feature. An import across two known trigger kinds is reported by `hfs/rule/be-app/be-kind-isolation`.
+codes: [BE_FEATURE_IMPORTS_FEATURE]

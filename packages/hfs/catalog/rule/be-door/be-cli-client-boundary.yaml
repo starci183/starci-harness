@@ -1,8 +1,2 @@
-ask: What does BE_CLI_CLIENT_BOUNDARY require?
-answer: A client cli (its app and its feature root) imports no domain, events, queues or projections module, nothing of the database capability or of a persistence folder, and no database library.
-data:
-  code: "BE_CLI_CLIENT_BOUNDARY"
-  failureCodes: ["BE_CLI_CLIENT_BOUNDARY"]
-  enforcers:
-    - {kind: hfs, id: be-cli-client-boundary, at: scripts/hfs/tree/rules/be-doors-imports.mjs}
-  covers: repo/be-cli-client-boundary
+law: A client cli (its app and its feature root) imports no domain, events, queues or projections module, nothing of the database capability or of a persistence folder, and no database library.
+codes: [BE_CLI_CLIENT_BOUNDARY]

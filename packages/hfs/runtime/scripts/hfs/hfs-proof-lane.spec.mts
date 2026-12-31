@@ -7,7 +7,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { checkRepo } from './check.mjs';
 import { proofLaneFindings } from './rules/proof-lane.mjs';
-import { loadRuleCatalog, loadSlotManifest } from './slots.mjs';
+import { loadRuleCatalog } from './rule-catalog.mjs';
+import { loadSlotManifest } from './slots.mjs';
 
 const SCENARIOS: Record<string, string[]> = {
   'event-bus': ['atomic-with-transaction', 'relay-only-after-commit', 'redelivery-then-dead-letter', 'duplicate-delivery-is-a-noop'],
@@ -160,13 +161,9 @@ test('BE_PATTERN_SPEC_MISSING: starci app check wires the proof lane', (t) => {
   }
 });
 
-test('`be-pattern-spec-missing` owns both proof codes: BE_PATTERN_SPEC_MISSING and the former R284 code BE_PROOF_LANE_MISSING', () => {
+test('`be-pattern-spec-missing` owns both proof codes: BE_PATTERN_SPEC_MISSING and BE_PROOF_LANE_MISSING', () => {
   const catalog = loadRuleCatalog();
-  assert.equal(catalog.rules.find((rule) => rule.id === 'R284'), undefined);
-  assert.deepEqual(catalog.rules.filter((rule) => rule.failureCodes.includes('BE_PROOF_LANE_MISSING')).map((rule) => rule.id), ['be-pattern-spec-missing']);
-  assert.deepEqual(catalog.rules.filter((rule) => rule.failureCodes.includes('BE_PATTERN_SPEC_MISSING')).map((rule) => rule.id), ['be-pattern-spec-missing']);
-  assert.deepEqual(catalog.rules.find((rule) => rule.id === 'be-pattern-spec-missing')?.enforcers, [
-    { kind: 'hfs', id: 'proof-lane', at: 'scripts/hfs/rules/proof-lane.mjs', planned: false },
-  ]);
+  assert.equal(catalog.byCode('BE_PROOF_LANE_MISSING')?.id, 'be-pattern-spec-missing');
+  assert.equal(catalog.byCode('BE_PATTERN_SPEC_MISSING')?.id, 'be-pattern-spec-missing');
 });
 

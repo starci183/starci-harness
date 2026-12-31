@@ -1,9 +1,2 @@
-ask: What does HFS_FEATURE_FILE_BUDGET require?
-answer: Every feature owner stays within the feature file budget (ruleParams.common.featureFiles).
-data:
-
-  code: "HFS_FEATURE_FILE_BUDGET"
-  failureCodes: ["HFS_FEATURE_FILE_BUDGET"]
-  enforcers:
-    - {kind: hfs, id: feature-files, at: scripts/hfs/rules/feature-files.mjs}
-  covers: repo/hfs-feature-file-budget
+law: Every feature owner stays within the feature file budget (ruleParams.common.featureFiles).
+codes: [HFS_FEATURE_FILE_BUDGET]

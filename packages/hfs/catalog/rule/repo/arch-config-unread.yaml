@@ -1,8 +1,2 @@
-ask: What does HFS_ARCH_CONFIG_UNREAD require?
-answer: The molds read `hfs.json`; zero files analysed is red.
-data:
-  code: "HFS_ARCH_CONFIG_UNREAD"
-  failureCodes: ["HFS_ARCH_CONFIG_UNREAD"]
-  enforcers:
-    - {kind: hfs, id: arch-config-unread, at: scripts/hfs/tree/rules/standing.mjs}
-  covers: repo/hfs-arch-config-unread
+law: The molds read `hfs.json`; zero files analysed is red.
+codes: [HFS_ARCH_CONFIG_UNREAD]

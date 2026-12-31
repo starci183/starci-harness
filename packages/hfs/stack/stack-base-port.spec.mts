@@ -23,9 +23,6 @@ import { stackContext } from './context.mjs';
 import type { StackIo } from './context.mjs';
 import { parse as parseYaml } from 'yaml';
 
-/** The failure-code catalog, read from the runtime. */
-const failureCatalog = (): Record<string, { kind?: string } | undefined> => parseYaml(fs.readFileSync(new URL('../runtime/modules/core/failure-codes.yaml', import.meta.url), 'utf8')) as Record<string, { kind?: string } | undefined>;
-
 /** A local block whose native processes are `processes` (name -> port) and whose compose-only ports are `containers`. */
 function block(processes: Record<string, number>, { basePort, containers = { cache: 56379 } }: { basePort?: number; containers?: Record<string, number> } = {}) {
   const raw = {
@@ -360,7 +357,6 @@ test('app check --env local reports an overlap with another registered project a
   assert.match(clear.lines.join('\n'), /machine dev\/app: base-port-overlap none \(3100\.\.3199 overlaps no other project; compared neighbour 3000\.\.3099/u);
   const unbased = app(t, BASE_APP(null));
   assert.deepEqual(await liveStateFindings({ ctx: stackContext({ cwd: unbased, env: registryOf(t, [other, unbased]) }), repoRoot: unbased, inLane: false }), { findings: [], lines: [] }, 'no base declared: `stacks-base-port-undeclared` asks for one, nothing to compare');
-  assert.equal(failureCatalog().STACK_BASE_PORT_OVERLAP?.kind, 'check-finding');
 });
 
 test('stack up refuses STACK_LOCAL_BASE_PORT_TAKEN before anything starts, dry run and --execute alike, naming the other project and the next free base', async (t) => {
@@ -378,5 +374,4 @@ test('stack up refuses STACK_LOCAL_BASE_PORT_TAKEN before anything starts, dry r
     });
   }
   assert.deepEqual(started, [], 'refused before the host preflight runs a single command');
-  assert.equal(failureCatalog().STACK_LOCAL_BASE_PORT_TAKEN?.kind, 'verb-refusal');
 });

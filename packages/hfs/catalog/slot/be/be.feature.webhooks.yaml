@@ -1,4 +1,3 @@
-ask: What does slot be.feature.webhooks hold?
 data:
   # ----- BE: feature kinds that are not an api: a webhook door and a realtime door. Each kind is a folder of src/features/ named by
   # the kind and holds one folder per provider or channel; a kind imports only modules/* (never another kind) and only an

@@ -1,8 +1,2 @@
-ask: What does CI_PARITY_STEP_FAILED require?
-answer: The local check judges types and merged unit coverage. A selected dependency audit reads the production audit command from the managed workflow. CI runs the application builds, boot proof and database migrations on a scratch database. A failed local workflow command reports CI_PARITY_STEP_FAILED.
-data:
-  code: "CI_PARITY_STEP_FAILED"
-  failureCodes: ["CI_PARITY_STEP_FAILED"]
-  enforcers:
-    - {kind: hfs, id: ci-parity, at: packages/hfs/cache/audit-family.mjs}
-  covers: repo/ci-parity-step-failed
+law: The local check judges types and merged unit coverage. A selected dependency audit reads the production audit command from the managed workflow. CI runs the application builds, boot proof and database migrations on a scratch database. A failed local workflow command reports CI_PARITY_STEP_FAILED.
+codes: [CI_PARITY_STEP_FAILED]

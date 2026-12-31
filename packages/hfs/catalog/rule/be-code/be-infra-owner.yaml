@@ -1,10 +1,2 @@
-ask: What does BE_INFRA_OWNER require?
-answer: Each raw infrastructure library (HTTP, cache, queue, scheduler, logger, date, config, events, model SDKs) is imported or referenced only by its one owning platform or integration capability, and the `HttpClient` port of `platform/http` is called only by an `integrations` capability.
-data:
-  code: "BE_INFRA_OWNER"
-  failureCodes: ["BE_INFRA_OWNER"]
-  enforcers:
-    - {kind: eslint-be, id: infra-import-owner}
-    - {kind: hfs, id: be-infra-owner, at: scripts/hfs/tree/rules/be-core-owner.mjs}
-  covers: split/be-infra-owner
-  split: ESLint judges what stands inside one file. hfs judges the place, the name and the imports of the files.
+law: Each raw infrastructure library (HTTP, cache, queue, scheduler, logger, date, config, events, model SDKs) is imported or referenced only by its one owning platform or integration capability, and the `HttpClient` port of `platform/http` is called only by an `integrations` capability.
+codes: [BE_INFRA_OWNER]

@@ -1,6 +1,5 @@
 // slot-imports.mts - whether one file of a scope (the app root or one side) may import another: the tier direction matrix, the
 // owner units, the layer order and the public entry of an owner. Cycles are a graph property of the architecture check, not of one edge.
-import { RUNTIME_KIND } from './manifest-shape.mjs';
 import { classifyIn, ownerIn, tierIn } from './slot-classify.mjs';
 import type { ClassifiedPath, OwnerUnit, PlacedPath, Scope } from './slot-classify.mjs';
 import type { ImportVerdict } from './slots.mjs';
@@ -43,8 +42,8 @@ function lowerLayerProblem({ manifest, profile, byId }: Scope, from: PlacedPath,
   return null;
 }
 
-function privateEntryProblem({ repo, byId }: Scope, to: PlacedPath, toOwner: OwnerUnit | null): ImportVerdict | null {
-  if (toOwner && repo.kind !== RUNTIME_KIND) {
+function privateEntryProblem({ byId }: Scope, to: PlacedPath, toOwner: OwnerUnit | null): ImportVerdict | null {
+  if (toOwner) {
     const relative = to.path === toOwner.root ? '' : to.path.slice(toOwner.root.length + 1);
     const ownerSlot = byId.get(toOwner.slot) as Slot;
     const entry = isEntryFile(relative) || declaredEntry(byId.get(to.slot) as Slot, to.path.slice(to.root.length + 1)) || (ownerSlot.tier === 'package' && relative === 'src/index.ts') || (ownerSlot.tier === 'app' && relative === 'app.module.ts');
@@ -94,7 +93,6 @@ export function importAllowedIn(scope: Scope, fromPath: string, toPath: string):
   if (tierProblem) return tierProblem;
   const layerProblem = lowerLayerProblem(scope, from, to, fromTier, toTier, fromOwner, toOwner);
   if (layerProblem) return layerProblem;
-  // A runtime owner is imported file by file (crossOwner of knowledge/hfs/runtime-slots.yaml): no public entry.
   const privateEntry = privateEntryProblem(scope, to, toOwner);
   if (privateEntry) return privateEntry;
   return { allowed: true, reason: 'allowed', fromTier, toTier };

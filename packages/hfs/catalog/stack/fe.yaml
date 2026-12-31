@@ -5,7 +5,6 @@
 # `capability-wiring` requires the data companion with SWR. The shared i18n workspace may own routing for several apps.
 # `fe-stack-unlisted` refuses a dependency listed nowhere here and undeclared in hfs.json fe.extraPackages. Both, and the scaffold, read the copy
 # the build of @starci/hfs makes of this list (packages/hfs/scripts/bundle-catalog.mts).
-ask: Which one library serves each concern of a front end, and which are never used for it?
 data:
   concerns:
     - id: framework

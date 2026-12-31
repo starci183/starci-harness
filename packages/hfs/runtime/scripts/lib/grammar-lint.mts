@@ -58,11 +58,6 @@ export function resolveGrammarFamily(family: unknown): Readonly<{ id: string }> 
   return Object.freeze({ id: selectedFamily(family).selected.id });
 }
 
-/** The explicitly selected authored family entry; callers share the catalog lookup rather than inferring a family. */
-export function grammarFamilyFor(family: unknown): Readonly<GrammarFamilyEntry> {
-  return Object.freeze(selectedFamily(family).selected);
-}
-
 /** The declared family's lint contract, including an explicit null package when that family has no rules. */
 export function grammarLintFor(family: unknown): Readonly<{ family: string; package: null } | { family: string; package: string; factory: string; prefix: string }> {
   const { selected } = selectedFamily(family);
@@ -77,12 +72,6 @@ export function grammarLintFor(family: unknown): Readonly<{ family: string; pack
     throw new Error(`Grammar family ${family} has an invalid lint contract in knowledge/grammars/index.yaml`);
   }
   return Object.freeze({ family: selected.id, package: lint.package, factory: lint.factory, prefix: lint.prefix });
-}
-
-/** The lint package of every catalog family that declares one, sorted: the packages one family's selection swaps between. */
-export function grammarLintPackages(): readonly string[] {
-  const names = (readCatalog().families ?? []).map(entry => entry.lint?.package).filter((name): name is string => typeof name === 'string' && name === '@starci/eslint-grammar');
-  return Object.freeze([...new Set(names)].sort());
 }
 
 /** The selected family's component/export contract: the shared contract it references, with the family's own entries over it. */

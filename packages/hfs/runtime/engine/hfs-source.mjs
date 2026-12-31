@@ -6,16 +6,16 @@ import path from 'node:path';
 
 const isMap = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** Every file of the catalog below `folder` as {name, doc}, in the order of its path; `about.yaml` answers for a folder and is none of them. */
+/** Every file of the catalog below `folder` as {name, doc}, in the order of its path. */
 const filesOf = (hfsDir, folder, parse) => {
   const base = path.join(hfsDir, folder);
   return fs.readdirSync(base, { recursive: true, encoding: 'utf8' })
     .map((file) => file.replaceAll('\\', '/'))
-    .filter((file) => file.endsWith('.yaml') && path.posix.basename(file) !== 'about.yaml')
+    .filter((file) => file.endsWith('.yaml'))
     .sort()
     .map((file) => {
       const doc = parse(fs.readFileSync(path.join(base, file), 'utf8'));
-      if (!isMap(doc) || !isMap(doc.data)) throw new Error(`HFS_SOURCE_INVALID: ${folder}/${file} holds no data map`);
+      if (!isMap(doc)) throw new Error(`HFS_SOURCE_INVALID: ${folder}/${file} holds no map`);
       return { topic: path.posix.dirname(file), name: path.posix.basename(file, '.yaml'), doc };
     });
 };
@@ -52,12 +52,11 @@ export function readSlotSource(hfsDir, parse) {
   return { ...headOf(hfsDir, 'manifest', parse), ruleParams, slots: slotsOf(hfsDir, 'slot', parse) };
 }
 
-/** The rule catalog: rule-catalog/ and rule/. A rule's law is what its file answers, its id the file name; in the order of the ids. */
+/** The rules of rule/ in the order of their ids: a file is a rule, its name the id and its folder the topic; it states the law and the codes that report it. */
 export function readRuleSource(hfsDir, parse) {
-  const rules = filesOf(hfsDir, 'rule', parse)
-    .map(({ topic, name, doc }) => ({ id: name, topic, law: doc.answer, ...doc.data }))
+  return filesOf(hfsDir, 'rule', parse)
+    .map(({ topic, name, doc }) => ({ id: name, topic, ...doc }))
     .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-  return { ...headOf(hfsDir, 'rule-catalog', parse), rules };
 }
 
 /** The shape of the harness repository itself: harness-manifest/ and harness-slot/. */

@@ -1,4 +1,3 @@
-ask: What does slot app.ci-authorize-deploy-key hold?
 data:
   order: 280
   profiles: [app]

@@ -1,4 +1,3 @@
-ask: What does slot fe.transport.client hold?
 data:
   order: 1840
   profiles: [fe]
@@ -7,5 +6,4 @@ data:
   tracked: tracked
   tier: transport
   tests: none
-  why: the auth and no-auth Apollo clients and their link chain (retry, error, timeout, token refresh, attach access token, http) of the one app that calls the back end; when several apps do, the shared client is fe.package.api.client
   rules: [FE_TRANSPORT_OWNER]

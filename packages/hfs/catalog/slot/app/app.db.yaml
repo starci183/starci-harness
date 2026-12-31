@@ -1,6 +1,4 @@
-ask: What does slot app.db hold?
 data:
-
   # ----- app root: the database of an app: a self-hosted PostgreSQL in the app's
   # stack (the `db` service runs digest-pinned PostgreSQL with pgvector and pgmq directly), migrated by
   # The migration run reads the database address from an environment variable. No TypeORM migration lives under be/.

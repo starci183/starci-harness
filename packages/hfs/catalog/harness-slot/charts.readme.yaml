@@ -1,6 +1,4 @@
-ask: What does harness slot charts.readme hold?
 data:
-
   # --- the shared Helm charts, published public at oci://ghcr.io/starci183/charts/<chart>
   order: 330
   path: charts/README.md

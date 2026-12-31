@@ -1,4 +1,3 @@
-ask: Which specDoubles parameters do the be rules read?
 data:
   # `be-spec-quality` BE_SPEC_QUALITY spec-infra-double-from-kit: in a `<name>.service.spec.ts` a provider `{ provide: TOKEN, useValue: X }` takes X from
   # the kit named here (the package root of `kit`). The token name is normalised to UPPER_SNAKE (`EntityManager` -> ENTITY_MANAGER), the

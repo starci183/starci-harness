@@ -1,6 +1,4 @@
-ask: What does slot fe.package.ui hold?
 data:
-
   order: 1960
   profiles: [fe]
   path: "packages/<family>-ui/"
@@ -13,5 +11,4 @@ data:
   requires: [package.json, src/index.ts, tsconfig.json]
   tests: none
   budget: {component.tsx: 300, index.tsx: 200, dataHooks: 6, useState: 6}
-  why: built to dist with explicit named exports; only frames, composites, branches and leaves; no unused export; no colour literal
-  rules: [FE_PACKAGE_SHAPE, FE_STYLE_TOKEN_ONLY]
+  rules: [FE_PACKAGE_SHAPE]

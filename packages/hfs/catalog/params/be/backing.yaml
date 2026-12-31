@@ -1,4 +1,3 @@
-ask: Which backing parameters do the be rules read?
 data:
   # `capability-wiring` (HFS_BACKING_UNDECLARED / HFS_BACKING_UNUSED) and `stacks-backing-undeclared-store` (STACKS_BACKING_UNDECLARED_STORE): THE backing services a back
   # end may declare in hfs.json sides.be.backing. A direct raw client consumes a service. StarCi clients require the service

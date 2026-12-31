@@ -1,8 +1,2 @@
-ask: What does BE_ERROR_MASKED require?
-answer: One filter per app; undeclared errors are masked.
-data:
-  code: "BE_ERROR_MASKED"
-  failureCodes: ["BE_ERROR_MASKED"]
-  enforcers:
-    - {kind: hfs, id: be-error-masked, at: scripts/hfs/tree/rules/be-compose-app.mjs}
-  covers: repo/be-error-masked
+law: One filter per app; undeclared errors are masked.
+codes: [BE_ERROR_MASKED]

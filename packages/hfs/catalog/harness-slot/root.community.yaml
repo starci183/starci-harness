@@ -1,4 +1,3 @@
-ask: What does harness slot root.community hold?
 data:
   order: 200
   path: "{CHANGELOG.md,CODE_OF_CONDUCT.md,SECURITY.md}"

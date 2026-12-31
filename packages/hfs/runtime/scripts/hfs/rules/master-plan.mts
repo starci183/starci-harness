@@ -3,11 +3,9 @@
 // testing, security, observability, domains); each layer its `decisions[]`, its `reason`, its `rules[]` (each `{ id, kind: always|never,
 // text, enforcedBy? }`) and an optional `roadmap[]`. The check reads the shape and the rule ids, never whether a decision is right:
 //   HFS_MASTER_PLAN_MISSING  a warning in every env: the app root tracks no master-plan.yaml yet (`starci app scaffold` writes the skeleton);
-//   HFS_MASTER_PLAN_INVALID  an error: the file is not YAML, breaks the shape, repeats a rule id, or names in `enforcedBy` an hfs rule name
-//                            the rule catalog does not hold; `review` names no machine.
+//   HFS_MASTER_PLAN_INVALID  an error: the file is not YAML, breaks the shape or repeats a rule id.
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { parseYaml } from '../../../engine/yaml.mjs';
-import { loadRuleCatalog } from '../rule-catalog.mjs';
 import { ignoredMessage } from './ignored.mjs';
 import { found, readText } from './read.mjs';
 import type { Finding, Parsed } from './rule-types.mjs';
@@ -69,32 +67,21 @@ function layerProblems(layer: unknown, expected: string, index: number, ids: Set
 }
 
 /** The problems of a master-plan.yaml text against the shape and catalog, and the hfs rule ids its rules name. */
-export function masterPlanProblems(source: string): { problems: string[]; hfsRules: string[] } {
+export function masterPlanProblems(source: string): { problems: string[] } {
   let doc: Parsed;
-  try { doc = parseYaml(source); } catch { return { problems: ['is not YAML'], hfsRules: [] }; }
-  if (!plain(doc)) return { problems: ['is not a mapping'], hfsRules: [] };
+  try { doc = parseYaml(source); } catch { return { problems: ['is not YAML'] }; }
+  if (!plain(doc)) return { problems: ['is not a mapping'] };
   const problems = extra(doc, TOP_KEYS).map((key) => `has the unknown key \`${key}\``);
   if (doc.schema !== MASTER_PLAN_SCHEMA) problems.push(`has the schema ${JSON.stringify(doc.schema)}, not ${MASTER_PLAN_SCHEMA}`);
   if (doc.project !== undefined && !text(doc.project)) problems.push('has an empty project');
   const layers: unknown = doc.layers;
   if (!Array.isArray(layers) || layers.length !== MASTER_PLAN_LAYERS.length) {
     problems.push(`has ${Array.isArray(layers) ? layers.length : 'no list of'} layers, not the ${MASTER_PLAN_LAYERS.length} layers ${MASTER_PLAN_LAYERS.join(', ')}`);
-    return { problems, hfsRules: [] };
+    return { problems };
   }
   const ids = new Set<string>();
   layers.forEach((layer, index) => problems.push(...layerProblems(layer, MASTER_PLAN_LAYERS[index] as string, index, ids)));
-  const hfsRules = layers.flatMap((layer) => (plain(layer) && Array.isArray(layer.rules) ? layer.rules : []))
-    .flatMap((rule: Parsed) => (plain(rule) ? enforcersOf(rule.enforcedBy) : []))
-    .filter((name: string) => name !== 'review');
-  const names = [...new Set<string>(hfsRules)];
-  const known = names.length === 0 ? null : catalogIds();
-  if (known !== null) for (const name of names) if (!known.has(name)) problems.push(`enforcedBy names ${JSON.stringify(name)}, expected an HFS rule name from the catalog or review`);
-  return { problems, hfsRules: names };
-}
-
-/** The hfs rule ids the runtime's own catalog holds, or null when it cannot be read (the catalog's own check refuses that). */
-function catalogIds(): ReadonlySet<string> | null {
-  try { return new Set(loadRuleCatalog().rules.map((rule) => rule.id)); } catch { return null; }
+  return { problems };
 }
 
 /** Findings of `master-plan-invalid` at the app root: a warning while the plan is absent, an error while it is malformed. */

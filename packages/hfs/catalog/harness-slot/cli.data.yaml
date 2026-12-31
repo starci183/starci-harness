@@ -1,4 +1,3 @@
-ask: What does harness slot cli.data hold?
 data:
   order: 505
   path: "cli/data/*.yaml"

@@ -1,8 +1,2 @@
-ask: What does BE_RAW_INJECT require?
-answer: Every injected infrastructure dependency arrives through a zero-argument `Inject<Thing>()` over an exported `unique symbol` token, with port parameters named as `ruleParams.be.paramNames` gives; a constructor cycle is broken only with `LazyRef` / `@InjectLazy` of `@starci/nest-kit`, never with `ModuleRef`, a static, a module `let` or a forwarder.
-data:
-  code: "BE_RAW_INJECT"
-  failureCodes: ["BE_RAW_INJECT"]
-  enforcers:
-    - {kind: hfs, id: injector-form, at: scripts/hfs/tree/rules/be-compose-errors.mjs}
-  covers: repo/be-raw-inject
+law: Every injected infrastructure dependency arrives through a zero-argument `Inject<Thing>()` over an exported `unique symbol` token, with port parameters named as `ruleParams.be.paramNames` gives; a constructor cycle is broken only with `LazyRef` / `@InjectLazy` of `@starci/nest-kit`, never with `ModuleRef`, a static, a module `let` or a forwarder.
+codes: [BE_RAW_INJECT]

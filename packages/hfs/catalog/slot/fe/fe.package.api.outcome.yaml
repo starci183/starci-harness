@@ -1,4 +1,3 @@
-ask: What does slot fe.package.api.outcome hold?
 data:
   order: 1990
   profiles: [fe]
@@ -8,5 +7,3 @@ data:
   tier: package
   outcomeHome: true
   tests: none
-  why: the repository's one GraphQLResponse union
-  rules: []

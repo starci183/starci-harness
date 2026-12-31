@@ -33,13 +33,6 @@ const BRAND_CSS = /(?:^|\/)modules\/brand\/brand\.css$/u;
 /** The `@import` specifiers of a stylesheet, in order. */
 export const atImports = (css: string): string[] => [...css.matchAll(CSS_AT_IMPORT)].map((match) => match.groups?.['from'] ?? '');
 
-/** The brand file an app's globals import (side-relative), or null when it imports none. */
-export function importedBrand(globalsFile: string, css: string): string | null {
-  const specifier = atImports(css).find((from) => BRAND_CSS.test(from));
-  if (specifier === undefined) return null;
-  return specifier.startsWith('.') ? posix.normalize(posix.join(posix.dirname(globalsFile), specifier)) : specifier;
-}
-
 /** FE_GLOBALS_NOT_ONE and FE_GLOBALS_IMPORTS_MISSING over the web apps of a front end. */
 export function globalsOneFindings({ files = [], repo, repoRoot, isRoot = false, inScope = () => true }: { files?: readonly string[]; repo: Repo; repoRoot: string; isRoot?: boolean; inScope?: (file: string) => boolean }): Finding[] {
   if (isRoot || repo?.profile !== 'fe') return [];

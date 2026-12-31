@@ -1,4 +1,3 @@
-ask: What does slot fe.transport.outcome hold?
 data:
   order: 1860
   profiles: [fe]
@@ -8,5 +7,3 @@ data:
   tier: transport
   outcomeHome: true
   tests: none
-  why: the one GraphQLResponse union ({success, message, error, data}) of the one app that calls the back end; when several apps do, the shared union is fe.package.api.outcome
-  rules: []

@@ -1,8 +1,2 @@
-ask: What does HFS_TS_STRICT require?
-answer: tsconfig extends `@starci/tsconfig` and lowers no flag; no assertion, `!` or `any` in product source.
-data:
-  code: "HFS_TS_STRICT"
-  failureCodes: ["HFS_TS_STRICT", "FE_TYPE_ESCAPE"]
-  enforcers:
-    - {kind: hfs, id: ts-strict, at: packages/hfs/managed/ts-strict.mjs}
-  covers: repo/hfs-ts-strict
+law: tsconfig extends `@starci/tsconfig` and lowers no flag; no assertion, `!` or `any` in product source.
+codes: [HFS_TS_STRICT]

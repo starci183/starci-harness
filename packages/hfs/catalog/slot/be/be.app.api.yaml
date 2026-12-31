@@ -1,6 +1,4 @@
-ask: What does slot be.app.api hold?
 data:
-
   # ----- BE: apps (one slot per app kind; a new kind = a new slot, minor bump) ---------------------------
   # The files of every app (`be-app-options-composition` and `be-app-composition-budget`), each with a line budget (lines excluding
   # import declarations, multi-line imports included) that BE_APP_COMPOSITION_BUDGET holds absolutely (not a ratchet):
@@ -33,4 +31,4 @@ data:
   tests: none # app boot is proven by the wiring gate (`be-app-boot-proof-missing`)
   coverage: none
   budget: {app.module.ts: 250, main.ts: 80, "<app>.env.ts": 150, "<app>.options.ts": 200, "compose/<area>.ts": 120}
-  rules: [BE_APP_COMPOSITION_ONLY, BE_APP_BUSINESS_ROLE, BE_APP_OPTIONS_COMPOSITION, BE_APP_COMPOSITION_BUDGET, BE_DEFAULT_DENY, BE_ERROR_MASKED, BE_CONTEXT_OWNER, BE_APP_ENV_REQUIRED]
+  rules: [BE_APP_COMPOSITION_ONLY, BE_APP_BUSINESS_ROLE, BE_APP_OPTIONS_COMPOSITION, BE_DEFAULT_DENY, BE_ERROR_MASKED, BE_CONTEXT_OWNER, BE_APP_ENV_REQUIRED]

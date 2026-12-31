@@ -1,4 +1,3 @@
-ask: Which header does the harness shape carry?
 data:
   # The harness repository's own HFS: what may exist in this repository (hfs.json kind runtime) and where. It is the
   # runtime's counterpart of slots.yaml, in the same field vocabulary; the shape check reads it and places every file

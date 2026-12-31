@@ -1,9 +1,2 @@
-ask: What does BE_APP_COMPOSITION_ONLY require?
-answer: An app only composes, and it is proven by the e2e test world, never by a unit spec.
-data:
-  code: "BE_APP_COMPOSITION_ONLY"
-  failureCodes: ["BE_APP_COMPOSITION_ONLY", "BE_APP_BUSINESS_ROLE"]
-  enforcers:
-    - {kind: hfs, id: be-app-composition-only-be-contracts-layers, at: scripts/hfs/tree/rules/be-contracts-layers.mjs}
-    - {kind: hfs, id: be-app-composition-only-be-core-app, at: scripts/hfs/tree/rules/be-core-app.mjs}
-  covers: repo/be-app-composition-only
+law: An app only composes, and it is proven by the e2e test world, never by a unit spec.
+codes: [BE_APP_COMPOSITION_ONLY, BE_APP_BUSINESS_ROLE]

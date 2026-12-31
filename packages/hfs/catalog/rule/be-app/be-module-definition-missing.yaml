@@ -1,8 +1,2 @@
-ask: What does BE_MODULE_DEFINITION_MISSING require?
-answer: Every NestJS module has its module definition and options files and is imported only through `register`.
-data:
-  code: "BE_MODULE_DEFINITION_MISSING"
-  failureCodes: ["BE_MODULE_DEFINITION_MISSING"]
-  enforcers:
-    - {kind: hfs, id: be-module-definition-missing, at: scripts/hfs/tree/rules/be-compose-modules.mjs}
-  covers: repo/be-module-definition-missing
+law: Every NestJS module has its module definition and options files and is imported only through `register`.
+codes: [BE_MODULE_DEFINITION_MISSING]

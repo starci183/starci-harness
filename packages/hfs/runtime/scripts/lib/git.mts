@@ -8,16 +8,6 @@ export interface GitSpawnResult {
   stderr?: string | null | undefined;
 }
 
-/**
- * git's C-quoted diff path decoded - `"b\303\251"` a `+++ ` header line prints when core.quotePath
- * covers the name. Octal escapes become \u00XX for JSON.parse (which answers \n, \t, \" and \\);
- * a value not wrapped in quotes passes through unchanged.
- */
-export const unquoteDiffPath = (value: string): string =>
-  /^".*"$/.test(value)
-    ? JSON.parse(value.replace(/\\([0-7]{3})/g, (_, octal) => String.raw`\u00${Number.parseInt(octal, 8).toString(16).padStart(2, '0')}`))
-    : value;
-
 // git's repository-local variables (git rev-parse --local-env-vars). A hook or alias run in a linked worktree exports
 // GIT_DIR=<main>/.git/worktrees/<wt>; a spec inheriting it pointed every fixture git at the LIVE .claude repo and re-inited
 // it core.bare=true. The package's spec run (scripts/node-test.mjs) and e2e/setup/isolated-registry.mjs drop the same list.

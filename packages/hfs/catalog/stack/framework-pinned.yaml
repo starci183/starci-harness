@@ -1,4 +1,3 @@
-ask: Which files does Next.js load from the source root, and which export names does it mandate there?
 data:
   frameworkPinnedRootFiles: [middleware.ts, middleware.js, middleware.mjs, proxy.ts, proxy.js, proxy.mjs, instrumentation.ts, instrumentation.js,
     instrumentation.mjs, instrumentation-client.ts, instrumentation-client.js, instrumentation-client.mjs, next-env.d.ts]

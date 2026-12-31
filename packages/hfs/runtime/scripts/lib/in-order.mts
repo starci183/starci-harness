@@ -58,12 +58,6 @@ const never = (): undefined => undefined;
 /** `for (const x of items) await fn(x, index)`: resolves undefined once every item has run, one at a time. */
 export const eachInOrder = <T,>(items: Iterable<T>, fn: (item: T, index: number) => unknown): Promise<undefined> => walk<T, unknown, undefined>(items, fn, never);
 
-/** The sequential map: `fn(x, index)` for each item in turn, resolving the results in item order. */
-export const mapInOrder = <T, U>(items: Iterable<T>, fn: (item: T, index: number) => U | PromiseLike<U>): Promise<U[]> => {
-  const results: U[] = [];
-  return walk<T, U, never>(items, fn, (outcome) => { results.push(outcome); return undefined; }).then(() => results);
-};
-
 /** The first item whose `predicate(x, index)` resolves truthy (undefined when none); later items never run. */
 export const findInOrder = <T,>(items: Iterable<T>, predicate: (item: T, index: number) => unknown): Promise<T | undefined> => walk<T, unknown, T>(items, predicate, (outcome, item) => (outcome ? { value: item } : undefined));
 

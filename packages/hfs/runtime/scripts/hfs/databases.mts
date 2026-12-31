@@ -17,8 +17,6 @@ export const DATABASES_KEY = 'databases';
 export const DATABASE_NAME = /^(?!archive$)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
 /** A schema name of PostgreSQL as an app declares it. */
 export const DATABASE_SCHEMA = /^[a-z_][a-z0-9_]*$/u;
-/** The four environment keys of a database, as the suffixes after `<N>_DB_`. */
-export const DATABASE_KEY_SUFFIXES = Object.freeze(['URL', 'SCHEMA', 'POOL_MAX', 'ACQUIRE_TIMEOUT'] as const);
 /** The folder every database's migrations live under. */
 export const DATABASES_MIGRATIONS = 'db/migrations';
 /** The schema that holds every ledger of the migrate runner: one table per database. */
@@ -98,9 +96,6 @@ export function databasesOf(declaration: unknown): DatabaseScope[] {
 
 /** The four environment keys of a database, in the order the roster lists them. */
 export const databaseKeyList = (database: DatabaseScope): string[] => [database.keys.url, database.keys.schema, database.keys.poolMax, database.keys.acquireTimeout];
-
-/** True for a path under `db/migrations/<name>/` of a declared database that is not its archive. */
-export const isMigrationOf = (file: string, database: Pick<DatabaseScope, 'migrationsDir' | 'archiveDir'>): boolean => file.startsWith(`${database.migrationsDir}/`) && !file.startsWith(`${database.archiveDir}/`);
 
 /** An extension name: what `create extension` accepts unquoted or quoted (`uuid-ossp`, `vector`). */
 export const EXTENSION_NAME = /^[a-z][a-z0-9_-]*$/u;

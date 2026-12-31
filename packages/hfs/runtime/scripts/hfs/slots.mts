@@ -2,7 +2,7 @@
 //   which slot owns path P           slotOf(P) / classifyPath(P)   (an unknown path reports its nearest slot)
 //   is import A -> B allowed         importAllowed(A, B)           (tier matrix, cross-owner entry, cross-app, layers)
 //   which files are required         requiredFiles(P) / requiredPaths()
-//   is this path tracked             isTracked(P) / trackingOf(P); the rule catalog (packages/hfs/catalog/rule) loads through loadRuleCatalog / rules().
+//   is this path tracked             isTracked(P) / trackingOf(P); the rule catalog (packages/hfs/catalog/rule) loads through loadRuleCatalog.
 // Every check and lint rule of HFS reads packages/hfs/catalog/slot through this module; none keeps its own path
 // list. The installed runtime carries no npm dependency,
 // so the shapes of the manifest and of hfs.json are stated in code instead of loading ajv.
@@ -13,17 +13,12 @@
 // every check and lint rule runs unchanged with a side folder as its repository root. Nothing crosses sides except the
 // paths the declaration lists in `sides.<side>.reads` (a subset of the manifest's `sides.<side>.reads`).
 //
-// One loader, two manifest kinds. `kind: app` (the default; packages/hfs/catalog/slot) is the product standard above.
-// `kind: runtime` (knowledge/hfs/runtime-slots.yaml, schema starci/runtime-slots) is the standard of the StarCi
-// runtime repository itself: one profile `runtime`, no sides and no app kinds, slot ids runtime.<name>, the tracked value
-// `generated` (a copy written only by the slot's `generatedBy`). A runtime repository declares itself with
-// hfs.json {"hfs": <major>, "kind": "runtime", "project": <name>}.
 import fs from 'node:fs';
 import path from 'node:path';
 import { skillRoot } from '../../engine/runtime-root.mjs';
 import { parseYamlCached } from '../lib/yaml-cached.mjs';
 import { braceVariants } from '../lib/glob.mjs';
-import { APP_KIND, RUNTIME_KIND, manifestKind } from './manifest-shape.mjs';
+import { APP_KIND } from './manifest-shape.mjs';
 import { APP_SCOPE, isSide, manifestShapeProblems, PROFILES } from './slot-manifest-shape.mjs';
 import type { Side } from './slot-manifest-shape.mjs';
 import { manifestSemanticProblems } from './slot-semantic-problems.mjs';
@@ -44,8 +39,6 @@ import { DATABASES_KEY, databasesOf, type DatabaseScope } from './databases.mjs'
 import { desktopOf, type DesktopDeclaration } from './desktop-side.mjs';
 import { effectiveSlot, frozenRuleParams } from './slot-presence.mjs';
 import { fail } from './slot-errors.mjs';
-import { loadRuleCatalog } from './rule-catalog.mjs';
-import type { RuleCatalog } from './rule-catalog.mjs';
 import type { DbFunction, Parsed, RuleParams, Slot, SlotManifest, SlotTracking, SqlPassThrough, DdlRenderer, ReceiptPort } from './manifest-shape.mjs';
 import type { ClassifiedPath, OwnerUnit, Scope } from './slot-classify.mjs';
 
@@ -204,17 +197,12 @@ export interface OpenHfsOptions {
 /** The manifest of the runtime, the declaration it resolved and the resolver over both. */
 export interface OpenedHfs extends Resolver {
   manifest: SlotManifest;
-  rules: () => RuleCatalog;
 }
 export { presenceOf } from './slot-presence.mjs';
 export { HfsSlotsError } from './slot-errors.mjs';
-export { loadRuleCatalog };
-export { rules } from './rule-catalog.mjs';
 export { APP_SCOPE };
 /** The bundle the build of @starci/hfs writes from packages/hfs/catalog (scripts/bundle-catalog.mts). */
 const HFS_MANIFEST_FILE = 'knowledge/hfs/slots.json';
-/** The manifest of kind runtime: the standard tree of the StarCi runtime repository (judged by scripts/hfs/runtime-check.mjs). */
-export const RUNTIME_MANIFEST_FILE = 'knowledge/hfs/runtime-slots.yaml';
 export const HFS_DECLARATION_FILE = 'hfs.json';
 export const SIDES = Object.freeze([...PROFILES]);
 export { PROJECT_SIDES, declaredSidesOf, sideDeclared, type ProjectSide } from './project-sides.mjs';
@@ -258,22 +246,6 @@ export function loadSlotManifest({ root = skillRoot, file = path.join(root, HFS_
 // ------------------------------------------------------------------------------------- declaration
 
 const declarationInvalid: (problems: string[], file: string) => never = (problems, file) => fail('HFS_DECLARATION_INVALID', `hfs.json is refused: ${problems.slice(0, 5).join('; ')}${problems.length > 5 ? '; and ' + (problems.length - 5) + ' more' : ''}`, { file, problems });
-
-function runtimeDeclaration(manifest: SlotManifest, declaration: Parsed, file: string, side: string | null): RepoView {
-  if (side !== null) fail('HFS_DECLARATION_INVALID', 'a runtime repository has no sides', { file, side });
-  return Object.freeze({
-    hfs: declaration.hfs,
-    kind: RUNTIME_KIND,
-    project: declaration.project,
-    side: null,
-    profile: RUNTIME_KIND,
-    apps: Object.freeze([]),
-    optionalSlots: Object.freeze([]),
-    connections: Object.freeze([]),
-    reads: Object.freeze([]),
-    manifestVersion: manifest.version,
-  });
-}
 
 const connectionView = (c: Parsed): ConnectionView => Object.freeze({ name: c.name, envPrefix: c.envPrefix, owner: c.owner, isolation: c.isolation, ...(c.provider !== undefined ? { provider: c.provider } : {}) });
 
@@ -327,10 +299,8 @@ const desktopView = (sides: unknown): { desktop?: DesktopDeclaration } => { cons
 export function resolveRepoDeclaration(manifest: SlotManifest, declaration: Parsed, { file = HFS_DECLARATION_FILE, side = null }: { file?: string; side?: string | null } = {}): RepoView {
   const problems = declarationShapeProblems(declaration, PROFILES);
   if (problems.length) declarationInvalid(problems, file);
-  if (declaration.kind !== manifestKind(manifest)) declarationInvalid([`hfs.json is of kind ${declaration.kind}, but the manifest it is judged by is of kind ${manifestKind(manifest)}`], file);
   if (declaration.hfs !== manifest.major)
     fail('HFS_MANIFEST_MAJOR_MISMATCH', `hfs.json pins manifest major ${declaration.hfs} but the manifest is ${manifest.version}`, { pinned: declaration.hfs, manifest: manifest.version, manifestMajor: manifest.major, file });
-  if (declaration.kind === RUNTIME_KIND) return runtimeDeclaration(manifest, declaration, file, side);
   const declaredSides = Object.freeze(declaredSidesOf(declaration.sides));
   // A side the project does not declare resolves to an empty view (no app, no slot of its own is checked: check.mts gates it by declaredSides).
   const sideOf = (name: Side): Parsed => declaration.sides[name] ?? { apps: [] };
@@ -471,8 +441,7 @@ const withDeclaredLists = (params: RuleParams, repo: { dbFunctions?: readonly Db
 
 /** The rule parameters of one profile (be: infraOwners, suffixes, bannedSuffixes and the rest over the shared ruleParams.common fileLines and duplicateBlock; fe: common alone or with its overrides; runtime: ruleParams.runtime of a runtime manifest), as a frozen deep copy. */
 export function ruleParams(manifest: SlotManifest, profile: string): RuleParams {
-  const profiles: readonly string[] = manifestKind(manifest) === RUNTIME_KIND ? [RUNTIME_KIND] : PROFILES;
-  if (!profiles.includes(profile)) fail('HFS_MANIFEST_INVALID', `ruleParams has no profile ${profile}`, { profile });
+  if (!(PROFILES as readonly string[]).includes(profile)) fail('HFS_MANIFEST_INVALID', `ruleParams has no profile ${profile}`, { profile });
   return frozenRuleParams({ ...manifest.ruleParams.common, ...manifest.ruleParams[profile] });
 }
 
@@ -483,5 +452,5 @@ export function ruleParams(manifest: SlotManifest, profile: string): RuleParams 
 export function openHfs({ root = skillRoot, repoRoot, declaration, side = null, manifest = loadSlotManifest({ root }) }: OpenHfsOptions = {}): OpenedHfs {
   const repo = declaration !== undefined ? resolveRepoDeclaration(manifest, declaration, { side }) : readRepoDeclaration(manifest, repoRoot as string);
   const resolver = createSlotResolver(manifest, repo);
-  return { manifest, ...resolver, rules: () => loadRuleCatalog({ root, manifest }) };
+  return { manifest, ...resolver };
 }

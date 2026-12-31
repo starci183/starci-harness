@@ -1,8 +1,2 @@
-ask: What does BE_ENTRYPOINT_ONLY_IN_APPS require?
-answer: Entrypoints only in `be/apps/*/src`.
-data:
-  code: "BE_ENTRYPOINT_ONLY_IN_APPS"
-  failureCodes: ["BE_ENTRYPOINT_ONLY_IN_APPS"]
-  enforcers:
-    - {kind: hfs, id: be-entrypoint-only-in-apps, at: scripts/hfs/tree/rules/be-compose-app.mjs}
-  covers: repo/be-entrypoint-only-in-apps
+law: Entrypoints only in `be/apps/*/src`.
+codes: [BE_ENTRYPOINT_ONLY_IN_APPS]

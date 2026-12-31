@@ -1,6 +1,4 @@
-ask: What does slot repo.build-output hold?
 data:
-
   # ----- never tracked: build output the tools need in place ---------------------------------------------
   order: 890
   profiles: [be, fe]

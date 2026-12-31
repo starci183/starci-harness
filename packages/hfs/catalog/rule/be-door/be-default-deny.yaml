@@ -1,10 +1,2 @@
-ask: What does BE_DEFAULT_DENY require?
-answer: "APP_GUARD plus `@Public({ reason: PublicReason.X })`; no `@UseGuards`; typed bodies; `timingSafeEqual`."
-data:
-  code: "BE_DEFAULT_DENY"
-  failureCodes: ["BE_DEFAULT_DENY"]
-  enforcers:
-    - {kind: eslint-be, id: no-untyped-body}
-    - {kind: hfs, id: graphql-json-tunnel, at: scripts/hfs/tree/rules/be-compose-app.mjs}
-  covers: split/be-default-deny
-  split: HFS judges the JSON scalar of GraphQL; eslint-be judges the guards, the reasons and the bodies a file writes.
+law: "APP_GUARD plus `@Public({ reason: PublicReason.X })`; no `@UseGuards`; typed bodies; `timingSafeEqual`."
+codes: [BE_DEFAULT_DENY]

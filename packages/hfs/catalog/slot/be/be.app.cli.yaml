@@ -1,4 +1,3 @@
-ask: What does slot be.app.cli hold?
 data:
   order: 1060
   profiles: [be]
@@ -20,4 +19,4 @@ data:
   tests: none # app boot is proven by the wiring gate (`be-app-boot-proof-missing`)
   coverage: none
   budget: {app.module.ts: 250, main.ts: 80, "<app>.env.ts": 150, "<app>.options.ts": 200, "compose/<area>.ts": 120}
-  rules: [BE_CLI_REQUIRED, BE_CLI_BOOTSTRAP, BE_CLI_OWNER, BE_SCHEMA_AUTHORITY, BE_APP_OPTIONS_COMPOSITION, BE_APP_COMPOSITION_BUDGET, BE_APP_ENV_REQUIRED]
+  rules: [BE_CLI_REQUIRED, BE_CLI_OWNER, BE_SCHEMA_AUTHORITY, BE_APP_OPTIONS_COMPOSITION, BE_APP_ENV_REQUIRED]

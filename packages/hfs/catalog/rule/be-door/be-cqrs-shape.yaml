@@ -1,11 +1,2 @@
-ask: What does BE_CQRS_SHAPE require?
-answer: Commands and queries are typed and readonly. A handler can name input fields with `const` and returns exactly one service or projection call, without decisions, loops, use-case classes, forwarder services or in-process events.
-data:
-  code: "BE_CQRS_SHAPE"
-  failureCodes: ["BE_CQRS_SHAPE", "BE_READONLY_BOUNDARY"]
-  enforcers:
-    - {kind: hfs, id: handler-dependencies, at: scripts/hfs/tree/rules/be-doors-classes.mjs}
-    - {kind: hfs, id: use-case-files, at: scripts/hfs/tree/rules/be-doors-classes.mjs}
-    - {kind: hfs, id: in-process-events, at: scripts/hfs/tree/rules/be-doors-classes.mjs}
-    - {kind: hfs, id: be-cqrs-shape, at: scripts/hfs/tree/rules/be-contracts-readonly.mjs}
-  covers: repo/be-cqrs-shape
+law: Commands and queries are typed and readonly. A handler can name input fields with `const` and returns exactly one service or projection call, without decisions, loops, use-case classes, forwarder services or in-process events.
+codes: [BE_CQRS_SHAPE, BE_READONLY_BOUNDARY]

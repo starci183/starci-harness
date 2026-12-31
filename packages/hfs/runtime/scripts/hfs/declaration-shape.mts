@@ -3,7 +3,7 @@
 import { rolePatternProblem } from './db-roles.mjs';
 import type { Parsed } from './manifest-shape.mjs';
 import { isPlainObject } from '../../engine/plain-object.mjs';
-import { APP_KIND, connectionShapeProblems, NAME, PACKAGE_NAME, RUNTIME_KIND, SLOT_ID } from './manifest-shape.mjs';
+import { APP_KIND, connectionShapeProblems, NAME, PACKAGE_NAME, SLOT_ID } from './manifest-shape.mjs';
 import { dbFunctionsOk, ddlRenderersOk, receiptPortsOk, sqlPassThroughOk } from './rule-params-shape.mjs';
 import { tierDeclarationProblems } from './coverage-tiers.mjs';
 import { engineOwnedOk } from './engine-owned.mjs';
@@ -198,14 +198,13 @@ function depsBlockProblems(deps: Parsed): string[] {
 }
 
 const DECLARATION_KEYS = new Set(['hfs', 'kind', 'project', 'db', DATABASES_KEY, 'sides', 'browser', 'observe', 'publishes', 'deps', DOCS_KEY]);
-const RUNTIME_DECLARATION_KEYS = new Set(['hfs', 'kind', 'project']);
 
 function productDeclarationProblems(declaration: Parsed, profiles: Parsed): string[] {
   const bad: string[] = [];
   for (const key of Object.keys(declaration)) if (!DECLARATION_KEYS.has(key)) bad.push(key === 'rulePacks' || key === 'checks' ? `unknown key ${key}: a project adds its own laws and checks in its ext/ folder (ext/manifest.json, contexts/work/lane.md), never through hfs.json` : `unknown key ${key}`);
   bad.push(...dbBlockProblems(declaration.db), ...observeBlockProblems(declaration.observe), ...publishesProblems(declaration.publishes), ...depsBlockProblems(declaration.deps), ...docsBlockProblems(declaration[DOCS_KEY]));
   if (declaration.browser !== undefined && declaration.browser !== true) bad.push('browser is `true` when the app has a browser journey (slot app.browser), and is left out otherwise');
-  if (declaration.kind !== APP_KIND) bad.push(`kind must be ${APP_KIND} (a product is one app repository of the sides it declares) or ${RUNTIME_KIND} (the StarCi runtime repository)`);
+  if (declaration.kind !== APP_KIND) bad.push(`kind must be ${APP_KIND} (a product is one app repository of the sides it declares)`);
   const sides = sidesProblems(declaration.sides);
   if (sides.length) { bad.push(...sides); return bad; }
   const names = new Map();
@@ -251,10 +250,6 @@ export function declarationShapeProblems(declaration: Parsed, profiles: Parsed):
   if (!isPlainObject(declaration)) return ['hfs.json is not an object'];
   if (!(Number.isInteger(declaration.hfs) && declaration.hfs >= 1)) bad.push('hfs must be the pinned manifest major (an integer, 1 or more)');
   if (!NAME.test(String(declaration.project))) bad.push('project must be a project name');
-  if (declaration.kind === RUNTIME_KIND) {
-    for (const key of Object.keys(declaration)) if (!RUNTIME_DECLARATION_KEYS.has(key)) bad.push(`unknown key ${key} (a runtime declaration is {hfs, kind, project})`);
-    return bad;
-  }
   bad.push(...productDeclarationProblems(declaration, profiles));
   return bad;
 }

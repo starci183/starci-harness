@@ -1,8 +1,2 @@
-ask: What does BE_CLI_OWNER require?
-answer: "`nest-commander` is imported only by the cli apps and their feature roots, and no back-end source parses command-line arguments itself."
-data:
-  code: "BE_CLI_OWNER"
-  failureCodes: ["BE_CLI_OWNER"]
-  enforcers:
-    - {kind: hfs, id: be-cli-owner, at: scripts/hfs/tree/rules/be-doors-imports.mjs}
-  covers: repo/be-cli-owner
+law: "`nest-commander` is imported only by the cli apps and their feature roots, and no back-end source parses command-line arguments itself."
+codes: [BE_CLI_OWNER]

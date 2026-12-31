@@ -5,7 +5,7 @@ import { parseYaml, stringifyYaml } from "../../engine/yaml.mjs";
 import { secretEnv } from "../../engine/secrets.mjs";
 import { resolveSops } from "../api/sops/resolve-sops.mjs";
 import { selectedAgeRecipient } from "../api/sops/selected-age-recipient.mjs";
-import type { Capture, SopsInvocation } from "../api/sops/lib.mjs";
+import type { SopsInvocation } from "../api/sops/lib.mjs";
 import { resolveRealTool } from "../api/process/resolve-real-tool.mjs";
 import { runProgram } from "../api/process/run-program.mjs";
 import { claimFile } from "../api/fs/claim-file.mjs";
@@ -43,9 +43,6 @@ export interface SopsConfig {
   creation_rules?: SopsRule[];
   [name: string]: unknown;
 }
-
-/** A subprocess result as the sops api seams hand it back; the stdout and the error carry no value of a secret. */
-export type ProgramResult = Capture;
 
 /** Runs one program without a shell. */
 export type RunProgram = SopsInvocation["runProgram"];

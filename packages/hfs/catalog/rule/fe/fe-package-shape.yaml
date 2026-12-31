@@ -1,9 +1,2 @@
-ask: What does FE_PACKAGE_SHAPE require?
-answer: Packages build to `dist` with explicit exports and no dead unit; an extra entry is a `"./<name>"` key whose targets are `./dist/entries/<name>.js` and `.d.ts`, built from an existing `src/entries/<name>.ts`.
-data:
-
-  code: "FE_PACKAGE_SHAPE"
-  failureCodes: ["FE_PACKAGE_SHAPE"]
-  enforcers:
-    - {kind: hfs, id: package-shape, at: scripts/hfs/architecture/package-shape.mjs}
-  covers: repo/fe-package-shape
+law: Packages build to `dist` with explicit exports and no dead unit; an extra entry is a `"./<name>"` key whose targets are `./dist/entries/<name>.js` and `.d.ts`, built from an existing `src/entries/<name>.ts`.
+codes: [FE_PACKAGE_SHAPE]

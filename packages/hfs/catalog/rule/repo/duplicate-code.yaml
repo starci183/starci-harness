@@ -1,10 +1,2 @@
-ask: What does HFS_DUPLICATE_CODE require?
-answer: "No duplicated blocks or twice-defined helpers. The parameter list of a constructor whose every parameter is a parameter property without an initialiser declares what is injected and is not compared; a constructor with a plain parameter or an initialiser is, and so is every constructor body. The `next.config.ts` of a Next app is not compared either: Next and the Docker rule read it in the app itself."
-data:
-  code: "HFS_DUPLICATE_CODE"
-  failureCodes: ["HFS_DUPLICATE_CODE", "HFS_DUPLICATE_SYMBOL", "FE_CROSS_APP_DUPLICATE"]
-  enforcers:
-    - {kind: sonar, id: duplicated-lines-density, at: knowledge/sonar-gate.yaml}
-    - {kind: hfs, id: duplicate-code-copies, at: scripts/hfs/tree/rules/copies.mjs}
-    - {kind: hfs, id: duplicate-code-symbols, at: scripts/hfs/tree/rules/symbols.mjs}
-  covers: quality+repo/hfs-duplicate-code
+law: "No duplicated blocks or twice-defined helpers. The parameter list of a constructor whose every parameter is a parameter property without an initialiser declares what is injected and is not compared; a constructor with a plain parameter or an initialiser is, and so is every constructor body. The `next.config.ts` of a Next app is not compared either: Next and the Docker rule read it in the app itself."
+codes: [HFS_DUPLICATE_CODE, HFS_DUPLICATE_SYMBOL, FE_CROSS_APP_DUPLICATE]

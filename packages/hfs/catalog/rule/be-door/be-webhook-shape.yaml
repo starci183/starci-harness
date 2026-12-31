@@ -1,8 +1,2 @@
-ask: What does BE_WEBHOOK_SHAPE require?
-answer: A webhook door is one public signed-webhook controller whose POST verifies, then makes one durable domain intake and returns nothing, a declared literal ack or the unchanged result of its declared combined verifier, with no bus or handler dispatch.
-data:
-  code: "BE_WEBHOOK_SHAPE"
-  failureCodes: ["BE_WEBHOOK_SHAPE"]
-  enforcers:
-    - {kind: hfs, id: webhook-door, at: scripts/hfs/tree/rules/be-doors-webhooks.mjs}
-  covers: repo/be-webhook-shape
+law: A webhook door is one public signed-webhook controller whose POST verifies, then makes one durable domain intake and returns nothing, a declared literal ack or the unchanged result of its declared combined verifier, with no bus or handler dispatch.
+codes: [BE_WEBHOOK_SHAPE]

@@ -1,4 +1,3 @@
-ask: What does slot app.docs-site hold?
 data:
   order: 500
   profiles: [app]

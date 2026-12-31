@@ -1,17 +1,2 @@
-ask: What does FE_COMPONENT_API require?
-answer: A component exposes the canon surface of typed props and slots, a presentational twin for every connected block, status through the Grammar state renderer (a `DataSlot` drawn by `SlotView`, never a string union of a shape or a view type) and no styling doors, and a pure component reaches no hook, router, locale or API.
-data:
-  code: "FE_COMPONENT_API"
-  failureCodes: ["FE_COMPONENT_API", "FE_COMPONENT_WORLD_OWNERSHIP", "FE_PURE_REACHES_DATA", "FE_PURE_WORLD_HOOK", "FE_PURE_WORLD_IMPORT"]
-  enforcers:
-    - {kind: eslint-fe, id: no-inline-parameter-type}
-    - {kind: eslint-fe, id: public-component-signature}
-    - {kind: eslint-fe, id: no-data-status-shape}
-    - {kind: eslint-grammar, id: slot-status-through-slotview}
-    - {kind: eslint-fe, id: connected-block-has-presentational-twin}
-    - {kind: eslint-fe, id: no-view-data-status}
-    - {kind: eslint-fe, id: no-placeholder-prop}
-    - {kind: eslint-fe, id: no-resting-branch-at-call-site}
-    - {kind: hfs, id: fe-component-api, at: scripts/hfs/tree/rules/fe-components.mjs}
-  covers: split/fe-component-api
-  split: ESLint judges what stands inside one file. hfs judges the place, the name and the imports of the files.
+law: A component exposes the canon surface of typed props and slots, a presentational twin for every connected block, status through the Grammar state renderer (a `DataSlot` drawn by `SlotView`, never a string union of a shape or a view type) and no styling doors, and a pure component reaches no hook, router, locale or API.
+codes: [FE_COMPONENT_API, FE_COMPONENT_WORLD_OWNERSHIP, FE_PURE_REACHES_DATA, FE_PURE_WORLD_HOOK, FE_PURE_WORLD_IMPORT]

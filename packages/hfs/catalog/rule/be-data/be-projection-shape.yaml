@@ -1,8 +1,2 @@
-ask: What does BE_PROJECTION_SHAPE require?
-answer: A projection exposes only `recompute*` and `get*` methods, exports no entity from its index, and is never recomputed by an api feature.
-data:
-  code: "BE_PROJECTION_SHAPE"
-  failureCodes: ["BE_PROJECTION_SHAPE"]
-  enforcers:
-    - {kind: hfs, id: projection-vocabulary, at: scripts/hfs/tree/rules/be-doors-owners.mjs}
-  covers: repo/be-projection-shape
+law: A projection exposes only `recompute*` and `get*` methods, exports no entity from its index, and is never recomputed by an api feature.
+codes: [BE_PROJECTION_SHAPE]

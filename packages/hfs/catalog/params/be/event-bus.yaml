@@ -1,4 +1,3 @@
-ask: Which eventBus parameters do the be rules read?
 data:
   # `be-cqrs-shape` BE_CQRS_SHAPE no-event-bus: the in-process event vocabulary the rule refuses. `imports` maps a module
   # specifier to the member names that are an in-process event; `[]` flags the package itself (its emitter packages

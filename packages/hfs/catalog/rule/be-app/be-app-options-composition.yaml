@@ -1,8 +1,2 @@
-ask: What does BE_APP_OPTIONS_COMPOSITION require?
-answer: An app's `src/` holds the five app roles, `main.ts`, `<app>.env.ts`, `<app>.options.ts`, `compose/<area>.ts` and `app.module.ts`, each with its single responsibility.
-data:
-  code: "BE_APP_OPTIONS_COMPOSITION"
-  failureCodes: ["BE_APP_OPTIONS_COMPOSITION"]
-  enforcers:
-    - {kind: hfs, id: be-app-options-composition, at: scripts/hfs/tree/rules/be-core-app.mjs}
-  covers: repo/be-app-options-composition
+law: An app's `src/` holds the five app roles, `main.ts`, `<app>.env.ts`, `<app>.options.ts`, `compose/<area>.ts` and `app.module.ts`, each with its single responsibility.
+codes: [BE_APP_OPTIONS_COMPOSITION]

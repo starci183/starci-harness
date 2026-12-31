@@ -1,7 +1,0 @@
-ask: Which file says where a file of an app may lie, and what a rule demands?
-rows:
-  - { when: "a place, its budget, the tiers and who may import whom", then: "`packages/hfs/catalog/slot/`" }
-  - { when: "a rule `<name>` or a finding code: the law in one sentence, its codes, its enforcers", then: "`packages/hfs/catalog/rule/<topic>/<name>.yaml`" }
-  - { when: "a value a rule reads (a line budget, the closed file suffixes, a banned import)", then: "`ruleParams` in `packages/hfs/catalog/slot`; a law names the parameter, never its value" }
-  - { when: a file of the harness itself, then: "`packages/hfs/catalog/harness-slot`" }
-held: ["the app checks, the canon lint factories, the molds and the templates read these files"]

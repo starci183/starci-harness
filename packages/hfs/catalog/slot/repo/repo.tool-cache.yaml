@@ -1,6 +1,4 @@
-ask: What does slot repo.tool-cache hold?
 data:
-
   # ----- never in the working tree: caches, scratch, agent output ----------------------------------------
   order: 920
   profiles: [be, fe]

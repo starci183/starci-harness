@@ -1,9 +1,2 @@
-ask: What does BE_ENTITY_IN_CONTRACT require?
-answer: No ORM entity in a contract or transport type.
-data:
-
-  code: "BE_ENTITY_IN_CONTRACT"
-  failureCodes: ["BE_ENTITY_IN_CONTRACT"]
-  enforcers:
-    - {kind: hfs, id: entity-file-imports, at: scripts/hfs/tree/rules/be-core-schema.mjs}
-  covers: repo/be-entity-in-contract
+law: No ORM entity in a contract or transport type.
+codes: [BE_ENTITY_IN_CONTRACT]

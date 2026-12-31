@@ -1,4 +1,3 @@
-ask: What does harness slot packages.hfs-catalog hold?
 data:
   order: 360
   path: "packages/hfs/catalog/**/*.yaml"

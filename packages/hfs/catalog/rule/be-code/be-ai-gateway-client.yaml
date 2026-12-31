@@ -1,9 +1,2 @@
-ask: What does BE_AI_GATEWAY_CLIENT require?
-answer: Code builds only the `ChatOpenAI` and `OpenAIEmbeddings` clients of `@langchain/openai`, each with its `configuration.baseURL` read from the integration's options and its `apiKey` revealed from a `Secret`, so every model call goes through the ai-router gateway.
-data:
-
-  code: "BE_AI_GATEWAY_CLIENT"
-  failureCodes: ["BE_AI_GATEWAY_CLIENT"]
-  enforcers:
-    - {kind: hfs, id: ai-gateway-clients, at: scripts/hfs/tree/rules/be-doors-imports.mjs}
-  covers: repo/be-ai-gateway-client
+law: Code builds only the `ChatOpenAI` and `OpenAIEmbeddings` clients of `@langchain/openai`, each with its `configuration.baseURL` read from the integration's options and its `apiKey` revealed from a `Secret`, so every model call goes through the ai-router gateway.
+codes: [BE_AI_GATEWAY_CLIENT]

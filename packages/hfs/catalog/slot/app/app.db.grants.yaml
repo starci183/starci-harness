@@ -1,4 +1,3 @@
-ask: What does slot app.db.grants hold?
 data:
   order: 690
   profiles: [app]

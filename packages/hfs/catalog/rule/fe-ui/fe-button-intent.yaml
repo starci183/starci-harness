@@ -1,9 +1,0 @@
-ask: What does FE_BUTTON_INTENT require?
-answer: "A Button uses one of the variants its type has: `primary`, `border`, `danger` or `link`. Each active view has at most one primary action. The trigger of a modal belongs to the view that opens it. A collection item is secondary unless it is the one lead item. A render states one highlighted thing; a second isHighlight is refused."
-data:
-
-  code: "FE_BUTTON_INTENT"
-  failureCodes: ["FE_BUTTON_INTENT", "FE_ONE_HIGHLIGHT"]
-  enforcers:
-    - {kind: eslint-grammar, id: one-highlight-per-render}
-  covers: code/fe-button-intent

@@ -1,4 +1,3 @@
-ask: What does slot app.ci-images hold?
 data:
   order: 170
   profiles: [app]

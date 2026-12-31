@@ -1,10 +1,2 @@
-ask: What does BE_FEATURE_SHAPE require?
-answer: Feature root is `index.ts`, module, `application/`, `transport/<protocol>/`; `application/` never imports `transport/` or a protocol framework.
-data:
-  code: "BE_FEATURE_SHAPE"
-  failureCodes: ["BE_FEATURE_SHAPE", "BE_FEATURE_LAYOUT_INVALID", "BE_APPLICATION_IMPORTS_TRANSPORT", "BE_APPLICATION_TRANSPORT_FRAMEWORK"]
-  enforcers:
-    - {kind: hfs, id: feature-shape, at: scripts/hfs/tree/rules/be-compose-paths.mjs}
-    - {kind: hfs, id: be-feature-shape-be-contracts-names, at: scripts/hfs/tree/rules/be-contracts-names.mjs}
-    - {kind: hfs, id: be-feature-shape-be-contracts-layers, at: scripts/hfs/tree/rules/be-contracts-layers.mjs}
-  covers: repo/be-feature-shape
+law: Feature root is `index.ts`, module, `application/`, `transport/<protocol>/`; `application/` never imports `transport/` or a protocol framework.
+codes: [BE_FEATURE_SHAPE, BE_FEATURE_LAYOUT_INVALID, BE_APPLICATION_IMPORTS_TRANSPORT, BE_APPLICATION_TRANSPORT_FRAMEWORK]

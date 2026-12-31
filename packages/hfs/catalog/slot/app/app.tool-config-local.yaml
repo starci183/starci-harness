@@ -1,4 +1,3 @@
-ask: What does slot app.tool-config-local hold?
 data:
   order: 110
   profiles: [app]

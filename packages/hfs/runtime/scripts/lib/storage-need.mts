@@ -2,8 +2,6 @@
 // A project ships its own MinIO, in dev and in production, on ONE condition: it has statics/ (a file other than the .gitkeep starter) or its
 // back end needs storage (its root package.json depends on @starci/object-storage, or the stack declaration holds a `storage` custody member
 // or a sealed storage-* production secret). No condition met: no MinIO. Rule `stack-storage-missing` reads this one function so the check demands MinIO only when needed.
-import fs from 'node:fs';
-import path from 'node:path';
 import { isPlainObject as plain } from '../../engine/plain-object.mjs';
 
 /** The package a back end imports to talk to an object store. */
@@ -59,19 +57,4 @@ export function storageNeed(facts: StorageNeedFacts): StorageNeed {
   const statics = (facts.staticsFiles ?? []).some((file) => file.startsWith(`${STATICS_DIR}/`) && file !== STARTER);
   const backend = dependsOnStorage(facts.packageJson) || declaresStorageMember(facts.stack);
   return { statics, backend, needed: statics || backend };
-}
-
-/** The files under statics/ of an app on disk, app-relative and posix; empty when there is no folder. */
-export function staticsFilesOnDisk(root: string): string[] {
-  const out: string[] = [];
-  const walk = (dir: string): void => {
-    let entries: fs.Dirent[];
-    try { entries = fs.readdirSync(path.join(root, dir), { withFileTypes: true }); } catch { return; }
-    for (const entry of entries) {
-      const rel = `${dir}/${entry.name}`;
-      if (entry.isDirectory()) walk(rel); else out.push(rel);
-    }
-  };
-  walk(STATICS_DIR);
-  return out.sort();
 }

@@ -1,6 +1,4 @@
-ask: Which app kinds does each side have?
 data:
-  
   appKinds:
     be: [api, worker, server, cli, client-cli]
     fe: [next]

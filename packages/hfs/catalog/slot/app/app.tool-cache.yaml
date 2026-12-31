@@ -1,4 +1,3 @@
-ask: What does slot app.tool-cache hold?
 data:
   order: 610
   profiles: [app]

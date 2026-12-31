@@ -1,4 +1,3 @@
-ask: What does slot fe.modules.toast hold?
 data:
   order: 1950
   profiles: [fe]
@@ -13,4 +12,4 @@ data:
   allows: [index.ts, api.ts, hooks.ts]
   roles: {entry: index.ts, hooks: hooks.ts} # hooks.ts: the use*WithToast hooks of the toast module
   tests: none
-  rules: [FE_I18N_LITERAL, FE_HOOKS_ARE_HOOKS]
+  rules: [FE_HOOKS_ARE_HOOKS]

@@ -1,4 +1,3 @@
-ask: What does harness slot contexts.models hold?
 data:
   order: 371
   path: "contexts/grammar/<family>/models/<page>.*"

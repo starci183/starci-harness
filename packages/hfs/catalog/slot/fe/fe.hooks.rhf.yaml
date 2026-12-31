@@ -1,4 +1,3 @@
-ask: What does slot fe.hooks.rhf hold?
 data:
   order: 1750
   profiles: [fe]

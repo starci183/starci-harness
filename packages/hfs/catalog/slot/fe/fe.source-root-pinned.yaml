@@ -1,4 +1,3 @@
-ask: What does slot fe.source-root-pinned hold?
 data:
   order: 1680
   profiles: [fe]
@@ -8,4 +7,3 @@ data:
   tier: route
   roles: {proxy: proxy.ts, instrumentation: instrumentation.ts, instrumentation-client: instrumentation-client.ts}
   tests: none
-  rules: [FE_NEXT_CONVENTIONS] # middleware.ts is refused on Next >= 16 (fe.source-root-middleware)

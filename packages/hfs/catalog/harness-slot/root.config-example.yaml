@@ -1,4 +1,3 @@
-ask: What does harness slot root.config-example hold?
 data:
   order: 220
   path: ".config.example/**"

@@ -1,8 +1,2 @@
-ask: What does DB_MIGRATION_SHAPE require?
-answer: "A migration is `db/migrations/<name>/<ts14>_<kebab>.sql` with a valid unique stamp sorting after the committed active migrations that are still there, parses as PostgreSQL and carries no transaction control (it is applied in one transaction with its history row). A migration on the base may be deleted, one by one or folded with others into a new file, but while its version is in the tree, under its name or another one, its text is that of the base: the migration run compares versions only and would skip an edit silently. A folder `archive/` is not judged."
-data:
-  code: "DB_MIGRATION_SHAPE"
-  failureCodes: ["DB_MIGRATION_SHAPE"]
-  enforcers:
-    - {kind: hfs, id: db-migration-shape, at: scripts/hfs/rules/database.mjs}
-  covers: repo/db-migration-shape
+law: "A migration is `db/migrations/<name>/<ts14>_<kebab>.sql` with a valid unique stamp sorting after the committed active migrations that are still there, parses as PostgreSQL and carries no transaction control (it is applied in one transaction with its history row). A migration on the base may be deleted, one by one or folded with others into a new file, but while its version is in the tree, under its name or another one, its text is that of the base: the migration run compares versions only and would skip an edit silently. A folder `archive/` is not judged."
+codes: [DB_MIGRATION_SHAPE]

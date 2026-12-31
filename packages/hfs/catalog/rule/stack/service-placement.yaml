@@ -1,8 +1,2 @@
-ask: What does HFS_SERVICE_PLACEMENT require?
-answer: A back-end service lives only at `be/apps/<service>/`, sharing the `be/src` libraries and the one package.json; any other service root is refused, and a workspace package's manifest (`fe/apps/<app>`, `fe/packages/<pkg>`, a root `packages/<name>`) is none. The package.json of a client cli (`be/apps/<name>/package.json` of an app declared with kind `client-cli`, `be-cli-client`) is none either, nor a manifest that starts nothing (no `start` or `serve` script, no Dockerfile, no main entry) and lies in a test fixture (`be/src/tests/fixtures/`) or in a folder a root package lists in its `files`.
-data:
-  code: "HFS_SERVICE_PLACEMENT"
-  failureCodes: ["HFS_SERVICE_PLACEMENT"]
-  enforcers:
-    - {kind: hfs, id: services-placement, at: scripts/hfs/rules/services.mjs}
-  covers: repo/hfs-service-placement
+law: A back-end service lives only at `be/apps/<service>/`, sharing the `be/src` libraries and the one package.json; any other service root is refused, and a workspace package's manifest (`fe/apps/<app>`, `fe/packages/<pkg>`, a root `packages/<name>`) is none. The package.json of a client cli (`be/apps/<name>/package.json` of an app declared with kind `client-cli`, `be-cli-client`) is none either, nor a manifest that starts nothing (no `start` or `serve` script, no Dockerfile, no main entry) and lies in a test fixture (`be/src/tests/fixtures/`) or in a folder a root package lists in its `files`.
+codes: [HFS_SERVICE_PLACEMENT]

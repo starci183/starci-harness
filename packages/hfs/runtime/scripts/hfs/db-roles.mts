@@ -92,6 +92,3 @@ export function rolesCollisionProblems(databases: ReadonlyArray<{ readonly name:
   }
   return bad;
 }
-
-/** True when `login` is the role a migration of `roles` may connect as: the migrator, never the owner (no login) and never the superuser. */
-export const isMigratorLogin = (login: string, roles: DatabaseRoles): boolean => login === roles.migrator;

@@ -1,4 +1,3 @@
-ask: What does slot app.build-output hold?
 data:
   order: 600
   profiles: [app]
