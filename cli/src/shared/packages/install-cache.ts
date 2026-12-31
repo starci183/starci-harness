@@ -8,7 +8,6 @@ import { evidenceTail } from "../output.js"
 import { asToolRun, run as runHeavy } from "../heavy/index.js"
 import { installCachePath } from "../state/ledger.js"
 import { assertNotRemoving } from "../worktree/remove-lock.js"
-import { inOrder } from "../sequential.js"
 
 /** What one install of a checkout did: npm's run on a miss (null on a hit), and the line saying where node_modules came from. */
 export interface CachedInstall {

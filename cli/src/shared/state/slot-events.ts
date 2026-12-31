@@ -1,6 +1,5 @@
 import type { DatabaseSync } from "node:sqlite"
 import { now } from "./ledger.js"
-import { withCore } from "./store.js"
 
 /** One event of a lock or of a row of the pool. */
 export interface SlotEvent {

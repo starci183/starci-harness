@@ -1,7 +1,6 @@
 import { awaitHealthy, judgeAll, observe, openReach, run, withConfigDrifts } from "../../shared/services/machine.js"
 import { contentDigest } from "../../shared/infra/drift.js"
 import type { DesiredFile } from "../../shared/infra/drift.js"
-import { megabytes } from "../../shared/infra/services.js"
 import { shellQuote } from "../../shared/infra/ssh.js"
 import { HOST_COMPOSE_ADAPTERS } from "../../shared/services/host-compose.js"
 import { machineScope, planUp, runUpPlan } from "../../shared/infra/host-machine.js"

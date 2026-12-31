@@ -14,7 +14,7 @@ import { heavyRules } from "../../shared/heavy/host.js"
 import { lanesRoot } from "../../shared/config/lanes.js"
 import { registerRun } from "../../shared/state/runs.js"
 import { projectOf, registeredRoots } from "../../shared/infra/alerts.js"
-import { laneIfAny, positiveInt } from "../../shared/lane/holder.js"
+import { laneIfAny } from "../../shared/lane/holder.js"
 import { appRootAbove } from "../../shared/hfs/hfs.js"
 import { openPassword } from "./account.js"
 

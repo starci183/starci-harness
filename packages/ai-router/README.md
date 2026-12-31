@@ -31,13 +31,6 @@ thinking with tools, the native Anthropic route and the env naming.
 - Keys are references (an environment variable name or a resolver function), read at each attempt and named by alias
   everywhere else.
 
-## Why
-
-One key hits its rate limit, another is revoked, a provider has a bad five minutes, and a model is briefly overloaded.
-Hand-written retry loops get each of those slightly wrong: they retry a 400, hammer a key that answered 401, ignore
-`retry-after`, retry the same overloaded key, or ask again after a lost answer that the provider has done and billed. This package owns that loop once, behind one gateway every app can
-call, or as a Nest capability with a testing module to prove your use of it.
-
 ## Install
 
 ```sh

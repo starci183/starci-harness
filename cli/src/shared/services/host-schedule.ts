@@ -6,7 +6,7 @@ import { captureTool, headline, runTool } from "../exec.js"
 import { mainCheckoutOf, runtimeRoot } from "../state/ledger.js"
 import { expandArgv, hostInstall, hostUninstall, listScheduledTasks, mainScript, planSchedule, scheduleState } from "./host.js"
 import type { HostService, Launcher } from "./host.js"
-import type { HostRoles, Placement } from "../infra/host-roles.js"
+import type { Placement } from "../infra/host-roles.js"
 
 /**
  * The jobs a role registers with this machine's own scheduler (infra/roles.yaml `via: host-schedule`): one adapter per scheduler, the Windows

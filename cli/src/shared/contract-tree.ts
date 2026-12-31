@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
 import { basename, join, relative } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"

@@ -494,9 +494,6 @@ void test("a container's own root is read, and no limit or an unreadable hierarc
     assert.equal(cgroupMemory((path) => (path.endsWith("current") ? "" : pod(path))), null)
 })
 
-void test("the status names what holds the head, never a start that does not come", () => {
-})
-
 void test("on CI a floor holds a command only while another works: alone it starts on what there is, for nothing outside the job gives disk back", async () => {
     const held = { totalMb: 16_384, cores: 5, floors: () => ["free disk 14.7 GB is under diskFloorMb 15 GB"] }
     const job = virtualHost({ ...held, ci: true })

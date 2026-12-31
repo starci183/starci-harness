@@ -2,9 +2,7 @@
 
 The data standard of a StarCi project: what an app or a harness job needs to keep a project's data in more than one place, with no knowledge of any database or S3 client. ESM only; its one dependency is `@starci/common` (`DomainError`, pinned exactly).
 
-## Why the name
-
-In the owner's standard everything this package does is one of the two kinds of seed: `seed-standard` (loaded once by the bring-up) and `seed-backup` (written by the scheduled job, brought back by a sync); sync is only one verb of the backup kind.
+There are two kinds of seed: `seed-standard`, loaded once by the bring-up, and `seed-backup`, written by the scheduled job and brought back by a sync.
 
 ## Entries
 

@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, statSync } from "node:fs"
-import { basename, dirname, join, posix, relative, resolve } from "node:path"
+import { basename, dirname, join, relative, resolve } from "node:path"
 import { z } from "zod"
 import { Refusal } from "../errors.js"
 import { mainCheckout, repositoryRoot, samePath } from "../git.js"
@@ -91,5 +91,3 @@ export const projectOf = async (cwd: string, mint = true): Promise<Project> => {
     if (key !== undefined) projects.set(resolve(cwd), project)
     return project
 }
-
-const WORK_SEGMENT = /^[a-z0-9][a-z0-9-]*$/

@@ -14,4 +14,3 @@ export const underPaths = (file: string, prefixes: readonly string[]): boolean =
         return normal === "." || target === normal || target.startsWith(`${normal}/`)
     })
 }
-const RULE_ID = /^(?=.*[A-Za-z])(?=.*[\d-])[A-Za-z0-9][A-Za-z0-9._-]*[A-Za-z0-9]$/

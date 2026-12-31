@@ -1,7 +1,6 @@
 import { treeOf, treeSample } from "../peak-rss.js"
 import { listProcesses } from "../process-table.js"
 import type { HostProcess } from "../process-table.js"
-import { waited } from "../output.js"
 
 /**
  * The booking of a server (`starci npm exec -- next dev`): a server does not end, so the estimate it was admitted with
