@@ -24,7 +24,7 @@ export const MIGRATIONS_DIR = `${DB_DIR}/migrations`;
  * migrations a database retired at a baseline cutover are `db/migrations/<name>/archive/` (slot app.db.migrations.archive): never applied, never
  * judged by L02-L08.
  */
-export const ARCHIVE_SEGMENT = 'archive';
+const ARCHIVE_SEGMENT = 'archive';
 /** True for a file of an archive folder: `db/migrations/<name>/archive/<file>` (or, for a tree that declares no database, `db/migrations/archive/<file>`). */
 export const isArchivedMigration = (file: string) => /^db\/migrations\/(?:[^/]+\/)?archive\/[^/]+$/.test(file);
 /** The database folder of a migration path (`db/migrations/<name>/...`), or null for a file directly in db/migrations/. */
@@ -33,8 +33,6 @@ export const migrationDatabase = (file: string): string | null => {
   const head = rest.includes('/') ? rest.slice(0, rest.indexOf('/')) : null;
   return head === ARCHIVE_SEGMENT ? null : head;
 };
-/** The name of an active migration below db/migrations/: `<database>/<ts14>_<kebab>.sql` (the file itself for a flat path). */
-export const migrationName = (file: string) => (file.startsWith(`${MIGRATIONS_DIR}/`) ? file.slice(MIGRATIONS_DIR.length + 1) : file);
 /** The `<ts14>_<kebab>.sql` file name of a migration name. */
 export const migrationLeaf = (name: string) => name.slice(name.lastIndexOf('/') + 1);
 /** True for a migration `starci app db migrate` applies: a path under db/migrations/ outside an archive. */

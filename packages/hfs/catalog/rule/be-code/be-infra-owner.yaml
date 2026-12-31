@@ -6,4 +6,5 @@ data:
   enforcers:
     - {kind: eslint-be, id: infra-import-owner}
     - {kind: eslint-be, id: http-client-only-in-integrations}
+    - {kind: hfs, id: be-core-owner, at: scripts/hfs/tree/rules/be-core-owner.mjs}
   covers: code/be-infra-owner

@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { canonScope, judgedByLint, nativeLintScope } from './run.mjs';
+import { canonScope } from './run.mjs';
 import { starterDeclaration } from '../scaffold/app.mjs';
 import { mkdtemp } from '../test/helpers/tmpdir.mjs';
 
@@ -36,7 +36,6 @@ test('the built be canon config (app and packages) is a lint scope that holds a 
   };
   for (const [scope, config] of Object.entries(configs)) {
     const lintScope = canonScope(config);
-    if (scope === 'be/') assert.equal(nativeLintScope(config, 'be')(files[scope]!.source), true);
     assert.equal(lintScope.source(files[scope]!.source), true, `${scope} source file`);
     assert.equal(lintScope.source(files[scope]!.spec), true, `${scope} spec file`);
     assert.equal(lintScope.source('README.md'), false, `${scope} non-source file`);
@@ -53,22 +52,12 @@ test('the built fe canon config (app, packages and plain source) is a lint scope
   ];
   for (const { scope, config, source, spec } of cases) {
     const lintScope = canonScope(config);
-    // The front end has no rule that stands in for a finding of the machine.
-    if (scope === 'fe/') assert.equal(nativeLintScope(config, 'fe')(source), false);
     assert.equal(lintScope.source(source), true, `${scope} source file`);
     assert.equal(lintScope.source(spec), true, `${scope} spec file`);
     assert.equal(lintScope.source('README.md'), false, `${scope} non-source file`);
   }
 });
 
-test('a missing, disabled, out-of-scope or overridden native rule gives HFS no coverage', () => {
-  const base = { files: ['src/**/*.ts'], ignores: ['src/ignored.ts'], rules: { 'starci-be/jwt-alg-pinned': 'error' } };
-  assert.equal(nativeLintScope([], 'be')('src/a.ts'), false);
-  assert.equal(nativeLintScope([base], 'fe')('src/a.ts'), false);
-  assert.equal(nativeLintScope([base], 'be')('src/ignored.ts'), false);
-  assert.equal(nativeLintScope([base], 'be')('outside.ts'), false);
-  assert.equal(nativeLintScope([base, { rules: { 'starci-be/jwt-alg-pinned': 'off' } }], 'be')('src/a.ts'), false);
-});
 
 test('canonScope refuses the negated spec selector the canons used to write', () => {
   assert.throws(() => canonScope([{ files: ['**/*.ts'] }, { files: ['**/*.ts'], ignores: ['**/*', '!**/*.spec.ts'] }]), /unsupported canon ignores selectors/);
@@ -111,11 +100,3 @@ test('the built canons hand the slots a project declares lint fe to the front en
   assert.equal(declared.be.source('packages/kit/src/node/kit.service.ts'), true);
 });
 
-test('only a file the lint really judged is left to it: not one it could not parse, not one outside the rule, and none when a part of the lint failed', () => {
-  const root = path.resolve('side');
-  const file = (name: string, ...ruleIds: (string | null)[]) => ({ filePath: path.join(root, 'src', name), messages: ruleIds.map((ruleId) => ({ ruleId, line: 1, column: 1, severity: 2, message: 'x' })) });
-  const eslint = [file('clean.ts'), file('found.ts', 'starci-be/jwt-alg-pinned'), file('broken.ts', null), file('outside.ts')] as never;
-  const scope = new Set(['src/clean.ts', 'src/found.ts', 'src/broken.ts', 'src/unlinted.ts']);
-  assert.deepEqual([...judgedByLint({ errors: [], eslint }, scope, root)].sort(), ['src/clean.ts', 'src/found.ts']);
-  assert.deepEqual([...judgedByLint({ errors: ['eslint ran out of heap on src/unlinted.ts'], eslint }, scope, root)], []);
-});

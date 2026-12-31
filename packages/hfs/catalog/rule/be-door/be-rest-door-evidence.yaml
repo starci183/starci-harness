@@ -6,7 +6,7 @@ data:
   enforcers:
     - {kind: eslint-be, id: rest-door-needs-a-reason}
     - {kind: eslint-be, id: rest-route-declared}
-    - {kind: machine, id: rest-doors, at: scripts/hfs/architecture/rest-doors.mjs}
+    - {kind: hfs, id: rest-doors, at: scripts/hfs/tree/rules/be-doors-rest.mjs}
     - {kind: hfs, id: rest-app-graphql, at: scripts/hfs/rules/rest-contract.mjs}
   covers: split/be-rest-door-evidence
-  split: the machine rest-doors and the eslint-be rules judge each REST route's place or reason; hfs rest-app-graphql judges the app's GraphQL declaration.
+  split: hfs rest-doors and the eslint-be rules judge each REST route's place or reason; hfs rest-app-graphql judges the app's GraphQL declaration.

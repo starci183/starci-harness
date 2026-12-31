@@ -30,7 +30,7 @@ function qualifiedName(tokens: Parsed, index: number) {
 }
 
 /** The extensions PostgreSQL 13 and later marks trusted: a database owner may create them, so a migration may (every other extension needs a superuser). */
-export const TRUSTED_EXTENSIONS: ReadonlySet<string> = new Set(['btree_gin', 'btree_gist', 'citext', 'cube', 'dict_int', 'fuzzystrmatch', 'hstore', 'intarray', 'isn', 'lo', 'ltree', 'pgcrypto', 'pg_trgm', 'seg', 'tablefunc', 'tcn', 'tsm_system_rows', 'tsm_system_time', 'unaccent', 'uuid-ossp']);
+const TRUSTED_EXTENSIONS: ReadonlySet<string> = new Set(['btree_gin', 'btree_gist', 'citext', 'cube', 'dict_int', 'fuzzystrmatch', 'hstore', 'intarray', 'isn', 'lo', 'ltree', 'pgcrypto', 'pg_trgm', 'seg', 'tablefunc', 'tcn', 'tsm_system_rows', 'tsm_system_time', 'unaccent', 'uuid-ossp']);
 
 /** The extensions the app declares for its superuser bootstrap, over every database (hfs.json `databases.<name>.extensions`). */
 function declaredExtensions(repoRoot: string): Set<string> {

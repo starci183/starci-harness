@@ -8,4 +8,6 @@ data:
     - {kind: eslint-fe, id: tier-direction}
     - {kind: eslint-be, id: package-imports-app}
     - {kind: eslint-fe, id: package-imports-app}
+    - {kind: hfs, id: tiers, at: scripts/hfs/tree/rules/tiers.mjs}
+    - {kind: hfs, id: fe-layout, at: scripts/hfs/tree/rules/fe-layout.mjs}
   covers: code/be-tier-direction

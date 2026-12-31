@@ -1,13 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { archFixture, runArch, ts } from '../../../../test/helpers/hfs-arch-fixture.mjs';
-import type { FileMap, Side } from '../../../../test/helpers/hfs-arch-fixture.mjs';
+import { sideFixture, judged } from '../../../../test/helpers/side-fixture.mjs';
+import type { FileMap, Side } from '../../../../test/helpers/side-fixture.mjs';
 import fs from "node:fs"
 import { canonical, withCanonicalPaths, loadArchitectureConfig } from './config.mjs';
-import { buildTypeScriptContext } from './typescript.mjs';
 import { createSlotResolver, loadSlotManifest, resolveRepoDeclaration } from '../slots.mjs';
-import { withTypeScriptProgramRun } from '../typescript-programs.mjs';
 
 test("a lint graph resolves a file once and the next graph asks the disk again", t => {
     const file = path.resolve("package.json")
@@ -30,16 +28,6 @@ test("a lint graph resolves a file once and the next graph asks the disk again",
 // package's source stays refused (ARCH_INTERNAL_IMPORT_OUTSIDE). An app's `@fixture/shared/workbench` crashed the front-end lint run, and
 // `@fixture/shared` the back end's, because a tsconfig path alias sends the name to packages/shared/src.
 
-test("app check HFS owns both edges of an owner cycle even on TypeScript lines", t => {
-    const root = archFixture(t, { profile: "be", files: {
-        "src/modules/domain/alpha/index.ts": "export { b } from '../beta/index.js'\nexport const a = 1\n",
-        "src/modules/domain/beta/index.ts": "export { a } from '../alpha/index.js'\nexport const b = 2\n"
-    } })
-    const cycles = (surface: "all" | "check") => runArch(root, { surface }).violations.filter(item => item.ruleId === "ARCH_OWNER_CYCLE")
-    const expected = cycles("all")
-    assert.ok(expected.length)
-    assert.deepEqual(cycles("check"), expected)
-})
 
 const SHARED_EXPORTS = {
   '.': { types: './dist/index.d.ts', default: './dist/index.js' },
@@ -73,8 +61,8 @@ const WORKSPACES = ['fe/apps/*', 'packages/*'];
 const SOURCE: Record<Side, string> = { be: 'apps/core/src/uses.ts', fe: 'apps/web/src/uses.ts' };
 
 /** The graph errors of a side that imports `lines` and sits beside the root packages. */
-const graphErrors = (t: Parameters<typeof archFixture>[0], side: Side, lines: string[], files: FileMap = {}, workspaces: string[] | null = WORKSPACES) => {
-  const root = archFixture(t, {
+const graphErrors = (t: Parameters<typeof sideFixture>[0], side: Side, lines: string[], files: FileMap = {}, workspaces: string[] | null = WORKSPACES) => {
+  const root = sideFixture(t, {
     profile: side,
     files: {
       '../package.json': JSON.stringify({ name: 'fixture', private: true, ...(workspaces ? { workspaces } : {}) }),
@@ -85,9 +73,7 @@ const graphErrors = (t: Parameters<typeof archFixture>[0], side: Side, lines: st
       ...files,
     },
   });
-  const config = loadArchitectureConfig(root);
-  const context = withTypeScriptProgramRun(() => buildTypeScriptContext(config, ts));
-  return { config, errors: context.errors, root };
+  return { config: loadArchitectureConfig(root), errors: judged(root).errors, root };
 };
 
 test('the root workspace packages of the app are read as first-party packages from the package.json workspaces', (t) => {
@@ -159,8 +145,8 @@ test('an entry point that a path alias sends outside its package is judged by th
 
 test('the whole machine builds the graph of a side that imports a package entry point (the build that stopped the lint run)', (t) => {
   const { root } = graphErrors(t, 'fe', ["import { SlotView } from '@fixture/shared/workbench';", 'void SlotView;']);
-  const report = runArch(root);
+  const report = judged(root);
   assert.deepEqual(report.errors, []);
   const refused = graphErrors(t, 'fe', ["import { secret } from '@fixture/shared/internal/secret';", 'void secret;']);
-  assert.deepEqual(runArch(refused.root).errors.map(item => item.ruleId), ['ARCH_INTERNAL_IMPORT_OUTSIDE']);
+  assert.deepEqual(judged(refused.root).errors.map(item => item.ruleId), ['ARCH_INTERNAL_IMPORT_OUTSIDE']);
 });

@@ -7,5 +7,5 @@ data:
   code: "HFS_E2E_IN_AUTOMATIC_GATE"
   failureCodes: ["HFS_E2E_IN_AUTOMATIC_GATE"]
   enforcers:
-    - {kind: machine, id: e2e-in-automatic-gate, at: scripts/hfs/architecture/hfs.mjs}
+    - {kind: hfs, id: e2e-in-automatic-gate, at: scripts/hfs/architecture/hfs.mjs}
   covers: repo/hfs-e2e-in-automatic-gate

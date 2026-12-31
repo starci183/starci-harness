@@ -5,4 +5,5 @@ data:
   failureCodes: ["BE_CONTEXT_OWNER"]
   enforcers:
     - {kind: eslint-be, id: context-owner}
+    - {kind: hfs, id: be-compose-contexts, at: scripts/hfs/tree/rules/be-compose-contexts.mjs}
   covers: code/be-context-owner

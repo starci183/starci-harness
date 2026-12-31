@@ -1,6 +1,0 @@
-[
-{"file":"src/modules/domain/plan/plan.module.ts","code":"const b = new ConfigurableModuleBuilder<PlanOptions>()","findings":[]},
-{"file":"src/modules/domain/plan/plan.module.ts","code":"const b = new ConfigurableModuleBuilder()","findings":[{"line":1,"message":"`ConfigurableModuleBuilder` has no options type. Write `new ConfigurableModuleBuilder<CapabilityOptions>()` so `register` is checked."}]},
-{"file":"src/modules/domain/order/order.service.ts","code":"import { ConfigurableModuleBuilder } from \"@nestjs/common\"\nexport const x = new (ConfigurableModuleBuilder)()\n","findings":[{"line":2,"message":"`ConfigurableModuleBuilder` has no options type. Write `new ConfigurableModuleBuilder<CapabilityOptions>()` so `register` is checked."}]},
-{"file":"src/modules/domain/plan/plan.module.ts","code":"const b = (new (ConfigurableModuleBuilder)())","findings":[{"line":1,"message":"`ConfigurableModuleBuilder` has no options type. Write `new ConfigurableModuleBuilder<CapabilityOptions>()` so `register` is checked."}]}
-]

@@ -33,18 +33,3 @@ export interface Resolver {
   slot(name: string): Parsed;
   [member: string]: Parsed;
 }
-
-/** The context `starci app check` passes to every finder of a rule. */
-export interface RuleContext {
-  repoRoot: string;
-  files: string[];
-  all?: string[];
-  repo: Repo;
-  resolver: Resolver;
-  manifest: Parsed;
-  isRoot?: boolean;
-  inScope?: (file: string) => boolean;
-}
-
-/** A finder: the findings of one rule over one repository. */
-export type Finder = (context: RuleContext) => Finding[];

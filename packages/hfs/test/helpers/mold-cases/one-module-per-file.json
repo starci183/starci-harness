@@ -1,8 +1,0 @@
-[
-{"file":"src/modules/domain/plan/plan.module.ts","code":"@Module({}) class A {} class B {}","findings":[]},
-{"file":"src/modules/domain/plan/plan.module.ts","code":"@Module({}) class A {} @Module({}) class B {}","findings":[{"line":1,"message":"This file declares a second `@Module` class. One transport or application module has one file; split this one out."}]},
-{"file":"src/modules/domain/plan/plan.module.ts","code":"@Module({}) class A {}\nclass B {}","findings":[]},
-{"file":"src/modules/domain/plan/plan.module.ts","code":"@Module({}) class A {}\n@Module({}) class B {}","findings":[{"line":2,"message":"This file declares a second `@Module` class. One transport or application module has one file; split this one out."}]},
-{"file":"src/modules/domain/order/order.module.ts","code":"import { Module } from \"@nestjs/common\"\n@(Module({}))\nexport class A {}\n@Module({})\nexport default class {}\n","findings":[{"line":5,"message":"This file declares a second `@Module` class. One transport or application module has one file; split this one out."}]},
-{"file":"src/modules/domain/plan/plan.module.ts","code":"@((Module)(({}))) class A {}\n@((Module)(({}))) class B {}","findings":[{"line":2,"message":"This file declares a second `@Module` class. One transport or application module has one file; split this one out."}]}
-]

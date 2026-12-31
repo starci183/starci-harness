@@ -5,4 +5,5 @@ data:
   failureCodes: ["BE_APP_OPTIONS_COMPOSITION"]
   enforcers:
     - {kind: eslint-be, id: app-options-composition-free}
+    - {kind: hfs, id: be-core-app, at: scripts/hfs/tree/rules/be-core-app.mjs}
   covers: code/be-app-options-composition

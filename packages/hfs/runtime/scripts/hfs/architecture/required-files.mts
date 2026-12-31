@@ -5,19 +5,16 @@ import { revParseQuery } from '../../api/git/rev-parse-query.mjs';
 import { gitOutputOf } from '../../lib/git.mjs';
 import { trimTrailingSlashes } from '../trailing-slashes.mjs';
 import { requiredFileApplies } from '../slot-required.mjs';
-import type { OwnerUnit, RequiredMinimum, RequiredPaths, Resolver, ScopeResolver } from '../slots.mjs';
-import type { ArchitectureConfig, TypeScriptApi } from './config.mjs';
+import type { OwnerUnit, RequiredMinimum, RequiredPaths, Resolver } from '../slots.mjs';
+import type { ArchitectureConfig } from './config.mjs';
 import type { GitSpawnResult } from '../../lib/git.mjs';
 import type { Violation } from './ast-walks.mjs';
 
 /** The repository tree as file and directory sets over posix relatives. */
-export interface RepositoryTree {
+interface RepositoryTree {
   files: Set<string>;
   directories: Set<string>;
 }
-
-/** The slot resolver of one scope the architecture checkers read: the owner type from slots.mts. */
-export type SlotResolver = ScopeResolver;
 
 /** One required target of one slot instance. */
 interface Requirement {
@@ -120,15 +117,6 @@ export function treeOf(root: string): RepositoryTree {
     runTrees.set(root, tree);
   }
   return tree;
-}
-
-/**
- * The prelude every tree-walking architecture checker shares: the input's config/graph/context, the compiler,
- * the slot resolver and the tracked repository tree.
- */
-export function checkerScope<Graph extends { resolver: Resolver }, Context extends { ts: TypeScriptApi }>(
-  { config, graph, context }: { config: ArchitectureConfig; graph: Graph; context: Context }): { config: ArchitectureConfig; graph: Graph; context: Context; ts: TypeScriptApi; resolver: Graph['resolver']; tree: RepositoryTree } {
-  return { config, graph, context, ts: context.ts, resolver: graph.resolver, tree: treeOf(config.root) };
 }
 
 const rootOfTarget = (target: string): string => {
@@ -269,7 +257,7 @@ function reportMinimumRequirements(minimums: RequiredMinimum[], resolver: Resolv
   }
 }
 
-export interface RequiredFilesResult {
+interface RequiredFilesResult {
   violations: Violation[];
   coverage: { status: 'checked'; instances: number; requirements: number; missing: number };
 }

@@ -1,4 +1,0 @@
-{
- "@acme/kit/index.d.ts": "import { Logger } from \"@nestjs/common\"\nimport { Subject } from \"rxjs\"\nexport { Logger, Subject }\nexport { Logger as KitLog, Subject as KitBus }\nexport { default as KitJson } from \"graphql-type-json\"\n",
- "@acme/kit/package.json": "{\"name\":\"@acme/kit\",\"types\":\"index.d.ts\"}"
-}

@@ -19,4 +19,6 @@ rows:
       lists rendered files and another slot judges them" }
   - { when: "`managedFilesWhen`, `requiredWhen`", then: "the managed files that exist only under a condition of the declaration, by condition; the condition under which a required slot is owed" }
   - { when: "`rules`", then: "the finding codes that judge it" }
+  - { when: "`molds`", then: "for a file name of the slot the least it must hold and what is forbidden to it: `class`, `extends`, `implements`, `decorator`, `override`, `require`, `forbid`, `extra`, `inject`, `imports`, `beside`,
+      `export`, `directive`; `<x>` binds a part of the name, `<X>` is it in PascalCase, `rule` is the code of its findings; what a mold does not name is free" }
 held: [the reader of `packages/hfs/catalog/slot` in packages/hfs]

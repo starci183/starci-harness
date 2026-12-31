@@ -9,4 +9,5 @@ data:
     - {kind: eslint-be, id: throw-domain-error}
     - {kind: eslint-be, id: error-family-shape}
     - {kind: eslint-be, id: error-code-unique}
+    - {kind: hfs, id: be-doors-owners, at: scripts/hfs/tree/rules/be-doors-owners.mjs}
   covers: code/be-error-home

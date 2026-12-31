@@ -4,5 +4,5 @@ data:
   code: "HFS_ARCH_CONFIG_UNREAD"
   failureCodes: ["HFS_ARCH_CONFIG_UNREAD"]
   enforcers:
-    - {kind: machine, id: arch-config-unread, at: scripts/hfs/architecture/config-unread.mjs}
+    - {kind: hfs, id: arch-config-unread, at: scripts/hfs/tree/rules/standing.mjs}
   covers: repo/hfs-arch-config-unread

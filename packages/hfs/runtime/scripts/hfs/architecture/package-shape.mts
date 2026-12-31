@@ -15,25 +15,6 @@ interface PackageManifest {
 
 type Report = (message: string, extra?: Record<string, unknown>) => void;
 
-/**
- * `fe-package-shape` `package-shape` (FE_PACKAGE_SHAPE, packages/hfs/catalog/rule). A shared package is built to `dist` and says what it
- * exports. The package manifest of every package owner (slots repo.packages and fe.package.ui, packages/<pkg>/package.json)
- * must have:
- *
- *   - a `scripts.build`;
- *   - an explicit `exports` map: present, no `*` pattern in a subpath, no folder mapping;
- *   - every export target, and `main`, `module`, `types` and `typings` when present, inside `./dist/`: a target into `src/`
- *     ships source that was never built.
- *
- *   - an extra entry (contexts/code/fe.md): an `exports` key `"./<name>"` that points into `./dist/entries/` is built from `src/entries/<name>.ts`,
- *     so its targets are exactly `./dist/entries/<name>.js` and `./dist/entries/<name>.d.ts` and that source file exists. A subpath that
- *     points anywhere else (a stylesheet, a font) is not an entry and is judged only by the rules above.
- *
- * `export *` in the package entry is ARCH_OWNER_EXPORT_STAR, a dead unit is HFS_UNUSED_EXPORT and the package tiers are the
- * rule `monorepo-tier-belongs-to-its-side`; none is judged a second time here.
- */
-export const PACKAGE_SHAPE_RULE_IDS = ['FE_PACKAGE_SHAPE'];
-
 const RULE = 'FE_PACKAGE_SHAPE';
 const UNREADABLE = Symbol('unreadable');
 

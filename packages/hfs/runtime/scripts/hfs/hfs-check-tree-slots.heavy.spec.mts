@@ -84,18 +84,18 @@ test(`violating: a be side without a feature is ${MIN_INSTANCES}`, () => {
   assert.equal(finding?.count, 0);
 });
 
-test(`violating: the machine reports a feature without its index as ${REQUIRED_FILE_MISSING}`, () => {
+test(`violating: the molds report a feature without its index as ${REQUIRED_FILE_MISSING}`, () => {
   const dir = repoOf(APP, (d) => put(d, 'be/src/modules/domain/order/a.ts'));
   const result = checkRepository({ pins: specPins(), repoRoot: dir });
   const [finding] = only(result, REQUIRED_FILE_MISSING);
   assert.equal(result.ok, false);
   assert.equal(finding?.level, 'error');
-  assert.equal(finding?.source, 'machine');
+  assert.equal(finding?.source, 'mold');
   assert.equal(finding?.path, 'be/src/modules/domain/order/index.ts');
-  assert.equal(result.machine.status, 'ran');
+  assert.equal(result.molds.status, 'ran');
 });
 
-test(`valid: a clean app is clean to the machine, with no ${REQUIRED_FILE_MISSING}`, () => {
+test(`valid: a clean app is clean to its molds, with no ${REQUIRED_FILE_MISSING}`, () => {
   for (const declaration of [APP, TWO_FE_APPS]) {
     const result = checkRepository({ pins: specPins(), repoRoot: repoOf(declaration) });
     assert.deepEqual(only(result, REQUIRED_FILE_MISSING), []);

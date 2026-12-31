@@ -40,7 +40,7 @@ function expandSegment(base: string, segment: string): string[] {
 }
 
 /** A package folder with a regular package.json (a link is not one). */
-export function packageDirectory(absolute: string): boolean {
+function packageDirectory(absolute: string): boolean {
   try {
     if (!fs.lstatSync(absolute).isDirectory()) return false;
     const manifest = fs.lstatSync(path.join(absolute, 'package.json'));

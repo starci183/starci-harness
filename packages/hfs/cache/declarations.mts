@@ -37,16 +37,7 @@ export const APP_GATES: Readonly<Record<AppGateId, GateDeclaration>> = {
   types: { never: 'TypeScript 7 judges every program of the app faster than what a program reads could be compared' },
   oxlint: { never: 'oxlint judges every file of the app faster than what its rules read could be compared' },
   lint,
-  analyses: {
-    judge: 'the code of @starci/hfs each child ran, module by module without comments; for the contracts also the code that compares them',
-    reads: 'the sources of the whole side, and what the child read besides, recorded while it ran: packages, files outside the side, folders it listed, what git answered',
-    unit: 'side and analysis', wider: 'the analyses build the program of a whole side; one that could not be followed stands by the content of @starci/hfs and every installed package',
-  },
-  hfs: {
-    judge: 'the code the rules over the tree reach, and hfs.json',
-    reads: 'the file and those its rules declare; for a rule across files, the files it read and the list of tracked paths',
-    unit: 'file and rule, or scope', wider: 'shared imports, initialization and rules without an exclusive implementation use the common check digest',
-  },
+  hfs: { never: 'every run judges every file again' },
   secrets: { never: 'every run scans every file again' },
   format: { never: 'every run judges every file again' },
   checks: { never: 'a project check, a nivoos package and a chart are judged on every run' },

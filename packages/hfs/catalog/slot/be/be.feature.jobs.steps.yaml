@@ -10,4 +10,13 @@ data:
   allows: ["<step>.step.ts"]
   tests: none
   coverage: none
+  molds:
+    - file: "<step>.step.ts"
+      rule: BE_JOB_SHAPE
+      class: "<Step>Step"
+      implements: {name: JobStep, from: ["@modules/platform/jobs", "@starci/jobs"]}
+      decorator: {oneOf: [Injectable], from: "@nestjs/common"}
+      require: [run]
+      extra: {public: []}
+      inject: {must: [InjectJobClaims]}
   rules: [BE_JOB_SHAPE, BE_JOB_EFFECT_PIECE]

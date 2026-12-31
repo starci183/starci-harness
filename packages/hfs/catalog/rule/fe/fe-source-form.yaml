@@ -20,4 +20,5 @@ data:
     - {kind: eslint-fe, id: no-direct-const-alias}
     - {kind: eslint-fe, id: frontend-source-layout}
     - {kind: eslint-fe, id: no-version-in-name}
+    - {kind: hfs, id: fe-layout, at: scripts/hfs/tree/rules/fe-layout.mjs}
   covers: code/fe-source-form

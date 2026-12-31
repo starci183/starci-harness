@@ -13,7 +13,6 @@
 //   - for a rule that reads `settings`, the slot view: the code that answers it and the value of the manifest and the declaration it was opened with.
 // A rule whose code cannot be followed (evaluated text, a module named at run time, a published rule no law module declares) takes the content of all these packages:
 // it moves with each of them and is named in `unfollowed`.
-import { HFS_EDITOR_RULES } from '../runtime/scripts/hfs/architecture/surface.mjs';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -631,141 +630,16 @@ export function codeDigest({ ts, hfs, starts, runs }: { ts: Ts; hfs: string; sta
   return combineHashes({ reach: digest(installed.reach(from), path.join(hfs, 'package.json')), ...Object.fromEntries(runs.map((file) => [file, hashText(installed.module(inHfs(file)).statements.map((statement) => statement.text).join())])) });
 }
 
-/** Only a module imported for one literal FileRule can lend it a private implementation.
- * A second reader, a re-export, a computed registration or an opaque call leaves the code shared. */
-function fileRuleOwners(ts: Ts, installed: Installed, entry: string, modules: readonly Module[]): Map<Module, string> {
-  const owners = new Map<Module, string>();
-  const check = installed.module(entry);
-  const declaration = check.statements.find(({ node }) => ts.isFunctionDeclaration(node) && node.name?.text === 'perFileRules');
-  if (!declaration || !ts.isFunctionDeclaration(declaration.node) || check.statements.some((s) => s.opaque)) return owners;
-  const body = declaration.node.body;
-  const first = body?.statements[0];
-  if (!first || body?.statements.length !== 1 || !ts.isReturnStatement(first) || !first.expression || !ts.isArrayLiteralExpression(first.expression)) return owners;
-  const ids = new Set<string>(), imports = new Map<string, Set<string>>();
-  for (const item of first.expression.elements) {
-    if (!ts.isObjectLiteralExpression(item)) return owners;
-    const fields = new Set<string>();
-    for (const property of item.properties) {
-      if (!ts.isPropertyAssignment(property) || !ts.isIdentifier(property.name) || fields.has(property.name.text) ||
-        !['id', 'run', 'readsContent', 'deps'].includes(property.name.text)) return owners;
-      fields.add(property.name.text);
-    }
-    if (!fields.has('run') || installed.read(item).dropped.length > 0) return owners;
-    const id = item.properties.filter(ts.isPropertyAssignment).find((prop) => ts.isIdentifier(prop.name) && prop.name.text === 'id')?.initializer;
-    if (!id || !ts.isStringLiteral(id) || ids.has(id.text)) return owners;
-    ids.add(id.text);
-    for (const name of installed.read(item).ids) {
-      const target = check.imports.get(name);
-      if (!target?.file) continue;
-      const names = imports.get(target.file) ?? new Set<string>();
-      names.add(id.text);
-      imports.set(target.file, names);
-    }
-  }
-  const shared = new Set<string>();
-  // A local module can also be opened through import() or require(), outside the static graph.
-  // Computed imports and requires in active code have no provable target. A bare external package is unrelated.
-  const reached = installed.reach([{ module: check, ids: check.names.keys() }]).statements;
-  // These calls resolve an installed package manifest or the app's own boot source.
-  // Require both the local loader and the origin of its argument in the same block.
-  // A free require, a parameter or an unknown initializer cannot prove that boundary.
-  const outside = (call: TypeScript.CallExpression, arg: TypeScript.Expression): boolean => {
-    if (!ts.isIdentifier(arg)) return false;
-    let block: TypeScript.Node | undefined = call.parent;
-    while (block && !ts.isBlock(block)) {
-      if (ts.isFunctionLike(block)) return false;
-      block = block.parent;
-    }
-    if (!block) return false;
-    const values = new Map<string, TypeScript.Expression>();
-    for (const line of block.statements) {
-      if (!ts.isVariableStatement(line) || !(line.declarationList.flags & ts.NodeFlags.Const)) continue;
-      for (const item of line.declarationList.declarations) {
-        if (ts.isIdentifier(item.name) && item.initializer) values.set(item.name.text, item.initializer);
-      }
-    }
-    const loader = values.get('require'), input = values.get(arg.text);
-    if (!loader || !ts.isCallExpression(loader) || !ts.isIdentifier(loader.expression) || !input) return false;
-    const root = loader.arguments[0];
-    if (!root || !ts.isIdentifier(root)) return false;
-    if (loader.expression.text === 'createRequire' && root.text === arg.text) {
-      return ts.isCallExpression(input) && ts.isIdentifier(input.expression) && input.expression.text === 'packageAt'
-        && ts.isPropertyAccessExpression(call.parent) && call.parent.name.text === 'version';
-    }
-    const file = ts.isConditionalExpression(input) && input.whenFalse.kind === ts.SyntaxKind.NullKeyword ? input.whenTrue : input;
-    if (loader.expression.text !== 'sourceLoader' || !ts.isCallExpression(file) || !ts.isPropertyAccessExpression(file.expression)) return false;
-    const base = file.arguments[0];
-    return file.expression.name.text === 'join' && ts.isIdentifier(file.expression.expression) && file.expression.expression.text === 'path'
-      && base !== undefined && ts.isIdentifier(base) && base.text === root.text && loader.arguments.some((a) => ts.isIdentifier(a) && a.text === arg.text);
-  };
-  const loadsLocal = (node: TypeScript.Node, active: boolean): boolean => {
-    if (ts.isCallExpression(node)) {
-      const dynamic = node.expression.kind === ts.SyntaxKind.ImportKeyword;
-      if (dynamic || (ts.isIdentifier(node.expression) && node.expression.text === 'require')) {
-        const spec = node.arguments[0];
-        if (!spec || !ts.isStringLiteralLike(spec)) return active && (dynamic || !spec || !outside(node, spec));
-        if (/^(?:[.#/]|file:|@starci\/)/u.test(spec.text)) return true;
-      }
-    }
-    return ts.forEachChild(node, (child) => loadsLocal(child, active) || undefined) === true;
-  };
-  for (const module of modules) {
-    if (module.statements.some((s, at) => (s.opaque || s.ids.has('require')) && loadsLocal(s.node, reached.has(`${module.file}#${String(at)}`)))) return owners;
-    for (const target of [...module.exports.values(), ...module.bare, ...module.stars]) {
-      if ('local' in target) {
-        const file = module.imports.get(target.local)?.file;
-        if (file) shared.add(file);
-      } else if (target.file) shared.add(target.file);
-    }
-    for (const [name, target] of module.imports) {
-      if (!target.file || !imports.has(target.file)) continue;
-      if (module !== check || target.name === '*' || check.statements.some((s) => s !== declaration && s.ids.has(name))) shared.add(target.file);
-    }
-  }
-  for (const module of modules) {
-    const names = imports.get(module.file);
-    if (names?.size !== 1 || shared.has(module.file) || module.statements.some((s) => s.opaque || s.acts || s.ids.has('require') || s.ids.has('createRequire'))) continue;
-    // Initializers that call or capture a local function make that function part of the shared initialization too.
-    const locals = new Set([...module.names].flatMap(([name, at]) => deferred(ts, (module.statements[at] as Statement).node) ? [name] : []));
-    if (module.statements.some((s) => !deferred(ts, s.node) && [...s.ids].some((id) => locals.has(id)))) continue;
-    for (const name of names) owners.set(module, name);
-  }
-  return owners;
-}
-
-/** Keep the top-level code, dependency edges and all data in the common judge. Only function declarations and deferred initializers are private. */
-function deferred(ts: Ts, node: TypeScript.Statement): boolean {
-  return ts.isFunctionDeclaration(node) || (ts.isVariableStatement(node) && node.declarationList.declarations.every(({ name, initializer }) =>
-    ts.isIdentifier(name) && initializer !== undefined && (ts.isArrowFunction(initializer) || ts.isFunctionExpression(initializer))));
-}
-
 /** The digest of a tool that is judged by as a whole (the stylesheet judge): the code of every module its entry reaches, the data these name, and its packages from elsewhere. */
-export function toolDigest({ ts, entry, sideRoot, tools, fileRules }: { ts: Ts; entry: string; sideRoot: string; tools: readonly string[]; fileRules?: Map<string, string> }): string {
+export function toolDigest({ ts, entry, sideRoot, tools }: { ts: Ts; entry: string; sideRoot: string; tools: readonly string[] }): string {
   const installed = new Installed(ts), outside = new Map<string, string>(), lines = new Set<string>();
   const hfs = packageFolder(entry, '@starci/hfs');
-  // The content rules (the run that asks `fileRules`) never call the architecture machine, whose verdicts have records of their own: a changed mold judges no file again.
-  const machine = fileRules === undefined ? null : path.join(path.dirname(entry), 'architecture', 'index.mjs');
-  const modules = installed.files(entry, (file) => machine !== null && path.resolve(file) === path.resolve(machine));
   const data = hfs === null ? (): string => '' : dataFiles(path.join(hfs, 'runtime'));
-  const owners = fileRules ? fileRuleOwners(ts, installed, entry, modules) : undefined;
-  const privateCode = new Map<string, string[]>();
-  for (const module of modules) {
-    const owner = owners?.get(module);
-    const common = owner === undefined ? module.statements : module.statements.filter((s) => !deferred(ts, s.node));
-    const label = installed.label(module.file);
-    lines.add(`${label}\0${common.map((statement) => statement.text).join()}`);
-    if (fileRules) {
-      // Import and export bindings carry meaning even when they reach the very same files.
-      for (const node of module.source.statements) if (installed.isBinding(node)) lines.add(`${label}\0${installed.text(node, module.source)}`);
-    }
-    if (owner !== undefined) {
-      const functions = module.statements.filter((s) => deferred(ts, s.node)).map((s) => installed.text(s.node, module.source));
-      privateCode.set(owner, [...(privateCode.get(owner) ?? []), `${label}\0${functions.join('\n')}`]);
-    }
+  for (const module of installed.files(entry)) {
+    lines.add(`${installed.label(module.file)}\0${module.statements.map((statement) => statement.text).join()}`);
     for (const statement of module.statements) for (const name of statement.data) lines.add(data(name));
     for (const target of [...module.imports.values(), ...module.bare]) if (target.file === null) lines.add(`${target.spec}\0${outsideDigest(module.file, target.spec, outside)}`);
   }
-  for (const [id, code] of privateCode) fileRules?.set(id, hashText(code.sort().join('\n')));
   for (const tool of tools) lines.add(`${tool}\0${outsideDigest(path.join(sideRoot, 'package.json'), tool, outside)}`);
   return hashText([...lines].sort().join('\n')).slice(0, 16);
 }
@@ -799,7 +673,7 @@ export async function ruleTable({ ts, packages, config, sideRoot, appRoot, manif
   const behavior: Record<string, string> = {};
   const rules: Record<string, string> = {}, graph: string[] = [], program: string[] = [], deep: string[] = [], noted: string[] = [], disk: string[] = [], scripts: string[] = [], declaration: string[] = [], untyped: string[] = [], unfollowed: string[] = [];
   const settingsOf = (rule: string): string => portable(config.flatMap((block) => (block.rules !== undefined && rule in block.rules ? [{ files: block['files'], ignores: block['ignores'], entry: block.rules[rule] }] : [])), appRoot);
-  const configured = [...new Set(config.flatMap((block) => Object.keys(block.rules ?? {})))].filter(rule => !HFS_EDITOR_RULES.has(rule)).sort();
+  const configured = [...new Set(config.flatMap((block) => Object.keys(block.rules ?? {})))].sort();
   const first = packages[0];
   if (first === undefined) throw new Error('no lint package is installed');
   const hfs = packageFolder(first.entry, '@starci/hfs');

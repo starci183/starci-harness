@@ -9,18 +9,18 @@ import { silentProgress } from './progress.mjs';
 import { generatedFilesOf } from './codegen.mjs';
 import { createDiskSession } from './session.mjs';
 import { prepareInputs } from './prepare.mjs';
-import { runAnalysesStep, runStructureStep, type AppPassParts, type AppRunInput } from './run.mjs';
+import { runStructureStep, type AppPassParts, type AppRunInput } from './run.mjs';
 import type { CommandRun } from './steps.mjs';
 import { trackedFiles } from '../runtime/scripts/hfs/check.mjs';
 import { bundledPresets } from '../managed/index.mjs';
 import { nodeApart } from '../test/fixtures/node-apart.mts';
 import type { HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
-import { appRepo, FILES, GENERATED, PORTABLE } from '../test/helpers/check-cache-structure-support.mjs';
+import { appRepo, FILES, GENERATED, PORTABLE } from '../test/helpers/structure-fixture.mjs';
 
 const WITH_CODEGEN: Record<string, string> = { ...FILES, 'package.json': `${JSON.stringify({ name: 'demo', scripts: { codegen: 'node codegen.mjs' } })}\n` };
 
-/** The analyses of a side and the rules run in their real child without blocking, so both sides and the tests below run side by side; the pass starts nothing else that is under test. */
-const analyses: HeavyNodeRun = async (request) => (/(?:side-analysis|structure-judge)-worker\.mjs$/u.test(request.args[0] ?? '') ? nodeApart(request) : { status: 0, signal: null, stdout: '', stderr: '' });
+/** The rules run in their real child without blocking, so the tests below run side by side; the pass starts nothing else that is under test. */
+const rules: HeavyNodeRun = async (request) => (/hfs-worker\.mjs$/u.test(request.args[0] ?? '') ? nodeApart(request) : { status: 0, signal: null, stdout: '', stderr: '' });
 
 /** One structure step over `root`; the command port writes the generated file (or fails) and logs when it ran relative to the pass. */
 async function step(root: string, home: string, options: { fail?: boolean } = {}): Promise<{ calls: string[]; before: boolean[]; parts: AppPassParts }> {
@@ -37,8 +37,8 @@ async function step(root: string, home: string, options: { fail?: boolean } = {}
     fs.writeFileSync(path.join(root, GENERATED), 'export const generated = 1;\n');
     return { status: 0, stdout: '', stderr: '' };
   };
-  const input: AppRunInput = { repoRoot: root, tracked, session, selected: new Set(['hfs']), presets: bundledPresets(), harness: { version: '0.0.0' }, execute: analyses, prepared: await prepareInputs({ repoRoot: root, tracked, env: { STARCI_CACHE_HOME: home }, run: command }) };
-  await runStructureStep(input, await runAnalysesStep(input), parts);
+  const input: AppRunInput = { repoRoot: root, tracked, session, selected: new Set(['hfs']), presets: bundledPresets(), harness: { version: '0.0.0' }, execute: rules, prepared: await prepareInputs({ repoRoot: root, tracked, env: { STARCI_CACHE_HOME: home }, run: command }) };
+  await runStructureStep(input, parts);
   return { calls, before, parts };
 }
 

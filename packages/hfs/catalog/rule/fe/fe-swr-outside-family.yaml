@@ -7,4 +7,5 @@ data:
     - {kind: eslint-fe, id: swr-only-in-family}
     - {kind: eslint-fe, id: operations-only-in-swr-hooks}
     - {kind: eslint-fe, id: subscription-refetches-snapshot}
+    - {kind: hfs, id: fe-hooks, at: scripts/hfs/tree/rules/fe-hooks.mjs}
   covers: code/fe-swr-outside-family

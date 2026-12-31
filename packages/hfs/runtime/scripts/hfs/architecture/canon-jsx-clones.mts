@@ -59,7 +59,12 @@ function lexicalBindings(ts: TypeScriptApi, sourceFile: SourceFile): BindingOf {
   const scopes = new WeakMap<Node, Scope>();
   const root: Scope = { parent: null, bindings: new Map(), functionScope: null };
   root.functionScope = root;
+  // Of the list a declaration stands in; a `catch (error)` is as a `var`. The tree may be read without its parents.
+  let listFlags: number = ts.NodeFlags.Const;
   const visit = (node: Node, outer: Scope): void => {
+    const around = listFlags;
+    if (ts.isVariableDeclarationList(node)) listFlags = node.flags;
+    else if (ts.isCatchClause(node)) listFlags = ts.NodeFlags.None;
     if ((ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node)) && node.name) bindName(ts, outer, node.name, { kind: 'local' });
     const functionScope = ts.isFunctionLike(node);
     const nested = functionScope || ts.isBlock(node) || ts.isCatchClause(node) || ts.isClassExpression(node)
@@ -71,11 +76,11 @@ function lexicalBindings(ts: TypeScriptApi, sourceFile: SourceFile): BindingOf {
     if (ts.isParameter(node)) bindName(ts, scope, node.name, { kind: 'local' });
     if (ts.isFunctionExpression(node) && node.name) bindName(ts, scope, node.name, { kind: 'local' });
     if (ts.isVariableDeclaration(node)) {
-      const flags = node.parent?.flags ?? ts.NodeFlags.Const;
-      bindName(ts, flags & ts.NodeFlags.BlockScoped ? scope : scope.functionScope as Scope, node.name,
-        { kind: flags & ts.NodeFlags.Const ? 'constant' : 'local', declaration: node });
+      bindName(ts, listFlags & ts.NodeFlags.BlockScoped ? scope : scope.functionScope as Scope, node.name,
+        { kind: listFlags & ts.NodeFlags.Const ? 'constant' : 'local', declaration: node });
     }
     ts.forEachChild(node, (child) => { visit(child, scope); });
+    listFlags = around;
   };
   visit(sourceFile, root);
   return (identifier: Identifier) => {
@@ -150,7 +155,7 @@ function nestedDataObjects(ts: TypeScriptApi, expression: Node | undefined, bind
 }
 
 /** The one app status-owner binding of contexts/code/fe.md, shared by clone and body-flow proofs. */
-export function canonicalStatusOwnerBinding(module: string | null, name: string | null): boolean {
+function canonicalStatusOwnerBinding(module: string | null, name: string | null): boolean {
   return name === 'SlotView' && module !== null && /(?:^|\/)components\/composites\/SlotView(?:\/index)?(?:\.[cm]?tsx?)?$/.test(module);
 }
 

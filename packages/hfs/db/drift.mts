@@ -31,8 +31,10 @@ import { chooseDatabase, databasesOf, type DatabaseScope } from '../runtime/scri
 import { replaySql } from './role-replay.mjs';
 import type { EngineOwned } from '../runtime/scripts/hfs/engine-owned.mjs';
 import { engineOwnedOk } from '../runtime/scripts/hfs/engine-owned.mjs';
-import { SYSTEM_SCHEMAS } from '../runtime/scripts/hfs/architecture/sql-tokens.mjs';
 import { slash } from '../runtime/scripts/lib/path-key.mjs';
+
+/** The schemas PostgreSQL itself provides: their relations exist in every database, made by no migration. */
+const SYSTEM_SCHEMAS: ReadonlySet<string> = new Set(['pg_catalog', 'information_schema']);
 
 export { BOOTSTRAP_FILE };
 

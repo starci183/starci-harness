@@ -17,19 +17,6 @@ function compiler(repoRoot: string): ReturnType<typeof typescriptOf> {
   try { return createRequire(import.meta.url)('typescript') as ReturnType<typeof typescriptOf>; } catch { return null; }
 }
 
-/** Read the installed check entry itself. If it cannot be followed the caller keeps the existing whole-install fallback. */
-export function fileRuleJudge(repoRoot: string, entry: URL): { code: string; fileJudges: ReadonlyMap<string, string> } | null {
-  const ts = compiler(repoRoot);
-  if (ts === null) return null;
-  const fileJudges = new Map<string, string>();
-  try {
-    const code = toolDigest({ ts, entry: fileURLToPath(entry), sideRoot: path.join(repoRoot, 'be'), tools: [], fileRules: fileJudges });
-    return { code, fileJudges };
-  } catch {
-    return null;
-  }
-}
-
 /**
  * The digest of the judge made of `entries` (modules as `new URL('./x.mjs', import.meta.url)`: a file another one spawns by its path is an entry of its own, since no
  * import names it), with the app's `tools` (packages the judge loads from the app's install, by name). Null when it cannot be told.

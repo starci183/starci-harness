@@ -7,6 +7,6 @@ data:
   code: "HFS_CI_LINT_GATE_MISSING"
   failureCodes: ["HFS_CI_LINT_GATE_MISSING", "HFS_HOOKS_PATH_REDIRECTED", "HFS_HOOKS_NOT_INSTALLED"]
   enforcers:
-    - {kind: machine, id: hooks-path-not-redirected, at: scripts/hfs/architecture/hfs.mjs}
+    - {kind: hfs, id: hooks-path-not-redirected, at: scripts/hfs/architecture/hfs.mjs}
     - {kind: hfs, id: ci-lint-gate-missing, at: scripts/hfs/rules/pipeline.mjs}
   covers: repo/hfs-ci-lint-gate-missing

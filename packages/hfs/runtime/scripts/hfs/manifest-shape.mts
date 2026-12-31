@@ -7,6 +7,8 @@ import { isPlainObject } from '../../engine/plain-object.mjs';
 import { stringList, byCodeUnit } from '../lib/list.mjs';
 import { braceVariants } from '../lib/glob.mjs';
 import { SIGN_UP_FACTS } from './sign-up.mjs';
+import { moldProblems } from './mold-shape.mjs';
+import type { SlotMold } from './tree/mold.mjs';
 
 // reason: a manifest or declaration parsed from YAML/JSON on disk; the shape validators of this folder are what check (and so narrow) it
 export type Parsed = any;
@@ -70,6 +72,8 @@ export interface Slot {
   rewrittenBy?: string;
   managedOnly?: boolean;
   logic?: string[];
+  /** What its files must hold and may not hold, file name by file name (tree/mold.mts). */
+  molds?: readonly SlotMold[];
   generatedBy?: string;
 }
 
@@ -277,7 +281,7 @@ export const MANIFEST_KINDS = [APP_KIND, RUNTIME_KIND];
 export const manifestKind = (m: Parsed): string => (isPlainObject(m) && m.kind !== undefined ? m.kind : APP_KIND);
 const strList = (v: Parsed) => stringList(v);
 
-const APP_SLOT_KEYS = ['id', 'profiles', 'path', 'presence', 'tracked', 'tier', 'tests', 'owner', 'appKind', 'exceptAppKinds', 'declaredBy', 'exceptDeclaredBy', 'lintProfile', 'minInstances', 'requiredWhen', 'requiredInstances', 'requires', 'pattern', 'trigger', 'allows', 'forbids', 'layers', 'kinds', 'roles', 'composedBy', 'budget', 'managedBy', 'rules', 'goesTo', 'why', 'perConnection', 'parent', 'sidePresence', 'provider', 'coverage', 'entries', 'outcomeHome', 'role', 'importedBy', 'rewrittenBy', 'logic', 'managedOnly', 'managedWhenSides', 'managedWhen', 'managedFilesWhen'];
+const APP_SLOT_KEYS = ['id', 'profiles', 'path', 'presence', 'tracked', 'tier', 'tests', 'owner', 'appKind', 'exceptAppKinds', 'declaredBy', 'exceptDeclaredBy', 'lintProfile', 'minInstances', 'requiredWhen', 'requiredInstances', 'requires', 'pattern', 'trigger', 'allows', 'forbids', 'layers', 'kinds', 'roles', 'composedBy', 'budget', 'managedBy', 'rules', 'goesTo', 'why', 'perConnection', 'parent', 'sidePresence', 'provider', 'coverage', 'entries', 'outcomeHome', 'role', 'importedBy', 'rewrittenBy', 'logic', 'managedOnly', 'managedWhenSides', 'managedWhen', 'managedFilesWhen', 'molds'];
 /** The roles a file slot may play that a rule reads (`role`): the entity registry of contexts/code/data.md (architecture/entity-registry.mts). */
 const SLOT_ROLES = ['entity-registry'];
 /** A runtime slot has no app kind, side composition, layer or managed template; it may name the generator of a generated copy. */
@@ -431,7 +435,7 @@ export function slotProblems(slot: Parsed, index: number, kind: string, { appSco
   const bad = slotIdentityProblems(slot, runtime, slotKeys, at, appScope, scopes);
   bad.push(...slotLocationProblems(slot, at, runtime, tracked), ...slotPatternProblems(slot, at), ...slotListProblems(slot, at));
   if (!runtime) bad.push(...slotAppOptionProblems(slot, at));
-  bad.push(...slotEntryProblems(slot, at), ...slotPolicyProblems(slot, at));
+  bad.push(...slotEntryProblems(slot, at), ...slotPolicyProblems(slot, at), ...moldProblems(slot, at));
   if (!runtime) bad.push(...slotLogicProblems(slot, at, logicRoles));
   return bad;
 }

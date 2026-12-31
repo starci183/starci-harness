@@ -14,4 +14,7 @@ data:
     - {kind: eslint-be, id: no-self-module-alias}
     - {kind: eslint-be, id: package-export-bypass}
     - {kind: eslint-fe, id: package-export-bypass}
+    - {kind: hfs, id: be-core-layering, at: scripts/hfs/tree/rules/be-core-layering.mjs}
+    - {kind: hfs, id: owners, at: scripts/hfs/tree/rules/owners.mjs}
+    - {kind: hfs, id: symbols, at: scripts/hfs/tree/rules/symbols.mjs}
   covers: code/be-public-surface

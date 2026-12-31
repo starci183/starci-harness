@@ -4,7 +4,7 @@ import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkPackageShape } from './package-shape.mjs';
-import { tempSide, writeFiles } from '../../../../test/helpers/hfs-arch-fixture.mjs';
+import { tempSide, writeFiles } from '../../../../test/helpers/side-fixture.mjs';
 
 const built = {
   name: '@fixture/shared',

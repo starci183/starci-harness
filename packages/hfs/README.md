@@ -2,8 +2,8 @@
 
 The HFS command line of a StarCi app: the one repository of a product, `<app>/` with its root (the `app.*` slots: the one `package.json`, lockfile and `node_modules`, the `hfs.json` declaration of kind `app`, CI, hooks, the `.starcistacks/` stacks and Work) and its two sides `be/` and `fe/` (slot `app.sides`). It is installed from the npm registry as the exact dependency of the CLI that runs it in-process, `starci-harness` (see [`packages/README.md`](../README.md)), which passes `main` its own version as `harness`,
 and it is self-contained: `runtime/` carries the slot manifest, the canon pins, the Vietnamese why
-catalog slice, the loader and the architecture machine with every file it imports, so it runs where there is no runtime
-checkout. The machine loads `typescript` from the app it checks (never its own copy), so run `npm ci` first.
+catalog slice, the loader and the molds with every file they import, so it runs where there is no runtime
+checkout. The molds load `typescript` from the app they judge (never its own copy), so run `npm ci` first.
 
 Every command runs at the app root. A side is judged with its folder as the root it was when products were split in two repositories (the "side view" of `scripts/hfs/slots.mts`): the root slots (`app.*`) are judged once, the `be.*` slots under `be/` and the `fe.*` slots under `fe/`, and nothing crosses sides except `sides.fe.reads` (the `be.contract.*` slots, the input of the front end's codegen). Every finding path is app-relative (`be/...`, `fe/...`).
 
@@ -291,7 +291,6 @@ Its own checks (`scripts/hfs/check.mts`, `scripts/hfs/rules/`; the rendered-file
 | `FE_I18N_PLACEMENT` | error | no `next-intl`, no `src/proxy.ts`, a `middleware.ts`, a route file outside `[locale]`, no `vi.json` catalog (`fe-i18n-placement`) |
 | `FE_I18N_CATALOG` | error | a locale catalog lacking a key another locale has (`fe-i18n-catalog`) |
 | `FE_I18N_LOCALE_MISSING` | error (report-only in `--env local`) | a locale the app's `defineI18n` declares (a literal list, inline or a const of the same file) with no `modules/i18n/messages/<locale>.json`, or a catalog of a locale it does not declare (`fe-i18n-catalog`, `rules/i18n-locales`) |
-| `FE_I18N_KEYS` | error | a literal key read through `next-intl` that a locale lacks, or a catalog key no source reads (`fe-i18n-keys`; the architecture machine) |
 | `FE_NO_TESTS` | error | a front end holds a `*.spec.*`, `*.test.*` or `*-spec.*` file, an `e2e/`, `__tests__/`, `__mocks__/` or `test-support/` directory, a vitest, Playwright, jest or Cypress file, a test script, or a test dependency in a `package.json`; no exception (`fe-no-tests`; `scripts/hfs/rules/fe-no-tests.mts`) |
 | `HFS_GITIGNORE_BLOCK_DRIFT` | error | the managed `.gitignore` block differs from its render (`gitignore-block-drift`; `managed/managed.mts`) |
 | `AUDIT_HIGH` | error | `starci app audit` (the CI step `production dependency audit`, which `app check` runs too) found an advisory at or above the level that no active exception covers (`dependabot-missing`; `audit/judge.mts`) |
@@ -313,11 +312,10 @@ Each finding is reported once: the managed ESLint and stylelint factory configs 
 The root and both sides are rendered by the one mechanism. The root: the `scripts` block of `app.package-manifest` (`dev:be`, `dev:fe`, `build:be`, `build:fe`, `start:<app>`, `lint`, `lint:fix`, `test`, `test:integration`, `test:e2e`, `test:contract`, `codegen`, `contract:emit`, `migrate`, `typecheck`, ...; a be script runs from `be/`, where its tsconfig and jest configuration are), `app.format-config`, `app.hooks`, the CI slots (`app.ci`, `app.ci-e2e`, `app.ci-images`), `app.quality-config` and the managed block of `app.git-meta`. A side: its `be.tool-config` or `fe.tool-config` slot — the side's tsconfig (resolving `@starci/tsconfig` from the root `node_modules`) and its managed ESLint factory config, the back end's build tsconfig, tests tsconfig and jest configuration, the front end's stylelint configuration. `lint` is `starci app check --gate lint`: ESLint over each side with its canon and stylelint over fe; `lint:fix` is the same with `--fix`. The front end has no test script, no test configuration and no e2e or coverage file: it has no tests, and `FE_NO_TESTS` (`fe-no-tests`) refuses any spec, e2e file, test tool or test script under `fe/`. `turbo.json` stays the app's own
 (slot `app.task-graph`): it carries the task graph, which no preset can render.
 
-The architecture machine (`scripts/hfs/architecture/` of the runtime, the same code bundled here): tiers and import
-direction, owner public API, cycles, module registration and composition, clones, dead exports, required files,
-the source-shape, contract-form and front-end rules, and the repository-tree rules. Each violation and each error is one
-finding under the machine's own rule id (`BE_TIER_DIRECTION`, `HFS_UNUSED_EXPORT`, `ARCH_OWNER_EXPORT_BYPASS`, ...). A
-repository without `typescript` installed fails with `ARCH_TYPESCRIPT_MISSING`; the check never passes because it could not run.
+The molds (`scripts/hfs/tree/` of the runtime): every run reads each source file of a side once, keeps a skeleton of it (its names, its classes with their
+members and injections, its imports and exports), joins the skeletons by their imports in memory and judges the place, the name, the form and the imports of each
+file. No verdict and no skeleton is kept from one run to the next, and what a mold cannot read it does not report. Each finding stands under its own rule
+id (`BE_TIER_DIRECTION`, `HFS_DUPLICATE_CODE`, `ARCH_OWNER_EXPORT_BYPASS`, ...). A repository without `typescript` installed fails with `ARCH_TYPESCRIPT_MISSING`; the check never passes because it could not run.
 
 A plain `starci app check` judges local source quality and isolated unit tests. It generates the code and builds the workspace libraries
 that the checks read, on every run, checks merged coverage, and updates the records of lint and hfs in `.starcistacks/cache/`.
@@ -412,7 +410,7 @@ Sonar's own ESLint import (`sonar.eslint.reportPaths`) is not used: it drops tho
 The managed `sonar-project.properties` carries `sonar.externalIssuesReportPaths` (`reports/lint.sonar.json` only) and no `sonar.host.url` (the host is
 `SONAR_HOST_URL`); the managed CI workflow produces the report and runs the scan and the gate action with `!cancelled()`, so a failed lint step still
 reaches Sonar while the job stays failed. There is no `continue-on-error`. CI runs `starci app check --gate lint --side <side> --out reports/lint.<side>.sonar.json` per side and merges the reports into `reports/lint.sonar.json`, before the scan. The duplicate-block threshold (`ruleParams.<side>.duplicateBlock`) has no Sonar property for TypeScript (SonarJS detects
-clones with its own token rule), so the machine enforces it (`duplicate-code`) and its findings are imported like every other.
+clones with its own token rule), so hfs enforces it (`duplicate-code`) and its findings are imported like every other.
 
 The gate is `knowledge/sonar-gate.yaml`, the one declaration: the new-code conditions (coverage 100, duplication, issues of every severity, hotspots) and an `overall` part (coverage 100, 0 open issues on the whole code,
 every hotspot reviewed, duplicated lines density, cognitive complexity through the S3776 rule). A SonarQube gate condition cannot filter by engine, so the condition counts every

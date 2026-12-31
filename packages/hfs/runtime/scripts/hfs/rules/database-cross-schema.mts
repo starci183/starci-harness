@@ -8,8 +8,8 @@ import { databasesOf } from '../databases.mjs';
 import { SHARED_SCHEMAS as BOOTSTRAP_SHARED_SCHEMAS } from '../../../../db/roles-sql.mjs';
 import type { Finding, Parsed } from './rule-types.mjs';
 
-export const DB_CROSS_SCHEMA_REFERENCE = 'DB_CROSS_SCHEMA_REFERENCE';
-export const BE_CROSS_DATABASE_SQL = 'BE_CROSS_DATABASE_SQL';
+const DB_CROSS_SCHEMA_REFERENCE = 'DB_CROSS_SCHEMA_REFERENCE';
+const BE_CROSS_DATABASE_SQL = 'BE_CROSS_DATABASE_SQL';
 
 /**
  * The built-in shared schemas: the ones the superuser bootstrap creates and gives to `starci_shared` for every database (`db/roles-sql.mts` SHARED_SCHEMAS: auth, storage,
@@ -56,7 +56,7 @@ function schemaOwners(declaration: Parsed, analyses: Parsed[] = []): Map<string,
 }
 
 /** The source text with its `--` and block comments blanked (newlines kept, so a line number still counts); quoted text is kept. */
-export function withoutSqlComments(sql: string): string {
+function withoutSqlComments(sql: string): string {
   let out = '';
   let i = 0;
   while (i < sql.length) {
@@ -173,7 +173,7 @@ const BE_SOURCE = /^be\/(?:src|apps)\/.*\.[cm]?ts$/;
 const BE_TEST = /\.(?:spec|test)\.[cm]?ts$|^be\/src\/tests\//;
 
 /** The database a back-end file belongs to: the module folder is named for a declared database (`modules/<layer>/<database>/...` or `features/<kind>/<database>/...`). Null when the file's module is no database's. */
-export function moduleDatabase(file: string, databaseNames: ReadonlySet<string>): string | null {
+function moduleDatabase(file: string, databaseNames: ReadonlySet<string>): string | null {
   const [root, src, tree, , name] = file.split('/');
   return root === 'be' && src === 'src' && (tree === 'modules' || tree === 'features') && name !== undefined && databaseNames.has(name) ? name : null;
 }

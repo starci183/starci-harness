@@ -10,4 +10,6 @@ data:
     - {kind: eslint-fe, id: duplicate-symbol}
     - {kind: eslint-fe, id: cross-app-duplicate}
     - {kind: sonar, id: duplicated-lines-density, at: knowledge/sonar-gate.yaml}
+    - {kind: hfs, id: copies, at: scripts/hfs/tree/rules/copies.mjs}
+    - {kind: hfs, id: symbols, at: scripts/hfs/tree/rules/symbols.mjs}
   covers: code+quality/hfs-duplicate-code

@@ -4,5 +4,5 @@ data:
   code: "HFS_DOC_NOT_ENGLISH"
   failureCodes: ["HFS_DOC_NOT_ENGLISH"]
   enforcers:
-    - {kind: machine, id: doc-language, at: scripts/hfs/architecture/doc-language.mjs}
+    - {kind: hfs, id: doc-language, at: scripts/hfs/architecture/doc-language.mjs}
   covers: repo/hfs-doc-not-english

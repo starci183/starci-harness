@@ -5,6 +5,6 @@ data:
   failureCodes: ["BE_PROJECTION_SHAPE"]
   enforcers:
     - {kind: eslint-be, id: projection-shape}
-    - {kind: machine, id: projection-vocabulary, at: scripts/hfs/architecture/mold-door-owners.mjs}
+    - {kind: hfs, id: projection-vocabulary, at: scripts/hfs/tree/rules/be-doors-owners.mjs}
   covers: split/be-projection-shape
   split: HFS judges the words that name a projection; eslint-be judges the code of the projector.

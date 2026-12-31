@@ -13,7 +13,6 @@ import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
 import { allChildren, completedNode, isDeferred, isMeasured, isNodeExecutionRefusal, runHeavyNode, type HeavyNodeResult, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { appRelativeMessages, declaredAppSides, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
-import { HFS_EDITOR_RULES, NATIVE_ENFORCERS, TS_SOURCE } from '../runtime/scripts/hfs/architecture/surface.mjs';
 import { STYLE_GLOB } from '../managed/index.mjs';
 import { eslintBudgetMinutes } from '../managed/ci-commands.mjs';
 import { byCodeUnit } from './order.mjs';
@@ -129,7 +128,7 @@ export async function runLinter({ cacheMode, cwd, workloadDir, pkg, bin, args, b
   const leftFile = listed === null || stop === undefined || texts !== undefined || args.includes('--fix') ? null : path.join(listed, 'left.json');
   if (listed !== null) {
     const job = path.join(listed, 'job.json');
-    fs.writeFileSync(job, JSON.stringify({ exclude: [...HFS_EDITOR_RULES], files: texts === undefined ? list ?? [args.at(-1) === PACKAGES ? PACKAGES : '.'] : [], fix: args.includes('--fix'), ...(texts === undefined ? {} : { texts }), ...(snapshotFile === null || graph === undefined ? {} : { graph: { out: snapshotFile, canons: graph } }), ...(stream === undefined || texts !== undefined || args.includes('--fix') ? {} : { stream }), ...(only === undefined || only.length === 0 ? {} : { only }), ...(leftFile === null || stop === undefined ? {} : { stop: { batch: stop.batch, bytes: ANSWER_BYTES / 2, out: leftFile } }) }));
+    fs.writeFileSync(job, JSON.stringify({ files: texts === undefined ? list ?? [args.at(-1) === PACKAGES ? PACKAGES : '.'] : [], fix: args.includes('--fix'), ...(texts === undefined ? {} : { texts }), ...(snapshotFile === null || graph === undefined ? {} : { graph: { out: snapshotFile, canons: graph } }), ...(stream === undefined || texts !== undefined || args.includes('--fix') ? {} : { stream }), ...(only === undefined || only.length === 0 ? {} : { only }), ...(leftFile === null || stop === undefined ? {} : { stop: { batch: stop.batch, bytes: ANSWER_BYTES / 2, out: leftFile } }) }));
     childArgs = [LIST_RUNNER, job];
   }
   const count = files ?? texts?.length ?? list?.length;
@@ -309,34 +308,10 @@ export async function installedLintConfig({ repoRoot, cwd, side }: { repoRoot: s
   return [...config, ...familyConfig];
 }
 
-/** Only unambiguous error blocks for the side's native rule proves its scope. */
-export function nativeLintScope(config: readonly Dynamic[], side: string): (file: string) => boolean {
-  const owners = NATIVE_ENFORCERS.filter((owner) => owner.plugins.includes(side));
-  if (owners.length !== 1) return () => false;
-  const rule = `starci-${side}/${owners[0]?.id}`;
-  const blocks = config.filter((block) => block.rules?.[rule] !== undefined);
-  if (blocks.length === 0 || blocks.some((block) => {
-    const setting = block.rules[rule];
-    return !block.files || !['error', 2].includes(Array.isArray(setting) ? setting[0] : setting);
-  })) return () => false;
-  const scope = canonScope(blocks);
-  return (file) => TS_SOURCE.test(file) && scope.source(file);
-}
-
-/**
- * The files of `scope` (the ones the native rule of the side blocks on) this lint really judged: the machine's finding of that rule is left out for these and no other.
- * A file ESLint could not parse is not judged (its message names no rule), and a lint with an error, such as a part that ran out of heap, judged none.
- */
-export function judgedByLint({ errors, eslint }: { readonly errors: readonly string[]; readonly eslint: readonly EslintResult[] }, scope: ReadonlySet<string>, sideRoot: string): Set<string> {
-  if (errors.length > 0) return new Set();
-  return new Set(eslint.filter((item) => item.messages.every((message) => Boolean(message.ruleId))).map((item) => posix(path.relative(sideRoot, item.filePath))).filter((file) => scope.has(file)));
-}
-
 /** Read both installed canons' source selectors, then enumerate that scope; unavailable selectors cannot prove coverage. */
-async function sourceFiles({ repoRoot, cwd, side, native, config: loaded }: { repoRoot: string; cwd: string; side: string; native?: Set<string>; config?: Dynamic[] }): Promise<string[]> {
+async function sourceFiles({ repoRoot, cwd, side, config: loaded }: { repoRoot: string; cwd: string; side: string; config?: Dynamic[] }): Promise<string[]> {
   const config = loaded ?? await installedLintConfig({ repoRoot, cwd, side });
   const scope = canonScope(config);
-  const covers = native === undefined ? undefined : nativeLintScope(config, side);
   const files: string[] = [];
   const visit = (folder: string): void => {
     for (const child of fs.readdirSync(path.join(cwd, folder), { withFileTypes: true })) {
@@ -347,7 +322,6 @@ async function sourceFiles({ repoRoot, cwd, side, native, config: loaded }: { re
       if (child.isDirectory()) visit(file);
       else if (child.isFile() && scope.source(file)) {
         files.push(file);
-        if (covers?.(file)) native?.add(file);
       }
     }
   };
@@ -631,7 +605,6 @@ export function gitBaseToken(repoRoot: string): string {
 
 /** What the cached linters answer: the ESLint answer in the shape of eslintRepository's, the stylelint results, and each side's counts. */
 export interface CachedLinters {
-  nativeLint: ReadonlyMap<string, ReadonlySet<string>>;
   packagesLint: string[];
   eslint: Omit<Awaited<ReturnType<typeof eslintRepository>>, 'graphs' | 'left'>;
   stylelint: { results: Dynamic[]; errors: string[]; ran: boolean };
@@ -766,16 +739,14 @@ export async function cachedLinters({ repoRoot, app, side: only, run, session, c
   const sides: CachedLinters['sides'] = [];
   const gitToken = gitBaseToken(repoRoot);
   const generated = generatedFilesOf(session, repoRoot);
-  const nativeLint = new Map<string, ReadonlySet<string>>();
   const packagesLint: string[] = [];
-  interface SideAnswer { side: string; styled: boolean; native?: Set<string>; error?: string; outcome?: Awaited<ReturnType<typeof lintSide>> }
+  interface SideAnswer { side: string; styled: boolean; error?: string; outcome?: Awaited<ReturnType<typeof lintSide>> }
   const lintOne = async (side: string): Promise<SideAnswer> => {
     const cwd = path.join(repoRoot, side);
     let scope: string[], canons: CanonDeclarations[], rules: NonNullable<LintSideInput['rules']>;
-    const native = new Set<string>();
     try {
       const config = await installedLintConfig({ repoRoot, cwd, side });
-      scope = await sourceFiles({ repoRoot, cwd, side, native, config });
+      scope = await sourceFiles({ repoRoot, cwd, side, config });
       canons = await canonDeclarations({ repoRoot, cwd, side });
       rules = await installedRules({ repoRoot, cwd, side, config, session });
     }
@@ -804,7 +775,7 @@ export async function cachedLinters({ repoRoot, app, side: only, run, session, c
         for (const [file, result] of answered) held.set(`${side}/${file}`, result);
         return { side, styled };
       }
-      return { side, styled, outcome: await lintSide(input), native };
+      return { side, styled, outcome: await lintSide(input) };
     } catch (error) {
       return { side, styled, error: scopeFailure(error, side) };
     }
@@ -823,8 +794,6 @@ export async function cachedLinters({ repoRoot, app, side: only, run, session, c
   for (const answer of answers) {
     const { side, outcome } = answer;
     if (outcome === undefined) { eslint.errors.push(answer.error ?? `eslint did not complete in ${side}/`); eslint.engine.sides[side] = { files: 0 }; continue; }
-    const covered = answer.native === undefined ? new Set<string>() : judgedByLint(outcome, answer.native, path.join(repoRoot, side));
-    if (covered.size > 0) nativeLint.set(side, covered);
     sides.push({ side, stats: outcome.stats });
     for (const message of outcome.errors) (message.startsWith('stylelint ') ? style.errors : eslint.errors).push(message);
     eslint.raw.push(...outcome.eslint);
@@ -848,5 +817,5 @@ export async function cachedLinters({ repoRoot, app, side: only, run, session, c
     }
   }
   session.report(lintFamilyReport(sides));
-  return { eslint, stylelint: style, sides, nativeLint, packagesLint };
+  return { eslint, stylelint: style, sides, packagesLint };
 }

@@ -33,9 +33,7 @@
 import type { ExportDeclaration, JsxText, Node, SourceFile, Statement, SyntaxKind as Kind } from 'typescript';
 import type { ArchitectureConfig, TypeScriptApi } from './config.mjs';
 import type { RuleParams } from '../slots.mjs';
-import type { ArchitectureViolation, CheckContext, CheckInput, GraphFile } from './hfs-graph.mjs';
-import { byCodeUnit } from '../../lib/list.mjs';
-import { canonCloneNodes } from './canon-clones.mjs';
+import type { ArchitectureViolation } from './hfs-graph.mjs';
 
 export const CLONE_RULE_IDS = ['HFS_DUPLICATE_CODE'];
 
@@ -54,7 +52,7 @@ type Resolver = ArchitectureConfig['hfs'];
 
 /** The token streams of one file: normalised kind, physical line, in-type flag and exclusion segment per token. */
 export interface TokenizedFile {
-  kinds: Int32Array;
+  kinds: Int16Array;
   lines: Int32Array;
   types: Uint8Array;
   segments: Int32Array;
@@ -105,11 +103,6 @@ interface TokenWalk {
   excluded: Set<Node> | null;
   lineStarts: readonly number[];
   literalKinds: Set<Kind>;
-}
-
-/** The check context, which a legacy caller may carry as `loaded.ts`. */
-interface CloneContext extends CheckContext {
-  loaded: { ts: TypeScriptApi };
 }
 
 const entryAt = (entries: CloneEntry[], index: number): CloneEntry => entries[index] as CloneEntry;
@@ -175,7 +168,7 @@ export function tokenize(ts: TypeScriptApi, sourceFile: SourceFile, { excluded =
   for (const statement of sourceFile.statements) {
     if (!isDroppedStatement(SyntaxKind, statement)) visitToken(walk, statement, false);
   }
-  return { kinds: Int32Array.from(walk.kinds), lines: Int32Array.from(walk.lines), types: Uint8Array.from(walk.types), segments: Int32Array.from(walk.segments) };
+  return { kinds: Int16Array.from(walk.kinds), lines: Int32Array.from(walk.lines), types: Uint8Array.from(walk.types), segments: Int32Array.from(walk.segments) };
 }
 
 /** The app a file belongs to, by the slot binding of the manifest; null for a file of no app. */
@@ -227,7 +220,7 @@ function signedInt32(value: number): number {
   return Math.imul(value, 1);
 }
 
-const prefixHashes = (kinds: Int32Array, B1: number, B2: number) => {
+const prefixHashes = (kinds: Int16Array, B1: number, B2: number) => {
   const count = kinds.length;
   const pre1 = new Int32Array(count + 1);
   const pre2 = new Int32Array(count + 1);
@@ -374,21 +367,12 @@ function duplicateBlockOf(resolver: Resolver): NonNullable<RuleParams['duplicate
   return block as NonNullable<RuleParams['duplicateBlock']>;
 }
 
-export function checkClones({ context, graph }: CheckInput) {
-  const { lines: N, tokens: T } = duplicateBlockOf(graph.resolver);
-  const ts = context.ts ?? (context as CloneContext).loaded.ts;
-  const entries: CloneEntry[] = [];
-  for (const rel of [...graph.files.keys()].sort(byCodeUnit)) {
-    if (/\.d\.[cm]?tsx?$/.test(rel) || uniformByDesign(graph.resolver, rel)) continue;
-    if (graph.resolver.classifyPath(rel).slot === 'be.tests.fixtures.nivoos-package') continue;
-    const unit = graph.unit(rel);
-    if (!unit) continue;
-    const sourceFile = (graph.files.get(rel) as GraphFile).sourceFile;
-    entries.push({ rel, unit, ...tokenize(ts, sourceFile, { excluded: canonCloneNodes(ts, sourceFile, graph.profile) }) });
-  }
-  const buckets = cloneBuckets(entries, N, T);
-  const blocks = cloneBlocks(entries, cloneHits(entries, buckets), N);
-  const profile = graph.profile;
-  const violations = cloneViolations(blocks, graph.resolver, profile, N, T);
-  return { violations, coverage: cloneCoverage(entries, blocks, N, T) };
+/** Whether a file is compared: production source whose shape is its own. */
+export const isCompared = (resolver: Resolver, rel: string): boolean => !/\.d\.[cm]?tsx?$/.test(rel) && !uniformByDesign(resolver, rel) && resolver.classifyPath(rel).slot !== 'be.tests.fixtures.nivoos-package';
+
+/** The blocks that stand twice among the files, given in the order of their paths. */
+export function findClones(entries: CloneEntry[], resolver: Resolver, profile: string) {
+  const { lines: N, tokens: T } = duplicateBlockOf(resolver);
+  const blocks = cloneBlocks(entries, cloneHits(entries, cloneBuckets(entries, N, T)), N);
+  return { violations: cloneViolations(blocks, resolver, profile, N, T), coverage: cloneCoverage(entries, blocks, N, T) };
 }

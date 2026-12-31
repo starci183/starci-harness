@@ -6,8 +6,6 @@ import path from 'node:path';
 import { childrenInTurn, completedNode, runHeavyNode } from '../runtime/scripts/api/node/run-node.mjs';
 import { contractEmitFindings, contractEmitFindingsAsync } from '../runtime/scripts/hfs/rules/contract.mjs';
 import { emitContractsAsync } from '../emit/contracts.mjs';
-import { createFakeSession } from './fake-session.mjs';
-import { RecordSet, scopedStep } from './records.mjs';
 import { main } from '../src/main.mjs';
 
 test('missing child admission refuses at a live execution request, while nonheavy help remains usable', async () => {
@@ -95,15 +93,3 @@ test('cold contract compilation admits each native worker and the async snapshot
   assert.deepEqual(sync.findings, []);
 });
 
-test('an incomplete cold contract worker cannot become a completed scoped cache record', async t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'contract-incomplete-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const session = createFakeSession({ files: {} });
-  const records = new RecordSet();
-  await assert.rejects(scopedStep(session, records, {
-    path: 'be', step: 'contract-emit', key: 'source-key', reuse: false, inputs: [],
-    compute: async () => JSON.parse(JSON.stringify(await contractEmitFindingsAsync({ repoRoot: root, files: [], repo: { profile: 'be', apps: [{ name: 'api', kind: 'api' }] }, emit: (request: Parameters<typeof emitContractsAsync>[0]) => emitContractsAsync({ ...request, execute: async () => ({ status: null, signal: null, stdout: 'partial schema', stderr: '', error: Object.assign(new Error('deadline'), { code: 'ETIMEDOUT' }) }) }) }))),
-    compact: () => [],
-  }), { code: 'HFS_NODE_INCOMPLETE' });
-  assert.deepEqual(records.toArray(), []);
-});

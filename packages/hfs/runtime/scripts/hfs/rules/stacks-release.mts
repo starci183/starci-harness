@@ -8,7 +8,6 @@ import { walkSqlAst, sqlParser, sqlCallArgument } from '../../lib/sql-ast.mjs';
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { found, readJson, readText } from './read.mjs';
 import { isArchivedMigration } from './database-constants.mjs';
-import { memoUnit } from '../rule-memo.mjs';
 import { stacksDeploymentContexts } from './stacks-runtime.mjs';
 import { recoveryComponents } from './stateful-components.mjs';
 import type { Parsed } from './rule-types.mjs';
@@ -371,7 +370,7 @@ function templateObservations(node: Parsed, file: string) {
   return sqlObservations(named, file);
 }
 
-/** What one file says about recurring work: its pg_cron observations and the issues of its source. A function of the file's bytes, the manifest and the tools that parse it. */
+/** What one file says about recurring work: its pg_cron observations and the issues of its source. A function of the file's bytes, and the manifest. */
 interface FileObservations { observations: Parsed[]; issues: Parsed[] }
 
 function observationsOf({ declared, repoRoot, file, sql }: { declared: { jobs: Parsed }; repoRoot: string; file: string; sql: boolean }): FileObservations {
@@ -385,15 +384,11 @@ function observationsOf({ declared, repoRoot, file, sql }: { declared: { jobs: P
   return { observations: sourceSqlObservations(source, file), issues };
 }
 
-function recurringObservations({ doc, repoRoot, files, file, issues, links, tools }: { doc: Parsed; repoRoot: string; files: ReadonlySet<string>; file: string; issues: Parsed; links: Map<string, boolean>; tools: string }) {
+function recurringObservations({ doc, repoRoot, files, file, issues, links }: { doc: Parsed; repoRoot: string; files: ReadonlySet<string>; file: string; issues: Parsed; links: Map<string, boolean> }) {
   const sql = file.startsWith('db/migrations/') && file.endsWith('.sql') && !isArchivedMigration(file);
   const sourceFile = SOURCE.test(file) && !TEST.test(file);
   if ((!sql && !sourceFile) || !publicReference(repoRoot, files, file, links)) return [];
-  // The result cache keeps this per file: the bytes of the file, the jobs of the manifest and the parsers decide it (contexts/work/lane.md). The record's
-  // key holds what the reader is handed, so a part of the manifest it cannot see (a memory figure) moves no record.
-  const declared = { jobs: doc.jobs };
-  const one = memoUnit<FileObservations>(repoRoot, 'recurring-observations', file, `${tools}
-${JSON.stringify(declared)}`, { observations: [], issues: [] }, () => observationsOf({ declared, repoRoot, file, sql }));
+  const one = observationsOf({ declared: { jobs: doc.jobs }, repoRoot, file, sql });
   issues.push(...one.issues);
   return one.observations;
 }
@@ -412,9 +407,8 @@ function recurringSourceIssues({ doc, repoRoot, files }: { doc: Parsed; repoRoot
   const clients = clientAppRoots(repoRoot);
   const paths = [...new Set(files)].filter(file => !clients.some(root => file.startsWith(root))).sort((left, right) => left.localeCompare(right));
   const tracked = new Set(paths), links = new Map<string, boolean>();
-  const tools = `typescript=${loadTypescript(repoRoot, HERE) !== null} sql=${pg !== null}`;
   for (const file of paths) {
-    const observations = recurringObservations({ doc, repoRoot, files: tracked, file, issues, links, tools });
+    const observations = recurringObservations({ doc, repoRoot, files: tracked, file, issues, links });
     for (const observation of observations) {
       if ('remove' in observation) {
         if (observation.remove) cron.delete(observation.remove);

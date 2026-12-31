@@ -10,7 +10,7 @@ import { cachedLinters, type LinterRunner } from '../lint/run.mjs';
 import type { CommandStep, StepResult } from '../runtime/scripts/api/node/plan.mjs';
 import { trackedFiles } from '../runtime/scripts/hfs/check.mjs';
 import { loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
-import { PORTABLE, write } from '../test/helpers/check-cache-structure-support.mjs';
+import { PORTABLE, write } from '../test/helpers/structure-fixture.mjs';
 import { askedFiles, checkApp, lintApp } from '../test/fixtures/lint-app.mts';
 import { nativeCommand, outcomeStep } from '../test/fixtures/orchestrate.mts';
 

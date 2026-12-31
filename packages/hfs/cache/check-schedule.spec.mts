@@ -82,15 +82,13 @@ const before = (id: StepId): Set<StepId> => {
 };
 
 void test('a step waits for what it reads and for what it would disturb, and for nothing else', () => {
-  const readers: StepId[] = ['test', 'types', 'oxlint', 'lint', 'analyses', 'hfs', 'ratchet'];
+  const readers: StepId[] = ['test', 'types', 'oxlint', 'lint', 'hfs', 'ratchet'];
   for (const reader of readers) assert.ok(before(reader).has('prepare'), `${reader} reads the generated code and the built packages`);
   for (const reader of readers) assert.ok(before('checks').has(reader), `checks may rewrite what ${reader} reads`);
   for (const id of ['build', 'wiring']) assert.ok(!CHECK_GRAPH.some((spec) => spec.id === id));
   assert.deepEqual([...before('coverage')].sort(), ['prepare', 'test'], 'coverage reads the lcov of the unit run');
   assert.deepEqual([...before('sonar')].sort(), ['prepare', 'test'], 'so do the baselines');
-  assert.ok(before('hfs').has('lint') && before('hfs').has('analyses'), 'the rules leave out what lint reports and read the analyses');
-  assert.ok(!before('analyses').has('lint'), 'the analyses do not wait for lint');
-  for (const id of ['test', 'types', 'oxlint', 'lint', 'analyses'] as const) assert.deepEqual([...before(id)], ['prepare'], `${id} runs beside the others`);
+  for (const id of ['test', 'types', 'oxlint', 'lint', 'hfs'] as const) assert.deepEqual([...before(id)], ['prepare'], `${id} runs beside the others`);
   for (const id of ['format', 'audit', 'prepare'] as const) assert.equal(before(id).size, 0, `${id} waits for nothing`);
   assert.deepEqual([...before('sonar-scan')].sort(), CHECK_GRAPH.map((spec) => spec.id).filter((id) => id !== 'sonar-scan').sort(), 'the scan is last');
   for (const spec of CHECK_GRAPH) {
@@ -102,20 +100,19 @@ void test('a step waits for what it reads and for what it would disturb, and for
 
 void test('steps that wait for nothing run together, and the runs come back in graph order whatever order they ended in', async () => {
   const clock = fakeClock();
-  const pool = fakePool(clock, 10, { test: 60_000, types: 5_000, lint: 20_000, analyses: 30_000, checks: 4_000 });
-  const bodies = bodiesOf({ checks: child('checks'), hfs: nothing, analyses: child('analyses'), lint: child('lint'), types: child('types'), test: child('test'), prepare: child('prepare') });
+  const pool = fakePool(clock, 10, { test: 60_000, types: 5_000, lint: 20_000, hfs: 30_000, checks: 4_000 });
+  const bodies = bodiesOf({ checks: child('checks'), hfs: child('hfs'), lint: child('lint'), types: child('types'), test: child('test'), prepare: child('prepare') });
   const runs = await clock.drive(runPlan(pool.orchestrate, { bodies, clock }));
-  assert.deepEqual(runs.map((run) => run.id), ['prepare', 'test', 'types', 'lint', 'analyses', 'hfs', 'checks']);
+  assert.deepEqual(runs.map((run) => run.id), ['prepare', 'test', 'types', 'lint', 'hfs', 'checks']);
   const at = Object.fromEntries(pool.ran.map((entry) => [entry.label, [entry.start, entry.end]]));
-  assert.deepEqual(at, { prepare: [0, 1000], test: [1000, 61_000], types: [1000, 6_000], lint: [1000, 21_000], analyses: [1000, 31_000], checks: [61_000, 65_000] });
-  assert.equal(byId(runs, 'hfs').startedAt, 31_000, 'the rules start when the last of what they read has ended');
+  assert.deepEqual(at, { prepare: [0, 1000], test: [1000, 61_000], types: [1000, 6_000], lint: [1000, 21_000], hfs: [1000, 31_000], checks: [61_000, 65_000] });
 });
 
 void test('the children of the more important step are admitted first when the host holds one at a time', async () => {
   const clock = fakeClock();
   const pool = fakePool(clock, 1, {});
-  await clock.drive(runPlan(pool.orchestrate, { bodies: bodiesOf({ format: nothing, types: child('types'), analyses: child('analyses'), lint: child('lint'), test: child('test') }), clock }));
-  assert.deepEqual(pool.ran.map((entry) => entry.label), ['test', 'lint', 'analyses', 'types']);
+  await clock.drive(runPlan(pool.orchestrate, { bodies: bodiesOf({ format: nothing, types: child('types'), hfs: child('hfs'), lint: child('lint'), test: child('test') }), clock }));
+  assert.deepEqual(pool.ran.map((entry) => entry.label), ['test', 'lint', 'hfs', 'types']);
 });
 
 void test('a step that is not selected is no step of the plan, and none waits for it', () => {
@@ -248,12 +245,12 @@ void test('a step that threw stands among the runs with its error; only the host
 
 void test('a step that reads the answer of another ends with the error of that one when it reached none', async () => {
   const clock = fakeClock();
-  const broken = new Error('the analysis did not complete');
-  const bodies = bodiesOf({ analyses: async () => { throw broken; }, hfs: async (context) => { context.require('analyses'); return GREEN; }, lint: nothing });
+  const broken = new Error('the generation did not complete');
+  const bodies = bodiesOf({ prepare: async () => { throw broken; }, hfs: async (context) => { context.require('prepare'); return GREEN; }, lint: nothing });
   const { steps, ended } = checkPlan({ bodies, clock });
   await clock.drive(fakePool(clock, 1, {}).orchestrate(steps));
   assert.equal(ended.get('hfs')?.error, broken);
-  assert.deepEqual(brokenSteps([...ended.values()]), [{ id: 'analyses', error: broken, readers: ['hfs'] }], 'told once, with the step that read it');
+  assert.deepEqual(brokenSteps([...ended.values()]), [{ id: 'prepare', error: broken, readers: ['hfs'] }], 'told once, with the step that read it');
   assert.equal(ended.get('lint')?.status, 'done');
 });
 

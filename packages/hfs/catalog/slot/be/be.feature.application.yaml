@@ -10,4 +10,16 @@ data:
   forbids: [graphql/, http/, message/, schedule/, transport/] # no protocol names under application/
   tests: none
   coverage: none
+  molds:
+    - file: "<action>.handler.ts"
+      rule: BE_CQRS_SHAPE
+      class: "<Action>Handler"
+      extends: {name: ICQRSHandler, from: "@modules/platform/cqrs"}
+      decorator: {oneOf: [CommandHandler, QueryHandler], from: "@nestjs/cqrs"}
+      override: [process]
+      forbid: [execute]
+      extra: none
+      beside: [["<action>.command.ts", "<action>.query.ts"]]
+    - {file: "<action>.command.ts", rule: BE_CQRS_SHAPE, class: "<Action>Command", extends: {name: Command, from: "@nestjs/cqrs"}, extra: none, beside: [["<action>.handler.ts"]]}
+    - {file: "<action>.query.ts", rule: BE_CQRS_SHAPE, class: "<Action>Query", extends: {name: Query, from: "@nestjs/cqrs"}, extra: none, beside: [["<action>.handler.ts"]]}
   rules: [BE_APPLICATION_IMPORTS_TRANSPORT, BE_APPLICATION_TRANSPORT_FRAMEWORK, BE_ENTITY_IN_CONTRACT, BE_CQRS_SHAPE]

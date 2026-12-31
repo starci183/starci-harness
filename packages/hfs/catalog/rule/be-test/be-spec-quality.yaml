@@ -16,4 +16,5 @@ data:
     - {kind: eslint-be, id: no-return-only-generic}
     - {kind: eslint-be, id: spec-no-skip}
     - {kind: eslint-be, id: unit-spec-providers}
+    - {kind: hfs, id: be-doors-imports, at: scripts/hfs/tree/rules/be-doors-imports.mjs}
   covers: code/be-spec-quality

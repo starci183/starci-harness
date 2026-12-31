@@ -5,7 +5,7 @@ import path from "node:path"
 import test from "node:test"
 import { git } from "../cache/git.mjs"
 import { toolCacheDir } from "../cache/run-log.mjs"
-import { appRepo, write } from "./helpers/check-cache-structure-support.mts"
+import { appRepo, write } from "./helpers/structure-fixture.mts"
 import { nativeOrchestrate } from "./fixtures/orchestrate.mts"
 import { main } from "../src/main.mjs"
 
