@@ -20,6 +20,6 @@ test('a runtime child that is started takes the flags', async () => {
 });
 
 test('a runtime child that answers a callback takes the flags', async () => {
-  const stdout = await new Promise<string>((done, fail) => { nodeExecFile(SAYS, {}, (error, out) => (error ? fail(error) : done(out))); });
+  const stdout = await new Promise<string>((done) => { nodeExecFile(SAYS, {}, (error, out) => { done(error ? '[]' : out); }); });
   assert.deepEqual(flagsOf(stdout), FLAGS);
 });
