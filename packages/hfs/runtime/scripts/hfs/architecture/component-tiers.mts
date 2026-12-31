@@ -1,27 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { byCodeUnit } from '../../lib/list.mjs';
-import type { ArchitectureViolation, CheckInput } from './hfs-graph.mjs';
-
-/**
- * The component tier ladder, checked on the source of a component library and of a component tree.
- *
- *   FE_GRAMMAR_TIER_DIRECTION  a grammar component imports a tier above it (the ladder leaf, branch, composite, frame: a tier imports
- *                           nothing above itself), type-only imports included, through a shared untiered module as well;
- *                           `tiers.grammar` of packages/hfs/catalog/slot is the matrix
- *   FE_GRAMMAR_TIER_STAMP      a `data-tier` stamp names a tier other than the folder the file sits in (`atom`, `primitive` and
- *                           `composition` are not tiers)
- *   FE_TIER_DIRECTION       (layers) a component imports a layer at or above its own: blocks, frames, composites, branches, leaves
- *
- * A library is a folder holding `src/core/<tier>/<Name>/`; a tree is a folder holding `components/<layer>/<Unit>/` that no hfs
- * front-end slot already judges (an app without hfs.json, such as the harness desktop app).
- */
-export const COMPONENT_TIER_RULE_IDS = ['FE_GRAMMAR_TIER_DIRECTION', 'FE_GRAMMAR_TIER_STAMP'];
+import type { ArchitectureViolation } from './hfs-graph.mjs';
 
 /** One tier of the matrix: the tiers it may import. */
 export interface TierMatrixEntry { mayImport: readonly string[] }
 /** The result of a check: findings and the coverage line. */
-export interface ComponentTierResult { violations: ArchitectureViolation[]; coverage: { status: string; [field: string]: unknown } }
+interface ComponentTierResult { violations: ArchitectureViolation[]; coverage: { status: string; [field: string]: unknown } }
 
 const SKIPPED = new Set(['node_modules', '.git', 'dist', '.next', 'storybook-static', 'proof']);
 const SOURCE = /\.(?:ts|tsx)$/u;
@@ -120,44 +105,4 @@ export function checkGrammarLibraries({ root, matrix }: { root: string; matrix: 
   }
   const unique = new Map(violations.map(violation => [`${violation.ruleId}|${violation.path}|${violation.line}|${violation.resolvedPath ?? ''}`, violation]));
   return { violations: [...unique.values()], coverage: { status: 'checked', files: library.length, edgesChecked, stamps } };
-}
-
-const LAYER_FILE = /^(.*?)components\/([^/]+)\/([^/]+)\//u;
-
-/**
- * Check a component tree under `root` that no hfs slot judges: a component imports only the layers after its own (`layers` in order,
- * the first layer imports all below it). The layers are the folder names of slot fe.components.
- */
-export function checkComponentLayers({ root, layers }: { root: string; layers: readonly string[] }): ComponentTierResult {
-  const all = walk(root).filter(file => /(?:^|\/)src\//u.test(file));
-  const placed = (file: string): { layer: number; unit: string } | null => {
-    const match = LAYER_FILE.exec(file);
-    const layer = match === null ? -1 : layers.indexOf(match[2] as string);
-    return match === null || layer < 0 ? null : { layer, unit: `${match[1]}components/${match[2]}/${match[3]}` };
-  };
-  const tree = all.filter(file => placed(file) !== null);
-  if (!tree.length) return { violations: [], coverage: { status: 'not-applicable' } };
-  const files = new Set(all);
-  const cache = new Map<string, { text: string; edges: Edge[] }>();
-  const violations: ArchitectureViolation[] = [];
-  let edgesChecked = 0;
-  for (const file of tree.sort(byCodeUnit)) {
-    const from = placed(file) as { layer: number; unit: string };
-    for (const edge of edgesOf(root, files, cache, file).edges) {
-      const target = placed(edge.to);
-      if (target === null || target.unit === from.unit) continue;
-      edgesChecked += 1;
-      if (target.layer > from.layer) continue;
-      violations.push({ ruleId: 'FE_TIER_DIRECTION', path: file, line: edge.line, column: 1, specifier: edge.specifier, resolvedPath: edge.to,
-        message: `${file}: a ${layers[from.layer]} component may import only the layers after it (${layers.slice(from.layer + 1).join(', ') || 'none'}); it imports a ${layers[target.layer]}. Type-only imports count.` });
-    }
-  }
-  return { violations, coverage: { status: 'checked', files: tree.length, edgesChecked } };
-}
-
-/** The machine check: the grammar libraries of the repository, judged by `tiers.grammar` of the slot manifest. */
-export function checkGrammarTiers({ config }: CheckInput): ComponentTierResult {
-  const matrix = (config.hfs.manifest.tiers as Record<string, Record<string, TierMatrixEntry> | undefined>).grammar;
-  if (matrix === undefined) return { violations: [], coverage: { status: 'not-applicable' } };
-  return checkGrammarLibraries({ root: config.root, matrix });
 }

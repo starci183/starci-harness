@@ -7,7 +7,7 @@ import type { TreeFile } from './side-tree.mjs';
 import type { At, Class, Member, Parameter, Use } from './skeleton.mjs';
 
 /** A name and where it comes from: an alias of the side, a package, or a file beside (`./<capability>.module-definition`). */
-export interface MoldName { readonly name: string; readonly from: string | readonly string[] }
+interface MoldName { readonly name: string; readonly from: string | readonly string[] }
 
 /**
  * One file of a slot. `<x>` in `file` binds a part of the name (or is what the path of the slot binds already), and `<X>` in another field is that part in PascalCase.
@@ -229,4 +229,3 @@ export const DECLARED_MOLDS: TreeRule = {
     }
   },
 };
-

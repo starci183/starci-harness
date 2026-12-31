@@ -8,4 +8,6 @@ data:
     - {kind: eslint-fe, id: hooks-folder-holds-hooks-only}
     - {kind: eslint-fe, id: hooks-are-hooks}
     - {kind: eslint-fe, id: hook-location}
+    - {kind: hfs, id: fe-hooks, at: scripts/hfs/tree/rules/fe-hooks.mjs}
+    - {kind: hfs, id: fe-components, at: scripts/hfs/tree/rules/fe-components.mjs}
   covers: code/fe-hooks-are-hooks

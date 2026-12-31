@@ -12,19 +12,19 @@ import { byCodeUnit } from '../../lib/list.mjs';
 const HELPER_DEPTH = 4;
 
 /** The part of the checker context the reading kit uses: the compiler API and the per-file checker. */
-export interface MachineContext {
+interface MachineContext {
   ts: TypeScriptApi;
   checkerFor: (fileName: string) => TypeChecker;
 }
 
 /** What `machineKit` is built from: the checker context and the HFS graph. */
-export interface MachineInput {
+interface MachineInput {
   context: MachineContext;
   graph: HfsGraph;
 }
 
 /** The environment every kit operation receives as its first argument. */
-export interface MachineEnv {
+interface MachineEnv {
   ts: TypeScriptApi;
   context: MachineContext;
   graph: HfsGraph;
@@ -37,7 +37,7 @@ export interface ImportBinding {
 }
 
 /** The capability (owner) of a declaration: its file, owner root, slot, tier and owner directory name. */
-export interface DeclarationOwner {
+interface DeclarationOwner {
   rel: string;
   root: string;
   slot: string;
@@ -46,17 +46,17 @@ export interface DeclarationOwner {
 }
 
 /** One `{ provide: <token>, ... }` provider literal found by `providersOf`. */
-export interface ProviderEntry {
+interface ProviderEntry {
   node: Node;
   useClass: Expression | null;
   checker: TypeChecker;
 }
 
 /** A property of an object literal the kit can read by name. */
-export type NamedProperty = PropertyAssignment | ShorthandPropertyAssignment;
+type NamedProperty = PropertyAssignment | ShorthandPropertyAssignment;
 
 /** A location row: repository-relative path, 1-based line and column, plus the caller's extra fields (`path` is typed optional so a call site may spread the row after its own `path`). */
-export interface LocatedRow {
+interface LocatedRow {
   path?: string;
   line: number;
   column: number;
@@ -184,7 +184,7 @@ const appRoot = (env: MachineEnv, name: string): GraphFile | null => graphFile(e
  * Whether a repository-relative file is a composition group of an app: `apps/<app>/src/compose/<area>.ts`, the module list of
  * one area that the app root spreads into its imports (slot allows `compose/<area>.ts` of every be.app.* slot).
  */
-export const isComposeGroup = (rel: string): boolean => /^apps\/[^/]+\/src\/compose\/[^/]+\.ts$/.test(rel) && !/\.(?:spec|d)\.ts$/.test(rel);
+const isComposeGroup = (rel: string): boolean => /^apps\/[^/]+\/src\/compose\/[^/]+\.ts$/.test(rel) && !/\.(?:spec|d)\.ts$/.test(rel);
 
 /** The app root and the composition groups of an app, in path order (the root first); [] when the program holds no root. */
 const appCompositionFiles = (env: MachineEnv, name: string): GraphFile[] => {
@@ -260,7 +260,7 @@ function providersOf(env: MachineEnv, file: { sourceFile: SourceFile }, name: st
  * the checker and by where a declaration lives (the HFS graph), never by a variable name: a framework symbol is
  * recognised by the package it is imported from, a capability class by the file that declares it.
  */
-export function machineKit({ context, graph }: MachineInput) {
+function machineKit({ context, graph }: MachineInput) {
   const env: MachineEnv = { ts: context.ts, context, graph };
   const bound = <Args extends unknown[], Result>(operation: (env: MachineEnv, ...args: Args) => Result) => (...args: Args): Result => operation(env, ...args);
   return {
@@ -291,6 +291,3 @@ export function machineKit({ context, graph }: MachineInput) {
 
 /** The reading kit `machineKit` builds. */
 export type MachineKit = ReturnType<typeof machineKit>;
-
-export const upperSnake = (name: string): string => name.replaceAll('-', '_').toUpperCase();
-export const pascal = (name: string): string => name.split('-').filter(Boolean).map(part => part.charAt(0).toUpperCase() + part.slice(1)).join('');

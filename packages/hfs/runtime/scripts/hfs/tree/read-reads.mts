@@ -6,8 +6,8 @@ import type { TypeScriptApi } from '../architecture/config.mjs';
 const COPY_FILE = /(?:\.messages|\.catalog)\.[cm]?[jt]s$/u;
 const TABLE_NAME = /(?:ERROR_KINDS|ERROR_MESSAGES|ERROR_CODES|ErrorCodes|errorKinds|errorMessages)$/u;
 /** A constant that declares a queue or an error code by its string. */
-export const QUEUE_NAME = /(?:^|_)QUEUE(?:_NAME)?$/u;
-export const ERROR_NAME = /(?:^|_)ERROR_CODE$/u;
+const QUEUE_NAME = /(?:^|_)QUEUE(?:_NAME)?$/u;
+const ERROR_NAME = /(?:^|_)ERROR_CODE$/u;
 /** A string longer than this, or with a blank in it, names nothing. */
 const LONG = 120;
 

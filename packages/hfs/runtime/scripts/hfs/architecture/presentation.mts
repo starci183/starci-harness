@@ -6,7 +6,7 @@ import { trimTrailingChars } from '../linear-text.mjs';
 import type { ArchitectureViolation } from './hfs-graph.mjs';
 
 /** The repository tree view the presentation checks read. */
-export interface PresentationTree {
+interface PresentationTree {
   source: string;
   top: readonly string[];
   hasDir(dir: string): boolean;
@@ -14,7 +14,7 @@ export interface PresentationTree {
 }
 
 /** What `checkRepoPresentationImpl` judges. */
-export interface PresentationInput {
+interface PresentationInput {
   root: string;
   runtime: boolean;
   tree: PresentationTree;

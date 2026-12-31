@@ -19,7 +19,7 @@ import { parseYaml } from '../../../engine/yaml.mjs';
 import { found, readText } from './read.mjs';
 import { bypassesIn, bypassFileKind, MANAGED_CI } from '../../lib/bypass-markers.mjs';
 import { declaredGatesOff, idleJobs } from '../../lib/stack-declaration.mjs';
-import { findingLine, isJudged, readTruths, stateFindings } from '../../lib/loosening-state.mjs';
+import { findingLine, stateFindings } from '../../lib/loosening-state.mjs';
 import type { Parsed } from './rule-types.mjs';
 
 export const HFS_BYPASS_MARKER = 'HFS_BYPASS_MARKER';
@@ -62,9 +62,6 @@ export const productBypassHits = (file: string, text: string, idle: ReadonlySet<
 const designTruths = () => parseYaml(fs.readFileSync(TRUTHS_FILE, 'utf8'));
 // JSON has a named extension: a shebang cannot turn it into a shell script. A hook or manifest can still be JSON.
 const markerReadsText = (file: string): boolean => !file.endsWith('.json') || bypassFileKind(file) !== null;
-
-/** The marker scan and the configuration scan each decide whether the file can affect them. */
-export const bypassReadsContent = (file: string): boolean => markerReadsText(file) || isJudged(file, readTruths(designTruths()));
 
 const markerFindings = ({ repoRoot, files }: { repoRoot: string; files: string[] }) => {
   // The jobs of the managed ci.yml the gate declaration idles are its render (contexts/work/lane.md), not a bypass.

@@ -17,7 +17,7 @@ test("YAML metadata stays in the manifest without adding executable coverage exc
     const extra = coverageScope({ ...manifest, slots: [...manifest.slots, metadata] })
     assert.ok(extra.none.includes("src/tests/flow/*/index.yaml"))
     assert.ok(extra.none.includes("src/tests/flow/*/index.yml"))
-    assert.ok(extra.sonar.includes("be/i18n-dynamic-keys.yaml"))
+    assert.ok(extra.sonar.includes("be/jest.config.js"))
     assert.deepEqual(extra.sonar, coverageScope(manifest).sonar)
 })
 test('a single-segment star never covers a deeper path or a double star', () => {

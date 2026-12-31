@@ -13,4 +13,5 @@ data:
     - {kind: eslint-fe, id: no-dangerous-html}
     - {kind: eslint-fe, id: client-reaches-server}
     - {kind: eslint-fe, id: server-safe-entry}
+    - {kind: hfs, id: fe-client, at: scripts/hfs/tree/rules/fe-client.mjs}
   covers: code/fe-client-boundary

@@ -5,4 +5,5 @@ data:
   failureCodes: ["BE_JOB_SHAPE"]
   enforcers:
     - {kind: eslint-be, id: job-shape}
+    - {kind: hfs, id: be-compose-jobs, at: scripts/hfs/tree/rules/be-compose-jobs.mjs}
   covers: code/be-job-shape

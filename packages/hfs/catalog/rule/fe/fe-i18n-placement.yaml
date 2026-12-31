@@ -12,5 +12,6 @@ data:
     - {kind: eslint-fe, id: no-native-anchor}
     - {kind: eslint-fe, id: use-intl-formatter}
     - {kind: hfs, id: i18n-placement, at: scripts/hfs/rules/frontend-tree.mjs}
+    - {kind: hfs, id: fe-owners, at: scripts/hfs/tree/rules/fe-owners.mjs}
   covers: split/fe-i18n-placement
   split: eslint-fe judges the use of the i18n stack inside source; hfs i18n-placement judges where the catalogs and the i18n module sit in the tree.

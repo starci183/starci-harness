@@ -4,7 +4,7 @@ data:
   code: "FE_SERVER_ACTION_FORBIDDEN"
   failureCodes: ["FE_SERVER_ACTION_FORBIDDEN", "FE_ROUTE_HANDLER_FORBIDDEN"]
   enforcers:
-    - {kind: machine, id: server-action-forbidden, at: scripts/hfs/architecture/server-action.mjs}
+    - {kind: hfs, id: server-action-forbidden, at: scripts/hfs/tree/rules/fe-layout.mjs}
     - {kind: eslint-fe, id: no-server-action}
   covers: split/fe-server-action-forbidden
   split: eslint-fe no-server-action judges a tree the machine never reads; the machine server-action-forbidden judges an app and its root packages.

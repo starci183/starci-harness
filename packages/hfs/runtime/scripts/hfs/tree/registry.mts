@@ -7,7 +7,7 @@ import type { Link } from './leads.mjs';
 const CONTRIBUTING_TIERS: ReadonlySet<string> = new Set(['domain', 'platform', 'projections']);
 
 /** `orderItemsEntities` of the capability `order-items`. */
-export const entityListName = (capability: string): string => `${capability.replaceAll(/-([a-z0-9])/gu, (_, next: string) => next.toUpperCase())}Entities`;
+const entityListName = (capability: string): string => `${capability.replaceAll(/-([a-z0-9])/gu, (_, next: string) => next.toUpperCase())}Entities`;
 
 export const isRegistry = (ask: Ask, rel: string): boolean => {
   const slot = ask.slotOf(rel);

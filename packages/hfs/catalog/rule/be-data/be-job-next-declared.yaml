@@ -1,8 +1,0 @@
-ask: What does BE_JOB_NEXT_DECLARED require?
-answer: "In a `defineJob` declaration `next` is an array literal of statically readable job names, each the name of a job a `defineJob` of the program declares; the queue platform refuses, at run time, an enqueue of a job the running job's `next` does not list (Known gap: the call site is judged by that refusal, review and the chain's specs)."
-data:
-  code: "BE_JOB_NEXT_DECLARED"
-  failureCodes: ["BE_JOB_NEXT_DECLARED"]
-  enforcers:
-    - {kind: machine, id: job-next-declared, at: scripts/hfs/architecture/job-declarations.mjs}
-  covers: repo/be-job-next-declared

@@ -5,4 +5,6 @@ data:
   failureCodes: ["BE_APP_COMPOSITION_ONLY", "BE_APP_BUSINESS_ROLE"]
   enforcers:
     - {kind: eslint-be, id: app-composition-only}
+    - {kind: hfs, id: be-contracts-layers, at: scripts/hfs/tree/rules/be-contracts-layers.mjs}
+    - {kind: hfs, id: be-core-app, at: scripts/hfs/tree/rules/be-core-app.mjs}
   covers: code/be-app-composition-only

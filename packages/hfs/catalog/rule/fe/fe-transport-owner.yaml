@@ -12,4 +12,5 @@ data:
     - {kind: eslint-fe, id: api-client-attaches-the-locale}
     - {kind: eslint-fe, id: locale-header-belongs-to-the-link}
     - {kind: eslint-fe, id: swr-data-lifecycle}
+    - {kind: hfs, id: fe-transport, at: scripts/hfs/tree/rules/fe-transport.mjs}
   covers: code/fe-transport-owner

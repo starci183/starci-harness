@@ -4,5 +4,5 @@ data:
   code: "FE_SLOT_FILE_ROLE"
   failureCodes: ["FE_SLOT_FILE_ROLE"]
   enforcers:
-    - {kind: machine, id: fe-slot-allows, at: scripts/hfs/architecture/fe-slot-allows.mjs}
+    - {kind: hfs, id: fe-slot-allows, at: scripts/hfs/architecture/fe-slot-allows.mjs}
   covers: repo/fe-slot-file-role

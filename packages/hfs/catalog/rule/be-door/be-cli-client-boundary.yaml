@@ -5,4 +5,5 @@ data:
   failureCodes: ["BE_CLI_CLIENT_BOUNDARY"]
   enforcers:
     - {kind: eslint-be, id: cli-client-boundary}
+    - {kind: hfs, id: be-doors-imports, at: scripts/hfs/tree/rules/be-doors-imports.mjs}
   covers: code/be-cli-client-boundary

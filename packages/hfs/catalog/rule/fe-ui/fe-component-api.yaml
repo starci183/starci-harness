@@ -25,4 +25,5 @@ data:
     - {kind: eslint-fe, id: class-names-in-colocated-file}
     - {kind: eslint-fe, id: cn-arguments-are-single-tokens}
     - {kind: eslint-fe, id: component-purity}
+    - {kind: hfs, id: fe-components, at: scripts/hfs/tree/rules/fe-components.mjs}
   covers: code/fe-component-api

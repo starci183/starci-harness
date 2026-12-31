@@ -14,6 +14,6 @@ data:
     - {kind: eslint-be, id: no-forward-ref}
     - {kind: eslint-be, id: no-string-token}
     - {kind: eslint-be, id: injection-token-exported}
-    - {kind: machine, id: injector-form, at: scripts/hfs/architecture/mold-core-app.mjs}
+    - {kind: hfs, id: injector-form, at: scripts/hfs/tree/rules/be-compose-errors.mjs}
   covers: split/be-raw-inject
   split: HFS judges the shape of an injector, its token and the `provide:` tokens; eslint-be judges the JSDoc of an injector and the injections a file writes.

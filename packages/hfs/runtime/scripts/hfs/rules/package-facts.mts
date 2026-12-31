@@ -14,10 +14,7 @@ export interface Use {
     registrations: string[]
 }
 
-export const validUse = (use: Use) => typeof use.specifier === "string" && typeof use.runtime === "boolean" &&
-    Number.isInteger(use.line) && Array.isArray(use.registrations) && use.registrations.every(name => typeof name === "string")
-
-export function packageFacts(ts: Ts, node: SourceFile, refs: ModuleReference[]): Use[] {
+function packageFacts(ts: Ts, node: SourceFile, refs: ModuleReference[]): Use[] {
     const uses: Use[] = []
     const bindings = new Map<string, { use: Use, imported: string }>()
     for (const { specifier, runtime, declaration, node: location } of refs) {

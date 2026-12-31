@@ -10,7 +10,7 @@ import { walkFiles } from '../../lib/walk.mjs';
 import { openPackagesHfsView } from '../view.mjs';
 
 /** A file of a root package by its path from the side (`../packages/<name>/src/…`). `nivoos`: it is authored with the SDK of an app and holds that profile. */
-export interface PackageFile { readonly rel: string; readonly nivoos: boolean }
+interface PackageFile { readonly rel: string; readonly nivoos: boolean }
 
 type Side = 'be' | 'fe';
 const RUNTIME_ROOT = fileURLToPath(new URL('../../../', import.meta.url));

@@ -1,13 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { sideFixture, judged, ts } from '../../../../test/helpers/side-fixture.mjs';
+import { sideFixture, judged } from '../../../../test/helpers/side-fixture.mjs';
 import type { FileMap, Side } from '../../../../test/helpers/side-fixture.mjs';
 import fs from "node:fs"
 import { canonical, withCanonicalPaths, loadArchitectureConfig } from './config.mjs';
-import { buildTypeScriptContext } from './typescript.mjs';
 import { createSlotResolver, loadSlotManifest, resolveRepoDeclaration } from '../slots.mjs';
-import { withTypeScriptProgramRun } from '../typescript-programs.mjs';
 
 test("a lint graph resolves a file once and the next graph asks the disk again", t => {
     const file = path.resolve("package.json")
@@ -75,9 +73,7 @@ const graphErrors = (t: Parameters<typeof sideFixture>[0], side: Side, lines: st
       ...files,
     },
   });
-  const config = loadArchitectureConfig(root);
-  const context = withTypeScriptProgramRun(() => buildTypeScriptContext(config, ts));
-  return { config, errors: context.errors, root };
+  return { config: loadArchitectureConfig(root), errors: judged(root).errors, root };
 };
 
 test('the root workspace packages of the app are read as first-party packages from the package.json workspaces', (t) => {

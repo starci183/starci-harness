@@ -77,15 +77,6 @@ ARCH_INTERNAL_IMPORT_OUTSIDE:
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
-ARCH_INTERNAL_IMPORT_UNRESOLVED:
-  title: "Internal import unresolved"
-  title_vi: "Import nội bộ không tìm thấy đích"
-  meaning_vi: "Một import nội bộ không phân giải được tới tệp nào."
-  causes_vi:
-    - "Sai đường dẫn hoặc tệp đã bị xoá hay đổi tên"
-  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
-
 ARCH_KNOWLEDGE_UNAVAILABLE:
   title: "Architecture knowledge unavailable"
   title_vi: "Tri thức của bộ kiểm kiến trúc không đọc được"
@@ -231,15 +222,6 @@ BE_AI_GATEWAY_CLIENT:
   causes_vi:
     - "Vi phạm luật `be-ai-gateway-client`: mọi lời gọi model phải đi qua cổng ai-router để khoá, hạn mức và chi phí nằm ở một chỗ."
   nextStep_vi: "Dùng `ChatOpenAI` hoặc `OpenAIEmbeddings`, đọc `configuration.baseURL` từ options của integration và lấy `apiKey` từ `Secret`."
-  kind: check-finding
-
-BE_AI_KEY_CUSTODY:
-  title: "A provider key is named outside the ai-gateway integration"
-  title_vi: "Khoá của nhà cung cấp AI bị gọi tên ngoài integrations/ai-gateway"
-  meaning_vi: "Một tệp ngoài `integrations/ai-gateway` gọi tên biến khoá của nhà cung cấp model."
-  causes_vi:
-    - "Vi phạm luật `be-ai-key-custody`: chỉ `integrations/ai-gateway` giữ khoá của nhà cung cấp; phần còn lại gọi model qua cổng bằng khoá ảo."
-  nextStep_vi: "Bỏ biến khoá khỏi tệp đó và gọi model qua cổng ai-router bằng khoá ảo."
   kind: check-finding
 
 BE_AMBIENT_CLOCK:
@@ -820,15 +802,6 @@ BE_JOB_EFFECT_PIECE:
     - "Vi phạm luật `be-job-effect-piece`: một tác dụng ra ngoài cơ sở dữ liệu chỉ an toàn khi dòng intent được commit trước khi làm và kết quả được ghi sau; nếu worker chết giữa chừng, effects piece xử lý kết quả chưa rõ theo khai báo của effect (`repeatable`, `confirm` hoặc `person`) thay vì làm lại mù quáng."
     - "Step hoặc phương thức domain gọi thẳng cổng integration."
   nextStep_vi: "Bọc lời gọi trong `effects.once(key, effect, { act, confirm? })`, khai effect trong `defineJob`; nếu thành viên chỉ ĐỌC bên ngoài (không tạo, không đổi gì), cổng khai nó trong `OutsideReads<'member'>` của `@starci/jobs`."
-  kind: check-finding
-
-BE_JOB_NEXT_DECLARED:
-  title: "A job's next lists only jobs a defineJob declares"
-  title_vi: "`next` của job liệt kê job không được khai báo"
-  meaning_vi: "Trong khai báo `defineJob`, `next` không phải mảng literal, một phần tử không đọc được tĩnh thành tên job, hoặc tên đó không phải tên job của một `defineJob` nào trong chương trình."
-  causes_vi:
-    - "Vi phạm luật `be-job-next-declared`: chuỗi job chỉ đọc được từ các khai báo; nền tảng queue từ chối ở lúc chạy việc đưa vào hàng đợi một job mà `next` của job đang chạy không liệt kê."
-  nextStep_vi: "Viết tên job tiếp theo trực tiếp (literal hoặc thành viên enum) và khai job đó bằng `defineJob`, hoặc xoá mục."
   kind: check-finding
 
 BE_JOB_PROGRESS_SHAPE:
@@ -1594,17 +1567,6 @@ BE_USER_COPY_LITERAL:
   nextStep_vi: "Thêm khóa vào catalog messages (vi và en) của capability hoặc feature liên quan, rồi gọi qua cổng MessageCatalog (messages.get('<khóa>', { ...tham số })) thay vì viết chuỗi tại chỗ; sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
-BE_WEBHOOK_INBOX_KEY:
-  title: "A webhook intake does not claim its stable delivery key"
-  title_vi: "Intake webhook không claim khóa giao hàng ổn định"
-  meaning_vi: "Phương thức intake nhận tham số đầu hoặc thuộc tính DTO kết thúc bằng Id, hoặc thân thô cùng chữ ký, nhưng không claim Inbox bằng khóa giao hàng ổn định và dừng ngay khi nhận bản trùng; hoặc xử lý giao hàng ngay trong giao dịch ghi nhận."
-  causes_vi:
-    - "Đổi tên tham số hoặc dùng thuộc tính DTO kết thúc bằng Id để tránh kiểm tra Inbox"
-    - "Claim dùng khóa khác, chạy sau xử lý hoặc không dừng khi nhận bản trùng"
-    - "Callback process, lời gọi domain hoặc dispatch command xử lý giao hàng trong giao dịch ghi nhận"
-  nextStep_vi: "Dùng Inbox của platform/inbox, claim khóa giao hàng ổn định và trả về ngay khi claim báo bản trùng; ghi nhận cùng sự kiện outbox có kiểu trong giao dịch, rồi để reactor hoặc job xử lý sau commit."
-  kind: check-finding
-
 BE_WEBHOOK_SCOPE:
   title: "Public webhook traffic bypasses the webhook door"
   title_vi: "Lưu lượng webhook công khai đi ngoài cửa webhook"
@@ -2205,24 +2167,6 @@ FE_HOOKS_ARE_HOOKS:
   causes_vi:
     - "Vi phạm luật `fe-hooks-are-hooks`: `hooks/` chỉ chứa hook: `hooks/swr` (mỗi operation của `modules/api` một hook SWR), `hooks/rhf`, `hooks/zustand/<store>`, `hooks/socketio`, `hooks/effects`, `hooks/reuseables` và `hooks/<domain>/` với một `<domain>.shared.ts` cho helper dùng chung."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
-  kind: check-finding
-
-FE_SURFACE_NESTING:
-  title: "A card stands inside a card, or a PaneGrid stands outside its host"
-  title_vi: "Card nằm trong card, hoặc PaneGrid nằm sai khung"
-  meaning_vi: "Khi ghép các thành phần, `<file>` vẽ card trong card hoặc `PaneGrid` sai khung."
-  causes_vi:
-    - "Một thành phần hoặc vị trí chèn nội dung tạo quan hệ lồng sai. Card được phép trong `Pane`, hộp thoại và ngăn kéo. `PaneGrid` thuộc `Pane` hoặc `Page chrome=\"panes\"`."
-  nextStep_vi: "Bỏ card bên trong (đưa nội dung lên card ngoài) hoặc đặt `PaneGrid` trong `Pane` hay `Page chrome=\"panes\"`. Bộ kiểm tra nêu chuỗi thành phần dẫn tới chỗ sai."
-  kind: check-finding
-
-FE_RENDER_PROP_ACROSS_SERVER:
-  title: "A server file hands a function to a client component"
-  title_vi: "Tệp server truyền hàm vào component client"
-  meaning_vi: "`<file>` không có 'use client' truyền một hàm (prop dạng arrow hoặc function) vào một component nằm trong tệp có 'use client'. Hàm không đi qua ranh giới server-client."
-  causes_vi:
-    - "Vi phạm luật `fe-render-prop-across-server`: một block nhận dữ liệu và tự vẽ; callback thuộc nhánh client sở hữu tương tác."
-  nextStep_vi: "Truyền dữ liệu thay vì hàm, hoặc chuyển callback vào nhánh client sở hữu tương tác."
   kind: check-finding
 
 FE_HREF_RESOLVES:
@@ -4607,16 +4551,6 @@ HFS_UNUSED_FILE:
     - "Tệp được thêm nhưng chưa nối vào module hay cửa vào nào"
     - "Tệp chỉ được spec dùng"
   nextStep_vi: "Xoá tệp, hoặc nối nó vào nơi thật sự dùng; không thêm ngoại lệ."
-  kind: check-finding
-
-HFS_UNUSED_SYMBOL:
-  title: "An enum member, queue constant, error code or catalog key has no production consumer"
-  title_vi: "Ký hiệu không có nơi dùng trong mã chạy thực tế"
-  meaning_vi: "Thành viên enum, hằng hàng đợi, mã lỗi hoặc khóa danh mục được khai báo nhưng không được mã chạy thực tế sử dụng; bảng mô tả lỗi và tham chiếu chỉ trong kiểm thử không đủ."
-  causes_vi:
-    - "Ký hiệu còn sót lại sau khi xóa hoặc đổi luồng nghiệp vụ."
-    - "Import namespace hoặc bảng ánh xạ che mất ký hiệu không còn dùng."
-  nextStep_vi: "Xóa ký hiệu và ánh xạ thừa, hoặc nối nó vào luồng chạy thực tế nếu nghiệp vụ vẫn cần."
   kind: check-finding
 
 HFS_WORKFLOW_CONTEXT:

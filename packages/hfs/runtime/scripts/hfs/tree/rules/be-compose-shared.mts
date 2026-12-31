@@ -63,10 +63,6 @@ export const declaredAt = (judging: Judging, rel: string, value: Value | undefin
   return written === null ? null : judging.ask.origin(rel, written);
 };
 
-/** The classes an origin declares. */
-export const classesOfOrigin = (origin: Origin | null): readonly { readonly item: Class; readonly at: At }[] => (origin?.declarations ?? [])
-  .flatMap(item => (item.is === 'class' ? [{ item: item.class, at: item.at }] : []));
-
 /** Whether a written name is `name` imported from the package `module`. */
 export const isFrom = (judging: Judging, rel: string, written: string, name: string, module: string): boolean => {
   const origin = judging.ask.origin(rel, written);
@@ -129,12 +125,12 @@ export const heldBy = (origin: Origin | null): Value | undefined => {
 /** An item of a list: the file it is written in, and where the list that was asked for holds it. */
 export interface Item { readonly rel: string; readonly value: Value; readonly at: At }
 /** The items of a list; `whole` is false when a part of it could not be read, and then nothing may be said to be missing. */
-export interface Items { readonly items: readonly Item[]; readonly whole: boolean }
+interface Items { readonly items: readonly Item[]; readonly whole: boolean }
 
 const HELPER_DEPTH = 6;
 
 /** The items of a list as the code composes it: spreads, constants and functions of the app are followed. */
-export const itemsOf = (judging: Judging, rel: string, list: Value): Items => {
+const itemsOf = (judging: Judging, rel: string, list: Value): Items => {
   const items: Item[] = [];
   let whole = true;
   const read = (file: string, value: Value, anchor: At | null, depth: number): void => {

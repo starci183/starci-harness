@@ -10,7 +10,7 @@ import type { PushTarget } from "../../shared/packages/dev-local.js"
 export const PUSH_REFS_FLAG = "push-refs"
 
 /** Selectors that request a part of the check or a separate operation. */
-const LOCAL_INPUTS = ["files", "build-tree", "compute-diff", "save-baseline", "cache-status"] as const
+const LOCAL_INPUTS = ["files", "compute-diff", "save-baseline", "cache-status"] as const
 const SELECTORS = ["gate", ...LOCAL_INPUTS, "side", "fix", "coverage-from", "shard", "out", "fresh", "fresh-gate", "staged", "ratchet", "profile", "verdict"] as const
 
 const isFlag = (token: string, name: string): boolean => token === `--${name}` || token.startsWith(`--${name}=`)

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkComponentLayers, checkGrammarLibraries } from './component-tiers.mjs';
+import { checkGrammarLibraries } from './component-tiers.mjs';
 import { loadSlotManifest } from '../slots.mjs';
 
 const MATRIX = {
@@ -83,18 +83,6 @@ test('3. a repository with no grammar library is not applicable; stories and spe
   assert.deepEqual(checkGrammarLibraries({ root, matrix: MATRIX }).violations, []);
 });
 
-test('4. a component tree imports only the layers after its own', (t) => {
-  const layers = ['blocks', 'frames', 'composites', 'branches', 'leaves'];
-  const root = tree(t, {
-    'app/src/components/blocks/Page/index.tsx': 'import { Row } from "../../composites/Row/index.js";\nexport const Page = Row;\n',
-    'app/src/components/composites/Row/index.tsx': 'import { Dot } from "../../leaves/Dot/index.js";\nexport const Row = Dot;\n',
-    'app/src/components/leaves/Dot/index.tsx': 'import { Row } from "../../composites/Row/index.js";\nexport const Dot = Row;\n',
-  });
-  const result = checkComponentLayers({ root, layers });
-  assert.deepEqual(ids(result), ['FE_TIER_DIRECTION']);
-  assert.equal(result.violations[0]?.path, 'app/src/components/leaves/Dot/index.tsx');
-  assert.match(result.violations[0]?.message ?? '', /a leaves component may import only the layers after it/);
-});
 
 test('5. the slot manifest carries tiers.grammar and refuses a tier it does not name', () => {
   const manifest = loadSlotManifest();

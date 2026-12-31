@@ -9,7 +9,7 @@ rows:
   - { when: "`ci-lint-gate-missing`, nothing is pushed unjudged", then: "Restore the pre-push hook path and the CI lint step; never redirect `core.hooksPath`." }
   - { when: "`dep-version-skew`, one version per dependency", then: "Align the versions or the root overrides; use npm only." }
   - { when: "`canon-pin-drift`, canon packages match their pins", then: "Change the pin in `cli/data/pins.yaml` or the dependency, not both silently." }
-  - { when: "`arch-config-unread`, the architecture machine reads the repository", then: "Fix `hfs.json` so the machine sees files; zero analysed files is red." }
+  - { when: "`arch-config-unread`, the check reads the repository", then: "Fix `hfs.json` so the check sees files; zero analysed files is red." }
   - { when: "`lint-suppression-file`, findings are fixed, not hidden", then: "Delete the suppression file, script or option and fix the finding in code." }
   - { when: "`mono-workspaces`, the monorepo shape", then: "Declare the workspaces, an exact `packageManager`, the pinned turbo and one root lockfile." }
   - { when: "`mono-workspace-dep`, each workspace declares what it imports", then: "Add the import to that workspace's `package.json`; the app root declares no workspace package." }

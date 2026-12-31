@@ -18,4 +18,6 @@ data:
     - {kind: eslint-be, id: module-registration}
     - {kind: eslint-be, id: empty-options-type}
     - {kind: eslint-be, id: no-shared-mutable-state}
+    - {kind: hfs, id: be-compose-modules, at: scripts/hfs/tree/rules/be-compose-modules.mjs}
+    - {kind: hfs, id: be-core-module, at: scripts/hfs/tree/rules/be-core-module.mjs}
   covers: code/be-module-shape

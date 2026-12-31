@@ -5,5 +5,5 @@ data:
   failureCodes: ["HFS_DEP_VERSION_SKEW", "HFS_PACKAGE_MANAGER_MIXED"]
   enforcers:
     - {kind: hfs, id: dep-version-skew, at: scripts/hfs/rules/deps.mjs}
-    - {kind: machine, id: package-manager, at: scripts/hfs/architecture/hfs.mjs}
+    - {kind: hfs, id: package-manager, at: scripts/hfs/architecture/hfs.mjs}
   covers: repo/hfs-dep-version-skew

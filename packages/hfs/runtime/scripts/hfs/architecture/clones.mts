@@ -33,9 +33,7 @@
 import type { ExportDeclaration, JsxText, Node, SourceFile, Statement, SyntaxKind as Kind } from 'typescript';
 import type { ArchitectureConfig, TypeScriptApi } from './config.mjs';
 import type { RuleParams } from '../slots.mjs';
-import type { ArchitectureViolation, CheckContext, CheckInput, GraphFile } from './hfs-graph.mjs';
-import { byCodeUnit } from '../../lib/list.mjs';
-import { canonCloneNodes } from './canon-clones.mjs';
+import type { ArchitectureViolation } from './hfs-graph.mjs';
 
 export const CLONE_RULE_IDS = ['HFS_DUPLICATE_CODE'];
 
@@ -61,7 +59,7 @@ export interface TokenizedFile {
 }
 
 /** One production file entered into the comparison: its path, owner unit and token streams. */
-export interface CloneEntry extends TokenizedFile {
+interface CloneEntry extends TokenizedFile {
   rel: string;
   unit: string;
 }
@@ -105,11 +103,6 @@ interface TokenWalk {
   excluded: Set<Node> | null;
   lineStarts: readonly number[];
   literalKinds: Set<Kind>;
-}
-
-/** The check context, which a legacy caller may carry as `loaded.ts`. */
-interface CloneContext extends CheckContext {
-  loaded: { ts: TypeScriptApi };
 }
 
 const entryAt = (entries: CloneEntry[], index: number): CloneEntry => entries[index] as CloneEntry;
@@ -382,17 +375,4 @@ export function findClones(entries: CloneEntry[], resolver: Resolver, profile: s
   const { lines: N, tokens: T } = duplicateBlockOf(resolver);
   const blocks = cloneBlocks(entries, cloneHits(entries, cloneBuckets(entries, N, T)), N);
   return { violations: cloneViolations(blocks, resolver, profile, N, T), coverage: cloneCoverage(entries, blocks, N, T) };
-}
-
-export function checkClones({ context, graph }: CheckInput) {
-  const ts = context.ts ?? (context as CloneContext).loaded.ts;
-  const entries: CloneEntry[] = [];
-  for (const rel of [...graph.files.keys()].sort(byCodeUnit)) {
-    if (!isCompared(graph.resolver, rel)) continue;
-    const unit = graph.unit(rel);
-    if (!unit) continue;
-    const sourceFile = (graph.files.get(rel) as GraphFile).sourceFile;
-    entries.push({ rel, unit, ...tokenize(ts, sourceFile, { excluded: canonCloneNodes(ts, sourceFile, graph.profile) }) });
-  }
-  return findClones(entries, graph.resolver, graph.profile);
 }

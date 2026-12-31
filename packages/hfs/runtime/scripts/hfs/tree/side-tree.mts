@@ -62,7 +62,7 @@ export interface SideTree {
   readonly errors: readonly ArchitectureError[];
 }
 
-export interface TreeReader {
+interface TreeReader {
   side(config: ArchitectureConfig): SideTree;
   /** How many files were read, and the characters of their text. */
   readonly read: { readonly files: number; readonly characters: number };

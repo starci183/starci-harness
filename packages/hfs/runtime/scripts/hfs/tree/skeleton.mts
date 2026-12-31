@@ -182,13 +182,6 @@ export interface Skeleton {
 export const nameAtOf = (item: { readonly at: At; readonly nameAt?: At }): At => item.nameAt ?? item.at;
 
 const SOURCE = /\.[cm]?[jt]sx?$/iu;
-const DECLARED = /\.d(?:\.[^./]+)?\.[cm]?ts$/iu;
-const TEST = /(?:\.(?:spec|test|stories)|-spec)\.[cm]?[jt]sx?$/iu;
-export const isTestName = (file: string): boolean => TEST.test(file);
 /** A spec of a provider's contract is judged by the fixtures it names. */
 export const isContractSpec = (file: string): boolean => file.endsWith('.contract-spec.ts');
 export const isSourceName = (file: string): boolean => SOURCE.test(file);
-export const isDeclarationName = (file: string): boolean => DECLARED.test(file);
-
-/** The classes of a file, the names they are declared by included. */
-export const classesOf = (skeleton: Skeleton): readonly Class[] => skeleton.declarations.flatMap(item => (item.is === 'class' ? [item.class] : []));

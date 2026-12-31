@@ -43,7 +43,7 @@ export const HFS_RULE_IDS = [
 type Finding = (ruleId: string, entry: string, message: string) => void;
 
 /** The shape of the uniform tree view (see treeView). */
-export interface TreeView {
+interface TreeView {
   source: 'git' | 'fs';
   top: string[];
   children: (dir: string) => string[];

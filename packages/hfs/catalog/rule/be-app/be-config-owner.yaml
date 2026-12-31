@@ -6,4 +6,5 @@ data:
   enforcers:
     - {kind: eslint-be, id: no-direct-env-read}
     - {kind: eslint-be, id: config-parsed-in-main}
+    - {kind: hfs, id: be-core-env, at: scripts/hfs/tree/rules/be-core-env.mjs}
   covers: code/be-config-owner

@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## Unreleased
 
+- Changed: `app check --gate hfs` judges molds only: where a file lies, its name, the form of its class, its members, its injections and its imports. It reads every source file once a run, joins them in memory and keeps no verdict; there is no TypeScript program in it. App follow-up: none.
+- Removed: the hfs rules that followed values and types through files, and those against plain faults: unused files, exports and symbols, owner cycles, a feature no app composes, an unresolved import, an i18n key. App follow-up: delete `be/i18n-dynamic-keys.yaml` and `fe/i18n-dynamic-keys.yaml`, whose slot is gone.
 - Removed: `app check` builds nothing. The `build` gate with its flags and records and the wiring step are gone; CI and the dev stack build, and CI keeps the typecheck script, the boot proof, the boot entries and the entity drift. App follow-up: remove `--gate build` where a script names it.
 - Removed: the kept verdicts of the project checks, the nivoos packages, the distribution charts, the generated code, the built workspace packages and the Sonar scan: each runs on every run that asks for it, those that can side by side. The machine store of built packages is gone. App follow-up: none.
 - Removed: `reads` and `refs` of `checks` in `ext/manifest.json`, which only decided when a verdict was reused; an entry that has them is refused with one line. App follow-up: delete both keys from every entry.

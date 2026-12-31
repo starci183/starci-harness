@@ -24,13 +24,6 @@ export const readBudgetOf = (rel: string): number => (isMigrationSql(rel) ? MAX_
 type ReadSink = (repoRoot: string, rel: string) => void;
 let sink: ReadSink | null = null;
 
-/** Runs `run` with every `readText` / `readJson` it makes reported to `onRead` (before the read), and returns its value. */
-export function recordReads<T>(onRead: ReadSink, run: () => T): T {
-  const before = sink;
-  sink = onRead;
-  try { return run(); } finally { sink = before; }
-}
-
 /** The text of `rel` under `repoRoot`, or null when it is absent, unreadable, over its budget (`readBudgetOf`) or binary. */
 export function readText(repoRoot: string, rel: string): string | null {
   sink?.(repoRoot, rel);

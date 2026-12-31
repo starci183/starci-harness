@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-export const FRAMEWORK_PINNED_KNOWLEDGE = fileURLToPath(new URL('../../../knowledge/hfs/framework-pinned.json', import.meta.url));
+const FRAMEWORK_PINNED_KNOWLEDGE = fileURLToPath(new URL('../../../knowledge/hfs/framework-pinned.json', import.meta.url));
 
 const cache = new Map<string, { files: Set<string> }>(); // only the installed knowledge file is cached; an explicit file is re-read
 const EXACT_NAME = /^[^\\/*?[\]{}\s]+$/;

@@ -1,17 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { contextFromProjects } from './type-context.mjs';
-import type { TypeContext } from './type-context.mjs';
 import { createRequire } from 'node:module';
 import type { CallExpression, Diagnostic, ExportDeclaration, ImportDeclaration, Node, SourceFile, TypeChecker } from 'typescript';
 import { canonical, isInside, slash } from './config.mjs';
 import type { ArchitectureConfig, RootPackage, TypeScriptApi } from './config.mjs';
-import { crossesSide } from './side-boundary.mjs';
 import { sameOrUnder } from '../../lib/path-key.mjs';
-import { createTypeScriptProgram, readTypeScriptProject, resolveTypeScriptModule, sharedInProgramRun, typeScriptProjectReferencePath } from '../typescript-programs.mjs';
 import { readJsonFile } from '../../lib/json.mjs';
 import { unpinnedManifestOr } from '../../lib/unpinned-manifest.mjs';
-import { sourceLocation } from '../../lib/ts-ast.mjs';
 import { locateDeclaration } from '../slots.mjs';
 export { unwrapExpression } from '../../lib/ts-analysis.mjs';
 
@@ -45,7 +40,7 @@ export interface ModuleReference {
 }
 
 /** A dynamic dependency whose module name is not a string literal. */
-export interface UnprovenReference {
+interface UnprovenReference {
   node: Node;
   kind: string;
 }
@@ -66,7 +61,7 @@ export interface PackageJson {
 }
 
 /** rootDir and outDir of a workspace package's build tsconfig. */
-export interface BuildLayout {
+interface BuildLayout {
   rootDir: string;
   outDir: string;
 }
@@ -103,7 +98,7 @@ const DECLARATION_FILE = /\.d(?:\.[^./]+)?\.[cm]?ts$/i;
 const SCRIPT_TAIL = '[cm]?[jt]sx?';
 const TEST_FILE = new RegExp(String.raw`(?:^|[.-])(?:spec|test)\.${SCRIPT_TAIL}$`, 'i');
 const ASSET_EXTENSION_NAMES = 'css|scss|sass|less|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|eot|ya?ml|json';
-export const ASSET_EXTENSION = new RegExp(String.raw`\.(?:${ASSET_EXTENSION_NAMES})$`, 'i');
+const ASSET_EXTENSION = new RegExp(String.raw`\.(?:${ASSET_EXTENSION_NAMES})$`, 'i');
 // Framework build output a tsconfig may include (Next writes `.next/types/**/*.ts` back into tsconfig.json on
 // every build) is compiled for type resolution but is never source: it is gitignored, regenerated, and no
 // canon or architecture rule applies to it (inc-ffe60c49f502).
@@ -319,10 +314,6 @@ export function workspaceMetadata(config: ArchitectureConfig): WorkspaceRecord[]
   return roots.sort((a, b) => b.root.length - a.root.length);
 }
 
-export function workspaceOf(workspaces: WorkspaceRecord[], file: string): WorkspaceRecord | null {
-  return workspaces.find(workspace => isInside(workspace.root, file)) ?? null;
-}
-
 function exportPatternCapture(pattern: string, request: string): string | null {
   if (!pattern.includes('*')) return pattern === request ? '' : null;
   const [before = '', after = ''] = pattern.split('*');
@@ -431,14 +422,6 @@ export function workspaceExportSources(ts: TypeScriptApi, workspace: WorkspaceRe
   return [...sources];
 }
 
-export function packageExported(ts: TypeScriptApi, workspace: WorkspaceRecord, specifier: string, actualTarget: string): boolean {
-  return exportCandidates(workspace, specifier).some(target => {
-    if (!target.startsWith('./') || target.includes('..')) return false;
-    const expected = canonical(path.resolve(workspace.root, target));
-    return expected === canonical(actualTarget) || sourceOfTarget(ts, workspace, target) === canonical(actualTarget);
-  });
-}
-
 /** The root workspace package of the app (`packages/sdk`) a specifier names, its name or a subpath of it; the longest name when several match. */
 export function rootPackageOf(config: Pick<ArchitectureConfig, 'rootPackages'>, specifier: string): RootPackage | null {
   let found: RootPackage | null = null;
@@ -459,72 +442,11 @@ export function rootPackageEntries(item: RootPackage): string[] {
   return (keys.length ? keys : ['.']).map(key => (key === '.' ? item.name : `${item.name}${key.slice(1)}`));
 }
 
-function boundaryViolation(root: string, edge: ImportEdge, fromWorkspace: WorkspaceRecord | null, toWorkspace: WorkspaceRecord | null, ruleId: string, message: string): ArchitectureError {
-  return {
-    ruleId,
-    path: relativePath(root, edge.from),
-    line: edge.line,
-    column: edge.column,
-    specifier: edge.specifier,
-    resolvedPath: relativePath(root, edge.to),
-    message,
-    fromPackage: fromWorkspace?.name ?? fromWorkspace?.relative,
-    toPackage: toWorkspace?.name ?? toWorkspace?.relative,
-  };
-}
-
-/** Parse configured tsconfigs, then build only selected programs and their project-reference closure. */
-export function buildTypeScriptContext(config: ArchitectureConfig, injectedTypeScript?: TypeScriptApi | null, paths: string[] = []): TypeContext {
-  const loaded: LoadedTypeScript = injectedTypeScript ? { ts: injectedTypeScript, resolved: '(injected test compiler)', version: String(injectedTypeScript.version) }
-    : loadTargetTypeScript(config.root);
-  // config.hfs is the opened slot resolver (functions), so it never keys a shared value: the repository declaration it was opened
-  // from (plain data) identifies it, the manifest being the runtime's one.
-  const context: TypeContext = sharedInProgramRun('architecture-context', loaded.ts, { config: { ...config, hfs: config.hfs?.repo ?? null }, paths }, () => typeScriptContext(config, loaded, paths));
-  // Callers add to and sort the errors: each gets its own list.
-  return { ...context, errors: [...context.errors] };
-}
-
-function typeScriptContext(config: ArchitectureConfig, loaded: LoadedTypeScript, paths: string[]): TypeContext {
-  return contextFromProjects(config, loaded, paths, {
-    canonical, compilerError, isInside, slash, readTypeScriptProject, typeScriptProjectReferencePath,
-    sameOrUnder, createTypeScriptProgram, isProductionSource, sourceLocation, workspaceMetadata, workspaceOf,
-    pathAliasMatches, moduleReferences, workspaceSourceEntry, resolveTypeScriptModule, crossesSide, assetExtension: ASSET_EXTENSION,
-    relativePath, packageExported, boundaryViolation, rootPackageOf, rootPackageEntryDeclared, rootPackageEntries,
-  });
-}
 export function relativePath(root: string, fileName: string): string {
   return slash(path.relative(root, fileName));
-}
-
-export function reachableViolation(edges: Map<string, ImportEdge[]>, firstEdge: ImportEdge, forbidden: (file: string) => boolean, { follow = () => true }: { follow?: (edge: ImportEdge) => boolean } = {}): string[] | null {
-  const queue = [{ file: firstEdge.to, chain: [firstEdge.from, firstEdge.to] }];
-  const visited = new Set<string>();
-  while (queue.length) {
-    const current = queue.shift();
-    if (!current) break;
-    if (visited.has(current.file)) continue;
-    visited.add(current.file);
-    if (forbidden(current.file)) return current.chain;
-    for (const edge of edges.get(current.file) ?? []) if (follow(edge)) queue.push({ file: edge.to, chain: [...current.chain, edge.to] });
-  }
-  return null;
 }
 
 /** A framework identity the checkers cannot prove statically. */
 export const UNPROVEN_FRAMEWORK = '(unproven framework identity)';
 
 /* ---- the AST walks every architecture checker shares ---- */
-
-/** The names of `expected` an import or re-export statement binds (all of them for a namespace or star form). */
-export function referencedExports(ts: TypeScriptApi, statement: Node, expected: Set<string>): string[] {
-  if (ts.isImportDeclaration(statement)) {
-    const bindings = statement.importClause?.namedBindings;
-    if (!bindings || ts.isNamespaceImport(bindings)) return bindings ? [...expected] : [];
-    return bindings.elements.map(element => element.propertyName?.text ?? element.name.text).filter(name => expected.has(name));
-  }
-  if (ts.isExportDeclaration(statement)) {
-    if (!statement.exportClause || ts.isNamespaceExport(statement.exportClause)) return [...expected];
-    return statement.exportClause.elements.map(element => element.propertyName?.text ?? element.name.text).filter(name => expected.has(name));
-  }
-  return [...expected];
-}

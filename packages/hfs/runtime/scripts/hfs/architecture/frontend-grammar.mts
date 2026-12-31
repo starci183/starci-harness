@@ -60,7 +60,7 @@ interface GrammarConsumer {
 }
 
 /** Builds one finding at a node of a source file; supplied by the frontend checker. */
-export type MakeViolation = (config: ArchitectureConfig, sourceFile: SourceFile, node: Node, ruleId: string, message: string, extra?: Record<string, unknown>) => ArchitectureViolation;
+type MakeViolation = (config: ArchitectureConfig, sourceFile: SourceFile, node: Node, ruleId: string, message: string, extra?: Record<string, unknown>) => ArchitectureViolation;
 
 /** What the per-source scan reads and updates. */
 interface GrammarScan {

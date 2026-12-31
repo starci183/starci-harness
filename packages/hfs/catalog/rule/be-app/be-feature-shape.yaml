@@ -4,8 +4,10 @@ data:
   code: "BE_FEATURE_SHAPE"
   failureCodes: ["BE_FEATURE_SHAPE", "BE_FEATURE_LAYOUT_INVALID", "BE_APPLICATION_IMPORTS_TRANSPORT", "BE_APPLICATION_TRANSPORT_FRAMEWORK"]
   enforcers:
-    - {kind: machine, id: feature-shape, at: scripts/hfs/architecture/feature-shape.mjs}
+    - {kind: hfs, id: feature-shape, at: scripts/hfs/tree/rules/be-compose-paths.mjs}
     - {kind: eslint-be, id: feature-layout}
     - {kind: eslint-be, id: application-never-imports-transport}
+    - {kind: hfs, id: be-contracts-names, at: scripts/hfs/tree/rules/be-contracts-names.mjs}
+    - {kind: hfs, id: be-contracts-layers, at: scripts/hfs/tree/rules/be-contracts-layers.mjs}
   covers: split/be-feature-shape
   split: HFS checks feature layout and imports between application and transport code. APP CHECK reports architecture findings in HFS. Standalone ESLint can show the same findings in the editor.

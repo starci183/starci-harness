@@ -59,7 +59,7 @@ export const writtenValues = (skeleton: Skeleton): readonly Value[] => {
 };
 
 /** A value with the file it is written in. */
-export interface Held { readonly rel: string; readonly value: Value }
+interface Held { readonly rel: string; readonly value: Value }
 
 /** What a written value is: a name of a constant is followed to what the constant holds, a property of a constant object included. */
 export const follow = (tree: SideTree, rel: string, value: Value, seen: ReadonlySet<Value> = new Set()): Held => {
@@ -103,14 +103,14 @@ export const enumMember = (tree: SideTree, rel: string, value: Value | undefined
 };
 
 /** Whether a decorator injects: `Inject` of Nest, an injector of `@nestjs/typeorm`, or a function of a `*.decorators.ts` file. */
-export const isInjector = (ask: Ask, rel: string, decorator: Decorator): boolean => {
+const isInjector = (ask: Ask, rel: string, decorator: Decorator): boolean => {
   if (decorator.name.includes('.')) return false;
   const origin = ask.origin(rel, decorator.name);
   if (!origin) return false;
   return (origin.module === '@nestjs/common' && origin.name === 'Inject') || origin.module === '@nestjs/typeorm' || origin.file?.endsWith('.decorators.ts') === true;
 };
 
-export interface Injected { readonly name: string; readonly at: At; readonly type?: Written }
+interface Injected { readonly name: string; readonly at: At; readonly type?: Written }
 
 /** What a class is given: the parameters of its constructor, and the properties that carry a decorator of the kind asked. */
 export const injectedOf = (ask: Ask, rel: string, item: Class, isAnyDecorator: boolean): readonly Injected[] => {

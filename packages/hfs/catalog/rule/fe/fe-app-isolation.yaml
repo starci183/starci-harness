@@ -5,4 +5,5 @@ data:
   failureCodes: ["FE_APP_ISOLATION"]
   enforcers:
     - {kind: eslint-fe, id: app-isolation}
+    - {kind: hfs, id: tiers, at: scripts/hfs/tree/rules/tiers.mjs}
   covers: code/fe-app-isolation

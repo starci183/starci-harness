@@ -6,4 +6,5 @@ data:
   failureCodes: ["BE_ENTITY_EXTENDS_BASE"]
   enforcers:
     - {kind: eslint-be, id: entity-extends-base}
+    - {kind: hfs, id: be-core-data, at: scripts/hfs/tree/rules/be-core-data.mjs}
   covers: code/be-entity-extends-base

@@ -140,7 +140,6 @@ ignore:
   - "be/docs/guides/**/*.md"
   - "be/docs/runbooks/**/*.md"
   - "be/eslint.config.mjs"
-  - "be/i18n-dynamic-keys.yaml"
   - "be/jest.config.js"
   - "be/nest-cli.json"
   - "be/packages/*/**"

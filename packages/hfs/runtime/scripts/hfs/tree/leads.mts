@@ -43,7 +43,7 @@ export interface SideReading {
   readonly errors: readonly ArchitectureError[];
 }
 
-export interface LeadsInput {
+interface LeadsInput {
   readonly ts: TypeScriptApi;
   readonly config: ArchitectureConfig;
   readonly disk: Disk;

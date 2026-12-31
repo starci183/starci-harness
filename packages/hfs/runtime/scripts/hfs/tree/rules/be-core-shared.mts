@@ -44,7 +44,7 @@ export const allClasses = (skeleton: Skeleton): readonly Class[] => {
   return found;
 };
 
-export interface Decorated {
+interface Decorated {
   readonly decorator: Decorator;
   readonly on: 'class' | 'member' | 'parameter';
   /** Of a member the member, of a parameter the member that takes it. */
@@ -60,7 +60,7 @@ export const decoratorsIn = (skeleton: Skeleton): readonly Decorated[] => allCla
   ]),
 ]);
 
-export interface Visited {
+interface Visited {
   readonly value: Value;
   /** Set where the value is that of an object entry. */
   readonly entry?: Entry;
@@ -112,7 +112,7 @@ export function walkValues(skeleton: Skeleton, visit: (found: Visited) => void):
   for (const value of rootValues(skeleton)) step({ value });
 }
 
-export interface Typed {
+interface Typed {
   readonly type: Written;
   /** A written type has no place of its own: that of the declaration, member or parameter that writes it. */
   readonly at: At;

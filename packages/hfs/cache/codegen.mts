@@ -5,15 +5,13 @@
 // changes the output re-keys the programs that read it.
 import fs from 'node:fs';
 import path from 'node:path';
-import { combineHashes } from './hash.mjs';
 import { git } from './git.mjs';
 import type { CommandRun } from './steps.mjs';
-import type { CheckSession, ContentIndex } from './types.mjs';
+import type { CheckSession } from './types.mjs';
 
 /** The failure code of a code generation that fails. */
 export const TYPES_CODEGEN_FAILED = 'TYPES_CODEGEN_FAILED';
 
-const INPUT = /(?:^|\/)(?:package(?:-lock)?\.json|codegen[^/]*|[^/]*\.(?:graphql|gql))$|(?:^|\/)(?:graphql|contracts|scripts|codegen)\//u;
 /** Where generated code lands: a gitignored folder named `__generated__` (the convention of the GraphQL and OpenAPI generators). */
 const GENERATED = ':(glob)**/__generated__/**';
 
@@ -47,16 +45,6 @@ export function generatedFilesOf(session: CheckSession, root: string): readonly 
 export function generatedInputs(root: string, prefix: string): string[] {
   return generatedFiles(root).filter((file) => file.startsWith(prefix));
 }
-
-/** The key of what the generation reads: the hash of every tracked input file (the part of a side key that stands for the generated output). */
-export function codegenInputKey(index: ContentIndex): string {
-  const parts: Record<string, string> = {};
-  for (const file of index.paths) if (INPUT.test(file) && !file.startsWith('.starcistacks/')) parts[file] = index.hashOf(file) ?? 'absent';
-  return combineHashes(parts);
-}
-
-/** Whether an app-relative path is generated output: a file under a folder named `__generated__` (the convention `generatedFiles` lists). */
-export const isGeneratedOutput = (file: string): boolean => /(?:^|\/)__generated__\//u.test(file);
 
 export interface CodegenResult {
   readonly state: 'none' | 'ran' | 'failed';

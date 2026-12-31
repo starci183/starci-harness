@@ -11,7 +11,7 @@ import type { SideTree, TreeFile } from '../side-tree.mjs';
 import { atOf, placeOf, type At, type Declaration, type Skeleton, type Use, type Value } from '../skeleton.mjs';
 
 /** Where the slot manifest puts a path. */
-export interface Placed {
+interface Placed {
   readonly slot?: string | null;
   readonly kind?: string | null;
   readonly role?: string | null;

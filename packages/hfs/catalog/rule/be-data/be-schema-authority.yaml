@@ -5,6 +5,6 @@ data:
   failureCodes: ["BE_SCHEMA_AUTHORITY"]
   enforcers:
     - {kind: eslint-be, id: no-runtime-schema}
-    - {kind: machine, id: ddl-renderer-imports, at: scripts/hfs/architecture/mold-core-app.mjs}
+    - {kind: hfs, id: ddl-renderer-imports, at: scripts/hfs/tree/rules/be-core-schema.mjs}
   covers: split/be-schema-authority
   split: HFS judges what a DDL renderer imports and who imports one; eslint-be judges the code that changes a schema.

@@ -7,4 +7,5 @@ data:
     - {kind: eslint-fe, id: page-exports-metadata}
     - {kind: eslint-fe, id: route-files-thin}
     - {kind: eslint-fe, id: route-adapter}
+    - {kind: hfs, id: fe-owners, at: scripts/hfs/tree/rules/fe-owners.mjs}
   covers: code/fe-route-files-thin

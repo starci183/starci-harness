@@ -6,6 +6,6 @@ data:
   failureCodes: ["BE_PERSISTENCE_NO_RAW_SQL"]
   enforcers:
     - {kind: eslint-be, id: no-raw-sql}
-    - {kind: machine, id: sql-text-files, at: scripts/hfs/architecture/mold-core-env.mjs}
+    - {kind: hfs, id: sql-text-files, at: scripts/hfs/tree/rules/be-core-env.mjs}
   covers: split/be-persistence-no-raw-sql
   split: HFS judges which files hold SQL text and import the names of the `sql` tag; eslint-be judges the SQL a file writes.

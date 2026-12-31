@@ -30,7 +30,7 @@ export function entryNameOfFile(relativeToSrc: string): string | null {
 }
 
 /** The entry names the `exports` map of a parsed package.json declares. */
-export function declaredEntryNames(exportsMap: unknown): string[] {
+function declaredEntryNames(exportsMap: unknown): string[] {
   if (exportsMap === null || typeof exportsMap !== 'object' || Array.isArray(exportsMap)) return [];
   return Object.keys(exportsMap).flatMap(key => entryNameOfKey(key) ?? []);
 }

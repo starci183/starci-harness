@@ -5,5 +5,5 @@ data:
   code: "FE_PACKAGE_SHAPE"
   failureCodes: ["FE_PACKAGE_SHAPE"]
   enforcers:
-    - {kind: machine, id: package-shape, at: scripts/hfs/architecture/package-shape.mjs}
+    - {kind: hfs, id: package-shape, at: scripts/hfs/architecture/package-shape.mjs}
   covers: repo/fe-package-shape

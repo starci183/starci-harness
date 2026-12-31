@@ -11,6 +11,6 @@ data:
     - {kind: eslint-be, id: no-eager-relation}
     - {kind: eslint-be, id: no-outer-manager-in-transaction}
     - {kind: eslint-be, id: require-entity-table-name}
-    - {kind: machine, id: entity-manager-holding, at: scripts/hfs/architecture/mold-core-data.mjs}
+    - {kind: hfs, id: entity-manager-holding, at: scripts/hfs/tree/rules/be-core-owner.mjs}
   covers: split/be-unnamed-data-access
   split: HFS judges who holds or hands out a connection; eslint-be judges the data access a file writes.
