@@ -63,6 +63,7 @@
 // Vietnamese why text of modules/core/failure-codes.yaml. Only `error` findings fail the check.
 import { extensionWhy } from '../../lib/project-ext.mjs';
 import path from 'node:path';
+import { requiresOf } from '../slot/slot-match.mjs';
 import { appWiring, BOOT_PROOF_CODE, BOOT_PROOF_TIMEOUT, DI_RING_CODE } from '../app/app-wiring.mjs';
 import { coverageFrom as coverageFromReport } from '../ci/coverage-from.mjs';
 import { skillRoot } from '../../../engine/runtime-root.mjs';
@@ -211,7 +212,7 @@ function instancesOf(resolver: CheckResolver, files: string[]): SlotInstance[] {
   return [...found.values()];
 }
 
-const requiredOf = (slot: CheckSlot, instance: SlotInstance): string[] => (slot.requires ?? []).map((entry: string) => {
+const requiredOf = (slot: CheckSlot, instance: SlotInstance): string[] => requiresOf(slot, instance.root).map((entry: string) => {
   const rooted = entry.startsWith('/');
   const filled = fill(rooted ? entry.slice(1) : entry, instance.bindings);
   return rooted || !instance.root ? filled : `${instance.root}/${filled}`;

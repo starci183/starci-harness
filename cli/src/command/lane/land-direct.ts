@@ -13,6 +13,7 @@ import { requestDevSync } from "./pull-runner.js"
 import { startDevCiWatch } from "../../shared/lane/dev-ci-watch.js"
 import { skipCiOf, withSkipCi } from "../../shared/skip-ci.js"
 import { assertLaneVersions } from "./version-gate.js"
+import { shapeRefusal } from "@starci/hfs/runtime/scripts/guards/shape-gate.mjs"
 import { withoutHooks } from "./unchecked.js"
 import { OWED_TRAILER, owedAt, settledTrailer } from "../../shared/lane/owed-check.js"
 
@@ -92,10 +93,14 @@ export const realRecheck = async (root: string, profile: LandProfileName, lane: 
 export const realLandDeps: LandDeps = {
     recheck: realRecheck,
     // An app's checked landing goes through its own `app push`, whose pre-push hook judges it; git alone pushes the harness, and every landing before its full check.
-    push: (root, profile, sha, into, unchecked) =>
-        profile === "harness" || unchecked
+    // One thing is asked of every landing, also before its full check: each page, layout, overlay and block of the web has its shape.yaml.
+    push: async (root, profile, sha, into, unchecked) => {
+        const refusal = profile === "harness" ? null : shapeRefusal(root, [sha])
+        if (refusal !== null) return { exitCode: 1, timedOut: false, stdout: "", stderr: refusal }
+        return profile === "harness" || unchecked
             ? captureGit([...withoutHooks(unchecked), "push", "origin", `${sha}:refs/heads/${into}`], root)
-            : captureTool(process.execPath, [appCli(root), "app", "push", "origin", `${sha}:refs/heads/${into}`], root),
+            : captureTool(process.execPath, [appCli(root), "app", "push", "origin", `${sha}:refs/heads/${into}`], root)
+    },
     publish: (root, sha, say) => publishDev({ root, head: sha, execute: true, say }),
     requestSync: requestDevSync,
     watchCi: (root, dir, sha, lanes, say) => startDevCiWatch(root, dir, sha, lanes, say),

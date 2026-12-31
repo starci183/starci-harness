@@ -2,7 +2,7 @@ import path from 'node:path';
 import { braceVariants, globExpression } from '../../lib/glob.mjs';
 import { declaredLogicOf } from './manifest-shape.mjs';
 import type { Slot } from './manifest-shape.mjs';
-import type { Bindings } from './slot-match.mjs';
+import { entriesFor, type Bindings } from './slot-match.mjs';
 import type { PlacedPath } from './slot-classify.mjs';
 import type { Resolver, ScopeResolver } from './slots.mjs';
 
@@ -52,15 +52,6 @@ function isMeasuredSpec(resolver: Resolver, classified: PlacedPath, slot: Slot, 
   return (params?.logicRoles ?? []).includes(role as string) && named.some((matcher) => matcher.expression.test(subject));
 }
 
-/** A kind prefix limits a file role to one layer of a shared directory slot. */
-function allowsOf(slot: Slot, kind: string | undefined): string[] {
-  return (slot.allows ?? []).flatMap(entry => {
-    const separator = entry.indexOf(':');
-    if (separator < 0) return [entry];
-    return entry.slice(0, separator) === kind ? [entry.slice(separator + 1)] : [];
-  });
-}
-
 /**
  * The filename placeholders a glob cannot say: `<kebab-name>` (the lowercase word boundaries of the Fragment stylesheet prefix), `<Name>` (what
  * follows `use` in a hook file) and `<reader>` (a camelCase name that is not a hook's).
@@ -101,7 +92,7 @@ export function slotAdmitsFile(resolver: Resolver, file: string): boolean | null
   if (classified.status === 'no-slot' || classified.status === 'ambiguous' || !classified.slot) return null;
   const slot = resolver.slot(classified.slot) as Slot;
   const relative = relativeToRoot(classified.path, classified.root);
-  const named = matchersOf([...(slot.requires ?? []), ...allowsOf(slot, classified.kind)], classified.bindings);
+  const named = matchersOf([...entriesFor(slot.requires, classified.kind), ...entriesFor(slot.allows, classified.kind)], classified.bindings);
   const hit = named.some(matcher => matcher.expression.test(relative)) || isMeasuredSpec(resolver, classified, slot, relative, named);
   const forbidden = matchersOf(slot.forbids, classified.bindings).some(matcher => matcher.expression.test(relative) || matcher.expression.test(`${relative}/`));
   return hit && !forbidden;
@@ -117,8 +108,8 @@ export function allowsFile(resolver: Resolver, file: string): AllowsResult | nul
   const slot = resolver.slot(classified.slot) as Slot;
   if (!slot?.allows?.length) return null;
   const relative = relativeToRoot(classified.path, classified.root);
-  const allows = allowsOf(slot, classified.kind);
-  const named = matchersOf([...(slot.requires ?? []), ...allows], classified.bindings);
+  const allows = entriesFor(slot.allows, classified.kind);
+  const named = matchersOf([...entriesFor(slot.requires, classified.kind), ...allows], classified.bindings);
   const hit = named.find(matcher => matcher.expression.test(relative));
   const spec = !hit && isMeasuredSpec(resolver, classified, slot, relative, named);
   const forbidden = matchersOf(slot.forbids, classified.bindings).find(matcher => matcher.expression.test(relative) || matcher.expression.test(`${relative}/`));
