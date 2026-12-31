@@ -42,7 +42,7 @@ test("local HFS forces unchanged tracked files, expands the source owner and wri
     assert.ok(data.findings.some(finding => finding.path === "selected.bad" && finding.code === "HFS_SLOT_UNDECLARED"))
     assert.ok(data.findings.some(finding => finding.path === "be/src/modules/domain/order/index.ts"))
     assert.ok(data.findings.every(finding => finding.path !== "unrelated.bad"))
-    assert.equal(git(cwd, ["status", "--porcelain"]), before)
+    assert.deepEqual(git(cwd, ["status", "--porcelain"]), before)
     const text = await check(cwd, ["--gate", "hfs", "--env=local", "--files=README.md"])
     assert.equal(text.code, 1, text.error)
     assert.match(text.output, /^PARTIAL.*README\.md/u)

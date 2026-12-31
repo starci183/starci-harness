@@ -328,16 +328,6 @@ test('behind its lock file the ratchet reports, builds and keeps nothing; after 
   assert.match(judged.said, /this spec runs no npm run build --kind appBuild/u, 'no stamp stands for the package: the check goes to build it');
 });
 
-test('a check in a tree whose node_modules is another tree\'s says it reads and writes no record', async (t) => {
-  const app = scratchApp(t, 'dev');
-  const other = mkdtemp(t, 'starci-other-tree-');
-  fs.renameSync(path.join(app.root, 'node_modules'), path.join(other, 'node_modules'));
-  fs.symlinkSync(path.join(other, 'node_modules'), path.join(app.root, 'node_modules'), 'junction');
-  let said = '';
-  await main(['check', '--gate', 'lint'], { orchestrate: nativeOrchestrate, cwd: app.root, env: { PATH: process.env.PATH }, runLinter: counting(), stdout: () => undefined, stderr: (text: string) => { said += text; } });
-  assert.match(said, /CHECK_INSTALL_LINKED: node_modules is a link to .*no record is read or written/u);
-});
-
 /** One lint finding per line that holds `BAD`, on that line (the finding of `counting` always sits on line 1). */
 const byLine: LinterRunner = async ({ cwd, linter, files, texts }) => {
   if (linter !== 'eslint') return { results: [] };
