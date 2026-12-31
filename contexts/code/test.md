@@ -5,9 +5,8 @@ A front end is proven by looking at it and walking it.
 ## Specs
 
 1. A fault: the spec first, seen red for exactly that cause.
-2. `starci npm exec -- jest --selectProjects unit --findRelatedTests <files>` in `be/`, never the whole suite; CI runs that.
-3. Integration, e2e and contract run only on request, never in a hook, the gate or CI: `starci test integration|e2e|contract --spec <file>`, a real provider by `starci test live <spec>`, never by jest or npm (the keys come from custody).
-4. For many runs, `starci test world up` first and `down` after (`status` says whether it stands).
+2. Integration, e2e and contract run only on request: `starci test integration|e2e|contract --spec <file>`, a real provider by `starci test live <spec>`, never by jest or npm (the keys come from custody).
+3. For many runs, `starci test world up` first and `down` after (`status` says whether it stands).
 
 - A claim about concurrency, crash, rights or recovery needs the real store or broker.
 - Fake only providers outside, at the network edge. Read state back from the database.

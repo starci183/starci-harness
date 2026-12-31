@@ -50,4 +50,3 @@ Say `notMade` only when you know nothing left the process. A timeout, a reset or
 - After restoring a database from a backup, before anything starts: `cli queues close-sent`, and for events `owed.close()`. Without them, jobs and events already acted on run again. What was closed is listed: somebody must deal with it.
 - Redis of the queue runs with its append-only file on a named volume.
 - Never change a job or outbox row by hand. `cli queues resume [--job <id>]` resumes.
-- On a server that serves customers, any of these needs the owner's yes.

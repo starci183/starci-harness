@@ -19,9 +19,9 @@ You compose it from the Grammar. How it is arranged, what is large and what beco
    - Below 8 from either: the figures rise, go on with it; they stand still, take another arrangement. Two new agents each time.
    - 8 or more from both: build that one.
    - Five rounds without it: build the best of all rounds, not the last, and say its figures.
-2. `starci app add <kind> <name>` lays down a new part (page, layout, overlay, block, composite, branch, leaf); `starci app slot <path>` says where any other file lies.
+2. `starci app add <kind> <name>` lays down a new part (page, layout, overlay, block, composite, branch, leaf).
 3. A part the Grammar lacks: one Fragment whose reason begins with `own:`, named in your report. A fault of a Grammar part is mended in the Grammar.
 4. A value the screen shows is computed, filtered or sorted in a `.ts` file, not in the component: then [code/fe](../code/fe.md) is yours too.
-5. `starci npm exec -- eslint <files>` in `fe/`, `starci app check --files <files> --gate types --gate oxlint` in the root, `starci check shape-pick` in the root where shapes stand.
+5. Check the files you touched as [work/lane](../work/lane.md) says.
 6. **Who draws does not judge**, neither the sketches nor the built page. Start a fresh agent and give it five things and no more: the path of [ui/judge](judge.md), that of the Grammar's page, its models, a folder of shuffled pictures of the whole page under names that say nothing, and one sentence on who reads the page and what for. Not which is new, not what you think.
 7. After the landing see each route and state it reaches: `starci test look --env <dev unit> --paths <route,...>`. The owner's word on what dev shows ends it.

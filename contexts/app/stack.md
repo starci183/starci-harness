@@ -4,16 +4,15 @@ Services, ports, domains, environments, images and CI are declared in `.starcist
 
 ```sh
 starci app scaffold <name> [--without <side>]   # a new app
-starci app slot <path>                          # where a file may lie
 starci app stack doctor --env <dev unit>
 starci app secret audit
 ```
 
-A unit on a server changes only at a [release](../work/release.md). Your report names what only the owner can give (a value, a name server, a server) and which unit waits for it.
+Your report names what only the owner can give (a value, a name server, a server) and which unit waits for it.
 
 ## The dev stack
 
-It is shared: what you may start on it says [work/lane](../work/lane.md). Put each command that starts or stops something under `starci lane lock stack -- <command>`.
+What you may start on it says [work/lane](../work/lane.md). Put each command that starts or stops something under `starci lane lock stack -- <command>`.
 
 ```sh
 starci app stack up --env <dev unit> --execute        # --with <process> for on-demand ones; --watch for reload
@@ -35,7 +34,7 @@ starci app stack down --env <dev unit> --execute
 - Web and api on different hosts need `AUTH_COOKIE_DOMAIN` on the api; two apps under one parent domain need different `AUTH_COOKIE_NAME`s.
 - On k3s nothing opens a bucket for presigned uploads: route only that bucket's path in the app's chart, keep it private, and upload once from a browser on staging.
 - A third-party script that watches visitors is the owner's decision.
-- A secret is a mounted file, never a build argument. For one image across staging and prod, set `runtimePublicEnv` so `NEXT_PUBLIC_*` arrive at runtime.
+- For one image across staging and prod, set `runtimePublicEnv` so `NEXT_PUBLIC_*` arrive at runtime.
 - The version an app shows comes from `<APP>_VERSION`, set by the chart.
 - A database a chart installs is prepared by hook jobs in this order, each with `--execute`: `starci app db bootstrap --db-url-env <NAME> --database <a>,<b>`, `db adopt --if-pending`, `db migrate`, then bootstrap again for the grants that waited.
 - A server needs its backup outside itself before the first `up`.

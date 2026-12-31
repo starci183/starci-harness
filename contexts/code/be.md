@@ -4,9 +4,9 @@ Work that runs later or crosses services: [jobs](jobs.md). Tables: [data](data.m
 
 ## In this order
 
-1. `starci app add <api|webhook|queue|job|cli> <name>` lays down and registers a new part (`api`, `webhook` and `cli` also take `--service <Class>=<module>`); `starci app slot <path>` says where another file lies. The first of its kind is also declared in `hfs.json` (`sides.be.kinds` and `patterns`).
+1. `starci app add <api|webhook|queue|job|cli> <name>` lays down and registers a new part (`api`, `webhook` and `cli` also take `--service <Class>=<module>`). The first of its kind is also declared in `hfs.json` (`sides.be.kinds` and `patterns`).
 2. The rule lives in its domain service.
-3. In `be/`: `starci npm exec -- jest --selectProjects unit --findRelatedTests <files>`, `-- eslint <files>`; in the root `starci app check --files <files> --gate types --gate oxlint` and `starci npm exec --kind eslint -- prettier --write <files>` where `--check` passed before your edit (else it rewrites lines that are not yours).
+3. Check the files you touched as [work/lane](../work/lane.md) says.
 4. To see it run before it lands: `starci npm run build:be --kind build`, then your own api as [work/lane](../work/lane.md) says.
 5. `starci app emit` writes the contract files. Nothing else does; they belong to the change.
 
@@ -17,7 +17,7 @@ Work that runs later or crosses services: [jobs](jobs.md). Tables: [data](data.m
 - A command whose repeat would charge, send or create twice is marked `Effectful()` and takes an `idempotencyKey`.
 - A published operation changes by who ships its caller. Our own page, released with the server: change it at once. For installed programs, customers' scripts, providers and addresses already given out, only add; what breaks them waits for the app's next major.
 - A list leaves the app by an export operation of its own, with a row limit and an audit row; a CSV cell starting `= + - @` is quoted. Whether every member may export is the owner's call.
-- A link for somebody without an account: a random secret, only its digest stored, an end date, carried after `#`; unknown, ended and revoked all answer the same "not found".
+- A link for somebody without an account: a random secret, only its digest stored, an end date, carried after `#`.
 
 ## Outside the database
 

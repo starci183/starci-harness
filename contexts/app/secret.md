@@ -1,6 +1,6 @@
 # A secret or a credential
 
-A secret lies in the tree only as a SOPS envelope, `.starcistacks/<env>/<stack>/secrets/<provider>.enc.yaml`, one member per provider or group of keys, declared in `application-stacks.yaml` (`secrets:`, or `deploy.secrets.grants` on Swarm). Code reads it from a file named by `<KEY>_FILE`; a decrypted value is never written into a checkout.
+A secret has one member per provider or group of keys, `.starcistacks/<env>/<stack>/secrets/<provider>.enc.yaml`, declared in `application-stacks.yaml` (`secrets:`, or `deploy.secrets.grants` on Swarm). Code reads it from a file named by `<KEY>_FILE`; a decrypted value is never written into a checkout.
 
 A value is the owner's: give them the line to run. Never `get --reveal`.
 

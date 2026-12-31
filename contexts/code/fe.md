@@ -6,8 +6,7 @@ Data, forms, routes, languages. A screen also takes [ui/screen](../ui/screen.md)
 
 1. The server lacks the operation: write it first ([be](be.md)), with `starci app emit`.
 2. In `fe/`: `starci npm run codegen --kind build`.
-3. `starci app slot <path>` says where a file lies.
-4. `starci npm exec -- eslint <files>`, and from the root `starci app check --files <files> --gate types --gate oxlint` and `starci npm exec --kind eslint -- prettier --write <files>` where `--check` passed before your edit (else it rewrites lines that are not yours).
+3. Check the files you touched as [work/lane](../work/lane.md) says.
 
 ## Reading
 

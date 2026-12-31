@@ -1,6 +1,6 @@
 # Release, deploy, rollback
 
-Releasing and deploying a green release is your job where your role holds it. A tag's own deploy needs no yes. What needs the owner's: every `--execute` you type on a server that serves customers, anything that loses or restores data, publishing from a computer.
+Releasing and deploying a green release is your job where your role holds it. A tag's own deploy needs no yes.
 
 `git fetch origin --tags`, `gh run list --commit <sha>`: follow what already runs or is done; start neither twice.
 
@@ -22,7 +22,7 @@ Only when CI cannot run it, in a clean detached checkout of `dev`'s tip: `starci
 
 ## Deploy
 
-A unit with `deploy.auto` is deployed by the tag's run. Any other needs first: the tag green, the images there, staging proven. Read every plan, then add `--execute`.
+A unit with `deploy.auto` is deployed by the tag's run. Any other needs first: the tag green, the images there, staging proven.
 
 - Swarm: `starci app stack deploy --env <env>/<stack> --image <service>=<repo>@sha256:<digest> --sha <sha>`, one `--image` a service.
 - k3s by hand: `starci app stack preflight --env <env>/<stack> --tag <tag> --execute`, then `starci app stack deploy --env <env>/<stack> --tag <tag> --rollback-on-fail`.

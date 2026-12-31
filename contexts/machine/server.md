@@ -2,7 +2,7 @@
 
 Reached only through `starci`, by key, never raw ssh or a password, and changed in its declaration, not by hand on the box. `.config/settings.yaml` names the machines; `.config/vps/<id>.yaml` says what one runs. The harness repository is public: no address or login in anything tracked.
 
-Match the server asked for by name, role, host and `verify` names. More than one fits: ask. Dry runs are free; `--execute` on a server with customers takes the owner's yes for that run.
+Match the server asked for by name, role, host and `verify` names. More than one fits: ask.
 
 ## Add one
 
@@ -12,10 +12,9 @@ The owner adds it: `starci vps add <id> --host <address> --user <login> --roles 
 
 1. `starci vps plan <id> --app <checkout>` (offline), `starci vps doctor <id>`, `starci host doctor --host <id>`.
 2. `starci vps bootstrap <id>`, `vps up <id> [--service <name>]`, `vps restart <id> --service <name>`, `vps down <id> --service <name>`.
-3. Run each without `--execute` and read the plan and its way back.
-4. Ask once: the findings that matter and the numbered commands.
-5. Run them in that order with `--execute`; stop at the first failure.
-6. Both doctors again, and every `verify` address answers 200.
+3. Ask once: the findings that matter and the numbered commands.
+4. Run them in that order; stop at the first failure.
+5. Both doctors again, and every `verify` address answers 200.
 
 No command fits: `starci vps exec <id> --script <file>`.
 
@@ -28,8 +27,6 @@ Apply only the plan that was reviewed; a changed one is reviewed again, and one 
 Run `starci vps doctor <id>` once. Do not retry: failed logins get this address banned. Look from outside (`nslookup`, `curl -I` on its public names). A changed host key: stop, the owner compares it. Getting back in is done in the provider's console, by the owner.
 
 ## Doors, access, keys
-
-All are dry until `--execute` too.
 
 - A public name: the owner first runs `starci vps cloudflare set-token --account <id> --execute`; then `starci vps domain add <id> <name> --to <target>`. An admin UI goes through the tunnel behind Cloudflare Access.
 - A project's access: `starci vps grant <id> --app <path> --env <env>/<stack>`, taken away with `revoke`. With `--service`, the key of a shared service.

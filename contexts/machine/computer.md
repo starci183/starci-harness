@@ -17,8 +17,6 @@ A role is added with `starci host config set settings.machines.local.roles +<rol
 
 ## Disk
 
-Each of these first without `--execute`:
-
 ```sh
 starci lane prune-installs
 starci lane gc

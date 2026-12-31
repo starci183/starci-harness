@@ -1,6 +1,6 @@
 # What people read about an app
 
-A business rule nobody has settled is asked of the owner, never written from a guess. One page holds a topic; change it there.
+A business rule nobody has settled is asked of the owner. One page holds a topic.
 
 ## Concepts
 
@@ -15,7 +15,7 @@ Headings, those it needs, in this order: title and summary, Terms, Data, Naming,
 ## Other records
 
 - `master-plan.yaml` binds the build. A change against it: stop, propose the change of the plan; it changes first. Do not write a missing one on the way.
-- `tech-debt/<id>.yaml`: a known fault or slowness left on purpose until a named release; delete the file when mended. A security hole in a public repository is never written there.
+- `tech-debt/<id>.yaml`: a known fault or slowness left on purpose until a named release. A security hole in a public repository is never written there.
 - `writing/` shapes the app's own content; the voice stands once, in `brand/brand.md`.
 
 ## READMEs and side docs
@@ -23,8 +23,6 @@ Headings, those it needs, in this order: title and summary, Terms, Data, Naming,
 How a package is used stands in its README and doc comments. Decisions and runbooks of one side are in `be/docs/` or `fe/docs/`.
 
 ## A documentation site
-
-A site is `docs/<name>/`, declared in `hfs.json` under `docs.sites`. Vietnamese and English change together, page for page.
 
 No gate builds a site, so before committing:
 

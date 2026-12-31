@@ -17,7 +17,7 @@
 
 ## Seeds
 
-- Two levels in `.starcistacks/`: `seeds/` for every environment, `<env>/<stack>/seeds/` for one. Schema stays in migrations.
+- Two levels in `.starcistacks/`: `seeds/` for every environment, `<env>/<stack>/seeds/` for one.
 - A row that gets another natural key is moved before the upsert, or seeded databases hold it twice.
 - A pinned standard is applied once. New content lands in its own repository, then the pin moves; seeded environments take it only with `force: true`, and no row is ever removed. Never edit what its adapter writes (`starci app data-standard init --adapter` starts one).
 - A level that reaches production holds no test data.
@@ -37,5 +37,3 @@ A plain deploy would start on an empty database.
 
 - Major: `starci app stack standby` (dev: `down`), `db-upgrade`, then `deploy --adopt`. The old volume stays until the owner retires it.
 - Rename, declared as `deploy.renamedFrom`: `stack prepare`, `backup`, `standby --renamed-from`, `volume copy --verify`, `deploy --adopt`, `verify`.
-
-Every `--execute` follows a dry run you read.
