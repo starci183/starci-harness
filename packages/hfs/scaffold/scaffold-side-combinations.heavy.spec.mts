@@ -35,11 +35,12 @@ const scripts = (root: string): Record<string, string> => (JSON.parse(fs.readFil
 const WITH_BE: ReadonlyArray<readonly ProjectSide[]> = [['be'], ['be', 'fe'], ['be', 'packages'], ['be', 'fe', 'packages']];
 
 test(`every side set with be scaffolds and checks as clean as the default starter, with the codegen exactly when fe is declared`, (t) => {
-  const baseline = new Set(starter(t, ['be', 'fe']).codes);
+  const usual = starter(t, ['be', 'fe']), baseline = new Set(usual.codes);
   for (const sides of WITH_BE) {
     for (const contract of ['graphql', 'rest'] as const) {
       const label = `${sides.join('+')} ${contract}`;
-      const { root, files, codes } = starter(t, sides, contract);
+      // The default starter is the baseline itself: it is scaffolded and checked once.
+      const { root, files, codes } = label === 'be+fe graphql' ? usual : starter(t, sides, contract);
       assert.deepEqual(codes.filter((code) => !baseline.has(code)), [], label);
       const fe = sides.includes('fe');
       assert.equal(files.includes('scripts/codegen.mts'), fe, `${label}: scripts/codegen.mts`);

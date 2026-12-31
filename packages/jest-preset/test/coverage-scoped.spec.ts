@@ -1,12 +1,12 @@
-import test from 'node:test';
+import test, { describe } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { spawnSync } from 'node:child_process';
-import type { SpawnSyncReturns } from 'node:child_process';
+import { node } from './spawn.ts';
+import type { Ran } from './spawn.ts';
 
 const require = createRequire(import.meta.url);
 const jestBin = require.resolve('jest/bin/jest');
@@ -90,10 +90,10 @@ type Metric = { pct: number };
 type Summary = Record<string, Record<(typeof metrics)[number], Metric>>;
 
 /** Invoke the actual scoped collection option the app gate supplies, retaining the preset's threshold contract. */
-function run(app: string, scopedFiles?: string[]): { result: SpawnSyncReturns<string>; output: string; summary: Summary } {
+async function run(app: string, scopedFiles?: string[]): Promise<{ result: Ran; output: string; summary: Summary }> {
   const args = [jestBin, '--selectProjects', 'unit', '--coverage', '--ci', '--runInBand', '--no-cache', '--coverageReporters=json-summary', '--coverageReporters=text-summary'];
   if (scopedFiles) args.push(...scopedFiles.map((file) => `--collectCoverageFrom=${file}`));
-  const result = spawnSync(process.execPath, args, { cwd: app, encoding: 'utf8', timeout: 300_000 });
+  const result = await node(args, { cwd: app, timeout: 300_000 });
   const output = `${result.stdout}\n${result.stderr}`;
   assert.equal(result.error, undefined, output);
   assert.equal(result.signal, null, output);
@@ -120,18 +120,20 @@ function totalOf(summary: Summary): Record<(typeof metrics)[number], Metric> {
   return entry;
 }
 
-test('scoped coverage passes for a fully covered file while other declared roots have unloaded logic', (t) => {
+// Every case has a scratch folder of its own: two run at a time.
+describe('the scoped coverage gate', { concurrency: 2 }, () => {
+test('scoped coverage passes for a fully covered file while other declared roots have unloaded logic', async (t) => {
   const app = fixture(t);
-  const { result, output, summary } = run(app, [coveredFile]);
+  const { result, output, summary } = await run(app, [coveredFile]);
   assert.equal(result.status, 0, output);
   assert.doesNotMatch(output, /Coverage data .* was not found/);
   for (const metric of metrics) assert.equal(measured(summary, coveredFile)[metric].pct, 100, metric);
   assert.equal(Object.keys(summary).filter((name) => name !== 'total').length, 1, 'only the requested file is measured');
 });
 
-test('full coverage scope retains unloaded logic and refuses it below the per-file thresholds', (t) => {
+test('full coverage scope retains unloaded logic and refuses it below the per-file thresholds', async (t) => {
   const app = fixture(t);
-  const { result, output, summary } = run(app);
+  const { result, output, summary } = await run(app);
   assert.equal(result.status, 1, output);
   assert.match(output, /Test Suites:\s+1 passed/);
   assert.match(output, /unloaded\.client\.ts.*coverage threshold/is);
@@ -142,9 +144,9 @@ test('full coverage scope retains unloaded logic and refuses it below the per-fi
   assert.ok(Object.keys(summary).some((name) => name.replaceAll('\\', '/').endsWith(partialFile)), 'the other unloaded root is measured too');
 });
 
-test('a partially covered file fails all four per-file metrics despite a large fully covered file in the union', (t) => {
+test('a partially covered file fails all four per-file metrics despite a large fully covered file in the union', async (t) => {
   const app = fixture(t, true);
-  const { result, output, summary } = run(app, [coveredFile, partialFile]);
+  const { result, output, summary } = await run(app, [coveredFile, partialFile]);
   assert.equal(result.status, 1, output);
   assert.match(output, /Test Suites:\s+2 passed/);
   assert.doesNotMatch(output, /Coverage data .* was not found/);
@@ -157,20 +159,21 @@ test('a partially covered file fails all four per-file metrics despite a large f
   }
 });
 
-test('a declared logic file is held at its coverage tier and the per-file floor: one branch left uncovered fails its threshold', (t) => {
+test('a declared logic file is held at its coverage tier and the per-file floor: one branch left uncovered fails its threshold', async (t) => {
   const app = fixture(t, false, { declared: true, covered: false });
-  const { result, output, summary } = run(app, [coveredFile, logicFile]);
+  const { result, output, summary } = await run(app, [coveredFile, logicFile]);
   assert.equal(result.status, 1, output);
   assert.match(output, /Test Suites:\s+2 passed/);
   assert.ok(measured(summary, logicFile).branches.pct < 100, 'the declared file is in the report below 100');
   assert.match(output, /passport\.tokens\.ts.*coverage threshold for branches \(100%\) not met/is);
 });
 
-test('a declared logic file its spec covers on every path passes, and the same file undeclared carries no threshold', (t) => {
-  const covered = run(fixture(t, false, { declared: true, covered: true }), [coveredFile, logicFile]);
+test('a declared logic file its spec covers on every path passes, and the same file undeclared carries no threshold', async (t) => {
+  const covered = await run(fixture(t, false, { declared: true, covered: true }), [coveredFile, logicFile]);
   assert.equal(covered.result.status, 0, covered.output);
   for (const metric of metrics) assert.equal(measured(covered.summary, logicFile)[metric].pct, 100, metric);
-  const undeclared = run(fixture(t, false, { declared: false, covered: false }), [coveredFile, logicFile]);
+  const undeclared = await run(fixture(t, false, { declared: false, covered: false }), [coveredFile, logicFile]);
   assert.equal(undeclared.result.status, 0, undeclared.output);
   assert.ok(measured(undeclared.summary, logicFile).branches.pct < 100, 'collected but not held: no role and no declaration');
+});
 });

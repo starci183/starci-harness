@@ -1,4 +1,4 @@
-// The memory plan of `app check` (RAM-SIZING) and the fixed sizing of a test run: the check's own heap from the cache records, the lint chunk, the
+// The memory plan of `app check` (RAM-SIZING) and the fixed sizing of a test run: the check's own heap from the cache records, the
 // parent's re-execution rule, and a test run's workers, caps and arguments, process limits that never decide admission.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
@@ -16,12 +16,9 @@ const rules: HeavyRules = parseHeavyRules(heavyDefaults)
 
 const REFERENCE: Scope = { coverageMb: 494, recordMb: 520, largestMb: 31 }
 
-void test("the plan holds the check's own heap from the cache records, and the lint chunk", () => {
+void test("the plan holds the check's own heap from the cache records", () => {
     const plan = planMemory(REFERENCE, rules)
     assert.equal(plan.parentMb, 3072, "1024 + 3 x 520 MB of records, streamed, rounded up")
-    assert.equal(plan.lintChunk, 600)
-    assert.equal(plan.lintReferenceHeapMb, 8192)
-    assert.equal(plan.lintSourceKiBPerFile, 8)
     assert.equal(planMemory({ coverageMb: 0.5, recordMb: 1, largestMb: 0.2 }, rules).parentMb, 2048, "the floor")
     assert.equal(planMemory({ coverageMb: 9000, recordMb: 9000, largestMb: 31 }, rules).parentMb, 16384, "the ceiling")
 })
@@ -37,16 +34,12 @@ void test("indexed source raises the check heap even when the cache is cold", ()
     assert.equal(planMemory({ ...scope, source: { files: 100_000, bytes: 0 } }, defaults).parentMb, 16384)
 })
 
-void test("private lint overrides retain the other built-in fields and reject a zero byte budget", () => {
-    const configured = (sourceKiBPerFile: number): HeavyRules => candidateConfig.run({
-        name: "heavy.yaml",
-        data: { plan: { lintChunk: { referenceHeapMb: 4096, sourceKiBPerFile } } },
-    }, readHeavyRules)
-    const custom = planMemory(REFERENCE, configured(12))
-    assert.equal(custom.lintChunk, 600)
-    assert.equal(custom.lintReferenceHeapMb, 4096)
-    assert.equal(custom.lintSourceKiBPerFile, 12)
-    assert.throws(() => configured(0), /sourceKiBPerFile/u)
+void test("a private plan override retains the other built-in fields, and an unknown key is refused with what to delete", () => {
+    const configured = (plan: Record<string, unknown>): HeavyRules => candidateConfig.run({ name: "heavy.yaml", data: { plan } }, readHeavyRules)
+    const custom = configured({ parent: { minMb: 4096 } })
+    assert.equal(planMemory(REFERENCE, custom).parentMb, 4096)
+    assert.equal(custom.plan.parent.maxMb, rules.plan.parent.maxMb)
+    assert.throws(() => configured({ lintChunk: { files: 600 } }), /delete `plan\.lintChunk` from the file/u)
 })
 
 void test("the preload gives each forked worker the worker heap in place of the parent's", (t) => {

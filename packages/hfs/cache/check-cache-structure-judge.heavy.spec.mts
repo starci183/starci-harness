@@ -10,7 +10,8 @@ import * as judges from './judge-digest.mjs';
 import { createFakeSession } from './fake-session.mjs';
 import { RecordSet } from './records.mjs';
 import { createStructureMemo } from './structure-memo.mjs';
-import { appRepo, changed, FILES, runPass, write } from '../test/helpers/check-cache-structure-support.mjs';
+import { appRepo, changed, FILES, write } from '../test/helpers/check-cache-structure-support.mjs';
+import { runPassParallel } from '../test/helpers/structure-rest-node.mjs';
 
 const TEXT = { 'a.md': 'one\n', 'b.md': 'two\n' };
 
@@ -120,7 +121,7 @@ test('changing the database path rule leaves the structure judgments reusable an
   const old = fs.readFileSync(db, 'utf8');
   const edited = old.replace(' is SQL under ', ' is misplaced SQL under ');
   assert.notEqual(edited, old);
-  const before = (await runPass(root)).hfs;
+  const before = (await runPassParallel(root)).hfs;
   assert.ok(before.some((entry) => entry.step === 'file-rules'));
   const prior = judges.fileRuleJudge(root, db);
   assert.ok(prior);
@@ -132,13 +133,13 @@ test('changing the database path rule leaves the structure judgments reusable an
   const next = judges.fileRuleJudge(root, db);
   assert.ok(next);
   assert.notEqual(next.code, prior.code, 'the SQL rule code itself changed');
-  const after = (await runPass(root)).hfs;
+  const after = (await runPassParallel(root)).hfs;
   assert.deepEqual(changed(before, after), []);
 });
 
 test('a finding that hfs.json lifts is lifted at the next run', async (t) => {
   const root = appRepo(t, { ...FILES, 'db/migrations/main/20260101000000_geo.sql': 'create extension if not exists vector;\n' });
-  const codes = async (): Promise<number> => ((await runPass(root)).pass.result as { findings: { code: string; message?: string }[] }).findings.filter((one) => one.code === 'DB_EXTENSION_ALLOWED' && /non-trusted/u.test(one.message ?? '')).length;
+  const codes = async (): Promise<number> => ((await runPassParallel(root)).pass.result as { findings: { code: string; message?: string }[] }).findings.filter((one) => one.code === 'DB_EXTENSION_ALLOWED' && /non-trusted/u.test(one.message ?? '')).length;
   assert.equal(await codes(), 1);
   const declared = JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8')) as Record<string, unknown>;
   write(root, 'hfs.json', JSON.stringify({ ...declared, databases: { main: { extensions: ['vector'] } } }));

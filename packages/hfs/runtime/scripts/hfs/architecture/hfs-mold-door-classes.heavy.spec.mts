@@ -3,6 +3,7 @@
 // proves: BE_REALTIME_SHAPE
 // proves: BE_REALTIME_WRITES
 import test from 'node:test';
+import { withTypeScriptProgramRun } from '../typescript-programs.mjs';
 import { checkDoorClasses } from './mold-door-classes.mjs';
 import { cases, judgeRule, type Suite } from '../../../../test/helpers/mold-door-cases.mjs';
 
@@ -25,6 +26,7 @@ const SUITE: Suite = {
   },
 };
 
+// One program run for the cases of a rule, as a check opens one around its work: the compiler's library files are parsed once for all its fixtures.
 for (const rule of Object.keys(SUITE.codes)) {
-  test(`${SUITE.codes[rule]}: every case of the ${rule} mold`, (t) => judgeRule(t, SUITE, CASES, rule));
+  test(`${SUITE.codes[rule]}: every case of the ${rule} mold`, (t) => withTypeScriptProgramRun(() => judgeRule(t, SUITE, CASES, rule)));
 }

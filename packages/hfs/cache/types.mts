@@ -133,7 +133,7 @@ export interface CheckSession {
   readonly progress: ProgressSink;
   /**
    * The journal a family appends what it judges to while it runs (journal.mts): `rec` takes record lines, which `records(folder)` serves next run like committed
-   * ones, `raw` the family's own lines for its `journaled(folder, context)`; `part` names the file of one of several parallel writers of the folder (an ESLint chunk), so no two
+   * ones, `raw` the family's own lines for its `journaled(folder, context)`; `part` names the file of one of several writers of the folder (each ESLint child of a side), so no two
    * writers share a file. Undefined when this run writes no cache (CI, a bypass, a local package): nothing is
    * journaled then and nothing is read back.
    */

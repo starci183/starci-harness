@@ -1,12 +1,11 @@
 // The plan of `app check` (cache/schedule.mts) on a fake pool and a fake clock: what waits for what, steps that wait for nothing run together, what the steps found comes back in
-// graph order whatever order they ended in, a side's ESLint children are asked for at once, the wait for the host is no work of a step, a step with a child that was only measured
+// graph order whatever order they ended in, the children a step asks for at once are held by the pool, the wait for the host is no work of a step, a step with a child that was only measured
 // reaches no verdict, a red step or one that threw stops no other, and only a refusal of the host ends the run.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { brokenSteps, CHECK_GRAPH, checkPlan, partsInTurn, peakOf, runPlan, stepRow, waitedOf, type Clock, type StepBody, type StepContext, type StepId, type StepRun } from './schedule.mjs';
 import type { PlanStep } from '../runtime/scripts/api/node/plan.mjs';
-import { ESLINT_HEAP_ENV, eslintChildFiles, eslintParts } from '../lint/run.mjs';
-import { MEMORY_PLAN_ENV } from '../runtime/scripts/api/node/memory-plan.mjs';
+import { MEMORY_PLAN_ENV, planInForce } from '../runtime/scripts/api/node/memory-plan.mjs';
 import { allChildren, isMeasured, type HeavyNodeRequest } from '../runtime/scripts/api/node/run-node.mjs';
 import { orchestrateWith, outcomeStep } from '../test/fixtures/orchestrate.mts';
 
@@ -124,22 +123,15 @@ void test('a step that is not selected is no step of the plan, and none waits fo
   assert.deepEqual(steps.map((step) => [step.id, step.after]), [['hfs', []], ['checks', ['hfs']]]);
 });
 
-void test("a side's ESLint children are asked for at once, and the wait of those the host does not hold yet is no work of the step", async () => {
-  const files = Array.from({ length: 6000 }, (_unused, index) => `src/${String(index).padStart(5, '0')}.ts`);
-  const parts = eslintParts(files, 600);
-  assert.equal(parts.length, 10);
-  assert.ok(parts.every((part) => part.length <= 600), 'no child takes more than its share');
-  assert.deepEqual(parts.flat(), files, 'every file is judged once, in order');
-  assert.equal(eslintParts(files.slice(0, 500), 600).length, 1, 'a side within one share is one child');
-  assert.ok(eslintParts(files.slice(0, 40), 1).every((part) => part.length === 1), 'a share of one file is one file a child');
-  assert.deepEqual(eslintParts([], 600), [], 'no files, no child');
+void test("the children a step asks for at once are all held by the pool, and the wait of those the host does not hold yet is no work of the step", async () => {
+  const parts = Array.from({ length: 10 }, (_unused, index) => index);
   const clock = fakeClock();
   const pool = fakePool(clock, 3, { other: 2_500 });
   const bodies = bodiesOf({
     test: async (context) => { await Promise.all([0, 1, 2].map(() => ask(context, 'other', 'test'))); return GREEN; },
     lint: async (context) => {
       await clock.sleep(500);
-      const answers = allChildren(parts.map((_part, index) => () => ask(context, `chunk ${String(index)}`, 'eslint')));
+      const answers = allChildren(parts.map((index) => () => ask(context, `chunk ${String(index)}`, 'eslint')));
       await new Promise((resolve) => { setImmediate(resolve); });
       assert.equal(pool.started.filter((step) => step.id.startsWith('chunk')).length, 10, 'every child is asked for before any ended');
       await answers;
@@ -212,15 +204,11 @@ void test('a part of a step that throws is kept by its name and the parts beside
   assert.throws(() => { parts.end(); }, /measured/u);
 });
 
-void test("a child's share is the files its heap holds, never more than the plan's chunk", () => {
-  const plan = (lintChunk: number): string => JSON.stringify({ parentMb: 4096, lintChunk });
-  assert.equal(eslintChildFiles({ [ESLINT_HEAP_ENV]: '8192', [MEMORY_PLAN_ENV]: plan(600) }), 600, 'the plan chunk at the eslint cap');
-  assert.equal(eslintChildFiles({ [ESLINT_HEAP_ENV]: '4096', [MEMORY_PLAN_ENV]: plan(600) }), 300, 'half the heap, half the files');
-  assert.equal(eslintChildFiles({ [ESLINT_HEAP_ENV]: '8192', [MEMORY_PLAN_ENV]: plan(5000) }), 600, 'a plan chunk the heap cannot hold is cut to the heap');
-  assert.equal(eslintChildFiles({ [ESLINT_HEAP_ENV]: '8192', [MEMORY_PLAN_ENV]: plan(200) }), 200, 'a smaller plan chunk stands');
-  assert.equal(eslintChildFiles({ [ESLINT_HEAP_ENV]: '8192' }), 600, 'without a plan the heap bounds the child');
-  assert.equal(eslintChildFiles({ [MEMORY_PLAN_ENV]: plan(600) }), 600, 'without a heap the plan bounds the child');
-  assert.equal(eslintChildFiles({}), Number.POSITIVE_INFINITY, 'without both a side is one child');
+void test("a memory plan is read by the parent's heap alone, and one without it is none", () => {
+  const read = (plan: object) => planInForce({ [MEMORY_PLAN_ENV]: JSON.stringify(plan) })?.parentMb;
+  assert.equal(read({ parentMb: 4096 }), 4096);
+  assert.equal(read({}), undefined);
+  assert.equal(planInForce({}), undefined);
 });
 
 void test('a red step says so with its findings and stops no other; a green one says so whatever its children did', async () => {
@@ -272,12 +260,4 @@ void test('a step that reads the answer of another ends with the error of that o
 void test('a step the orchestrator never started leaves the run without a verdict', async () => {
   const run = runPlan(async (steps) => steps.map((step) => ({ id: step.id, state: 'stopped', output: undefined, reason: 'interrupted' })), { bodies: bodiesOf({ lint: nothing }) });
   await assert.rejects(run, /the lint step did not run: interrupted/u);
-});
-
-void test('lint scale follows the plan and fractional weights preserve order and isolate oversized files', () => {
-  const plan = { parentMb: 4096, lintChunk: 6, lintReferenceHeapMb: 4096, lintSourceKiBPerFile: 8 };
-  const budget = eslintChildFiles({ [ESLINT_HEAP_ENV]: '2048', [MEMORY_PLAN_ENV]: JSON.stringify(plan) });
-  assert.equal(budget, 3);
-  const parts = eslintParts(['1.5', '1.5', '0.5', '2.1', '10', '1'], budget, Number);
-  assert.deepEqual(parts, [['1.5', '1.5'], ['0.5'], ['2.1'], ['10'], ['1']]);
 });

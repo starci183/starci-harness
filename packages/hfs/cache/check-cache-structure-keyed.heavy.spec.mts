@@ -1,8 +1,7 @@
 // The cross-file finders the structure cache keys by their read set (`KEYED_FINDERS` of a15-findings.mts): proved to reach the app only through readText / readJson under a file-system
 // recorder, and shown reused while the files they read are unchanged and re-run when one changes (contexts/work/lane.md).
-import test, { after, type TestContext } from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import path from 'node:path';
 import { git } from './git.mjs';
 import { FINDERS, KEYED_FINDERS } from '../runtime/scripts/hfs/rules/a15-findings.mjs';
@@ -10,8 +9,8 @@ import { checkRepository, trackedFiles } from '../runtime/scripts/hfs/check.mjs'
 import { withRuleMemo, type RuleMemo } from '../runtime/scripts/hfs/rule-memo.mjs';
 import { recordReads } from '../runtime/scripts/hfs/rules/read.mjs';
 import { createSlotResolver, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
-import { RULE_FILES, appRepo, changed, filesOf, recordFs, runPass, write } from '../test/helpers/check-cache-structure-support.mjs';
-import { mkdtemp } from '../test/helpers/tmpdir.mjs';
+import { RULE_FILES, appRepo, changed, filesOf, recordFs, write } from '../test/helpers/check-cache-structure-support.mjs';
+import { runPass, warmed } from '../test/helpers/check-cache-structure-reads-support.mjs';
 
 const WHOLE_PROGRAM = (side: string): string[] => [`${side} machine`, `${side} unused-symbol`];
 const FILE_RULES = (files: readonly string[]): string[] => files.map((file) => `${file} file-rules`);
@@ -19,22 +18,8 @@ const sorted = (list: readonly string[]): string[] => [...list].sort();
 const steps = (keys: readonly string[]): string[] => keys.filter((key) => !key.endsWith(' hfs'));
 
 
-/** What removes the warmed app when the run of this file ends. */
-const cleanups: (() => unknown)[] = [];
-after(async () => { for (const cleanup of cleanups) await cleanup(); });
-let warmed: Promise<{ template: string; cold: Awaited<ReturnType<typeof runPass>>['hfs'] }> | undefined;
-
-/** The default app after one cold pass, as a copy of its own (files, times, git and cache) with the records of that pass. The pass runs once, for the first test that asks; a failure to make it fails each that asks. */
-async function warmApp(t: TestContext): Promise<{ root: string; cold: Awaited<ReturnType<typeof runPass>>['hfs'] }> {
-  warmed ??= (async () => {
-    const template = appRepo({ after: (fn: () => unknown) => { cleanups.push(fn); } } as unknown as TestContext);
-    return { template, cold: (await runPass(template)).hfs };
-  })();
-  const { template, cold } = await warmed;
-  const root = mkdtemp(t, 'hfs-structure-cache-');
-  fs.cpSync(template, root, { recursive: true, preserveTimestamps: true });
-  return { root, cold: structuredClone(cold) };
-}
+/** The default app after its cold pass, a copy for each case that starts there. */
+const warmApp = warmed((t) => appRepo(t), async (root) => (await runPass(root)).hfs);
 
 test('the recorder sees what a rule reads outside the gateway: the schedule rule stats the work tree, so it is not keyed', (t) => {
   const root = appRepo(t, { ...RULE_FILES, 'db/migrations/20260101000000_create_note.sql': 'CREATE TABLE note (id int);\n' });
@@ -86,7 +71,7 @@ test('every keyed finder reaches the app only through readText and readJson', (t
 });
 
 test('S2 a one-file edit re-runs that file\'s per-file rules and the cross-file rules that read it, nothing else', async (t) => {
-  const { root, cold } = await warmApp(t);
+  const { root, first: cold } = await warmApp(t);
   write(root, 'fe/src/list.ts', 'export const list = 3;\n');
   const next = await runPass(root);
   assert.deepEqual(next.calls, ['fe']);
@@ -98,7 +83,7 @@ test('S2 a one-file edit re-runs that file\'s per-file rules and the cross-file 
 });
 
 test('S2 a file only one cross-file rule reads re-runs that rule alone', async (t) => {
-  const { root, cold } = await warmApp(t);
+  const { root, first: cold } = await warmApp(t);
   write(root, 'README.md', '# demo\n\nSee `be/src/notes.ts` and `be/src/other.ts`.\n');
   const next = await runPass(root);
   assert.deepEqual(next.calls, [], 'a readme is no part of either program');
@@ -106,7 +91,7 @@ test('S2 a file only one cross-file rule reads re-runs that rule alone', async (
 });
 
 test('S2 an added or deleted tracked path re-runs the cross-file rules, which derive their file sets from the tracked list, and only them on the other side', async (t) => {
-  const { root, cold } = await warmApp(t);
+  const { root, first: cold } = await warmApp(t);
   git(root, ['rm', '-q', 'be/src/other.ts']);
   const next = await runPass(root);
   const rewritten = steps(changed(cold, next.hfs));
@@ -116,7 +101,7 @@ test('S2 an added or deleted tracked path re-runs the cross-file rules, which de
 });
 
 test('S2 a commit of the cache folder alone rewrites no record: the tracked list a cross-file rule is keyed on leaves out the cache paths, so no record depends on its own commit', async (t) => {
-  const { root, cold } = await warmApp(t);
+  const { root, first: cold } = await warmApp(t);
   // What a cache commit does to the tracked list: the record files of the run join it (a new area file, a hash bucket), or leave it.
   git(root, ['add', '-f', '.starcistacks/cache']);
   write(root, '.starcistacks/cache/check/format/new-area.jsonl', '');
