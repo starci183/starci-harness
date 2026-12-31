@@ -4,7 +4,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { lockEntries, lockPackageName } from './fingerprint.mjs';
+import { lockEntries, lockPackageName } from './lockfile.mjs';
 import { hashFile, hashText } from './hash.mjs';
 import { samePackageVersion } from './install-record.mjs';
 import type { ReadsContext, ToolReads } from './package-closure.mjs';

@@ -46,7 +46,7 @@ import { loadTypescript } from '../runtime/scripts/lib/package-at.mjs';
 import { unmeasuredStacks } from '../runtime/scripts/lib/unmeasured-stacks.mjs';
 import type { HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { OUTPUTS } from './output-folders.mjs';
-import { lockEntries, lockPackageName, packageDigests, platformOwners, workspaceMemberOf } from './fingerprint.mjs';
+import { lockEntries, lockPackageName, packageDigests, platformOwners, workspaceMemberOf } from './lockfile.mjs';
 import { combineHashes, hashFile, hashText } from './hash.mjs';
 import { canonicalJson } from './jsonl.mjs';
 import { installOf, sessionReadsContext, type ReadsContext } from './package-closure.mjs';

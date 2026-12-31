@@ -5,7 +5,7 @@
 // the database step) takes the lockfile closure of the manifests it builds from.
 import fs from 'node:fs';
 import path from 'node:path';
-import { lockEntries, lockPackageName, packageDigests, platformOwners, sourceOf } from './fingerprint.mjs';
+import { lockEntries, lockPackageName, packageDigests, platformOwners, sourceOf } from './lockfile.mjs';
 import { combineHashes, hashFile } from './hash.mjs';
 import { contentDigestOf } from './package-content.mjs';
 import { READS_SHAPE, type CacheRecord, type CheckSession, type JsonValue } from './types.mjs';

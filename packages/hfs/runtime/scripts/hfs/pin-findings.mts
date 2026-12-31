@@ -4,7 +4,7 @@ import { APP_SCOPE } from './slots.mjs';
 import { siteOfPath } from './docs-sites.mjs';
 import type { CanonPin, CanonPins } from './canon-pins.mjs';
 import { pinMiss } from '../lib/pin-range.mjs';
-import { lockEntries, lockPackageName, resolvedOnThisMachine } from '../../../cache/fingerprint.mjs';
+import { lockEntries, lockPackageName, resolvedOnThisMachine } from '../../../cache/lockfile.mjs';
 
 const DEP_SECTIONS = ['dependencies', 'devDependencies'];
 // A pin row may carry a same-minor `range` (the Grammar family and the two canons): an exact version inside it meets it.

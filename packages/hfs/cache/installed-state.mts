@@ -2,7 +2,7 @@
 //
 // A lockfile says what an install should bring. A gate reads what lies in node_modules, and between a pulled raise and `npm ci` the two differ: a verdict on the old
 // package, kept under the new lockfile, would stand after the install too. npm writes what it installed into `node_modules/.package-lock.json`; this module compares the two.
-import { lockEntries, type LockEntry } from './fingerprint.mjs';
+import { lockEntries, type LockEntry } from './lockfile.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 

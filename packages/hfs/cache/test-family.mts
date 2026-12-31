@@ -19,7 +19,7 @@ import { checkedKey, indexToolReads, installOf, readsContext, readsJson, readsOf
 import { localRecordsOf, replaceLocalRecords } from './records.mjs';
 import type { CacheRecord, CheckSession, FamilyReport, JsonValue } from './types.mjs';
 import { typescriptFrom } from './app-typescript.mjs';
-import { lockEntries, lockPackageName, packageDigests, platformOwners } from './fingerprint.mjs';
+import { lockEntries, lockPackageName, packageDigests, platformOwners } from './lockfile.mjs';
 import { withPackedFiles, contentDigestOf } from './package-content.mjs';
 import { judgeDigest } from './judge-digest.mjs';
 import { randomUUID } from 'node:crypto';
