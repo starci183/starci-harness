@@ -291,6 +291,9 @@
             --_scroll-fade-size: 2rem;
             animation: grammar-scroll-fade var(--starci-core-motion-duration) var(--grammar-loop-easing) both;
             animation-timeline: scroll(self);
+            /* The scroll is the clock: under an app's or a tool's blanket `animation-duration: 0s !important` it would stand at its end, the top faded and the bottom not. */
+            animation-duration: auto !important;
+            animation-delay: 0s !important;
             mask-image: linear-gradient(to bottom, transparent, var(--foreground) var(--grammar-fade-start), var(--foreground) calc(100% - var(--grammar-fade-end)), transparent);
         }
 
