@@ -3,7 +3,7 @@ import type { TestContext } from 'node:test';
 import { loadArchitectureConfig } from '../../runtime/scripts/hfs/architecture/config.mjs';
 import { runRules, type Finding, type TreeRule } from '../../runtime/scripts/hfs/tree/rule.mjs';
 import { treeReader, type SideTree } from '../../runtime/scripts/hfs/tree/side-tree.mjs';
-import { archFixture, ts, type ArchFixtureOptions } from './hfs-arch-fixture.mjs';
+import { sideFixture, ts, type SideFixtureOptions } from './side-fixture.mjs';
 
 /** The aliases every side of an app declares. */
 const ALIASES = { '@modules/*': ['./src/modules/*'], '@features/*': ['./src/features/*'], '@tests/*': ['./tests/*'] };
@@ -12,13 +12,13 @@ const tsconfigOf = (profile: 'be' | 'fe'): string => JSON.stringify({
   include: ['src/**/*', 'apps/**/*'],
 });
 
-export const treeOfApp = (t: Pick<TestContext, 'after'>, options: ArchFixtureOptions): SideTree => {
-  const root = archFixture(t, { ...options, files: { 'tsconfig.json': tsconfigOf(options.profile ?? 'be'), ...options.files } });
+export const treeOfApp = (t: Pick<TestContext, 'after'>, options: SideFixtureOptions): SideTree => {
+  const root = sideFixture(t, { ...options, files: { 'tsconfig.json': tsconfigOf(options.profile ?? 'be'), ...options.files } });
   return treeReader(ts).side(loadArchitectureConfig(root));
 };
 
 /** The findings of the rules over an app that holds these files, paths from the root of the side. */
-export const judged = (t: Pick<TestContext, 'after'>, rules: readonly TreeRule[], options: ArchFixtureOptions): Finding[] => runRules(treeOfApp(t, options), rules);
+export const judged = (t: Pick<TestContext, 'after'>, rules: readonly TreeRule[], options: SideFixtureOptions): Finding[] => runRules(treeOfApp(t, options), rules);
 
 /** `CODE path:line` of each finding, sorted. */
 export const said = (findings: readonly Finding[]): string[] => findings.map(item => `${item.ruleId} ${item.path ?? ''}${item.line === undefined ? '' : `:${item.line}`}`).sort();

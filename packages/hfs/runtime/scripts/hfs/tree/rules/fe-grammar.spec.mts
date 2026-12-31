@@ -1,7 +1,7 @@
 // fe-grammar.spec.mts - the install and style contract of the Grammar.
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
-import type { FileMap } from '../../../../../test/helpers/hfs-arch-fixture.mjs';
+import type { FileMap } from '../../../../../test/helpers/side-fixture.mjs';
 import { judged, said } from '../../../../../test/helpers/tree-fixture.mjs';
 import { grammarContractFor } from '../../../lib/grammar-lint.mjs';
 import { FE_GRAMMAR_RULES as RULES } from './fe-grammar.mjs';

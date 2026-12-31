@@ -4,8 +4,8 @@
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { appDeclaration, archFixture, findings, runArch } from '../../../test/helpers/hfs-arch-fixture.mjs';
-import type { FileMap } from '../../../test/helpers/hfs-arch-fixture.mjs';
+import { appDeclaration, sideFixture, findings, judged } from '../../../test/helpers/side-fixture.mjs';
+import type { FileMap } from '../../../test/helpers/side-fixture.mjs';
 import { STATEFUL_KINDS } from './stack-services.mjs';
 
 const STACKS = [
@@ -45,8 +45,8 @@ function topology(t: TestContext, stacks: string, { debezium = true }: { debeziu
     'src/tests/world/test-world.config.ts': world(stacks),
     '../hfs.json': JSON.stringify({ ...appDeclaration('be', { apps: [{ name: 'core', kind: 'api' }] }) }),
   };
-  const root = archFixture(t, { files, declaration: {} });
-  return findings(runArch(root), 'BE_TEST_TOPOLOGY').filter(hit => hit.message.includes('stacks.debezium'));
+  const root = sideFixture(t, { files, declaration: {} });
+  return findings(judged(root), 'BE_TEST_TOPOLOGY').filter(hit => hit.message.includes('stacks.debezium'));
 }
 
 test(`world declaring debezium with logical replication and redis passes`, t => {
@@ -78,12 +78,12 @@ test(`world without debezium is not asked for logical replication`, t => {
 test('a fakes entry standing for the debezium service is refused as a fake of a stateful service', t => {
   const full = `${POSTGRES_LOGICAL}, redis: {}, debezium: {}`;
   const source = world(full).replace('  stacks:', '  fakes: { debezium: {} }, stacks:');
-  const root = archFixture(t, { files: {
+  const root = sideFixture(t, { files: {
     '../.starcistacks/application-stacks.yaml': STACKS,
     '../.starcistacks/dev/app/compose.yaml': compose(true),
     'src/tests/world/test-world.config.ts': source,
   } });
-  const hits = findings(runArch(root), 'BE_TEST_TOPOLOGY').filter(hit => hit.message.includes('fakes debezium'));
+  const hits = findings(judged(root), 'BE_TEST_TOPOLOGY').filter(hit => hit.message.includes('fakes debezium'));
   assert.equal(hits.length, 1);
   assert.match(hits[0]?.message ?? '', /cdc holds data the app reads back/u);
 });

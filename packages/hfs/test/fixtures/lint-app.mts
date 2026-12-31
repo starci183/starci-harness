@@ -8,7 +8,7 @@ import type { LinterRunner, LinterSpec } from '../../lint/run.mjs';
 import type { CommandStep, StepResult } from '../../runtime/scripts/api/node/plan.mjs';
 import { bundledPresets } from '../../managed/index.mjs';
 import { main } from '../../src/main.mjs';
-import { appRepo, write } from '../helpers/check-cache-structure-support.mjs';
+import { appRepo, write } from '../helpers/structure-fixture.mjs';
 import { nativeCommand, orchestrateWith } from './orchestrate.mts';
 
 const tsconfig = JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', jsx: 'preserve', skipLibCheck: true, noEmit: true, experimentalDecorators: true }, include: ['src/**/*', 'apps/**/*'] });

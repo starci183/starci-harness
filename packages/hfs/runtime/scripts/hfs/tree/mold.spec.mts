@@ -1,7 +1,7 @@
 // mold.spec.mts - each demand a slot can declare: a file that keeps it and one that breaks it.
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
-import type { FileMap } from '../../../../test/helpers/hfs-arch-fixture.mjs';
+import type { FileMap } from '../../../../test/helpers/side-fixture.mjs';
 import { judged, said } from '../../../../test/helpers/tree-fixture.mjs';
 import { moldProblems } from '../mold-shape.mjs';
 import { DECLARED_MOLDS, judgeByMolds, pascal, type SlotMold } from './mold.mjs';

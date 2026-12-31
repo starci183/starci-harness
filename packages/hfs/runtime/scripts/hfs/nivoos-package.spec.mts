@@ -24,7 +24,7 @@ import { serviceFindings } from './rules/services.mjs';
 import { pathFindings } from './path-findings.mjs';
 import { createSlotResolver, declaredAppSides, loadSlotManifest, resolveRepoDeclaration } from './slots.mjs';
 import { declaredHfsView, declaredPackagesHfsView } from './view.mjs';
-import { archFixture, findings as archFindings, runArch } from '../../../test/helpers/hfs-arch-fixture.mjs';
+import { sideFixture, findings as archFindings, judged } from '../../../test/helpers/side-fixture.mjs';
 import { mkdtemp } from '../../../test/helpers/tmpdir.mjs';
 import { appSource, renderTargets, type AppSourceFacts } from '../../../managed/index.mjs';
 import { formatFindings } from '../../../managed/format.mjs';
@@ -113,20 +113,20 @@ test('HFS_DUPLICATE_CODE: be.tests.fixtures.nivoos-package version-diff fixtures
     '}',
     '',
   ].join('\n');
-  const cleanSide = archFixture(t, {
+  const cleanSide = sideFixture(t, {
     files: {
       'src/tests/fixtures/e2e/packages/v1/src/base.package.ts': repeated('base'),
       'src/tests/fixtures/e2e/packages/v2/src/edited.package.ts': repeated('edited'),
     },
   });
-  assert.deepEqual(archFindings(runArch(cleanSide), 'HFS_DUPLICATE_CODE'), [], 'version-diff fixtures in be.tests.fixtures.nivoos-package are not judged for clones');
-  const dupSide = archFixture(t, {
+  assert.deepEqual(archFindings(judged(cleanSide), 'HFS_DUPLICATE_CODE'), [], 'version-diff fixtures in be.tests.fixtures.nivoos-package are not judged for clones');
+  const dupSide = sideFixture(t, {
     files: {
       'src/modules/domain/a/index.ts': repeated('alpha'),
       'src/modules/domain/b/index.ts': repeated('beta'),
     },
   });
-  assert.ok(archFindings(runArch(dupSide), 'HFS_DUPLICATE_CODE').length > 0, 'production code clones are still caught');
+  assert.ok(archFindings(judged(dupSide), 'HFS_DUPLICATE_CODE').length > 0, 'production code clones are still caught');
 });
 
 test('`nivoos-package-missing` the tree: a declared package has its files, and a package that depends on the SDK is declared', (t) => {

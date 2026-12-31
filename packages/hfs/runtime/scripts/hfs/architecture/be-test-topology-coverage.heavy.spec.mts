@@ -1,46 +1,24 @@
 // proves: BE_TEST_TOPOLOGY
 // proves: BE_UNIT_SPEC_NOT_STAGED
-// proves: BE_CONTRACT_UNGUARDED
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { appDeclaration, archFixture, ts } from '../../../../test/helpers/hfs-arch-fixture.mjs';
-import type { FileMap, Side } from '../../../../test/helpers/hfs-arch-fixture.mjs';
+import { appDeclaration, sideFixture, ts } from '../../../../test/helpers/side-fixture.mjs';
+import type { FileMap, Side } from '../../../../test/helpers/side-fixture.mjs';
 import { checkHfs } from './hfs.mjs';
 import { checkSelectedStructure } from "../check-structure.mjs"
-import { appRepo, FILES, runPass, write } from "../../../../test/helpers/check-cache-structure-support.mjs"
+import { appRepo, FILES, runPass, write } from "../../../../test/helpers/structure-fixture.mjs"
 import { testTopologyFindings } from '../rules/test-topology.mjs';
-import { checkContractFixtureGuard } from './contract-fixture-guard.mjs';
-import { loadArchitectureConfig } from './config.mjs';
-import { buildTypeScriptContext } from './typescript.mjs';
-import { buildHfsGraph } from './hfs-graph.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import { stagedSpecFindings } from '../rules/staged-specs.mjs';
 import { loadSlotManifest } from '../slots.mjs';
 
 function fixture(t: TestContext, profile: Side, files: FileMap) {
-  return archFixture(t, { profile, files: {
+  return sideFixture(t, { profile, files: {
     ...files,
     '../hfs.json': JSON.stringify({ ...appDeclaration(profile, { apps: [{ name: profile === 'be' ? 'core' : 'web', kind: profile === 'be' ? 'api' : 'next' }] }) }),
   } });
 }
-
-function contractFindings(root: string) {
-  const config = loadArchitectureConfig(root);
-  const context = buildTypeScriptContext(config, ts, []);
-  const graph = buildHfsGraph(config, context);
-  return checkContractFixtureGuard({ config, context, graph }).violations;
-}
-
-const payload = 'src/tests/world/fakes/gateway/payloads/payment.json';
-const contract = 'src/tests/contract/gateway/payment.contract-spec.ts';
-const guard = `import { shapeOf } from '../../world/payload-shape.policy';
-import { renderPayload } from '../../world/fakes/payload.service';
-declare const real: unknown;
-it('matches the provider fixture', () => {
-  expect(shapeOf(real)).toEqual(shapeOf(renderPayload('gateway', 'payment')));
-});
-`;
 
 test(`backend rejects unsupported test suffixes`, t => {
   const root = fixture(t, 'be', {
@@ -81,16 +59,6 @@ test(`topology tree accepts colocated specs and one root jest configuration`, t 
   assert.deepEqual(testTopologyFindings({ repoRoot: root, files: ['src/modules/domain/cart/cart.service.spec.ts', 'jest.config.js'] }), []);
 });
 
-test(`contract guard rejects an unguarded provider payload`, t => {
-  const root = fixture(t, 'be', { [payload]: '{}' });
-  assert.deepEqual(contractFindings(root).map(hit => hit.ruleId), ['BE_CONTRACT_UNGUARDED']);
-  assert.deepEqual(contractFindings(root).map(hit => hit.path), [payload]);
-});
-
-test(`contract guard accepts a fixture compared with the real provider shape`, t => {
-  const root = fixture(t, 'be', { [payload]: '{}', [contract]: guard });
-  assert.deepEqual(contractFindings(root), []);
-});
 
 const policy = 'be/src/modules/domain/order/order.policy.ts';
 const policyText = 'export const allowed = (amount) => amount > 0;';
@@ -147,13 +115,13 @@ test("a focused check reads just the selected scenario folder and catches stale 
 })
 
 
-test("a cached structure pass follows index edits when no test has changed", async t => {
+test("a later structure pass follows index edits when no test has changed", async t => {
     const dir = "be/src/tests/e2e/orders/"
     const spec = "pay.e2e-spec.ts"
     const index = dir + "index.yaml"
     const valid = JSON.stringify({ version: 1, purpose: "payment", specs: { [spec]: scenario } })
     const root = appRepo(t, { ...FILES, [dir + spec]: "export {}", [index]: valid })
-    const check = async () => (await runPass(root)).pass.result.findings.filter(item => item.code === "BE_TEST_TOPOLOGY").map(item => item.path)
+    const check = async () => (await runPass(root)).result.findings.filter(item => item.code === "BE_TEST_TOPOLOGY").map(item => item.path)
     assert.deepEqual(await check(), [])
     assert.deepEqual(await check(), [])
     write(root, index, "version: 2")

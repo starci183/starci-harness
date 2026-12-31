@@ -23,7 +23,6 @@ import path from 'node:path';
 import { contextReads, globToRegExp, ImageInputsError, type ContextCuts, type ContextReads } from '../../../../cache/image-inputs.mjs';
 import { parseDockerfile, shellCommands } from '../../lib/dockerfile.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
-import { memoUnit, rulePulse } from '../rule-memo.mjs';
 import { commandsOf } from './docker.mjs';
 import { DEP_SECTIONS, packageOf } from './monorepo.mjs';
 import { found, readJson, readText } from './read.mjs';
@@ -306,15 +305,13 @@ function candidatesOf(base: string): string[] {
   return out;
 }
 
-/** The module specifiers a source file imports (import, export-from, require, import()), read with TypeScript's pre-processor and kept per file by the result cache. */
+/** The module specifiers a source file imports (import, export-from, require, import()), read with TypeScript's pre-processor. */
 function importsOf(facts: RepoFacts, file: string): string[] {
   const known = facts.imports.get(file);
   if (known !== undefined) return known;
   const ts = facts.ts;
-  const imports = ts === null ? [] : memoUnit(facts.repoRoot, 'image-inputs-imports', file, '', [] as string[], () => {
-    const text = readText(facts.repoRoot, file);
-    return text === null ? [] : ts.preProcessFile(text, true, true).importedFiles.map((entry) => entry.fileName);
-  });
+  const text = ts === null ? null : readText(facts.repoRoot, file);
+  const imports = ts === null || text === null ? [] : ts.preProcessFile(text, true, true).importedFiles.map((entry) => entry.fileName);
   facts.imports.set(file, imports);
   return imports;
 }
@@ -429,7 +426,6 @@ function imageNeeds(facts: RepoFacts, dockerfile: string, reads: ContextReads): 
     for (const [line, commands] of byLine) reader.commands(commands, '.', `${dockerfile}:${String(line)}`, 0);
   }
   for (const file of reads.copied) {
-    rulePulse();
     if (TEST_FILE.test(file)) continue;
     if (SOURCE.test(file)) sourceNeeds(facts, needs, copied, file);
     else if (TSCONFIG.test(file)) configNeeds(facts, needs, file);

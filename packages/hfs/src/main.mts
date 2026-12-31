@@ -110,7 +110,6 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isMain } from '../runtime/scripts/lib/is-main.mjs';
 import { checkSelectedStructure, explainPath, readWhy, trackedFiles, untrackedFiles, withCheckProofs, type CheckFinding } from "../runtime/scripts/hfs/check.mjs"
-import { selectedArchitecture } from "../cache/architecture-index.mjs"
 import { checkProgramFiles } from "./check-files-programs.mjs"
 import { checkProjectFiles, selectedCoverage } from "./check-files-project.mjs"
 import { containedPath } from "../runtime/scripts/lib/path-key.mjs"
@@ -125,7 +124,6 @@ import { formatCoverageReport } from '../runtime/scripts/hfs/coverage-from.mjs';
 import { gateVerdict } from '../runtime/scripts/hfs/gate-verdict.mjs';
 import { activeProfile, familyModes, offLine, profileLabel, profileNotices, selectedModes, type ActiveProfile } from "../runtime/scripts/hfs/branch-profile.mjs"
 import { PROFILE_GATES } from '../runtime/scripts/lib/stack-declaration.mjs';
-import { buildTree, treeLines } from '../runtime/scripts/hfs/tree/build-tree.mjs';
 import { HfsSlotsError, SIDES, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { branchHygieneFindings, indexedApp, runWorkHygiene } from '../managed/hygiene.mjs';
 import { managedFileFindings } from '../managed/managed.mjs';
@@ -161,15 +159,13 @@ import { CHECK_ENVS, checkEnvOf, judgedForEnv, localOnlyCodes, localReported, lo
 import { identityGuardFindings } from '../runtime/scripts/hfs/secret-identity-guard.mjs';
 import { cutoverDeclarationFindings, cutoverLines, cutoverReports, judgedForCutover, type CutoverReport } from '../runtime/scripts/hfs/check-cutover.mjs';
 import { declaredCutovers, todayOf } from '../runtime/scripts/lib/stack-cutover.mjs';
-import { DEFAULT_FAMILIES, mergeAppPass, runAnalysesStep, runFormatStep, runStructureStep, type AppPassParts, type AppRunInput } from '../cache/run.mjs';
+import { DEFAULT_FAMILIES, mergeAppPass, runFormatStep, runStructureStep, type AppPassParts, type AppRunInput } from '../cache/run.mjs';
 import { CHECK_GRAPH, READS_PREPARED, brokenSteps, formatStepRows, partsInTurn, runPlan, stepRow, type StepBody, type StepId, type StepVerdict } from '../cache/schedule.mjs';
 import type { Orchestrate } from '../runtime/scripts/api/node/plan.mjs';
 import { asOneStep, orchestratorOf, type CommandRun } from '../cache/steps.mjs';
 import { prepareFindings, prepareInputs, unmadeOf, type Prepared } from '../cache/prepare.mjs';
-import type { StructureAnalyses } from '../cache/hfs-family.mjs';
 import { driftNotJudged, runAuditFamily } from '../cache/audit-family.mjs';
 import { PROJECT_CHECK_FAILED, runProjectChecks } from '../cache/project-checks.mjs';
-import { unfollowedLines } from '../cache/unfollowed.mjs';
 import { NIVOOS_PACKAGE_CHECK, runNivoosPackageChecks } from '../cache/nivoos-package-check.mjs';
 import { DIST_CHECK_FAILED, DIST_DRIFT, DIST_TOOL_MISSING, inCi, runDistributionChecks } from "../cache/distribution-checks.mjs"
 import { LINT_REPORT, runSonarScan } from '../cache/sonar-scan-family.mjs';
@@ -282,9 +278,8 @@ const PARSED: Record<string, ParsedVerb> = {
       { operands: 'image', flags: [] },
     ],
   },
-  check: { run: checkMain, value: ['--coverage-from', '--shard', '--side', '--out', '--env', '--verdict'], list: [...CHECK_LISTS, "--files"], boolean: ['--json', '--staged', '--fix', '--fresh', '--profile', '--ratchet', '--compute-diff', '--save-baseline', '--cache-status', '--build-tree'], forms: [
+  check: { run: checkMain, value: ['--coverage-from', '--shard', '--side', '--out', '--env', '--verdict'], list: [...CHECK_LISTS, "--files"], boolean: ['--json', '--staged', '--fix', '--fresh', '--profile', '--ratchet', '--compute-diff', '--save-baseline', '--cache-status'], forms: [
     { only: { boolean: ['--json', '--fix', '--fresh'], list: CHECK_LISTS, value: ['--coverage-from', '--shard', '--side', '--out', '--env', '--verdict'] } },
-    { operands: "--build-tree", only: { boolean: ["--json"] } },
     { operands: "--compute-diff", only: { boolean: ["--json"], list: GATE_FLAGS } },
     { operands: "--save-baseline", only: { boolean: ["--json"] } },
     { operands: "--cache-status", only: { boolean: ["--json"], list: GATE_FLAGS } },
@@ -394,11 +389,7 @@ function parse(verb: string, argv: readonly string[]): Opts {
   return opts;
 }
 
-function machineDescription(machine: Dynamic): string {
-  if (machine.status !== 'ran') return `skipped, ${machine.reason}`;
-  const owners = machine.paths ? ` (owners ${machine.paths.join(', ')})` : '';
-  return `ran over ${machine.files} source files${owners}`;
-}
+const moldsDescription = (molds: Dynamic): string => (molds.status === 'ran' ? `judged over ${molds.files} source files` : `skipped, ${molds.reason}`);
 
 function contractDescription(contracts: Dynamic): string {
   if (contracts.status !== 'checked') return `skipped, ${contracts.reason}`;
@@ -421,7 +412,7 @@ function printCheckOverview(result: Dynamic, out: (text: string) => unknown): vo
 `);
   for (const line of (result.predictions ?? []) as string[]) out(`  ${line.trim()}
 `);
-  out(`  architecture machine: ${machineDescription(result.machine)}
+  out(`  molds: ${moldsDescription(result.molds)}
 `);
   if (result.contracts) out(`  contract snapshots: ${contractDescription(result.contracts)}
 `);
@@ -691,7 +682,6 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   const session = io.checkApp === undefined ? openSession({ repoRoot, tracked, io, full, use, planned: tracked.length * Math.max(1, selected.size) }) : undefined;
   const raw: LinterRaw = { eslint: [], stylelint: [] };
   let eslint: CachedLinters['eslint'] | null = null;
-  let nativeLint: CachedLinters['nativeLint'] | undefined;
   let packagesLint: string[] = [];
   let style: { results: Dynamic[]; errors: string[] } = { results: [], errors: [] };
   // What each step found, folded in graph order after every step ended, whatever order they ended in.
@@ -708,7 +698,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   let seamResult: Dynamic;
   let tests: Awaited<ReturnType<typeof runTestForApp>> | undefined;
   const bodies = new Map<StepId, StepBody>();
-  const appInput = (session_: DiskSession, execute: HeavyNodeRun | undefined): AppRunInput => ({ repoRoot, tracked, session: session_, selected, harness, presets, prettier, execute, prepared, nativeLint });
+  const appInput = (session_: DiskSession, execute: HeavyNodeRun | undefined): AppRunInput => ({ repoRoot, tracked, session: session_, selected, harness, presets, prettier, execute, prepared });
   // What a step found that turns the run red: an error of a family this branch's profile does not only report.
   const red = (findings: readonly Dynamic[] | undefined): StepVerdict => ({ findings: (findings ?? []).filter((finding) => finding.level === 'error' && modes[familyOf(finding)] !== 'report') });
   let prepared: Prepared | undefined;
@@ -722,7 +712,6 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
       return body(step);
     });
   };
-  let analyses: StructureAnalyses | undefined;
   if (io.checkApp !== undefined) {
     const seam = io.checkApp;
     bodies.set('hfs', async () => {
@@ -739,15 +728,9 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
       return { findings: failed };
     });
     if (selected.has('hfs') || selected.has('secrets')) {
-      bodies.set('analyses', async (step) => {
-        step.require('prepare');
-        analyses = await runAnalysesStep(appInput(session, step.execute));
-        return { findings: [] };
-      });
       bodies.set('hfs', async (step) => {
-        step.require('analyses');
-        await runStructureStep(appInput(session, step.execute), analyses as StructureAnalyses, parts);
-        analyses = undefined;
+        step.require('prepare');
+        await runStructureStep(appInput(session, step.execute), parts);
         return red(parts.pass?.result.findings);
       });
     }
@@ -792,7 +775,6 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
         const app = readRepoDeclaration(loadSlotManifest(), repoRoot);
         const linted = await cachedLinters({ repoRoot, app, side, run, session });
         if (modes.lint === 'blocking' && linted.eslint.errors.length === 0) {
-          nativeLint = linted.nativeLint;
           packagesLint = linted.packagesLint;
         }
         eslint = linted.eslint;
@@ -886,7 +868,6 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   for (const finding of brokenFindings) io.stderr(`${STEP_FAILED}: ${String(finding.message)}\n`);
   const extra: Dynamic[] = CHECK_GRAPH.flatMap((spec) => found.get(spec.id) ?? []);
   const lines: string[] = ['test', 'lint', 'checks', 'sonar', 'sonar-scan', 'ratchet'].flatMap((id) => said.get(id as StepId) ?? []);
-  lines.push(...unfollowedLines('hfs analyses', parts.pass?.unfollowed ?? []));
   for (const { id, readers } of failed) if (readers.length > 0) lines.push(`  not judged: ${readers.join(', ')}; the ${id} step they read reached no verdict`);
   // An app keeps main and dev (contexts/work/lane.md): a whole run warns when it has no dev branch.
   const noDev = whole && session !== undefined ? devBranchFinding(repoRoot) : null;
@@ -897,8 +878,8 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     if (skipped !== null) extra.push(...withWhy([skipped] as Dynamic[], readWhy(skillRoot, [skipped.code])));
   }
   const unmade = unmadeOf(prepared);
-  // What the families and the whole-program parts of hfs could not judge, in one line, so that a run never reads as their verdict.
-  const unread = [...notJudged, ...(parts.pass?.heavySkipped ?? [])];
+  // What the families and the contract emit could not judge, in one line, so that a run never reads as their verdict.
+  const unread = [...notJudged, ...(parts.pass?.skipped ?? [])];
   if (unmade !== undefined && unread.length > 0) lines.push(`  not judged: ${unread.sort().join(', ')}; the ${unmade} they read could not be made`);
   // The commits since the base, the index and the work tree are the judged set of the gallery coupling: a screen.yaml that drops a region of its base version is refused wherever hfs runs.
   if (session !== undefined && selected.has('hfs')) {
@@ -1109,9 +1090,7 @@ async function fileDiagnostics(io: AppIo, execute: HeavyNodeRun, run: CommandRun
     }
     if (gate === "hfs" || gate === "secrets") {
         const result = checkSelectedStructure(repoRoot, gate, files, tracked, explain)
-        if (gate === "secrets") return result
-        const graph = selectedArchitecture(input)
-        return { checked: result.checked, findings: [...result.findings, ...graph.findings], expanded: [...new Set([...result.expanded, ...graph.expanded])] }
+        return result
     }
     return checkProjectFiles({ ...input, gate }, checkProgramFiles)
 }
@@ -1250,12 +1229,6 @@ async function localInputs(opts: Opts, io: AppIo): Promise<number> {
 async function checkMain(opts: Opts, io: AppIo): Promise<number> {
   const { cwd: repoRoot, stdout: out } = io;
   if (opts.positional.length) throw new UsageError('starci app check takes no path');
-  if (opts["build-tree"]) {
-    if (Object.keys(opts).some((key) => !["positional", "build-tree", "json", "env"].includes(key))) throw new UsageError("--build-tree builds the tree of the app and judges nothing. Omit other selectors.")
-    const report = buildTree(repoRoot)
-    out(`${opts.json ? JSON.stringify(report, null, 2) : treeLines(report).join("\n")}\n`)
-    return 0
-  }
   if (opts["compute-diff"] || opts["save-baseline"] || opts["cache-status"]) return localInputs(opts, io)
   const files = listFlag(opts, "files")
   if (files !== undefined) return checkFiles(opts, io, files)

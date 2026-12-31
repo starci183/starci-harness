@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { archFixture, runArch, findings } from '../../../../test/helpers/hfs-arch-fixture.mjs';
+import { sideFixture, judged, findings } from '../../../../test/helpers/side-fixture.mjs';
 
 // Every Next app writes its own next.config.ts: Next reads it from the app's root, and the Docker rule reads `output: "standalone"` in it. Two apps
 // that keep the starter's config therefore hold twins, which `duplicate-code` asked to move to a package while the Docker rule refused the re-export.
@@ -27,8 +27,8 @@ const config = [
   '',
 ].join('\n');
 
-const twinsAt = (t: Parameters<typeof archFixture>[0], place: string) => {
-  const report = runArch(archFixture(t, { profile: 'fe', apps: APPS, files: { [`apps/admin/${place}`]: config, [`apps/launch/${place}`]: config } }));
+const twinsAt = (t: Parameters<typeof sideFixture>[0], place: string) => {
+  const report = judged(sideFixture(t, { profile: 'fe', apps: APPS, files: { [`apps/admin/${place}`]: config, [`apps/launch/${place}`]: config } }));
   return ['FE_CROSS_APP_DUPLICATE', 'HFS_DUPLICATE_CODE'].flatMap(rule => findings(report, rule)).map(item => `${item.ruleId} ${item.path}`);
 };
 

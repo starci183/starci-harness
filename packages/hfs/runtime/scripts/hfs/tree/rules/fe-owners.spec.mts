@@ -1,7 +1,7 @@
 // fe-owners.spec.mts - one library per concern, one i18n stack, and what a route file declares and mounts.
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
-import type { FileMap } from '../../../../../test/helpers/hfs-arch-fixture.mjs';
+import type { FileMap } from '../../../../../test/helpers/side-fixture.mjs';
 import { judged, said } from '../../../../../test/helpers/tree-fixture.mjs';
 import { FE_OWNER_RULES as RULES } from './fe-owners.mjs';
 

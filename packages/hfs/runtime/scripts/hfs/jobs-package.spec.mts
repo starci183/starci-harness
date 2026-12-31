@@ -7,8 +7,6 @@ import path from 'node:path';
 import { parseYaml } from '../../engine/yaml.mjs';
 import { bundledPins } from './canon-pins.mjs';
 import { loadSlotManifest } from './slots.mjs';
-import { CORE_MOLDS } from './architecture/mold-core-checks.mjs';
-import { judgeCase } from '../../../test/helpers/mold-cases.mjs';
 
 const REPOSITORY = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
 const PACKAGE = path.join(REPOSITORY, 'packages', 'jobs');
@@ -26,14 +24,6 @@ test('the test entry of @starci/jobs is the test world\'s alone, not even the gl
   assert.deepEqual(loadSlotManifest().ruleParams.be.infraOwners['@starci/jobs/testing'], ['slot:be.tests.world', 'slot:be.tests.world.kit']);
 });
 
-test('the test world imports the test entry, and the glue and the app code do not', () => {
-  const rule = CORE_MOLDS.find((mold) => mold.id === 'infra-import-owner')!;
-  const code = 'import { loseBroker } from "@starci/jobs/testing"; export { loseBroker };';
-  const found = (file: string): number => judgeCase(rule, { file, code, findings: [] }).length;
-  assert.equal(found('src/tests/world/kit/lost-broker.ts'), 0);
-  assert.equal(found('src/modules/platform/jobs/jobs.glue.ts'), 1);
-  assert.equal(found('src/modules/domain/order/order.service.ts'), 1);
-});
 
 test('the stack and the scaffold pin @starci/jobs, bullmq and ioredis at what the package declares', () => {
   const declared = JSON.parse(text(PACKAGE, 'package.json')); // reason: parsed package.json

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
-import { appDeclaration, type FileMap } from '../../../../../test/helpers/hfs-arch-fixture.mjs';
+import { appDeclaration, type FileMap } from '../../../../../test/helpers/side-fixture.mjs';
 import { judged, said } from '../../../../../test/helpers/tree-fixture.mjs';
 import { COMPOSE_CONNECTION_RULES } from './be-compose-connections.mjs';
 

@@ -10,9 +10,8 @@ import type { Presets } from '../managed/index.mjs';
 import type { Prettier } from '../managed/format.mjs';
 import { formatFindings, formattable } from '../managed/format.mjs';
 import { makeReport } from './report.mjs';
-import { analyseStructure, type PassInput, type PassResult, type StructureAnalyses } from './hfs-family.mjs';
+import { structurePass, type PassResult } from './hfs-family.mjs';
 import { unmadeOf, type Prepared } from './prepare.mjs';
-import { judgeStructureApart } from './structure-judge.mjs';
 import { FAMILIES, type CheckSession, type FamilyId, type FamilyReport } from './types.mjs';
 
 /** The families of a run with no selector. Families a work package adds register in `extraFamilies`. */
@@ -33,7 +32,6 @@ export interface AppRunInput {
   readonly base?: string | undefined;
   /** What the `prepare` step generated and built. */
   readonly prepared?: Prepared | undefined;
-  readonly nativeLint?: ReadonlyMap<string, ReadonlySet<string>> | undefined;
 }
 
 export interface AppRunResult extends RepositoryResult {
@@ -48,24 +46,13 @@ export interface AppPassParts {
 
 const emptyResult = (repoRoot: string, tracked: number): RepositoryResult => ({
   ok: true, repoRoot, manifest: '', profile: null, apps: [], tracked, findings: [], counts: summarize([]),
-  machine: { status: 'skipped', reason: 'the structure family was not selected' },
+  molds: { status: 'skipped', reason: 'the structure family was not selected' },
 });
 
-const passInput = (input: AppRunInput): PassInput => ({
-  repoRoot: input.repoRoot, harness: input.harness, presets: input.presets, tracked: input.tracked, hfs: input.selected.has('hfs'), secrets: input.selected.has('secrets'),
-  execute: input.execute, unmade: unmadeOf(input.prepared),
-});
-
-/**
- * The analyses of the structure step, in children of their own. They run after `prepare`: the architecture machine resolves the types of what it judges, and against a missing or
- * stale `dist` or `__generated__` it proves fewer contracts, so its record would not be a function of the tracked tree. When `prepare` could not make
- * one, no analysis is computed (`unmade`).
- */
-export const runAnalysesStep = (input: AppRunInput): Promise<StructureAnalyses> => analyseStructure(input.session, passInput(input));
-
-/** The structure step (`hfs`, and `secrets`, which the same pass finds): the rules over the tree with the answers of the analyses, in a child of their own. They judge generated output on the real disk (FE_WIRE_GENERATED, `fe-wire-generated`), so they too read what `prepare` made. */
-export async function runStructureStep(input: AppRunInput, analyses: StructureAnalyses, parts: AppPassParts): Promise<void> {
-  parts.pass = await judgeStructureApart(input.session, { ...passInput(input), nativeLint: input.nativeLint }, analyses);
+/** The structure step (`hfs`, and `secrets`, which the same pass finds). It judges generated output on the real disk (FE_WIRE_GENERATED, `fe-wire-generated`), so it reads what `prepare` made. */
+export async function runStructureStep(input: AppRunInput, parts: AppPassParts): Promise<void> {
+  const { repoRoot, harness, presets, tracked, execute, selected } = input;
+  parts.pass = await structurePass(input.session, { repoRoot, harness, presets, tracked, execute, hfs: selected.has('hfs'), secrets: selected.has('secrets'), unmade: unmadeOf(input.prepared) });
 }
 
 /** The format step: Prettier over every formattable tracked file the tree holds, each run; no verdict is kept. */

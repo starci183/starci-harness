@@ -1,7 +1,7 @@
 // fe-components.spec.mts - the split of a component and what its lower layers may import: an app that keeps each and one that breaks it.
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
-import type { FileMap } from '../../../../../test/helpers/hfs-arch-fixture.mjs';
+import type { FileMap } from '../../../../../test/helpers/side-fixture.mjs';
 import { judged, said } from '../../../../../test/helpers/tree-fixture.mjs';
 import { FE_COMPONENT_RULES as RULES } from './fe-components.mjs';
 

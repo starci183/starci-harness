@@ -1,7 +1,7 @@
 // judge.mts - one side of an app judged by its tree: read every file once, join them, ask every rule.
 import type { ArchitectureConfig, TypeScriptApi } from '../architecture/config.mjs';
 import { loadArchitectureConfig, withCanonicalPaths } from '../architecture/config.mjs';
-import { checkHfsWithoutConfig } from '../architecture/hfs.mjs';
+import { checkHfsWithoutConfig, HFS_RULE_IDS } from '../architecture/hfs.mjs';
 import { withTreeCache } from '../architecture/required-files.mjs';
 import { loadTargetTypeScript } from '../architecture/typescript.mjs';
 import type { ArchitectureError } from '../architecture/typescript.mjs';
@@ -28,6 +28,12 @@ export interface Judgement {
   /** What kept a file or an import from being judged. */
   readonly errors: ArchitectureError[];
 }
+
+/** What keeps a side, or a file of it, from being judged. */
+const READING_CODES = ['ARCH_COMPILER_FAILURE', 'ARCH_CONFIG_INVALID', 'ARCH_DYNAMIC_DEPENDENCY_UNPROVEN', 'ARCH_EXECUTION_UNAVAILABLE', 'ARCH_INTERNAL_IMPORT_OUTSIDE', 'ARCH_NO_SOURCE', 'ARCH_SYNTAX_INVALID', 'ARCH_TSCONFIG_INVALID', 'ARCH_TSCONFIG_MISSING', 'ARCH_TSCONFIG_REFERENCE_OUTSIDE', 'ARCH_TYPESCRIPT_INVALID', 'ARCH_TYPESCRIPT_MISSING'] as const;
+
+/** Every code a judgement can hold. */
+export const MOLD_CODES: readonly string[] = [...new Set([...HFS_RULE_IDS, ...READING_CODES, ...TREE_RULES.flatMap(rule => rule.codes)])];
 
 /** Nobody edits what a generator wrote for the front end. */
 const GENERATED = /(?:^|\/)__generated__\//u;

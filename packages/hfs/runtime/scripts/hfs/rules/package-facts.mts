@@ -4,7 +4,6 @@ import type { SourceFile } from "typescript"
 import { fileURLToPath } from "node:url"
 import { isProductionSource, moduleReferences, type ModuleReference } from "../architecture/typescript.mjs"
 import { loadTypescript } from "../../lib/package-at.mjs"
-import { memoUnit } from "../rule-memo.mjs"
 import { readText } from "./read.mjs"
 import type { Ts } from "./rule-types.mjs"
 
@@ -66,13 +65,10 @@ export function collectPackageFacts(root: string, files: string[]) {
     if (!ts) throw new Error("HFS needs TypeScript to inspect package imports")
     for (const name of files) {
         if (!applicationSource(name)) continue
-        const uses = memoUnit<Use[] | null>(root, "package-imports", name, "2", null, () => {
-            const text = readText(root, name)
-            if (text === null) return null
-            const node = ts.createSourceFile(path.resolve(root, name), text, ts.ScriptTarget.Latest, true)
-            return isProductionSource(root, node) ? packageFacts(ts, node, moduleReferences(ts, node, null).found) : null
-        })
-        if (uses) rows.set(name, { uses })
+        const text = readText(root, name)
+        if (text === null) continue
+        const node = ts.createSourceFile(path.resolve(root, name), text, ts.ScriptTarget.Latest, true)
+        if (isProductionSource(root, node)) rows.set(name, { uses: packageFacts(ts, node, moduleReferences(ts, node, null).found) })
     }
     return rows
 }

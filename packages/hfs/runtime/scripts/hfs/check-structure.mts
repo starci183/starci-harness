@@ -60,16 +60,14 @@
 //   HFS_UNTRACKED_ROOT_ENTRY      an entry git neither tracks nor ignores, outside an `ignored` slot (`untracked-root-entry`)
 // A runtime repository (hfs.json kind runtime, judged with knowledge/hfs/runtime-slots.yaml) gets the per-path slot findings,
 // the required files and minimum instances and the tree findings only; scripts/hfs/runtime-check.mjs adds the runtime rules.
-// checkRepository() is the whole `starci app check`: checkRepo() plus the architecture machine (scripts/hfs/architecture/index.mts, one
-// implementation; the published bundle carries a byte copy), its violations and errors reported as findings under their own
-// codes; `fast` limits both to the owners changed since the merge-base. Every finding carries its code and the Vietnamese why text of modules/core/failure-codes.yaml. Only `error`
-// findings fail the check.
+// checkRepository() is the whole `starci app check`: checkRepo() plus the molds of each side (tree/judge.mts), each finding under its own code. Every finding carries its code and the
+// Vietnamese why text of modules/core/failure-codes.yaml. Only `error` findings fail the check.
 import { extensionWhy } from '../lib/project-ext.mjs';
 import path from 'node:path';
 import { appWiring, BOOT_PROOF_CODE, BOOT_PROOF_TIMEOUT, DI_RING_CODE } from './app-wiring.mjs';
 import { coverageFrom as coverageFromReport } from './coverage-from.mjs';
 import { skillRoot } from '../../engine/runtime-root.mjs';
-import { ARCHITECTURE_RULE_IDS, checkArchitecture } from './architecture/index.mjs';
+import { judgeSide, MOLD_CODES, type Judgement, type JudgeOptions } from './tree/judge.mjs';
 import { canonPins } from './canon-pins.mjs';
 import { readCatalogOnce } from './catalog-once.mjs';
 import { APP_SCOPE, HFS_DECLARATION_FILE, appRelativeMessages, HfsSlotsError, createSlotResolver, declaredAppSides, loadSlotManifest, openHfs, readRepoDeclaration, resolveRepoDeclaration, type OwnerUnit, type RepoView, type RequiredPaths, type Resolver, type Slot, type SlotManifest } from './slots.mjs';
@@ -80,8 +78,6 @@ import { collectPackageFacts } from './rules/package-facts.mjs';
 import { summarize, withWhy, type Finding, type Summary, type Why } from './check-results.mjs';
 import { RUNTIME_KIND } from './manifest-shape.mjs';
 import { lsFiles } from '../api/git/ls-files.mjs';
-import { diff as gitDiff } from '../api/git/diff.mjs';
-import { mergeBase } from '../api/git/merge-base.mjs';
 import { gitOutputOf } from '../lib/git.mjs';
 import { posixPath } from '../lib/path-key.mjs';
 import { treeFindings } from './tree-findings.mjs';
@@ -95,15 +91,13 @@ import { failureClassFindings } from './rules/failure-class.mjs';
 import { frontendFindings } from './rules/frontend-tree.mjs';
 import { localeCatalogFindings } from './rules/i18n-locales.mjs';
 import { lintSuppressionFindings } from './rules/lint-suppression.mjs';
-import { bypassMarkerFindings, bypassReadsContent } from './rules/bypass-markers.mjs';
+import { bypassMarkerFindings } from './rules/bypass-markers.mjs';
 import { MANAGED_CI } from '../lib/bypass-markers.mjs';
 import { DECLARATION, STACK_ROOT } from '../lib/stack-declaration.mjs';
 import { repoLocalCheckFindings } from './rules/repo-local-checks.mjs';
 import { sealedSecretFindings } from './rules/secret-custody.mjs';
-import { readmeManifestOf, secretReadsContent, untrackedSecretFindings } from './rules/secrets.mjs';
-import { memoFiles, type FileRule } from './rule-memo.mjs';
+import { readmeManifestOf, untrackedSecretFindings } from './rules/secrets.mjs';
 import { pathFindings } from './path-findings.mjs';
-import type { Surface } from './architecture/index.mjs';
 import { checkAppRoot, checkRepoPresentation, trackedTreeView } from "./architecture/hfs.mjs"
 import { scenarioFindings } from "./rules/scenario-index.mjs"
 import { testTopologyFindings } from './rules/test-topology.mjs';
@@ -136,24 +130,20 @@ export const CHECK_CODES = Object.freeze([
   ...A15_CODES,
   ...REFUSAL_CODES,
 ]);
-/** Every code `starci app check` can report: its own and every code the architecture machine can emit (derived from the machine's rule id lists). */
-export const ALL_CHECK_CODES = Object.freeze([...new Set([...CHECK_CODES, ...ARCHITECTURE_RULE_IDS])].sort(byCodeUnit));
-const SOURCE_EXT = /\.(?:[cm]?[jt]sx?)$/;
+/** Every code `starci app check` can report: its own and every code the molds of a side can give. */
+export const ALL_CHECK_CODES = Object.freeze([...new Set([...CHECK_CODES, ...MOLD_CODES])].sort(byCodeUnit));
 const VAR = /<([a-z][a-z0-9-]*)>/g;
 
 /** A finding of `starci app check`: the code and level of every finding, with the path and message most carry. */
 export interface CheckFinding extends Finding { path?: string | undefined; message?: string; origin?: string; side?: string; line?: number | undefined; column?: number | undefined }
 /** The CLI that runs the check. */
 export interface Harness { version?: string }
-/** One violation or error of the architecture machine. */
-export interface MachineItem { ruleId: string; message: string; path?: string | null | undefined; line?: number | undefined; column?: number | undefined }
-/** A report of the architecture machine. */
-export interface MachineReport { ok?: boolean; files: number; kinds: string[]; violations: MachineItem[]; errors: MachineItem[] }
-export type MachineFn = (input: { repositoryRoot: string; base?: string | undefined; surface?: Surface | undefined; paths?: string[] | undefined; fast?: boolean | undefined }) => MachineReport;
+/** Judges the files of one side by their molds; a spec hands in its own. */
+export type SideJudge = (options: JudgeOptions) => Judgement;
 /** The result of checkRepo. */
 export interface CheckResult { ok: boolean; repoRoot: string; manifest: string; profile: string | null; apps: readonly unknown[]; tracked: number; findings: CheckFinding[]; counts: Summary }
-/** The result of checkRepository: checkRepo's plus the machine, the fast marker and the optional proof reports. */
-export interface RepositoryResult extends CheckResult { machine: Record<string, unknown>; fast?: { base: string; changed: number }; [key: string]: unknown }
+/** The result of checkRepository: checkRepo's plus how the molds were judged and the optional proof reports. */
+export interface RepositoryResult extends CheckResult { molds: { readonly status: 'ran' | 'skipped'; readonly reason?: string; readonly files?: number; readonly kinds?: readonly string[] }; [key: string]: unknown }
 
 const refuse: (code: string, message: string, details?: Record<string, unknown>) => never = (code, message, details = {}) => { throw new HfsSlotsError(code, message, details); };
 
@@ -265,22 +255,27 @@ interface ContentRuleInput {
   inScope: (file: string) => boolean; isRoot: boolean; appSide: boolean; withDeclaration: boolean; manifest: CheckManifest; phase: string
 }
 
-/**
- * The rules whose findings for a file depend on that file alone (and the files `deps` names), so the result cache keeps them per file by content hash
- * (contexts/work/lane.md): the plaintext secrets (`plaintext-secret` and the custody L17), the bypass markers (`bypass-marker`).
- * Each rule's findings carry the path of the file they judge; `check-cache-structure-rules.spec.mts` proves that and the declared `deps` under a file-system recorder.
- */
+/** A rule whose findings for one file depend on that file and the files `deps` names, so that `--files` can judge the named files alone. */
+export interface FileRule {
+  readonly id: string;
+  /** The findings over `files` (scope-relative tracked paths); every finding's `path` is one of `files`. */
+  run(files: string[]): CheckFinding[];
+  /** Other scope-relative files whose content the findings for `file` read. */
+  deps?(file: string): string[];
+}
+
+/** The rules that judge file by file: the plaintext secrets (`plaintext-secret` and the custody L17) and the bypass markers (`bypass-marker`). */
 export function perFileRules({ repoRoot, repo, resolver, inScope }: { repoRoot: string; repo: CheckRepo; resolver: CheckResolver; inScope: (file: string) => boolean }): FileRule[] {
   return [
-    { id: 'secret', readsContent: secretReadsContent, run: (list) => sealedSecretFindings({ repoRoot, files: list.filter((file) => inScope(file)), resolver, repo }), deps: (file) => readmeManifestOf(file) ?? [] },
+    { id: 'secret', run: (list) => sealedSecretFindings({ repoRoot, files: list.filter((file) => inScope(file)), resolver, repo }), deps: (file) => readmeManifestOf(file) ?? [] },
     // The managed ci.yml is judged with the gate declaration, whose idled jobs are its render (`bypass-marker`, contexts/work/lane.md).
-    { id: 'bypass-marker', readsContent: bypassReadsContent, run: (list) => bypassMarkerFindings({ repoRoot, files: list.filter((file) => inScope(file)) }), deps: (file) => (file === MANAGED_CI ? [`${STACK_ROOT}/${DECLARATION}`] : []) },
+    { id: 'bypass-marker', run: (list) => bypassMarkerFindings({ repoRoot, files: list.filter((file) => inScope(file)) }), deps: (file) => (file === MANAGED_CI ? [`${STACK_ROOT}/${DECLARATION}`] : []) },
   ];
 }
 
-/** Direct diagnostics for --files. Only the selected slots and rule readers run, without a structure session or TypeScript program. */
-export function checkSelectedStructure(repoRoot: string, gate: "hfs" | "secrets", files: string[], tracked: string[], explain: (reason: string) => void, cached?: Resolver) {
-    const root = cached ?? openHfs({ repoRoot })
+/** Direct diagnostics for --files: the slots and rules of the named files, and what the molds of their side say of them. */
+export function checkSelectedStructure(repoRoot: string, gate: "hfs" | "secrets", files: string[], tracked: string[], explain: (reason: string) => void) {
+    const root = openHfs({ repoRoot })
     const app = root.repo
     const expanded = new Set<string>()
     const findings: CheckFinding[] = []
@@ -323,9 +318,11 @@ export function checkSelectedStructure(repoRoot: string, gate: "hfs" | "secrets"
             for (const item of found) findings.push({ ...item, side, path: onSide(side, item.path), message: message(item.message ?? item.code) })
         } else findings.push(...found)
     }
-    if (gate === "hfs") explain("Checks selected slots, required owner files and declared cross-file inputs. Whole-program architecture and repository-wide rules are not judged.")
-    if (app.profile !== APP_SCOPE) inspect(root, files, tracked)
-    else {
+    if (gate === "hfs") explain("Checks the slots, required owner files, declared inputs and molds of the named files. Rules of the whole repository are not judged.")
+    if (app.profile !== APP_SCOPE) {
+        inspect(root, files, tracked)
+        if (gate === "hfs") findings.push(...moldFindings(judgedSide(judgeSide, { repositoryRoot: repoRoot, paths: files }), null, repoRoot))
+    } else {
         const sides = declaredAppSides(app)
         const own = (file: string): boolean => root.sideOf!(file) === null
         const rootFiles = files.filter(own)
@@ -339,7 +336,12 @@ export function checkSelectedStructure(repoRoot: string, gate: "hfs" | "secrets"
         for (const side of sides) {
             const local = (names: string[]): string[] => names.filter(file => file.startsWith(side + "/")).map(file => file.slice(side.length + 1))
             const selected = local(files)
-            if (selected.length) inspect(root.sides![side], selected, local(tracked), side)
+            if (!selected.length) continue
+            inspect(root.sides![side], selected, local(tracked), side)
+            const sideRoot = path.join(repoRoot, side)
+            if (gate !== "hfs") continue
+            findings.push(...judgePackages({ root: repoRoot, side, params: root.sides![side].ruleParams(), rows: collectPackageFacts(sideRoot, local(tracked)), editionChecked: true, scope: new Set(selected), metadata: files }))
+            findings.push(...moldFindings(judgedSide(judgeSide, { repositoryRoot: sideRoot, paths: selected }), side, sideRoot))
         }
     }
     return { findings, checked: files.length, expanded: [...expanded] }
@@ -397,7 +399,7 @@ function scopeFindings({ repoRoot, root, harness, pins, repo, resolver, files, a
   // The runtime repository (kind runtime) is judged here by its tree law only; its own rules run in scripts/hfs/runtime-check.mjs.
   if (repo.kind === RUNTIME_KIND) return findings;
 
-  const fileFindings = memoFiles(repoRoot, files, perFileRules({ repoRoot, repo, resolver, inScope }));
+  const fileFindings = perFileRules({ repoRoot, repo, resolver, inScope }).flatMap((rule) => rule.run(files));
   findings.push(...contentRuleFindings({ repoRoot, repo, resolver, files, all, scoped, pins: () => pins ?? canonPins({ root, harness }), harness, fileFindings, inScope, isRoot, appSide, withDeclaration, manifest, phase }));
   return findings;
 }
@@ -475,77 +477,47 @@ export function checkRepo({ repoRoot, root = skillRoot, harness, pins, declarati
 
 // ------------------------------------------------------------------------------------------ the whole check
 
-/** The merge-base of HEAD with `base`, else with origin/main, else with main; null when none resolves. */
-function mergeBaseOf(repoRoot: string, base: string | undefined): string | null {
-  for (const ref of base ? [base] : ['origin/main', 'main']) {
-    const sha = mergeBase(repoRoot, 'HEAD', ref); // null: this ref has no merge-base with HEAD; try the next
-    if (sha) return sha;
-  }
-  return null;
+/** What the molds of a side found, as findings of the app: the code of the rule, the path below the app. */
+function moldFindings({ errors, violations }: Judgement, side: Side | null, sideRoot: string): CheckFinding[] {
+  const message = side === null ? (text: string): string => text : appRelativeMessages(side, sideRoot);
+  return [...errors, ...violations].map(({ ruleId, path: at, line, column, message: text }): CheckFinding => ({
+    code: ruleId, level: 'error', source: 'mold', ...(side === null ? {} : { side }),
+    ...(at ? { path: side === null ? at : onSide(side, at) } : {}), ...(line ? { line, column } : {}),
+    message: message(`${at ? `${at}${line ? `:${String(line)}` : ''}: ` : ''}${text}`),
+  }));
 }
 
-/** Tracked paths that differ from the merge-base (commits, staged and unstaged edits; deletions are not paths to judge). */
-export function changedSince(repoRoot: string, base: string | undefined): { base: string; files: string[] } {
-  const sha = mergeBaseOf(repoRoot, base);
-  if (!sha) {
-    throw new Error(base
-      ? `--base ${base} has no merge-base with HEAD; pass a ref this branch descends from`
-      : '--fast needs a merge-base with origin/main or main and found none; run `git fetch origin main` or pass --base <ref>');
+/** The molds of one side. What kept the side from being read at all is a finding, never an exception. */
+function judgedSide(judge: SideJudge, options: JudgeOptions): Judgement {
+  try { return judge(options); } catch (error) {
+    return { ok: false, files: 0, kinds: [], violations: [], errors: [{ ruleId: 'ARCH_EXECUTION_UNAVAILABLE', message: String((error as { message?: unknown } | null | undefined)?.message ?? error) }] };
   }
-  const files = gitOutputOf(gitDiff(['--name-only', '--diff-filter=ACMRT', '-z', sha], { dir: repoRoot, maxBuffer: 256 * 1024 * 1024 }), 'git diff').split('\0').filter(Boolean).map(posixPath);
-  return { base: sha, files };
-}
-
-/** The machine's violations and errors as findings: each keeps the machine's rule id as its code. */
-function machineFindings(report: MachineReport): CheckFinding[] {
-  const of = (item: MachineItem): CheckFinding => ({ code: item.ruleId, level: 'error', ...(item.path ? { path: item.path } : {}), ...(item.line ? { line: item.line, column: item.column } : {}), source: 'machine', message: ((item.path && item.path + (item.line && ':' + item.line || '') + ': ') || '') + item.message });
-  return [...report.errors.map(of), ...report.violations.map(of)];
 }
 
 /**
- * The whole `starci app check` of one app: checkRepo() (the root and both sides: slots, pins, size, tree) and then the architecture machine
- * over each side folder (the side as the repository root it judges), its violations and errors merged in as findings with the
- * Vietnamese why of their codes and the side prefixed onto their paths. `fast` judges only what changed since the merge-base (`base`
- * names another ref): the per-path slot and pin checks on the changed paths, the machine on the owners of the changed source files
- * without clones and dead exports, and no file-system tree checks. `extraFindings` are the findings of the emitters that render
- * templates or run the formatter (packages/hfs/managed), judged with checkRepo's own. `machine` is injectable for specs. A missing
- * merge-base under `fast` is an Error, never a silent full pass. `repoRoot` may also be a side folder: that side alone is checked.
+ * The whole `starci app check` of one app: checkRepo() (the root and both sides: slots, pins, tree) and then the molds of each side. `extraFindings` are the findings of the emitters
+ * that render templates or run the formatter (packages/hfs/managed), judged with checkRepo's own. `repoRoot` may also be a side folder: that side alone is checked.
  */
 export interface CheckRepositoryInput {
-  repoRoot: string; root?: string; harness?: Harness | undefined; pins?: CanonPins | undefined; fast?: boolean; base?: string | undefined; extraFindings?: CheckFinding[];
-  manifest?: CheckManifest; machine?: MachineFn; wiring?: boolean; coverageFrom?: string | undefined
+  repoRoot: string; root?: string; harness?: Harness | undefined; pins?: CanonPins | undefined; extraFindings?: CheckFinding[];
+  manifest?: CheckManifest; judge?: SideJudge; wiring?: boolean; coverageFrom?: string | undefined
 }
 
-export function checkRepository({ repoRoot, root = skillRoot, harness, pins, fast = false, base, extraFindings = [], manifest = loadSlotManifest({ root }), machine = checkArchitecture, wiring = false, coverageFrom }: CheckRepositoryInput): RepositoryResult {
-  const changed = fast ? changedSince(repoRoot, base) : null;
-  const slotResult = checkRepo({ repoRoot, root, harness, pins, manifest, extraFindings, surface: 'check', ...(changed ? { only: changed.files, tree: false } : {}) });
-  if (slotResult.profile === null) return { ...slotResult, machine: { status: 'skipped', reason: 'hfs.json is not valid' } };
+export function checkRepository({ repoRoot, root = skillRoot, harness, pins, extraFindings = [], manifest = loadSlotManifest({ root }), judge = judgeSide, wiring = false, coverageFrom }: CheckRepositoryInput): RepositoryResult {
+  const tree = checkRepo({ repoRoot, root, harness, pins, manifest, extraFindings, surface: 'check' });
+  if (tree.profile === null) return { ...tree, molds: { status: 'skipped', reason: 'hfs.json is not valid' } };
   const repo = readRepoDeclaration(manifest, repoRoot);
-  const scopes = repo.profile === APP_SCOPE
-    ? declaredAppSides(repo).map((side) => ({ side, repoRoot: path.join(repoRoot, side), prefix: `${side}/` }))
-    : [{ side: null, repoRoot, prefix: '' }];
-  const runs: MachineRunInfo[] = [];
-  const found: CheckFinding[] = [];
-  for (const scope of scopes) {
-    const run = machineOver({ scope, manifest, machine, changed });
-    runs.push(run.info);
-    found.push(...run.findings);
-  }
-  const why = readWhy(root, [...new Set(found.map((f) => f.code))]);
-  const findings = [...slotResult.findings, ...withWhy(found, why)] as CheckFinding[];
+  const sides: readonly (Side | null)[] = repo.profile === APP_SCOPE ? declaredAppSides(repo) : [null];
+  const judged = sides.map((side) => {
+    const sideRoot = side === null ? repoRoot : path.join(repoRoot, side);
+    const judgement = judgedSide(judge, { repositoryRoot: sideRoot });
+    return { ...judgement, findings: moldFindings(judgement, side, sideRoot) };
+  });
+  const found = judged.flatMap((side) => side.findings);
+  const findings = [...tree.findings, ...withWhy(found, readWhy(root, [...new Set(found.map((finding) => finding.code))]))] as CheckFinding[];
   const counts = summarize(findings);
-  const ran = runs.filter((info) => info.status === 'ran');
-  const result: RepositoryResult = {
-    ...slotResult,
-    ok: counts.error === 0,
-    findings,
-    counts,
-    machine: ran.length
-      ? { status: 'ran', files: ran.reduce((sum, info) => sum + (info.files as number), 0), kinds: [...new Set(ran.flatMap((info) => info.kinds ?? []))], sides: runs, ...(changed ? { paths: ran.flatMap((info) => info.paths ?? []), base: changed.base } : {}) }
-      : { status: 'skipped', reason: runs.map((info) => info.reason).join('; '), sides: runs, ...(changed ? { base: changed.base } : {}) },
-    ...(changed ? { fast: { base: changed.base, changed: changed.files.length } } : {}),
-  };
-  return withCheckProofs(result, { repoRoot, root, manifest, wiring, coverageFrom });
+  const molds = { status: 'ran', files: judged.reduce((sum, side) => sum + side.files, 0), kinds: [...new Set(judged.flatMap((side) => side.kinds))] } as const;
+  return withCheckProofs({ ...tree, ok: counts.error === 0, findings, counts, molds }, { repoRoot, root, manifest, wiring, coverageFrom });
 }
 
 /** Optional CLI proofs run over the whole tracked tree. */
@@ -568,31 +540,6 @@ export function withCheckProofs(result: RepositoryResult, { repoRoot, root = ski
   return { ...result, ...reports, findings, counts, ok: counts.error === 0 };
 }
 
-/** The architecture machine over one scope (a side folder): `{ info, findings }`, finding paths app-relative. */
-/** How one scope's architecture run went. */
-interface MachineRunInfo { side: string | null; status: string; reason?: string; files?: number; kinds?: string[]; paths?: string[] }
-interface MachineScope { side: string | null; repoRoot: string; prefix: string }
-
-function machineOver({ scope, manifest, machine, changed }: { scope: MachineScope; manifest: CheckManifest; machine: MachineFn; changed: { base: string; files: string[] } | null }): { info: MachineRunInfo; findings: CheckFinding[] } {
-  const { side, prefix } = scope;
-  const label = side ?? 'repository';
-  let paths: string[] | undefined;
-  if (changed) {
-    const resolver = createSlotResolver(manifest, readRepoDeclaration(manifest, scope.repoRoot));
-    const mine = changed.files.filter((f) => f.startsWith(prefix)).map((f) => f.slice(prefix.length));
-    paths = [...new Set(mine.filter((f) => SOURCE_EXT.test(f) || resolver.ownerOf(f)).map((f) => resolver.ownerOf(f)?.root ?? f))].sort(byCodeUnit);
-    if (!paths.length) return { info: { side, status: 'skipped', reason: `no changed source file in ${label}` }, findings: [] };
-  }
-  let report: MachineReport;
-  try {
-    report = machine({ repositoryRoot: scope.repoRoot, base: changed?.base, surface: 'check', ...(changed ? { paths, fast: true } : {}) });
-  } catch (error) {
-    report = { ok: false, files: 0, kinds: [], violations: [], errors: [{ ruleId: 'ARCH_EXECUTION_UNAVAILABLE', message: String((error as { message?: unknown } | null | undefined)?.message ?? error) }] };
-  }
-  const message = side ? appRelativeMessages(side, scope.repoRoot) : null;
-  const findings = machineFindings(report).map((finding) => (side ? { ...finding, side, message: (message as (text: string) => string)(finding.message as string), ...(finding.path ? { path: onSide(side, finding.path) } : {}) } : finding));
-  return { info: { side, status: 'ran', files: report.files, kinds: report.kinds, ...(paths ? { paths: paths.map((p) => `${prefix}${p}`) } : {}) }, findings };
-}
 // --------------------------------------------------------------------------------------------------- explain
 
 const TEST_KIND: Record<string, string> = {

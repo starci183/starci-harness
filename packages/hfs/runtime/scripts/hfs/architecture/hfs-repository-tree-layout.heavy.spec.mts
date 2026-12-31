@@ -11,15 +11,14 @@
 // proves: HFS_STACKS_IN_SIDE
 // proves: HFS_STACKS_IN_SIDE
 // `slot-undeclared`, the repository tree layout of the architecture machine (scripts/hfs/architecture/hfs.mts): the root entries of a side and of the app, the back-end
-// src/ and its module tiers, and the trees that belong to the app root alone (.starcistacks). Each case lets the
-// machine judge a hermetic app and compares the paths it names with the clean tree.
+// src/ and its module tiers, and the trees that belong to the app root alone (.starcistacks). Each case judges
+// a hermetic app and compares the paths it names with the clean tree.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import type { FileMap, Side } from '../../../../test/helpers/hfs-arch-fixture.mjs';
-import type { ArchitectureCheckResult } from './index.mjs';
-import { archFixture, appDeclaration, runArch } from '../../../../test/helpers/hfs-arch-fixture.mjs';
+import type { FileMap, Side } from '../../../../test/helpers/side-fixture.mjs';
+import { sideFixture, appDeclaration, judged } from '../../../../test/helpers/side-fixture.mjs';
 import { checkHfsWithoutConfig } from './hfs.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 
@@ -34,10 +33,10 @@ const SOURCE = 'export const value = 1;\n';
 
 /** The files of a fixture: the app hfs.json is written beside them. */
 const declared = (profile: Side, files: FileMap) => ({ '../hfs.json': `${JSON.stringify({ ...appDeclaration(profile, { apps: profile === 'be' ? [{ name: 'core', kind: 'api' }] : [{ name: 'web', kind: 'next' }] }) }, null, 2)}\n`, ...files });
-const sideRun = (context: TestContext, profile: Side, files: FileMap) => runArch(archFixture(context, { profile, files: declared(profile, files) }));
+const sideRun = (context: TestContext, profile: Side, files: FileMap) => judged(sideFixture(context, { profile, files: declared(profile, files) }));
 /** The app-root tree findings of the app whose fe side folder the fixture is. */
-const rootRun = (context: TestContext, files: FileMap) => checkHfsWithoutConfig(path.dirname(archFixture(context, { profile: 'fe', files: declared('fe', files) })));
-const paths = (report: Pick<ArchitectureCheckResult, 'violations'>, code: string) => report.violations.filter((item) => item.ruleId === code).map((item) => item.path).sort(byCodeUnit);
+const rootRun = (context: TestContext, files: FileMap) => checkHfsWithoutConfig(path.dirname(sideFixture(context, { profile: 'fe', files: declared('fe', files) })));
+const paths = (report: { readonly violations: readonly { readonly ruleId: string; readonly path?: string | null | undefined }[] }, code: string) => report.violations.filter((item) => item.ruleId === code).map((item) => item.path).sort(byCodeUnit);
 
 test(`a root entry of a side that no slot names is refused, a clean side is accepted`, (context) => {
   assert.deepEqual(paths(sideRun(context, 'be', { ...ROOT_BE, 'stray.txt': 'x\n' }), 'HFS_ROOT_ENTRY_FORBIDDEN'), ['stray.txt']);

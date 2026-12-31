@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
 import { judged, said } from '../../../../../test/helpers/tree-fixture.mjs';
-import type { FileMap } from '../../../../../test/helpers/hfs-arch-fixture.mjs';
+import type { FileMap } from '../../../../../test/helpers/side-fixture.mjs';
 import { TEST_WORLD_RULES } from './be-contracts-world.mjs';
 
 const WORLD = 'src/tests/world';

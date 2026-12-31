@@ -1,5 +1,5 @@
-// Hermetic apps for the HFS architecture machine specs: a temp git repo with the app-root hfs.json, and in one side folder a
-// tsconfig and the files a spec lists, judged by checkArchitecture (the side folder as its root) with the injected TypeScript compiler. The declaration is hfs.json, the direction matrix and slots are
+// Hermetic apps for the specs of one side: a temp git repo with the app-root hfs.json, and in one side folder a
+// tsconfig and the files a spec lists, judged by judgeSide (the side folder as its root) with the injected TypeScript compiler. The declaration is hfs.json, the direction matrix and slots are
 // packages/hfs/catalog/slot.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -7,8 +7,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import type { TestContext } from 'node:test';
-import { checkArchitecture } from '../../runtime/scripts/hfs/architecture/index.mjs';
-import type { ArchitectureCheckOptions, ArchitectureCheckResult } from '../../runtime/scripts/hfs/architecture/index.mjs';
+import { judgeSide, type Judgement, type JudgeOptions } from '../../runtime/scripts/hfs/tree/judge.mjs';
 
 const require = createRequire(import.meta.url);
 export const ts: typeof import('typescript') = require('typescript');
@@ -43,8 +42,7 @@ export function appDeclaration(side: Side, fields: object, project = 'fixture') 
 }
 
 /**
- * The `side` folder of a fresh temp app (removed after the test): the root a spec writes a side's files under and runs the
- * machine on. The app root (its parent) holds nothing yet; write `../hfs.json` (appDeclarationText) and `../package.json`.
+ * The `side` folder of a fresh temp app (removed after the test): the root a spec writes a side's files under and judges. The app root (its parent) holds nothing yet; write `../hfs.json` (appDeclarationText) and `../package.json`.
  */
 export function tempSide(t: Pick<TestContext, 'after'>, prefix: string, side: Side = 'be'): string {
   const app = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
@@ -58,15 +56,15 @@ export function tempSide(t: Pick<TestContext, 'after'>, prefix: string, side: Si
 export const appDeclarationText = (side: Side, fields: object, project = 'fixture'): string => `${JSON.stringify(appDeclaration(side, fields, project), null, 2)}\n`;
 
 /**
- * A hermetic app whose `profile` side the machine judges: the app root holds hfs.json and the one package.json, the side folder
+ * A hermetic app whose `profile` side is judged: the app root holds hfs.json and the one package.json, the side folder
  * (`<app>/<profile>`, the returned root) a permissive tsconfig.json and (be) apps/core/src/{main.ts,app.module.ts} or (fe) a Next
  * app shell. `files` maps side-relative paths to content (null removes a default file); a path that starts with `../` is written
  * at the app root (`../package.json` replaces the app's manifest). `declaration` overrides parts of the side's declaration. The
  * app is a git repo with the files staged (not committed): call gitCommit(root) for a base.
  */
-export interface ArchFixtureOptions { profile?: Side; files?: FileMap; declaration?: object; apps?: AppEntry[] }
+export interface SideFixtureOptions { profile?: Side; files?: FileMap; declaration?: object; apps?: AppEntry[] }
 
-export function archFixture(t: Pick<TestContext, 'after'>, { profile = 'be', files = {}, declaration = {}, apps = DEFAULT_APPS[profile] }: ArchFixtureOptions = {}): string {
+export function sideFixture(t: Pick<TestContext, 'after'>, { profile = 'be', files = {}, declaration = {}, apps = DEFAULT_APPS[profile] }: SideFixtureOptions = {}): string {
   const appRoot = fs.mkdtempSync(path.join(os.tmpdir(), `starci-hfs-arch-${profile}-`));
   t.after(() => fs.rmSync(appRoot, { recursive: true, force: true }));
   const root = path.join(appRoot, profile);
@@ -94,9 +92,7 @@ export function archFixture(t: Pick<TestContext, 'after'>, { profile = 'be', fil
   return root;
 }
 
-/** Run the whole machine over a fixture; extra options (base, paths) pass through. */
-export function runArch(root: string, options: Omit<ArchitectureCheckOptions, 'repositoryRoot' | 'injectedTypeScript'> = {}): ArchitectureCheckResult {
-  return checkArchitecture({ repositoryRoot: root, injectedTypeScript: ts, ...options });
-}
+/** Judges the side of a fixture by every rule; `paths` narrows what is handed back. */
+export const judged = (root: string, options: Pick<JudgeOptions, 'paths' | 'rules'> = {}): Judgement => judgeSide({ repositoryRoot: root, injectedTypeScript: ts, ...options });
 
-export const findings = (report: Pick<ArchitectureCheckResult, 'violations'>, ruleId: string) => report.violations.filter(item => item.ruleId === ruleId);
+export const findings = (report: Pick<Judgement, 'violations'>, ruleId: string) => report.violations.filter(item => item.ruleId === ruleId);

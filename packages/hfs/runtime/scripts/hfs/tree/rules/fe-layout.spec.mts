@@ -1,7 +1,7 @@
 // fe-layout.spec.mts - each demand on the folders, roots, route slots and packages: an app that keeps it and one that breaks it.
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
-import type { FileMap } from '../../../../../test/helpers/hfs-arch-fixture.mjs';
+import type { FileMap } from '../../../../../test/helpers/side-fixture.mjs';
 import { judged, said } from '../../../../../test/helpers/tree-fixture.mjs';
 import { FE_LAYOUT_RULES as RULES } from './fe-layout.mjs';
 

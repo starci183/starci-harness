@@ -1,7 +1,7 @@
 // side-tree.spec.mts - what a skeleton keeps, where imports lead and what a name ends at, on one small app.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { archFixture, ts, type FileMap } from '../../../../test/helpers/hfs-arch-fixture.mjs';
+import { sideFixture, ts, type FileMap } from '../../../../test/helpers/side-fixture.mjs';
 import { loadArchitectureConfig } from '../architecture/config.mjs';
 import { skeletonReader } from './read-skeleton.mjs';
 import { treeReader } from './side-tree.mjs';
@@ -9,8 +9,8 @@ import { placeOf, type Skeleton } from './skeleton.mjs';
 
 const OUT = 'export const T = 1, I = 1, q = 1, u = 1, V = 1;\n';
 const tsconfig = JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', allowJs: true, noEmit: true, paths: { '@/*': ['./src/*'], '@other/*': ['../fe/*'] }, types: [] }, include: ['apps/**/*', 'src/in/**/*'] });
-const treeOf = (t: Parameters<typeof archFixture>[0], files: FileMap) => {
-  const root = archFixture(t, { files: { 'tsconfig.json': tsconfig, ...files } });
+const treeOf = (t: Parameters<typeof sideFixture>[0], files: FileMap) => {
+  const root = sideFixture(t, { files: { 'tsconfig.json': tsconfig, ...files } });
   return treeReader(ts).side(loadArchitectureConfig(root));
 };
 const said = (at: number): string => { const { line, column } = placeOf(at); return `${line}:${column}`; };
@@ -123,7 +123,7 @@ test('values and types written outside a body are kept, a namespace import with 
 });
 
 test('a file read twice by two projects is one read', (t) => {
-  const root = archFixture(t, { files: { 'src/a.ts': 'export const a = 1;\n' } });
+  const root = sideFixture(t, { files: { 'src/a.ts': 'export const a = 1;\n' } });
   const reader = treeReader(ts);
   const { files } = reader.side(loadArchitectureConfig(root));
   reader.side(loadArchitectureConfig(root));

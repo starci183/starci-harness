@@ -1,7 +1,7 @@
 // fe-transport.spec.mts - each transport library in its home, one client, and operations that run through it.
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
-import type { FileMap } from '../../../../../test/helpers/hfs-arch-fixture.mjs';
+import type { FileMap } from '../../../../../test/helpers/side-fixture.mjs';
 import { judged, said } from '../../../../../test/helpers/tree-fixture.mjs';
 import { FE_TRANSPORT_RULES as RULES } from './fe-transport.mjs';
 

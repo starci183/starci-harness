@@ -5,9 +5,7 @@
 // proves: HFS_PACKAGE_WIRING
 import test, { type TestContext } from "node:test"
 import assert from "node:assert/strict"
-import path from "node:path"
-import { appRepo, FILES, runPass, write } from "../test/helpers/check-cache-structure-support.mts"
-import { selectedArchitecture } from "./architecture-index.mjs"
+import { appRepo, FILES, runPass, write } from "../test/helpers/structure-fixture.mts"
 import { checkSelectedStructure } from "../runtime/scripts/hfs/check-structure.mjs"
 import { checkRepo } from "../runtime/scripts/hfs/check.mjs"
 
@@ -41,9 +39,8 @@ function project(t: TestContext, changes: Record<string, string>) {
     if (!files[mail]) delete files[mail]
     const repoRoot = appRepo(t, files)
     const tracked = Object.keys(files)
-    const env = { STARCI_CACHE_HOME: path.join(repoRoot, ".scratch") }
     const codes = (selected?: string[]) => (selected
-        ? selectedArchitecture({ repoRoot, env, files: selected, tracked, explain() {} })
+        ? checkSelectedStructure(repoRoot, "hfs", selected, tracked, () => undefined)
         : checkRepo({ repoRoot, files: tracked })).findings
         .filter(item => /^HFS_(PACKAGE_|BACKING_)/u.test(item.code))
         .map(item => item.code + ":" + item.level).sort()
@@ -156,11 +153,11 @@ test("a CLI shipped from a root workspace is held to the same command driver on 
 })
 
 
-test("a cached check notices a workspace command driver introduced after a clean run", async t => {
+test("a later check notices a workspace command driver introduced after a clean run", async t => {
     const name = "packages/utility/src/process.ts"
     const owner = "import { run } from '@starci/execa'"
     const root = appRepo(t, { ...FILES, [name]: owner, "packages/utility/package.json": JSON.stringify({ dependencies: { "@starci/execa": "0.1.0" } }) })
-    const check = async () => (await runPass(root)).pass.result.findings.filter(item => item.code === "HFS_PACKAGE_BYPASS").map(item => item.path)
+    const check = async () => (await runPass(root)).result.findings.filter(item => item.code === "HFS_PACKAGE_BYPASS").map(item => item.path)
     assert.deepEqual(await check(), [])
     assert.deepEqual(await check(), [])
     write(root, name, "import { spawn } from 'node:child_process'")

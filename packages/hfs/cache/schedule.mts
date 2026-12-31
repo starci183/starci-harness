@@ -9,27 +9,26 @@ import type { JudgeStep, More, Orchestrate } from '../runtime/scripts/api/node/p
 import { commandRunOf, nodeRunOf, type CommandRun } from './steps.mjs';
 
 /** A step of the run: a family, a part of one, or a part of the run that reads the results of others. */
-export type StepId = 'prepare' | 'test' | 'types' | 'oxlint' | 'lint' | 'analyses' | 'hfs' | 'format' | 'checks' | 'audit' | 'coverage' | 'sonar' | 'ratchet' | 'sonar-scan';
+export type StepId = 'prepare' | 'test' | 'types' | 'oxlint' | 'lint' | 'hfs' | 'format' | 'checks' | 'audit' | 'coverage' | 'sonar' | 'ratchet' | 'sonar-scan';
 
 /** One step: what must have ended before it starts, and the place of its children in the queue. */
 export interface StepSpec {
   readonly id: StepId;
   readonly after: readonly StepId[];
-  /** Of the children this run has waiting, those of the step with the highest priority are admitted first: the unit run, then lint, the analyses, tsc and oxlint, the rest. */
+  /** Of the children this run has waiting, those of the step with the highest priority are admitted first: the unit run, then lint, the structure, tsc and oxlint, the rest. */
   readonly priority: number;
   /** Where the step's results live, app-relative (the committed cache folders) or the host folder it uses. */
   readonly cache: string;
 }
 
 /** What reads the sources, the generated code and the built packages: a step that writes any of them in place comes after all of these. */
-const READERS = ['test', 'types', 'oxlint', 'lint', 'analyses', 'hfs', 'ratchet'] as const;
+const READERS = ['test', 'types', 'oxlint', 'lint', 'hfs', 'ratchet'] as const;
 
 /**
  * The steps of `app check` with what each waits for and its priority. A step waits only for what it reads or would disturb:
  *   - prepare writes the generated code and the built packages that every reader of the sources sees: before all of them, and none of them writes any.
  *   - coverage (CI's coverage step) and sonar (the baselines) read the coverage the test family merged: after test.
  *   - ratchet reads the lint records of this run: after lint.
- *   - hfs reads the answers of the analyses, and leaves out what the blocking lint of this run reports itself: after both. The analyses need no lint, so they run beside it.
  *   - checks (the project's own commands) reads the lint coverage of packages/, may read or build anything. It runs after the readers.
  *   - sonar-scan uploads the findings and the lint report of every step but the ratchet and runs only when they are green: after all of them.
  */
@@ -39,15 +38,14 @@ export const CHECK_GRAPH: readonly StepSpec[] = [
   { id: 'types', after: ['prepare'], priority: 60, cache: 'none (every program, every run)' },
   { id: 'oxlint', after: ['prepare'], priority: 60, cache: 'none (every file, every run)' },
   { id: 'lint', after: ['prepare'], priority: 80, cache: '.starcistacks/cache/lint' },
-  { id: 'analyses', after: ['prepare'], priority: 70, cache: '.starcistacks/cache/check/hfs' },
-  { id: 'hfs', after: ['prepare', 'analyses', 'lint'], priority: 70, cache: '.starcistacks/cache/check/hfs' },
+  { id: 'hfs', after: ['prepare'], priority: 70, cache: 'none (every file, every run)' },
   { id: 'format', after: [], priority: 40, cache: 'none (never cached)' },
   { id: 'checks', after: ['prepare', ...READERS], priority: 33, cache: 'none (never cached)' },
   { id: 'audit', after: [], priority: 30, cache: 'none (never cached)' },
   { id: 'coverage', after: ['test'], priority: 25, cache: 'none (reads the merged lcov)' },
   { id: 'sonar', after: ['test'], priority: 20, cache: '.starcistacks/cache/sonar-baseline, codecov-baseline' },
   { id: 'ratchet', after: ['prepare', 'lint'], priority: 15, cache: 'none (reads the lint records)' },
-  { id: 'sonar-scan', after: ['prepare', 'test', 'types', 'oxlint', 'lint', 'analyses', 'hfs', 'format', 'checks', 'audit', 'coverage', 'sonar'], priority: 10, cache: 'none (never cached)' },
+  { id: 'sonar-scan', after: ['prepare', 'test', 'types', 'oxlint', 'lint', 'hfs', 'format', 'checks', 'audit', 'coverage', 'sonar'], priority: 10, cache: 'none (never cached)' },
 ];
 
 /** The steps that read what `prepare` makes: it runs wherever one of them does. */

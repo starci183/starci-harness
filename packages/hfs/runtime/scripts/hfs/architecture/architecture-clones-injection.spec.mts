@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { archFixture, runArch, findings } from '../../../../test/helpers/hfs-arch-fixture.mjs';
+import { sideFixture, judged, findings } from '../../../../test/helpers/side-fixture.mjs';
 
 // HFS_DUPLICATE_CODE (`duplicate-code`): a constructor whose every parameter is a parameter property without an initialiser declares what is
 // injected, it is no logic, so two services that inject the same things are no copy. A plain parameter, an initialiser and every
@@ -52,14 +52,14 @@ const service = (name: string, parameters: string[], constructorBody: string[] =
 ].join('\n');
 
 /** The duplicate findings of two services of two owners built from the same parts. */
-const clones = (t: Parameters<typeof archFixture>[0], parameters: string[], constructorBody: string[] = [], method: string[] = []) => {
-  const root = archFixture(t, {
+const clones = (t: Parameters<typeof sideFixture>[0], parameters: string[], constructorBody: string[] = [], method: string[] = []) => {
+  const root = sideFixture(t, {
     files: {
       'src/modules/domain/a/index.ts': service('AlphaService', parameters, constructorBody, method),
       'src/modules/domain/b/index.ts': service('BetaService', parameters, constructorBody, method),
     },
   });
-  return findings(runArch(root), 'HFS_DUPLICATE_CODE');
+  return findings(judged(root), 'HFS_DUPLICATE_CODE');
 };
 
 test('HFS_DUPLICATE_CODE: two services with the same eight injected things are no copy', t => {
