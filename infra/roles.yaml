@@ -202,7 +202,7 @@ roles:
     summary: the CI stack of a server (infra/vps/ci), a stack of its own beside the monitoring stack
     services:
       jenkins:
-        summary: a Jenkins controller shared by every app of the server, configured as code, behind the server's door (contexts/machine/server.md)
+        summary: a Jenkins controller shared by every app of the server, configured as code, behind the server's door
         default: true
         on:
           remote:
@@ -220,10 +220,10 @@ roles:
             # The first start downloads the pinned plugins before Jenkins answers (its healthcheck waits 5 minutes before it counts).
             waitSeconds: 900
       gh-runners:
-        summary: GitHub Actions runners of the machine's repositories, each a user unit of a dedicated user with its own rootless Docker, capped slice and disk image, never in the host's docker group (contexts/machine/server.md)
+        summary: GitHub Actions runners of the machine's repositories, each a user unit of a dedicated user with its own rootless Docker, capped slice and disk image, never in the host's docker group
         default: true
         # repos: the <owner>/<name> the runners register to (none set: nothing is deployed and host doctor says how to set them); count: runners per
-        # repository, the jobs that run at once; labels: the custom labels beside self-hosted, linux and x64 (contexts/machine/server.md).
+        # repository, the jobs that run at once; labels: the custom labels beside self-hosted, linux and x64.
         settings: {repos: [], count: 6, labels: [starci]}
         on:
           remote:
@@ -279,7 +279,7 @@ roles:
     summary: copies of the apps' encrypted database dumps, kept off the server they come from (the machine `local` only)
     services:
       pull:
-        summary: a weekly copy of each app's newest age-encrypted database dump from its registry repository, verified by digest; the machine never holds the key that opens one (contexts/machine/server.md)
+        summary: a weekly copy of each app's newest age-encrypted database dump from its registry repository, verified by digest; the machine never holds the key that opens one (contexts/machine/computer.md)
         default: true
         # from: the apps, each <name> (its repository is <registry>/<name>/db-backup) or <name>=<registry>/<repository>; to: the folder of the copies
         # (<to>/<app>/<time>.tar.age); keep: the newest copies kept per app; login: the registry account that may only read an app's repository ({app} is its name).
