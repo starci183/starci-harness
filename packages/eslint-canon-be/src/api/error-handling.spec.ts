@@ -127,6 +127,32 @@ test("a thrown value's type derives from DomainError", () => {
     })
 })
 
+test("the refusal in an answer of the nivoos SDK is thrown on as it is; any other `error` is judged", () => {
+    const head = 'import type { Reach, ReadState } from "@starci/nivoos-sdk"\ndeclare const reach: Reach\ndeclare const state: ReadState\nclass Room { readonly name = "" }\n'
+    const own = "interface Reach { call(key: string): { readonly result: unknown; readonly error: null } | { readonly result: null; readonly error: { readonly code: string } } }\ndeclare const reach: Reach\n"
+    const bare = [{ messageId: "bareError" }]
+    const other = [{ messageId: "notDomainError" }]
+    tester.run("throw-domain-error", throwDomainError, {
+        valid: [
+            { filename: SERVICE, code: `${head}function f() { const { result, error } = reach.call("room.hold", {}); if (error) throw error; return result }` },
+            { filename: SERVICE, code: `${head}function f() { const { error: refused } = reach.call("room.hold", {}); if (refused) throw refused }` },
+            { filename: SERVICE, code: `${head}function f() { const written = reach.objects(Room).create({ name: "a" }); if (written.error) throw written.error }` },
+            // the SDK's own cell: the answer is declared by the package the file stands in
+            { filename: at("packages/nivoos-sdk/src/round/hold-room.cell.ts"), code: `${own}export const f = () => { const { error } = reach.call("room.hold"); if (error) throw error }` },
+        ],
+        invalid: [
+            // the same shape declared by nobody's SDK
+            { filename: at("packages/shop-sdk/src/round/hold-room.cell.ts"), code: `${own}export const f = () => { const { error } = reach.call("room.hold"); if (error) throw error }`, errors: other },
+            // an `error` of the SDK that is no answer
+            { filename: SERVICE, code: `${head}function f() { if (state.error) throw state.error }`, errors: bare },
+            { filename: SERVICE, code: `${head}function f() { const { result } = reach.call("room.hold", {}); throw result }`, errors: other },
+            { filename: SERVICE, code: `${head}function f() { const { error } = reach.call("room.hold", {}); if (error) throw new Error(error.code) }`, errors: bare },
+            { filename: SERVICE, code: `${head}function f() { let { error } = reach.call("room.hold", {}); if (error) throw error }`, errors: other },
+            { filename: SERVICE, code: `${head}async function f() { const { error } = reach.call("room.hold", {}); return Promise.reject(error) }`, errors: [{ messageId: "rejectNotDomainError" }] },
+        ],
+    })
+})
+
 test("a throw that escapes a catch rethrows the caught value or carries it as cause (`be-error-cause-dropped`, contexts/code/be.md)", () => {
     const DECLS = `declare class PlanError extends Error { constructor(input: { code: string; cause?: unknown }) }
 declare function a(): void
