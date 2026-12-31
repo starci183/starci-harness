@@ -628,8 +628,9 @@ const graphRecordFindings = (side: string, file: string, findings: readonly Grap
  * Never throws for a tool failure: those come back in `errors`, and a side with an error stores nothing.
  */
 export function lintSide(input: LintSideInput, clean: Map<string, string>): Promise<void>;
+export function lintSide(input: LintSideInput, clean: undefined, held: Map<string, EslintResult>): Promise<void>;
 export function lintSide(input: LintSideInput): Promise<LintSideOutcome>;
-export async function lintSide(input: LintSideInput, clean?: Map<string, string>): Promise<LintSideOutcome | void> {
+export async function lintSide(input: LintSideInput, clean?: Map<string, string>, held?: Map<string, EslintResult>): Promise<LintSideOutcome | void> {
   const { session, side, sideRoot, scope, stylesheets } = input;
   const scopeSet = new Set(scope);
   const styleSet = new Set(stylesheets);
@@ -997,6 +998,16 @@ export async function lintSide(input: LintSideInput, clean?: Map<string, string>
     reason += `; ${String(unfollowed.length)} of ${String(names)} names taken from packages stand by the whole module: ${modules.slice(0, CAUSES_SHOWN).join(', ')}${modules.length > CAUSES_SHOWN ? ` and ${String(modules.length - CAUSES_SHOWN)} more` : ''}`;
   }
   const untypedRules = new Set(table?.untyped), notedRules = new Set(table?.noted);
+  // Asked what the records answer for this tree: the results the gate would reuse, and no other. Nothing is linted, resumed or written.
+  if (held !== undefined) {
+    const severity = canonSeverity(input.canons);
+    for (const file of whole === null ? scope : []) {
+      const record = dirtyEslint.has(file) || owing.has(file) ? undefined : validEslint.get(file);
+      if (record !== undefined) held.set(file, toEslint(sideRoot, file, restamped(side, file, record, stamp, new Set(owedOf(record)?.removed ?? []), crossEslint.get(file), undefined, notedRules), severity));
+    }
+    progress.end();
+    return;
+  }
   /** The files among `files` that owe some rules only, one group per set of rules. */
   const groupsOf = (files: readonly string[]): RuleGroup[] => {
     const groups = new Map<string, { rules: string[]; files: string[] }>();

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { silentProgress } from './progress.mjs';
+import { generatedFilesOf } from './codegen.mjs';
 import { createDiskSession } from './session.mjs';
 import { prepareInputs } from './prepare.mjs';
 import { runAnalysesStep, runStructureStep, type AppPassParts, type AppRunInput } from './run.mjs';
@@ -65,4 +66,14 @@ test('an app that declares no codegen runs none', async (t) => {
   const root = appRepo(t);
   const run = await step(root, path.join(root, '.home'));
   assert.deepEqual(run.calls, []);
+});
+
+test('the steps of one run share one list of the generated files, and the next run takes its own', (t) => {
+  const root = appRepo(t);
+  const session = () => createDiskSession({ root, tracked: trackedFiles(root), env: {}, progress: silentProgress, journalRoot: false, fingerprint: PORTABLE });
+  const one = session(), other = path.posix.join(path.posix.dirname(GENERATED), 'later.ts');
+  assert.deepEqual(generatedFilesOf(one, root), [GENERATED]);
+  fs.writeFileSync(path.join(root, other), 'export const later = 1;\n');
+  assert.deepEqual(generatedFilesOf(one, root), [GENERATED]);
+  assert.deepEqual(generatedFilesOf(session(), root), [GENERATED, other].sort());
 });

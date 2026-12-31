@@ -123,7 +123,7 @@ import { formatCoverageReport } from '../runtime/scripts/hfs/coverage-from.mjs';
 import { gateVerdict } from '../runtime/scripts/hfs/gate-verdict.mjs';
 import { activeProfile, familyModes, offLine, profileLabel, profileNotices, selectedModes, type ActiveProfile } from "../runtime/scripts/hfs/branch-profile.mjs"
 import { PROFILE_GATES } from '../runtime/scripts/lib/stack-declaration.mjs';
-import {  HfsSlotsError, SIDES, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
+import {  HfsSlotsError, SIDES, declaredAppSides, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { branchHygieneFindings, indexedApp, runWorkHygiene } from '../managed/hygiene.mjs';
 import { managedFileFindings } from '../managed/managed.mjs';
 import { STYLE_GLOB, ManagedError, bundledPresets } from '../managed/index.mjs';
@@ -147,6 +147,7 @@ import { COVERAGE_NEW_CODE, LINT_NEW_CODE, newCodeCoverageFindings, newCodeLintF
 import { committedLintCounts, landingBase, rangeTouched, ratchetBase, ratchetFindings, sessionLintCounts, stagedTouched } from '../lint/ratchet.mjs';
 import { newCodeSince, runSonarForApp, runTestForApp, runTestShard, runTypesForApp } from '../cache/app-families.mjs';
 import { asksOutside } from '../cache/outside-gates.mjs';
+import type { EslintResult } from "../cache/lint-family.mjs"
 import { cacheStatus, createDiskSession, type DiskSession } from '../cache/session.mjs';
 import { type InstalledManifests, installDifference, installElsewhere, installRemedy } from '../cache/install-record.mjs';
 import { freshnessFindings } from '../cache/freshness.mjs';
@@ -235,6 +236,8 @@ interface AppIo {
   run?: unknown; stackMain?: ((argv: string[], io: { cwd: string; out: unknown; err: unknown }) => unknown) | undefined; env: NodeJS.ProcessEnv; stdin?: (() => string) | undefined; prompt?: Prompt | undefined;
   hostIdentity?: AgeHost | null | undefined; sops?: SecretSops | null | undefined; tools?: ({ spawn?: GhSpawn | undefined } & SecretToolOverrides) | undefined; platform?: NodeJS.Platform | undefined; stackIo?: Record<string, unknown> | undefined; runLinter?: LinterRunner | undefined;
   lintScopes?: Map<string, (file: string) => boolean> | undefined;
+  /** The @starci/hfs whose digest the records are kept under, for a spec: the one that runs unless named. */
+  hfsDir?: string | undefined;
   structureResolver?: Parameters<typeof checkSelectedStructure>[5];
   watcher?: Parameters<typeof selectedArchitecture>[0]["watcher"];
   resident?: (((gate: string, files: string[], tracked: string[]) => Promise<(FileDiagnostics & { reasons: string[] }) | undefined>) & {
@@ -543,7 +546,7 @@ function openSession({ repoRoot, tracked, io, full, use, planned }: { repoRoot: 
   const progress = io.quiet === true ? silentProgress : createProgress({ write: (text) => io.stderr(text), tty: io.stderrIsTty === true, planned });
   const elsewhere = installElsewhere(repoRoot);
   if (elsewhere !== null) io.stderr(`CHECK_INSTALL_LINKED: ${elsewhere}: this install is another tree's, so no record is read or written and every gate is judged\n`);
-  return createDiskSession({ root: repoRoot, tracked, env: io.env, progress, full, bypass: use === 'bypass' || elsewhere !== null });
+  return createDiskSession({ root: repoRoot, tracked, env: io.env, progress, full, bypass: use === 'bypass' || elsewhere !== null, hfsDir: io.hfsDir });
 }
 
 /** The verdicts of the CI comparison (forged, stale, missing) as findings with their why. */
@@ -1098,6 +1101,24 @@ export async function residentCheck(cwd: string, name: string, requested: string
     return { ...result, reasons }
 }
 
+/**
+ * What the lint records answer for `files` in this very tree: the results the lint gate would reuse (cachedLinters `held`). Records are read alone, never written: a partial
+ * run proves nothing for a gate. A file no record holds for is not in the answer, nor is any when the records cannot be read.
+ */
+async function recordedLint(io: AppIo, tracked: readonly string[], files: readonly string[]) {
+    const answer: Map<string, EslintResult> = new Map()
+    const app = readRepoDeclaration(loadSlotManifest(), io.cwd)
+    const sides = declaredAppSides(app).filter((side: string) => files.some(file => file.startsWith(side + "/")))
+    if (!sides.length || installElsewhere(io.cwd) !== null) return answer
+    try {
+        const held: Map<string, EslintResult> = new Map()
+        const session = createDiskSession({ root: io.cwd, tracked: [...tracked], env: io.env, progress: silentProgress, journalRoot: false, hfsDir: io.hfsDir })
+        for (const side of sides) await cachedLinters({ repoRoot: io.cwd, app, side, session, held })
+        for (const file of files) { const result = held.get(file); if (result) answer.set(file, result) }
+    } catch { answer.clear() }
+    return answer
+}
+
 interface FileDiagnostics {
     checked: number
     findings: CheckFinding[]
@@ -1129,9 +1150,12 @@ async function fileDiagnostics(io: AppIo, execute: HeavyNodeRun, run: CommandRun
     if (gate === "lint") {
         // A type-aware rule in an importer can newly report when a named file's exported types change.
         const dependants = await dependantFiles(input)
-        const result = await lintSelectedFiles(repoRoot, [...files, ...dependants], linterOf(io, execute), explain, io.lintScopes, io.structureResolver?.repo)
-        const expanded = result.linted.filter(file => !files.includes(file))
-        if (expanded.length) explain(`Changed exported types reach ${expanded.length} dependent files: ESLint judges them too, with every rule of their config.`)
+        const recorded = await recordedLint(io, tracked, dependants)
+        const asked = [...files, ...dependants.filter(file => !recorded.has(file))]
+        const result = await lintSelectedFiles(repoRoot, asked, linterOf(io, execute), explain, io.lintScopes, io.structureResolver?.repo, recorded)
+        const linted = result.linted.filter(file => !files.includes(file)), expanded = [...linted, ...recorded.keys()]
+        if (linted.length) explain(`Changed exported types reach ${linted.length} dependent files: ESLint judges them too, with every rule of their config.`)
+        if (recorded.size) explain(`Changed exported types reach ${recorded.size} dependent files that the lint gate judged as they stand: their recorded findings are given, ESLint does not judge them again.`)
         const findings = [...result.eslint, ...stylelintFindings(result.stylelint, repoRoot)].map(item => ({
             ...item, code: item.code ?? item.rule, level: "error", path: item.path ?? undefined,
             line: item.line ?? undefined, column: item.column ?? undefined
@@ -1540,7 +1564,7 @@ function errorMessage(error: unknown): string {
  */
 export async function main(argv: string[], {
   cwd: baseCwd = process.cwd(), harness, stdout = (s: string): unknown => process.stdout.write(s), stderr = (s: string): unknown => process.stderr.write(s), presets, prettier, lock, run, stackMain,
-  env = process.env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, runLinter, orchestrate, resident, checkApp, stderrIsTty = process.stderr.isTTY === true,
+  env = process.env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, runLinter, orchestrate, resident, checkApp, hfsDir, stderrIsTty = process.stderr.isTTY === true,
 }: MainOptions = {}): Promise<number> {
   try {
     const global = globalOptions(argv, path.resolve(baseCwd));
@@ -1549,7 +1573,7 @@ export async function main(argv: string[], {
     const out = global.quiet && verb !== 'check' ? () => {} : stdout;
     if (global.help) { out(usageOf(verb)); return 0; }
     if (!VERBS.includes(verb as string)) { stderr(USAGE); return 2; }
-    return await dispatchMain(verb as string, given, { cwd: global.cwd, harness, quiet: global.quiet, stderrIsTty, stdout: out, stderr, presets, prettier, lock, run, stackMain, env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, orchestrate, resident, runLinter, checkApp });
+    return await dispatchMain(verb as string, given, { cwd: global.cwd, harness, quiet: global.quiet, stderrIsTty, stdout: out, stderr, presets, prettier, lock, run, stackMain, env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, orchestrate, resident, runLinter, checkApp, hfsDir });
   } catch (error) {
     stderr(errorMessage(error));
     return 2;

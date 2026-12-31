@@ -19,7 +19,7 @@ import { untrackedProgramInputs } from './side-key.mjs';
 import { createJestEnvironment, installedSpecMerge, runTestFamily, shardArgs, type TestFamilyResult } from './test-family.mjs';
 import { builtPackagesOf, programsDependingOn, programsWithBuiltReads } from './built-packages.mjs';
 import { programSettings } from './build-info.mjs';
-import { generatedFiles } from './codegen.mjs';
+import { generatedFilesOf } from './codegen.mjs';
 import type { Prepared } from './prepare.mjs';
 import { createTscRunner, readsOf, runTypesFamily, type TypesFamilyResult, type TypesProgram } from './types-family.mjs';
 import { changedLinesFromDiff, gitRunner, lineCoverageOf, recordsAtCommit, runQualityFamily, type ChangedLines, type QualityFamilyResult } from './quality-baselines.mjs';
@@ -74,7 +74,7 @@ export async function runTypesForApp(session: CheckSession, { repoRoot, tracked,
   const programs = programsWithBuiltReads(programsOf(tracked, readApp), built, repoRoot);
   const trackedSet = new Set(tracked);
   // Git walks every ignored folder to list the generated files, so the step lists them once, after `prepare` made them, and every program filters that list.
-  const listed = programs.length === 0 ? [] : generatedFiles(repoRoot);
+  const listed = programs.length === 0 ? [] : generatedFilesOf(session, repoRoot);
   // A built dependency can supply generated imports to a consumer outside its own folder.
   const generatedUnder = (program: TypesProgram): string[] => listed
     .filter((file) => readsOf(program).some((folder) => file === folder || file.startsWith(`${folder}/`)));

@@ -9,8 +9,9 @@ import { loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/sl
 import type { TestContext } from 'node:test';
 import { MEMORY_PLAN_ENV } from '../runtime/scripts/api/node/memory-plan.mjs';
 import { createFakeSession } from './fake-session.mjs';
+import type { EslintResult } from './lint-family.mjs';
 import type { CacheRecord } from './types.mjs';
-import { cachedLinters, ESLINT_FILES_PER_HEAP_MB, ESLINT_HEAP_ENV, runLinter, type LinterRunner, type LinterSpec } from '../lint/run.mjs';
+import { cachedLinters, lintSelectedFiles, ESLINT_FILES_PER_HEAP_MB, ESLINT_HEAP_ENV, runLinter, type LinterRunner, type LinterSpec } from '../lint/run.mjs';
 
 interface Fixture { root: string; files: Record<string, string[]> }
 interface Call { side: string; files: string[] }
@@ -426,4 +427,32 @@ test('the source byte weight reduces a two-file budget before any child starts',
   const answer = await lint(app, 'fe', {}, calls, 'full');
   assert.deepEqual(answer.eslint.errors, []);
   assert.deepEqual(calls.map(({ files }) => files), [['src/family.tsx'], ['src/universal.ts']]);
+});
+
+test('asked what the records of a side answer, the lint runs no linter and writes nothing', async (context) => {
+  const app = fixture(context);
+  fs.writeFileSync(path.join(app.root, 'fe/src/universal.ts'), 'export const value = "BAD";\n');
+  const calls: Call[] = [];
+  const records = recordsOf((await lint(app, undefined, {}, calls)).session);
+  calls.length = 0;
+  const session = createFakeSession({ files: treeOf(app.root), records }), held = new Map<string, EslintResult>();
+  const ask = { repoRoot: app.root, app: readRepoDeclaration(loadSlotManifest(), app.root), run: linter(calls), session, held };
+  for (const side of ['be', 'fe']) await cachedLinters({ ...ask, side });
+  assert.deepEqual([...held.keys()].sort(), ['be/src/backend.ts', 'fe/src/family.tsx', 'fe/src/universal.ts']);
+  assert.deepEqual(held.get('fe/src/universal.ts')?.messages.map(({ ruleId }) => ruleId), ['fake/no-bad']);
+  assert.deepEqual([calls.length, session.replaced.size, session.reports.length], [0, 0, 0]);
+});
+
+test('named files go to as many children as the whole lint gives them, and what the records hold of others stands beside', async (context) => {
+  const app = fixture(context), before = process.env[ESLINT_HEAP_ENV];
+  context.after(() => { if (before === undefined) delete process.env[ESLINT_HEAP_ENV]; else process.env[ESLINT_HEAP_ENV] = before; });
+  const names = Array.from({ length: 7 }, (_, at) => `src/n${String(at)}.ts`);
+  for (const name of names) fs.writeFileSync(path.join(app.root, 'be', name), `export const value = "${name === 'src/n6.ts' ? 'BAD' : ''}";\n`);
+  process.env[ESLINT_HEAP_ENV] = '28';
+  const calls: Call[] = [], recorded = new Map([['fe/src/family.tsx', { filePath: path.join(app.root, 'fe/src/family.tsx'), messages: [{ ruleId: 'family/no-bad', message: 'recorded', line: 1, column: 1 }] }]]);
+  const answer = await lintSelectedFiles(app.root, [...names.map((name) => `be/${name}`), 'fe/src/universal.ts'], linter(calls), () => undefined, undefined, undefined, recorded);
+  assert.deepEqual(calls.filter(({ side }) => side === 'be').flatMap(({ files }) => files).sort(), names);
+  assert.ok(calls.every(({ files }) => files.length <= 2), JSON.stringify(calls));
+  assert.deepEqual(answer.eslint.map(({ path: file, rule }) => `${String(file)} ${rule}`).sort(), ['be/src/n6.ts fake/no-bad', 'fe/src/family.tsx family/no-bad']);
+  assert.equal(answer.checked, 8);
 });

@@ -38,6 +38,14 @@ export function generatedFiles(root: string): string[] {
   return out.split('\0').filter((file) => file !== '' && !file.includes('node_modules/')).sort();
 }
 
+const generatedOf = new WeakMap<CheckSession, readonly string[]>();
+/** The generated files of a run, asked once (git walks the whole install for them): for the steps after `prepare`, which alone writes any. */
+export function generatedFilesOf(session: CheckSession, root: string): readonly string[] {
+  let files = generatedOf.get(session);
+  if (files === undefined) generatedOf.set(session, files = generatedFiles(root));
+  return files;
+}
+
 /** The generated files a program reads, as untracked inputs of its key (hashed by content): those under `prefix`. */
 export function generatedInputs(root: string, prefix: string): string[] {
   return generatedFiles(root).filter((file) => file.startsWith(prefix));

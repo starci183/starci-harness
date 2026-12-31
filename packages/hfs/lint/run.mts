@@ -24,7 +24,7 @@ import { ruleTable, toolDigest } from '../cache/rule-digest.mjs';
 import { combineHashes, hashText } from '../cache/hash.mjs';
 import { STREAM_BATCH, lintFamilyReport, manifestIdentity, lintSide, loadAppTypeScript, type CanonDeclarations, type EslintAsk, type EslintResult, type GraphSnapshot, type LintSideInput, type RuleGroup, type LintJournal, type LintSideStats, type LinterOutcome, type StylelintResult } from '../cache/lint-family.mjs';
 import { lintChunkOf, planInForce } from '../runtime/scripts/api/node/memory-plan.mjs';
-import { generatedFiles } from '../cache/codegen.mjs';
+import { generatedFilesOf } from '../cache/codegen.mjs';
 import type { CheckSession } from '../cache/types.mjs';
 
 // reason: linter json output (eslint, stylelint), package.json and the installed canon config are parsed or imported from the app's own install; each reader checks the fields it uses
@@ -519,9 +519,13 @@ async function styleDeclaration({ repoRoot, cwd }: { repoRoot: string; cwd: stri
 const stylePatterns = (braceVariants(STYLE_GLOB) as string[]).map(globExpression)
 const isStylesheet = (file: string): boolean => stylePatterns.some(pattern => pattern.test(file))
 
-/** Name only files the installed canons select. No lint session, history or graph records. */
+/**
+ * Name only files the installed canons select. No lint session, history or graph records are written. The files of a side go to as many children as the whole lint would
+ * give them (chunkedEslint), so a long list outgrows neither the heap of a child nor what one may answer. `recorded` is what the records hold of files that are not
+ * linted then: their findings stand beside the others.
+ */
 export async function lintSelectedFiles(repoRoot: string, files: string[], run: LinterRunner, explain: (reason: string) => void,
-    scopes?: Map<string, (file: string) => boolean>, app: RepoDeclaration = readRepoDeclaration(loadSlotManifest(), repoRoot)) {
+    scopes?: Map<string, (file: string) => boolean>, app: RepoDeclaration = readRepoDeclaration(loadSlotManifest(), repoRoot), recorded: ReadonlyMap<string, EslintResult> = new Map()) {
     const sides = declaredAppSides(app)
     const sources: string[] = []
     for (const side of [...sides, ...(hasPackagesLint(repoRoot) ? [PACKAGES] : [])]) {
@@ -533,9 +537,15 @@ export async function lintSelectedFiles(repoRoot: string, files: string[], run: 
         sources.push(...candidates.filter(scope))
     }
     if (sources.length) explain("ESLint checks the selected sources and may read their TypeScript programs for context.")
-    const eslint = await eslintRepository({ repoRoot, app, changed: files, existing: sources, run })
-    if (eslint.errors.length) throw new Error(eslint.errors.join("\n"))
-    if (eslint.raw.length !== sources.length) throw new Error("ESLint did not return one result per selected source.")
+    const packaged = sources.filter(file => file.startsWith(PACKAGES + "/"))
+    const answers = await Promise.all([
+        ...sides.map(side => ({ side, own: onSide(sources, side) })).filter(({ own }) => own.length > 0)
+            .map(({ side, own }) => chunkedEslint({ repoRoot, app, side, scope: own, files: own, journal: undefined, run })),
+        ...(packaged.length ? [eslintRepository({ repoRoot, app, opts: { side: PACKAGES }, changed: files, existing: packaged, run }).then(({ raw, errors }) => ({ results: raw as EslintResult[], errors }))] : [])
+    ])
+    const errors = answers.flatMap(answer => answer.errors), raw = answers.flatMap(answer => answer.results)
+    if (errors.length) throw new Error(errors.join("\n"))
+    if (raw.length !== sources.length) throw new Error("ESLint did not return one result per selected source.")
     const styles = sides.includes("fe") ? onSide(files, "fe").filter(isStylesheet) : []
     const cwd = path.join(repoRoot, "fe")
     const style = styles.length ? await run({ cwd, cacheMode: "no-cache", pkg: "stylelint", bin: "stylelint", args: [...styles, "--formatter", "json"] }) : undefined
@@ -549,7 +559,7 @@ export async function lintSelectedFiles(repoRoot: string, files: string[], run: 
         }
     }
     if (expected.size) throw new Error("stylelint did not return one result per selected stylesheet.")
-    return { eslint: eslint.findings, stylelint: results, checked: sources.length + styles.length, linted: sources }
+    return { eslint: eslintFindings([...raw, ...recorded.values()], repoRoot), stylelint: results, checked: sources.length + styles.length, linted: sources }
 }
 
 /** The stylesheets of the fe side (sync STYLE_GLOB), side-relative, from the disk. */
@@ -732,16 +742,18 @@ interface LintRun {
  * validation of a full run (eslintRepository), the rest take their records; the root packages are linted whole. The sides and the packages run at once,
  * each on its own (scopeFailure), and are folded in side order. The answer has the shape of eslintRepository's, plus the stylelint results,
  * so the lint report is built the same way from either. The staged guard can instead ask for the hashes of clean files in an unchanged side.
- * That read-only probe produces no verdict and never calls either linter.
+ * That read-only probe produces no verdict and never calls either linter. Nor does the other one, `held`: the results the records of a side answer for this very tree,
+ * by app-relative file, which are those the gate itself would reuse; a side that cannot say gives none.
  */
 export function cachedLinters(input: LintRun & { side: string; clean: Map<string, string> }): Promise<void>;
+export function cachedLinters(input: LintRun & { side: string; held: Map<string, EslintResult> }): Promise<void>;
 export function cachedLinters(input: LintRun): Promise<CachedLinters>;
-export async function cachedLinters({ repoRoot, app, side: only, run, session, clean }: LintRun & { clean?: Map<string, string> }): Promise<CachedLinters | void> {
+export async function cachedLinters({ repoRoot, app, side: only, run, session, clean, held }: LintRun & { clean?: Map<string, string>; held?: Map<string, EslintResult> }): Promise<CachedLinters | void> {
   const eslint: CachedLinters['eslint'] = { findings: [], errors: [], raw: [], engine: { sides: {} } };
   const style: CachedLinters['stylelint'] = { results: [], errors: [], ran: false };
   const sides: CachedLinters['sides'] = [];
   const gitToken = gitBaseToken(repoRoot);
-  const generated = generatedFiles(repoRoot);
+  const generated = generatedFilesOf(session, repoRoot);
   const nativeLint = new Map<string, ReadonlySet<string>>();
   const packagesLint: string[] = [];
   interface SideAnswer { side: string; styled: boolean; native?: Set<string>; error?: string; outcome?: Awaited<ReturnType<typeof lintSide>> }
@@ -774,13 +786,19 @@ export async function cachedLinters({ repoRoot, app, side: only, run, session, c
         } : null,
       };
       if (clean !== undefined) { await lintSide(input, clean); return { side, styled }; }
+      if (held !== undefined) {
+        const answered = new Map<string, EslintResult>();
+        await lintSide(input, undefined, answered);
+        for (const [file, result] of answered) held.set(`${side}/${file}`, result);
+        return { side, styled };
+      }
       return { side, styled, outcome: await lintSide(input), native };
     } catch (error) {
       return { side, styled, error: scopeFailure(error, side) };
     }
   };
   // The root packages are small and have no result records: they are linted whole on every run, through the same launcher.
-  const packagesRun = clean === undefined && (only === undefined || only === PACKAGES) && hasPackagesLint(repoRoot)
+  const packagesRun = clean === undefined && held === undefined && (only === undefined || only === PACKAGES) && hasPackagesLint(repoRoot)
     ? eslintRepository({ repoRoot, app, opts: { side: PACKAGES }, run }).then((linted) => ({ linted }), (error: unknown) => ({ error: scopeFailure(error, PACKAGES) }))
     : null;
   // Both are awaited together, so a refusal of the queue one of them meets never leaves the other's promise unobserved.
@@ -789,6 +807,7 @@ export async function cachedLinters({ repoRoot, app, side: only, run, session, c
     if (answers.some((answer) => answer.error !== undefined)) clean.clear();
     return;
   }
+  if (held !== undefined) return;
   for (const answer of answers) {
     const { side, outcome } = answer;
     if (outcome === undefined) { eslint.errors.push(answer.error ?? `eslint did not complete in ${side}/`); eslint.engine.sides[side] = { files: 0 }; continue; }

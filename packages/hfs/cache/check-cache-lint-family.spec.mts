@@ -7,10 +7,13 @@ import path from 'node:path';
 import ts from 'typescript';
 import type { TestContext } from 'node:test';
 import { createFakeSession } from './fake-session.mjs';
-import { lintSide, type CanonDeclarations, type CrossFileInput, type EslintResult, type GraphSnapshot, type LintSideOutcome, type StylelintResult } from './lint-family.mjs';
+import { lintSide, type CanonDeclarations, type CrossFileInput, type EslintResult, type GraphSnapshot, type LintSideInput, type LintSideOutcome, type StylelintResult } from './lint-family.mjs';
 import type { CacheRecord } from './types.mjs';
 
 const SIDE = 'be';
+
+/** The outcome of a run that only asks (`held`). */
+const NOT_JUDGED: LintSideOutcome = { eslint: [], stylelint: [], errors: [], stats: { mode: 'diff', reason: '', checked: 0, reused: 0, newFindings: 0, knownFindings: 0, fixedFindings: 0, written: false } };
 
 /** A side on disk and the fake linters that read it: a `type-aware` rule (a file is bad when anything it imports is), a graph rule (two files
  *  holding DUP are duplicates, each reported on the other's account), and a rule that reads the `.txt` files beside a file. */
@@ -106,13 +109,13 @@ class World {
   }
 
   /** Runs the family once over this tree against `records` and answers the outcome with the records it wrote. */
-  async run(records: readonly CacheRecord[], options: { full?: string | null; canon?: CanonDeclarations; write?: boolean; style?: boolean; styleRules?: string; styleCanon?: CanonDeclarations; gitToken?: string; handOutGraph?: boolean } = {}): Promise<{ outcome: LintSideOutcome; written: readonly CacheRecord[] | undefined }> {
+  async run(records: readonly CacheRecord[], options: { full?: string | null; held?: Map<string, EslintResult>; canon?: CanonDeclarations; write?: boolean; style?: boolean; styleRules?: string; styleCanon?: CanonDeclarations; gitToken?: string; handOutGraph?: boolean } = {}): Promise<{ outcome: LintSideOutcome; written: readonly CacheRecord[] | undefined }> {
     const files: Record<string, string> = {};
     // What lies in `fe/` is the other side's.
     for (const file of this.walk()) files[file.startsWith('fe/') ? file : `${SIDE}/${file}`] = this.text(file);
     const session = createFakeSession({ files, records: { [`lint/${SIDE}`]: records }, root: this.root });
     const style = options.style === true;
-    const outcome = await lintSide({
+    const input: LintSideInput = {
       session, side: SIDE, sideRoot: this.root, scope: this.scope, stylesheets: style ? this.stylesheets : [],
       canons: [options.canon ?? this.canon()], styleCanon: style ? (options.styleCanon ?? this.styleCanon()) : null,
       ...(options.styleRules === undefined ? {} : { styleRules: options.styleRules }),
@@ -131,8 +134,19 @@ class World {
         }));
         return { results, errors: [] };
       } : null,
-    });
+    };
+    if (options.held !== undefined) await lintSide(input, undefined, options.held);
+    const outcome = options.held === undefined ? await lintSide(input) : NOT_JUDGED;
     return { outcome, written: session.replaced.get(`lint/${SIDE}`) };
+  }
+
+  /** What `records` answer for the tree as it is, without a lint. */
+  async held(records: readonly CacheRecord[], full: string | null = null): Promise<Map<string, EslintResult>> {
+    const held = new Map<string, EslintResult>(), asked = this.eslintCalls.length;
+    const { written } = await this.run(records, { held, full });
+    assert.equal(written, undefined, 'a question writes no record');
+    assert.equal(this.eslintCalls.length, asked, 'a question lints nothing');
+    return held;
   }
 
   /** Every result of the world judged in full, for comparison. */
@@ -550,4 +564,29 @@ test('a canon the child handed nothing for builds its graph in the CLI, and a di
   const second = await world.run(first.written as CacheRecord[], { handOutGraph: true });
   assert.equal(world.graphBuilds, 1, 'the plan of a diff compares with the recorded findings, once; the records reuse that build');
   assert.deepEqual(shape(second.outcome.eslint), shape((await world.full()).eslint));
+});
+
+test('asked what the records answer, the family gives the results the gate would reuse and no other: a file whose import moved is left out, and what is given is what a full run says', async (context) => {
+  const world = new World(context);
+  seed(world);
+  world.write('src/d.ts', 'export const d = "BAD";\n');
+  const { written } = await world.run([]);
+  assert.ok(written);
+  const everything = await world.held(written);
+  assert.deepEqual([...everything.keys()].sort(), world.scope);
+  assert.deepEqual(shape([...everything.values()]), shape((await world.full()).eslint), 'a recorded finding is given as it was found');
+  assert.deepEqual([...await world.held([])], [], 'no record');
+  assert.deepEqual([...await world.held(written, 'asked fresh')], [], 'a run that reads no record');
+
+  world.write('src/c.ts', 'export const c = "BAD";\n');
+  const after = await world.held(written);
+  const now = new Map((await world.full()).eslint.map((result) => [path.relative(world.root, result.filePath).replaceAll('\\', '/'), result]));
+  assert.equal(after.has('src/c.ts') || after.has('src/b.ts') || after.has('src/a.ts'), false, 'the new finding of a reader is never answered from before');
+  assert.ok(now.get('src/a.ts')?.messages.some((message) => message.message.includes('BAD')));
+  assert.deepEqual([...after.keys()].sort(), ['other/e.ts', 'src/d.ts']);
+  for (const [file, result] of after) assert.deepEqual(shape([result]), shape([now.get(file) as EslintResult]));
+
+  // the gate judges the tree as it is, and then its records answer for every file again
+  const judged = await world.run(written);
+  assert.deepEqual([...(await world.held(judged.written ?? [])).keys()].sort(), world.scope);
 });
