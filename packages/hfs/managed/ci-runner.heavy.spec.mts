@@ -1,5 +1,5 @@
 // ci-runner.heavy.spec.mts - where the managed workflows run (contexts/machine/server.md): `ci.runner` of application-stacks.yaml renders every
-// runs-on of ci.yml, images.yml, stack-deploy.yml and cache-verify.yml. Absent (or `use: github`) the render is the text the templates always held; `self-hosted`
+// runs-on of ci.yml, images.yml, stack-deploy.yml and image-verify.yml. Absent (or `use: github`) the render is the text the templates always held; `self-hosted`
 // asks the app's own runner by labels; `variable` lets the repository variable STARCI_CI_RUNNER decide at each run; a pull_request run stays on the hosted image.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,7 +22,7 @@ type Doc = any;
 // reason: the stub carries only the facts the workflow templates read.
 type AppSource = NonNullable<NonNullable<Parameters<typeof renderTargets>[2]>['source']>;
 
-const WORKFLOWS = ['ci', 'images', 'stack-deploy', 'cache-verify'] as const;
+const WORKFLOWS = ['ci', 'images', 'stack-deploy', 'image-verify'] as const;
 const LABELS = '["self-hosted","linux","x64","starci"]';
 const STACK: DeclaredStack = {
   images: [{ service: 'api', app: 'core', buildArgs: false, sealed: false }, { service: 'web', app: 'web', buildArgs: true, sealed: true }],
@@ -143,7 +143,7 @@ test('use self-hosted asks the own runner by labels, and a workflow a pull reque
   const own = rendered({ use: 'self-hosted', labels: ['starci'] });
   const guarded = `runs-on: \${{ github.event_name != 'pull_request' && fromJSON('${LABELS}') || 'ubuntu-latest' }}`;
   for (const name of ['ci', 'images'] as const) assert.deepEqual(distinct(own[name]!), [guarded], name);
-  for (const name of ['stack-deploy', 'cache-verify'] as const) {
+  for (const name of ['stack-deploy', 'image-verify'] as const) {
     assert.deepEqual(distinct(own[name]!), ['runs-on: [self-hosted, linux, x64, starci]'], name);
     for (const [id, job] of stepJobs(own[name]!)) assert.deepEqual(job['runs-on'], ['self-hosted', 'linux', 'x64', 'starci'], `${name}.${id}`);
     // Neither workflow has a pull_request trigger, so the plain labels never meet a pull request's code.
@@ -156,7 +156,7 @@ test('use variable reads the repository variable at each run and falls back to t
   const guarded = `runs-on: \${{ vars.${RUNNER_VARIABLE} == 'self-hosted' && github.event_name != 'pull_request' && fromJSON('${LABELS}') || 'ubuntu-latest' }}`;
   const trusted = `runs-on: \${{ vars.${RUNNER_VARIABLE} == 'self-hosted' && fromJSON('${LABELS}') || 'ubuntu-latest' }}`;
   for (const name of ['ci', 'images'] as const) assert.deepEqual(distinct(own[name]!), [guarded], name);
-  for (const name of ['stack-deploy', 'cache-verify'] as const) assert.deepEqual(distinct(own[name]!), [trusted], name);
+  for (const name of ['stack-deploy', 'image-verify'] as const) assert.deepEqual(distinct(own[name]!), [trusted], name);
 });
 
 test('the rendered expressions use only contexts runs-on admits (`workflow-context`) and the managed variable needs no declaration (`ci-declaration-drift`)', (t) => {
@@ -169,9 +169,9 @@ test('the rendered expressions use only contexts runs-on admits (`workflow-conte
   }
   const root = mkdtemp(t, 'hfs-ci-runner-');
   const put = (file: string, content: string) => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), content); };
-  const line = runsOnLines(rendered({ use: 'variable', labels: ['starci'] })['cache-verify']!)[0]!;
+  const line = runsOnLines(rendered({ use: 'variable', labels: ['starci'] })['image-verify']!)[0]!;
   put('.starcistacks/application-stacks.yaml', JSON.stringify({ ci: { runner: { use: 'variable' }, secrets: [], vars: [] } }) + '\n');
-  put('.github/workflows/cache-verify.yml', ['name: cache-verify', 'on: workflow_dispatch', 'jobs:', '  verify:', `    ${line}`, '    steps:', '      - run: echo', ''].join('\n'));
+  put('.github/workflows/image-verify.yml', ['name: image-verify', 'on: workflow_dispatch', 'jobs:', '  verify:', `    ${line}`, '    steps:', '      - run: echo', ''].join('\n'));
   assert.deepEqual(ciCustodyFindings({ repoRoot: root, repo: { kind: 'app' }, isRoot: true }), []);
 });
 

@@ -63,16 +63,16 @@ test('--gate sonar asks the server, so it runs what the scan uploads: the unit r
   assert.equal(asksOutside('audit', { CI: 'false' }, []), false);
 });
 
-test('the pre-push hook hands every push to the one check with the same argv; only a push of main or a release tag makes an unwarmed cache an error', (t) => {
+test('the pre-push hook hands every push to the one check with the same argv; only a push of main or a release tag is judged as main', (t) => {
   const hook = fs.readFileSync(new URL('../templates/app/hooks/husky/pre-push', import.meta.url), 'utf8').split('\n').slice(1).join('\n');
   const repo = repository(t, hook);
   for (const name of ['refs/heads/dev', 'refs/heads/lane/x', 'refs/heads/feature/y']) {
     const run = push(repo, [ref(name, repo.head, ZERO)]);
     assert.equal(run.status, 0, run.stderr);
-    assert.match(run.stdout, new RegExp(`judged branch: \\(the checkout\\), push gate: \\(not set\\), refs: .*${name}`, 'u'));
+    assert.match(run.stdout, new RegExp(`judged branch: \\(the checkout\\), refs: .*${name}`, 'u'));
   }
   const released = push(repo, [ref('refs/heads/main', repo.head, repo.older)]);
-  assert.match(released.stdout, /judged branch: main, push gate: 1/u);
+  assert.match(released.stdout, /judged branch: main/u);
   assert.doesNotMatch(hook, /--level|fast level|full level/iu);
 });
 

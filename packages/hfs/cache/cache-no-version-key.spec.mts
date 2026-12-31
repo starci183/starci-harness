@@ -1,4 +1,4 @@
-// The owner's finish line for the check cache: no version number stands in a key, for a raise that changes no judging code repeats nothing. Every place of cache/ that takes the
+// No version number stands in a key, for a raise that changes no judging code repeats nothing. Every place of cache/ that takes the
 // `version` of something is named here with why it may; a new one is refused until it is, and one that is gone leaves the list.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -36,7 +36,6 @@ function takers(text: string): string[] {
 }
 
 const ALLOWED: Readonly<Record<string, string>> = {
-  'fingerprint.mts computeFingerprint x2': 'only for a package of ours that carries no digest of its content; every published one does',
   'image-inputs.mts versionlessId x2': 'it takes the version OUT of a manifest',
   'install-record.mts same x2': 'compares installs with the lockfile and groups duplicate installs by equality, keeping the numbers out of keys',
   'install-record.mts versionOf x1': 'a message',

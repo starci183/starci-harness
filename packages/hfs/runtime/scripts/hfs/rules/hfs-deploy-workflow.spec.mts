@@ -352,7 +352,7 @@ test(`HFS_APP_WORKFLOW_TRIGGER: a pull request runs ci.yml only, to main only, r
   assert.match(trigger(other, '.github/workflows/stack-deploy.yml').join('\n'), /pull_request may start only ci\.yml/u, 'no other app workflow runs a pull request');
   const nightly = pipeline();
   nightly.on = { schedule: [{ cron: '17 2 * * *' }], workflow_dispatch: {} };
-  assert.deepEqual(trigger(nightly, '.github/workflows/cache-verify.yml'), [], 'the nightly verify of the check cache runs on its schedule');
+  assert.deepEqual(trigger(nightly, '.github/workflows/image-verify.yml'), [], 'the nightly proof of the images runs on its schedule');
 });
 
 test(`HFS_APP_WORKFLOW_TRIGGER: a reusable workflow has workflow_call and no trigger of its own`, (t) => {

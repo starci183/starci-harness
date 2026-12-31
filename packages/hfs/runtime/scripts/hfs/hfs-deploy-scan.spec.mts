@@ -140,10 +140,10 @@ test(`HFS_DEPLOY_SCHEDULER@workflow schedules, cron containers and sleeping depl
   assert.deepEqual(paths(only(scan(t, entries), 'HFS_DEPLOY_SCHEDULER')), Object.keys(entries).sort((left, right) => left.localeCompare(right)));
 });
 
-test(`HFS_DEPLOY_SCHEDULER@the managed cache-verify.yml keeps its nightly schedule; any other workflow's schedule is still refused`, (t) => {
+test(`HFS_DEPLOY_SCHEDULER@the managed image-verify.yml keeps its nightly schedule; any other workflow's schedule is still refused`, (t) => {
   const nightly = 'on:\n  schedule:\n    - cron: "17 3 * * *"\n  workflow_dispatch: {}\njobs: {}\n';
-  const findings = only(scan(t, { '.github/workflows/cache-verify.yml': nightly, '.github/workflows/nightly.yml': nightly }), 'HFS_DEPLOY_SCHEDULER');
-  assert.deepEqual(paths(findings), ['.github/workflows/nightly.yml']);
+  const findings = only(scan(t, { '.github/workflows/image-verify.yml': nightly, '.github/workflows/cache-verify.yml': nightly }), 'HFS_DEPLOY_SCHEDULER');
+  assert.deepEqual(paths(findings), ['.github/workflows/cache-verify.yml'], 'a workflow an older release rendered is refused until the app deletes it');
 });
 
 test(`HFS_DEPLOY_SCHEDULER@manual release workflows and declared one-shot jobs pass`, (t) => {

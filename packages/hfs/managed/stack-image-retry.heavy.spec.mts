@@ -53,8 +53,8 @@ test('ci.imageMaxParallel defaults to 4 and caps every image matrix, fail-fast s
 });
 
 test('the other workflows open no builder connection through a matrix: image-verify is one job, the chart job pushes charts', () => {
-  const cache = parseWorkflow(rendered({ ...STACK })['cache-verify']!);
-  assert.equal(cache.jobs['image-verify']?.strategy, undefined, 'one image at random, on the runner builder: no matrix to cap');
+  const verify = parseWorkflow(rendered({ ...STACK })['image-verify']!);
+  assert.equal(verify.jobs['image-verify']?.strategy, undefined, 'one image at random, on the runner builder: no matrix to cap');
 });
 
 test('the declaration projects ci.imageMaxParallel: a positive integer, else the default; the stacks schema refuses the rest', () => {

@@ -1,7 +1,7 @@
 // artifact-key.mts - the one content key of every built artifact (an image, a chart, later a package): "nothing unchanged is built again". A key is the sha256 over the artifact's
 // kind and name, the git blob id of every file it is made from and a few named parts (a base image digest, the build arguments, the platforms); two builds of one key are one build.
 // The ids are git's own blob ids (`git ls-files -s`, `git hash-object` for a file the work tree changed), the bytes a commit carries, so a Windows checkout with CRLF and a Linux CI
-// runner agree on one key, the way the check cache's file ids do (cli check-cache.ts `fileIds`). The key is a pure function of what it is given: the callers (cache/image-inputs.mts,
+// runner agree on one key. The key is a pure function of what it is given: the callers (cache/image-inputs.mts,
 // ci/artifact.mts) decide what an artifact is made from, and never from a hand list.
 import fs from 'node:fs';
 import path from 'node:path';

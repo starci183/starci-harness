@@ -1032,8 +1032,6 @@ BE_SPEC_QUALITY:
   nextStep_vi: "Chuyển luật kiến trúc sang lint hoặc bộ kiểm tra; khẳng định kết quả hoặc trạng thái; e2e vào bằng transport thật, chờ bằng waitFor và dựng thế giới ở src/tests/e2e/setup. Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
-
-
 BE_TEST_BUILDER_ARRANGES:
   title: "A test data builder asserts or has a non-deterministic default"
   title_vi: "Builder dữ liệu test khẳng định hoặc có giá trị mặc định không ổn định"
@@ -1331,7 +1329,6 @@ DB_POLICY_TAUTOLOGY:
   nextStep_vi: "Viết điều kiện quyền sở hữu hoặc tenant dựa trên principal cho using và with check; bỏ các điều kiện true, is not null và x = x dùng thay cho kiểm soát truy cập."
   kind: check-finding
 
-
 DB_RLS_REQUIRED:
   title: "Every `create table` in an exposed schema is followed by `enable row level security` in the same migration"
   title_vi: "Bảng trong schema public thiếu RLS"
@@ -1358,7 +1355,6 @@ DB_STORAGE_PREFIX:
     - "Vi phạm `db-policy-tautology`: chỉ kiểm tra bucket_id không giới hạn đối tượng theo chủ sở hữu."
   nextStep_vi: "Thêm điều kiện prefix sở hữu bằng storage.foldername(name) và principal trong using hoặc with check theo thao tác; chỉ dùng ngoại lệ cho bucket id kết thúc _public."
   kind: check-finding
-
 
 DB_VAULT_WRITE:
   title: "Migrations contain no vault writes or role passwords"
@@ -1470,7 +1466,6 @@ FE_BUTTON_INTENT:
     - "Đặt hai nút primary trong cùng một hộp thoại hoặc một nút primary trong mỗi thẻ của danh sách."
   nextStep_vi: "Chọn kiểu nút mà type của `Button` cho phép và giữ một hành động chính theo `ui/structure/action/primary-count`."
   kind: "check-finding"
-
 
 FE_CLIENT_BOUNDARY:
   title: "Server first; `\"use client\"` only where allowed"
@@ -1977,7 +1972,6 @@ FE_SERVER_ONLY_MARK:
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra; chia phần nợ cũ thành các lane sửa cơ học. Không thêm ngoại lệ hoặc tắt luật."
   kind: check-finding
 
-
 FE_SIZE_AND_STATE_BUDGET:
   title: "Hook and state budgets; no hand-written poll loop"
   title_vi: "Vượt ngân sách hook và state"
@@ -2079,7 +2073,6 @@ FE_SUBSCRIPTION_NO_SNAPSHOT:
     - "onOpen rỗng nên truy vấn trạng thái không được đọc lại"
   nextStep_vi: "Truyền onOpen: () => void mutate(<khóa truy vấn trạng thái>) cho operation luồng trong hook useSubscribe."
   kind: check-finding
-
 
 FE_SUSPENSE_NULL_FALLBACK:
   title: "Suspense fallback renders something"
@@ -2801,9 +2794,6 @@ HFS_FORBIDDEN_PRESENT:
   nextStep_vi: "Chuyển tệp tới nơi ô đó chỉ định (trường goesTo) hoặc xoá nó, rồi gỡ khỏi Git; tệp bí mật phải được niêm phong đúng chỗ, không bao giờ để dạng rõ. Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
-
-
-
 CI_PARITY_STEP_FAILED:
   title: "A step of the app's managed CI fails locally"
   title_vi: "Một bước của CI được quản lý của app thất bại khi chạy cục bộ"
@@ -2869,10 +2859,6 @@ CI_PARITY_SONAR_SKIPPED:
     - "Máy chủ không hỗ trợ nhánh (Community) và token không được phép tạo dự án `<projectKey>-local`."
   nextStep_vi: "Cấp khóa age hoặc mạng cho máy này, hoặc nhờ quản trị Sonar tạo sẵn dự án `<projectKey>-local` gán cùng cổng chất lượng, rồi chạy lại starci app check."
   kind: check-finding
-
-
-
-
 
 HFS_FORMAT:
   title: "Prettier is the only formatter"
@@ -3322,7 +3308,6 @@ HFS_SERVICE_PLACEMENT:
   nextStep_vi: "Chuyển dịch vụ vào `be/apps/<service>/` (main.ts, app.module.ts, Dockerfile) và xoá thư mục cũ; không thêm ngoại lệ."
   kind: check-finding
 
-
 HFS_SERVICE_STACK_DECLARATION:
   title: "Each service app is a service component of the stack"
   title_vi: "Ứng dụng dịch vụ chưa được khai báo trong stack"
@@ -3685,7 +3670,6 @@ STACK_DEAD_LETTER_REPEAT:
   nextStep_vi: "Đọc thông điệp lỗi trong finding, sửa nguyên nhân (mã hoặc migration), rồi resume hoặc requeue job (contexts/code/jobs.md). Kiểm tra lại bằng starci app check sau khi log không còn dòng dead-letter mới."
   kind: check-finding
 
-
 HFS_STEP_FAILED:
   title: "A step of the check threw, so its family has no verdict"
   title_vi: "Một bước của check bị lỗi giữa chừng nên họ kiểm đó không có kết luận"
@@ -3761,7 +3745,6 @@ HFS_WORKFLOW_PIN:
     - "Vi phạm `deploy-workflow`: action có thể đổi nội dung khi tag hoặc nhánh thay đổi."
   nextStep_vi: "Ghim uses của action từ xa bằng commit SHA gồm 40 ký tự hex; action cục bộ vẫn dùng đường dẫn trong kho."
   kind: check-finding
-
 
 RIGHTS_PUSH_NOT_RELEASE:
   title: "Pre-push gate refused the push"
@@ -5373,7 +5356,6 @@ DB_ENV_KEY_UNDOCUMENTED:
     - "Khoá được thêm vào stack nhưng tài liệu khoá chưa cập nhật."
   nextStep_vi: "Thêm khoá vào bảng của .starcistacks/<env>/<stack>/runtime/env/KEYS.md."
   kind: check-finding
-
 
 DB_DATABASES_UNDECLARED:
   title: "The app declares no databases"

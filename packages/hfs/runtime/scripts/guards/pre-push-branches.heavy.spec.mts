@@ -25,11 +25,11 @@ test('the happy path: main fast-forwards to a commit on dev, judged as main; dev
   const repo = fixture(t);
   const released = push(repo, [ref('refs/heads/main', repo.head, repo.older)]);
   assert.equal(released.status, 0, released.stderr);
-  assert.match(released.stdout, /app check judged branch: main, push gate: 1/);
+  assert.match(released.stdout, /app check judged branch: main/);
   for (const name of ['refs/heads/dev', 'refs/heads/dev2', 'refs/heads/ui/3']) {
     const worked = push(repo, [ref(name, repo.head, repo.older)]);
     assert.equal(worked.status, 0, worked.stderr);
-    assert.match(worked.stdout, /judged branch: \(the checkout\), push gate: \(not set\)/, name);
+    assert.match(worked.stdout, /judged branch: \(the checkout\)/, name);
   }
 });
 

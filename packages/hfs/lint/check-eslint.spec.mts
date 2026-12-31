@@ -280,12 +280,12 @@ test('a run that does not run the Sonar scan prints one line saying why, in the 
   const whole = await run(['check']);
   assert.match(whole, /^ {2}sonar scan: not run, the server is asked in CI and by --gate sonar$/m);
   const ci = { CI: 'true' };
-  assert.match(await run(['check'], ci), /^ {2}sonar scan: not run, this run keeps no check cache session$/m);
+  assert.match(await run(['check'], ci), /^ {2}sonar scan: not run, this run judges through a seam$/m);
   const predictions = async (argv: string[], env: NodeJS.ProcessEnv) => {
     const json = JSON.parse(await run([...argv, '--json'], env)) as Report & { predictions: string[] };
     assert.deepEqual(json.eslint.errors, []);
     return json.predictions;
   };
   assert.deepEqual(await predictions(['check', '--gate', 'lint'], {}), ['  sonar scan: not run, the server is asked in CI and by --gate sonar']);
-  assert.deepEqual(await predictions(['check'], ci), ['  sonar scan: not run, this run keeps no check cache session']);
+  assert.deepEqual(await predictions(['check'], ci), ['  sonar scan: not run, this run judges through a seam']);
 });

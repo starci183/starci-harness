@@ -145,10 +145,9 @@ test(`generated CI judges pull requests, main, candidates and tags; images and t
   }
 });
 
-test(`the managed nightly verify of the check cache is rendered for every app`, () => {
+test(`the nightly question for the pinned images is rendered for every app`, () => {
   const targets = renderTargets({ ...structuredClone(APP) }, PRESETS);
-  // the one schedule: the managed nightly verify of the check cache, rendered for every app
-  const verify = (targets.find(target => target.path === '.github/workflows/cache-verify.yml') as RenderedTarget).content;
-  assert.match(verify, /starci app check --env prod --fresh/u);
-  assert.doesNotMatch(verify, /STARCI_APP_CHECK_CACHE/u);
+  const verify = (targets.find(target => target.path === '.github/workflows/image-verify.yml') as RenderedTarget).content;
+  assert.match(verify, /starci app images verify/u);
+  assert.equal(targets.some(target => target.path === '.github/workflows/cache-verify.yml'), false);
 });

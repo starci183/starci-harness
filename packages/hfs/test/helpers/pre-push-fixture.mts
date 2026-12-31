@@ -21,9 +21,9 @@ export const git = (cwd: string, ...args: string[]): string => {
 /**
  * Install a package-resolution wrapper so the rendered hook runs the actual bundled gate in a disposable Git repository, beside a
  * stand-in for the harness's `starci app check --env prod --push-refs <the hook's stdin>`: the CLI's deps gate (off when `depsMode` is off, except
- * for a push judged as main), then the one check. It refuses any other argv, and exits with `depsExit`, else `freshExit`.
+ * for a push judged as main), then the one check. It refuses any other argv, and exits with `depsExit`, else `checkExit`.
  */
-export function repository(t: Pick<TestContext, 'after'>, hookText: string, { depsExit = 0, freshExit = 0, depsMode = 'blocking' }: { depsExit?: number; freshExit?: number; depsMode?: 'blocking' | 'off' } = {}): PrePushRepository {
+export function repository(t: Pick<TestContext, 'after'>, hookText: string, { depsExit = 0, checkExit = 0, depsMode = 'blocking' }: { depsExit?: number; checkExit?: number; depsMode?: 'blocking' | 'off' } = {}): PrePushRepository {
   const root = mkdtemp(t, 'hfs-pre-push-');
   git(root, 'init', '-q', '-b', 'main');
   fs.writeFileSync(path.join(root, 'a.txt'), 'first');
@@ -52,9 +52,9 @@ export function repository(t: Pick<TestContext, 'after'>, hookText: string, { de
     "const main = process.env.STARCI_JUDGED_BRANCH === 'main';",
     "if (args.slice(0, 5).join(' ') !== 'app check --env prod --push-refs' || args.length !== 6 || !refs.includes(' refs/')) process.exit(2);",
     `if ('${depsMode}' === 'off' && !main) console.log('deps: off by declaration (gates of .starcistacks/application-stacks.yaml), not run'); else if (${depsExit} !== 0) { console.error('DEPS_PIN_UNPUBLISHED: stand-in'); process.exit(${depsExit}); }`,
-    "console.log('app check judged branch: ' + (process.env.STARCI_JUDGED_BRANCH || '(the checkout)') + ', push gate: ' + (process.env.STARCI_PUSH_GATE || '(not set)') + ', refs: ' + refs.split(/\\r?\\n/).join(' | '));",
-    `if (${freshExit} !== 0) console.error('HFS_CHECK_CACHE_UNWARMED: stand-in');`,
-    `process.exit(${freshExit});`,
+    "console.log('app check judged branch: ' + (process.env.STARCI_JUDGED_BRANCH || '(the checkout)') + ', refs: ' + refs.split(/\\r?\\n/).join(' | '));",
+    `if (${checkExit} !== 0) console.error('app check: red');`,
+    `process.exit(${checkExit});`,
     '',
   ].join('\n'));
   const hook = path.join(root, 'pre-push.sh');

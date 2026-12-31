@@ -62,7 +62,7 @@ test('gate values accept separate and inline forms and deduplicate the existing 
   }
 });
 
-test('missing, empty, unknown and retired selectors refuse before a check or cache write', async (t) => {
+test('missing, empty, unknown and retired selectors refuse before a check', async (t) => {
   const invalid = [
     ['--gate'], ['--gate='], ['--gate', '--json'], ['--gate', ''], ['--gate', ' '],
     ['--gate', 'bogus'], ['--gate=bogus', '--files=README.md'], ['--gate=hfs,'], ['--gate=,lint'], ['--gate=hfs,,lint'], ['--gate=hfs,bogus'], ['--no-cache'], ['--no-cache=false'], ['--fresh=false'], ['--fresh', '--gate', 'hfs'], ['--fresh-gate', 'test'], ['--verdict', 'v.json'], ['--cache-status'], ['--compute-diff'], ['--save-baseline'],

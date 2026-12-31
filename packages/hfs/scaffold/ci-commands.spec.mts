@@ -1,6 +1,6 @@
 // ci-commands.spec.mts - the managed CI builds the app's root workspace packages (packages/*, each folder holding a package.json and a src/) before
 // every step that reads their types or compiles code importing them: the fast job's boot proof, every side of the lint matrix, a multi-front-end build,
-// the Sonar scan and the nightly cache verify. An app without root packages renders as before.
+// and the Sonar scan. An app without root packages renders as before.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -34,10 +34,10 @@ function app(t: TestContext, packages: boolean): string {
   return root;
 }
 
-const workflows = (root: string): { ci: string; verify: string } => {
+const workflow = (root: string): string => {
   const targets = renderTargets(JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8')), bundledPresets(), { pins: specPins(), source: appSource(root) });
   const body = (file: string): string => targets.find((target) => target.path === file)?.content ?? '';
-  return { ci: body('.github/workflows/ci.yml'), verify: body('.github/workflows/cache-verify.yml') };
+  return body('.github/workflows/ci.yml');
 };
 
 const stepNames = (doc: { jobs: Record<string, { steps?: { name?: string; run?: string; uses?: string }[] }> }, job: string): string[] =>
@@ -62,7 +62,7 @@ test('the build command is the managed build:modules script, and its step render
 
 test('an app with root packages builds them before its boot proof and before the scan, and lints them as a side of its own; `ci-standard` accepts the render', (t) => {
   const root = app(t, true);
-  const { ci, verify } = workflows(root);
+  const ci = workflow(root);
   const doc = parseWorkflow(ci);
   const fast = stepNames(doc, 'fast');
   assert.ok(fast.indexOf('build the workspace packages') >= 0 && fast.indexOf('build the workspace packages') < fast.indexOf('boot proof'), fast.join(' | '));
@@ -71,14 +71,12 @@ test('an app with root packages builds them before its boot proof and before the
   const sonar = stepNames(doc, 'sonar');
   assert.ok(sonar.indexOf('build the workspace packages') >= 0 && sonar.indexOf('build the workspace packages') < sonar.findIndex((name) => name.startsWith('SonarSource/sonarqube-scan-action@')), sonar.join(' | '));
   assert.deepEqual(ciStandardFindings({ doc, file: '.github/workflows/ci.yml', scope: 'app-ci' }), []);
-  assert.ok(!stepNames(parseWorkflow(verify), 'verify').includes('build the workspace packages'), 'the check of a shard builds them itself');
 });
 
 test('an app without root packages renders no package build and no build:modules anywhere in its CI', (t) => {
   const root = app(t, false);
-  const { ci, verify } = workflows(root);
+  const ci = workflow(root);
   assert.doesNotMatch(ci, /build:modules|build the workspace packages/);
-  assert.doesNotMatch(verify, /build:modules|build the workspace packages/);
   assert.match(ci, /^ {8}side: \[be, fe\]$/m);
   assert.deepEqual(ciStandardFindings({ doc: parseWorkflow(ci), file: '.github/workflows/ci.yml', scope: 'app-ci' }), []);
 });

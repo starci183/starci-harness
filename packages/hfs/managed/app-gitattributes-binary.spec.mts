@@ -17,7 +17,7 @@ test('the managed .gitattributes keeps binaries binary under the LF text rule of
   execFileSync('git', ['-C', root, 'init', '-q'], { env, stdio: 'ignore' });
   fs.writeFileSync(path.join(root, '.gitattributes'), fs.readFileSync(TEMPLATE, 'utf8').replace('{{header}}', '# managed'));
   const attrs = (file: string): Record<string, string> => {
-    const out = execFileSync('git', ['-C', root, 'check-attr', 'text', 'eol', 'diff', 'merge', '--', file], { env, encoding: 'utf8' });
+    const out = execFileSync('git', ['-C', root, 'check-attr', 'text', 'eol', 'diff', '--', file], { env, encoding: 'utf8' });
     return Object.fromEntries(out.trim().split(/\r?\n/u).map((line) => { const [, name, value] = line.split(': '); return [name, value]; }));
   };
   for (const file of ['.starcistacks/brand/references/chip.png', '.starcistacks/brand/assets/logo.webp', '.starcistacks/images/web/font.woff2',
@@ -29,5 +29,4 @@ test('the managed .gitattributes keeps binaries binary under the LF text rule of
   for (const file of ['.starcistacks/application-stacks.yaml', '.starcistacks/prod/README.md', 'scripts/deploy.sh', 'statics/video/intro.vi.vtt']) {
     assert.deepEqual([attrs(file).text, attrs(file).eol], ['set', 'lf'], `${file} stays LF text`);
   }
-  assert.equal(attrs('.starcistacks/cache/check/hfs/records.jsonl').merge, 'union', 'the check cache keeps its union merge');
 });

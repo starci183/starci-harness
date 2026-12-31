@@ -17,7 +17,7 @@ starci app add overlay <name> --kind modal|drawer [--form] [--app <fe app>] [--c
 starci app add service <dir> <name> [--inject <binding>...] [--cwd <dir>]
 starci app add spec <file>.service.ts [--cwd <dir>]
 starci app add image [--cwd <dir>]
-starci app check [--cwd <dir>] [--json] [--gate <hfs|format|secrets|types|oxlint|lint|test|sonar|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--fresh] [--fresh-gate <family>]... [--verdict <file>] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
+starci app check [--cwd <dir>] [--json] [--gate <hfs|format|secrets|types|oxlint|lint|test|sonar|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--fresh] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
 starci app check --staged [--cwd <dir>]
 starci app check --ratchet [--cwd <dir>]
 starci app check --profile [--gate <gate>] [--json] [--cwd <dir>]
@@ -318,25 +318,19 @@ file. No verdict and no skeleton is kept from one run to the next, and what a mo
 id (`BE_TIER_DIRECTION`, `HFS_DUPLICATE_CODE`, `ARCH_OWNER_EXPORT_BYPASS`, ...). A repository without `typescript` installed fails with `ARCH_TYPESCRIPT_MISSING`; the check never passes because it could not run.
 
 A plain `starci app check` judges local source quality and isolated unit tests. It generates the code and builds the workspace libraries
-that the checks read, on every run, checks merged coverage, and updates the records of lint and hfs in `.starcistacks/cache/`.
-The unit specs keep their records on this computer, outside git (`cache/spec-store.mts`, one compressed file for each spec that passed, shared by the worktrees of a repository): a spec whose
+that the checks read, on every run, and checks merged coverage. Every gate judges anew.
+Only the unit specs keep anything: their records lie on this computer, outside git (`cache/spec-store.mts`, one compressed file for each spec that passed, shared by the worktrees of a repository): a spec whose
 sources, packages, Jest settings and read files are what they were is not run again and gives its coverage from the record. A record that is missing or does not read means the spec runs, one that no
-run used for 14 days is deleted, and CI keeps and reads none: it runs every spec. The first check of an app deletes the records its older checks committed and says so in one line; commit the removal.
+run used for 14 days is deleted, and CI keeps and reads none: it runs every spec.
 The managed CI runs `starci app ci boot`, compiles the deployable applications and checks migrations against a scratch database.
 Integration, e2e and contract tests run only on explicit local request, including when the release declares custom rows.
-A committed cache that run changed or a tree holding uncommitted cache files is `HFS_CHECK_CACHE_UNWARMED`: info, never red, because the run computed and wrote the records (only the
-managed pre-push hook's run, `STARCI_PUSH_GATE=1`, refuses a push for it, and `starci app push` commits the records before it); a host that cannot write a portable cache is
-`HFS_CHECK_CACHE_UNPORTABLE`. `--fresh` is the escape hatch for a broken or suspect cache: it ignores the records, recomputes the selected families (all when none
-is selected) from scratch and writes the refreshed records; never routine. Repeat `--gate <name>` to run those gates alone (a job selector of the managed CI): `hfs`,
+`--fresh` runs every unit spec again. Repeat `--gate <name>` to run those gates alone (a job selector of the managed CI): `hfs`,
 `format`, `secrets`, `types`, `lint`, `test`, `sonar`, `codecov` and `audit`. `sonar` and `codecov` dispatch to the same combined prediction family
 and execute it once. Predictions remain diagnostics. CI and an explicit `--gate sonar` also request a server scan (`cache/sonar-scan-family.mts`, `ci-parity-sonar-scan-failed`: the app's
 `sonar-project.properties`, the token from its sealed secrets, the quality gate the server holds for the project, as a `local/<user>` branch or the derived project
 `<projectKey>-local`; a scanner failure or red gate is an error, a missing token, server or permission the warning `CI_PARITY_SONAR_SKIPPED`); Codecov uploads keep their
-existing ownership and verdicts. `app check --staged` remains the separate guard of the staged files, the commit hook of a data repository. Each family prints `<family>: <full|diff> (<reason>), checked n, reused n;
-findings n new, n known, n fixed`. Progress goes to stderr (`--quiet` silences it). The release is `app check --release` : it
-reuses the committed cache while the newest `cache-verify.yml` (`app check --fresh`) is green, and a red or unreadable one
-(`HFS_CHECK_CACHE_VERIFY_LOCKED`) or an explicit `--fresh` runs its `app-check` row as `--fresh` instead of refusing, except that a red verify whose shard verdicts (`--verdict`, uploaded by each shard) show it red only because some
-families' checks failed, with no forged or rewritten record, reuses every other family and runs those with `--fresh-gate <family>`. The release reuses the same-commit results for format, lint and test. Type checks, builds and entity drift run independently. A red `app-check` row stops the gate, and what is left (the world layers, an app's own rows, Sonar on the main project, the record and the tag) runs, a heavy command
+existing ownership and verdicts. `app check --staged` remains the separate guard of the staged files, the commit hook of a data repository. Each family prints one line: what it judged, how many it checked and reused, and its findings. Progress goes to stderr (`--quiet` silences it). The release is `app check --release`; with `--fresh` its `app-check` row runs every unit spec again.
+The release reuses the same-commit results for format, lint and test. Type checks, builds and entity drift run independently. A red `app-check` row stops the gate, and what is left (the world layers, an app's own rows, Sonar on the main project, the record and the tag) runs, a heavy command
 through the governor the CLI hands in (`stackIo.heavy`, kind `test` or `build`) and never as a raw child.
 
 Every run is under the branch profile of the branch it judges (`branches` of `.starcistacks/application-stacks.yaml`): on a profile branch such as `dev` a gate set to `report` runs and records but its findings are marked
@@ -350,7 +344,7 @@ A project adds its own laws in its `ext/` folder at the app root, declared in `e
 
 **Extension API.** `PROJECT_EXT_API` of `runtime/scripts/lib/project-ext.mts` is the version a manifest targets with `api`; it is 1. API 1 is the manifest keys `schema`, `api`, `rules`, `checks`, `packages` and `secretTargets` (a list of `{ id, why, root, environments, recipients, under?, depth? }`, added without a new API number: it is optional); a rule's `id`, `code`, `severity`, `doc`, `appliesTo` and exactly one of `hfs` (`rules/hfs/<name>.mts` relative to `ext/`) and `lint` (`{ tool: "eslint", file }`, `rules/eslint/<name>.mts` relative to `ext/`); an hfs rule's default export `(context) => findings` with `context` `{ api, repoRoot, files, read }` and a finding `{ path, message, line?, column? }`; a lint rule's default export, an ESLint rule; a check's `{ id, run, why }` and its exit code (0 is green); it runs on every run. A program uses `ext/rules/project/<id>.mts` relative to the app root. The loader never imports it as a rule. A breaking change to any of them raises the number, and a manifest that targets another number is refused `HFS_EXT_API_MISMATCH` with the project named, until its `ext/` is updated.
 
-Exit codes: 0 clean, 1 an error finding, 2 a tool could not run or a refusal (not a Git work tree, bad flag). `starci app check` writes in the app only `.starcistacks/cache/` (and `--out`'s file; `--fix` lets ESLint and stylelint fix in place).
+Exit codes: 0 clean, 1 an error finding, 2 a tool could not run or a refusal (not a Git work tree, bad flag). `starci app check` writes no result into the app but `--out`'s file; `--fix` lets ESLint and stylelint fix in place.
 
 ## Secrets
 

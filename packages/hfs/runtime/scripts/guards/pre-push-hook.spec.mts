@@ -73,18 +73,11 @@ test('a push the bundled gate allows is still refused when the dependency push g
   assert.match(result.stderr, /DEPS_PIN_UNPUBLISHED/);
 });
 
-test('a push the bundled and dependency gates allow is still refused when its check cache is not warm', t => {
-  const repo = repository(t, HOOK, { freshExit: 1 });
+test('a push the bundled and dependency gates allow is still refused when the check is red', t => {
+  const repo = repository(t, HOOK, { checkExit: 1 });
   const result = push(repo, [ref('refs/heads/main', repo.head, repo.older)]);
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /HFS_CHECK_CACHE_UNWARMED/);
-});
-
-test('the hook runs the check as the push gate: STARCI_PUSH_GATE=1 is what makes an unwarmed cache an error there and nowhere else', t => {
-  const repo = fixture(t);
-  const result = push(repo, [ref('refs/heads/main', repo.head, repo.older)]);
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /push gate: 1/);
+  assert.match(result.stderr, /app check: red/);
 });
 
 test('backups retain their push and delete behavior; another allowed ref cannot hide a main refusal', t => {

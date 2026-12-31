@@ -135,7 +135,6 @@ test('--fresh runs the app-check row as --fresh and the covered rows still reuse
   assert.equal(result.ok, true, result.lines!.join('\n'));
   assert.deepEqual(children(plain), ['npx starci app check --env prod --fresh', AUDIT, DRIFT]);
   assert.deepEqual(governed.map((call) => [call.kind, call.argv.join(' ')]), DIRECT_CALLS);
-  assert.match(result.lines!.join('\n'), /fresh \(--fresh\): the app-check row runs `app check --env prod --fresh`[^\n]*covers reuse that verdict/u);
   assert.equal(recordOf(result).gates.filter((row) => row.reused).length, COVERED_ROWS.length);
 });
 

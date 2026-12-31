@@ -56,8 +56,7 @@ export interface LintAppReport {
 /** The files an ESLint run of this app is asked for, absolute. */
 export const askedFiles = (spec: LinterSpec): string[] => spec.files.map((file) => path.join(spec.cwd, file));
 
-/** The variables of the host without those that say a CI job: a fixture app is judged as on a developer's machine, whoever runs the spec.
- * With them a fresh CI run asks the fixture for a committed cache it cannot hold (HFS_CHECK_CACHE_MISSING). */
+/** The variables of the host without those that say a CI job: a fixture app is judged as on a developer's machine, whoever runs the spec. */
 const withoutCi = (env: NodeJS.ProcessEnv): NodeJS.ProcessEnv => Object.fromEntries(Object.entries(env).filter(([name]) => name !== 'CI' && !name.startsWith('GITHUB_')));
 
 /** One `app check` of the gates over `root`, through the verb itself, with ESLint as `lint` answers and each command as `command` runs it. */

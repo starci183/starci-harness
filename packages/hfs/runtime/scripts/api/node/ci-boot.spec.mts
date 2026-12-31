@@ -63,7 +63,6 @@ test('turning wiring off does not suppress the command boot or reuse its verdict
   const warning = await run(cwd, false, 'warning');
   assert.equal(warning.status, 0);
   assert.match(warning.output, /BE_BOOT_ENTRY_UNJUDGED/u);
-  assert.equal(fs.existsSync(path.join(cwd, '.starcistacks/cache')), false);
 });
 
 test('ci boot refuses options and operands before running a child and never echoes them', async (t) => {
