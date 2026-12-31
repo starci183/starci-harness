@@ -14,7 +14,7 @@ import { bundledPresets } from '../../../../../managed/index.mjs';
 import { git } from '../../../../../test/helpers/pre-push-fixture.mjs';
 import { localOnlyCodes } from '../../check/check-env.mjs';
 import { CONTENT_CODES, FINDERS } from '../content-findings.mjs';
-import { fontLoadFindings, refusedFonts } from './font-load.mjs';
+import { fontLoadFindings } from './font-load.mjs';
 
 const FONT = 'apps/web/src/modules/brand/font.ts';
 const CONFIG = 'apps/web/next.config.ts';
@@ -22,14 +22,11 @@ const face = (subsets: string): string => `import { Inter } from "next/font/goog
 const policy = (text: string): string => `/** The policy. */\nexport const POLICY = ${text}\n`;
 const GOOD: Readonly<Record<string, string>> = {
   [FONT]: face('["latin", "vietnamese"]'),
-  'apps/web/src/modules/i18n/messages/vi.json': '{}\n',
   [CONFIG]: policy(`"default-src 'none'; script-src 'self'; font-src 'self'"`),
 };
 /** Each fault as the one file that carries it. */
 const FAULTS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   'google-url': { 'apps/web/src/app/globals.css': '@import url("https://fonts.googleapis.com/css2?family=Inter");\n' },
-  'no-vietnamese': { [FONT]: face('["latin"]') },
-  policy: { [CONFIG]: policy(`"default-src 'none'; script-src 'self'; style-src 'self'"`) },
 };
 
 function write(root: string, files: Readonly<Record<string, string>>): void {
@@ -58,8 +55,7 @@ test('FE_FONT_LOAD ships with the check and blocks in every environment', () => 
 test('FE_FONT_LOAD: the pattern passes; each fault is refused where it stands', (t) => {
   assert.deepEqual(judge(t, GOOD), []);
   assert.deepEqual(judge(t, { ...GOOD, ...FAULTS['google-url'] }), [['error', 'apps/web/src/app/globals.css', 1, 'google-url']]);
-  assert.deepEqual(judge(t, { ...GOOD, ...FAULTS['no-vietnamese'] }), [['error', FONT, 3, 'no-vietnamese']]);
-  assert.deepEqual(judge(t, { ...GOOD, ...FAULTS['policy'] }), [['error', CONFIG, 2, 'policy']]);
+  assert.deepEqual(judge(t, { ...GOOD, [FONT]: face('["latin"]') }), [], 'a subset and a policy that refuses the face are seen on the page');
 });
 
 test('FE_FONT_LOAD: a Google Fonts link, preconnect or policy host is refused; a comment is not', (t) => {
@@ -67,33 +63,6 @@ test('FE_FONT_LOAD: a Google Fonts link, preconnect or policy host is refused; a
   assert.deepEqual(judge(t, { [page]: 'export const Page = () => <link rel="preconnect" href="https://fonts.gstatic.com" />\n' }), [['error', page, 1, 'google-url']]);
   assert.deepEqual(judge(t, { [CONFIG]: policy(`"default-src 'self'; font-src 'self' fonts.gstatic.com"`) }), [['error', CONFIG, 2, 'google-url']]);
   assert.deepEqual(judge(t, { [page]: '// never https://fonts.googleapis.com\nexport const Page = () => null\n', 'apps/web/src/app/globals.css': '/* not https://fonts.googleapis.com */\n' }), []);
-});
-
-test('FE_FONT_LOAD: only an app that speaks Vietnamese needs the subset, wherever the face is held', (t) => {
-  const latin = face('["latin"]');
-  assert.deepEqual(judge(t, { [FONT]: latin, 'apps/web/src/modules/i18n/messages/en.json': '{}' }), []);
-  assert.deepEqual(judge(t, { [FONT]: latin, 'apps/admin/src/modules/i18n/messages/vi.json': '{}' }), [], 'another app speaks it');
-  assert.deepEqual(judge(t, { 'packages/brand/src/font.mts': latin, 'apps/web/src/modules/i18n/messages/vi.json': '{}' }), [['error', 'packages/brand/src/font.mts', 3, 'no-vietnamese']]);
-  assert.deepEqual(judge(t, { 'src/app/layout.jsx': `${latin}export default () => <html lang="vi"><body className={brandFontClass} /></html>\n` }), [['error', 'src/app/layout.jsx', 3, 'no-vietnamese']]);
-  assert.deepEqual(judge(t, { ...GOOD, [FONT]: face('SUBSETS') }), [], 'a computed list is not judged');
-});
-
-test('FE_FONT_LOAD: a policy is read as the source composes it, and only a page of an app with next/font is judged', (t) => {
-  for (const text of [
-    `"default-src 'none'; script-src 'self' " + hashes + "; connect-src 'self'"`,
-    "`default-src 'none'; script-src 'nonce-${nonce}'; style-src 'self'`",
-    `["default-src 'none'", "script-src 'self'"].join("; ")`,
-  ]) assert.deepEqual(judge(t, { ...GOOD, [CONFIG]: policy(text) }), [['error', CONFIG, 2, 'policy']], text);
-  const bad = FAULTS['policy'] as Record<string, string>;
-  assert.deepEqual(judge(t, bad), [], 'no next/font');
-  assert.deepEqual(judge(t, { ...bad, 'apps/admin/src/modules/brand/font.ts': face('["latin"]') }), [], 'the face of another app');
-  assert.notEqual(refusedFonts("default-src 'none'; script-src 'self'; font-src data:"), null);
-  assert.notEqual(refusedFonts("default-src https://cdn.example.com; script-src 'self'"), null);
-  for (const lawful of [
-    "default-src 'self'; script-src 'self'", "default-src https:; script-src 'self'", "script-src 'self'", "default-src 'none'; script-src 'self'; font-src 'self'",
-    "default-src 'none'; frame-ancestors 'none'", "default-src 'none'; img-src https: data:; style-src 'unsafe-inline'", "default-src 'none'; script-src 'unsafe-inline'",
-    "default-src 'none'; script-src 'self'; \u0001", "default-src \u0001; script-src 'self'",
-  ]) assert.equal(refusedFonts(lawful), null, lawful);
 });
 
 /** `app check` over a committed fixture app: the exit code and the FE_FONT_LOAD findings of its JSON report. */

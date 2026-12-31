@@ -44,3 +44,8 @@ test(`FE_I18N_LOCALE_MISSING@one catalog per declared locale passes, inline or t
   assert.deepEqual(judge(t, { [`${I18N}/routing.ts`]: routing('').replace('locales: LOCALES', 'locales: ["vi", "en"] satisfies ReadonlyArray<string>'), ...catalogs }), []);
   assert.deepEqual(judge(t, { [`${I18N}/routing.ts`]: routing('const LOCALES = [...BASE, "en"] as const'), [`${I18N}/messages/vi.json`]: '{}' }), []);
 });
+
+test(`FE_I18N_LOCALE_MISSING@vi, the default locale, is among those declared`, (t) => {
+  const findings = judge(t, { [`${I18N}/routing.ts`]: routing('const LOCALES = ["en"] as const'), [`${I18N}/messages/en.json`]: '{}' });
+  assert.deepEqual(findings.map(({ code, path: file, locale }) => [code, file, locale]), [['FE_I18N_LOCALE_MISSING', `${I18N}/routing.ts`, 'vi']]);
+});

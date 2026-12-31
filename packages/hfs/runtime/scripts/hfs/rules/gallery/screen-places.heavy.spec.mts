@@ -134,7 +134,7 @@ test('the starter records are valid', () => {
   assert.ok(files.length >= 11);
   for (const file of files) {
     const folder = `fe/${path.dirname(file).replaceAll('\\', '/')}`;
-    assert.deepEqual(recordTextProblems(fs.readFileSync(path.join(skeleton, file), 'utf8'), kindOfFolder(folder, new Set()), { exists: () => true, shared: () => null }), [], file);
+    assert.deepEqual(recordTextProblems(fs.readFileSync(path.join(skeleton, file), 'utf8'), kindOfFolder(folder), { exists: () => true, shared: () => null }), [], file);
   }
 });
 

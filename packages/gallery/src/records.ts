@@ -44,7 +44,7 @@ export function kindOfFolder(folder: string): ShapeKind {
     if (/(?:^|\/)components\/blocks\/|^packages\/[^/]+\/src\/(?:composites|frames|blocks)\//u.test(folder)) return "block"
     if (/(?:^|\/)features\/layouts\//u.test(folder)) return "layout"
     if (/(?:^|\/)features\/overlays\//u.test(folder)) return "overlay"
-    return /(?:^|\/)(?:features\/pages|src\/app)(?:\/|$)/u.test(folder) ? "page" : "block"
+    return /(?:^|\/)features\/pages(?:\/|$)/u.test(folder) ? "page" : "block"
 }
 
 const KINDS: readonly ShapeKind[] = ["block", "page", "layout", "overlay"]

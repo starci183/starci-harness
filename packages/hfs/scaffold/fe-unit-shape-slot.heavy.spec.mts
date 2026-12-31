@@ -19,6 +19,7 @@ import { addKind } from './add.mjs';
 import type { AddOptions } from './add.mjs';
 import { scaffoldApp, starterDeclaration } from './app.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
+import { recordTextProblems, type ShapeKind } from '../runtime/scripts/hfs/gallery/shape-yaml.mjs';
 import { gitAdd, installTypeScript } from '../test/helpers/hfs-cli-fixture.mjs';
 import { mkdtemp } from '../test/helpers/tmpdir.mjs';
 
@@ -230,6 +231,20 @@ test('add block with three shapes and one slot writes the pair, the shape invent
   assert.deepEqual(Object.keys(catalog.status), ['forbidden', 'error', 'retry']);
   assert.deepEqual(Object.keys(catalog.handoffBlock.shapes), SHAPES);
   assert.deepEqual(typecheck(app), []);
+});
+
+test('every page, its error page, overlay, layout and block comes with a shape.yaml the record check takes; nothing below them does', (t) => {
+  const { root, app } = stubbedApp(t);
+  const created = addUnits(root);
+  addKind({ repoRoot: root, noun: 'block', name: 'item-list', options: { read: 'handoff' } });
+  const owners = [...new Set(created.map((file) => /\/src\/((?:features\/(?:pages|layouts|overlays)|components\/blocks)\/[^/]+)\//.exec(file)?.[1]).filter((folder) => folder !== undefined)), 'components/blocks/ItemList'];
+  assert.ok(owners.length >= 11, owners.join(' '));
+  for (const folder of owners) {
+    const kind = (/^features\/(pages|layouts|overlays)\//.exec(folder)?.[1]?.slice(0, -1) ?? 'block') as ShapeKind;
+    const source = fs.readFileSync(path.join(app, 'src', ...folder.split('/'), 'shape.yaml'), 'utf8');
+    assert.deepEqual(recordTextProblems(source, kind, { exists: () => true, shared: () => null }), [], folder);
+  }
+  assert.ok(!created.some((file) => /components\/(?:frames|composites|branches|leaves)\/.*shape\./.test(file)), 'no record below a block');
 });
 
 test('a second block reuses the one copy of the status owners, and a block without shapes takes no shape', (t) => {

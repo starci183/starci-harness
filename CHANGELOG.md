@@ -4,6 +4,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## Unreleased
 
+- Changed: `lane gate --land` refuses an app's commit that lacks the `shape.yaml` of a page, layout, overlay or block, also before its full check. App follow-up: write the missing shape.yaml (the push names them); a record beside a route moves to its page's folder.
 - Changed: the pages name one way for each job; what a check holds, a plain fault and how to think left them. The CLI's README says how the CLI is written and no longer retells the code.
 - Removed: `starci check dna`, `starci test ui-audit`, `starci test ui-audit-close` and `starci test ui-review`. Nothing called them; the Storybook of the Grammar and the pictures of `starci test look` show the look.
 - Removed: flags nobody passes: `check --base` and `--level`; `lane remove --keep-branch`; `lane reap --temp-minutes` and `--temp-dir`; `lane prune-installs --idle-hours`; `lane ci-watch --minutes`; `lane hotfix --health-url` with `healthWaitSeconds`; `lane gate --skip-merge`; `lane batch --prefix`; `release promote --remote` and `release back-merge --remote`; `test look --settle`.

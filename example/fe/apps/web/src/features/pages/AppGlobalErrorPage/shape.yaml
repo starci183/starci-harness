@@ -1,0 +1,18 @@
+title: App failure
+area: frame
+at: /
+purpose: The whole app failed, its frame too, so the reader gets a document of its own with a retry and the way home.
+parts:
+  notice:
+    title: The picture, what failed, the retry and the way home
+    place: open
+    actions: [Back to home, Try again]
+    component: EmptyNotice
+    why: Nothing else of the app is left to stand on
+shapes:
+  page:
+    title: The failed app
+    has: [notice]
+    loading: false
+considered: []
+review: null

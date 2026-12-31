@@ -64,35 +64,16 @@ const APP: Record<string, string> = {
     assert.equal(brandOneFindings({ files: Object.keys(APP), repo: fe, isRoot: true }).length, 0);
   });
 
-  test(`FE_GLOBALS_NOT_ONE: a second global sheet and a stylesheet import outside the globals are refused`, () => {
+  test(`FE_GLOBALS_NOT_ONE: a package's sheet imported by code is refused; a sheet of the app is the slot's alone`, () => {
     const { root, files } = repoOf({
       ...APP,
       'apps/web/src/app/[locale]/(site)/site.css': '.hero { display: flex; }\n',
-      'apps/web/src/app/[locale]/(site)/layout.tsx': 'import "./site.css"\nexport default () => null\n',
-      'apps/web/src/modules/brand/index.ts': 'import "./brand.css"\n',
-      'apps/web/src/components/Box/box.module.css': '.a { display: flex; }\n',
-      'apps/web/src/components/Box/index.tsx': 'import styles from "./box.module.css"\nexport const Box = () => styles\n',
+      'apps/web/src/app/[locale]/(site)/layout.tsx': 'import "./site.css"\nimport "../../../components/site/site-hero.fragment.css"\nexport default () => null\n',
+      'apps/web/src/components/Box/index.tsx': 'import styles from "@/components/Box/box.module.css"\nimport "@vendor/kit/styles.css"\nexport const Box = () => styles\n',
     });
     const findings = globalsOneFindings({ files, repoRoot: root, repo: fe });
-    assert.deepEqual(findings.map((f) => [f.code, f.path]), [
-      ['FE_GLOBALS_NOT_ONE', 'apps/web/src/app/[locale]/(site)/layout.tsx'],
-      ['FE_GLOBALS_NOT_ONE', 'apps/web/src/app/[locale]/(site)/site.css'],
-      ['FE_GLOBALS_NOT_ONE', 'apps/web/src/modules/brand/index.ts'],
-    ]);
+    assert.deepEqual(findings.map((f) => [f.code, f.path, f['stylesheet']]), [['FE_GLOBALS_NOT_ONE', 'apps/web/src/components/Box/index.tsx', '@vendor/kit/styles.css']]);
     assert.match(findings[0]?.message ?? '', /fe-globals-not-one/u);
-  });
-
-  test(`FE_GLOBALS_NOT_ONE: a Fragment stylesheet is no second global sheet; any other extra stylesheet still is`, () => {
-    const fragment = repoOf({
-      ...APP,
-      'apps/web/src/app/site.fragment.css': '.site-float { display: flex; }\n',
-      'apps/web/src/app/[locale]/layout.tsx': 'import "../globals.css"\nimport "../site.fragment.css"\nexport default () => null\n',
-      'apps/web/src/components/site/site-hero.fragment.css': '.site-hero { display: flex; }\n',
-      'apps/web/src/components/site/SiteHero.tsx': 'import "./site-hero.fragment.css"\nexport const SiteHero = () => null\n',
-    });
-    assert.deepEqual(globalsOneFindings({ files: fragment.files, repoRoot: fragment.root, repo: fe }), []);
-    const other = repoOf({ ...APP, 'apps/web/src/app/site.css': '.a { display: flex; }\n', 'apps/web/src/components/site/fragment.css': '.a { display: flex; }\n' });
-    assert.deepEqual(globalsOneFindings({ files: other.files, repoRoot: other.root, repo: fe }).map((f) => f.path), ['apps/web/src/app/site.css', 'apps/web/src/components/site/fragment.css']);
   });
 
   test(`FE_GLOBALS_IMPORTS_MISSING: the one globals imports the Grammar stylesheet and the brand file, and exists`, () => {
@@ -100,6 +81,8 @@ const APP: Record<string, string> = {
     assert.deepEqual(globalsOneFindings({ files: noBrand.files, repoRoot: noBrand.root, repo: fe }).map((f) => f.code), ['FE_GLOBALS_IMPORTS_MISSING']);
     const noGrammar = repoOf({ ...APP, 'apps/web/src/app/globals.css': '@import "tailwindcss";\n@import "../modules/brand/brand.css";\n' });
     assert.match(globalsOneFindings({ files: noGrammar.files, repoRoot: noGrammar.root, repo: fe })[0]?.message ?? '', /Grammar stylesheet/u);
+    const layersOnly = repoOf({ ...APP, 'apps/web/src/app/globals.css': '@import "@starci/grammar/layers.css";\n@import "@starci/grammar/core/theme.css";\n@import "../modules/brand/brand.css";\n' });
+    assert.deepEqual(globalsOneFindings({ files: layersOnly.files, repoRoot: layersOnly.root, repo: fe }).map((f) => f.code), ['FE_GLOBALS_IMPORTS_MISSING']);
     const absent = repoOf(Object.fromEntries(Object.entries(APP).filter(([file]) => !file.endsWith('globals.css'))));
     assert.deepEqual(globalsOneFindings({ files: absent.files, repoRoot: absent.root, repo: fe }).map((f) => [f.code, f.path]), [['FE_GLOBALS_IMPORTS_MISSING', 'apps/web/src/app/globals.css']]);
   });

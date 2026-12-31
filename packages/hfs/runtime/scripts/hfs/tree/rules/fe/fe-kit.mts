@@ -5,10 +5,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { relativePath } from '../../../architecture/typescript.mjs';
 import { openPackagesHfsView } from '../../../slot/view.mjs';
-import { lastName } from '../../ask.mjs';
 import type { Judging } from '../../rule.mjs';
 import type { SideTree, TreeFile } from '../../side-tree.mjs';
-import { atOf, placeOf, type At, type Declaration, type Skeleton, type Use, type Value } from '../../skeleton.mjs';
+import { atOf, placeOf, type At, type Declaration, type Skeleton, type Use } from '../../skeleton.mjs';
 
 /** Where the slot manifest puts a path. */
 interface Placed {
@@ -150,32 +149,4 @@ export const isFunctionHere = (skeleton: Skeleton, declaration: Declaration, see
   if (value?.is !== 'name') return false;
   const next = skeleton.declarations.find(item => item.name === value.name);
   return next !== undefined && !seen.has(next) && isFunctionHere(skeleton, next, new Set([...seen, declaration]));
-};
-
-/** Every value written outside a function body: the values of the declarations and of `export default`, and what stands inside them. */
-export const topValues = (skeleton: Skeleton): readonly Value[] => {
-  const found: Value[] = [];
-  const visit = (value: Value): void => {
-    found.push(value);
-    if (value.is === 'call' || value.is === 'new') [value.of, ...value.args].forEach(visit);
-    else if (value.is === 'object') [...value.entries.map(entry => entry.value), ...value.spreads ?? []].forEach(visit);
-    else if (value.is === 'array') value.items.forEach(visit);
-    else if (value.is === 'spread' || value.is === 'await' || value.is === 'member') visit(value.of);
-    else if (value.is === 'function' && value.gives) visit(value.gives);
-  };
-  for (const item of skeleton.declarations) if (item.is === 'variable' && item.value) visit(item.value);
-  if (skeleton.gives) visit(skeleton.gives);
-  return found;
-};
-
-/** The export of a module a written callee comes from: `createNavigation`, or `nav.createNavigation` of a namespace import. */
-export const importedFrom = (skeleton: Skeleton, written: string): { readonly specifier: string; readonly name: string } | null => {
-  const first = written.split('.')[0] ?? '';
-  for (const use of importsOf(skeleton)) {
-    const binding = use.names?.find(item => item.as === first && !item.typeOnly);
-    if (!binding) continue;
-    if (first === written) return { specifier: use.specifier, name: binding.name };
-    return binding.name === '*' ? { specifier: use.specifier, name: lastName(written) } : null;
-  }
-  return null;
 };

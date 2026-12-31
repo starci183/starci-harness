@@ -10,4 +10,4 @@ data:
   # public entry safe for its proxy. A description shared by several apps belongs to fe.package.i18n.
   requires: [index.ts]
   tests: none
-  rules: [FE_I18N_PLACEMENT, FE_I18N_CATALOG]
+  rules: [FE_I18N_PLACEMENT, FE_I18N_LOCALE_MISSING]

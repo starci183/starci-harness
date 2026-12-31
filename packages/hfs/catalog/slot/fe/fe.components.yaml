@@ -7,8 +7,8 @@ data:
   tier: components
   owner: true
   layers: [blocks, frames, composites, branches, leaves] # a layer imports only the layers after it
-  requires: [index.tsx]
-  # `shape.yaml` and `shape.json` are the record of the folder and its sample data; no code imports either (fe-file-mold).
+  requires: [index.tsx, "blocks:shape.yaml"] # a block has its record, good or not yet good
+  # `shape.json` is the sample data of that record, there when the block draws data; no code imports either (fe-file-mold).
   allows: [index.tsx, component.tsx, classNames.ts, shape.yaml, shape.json, "blocks:<kebab-name>.fragment.css"]
   roles: {entry: index.tsx, drawing: component.tsx, styles: classNames.ts} # the connected entry, the pure drawing half and the styling declarations of a component owner
   tests: none

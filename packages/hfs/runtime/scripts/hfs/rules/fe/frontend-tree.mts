@@ -1,36 +1,25 @@
 // frontend.mts - the front-end tree checks of starci app check. Per app of the fe side (`apps/<app>`, kind next, side-relative paths):
-//   FE_I18N_PLACEMENT (`fe-i18n-placement`)     next-intl with the `[locale]` segment: every route file sits under `src/app/[locale]/` (the root
-//                               redirect page, global-error and health probes excepted), locale routing is `src/proxy.ts` and never
-//                               `middleware.ts`, and the default locale's catalog `vi.json` exists
-//   FE_I18N_CATALOG (`fe-i18n-catalog`)       every `modules/i18n/messages/<locale>.json` has the same key set
+//   FE_I18N_PLACEMENT (`fe-i18n-placement`)     every catalog is `modules/i18n/messages/<locale>.json`, flat; and the soft 404 of a
+//                               `[locale]/loading.tsx` is told as info
 // Over the whole app (the root scope, app-relative paths: the one package.json and the be contract snapshots sit outside the fe side):
 //   FE_WIRE_GENERATED (`fe-wire-generated`)     wire types come from the be contract snapshots the fe side reads in place (its declared reads,
 //                               `be/contracts/`): the root package.json declares the `codegen` script, and each fe app's generated
 //                               types on disk (`modules/api/graphql/__generated__/`, never tracked) record the schema digest
-//   FE_I18N_PLACEMENT (`fe-i18n-placement`)     `next-intl` is a dependency of an fe workspace (an fe app manifest, or a shared i18n package under fe/packages/)
-// The files each app must hold (routing.ts, navigation.ts, request.ts, messages/, the [locale] layout) are the slot manifest's requires
+//   FE_STACK_CORE_MISSING       no fe workspace depends on `next-intl`
+// The files each app must hold (proxy.ts, messages/, the [locale] layout) are the slot manifest's requires
 // (HFS_SLOT_REQUIRED_MISSING); which source may hold display text and how copy resolves is eslint-fe's.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { found, readJson, readText } from '../read.mjs';
+import { intlDependencyFindings } from './fe-stack.mjs';
 import { byCodeUnit } from '../../../lib/list.mjs';
 import type { Parsed, Repo } from '../rule-types.mjs';
 
 export const WIRE_GENERATED = 'FE_WIRE_GENERATED';
 const I18N_PLACEMENT = 'FE_I18N_PLACEMENT';
-const I18N_CATALOG = 'FE_I18N_CATALOG';
-export const DEFAULT_LOCALE = 'vi';
-const ROUTE_FILE = /\/(?:page|layout|template|loading|error|not-found)\.[jt]sx?$/;
 const LOCALE = /^[a-z]{2,3}(?:-[A-Za-z0-9]+)*$/;
 export const WIRE_SCHEMA_STAMP = '.schema-sha256';
-
-/** Every leaf key of a parsed catalog as a dotted path. */
-function catalogKeys(value: Parsed, prefix = ''): Parsed {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) return [prefix];
-  const entries = Object.entries(value);
-  return entries.length ? entries.flatMap(([key, child]): Parsed => catalogKeys(child, prefix ? `${prefix}.${key}` : key)) : [prefix];
-}
 
 /** Digest protocol for codegen: sorted app-relative schema path, NUL, LF-normalized source, NUL. */
 export function wireSchemaDigest(repoRoot: string, snapshots: Parsed) {
@@ -87,32 +76,11 @@ function wireFindings({ repoRoot, files, apps, reads, phase }: { repoRoot: strin
   return findings;
 }
 
-/** `fe-i18n-placement` over the app: next-intl is a dependency of an fe workspace manifest (fe/apps/<app> or fe/packages/<pkg>; the workspace that imports it declares it, `mono-workspace-dep`). */
-function intlDependencyFindings({ repoRoot, files }: { repoRoot: string; files: string[] }) {
-  const declares = (file: string) => { const pkg = readJson(repoRoot, file); return pkg ? ['dependencies', 'devDependencies'].some((section) => pkg[section]?.['next-intl'] !== undefined) : false; };
-  const workspaces = files.filter((file: string) => /^fe\/(?:apps|packages)\/[^/]+\/package\.json$/.test(file));
-  return workspaces.some(declares) ? [] : [found(I18N_PLACEMENT, 'package.json', 'no fe workspace depends on next-intl (an fe app or a shared fe package declares it); every fe app uses next-intl with the [locale] segment')];
-}
-
 function placementFindings({ app, tracked }: { app: Parsed; tracked: Parsed }) {
-  const base = `apps/${app}`;
-  const findings = [];
-  if (!tracked.includes(`${base}/src/proxy.ts`)) findings.push(found(I18N_PLACEMENT, `${base}/src/proxy.ts`, `${app} has no src/proxy.ts; locale routing lives in proxy.ts`, { app }));
-  for (const file of tracked.filter((f: Parsed) => new RegExp(`^${base}/src/middleware.[cm]?[jt]s$`).test(f))) findings.push(found(I18N_PLACEMENT, file, `${file} is a middleware file; Next 16 routes through src/proxy.ts`, { app }));
-  const appDir = `${base}/src/app/`;
-  for (const file of tracked.filter((f: Parsed) => f.startsWith(appDir) && ROUTE_FILE.test(f))) {
-    const rel = file.slice(appDir.length);
-    if (rel.startsWith('[locale]/') || rel.startsWith('health/') || ['page.tsx', 'not-found.tsx', 'layout.tsx'].includes(rel)) continue;  // next-intl's root not-found and its layout
-    findings.push(found(I18N_PLACEMENT, file, `${file} is a route file outside the [locale] segment; every page, layout and boundary sits under src/app/[locale]/`, { app }));
-  }
-  const messages = `${base}/src/modules/i18n/messages/`;
+  const messages = `apps/${app}/src/modules/i18n/messages/`;
   const catalogs = tracked.filter((f: Parsed) => f.startsWith(messages) && f.endsWith('.json'));
-  if (!catalogs.includes(`${messages}${DEFAULT_LOCALE}.json`)) findings.push(found(I18N_PLACEMENT, `${messages}${DEFAULT_LOCALE}.json`, `${app} has no ${DEFAULT_LOCALE}.json catalog; the default locale is ${DEFAULT_LOCALE}`, { app }));
-  for (const file of catalogs) {
-    const name = path.posix.basename(file, '.json');
-    if (path.posix.dirname(file) + '/' !== messages || !LOCALE.test(name)) findings.push(found(I18N_PLACEMENT, file, `${file} is not a <locale>.json catalog directly under modules/i18n/messages/`, { app }));
-  }
-  return findings;
+  const nested = catalogs.filter((file: Parsed) => path.posix.dirname(file) + '/' !== messages || !LOCALE.test(path.posix.basename(file, '.json')));
+  return nested.map((file: Parsed) => found(I18N_PLACEMENT, file, `${file} is not a <locale>.json catalog directly under modules/i18n/messages/`, { app }));
 }
 
 /**
@@ -129,27 +97,9 @@ function localeBoundaryFindings({ app, tracked }: { app: Parsed; tracked: Parsed
   return findings;
 }
 
-function catalogFindings({ repoRoot, app, tracked }: { repoRoot: string; app: Parsed; tracked: Parsed }) {
-  const messages = `apps/${app}/src/modules/i18n/messages/`;
-  const catalogs = tracked.filter((f: Parsed) => f.startsWith(messages) && f.endsWith('.json') && !f.slice(messages.length).includes('/'));
-  const keys = new Map();
-  for (const file of catalogs) {
-    const parsed = readJson(repoRoot, file);
-    if (parsed !== null) keys.set(file, new Set(catalogKeys(parsed)));
-  }
-  if (keys.size < 2) return [];
-  const all = new Set([...keys.values()].flatMap((set) => [...set]));
-  const findings = [];
-  for (const [file, set] of keys) {
-    const missing = [...all].filter((key) => !set.has(key)).sort(byCodeUnit);
-    if (missing.length) findings.push(found(I18N_CATALOG, file, `${file} lacks ${missing.length} key${missing.length === 1 ? '' : 's'} another locale has (${missing.slice(0, 5).join(', ')}${missing.length > 5 ? ', ...' : ''}); every catalog holds the same keys`, { app, missing }));
-  }
-  return findings;
-}
-
-/** The fe side's tree findings of `fe-i18n-placement` and `fe-i18n-catalog` for every `next` app; `repoRoot` is the fe side folder, `files` side-relative. */
-export function frontendFindings({ repoRoot, files, repo }: { repoRoot: string; files: string[]; repo: Repo }) {
-  return repo.apps!.filter((a: Parsed) => a.kind === 'next').flatMap((a: Parsed) => [placementFindings, localeBoundaryFindings, catalogFindings].flatMap((check) => check({ repoRoot, app: a.name, tracked: files })));
+/** The fe side's tree findings of `fe-i18n-placement` for every `next` app; `files` are side-relative. */
+export function frontendFindings({ files, repo }: { files: string[]; repo: Repo }) {
+  return repo.apps!.filter((a: Parsed) => a.kind === 'next').flatMap((a: Parsed) => [placementFindings, localeBoundaryFindings].flatMap((check) => check({ app: a.name, tracked: files })));
 }
 
 /** The app's front-end findings that read the root; workspace checks include `fe-wire-generated`'s ignored local artifacts. */

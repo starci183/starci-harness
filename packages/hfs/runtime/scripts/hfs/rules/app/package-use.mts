@@ -1,7 +1,7 @@
 // `capability-wiring`. Only an app's own production imports, glue or declared patterns select a capability.
 import { readJson } from "../read.mjs"
 import { applicationSource, collectPackageFacts, type Use } from "./package-facts.mjs"
-import { forbiddingPackage, stackCatalog } from "../fe/fe-stack.mjs"
+import { buildingConcern, stackCatalog } from "../fe/fe-stack.mjs"
 import type { Finding, Parsed } from "../rule-types.mjs"
 
 interface Capability { drivers: string[]; runtimeDriversOnly?: boolean; module?: string; alternatives?: string[]; also?: string; contracts?: boolean; patterns?: string[] }
@@ -122,11 +122,14 @@ export function judgePackages({ root, side, params, rows, scope, metadata = [], 
                 const companion = side === "fe" && use.runtime && companions.get(key)
                 if (companion && wants(file, companion)) activate(file, companion, source)
                 if (!selected) continue
-                const replacement = side === "be" ? drivers.get(key.replace(/^node:/u, "")) :
-                    (forbiddingPackage(key) ?? forbiddingPackage(key + use.specifier.slice(bare(use.specifier).length)))?.canonical.find((option: string) => catalog.has(option))
+                // A package the front-end stack forbids is the manifest's FE_STACK_FORBIDDEN; here only what an @starci package builds.
+                const built = side === "fe" ? buildingConcern(key + use.specifier.slice(bare(use.specifier).length)) ??
+                    (use.buildsRequestConfig ? buildingConcern("next-intl/routing") : undefined) : undefined
+                const replacement = side === "be" ? drivers.get(key.replace(/^node:/u, "")) : built?.canonical.find((option: string) => catalog.has(option))
                 if (replacement && !use.runtime && catalog.get(replacement)?.runtimeDriversOnly) continue
                 // on the back end BE_INFRA_OWNER refuses the driver by its name; an npm alias hides the name from it, so it is told here
-                if (replacement && (side === "fe" || key !== bare(use.specifier))) report("HFS_PACKAGE_BYPASS", source, "Import " + replacement + " through its owner. The app imports " + key + " directly.", use.line)
+                if (replacement && (side === "fe" || key !== bare(use.specifier))) report("HFS_PACKAGE_BYPASS", source, "Import " + replacement + " through its owner. The app imports " + key + " directly." +
+                    (replacement === "@starci/next-i18n" ? " Describe the languages with `defineI18n` and use `createProxy`, `createI18nNavigation`, `createRequestConfig` and `createReadLocaleSegment`." : ""), use.line)
                 continue
             }
             if (!wants(file, key)) continue

@@ -1,0 +1,18 @@
+title: Page failure
+area: frame
+at: /
+purpose: A page of the product failed to draw, and the reader tries it again or goes home inside the frame that still stands.
+parts:
+  notice:
+    title: What failed, the retry and the way home
+    place: open
+    actions: [Try again, Back to home]
+    component: EmptyNotice
+    why: The reader needs to know the page failed and needs a way on
+shapes:
+  page:
+    title: The failed page
+    has: [notice]
+    loading: false
+considered: []
+review: null

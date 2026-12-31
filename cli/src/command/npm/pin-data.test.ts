@@ -96,7 +96,7 @@ void test("the hfs copy of a batch of hfs, gallery and Grammar renders gallery/p
         mkdirSync(join(runtime, "knowledge", "hfs"), { recursive: true })
         writeFileSync(join(runtime, "knowledge", "hfs", "canon-pins.yaml"), shipped)
         const hfsRoot = dirname(createRequire(import.meta.url).resolve("@starci/hfs/package.json"))
-        const pinsModule = (await import(pathToFileURL(join(hfsRoot, "runtime", "scripts", "hfs", "canon-pins.mjs")).href)) as HfsRuntime
+        const pinsModule = (await import(pathToFileURL(join(hfsRoot, "runtime", "scripts", "hfs", "check", "canon-pins.mjs")).href)) as HfsRuntime
         const syncModule = (await import(pathToFileURL(join(hfsRoot, "managed", "index.mjs")).href)) as HfsSync
         const template = readFileSync(join(hfsRoot, "templates", "app", "gallery", "gallery", "package.json"), "utf8")
         const rendered = syncModule.render(template, { project: "app", galleryPort: "3550", galleryVite: "6.3.5", galleryPackage: pinsModule.bundledPins(runtime)["@starci/gallery"]?.version ?? "" })

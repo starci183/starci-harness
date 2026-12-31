@@ -7,11 +7,11 @@
 // component that composes a Grammar layout frame, `Grid kind="main-rail"`: the routed page is its primary region and the `--blocks`
 // (existing blocks of components/blocks) its rail. A frame places regions only and never insets a page or draws a page head;
 // `Page` owns both. The owner has no copy to resolve, so it has no pure half and no story:
-// the frame's look is the Grammar's and the regions are the page's and the blocks'. The bodies are templates/fe/units/layout/.
+// the frame's look is the Grammar's and the regions are the page's and the blocks'. The bodies are templates/fe/units/layout/, its `shape.yaml` among them.
 import fs from 'node:fs';
 import path from 'node:path';
 import { ScaffoldError, pascalOf } from './service.mjs';
-import { appOf, declarationOf, fill, writeNew } from './add-fe-unit.mjs';
+import { appOf, declarationOf, fill, humanOf, writeNew } from './add-fe-unit.mjs';
 import { blockParts, blocksOf, routeSegmentsOf } from './add-fe-page.mjs';
 
 /**
@@ -43,5 +43,9 @@ export function addFeLayout({ repoRoot, segment, options = {} }: { repoRoot: str
   const created: string[] = [];
   writeNew(created, repoRoot, route, fill('layout/route-layout.tsx.tpl', vars));
   writeNew(created, repoRoot, `${owner}/index.tsx`, fill('layout/index.tsx.tpl', vars));
+  writeNew(created, repoRoot, `${owner}/shape.yaml`, fill('layout/shape.yaml.tpl', {
+    ...vars, area: segments[0]!, title: humanOf(segments.join('-')),
+    frameTitle: blocks.length === 0 ? 'The page and its empty rail' : `The page and its rail: ${blocks.map((block) => humanOf(block)).join(', ')}`,
+  }));
   return { created };
 }

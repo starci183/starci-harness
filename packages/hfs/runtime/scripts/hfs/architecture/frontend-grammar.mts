@@ -105,17 +105,6 @@ function addInstallContractProblems(install: GrammarConsumer, installs: GrammarC
   }
 }
 
-function addConsumerDependencyProblems(grammar: GrammarContext, consumers: GrammarConsumer[], problems: string[]): void {
-  for (const consumer of consumers) if (!Object.hasOwn(consumer.manifest.dependencies ?? {}, grammar.package)) {
-    problems.push(`${consumer.relative} does not declare ${grammar.package} as a runtime dependency`);
-  }
-  for (const peer of grammar.peers) {
-    for (const consumer of consumers) if (!Object.hasOwn(consumer.manifest.dependencies ?? {}, peer) && !Object.hasOwn(consumer.manifest.peerDependencies ?? {}, peer)) {
-      problems.push(`${consumer.relative} does not declare Grammar peer ${peer}`);
-    }
-  }
-}
-
 /**
  * Beside the selected style entry, a style source may import a core-ext stylesheet (`<package>/core/ext/<name>.css`)
  * that the Grammar install it resolves declares as a safe package export (graph.css, markdown.css). The install is the
@@ -156,8 +145,6 @@ function addGrammarStyleProblems(config: ArchitectureConfig, grammar: GrammarCon
     const sourceFile = path.join(config.root, ...source.split('/'));
     const content = fs.readFileSync(sourceFile, 'utf8');
     const grammarStyles = cssImports(content).filter(item => item.specifier === grammar.package || item.specifier.startsWith(`${grammar.package}/`));
-    const base = (specifier: string): boolean => specifier === grammar.styleEntry || familyStylesheetAllowed(grammar, consumers, installs, sourceFile, specifier, false);
-    if (!grammarStyles.some(item => base(item.specifier))) problems.push(`${source} does not import ${grammar.styleEntries.join(' or ')}`);
     for (const imported of grammarStyles) {
       if (imported.specifier === grammar.styleEntry || familyStylesheetAllowed(grammar, consumers, installs, sourceFile, imported.specifier, true)
         || extStylesheetAllowed(grammar, consumers, installs, sourceFile, imported.specifier)
@@ -200,7 +187,6 @@ export function checkGrammar(config: ArchitectureConfig, context: Pick<TypeConte
   const manifestFile = path.join(packageRoot, 'package.json');
   const contractProblems: string[] = [];
   for (const install of installs) addInstallContractProblems(install, installs, grammar, config.root, contractProblems);
-  addConsumerDependencyProblems(grammar, consumers, contractProblems);
   addGrammarStyleProblems(config, grammar, consumers, installs, contractProblems);
   addGrammarContractFinding(config, grammar, manifestFile, contractProblems, violations);
   return violations;

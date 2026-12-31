@@ -31,21 +31,20 @@ test('a hook file exports one hook that is a function, and at most its key', (t)
     [`${S}/hooks/cart/useName.ts`]: "export { useCart } from './useCart';\n",
     [`${S}/hooks/cart/useNone.ts`]: 'export default function useNone() {}\n',
     [`${S}/hooks/cart/cart.shared.ts`]: 'export const useShared = () => 1;\n',
+    // Which files lie there is the slot's: none of these three is told here.
     [`${S}/hooks/cart/total.ts`]: 'export const a = 1;\n',
     [`${S}/hooks/loose.ts`]: '',
     [`${S}/hooks/rhf/Cart.ts`]: '',
   }), [
-    `FE_HOOKS_ARE_HOOKS ${S}/hooks/cart/cart.shared.ts:1`, `FE_HOOKS_ARE_HOOKS ${S}/hooks/cart/total.ts:1`,
+    `FE_HOOKS_ARE_HOOKS ${S}/hooks/cart/cart.shared.ts:1`,
     ...[1, 2, 4, 4].map(line => `FE_HOOKS_ARE_HOOKS ${S}/hooks/cart/useCart.ts:${line}`),
-    `FE_HOOKS_ARE_HOOKS ${S}/hooks/cart/useName.ts:1`, `FE_HOOKS_ARE_HOOKS ${S}/hooks/cart/useNone.ts:1`, `FE_HOOKS_ARE_HOOKS ${S}/hooks/loose.ts:1`, `FE_HOOKS_ARE_HOOKS ${S}/hooks/rhf/Cart.ts:1`,
+    `FE_HOOKS_ARE_HOOKS ${S}/hooks/cart/useName.ts:1`, `FE_HOOKS_ARE_HOOKS ${S}/hooks/cart/useNone.ts:1`,
   ].sort());
 });
 
-test('a domain has one shared file, and writes a helper once', (t) => {
+test('a domain writes a helper once', (t) => {
   assert.deepEqual(of(t, 'FE_HOOKS_ARE_HOOKS', { [`${S}/hooks/cart/useA.ts`]: 'export const useA = () => 1;\nconst sum = 1;\n', [`${S}/hooks/cart/useB.ts`]: 'export const useB = () => 1;\n' }), []);
-  assert.deepEqual(of(t, 'FE_HOOKS_ARE_HOOKS', { [`${S}/hooks/cart/useA.ts`]: 'export const useA = () => 1;\nconst sum = () => 1;\n', [`${S}/hooks/cart/useB.ts`]: 'export const useB = () => 1;\nfunction sum() {}\n', [`${S}/hooks/cart/other.shared.ts`]: '' }), [
-    `FE_HOOKS_ARE_HOOKS ${S}/hooks/cart/other.shared.ts:1`, `FE_HOOKS_ARE_HOOKS ${S}/hooks/cart/other.shared.ts:1`, `FE_HOOKS_ARE_HOOKS ${S}/hooks/cart/useB.ts:2`,
-  ]);
+  assert.deepEqual(of(t, 'FE_HOOKS_ARE_HOOKS', { [`${S}/hooks/cart/useA.ts`]: 'export const useA = () => 1;\nconst sum = () => 1;\n', [`${S}/hooks/cart/useB.ts`]: 'export const useB = () => 1;\nfunction sum() {}\n' }), [`FE_HOOKS_ARE_HOOKS ${S}/hooks/cart/useB.ts:2`]);
 });
 
 test('the request hooks of SWR are imported by the SWR family alone', (t) => {

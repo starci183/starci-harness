@@ -1,6 +1,5 @@
 // i18n-locales.mts - FE_I18N_LOCALE_MISSING (`fe-i18n-catalog`): every locale a front-end app declares has its catalog, and every catalog is a declared locale.
-// FE_I18N_CATALOG holds the catalogs that exist to the same keys, so a declared locale with no catalog at all passed it: next-intl then serves that
-// locale with no messages. The locales are the `locales` of the app's `defineI18n({...})` call (@starci/next-i18n, contexts/code/fe.md) in a file of
+// A declared locale with no catalog is served with no messages. The locales are the `locales` of the app's `defineI18n({...})` call (@starci/next-i18n, contexts/code/fe.md) in a file of
 // `apps/<app>/src/modules/i18n/`, read as a TypeScript syntax tree: an array literal of string literals, written inline or as a const of the
 // same file (`as const` and `satisfies` unwrapped). A computed list, a spread or a description kept in a shared package is not judged. Each
 // declared locale needs `apps/<app>/src/modules/i18n/messages/<locale>.json`, and a catalog of a locale the description does not declare is
@@ -13,6 +12,7 @@ import { found, readText } from '../read.mjs';
 import type { Finding, Parsed, Repo, Ts } from '../rule-types.mjs';
 
 export const FE_I18N_LOCALE_MISSING = 'FE_I18N_LOCALE_MISSING';
+const DEFAULT_LOCALE = 'vi';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SOURCE = /\.[cm]?tsx?$/u;
 
@@ -86,6 +86,7 @@ function appFindings(ts: Ts, repoRoot: string, app: string, files: readonly stri
   if (declared === null) return [];
   const catalogs = new Set(files.filter((file) => file.startsWith(messages) && file.endsWith('.json') && !file.slice(messages.length).includes('/')).map((file) => file.slice(messages.length, -'.json'.length)));
   const findings: Finding[] = [];
+  if (!declared.includes(DEFAULT_LOCALE)) findings.push(found(FE_I18N_LOCALE_MISSING, where, `${where} declares no locale ${DEFAULT_LOCALE}, the default one: add it to defineI18n and write messages/${DEFAULT_LOCALE}.json (\`fe-i18n-catalog\`, contexts/code/fe.md)`, { app, locale: DEFAULT_LOCALE, local: true }));
   for (const locale of [...new Set(declared)].sort(byCodeUnit)) {
     if (!catalogs.has(locale)) findings.push(found(FE_I18N_LOCALE_MISSING, `${messages}${locale}.json`, `${where} declares the locale ${locale}, but ${messages}${locale}.json is not tracked: a declared locale is served with no messages; write its catalog with the keys every other locale holds, or drop the locale from defineI18n (\`fe-i18n-catalog\`, contexts/code/fe.md)`, { app, locale, local: true }));
   }

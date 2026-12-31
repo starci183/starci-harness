@@ -3,7 +3,7 @@
 import path from 'node:path';
 import { braceVariants } from '../../lib/glob.mjs';
 import { classifyIn, slotEnabled } from './slot-classify.mjs';
-import { fillVars, varsOf } from './slot-match.mjs';
+import { fillVars, requiresOf, varsOf } from './slot-match.mjs';
 import { SIGN_UP_FACTS, signUpFactHolds } from '../app/sign-up.mjs';
 import type { Bindings } from './slot-match.mjs';
 import type { Scope } from './slot-classify.mjs';
@@ -76,7 +76,7 @@ export function requiredFilesIn(scope: Scope, input: string): string[] {
   const c = classifyIn(scope, input);
   if (!c.slot) return [];
   const slot = scope.byId.get(c.slot) as Slot;
-  return (slot.requires ?? []).map((entry) => requiredEntry(entry, c.bindings, c.root));
+  return requiresOf(slot, c.root).map((entry) => requiredEntry(entry, c.bindings, c.root));
 }
 
 function growBindings(combos: Bindings[], name: string, values: string[]): void {
@@ -102,7 +102,7 @@ function appendRequiredVariantPaths(repo: RepoView, slot: Slot, variant: string,
     const target = fillVars(variant, bindings);
     paths.push({ slot: slot.id, path: target, via: isInstance ? 'instance' : 'slot' });
     const root = target.endsWith('/') ? target.slice(0, -1) : path.posix.dirname(target);
-    for (const entry of slot.requires ?? []) paths.push({ slot: slot.id, path: requiredEntry(entry, bindings, root), via: 'requires' });
+    for (const entry of requiresOf(slot, root)) paths.push({ slot: slot.id, path: requiredEntry(entry, bindings, root), via: 'requires' });
   }
 }
 

@@ -1,20 +1,18 @@
 // fe-layout.mts - where a front-end file may lie and what its folder and its route slot fix: the folders of surfaces, components and
-// routes, the source roots, the files a slot holds, the error boundaries, route handlers, shared packages and the grammar ladder.
+// routes, the files a slot holds, shared packages and the grammar ladder.
 import path from 'node:path';
-import { allowsFile } from '../../../slot/allows.mjs';
 import { checkGrammarLibraries, type TierMatrixEntry } from '../../../architecture/component-tiers.mjs';
 import { checkFeSlotAllows } from '../../../architecture/fe-slot-allows.mjs';
-import { frameworkPinnedRootFiles } from '../../../architecture/framework-pinned.mjs';
 import { declaredEntryNamesBeside, ENTRIES_FOLDER, entryNameOfFile } from '../../../architecture/package-entries.mjs';
 import { checkPackageShape } from '../../../architecture/package-shape.mjs';
-import { checkRequiredFiles } from '../../../architecture/required-files.mjs';
 import type { Judging, TreeRule } from '../../rule.mjs';
 import { atOf, type At, type Skeleton, type Value } from '../../skeleton.mjs';
-import { belowRoot, feTreeOf, inSlot, isComponentFile, lineStart, referencesOf, TOP, type FeFile, type FeTree } from './fe-kit.mjs';
+import { belowRoot, feTreeOf, inSlot, lineStart, referencesOf, TOP, type FeFile, type FeTree } from './fe-kit.mjs';
 
 const SOURCE_FORM = 'FE_SOURCE_FORM';
+const SHAPE_IMPORT = 'FE_SHAPE_IMPORT';
 
-/** Folders whose contents are not component code, whatever they are nested inside. */
+/** Folders whose contents are not component code. In an app the slot of the folder refuses them; the shared package's slot names no files, so they are refused here. */
 const NON_COMPONENT_FOLDERS = new Set(['constants', 'utils', 'types', 'hooks']);
 /** The component a route slot file default-exports takes the slot's own name. */
 const ROUTE_SLOT_NAME: Readonly<Record<string, string>> = {
@@ -26,24 +24,10 @@ const TIER_MARKERS: Readonly<Record<string, string>> = {
 /** A specifier that names a shape record or its data (contexts/app/brand.md), whatever way it is written. */
 const SHAPE_FILE_SPECIFIER = /(?:^|\/)shape\.(?:json|yaml)(?:\?.*)?$/u;
 
-/** A page, layout or overlay folder holds its entry, drawing and styles directly and nothing else. */
-const surfaceFolder = (file: FeFile): string | null => {
-  if (file.slot !== 'fe.feature') return null;
-  const below = belowRoot(file).split('/');
-  const overlay = file.kind === 'overlays';
-  if (overlay && below.length < 2) return null;
-  const name = overlay ? below[0] : file.bindings['name'];
-  const rest = overlay ? below.slice(1).join('/') : below.join('/');
-  if (!rest.includes('/') && file.role !== null) return null;
-  return `\`${file.kind}/${name}/\` contains \`${rest}\` - a surface folder holds \`component.tsx\`, \`index.tsx\`, and an optional \`classNames.ts\`. A component of its own goes to \`blocks/<category>/\`, a fetch to \`hooks/\`, a pure helper to \`modules/utils/\`, a shape to \`modules/types/\`.`;
-};
-
-const helperFolder = (file: FeFile): string | null => {
-  if (!isComponentFile(file)) return null;
-  const dirs = belowRoot(file).split('/').slice(0, -1);
+const packageHelperFolder = (file: FeFile): string | null => {
+  if (file.slot !== 'fe.package.ui' || file.kind === null) return null;
   // A package owner sits at the package root, so its `src/<layer>/<name>` prefix is not part of the owner.
-  const inside = file.slot === 'fe.package.ui' ? dirs.slice(3) : dirs;
-  const folder = inside.find(name => NON_COMPONENT_FOLDERS.has(name));
+  const folder = belowRoot(file).split('/').slice(3, -1).find(name => NON_COMPONENT_FOLDERS.has(name));
   return folder ? `\`${folder}/\` under a component owner - this is not component code. A fetch is a \`hooks/\`, a pure function a \`modules/utils/\`, a shape a \`modules/types/\`, copy or a config map a \`resources/\`.` : null;
 };
 
@@ -78,14 +62,6 @@ const sideOfTier = ({ tree }: Judging, fe: FeTree, file: FeFile): string | null 
   return fe.place(`${root}/package.json`).status === 'owned'
     ? `\`${tier}/\` knows no feature, and this repository has multiple apps, so one copy belongs to every app. Move it to \`packages/ui/src/${tier}/\`.`
     : null;
-};
-
-/** A file under `app/` is one of the framework's slots. */
-const routeTree = ({ tree }: Judging, file: FeFile): string | null => {
-  if (file.slot !== 'fe.route') return null;
-  const verdict = allowsFile(tree.config.hfs, file.rel);
-  if (!verdict || verdict.allowed) return null;
-  return `\`app/${verdict.relative}\` is not a route file. A file under \`app/\` names which page renders at which URL; \`${verdict.relative.slice(verdict.relative.lastIndexOf('/') + 1)}\` is not a framework slot. A screen lives in \`features/pages/<Name>/\`, a domain sentence in \`components/blocks/<category>/<Name>/\`.`;
 };
 
 /** The default exports of a file with where they stand, a null name for an anonymous one. */
@@ -133,95 +109,65 @@ const tierMarker = (judging: Judging, file: FeFile): void => {
   }
 };
 
+/** The default export is a function of the file: declared in place, or named by `export default`. */
+const hasLocalDefault = (skeleton: Skeleton): boolean => {
+  if (skeleton.declarations.some(item => item.is === 'function' && item.exported === 'default')) return true;
+  const listed = (skeleton.lists ?? []).find(item => item.as === 'default');
+  const declared = listed && skeleton.declarations.find(item => item.name === listed.name);
+  return declared !== undefined && (declared.is === 'function' || (declared.is === 'variable' && declared.value?.is === 'function'));
+};
+
 const routeSlotName = (judging: Judging, file: FeFile): void => {
   const expected = inSlot(file, 'fe.route') ? ROUTE_SLOT_NAME[String(file.role)] : undefined;
   if (!expected) return;
   const basename = path.posix.basename(file.rel);
   const exports = defaultExports(file.skeleton);
   if (exports.length === 0) judging.report(SOURCE_FORM, file.rel, TOP, `\`${basename}\` has no default export. A route slot's job is to mount its component - default-export \`${expected}\`.`);
+  const form = `\`const ${expected} = () => <Owner />\` then \`export default ${expected}\``;
   for (const { at, name } of exports) {
-    if (name !== expected) judging.report(SOURCE_FORM, file.rel, at, `\`${basename}\` default-exports \`${name ?? '(anonymous)'}\`. A route slot takes the slot's own name - \`const ${expected} = () => <Owner />\` then \`export default ${expected}\`.`);
+    if (name !== expected) judging.report(SOURCE_FORM, file.rel, at, `\`${basename}\` default-exports \`${name ?? '(anonymous)'}\`. A route slot takes the slot's own name - ${form}.`);
+    else if (file.role === 'page' && !hasLocalDefault(file.skeleton)) judging.report(SOURCE_FORM, file.rel, at, `\`${basename}\` passes \`${expected}\` on from elsewhere. A page default-exports one function of its own file - ${form}.`);
   }
 };
 
 const sourceForm: TreeRule = {
-  codes: [SOURCE_FORM], sides: ['fe'],
+  codes: [SOURCE_FORM, SHAPE_IMPORT], sides: ['fe'],
   judge(judging) {
     const fe = feTreeOf(judging.tree);
     for (const file of fe.sources) {
-      for (const message of [surfaceFolder(file), helperFolder(file), sideOfTier(judging, fe, file), routeTree(judging, file), folderExport(file)]) {
+      for (const message of [packageHelperFolder(file), sideOfTier(judging, fe, file), folderExport(file)]) {
         if (message !== null) judging.report(SOURCE_FORM, file.rel, TOP, message);
       }
       tierMarker(judging, file);
       for (const use of referencesOf(file.skeleton)) {
-        if (SHAPE_FILE_SPECIFIER.test(use.specifier)) judging.report(SOURCE_FORM, file.rel, use.from, `\`${use.specifier}\` is a shape record or its sample data: the gallery alone reads \`shape.yaml\` and \`shape.json\`, so nothing of them reaches the build of the app (contexts/app/brand.md). Write the value the code needs in the code, or move a shared one to \`modules/\`.`);
+        if (SHAPE_FILE_SPECIFIER.test(use.specifier)) judging.report(SHAPE_IMPORT, file.rel, use.from, `\`${use.specifier}\` is a shape record or its sample data: the gallery alone reads \`shape.yaml\` and \`shape.json\`, so nothing of them reaches the build of the app (contexts/app/brand.md). Write the value the code needs in the code, or move a shared one to \`modules/\`.`);
       }
       routeSlotName(judging, file);
     }
   },
 };
 
-const FEATURE_TIERS = new Set(['pages', 'layouts', 'overlays']);
 const COMPONENT_TIERS = new Set(['blocks', 'frames', 'composites', 'branches', 'leaves', 'providers']);
 const ROOT_ENTRY = /^index\.[cm]?[jt]sx?$/iu;
-const under = (roots: readonly string[], rel: string): string | null => [...roots].sort((a, b) => b.length - a.length).find(root => rel.startsWith(`${root}/`)) ?? null;
 
-const LAYOUT_MESSAGE: Readonly<Record<string, string>> = {
-  features: 'Frontend features contain only pages, layouts and overlays plus an optional root public entry.',
-  hooks: 'Every authored custom hook is grouped below a domain folder under hooks; only the root public entry may sit directly under hooks.',
-};
-
-/** A file under the source root of a Next app belongs to a tier, or Next loads it by name. */
-const sourceLayout: TreeRule = {
-  codes: ['FE_SOURCE_LAYOUT_INVALID'], sides: ['fe'],
-  judge({ tree, report }) {
-    const { frontend } = tree.config;
-    const sourceRoots = [...new Set(frontend.routes.map(root => path.posix.dirname(root)))];
-    const pinned = frameworkPinnedRootFiles();
-    const entries = new Map<string, ReadonlySet<string>>();
-    const isDeclaredEntry = (root: string, relative: string): boolean => {
-      const name = entryNameOfFile(relative);
-      if (name === null) return false;
-      let names = entries.get(root);
-      if (!names) entries.set(root, names = new Set(declaredEntryNamesBeside(path.join(tree.config.root, ...root.split('/')))));
-      return names.has(name);
-    };
-    const judge = (rel: string): string | null => {
-      for (const role of ['routes', 'features', 'components', 'hooks', 'modules'] as const) {
-        const root = under(frontend[role], rel);
-        if (root === null) continue;
-        if (role === 'routes' || role === 'modules') return null;
-        const relative = rel.slice(root.length + 1);
-        const first = relative.split('/')[0] ?? '';
-        const isRootEntry = ROOT_ENTRY.test(relative);
-        if (role === 'features') return FEATURE_TIERS.has(first) || isRootEntry ? null : LAYOUT_MESSAGE['features'] ?? null;
-        if (role === 'hooks') return relative.includes('/') || isRootEntry ? null : LAYOUT_MESSAGE['hooks'] ?? null;
-        if (COMPONENT_TIERS.has(first) || isRootEntry || isDeclaredEntry(root, relative)) return null;
-        return first === ENTRIES_FOLDER
-          ? 'A package entry beside the root barrel is src/entries/<name>.ts, one file per name, and its "./<name>" key is declared in the package.json exports map (contexts/code/fe.md); this file is not a declared entry. A second entry never hides in a tier folder.'
-          : 'Frontend components contain only blocks, frames, composites, branches, leaves and providers plus an optional root public entry, and a package may add the declared entries of src/entries/.';
-      }
-      if (pinned.has(path.posix.basename(rel)) && sourceRoots.includes(path.posix.dirname(rel))) return null;
-      return under(sourceRoots, rel) === null ? null
-        : 'Production source under a Next application root must belong to app, features, components, hooks or modules, or be a framework-pinned root file Next.js loads from the source root (packages/hfs/catalog/stack/framework-pinned.yaml); configuration cannot hide an unclassified owner.';
-    };
-    for (const rel of feTreeOf(tree).files.keys()) {
-      const message = judge(rel);
-      if (message !== null) report('FE_SOURCE_LAYOUT_INVALID', rel, TOP, message);
+/**
+ * What lies under the `src/` of a shared component package: a tier folder, the root entry or a declared entry. The slot of the package
+ * owns every file below it and names none, so this is a fact of the package's shape; in an app the slot manifest refuses the same.
+ */
+const packageSources = ({ tree, report }: Judging): void => {
+  for (const root of tree.config.frontend.components.filter(folder => !folder.startsWith('apps/'))) {
+    const entries = new Set(declaredEntryNamesBeside(path.join(tree.config.root, ...root.split('/'))));
+    for (const rel of tree.sources.keys()) {
+      if (!rel.startsWith(`${root}/`)) continue;
+      const relative = rel.slice(root.length + 1);
+      const first = relative.split('/')[0] ?? '';
+      const entry = entryNameOfFile(relative);
+      if (COMPONENT_TIERS.has(first) || ROOT_ENTRY.test(relative) || (entry !== null && entries.has(entry))) continue;
+      report('FE_PACKAGE_SHAPE', rel, TOP, first === ENTRIES_FOLDER
+        ? 'A package entry beside the root barrel is src/entries/<name>.ts, one file per name, and its "./<name>" key is declared in the package.json exports map (contexts/code/fe.md); this file is not a declared entry. A second entry never hides in a tier folder.'
+        : 'Frontend components contain only blocks, frames, composites, branches, leaves and providers plus an optional root public entry, and a package may add the declared entries of src/entries/.');
     }
-  },
-};
-
-const ROUTE_FILE = /^apps\/([^/]+)\/src\/app\/(?:.+\/)?route\.[cm]?[jt]s$/u;
-const routeHandler: TreeRule = {
-  codes: ['FE_ROUTE_HANDLER_FORBIDDEN'], sides: ['fe'],
-  judge({ tree, report }) {
-    for (const rel of tree.files.keys()) {
-      const match = ROUTE_FILE.exec(rel);
-      if (!match || rel === `apps/${match[1]}/src/app/health/live/route.ts`) continue;
-      report('FE_ROUTE_HANDLER_FORBIDDEN', rel, TOP, `${rel} is a front-end route handler outside health/live/route.ts: the front end serves no API. Webhooks, cron, public APIs and third-party callbacks belong to be features; the browser reaches the back end through modules/api.`);
-    }
-  },
+  }
 };
 
 /** A finding of a judge that reads paths, manifests and folders only, placed as that judge placed it. */
@@ -237,21 +183,13 @@ const slotFileRole: TreeRule = {
   },
 };
 
-const errorBoundary: TreeRule = {
-  codes: ['FE_ERROR_BOUNDARY_MISSING'], sides: ['fe'],
-  judge(judging) {
-    for (const finding of checkRequiredFiles({ config: judging.tree.config }).violations) {
-      if (finding.ruleId === 'FE_ERROR_BOUNDARY_MISSING') passOn(judging, finding);
-    }
-  },
-};
-
 const packageShape: TreeRule = {
   codes: ['FE_PACKAGE_SHAPE'], sides: ['fe'],
   judge(judging) {
     const { config } = judging.tree;
     const graph = { profile: judging.tree.profile, resolver: config.hfs, files: new Map(), edges: [], unit: () => null, ownerRoots: new Map(), abs: () => null };
     for (const finding of checkPackageShape({ config, graph }).violations) passOn(judging, finding);
+    packageSources(judging);
   },
 };
 
@@ -265,4 +203,4 @@ const grammarTiers: TreeRule = {
   },
 };
 
-export const FE_LAYOUT_RULES: readonly TreeRule[] = [sourceForm, sourceLayout, routeHandler, slotFileRole, errorBoundary, packageShape, grammarTiers];
+export const FE_LAYOUT_RULES: readonly TreeRule[] = [sourceForm, slotFileRole, packageShape, grammarTiers];

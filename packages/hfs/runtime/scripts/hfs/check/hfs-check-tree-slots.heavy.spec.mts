@@ -2,8 +2,6 @@
 // proves: HFS_SLOT_REQUIRED_MISSING
 // proves: HFS_MIN_INSTANCES
 // proves: HFS_MIN_INSTANCES
-// proves: HFS_REQUIRED_FILE_MISSING
-// proves: HFS_REQUIRED_FILE_MISSING
 // proves: HFS_UNTRACKED_ROOT_ENTRY
 // proves: HFS_UNTRACKED_ROOT_ENTRY
 // proves: HFS_EMPTY_DIR
@@ -14,8 +12,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { checkRepo as checkRepoWith, checkRepository as checkRepositoryWith } from './check.mjs';
-import type { CheckFinding, CheckRepoInput, CheckRepositoryInput } from './check.mjs';
+import { checkRepo as checkRepoWith } from './check.mjs';
+import type { CheckFinding, CheckRepoInput } from './check.mjs';
 import { loadSlotManifest } from '../slot/slots.mjs';
 import { APP, TWO_FE_APPS } from '../../../../test/helpers/hfs-cli-fixture.mjs';
 import type { AppDeclaration } from '../../../../test/helpers/hfs-cli-fixture.mjs';
@@ -24,14 +22,12 @@ import { cleanRepoCopy, removeCleanRepos } from '../../../../test/helpers/clean-
 
 const SLOT_REQUIRED_MISSING = 'HFS_SLOT_REQUIRED_MISSING';
 const MIN_INSTANCES = 'HFS_MIN_INSTANCES';
-const REQUIRED_FILE_MISSING = 'HFS_REQUIRED_FILE_MISSING';
 const UNTRACKED_ROOT_ENTRY = 'HFS_UNTRACKED_ROOT_ENTRY';
 const EMPTY_DIR = 'HFS_EMPTY_DIR';
 const GHOST_TREE = 'HFS_GHOST_TREE';
 
 const manifest = loadSlotManifest();
 const checkRepo = (options: Omit<CheckRepoInput, 'manifest'>) => checkRepoWith({ ...options, manifest });
-const checkRepository = (options: Omit<CheckRepositoryInput, 'manifest'>) => checkRepositoryWith({ ...options, manifest });
 const repoOf = (declaration: AppDeclaration, mutate?: (dir: string) => unknown) => cleanRepoCopy(declaration, { typescript: true, mutate });
 test.after(removeCleanRepos);
 
@@ -82,24 +78,6 @@ test(`violating: a be side without a feature is ${MIN_INSTANCES}`, () => {
   assert.equal(finding?.slot, 'be.feature');
   assert.equal(finding?.min, 1);
   assert.equal(finding?.count, 0);
-});
-
-test(`violating: the molds report a feature without its index as ${REQUIRED_FILE_MISSING}`, () => {
-  const dir = repoOf(APP, (d) => put(d, 'be/src/modules/domain/order/a.ts'));
-  const result = checkRepository({ pins: specPins(), repoRoot: dir });
-  const [finding] = only(result, REQUIRED_FILE_MISSING);
-  assert.equal(result.ok, false);
-  assert.equal(finding?.level, 'error');
-  assert.equal(finding?.source, 'mold');
-  assert.equal(finding?.path, 'be/src/modules/domain/order/index.ts');
-  assert.equal(result.molds.status, 'ran');
-});
-
-test(`valid: a clean app is clean to its molds, with no ${REQUIRED_FILE_MISSING}`, () => {
-  for (const declaration of [APP, TWO_FE_APPS]) {
-    const result = checkRepository({ pins: specPins(), repoRoot: repoOf(declaration) });
-    assert.deepEqual(only(result, REQUIRED_FILE_MISSING), []);
-  }
 });
 
 test(`violating: an empty directory is ${EMPTY_DIR}, the topmost one however many sit below it`, () => {

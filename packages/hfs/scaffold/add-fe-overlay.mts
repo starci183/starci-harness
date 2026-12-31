@@ -8,7 +8,7 @@
 // every label; the pure half takes `{ props, on }` of atoms (contexts/code/fe.md). The decision group puts the way out first and the
 // commit last, always in the shell's footer. With `--form`, the body holds a Form with an `id`
 // whose fields stand in the `Form` itself, one column 24 apart (a form `Grid` inside a `Form` repeats its section step, which gap-proximity refuses), and the footer's commit is `type="submit"` with
-// `form="<id>"`, so it submits that form from outside it. The bodies are templates/fe/units/overlay/; the stories draw it closed and open. A page or layout owner mounts it.
+// `form="<id>"`, so it submits that form from outside it. The bodies are templates/fe/units/overlay/; the stories draw it closed and open, and `shape.yaml` is its record. A page or layout owner mounts it.
 import fs from 'node:fs';
 import path from 'node:path';
 import { ScaffoldError, camelOf, pascalOf } from './service.mjs';
@@ -107,6 +107,10 @@ export function addFeOverlay({ repoRoot, name, options = {} }: { repoRoot: strin
   const created: string[] = [];
   writeNew(created, repoRoot, `${folder}/index.tsx`, fill('overlay/index.tsx.tpl', vars));
   writeNew(created, repoRoot, `${folder}/component.tsx`, fill('overlay/component.tsx.tpl', vars));
+  writeNew(created, repoRoot, `${folder}/shape.yaml`, fill('overlay/shape.yaml.tpl', {
+    ...vars, area: words(base).join('-'), kindName: shell === 'Drawer' ? 'drawer' : 'dialog',
+    bodyTitle: form ? 'The fields of the task' : 'What the task is', bodyComponent: form ? 'Form' : 'Text',
+  }));
   writeNew(created, repoRoot, `${appBase}/stories/overlays/${Name}.stories.tsx`, fill('overlay/stories.tsx.tpl', vars));
   addCatalogNamespaces(created, { repoRoot, appBase }, (locale) => {
     const copy = OVERLAY_COPY[locale] ?? OVERLAY_COPY.en;

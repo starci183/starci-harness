@@ -20,6 +20,9 @@ const SEGMENT_EXPORTS: ReadonlySet<string> = new Set([
 const isBareName = (value: Value | undefined): value is Value & { is: 'name' } => value?.is === 'name' && !value.cast && !/^(?:this|super)(?:\.|$)/u.test(value.name);
 const isBareType = (type: Written | undefined): type is Written & { is: 'name' } => type?.is === 'name' && !type.args;
 
+/** The route files whose default export the route form judges (FE_SOURCE_FORM). */
+const ROUTE_DEFAULT = /(?:^|\/)(?:page|layout|template|loading|error|global-error|not-found)\.[jt]sx?$/u;
+
 /** What a declaration only renames: the name it is written by, the kinds it may be of, and the words of the rename. */
 const renames = (item: Declaration): { readonly written: string; readonly kinds: ReadonlySet<Kind>; readonly words: string } | null => {
   if (item.exported !== 'named') return null;
@@ -48,7 +51,7 @@ const judgeAliases = ({ tree, report }: Judging): void => {
     const passed = skeleton.uses.filter(use => use.form === 'export').flatMap(use => (use.names ?? []).map(item => ({ ...item, from: use.from })));
     for (const item of passed) if (item.name === '*') report('HFS_ALIAS_REEXPORT', rel, item.from, `export * as ${item.as} in ${rel} publishes a whole module under a second name: export the declarations it holds by their own names.`);
     for (const item of [...(skeleton.lists ?? []).filter(listed => !listed.whole), ...passed]) {
-      if (item.name === '*' || item.name === item.as || isFixed(item.as)) continue;
+      if (item.name === '*' || item.name === item.as || isFixed(item.as) || (item.as === 'default' && slot === 'fe.route' && ROUTE_DEFAULT.test(rel))) continue;
       report('HFS_ALIAS_REEXPORT', rel, item.at, `export { ${item.name} as ${item.as} } in ${rel} gives one declaration a second name: rename the declaration to ${item.as}, or import and export it as ${item.name}.`);
     }
   }

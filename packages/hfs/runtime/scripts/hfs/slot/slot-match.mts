@@ -38,6 +38,16 @@ export interface NearestSlot {
   expectedNext: string | null;
 }
 
+/** The entries of a slot's list that hold in one layer of it: `blocks:shape.yaml` holds in `blocks/` alone, an entry without a layer everywhere. */
+export const entriesFor = (entries: readonly string[] | undefined, layer: string | undefined): string[] => (entries ?? []).flatMap((entry) => {
+  const separator = entry.indexOf(':');
+  if (separator < 0) return [entry];
+  return entry.slice(0, separator) === layer ? [entry.slice(separator + 1)] : [];
+});
+
+/** What an instance of a slot must hold; the folder above its root is its layer. */
+export const requiresOf = (slot: Pick<Slot, 'requires'>, root: string): string[] => entriesFor(slot.requires, root.split('/').at(-2));
+
 /** What matchVariants needs of a scope: its compiled variants and the kind of each declared app. */
 export interface MatchScope {
   variants: Variant[];

@@ -2,10 +2,10 @@
 // (one front end for every app). packages/hfs/catalog/stack/fe.yaml, bundled by the build of @starci/hfs, lists, per concern, the canonical packages and the alternatives
 // it `forbids`; a manifest that declares a forbidden package is a finding naming the concern and its canonical packages.
 //   - the fe side: every package.json of the side (the apps' and the packages' manifests), every dependency section;
+//   - a `forbiddenImports` library is declared and never imported by an app file: the tree rule of fe-owners.mts judges that import;
 //   - the app root: the one package.json carries both sides, so a forbidden package there is a finding unless the back end owns it
 //     (a key of the be `infraOwners` rule parameter with an owner, e.g. graphql-ws or moment for platform/realtime and
 //     platform/clock): a back-end library is not a front-end dependency.
-// The import-level half (a forbidden package imported by a front-end source file) is the eslint canon's.
 import fs from 'node:fs';
 import { parseYaml } from '../../../../engine/yaml.mjs';
 import { found, readJson } from '../read.mjs';
@@ -24,24 +24,31 @@ const APP_ROOT_MANIFEST = 'package.json';
 /** The manifest of the gallery site below the fe side: a side tool outside the workspaces, with its own managed package.json (slot fe.gallery), not a front end of the catalog. */
 const gallerySiteManifest = (): string => `${galleryParams().site.replace(/^fe\//u, '')}/package.json`;
 
-let forbidden: Parsed = null;
+let catalogued: { forbidden: Parsed[]; imports: Parsed[]; built: Parsed[] } | null = null;
 
-/** Package-name patterns and their concern, canonical packages and guidance, read once. */
-function forbiddenPackages() {
-  if (forbidden) return forbidden;
+/** The name patterns of the three lists of the catalog with their concern and its canonical packages, read once. */
+function stackPatterns() {
+  if (catalogued) return catalogued;
   const catalog = parseYaml(fs.readFileSync(CATALOG_FILE, 'utf8'));
   if (catalog?.schema !== 'starci/fe-stack' || !Array.isArray(catalog.concerns)) throw new Error('knowledge/hfs/fe-stack.yaml is not a starci/fe-stack catalog');
-  forbidden = [];
-  for (const concern of catalog.concerns) {
-    // A restricted entry point leaves the rest of its package available to ordinary consumers.
-    for (const name of [...(concern.forbids ?? []), ...(concern.forbiddenImports ?? [])]) forbidden.push({ matches: globExpression(name), concern: concern.id, canonical: concern.packages ?? [], why: concern.why });
-  }
-  return forbidden;
+  const of = (list: string) => catalog.concerns.flatMap((concern: Parsed) => (concern[list] ?? []).map((name: string) => ({ matches: globExpression(name), concern: concern.id, canonical: concern.packages ?? [] })));
+  catalogued = { forbidden: of('forbids'), imports: of('forbiddenImports'), built: of('builtBy') };
+  return catalogued;
 }
 
 /** A forbidden package or npm scope is judged before the closed dependency catalog. */
 export function forbiddingPackage(name: string) {
-  return forbiddenPackages().find((entry: Parsed) => entry.matches.test(name));
+  return stackPatterns().forbidden.find((entry: Parsed) => entry.matches.test(name));
+}
+
+/** The concern that lets a manifest declare `name` and no app file import it. */
+export function forbiddingImport(name: string) {
+  return stackPatterns().imports.find((entry: Parsed) => entry.matches.test(name));
+}
+
+/** The concern whose @starci package builds what the subpath `specifier` exports. */
+export function buildingConcern(specifier: string) {
+  return stackPatterns().built.find((entry: Parsed) => entry.matches.test(specifier));
 }
 
 /**
@@ -63,7 +70,7 @@ function manifestFindings(repoRoot: string, rel: string, skip: Parsed) {
       const entry = forbiddingPackage(name);
       if (!entry || skip.has(name)) continue;
       const canonical = entry.canonical.length ? entry.canonical.join(', ') : 'the canonical library of the concern';
-      findings.push(found(FE_STACK_FORBIDDEN, rel, `${rel} ${section} declares ${name}, which the front-end stack forbids for the ${entry.concern} concern of @starci/hfs; use ${canonical} and delete ${name}. ${entry.why}`, { section, dependency: name, concern: entry.concern }));
+      findings.push(found(FE_STACK_FORBIDDEN, rel, `${rel} ${section} declares ${name}, which the front-end stack forbids for the ${entry.concern} concern of @starci/hfs; use ${canonical} and delete ${name}.`, { section, dependency: name, concern: entry.concern }));
     }
   }
   return findings;
@@ -140,4 +147,11 @@ export function feStackAllowlistFindings({ repoRoot, files, all = files, repo, i
     }
   }
   return findings;
+}
+
+/** `next-intl` is a dependency of an fe workspace manifest (an fe app or a shared fe package); the workspace that imports it declares it. */
+export function intlDependencyFindings({ repoRoot, files }: { repoRoot: string; files: string[] }) {
+  const declares = (file: string) => dependenciesOf(readJson(repoRoot, file)).has('next-intl');
+  const workspaces = files.filter((file: string) => /^fe\/(?:apps|packages)\/[^/]+\/package\.json$/.test(file));
+  return workspaces.some(declares) ? [] : [found(FE_STACK_CORE_MISSING, 'package.json', 'no fe workspace depends on next-intl (an fe app or a shared fe package declares it); every fe app uses next-intl with the [locale] segment')];
 }

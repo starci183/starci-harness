@@ -47,7 +47,7 @@
 //   BE_EVENT_CLASS_CONTRACT, BE_KIND_DECLARATION, BE_KIND_EMPTY, BE_KIND_UNKNOWN, BE_KIND_TRANSPORT, BE_SSE_DOOR_PLACEMENT   (rules/app-root.mts: event-bus.mts and kinds.mts) a typed event class the vendored contract does not list, a declared pattern whose proof scenarios have no test, and the trigger kinds of the features (declared, whole, never empty)
 //   HFS_IMAGE_INPUT_MISSING      (`image-input-missing`, rules/image-inputs.mts) an input the build of an image reads (an installed or built workspace, a script's file, an import, turbo.json, the canon root inputs) that its Dockerfile does not copy
 //   DB_CROSS_SCHEMA_REFERENCE, BE_CROSS_DATABASE_SQL   (`db-cross-schema-reference`, `be-cross-database-sql`, rules/database-cross-schema.mts) a migration or a back-end module of one database that names an object of another declared database's schema
-//   FE_WIRE_GENERATED, FE_I18N_PLACEMENT, FE_I18N_CATALOG   (`fe-wire-generated`, `fe-i18n-placement`, `fe-i18n-catalog`, rules/frontend.mjs) the front-end tree of each app
+//   FE_WIRE_GENERATED, FE_I18N_PLACEMENT   (`fe-wire-generated`, `fe-i18n-placement`, rules/frontend-tree.mts) the front-end tree of each app
 //   FE_I18N_LOCALE_MISSING        (`fe-i18n-catalog`, rules/i18n-locales.mts) a locale defineI18n declares with no catalog, or a catalog of an undeclared locale
 //   HFS_GITIGNORE_BLOCK_DRIFT, HFS_SONAR_CONFIG, HFS_COVERAGE_SCOPE_DRIFT   (`gitignore-block-drift`, `sonar-config`, `coverage-scope-drift`) produced by packages/hfs/managed/managed.mts, which renders the templates
 //   HFS_FORMAT                    (`format`) produced by packages/hfs/managed/format.mts, which runs the repository's own prettier
@@ -63,6 +63,7 @@
 // Vietnamese why text of modules/core/failure-codes.yaml. Only `error` findings fail the check.
 import { extensionWhy } from '../../lib/project-ext.mjs';
 import path from 'node:path';
+import { requiresOf } from '../slot/slot-match.mjs';
 import { appWiring, BOOT_PROOF_CODE, BOOT_PROOF_TIMEOUT, DI_RING_CODE } from '../app/app-wiring.mjs';
 import { coverageFrom as coverageFromReport } from '../ci/coverage-from.mjs';
 import { skillRoot } from '../../../engine/runtime-root.mjs';
@@ -118,8 +119,7 @@ export const CHECK_CODES = Object.freeze([
   'HFS_SLOT_REQUIRED_MISSING', 'HFS_MIN_INSTANCES', 'HFS_CANON_PIN_DRIFT', 'BE_SOURCE_FORM',
   'HFS_MANAGED_FILE_DRIFT', 'HFS_TOOL_CONFIG_LOCAL', 'HFS_RULE_OFF_WITHOUT_REPLACEMENT', 'HFS_TS_STRICT',
   'HFS_PLAINTEXT_SECRET', 'HFS_STACKS_SHAPE', 'HFS_BRANCH_PROFILE_INVALID', 'HFS_GATE_DECLARATION_INVALID', 'HFS_CUTOVER_DECLARATION_INVALID', 'HFS_CUTOVER_EXPIRED', 'LINT_RATCHET_RAISED', 'LINT_NEW_CODE_FINDING', 'COVERAGE_NEW_CODE_BELOW', 'HFS_DEV_BRANCH_MISSING', 'STACK_PENDING_MIGRATIONS', 'STACK_DEAD_LETTER_REPEAT', 'STACK_BASE_PORT_OVERLAP', 'HFS_SEEDS_SHAPE', 'HFS_CI_LINT_GATE_MISSING', 'HFS_DEP_VERSION_SKEW', 'HFS_CONTRACT_SNAPSHOT_DRIFT', 'HFS_MCP_TOOLS_SNAPSHOT', 'HFS_MCP_TOOLS_SNAPSHOT_MISSING',
-  'BE_TEST_TOPOLOGY', 'BE_SPEC_PLACEMENT', 'BE_KIND_UNKNOWN', 'BE_KIND_TRANSPORT', 'BE_SPEC_INDEX_MISSING', 'BE_TEST_INFRA', 'HFS_REPO_LOCAL_CHECK', 'HFS_PROJECT_CHECK_FAILED', 'HFS_STEP_FAILED', 'HFS_DIST_TOOL_MISSING', 'HFS_DIST_CHECK_FAILED', 'HFS_DIST_DEPS_FAILED', 'HFS_DIST_DRIFT', 'HFS_LINT_SUPPRESSION_FILE', 'HFS_BYPASS_MARKER', 'FE_NO_TESTS', 'HFS_MONO_WORKSPACES', 'HFS_MONO_FE_WORKSPACE', 'HFS_MONO_NEST_PROJECTS', 'HFS_MONO_WORKSPACE_DEP', 'BE_CLI_REQUIRED', 'BE_CLI_COMMAND_SHAPE', 'FE_WIRE_GENERATED', 'FE_I18N_PLACEMENT', 'FE_I18N_CATALOG', 'FE_I18N_LOCALE_MISSING', 'HFS_SERVICE_PLACEMENT', 'HFS_IMAGE_UNPINNED', 'HFS_SERVICE_STACK_DECLARATION', 'HFS_EVENT_CONTRACT', 'BE_EVENT_CLASS_CONTRACT', 'BE_PATTERN_SPEC_MISSING', 'BE_CONTRACT_BREAKING', 'BE_KIND_DECLARATION', 'BE_KIND_EMPTY', 'HFS_DOCKER_BUILD_CONTEXT', 'HFS_DOCKER_STAGES', 'HFS_DOCKER_ENTRY', 'HFS_DOCKER_BASE_PIN', 'HFS_DOCKER_SECRETS', 'HFS_IMAGE_INPUT_MISSING',
-  'FE_STACK_FORBIDDEN', 'HFS_BACKING_UNDECLARED', 'HFS_BACKING_UNUSED', 'HFS_SECRET_CUSTODY',
+  'BE_TEST_TOPOLOGY', 'BE_SPEC_PLACEMENT', 'BE_KIND_UNKNOWN', 'BE_KIND_TRANSPORT', 'BE_SPEC_INDEX_MISSING', 'BE_TEST_INFRA', 'HFS_REPO_LOCAL_CHECK', 'HFS_PROJECT_CHECK_FAILED', 'HFS_STEP_FAILED', 'HFS_DIST_TOOL_MISSING', 'HFS_DIST_CHECK_FAILED', 'HFS_DIST_DEPS_FAILED', 'HFS_DIST_DRIFT', 'HFS_LINT_SUPPRESSION_FILE', 'HFS_BYPASS_MARKER', 'FE_NO_TESTS', 'HFS_MONO_WORKSPACES', 'HFS_MONO_FE_WORKSPACE', 'HFS_MONO_NEST_PROJECTS', 'HFS_MONO_WORKSPACE_DEP', 'BE_CLI_REQUIRED', 'BE_CLI_COMMAND_SHAPE', 'FE_WIRE_GENERATED', 'FE_I18N_PLACEMENT', 'FE_I18N_LOCALE_MISSING', 'HFS_SERVICE_PLACEMENT', 'HFS_IMAGE_UNPINNED', 'HFS_SERVICE_STACK_DECLARATION', 'HFS_EVENT_CONTRACT', 'BE_EVENT_CLASS_CONTRACT', 'BE_PATTERN_SPEC_MISSING', 'BE_CONTRACT_BREAKING', 'BE_KIND_DECLARATION', 'BE_KIND_EMPTY', 'HFS_DOCKER_BUILD_CONTEXT', 'HFS_DOCKER_STAGES', 'HFS_DOCKER_ENTRY', 'HFS_DOCKER_BASE_PIN', 'HFS_DOCKER_SECRETS', 'HFS_IMAGE_INPUT_MISSING', 'FE_STACK_FORBIDDEN', 'HFS_BACKING_UNDECLARED', 'HFS_BACKING_UNUSED', 'HFS_SECRET_CUSTODY', 'FE_STACK_CORE_MISSING',
   'DB_MIGRATION_SHAPE', 'DB_RLS_REQUIRED', 'DB_DYNAMIC_DDL', 'DB_POLICY_SHAPE', 'DB_DEFINER_SAFE', 'DB_STORAGE_POLICY', 'DB_MIGRATION_PATH', 'DB_MIGRATION_PUBLIC_SCHEMA', 'DB_CROSS_SCHEMA_REFERENCE', 'BE_CROSS_DATABASE_SQL',
   'HFS_DOCKER_HEALTHCHECK_FAKE', 'DB_APP_ROLE', 'DB_FORCE_RLS_DEFAULT', 'DB_PRIMARY_KEY_SHAPE', 'DB_FOREIGN_KEY_NAME', 'DB_FOREIGN_KEY_INDEX', 'BE_FAILURE_CLASS_BY_TEXT', 'HFS_CONCEPT_CONVENTIONS_MISSING', 'HFS_CONCEPT_UNCATALOGUED',
   'DB_POLICY_TAUTOLOGY', 'DB_VIEW_UNSAFE', 'DB_STORAGE_PREFIX', 'DB_DEFINER_REVOKE',
@@ -211,7 +211,7 @@ function instancesOf(resolver: CheckResolver, files: string[]): SlotInstance[] {
   return [...found.values()];
 }
 
-const requiredOf = (slot: CheckSlot, instance: SlotInstance): string[] => (slot.requires ?? []).map((entry: string) => {
+const requiredOf = (slot: CheckSlot, instance: SlotInstance): string[] => requiresOf(slot, instance.root).map((entry: string) => {
   const rooted = entry.startsWith('/');
   const filled = fill(rooted ? entry.slice(1) : entry, instance.bindings);
   return rooted || !instance.root ? filled : `${instance.root}/${filled}`;
@@ -373,7 +373,7 @@ function contentRuleFindings({ repoRoot, repo, resolver, files, all, scoped, pin
   } else if (repo.profile === 'be') {
     findings.push(...contractFindings({ repoRoot, files, repo, resolver }), ...mcpToolsSnapshotFindings({ repoRoot, files, repo }), ...scenarioFindings(repoRoot, files), ...testInfraPlacementFindings({ repoRoot, files }), ...failureClassFindings({ repoRoot, files: files.filter((file) => inScope(file)) }));
   } else {
-    findings.push(...frontendFindings({ repoRoot, files, repo }), ...localeCatalogFindings({ repoRoot, files, repo }), ...feNoTestsFindings({ repoRoot, files: files.filter((file) => inScope(file)) }));
+    findings.push(...frontendFindings({ files, repo }), ...localeCatalogFindings({ repoRoot, files, repo }), ...feNoTestsFindings({ repoRoot, files: files.filter((file) => inScope(file)) }));
   }
   return findings;
 }

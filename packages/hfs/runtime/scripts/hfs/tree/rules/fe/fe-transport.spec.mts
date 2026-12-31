@@ -23,6 +23,10 @@ test('an app with one client, operations on it and libraries in their homes', (t
   assert.deepEqual(of(t, 'FE_TRANSPORT_OWNER', { ...app, [`${API}/rest/upload.ts`]: "import axios from 'axios';\n", [UTIL]: "import type { ApolloError } from '@apollo/client';\n" }), []);
 });
 
+test('a client library outside its home is told once', (t) => {
+  assert.deepEqual(of(t, 'FE_TRANSPORT_OWNER', { ...app, [UTIL]: "import axios from 'axios';\n" }), [`FE_TRANSPORT_OWNER ${UTIL}:1`]);
+});
+
 test('a library outside its home, a second transport and a second client are findings', (t) => {
   assert.deepEqual(of(t, 'FE_TRANSPORT_OWNER', {
     ...app,
@@ -32,7 +36,8 @@ test('a library outside its home, a second transport and a second client are fin
     [`${API}/rest/upload.ts`]: "import { read } from '../sse/clients/reader';\n",
   }), [
     `FE_TRANSPORT_OWNER ${QUERY}:1`, `FE_TRANSPORT_OWNER ${API}/rest/upload.ts:1`, `FE_TRANSPORT_OWNER ${STREAM}:1`,
-    ...[1, 2, 3, 4].map(line => `FE_TRANSPORT_OWNER ${UTIL}:${line}`),
+    // `ky` (line 2) is the manifest's FE_STACK_FORBIDDEN, and the construction is told at its import.
+    ...[1, 3].map(line => `FE_TRANSPORT_OWNER ${UTIL}:${line}`),
   ].sort());
   assert.deepEqual(of(t, 'FE_TRANSPORT_OWNER', { ...app, [`${S}/modules/api/graphql/clients/client.ts`]: app[CLIENT], 'apps/admin/src/modules/api/graphql/clients/client.ts': app[CLIENT] }, [{ name: 'web', kind: 'next' }, { name: 'admin', kind: 'next' }]).filter(line => line.includes('clients/client.ts')), [
     `FE_TRANSPORT_OWNER apps/admin/src/modules/api/graphql/clients/client.ts:1`, `FE_TRANSPORT_OWNER ${CLIENT}:1`,

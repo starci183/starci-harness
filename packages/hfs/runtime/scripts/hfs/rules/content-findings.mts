@@ -29,7 +29,6 @@ import { stacksLocalFindings } from './stack/stacks-local.mjs';
 import { stacksServiceImageFindings } from './stack/stacks-service-images.mjs';
 import { ciCustodyFindings } from './ci/ci-custody.mjs';
 import { ciStandardAppFindings } from './ci/ci-standard.mjs';
-import { feBuildArgsFindings } from './fe/fe-build-args.mjs';
 import { appGalleryFindings } from './gallery/gallery.mjs';
 import { brandFindings } from './app/brand.mjs';
 import { techDebtFindings } from './app/tech-debt.mjs';
@@ -75,7 +74,6 @@ export const CONTENT_CODES = [
   'HFS_SOPS_RECIPIENTS', 'HFS_SOPS_RECIPIENT_UNDECLARED', 'HFS_SOPS_CATCH_ALL', 'HFS_SOPS_MEMBER_RECIPIENTS', 'HFS_SOPS_IDENTITY_MISMATCH',
   'HFS_APP_GALLERY_SHAPE_INVALID',
   'HFS_BRAND_INVALID', 'FE_FONT_LOAD',
-  'FE_PUBLIC_BUILD_ARG_MISSING',
   'CI_STANDARD',
   'CI_SECRET_SEALED', 'APP_SECRET_IN_CI', 'CI_DECLARATION_DRIFT',
   'STACKS_LOCAL_CONFIG_INVALID', 'STACKS_BASE_PORT_UNDECLARED',
@@ -104,7 +102,6 @@ export const FINDERS = [
   masterPlanFindings,
   techDebtFindings,
   appSopsRecipientFindings,
-  feBuildArgsFindings,
   ciStandardAppFindings,
   assetsFindings,
   statePageFindings,

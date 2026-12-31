@@ -17,7 +17,7 @@ import { cliPackageName, packageVersion } from "../../shared/cli-package.js"
  */
 
 /** The @starci/seed an adapter pins: the version whose git entry exports `renderStandard` and `runStandardAdapter` (cli/data/pins.yaml). */
-export const SEED_PIN = "0.3.7"
+export const SEED_PIN = "0.4.0"
 /** The commit hook and workflow paths `data-adapter-drift` checks for, and the guard each runs. */
 export const STANDARD_HOOK = ".githooks/pre-commit"
 export const STANDARD_WORKFLOW = ".github/workflows/seed-standard.yml"

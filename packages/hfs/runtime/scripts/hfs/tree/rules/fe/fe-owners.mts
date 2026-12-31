@@ -1,64 +1,42 @@
-// fe-owners.mts - who may import what: the one library of each concern, the i18n stack, navigation and fonts, and what a route file
-// declares and mounts.
+// fe-owners.mts - who may import what: the libraries an app reaches only through the Grammar, navigation and fonts, what the proxy
+// evaluates, and what a route file declares and mounts.
 import path from 'node:path';
-import { forbiddingPackage } from '../../../rules/fe/fe-stack.mjs';
+import { forbiddingImport } from '../../../rules/fe/fe-stack.mjs';
 import type { Judging, TreeRule } from '../../rule.mjs';
-import type { At, Skeleton } from '../../skeleton.mjs';
-import { feTreeOf, importedFrom, importsOf, inSlot, isFunctionHere, isProductSource, lineStart, packageNameOf, placeOfSpecifier, referencesOf, TOP, topValues, usesGrammarFragment, type FeFile } from './fe-kit.mjs';
+import type { Skeleton } from '../../skeleton.mjs';
+import { feTreeOf, importsOf, inSlot, isFunctionHere, isProductSource, lineStart, packageNameOf, placeOfSpecifier, referencesOf, TOP, usesGrammarFragment, type FeFile } from './fe-kit.mjs';
 
 const STACK = 'FE_STACK_FORBIDDEN';
-const forbiddenOf = (specifier: string) => {
-  const name = packageNameOf(specifier);
-  return name === null ? undefined : forbiddingPackage(name);
-};
-
+/** A library the manifest may declare, a peer of the Grammar, and no app file imports: the Grammar's extension is its one door. */
 const stackImport: TreeRule = {
   codes: [STACK], sides: ['fe'],
   judge({ tree, report }) {
     for (const file of feTreeOf(tree).sources) {
       if (!isProductSource(file) || usesGrammarFragment(file.skeleton)) continue;
       for (const use of referencesOf(file.skeleton)) {
-        const entry = forbiddenOf(use.specifier);
-        if (!entry) continue;
-        const canonical = entry.canonical.length ? entry.canonical.map((name: string) => `\`${name}\``).join(', ') : 'the canonical library of the concern';
-        report(STACK, file.rel, use.from, `\`${packageNameOf(use.specifier)}\` is a forbidden alternative for the ${entry.concern} concern of the front-end stack. The stack has one library per concern, the same in every app: use ${canonical}. ${entry.why ?? ''}`);
+        const name = packageNameOf(use.specifier);
+        const entry = name === null ? undefined : forbiddingImport(name);
+        if (entry) report(STACK, file.rel, use.from, `\`${name}\` is a library of the ${entry.concern} concern that no app file imports: reach it through its extension of \`@starci/grammar\`.`);
       }
     }
   },
 };
 
 const I18N = 'FE_I18N_PLACEMENT';
-/** Another i18n stack; one the fe-stack catalog forbids by name is the stack rule's finding. */
-const OTHER_I18N = /^(?:react-i18next|i18next|next-i18next|react-intl|next-translate|typesafe-i18n|rosetta)(?:\/.*)?$|^@lingui\/.+$/u;
-/** The next-intl stack factories: module specifier to the export that builds one layer of the stack. */
-const STACK_FACTORIES = new Map([['next-intl/routing', 'defineRouting'], ['next-intl/navigation', 'createNavigation'], ['next-intl/server', 'getRequestConfig'], ['next-intl/middleware', 'default']]);
-
-const factoryOf = (skeleton: Skeleton, written: string): string | null => {
-  const from = importedFrom(skeleton, written);
-  if (!from || STACK_FACTORIES.get(from.specifier) !== from.name) return null;
-  return from.name === 'default' ? 'createMiddleware' : from.name;
-};
-
-const judgeI18n = (judging: Judging, file: FeFile): void => {
-  const say = (at: At, message: string): void => judging.report(I18N, file.rel, at, message);
-  const proxy = file.slot === 'fe.source-root-pinned' && file.role === 'proxy';
-  for (const use of referencesOf(file.skeleton)) {
-    if (use.form === 'import' && OTHER_I18N.test(use.specifier) && !forbiddenOf(use.specifier)) say(use.from, `\`${use.specifier}\` is a second i18n stack. Two stacks decide the language twice and disagree at the edges. Use \`next-intl\` through \`modules/i18n\`.`);
-    if (!proxy || (use.form !== 'import' && use.form !== 'export') || !use.runtime) continue;
-    if (use.specifier === 'next-intl/navigation' || placeOfSpecifier(judging, file, use.specifier)?.slot === 'fe.modules.routes') {
-      say(use.from, `The proxy imports navigation runtime through ${use.specifier}. Build the proxy with \`createProxy\` of \`@starci/next-i18n/proxy\` over the i18n description; the proxy must not evaluate the routes/navigation barrel.`);
-    }
-  }
-  for (const value of topValues(file.skeleton)) {
-    const name = value.is === 'call' && value.of.is === 'name' ? factoryOf(file.skeleton, value.of.name) : null;
-    if (name) say(value.at, `\`${name}\` builds the next-intl stack in the app. Describe the languages with \`defineI18n\` and use \`createProxy\`, \`createI18nNavigation\`, \`createRequestConfig\` and \`createReadLocaleSegment\` of \`@starci/next-i18n\`.`);
-  }
-};
-
-const i18nStack: TreeRule = {
+/** The proxy is evaluated at the edge: it takes no navigation runtime, so not the routes barrel either. */
+const proxyImports: TreeRule = {
   codes: [I18N], sides: ['fe'],
   judge(judging) {
-    for (const file of feTreeOf(judging.tree).sources) judgeI18n(judging, file);
+    for (const file of feTreeOf(judging.tree).sources) {
+      if (file.slot !== 'fe.source-root-pinned' || file.role !== 'proxy') continue;
+      for (const use of referencesOf(file.skeleton)) {
+        if ((use.form !== 'import' && use.form !== 'export') || !use.runtime) continue;
+        // `next-intl/navigation` itself is HFS_PACKAGE_BYPASS's; what reaches it through the routes barrel is judged here.
+        if (placeOfSpecifier(judging, file, use.specifier)?.slot === 'fe.modules.routes') {
+          judging.report(I18N, file.rel, use.from, `The proxy imports navigation runtime through ${use.specifier}. Build the proxy with \`createProxy\` of \`@starci/next-i18n/proxy\` over the i18n description; the proxy must not evaluate the routes/navigation barrel.`);
+        }
+      }
+    }
   },
 };
 
@@ -86,7 +64,7 @@ const navigation: TreeRule = {
   },
 };
 
-const FONT = 'FE_FONT_LOAD';
+const FONT = 'FE_FONT_OWNER';
 /** The files that may import `next/font`: the brand font module of an app or of a shared brand package, and the root layout. */
 const FONT_OWNER = /(?:^|\/)(?:brand\/(?:src\/)?font\.[cm]?[jt]sx?|src\/app\/(?:\[[^/\]]+\]\/)?layout\.[jt]sx?)$/u;
 
@@ -117,33 +95,6 @@ const pageMetadata: TreeRule = {
       if (file.slot !== 'fe.route' || file.role !== 'page') continue;
       const names = exportedNames(file.skeleton);
       if (!names.has('metadata') && !names.has('generateMetadata')) report(METADATA, file.rel, TOP, 'This page exports neither `metadata` nor `generateMetadata`, so it ships with whatever title its layout has. Export `metadata` (or `generateMetadata` when the title comes from data), from the message catalogue.');
-    }
-  },
-};
-
-/** The default export of a page is a function of the file: declared in place, or named by `export default`. */
-const hasLocalDefault = (skeleton: Skeleton): boolean => {
-  if (skeleton.declarations.some(item => item.is === 'function' && item.exported === 'default')) return true;
-  const listed = (skeleton.lists ?? []).find(item => item.as === 'default');
-  const declared = listed && skeleton.declarations.find(item => item.name === listed.name);
-  return declared !== undefined && (declared.is === 'function' || (declared.is === 'variable' && declared.value?.is === 'function'));
-};
-
-const hasDefault = (skeleton: Skeleton): boolean => skeleton.gives !== undefined || skeleton.declarations.some(item => item.exported === 'default')
-  || (skeleton.lists ?? []).some(item => item.as === 'default') || skeleton.uses.some(use => use.form === 'export' && (use.names ?? []).some(item => item.as === 'default'));
-
-const pageAdapter: TreeRule = {
-  codes: ['FE_ROUTE_DEFAULT_EXPORT', 'FE_ROUTE_CLIENT_BOUNDARY'], sides: ['fe'],
-  judge({ tree, report }) {
-    const { routes } = tree.config.frontend;
-    for (const file of feTreeOf(tree).files.values()) {
-      if (path.posix.basename(file.rel).toLowerCase() !== 'page.tsx' || !routes.some(root => file.rel.startsWith(`${root}/`))) continue;
-      if (!hasLocalDefault(file.skeleton)) {
-        // A page without any default export is refused by the build.
-        if (hasDefault(file.skeleton)) report('FE_ROUTE_DEFAULT_EXPORT', file.rel, TOP, 'A page.tsx must default-export one local route function.');
-        continue;
-      }
-      if (file.skeleton.directives?.includes('use client')) report('FE_ROUTE_CLIENT_BOUNDARY', file.rel, file.skeleton.start, 'A page.tsx route adapter cannot own the client boundary.');
     }
   },
 };
@@ -183,4 +134,4 @@ const routeFilesThin: TreeRule = {
   },
 };
 
-export const FE_OWNER_RULES: readonly TreeRule[] = [stackImport, i18nStack, navigation, fontOwner, pageMetadata, pageAdapter, routeFilesThin];
+export const FE_OWNER_RULES: readonly TreeRule[] = [stackImport, proxyImports, navigation, fontOwner, pageMetadata, routeFilesThin];

@@ -78,12 +78,10 @@ test('the kind comes from the folder and is written only for another', () => {
   assert.match(said(record(WHOLE, 'kind: block\n')), /kind is block, which its folder says/u);
   assert.match(said(record(WHOLE, VIEW.replace('kind: overlay', 'kind: block'))), /views\.cancel\.kind is block, which its folder says/u);
   assert.match(said(record(WHOLE, 'kind: page\n')), /parts\.qr has no place/u, 'a written kind is judged as that kind');
-  const names = (...files: string[]): Set<string> => new Set(files);
-  for (const [folder, files, kind] of [
-    ['fe/apps/web/src/components/blocks/A', names(), 'block'], ['fe/packages/app-ui/src/composites/A', names(), 'block'],
-    ['fe/apps/web/src/features/pages/A', names(), 'page'], ['fe/apps/web/src/features/layouts/A', names(), 'layout'], ['fe/apps/web/src/features/overlays/A', names(), 'overlay'],
-    ['fe/apps/web/src/app/[locale]/a', names('page.tsx', 'layout.tsx'), 'page'], ['fe/apps/web/src/app/[locale]/a', names('layout.tsx'), 'layout'], ['fe/apps/web/src/app/[locale]/a', names(), 'page'],
-  ] as const) assert.equal(kindOfFolder(folder, folder.includes('/app/') ? files : names()), kind, folder);
+  for (const [folder, kind] of [
+    ['fe/apps/web/src/components/blocks/A', 'block'], ['fe/packages/app-ui/src/composites/A', 'block'],
+    ['fe/apps/web/src/features/pages/A', 'page'], ['fe/apps/web/src/features/layouts/A', 'layout'], ['fe/apps/web/src/features/overlays/A', 'overlay'],
+  ] as const) assert.equal(kindOfFolder(folder), kind, folder);
 });
 
 const DOC = { shapes: { waiting: {}, closed: {} }, views: { cancel: { shapes: { ask: {} } } } };
@@ -167,7 +165,7 @@ test('a front end with no gallery and no record is green', (t) => {
   assert.deepEqual(judged(front(t)), []);
 });
 
-test('one written record of ten blocks is green: the nine others and the route owe nothing', (t) => {
+test('one written record of ten blocks is green here: a missing record is the finding of the slots, not of this pass', (t) => {
   assert.deepEqual(judged(front(t, { [`${BLOCKS}/Block0/shape.yaml`]: record(WHOLE) })), []);
 });
 
@@ -204,15 +202,16 @@ test('the default answers are judged by the names of `mock`, may take shared fil
   assert.match(told, /takes \$shared "gone"/u);
 });
 
-test('a record stands in a page folder, a route folder or a package, and names what it is', (t) => {
-  const route = 'fe/apps/web/src/app/[locale]/about';
+test('a record stands in a page folder or a package, and names what it is; one beside a route is none', (t) => {
+  const page = 'fe/apps/web/src/features/pages/AboutPage';
   const root = repo(t, {
-    [`${ORDER}/shape.yaml`]: WITH, [`${route}/shape.yaml`]: record(WHOLE).replaceAll(PART, `place: open, why: Người đọc cần nó, ${PART}`), [`${route}/page.tsx`]: 'const Page = () => <Heading title="About" />\nexport default Page\n',
+    [`${ORDER}/shape.yaml`]: WITH, [`${page}/shape.yaml`]: record(WHOLE).replaceAll(PART, `place: open, why: Người đọc cần nó, ${PART}`), [`${page}/index.tsx`]: '',
+    'fe/apps/web/src/app/[locale]/about/shape.yaml': record(WHOLE),
     'fe/packages/app-ui/src/composites/Row/shape.yaml': record(WHOLE),
   });
   assert.deepEqual(shapeFindings(root, galleryParams()).map((finding) => finding.message), []);
   assert.deepEqual(shapeRecords(root, galleryParams()).map(({ id, kind, app }) => [id, kind, app]), [
-    ['apps/web/src/app/[locale]/about', 'page', 'web'], ['apps/web/src/components/blocks/Order', 'block', 'web'], ['packages/app-ui/src/composites/Row', 'block', null],
+    ['apps/web/src/components/blocks/Order', 'block', 'web'], ['apps/web/src/features/pages/AboutPage', 'page', 'web'], ['packages/app-ui/src/composites/Row', 'block', null],
   ]);
 });
 

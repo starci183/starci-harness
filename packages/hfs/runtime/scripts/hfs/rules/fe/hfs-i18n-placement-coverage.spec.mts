@@ -8,38 +8,34 @@ import os from 'node:os';
 import path from 'node:path';
 import { appFrontendFindings, frontendFindings } from './frontend-tree.mjs';
 
+const REPO = { repo: { apps: [{ name: 'web', kind: 'next' }], sides: { fe: { apps: [{ name: 'web', kind: 'next' }], reads: [] } } } };
+
 function fixture(t: TestContext) {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-i18n-placement-'));
   t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
   const manifest = path.join(repoRoot, 'fe/apps/web/package.json');
   fs.mkdirSync(path.dirname(manifest), { recursive: true });
   fs.writeFileSync(manifest, JSON.stringify({ dependencies: { 'next-intl': '4.0.0' } }));
-  return { repoRoot, repo: { apps: [{ name: 'web', kind: 'next' }], sides: { fe: { apps: [{ name: 'web', kind: 'next' }], reads: [] } } } };
+  return { repoRoot, ...REPO };
 }
 
-test(`placement rejects an absent locale proxy`, (t) => {
-  const result = frontendFindings({ ...fixture(t), files: ['apps/web/src/modules/i18n/messages/vi.json'] });
-  assert.deepEqual(result.filter((finding) => finding.code === 'FE_I18N_PLACEMENT').map((finding) => finding.path), ['apps/web/src/proxy.ts']);
-});
-
-test(`placement accepts the locale proxy, locale routes and default catalog`, (t) => {
-  const result = frontendFindings({ ...fixture(t), files: ['apps/web/src/proxy.ts', 'apps/web/src/app/[locale]/page.tsx', 'apps/web/src/modules/i18n/messages/vi.json'] });
-  assert.deepEqual(result.filter((finding) => finding.code === 'FE_I18N_PLACEMENT'), []);
-});
-
-test(`placement rejects a frontend without a next-intl workspace dependency`, (t) => {
-  const result = appFrontendFindings({ ...fixture(t), files: [] });
-  assert.equal(result.filter((finding) => finding.code === 'FE_I18N_PLACEMENT').length, 1);
-});
-
-test(`placement accepts a workspace that declares next-intl`, (t) => {
-  const result = appFrontendFindings({ ...fixture(t), files: ['fe/apps/web/package.json'] });
-  assert.deepEqual(result.filter((finding) => finding.code === 'FE_I18N_PLACEMENT'), []);
-});
-
+const placed = (findings: readonly { code: string; path: string; level?: string }[], level: string): [string, string][] => findings.filter((finding) => finding.level === level).map((finding) => [finding.code, finding.path]);
 const BASE = 'apps/web/src/';
-test(`a loading boundary still at [locale] stays accepted and is reported as an info with the move`, (t) => {
-  const result = frontendFindings({ ...fixture(t), files: [`${BASE}proxy.ts`, `${BASE}modules/i18n/messages/vi.json`, `${BASE}app/[locale]/loading.tsx`] });
-  assert.deepEqual(result.filter((finding) => finding.level === 'error'), []);
-  assert.deepEqual(result.filter((finding) => finding.level === 'info').map((finding) => [finding.code, finding.path]), [['FE_I18N_PLACEMENT', `${BASE}app/[locale]/loading.tsx`]]);
+
+test(`a catalog lies flat as messages/<locale>.json`, () => {
+  const run = (file: string) => placed(frontendFindings({ ...REPO, files: [`${BASE}modules/i18n/messages/${file}`] }), 'error');
+  assert.deepEqual(run('vi.json'), []);
+  assert.deepEqual(run('vi/a.json'), [['FE_I18N_PLACEMENT', `${BASE}modules/i18n/messages/vi/a.json`]]);
+});
+
+test(`a frontend with no next-intl workspace dependency lacks a core package`, (t) => {
+  const result = appFrontendFindings({ ...fixture(t), files: [] });
+  assert.deepEqual(result.map((finding) => finding.code), ['FE_STACK_CORE_MISSING']);
+  assert.deepEqual(appFrontendFindings({ ...fixture(t), files: ['fe/apps/web/package.json'] }), []);
+});
+
+test(`a loading boundary still at [locale] stays accepted and is reported as an info with the move`, () => {
+  const result = frontendFindings({ ...REPO, files: [`${BASE}app/[locale]/loading.tsx`] });
+  assert.deepEqual(placed(result, 'error'), []);
+  assert.deepEqual(placed(result, 'info'), [['FE_I18N_PLACEMENT', `${BASE}app/[locale]/loading.tsx`]]);
 });
