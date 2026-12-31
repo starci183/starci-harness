@@ -62,7 +62,6 @@ export const heavySchema = z.strictObject({
     workload: z.partialRecord(z.enum(FIXED_KINDS), costSchema),
     plan: z.strictObject({
         parent: z.strictObject({ baseMb: z.number().positive(), perRecordMb: z.number().positive(), perFileMb: z.number().nonnegative(), perKlocMb: z.number().nonnegative(), minMb: z.number().int().positive(), maxMb: z.number().int().positive() }),
-        lintChunk: z.strictObject({ files: z.number().int().positive(), referenceHeapMb: z.number().int().positive(), sourceKiBPerFile: z.number().int().positive() }),
     }),
 })
 
@@ -108,14 +107,17 @@ export const heavyDefaults = {
     },
     plan: {
         parent: { baseMb: 1024, perRecordMb: 3, perFileMb: 0.25, perKlocMb: 4, minMb: 2048, maxMb: 16384 },
-        lintChunk: { files: 600, referenceHeapMb: 8192, sourceKiBPerFile: 8 },
     },
 } satisfies Record<string, unknown>
+
+/** The keys the schema does not know, as the edit that removes each: a host's own file may hold one, and the schema being strict refuses the whole file. */
+const unknownKeys = (issues: z.ZodError["issues"]): string =>
+    issues.flatMap((issue) => (issue.code === "unrecognized_keys" ? issue.keys.map((key) => `\ndelete \`${[...issue.path, key].map(String).join(".")}\` from the file, or mend its spelling`) : [])).join("")
 
 /** Validates merged rules; `file` names them in the refusal. */
 export const parseHeavyRules = (raw: unknown, file = ".config/heavy.yaml"): HeavyRules => {
     const parsed = heavySchema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
+    if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}${unknownKeys(parsed.error.issues)}`)
     return parsed.data
 }
 
