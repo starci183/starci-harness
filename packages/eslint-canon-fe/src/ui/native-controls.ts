@@ -40,7 +40,7 @@ export const noNativeFormControl = defineRule({
   },
 })
 
-// -- contexts/hfs/rule/fe-ui/fe-native-form-control.yaml --------------------------------------------------------------
+// -- packages/hfs/catalog/rule/fe-ui/fe-native-form-control.yaml --------------------------------------------------------------
 
 /** Every `next/image` reserves its space: a size, or `fill` inside a sized parent with `sizes`. */
 export const imageHasSize = defineRule({

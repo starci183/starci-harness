@@ -4,7 +4,6 @@ import { basename, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
-import { sayChanges } from "../../shared/change-list.js"
 import { gitOutcome as gitOut, isAncestor, mainCheckout, mergeOrAbort, nulPaths, repositoryRoot, trackedWorkChanges } from "../../shared/git.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { assertPosixSh } from "../../shared/posix-sh.js"
@@ -15,12 +14,11 @@ import { devSyncForRepo, laneBatchOf, loadDevSettings, machinesFile } from "../.
 import type { LaneBatchSettings } from "../../shared/config/machines.js"
 import { skipCiOf, skipsCi, withSkipCi } from "../../shared/skip-ci.js"
 import { cleanupLanded } from "./land-cleanup.js"
-import { commitGenerated } from "./lane-generated.js"
 import { UNCHECKED, fullGateReason, mayLandUnchecked, withoutHooks } from "./unchecked.js"
 import { OWED_TRAILER, owedAt, settledTrailer } from "../../shared/lane/owed-check.js"
 import { removeWorktreeFolder } from "./land-checkout.js"
 import type { LandCleanup } from "./land-cleanup.js"
-import { LAND_PUSH_TRIES, changesBetween, realLandDeps, recheckMoved } from "./land-direct.js"
+import { LAND_PUSH_TRIES, realLandDeps, recheckMoved } from "./land-direct.js"
 import type { LandDeps } from "./land-direct.js"
 import { landInto } from "./gate.js"
 import { PUBLISHED_DIR, changelogOf, commonPrefix, foldChangelog, isolate, nextBatchName, planBumps, selectLanes } from "./batch-plan.js"
@@ -48,7 +46,7 @@ import { worktreeGit } from "../../shared/worktree/worktree-turn.js"
  *
  * The invariant, with or without `--ungated`: a landed lane has been inside a green gate. A batch lands only a group whose own gate was green (and, when
  * the land branch moved, whose rebuilt tree passed `recheckMoved`); a lane red alone, held or unjudged is reported and never lands, its branch untouched.
- * `--ungated` drops only the lane's own earlier gate, never the batch's. Where a switch of contexts/lane/land/unchecked.yaml is on, the batch has no gate, its git
+ * `--ungated` drops only the lane's own earlier gate, never the batch's. Where a switch of contexts/work/lane.md is on, the batch has no gate, its git
  * commands start no hook, a moved land branch is merged and not re-checked, and the landing owes the full check.
  */
 
@@ -107,7 +105,7 @@ export interface LaneBatch {
 
 /** Refuses LANE_BATCH_OFF unless this machine's settings turn batch landing on. */
 export const assertBatchEnabled = (settings: LaneBatchSettings, file: string): void => {
-    if (!settings.enabled) throw new Refusal("LANE_BATCH_OFF", `batch landing is off on this machine: set devSync.laneBatch.enabled: true in ${file} to turn it on (contexts/lane/land/one-batch.yaml); until then each lane lands alone with starci lane gate --push --land`)
+    if (!settings.enabled) throw new Refusal("LANE_BATCH_OFF", `batch landing is off on this machine: set devSync.laneBatch.enabled: true in ${file} to turn it on (contexts/work/lane.md); until then each lane lands alone with starci lane gate --push --land`)
 }
 
 const firstLine = (error: unknown): string => ((error instanceof Error ? error.message : String(error)).split(/\r?\n/u)[0] ?? "").slice(0, 300)
@@ -198,7 +196,7 @@ const today = (): string => new Date().toISOString().slice(0, 10)
 
 /**
  * Bump once (step 3): each published package the batch changes gets ONE version step above `base` (`planBumps`), set in its package.json and its own lockfile's
- * root; every exact pin of it raised in the same commit by the one pin raise (raise-pins.ts `raisePins`: contexts/package/stack/pins.yaml, each canon-pins.yaml,
+ * root; every exact pin of it raised in the same commit by the one pin raise (raise-pins.ts `raisePins`: cli/data/pins.yaml, each canon-pins.yaml,
  * the manifests that pin it exactly, and a step of each published dependent whose pin moved); and its changelog folded into one section; then committed on
  * the batch branch. Returns the bumps, those steps included (empty when the batch changes no published package).
  */
@@ -269,7 +267,7 @@ export const realBatchGate = (given: { readonly dir: string; readonly into: stri
     return { verdict: "unjudged", detail: `${verdict ?? "no verdict"}${findings === "" ? "" : `: ${findings}`}` }
 }
 
-/** The gate of a group of a landing: none when a switch lets it land before its full check (contexts/lane/land/unchecked.yaml), else the whole gate. */
+/** The gate of a group of a landing: none when a switch lets it land before its full check (contexts/work/lane.md), else the whole gate. */
 export const landingGate = (given: { readonly into: string; readonly profile: LandProfileName; readonly full: boolean; readonly say: (line: string) => void }, whole: BatchGate): BatchGate => async (group) => {
     const reason = fullGateReason({ root: group.worktree, profile: given.profile, into: given.into, full: given.full })
     if (reason !== undefined) {
@@ -314,7 +312,6 @@ const rebuildGroup = async (group: BatchGroup, base: string, into: string, say: 
     }
     if (done.leftOut.length > 0) say(`${group.branch}: ${remote} ${base.slice(0, 10)} conflicts with ${conflicts}: dropped from the landing, the rest rebuilt without it`)
     const bumps = await bumpOnce(group.worktree, base, group.branch, done.merged.map((each) => each.lane.lane), quiet)
-    if (group.unchecked !== true) await commitGenerated(group.worktree, say)
     say(`${group.branch} rebuilt on ${remote} ${base.slice(0, 10)}: ${String(done.merged.length)} lane merge(s)${bumps.length === 0 ? "" : `, ${bumps.map((bump) => `${bump.name} ${bump.from} -> ${bump.to}`).join(", ")}`}`)
     return { group: { ...group, lanes: done.merged, bumps }, dropped: done.leftOut }
 }
@@ -404,9 +401,7 @@ const afterLanding = async (group: BatchGroup, landed: GroupLanded, given: { rea
     const onDev = into === "dev"
     for (const each of group.lanes) {
         const migrations = (await gitOut(group.worktree, ["diff", "--name-only", "--diff-filter=A", `${each.merge}^1`, each.merge, "--", MIGRATIONS_FOLDER])).out.split("\n").filter((file) => file !== "")
-        const changes = await changesBetween(group.worktree, `${each.merge}^1`, each.merge, profile)
-        writeStatus(given.dir, { lane: each.lane.lane, state: "landed", sha: each.merge, laneSha: each.lane.head, branch: each.lane.branch, ...(onDev ? {} : { into }), migrations, ...(changes === null ? {} : { changes }), reason: `landed by lane batch ${group.branch}${group.unchecked === true ? " before its full check, which is owed" : ""}` })
-        if (changes !== null) for (const line of sayChanges(changes, statusFile(given.dir, each.lane.lane))) say(`${each.lane.lane}: ${line}`)
+        writeStatus(given.dir, { lane: each.lane.lane, state: "landed", sha: each.merge, laneSha: each.lane.head, branch: each.lane.branch, ...(onDev ? {} : { into }), migrations, reason: `landed by lane batch ${group.branch}${group.unchecked === true ? " before its full check, which is owed" : ""}` })
     }
     const names = group.lanes.map((each) => each.lane.lane)
     if (onDev) {

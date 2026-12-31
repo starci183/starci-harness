@@ -1,3 +1,0 @@
-ask: Which inset has a Page inside a bounded frame?
-answer: "`Page fill=\"container\"` steps down to `--grammar-inset-open` by itself, so no frame overrides the page inset."
-held: [DNA-COMMON-PAGE-CONTAINER-INSET]

@@ -1,4 +1,4 @@
-// module-names.mts - which names a file takes from a module, and by which names a module passes on what others declare (contexts/lane/cache/edit-reach.yaml).
+// module-names.mts - which names a file takes from a module, and by which names a module passes on what others declare (contexts/work/lane.md).
 //
 // Read from the syntax tree alone. What it cannot follow by name it says to be taken whole, so a reader of these answers may count too much and never too little.
 import type TypeScript from 'typescript';

@@ -75,7 +75,7 @@ export type ItemMenu = {
 export type ItemLeading =
     /** A maker's own logo from the Grammar's registry (`BrandMark`), on the neutral 40 tile. */
     | { readonly logo: LogoSource; readonly size?: never; readonly avatar?: never; readonly icon?: never; readonly position?: never; readonly state?: never; readonly activity?: never; readonly step?: never; readonly image?: never }
-    | { readonly avatar: AvatarData; readonly size?: "sm" | "md"; readonly icon?: never; readonly position?: never; readonly step?: never; readonly image?: never }
+    | { readonly avatar: AvatarData; readonly size?: "xs" | "sm" | "md"; readonly icon?: never; readonly position?: never; readonly step?: never; readonly image?: never }
     | {
         readonly icon: IconSource
         /** The tile's soft pair (`IconTile tone`): a built-in or declared tone, or the app's own pair (`ToneSlot`), so an agent in a row wears its own colour. Neutral when omitted. */
@@ -99,7 +99,7 @@ export type ItemLeading =
     | { readonly image: TileImage; readonly activity?: TileActivity; readonly state?: MarkState; readonly size?: never; readonly avatar?: never; readonly icon?: never; readonly position?: never; readonly step?: never }
     | { readonly position: number; readonly format?: "ordinal" | "hash"; readonly size?: never; readonly avatar?: never; readonly icon?: never; readonly step?: never; readonly image?: never }
     /**
-     * A row whose place in an order is its number (0.64.11, `contexts/grammar/rule/size/tile.size.yaml`):
+     * A row whose place in an order is its number (0.64.11):
      * the number on the round 20 item tile (`IconTile step size="item"`, neutral, or `accent` for the reader's current one), even when the row is pressed.
      * The leading column keeps the 40 tile's width, so the titles of a list that mixes numbered rows with icon rows (a locked lesson's lock) stand in one column.
      */

@@ -8,6 +8,7 @@ import { isSealedPath, scanDiff } from "../../shared/secrets.js"
 import type { SecretFinding } from "../../shared/secrets.js"
 import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { judgeHarnessPush } from "./push-gate.js"
+import type { KnownVerb } from "../../shared/contexts/pages.js"
 import { BACK_MERGE_STEP } from "./back-merge-step.js"
 
 interface PushData {
@@ -46,12 +47,12 @@ const assertNoSecretsAdded = async (root: string, head: string, previous: string
 }
 
 /**
- * The light gate of a push of `branch` and the push itself (contexts/harness/publish/by-hand.yaml), the last step of `release promote`: the tree is clean and its
+ * The light gate of a push of `branch` and the push itself (CONTRIBUTING.md), the last step of `release promote`: the tree is clean and its
  * HEAD is what is pushed (so the tree judged is the commit pushed), the deps push gate, a fast-forward of `<remote>/<branch>`, no secret in the pushed
  * range, and in the harness repository the publish plan CI would judge (RELEASE_VERSION_NOT_BUMPED, RELEASE_DEPENDENCY_SKEW, RELEASE_PIN_UNPUBLISHED, ...)
  * and the contexts anchors; then `git push <remote> HEAD:refs/heads/<branch>`, never forced, unless `dryRun`.
  */
-export const pushJudged = async (root: string, remote: string, branch: string, dryRun: boolean): Promise<{ readonly data: PushData; readonly message: string }> => {
+export const pushJudged = async (root: string, remote: string, branch: string, dryRun: boolean, verbs: readonly KnownVerb[]): Promise<{ readonly data: PushData; readonly message: string }> => {
     const dirty = await trackedChanges(root)
     if (dirty.length > 0) throw new Refusal("PUSH_DIRTY_TREE", `commit or drop the tracked changes first: ${dirty.slice(0, 5).join(", ")}`)
     await judgePush(root)
@@ -67,7 +68,7 @@ export const pushJudged = async (root: string, remote: string, branch: string, d
     if (branch === "main") await assertNothingOwed(root, head, "a push of main")
     const base = previous ?? EMPTY_TREE
     await assertNoSecretsAdded(root, head, previous)
-    const judged = isHarnessCheckout(root) ? await judgeHarnessPush(root) : undefined
+    const judged = isHarnessCheckout(root) ? await judgeHarnessPush(root, verbs) : undefined
     const commits = previous === null ? Number(await git(root, ["rev-list", "--count", head])) : Number(await git(root, ["rev-list", "--count", `${base}..${head}`]))
     if (!dryRun) await git(root, ["push", remote, `HEAD:refs/heads/${branch}`])
     const data: PushData = { remote, branch, head, previous, commits, pushed: !dryRun, dryRun }

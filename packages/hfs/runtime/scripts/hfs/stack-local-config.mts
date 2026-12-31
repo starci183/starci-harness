@@ -1,6 +1,6 @@
 // stack-local-config.mts - reads and judges `environments.<env>/<stack>.local`, the declaration of a dev environment (runtime docker-compose) that
-// `starci app stack up|down|doctor|prepare|status|logs|verify --env <env>` runs (contexts/project/stacks/operations.yaml). It holds names, ports, argv lists and
-// shapes only, never a value: custody keys are references into .starcistacks/<env>/<stack>/secrets (contexts/project/secrets/sealed-form.yaml). The authority for the fields is
+// `starci app stack up|down|doctor|prepare|status|logs|verify --env <env>` runs (contexts/app/stack.md). It holds names, ports, argv lists and
+// shapes only, never a value: custody keys are references into .starcistacks/<env>/<stack>/secrets (contexts/app/secret.md). The authority for the fields is
 // this module; the same normaliser serves `starci app check` (rule `fe-raised-surface-in-surface`) and the verbs, so a block the check passes is a block the verbs run.
 import path from 'node:path';
 import { isPlainObject as plain } from '../../engine/plain-object.mjs';
@@ -15,7 +15,7 @@ const KEY = /^[A-Z][A-Z0-9_]{0,63}$/u;
 const PROJECT = /^[a-z0-9][a-z0-9_-]{0,62}$/u;
 const NAME_PATTERN = /^[a-z][a-z0-9-]{0,40}$/u;
 const SQL_NAME = /^[a-z][a-z0-9_]{0,62}$/u;
-/** The generators `starci app secret init --env <env>` knows (contexts/project/secrets/dev-values.yaml: dev-only values, created once, never replaced). */
+/** The generators `starci app secret init --env <env>` knows (contexts/app/secret.md: dev-only values, created once, never replaced). */
 export const GENERATORS = Object.freeze(['hex', 'base64', 'password', 'uuid', 'rsa-pem', 'ec-pem', 'ed25519-pem', 'ai-client-key']);
 
 /** A key of a sealed member of the environment. */
@@ -31,7 +31,7 @@ export interface LocalCommand {
 /** A compose service the environment starts and how its readiness is observed. */
 export interface LocalService {
   name: string; wait: 'healthy' | 'started' | 'tcp'; port: string | null;
-  /** `object-store`: an S3 API (MinIO) whose links reach browsers and providers (contexts/project/ingress/object-store-route.yaml, `storage-public-route-console`); `port` is its S3 port, never its admin console. */
+  /** `object-store`: an S3 API (MinIO) whose links reach browsers and providers (contexts/app/stack.md, `storage-public-route-console`); `port` is its S3 port, never its admin console. */
   kind?: 'object-store';
   /** An object store only: the declared port of its admin console, which no tunnel route may reach. */
   console?: string;
@@ -42,11 +42,11 @@ export interface LocalService {
    */
   after?: 'migrate';
 }
-/** The route name and port name of the gallery in `local.tunnel.routes[]`: its port is derived (base + `ruleParams.gallery.portOffset`), not declared in `local.ports` (contexts/media/gallery/public-host.yaml). */
+/** The route name and port name of the gallery in `local.tunnel.routes[]`: its port is derived (base + `ruleParams.gallery.portOffset`), not declared in `local.ports` (contexts/app/brand.md). */
 export const GALLERY_ROUTE = 'gallery';
 /** One public hostname of the environment's dev tunnel and the loopback port it routes to. */
 export interface LocalTunnelRoute { name: string; host: string; port: string }
-/** The locally managed named tunnel of the environment and the hostnames it publishes (contexts/project/ingress/object-store-route.yaml); `stack up --execute` routes them. */
+/** The locally managed named tunnel of the environment and the hostnames it publishes (contexts/app/stack.md); `stack up --execute` routes them. */
 export interface LocalTunnel { name: string; routes: LocalTunnelRoute[] }
 /**
  * The built mode of a native process (`processes[].serve`): `build` once (the governor's build class) and then `argv`, the built artifact
@@ -95,7 +95,7 @@ export interface LocalConnectionDatabase extends LocalDatabaseCore {
 /** One dev-only value the owner-armed `secret init` creates once. */
 export interface CustodyGenerator extends CustodyRef {
   kind: string; bytes: number; publicKey: string | null
-  /** The app the value names: an `ai-client-key` is `sk-starci-<app>-<48 hex>` (contexts/code/be/ai/virtual-key.yaml). */
+  /** The app the value names: an `ai-client-key` is `sk-starci-<app>-<48 hex>` (contexts/code/be.md). */
   app: string
 }
 
@@ -125,7 +125,7 @@ export interface LocalBlock {
   tunnel?: LocalTunnel;
   resources: { diskGb: number; ramMb: number };
   /**
-   * `local.dbUpgrade` (contexts/project/data/postgres-volumes.yaml), exactly one of: `from`, the old docker volume `stack db-upgrade` restores into the database volume the compose file
+   * `local.dbUpgrade` (contexts/code/data.md), exactly one of: `from`, the old docker volume `stack db-upgrade` restores into the database volume the compose file
    * declares (then empty); or `hold`, the volume that keeps the old major's data directory, byte for byte, when the declared volume is upgraded in place.
    * Absent unless declared.
    */
@@ -315,7 +315,7 @@ function tunnelOf(c: Collector, value: unknown, ports: Record<string, number>, b
     if (hosts.has(host)) c.problem(`${at}.host`, `${host} is routed twice`);
     hosts.add(host);
     const port = String(route.port ?? '');
-    // The gallery route (contexts/media/gallery/public-host.yaml) reaches the derived gallery port (base + portOffset), which `local.ports` does not declare.
+    // The gallery route (contexts/app/brand.md) reaches the derived gallery port (base + portOffset), which `local.ports` does not declare.
     if (route.name === GALLERY_ROUTE) {
       if (port !== GALLERY_ROUTE) c.problem(`${at}.port`, `the ${GALLERY_ROUTE} route's port is ${GALLERY_ROUTE} (the gallery port derives from local.basePort)`);
       if (basePort === null) c.problem(`${at}`, `the ${GALLERY_ROUTE} route needs local.basePort: the gallery port derives from it`);

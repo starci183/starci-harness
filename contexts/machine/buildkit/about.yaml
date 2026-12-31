@@ -1,2 +1,0 @@
-holds: the remote rootless BuildKit that CI and dev build through
-not: an app's images (release)

@@ -72,7 +72,7 @@ const WRAPPED = new Set(['npm', 'npx']);
 // Every row the managed CI runs, so a release that does not wait for its candidate CI (release.requireCi false) still ran them all locally:
 // fast (audit, format, typecheck), lint, test + coverage (the managed `test` script is the per-file floor), build, the database lint, and Sonar.
 /**
- * The cache use of the release check (contexts/release/train/rows.yaml): by default every row runs diff-only against the warm committed cache the
+ * The cache use of the release check (contexts/work/release.md): by default every row runs diff-only against the warm committed cache the
  * release commit carries, trusted only while the newest cache verify of the default branch or of the release's own sha is green (or none has run yet,
  * cache-verify-lock.mts). A red or unreadable verify, or an explicit `--fresh`, runs the `app-check` row as `starci app check --env prod --fresh`: every family
  * is recomputed from scratch and the records are rewritten, so the rows after it reuse what it just judged.
@@ -98,7 +98,7 @@ const DB_DRIFT: Gate = { name: 'db-drift', command: ['npx', 'starci', 'app', 'db
 
 /**
  * The rows `starci app check` (whole run, `--env prod`) already judges, by gate name: the script or command the row runs by default and the family of `app check`
- * that judges it (contexts/lane/app-check/reads-ci.yaml). A row of this table whose command is the default one runs nothing when
+ * that judges it (contexts/work/lane.md). A row of this table whose command is the default one runs nothing when
  * the `app-check` row of the same run passed: it takes that row's verdict. A row an app declares with another command under one of these names still runs.
  * The release runs its typecheck script, both deployable builds and entity drift directly. Local types alone cannot certify them.
  * Not here, so always real rows: Sonar on the main project key (`app check` scans the derived `<key>-local`), and every row an app declares of its own, and the audit: it asks the registry,
@@ -517,7 +517,7 @@ function planLines(config: ReleaseConfig, facts: Facts, dir: string, recordPath:
 }
 
 /**
- * The gate each default release row belongs to, for the gates an app declares off (`gates` of the declaration, contexts/lane/lint/gates-that-stay.yaml). HFS, secrets and the independent `db-drift` step are never here: they always run. The `app-check` row runs `app check --env prod`, which reads the same declaration, so it follows it by itself.
+ * The gate each default release row belongs to, for the gates an app declares off (`gates` of the declaration, contexts/work/lane.md). HFS, secrets and the independent `db-drift` step are never here: they always run. The `app-check` row runs `app check --env prod`, which reads the same declaration, so it follows it by itself.
  */
 const ROW_GATE: ReadonlyMap<string, ProfileGate> = new Map<string, ProfileGate>([
   ['format-check', 'format'], ['typecheck', 'types'], ['lint', 'lint'], ['test', 'test'], ['test-integration', 'test'], ['test-e2e', 'test'], ['test-contract', 'test'],
@@ -539,7 +539,7 @@ export function offRows(cwd: string, env: NodeJS.ProcessEnv): { dropped: Map<str
   return { dropped, lines, entries: Object.entries(declared).map(([gate, reason]) => ({ gate, reason })) };
 }
 
-/** The committed check cache folder of an app (contexts/lane/cache/what.yaml). */
+/** The committed check cache folder of an app (contexts/work/lane.md). */
 const CACHE_FOLDER = '.starcistacks/cache/';
 /** The path of one porcelain line, read past its status code whatever its leading blank (git's output may arrive trimmed). */
 const porcelainPath = (line: string): string => (/^ ?\S{1,2} +(.*)$/u.exec(line.trimEnd())?.[1] ?? '').replace(/^"|"$/gu, '');
@@ -644,7 +644,7 @@ export interface CachePlan {
 }
 
 /**
- * The cache use of one release check (contexts/release/train/rows.yaml): `--fresh` recomputes every family and reads no verify; else the verify
+ * The cache use of one release check (contexts/work/release.md): `--fresh` recomputes every family and reads no verify; else the verify
  * lock decides: open (green, or no verify yet) reuses the committed records diff-only, locked or unread runs fresh, never refuses.
  */
 export function cachePlan(ctx: VerbContext, defaultBranch: string, head: string, options: { fresh?: boolean; readLock?: (ctx: VerbContext, defaultBranch: string, sha?: string) => VerifyLock }): CachePlan {
@@ -666,7 +666,7 @@ export async function releaseGate(ctx: VerbContext, config: ReleaseConfig, optio
   execute?: boolean; source?: string | boolean | undefined; tagPrefix?: string | boolean | undefined; platform?: string; backfill?: string | boolean | undefined; openTicket?: unknown;
   fresh?: boolean; readLock?: (ctx: VerbContext, defaultBranch: string, sha?: string) => VerifyLock;
 } = {}): Promise<VerbResult> {
-  // The gates the app declares off (contexts/lane/lint/gate-off-shown.yaml) are not rows of this release, each named in the plan and in the L4 record; the build rows stay.
+  // The gates the app declares off (contexts/work/lane.md) are not rows of this release, each named in the plan and in the L4 record; the build rows stay.
   const off = offRows(ctx.cwd, ctx.env as NodeJS.ProcessEnv);
   config = { ...config, gates: config.gates.filter((gate) => !off.dropped.has(gate.name)) };
   // Sonar is a row of the managed CI, so it is a row of the local gate whenever the app declares services.sonar; a missing token is a refusal, never a skip.

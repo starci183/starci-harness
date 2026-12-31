@@ -771,5 +771,8 @@ const TabsInner = (props: TabsProps) => {
     </div>
 }
 
-/** Render peer tabs through Core's selected, accessible and responsive treatment. */
+/**
+ * Render peer tabs through Core's selected, accessible and responsive treatment.
+ * Use to swap views, filter a list or show one thing another way; not to answer a question the app keeps: `RadioGroup` or `Select`.
+ */
 export const Tabs = withRegionInert(TabsInner)

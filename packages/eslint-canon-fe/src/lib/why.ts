@@ -29,26 +29,6 @@ export const why = {
     en: "`<file>` writes a padding, margin, gap or space utility (`<what>`): a distance the Grammar owns.",
     fix: "Name the relation instead: a Stack or Cluster gap role, a Grid kind, or the inset of the Grammar box that holds the content.",
   },
-  "no-hand-built-panes": {
-    code: "FE_HAND_BUILT_PANES",
-    en: "`<file>` draws a multi-pane frame by hand: a vertical Divider between columns of a flex row, or a flex row of columns inside a joined SurfaceCard.",
-    fix: "Compose the columns as Panes of a PaneGrid (areas per breakpoint, collapse=\"drawer\" for a side pane), mounted as Page chrome=\"panes\" on a tabbed app page.",
-  },
-  "no-fill-command-in-header": {
-    code: "FE_COMMAND_FILLS_HEADER",
-    en: "`<file>` stretches a command in a page or card header (`PageHeader actions`, `labelEnd`, `Section action`) with `width=\"fill\"`.",
-    fix: "A page or pane command hugs its label and sits at the end of its header row: drop `width`. `width=\"fill\"` is for a form submit, an auth panel and a phone action bar.",
-  },
-  "no-heading-above-card": {
-    code: "FE_HEADING_ABOVE_CARD",
-    en: "`<file>` wraps a single SurfaceCard in a Section, gives the card an ariaLabel that repeats the Section's title, or opens a labelled card with a second title.",
-    fix: "A card has a label by design: move the title to the card's label, the count to fact, the action to labelEnd; a note is the card's note. Inside a labelled card drop the heading that opens it.",
-  },
-  "no-table-in-card": {
-    code: "FE_TABLE_IN_CARD",
-    en: "`<file>` puts a DataTable inside a SurfaceCard (directly, or in a component of the file that a SurfaceCard encloses).",
-    fix: "Plain rows with a few facts are a Section kind=\"list\" with its title on the section and the note as its caption, no card around it; a table is a Section holding a DataTable (title and count on the section, footer={<Pagination />} on the table), with no card around it.",
-  },
   "control-height": {
     code: "FE_CONTROL_HEIGHT",
     en: "`<file>` picks a larger control size or mixes control sizes in one row.",
@@ -82,7 +62,7 @@ export const why = {
   "no-hand-skeleton": {
     code: "FE_HAND_SKELETON",
     en: "`<file>` draws a skeleton by hand.",
-    fix: "Pass isLoading to the Grammar component and let it draw its loading structure; the block hands it the same-shape placeholder (contexts/code/fe/status/loading.yaml).",
+    fix: "Pass isLoading to the Grammar component and let it draw its loading structure; the block hands it the same-shape placeholder (contexts/code/fe.md).",
   },
   "no-placeholder-as-data": {
     code: "FE_PLACEHOLDER_AS_DATA",

@@ -1,11 +1,11 @@
 /**
- * The rules that hold `contexts/code/be/comment/` and `contexts/code/shared/comment/`.
+ * The rules that hold `contexts/code/be.md`.
  *
  * Six rules, and each is careful about a different false positive:
  *
  *   - `require-export-jsdoc` skips plain data constants. `export const MAX_ATTEMPTS = 3` is already
  *     fully described by its own name, and demanding a sentence there produces sentences that
- *     restate the name - which contexts/code/shared/comment/export-docblock.yaml forbids. Only declarations with a surface get the check.
+ *     restate the name - which contexts/code/be.md forbids. Only declarations with a surface get the check.
  *   - `require-public-member-jsdoc` (`be-member-doc-missing`) judges only what a caller reaches: a private, protected or `#` member, the
  *     constructor and an index signature are not surface, overload signatures of one name share one doc, and a property
  *     set to a literal or a named constant is a data constant, for the same reason. Product source only: the test tiers
@@ -18,7 +18,7 @@
  *     and fixtures get no exemption. The same law reads the text a string or template DECODES to: a letter written as a `\u`, `\u{...}`
  *     or `\x` escape is refused like the letter itself (the line scan cannot see it), by Unicode category, while an escape that
  *     decodes to a control, whitespace, zero-width or punctuation character, and a regex literal, pass.
- *   - `no-restated-name-jsdoc` holds the decidable slice of contexts/code/shared/comment/export-docblock.yaml - a doc block whose only
+ *   - `no-restated-name-jsdoc` holds the decidable slice of contexts/code/be.md - a doc block whose only
  *     content is the declared name re-spelled in words teaches nothing beyond the import line, so it
  *     is a doc in shape only. It fires only on an exact match between the
  *     doc's content words and the name's own words, so a doc that adds any real information is left
@@ -165,7 +165,7 @@ const nameOf = (declaration: DocumentedDeclaration): string => {
 /** The node a finding on a declaration points at: its name, else the declaration itself. */
 const reportedNode = (declaration: DocumentedDeclaration): Node => ("id" in declaration && declaration.id) || declaration
 
-// -- contexts/code/shared/comment/export-docblock.yaml ---------------------------------------------
+// -- contexts/code/be.md ---------------------------------------------
 
 /** Every export with a surface opens with a doc block. */
 export const requireExportJsdoc: RuleModule = {
@@ -199,7 +199,7 @@ export const requireExportJsdoc: RuleModule = {
   },
 }
 
-// -- contexts/code/be/comment/members.yaml (`be-member-doc-missing`) --------------------------------------------------
+// -- contexts/code/be.md (`be-member-doc-missing`) --------------------------------------------------
 
 /** Class members a caller reaches: everything but the constructor, static blocks and index signatures. */
 const CLASS_MEMBER_KINDS = new Set([
@@ -258,7 +258,7 @@ const memberKey = (member: Member): string | null => {
   return name === null ? null : `${"static" in member && member.static ? "static " : ""}${name}`
 }
 
-/** Every public member of an exported class, interface or object type opens with a doc block (contexts/code/be/comment/members.yaml). */
+/** Every public member of an exported class, interface or object type opens with a doc block (contexts/code/be.md). */
 export const requirePublicMemberJsdoc: RuleModule = {
   meta: {
     type: "suggestion",
@@ -302,7 +302,7 @@ export const requirePublicMemberJsdoc: RuleModule = {
   },
 }
 
-// -- contexts/code/be/comment/members.yaml ---------------------------------------------------------
+// -- contexts/code/be.md ---------------------------------------------------------
 
 /** Every member of an exported enum carries its own doc. */
 export const requireEnumMemberJsdoc: RuleModule = {
@@ -330,7 +330,7 @@ export const requireEnumMemberJsdoc: RuleModule = {
   },
 }
 
-// -- contexts/code/be/comment/other-language.yaml --------------------------------------------------
+// -- contexts/code/be.md --------------------------------------------------
 
 /** Source prose is English; there is no exemption marker. */
 export const noNonAsciiSource: RuleModule = {
@@ -424,18 +424,18 @@ const isPureRestatement = (comment: Comment, declaredName: unknown): boolean => 
   return true
 }
 
-/** A doc block that only re-spells the declared name is a doc in shape only (contexts/code/shared/comment/export-docblock.yaml). */
+/** A doc block that only re-spells the declared name is a doc in shape only (contexts/code/be.md). */
 export const noRestatedNameJsdoc: RuleModule = {
   meta: {
     type: "suggestion",
     docs: {
       description:
-        "A doc block that restates the declared name is a doc in shape only (contexts/code/shared/comment/export-docblock.yaml), even while the lint gate that checks a doc EXISTS stays green.",
+        "A doc block that restates the declared name is a doc in shape only (contexts/code/be.md), even while the lint gate that checks a doc EXISTS stays green.",
     },
     schema: [],
     messages: {
       restated:
-        "This doc block only re-spells `{{name}}` in words. A name plus a signature already says what it TAKES; the doc has to say what it is FOR, or what choosing it causes, or it is a doc in shape only (contexts/code/shared/comment/export-docblock.yaml). Delete the restatement and write the reason instead.",
+        "This doc block only re-spells `{{name}}` in words. A name plus a signature already says what it TAKES; the doc has to say what it is FOR, or what choosing it causes, or it is a doc in shape only (contexts/code/be.md). Delete the restatement and write the reason instead.",
     },
   },
   create(context) {

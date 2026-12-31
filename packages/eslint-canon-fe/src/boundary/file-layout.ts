@@ -1,11 +1,11 @@
 /**
- * The rule that holds `contexts/code/fe/folder/`: a module exports names, never a runtime namespace.
+ * The rule that holds `contexts/code/fe.md`: a module exports names, never a runtime namespace.
  */
 
 import type { TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type Rules, type Recommended } from "../lib/rule.ts"
 
-// -- contexts/code/fe/naming/unit-exports.yaml -----------------------------------------------------
+// -- contexts/code/fe.md -----------------------------------------------------
 
 /** Members that make an object literal look like a component family rather than data. */
 const looksLikeComponentMember = (name: string): boolean => /^[A-Z]/.test(String(name))

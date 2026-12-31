@@ -1,5 +1,5 @@
 /**
- * The file-system recorder behind the `crossFileInputs` audit (contexts/lane/cache/edit-reach.yaml).
+ * The file-system recorder behind the `crossFileInputs` audit (contexts/work/lane.md).
  *
  * A canon declares in `crossFileInputs` every file its rules read that ESLint's import graph does not carry. This module proves the list
  * complete: it is preloaded into every spec process of a canon (`node --import ./fixtures/fs-audit-preload.ts --test ...`), patches

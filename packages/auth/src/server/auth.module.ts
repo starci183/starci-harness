@@ -6,8 +6,6 @@ import { AuthFlows } from "./flows.ts"
 import type { AuthOptions } from "./options.ts"
 import { AuthPasswords } from "./passwords.ts"
 import type { AuthAuthenticator } from "./ports.ts"
-import { GOOGLE_PROVIDER_ID, GoogleStateClient } from "./providers/google.ts"
-import type { Strategy } from "passport"
 import { buildProviders, providersOf } from "./providers/registry.ts"
 import type { ProviderEntry } from "./providers/registry.ts"
 import { randomIds, systemClock } from "./runtime.ts"
@@ -20,8 +18,6 @@ import {
     AUTH_AUTHENTICATOR,
     AUTH_DOORS_SERVICE,
     AUTH_FLOWS,
-    AUTH_GOOGLE_STATE,
-    AUTH_GOOGLE_STRATEGY,
     AUTH_LOCAL_STRATEGY,
     AUTH_PASSWORDS,
     AUTH_PRINCIPAL_VERIFIER,
@@ -74,12 +70,6 @@ const providers = (authenticator: InjectionToken | undefined): Provider[] => [
             new AuthSessions({ options, tokens, clock: options.clock ?? systemClock, ids: options.ids ?? randomIds, logger: options.logger }),
     },
     { provide: AUTH_REFRESH_COOKIE, inject: [MODULE_OPTIONS_TOKEN], useFactory: (options: AuthOptions): RefreshCookie => new RefreshCookie(options.cookie) },
-    {
-        provide: AUTH_GOOGLE_STATE,
-        inject: [MODULE_OPTIONS_TOKEN, AUTH_TOKENS],
-        useFactory: (options: AuthOptions, tokens: AuthTokens): GoogleStateClient =>
-            new GoogleStateClient({ tokens, clock: options.clock ?? systemClock, ids: options.ids ?? randomIds, options }),
-    },
     { provide: AUTH_FLOWS, inject: [MODULE_OPTIONS_TOKEN], useFactory: (options: AuthOptions): AuthFlows => new AuthFlows(options) },
     {
         provide: AUTH_LOCAL_STRATEGY,
@@ -88,8 +78,8 @@ const providers = (authenticator: InjectionToken | undefined): Provider[] => [
     },
     {
         provide: AUTH_PROVIDERS,
-        inject: [MODULE_OPTIONS_TOKEN, AUTH_AUTHENTICATOR, AUTH_TOKENS, AUTH_GOOGLE_STATE],
-        useFactory: (options: AuthOptions, authenticator: AuthAuthenticator, tokens: AuthTokens, googleState: GoogleStateClient): ReadonlyMap<string, ProviderEntry> =>
+        inject: [MODULE_OPTIONS_TOKEN, AUTH_AUTHENTICATOR, AUTH_TOKENS],
+        useFactory: (options: AuthOptions, authenticator: AuthAuthenticator, tokens: AuthTokens): ReadonlyMap<string, ProviderEntry> =>
             buildProviders({
                 providers: providersOf(options),
                 authenticator,
@@ -97,13 +87,7 @@ const providers = (authenticator: InjectionToken | undefined): Provider[] => [
                 clock: options.clock ?? systemClock,
                 ids: options.ids ?? randomIds,
                 returnOrigin: options.returnOrigin,
-                googleState,
             }),
-    },
-    {
-        provide: AUTH_GOOGLE_STRATEGY,
-        inject: [AUTH_PROVIDERS],
-        useFactory: (entries: ReadonlyMap<string, ProviderEntry>): Strategy | null => entries.get(GOOGLE_PROVIDER_ID)?.strategy ?? null,
     },
     {
         provide: AUTH_DOORS_SERVICE,

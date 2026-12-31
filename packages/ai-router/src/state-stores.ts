@@ -37,7 +37,7 @@ class SqliteStateStore implements ClosableStateStore {
     get(key: string): HealthRecord | undefined {
         const row = this.#db.prepare("SELECT record FROM ai_router_state WHERE key = ?").get(key)
         const text = row?.record
-        return typeof text === "string" ? parseHealthRecord(text) : undefined
+        return typeof text === "string" ? parseHealthRecord(text, key) : undefined
     }
 
     set(key: string, record: HealthRecord): void {
@@ -118,7 +118,7 @@ export function redisStateStore(client: RedisLike, options: { readonly prefix?: 
     const leases = "lease:"
     return {
         async get(key) {
-            return parseHealthRecord(await client.get(`${records}${key}`))
+            return parseHealthRecord(await client.get(`${records}${key}`), key)
         },
         async set(key, record) {
             await client.set(`${records}${key}`, JSON.stringify(record))

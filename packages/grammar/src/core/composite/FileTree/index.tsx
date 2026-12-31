@@ -141,6 +141,8 @@ const RenameField = ({ node, label, onRename, onCancel }: { readonly node: FileT
 }
 
 /**
+ * Use when folders, notes and records are browsed and moved in a vault; not when they are rows to filter that open on another page: `Section kind="list"`.
+ *
  * COMPOSITE - `FileTree` (0.64.43): the explorer of a vault: folders that open and close, notes and records, each a row with its glyph, its
  * name (cut with an ellipsis, the danger tone for a failed node), a muted hint, the more button (on hover, focus or the selected row) and,
  * for a folder, the caret at the END of the row, pointing down, up when open. A press opens a note or a record (`onOpen`) and opens or closes

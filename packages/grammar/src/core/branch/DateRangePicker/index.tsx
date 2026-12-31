@@ -25,7 +25,7 @@ import type { NoChildren } from "../../tier.js"
 export type DateRangeValue = RangeValue<DateValue>
 
 export type DateRangePickerProps = NoChildren & Omit<FieldControlProps, "name"> & {
-    /** Unresolved (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
+    /** Unresolved: the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
     readonly isLoading?: boolean
     readonly value?: DateRangeValue | null
     readonly defaultValue?: DateRangeValue | null
@@ -111,4 +111,5 @@ const DateRangePickerRegion = ({ isLoading = false, ...props }: DateRangePickerP
     ? <FieldSkeletonScope component="DateRangePicker" field={props} control={{ kind: "field" }} />
     : <DateRangePickerControl {...props} />
 
+/** Use for a first and a last day; not two `DatePicker`s, which can end before they start. */
 export const DateRangePicker = withRegionLoading(DateRangePickerRegion)

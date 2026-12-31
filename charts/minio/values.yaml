@@ -820,7 +820,7 @@ provisioning:
   ##     bucket: public-assets
   ##     prefix: web/
   ##     path: /app/dist
-  ##     cacheControl: public, max-age=31536000, immutable
+  ##     cacheControl: no-cache   # the names stay when a file changes: ask again (ETag)
   ##     remove: true
   ##     image:
   ##       registry: registry.starci.org

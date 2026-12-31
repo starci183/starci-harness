@@ -328,7 +328,7 @@ const publishDue = async (context: VerbContext, port: number, given: { readonly 
 }
 
 /**
- * The peer line of the due rows against what the local registry lists of every workspace package (contexts/package/registry/peer-line.yaml): a published version
+ * The peer line of the due rows against what the local registry lists of every workspace package (contexts/work/package.md): a published version
  * no sibling release can install beside is refused, a published range that excludes the newest line the registry lists is warned.
  */
 const peerLineOf = async (all: readonly WorkspacePackage[], rows: readonly Planned[], port: number): Promise<PeerLineVerdict> => {
@@ -396,7 +396,7 @@ export const npmPublishLocalVerb = defineVerb({
         const order = declared === undefined ? await globalOrder(root) : appBuildOrder(chosen)
         const due = rows.toSorted((left, right) => order.indexOf(left.dir) - order.indexOf(right.dir))
         const peerLine: PeerLineVerdict = declared === undefined && (live || flags.execute) ? await peerLineOf(all, due, port) : { refused: [], warned: [] }
-        if (flags.execute && peerLine.refused.length > 0) throw new Refusal("PUBLISH_LOCAL_PEER_ORPHAN", `an app could not install this publish beside its siblings (contexts/package/registry/peer-line.yaml):\n${peerLine.refused.map((line) => `- ${line}`).join("\n")}`)
+        if (flags.execute && peerLine.refused.length > 0) throw new Refusal("PUBLISH_LOCAL_PEER_ORPHAN", `an app could not install this publish beside its siblings (contexts/work/package.md):\n${peerLine.refused.map((line) => `- ${line}`).join("\n")}`)
         const published: string[] = []
         const from = new Map<string, Provenance>()
         await inOrder(due.filter((row) => row.release !== undefined), async (row) => {

@@ -1,4 +1,4 @@
-// nivoos-side.mts - the nivoos packages a project declares (contexts/project/business-repo/declare.yaml, `nivoos-package-missing`): hfs.json `sides.nivoos` holds
+// nivoos-side.mts - the nivoos packages a project declares (contexts/app/stack.md, `nivoos-package-missing`): hfs.json `sides.nivoos` holds
 //   "nivoos": { "packages": [ { "name": "nivo-web", "entry": "src/nivo-web.package.ts", "out": "seed" } ] }
 // one entry per business package authored with the nivoos SDK (agents, workflows, cells, steps, brain, accounts and the seed document they build).
 // Each package is a root workspace package at `packages/<name>/` (slot app.nivoos-package): its source is judged by the SDK authoring lint

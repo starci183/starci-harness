@@ -1,4 +1,4 @@
-// lint-family.mts - the `lint` family of the app check cache (contexts/lane/cache/edit-reach.yaml): the per-file results of ESLint
+// lint-family.mts - the `lint` family of the app check cache (contexts/work/lane.md): the per-file results of ESLint
 // and stylelint, judged again only for what a change can have altered, on the records of `.starcistacks/cache/lint/<side>/`.
 //
 // ESLint's own `--cache` is not used. A file's result is reused when the side key is unchanged, or when the file is outside the dirty set:
@@ -83,7 +83,7 @@ export interface CanonDeclarations {
   readonly projectGraph: ((input: { repoRoot: string }) => GraphSnapshot) | null;
   /**
    * The level of each rule the installed canon asks for (its `levels`, else its `recommended`): a replayed finding takes its severity from here, from the canon
-   * installed now, never from the run that recorded it (a style rule at warn, contexts/lane/lint/rule-level.yaml). Absent for a canon that publishes no levels: its findings are errors.
+   * installed now, never from the run that recorded it (a style rule at warn, contexts/work/lane.md). Absent for a canon that publishes no levels: its findings are errors.
    */
   readonly levels?: Readonly<Record<string, 'error' | 'warn'>>;
 }

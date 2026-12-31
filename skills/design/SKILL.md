@@ -8,4 +8,4 @@ description: >-
 
 # Design
 
-Begin at [AGENTS.md](../../AGENTS.md). The flow is [flows/design.yaml](../../flows/design.yaml).
+Begin at [AGENTS.md](../../AGENTS.md). The page is [ui/screen](../../contexts/ui/screen.md).

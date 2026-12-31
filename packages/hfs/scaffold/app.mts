@@ -1,5 +1,5 @@
 // starci app scaffold <name> - the first app tree, rendered from its canonical declaration, skeleton and managed targets.
-// The app root and its be/fe sides follow contexts/hfs/slot.
+// The app root and its be/fe sides follow packages/hfs/catalog/slot.
 //
 // The skeleton files are written once from templates/<app|be|fe>/skeleton ({{project}}, {{app}} and {{appPascal}} filled). Path
 // variables: a `__app__` folder is written once per app of the side, named after it (on the fe side: once per product app, every
@@ -12,7 +12,7 @@
 // resolve it the scaffold fails (HFS_SCAFFOLD_LOCK_FAILED), names the step and unlinks its own generated entries. Replaced or
 // occupied entries are retained with a cleanup message. The only existing root accepted is an empty unborn main Git repository; a
 // new path is made one first (git init, branch main). Once written, the verb records the app as the first commit of main and checks
-// out dev at it (settleScaffoldBranches, contexts/lane/branch/first-push.yaml).
+// out dev at it (settleScaffoldBranches, contexts/work/lane.md).
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -80,7 +80,7 @@ interface SideDeclaration {
 interface ResolvedApp {
   readonly project: string;
   readonly sides: { readonly be: SideDeclaration; readonly fe: SideDeclaration };
-  /** The sides hfs.json declares (contexts/project/shape/project.yaml); be and fe when absent. */
+  /** The sides hfs.json declares (contexts/app/stack.md); be and fe when absent. */
   readonly declaredSides?: readonly ProjectSide[];
 }
 /** The declaration a skeleton is rendered for; the work seeds render with only a project. */
@@ -125,7 +125,7 @@ const APP_DIR = '__app__';
 /** The path variable of the project name: `packages/__project__-ui` is written as `packages/<project>-ui`. */
 const PROJECT_DIR = '__project__';
 const TIMESTAMP = '__timestamp__';
-/** The front-end stack (contexts/package/stack/fe.yaml) as the build of this package bundles it. */
+/** The front-end stack (packages/hfs/catalog/stack/fe.yaml) as the build of this package bundles it. */
 const FE_STACK_FILE = path.join(import.meta.dirname, '..', 'runtime', 'knowledge', 'hfs', 'fe-stack.yaml');
 const SONAR_GATE_FILE = path.join(import.meta.dirname, '..', 'runtime', 'knowledge', 'sonar-gate.yaml');
 /** The runtime-peer catalog (knowledge/hfs/peer-integrations.yaml) the package carries. */
@@ -243,7 +243,7 @@ const FE_APP_DEPENDENCIES = Object.freeze({
  * negotiation the apps' proxy.ts re-exports; ./routing, client-safe: the description and the default locale a client boundary reads).
  */
 
-/** What a new app declares: its sides (contexts/project/shape/project.yaml; be and fe by default) and the contract of its be api apps (graphql by default). */
+/** What a new app declares: its sides (contexts/app/stack.md; be and fe by default) and the contract of its be api apps (graphql by default). */
 export interface StarterShape {
   readonly sides?: readonly ProjectSide[];
   readonly contract?: ContractKind;
@@ -286,11 +286,11 @@ export function starterDeclaration(name: string, manifest = loadSlotManifest(), 
   };
 }
 
-/** The root dependencies only a front end needs (its canon, styles, React types), left out of a project without fe (contexts/project/shape/start-without-side.yaml). */
+/** The root dependencies only a front end needs (its canon, styles, React types), left out of a project without fe (contexts/app/stack.md). */
 const FE_ONLY_DEV_DEPENDENCIES = Object.freeze(new Set(['@starci/eslint-canon-fe', '@starci/stylelint-canon', '@tailwindcss/postcss', '@types/react', '@types/react-dom', 'eslint-plugin-react-hooks', 'postcss-value-parser', 'stylelint', 'tailwindcss']));
 /** The root dependencies only a back end needs: its runtime and its test and build tools, left out of a project without be. */
 const BE_ONLY_DEV_DEPENDENCIES = Object.freeze(new Set(['@nestjs/testing', '@starci/eslint-canon-be', '@starci/test-world', '@types/express', 'ts-node-dev', 'tsc-alias', 'tsconfig-paths']));
-/** The GraphQL server of a graphql back end; a rest back end serves controllers described by @nestjs/swagger instead (contexts/code/be/transport/contract-kind.yaml, `be-rest-door-evidence`). */
+/** The GraphQL server of a graphql back end; a rest back end serves controllers described by @nestjs/swagger instead (contexts/code/be.md, `be-rest-door-evidence`). */
 const GRAPHQL_SERVER = Object.freeze(new Set(['@apollo/server', '@nestjs/apollo', '@nestjs/graphql', 'graphql']));
 
 /** The starter dependency sections for the declared sides and contract: the be runtime only with be, the fe tools only with fe, swagger in place of the GraphQL server for rest. */
@@ -402,7 +402,7 @@ function nextAppTsconfig() {
   };
 }
 
-/** The names a skeleton file may fill: {{project}}, {{app}}, {{appPascal}} (the side's app), {{sonarGate}}, {{registryVisibility}} (the image visibility written once into deploy.registry), {{basePort}}, {{apiPort}} and the compose ports {{dbPort}}, {{mailPort}}, {{mailUiPort}}, {{storagePort}} and {{storageConsolePort}} (the project base port of the dev environment and the ports its role table derives, contexts/project/dev-stack/project-hundreds.yaml), and {{stackSides}} and {{stackSidesNote}} (the stack's `sides` field and its plain-words line, stack-sides.mts). */
+/** The names a skeleton file may fill: {{project}}, {{app}}, {{appPascal}} (the side's app), {{sonarGate}}, {{registryVisibility}} (the image visibility written once into deploy.registry), {{basePort}}, {{apiPort}} and the compose ports {{dbPort}}, {{mailPort}}, {{mailUiPort}}, {{storagePort}} and {{storageConsolePort}} (the project base port of the dev environment and the ports its role table derives, contexts/app/stack.md), and {{stackSides}} and {{stackSidesNote}} (the stack's `sides` field and its plain-words line, stack-sides.mts). */
 const SKELETON_VARIABLES = Object.freeze(['project', 'app', 'appPascal', 'sonarGate', 'registryVisibility', 'basePort', 'apiPort', 'dbPort', 'mailPort', 'mailUiPort', 'storagePort', 'storageConsolePort', 'stackSides', 'stackSidesNote']);
 
 /** The dev environment's ports of a base (stack-base-port.mts): the base, the api above it and every compose role of the table. */
@@ -420,7 +420,7 @@ export const scaffoldPorts = (base: number): Record<'basePort' | 'apiPort' | 'db
 export const scaffoldBasePort = (project: string): number => 3000 + 100 * ((slot: number) => (slot >= 9 ? slot + 1 : slot))([...project].reduce((hash, char) => (hash * 31 + (char.codePointAt(0) ?? 0)) >>> 0, 7) % 19);
 
 /**
- * The base a new app takes (contexts/project/dev-stack/project-hundreds.yaml: each project owns its own hundred): `explicit` (`--base-port`) when it overlaps no other
+ * The base a new app takes (contexts/app/stack.md: each project owns its own hundred): `explicit` (`--base-port`) when it overlaps no other
  * project of the machine, else refused HFS_SCAFFOLD_BASE_PORT_TAKEN with the next free base; without one, the name's base, or the next
  * free hundred after it when another project holds it. `line` says which base was taken, every project compared and why.
  */
@@ -432,7 +432,7 @@ export function scaffoldBase({ name, root, explicit, found }: { name: string; ro
     const clashes = [...overlapsOf(port, found.peers), ...(overlapsReserved(port) ? [{ project: 'the shared UI-lane preview', repoRoot: '3900..3999', basePort: 3900 }] : [])];
     if (clashes.length) {
       const free = nextFreeBase(port, found.peers);
-      throw new ScaffoldError('HFS_SCAFFOLD_BASE_PORT_TAKEN', `--base-port ${port} (${port}..${port + 99}) overlaps ${clashes.map(describePeer).join('; ')}: each project owns its own hundred (contexts/project/dev-stack/project-hundreds.yaml); ${free === null ? 'no hundred of 3000..4900 is free' : `the next free base is ${free}: run starci app scaffold ${name} --base-port ${free}`} (${compared})`);
+      throw new ScaffoldError('HFS_SCAFFOLD_BASE_PORT_TAKEN', `--base-port ${port} (${port}..${port + 99}) overlaps ${clashes.map(describePeer).join('; ')}: each project owns its own hundred (contexts/app/stack.md); ${free === null ? 'no hundred of 3000..4900 is free' : `the next free base is ${free}: run starci app scaffold ${name} --base-port ${free}`} (${compared})`);
     }
     return { port, line: `base port: ${port} (--base-port; ${compared})` };
   }
@@ -465,7 +465,7 @@ const declaresCliApp = (app: SkeletonApp) => app.sides!.be.apps.some(entry => en
 
 /**
  * The be files a generator writes when it first needs them, never the starter, so a fresh app carries no file and no export that
- * nothing reads (`unused-export`): the entity bases of platform/database (abstract.entity.ts, contexts/code/be/persistence/base-entity.yaml), written by
+ * nothing reads (`unused-export`): the entity bases of platform/database (abstract.entity.ts, contexts/code/data.md), written by
  * the first table whose entity extends them, since no starter table has both timestamps; and the cli's runners and
  * the sql tag of platform/database, which only the table and webhook capabilities call; a fresh app reads and
  * writes through entities and, for the account doors of its sign-in, the database-function call of database.client.ts (`be-persistence-no-raw-sql`).
@@ -546,7 +546,7 @@ function skeletonDirectory(scope: Scope, directory: string, app: SkeletonApp, va
  */
 export function skeletonOf(scope: Scope, app: ResolvedApp, vars: SkeletonVars): GeneratedFile[] {
   const files = skeletonDirectory(scope, 'skeleton', app, vars, (rel: string) => scope === 'app' || starterFile(scope, rel));
-  // A rest back end (contexts/code/be/transport/openapi.yaml) overlays its swagger-described health doors, the head apps/<app>/src/openapi.ts and the committed
+  // A rest back end (contexts/code/be.md) overlays its swagger-described health doors, the head apps/<app>/src/openapi.ts and the committed
   // contracts/<app>/openapi.json, the emitted document of the starter's controllers (`be-rest-operation-id`).
   if (scope === 'be' && app.sides.be.apps.some(entry => entry.kind === 'api' && contractOf(entry) === 'rest')) files.push(...skeletonDirectory(scope, 'skeleton-rest', app, vars));
   const unique = [...new Map(files.map(file => [file.path, file])).values()];
@@ -558,7 +558,7 @@ export function skeletonOf(scope: Scope, app: ResolvedApp, vars: SkeletonVars): 
 }
 
 /**
- * The starter root workspace package of a project that declares `packages` (contexts/project/shape/project.yaml, slot app.packages): packages/<project>-shared, named
+ * The starter root workspace package of a project that declares `packages` (contexts/app/stack.md, slot app.packages): packages/<project>-shared, named
  * @<project>/shared, built to dist (package-esm), with the files the slot requires (package.json, tsconfig.json, src/index.ts) from
  * templates/app/packages-starter.
  */
@@ -737,7 +737,7 @@ const said = (run: { status: number | null; stderr?: unknown; stdout?: unknown; 
   String(run.error?.message ?? run.stderr ?? run.stdout ?? '').trim().split(/\r?\n/u)[0] || `exit ${run.status ?? 'none'}`;
 
 /**
- * An app keeps `main` and `dev` and is worked on `dev` (contexts/lane/branch/app-branches.yaml). The scaffold stages every file
+ * An app keeps `main` and `dev` and is worked on `dev` (contexts/work/lane.md). The scaffold stages every file
  * it wrote, records them as the first commit of `main` and checks out `dev` at it, so the first `starci app check` judges the whole app
  * (it reads the index) and the first push sends both branches at one commit. A step git refuses (no user.name or user.email, a signing
  * key it cannot reach) ends the settle there: the files stay staged on unborn `main` and the detail says what git answered.
@@ -760,7 +760,7 @@ export function scaffoldApp({ name, into, presets, harness, sides = ['be', 'fe']
   if (!['public', 'private'].includes(registryVisibility)) throw new ScaffoldError('HFS_SCAFFOLD_REGISTRY_VISIBILITY', `--registry-visibility accepts public or private (got ${registryVisibility})`);
   if (!sides.length || sides.some(side => !PROJECT_SIDES.includes(side))) throw new ScaffoldError('HFS_SCAFFOLD_SIDES', `a project declares a non-empty set of ${PROJECT_SIDES.join(', ')} (got ${sides.join(', ') || 'none'})`);
   if (contract === 'rest' && !sides.includes('be')) throw new ScaffoldError('HFS_SCAFFOLD_SIDES', 'contract rest is the contract of the be api app, and the project declares no be side');
-  // A project without be is lawful (contexts/project/shape/start-without-side.yaml) but has no starter yet: its stack declaration, test world and contract source are be-shaped.
+  // A project without be is lawful (contexts/app/stack.md) but has no starter yet: its stack declaration, test world and contract source are be-shaped.
   if (!sides.includes('be')) throw new ScaffoldError('HFS_SCAFFOLD_SIDES', `a project of ${sides.join(' and ')} without be is lawful in hfs.json but has no starter yet (its stack declaration, test world and contract source assume a back end)`);
   if (!pins[HARNESS_PACKAGE]) throw new ScaffoldError('HFS_SCAFFOLD_PIN_MISSING', `${HARNESS_PACKAGE} has no pin: an app pins the CLI that scaffolds it, so run the scaffold through it (starci app scaffold)`);
   const original = existing ?? bornRepository(root, initGit);

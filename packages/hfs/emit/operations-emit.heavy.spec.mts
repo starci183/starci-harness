@@ -1,4 +1,4 @@
-// contexts/code/be/api/operations.yaml: runtime schemas are the single source of operation wire bounds.
+// contexts/code/be.md: runtime schemas are the single source of operation wire bounds.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

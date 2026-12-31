@@ -1,4 +1,0 @@
-ask: Why do the heads across a row of panes stand level?
-answer: A `PaneHeader` is as tall as a touch target whether or not it holds a command. A long title is cut; the line under it is a sentence and wraps. A loading head keeps its box.
-  A command stays beside the title while the title fits whole there. In Core no line crosses the heads, so beside a `main` or `room` pane no head is a bar, so every title begins on the inset of
-  the read pane, a command reaching over and under its line, and the content begins 32 under the head, tabs 16. A grid that holds a `ChatFrame` keeps the bar.

@@ -1,8 +1,0 @@
-ask: What does BE_TEST_BUILDER_HOME require?
-answer: Shared builders and helpers that persist application rows belong in `be/src/tests/fixtures/builders/<area>.builder.ts`. A local in-memory builder may stay in its one spec (`code/be/test/builder`).
-data:
-  code: "BE_TEST_BUILDER_HOME"
-  failureCodes: ["BE_TEST_BUILDER_HOME"]
-  enforcers:
-    - {kind: eslint-be, id: persisting-builder-in-builders-slot}
-  covers: code/be-test-builder-home

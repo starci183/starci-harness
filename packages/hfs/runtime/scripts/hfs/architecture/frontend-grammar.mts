@@ -28,7 +28,7 @@ function coreExtStylesheet(packageName: string, specifier: string): boolean {
 
 /**
  * A core-ext code entry of the grammar package: `<package>/core/ext/<name>` or one declared sub-entry of it
- * (`core/ext/markdown/react`); never a stylesheet, which a TSX file does not import (contexts/code/fe/ui/one-stylesheet.yaml).
+ * (`core/ext/markdown/react`); never a stylesheet, which a TSX file does not import (contexts/ui/screen.md).
  */
 function coreExtEntry(packageName: string, specifier: string): boolean {
   const prefix = `${packageName}/core/ext/`;

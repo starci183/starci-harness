@@ -1,6 +1,6 @@
 /**
- * The written rule for what a bubble holds (contexts/grammar/offset-pop/pick/talk/speech.choose.form.yaml, `speech.choose.form`): content with a code block, a list, a table,
- * a heading, two paragraphs or more, or over 160 characters leaves the bubble; its first sentence stays in it and the rest is `Narration`.
+ * What a bubble holds: content with a code block, a list, a table, a heading, two paragraphs or more, or over 160 characters leaves the bubble; its
+ * first sentence stays in it and the rest is `Narration`.
  */
 
 /** The longest content a bubble holds whole. */

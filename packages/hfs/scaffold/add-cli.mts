@@ -331,13 +331,13 @@ export function ensureCliApp({ root, manifest, pins = bundledPins() }: { root: s
       "be/src/modules/platform/database/migration-runner.service.ts",
       read("be/skeleton/src/modules/platform/database/migration-runner.service.ts"),
     ],
-    // contexts/code/be/test/unit-owed.yaml: each runner service owes its unit spec beside it.
+    // contexts/code/test.md: each runner service owes its unit spec beside it.
     [
       "be/src/modules/platform/database/migration-runner.service.spec.ts",
       read("be/skeleton/src/modules/platform/database/migration-runner.service.spec.ts"),
     ],
     ["be/src/features/cli/migrate/subs/run.cli.ts", MIGRATE_RUN],
-    // `starciwork-forbidden`: each cli command of a back end owes its unit spec, as in full (ruleParams.be.unitRoles).
+    // `capability-wiring`: each cli command of a back end owes its unit spec, as in full (ruleParams.be.unitRoles).
     [
       "be/src/features/cli/migrate/migrate.cli.spec.ts",
       read("be/skeleton/src/features/cli/migrate/migrate.cli.spec.ts"),

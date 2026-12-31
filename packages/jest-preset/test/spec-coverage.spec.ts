@@ -232,7 +232,7 @@ test("id", async () => {
     jest(be, ['--coverageThreshold={}'], { STARCI_SPEC_COVERAGE_DIR: dir });
     const records = recordsOf(dir);
     const loaded = records[spec]?.loaded ?? [];
-    for (const entry of ['!noted', '!child', '!child:process', '!child:glob', '!child:worker', '!list:src/modules', 'rules.txt', 'absent.json', 'jest.config.js']) assert.ok(loaded.includes(entry), `${entry}: ${JSON.stringify(loaded.filter((one) => !one.includes('node_modules')))}`);
+    for (const entry of ['!noted', '!child:process', '!child:glob', '!child:worker', '!list:src/modules', 'rules.txt', 'absent.json', 'jest.config.js']) assert.ok(loaded.includes(entry), `${entry}: ${JSON.stringify(loaded.filter((one) => !one.includes('node_modules')))}`);
     const quiet = records[SPECS[0] as string]?.loaded ?? [];
     assert.ok(quiet.includes('!noted') && quiet.every((one) => one === '!noted' || !one.startsWith('!')), 'a spec that only requires modules says nothing more');
   } finally {

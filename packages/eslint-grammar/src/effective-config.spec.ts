@@ -26,11 +26,11 @@ for (const family of ["core", "offset-pop"] as const) {
   }
 }
 
-test("the baseline is the whole of the former rule set: 58 rules, the counting cohort at warn, nothing off", () => {
+test("the baseline is the whole of the former rule set: 53 rules, the counting cohort at warn, nothing off", () => {
   const sets = Object.values(baseline.ruleSets)
   assert.equal(sets.length, 1)
   const entries = sets[0] ?? []
-  assert.equal(entries.length, 58)
+  assert.equal(entries.length, 53)
   assert.deepEqual(entries.filter((entry) => entry.endsWith(":1")).map((entry) => entry.slice(0, -2)).sort(), [
     "starci-grammar/link-placement",
     "starci-grammar/no-raw-spacing-style",

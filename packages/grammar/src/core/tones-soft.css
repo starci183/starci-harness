@@ -1,0 +1,44 @@
+/*
+ * CORE'S SOFT PAIR OF EVERY STATUS TONE: fresher than HeroUI's own (the owner's pick, 2026-12-31; the one place Core paints a HeroUI token but for the brand accent).
+ * HeroUI and Common mix the tone into the paper, so an app's deep red gives a dull, brownish ground. Core takes only the HUE of the app's tone and sets the
+ * lightness and the chroma itself: every app's notice and chip is as clear, however deep its solid tone is. The solid tones and the accent pair stay as they are.
+ * Same layer, selectors and `!important` as common/tones-soft.css, imported after it.
+ */
+@layer starci-grammar-theme {
+    :root,
+    .light,
+    [data-theme="light"] {
+        --success-soft: oklch(from var(--success) 96% 0.055 h) !important;
+        --success-soft-hover: oklch(from var(--success) 93% 0.069 h) !important;
+        --success-soft-foreground: oklch(from var(--success) 45% calc(c * 0.75) h) !important;
+        --warning-soft: oklch(from var(--warning) 96% 0.05 h) !important;
+        --warning-soft-hover: oklch(from var(--warning) 93% 0.064 h) !important;
+        --warning-soft-foreground: oklch(from var(--warning) 45% calc(c * 0.75) h) !important;
+        --danger-soft: oklch(from var(--danger) 96% 0.028 h) !important;
+        --danger-soft-hover: oklch(from var(--danger) 93% 0.042 h) !important;
+        --danger-soft-foreground: oklch(from var(--danger) 45% calc(c * 0.75) h) !important;
+        --info-soft: oklch(from var(--info) 96% 0.028 h) !important;
+        --info-soft-hover: oklch(from var(--info) 93% 0.042 h) !important;
+        --info-soft-foreground: oklch(from var(--info) 45% calc(c * 0.75) h) !important;
+        --grammar-pink-soft: oklch(from var(--grammar-pink) 96% 0.028 h);
+        --grammar-pink-soft-foreground: oklch(from var(--grammar-pink) 45% calc(c * 0.75) h);
+    }
+
+    .dark,
+    [data-theme="dark"] {
+        --success-soft: oklch(from var(--success) 29% 0.055 h) !important;
+        --success-soft-hover: oklch(from var(--success) 34% 0.065 h) !important;
+        --success-soft-foreground: oklch(from var(--success) 88% 0.07 h) !important;
+        --warning-soft: oklch(from var(--warning) 29% 0.055 h) !important;
+        --warning-soft-hover: oklch(from var(--warning) 34% 0.065 h) !important;
+        --warning-soft-foreground: oklch(from var(--warning) 88% 0.07 h) !important;
+        --danger-soft: oklch(from var(--danger) 29% 0.055 h) !important;
+        --danger-soft-hover: oklch(from var(--danger) 34% 0.065 h) !important;
+        --danger-soft-foreground: oklch(from var(--danger) 88% 0.07 h) !important;
+        --info-soft: oklch(from var(--info) 29% 0.055 h) !important;
+        --info-soft-hover: oklch(from var(--info) 34% 0.065 h) !important;
+        --info-soft-foreground: oklch(from var(--info) 88% 0.07 h) !important;
+        --grammar-pink-soft: oklch(from var(--grammar-pink) 29% 0.055 h);
+        --grammar-pink-soft-foreground: oklch(from var(--grammar-pink) 88% 0.07 h);
+    }
+}

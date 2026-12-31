@@ -92,7 +92,7 @@ function servicePlacementFindings({ repoRoot, files, repo }: { repoRoot: string;
   const clientCliManifests = new Set((repo.sides?.be?.apps ?? []).filter((app: Parsed) => app.kind === CLIENT_CLI_KIND && typeof app.name === 'string').map((app: Parsed) => `be/apps/${String(app.name)}/package.json`));
   const { dir, site } = galleryParams(); // the gallery is a standalone site, not a service (`app-gallery-invalid`)
   const galleries = new Set([`${dir}/package.json`, `${site}/package.json`]);
-  // a declared documentation site is a standalone docs app with its own manifest (`docs-site-undeclared`, contexts/project/docs/sites.yaml), not a service; an undeclared docs/<x>/package.json stays a finding
+  // a declared documentation site is a standalone docs app with its own manifest (`docs-site-undeclared`, contexts/app/docs.md), not a service; an undeclared docs/<x>/package.json stays a finding
   const docsManifests = new Set(((repo.docsSites as readonly DocsSite[] | undefined) ?? []).map((site) => `${siteFolder(site.name)}package.json`));
   for (const file of files) {
     if (file.startsWith('.starcistacks/') || file.includes('node_modules/')) continue;

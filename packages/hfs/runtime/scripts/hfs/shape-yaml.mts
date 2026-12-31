@@ -1,4 +1,4 @@
-// shape-yaml.mts - the one record of the gallery (contexts/media/shape/record.yaml): `shape.yaml`, beside a component in `fe/`, holds what the component is made of (`parts`, each
+// shape-yaml.mts - the one record of the gallery (contexts/app/brand.md): `shape.yaml`, beside a component in `fe/`, holds what the component is made of (`parts`, each
 // written once), its shapes (which parts each one `has`), the options weighed (`considered`), what its folder draws besides (`views`) and the one look (`review`); `shape.json`
 // beside it holds the data the shapes are drawn from. The form of the record is its schema file (shape-form.mts). Pure functions: what a schema cannot say, the state of a
 // review, the look to hand out and the brief a reviewer reads, and the parts a new version lost. The harness never calls a model, and a review never refuses anything.
@@ -13,14 +13,9 @@ export const SHAPE_KINDS = Object.freeze(['block', 'page', 'layout', 'overlay'] 
 export type ShapeKind = (typeof SHAPE_KINDS)[number];
 
 /** The page that holds what a reviewer asks and in which order; the code repeats none of it. */
-export const AUDIT_PAGE = 'contexts/ui/judge/order.yaml';
+export const AUDIT_PAGE = 'contexts/app/brand.md';
 
 const NO_SHAPE = /(?:^|-)(?:loading|skeleton|error|failed|offline|not-found)$/u;
-/** A choice as a record names it (contexts/ui/think/cite-choice.yaml). Its form alone is judged: the package carries no `contexts/ui`, so whether the choice and its row exist is judged by `starci check shape-pick`. */
-const CHOICE = /^[a-z0-9-]+\.choose\.[a-z0-9-]+:[a-z0-9-]+$/u;
-/** The `pick` of a part no row fits; its `why` says so. */
-const NO_ROW = 'none';
-
 const text = (value: unknown): value is string => typeof value === 'string' && value.trim() !== '';
 const texts = (value: unknown): value is string[] => Array.isArray(value) && value.length > 0 && value.every(text);
 const mapOf = (value: unknown): Record<string, unknown> => (plain(value) ? value as Record<string, unknown> : {});
@@ -64,31 +59,23 @@ export function pageAddressesOf(doc: Readonly<Record<string, unknown>>, folder: 
   return [...new Set(said.filter(text))];
 }
 
-/** What draws a part and the choice it was made by; a part that is omitted or moved to another page is not drawn here. */
-function choiceProblems(at: string, part: Record<string, unknown>, kind: ShapeKind): string[] {
+/** What draws a part; a part that is omitted or moved to another page is not drawn here. An old `pick` field is read by nothing. */
+function componentProblems(at: string, part: Record<string, unknown>): string[] {
   if (part['place'] === 'omitted' || part['place'] === 'page') return [];
-  const problems: string[] = [];
-  const stands = kind === 'page' ? ', beside why it stands there' : '';
-  if (Array.isArray(part['component'])) problems.push(`${at}.component is a list: write one name, the piece that carries its decision; the choices of the other pieces go in the \`pick\` list (contexts/media/shape/parts.yaml)`);
-  else if (!text(part['component'])) problems.push(`${at} has no component: write the one Grammar component that draws it, such as Select; of several pieces, the one that carries its decision (contexts/media/shape/parts.yaml)`);
-  const pick = part['pick'];
-  if (pick === undefined) problems.push(`${at} has no pick: write the choice and row it was made by, such as tabs.choose.level:region, or a list of them; where no row fits write \`pick: ${NO_ROW}\` and say so in its \`why\`${stands} (contexts/ui/think/cite-choice.yaml, contexts/media/shape/parts.yaml)`);
-  else if (pick === NO_ROW) {
-    if (!text(part['why'])) problems.push(`${at}.pick is ${NO_ROW} with no \`why\`: say there why no row fits${stands} (contexts/media/shape/parts.yaml)`);
-  } else if (!(texts(pick) ? pick : [pick]).every((one) => typeof one === 'string' && CHOICE.test(one))) problems.push(`${at}.pick is not a choice and its row, such as tabs.choose.level:region, a list of them, or ${NO_ROW} with a \`why\` (contexts/ui/think/cite-choice.yaml)`);
-  return problems;
+  if (Array.isArray(part['component'])) return [`${at}.component is a list: write one name, the piece that carries its decision (contexts/app/brand.md)`];
+  return text(part['component']) ? [] : [`${at} has no component: write the one Grammar component that draws it, such as Select; of several pieces, the one that carries its decision (contexts/app/brand.md)`];
 }
 
-/** The problems of one part the schema cannot say; a page says where each part stands and why (contexts/ui/structure/fold/part-place.yaml). */
+/** The problems of one part the schema cannot say; a page says where each part stands and why. */
 function partProblems(at: string, value: Record<string, unknown>, kind: ShapeKind): string[] {
-  const problems = choiceProblems(at, value, kind);
+  const problems = componentProblems(at, value);
   const place = value['place'];
-  if (kind === 'page' && place === undefined) problems.push(`${at} has no place: a page says where each part stands (contexts/ui/structure/fold/part-place.yaml)`);
-  if (kind === 'page' && !text(value['why'])) problems.push(`${at} has no why: say why it stands there (contexts/ui/structure/fold/part-place.yaml)`);
-  if ((place === 'setting' || place === 'accordion') && !text(value['answer'])) problems.push(`${at}.answer is missing: a closed ${place} shows its value (contexts/ui/structure/fold/part-place.yaml)`);
-  if (place === 'page' && !text(value['to'])) problems.push(`${at}.to is missing: name the page that holds it now (contexts/ui/structure/fold/closed-row.yaml)`);
-  if (value['urgent'] === true && text(place) && place !== 'open') problems.push(`${at} is urgent and its place is ${place}: what waits on the reader is open (contexts/ui/structure/fold/part-place.yaml)`);
-  if (place === 'omitted' && value['actions'] !== undefined) problems.push(`${at} is omitted and still has actions: move each to the part that holds it now (contexts/ui/structure/fold/part-place.yaml)`);
+  if (kind === 'page' && place === undefined) problems.push(`${at} has no place: a page says where each part stands`);
+  if (kind === 'page' && !text(value['why'])) problems.push(`${at} has no why: say why it stands there`);
+  if ((place === 'setting' || place === 'accordion') && !text(value['answer'])) problems.push(`${at}.answer is missing: a closed ${place} shows its value`);
+  if (place === 'page' && !text(value['to'])) problems.push(`${at}.to is missing: name the page that holds it now`);
+  if (value['urgent'] === true && text(place) && place !== 'open') problems.push(`${at} is urgent and its place is ${place}: what waits on the reader is open`);
+  if (place === 'omitted' && value['actions'] !== undefined) problems.push(`${at} is omitted and still has actions: move each to the part that holds it now`);
   return problems;
 }
 
@@ -118,7 +105,7 @@ function shapesProblems({ value: thing, prefix }: ShapeThing, at: unknown): stri
     if (same !== undefined) problems.push(`${here} has the same parts as ${same}: they are one shape, name the case under its \`covers\``);
     else made.set(key, id);
     const open = has.filter((part) => placeOf(part) === 'open');
-    if (open.length > MAX_OPEN && !text(thing['workspace'])) problems.push(`${here} has ${String(open.length)} open parts (${open.join(', ')}), at most ${String(MAX_OPEN)}: fold, move or omit the others, or write workspace: <reason> (contexts/ui/structure/fold/open-regions.yaml)`);
+    if (open.length > MAX_OPEN && !text(thing['workspace'])) problems.push(`${here} has ${String(open.length)} open parts (${open.join(', ')}), at most ${String(MAX_OPEN)}: fold, move or omit the others, or write workspace: <reason>`);
   }
   const unused = Object.keys(parts).filter((id) => !used.has(id) && !['omitted', 'page'].includes(String(placeOf(id))));
   if (unused.length > 0) problems.push(`${prefix}parts ${unused.join(', ')} are in no shape: name them under \`has\`, or drop them`);
@@ -129,7 +116,7 @@ function shapesProblems({ value: thing, prefix }: ShapeThing, at: unknown): stri
 function thingProblems(thing: ShapeThing, doc: Readonly<Record<string, unknown>>, folder: ShapeKind): string[] {
   const { value, kind, prefix, view } = thing;
   const problems: string[] = [];
-  if (value['kind'] === folder) problems.push(`${prefix}kind is ${folder}, which its folder says: write kind only for another (contexts/media/shape/shelves.yaml)`);
+  if (value['kind'] === folder) problems.push(`${prefix}kind is ${folder}, which its folder says: write kind only for another (contexts/app/brand.md)`);
   const at = value['at'] ?? doc['at'];
   if (view === null && kind === 'page' && at === undefined) problems.push('needs at, the route of the page');
   for (const [id, part] of Object.entries(mapOf(value['parts']))) problems.push(...partProblems(`${prefix}parts.${id}`, mapOf(part), kind));
@@ -217,7 +204,7 @@ export function answersProblems(source: string, world: RecordWorld): string[] {
   return [...form, ...badPaths(held, 'mock'), ...[...missing].map((name) => `takes $shared ${name}, which the gallery does not have under shared/`)];
 }
 
-/** The problems of the data beside a record: an optional `shared`, then one entry for every shape and no other, each of the form of its schema (contexts/media/shape/data.yaml). */
+/** The problems of the data beside a record: an optional `shared`, then one entry for every shape and no other, each of the form of its schema (contexts/app/brand.md). */
 export function dataProblems(source: string, doc: Readonly<Record<string, unknown>>, world: RecordWorld): string[] {
   let data: unknown;
   try { data = JSON.parse(source); } catch (error) { return [`is not JSON: ${error instanceof Error ? error.message : String(error)}`]; }
@@ -275,7 +262,7 @@ const some = (items: readonly string[]): string => `${items.slice(0, 4).join(', 
 
 /**
  * Where the one look at a record stands: `none` (nobody has looked), `waiting` (the look is handed out and its findings are not written), `needs-owner` (the reviewer asks the
- * owner), `open` (a finding is not answered), `stale` (a shape no look saw) or `ok`. A later change of how a shape is drawn opens nothing (contexts/media/shape/review.yaml).
+ * owner), `open` (a finding is not answered), `stale` (a shape no look saw) or `ok`. A later change of how a shape is drawn opens nothing (contexts/app/brand.md).
  */
 export function reviewState(doc: Readonly<Record<string, unknown>>): { state: ReviewState; detail: string } {
   if (!plain(doc['review'])) return { state: 'none', detail: 'nobody has looked yet' };

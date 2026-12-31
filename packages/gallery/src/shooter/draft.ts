@@ -1,4 +1,4 @@
-// Pictures of a draft: a TSX module outside the app's tree, mounted in a real browser with the front end of the app (contexts/media/shape).
+// Pictures of a draft: a TSX module outside the app's tree, mounted in a real browser with the front end of the app (contexts/app/brand.md).
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"

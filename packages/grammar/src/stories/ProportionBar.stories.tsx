@@ -101,3 +101,22 @@ export const OfATotal: Story = {
         if (rest === null || track == null || getComputedStyle(rest).backgroundColor !== getComputedStyle(track).backgroundColor) throw new Error("The rest's dot is not in the track's colour")
     },
 }
+
+const disk: ReadonlyArray<G.ProportionBarPart> = [
+    { id: "chat", label: "Hội thoại", value: 30, valueLabel: "3 GB", tone: "info" },
+    { id: "site", label: "Website", value: 14, valueLabel: "1,4 GB", tone: "accent" },
+    { id: "files", label: "Tệp", value: 12, valueLabel: "1,2 GB", tone: "ink" },
+    { id: "knowledge", label: "Kiến thức", value: 9, valueLabel: "0,9 GB", tone: "neutral" },
+    { id: "other", label: "Khác", value: 6, valueLabel: "0,6 GB", tone: "muted" },
+]
+
+/** A whole of many parts none of which is good or bad: the three greys (`ink`, `neutral`, `muted`) stand beside the two hues, so no part reads as a fault. */
+export const ManyKinds: Story = {
+    render: () => (
+        <Matrix maxWidth={640}>
+            <State label="Five kinds and what is free" direction="column">
+                <G.ProportionBar label="Dung lượng" parts={disk} total={100} rest={{ label: "Còn trống", valueLabel: "2,9 GB" }} empty="Trống" />
+            </State>
+        </Matrix>
+    ),
+}

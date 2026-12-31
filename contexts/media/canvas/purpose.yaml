@@ -1,7 +1,0 @@
-ask: What is the design canvas for?
-answer: >-
-  It holds drawings of screens made earlier, which the gallery shows and the app check reads. Nothing new is drawn on it: a screen is drawn as a draft
-  (`media/shape/draft`). A page that is redrawn takes its old drawing out, its fragment, its brief and its row in `design.json`
-  (`every-task/take-away`), and the canvas is assembled again.
-held: [review]
-see: [media/canvas/files, media/canvas/lifecycle]

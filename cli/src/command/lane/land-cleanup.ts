@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join } from "node:path"
 import { Refusal } from "../../shared/errors.js"
 import { captureGitSync, isCacheRecordPath, mainCheckout, samePath } from "../../shared/git.js"
-import { isGeneratedContextsFile, laneTrees, liveContext, liveReasons } from "./install-janitor.js"
+import { laneTrees, liveContext, liveReasons } from "./install-janitor.js"
 import type { LaneTree, LiveContext } from "./install-janitor.js"
 import { releaseLaneLocks } from "../../shared/state/locks.js"
 import { loadLaneRules } from "../../shared/config/lanes.js"
@@ -11,7 +11,7 @@ import { WORKTREE_BORROWED, planRemoval, removeWorktree } from "../../shared/wor
 import type { RemovePlan, Removed } from "../../shared/worktree/worktree-remove.js"
 
 /**
- * The cleanup after a landing (`lane gate --push --land`, hooks/worktree.yaml): once the push of dev
+ * The cleanup after a landing (`lane gate --push --land`, contexts/work/lane.md): once the push of dev
  * succeeded, the lane's worktree is removed to save disk, the branch kept, local and remote. It is the same removal as `starci lane remove`
  * (shared/worktree/worktree-remove.ts: the removal lock, every link unlinked as a link, a lstat-checked delete) behind the install janitor's in-use guard
  * (command/lane/install-janitor.ts `liveReasons`, told the lane just landed): a removal lock, a lock of the lane, a git operation, a process working
@@ -135,7 +135,7 @@ const treeAt = (dir: string, path: string): LaneTree | undefined => laneTrees(di
 const pathOf = (line: string): string => line.replace(/^\s*\S+\s+/u, "").replace(/^"|"$/gu, "")
 
 /** True for a change a landed worktree may lose: the check-cache records and the generated contexts files (the next gate rewrites them). */
-const isCacheChange = (line: string): boolean => isCacheRecordPath(pathOf(line)) || isGeneratedContextsFile(pathOf(line))
+const isCacheChange = (line: string): boolean => isCacheRecordPath(pathOf(line))
 
 /**
  * Whether a reason the in-use guard gave passes by itself: a process working in the folder (the agent's own shell, a shot's browser), another removal, a slot or

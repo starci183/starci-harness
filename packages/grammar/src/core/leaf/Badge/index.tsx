@@ -26,7 +26,9 @@ type BadgeBase = {
     readonly children?: string
     /** App-owned status glyph or artwork. */
     readonly startContent?: ReactNode
-    /** `muted` is the quiet tone: no fill, muted ink. */
+    /**
+     * `success`, `warning` and `danger` only for a state the system reports, never a category or a decoration. `muted` is the quiet tone: no fill, muted ink.
+     */
     readonly tone?: BadgeTone
     readonly isLoading?: boolean
     /**
@@ -46,13 +48,15 @@ type BadgePlain = BadgeBase & {
 type BadgeDot = BadgeBase & {
     /**
      * A leading status dot (the shared dot-size token, a gap-1 dot-to-text gap, an uppercase first letter): a status with its words.
-     * `muted` has no dot tone and draws a neutral dot.
+     * `muted` has no dot tone and draws a neutral dot. It is for a live link that changes by itself (an agent, a connection, a sync), at most one for one
+     * thing; a status a person or a workflow sets on a record takes `tone` without it.
      */
     readonly isDot: true
     readonly kind?: "status"
     /**
      * The status is a live feed (server-sent events, a socket): the dot echoes (off under reduced motion) and the badge is a polite
      * live region, so a change of its words is spoken without moving focus. The words carry the state, never the colour alone.
+     * Say only what the feed itself knows, never a server fact the page makes up.
      */
     readonly isLive?: boolean
 }
@@ -204,5 +208,6 @@ const BadgeInner = (props: BadgeProps) => {
  *
  * The glyph and its words share one status owner. The tone is stated, never
  * inferred, and defaults to neutral.
+ * Use when a state, a count or an exception stands beside a thing; not for a trait of the thing or a word every row would repeat: plain `Text`, or nothing.
  */
 export const Badge = withRegionLoading(BadgeInner)

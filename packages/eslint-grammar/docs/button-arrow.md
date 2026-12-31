@@ -1,6 +1,6 @@
 # Button arrows
 
-Law module: `control/button-arrow.ts`. Finding code: `FE_BUTTON_ARROW`. Knowledge: `contexts/grammar/role/button.yaml`.
+Law module: `control/button-arrow.ts`. Finding code: `FE_BUTTON_ARROW`. Knowledge: `packages/grammar/contract/role/button.yaml`.
 
 A Button that leads somewhere (a page, a tab, a next step) ends with the Grammar arrow: `endArrow`. It slides toward the reading end on hover and focus and is mirrored in RTL. A primary Button that does something may start with a `startGlyph`. A typed `→` or a passed-in arrow icon does neither, so the law refuses them. Start and end keep their meaning: the start says what the action is, the end says where it goes.
 
@@ -16,7 +16,7 @@ In product source, an arrow, check or cross character in rendered text is a find
 
 The characters: the Unicode Arrows block U+2190-U+21FF (→ ← ↑ ↓ ↗ ⇒ ↻ …), the dingbat check and cross marks U+2713-U+2718 (✓ ✔ ✕ ✖ ✗ ✘), the
 dingbat arrows U+2794-U+27BF (➔ ➜ …), the long arrows U+27F0-U+27FF (⟶), and ASCII `->`. A check or a cross is the Heroicons outline check or x
-(an `InlineStatus`, an `Icon`). i18n message values are JSON the lint does not read; contexts/ui/words/typed-marks.yaml holds them. That gap is accepted.
+(an `InlineStatus`, an `Icon`). i18n message values are JSON the lint does not read; review holds them. That gap is accepted.
 
 ```tsx
 <Text>Xem đơn →</Text>                 // refused
@@ -48,5 +48,3 @@ A `Button` bound to `@starci/grammar` is a finding when:
 <Button href="/runs" endArrow>View runs</Button>
 <Button variant="primary" onPress={send} startGlyph="send">Send</Button>
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

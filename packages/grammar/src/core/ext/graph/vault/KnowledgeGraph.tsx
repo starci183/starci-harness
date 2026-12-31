@@ -466,6 +466,8 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
 }
 
 /**
+ * Use when the notes of a vault and their links are drawn where the server placed them; not for steps: `FlowGraph`.
+ *
  * EXT (graph) - `KnowledgeGraph` (0.64.46): the graph of a vault's notes and records on the xyflow canvas the step graphs use, each node drawn
  * EXACTLY at the box the server laid out (`x`, `y` its centre, `width` and `height` its size; the server keeps every box apart, the canvas never
  * lays out nor moves a node). A note is a small card (the surface, the hairline border, the md radius): the round 20 file IconTile, then the

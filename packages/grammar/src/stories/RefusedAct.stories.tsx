@@ -4,7 +4,7 @@ import * as G from "../common/index.js"
 import { Matrix, State } from "./fixtures.js"
 
 /*
- * An act that is refused (contexts/grammar/rule/act/act.outcome.yaml): the part that asked stays as it was, with what was typed in it. Every first try here is
+ * An act that is refused: the part that asked stays as it was, with what was typed in it. Every first try here is
  * refused after a moment, every second one succeeds.
  */
 

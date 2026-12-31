@@ -34,7 +34,7 @@ const takenName = (specifier: TSESTree.ImportDeclaration["specifiers"][number] |
 export const vendorPrimitiveHasNamedOwner: Rule.RuleModule = defineRule({
   meta: { type: "problem", docs: { description: "HeroUI primitives have a named component or styling owner." }, schema: [], messages: {
     owner: "Import HeroUI primitives from a named leaf, mechanics branch, or colocated classNames module.",
-    toast: "An app's toast is the Grammar's, never HeroUI's: write with `toastQueue.add(...)` in `modules/toast` and mount the one `Toaster` in the app's providers, both from `@starci/grammar/common` (contexts/code/fe/form/toast.yaml).",
+    toast: "An app's toast is the Grammar's, never HeroUI's: write with `toastQueue.add(...)` in `modules/toast` and mount the one `Toaster` in the app's providers, both from `@starci/grammar/common` (contexts/code/fe.md).",
   } },
   create(context) {
     const ownsMechanics = !isComponentFile(context) || MECHANICS_LAYERS.has(kindOfFile(context)) || roleOfFile(context) === "styles"
@@ -51,6 +51,6 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "vendor-primitive-has-named-owner": vendorPrimitiveHasNamedOwner,
 })
 
-defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-vendor-boundary.yaml")
+defineFamilyRules(rules, "packages/hfs/catalog/rule/fe-ui/fe-vendor-boundary.yaml")
 
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

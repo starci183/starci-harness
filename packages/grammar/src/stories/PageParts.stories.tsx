@@ -271,7 +271,7 @@ const DrawerSpacingDemo = () => (
     </div>
 )
 
-/** The same pane as a wide aside and opened as a drawer: the drawer is portalled into the Grammar root, so sections, rows and text keep the same spacing (contexts/grammar/rule/root/root.overlay.yaml). */
+/** The same pane as a wide aside and opened as a drawer: the drawer is portalled into the Grammar root, so sections, rows and text keep the same spacing. */
 export const PaneDrawerSpacing: Story = {
     render: () => <DrawerSpacingDemo />,
 }

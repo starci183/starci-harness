@@ -1,6 +1,0 @@
-ask: "How does a local run know what the CI of the app does?"
-answer: >-
-  The local run checks types and unit coverage and reads the managed workflow for an explicitly selected dependency audit.
-  The app's CI additionally runs its typecheck command, builds its back end and front ends, composes its boot entries and
-  checks migrations against a scratch database. Local results cannot certify those jobs.
-held: [hfs/rule/delivery/ci-parity-step-failed, hfs/rule/delivery/ci-parity-sonar-scan-failed, CI_PARITY_STEP_FAILED]

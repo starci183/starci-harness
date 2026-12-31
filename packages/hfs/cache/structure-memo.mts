@@ -1,5 +1,5 @@
 // structure-memo.mts - the result cache of the content rules of the structure pass (`--gate hfs`, `--gate secrets`). The rules of the pass used to run over every tracked
-// file on every run. Two kinds are now reused (contexts/lane/cache/what-is-reused.yaml):
+// file on every run. Two kinds are now reused (contexts/work/lane.md):
 //   - a per-file rule (`FileRule`: plaintext secrets, bypass markers): one record per file, `file-rules`, keyed on the path, the content hash if needed, the hashes of the
 //     other files the rule declares it reads (`deps`) and their names and code. A single file-rule table lets unchanged rules keep their findings when only another rule moved. The cache folder is the only place a verdict is kept.
 //   - a cross-file rule (`memoKeyed`: the documentation freshness): one record per scope, `rule:<id>`, keyed on the exact set of files the rule read through `readText` /

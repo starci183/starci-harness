@@ -67,7 +67,7 @@ const LIVE = ['launch.deployments', 'launch.domains', 'launch.vps', 'licensing.c
 
 test('appliedThrough is read from the database entry, a YAML number kept as its fourteen digits', (t) => {
   const w = world(t, { launch: '20261211090000' }, LIVE);
-  assert.deepEqual(loadDatabase(w.root, 'launch').adopt, { legacyHistory: [], appliedThrough: '20261211090000' });
+  assert.deepEqual(loadDatabase(w.root, 'launch').adopt, { appliedThrough: '20261211090000' });
   assert.equal(loadDatabase(w.root, 'licensing').adopt.appliedThrough, null);
 });
 

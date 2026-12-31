@@ -20,6 +20,7 @@ export type AgentNameProps = NoChildren & {
 /**
  * A name and, for an agent, the small neutral "AI" Chip right after it (the badge belongs after the name, never on the avatar). The one place the
  * Chip is placed: a slot that names someone takes `isAgent` and draws this, so an app never places the Chip by hand.
+ * Use when a slot names somebody who may be an AI agent; not for a mark beside the name: `Avatar` instead.
  */
 export const AgentName = ({ name, isAgent = false, agentLabel = "AI", isPlain = false }: AgentNameProps) => isAgent ? (
     <span className="starci-core-agent-name" data-component="AgentName" data-tier="leaf" data-grammar-agent="true">

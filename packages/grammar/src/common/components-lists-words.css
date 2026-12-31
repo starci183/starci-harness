@@ -65,8 +65,8 @@
 
     /* @grammar-owner: ListBox */
 
-    /* On the ground of a pane, and in an open row of an Accordion, the words of a list start on the edge of the title over them, and the fill under the pointer reaches past it by the row's own inset. */
-    :is(.starci-core-pane-section, .starci-core-generic-accordion-body) > .starci-core-list-box[data-grammar-list-inset="panel"] { margin-inline: -0.5rem; inline-size: calc(100% + 1rem); max-inline-size: none; }
+    /* On the ground of a pane, and in an open row of an Accordion, the words of a list start on the edge of the title over them, and the fill under the pointer reaches past it by the row's own inset. A pane that is the page on a phone draws the list as a card, which keeps the page's edge. */
+    :is(.starci-core-pane-section:not([data-grammar-pane-ground="page"] *), .starci-core-generic-accordion-body) > .starci-core-list-box[data-grammar-list-inset="panel"] { margin-inline: -0.5rem; inline-size: calc(100% + 1rem); max-inline-size: none; }
 
     /* @grammar-owner: DescriptionList */
 

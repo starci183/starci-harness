@@ -23,7 +23,7 @@ export type StatusDotProps = NoChildren & {
     /** A ring that expands and fades in the tone's light stop, for a status that is live; off under reduced motion. */
     readonly echo?: boolean
     /**
-     * Initial unresolved status (contexts/ui/state/loading-and-failed.yaml). Skeleton parity: the same anatomy at the same size, painted as one
+     * Initial unresolved status. Skeleton parity: the same anatomy at the same size, painted as one
      * Skeleton block; `aria-hidden`, no Tooltip, nothing announced.
      */
     readonly isLoading?: boolean
@@ -97,5 +97,6 @@ const StatusDotInner = ({ tone = "neutral", size = "md", "aria-label": label, ec
  * LEAF - `StatusDot`: a status as a coloured dot alone, with its name in a Tooltip on hover and focus. `echo` adds a ring that
  * expands and fades in the tone's light stop. The dot and the dot-size token are shared with `Badge isDot`, which is the form
  * with words.
+ * Use when a state must show where no word fits; not when words fit: `Badge isDot`.
  */
 export const StatusDot = withRegionLoading(StatusDotInner)

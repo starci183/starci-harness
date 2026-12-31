@@ -40,7 +40,7 @@ test('every public specifier resolves through the exports map', () => {
   }
 });
 
-// Normal pack lifecycles rebuild HFS's collocated .mjs files and bundle the truths `starci.builtFrom` names. Build a private copy of both so workers in other spec processes never
+// Normal pack lifecycles rebuild HFS's collocated .mjs files and bundle the catalog. Build a private copy of both so workers in other spec processes never
 // import a file while prepack is rewriting it, and the pack walk never meets another spec's temporary fixture directory.
 function packDryRun(t: TestContext): string {
   const parent = fs.realpathSync(os.tmpdir());
@@ -58,8 +58,7 @@ function packDryRun(t: TestContext): string {
     fs.rmSync(scratch, { recursive: true, force: true });
   });
   const repository = path.resolve(ROOT, '..', '..');
-  const { starci: { builtFrom } }: { starci: { builtFrom: string[] } } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  const sources = execFileSync('git', ['ls-files', '-z', '--', 'packages/hfs', ...builtFrom], { cwd: repository, encoding: 'utf8' }).split('\0').filter(Boolean);
+  const sources = execFileSync('git', ['ls-files', '-z', '--', 'packages/hfs'], { cwd: repository, encoding: 'utf8' }).split('\0').filter(Boolean);
   for (const source of sources) {
     const target = path.join(scratch, source);
     fs.mkdirSync(path.dirname(target), { recursive: true });

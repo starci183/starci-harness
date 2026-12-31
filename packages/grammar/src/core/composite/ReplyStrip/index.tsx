@@ -23,6 +23,8 @@ export type ReplyStripProps = NoChildren & {
 }
 
 /**
+ * Use when a message answers one that does not stand right above it; not for words quoted from elsewhere: `Quote`.
+ *
  * COMPOSITE - `ReplyStrip`: the message an answer replies to, as ONE compact line at the top inside the answer's bubble (Zalo, Messenger): a soft neutral ground,
  * a bar on its start edge in the replied author's tone (the app's slot for an agent, a person's neutral), the reply glyph at 1em and the author's name, then the original
  * words muted and ellipsized. No label with a colon, no quotation marks, no box in a box. With `onPress` it is a button that takes the reader to the original

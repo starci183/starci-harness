@@ -1,4 +1,4 @@
-// docs-sites.mts - the developer documentation sites an app declares (contexts/project/docs/sites.yaml and its neighbours, `docs-site-undeclared`): hfs.json `docs` holds
+// docs-sites.mts - the developer documentation sites an app declares (contexts/app/docs.md and its neighbours, `docs-site-undeclared`): hfs.json `docs` holds
 //   "docs": { "sites": [ { "name": "<site>", "stack": "nextra" | "docusaurus", "locales": ["vi", "en"], "defaultLocale": "vi" } ] }
 // one entry per site at `docs/<site>/` of the app root (slot app.docs-site, declaredBy docs; its build output is slot app.docs-site-build). A site
 // is its own npm project, outside the root workspaces, built with one of two stacks, and carries the two locales, Vietnamese the default.
@@ -14,13 +14,13 @@ export const DOCS_FOLDER = 'docs';
 export const DOCS_STACKS = Object.freeze(['nextra', 'docusaurus'] as const);
 /** A docs stack. */
 export type DocsStack = (typeof DOCS_STACKS)[number];
-/** The locales every site carries, and the one it serves by default (contexts/project/docs/languages.yaml). */
+/** The locales every site carries, and the one it serves by default (contexts/app/docs.md). */
 export const DOCS_LOCALES = Object.freeze(['vi', 'en'] as const);
 /** The default locale of every site. */
 export const DOCS_DEFAULT_LOCALE = 'vi';
 /** The npm scripts every site declares: its dev server and its static build. */
 export const DOCS_SCRIPTS = Object.freeze(['dev', 'build'] as const);
-/** The files a site never holds, at any depth: the repository's harness context is the one context (contexts/project/docs/no-context.yaml). */
+/** The files a site never holds, at any depth: the repository's harness context is the one context (contexts/app/docs.md). */
 export const DOCS_FORBIDDEN_NAMES = Object.freeze(['CLAUDE.md', 'AGENTS.md', '.claude'] as const);
 
 /** One site a project declares. */
@@ -75,8 +75,8 @@ function siteProblems(entry: unknown, where: string, seen: Set<string>): string[
   else if (seen.has(name)) bad.push(`${where}.name ${name} is declared twice`);
   else seen.add(name);
   if (typeof stack !== 'string' || !(DOCS_STACKS as readonly string[]).includes(stack)) bad.push(`${where}.stack must be ${DOCS_STACKS.join(' or ')}`);
-  if (!twoLocales(locales)) bad.push(`${where}.locales must be ${JSON.stringify(DOCS_LOCALES)}: every site carries both languages (contexts/project/docs/languages.yaml)`);
-  if (defaultLocale !== DOCS_DEFAULT_LOCALE) bad.push(`${where}.defaultLocale must be ${DOCS_DEFAULT_LOCALE} (contexts/project/docs/languages.yaml)`);
+  if (!twoLocales(locales)) bad.push(`${where}.locales must be ${JSON.stringify(DOCS_LOCALES)}: every site carries both languages (contexts/app/docs.md)`);
+  if (defaultLocale !== DOCS_DEFAULT_LOCALE) bad.push(`${where}.defaultLocale must be ${DOCS_DEFAULT_LOCALE} (contexts/app/docs.md)`);
   return bad;
 }
 

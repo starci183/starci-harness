@@ -7,6 +7,7 @@ import { z } from "zod"
 import { Refusal } from "../errors.js"
 import { configDir, LOCAL, machineSealedFile, readMachines } from "../config/machines.js"
 import { locateInfra } from "../config/infra.js"
+import { locateLaneData } from "../config/policy.js"
 import { harnessHomeOf } from "../config/secret-env.js"
 
 /**
@@ -229,7 +230,7 @@ const fileIds = (policy: VpsPolicy, dir: string): string[] => {
         .map((name) => name.slice(0, -".yaml".length))
 }
 
-/** The servers settings.yaml adds (contexts/machine/settings/writer.yaml): every machine but `local` with a host, that no inventory file names. */
+/** The servers settings.yaml adds (contexts/machine/computer.md): every machine but `local` with a host, that no inventory file names. */
 const machineIds = (files: readonly string[]): string[] =>
     Object.entries(readMachines().doc.machines)
         .filter(([name, machine]) => name !== LOCAL && machine.host !== undefined && !files.includes(name) && (machine.server === undefined || !files.includes(machine.server)))
@@ -296,7 +297,7 @@ const pinsSchema = z.looseObject({
     hosts: z.record(z.string(), z.looseObject({ version: z.string().min(1) })).optional(),
 })
 
-/** The versions the policy takes from contexts/package/stack/pins.yaml: every image by `repo:tag@digest`, the docker engine by version. */
+/** The versions the policy takes from cli/data/pins.yaml: every image by `repo:tag@digest`, the docker engine by version. */
 export interface VpsPins {
     readonly docker: string
     readonly uiServer: string
@@ -305,12 +306,9 @@ export interface VpsPins {
     readonly edge: string
 }
 
-/** contexts/package/stack/pins.yaml beside the infra folder. */
-const pinsFile = (infraDir: string): string => join(dirname(infraDir), "contexts", "package", "stack", "pins.yaml")
-
-/** Resolves image refs of a policy file by contexts/package/stack/pins.yaml: each as `repo:tag@digest`; a pin without a digest, or one the file lacks, is refused by name. */
+/** Resolves image refs of a policy file by cli/data/pins.yaml: each as `repo:tag@digest`; a pin without a digest, or one the file lacks, is refused by name. */
 export const resolveImages = <K extends string>(refs: Readonly<Record<K, { readonly image: string; readonly pin: string }>>, infraDir: string = locateInfra()): Record<K, string> => {
-    const file = pinsFile(infraDir)
+    const file = join(locateLaneData(), "pins.yaml")
     const parsed = pinsSchema.safeParse(readYaml(file))
     if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is not in the shape infra/vps/policy.yaml reads: ${z.prettifyError(parsed.error)}`)
     const out = {} as Record<K, string>
@@ -325,7 +323,7 @@ export const resolveImages = <K extends string>(refs: Readonly<Record<K, { reado
 
 /** Resolves the policy's pins; an image pinned without a digest, or a pin the file lacks, is refused by name. */
 export const resolvePins = (policy: VpsPolicy, infraDir: string = locateInfra()): VpsPins => {
-    const file = pinsFile(infraDir)
+    const file = join(locateLaneData(), "pins.yaml")
     const parsed = pinsSchema.safeParse(readYaml(file))
     if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is not in the shape infra/vps/policy.yaml reads: ${z.prettifyError(parsed.error)}`)
     const image = (ref: { readonly image: string; readonly pin: string }): string => {

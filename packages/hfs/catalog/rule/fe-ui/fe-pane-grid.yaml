@@ -1,0 +1,10 @@
+ask: What does FE_PANE_GRID require?
+answer: "A child of a Grammar PaneGrid is a literal Pane element, written directly, by a conditional or by a `.map`; anything else leaves its cell blank. A PaneGrid is the one child of `Page chrome=\"panes\"`, written there as an element, or stands inside a Pane; `Page chrome=\"panes\"` holding anything else throws PAGE_PANES_CHILD_NOT_PANE_GRID at run time. A grid whose frame lives in another file is judged where the frame is, and a Grammar Fragment region is not judged."
+data:
+
+  code: "FE_PANE_GRID"
+  failureCodes: ["FE_PANE_GRID", "FE_PANE_GRID_CHILD_NOT_PANE", "FE_PANE_GRID_FRAME"]
+  enforcers:
+    - {kind: eslint-grammar, id: pane-grid-children}
+    - {kind: eslint-grammar, id: pane-grid-page}
+  covers: code/fe-pane-grid

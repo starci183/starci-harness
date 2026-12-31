@@ -43,7 +43,7 @@ export type ComboBoxProps = NoChildren & FieldControlProps & FieldSizeProps & {
     readonly isPending?: boolean
     /** When the list opens: while typing (default), on focus, or only from the trigger/arrow keys. */
     readonly menuTrigger?: "input" | "focus" | "manual"
-    /** Initial unresolved content (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes. */
+    /** Initial unresolved content: the label, the control and the description are inert Skeleton shapes. */
     readonly isLoading?: boolean
 }
 
@@ -60,7 +60,7 @@ export type ComboBoxProps = NoChildren & FieldControlProps & FieldSizeProps & {
  */
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * Skeleton parity: `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
  * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 const ComboBoxInner = ({ isLoading = false, ...props }: ComboBoxProps) => isLoading
@@ -149,7 +149,8 @@ const ComboBoxControl = ({
 }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * Skeleton parity: `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
  * description as inert Skeleton shapes, so the loading field keeps the ready box.
+ * Use when the reader knows the name and would rather type than scroll; not for a short list: `Select` or `RadioGroup`.
  */
 export const ComboBox = withRegionLoading(ComboBoxInner)

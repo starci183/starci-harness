@@ -1,5 +1,5 @@
 /**
- * The rules that hold contexts/code/be/api/operations.yaml (`be-operation-contract` `BE_OPERATION_CONTRACT`).
+ * The rules that hold contexts/code/be.md (`be-operation-contract` `BE_OPERATION_CONTRACT`).
  *
  * A versioned operation is declared once, in the app's typed operation table (`platform/operations`: `query({ input, output })`
  * and `mutation({ input, output })` registered by `defineOperations`), and the contract emit derives `contracts/<app>/openapi.json`

@@ -1,6 +1,6 @@
 {
   "name": "starci-harness",
-  "version": "1.0.88",
+  "version": "2.0.0",
   "description": "StarCi CLI for project checks, resource-aware builds, worktree management and releases.",
   "keywords": [
     "starci",
@@ -36,26 +36,29 @@
     "!dist/**/*.test.js",
     "!dist/**/*.test.js.map",
     ".config.example/**/*.yaml",
+    "data",
     "infra",
     "!infra/vps/servers",
     "!infra/vps/*.enc.yaml",
     "contexts",
+    "packages/grammar/contract",
     "packages/hfs/runtime/engine/hfs-source.mjs",
-    "flows",
-    "hooks",
+    "packages/hfs/catalog",
     "skills",
     "cli/README.md",
     "packages/README.md",
     "packages/jest-preset/README.md",
-    "CONTRIBUTING.md"
+    "CONTRIBUTING.md",
+    "AGENTS.md"
   ],
   "starci": {
     "builtFrom": [
       ".config.example",
       "infra",
       "contexts",
-      "flows",
-      "hooks",
+      "packages/grammar/contract",
+      "packages/hfs/catalog",
+      "AGENTS.md",
       "skills",
       "packages/README.md",
       "packages/jest-preset/README.md",

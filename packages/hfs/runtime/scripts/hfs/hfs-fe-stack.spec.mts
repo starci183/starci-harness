@@ -12,7 +12,7 @@ import { feStackAllowlistFindings } from './rules/fe-stack.mjs';
 import { byCodeUnit } from '../lib/list.mjs';
 import { specPins } from '../../../test/helpers/spec-pins.mjs';
 
-// FE_STACK_FORBIDDEN (rules/fe-stack.mts): a front-end manifest never declares a package contexts/package/stack/fe.yaml lists under a
+// FE_STACK_FORBIDDEN (rules/fe-stack.mts): a front-end manifest never declares a package packages/hfs/catalog/stack/fe.yaml lists under a
 // concern's `forbids`. The fe side judges every package.json it holds; the app root's one
 // package.json carries both sides, so a library the back end owns (be infraOwners, e.g. graphql-ws, moment) is not a fe finding there.
 const BE = { apps: [{ name: 'core', kind: 'api' }, { name: 'cli', kind: 'cli' }], connections: [{ name: 'core', envPrefix: 'CORE_DB', owner: 'core', isolation: 'database' }] };
@@ -56,7 +56,7 @@ test('FE_STACK_FORBIDDEN: a forbidden alternative in an app or a package manifes
     'fe/packages/demo-ui/package.json|optionalDependencies|sonner|toast',
     'fe/packages/demo-ui/package.json|peerDependencies|lucide-react|icons',
   ]);
-  assert.ok(found.every((f) => f.level === 'error' && /contexts\/package\/stack\/fe\.yaml/.test(f.message!)), JSON.stringify(found, null, 1));
+  assert.ok(found.every((f) => f.level === 'error' && /front-end stack forbids/.test(f.message!)), JSON.stringify(found, null, 1));
   assert.match(found.find((f) => f.dependency === 'urql')!.message!, /@apollo\/client/, 'the finding names the canonical package');
 });
 
@@ -86,9 +86,9 @@ const allowlist = (repoRoot: string, files: Record<string, unknown>, extra: obje
   repo: { profile: 'fe', kind: 'app', ...FE, ...extra },
 });
 
-test('the shipped catalog is the truth contexts/package/stack/fe.yaml, each concern naming the truth that teaches it', () => {
+test('the shipped catalog is packages/hfs/catalog/stack/fe.yaml, each concern naming the page that teaches it', () => {
   const root = new URL('../../../../../', import.meta.url);
-  const owner: { data: { concerns: (Concern & { pattern?: string })[] } } = parseYaml(fs.readFileSync(new URL('contexts/package/stack/fe.yaml', root), 'utf8'));
+  const owner: { data: { concerns: (Concern & { pattern?: string })[] } } = parseYaml(fs.readFileSync(new URL('packages/hfs/catalog/stack/fe.yaml', root), 'utf8'));
   const shipped = catalog.concerns as (Concern & { pattern: string })[];
   assert.deepEqual(shipped.map(({ pattern: _, ...row }) => row), owner.data.concerns.map(({ pattern: _, ...row }) => row));
   assert.deepEqual(shipped.filter(({ pattern }) => !fs.existsSync(new URL(pattern, root))).map(({ id, pattern }) => `${id}: ${pattern}`), []);

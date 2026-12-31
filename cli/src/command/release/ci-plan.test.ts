@@ -121,7 +121,7 @@ void test("CI requires a prior green ancestor, a green verifier and matching run
 
 void test("ci.yml starts on a push of dev only while the repository's switch of unchecked landings is off", () => {
     const workflow = parse(readFileSync(join(harness, ".github/workflows/ci.yml"), "utf8")) as { on: { push: { branches: readonly string[] } } }
-    const truth = parse(readFileSync(join(harness, "contexts/lane/data/unchecked.yaml"), "utf8")) as { data: { land: { unchecked: boolean } } }
+    const truth = parse(readFileSync(join(harness, "cli/data/unchecked.yaml"), "utf8")) as { data: { land: { unchecked: boolean } } }
     assert.equal(workflow.on.push.branches.includes("dev"), !truth.data.land.unchecked)
     assert.ok(workflow.on.push.branches.includes("main"))
 })

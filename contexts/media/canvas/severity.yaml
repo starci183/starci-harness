@@ -1,5 +1,0 @@
-ask: Which design findings fail a check?
-rows:
-  - { when: "`design.json` is there and is not its shape (`media/canvas/manifest`)", then: "an error" }
-  - { when: "a page has no drawing, record, shot or critique", then: "no finding: none is owed" }
-held: [hfs/rule/repo/app-gallery-invalid]

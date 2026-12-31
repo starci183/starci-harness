@@ -9,18 +9,18 @@ import { isPlainObject } from '../../engine/plain-object.mjs';
 import { SEMVER } from './manifest-shape.mjs';
 import { fail } from './slot-errors.mjs';
 
-/** The bundle the build of @starci/hfs writes from contexts/hfs (scripts/bundle-catalog.mts). */
+/** The bundle the build of @starci/hfs writes from packages/hfs/catalog (scripts/bundle-catalog.mts). */
 const HFS_RULES_FILE = 'knowledge/hfs/rules.json';
-const ENFORCER_FAMILIES = Object.freeze(['eslint-be', 'eslint-fe', 'grammar-lint', 'eslint-grammar', 'stylelint', 'machine', 'hfs', 'work-validate', 'sonar', 'runtime']);
+const ENFORCER_FAMILIES = Object.freeze(['eslint-be', 'eslint-fe', 'grammar-lint', 'eslint-grammar', 'stylelint', 'machine', 'hfs', 'sonar', 'runtime']);
 const FINDING_CODE = /^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$/;
 const ENFORCER_ID = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
-const FILE_ENFORCERS = new Set(['grammar-lint', 'machine', 'hfs', 'work-validate', 'sonar', 'runtime']);
+const FILE_ENFORCERS = new Set(['grammar-lint', 'machine', 'hfs', 'sonar', 'runtime']);
 /**
- * The enforcer kinds that run only inside the StarCi runtime repository (`starci runtime check`, `starci work`): no published package carries
+ * The enforcer kinds that run only inside the StarCi runtime repository (`starci runtime check`): no published package carries
  * them, so no package spec can hold them (the runtime has no specs of its own; the package clean-test and the
  * scaffold e2e are its tests), and no example app is a product they judge. A rule is runtime-judged when every enforcer it has is of these kinds.
  */
-export const RUNTIME_ONLY_ENFORCERS = Object.freeze(['grammar-lint', 'work-validate', 'runtime']);
+export const RUNTIME_ONLY_ENFORCERS = Object.freeze(['grammar-lint', 'runtime']);
 const RULE_KEYS = new Set(['id', 'topic', 'code', 'law', 'failureCodes', 'enforcers', 'covers', 'split']);
 const ENFORCER_KEYS = new Set(['kind', 'id', 'status', 'at']);
 
@@ -76,7 +76,7 @@ function checkEnforcerLocation(enforcer: Parsed, label: Parsed, bad: string[]) {
   if (enforcer.at !== undefined) {
     if (typeof enforcer.at !== 'string' || !enforcer.at.trim() || enforcer.at.startsWith('/') || enforcer.at.includes('..')) bad.push(`${label}.at must be a repository-relative path`);
     if (enforcer.status === 'planned') bad.push(`${label} is planned, so it has no file yet (at)`);
-    if (!FILE_ENFORCERS.has(enforcer.kind)) bad.push(`${label}.at belongs to a machine, hfs, work-validate, sonar or runtime enforcer only`);
+    if (!FILE_ENFORCERS.has(enforcer.kind)) bad.push(`${label}.at belongs to a machine, hfs, sonar or runtime enforcer only`);
   } else if (FILE_ENFORCERS.has(enforcer.kind) && enforcer.status !== 'planned') bad.push(`${label} exists, so it names the file (at) that emits its code`);
 }
 
@@ -92,7 +92,7 @@ function checkEnforcer(enforcer: Parsed, index: Parsed, ruleLabel: Parsed, seen:
 }
 
 function checkRuleEnforcers(rule: Parsed, label: Parsed, bad: string[]) {
-  // A rule may name no enforcer: it is held by review (contexts/update/rule/new-check.yaml).
+  // A rule may name no enforcer: it is held by review (CONTRIBUTING.md#ask-the-owner-first).
   if (!Array.isArray(rule.enforcers)) { bad.push(`${label}.enforcers must be a list`); return; }
   const seen = new Set();
   rule.enforcers.forEach((enforcer: Parsed, index: number) => checkEnforcer(enforcer, index, label, seen, bad));
@@ -112,7 +112,7 @@ function checkRule(rule: Parsed, index: Parsed, catalog: Parsed, codeOwner: Pars
   checkRuleEnforcers(rule, label, bad);
 }
 
-/** Shape and semantic problems of a parsed contexts/hfs/rule, in the words of modules/schemas/hfs-rules.schema.yaml. */
+/** Shape and semantic problems of a parsed packages/hfs/catalog/rule. */
 function ruleCatalogProblems(catalog: Parsed): string[] {
   const bad: string[] = [];
   if (!isPlainObject(catalog)) return ['the rule catalog is not a map'];
@@ -134,7 +134,7 @@ export interface CatalogEnforcer {
   planned: boolean;
 }
 
-/** One rule of contexts/hfs/rule, as loadRuleCatalog returns it (frozen). */
+/** One rule of packages/hfs/catalog/rule, as loadRuleCatalog returns it (frozen). */
 export interface CatalogRule {
   id: string;
   topic: string;
@@ -174,7 +174,7 @@ export interface RuleCatalog {
 
 /**
  * The parsed and validated HFS rule catalog. `text` (or `file`, or `root`) selects the source; the default is the runtime's
- * own contexts/hfs/rule. A catalog that breaks its shape or a semantic rule is refused whole (HFS_RULES_INVALID), and
+ * own packages/hfs/catalog/rule. A catalog that breaks its shape or a semantic rule is refused whole (HFS_RULES_INVALID), and
  * so is one whose major differs from the slot manifest passed as `manifest` (HFS_MANIFEST_MAJOR_MISMATCH).
  * Answers: rule(id), byCode(code), forEnforcer(kind, id), planned() and unbuilt().
  */

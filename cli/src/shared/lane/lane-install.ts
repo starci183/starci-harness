@@ -9,7 +9,7 @@ import { devSyncForRepo, loadDevSettings } from "../config/machines.js"
 import { healWorktreeHooks } from "../worktree/worktree.js"
 
 /**
- * The install of a worktree of an app before it is checked or pushed (contexts/lane/worktree/install.yaml): under the
+ * The install of a worktree of an app before it is checked or pushed (contexts/work/lane.md): under the
  * lock of its folder, its node_modules by hard links from the repository's install cache when its lockfiles equal a reference install, else `npm ci` under the heavy
  * governor, whose result fills the cache for the next worktree when the lockfiles follow `ref`. `lane gate` and `lane promote` install through it.
  */

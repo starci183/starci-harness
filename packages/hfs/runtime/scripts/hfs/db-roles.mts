@@ -60,7 +60,7 @@ export function roleNameProblem(role: string): string | null {
   return null;
 }
 
-/** The shape problems of one `roles` override block, in the words of modules/schemas/hfs-repo.schema.yaml. */
+/** The shape problems of one `roles` override block. */
 export function rolesOverrideProblems(at: string, value: unknown): string[] {
   if (value === undefined) return [];
   if (!isPlainObject(value)) return [`${at} must be an object of role names, any of ${[...ROLE_KINDS, CDC_KIND].join(', ')}`];

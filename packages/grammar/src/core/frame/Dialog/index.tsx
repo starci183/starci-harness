@@ -32,6 +32,7 @@ export type DialogProps = OverlayOpenState & {
     readonly children?: ReactNode
     /** The body is still loading: every component in it draws as the geometry of its ready box, inert, with real labels. */
     readonly isLoading?: boolean
+    /** The decision, also when the body holds a form: the form carries an `id` and the commit is a `type="submit"` button naming it with `form`. */
     readonly footer?: OverlayFooter
     /**
      * The control that opens the dialog: a Common `Button`/`IconButton` (any React Aria pressable).
@@ -69,6 +70,8 @@ const clampProgress = (value: number): number => {
 }
 
 /**
+ * Use when one short task needs nothing from the page behind it; not for a yes or no on a destroying act (`AlertDialog`), a long side task (`Drawer`) or headed steps (a `Page`).
+ *
  * FRAME - `Dialog` (modal): a focused task above the page.
  *
  * React Aria owns the behaviour: focus moves into the dialog and is trapped there, Escape and an

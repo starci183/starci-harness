@@ -347,7 +347,7 @@ function reaches(file: File, app: string, feature: string): boolean {
 /** An app whose controllers answer operations: an `api` app, or a `server` app with the http or graphql transport. A webhooks door is no contract. */
 const servesOperations = (app: App): boolean => app.kind === 'api' || (app.kind === 'server' && (app.transports ?? []).some((transport) => transport === 'http' || transport === 'graphql'));
 
-/** Whether only `contract: "rest"` apps serve this file (contexts/code/be/transport/contract-kind.yaml): its controllers are then its default doors. */
+/** Whether only `contract: "rest"` apps serve this file (contexts/code/be.md): its controllers are then its default doors. */
 function servedOnlyByRest(file: File): boolean {
   const apps = (file.config.hfs.repo as unknown as { apps: readonly App[] }).apps;
   const http = apps.filter(servesOperations);

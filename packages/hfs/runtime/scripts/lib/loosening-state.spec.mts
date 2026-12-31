@@ -129,7 +129,7 @@ test('exception files: one the manifest lists holds only the entries it allows, 
   assert.deepEqual(scan({ 'modules/kernel/approvals.yaml': 'approvals:\n  - one\n  - two\n' }, { truths: listed }).map((entry) => entry.kind), ['exception-file']);
 });
 
-test('the audit exceptions of contexts/lane/lint/audit-exception.yaml are a design truth: the manifest allows up to ten entries', () => {
+test('the audit exceptions of contexts/work/lane.md are a design truth: the manifest allows up to ten entries', () => {
   const entry = '- advisory: GHSA-fc5q-39xc-vjpf\n  package: picomatch\n  via: ["@nestjs/graphql"]\n  reason: no fix yet\n  approvedBy: owner\n  approvedAt: 2026-11-18T09:00:00+07:00\n  expires: 2026-12-01T09:00:00+07:00\n';
   assert.deepEqual(scan({ '.starcistacks/security/audit-exceptions.yaml': entry.repeat(2) }), []);
   assert.deepEqual(scan({ '.starcistacks/security/audit-exceptions.yaml': entry.repeat(11) }).map((each) => each.kind), ['exception-file']);
@@ -338,6 +338,6 @@ test('budgets: the hook input limits equal their pins, and a raised byte bound o
 test('a citation names a catalog rule or a truth file', () => {
   const problems = (rule: string) => readTruths({ ...TRUTHS, gateLimits: { ...TRUTHS.gateLimits, cite: { rule } } }).problems;
   assert.deepEqual(problems('bypass-marker'), []);
-  assert.deepEqual(problems('contexts/code/shared/loosening/wrong-rule.yaml'), []);
+  for (const truth of TRUTHS.truths) assert.deepEqual(problems(truth.cite.rule), [], truth.id);
   for (const rule of ['R999', 'unknown-rule']) assert.ok(problems(rule).some((problem) => problem.includes('gateLimits')));
 });

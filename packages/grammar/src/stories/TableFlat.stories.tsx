@@ -371,7 +371,7 @@ const TableOnTheWell = () => (
 );
 
 /**
- * A table is flat in the main pane and in an aside alike, on the one white ground: no painted frame or shadow, its column labels are 12px muted, its rows are divided by 1px lines.
+ * A table is flat in the main pane and in an aside alike: no painted frame or shadow, its column labels are 12px muted, its rows are divided by 1px lines.
  */
 export const TableLooksFlat: Story = {
   render: () => (

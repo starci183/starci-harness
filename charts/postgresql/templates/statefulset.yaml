@@ -134,7 +134,7 @@ spec:
           # docker-entrypoint.sh runs initdb + /docker-entrypoint-initdb.d on an empty PGDATA, then execs postgres
           args:
             - postgres
-            # A refused row is never written to the log: no DETAIL, no statement, no parameter (contexts/code/be/logging/database-rows.yaml).
+            # A refused row is never written to the log: no DETAIL, no statement, no parameter (contexts/code/data.md).
             - -c
             - log_error_verbosity=terse
             - -c

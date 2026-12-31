@@ -51,8 +51,7 @@ export const Loading: Story = {
 };
 
 /**
- * The white ground: a card is one object (an agent, a provider, an approval) with a 1px edge and no shadow, and a collection (a table, a ribbon of figures, a list) stands flat
- * in a `Section` with no card around it. `ObjectCard` shows the cards, `SectionFilterTable` the head, the filter row, the table and its pager, `FiguresRibbon` the figures
+ * `ObjectCard` shows the cards, `SectionFilterTable` the head, the filter row, the table and its pager, `FiguresRibbon` the figures
  * above a list and `SelectedRow` a selected table row beside a list.
  */
 /** A figure's trend chart: the ext Sparkline (core takes the drawn chart, never its numbers). */

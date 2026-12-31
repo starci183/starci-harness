@@ -122,8 +122,8 @@
         justify-content: center !important;
     }
     .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="amounts"] .starci-core-choice-content [data-grammar-field-label] {
-        font-size: var(--grammar-text-lg) !important;
-        font-weight: var(--grammar-weight-semibold) !important;
+        font-size: var(--grammar-text-md) !important;
+        font-weight: var(--grammar-weight-medium) !important;
     }
     .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="amounts"] .starci-core-radio > [data-slot="description"] {
         font-size: var(--grammar-text-sm) !important;

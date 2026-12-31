@@ -1,6 +1,6 @@
 # Link placement
 
-Law module: `control/link-placement.ts`. Finding code: `FE_LINK_PLACEMENT`. Knowledge: `contexts/grammar/role/button.yaml`.
+Law module: `control/link-placement.ts`. Finding code: `FE_LINK_PLACEMENT`. Knowledge: `packages/grammar/contract/role/button.yaml`.
 
 The `link` look of a Button or IconButton paints nothing (no background, border or tint; its content dims on hover). It is ONLY for a button in a TIGHT spot: a per-row or per-cell action repeated down a list or table, an action inside a narrow frame head (the explorer head, a side panel's tab strip, a pane head), an action inside another control (attach, mic in an input or the composer), one of several same-kind icon actions side by side. Page header actions, dialog and form footers, an empty state's call to action and a single row action a person must take now are `border` or `primary`.
 
@@ -21,5 +21,3 @@ Runs at error. In product source it reports a Grammar `Button` or `IconButton` w
 <PageHeader title="Brain" actions={<Button onPress={go}>Import</Button>} />
 <IconButton variant="link" glyph="upload" label="Upload" />
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

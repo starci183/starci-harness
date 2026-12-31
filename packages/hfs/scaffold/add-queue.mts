@@ -1,4 +1,4 @@
-// `starci app add queue|job` in an app (`starciwork-forbidden`): the queues and jobs are @starci/jobs on the declared Redis, and platform/jobs is its glue. The outbox and job
+// `starci app add queue|job` in an app (`capability-wiring`): the queues and jobs are @starci/jobs on the declared Redis, and platform/jobs is its glue. The outbox and job
 // tables are a copy of the package's migration; the SQL names the schema hfs.json `databases` gives the database; and the settings read the Redis password of its sealed secret. The verb also
 // declares redis in hfs.json sides.be.backing, adds the package at its canon pin, and renders the one declared Redis into every docker-swarm
 // environment of the stack: the stateful component, its backup and restore record, the sealed redis-password member and its grants,
@@ -449,7 +449,7 @@ export function planQueue({ repoRoot, repo, noun, patterns, now, pins }: { repoR
   if (!['queue', 'job'].includes(noun)) return null;
   const beRoot = path.join(repoRoot, 'be');
   if (fs.existsSync(path.join(beRoot, 'src', 'modules', 'platform', 'queue', 'index.ts'))) {
-    throw new ScaffoldError('HFS_ADD_JOBS_OWN_PLATFORM', `add ${noun} writes code that stands on @starci/jobs, and this app still carries a platform/queue of its own. Adopt the package first (contexts/code/be/jobs/own-platform.yaml), or write this one after a queue or job beside it`);
+    throw new ScaffoldError('HFS_ADD_JOBS_OWN_PLATFORM', `add ${noun} writes code that stands on @starci/jobs, and this app still carries a platform/queue of its own. Adopt the package first (contexts/code/jobs.md), or write this one after a queue or job beside it`);
   }
   const needsWorker = !(repo.sides?.be?.apps ?? []).some((app) => app.kind === 'worker');
   const consumers = needsWorker ? ['worker'] : queueServicesOf(repo);

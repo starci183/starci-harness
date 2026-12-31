@@ -12,7 +12,7 @@ import { CI_FILE } from "./ci-files.js"
 import { ciGateJobs } from "./harness-gate.js"
 
 /**
- * The one run that judges a commit of the harness for main (contexts/lane/cache/trust.yaml): the dispatched `ci` run of dev that prepares it. Its jobs run every step no trusted record
+ * The one run that judges a commit of the harness for main (contexts/work/lane.md): the dispatched `ci` run of dev that prepares it. Its jobs run every step no trusted record
  * proves and hand on the records they wrote; the release check takes them (`starci check --release --ci-run`) and main's own run repeats none of it (`release affected --judged`). What a run
  * proves is decided here alone: it must be of this repository's own dev, of exactly the commit, green, and hold every job its plan and the workflow name.
  */

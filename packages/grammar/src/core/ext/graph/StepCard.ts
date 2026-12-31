@@ -42,7 +42,7 @@ export interface StepCardRow {
 
 /**
  * Where a run is at a step: the run states of the subject tile (`TileActivity`, looks in `TILE_ACTIVITY_LOOK`): `running` the info soft pair, still (the
- * status chip's glyph is the one that turns), `needsYou` warning (pulsing), `ask` pink, `pending`, `expired` (dimmed), `stopped` and `idle` neutral, `done` success, `error` danger.
+ * status chip's glyph is the one that turns), `needsYou` warning (still), `ask` pink, `pending`, `expired` (dimmed), `stopped` and `idle` neutral, `done` success, `error` danger.
  */
 export type StepCardActivity = TileActivity
 

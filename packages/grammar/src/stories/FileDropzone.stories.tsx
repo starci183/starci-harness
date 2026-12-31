@@ -67,3 +67,24 @@ export const OneImage: Story = {
         </G.SurfaceCard>
     ),
 }
+
+/**
+ * The small frame (`size: "sm"`, 96) for an optional picture beside other fields: its words stand beside it at every width, a phone too, and take the pill's place.
+ */
+export const SmallImage: Story = {
+    render: () => (
+        <G.SurfaceCard>
+            <G.Stack gap="section">
+                <G.Input id="group-name" name="group-name" label="Tên nhóm" />
+                <G.FileDropzone label="Ảnh nhóm" prompt="Thêm ảnh" description="Không bắt buộc" image={{ alt: "Ảnh nhóm", size: "sm", labels: words }} />
+                <G.FileDropzone label="Ảnh đang tải" prompt="Thêm ảnh" image={{ alt: "Ảnh mới", size: "sm", src: logo, progress: 62, labels: words }} />
+                <G.Cluster gap="inline">
+                    <G.FileDropzone label="Ảnh đã có" prompt="Bấm để đổi" image={{ alt: "Ảnh nhóm", size: "sm", src: logo, labels: words }} />
+                    <G.Button variant="border">Bỏ ảnh</G.Button>
+                </G.Cluster>
+                <G.FileDropzone label="Ảnh lỗi" prompt="Thêm ảnh" errorMessage="Tệp lớn hơn 1 MB." image={{ alt: "Ảnh nhóm", size: "sm", onRetry: () => undefined, labels: words }} />
+                <G.FileDropzone label="Ảnh nhóm" prompt="Thêm ảnh" isLoading image={{ alt: "Ảnh nhóm", size: "sm" }} />
+            </G.Stack>
+        </G.SurfaceCard>
+    ),
+}

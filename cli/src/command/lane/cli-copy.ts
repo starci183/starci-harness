@@ -7,7 +7,7 @@ import { installPackage } from "../../shared/packages/packages.js"
 import { worktreeGit } from "../../shared/worktree/worktree-turn.js"
 
 /**
- * The after-push step of a HARNESS hotfix (contexts/lane/hotfix/after.yaml): nothing of the harness is a dev server, so what the machine runs is a built copy of
+ * The after-push step of a HARNESS hotfix (contexts/work/lane.md): nothing of the harness is a dev server, so what the machine runs is a built copy of
  * the CLI, `<lanes>/_cli-<sha9>` (a detached worktree of the pushed commit with `npm ci` and `npm run build` in its cli/), and `<lanes>/_cli-current` is the junction
  * every lane command of the machine runs through. After the push the new copy is built and the junction is repointed to it, so the next command runs the hotfix.
  * It never throws: a build that fails leaves `_cli-current` where it was and says so.
@@ -19,8 +19,8 @@ export interface CliCopy {
     readonly path?: string
 }
 
-/** The trees the built CLI reads or embeds: its sources, its infra, the contexts (its checks among them), the flows, the hooks and the skills it ships. */
-const CLI_INPUTS = /^(?:cli|infra|contexts|flows|hooks|skills)\//u
+/** The trees the built CLI reads or embeds: its sources and data, its infra, the contexts, skills, Grammar contract and hfs catalog it ships. */
+const CLI_INPUTS = /^(?:cli|infra|contexts|skills|packages\/grammar\/contract|packages\/hfs\/catalog)\//u
 
 /** Whether a hotfix of `files` changes what the built CLI is. Pure. */
 export const cliCopyNeeded = (files: readonly string[]): boolean => files.some((file) => CLI_INPUTS.test(file.replaceAll("\\", "/")))
@@ -106,7 +106,7 @@ const tail = (run: ToolRun): string => `${run.stdout}\n${run.stderr}`.trim().spl
  */
 export const rebuildCliCopy = async (given: { readonly root: string; readonly dir: string; readonly sha: string; readonly files: readonly string[]; readonly say: (line: string) => void }, ports: CliCopyPorts = realCliCopyPorts): Promise<CliCopy> => {
     const { root, dir, sha, say } = given
-    if (!cliCopyNeeded(given.files)) return { state: "skipped", note: "the hotfix changes nothing the CLI is built from (cli/, infra/, contexts/, flows/, hooks/, skills/)" }
+    if (!cliCopyNeeded(given.files)) return { state: "skipped", note: "the hotfix changes nothing the CLI is built from (cli/, infra/, contexts/, skills/, packages/grammar/contract/, packages/hfs/catalog/)" }
     const copy = join(dir, cliCopyName(sha))
     try {
         if (!ports.built(copy)) {

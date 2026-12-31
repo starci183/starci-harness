@@ -11,7 +11,7 @@ type Story = StoryObj
 
 const empty = <G.EmptyNotice message="Nothing here" />
 
-/** Radios and checkboxes draw their own ring when the app field border and shadow are transparent (contexts/grammar/core/look/choice.mark.yaml). */
+/** Radios and checkboxes draw their own ring when the app field border and shadow are transparent. */
 export const ChoiceRingWithoutFieldEdge: Story = {
     render: () => (
         <div style={{ "--field-border": "transparent", "--field-shadow": "none" } as CSSProperties}>
@@ -55,7 +55,7 @@ export const RowActionEndAndHashNumber: Story = {
     ),
 }
 
-/** Chevron after the title (at the end of the head), and the quiet disclosure: a muted line, its caret 1em of its words (contexts/grammar/rule/icon/icon.caret.yaml). */
+/** Chevron after the title (at the end of the head), and the quiet disclosure: a muted line, its caret 1em of its words. */
 export const DisclosureChevronAndQuiet: Story = {
     render: () => (
         <Matrix maxWidth={420}>
@@ -108,7 +108,7 @@ export const FiguresInPaneRow: Story = {
     ),
 }
 
-/** The words of a border button take the default foreground, not the brand accent (contexts/grammar/core/look/button.kind.yaml). */
+/** The words of a border button take the default foreground, not the brand accent. */
 export const AlternativeButtonInk: Story = {
     render: () => (
         <div style={{ "--accent-soft-foreground": "rgb(190 24 93)" } as CSSProperties}>
@@ -137,7 +137,7 @@ export const DescriptionListInDrawerWidth: Story = {
 
 const barSteps: ReadonlyArray<G.StepperStep> = [{ id: "a", label: "Profile" }, { id: "b", label: "Channels" }, { id: "c", label: "Agents" }, { id: "d", label: "Done" }]
 
-/** The segmented bar stepper (contexts/grammar/core/look/progress.step-bar.yaml). */
+/** The segmented bar stepper. */
 export const StepperBar: Story = {
     render: () => (
         <Matrix maxWidth={308}>
@@ -172,7 +172,7 @@ export const ScrollBandAlign: Story = {
     ),
 }
 
-/** The accent tone, for a welcome band (contexts/ui/use/toast-alert/toast-alert.choose.tone.yaml). */
+/** The accent tone, for a welcome band. */
 export const AlertAccentTone: Story = {
     render: () => (
         <Matrix maxWidth={460}>
@@ -184,7 +184,7 @@ export const AlertAccentTone: Story = {
     ),
 }
 
-/** Filter tabs in a loading region: labels real, counts as geometry (contexts/ui/use/tabs/use.yaml). */
+/** Filter tabs in a loading region: labels real, counts as geometry. */
 export const FilterTabsLoading: Story = {
     render: () => (
         <Matrix maxWidth={360}>
@@ -200,7 +200,7 @@ export const FilterTabsLoading: Story = {
     ),
 }
 
-/** Separate buttons that mean one thing stand in a labelled group; never attached buttons (contexts/ui/pick/act/action-group.choose.kind.yaml). */
+/** Separate buttons that mean one thing stand in a labelled group; never attached buttons. */
 export const LabelledActionRow: Story = {
     render: () => (
         <Matrix>
@@ -250,7 +250,7 @@ export const CompactTableInAside: Story = {
 
 const agentOptions = [{ id: "all", label: "All agents" }, { id: "care", label: "Care agent" }, { id: "sales", label: "Sales agent" }]
 
-/** There is no compact field step (0.64.49, contexts/grammar/token/size.yaml): a field in a list head or toolbar is the one field; hidden label and loading keep the box. */
+/** There is no compact field step (0.64.49): a field in a list head or toolbar is the one field; hidden label and loading keep the box. */
 export const CompactFields: Story = {
     render: () => (
         <Matrix maxWidth={360}>
@@ -315,7 +315,7 @@ const LinkOn = ({ ground, label }: { readonly ground: string; readonly label: st
     </div>
 )
 
-/** A text link is HeroUI v3's own link on every ground: the foreground, weight 500, no underline until hovered (contexts/grammar/core/look/material/type.link.yaml). */
+/** A text link is HeroUI v3's own link on every ground: the foreground, weight 500, no underline until hovered. */
 export const LinkOnEveryGround: Story = {
     render: () => (
         <Matrix maxWidth={420}>
@@ -329,7 +329,7 @@ export const LinkOnEveryGround: Story = {
     ),
 }
 
-/** An empty or no-selection notice alone in a pane stands in the middle of it (contexts/ui/use/empty-state/empty-state.choose.place.yaml). */
+/** An empty or no-selection notice alone in a pane stands in the middle of it. */
 export const EmptyNoticeAtTop: Story = {
     render: () => (
         <div data-story-empty-top="true" style={{ height: "22rem", display: "flex" }}>
@@ -347,7 +347,7 @@ export const EmptyNoticeAtTop: Story = {
 
 const markerSteps: ReadonlyArray<G.StepperStep> = [{ id: "a", label: "Workspace" }, { id: "b", label: "Channels" }, { id: "c", label: "Agents" }, { id: "d", label: "Done" }]
 
-/** Step markers in each state: current, done, ahead and failed (contexts/grammar/core/look/progress.step.yaml). */
+/** Step markers in each state: current, done, ahead and failed. */
 export const StepperMarkerFills: Story = {
     render: () => (
         <Matrix maxWidth={480}>
@@ -375,7 +375,7 @@ export const TitleScale: Story = {
 
 const chipItems: ReadonlyArray<G.TabItem> = [{ id: "all", label: "All", count: 12 }, { id: "wait", label: "To approve", count: 3, isAttention: true }, { id: "done", label: "Done", count: 0 }]
 
-/** Counts as chips: on a tab, on the selected tab and on one that waits (contexts/grammar/rule/state/chip.count.yaml). */
+/** Counts as chips: on a tab, on the selected tab and on one that waits. */
 export const TabCountChips: Story = {
     render: () => (
         <Matrix maxWidth={420}>

@@ -25,7 +25,7 @@ type CopyFieldBase = {
     readonly isDisabled?: boolean
     /** In a `Grid kind="form"` (`FormGrid`): `full` makes the field stand alone on its own row across every column. The control itself ignores it. */
     readonly span?: "full"
-    /** Initial unresolved content (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes. */
+    /** Initial unresolved content: the label, the control and the description are inert Skeleton shapes. */
     readonly isLoading?: boolean
 }
 
@@ -88,7 +88,7 @@ const writeClipboard = async (text: string | Promise<string>): Promise<void> => 
 }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * Skeleton parity: `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
  * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 const CopyFieldInner = (props: CopyFieldProps) => props.isLoading === true
@@ -234,7 +234,8 @@ const CopyFieldControl = (props: CopyFieldProps) => {
 }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * Skeleton parity: `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
  * description as inert Skeleton shapes, so the loading field keeps the ready box.
+ * Use when the reader copies a value or secret the product holds; not when they edit it: `Input`.
  */
 export const CopyField = withRegionLoading(CopyFieldInner)

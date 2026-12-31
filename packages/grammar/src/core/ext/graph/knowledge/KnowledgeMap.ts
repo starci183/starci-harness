@@ -17,7 +17,7 @@ import { STATE_GLYPH } from "./looks.js"
 
 /**
  * How far a line stops short of a bubble's rim where a directed link's arrowhead stands: the graphs' open V is drawn with its point on the rim (the
- * stylesheet steps it back by half its stroke), and the line runs on into the V, as an edge of the flow graphs does (contexts/grammar/rule/ext/graph.line-end).
+ * stylesheet steps it back by half its stroke), and the line runs on into the V, as an edge of the flow graphs does.
  */
 const HEAD_INSET = 0.75
 
@@ -606,6 +606,8 @@ const MapView = (props: MapProps): ReactElement => {
 }
 
 /**
+ * Use when topics, documents or facts stand in clusters, or a small learning order; not when so many lines would cross: `KnowledgeLanes`.
+ *
  * The knowledge map of an app: topic clusters, a bubble for each item sized by its weight, a line from each item to the one it came from and one for each
  * link between two items (every pair drawn once, an arrowhead at each end a directed link points at, so it also draws a learning roadmap). A `disabled` item
  * is muted and never opened. A bordered dot-grid panel with zoom buttons (in, out, fit) and a legend; hover shows a bubble's name card, a

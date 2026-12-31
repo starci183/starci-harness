@@ -13,7 +13,7 @@ export type TerminalProps = NoChildren & {
     /** Names the log when there is no `title`. */
     readonly label?: string
     /**
-     * Unresolved log (contexts/ui/state/loading-and-failed.yaml): the same frame and title; each line (three when none arrived yet) is laid out
+     * Unresolved log: the same frame and title; each line (three when none arrived yet) is laid out
      * unseen under a shimmer bar, so the log keeps its ready box (skeleton parity). Nothing is announced; the root is `aria-busy`.
      */
     readonly isLoading?: boolean
@@ -68,5 +68,6 @@ const TerminalInner = ({ lines, title, label, isLoading = false }: TerminalProps
  * BRANCH - `Terminal`: a dark monospace log tail. `role="log"` with `aria-live="polite"`, so new lines are announced
  * without interrupting. It follows the end as lines arrive, unless the reader has scrolled up; scrolling back to
  * the end follows again.
+ * Use to tail a live log; not for code: `CodeBlock`.
  */
 export const Terminal = withRegionLoading(TerminalInner)

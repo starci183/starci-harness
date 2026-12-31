@@ -343,6 +343,8 @@ const portOfHandle = (handle: string): string | undefined => (handle.startsWith(
 const isProduction = (): boolean => typeof process !== "undefined" && process.env.NODE_ENV === "production"
 
 /**
+ * Use when a node is a step of a run or workflow, with branches or loops (give the parent a height); not when stages are a straight line with no branch: `Timeline` or `StepSequence`.
+ *
  * The graph of one workflow run: laid out on its spine (`layout`, default `spine`: a straight centred main column, side roads to its right, midpoint
  * ports, the fewest bends, a look per edge kind; or ELK's `layered`), panned and zoomed, fitted on load; read-only unless `editable`. Shapes: cards (kind, tag, chips,
  * agent, ports, count, link), decision diamonds, containers (groups and loops). A decision draws every branch: the taken one solid, the others faded
@@ -353,7 +355,7 @@ const isProduction = (): boolean => typeof process !== "undefined" && process.en
 export const FlowGraph = (props: FlowGraphProps): ReactElement => {
     const { statusLabels, skippedLabel, kindTones, legend, linkComponent, onNodePress, onNodeOpen, collapse } = props
     const layout = props.layout ?? "spine"
-    // On a phone the flow is laid out top-down, so it fits the width (contexts/grammar/rule/ext/graph.phone); the spine always runs top-down.
+    // On a phone the flow is laid out top-down, so it fits the width; the spine always runs top-down.
     const phoneDirection = useLayoutDirection(props.direction ?? "LR", "TB")
     const direction = layout === "spine" ? "TB" : phoneDirection
     // A long flow folds its untaken side roads behind pills; the roads a person opened stay open.

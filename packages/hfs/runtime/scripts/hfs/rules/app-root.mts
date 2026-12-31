@@ -6,7 +6,7 @@
 //   BE_TEST_TOPOLOGY (`be-test-topology`, test-topology.mts), the app front-end
 //   tree (FE_WIRE_GENERATED, FE_I18N_PLACEMENT, frontend-tree.mts), HFS_STACKS_SHAPE (`stacks-shape`, stacks.mts) and the root seed data
 //   (HFS_SEED_*: `seeds-shape`, seeds.mts), the nivoos packages a project declares (HFS_NIVOOS_*: `nivoos-package-missing`, nivoos.mts) its docs sites (HFS_DOCS_SITE_*: `docs-site-undeclared`, docs-sites.mts), its databases (DB_DATABASES_*, DB_ENV_KEY_*, `db-databases-missing`, databases.mts) and the COPY set of every image (HFS_IMAGE_INPUT_MISSING: `image-input-missing`, image-inputs.mts). A rule of one side runs only when the project declares that side, and a rule that joins the two (the fe wire
-//   generated from the be contract, the fe GraphQL documents against it) only when it declares both (contexts/project/shape/project.yaml, project-sides.mts).
+//   generated from the be contract, the fe GraphQL documents against it) only when it declares both (contexts/app/stack.md, project-sides.mts).
 import { cliFindings } from './cli.mjs';
 import { sideDeclared } from '../project-sides.mjs';
 import { contractCompatFindings } from './contract-compat.mjs';

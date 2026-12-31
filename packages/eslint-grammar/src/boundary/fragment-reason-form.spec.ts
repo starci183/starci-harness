@@ -7,9 +7,9 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
 import {
-  EXTERNAL_FRAGMENT_REASON,
+  FRAGMENT_REASON,
   fragmentReasonForm,
-  isValidExternalFragmentReason,
+  isValidFragmentReason,
   recommended,
   rules as fragmentReasonFormRules,
 } from "./fragment-reason-form.ts"
@@ -26,7 +26,7 @@ test("fragment-reason-form is recommended at error level", () => {
   assert.deepEqual(recommended, { "starci-grammar/fragment-reason-form": "error" })
 })
 
-test("isValidExternalFragmentReason accepts only `external: <product>` strings", () => {
+test("isValidFragmentReason accepts only `external: <product>` and `own: <thing>` strings", () => {
   for (const ok of [
     "external: ChatGPT",
     "external: Claude",
@@ -40,9 +40,10 @@ test("isValidExternalFragmentReason accepts only `external: <product>` strings",
     "external: Tiptap",
     "external: Monaco",
     "external: Monaco DiffEditor",
+    "own: seat map of the hall",
   ]) {
-    assert.equal(isValidExternalFragmentReason(ok), true, ok)
-    assert.match(ok, EXTERNAL_FRAGMENT_REASON)
+    assert.equal(isValidFragmentReason(ok), true, ok)
+    assert.match(ok, FRAGMENT_REASON)
   }
 
   for (const bad of [
@@ -56,12 +57,16 @@ test("isValidExternalFragmentReason accepts only `external: <product>` strings",
     "external: x",
     "external: -ChatGPT",
     "External: ChatGPT",
+    "own:",
+    "own: x",
+    "Own: seat map",
+    "own: chart; needs Grammar: Chart",
     "needs Grammar: VideoPlayer",
     "external: ChatGPT; needs Grammar: ProductFrame",
     "demo phone app screen drawn inside a Remotion reel",
     "workflow graph editor",
   ]) {
-    assert.equal(isValidExternalFragmentReason(bad), false, bad)
+    assert.equal(isValidFragmentReason(bad), false, bad)
   }
 })
 
@@ -82,6 +87,7 @@ test("fragment-reason-form: positive and negative JSX cases (including aliased a
       // Aliased import (`GrammarFragment`) and namespace import (`G.Fragment`)
       { filename: BLOCK, code: ALIAS_IMPORT + "export const A = () => <GrammarFragment reason=\"external: Claude and ChatGPT\"><div /></GrammarFragment>" },
       { filename: BLOCK, code: NS_IMPORT + "export const A = () => <G.Fragment reason=\"external: phone OS\"><div /></G.Fragment>" },
+      { filename: BLOCK, code: CORE_IMPORT + "export const A = () => <Fragment reason=\"own: seat map of the hall\"><div /></Fragment>" },
       // React Fragment, shorthand <>, and non-Grammar local Fragment are not judged
       { filename: BLOCK, code: "import { Fragment } from \"react\"\nexport const A = () => <Fragment><div /></Fragment>" },
       { filename: BLOCK, code: "export const A = () => <><div /></>" },

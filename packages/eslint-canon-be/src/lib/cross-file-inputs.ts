@@ -1,7 +1,7 @@
 /**
  * The files a rule of this canon reads that ESLint's own import graph does not carry.
  *
- * The result cache of `starci app check --gate lint` (contexts/lane/cache/edit-reach.yaml) re-lints a file when it or a file it reaches through imports
+ * The result cache of `starci app check --gate lint` (contexts/work/lane.md) re-lints a file when it or a file it reaches through imports
  * changed. A rule that reads another file by path, with `fs` (a sibling, a directory listing, a manifest, a module file it follows by hand),
  * has an input the import graph cannot see, so the rule declares it here and the cache dirties the files that depend on it:
  *
@@ -42,5 +42,7 @@ const SOURCE = "{ts,tsx,mts,cts,js,jsx,mjs,cjs}"
 /** Every disk read of this canon's rules beyond the import graph. */
 export const crossFileInputs: readonly CrossFileInput[] = [
     // an over-budget file is compared with its size at the merge-base with the base branch
+    // a version after a vendor's name passes when the app declares that vendor's mark (`statics/vendors/` beside hfs.json, from the side or the root)
+    { rule: "no-version-in-name", kind: "exists", relativeTo: "side", globs: ["statics/vendors", "statics/vendors/*", "../statics/vendors", "../statics/vendors/*"], appliesTo: ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"], reader: "lib/version-name.ts" },
     { rule: "file-size-growth", kind: "git", relativeTo: "side", globs: [], minLines: HISTORY_MIN_LINES, appliesTo: [`**/*.${SOURCE}`], reader: "code/size-budget.ts" },
 ]

@@ -1,3 +1,0 @@
-ask: What moves when a bubble is new?
-answer: With `isNew` its outline lands once; its words never turn or stretch.
-see: [grammar/offset-pop/why/turn]

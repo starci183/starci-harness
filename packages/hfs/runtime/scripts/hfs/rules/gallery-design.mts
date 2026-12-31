@@ -1,4 +1,4 @@
-// gallery-design.mts - `app-gallery-invalid`, the drawings made earlier (contexts/media/canvas/manifest.yaml): `.starcistacks/canvas/design.json` records, per gallery screen id
+// gallery-design.mts - `app-gallery-invalid`, the drawings made earlier (contexts/app/brand.md): `.starcistacks/canvas/design.json` records, per gallery screen id
 // `<area>/<screen>`, how far its design has come (drafted, approved, built, matched against the frame). Nothing new is drawn on the canvas, and no page, shot or critique is owed.
 //   HFS_APP_GALLERY_DESIGN_MANIFEST      the manifest is not JSON or not its shape (an error).
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
@@ -18,7 +18,7 @@ export interface DesignPage {
   matchedAt?: string;
   board: string;
   shots?: Partial<Record<(typeof DESIGN_WIDTHS)[number], string>>;
-  /** Approved (or drafted) but not buildable yet, e.g. it waits on data or an API, with the reason (contexts/media/canvas/pending.yaml). */
+  /** Approved (or drafted) but not buildable yet, e.g. it waits on data or an API, with the reason (contexts/app/brand.md). */
   pending?: { reason: string };
 }
 export interface DesignManifest {
@@ -89,12 +89,12 @@ export function parseDesign(text: string): { manifest: DesignManifest | null; pr
   return problems.length > 0 ? { manifest: null, problems } : { manifest: { areas: areas as string[], pages: pages as Record<string, DesignPage> }, problems: [] };
 }
 
-/** Findings of the design manifest (contexts/media/canvas/severity.yaml); none when the app keeps no `.starcistacks/canvas/design.json`. */
+/** Findings of the design manifest (contexts/app/brand.md); none when the app keeps no `.starcistacks/canvas/design.json`. */
 export function designFindings(repoRoot: string) {
   const file = DESIGN_FILE;
   const text = readText(repoRoot, file);
   if (text === null) return [];
   const { manifest, problems } = parseDesign(text);
   if (manifest !== null) return [];
-  return [found('HFS_APP_GALLERY_DESIGN_MANIFEST', file, `${file} ${problems.slice(0, 6).join('; ')}${problems.length > 6 ? `; and ${problems.length - 6} more` : ''} (contexts/media/canvas/severity.yaml)`)];
+  return [found('HFS_APP_GALLERY_DESIGN_MANIFEST', file, `${file} ${problems.slice(0, 6).join('; ')}${problems.length > 6 ? `; and ${problems.length - 6} more` : ''} (contexts/app/brand.md)`)];
 }

@@ -2,8 +2,9 @@ import type { OnModuleDestroy, OnModuleInit } from "@nestjs/common"
 import { BUS_ERROR_CODES, BusError } from "./errors.ts"
 import { EventFollower, envelopeOf } from "./event-follower.ts"
 import type { EventFollowerOptions } from "./event-follower.ts"
+import { assertValidConsumers } from "./events.ts"
 import type { OwedHandBack } from "./owed-events.ts"
-import type { BusMetrics, BusStorePort, MessageTransportAdapter, ParkedEvent } from "./types.ts"
+import type { BusMetrics, BusOutboxRow, BusStorePort, MessageTransportAdapter, ParkedEvent } from "./types.ts"
 
 /** Default polling interval in milliseconds for `OutboxRelayService`. */
 export const DEFAULT_POLL_INTERVAL_MS = 1_000
@@ -27,6 +28,25 @@ export interface OutboxRelayOptions extends Omit<EventFollowerOptions, "onError"
     readonly onRecovered?: (() => void) | undefined
 }
 
+/** Whether a row can be sent: it names who is owed it. */
+const namesConsumers = (row: BusOutboxRow): boolean => {
+    try {
+        assertValidConsumers(row.topic, row.consumers)
+        return true
+    } catch {
+        return false
+    }
+}
+
+/** The failure of the rows that stay in the outbox because they name no consumer: it names each, for the person who mends or removes it. */
+const refusedRows = (rows: readonly BusOutboxRow[]): BusError =>
+    new BusError(BUS_ERROR_CODES.NoConsumer, {
+        params: { topic: rows[0]?.topic ?? "", eventId: rows.map((row) => row.id).join(",") },
+        cause: new Error(
+            `${String(rows.length)} outbox row(s) name no consumer and stay pending, while the others are sent: ` +
+            `${rows.map((row) => `${row.id} (${row.topic})`).join(", ")}. Write their consumers, or take the rows out.`),
+    })
+
 const assertPositiveInt = (value: number, field: string): number => {
     if (!Number.isSafeInteger(value) || value < 1) {
         throw new BusError(BUS_ERROR_CODES.ConfigInvalid, { params: { field, value } })
@@ -47,6 +67,8 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
     readonly #onFailing: ((error: unknown) => void) | undefined
     readonly #onRecovered: (() => void) | undefined
     #failing = false
+    /** The rows refused at the last pass, so each new one is told of once and not at every pass. */
+    #refused: ReadonlySet<string> = new Set()
     #timer: ReturnType<typeof setInterval> | null = null
     #inFlight: Promise<number> | null = null
     #rerunRequested = false
@@ -125,15 +147,33 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
     nudge(): void {
         if (this.#stopped) return
         void this.drainOnce().then(() => {
-            if (!this.#failing) return
-            this.#failing = false
-            this.#onRecovered?.()
+            this.#refused = new Set()
+            this.#recovered()
         }, (error: unknown) => {
             this.#onError?.(error)
+            if (error instanceof BusError && error.code === BUS_ERROR_CODES.NoConsumer) {
+                this.#tellRefused(error)
+                return
+            }
             if (this.#failing) return
             this.#failing = true
             this.#onFailing?.(error)
         })
+    }
+
+    #recovered(): void {
+        if (!this.#failing) return
+        this.#failing = false
+        this.#onRecovered?.()
+    }
+
+    /** A pass that only refused rows worked for every other one: it is no outage, and must not hide the next. */
+    #tellRefused(error: BusError): void {
+        this.#recovered()
+        const ids = String(error.params.eventId).split(",")
+        const fresh = ids.some((id) => !this.#refused.has(id))
+        this.#refused = new Set(ids)
+        if (fresh) this.#onFailing?.(error)
     }
 
     /** Drains one batch of pending outbox rows, publishes them via the transport adapter, and marks them sent; then sends again what a consumer is still owed. */
@@ -157,13 +197,27 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
     }
 
     async #executeDrain(): Promise<number> {
-        const sent = await this.#sendPending()
+        const { rows, refused } = await this.#readBatch()
+        const sent = await this.#send(rows)
         await this.#follower.look(this.#batchSize)
+        // thrown last: the rows beside them are sent and followed first
+        if (refused.length > 0) throw refusedRows(refused)
         return sent
     }
 
-    async #sendPending(): Promise<number> {
-        const rows = await this.#store.readPending(this.#batchSize)
+    /** The next rows to send and those that cannot be. A refused row stays pending among the oldest, so the read reaches past them. */
+    async #readBatch(): Promise<{ readonly rows: readonly BusOutboxRow[]; readonly refused: readonly BusOutboxRow[] }> {
+        let limit = this.#batchSize
+        for (;;) {
+            const pending = await this.#store.readPending(limit)
+            const rows = pending.filter(namesConsumers)
+            const refused = pending.filter((row) => !namesConsumers(row))
+            if (pending.length < limit || rows.length >= this.#batchSize) return { rows: rows.slice(0, this.#batchSize), refused }
+            limit = this.#batchSize + refused.length
+        }
+    }
+
+    async #send(rows: readonly BusOutboxRow[]): Promise<number> {
         if (rows.length === 0) {
             return 0
         }

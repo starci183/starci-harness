@@ -2,7 +2,7 @@
 // manifest of kind runtime (knowledge/hfs/runtime-slots.yaml): the slot fields, the tier map and ruleParams.runtime.
 // scripts/hfs/slots.mts (loadSlotManifest) is the only reader; it adds the app kind's own rules
 // (sides, app kinds) and refuses a manifest whole on any problem (HFS_MANIFEST_INVALID). Pure: every function takes a
-// parsed manifest or slot and returns a list of problems in the words of modules/schemas/hfs-slots.schema.yaml.
+// parsed manifest or slot and returns a list of problems.
 import { isPlainObject } from '../../engine/plain-object.mjs';
 import { stringList, byCodeUnit } from '../lib/list.mjs';
 import { braceVariants } from '../lib/glob.mjs';
@@ -16,7 +16,7 @@ export type SlotTracking = 'tracked' | 'ignored' | 'external' | 'generated';
 export type SlotTests = 'unit-beside' | 'e2e' | 'none';
 export type SlotCoverage = 'required' | 'none';
 
-/** One slot of the manifest (contexts/hfs/slot, or runtime-slots.yaml for kind runtime), as the loader validated it. */
+/** One slot of the manifest (packages/hfs/catalog/slot, or runtime-slots.yaml for kind runtime), as the loader validated it. */
 export interface Slot {
   id: string;
   profiles: string[];
@@ -200,7 +200,7 @@ export const TRACKED = ['tracked', 'ignored', 'external'];
 /** A runtime manifest adds `generated`: tracked, written only by the slot's generatedBy, judged by drift. */
 const RUNTIME_TRACKED = [...TRACKED, 'generated'];
 export const TESTS = ['unit-beside', 'e2e', 'none'];
-/** The coverage mode of a tracked slot of the be profile or of a runtime manifest (scripts/hfs/coverage-scope.mts and scripts/hfs/runtime-coverage-scope.mjs derive the coverage consumers from it). */
+/** The coverage mode of a tracked slot of the be profile or of a runtime manifest (scripts/hfs/coverage-scope.mts derives the coverage consumers from it). */
 export const COVERAGE = ['required', 'none'];
 export const APP_KIND = 'app';
 
@@ -211,7 +211,7 @@ export const APP_KIND = 'app';
  */
 export const unitRolesOf = (manifest: SlotManifest): UnitRole[] => manifest.ruleParams.be.unitRoles;
 
-/** The roles that carry logic (ruleParams.be.logicRoles): measured at its coverage tier (contexts/code/be/test/coverage.yaml) inside a coverage-required slot. */
+/** The roles that carry logic (ruleParams.be.logicRoles): measured at its coverage tier (contexts/code/test.md) inside a coverage-required slot. */
 export const logicRolesOf = (manifest: SlotManifest): string[] => manifest.ruleParams.be.logicRoles;
 
 /** A declared logic file: `<name>.<part>.ts` below the slot path, kebab-case parts, no placeholder, glob or spec. */
@@ -222,7 +222,7 @@ export const suffixOf = (file: string): string | null => /\.([a-z0-9-]+)\.ts$/.e
 
 /**
  * The files a slot declares as logic (`logic`, names relative to the slot path): a file that carries logic without a logic-role suffix.
- * Each is measured like a logic-role file (its coverage tier and the per-file floor, contexts/code/be/test/coverage.yaml) (scripts/hfs/coverage-scope.mts), and its `<stem>.spec.ts` beside it is a
+ * Each is measured like a logic-role file (its coverage tier and the per-file floor, contexts/code/test.md) (scripts/hfs/coverage-scope.mts), and its `<stem>.spec.ts` beside it is a
  * legitimate unit spec its slot admits (scripts/hfs/allows.mts, eslint-canon-be unit-test-colocated). No role name is added for it.
  */
 export const declaredLogicOf = (slot: Pick<Slot, 'logic'> | null | undefined): string[] => (Array.isArray(slot?.logic) ? slot.logic : []);
@@ -273,12 +273,12 @@ export function roleListProblems(be: Parsed): string[] {
 /** The kind of a manifest and of a declaration that describes the StarCi runtime repository; also its one profile. */
 export const RUNTIME_KIND = 'runtime';
 export const MANIFEST_KINDS = [APP_KIND, RUNTIME_KIND];
-/** The kind of a parsed manifest: `kind`, or app when absent (contexts/hfs/slot carries none). */
+/** The kind of a parsed manifest: `kind`, or app when absent (packages/hfs/catalog/slot carries none). */
 export const manifestKind = (m: Parsed): string => (isPlainObject(m) && m.kind !== undefined ? m.kind : APP_KIND);
 const strList = (v: Parsed) => stringList(v);
 
 const APP_SLOT_KEYS = ['id', 'profiles', 'path', 'presence', 'tracked', 'tier', 'tests', 'owner', 'appKind', 'exceptAppKinds', 'declaredBy', 'exceptDeclaredBy', 'lintProfile', 'minInstances', 'requiredWhen', 'requiredInstances', 'requires', 'pattern', 'trigger', 'allows', 'forbids', 'layers', 'kinds', 'roles', 'composedBy', 'budget', 'managedBy', 'rules', 'goesTo', 'why', 'perConnection', 'parent', 'sidePresence', 'provider', 'coverage', 'entries', 'outcomeHome', 'role', 'importedBy', 'rewrittenBy', 'logic', 'managedOnly', 'managedWhenSides', 'managedWhen', 'managedFilesWhen'];
-/** The roles a file slot may play that a rule reads (`role`): the entity registry of contexts/code/be/persistence/entity.yaml (architecture/entity-registry.mts). */
+/** The roles a file slot may play that a rule reads (`role`): the entity registry of contexts/code/data.md (architecture/entity-registry.mts). */
 const SLOT_ROLES = ['entity-registry'];
 /** A runtime slot has no app kind, side composition, layer or managed template; it may name the generator of a generated copy. */
 const RUNTIME_SLOT_KEYS = ['id', 'profiles', 'path', 'presence', 'tracked', 'tier', 'tests', 'owner', 'minInstances', 'requires', 'allows', 'forbids', 'budget', 'rules', 'goesTo', 'why', 'generatedBy', 'parent', 'coverage'];
@@ -467,7 +467,7 @@ function runtimeSectionsProblems(m: Parsed): string[] {
   return bad;
 }
 
-/** Shape problems of a parsed manifest of kind runtime (knowledge/hfs/runtime-slots.yaml), in the words of modules/schemas/hfs-slots.schema.yaml. */
+/** Shape problems of a parsed manifest of kind runtime (knowledge/hfs/runtime-slots.yaml). */
 export function runtimeShapeProblems(m: Parsed): string[] {
   return [...runtimeHeaderProblems(m), ...runtimeSectionsProblems(m)];
 }

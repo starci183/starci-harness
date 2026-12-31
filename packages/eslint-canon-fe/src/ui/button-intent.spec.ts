@@ -1,4 +1,4 @@
-/** contexts/ui/structure/action/primary-count.yaml fixtures prove the universal one-primary laws independently of a Grammar family. */
+/** contexts/ui/screen.md fixtures prove the universal one-primary laws independently of a Grammar family. */
 // proves: FE_BUTTON_INTENT
 // proves: FE_BUTTON_INTENT
 // proves: FE_SINGLE_COMMIT_PER_RENDER
@@ -24,7 +24,7 @@ const grammar = 'import { Button, IconButton, AlertDialog, ConfirmDialog, ListRo
 const tester = () => canonTester(new RuleTester({ languageOptions: { parser: tsParser, ecmaVersion: "latest", sourceType: "module", parserOptions: { ecmaFeatures: { jsx: true } } } }))
 const fixture = (code: string, messageId: string, count = 1) => ({ code: grammar + code, errors: Array.from({ length: count }, () => ({ messageId })) })
 
-test("contexts/ui/structure/action/primary-count.yaml laws stand at error with their finding codes", () => {
+test("contexts/ui/screen.md laws stand at error with their finding codes", () => {
   const codes = ["FE_SINGLE_COMMIT_PER_RENDER", "FE_NO_COMMIT_IN_COLLECTION_ITEM"]
   Object.keys(rules).forEach((name, index) => {
     assert.equal(recommended[`starci-fe/${name}`], "error")
@@ -33,7 +33,7 @@ test("contexts/ui/structure/action/primary-count.yaml laws stand at error with t
 })
 
 for (const family of ["core", "offset-pop"]) {
-  test(`contexts/ui/structure/action/primary-count.yaml ${family}: an aliased or namespaced Grammar Button counts its primary`, () => {
+  test(`contexts/ui/screen.md ${family}: an aliased or namespaced Grammar Button counts its primary`, () => {
     assert.doesNotThrow(() => {
       tester().run("single-commit-per-render", rules["single-commit-per-render"], {
         valid: [`import {Button as Action} from "@starci/grammar/${family}"; const Page=()=> <><Action variant="primary" /><Action /></>`],
@@ -64,7 +64,7 @@ test("an open modal is its own view, its trigger remains in the parent view", ()
   })
 })
 
-test(`contexts/ui/structure/action/primary-count.yaml: valid exclusive primary paths pass and concurrent primaries are rejected`, () => {
+test(`contexts/ui/screen.md: valid exclusive primary paths pass and concurrent primaries are rejected`, () => {
 assert.doesNotThrow(() => {
   tester().run("single-commit-per-render", rules["single-commit-per-render"], {
     valid: [
@@ -95,7 +95,7 @@ assert.doesNotThrow(() => {
 })
 })
 
-test(`contexts/ui/structure/action/primary-in-item.yaml: valid item border commands pass and collection primaries are rejected`, () => {
+test(`contexts/ui/screen.md: valid item border commands pass and collection primaries are rejected`, () => {
 assert.doesNotThrow(() => {
   tester().run("no-commit-in-collection-item", rules["no-commit-in-collection-item"], {
     valid: [
@@ -103,7 +103,7 @@ assert.doesNotThrow(() => {
       grammar + 'const Page=()=> <><ListRow><Button variant="border" /></ListRow><Button variant="primary" /></>',
       grammar + 'const Page=()=> <Button variant="primary" />',
       grammar + 'const Page=()=> rows.map(row => <Row onPress={()=>save(row)} />)',
-      // contexts/ui/structure/action/primary-in-item.yaml: the ONE lead item of a .map holds the view's primary when its guard provably picks one item
+      // contexts/ui/screen.md: the ONE lead item of a .map holds the view's primary when its guard provably picks one item
       grammar + 'const Page=({lead})=> rows.map(row => <Button key={row.id} variant={row.id === lead ? "primary" : "border"} />)',
       grammar + 'const Page=({paths})=> { const lead = paths.find((path) => path.isLead === true)?.number; return paths.map((path) => <Card key={path.number}><Button variant={path.number === lead ? "primary" : "border"} /></Card>) }',
       grammar + 'const Page=({actions})=> actions.map((action, index) => <Button key={action.href} variant={index === actions.length - 1 ? "primary" : "border"} />)',
@@ -125,7 +125,7 @@ assert.doesNotThrow(() => {
       fixture('const Page=()=> <Table.Row><Button variant="primary" /></Table.Row>', "FE_NO_COMMIT_IN_COLLECTION_ITEM"),
       fixture('const Page=()=> <GridList.Item><Button variant="primary" /></GridList.Item>', "FE_NO_COMMIT_IN_COLLECTION_ITEM"),
       fixture('const Page=()=> rows.map(row => <ListRow><Button variant="primary" /></ListRow>)', "FE_NO_COMMIT_IN_COLLECTION_ITEM"),
-      // contexts/ui/structure/action/primary-in-item.yaml holds only for a guard that picks ONE item: a flag every item may carry, all-but-one, or a value read from the item is refused
+      // contexts/ui/screen.md holds only for a guard that picks ONE item: a flag every item may carry, all-but-one, or a value read from the item is refused
       fixture('const Page=()=> rows.map(row => <Button key={row.id} variant={row.isLead ? "primary" : "border"} />)', "FE_NO_COMMIT_IN_COLLECTION_ITEM"),
       fixture('const Page=()=> rows.map(row => <Button key={row.id} variant={row.isLead === true ? "primary" : "border"} />)', "FE_NO_COMMIT_IN_COLLECTION_ITEM"),
       fixture('const Page=()=> actions.map((action, index) => <Button key={action.href} variant={index === 0 ? "border" : "primary"} />)', "FE_NO_COMMIT_IN_COLLECTION_ITEM"),
@@ -141,7 +141,7 @@ assert.doesNotThrow(() => {
 })
 })
 
-test("contexts/ui/structure/action/primary-count.yaml: typed literal and spread variants retain the laws", async () => {
+test("contexts/ui/screen.md: typed literal and spread variants retain the laws", async () => {
   const root = mkdtempSync(join(tmpdir(), "starci-button-variant-"))
   try {
     writeFileSync(join(root, "tsconfig.json"), JSON.stringify({ compilerOptions: { jsx: "preserve", strict: true, target: "ES2022", module: "ESNext", moduleResolution: "Bundler" }, include: ["*.tsx"] }))

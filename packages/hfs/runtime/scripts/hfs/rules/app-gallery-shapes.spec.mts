@@ -1,4 +1,4 @@
-// `app-gallery-invalid`, the gallery by shape (rules/gallery-shapes.mts, contexts/media/shape/gate.yaml): what the shape.yaml beside a component and its shape.json must be, that no app owes a
+// `app-gallery-invalid`, the gallery by shape (rules/gallery-shapes.mts, contexts/app/brand.md): what the shape.yaml beside a component and its shape.json must be, that no app owes a
 // record or a gallery, and what a changed record is judged for against its base.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';

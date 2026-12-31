@@ -1,4 +1,4 @@
-// contexts/lane/cache/invalidated-by.yaml: a record of the content rules (cache/structure-memo.mts) carries the code that judged and what hfs.json says of the app, so it falls
+// contexts/work/lane.md: a record of the content rules (cache/structure-memo.mts) carries the code that judged and what hfs.json says of the app, so it falls
 // with either by itself. The fingerprint of the family stands still here.
 import test from 'node:test';
 import type { TestContext } from 'node:test';

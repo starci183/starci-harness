@@ -1,0 +1,17 @@
+ask: What does harness slot cli.data hold?
+data:
+  order: 505
+  path: "cli/data/*.yaml"
+  presence: required
+  requires:
+    - cli/data/capabilities.yaml
+    - cli/data/hotfix.yaml
+    - cli/data/loosening.yaml
+    - cli/data/pins.yaml
+    - cli/data/quality.yaml
+    - cli/data/security.yaml
+    - cli/data/structure-exceptions.yaml
+    - cli/data/uat.yaml
+    - cli/data/unchecked.yaml
+  holds: the data the CLI reads and validates (profiles, banned markers, the secret scan, the UAT and hotfix bounds, the pins)
+  rule: CONTRIBUTING.md#every-change; AGENTS.md#hard-rules

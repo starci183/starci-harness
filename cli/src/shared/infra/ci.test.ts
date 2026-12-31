@@ -1,4 +1,4 @@
-// The CI stack of a server (the role ci, contexts/machine/ci/stack.yaml) rendered without a server: its own name, network, folder, secret
+// The CI stack of a server (the role ci, contexts/machine/server.md) rendered without a server: its own name, network, folder, secret
 // names and verb; its one component is
 // the shared Jenkins, on its own volume with no Docker socket, configured as code, its plugins pinned, its admin password a sealed swarm
 // secret, behind its own door. Built with the CLI, run by `npm test`.

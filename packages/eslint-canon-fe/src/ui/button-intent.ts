@@ -1,7 +1,7 @@
 /**
- * contexts/ui/structure/action/primary-count.yaml: the one primary. A view shows at most one `primary`, and a collection item none.
+ * the one primary. A view shows at most one `primary`, and a collection item none.
  * An open modal is its own view. Its trigger still belongs to the view that opens it.
- * One item of a `.map` may hold the view's one primary when its guard provably picks ONE item (contexts/ui/structure/action/primary-in-item.yaml, the lead item): the callback's
+ * One item of a `.map` may hold the view's one primary when its guard provably picks ONE item (the lead item): the callback's
  * index compared equal to a value that does not depend on the item (`index === 1`), or the item's React `key` compared equal to such a
  * value (`path.number === lead`), keys being unique among siblings. Every other primary in an item stays refused.
  */
@@ -236,7 +236,7 @@ const canCoexist = (left: RenderPath, right: RenderPath): boolean => {
 
 /** An active view exposes one primary, with exclusive branches counted separately. */
 const singleCommitPerRender = defineRule({
-  meta: { type: "problem", docs: { description: "contexts/ui/structure/action/primary-count.yaml: at most one variant=\"primary\" is visible in one active view." }, schema: [], messages: {
+  meta: { type: "problem", docs: { description: "At most one variant=\"primary\" is visible in one active view." }, schema: [], messages: {
     FE_SINGLE_COMMIT_PER_RENDER: "FE_SINGLE_COMMIT_PER_RENDER: this view contains another variant=\"primary\" Button. Keep the one main action primary; every other command is border (the default), a destruction danger.",
   } },
   create(context) {
@@ -356,16 +356,16 @@ const picksOne = (context: AnyContext, held: Held, opening: TSESTree.JSXOpeningE
   }))
 }
 
-/** True when every way the opening shows a primary inside the callback is guarded so that only one item takes it (contexts/ui/structure/action/primary-in-item.yaml). */
+/** True when every way the opening shows a primary inside the callback is guarded so that only one item takes it. */
 const leadOnly = (context: AnyContext, opening: TSESTree.JSXOpeningElement, callback: FunctionNode): boolean => {
   const path = heldOnPath(opening, callback)
   const arms = propsOf(context, opening, "variant").flatMap((prop): Held[][] => prop.value ? primaryArms(context, prop.value) : prop.text === "primary" || prop.texts?.includes("primary") ? [[]] : [])
   return arms.length > 0 && arms.every((arm) => [...path, ...arm].some((held) => picksOne(context, held, opening, callback)))
 }
 
-/** A repeated row's command is border; the enclosing view keeps the primary, which one lead item of a `.map` may hold (contexts/ui/structure/action/primary-in-item.yaml). */
+/** A repeated row's command is border; the enclosing view keeps the primary, which one lead item of a `.map` may hold. */
 const noCommitInCollectionItem = defineRule({
-  meta: { type: "problem", docs: { description: "contexts/ui/structure/action/primary-in-item.yaml: collection item renders cannot expose a variant=\"primary\" Button." }, schema: [], messages: {
+  meta: { type: "problem", docs: { description: "Collection item renders cannot expose a variant=\"primary\" Button." }, schema: [], messages: {
     FE_NO_COMMIT_IN_COLLECTION_ITEM: "FE_NO_COMMIT_IN_COLLECTION_ITEM: collection items cannot use variant=\"primary\". An item's command is border (the default); the view keeps its one primary. One lead item of a .map may hold it when the guard picks one item: its key or the index equal to a value chosen outside the items (`path.number === lead`, `index === 1`).",
   } },
   create(context) {

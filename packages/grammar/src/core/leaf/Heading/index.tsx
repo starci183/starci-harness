@@ -23,7 +23,10 @@ const SKELETON_CLASS_NAME = skeletonVariants({ animationType: "shimmer" }).base(
     className: "select-none text-transparent",
 })
 
-/** Semantic heading whose outline level never changes merely to obtain a visual size. */
+/**
+ * Semantic heading whose outline level never changes merely to obtain a visual size.
+ * Use when words name what follows at their place in the outline; not when a frame draws the title itself (`Section`, `PageHeader`, a card's `label`).
+ */
 export const Heading = ({
     children,
     level = 2,

@@ -1,5 +1,5 @@
 // `app check --gate lint --files` beside the records of the lint gate: a dependant the gate judged as it stands is answered from its record, one that reads something else is linted,
-// and nothing a file check finds is recorded (contexts/lane/cache/what-is-reused.yaml).
+// and nothing a file check finds is recorded.
 import assert from "node:assert/strict"
 import fs from "node:fs"
 import path from "node:path"

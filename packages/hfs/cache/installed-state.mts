@@ -1,4 +1,4 @@
-// installed-state.mts - whether node_modules holds what the lockfile names (contexts/lane/cache/edit-reach.yaml).
+// installed-state.mts - whether node_modules holds what the lockfile names (contexts/work/lane.md).
 //
 // A lockfile says what an install should bring. A gate reads what lies in node_modules, and between a pulled raise and `npm ci` the two differ: a verdict on the old
 // package, kept under the new lockfile, would stand after the install too. npm writes what it installed into `node_modules/.package-lock.json`; this module compares the two.

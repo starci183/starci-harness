@@ -1,0 +1,12 @@
+ask: What does harness slot root.example hold?
+data:
+  order: 225
+  path: "example/**"
+  presence: required
+  requires:
+    - example/README.md
+    - example/package.json
+    - example/package-lock.json
+    - example/hfs.json
+  holds: the reusable CRUD app with its own scaffold and exact dependency pins
+  rule: CONTRIBUTING.md#every-change

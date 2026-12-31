@@ -105,7 +105,7 @@ test("`be-unnamed-data-access`: everything inside a transaction receives the tra
   })
 })
 
-test("contexts/code/be/persistence/entity.yaml: a relation carries no eager: true", () => {
+test("contexts/code/data.md: a relation carries no eager: true", () => {
   assert.doesNotThrow(() => {
       tester.run("no-eager-relation", noEagerRelation, {
           valid: [

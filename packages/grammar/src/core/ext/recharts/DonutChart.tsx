@@ -101,6 +101,8 @@ const centreStyle: CSSProperties = {
 }
 
 /**
+ * Use when one whole's parts are read as percents; not when they are read as amounts or against a quota: `ProportionBar`.
+ *
  * EXT (`@starci/grammar/core/ext/recharts`) - `DonutChart`: the parts of one whole (topics, progress) as a ring, with an optional centre
  * figure and caption and a legend of each part's value and share. The ring is one image named by `ariaLabel`; the centre and the legend
  * are text beside it. The ring is HeroUI ProgressBar's md track thick (`DONUT_RING_WIDTH`, 8px) over a ring of the empty track colour,

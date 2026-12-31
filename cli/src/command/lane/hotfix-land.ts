@@ -22,8 +22,8 @@ import { escalationOf, isNamed, overlayFiles, readChanges, scopeOf, tooBigMessag
 import type { Change, Changes, Scope } from "./hotfix-scope.js"
 
 /**
- * `starci lane hotfix` (contexts/lane/hotfix/make.yaml): the coordinator edited the dev checkout in place, and
- * this lands that edit on dev and restarts dev at once. It judges NOTHING but the size: at most `maxFiles` files and `maxLines` changed lines (contexts/lane/data/hotfix.yaml), else it
+ * `starci lane hotfix` (contexts/work/lane.md): the coordinator edited the dev checkout in place, and
+ * this lands that edit on dev and restarts dev at once. It judges NOTHING but the size: at most `maxFiles` files and `maxLines` changed lines (cli/data/hotfix.yaml), else it
  * refuses "quá lớn cho hotfix (N file / M dòng), mở lane". No typecheck, no hfs rule sweep, no secret scan, no spec; the push passes the pre-push gate by the pass
  * of shared/lane/hotfix-pass.ts, the one sanctioned way past it, and the CI watch (the same one every landing starts) judges the commit after the fact.
  *

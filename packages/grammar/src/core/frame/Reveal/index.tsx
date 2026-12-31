@@ -25,6 +25,8 @@ export type RevealProps = {
 type RevealState = "idle" | "pending" | "in"
 
 /**
+ * Use when a section of a public page below the first screen rises once; not on the first screen or in a console.
+ *
  * Fades a region up as it scrolls into view (0.47.3). Where the browser has scroll-driven animations (`animation-timeline: view()`) the stylesheet does
  * it alone, with no script. Elsewhere a small observer marks the region `pending` only when it starts below the fold, and `in` as it arrives. The content is
  * visible by default: the server render and the first client render draw it in place, so a page whose script never runs shows everything. Under

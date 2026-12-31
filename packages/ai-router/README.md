@@ -98,7 +98,7 @@ what it may call; its quotas count every call whatever the model. See [key scope
 
 ## Known models, OpenRouter and `auto`
 
-The router knows the Claude 5 ids (`claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) and the OpenAI GPT-6 ids (`gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-luna`) with the facts their vendors state (the sources and what is left out are in the 0.8.0 changelog entry). OpenRouter's catalog is read at run time. A provider is in the pool only when its key is in env, so a deployment with one key lists one provider's models and nothing fails at boot.
+The router knows the Claude 5 ids (`claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) and the OpenAI GPT-6 ids (`gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-luna`) with the facts their vendors state. OpenRouter's catalog is read at run time. A provider is in the pool only when its key is in env, so a deployment with one key lists one provider's models and nothing fails at boot.
 
 ```ts
 import { availableModels, createRouter, defaultProviderSpecs, fetchOpenRouterModels, poolFromEnv, withAutoProfiles } from "@starci/ai-router/gateway"
@@ -228,7 +228,7 @@ embedding (Matryoshka representation learning). The router asks the endpoint for
 the endpoint honouring `dimensions`), cuts it to the model's declared `dimensions` or to the call's own `dimensions`, and scales it
 to unit length (L2), so a 1024-dimension vector is the prefix of the 4096-dimension one, renormalized. A call may ask for any size
 from 1 to what the model answers; anything else is `invalid_request`, and `encoding_format: "base64"` is refused for such a model.
-A model without `truncate` gets `dimensions` passed through, as before.
+A model without `truncate` gets `dimensions` passed through.
 
 Why 1024: pgvector indexes a `vector` column (HNSW or IVFFlat) up to 2000 dimensions and a `halfvec` column up to 4000
 ([pgvector](https://github.com/pgvector/pgvector#readme)), so Qwen3 Embedding 8B's native 4096 cannot be indexed as `vector`
@@ -1110,7 +1110,7 @@ restart forgets which keys are dead and tries them again. Two durable stores shi
 
 Another adapter implements the exported `StateStore` type (`get`, `set`, `delete`, `keys(prefix)`, and an atomic
 `lease(key, ttlMs)` / `release(key)` pair for the half-open probe), parsing what it stored with `toHealthRecord` or
-`parseHealthRecord`. Methods may return values or promises. In-flight counts, latency EWMAs and round-robin positions
+`parseHealthRecord` (a record that lacks a field or holds a wrong one is refused). Methods may return values or promises. In-flight counts, latency EWMAs and round-robin positions
 stay per process. Updates are read-modify-write, so two processes failing at the same instant may count one failure
 between them: breakers are a health signal, not a ledger.
 

@@ -65,7 +65,7 @@ export const devNodes = (packages: readonly WorkspacePackage[], dataOf: (pkg: Wo
         return { name: pkg.name, dir: pkg.relativeDir, version: pkg.version, requires: new Set([...pins.keys(), ...rendered]), builtFrom: pkg.builtFrom }
     })
 
-/** The dev-line packages a changed file belongs to: the package whose folder holds it, and each that is built from it (the CLI ships `contexts/`, `flows/` and `hooks/`). Pure. */
+/** The dev-line packages a changed file belongs to: the package whose folder holds it, and each that is built from it (the CLI ships `contexts/` among others: `starci.builtFrom` of its package.json). Pure. */
 export const changedNodes = (nodes: readonly DevNode[], files: readonly string[]): Set<string> => {
     const changed = new Set<string>()
     for (const file of files) {
@@ -74,16 +74,16 @@ export const changedNodes = (nodes: readonly DevNode[], files: readonly string[]
     return changed
 }
 
-/** A file of the harness's docs and contexts (contexts/, flows/, hooks/, skills/, any Markdown, LICENSE): the agents read it from the checkout, and no app runs it. Pure. */
+/** A file of the harness's docs and contexts (contexts/, skills/, any Markdown, LICENSE): the agents read it from the checkout, and no app runs it. Pure. */
 export const isDocsFile = (file: string): boolean => {
     const slashed = file.replaceAll("\\", "/")
-    return /^(?:contexts|flows|hooks|skills)\//u.test(slashed) || /\.md$/iu.test(slashed) || /(^|\/)LICENSE$/u.test(slashed)
+    return /^(?:contexts|skills)\//u.test(slashed) || /\.md$/iu.test(slashed) || /(^|\/)LICENSE$/u.test(slashed)
 }
 
 /**
  * The dev-line packages the apps consume that `files` change: changedNodes of the files that are not docs or contexts, and the
  * package beside the CLI that is built from one. `packages/hfs/stack/local-edge.mts`
- * names `@starci/hfs`; `contexts/code/be/cli/` names none (the CLI's tarball carries contexts/, yet no app restarts or syncs for a rule's wording). Pure.
+ * names `@starci/hfs`; `contexts/code/be.md` names none (the CLI's tarball carries contexts/, yet no app restarts or syncs for a rule's wording). Pure.
  */
 export const consumedPackages = (nodes: readonly DevNode[], files: readonly string[]): string[] =>
     [...new Set([...changedNodes(nodes, files.filter((file) => !isDocsFile(file))), ...nodes.filter((node) => node.dir !== CLI_DIR && files.some((file) => coveredBy(node.builtFrom, file))).map((node) => node.name)])].toSorted((left, right) => left.localeCompare(right))

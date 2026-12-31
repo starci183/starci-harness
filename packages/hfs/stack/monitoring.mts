@@ -1,5 +1,5 @@
 // monitoring.mts - the optional monitoring opt-in of a Swarm environment (`environments.<env>/<stack>.monitoring` of .starcistacks/application-stacks.yaml,
-// contexts/machine/monitoring/opt-in.yaml): what the monitoring collector of the server scrapes, keeps and receives from this stack. Absent, nothing here
+// contexts/machine/server.md): what the monitoring collector of the server scrapes, keeps and receives from this stack. Absent, nothing here
 // runs and the render is byte for byte what it was. Present, the render (render.mts) adds labels, the external monitoring network, exporter sidecars and the
 // OpenTelemetry endpoint from what this module returns. Generic: it names services, ports and kinds of backing service, never an app's words.
 import { DEPLOY_CONFIG_CODE } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
@@ -40,7 +40,7 @@ export interface MonitoringOptIn {
   network: string;
   logs: boolean;
   /**
-   * The services that push their own lines to Loki (the Winston adapter of platform/logging, contexts/code/be/logging/loki.yaml): each gets LOKI_URL and its labels,
+   * The services that push their own lines to Loki (the Winston adapter of platform/logging, contexts/code/be.md): each gets LOKI_URL and its labels,
    * joins the network, and is left out of `logs`, so the collector never ships its stdout too. One way in per service, never both.
    */
   logPush: string[];

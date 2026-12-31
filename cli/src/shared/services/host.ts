@@ -38,7 +38,7 @@ const serviceSchema = z.strictObject({
             detach: z.boolean().default(false),
             // Plain environment for the started process, on top of this process's session-free one.
             env: z.record(z.string().regex(/^[A-Za-z_]\w*$/), z.string()).optional(),
-            // Secret keys (contexts/lane/data/security.yaml secretKeys) the secret loader resolves into the started process's environment; never argv, a file or output.
+            // Secret keys (cli/data/security.yaml secretKeys) the secret loader resolves into the started process's environment; never argv, a file or output.
             secrets: z.array(z.string().regex(/^[A-Za-z_]\w*$/)).optional(),
         })
         .optional(),
@@ -380,7 +380,6 @@ export interface ServiceStatus {
 
 /** A StarCi-named scheduled task that no service of infra/host/services.yaml declares: listed, never changed. */
 export interface ForeignTask extends ScheduledTask {
-    readonly kind: "legacy, disabled" | "not this harness's"
     readonly hint: string
 }
 
@@ -430,8 +429,8 @@ const foreignOf = (config: HostConfig, tasks: readonly ScheduledTask[] | string,
         .filter((task) => /starci/i.test(task.name) && !ours.has(task.name.toLowerCase()))
         .map((task) =>
             task.enabled
-                ? { ...task, kind: "not this harness's" as const, hint: "no service of infra/host/services.yaml declares it; it runs something else (read its action), and host verbs never change it" }
-                : { ...task, kind: "legacy, disabled" as const, hint: `not this harness's and never changed by it; when unneeded the owner removes it: schtasks /Delete /TN "${task.name}"` },
+                ? { ...task, hint: "no service of infra/host/services.yaml declares it; it runs something else (read its action), and host verbs never change it" }
+                : { ...task, hint: `not this harness's and never changed by it; when unneeded the owner removes it: schtasks /Delete /TN "${task.name}"` },
         )
 }
 

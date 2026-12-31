@@ -72,7 +72,7 @@ export async function live(gallery: string, port: number, say: (line: string) =>
             const name = decodeURIComponent(data[2] ?? "")
             const body = name === "answers" ? app.defaults : app.jobs.get(name)
             response.writeHead(body === undefined ? 404 : 200, { "content-type": "application/json", "cache-control": "no-store" })
-            response.end(JSON.stringify(body ?? null))
+            response.end(JSON.stringify(body ?? { error: `no shape named "${name}"; the shapes of ${data[1]} are: ${[...app.jobs.keys()].sort().join(", ")}` }))
             return
         }
         const inFrames = /^\/frames\/([^/]+)\/(.*)$/u.exec(url)

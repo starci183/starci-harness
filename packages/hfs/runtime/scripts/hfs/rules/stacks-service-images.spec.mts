@@ -88,3 +88,7 @@ test(`\`stacks-code-bind-mount\` a fresh app raises nothing`, (t) => {
   const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, `starci-images--`), harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), presets: bundledPresets(), lock, initGit: init });
   assert.deepEqual(stacksServiceImageFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true }), []);
 });
+
+test('`stacks-code-bind-mount` a volume of one container path is anonymous, no bind mount', (t) => {
+  assert.deepEqual(codes(app(t, { compose: 'services:\n  agent:\n    image: upstream/agent\n    volumes:\n      - /data\n' })), []);
+});

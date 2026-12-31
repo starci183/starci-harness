@@ -97,7 +97,7 @@ type TextareaBaseProps = NoChildren & {
      */
     readonly rows?: number
     /**
-     * Initial unresolved content (contexts/ui/state/loading-and-failed.yaml), with skeleton parity: the ready anatomy at the same props (label,
+     * Initial unresolved content, with skeleton parity: the ready anatomy at the same props (label,
      * description, control box, options) inside an inert, `aria-busy` scope, its control box painted as a Skeleton and its
      * value or mark not drawn, so the loading field keeps the ready box. Nothing is invalid or pending while it loads.
      */
@@ -137,7 +137,7 @@ type TextTextareaProps = TextareaBaseProps & FieldControlProps & {
     readonly onSubmitShortcut?: () => void
     /**
      * Chat composer send action: its own commit Button 12px after the box (the item gap), level with the box's bottom
-     * (icon only on a compact viewport). Use it with `onSubmitShortcut`; the same `onPress` should run for both.
+     * (icon only on a compact viewport). Use it with `onSubmitShortcut`; the same `onPress` should run for both. The app keeps the draft; a press never empties it unsent.
      */
     readonly send?: TextareaSend
     /** One action inside the box at its start (attach, emoji). The text starts after it; the mention list is unaffected. */
@@ -207,7 +207,7 @@ const loadingBoxOf = (props: TextareaProps): FieldSkeletonControl => props.onSub
     : { kind: "field", composer: props.startAction !== undefined ? "start" : props.send !== undefined ? "send" : "line" }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity: `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const TextareaInner = ({ isLoading = false, ...props }: TextareaProps) => isLoading
@@ -465,7 +465,8 @@ const TextareaControl = ({
 }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity: `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
+ * Use for a value that may run over lines, or a secret of several lines; not for one line: `Input`.
  */
 export const Textarea = withRegionLoading(TextareaInner)

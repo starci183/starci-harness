@@ -76,7 +76,7 @@ const MANIFEST = 'knowledge/hfs/design-truths.yaml';
 const LISTS = new Set<string>(Object.values(LIST));
 const RELAXING: Readonly<Record<string, string>> = Object.freeze({ require_ci_to_pass: 'false', informational: 'true', passWithNoTests: 'true', requireCi: 'false', if_ci_failed: 'success', status: 'off', 'sonar.qualitygate.wait': 'false', 'yaml-alias': 'true' });
 
-/** What a citation names: an hfs rule (`bypass-marker`) or the file of a truth (contexts/code/shared/loosening/wrong-rule.yaml). */
+/** What a citation names: an hfs rule (`bypass-marker`) or the file of a truth (contexts/code/be.md). */
 let catalog: RuleCatalog | undefined;
 const namesRule = (name: string): boolean => /^contexts(?:\/[a-z0-9][a-z0-9.-]*)+\.yaml$/.test(name) || (catalog ??= loadRuleCatalog()).rule(name) !== null;
 /** True for the one citation form, `cite: {rule: <rule>}`, and nothing beside the rule. */

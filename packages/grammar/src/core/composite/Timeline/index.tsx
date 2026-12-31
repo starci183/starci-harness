@@ -44,7 +44,7 @@ export type TimelineProps = NoChildren & {
     readonly label: string
     readonly items: ReadonlyArray<TimelineItem>
     /**
-     * The first read has no data yet (contexts/ui/state/loading-and-failed.yaml). The list draws one skeleton entry per item it was given (a static marker,
+     * The first read has no data yet. The list draws one skeleton entry per item it was given (a static marker,
      * a title line, and a time and a description line where that item has them), or a default few when it has none, in the same
      * named list, which is `aria-busy`. A refresh that has data is not loading. Loading comes first, then `error`.
      */
@@ -76,6 +76,8 @@ const TimelineMark = ({ mark }: { readonly mark: MarkState }) => <IconTile state
 const DEFAULT_ENTRIES: ReadonlyArray<TimelineItem> = Array.from({ length: LOADING_ROWS }, (_, index) => ({ id: String(index), title: " ", timeLabel: " ", description: " " }))
 
 /**
+ * Use when events happened in order, or one run's steps have results; not when entries last from a start to an end: `ScheduleGrid`, or branch: `FlowGraph`.
+ *
  * An ordered history of events. Each entry exposes `data-grammar-timeline-state` from the Common
  * presentation states and `data-grammar-current`; the connector line is drawn by the stylesheet.
  * Each marker is one round 20 tile (0.64.64, the step-progress design): a check, an x, the turning info dot or a grey dot; the 2px connector

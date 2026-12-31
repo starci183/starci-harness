@@ -16,7 +16,7 @@ export interface Change {
     readonly binary: boolean
 }
 
-/** The size of a hotfix and whether the owner's limits (contexts/lane/data/hotfix.yaml) hold. */
+/** The size of a hotfix and whether the owner's limits (cli/data/hotfix.yaml) hold. */
 export interface Scope {
     readonly files: number
     readonly lines: number
@@ -32,7 +32,7 @@ export const scopeOf = (changes: readonly Change[], rules: Pick<HotfixRules, "ma
 
 /** The refusal of a hotfix over the limit: the owner's words, then the limits. Pure. */
 export const tooBigMessage = (scope: Scope, rules: Pick<HotfixRules, "maxFiles" | "maxLines">): string =>
-    `quá lớn cho hotfix (${String(scope.files)} file / ${String(scope.lines)} dòng), mở lane\nthe limits are ${String(rules.maxFiles)} files and ${String(rules.maxLines)} changed lines (contexts/lane/data/hotfix.yaml); take the edit into a lane, kept before it leaves this checkout: contexts/lane/worktree/move-edit.yaml`
+    `quá lớn cho hotfix (${String(scope.files)} file / ${String(scope.lines)} dòng), mở lane\nthe limits are ${String(rules.maxFiles)} files and ${String(rules.maxLines)} changed lines (cli/data/hotfix.yaml); take the edit into a lane, kept before it leaves this checkout: contexts/work/lane.md`
 
 /** What makes a hotfix restart with the full sync steps instead of the light restart: a lockfile, a migration, a schema or a workspace package. Pure. */
 export const escalationOf = (files: readonly string[]): string[] => {

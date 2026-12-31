@@ -1,6 +1,0 @@
-ask: What does a component take?
-answer: >-
-  `export const X = (props: XProps) => ...`, with `XProps` declared in the file and never destructured in the signature;
-  a component that takes nothing declares no parameter.
-why: One props object reads the same in every file, and a named type is the unit's documented contract.
-held: ["public-component-signature: `fe-component-api`", "no-inline-parameter-type: `fe-component-api`", "prefer-arrow-export: `fe-source-form`"]

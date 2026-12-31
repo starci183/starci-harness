@@ -19,10 +19,6 @@ export type Standing = {
     readonly isInOverlay?: boolean
     /** Inside something that draws on the white surface (a card, a list section, a table, a Board card, a dialog): a seam ring is the surface's colour. */
     readonly isRaised?: boolean
-    /** On a grey fill (a soft bubble, a second card, an inset), where a quiet control of the same grey loses its shape. */
-    readonly isOnFill?: boolean
-    /** Inside an inset of a bubble body, which has its own ground again: `isOnFill` does not count. */
-    readonly isFillRefused?: boolean
     readonly isInPane?: boolean
     readonly isInVaultPane?: boolean
     readonly bubble?: BubbleStanding | undefined

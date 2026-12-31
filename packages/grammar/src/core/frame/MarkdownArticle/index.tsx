@@ -72,7 +72,11 @@ const scrollFrameProps = (label: string | undefined) => ({
     ...(label === undefined ? {} : { role: "region", "aria-label": label }),
 })
 
-/** Own the business-neutral reading rhythm for one semantic Markdown document. */
+/**
+ * Use when a renderer of your own needs the reading frame; not for a markdown string: `Markdown`.
+ *
+ * Own the business-neutral reading rhythm for one semantic Markdown document.
+ */
 export const MarkdownArticle = (props: MarkdownArticleProps) => <ArticleRoot {...props} />
 
 /** Keep a vendor-rendered table inside the same bounded reading frame as semantic tables. */

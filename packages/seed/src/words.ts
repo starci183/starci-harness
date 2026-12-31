@@ -1,5 +1,5 @@
 /**
- * The closed vocabulary of the data standard (contexts/project/data/store-adapters.yaml). A new store kind or driver is a harness change: this
+ * The closed vocabulary of the data standard (contexts/code/data.md). A new store kind or driver is a harness change: this
  * file, the rule that lists it (`data-store-invalid`, `data-set-invalid`) and the stack manifest's parser move together, never an app's choice.
  */
 

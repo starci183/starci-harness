@@ -1,2 +1,0 @@
-ask: Why does a card with `wholeAction` take no action or menu inside?
-answer: Because a control inside a pressable card is a target inside a target. The type refuses the pair.

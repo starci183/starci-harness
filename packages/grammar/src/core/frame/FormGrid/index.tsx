@@ -9,16 +9,18 @@ export type FormGridGap = "section" | "row"
 export type FormGridProps = {
     /** The fields, in reading order; they fill the rows left to right. */
     readonly children: ReactNode
-    /** Fields per row at a wide container; below it every row is one column (contexts/ui/structure/width/form-columns.yaml). Default 2. */
+    /** Fields per row at a wide container; below it every row is one column. Default 2. */
     readonly columns?: FormGridColumns
     /**
-     * The distance from field to field, on both axes: `section` (default, 32, contexts/ui/use/field/field.choose.rhythm.yaml), or `row` (16) for the fields of ONE repeated row under its own
+     * The distance from field to field, on both axes: `section` (default, 32), or `row` (16) for the fields of ONE repeated row under its own
      * name (each scene of a video, each line of a price list), so the name stands nearer its own fields than the row before it.
      */
     readonly gap?: FormGridGap
 }
 
 /**
+ * Use when the fields of a form share a line; not for cards or figures: `Grid`.
+ *
  * The form column layout. Fields fill rows of `columns`; every row is a grid of four tracks (label, control, description,
  * error) that each field takes as a subgrid, so the controls of one row stand on one line whether or not a neighbour
  * carries a description, an error or a two-line label. The columns come from a container query on the grid itself, never

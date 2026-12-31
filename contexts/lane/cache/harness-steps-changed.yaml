@@ -1,3 +1,0 @@
-ask: "What do I do when I change what a cached harness step runs?"
-answer: "Nothing by hand. The code that runs, records and judges the steps is in every key, as it stands in the tree and as it runs, so a change of it makes every record miss once."
-held: ["`cli/src/shared/release/judging-code.ts`"]

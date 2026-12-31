@@ -1,4 +1,4 @@
-// The harness check cache (contexts/lane/cache/harness.yaml, shared/release/check-cache.ts): what a step read is its key, its reuse by the harness gate, what a change
+// The harness check cache (contexts/work/lane.md, shared/release/check-cache.ts): what a step read is its key, its reuse by the harness gate, what a change
 // reruns, its reuse by CI's plan from the trusted base only, and forged-record detection. Over a throwaway repository with real commits shaped like the harness,
 // through the real plan (`release affected`), keys, record writer and gate loop; only the steps' commands are replaced: a runner that keeps what ran, writes what a
 // build writes and leaves the notes the recorder leaves (shared/release/read-trace.test.ts runs the real one). Built with the CLI, run by `npm test`.
@@ -24,7 +24,7 @@ void test("outside reads: a package's spec that climbs to the root names that to
 
 void test("a node whose files climb to the repository root from below its folder is a root reader; one that reaches a sibling or its own root is not", () => {
     assert.equal(climbsToRoot("packages/hfs", ["const repoRoot = path.resolve(here, '..', '..', '..')"]), true)
-    assert.equal(climbsToRoot("packages/grammar", ['new URL("../../../contexts/ui/use/diagram", import.meta.url)']), true)
+    assert.equal(climbsToRoot("packages/grammar", ['new URL("../../../contexts/ui/screen.md", import.meta.url)']), true)
     assert.equal(climbsToRoot("packages/stylelint-canon", ['path.resolve(here, "..", "..", "eslint-canon-fe")']), false)
     assert.equal(climbsToRoot("packages/test-world", ['join(__dirname, "..", "..", "tsconfig.json")']), false)
     assert.equal(climbsToRoot("cli", ['join(here, "..", "..", "contexts")']), true)

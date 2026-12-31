@@ -16,7 +16,7 @@ const DECLARATION = '.starcistacks/application-stacks.yaml';
 const HOST_CRON_PATH = /^(?:\.github\/workflows|deploy|scripts|\.starcistacks(?!\/(?:concepts\/|uat\/|writing\/|master-plan\.yaml$)))\//;
 const HOST_CRON = /\bcrontab\s+(?:-l\b|-(?=\s|[;|&)]|$))|(?:\/etc\/)?\bcron\.d(?:\/|\b)|@reboot\b/i;
 const mapping = (value: Parsed) => plain(value) ? value : {};
-/** The units of `environments:` (keys `<env>/<stack>`); a key that is no unit id is the one-level layout, refused by the shape rule, and judged by nothing here. */
+/** The units of `environments:` (keys `<env>/<stack>`); a key that is no unit id is refused by the shape rule, and judged by nothing here. */
 const unitMapping = (value: Parsed) => Object.fromEntries(Object.entries<Parsed>(mapping(value)).filter(([key]) => isUnitId(key)));
 /** A Swarm source of a unit, `.starcistacks/<env>/<stack>/infra/swarm/...`, capturing the unit id. */
 const SWARM_SOURCE = new RegExp(`^${UNIT_PATH_SOURCE}infra/swarm/`, 'u');
@@ -103,7 +103,7 @@ function deliveryEnvironmentFindings({ doc, environments, deployments }: { doc: 
     findings.push(found(CODE, DECLARATION, `${DECLARATION}: a Swarm delivery declares backing.db with provider: postgres and component: db (its db service)`));
   for (const [environment, spec] of Object.entries<Parsed>(environments)) {
     if (!Array.isArray(spec?.composeFiles) || !spec.composeFiles.length) continue;
-    // The dev kind (contexts/project/stacks/unit-kinds.yaml): docker-compose sources under infra/compose/ with the local block `starci app stack up` runs; judged by `stacks-local-config-invalid`.
+    // The dev kind (contexts/app/stack.md): docker-compose sources under infra/compose/ with the local block `starci app stack up` runs; judged by `stacks-local-config-invalid`.
     if (spec.runtime === 'docker-compose' && spec.local !== undefined && spec.composeFiles.every((file: string) => typeof file === 'string' && file.startsWith('infra/compose/'))) continue;
     if (spec.runtime !== 'docker-swarm' || spec.composeFiles.some((file: string) => typeof file !== 'string' || !file.startsWith('infra/swarm/')))
       findings.push(found(CODE, DECLARATION, `${DECLARATION}: environments.${environment} delivery uses runtime: docker-swarm and infra/swarm sources`));

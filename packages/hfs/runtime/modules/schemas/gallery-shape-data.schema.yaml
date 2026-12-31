@@ -2,7 +2,7 @@ $schema: https://json-schema.org/draft/2020-12/schema
 $id: starci/gallery-shape-data
 title: Shape data
 description: >-
-  The form of `shape.json`, the data beside a shape record (contexts/media/shape/data.yaml): an optional `shared` and one entry for each shape, each entry
+  The form of `shape.json`, the data beside a shape record (contexts/app/brand.md): an optional `shared` and one entry for each shape, each entry
   closed to other keys, so a mistyped key is told and not drawn without its data. `{ "$shared": "<name>" }` may stand for any value and takes
   fe/gallery/shared/<name>.json. What a schema cannot say stands in code: the entries are the shapes of the record, the shared files and the files of `rest`
   exist, `now` is an ISO instant, and no shared file is left unnamed but `shared/answers.json`, the default answers under every sample, judged by the names of

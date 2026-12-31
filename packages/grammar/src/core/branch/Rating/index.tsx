@@ -7,7 +7,7 @@ import { useId, useState, type ReactNode } from "react"
 import type { NoChildren } from "../../tier.js"
 
 export type RatingProps = NoChildren & {
-    /** Unresolved (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
+    /** Unresolved: the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
     readonly isLoading?: boolean
     /** Names what is being rated. */
     readonly label: string
@@ -122,4 +122,5 @@ const RatingRegion = ({ isLoading = false, ...props }: RatingProps) => isLoading
     ? <FieldSkeletonScope component="Rating" field={{}} control={{ kind: "marks", count: props.max ?? 5 }} />
     : <RatingControl {...props} />
 
+/** Use to give or show a rating of 1 to `max`; not for a measure: `Meter`. */
 export const Rating = withRegionLoading(RatingRegion)

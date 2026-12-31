@@ -41,6 +41,8 @@ export const AreaFill = ({ id, color, stacked }: { readonly id: string; readonly
 type Drawn = { readonly key: string; readonly label: string; readonly color: string; readonly read: (row: object) => number }
 
 /**
+ * Use when a count adds up over dates, or several series do (`stacked` for one total); not for a level that is never summed: `LineChart`.
+ *
  * EXT - `AreaChart`: activity over time, one or more series as lines with a soft fill of their own token (a gradient from the faded
  * opacity), overlaid or `stacked`. The same x and y shape as `LineChart`; `series` adds more keys of the same rows. See `BarChart`.
  */

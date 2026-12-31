@@ -35,6 +35,7 @@ const positionOf = (index: number, count: number): "first" | "mid" | "last" => i
  * edge while each step passes, and the panel of the step in the middle of the viewport is the one shown: the stylesheet drives it with one view timeline per
  * step (`animation-timeline`), and where the browser has none a small observer sets the current step. On a phone and under reduced motion there is no stage:
  * every step shows its own panel below its text, in order, so nothing is hidden, moved or lost.
+ * Use when a picture changes as a sequence of steps is read; not for one step: a picture beside a paragraph.
  */
 export const StickyStory = ({ label, steps, stage = "end" }: StickyStoryProps) => {
     const ref = useRef<HTMLDivElement>(null)

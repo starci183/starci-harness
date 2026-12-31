@@ -1,6 +1,0 @@
-ask: Which screens does a UI round save to a gallery of screens, when somebody asks for them there?
-answer: >-
-  None unless asked. Of a screen asked for: its shots at 1440 and 390, the whole screen, and its explanation. The gallery
-  holds the current state only: a before and after belongs in the fix report.
-held: [review]
-paths: ["<app>/gallery/**"]

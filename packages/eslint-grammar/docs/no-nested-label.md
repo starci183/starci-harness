@@ -1,6 +1,6 @@
 # One Label per section
 
-Law module: `control/no-nested-label.ts`. Finding code: `FE_NO_NESTED_LABEL`. Knowledge: `contexts/ui/use/card/sublabel.yaml`.
+Law module: `control/no-nested-label.ts`. Finding code: `FE_NO_NESTED_LABEL`.
 
 A section has exactly ONE Label (its head, 14 / 500, 16px above its content). The groups inside it are named by a Sublabel (12 / 500 muted, 8px above the card): a `Section` or `SurfaceCard` takes `sublabel` and then has no `title` / `label` (the types refuse both together). Groups stand 24px apart.
 
@@ -26,5 +26,3 @@ A Grammar `Section` with `title`, or a `SurfaceCard` with `label`, whose JSX anc
   <SurfaceCard sublabel="Ask first">...</SurfaceCard>
 </Section>
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

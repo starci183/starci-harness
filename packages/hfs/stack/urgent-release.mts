@@ -1,7 +1,7 @@
 // urgent-release.mts - the one-command urgent release:
 //   starci app stack deploy --env <env> --urgent --reason "<text>" [--execute]
 // for explicitly shared images, with no --image and no --sha takes HEAD from the laptop to the server in one command, CI not involved:
-//   1. the urgent release of HEAD (release/urgent.mts: typecheck and the build, tag, one atomic push, the urgent record), skipped when HEAD
+//   1. the urgent release of HEAD (stack/urgent-release.mts: typecheck and the build, tag, one atomic push, the urgent record), skipped when HEAD
 //      already has a pushed urgent record;
 //   2. the images of that tag built and pushed on THIS machine's Docker (stack/build.mts), which yields their digests;
 //   3. the urgent deploy of those digests (stack/urgent-floor.mts): backup, migrate preview then execute, deploy, verify, rollback on red.

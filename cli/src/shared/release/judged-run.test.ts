@@ -1,4 +1,4 @@
-// What a ci run must be to prove a commit of the harness (judged-run.ts, contexts/lane/cache/trust.yaml): the finished, green, whole, dispatched run of this repository's own dev, of exactly
+// What a ci run must be to prove a commit of the harness (judged-run.ts, contexts/work/lane.md): the finished, green, whole, dispatched run of this repository's own dev, of exactly
 // that commit. Each case gives a run that lacks one of these, and it proves nothing. Then what main's own run takes over: the run that judged its tree, when records alone lie between.
 import assert from "node:assert/strict"
 import { mkdirSync, writeFileSync } from "node:fs"

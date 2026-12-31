@@ -1,8 +1,7 @@
 // A merge git stops on uncommitted files is a dirty-tree refusal with the files, not a generic merge abort; a real conflict still names its files.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { gateLines, LANE_CHECK_ARGS, mergeFailure, pushAnswer, redStep } from "./gate.js"
-import type { LaneGate } from "./gate.js"
+import { LANE_CHECK_ARGS, mergeFailure, pushAnswer, redStep } from "./gate.js"
 
 const OVERWRITE = "error: Your local changes to the following files would be overwritten by merge:\n\t.cache/check/test/packages-a.jsonl\n\t.cache/check/types/packages-a.jsonl\nPlease commit your changes or stash them before you merge.\nAborting"
 
@@ -45,11 +44,4 @@ void test("a red push says what the hook of the push said, which its envelope ca
     const run = { exitCode: 1, stdout: JSON.stringify({ ok: false, data: { pushed: false, exitCode: 1, commits: [], runs: 0, output: hook } }), stderr: "" }
     assert.match(redStep("app push", "LANE_GATE_PUSH", pushAnswer(run), "log")[0]?.message ?? "", /^app push exited 1: \[ERROR\] HFS_DOCKER_ENTRY fe\/apps\/web\/Dockerfile runtime stage does not start its entry\. Its whole output: log$/u)
     assert.deepEqual(pushAnswer({ exitCode: 1, stdout: "no envelope", stderr: "e" }), { exitCode: 1, stdout: "no envelope", stderr: "e" })
-})
-
-void test("a gate says what its lane changes, green or red, and says so when that could not be told", () => {
-    const changes = { files: [{ file: "fe/a.tsx", flows: ["fe-ui"] }], news: [{ kind: "text", what: "role: Staff", file: "fe/vi.json" }] } as const
-    const gate: LaneGate = { lane: "x", branch: "lane/x", merged: null, installed: false, installSource: "none", timings: [], prepared: [], mode: "check", profile: "app", exitCode: 1, verdict: "red", findings: [], pushed: false, landed: null, cleanup: null, changes, changesAt: "x.json" }
-    assert.deepEqual(gateLines(gate).slice(1), ["fe-ui: fe/a.tsx", "new text: role: Staff (fe/vi.json)"])
-    assert.deepEqual(gateLines({ ...gate, changes: null }).slice(1), ["what this lane changes could not be listed"])
 })

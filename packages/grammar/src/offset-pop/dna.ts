@@ -70,6 +70,7 @@ export const OFFSET_POP_DNA = Object.freeze({
             canvas: "#ffffff",
             surface: "#ffffff",
             surfaceSecondary: "#f8dbe8",
+            surfaceTertiary: "color-mix(in oklab, var(--surface-secondary) 98%, var(--foreground))",
             foreground: "#1c1524",
             muted: "#675f6c",
             border: "#1c1524",
@@ -89,6 +90,7 @@ export const OFFSET_POP_DNA = Object.freeze({
             canvas: "#251d2c",
             surface: "#251d2c",
             surfaceSecondary: "#3b2936",
+            surfaceTertiary: "color-mix(in oklab, var(--surface-secondary) 98%, var(--foreground))",
             foreground: "#fff8ef",
             muted: "#c8bdca",
             border: "#fff8ef",
@@ -105,6 +107,23 @@ export const OFFSET_POP_DNA = Object.freeze({
             accentSoft: "#3b2936",
         }),
     }),
+    /** The four grounds, key for key as Core's: here one white sheet is the desk too, a field wears the ink outline, and the quiet fill is the pink wash. */
+    grounds: Object.freeze({
+        light: Object.freeze({
+            ground: "#ffffff",
+            sheet: "#ffffff",
+            field: "#ffffff",
+            fieldEdge: "#1c1524",
+            quiet: "#f8dbe8",
+        }),
+        dark: Object.freeze({
+            ground: "#251d2c",
+            sheet: "#251d2c",
+            field: "#251d2c",
+            fieldEdge: "#fff8ef",
+            quiet: "#3b2936",
+        }),
+    }),
     geometry: Object.freeze({
         pageMeasure: "80rem",
         readingMeasure: "72ch",
@@ -119,6 +138,7 @@ export const OFFSET_POP_DNA = Object.freeze({
     elevation: Object.freeze({
         /** Composed from `offset`, so it follows the theme's shadow ink and the narrow-viewport drop. */
         surface: "var(--offset-pop-shadow-x) var(--offset-pop-shadow-y) 0 var(--offset-pop-shadow-ink)",
+        surfaceDark: "var(--offset-pop-shadow-x) var(--offset-pop-shadow-y) 0 var(--offset-pop-shadow-ink)",
     }),
     motion: Object.freeze({
         duration: "140ms",

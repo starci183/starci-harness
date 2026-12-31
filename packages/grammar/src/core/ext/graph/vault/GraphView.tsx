@@ -196,6 +196,8 @@ export const SettingsPanel = ({ settings, onChange, labels, hasClusters }: Panel
 }
 
 /**
+ * Use when an app still draws its vault with it; not in new work: `KnowledgeGraph`.
+ *
  * EXT (graph) - `GraphView` (0.64.43): the graph of a vault's notes, drawn at the places the server gave (its layout keeps nodes and labels
  * apart); the view never moves a node itself. A note is a circle (neutral, the open note in the accent colour), a record a rounded square in
  * the success colour, a file a small neutral square, a failed node in the danger colour; its label under it (12 on a 16 line, its top 4

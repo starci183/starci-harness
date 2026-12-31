@@ -1,4 +1,4 @@
-// The known debts of an app (contexts/project/work/tech-debt.yaml): `.starcistacks/tech-debt/<id>.yaml`, one file a debt, of the schema
+// The known debts of an app (contexts/app/docs.md): `.starcistacks/tech-debt/<id>.yaml`, one file a debt, of the schema
 // starci/tech-debt. The check refuses a file of another form, a path that is gone, a `review` the release has reached and a `moved` that does not
 // say why the release moved. Every case runs the whole check over a small app, so the registration and the stack shape are judged with the rule.
 import test from 'node:test';

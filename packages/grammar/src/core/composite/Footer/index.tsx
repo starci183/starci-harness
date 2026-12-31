@@ -47,6 +47,8 @@ export type FooterProps = NoChildren & {
 }
 
 /**
+ * Use when a site page or an `EntryFrame` ends in brand, links and legal words; not inside a `WorkspaceShell`, which has no slot for it.
+ *
  * The page footer (`<footer>`, the contentinfo landmark at page level): brand, grouped link
  * directories that reflow from columns to one column at narrow widths, free content and a legal
  * row. Links are Common `Link`s of `variant="plain"` (0.37.22, the red budget: a standalone navigation link is the foreground colour, never the accent), so the current page keeps `aria-current="page"`.

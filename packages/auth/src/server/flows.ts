@@ -20,9 +20,6 @@ export interface ProviderCompletion {
     readonly next: string
 }
 
-/** The result of the Google callback leg (the name 0.5.0 gave it). */
-export type GoogleCompletion = ProviderCompletion
-
 const isSubject = (value: unknown): value is AuthSubject =>
     isPlainRecord(value) && typeof value.userId === "string" && typeof value.email === "string"
 
@@ -39,7 +36,7 @@ const handlerOf = (built: unknown, code: AuthErrorCode): StrategyHandler => {
 
 const errorOf = (error: unknown): Error => (error instanceof Error ? error : new Error("passport"))
 
-/** The code a door refuses an unregistered provider with: Google's own (as in 0.5.0), else the provider-neutral one. */
+/** The code a door refuses an unregistered provider with: Google's own, else the provider-neutral one. */
 const unavailableOf = (id: string): AuthError =>
     new AuthError(id === GOOGLE_PROVIDER_ID ? GOOGLE_CODES.unavailable : PROVIDER_CODES.unavailable, { context: { provider: id } })
 
@@ -47,7 +44,7 @@ const unavailableOf = (id: string): AuthError =>
 export class AuthFlows {
     readonly #providers: ReadonlyMap<string, AnySignInProvider>
 
-    constructor(options: Pick<AuthOptions, "google" | "providers">) {
+    constructor(options: Pick<AuthOptions, "providers">) {
         this.#providers = new Map(providersOf(options).map((provider) => [provider.id, provider]))
     }
 
@@ -100,15 +97,5 @@ export class AuthFlows {
             }
             handlerOf(passport.authenticate(provider.id, { session: false }, settled), provider.codes.unavailable)(exchange.req, exchange.res, reject)
         })
-    }
-
-    /** Sends the browser to the Google consent screen. */
-    beginGoogle(exchange: HttpExchange): Promise<void> {
-        return this.begin(GOOGLE_PROVIDER_ID, exchange)
-    }
-
-    /** Finishes the Google round trip. */
-    completeGoogle(exchange: HttpExchange): Promise<GoogleCompletion> {
-        return this.complete(GOOGLE_PROVIDER_ID, exchange)
     }
 }

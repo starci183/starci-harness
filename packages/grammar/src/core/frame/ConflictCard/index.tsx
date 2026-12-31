@@ -36,6 +36,8 @@ export type ConflictCardProps = NoChildren & {
 }
 
 /**
+ * Use when a new note disagrees with a remembered one and no side is right by default; not when one yes is asked: `ApprovalCard`.
+ *
  * FRAME - `ConflictCard`: two notes of an agent that disagree, side by side (what it remembers now, and what the owner just told it) with the ways to settle it at the foot. It is a
  * warning card (the reader decides; nothing is changed until they do) on `SurfaceCard`; below 30rem the two sides stack. The sides are read as two named groups, never colour alone.
  */

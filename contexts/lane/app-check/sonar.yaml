@@ -1,6 +1,0 @@
-ask: "Does a local check change the project on the Sonar server?"
-answer: >-
-  Only when `--gate sonar` asks for it, and never the main analysis: the scan goes to a branch `local/<user>`, or to the derived project
-  `<projectKey>-local` where the server has no branches. It runs when the unit specs and the lint of the same run are green, and a failed scan or gate is
-  red. In CI it runs on every push of `main`, and of `dev` where a push of it runs CI (`release/ci/events`). The coverage and duplication a run prints without the server are a prediction.
-held: [CI_PARITY_SONAR_SCAN_FAILED, CI_PARITY_SONAR_GATE_FAILED, "`packages/hfs/cache/outside-gates.mts`"]

@@ -48,7 +48,7 @@ declare module "*/runtime/scripts/hfs/slots.mjs" {
         readonly id: string
         readonly planned?: boolean
     }
-    /** One catalogued rule (`knowledge/hfs/rules.yaml`). */
+    /** One catalogued rule (a yaml file of `catalog/rule` of @starci/hfs). */
     export interface CatalogRule {
         readonly id: string
         readonly code: string

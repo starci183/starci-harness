@@ -1,6 +1,6 @@
 ﻿// proves: HFS_BRAND_INVALID
 // proves: HFS_BRAND_PROMPT_INVALID
-// `brand-invalid`, the brand sheet (rules/brand.mts; contexts/media/brand/sheet.yaml, contexts/media/brand/findings.yaml): `.starcistacks/brand/illustration.yaml` holds `basePrompt: { version, text }`, and every
+// `brand-invalid`, the brand sheet (rules/brand.mts; contexts/app/brand.md): `.starcistacks/brand/illustration.yaml` holds `basePrompt: { version, text }`, and every
 // `statics/**/*.prompt.yaml` records the current version, a subject and a prompt that starts with the base text. The sheet's shape is an error; the rest are `local` (report-only in `--env local`).
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';

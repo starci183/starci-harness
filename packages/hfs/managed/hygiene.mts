@@ -174,7 +174,7 @@ const newAgainst = (found: HygieneFinding[], inParent: () => HygieneFinding[], p
 
 /**
  * The per-file rules of `app check` (check.mts perFileRules: a file's findings depend on that file alone) and the judgement of the staged guard that runs each
- * over the staged files: every static rule that can be scoped to one file runs at the commit too (contexts/lane/check/levels.yaml), and
+ * over the staged files: every static rule that can be scoped to one file runs at the commit too (contexts/work/lane.md), and
  * `check-one-level.spec.mts` asserts that every member of perFileRules is listed here.
  */
 export const STAGED_FILE_RULES: Readonly<Record<string, string>> = Object.freeze({
@@ -194,7 +194,7 @@ function secretGuardFindings(cwd: string, files: readonly string[], alreadyRefus
 
 /** The bypass markers (`bypass-marker`) of `files` read from the index (in a merge, only those the merged-in `parent` does not carry already): an inline disable, a type-check escape, a skipped test or a swallowed failure fails at the commit. */
 function bypassGuardFindings(cwd: string, files: readonly string[], parent: string | null = null): HygieneFinding[] {
-  // The jobs of the managed ci.yml the staged gate declaration idles are its render (contexts/lane/lint/gate-off-shown.yaml), not a bypass; the commit records that declaration.
+  // The jobs of the managed ci.yml the staged gate declaration idles are its render (contexts/work/lane.md), not a bypass; the commit records that declaration.
   const declared = stagedText(cwd, `${STACK_ROOT}/application-stacks.yaml`);
   let doc: unknown = null;
   try { doc = declared === null ? null : parseYaml(declared); } catch { doc = null; }
@@ -369,7 +369,7 @@ export async function runWorkHygiene({ cwd = process.cwd(), out = (line: string)
   const parent = files ? null : mergeParentOf(cwd);
   const judged = judge(cwd, files ?? stagedFiles(cwd, parent), parent);
   const { checked } = judged;
-  // The unit-spec guard is the test gate's: an app that declares tests off (contexts/lane/lint/gate-off.yaml) asks for no spec beside a new logic file, and says so.
+  // The unit-spec guard is the test gate's: an app that declares tests off (contexts/work/lane.md) asks for no spec beside a new logic file, and says so.
   const testOff = activeProfile(cwd).declaredOff.test;
   if (!files && testOff !== undefined) out(`test: off (declared: ${testOff}); the unit-spec guard is not run`);
   const findings = [...judged.findings, ...(files || testOff !== undefined ? [] : missingSpecFindings(cwd, { added: addedFiles(cwd, parent) }))];

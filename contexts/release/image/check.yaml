@@ -1,6 +1,0 @@
-ask: "How is a built image judged before it is pushed?"
-answer: >-
-  By the script `images.checks` names for it: images.yml runs it with the reference of the image it just built (IMAGE_NAME in the environment), and a
-  red script leaves the image unpushed. A program can pass every test on the developer's Node and die at start inside the image, which carries another
-  patch release, so an image whose start can differ from the tests' gets a script that starts it. An app that names none builds as before.
-held: ["hfs/rule/stack/stacks-deploy-config-invalid: STACKS_IMAGE_CHECK_INVALID"]

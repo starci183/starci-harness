@@ -1,6 +1,6 @@
 # Avatars in a row are one AvatarGroup
 
-Law module: `row/avatar-row-uses-group.ts`. Finding code: `FE_AVATAR_ROW_USES_GROUP`. Law: `contexts/grammar/law/DNA-COMMON-AVATAR-ROW-GROUP.yaml`.
+Law module: `row/avatar-row-uses-group.ts`. Finding code: `FE_AVATAR_ROW_USES_GROUP`. Law: `packages/grammar/contract/law/DNA-COMMON-AVATAR-ROW-GROUP.yaml`.
 
 Avatars that stand side by side, or come out of a list, are one `AvatarGroup`: it overlaps them, shows `max - 1` items and a "+N" tile, rings a broken account (`tone: "danger"`), names every member on hover (`memberNames`), and takes people (`name`, `seed`) and provider or channel marks (`mark`) alike. A hand-made row of `Avatar` has none of that and every app draws its own overflow.
 
@@ -31,5 +31,3 @@ In product source, a Grammar `Avatar` with no Grammar `AvatarGroup` among its JS
 ```
 
 `max` is the number of slots, "+N" included: seven providers with `max={6}` show five and "+2".
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

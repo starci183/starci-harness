@@ -1,6 +1,6 @@
 /*
- * Common anatomy of the vault parts (0.64.43): VaultFrame, Ribbon, FileTree, NoteTabs, SidePanel, StatusBar. One white ground, panes split
- * by the separator hairline, the glyph buttons square at the control radius, the current thing on the accent soft pair. Every value reads a
+ * Common anatomy of the vault parts (0.64.43): VaultFrame, Ribbon, FileTree, NoteTabs, SidePanel, StatusBar. Panes split by the separator hairline
+ * (a family may trade the lines for a change of ground), the glyph buttons square at the control radius, the current thing on the accent soft pair. Every value reads a
  * token or a ramp; no part paints a colour of its own.
  */
 @layer starci-grammar-common {

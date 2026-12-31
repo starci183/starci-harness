@@ -37,6 +37,8 @@ const clampStep = (step: number, total: number): number => {
 }
 
 /**
+ * Use when one full-height scene stays pinned and changes step by step on scroll; not when the words should be read at one's own pace: `StickyStory`.
+ *
  * Pins a viewport-height stage under the site header across a scroll runway divided into discrete steps,
  * reporting the active step and rendering a vertical step-progress indicator while collapsing to an
  * unpinned static flow under reduced motion.

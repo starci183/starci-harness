@@ -58,6 +58,7 @@ const SKELETON_CLASS_NAME = skeletonVariants({ animationType: "shimmer" }).base(
  *
  * The app resolves the glyph and Common owns its usage box. It is named once when it
  * carries meaning, `aria-hidden` when it does not.
+ * Use when a glyph supports words or carries a meaning; not to lead a row or a head: `IconTile`; to be pressed: `IconButton`. It marks only what the code fixes (a command, a place, a state), never chosen item by item for stored data.
  */
 export const Icon = ({ source: Source, usage = "control", ariaLabel, isLoading = false }: IconProps) => {
     if (isLoading) {

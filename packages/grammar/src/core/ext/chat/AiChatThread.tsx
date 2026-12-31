@@ -100,6 +100,8 @@ const appendedText = (message: AppendMessage): string =>
     message.content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("\n")
 
 /**
+ * Use when one reader talks with one AI assistant; not for people talking together: `ChatFrame` with `MessageBubble`.
+ *
  * EXT - `AiChatThread` (`@starci/grammar/core/ext/chat`): a whole chat with an assistant, the way Claude and Codex draw one. Built on
  * assistant-ui's headless primitives over its EXTERNAL STORE runtime (`useExternalStoreRuntime`): the app owns the messages and the run, and
  * every send, stop and retry goes through the runtime to the app's callbacks; assistant-ui keeps the viewport (it follows a streaming answer
@@ -107,7 +109,7 @@ const appendedText = (message: AppendMessage): string =>
  * `MessageBubble`s at the end side, an assistant turn is plain markdown across a centred reading column (the core's `Markdown`, fences in the
  * code palette), a tool call is a folded row with its status mark, the proposed result a card whose approve is the region's one primary, and
  * the composer is one bordered box (the core Textarea, Enter sends, Shift+Enter breaks the line, 1 to 6 lines, and a foot row with the hint and the send), the send turning into stop while an
- * answer runs. The frame is the chat frame: head, thread and composer on the one white ground, hairlines between them, only the thread scrolls.
+ * answer runs. Head, thread and composer stand on the host's ground with no line between them; only the thread scrolls.
  */
 export const AiChatThread = ({ messages, isRunning, draft, onDraftChange, onSend, onStop, onRetry, preview, onApprove, onRevise, labels, header, assistantAvatar, afterMessages, composerHint, disabled = false }: AiChatThreadProps) => {
     const composerId = `ai-chat-composer-${useId()}`

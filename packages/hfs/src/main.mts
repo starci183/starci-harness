@@ -15,7 +15,7 @@
 //                                            front-end and back-end source rules), each violation a finding with its why.
 //                                            ESLint executes once per side through the installed managed config; the FE config composes
 //                                            the universal canon and the explicitly selected Grammar-family canon.
-//                                            The results are committed in .starcistacks/cache/ (cache/, contexts/lane/cache/what.yaml): a run with no selector
+//                                            The results are committed in .starcistacks/cache/ (cache/, contexts/work/lane.md): a run with no selector
 //                                            runs every family diff-only against the cache (reusing every valid record and recomputing what a change or a moved pin
 //                                            invalidated), the audit when selected and CI's coverage step, writes what it judged back, and reports a
 //                                            tree whose committed cache that run changed or that holds uncommitted cache files (HFS_CHECK_CACHE_UNWARMED: info, an error only in the pre-push hook's run, STARCI_PUSH_GATE=1), a host
@@ -29,7 +29,7 @@
 //                                            local-registry loop causes (failure-codes.yaml `localOnly`) as report-only, prod (the hook, CI, the release gate) blocks on them.
 //                                            Each family prints one diagnosis line (full or diff and why, checked, reused, findings new, known, fixed);
 //                                            progress goes to stderr (--quiet silences it).
-//                                            There is one level (contexts/lane/check/levels.yaml): a lane's gate, a push of dev or main, the release and CI run this same check, which judges the
+//                                            There is one level (contexts/work/lane.md): a lane's gate, a push of dev or main, the release and CI run this same check, which judges the
 //                                            whole tree and reuses every record that still stands; `--level` is refused. `audit` and the Sonar server's answer ask an outside service
 //                                            (cache/outside-gates.mts): on a person's computer only `--gate audit` and `--gate sonar` ask them, CI asks them on every run.
 //                                            --coverage-from <lcov> judges a coverage report produced elsewhere (the merge of a sharded unit run) and records nothing.
@@ -40,7 +40,7 @@
 //                                            guard, the bypass guard and the data guard (`data-in-code`) over every staged file read from the index, a new back-end
 //                                            logic file staged without its unit spec); it takes no other flag.
 //                                            Every run is under the branch profile of the branch it judges (runtime/scripts/hfs/branch-profile.mts, `branches` of
-//                                            .starcistacks/application-stacks.yaml; contexts/lane/lint/branch-profile.yaml): a gate the profile reports runs and records,
+//                                            .starcistacks/application-stacks.yaml; contexts/work/lane.md): a gate the profile reports runs and records,
 //                                            its findings marked `report` and outside the verdict; an off gate does not run; each prints one notice. Where lint
 //                                            reports, the lint ratchet (lint/ratchet.mts) refuses the commits since the base that add lint findings to a file they touch.
 //                                            --profile prints the profile (with one --gate, only that gate's mode: one word);
@@ -49,8 +49,8 @@
 //                                            the side checks and the machine once per side, the side folder as their root; every path is app-relative.
 //   starci app scaffold <name> [--cwd <dir>] [--without <side[,side]>] [--contract graphql|rest] [--base-port <n>]  a new app <dir>/<name>/ (<dir> is the global --cwd): the root
 //                                            (hfs.json, package.json, managed files, .starcistacks) and the skeletons of the sides it declares, be and fe unless
-//                                            --without leaves one out (contexts/project/shape/start-without-side.yaml; scaffold/app.mts); --contract rest makes the be api app a rest app. Accepts an empty unborn main Git root.
-//                                            The dev base port overlaps no project the machine's registries know (contexts/project/dev-stack/project-hundreds.yaml, scaffoldBase): --base-port
+//                                            --without leaves one out (contexts/app/stack.md; scaffold/app.mts); --contract rest makes the be api app a rest app. Accepts an empty unborn main Git root.
+//                                            The dev base port overlaps no project the machine's registries know (contexts/app/stack.md, scaffoldBase): --base-port
 //                                            names one and is refused HFS_SCAFFOLD_BASE_PORT_TAKEN with the next free base; without it the name's base, or the next free hundred.
 //   starci app slot <path> [--cwd <dir>] [--json]   which slot owns the path, its tier, allowed imports, required tests.
 //   starci app emit [--cwd <dir>]      write be/contracts/<app>/schema.graphql of every api app that serves GraphQL (emit/contracts.mts):
@@ -67,10 +67,10 @@
 //   starci app add spec <file>.service.ts [--cwd <dir>]  the spec skeleton of an existing service, read from its constructor with the repository's TypeScript
 //                                            (service, spec and image take only what is written here: an option another noun takes is refused, as --inject is on every other noun)
 //   starci app desktop init | doctor | build [--target <os>] [--debug] [--bundles <list>] | dev | keygen --out <file>   the desktop app of a project that declares sides.desktop (desktop/cli.mts,
-//                                            contexts/project/desktop/declare.yaml): a Tauri shell around the deployed web app; init declares and renders it, build runs on a machine with Rust, CI builds every system.
+//                                            contexts/app/stack.md): a Tauri shell around the deployed web app; init declares and renders it, build runs on a machine with Rust, CI builds every system.
 //   starci test world <up|down|status> [--stack <dir>] [--services <list>] [--k3d] [--force] [--json]   the local test world (the installed @starci/test-world cli), on request
 //   starci app stack <action> --env <env> [--execute]
-//                                            the Swarm deploy tooling of stack/ (dry run unless --execute; never prints a secret value; see docs/application-stacks.md).
+//                                            the Swarm deploy tooling of stack/ (dry run unless --execute; never prints a secret value).
 //   starci app secret init | set --env <env> <slug> <KEY> [--generate <bytes>] | get --env <env> <slug> [KEY] --to-file [--reveal]
 //   starci app secret unset --env <env> <slug> <KEY> [--execute] | rename --env <env> <slug> <OLD> <NEW> [--execute] | remove --env <env> <slug> [--execute] [--force-nonempty]
 //   starci app secret materialize --env <env> | list --env <env> | verify --env <env> | recipients --env <env> [--add|--remove <age1...|owner>] [--execute]
@@ -198,7 +198,7 @@ import { LOCAL_FLAGS as CI_LOCAL_FLAGS } from '../ci/local.mjs';
 import { USAGE as COVERAGE_USAGE } from '../coverage/cli.mjs';
 import { USAGE as AUDIT_USAGE } from '../audit/cli.mjs';
 import { USAGE as ARTIFACT_USAGE } from '../ci/artifact.mjs';
-import { declaredUnits, legacyEnvironmentKeys, legacyLayoutError, resolveUnit } from '../runtime/scripts/lib/stack-units.mjs';
+import { declaredUnits, resolveUnit, undeclaredEnvironmentKeys, undeclaredStackMessage } from '../runtime/scripts/lib/stack-units.mjs';
 import { findStackDeclaration } from '../runtime/scripts/lib/stack-declaration.mjs';
 import type { VerbIo } from '../release/index.mjs';
 import type { GhSpawn } from '../ci/github.mjs';
@@ -657,7 +657,7 @@ const linterOf = (io: AppIo, execute: HeavyNodeRun | undefined): LinterRunner =>
 /** A step, or one child of the `checks` step, that threw: it judged nothing, so the run is red and says why. */
 const STEP_FAILED = 'HFS_STEP_FAILED';
 
-/** The one finding of a step that threw. `family` is the family whose verdict is missing; no report profile makes it pass (contexts/lane/app-check/incomplete.yaml). */
+/** The one finding of a step that threw. `family` is the family whose verdict is missing; no report profile makes it pass (contexts/work/lane.md). */
 const stepFailed = (step: string, family: FamilyId, error: unknown): Dynamic => ({
   code: STEP_FAILED, level: 'error', family, step, path: 'hfs.json', message: `the ${step} step reached no verdict: ${error instanceof Error ? error.message : String(error)}`,
 });
@@ -888,10 +888,10 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   const lines: string[] = ['test', 'lint', 'checks', 'sonar', 'sonar-scan', 'ratchet'].flatMap((id) => said.get(id as StepId) ?? []);
   lines.push(...unfollowedLines('hfs analyses', parts.pass?.unfollowed ?? []));
   for (const { id, readers } of failed) if (readers.length > 0) lines.push(`  not judged: ${readers.join(', ')}; the ${id} step they read reached no verdict`);
-  // An app keeps main and dev (contexts/lane/branch/app-branches.yaml): a whole run warns when it has no dev branch.
+  // An app keeps main and dev (contexts/work/lane.md): a whole run warns when it has no dev branch.
   const noDev = whole && session !== undefined ? devBranchFinding(repoRoot) : null;
   if (noDev !== null) extra.push(...withWhy([noDev] as Dynamic[], readWhy(skillRoot, [noDev.code])));
-  // Entity drift is CI's build step and the release's own row: a plain local run that touches its inputs says that it compared nothing (contexts/lane/app-check/skipped-part.yaml).
+  // Entity drift is CI's build step and the release's own row: a plain local run that touches its inputs says that it compared nothing (contexts/work/lane.md).
   if (whole && session !== undefined && !selected.has('build') && io.env.GITHUB_ACTIONS !== 'true') {
     const skipped = driftNotJudged(session, changedSince(repoRoot, landingBase(repoRoot, io.env, profile.branch).base));
     if (skipped !== null) extra.push(...withWhy([skipped] as Dynamic[], readWhy(skillRoot, [skipped.code])));
@@ -913,14 +913,14 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     // the base is stated, so the lane gate (a merge of the lane into origin/dev) and the push gate can be compared: both judge the diff from the merge-base with origin/dev
     if (whole) lines.push(`  gallery coupling: judged ${galleryChanged.length} file(s) changed since ${galleryBase === null ? 'no base (a root commit)' : galleryBase.slice(0, 10)}, ${landing.source}`);
   }
-  // An environment declared `cutover: {state: pending}` (contexts/project/cutover/cutover-expiry.yaml): its declaration is judged on every run that selects hfs, uncached, since its expiry reads the clock.
+  // An environment declared `cutover: {state: pending}` (contexts/app/stack.md): its declaration is judged on every run that selects hfs, uncached, since its expiry reads the clock.
   const today = todayOf();
   const cutovers = declaredCutovers(repoRoot, today);
   if (selected.has('hfs')) {
     const declared = cutoverDeclarationFindings(cutovers, today);
     if (declared.length > 0) extra.push(...withWhy(declared as Dynamic[], readWhy(skillRoot, [...new Set(declared.map((finding) => finding.code))])));
   }
-  // `--env local` also judges the LIVE dev environment (contexts/project/dev-stack/live-checks.yaml): the migration files its database has not applied and the queues that keep dead-lettering. Never cached; not asked of `--env prod`.
+  // `--env local` also judges the LIVE dev environment (contexts/app/stack.md): the migration files its database has not applied and the queues that keep dead-lettering. Never cached; not asked of `--env prod`.
   if (env === 'local' && selected.has('hfs') && session !== undefined) {
     const live = await liveStateFindings({
       ctx: stackContext({ ...(io.stackIo ?? {}), cwd: repoRoot, env: io.env }), repoRoot, inLane: profile.branch?.startsWith('lane/') === true,
@@ -1444,7 +1444,7 @@ async function addMain(opts: Opts, { cwd: repoRoot, stdout: out, prettier }: App
 }
 
 /**
- * The sides `starci app scaffold --without <side[,side]>` leaves the new project (contexts/project/shape/start-without-side.yaml): every side but the named ones, in canonical
+ * The sides `starci app scaffold --without <side[,side]>` leaves the new project (contexts/app/stack.md): every side but the named ones, in canonical
  * order. An unknown side, a side named twice and a list that leaves no side are usage errors. Without the flag: be and fe.
  */
 export function scaffoldSides(without: string | undefined): ProjectSide[] {
@@ -1466,7 +1466,7 @@ async function scaffoldMain(opts: Opts, { cwd, harness, presets, lock, settleBra
   const contract = valueFlag(opts, 'contract');
   if (contract !== undefined && !(CONTRACT_KINDS as readonly string[]).includes(contract)) throw new UsageError(`starci app scaffold --contract takes ${CONTRACT_KINDS.join(' or ')} (got ${contract})`);
   if (contract === 'rest' && !sides.includes('be')) throw new UsageError('starci app scaffold --contract rest declares the contract of the be api app, but --without leaves out be');
-  // Each project owns its own hundred (contexts/project/dev-stack/project-hundreds.yaml): the base is checked against every project the machine's registries know.
+  // Each project owns its own hundred (contexts/app/stack.md): the base is checked against every project the machine's registries know.
   const root = path.resolve(cwd, name);
   const found = peers ? peers() : machinePeers({ env }, { repoRoot: root, appProject: name, env: 'dev' });
   const base = scaffoldBase({ name, root, explicit: valueFlag(opts, 'base-port'), found });
@@ -1475,8 +1475,8 @@ async function scaffoldMain(opts: Opts, { cwd, harness, presets, lock, settleBra
   out(`${base.line}\n`);
   const branches = (settleBranches ?? settleScaffoldBranches)(created, name);
   out(branches.branch === 'dev'
-    ? 'git: the app is the first commit of main and dev is checked out at it; work on dev (and branches cut from it), main moves only by a release, and the first push sends both: git push -u origin main dev (contexts/lane/branch/app-branches.yaml)\n'
-    : `git: ${branches.committed ? 'the app is the first commit of main, but dev is not checked out' : 'every file is staged on unborn main, not committed'} (${branches.detail}); ${branches.committed ? '' : 'commit it, then '}run git switch --create dev and work there (contexts/lane/branch/app-branches.yaml)\n`);
+    ? 'git: the app is the first commit of main and dev is checked out at it; work on dev (and branches cut from it), main moves only by a release, and the first push sends both: git push -u origin main dev (contexts/work/lane.md)\n'
+    : `git: ${branches.committed ? 'the app is the first commit of main, but dev is not checked out' : 'every file is staged on unborn main, not committed'} (${branches.detail}); ${branches.committed ? '' : 'commit it, then '}run git switch --create dev and work there (contexts/work/lane.md)\n`);
   out('next: npm ci (the lockfile, then the git hooks through npm run prepare; after npm ci --ignore-scripts run npm run prepare), then npx starci app check (npm run lint is its lint gate alone)\n');
   return 0;
 }
@@ -1522,15 +1522,15 @@ function findAppRoot(cwd: string): string {
 
 /**
  * The arguments of a unit verb with its `--env` resolved to a unit id (stack-units.mts resolveUnit): a bare `prod` names the app's one prod stack,
- * several refuse STACKS_UNIT_AMBIGUOUS. An app still on the one-level layout is refused STACKS_LEGACY_LAYOUT before any verb reads it;
- * nothing reads the old layout. An app without a declaration is left to the verb.
+ * several refuse STACKS_UNIT_AMBIGUOUS. A declaration with a key that is no unit id is refused
+ * STACKS_UNIT_UNKNOWN before any verb reads it. An app without a declaration is left to the verb.
  */
 export function unitArgv(verb: string, argv: readonly string[], cwd: string): string[] {
   if (!UNIT_VERBS.has(verb)) return [...argv];
   const declaration = findStackDeclaration(findAppRoot(cwd));
   if (!declaration.doc) return [...argv];
-  const legacy = legacyEnvironmentKeys(declaration.doc);
-  if (legacy.length) throw legacyLayoutError(`environments.${legacy.join(', environments.')} of .starcistacks/application-stacks.yaml`);
+  const unknown = undeclaredEnvironmentKeys(declaration.doc);
+  if (unknown.length) throw Object.assign(new Error(`STACKS_UNIT_UNKNOWN: ${undeclaredStackMessage(`environments.${unknown.join(', environments.')} of .starcistacks/application-stacks.yaml`)}`), { code: 'STACKS_UNIT_UNKNOWN' });
   const units = declaredUnits(declaration.doc);
   return argv.map((arg, index) => {
     if (arg.startsWith('--env=')) return `--env=${resolveUnit(units, arg.slice('--env='.length))}`;

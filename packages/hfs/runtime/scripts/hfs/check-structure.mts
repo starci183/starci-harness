@@ -1,6 +1,6 @@
 // check-structure.mts - the HFS app check, behind `starci app check | slot` (packages/hfs) and reusable by any
 // runtime check. It reads three things and nothing else: the app's hfs.json, the slot manifest
-// (contexts/hfs/slot through scripts/hfs/slots.mts) and the pins (canon-pins.mts: the bundled knowledge/hfs/canon-pins.yaml
+// (packages/hfs/catalog/slot through scripts/hfs/slots.mts) and the pins (canon-pins.mts: the bundled knowledge/hfs/canon-pins.yaml
 // and the version of the starci-harness that runs the check). It never
 // writes to the repository it inspects.
 //
@@ -35,7 +35,7 @@
 //   FE_STACK_FORBIDDEN            (rules/fe-stack.mts) a front-end manifest (the fe side's, or the app root's minus the back end's own libraries)
 //                                 declares a package knowledge/hfs/fe-stack.yaml forbids
 //   HFS_SECRET_CUSTODY       (`secret-custody`, rules/secret-custody.mts) secret material or a forbidden custody path, beside the one `plaintext-secret` scan
-//   HFS_BACKING_UNDECLARED, HFS_BACKING_UNUSED (`starciwork-forbidden`, rules/edition.mts) a client library or a pattern of a backing
+//   HFS_BACKING_UNDECLARED, HFS_BACKING_UNUSED (`capability-wiring`, rules/edition.mts) a client library or a pattern of a backing
 //                                 service hfs.json sides.be.backing does not declare, or a declared service no dependency consumes
 //   DB_MIGRATION_SHAPE ... DB_MIGRATION_PATH, DB_PRIMARY_KEY_SHAPE, DB_FOREIGN_KEY_NAME, DB_FOREIGN_KEY_INDEX (`db-migration-shape`, `db-rls-required`, `db-definer-safe`, `db-migration-path`, `db-primary-key-shape`, rules/database.mts, async: passed in as extraFindings) the db/ migrations, policies, definer functions and buckets; generated types
 //   BE_SPEC_PLACEMENT             (`be-spec-placement`, rules/spec-placement.mts) a spec or test file outside the four test layers, scripts/ and tools/ included
@@ -102,8 +102,7 @@ import { repoLocalCheckFindings } from './rules/repo-local-checks.mjs';
 import { sealedSecretFindings } from './rules/secret-custody.mjs';
 import { readmeManifestOf, secretReadsContent, untrackedSecretFindings } from './rules/secrets.mjs';
 import { memoFiles, type FileRule } from './rule-memo.mjs';
-import { isLegacyWorkPath, LEGACY_WORK_DIR, legacyWorkFolderOf } from '../lib/legacy-work.mjs';
-import { legacyWorkFinding, pathFindings } from './path-findings.mjs';
+import { pathFindings } from './path-findings.mjs';
 import type { Surface } from './architecture/index.mjs';
 import { checkAppRoot, checkRepoPresentation, trackedTreeView } from "./architecture/hfs.mjs"
 import { scenarioFindings } from "./rules/scenario-index.mjs"
@@ -128,7 +127,7 @@ export const CHECK_CODES = Object.freeze([
   'HFS_MANAGED_FILE_DRIFT', 'HFS_TOOL_CONFIG_LOCAL', 'HFS_RULE_OFF_WITHOUT_REPLACEMENT', 'HFS_TS_STRICT',
   'HFS_PLAINTEXT_SECRET', 'HFS_STACKS_SHAPE', 'HFS_BRANCH_PROFILE_INVALID', 'HFS_GATE_DECLARATION_INVALID', 'HFS_CUTOVER_DECLARATION_INVALID', 'HFS_CUTOVER_EXPIRED', 'LINT_RATCHET_RAISED', 'LINT_NEW_CODE_FINDING', 'COVERAGE_NEW_CODE_BELOW', 'HFS_DEV_BRANCH_MISSING', 'STACK_PENDING_MIGRATIONS', 'STACK_DEAD_LETTER_REPEAT', 'STACK_BASE_PORT_OVERLAP', 'HFS_SEEDS_SHAPE', 'HFS_CI_LINT_GATE_MISSING', 'HFS_DEP_VERSION_SKEW', 'HFS_CONTRACT_SNAPSHOT_DRIFT', 'HFS_MCP_TOOLS_SNAPSHOT', 'HFS_MCP_TOOLS_SNAPSHOT_MISSING',
   'BE_TEST_TOPOLOGY', 'BE_SPEC_PLACEMENT', 'BE_KIND_UNKNOWN', 'BE_KIND_TRANSPORT', 'BE_SSE_DOOR_PLACEMENT', 'HFS_REPO_LOCAL_CHECK', 'HFS_PROJECT_CHECK_FAILED', 'HFS_STEP_FAILED', 'HFS_DIST_TOOL_MISSING', 'HFS_DIST_CHECK_FAILED', 'HFS_DIST_DEPS_FAILED', 'HFS_DIST_DRIFT', 'HFS_LINT_SUPPRESSION_FILE', 'HFS_BYPASS_MARKER', 'FE_GRAPHQL_CONTRACT', 'FE_NO_TESTS', 'HFS_MONO_WORKSPACES', 'HFS_MONO_FE_WORKSPACE', 'HFS_MONO_NEST_PROJECTS', 'HFS_MONO_WORKSPACE_DEP', 'BE_CLI_REQUIRED', 'BE_CLI_COMMAND_SHAPE', 'FE_WIRE_GENERATED', 'FE_I18N_PLACEMENT', 'FE_I18N_CATALOG', 'FE_I18N_LOCALE_MISSING', 'HFS_SERVICE_PLACEMENT', 'HFS_IMAGE_UNPINNED', 'HFS_SERVICE_STACK_DECLARATION', 'HFS_EVENT_CONTRACT', 'BE_EVENT_CLASS_CONTRACT', 'BE_PATTERN_SPEC_MISSING', 'BE_CONTRACT_BREAKING', 'BE_KIND_DECLARATION', 'BE_KIND_EMPTY', 'HFS_DOCKER_BUILD_CONTEXT', 'HFS_DOCKER_STAGES', 'HFS_DOCKER_ENTRY', 'HFS_DOCKER_BASE_PIN', 'HFS_DOCKER_SECRETS', 'HFS_IMAGE_INPUT_MISSING',
-  'FE_STACK_FORBIDDEN', 'HFS_BACKING_UNDECLARED', 'HFS_BACKING_UNUSED', 'HFS_SECRET_CUSTODY', 'HFS_STARCIWORK_FORBIDDEN',
+  'FE_STACK_FORBIDDEN', 'HFS_BACKING_UNDECLARED', 'HFS_BACKING_UNUSED', 'HFS_SECRET_CUSTODY',
   'DB_MIGRATION_SHAPE', 'DB_RLS_REQUIRED', 'DB_DYNAMIC_DDL', 'DB_POLICY_SHAPE', 'DB_DEFINER_SAFE', 'DB_STORAGE_POLICY', 'DB_MIGRATION_PATH', 'DB_MIGRATION_PUBLIC_SCHEMA', 'DB_CROSS_SCHEMA_REFERENCE', 'BE_CROSS_DATABASE_SQL',
   'HFS_DOCKER_HEALTHCHECK_FAKE', 'DB_APP_ROLE', 'DB_FORCE_RLS_DEFAULT', 'DB_PRIMARY_KEY_SHAPE', 'DB_FOREIGN_KEY_NAME', 'DB_FOREIGN_KEY_INDEX', 'BE_FAILURE_CLASS_BY_TEXT', 'HFS_CONCEPT_CONVENTIONS_MISSING', 'HFS_CONCEPT_UNCATALOGUED',
   'DB_POLICY_TAUTOLOGY', 'DB_VIEW_UNSAFE', 'DB_STORAGE_PREFIX', 'DB_DEFINER_REVOKE',
@@ -266,13 +265,13 @@ interface ContentRuleInput {
 
 /**
  * The rules whose findings for a file depend on that file alone (and the files `deps` names), so the result cache keeps them per file by content hash
- * (contexts/lane/cache/what-is-reused.yaml): the plaintext secrets (`plaintext-secret` and the custody L17), the bypass markers (`bypass-marker`).
+ * (contexts/work/lane.md): the plaintext secrets (`plaintext-secret` and the custody L17), the bypass markers (`bypass-marker`).
  * Each rule's findings carry the path of the file they judge; `check-cache-structure-rules.spec.mts` proves that and the declared `deps` under a file-system recorder.
  */
 export function perFileRules({ repoRoot, repo, resolver, inScope }: { repoRoot: string; repo: CheckRepo; resolver: CheckResolver; inScope: (file: string) => boolean }): FileRule[] {
   return [
     { id: 'secret', readsContent: secretReadsContent, run: (list) => sealedSecretFindings({ repoRoot, files: list.filter((file) => inScope(file)), resolver, repo }), deps: (file) => readmeManifestOf(file) ?? [] },
-    // The managed ci.yml is judged with the gate declaration, whose idled jobs are its render (`bypass-marker`, contexts/lane/lint/gate-off.yaml).
+    // The managed ci.yml is judged with the gate declaration, whose idled jobs are its render (`bypass-marker`, contexts/work/lane.md).
     { id: 'bypass-marker', readsContent: bypassReadsContent, run: (list) => bypassMarkerFindings({ repoRoot, files: list.filter((file) => inScope(file)) }), deps: (file) => (file === MANAGED_CI ? [`${STACK_ROOT}/${DECLARATION}`] : []) },
   ];
 }
@@ -360,9 +359,9 @@ function contentRuleFindings({ repoRoot, repo, resolver, files, all, scoped, pin
   if (isRoot) {
     findings.push(
       ...appRootFindings({ repoRoot, files, all, repo, resolver, harness, phase }),
-      ...(files.some(isLegacyWorkPath) ? [] : conceptConventionsFindings({ repoRoot, files: files.filter((file) => inScope(file) || file.startsWith('.starcistacks/concepts/')) })), // the retired folder is one finding (`starciwork-forbidden`), its concepts judged once they moved
+      ...conceptConventionsFindings({ repoRoot, files: files.filter((file) => inScope(file) || file.startsWith('.starcistacks/concepts/')) }),
       ...logPushFindings({ repoRoot, all }),
-      ...checkAppRoot({ root: repoRoot, resolver, tree: trackedTreeView(all) }).violations.filter((item) => item.path !== LEGACY_WORK_DIR).map((item) => ({ code: item.ruleId, level: 'error', path: item.path, line: item.line, column: item.column, source: 'machine', message: `${item.path}: ${item.message}` })),
+      ...checkAppRoot({ root: repoRoot, resolver, tree: trackedTreeView(all) }).violations.map((item) => ({ code: item.ruleId, level: 'error', path: item.path, line: item.line, column: item.column, source: 'machine', message: `${item.path}: ${item.message}` })),
     );
   } else if (repo.profile === 'be') {
     findings.push(...contractFindings({ repoRoot, files, repo, resolver }), ...mcpToolsSnapshotFindings({ repoRoot, files, repo }), ...testTopologyFindings({ repoRoot, files }), ...testInfraPlacementFindings({ repoRoot, files }), ...failureClassFindings({ repoRoot, files: files.filter((file) => inScope(file)) }));
@@ -463,7 +462,7 @@ export function checkRepo({ repoRoot, root = skillRoot, harness, pins, declarati
   findings.splice(0, findings.length, ...judged, ...extraFindings);
   const untrackedSecrets: CheckFinding[] = untrackedSecretFindings({ repoRoot, files: tracked, repo });
   findings.push(...untrackedSecrets);
-  if (tree) findings.push(...treeFindings({ repoRoot, resolver, tracked, reportedUntracked: new Set(untrackedSecrets.map((finding) => finding.path as string)) }));
+  if (tree) findings.push(...treeFindings({ repoRoot, resolver, reportedUntracked: new Set(untrackedSecrets.map((finding) => finding.path as string)) }));
 
   // The app-root tree check reports machine codes: their why is read with the check's own.
   const finished = withWhy(findings, { ...why, ...readWhy(root, [...new Set(findings.map((f) => f.code).filter((code) => !why[code]))]) }) as CheckFinding[];
@@ -606,11 +605,6 @@ export function explainPath({ repoRoot, input, root = skillRoot, declaration, ma
   const resolver = createSlotResolver(manifest, repo);
   const why = readWhy(root);
   const c = resolver.classifyPath(input);
-  const workFolder = legacyWorkFolderOf(c.path), workFinding = workFolder === null ? null : legacyWorkFinding(workFolder);
-  if (workFinding) {
-    const entry = why[workFinding.code] as Why;
-    return { ...c, ...workFinding, status: 'forbidden', titleVi: entry.titleVi, whyVi: entry.whyVi };
-  }
   if (c.status === 'no-slot') {
     return { path: c.path, status: 'no-slot', code: 'HFS_SLOT_UNDECLARED', nearest: c.nearest, titleVi: (why.HFS_SLOT_UNDECLARED as Why).titleVi, whyVi: (why.HFS_SLOT_UNDECLARED as Why).whyVi };
   }

@@ -1,4 +1,4 @@
-// gallery-shapes.mts - `app-gallery-invalid`, the gallery by shape (contexts/media/shape/record.yaml): `shape.yaml`, beside a component of `fe/apps/<app>/src` or `fe/packages/<pkg>`, lists what
+// gallery-shapes.mts - `app-gallery-invalid`, the gallery by shape (contexts/app/brand.md): `shape.yaml`, beside a component of `fe/apps/<app>/src` or `fe/packages/<pkg>`, lists what
 // the component is made of in each of its shapes, and `shape.json` beside it holds their data. Loading is the skeleton of a shape and a failed read is a mark on the page: neither
 // is a shape. A record is written when somebody wants the thing drawn or reviewed; what is written is judged:
 //   HFS_APP_GALLERY_SHAPE_INVALID    a record or its data is not of its form, two shapes have the same parts, a path or shared data it names does not exist, its data lacks a
@@ -36,7 +36,7 @@ function recordFolders(repoRoot: string, dir: string): { folder: string; names: 
   return [{ folder: dir, names, code: [...names].some((name) => CODE.test(name)) }, ...below];
 }
 
-/** The kind a folder says of what stands in it (contexts/media/shape/shelves.yaml). */
+/** The kind a folder says of what stands in it (contexts/app/brand.md). */
 export function kindOfFolder(folder: string, names: ReadonlySet<string>): ShapeKind {
   const tier = /\/features\/(pages|layouts|overlays)(?:\/|$)/u.exec(folder)?.[1];
   if (tier !== undefined) return tier.slice(0, -1) as ShapeKind;
@@ -67,7 +67,7 @@ export function shapeRecords(repoRoot: string, params: GalleryParams): ShapeReco
   });
 }
 
-const invalid = (file: string, problems: readonly string[]) => found('HFS_APP_GALLERY_SHAPE_INVALID', file, `${file} ${problems.slice(0, 6).join('; ')}${problems.length > 6 ? `; and ${problems.length - 6} more` : ''} (contexts/media/shape/gate.yaml)`);
+const invalid = (file: string, problems: readonly string[]) => found('HFS_APP_GALLERY_SHAPE_INVALID', file, `${file} ${problems.slice(0, 6).join('; ')}${problems.length > 6 ? `; and ${problems.length - 6} more` : ''} (contexts/app/brand.md)`);
 
 /** Every file under `dir`, by its path inside it. */
 const filesUnder = (dir: string, inside = ''): string[] => entriesOf(path.join(dir, inside)).flatMap((entry) => {

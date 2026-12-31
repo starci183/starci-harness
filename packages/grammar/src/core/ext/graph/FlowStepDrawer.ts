@@ -36,6 +36,8 @@ export interface FlowStepDrawerProps {
 }
 
 /**
+ * Use when a pressed step opens its data, code and state; not as a rail beside the graph.
+ *
  * The drawer a `FlowGraph` step opens (`onNodeOpen`): a wide right-side `Drawer` with the step's name, its version badge and state, then its parts in one
  * fixed order (data in, the code that ran, the mutation it wrote, data out, the run's shared state), each a titled `Section`. The app fills every part;
  * the Grammar only lays them out, so every flow screen reads a step the same way.

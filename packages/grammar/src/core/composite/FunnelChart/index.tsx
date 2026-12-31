@@ -98,6 +98,8 @@ const largestDropAt = (counts: readonly number[]): number | undefined => {
 }
 
 /**
+ * Use when the same things pass ordered stages and the question is how many are left at each; not when each card is moved by hand: `Board`.
+ *
  * Stages in order, each a text row ("label · count", the step into it as the down arrow icon and "60%", the app's `value` at its end) over a track of HeroUI
  * ProgressBar's own size (md, 8px, at the vendor's corner; ramps.css "BARS") whose fill is the stage's share of the largest stage.
  * Every track is one width and every fill starts at one edge, so their lengths compare; the step that lost the largest share is the

@@ -1,3 +1,0 @@
-ask: Can a front end read a REST contract?
-answer: "Not yet: there is no generated client for it, so a front end composes only with a `graphql` back end."
-held: [ review ]

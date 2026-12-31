@@ -31,7 +31,7 @@ test("SURFACE-IN-SURFACE: a hand-made divided row list inside a surface is refus
       { filename: BLOCK, code: code("<SurfaceCard label=\"Run\"><Stack gap=\"row\"><Cluster gap=\"inline\" /><Cluster gap=\"inline\" /></Stack></SurfaceCard>") },
       // a Divider alone separates nothing
       { filename: BLOCK, code: code("<Drawer title=\"Edit\"><Stack gap=\"row\"><Divider /></Stack></Drawer>") },
-      // a Divider directly in a SurfaceCard is surface-card-kind's, not this rule's
+      // a Divider directly in a SurfaceCard is not this rule's
       { filename: BLOCK, code: code("<SurfaceCard label=\"Run\"><Text>A</Text><Divider /><Text>B</Text></SurfaceCard>") },
       // a rail prop of another grid kind is not a surface
       { filename: BLOCK, code: code(`<Grid kind="pair" rail={<Stack gap="row">${ROWS}</Stack>} />`) },

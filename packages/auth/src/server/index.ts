@@ -1,4 +1,4 @@
-export { AUTH_AUTHENTICATOR, AUTH_DOORS_SERVICE, AUTH_FLOWS, AUTH_GOOGLE_STATE, AUTH_GOOGLE_STRATEGY, AUTH_LOCAL_STRATEGY, AUTH_PASSWORDS, AUTH_PRINCIPAL_VERIFIER, AUTH_PROVIDERS, AUTH_REFRESH_COOKIE, AUTH_SESSIONS, AUTH_SIGN_IN_BUDGET, AUTH_TOKENS } from "./auth.tokens.ts"
+export { AUTH_AUTHENTICATOR, AUTH_DOORS_SERVICE, AUTH_FLOWS, AUTH_LOCAL_STRATEGY, AUTH_PASSWORDS, AUTH_PRINCIPAL_VERIFIER, AUTH_PROVIDERS, AUTH_REFRESH_COOKIE, AUTH_SESSIONS, AUTH_SIGN_IN_BUDGET, AUTH_TOKENS } from "./auth.tokens.ts"
 export {
     API_KEY_HEADER,
     API_KEY_REJECTED_EVENT,
@@ -36,7 +36,7 @@ export type { DoorsDeps } from "./doors.ts"
 export { AuthError, ok, refused } from "./errors.ts"
 export type { Outcome } from "./errors.ts"
 export { AuthFlows } from "./flows.ts"
-export type { GoogleCompletion, ProviderCompletion } from "./flows.ts"
+export type { ProviderCompletion } from "./flows.ts"
 export type { CookieWrite, HttpExchange, HttpRequest, HttpResponse } from "./http.ts"
 export type { AuthOptions, BudgetOptions, RefreshCookieOptions, SigningKeyOptions } from "./options.ts"
 export { AuthPasswords } from "./passwords.ts"
@@ -72,8 +72,6 @@ export {
     GOOGLE_CODES,
     GOOGLE_PROVIDER_ID,
     GOOGLE_STATE_PATH,
-    GOOGLE_STATE_TTL_MS,
-    GoogleStateClient,
     OAUTH_STATE_TTL_MS,
     OAuthStateClient,
     PROVIDER_CODES,

@@ -12,7 +12,7 @@ import { docker, network, start, sweep, until } from "./containers.ts"
 import { startShop } from "./shop.ts"
 import type { Shop } from "./shop.ts"
 
-/** The pin of `contexts/package/stack/pins.yaml`. */
+/** The pin of `cli/data/pins.yaml`. */
 const PROMETHEUS = "prom/prometheus:v3.15.1@sha256:fa3302279710be2f21a8301ec17a8b4f2301fd829bd113839b3b6b02b6f191a2"
 
 let shop: Shop

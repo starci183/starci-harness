@@ -10,7 +10,7 @@ import { testAuthOptions } from "../testing/index.ts"
 import { AuthModule } from "./auth.module.ts"
 import {
     AUTH_DOORS_SERVICE,
-    AUTH_GOOGLE_STRATEGY,
+    AUTH_PROVIDERS,
     AUTH_LOCAL_STRATEGY,
     AUTH_PASSWORDS,
     AUTH_PRINCIPAL_VERIFIER,
@@ -24,6 +24,8 @@ import type { AuthPasswords } from "./passwords.ts"
 import { normalizeEmail } from "./primitives.ts"
 import type { SignInBudget } from "./budget.ts"
 import type { AuthPrincipalVerifier } from "./verifier.ts"
+import { google } from "./providers/google.ts"
+import type { ProviderEntry } from "./providers/registry.ts"
 
 const must = <T>(value: T | undefined): T => {
     assert.ok(value !== undefined)
@@ -105,12 +107,13 @@ const exchange = (init: { body?: object; query?: object; cookie?: string }): { e
     return { exchange: { req, res } as unknown as HttpExchange, res }
 }
 
+const googleStrategyOf = (moduleRef: { get(token: symbol): unknown }): Record<string, unknown> | undefined =>
+    (moduleRef.get(AUTH_PROVIDERS) as ReadonlyMap<string, ProviderEntry>).get("google")?.strategy as unknown as Record<string, unknown> | undefined
+
 const boot = async (withGoogle: boolean) => {
     const directory = new Directory()
     const options = testAuthOptions({
-        google: withGoogle
-            ? { clientId: "client-id", clientSecret: { reveal: () => "client-secret" }, callbackUrl: "https://api.example.test/auth/google/callback" }
-            : null,
+        providers: withGoogle ? [google({ clientId: "client-id", clientSecret: { reveal: () => "client-secret" }, callbackUrl: "https://api.example.test/auth/google/callback" })] : [],
     })
     const moduleRef = await Test.createTestingModule({
         imports: [globalAppModule(directory), AuthModule.register({ ...options, isGlobal: true, authenticator: APP_AUTHENTICATOR })],
@@ -149,10 +152,10 @@ describe("AuthModule wiring and the passport flows", () => {
         await doors.login(second.exchange)
         const out = exchange({ cookie: `auth_refresh=${must(second.res.cookies.find((entry) => entry.name === "auth_refresh")).value}` })
         await doors.logout(out.exchange)
-        assert.deepEqual(out.res.cleared, ["auth_refresh", "auth_refresh"])
+        assert.deepEqual(out.res.cleared, ["auth_refresh"])
         const again = exchange({ cookie: `auth_refresh=${must(second.res.cookies.find((entry) => entry.name === "auth_refresh")).value}` })
         await assert.rejects(doors.refresh(again.exchange), (error: unknown) => error instanceof AuthError && error.code === AUTH_ERROR_CODES.RefreshInvalid)
-        assert.deepEqual(again.res.cleared, ["auth_refresh", "auth_refresh"], "a refresh that fails clears the cookie")
+        assert.deepEqual(again.res.cleared, ["auth_refresh"], "a refresh that fails clears the cookie")
         await moduleRef.close()
     })
 
@@ -195,7 +198,7 @@ describe("AuthModule wiring and the passport flows", () => {
 
     it("answers the Google door as unavailable when the deployment has no client", async () => {
         const { moduleRef, doors } = await boot(false)
-        assert.equal(moduleRef.get(AUTH_GOOGLE_STRATEGY), null)
+        assert.equal(googleStrategyOf(moduleRef), undefined)
         assert.ok(moduleRef.get(AUTH_LOCAL_STRATEGY))
         await assert.rejects(doors.beginGoogle(exchange({}).exchange), (error: unknown) => error instanceof AuthError && error.code === AUTH_ERROR_CODES.GoogleUnavailable)
         const redirect = await doors.completeGoogle(exchange({}).exchange)
@@ -219,7 +222,7 @@ describe("AuthModule wiring and the passport flows", () => {
         const stateCookie = must(begin.res.cookies.find((entry) => entry.name === "auth_google_state"))
         assert.equal(stateCookie.options.path, "/auth/google")
 
-        const strategy = moduleRef.get<Record<string, unknown>>(AUTH_GOOGLE_STRATEGY)
+        const strategy = must(googleStrategyOf(moduleRef))
         const exchanged: Record<string, unknown>[] = []
         Object.assign(strategy._oauth2 as object, {
             getOAuthAccessToken: (_code: string, params: Record<string, unknown>, done: (error: unknown, access: string, refresh: string, results: object) => void) => {
@@ -249,7 +252,7 @@ describe("AuthModule wiring and the passport flows", () => {
 
     it("rejects a Google begin whose strategy fails, and sends a failed token exchange back to the sign-in page", async () => {
         const { moduleRef, doors } = await boot(true)
-        const strategy = moduleRef.get<Record<string, unknown>>(AUTH_GOOGLE_STRATEGY)
+        const strategy = must(googleStrategyOf(moduleRef))
         const stateStore = strategy._stateStore as Record<string, unknown>
         const store = stateStore.store
         Object.assign(stateStore, {

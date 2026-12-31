@@ -1,6 +1,6 @@
 // hfs-view.mjs - the frozen view of one side of an app (be/ or fe/, the side folder as its root) that the lint factories hand
-// their rules (`settings.starci.hfs`). Both @starci/eslint-canon-be and @starci/eslint-canon-fe ship a byte copy of this file in their
-// runtime/ bundle (scripts/hfs/sync-runtime.mjs), so a path-scoped rule in either package asks the SAME resolver the
+// their rules (`settings.starci.hfs`). Both @starci/eslint-canon-be and @starci/eslint-canon-fe read this file from the installed
+// @starci/hfs, so a path-scoped rule in either package asks the SAME resolver the
 // architecture machine and `starci app check` use, and never tests a path with a regular expression of its own.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,7 +37,7 @@ export interface HfsView {
   slot: OpenedHfs['slot'];
   /** The vocabulary a root workspace package declares for itself (`starci` of its manifest); only the view of the root packages has it. */
   packageContract?: (file: string) => PackageContract | null;
-  /** What each canon lints of the root packages the project declares slots for (ext/manifest.json packages, contexts/lane/lint/package-slots.yaml); only the view of the root packages has it. */
+  /** What each canon lints of the root packages the project declares slots for (ext/manifest.json packages, contexts/work/lane.md); only the view of the root packages has it. */
   packageLint?: PackageLintView;
 }
 

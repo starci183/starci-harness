@@ -12,11 +12,11 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 StarCi provides a CLI for editing and checking apps in isolated Git worktrees, operating hosts and publishing releases.
-It also ships the coding and UI conventions; [contexts/index/main.md](contexts/index/main.md) says what to read for each task.
+It also ships what an agent has to know to write StarCi code and screens: one short page for each job.
 
 This repository is public: it tracks no secret, and CI reads its tokens from GitHub secrets only.
 
-Start with [what to read for a task](contexts/index/main.md); to change this repository, [CONTRIBUTING.md](CONTRIBUTING.md).
+Start with [AGENTS.md](AGENTS.md), which names the page of each job; to change this repository, [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Install
 
@@ -28,8 +28,7 @@ npm i -g starci-harness           # or put `starci` and `starci-harness` on the 
 ```
 
 The npm package `starci-harness` carries the built CLI with its `infra/` and `contexts/`.
-Harness state goes to the package's own `.runtime/` unless `STARCI_LOCAL_ROOT` names a state base
-([contexts/harness/state/base.yaml](contexts/harness/state/base.yaml)); under `npx`, whose package folder is a cache, set it.
+Harness state goes to the package's own `.runtime/` unless `STARCI_LOCAL_ROOT` names a state base; under `npx`, whose package folder is a cache, set it.
 
 ## Quick start
 
@@ -40,26 +39,24 @@ npx starci-harness explain lane                 # lane commands and flags
 
 ## How it works
 
-An agent starts at [AGENTS.md](AGENTS.md). A task is cut into stages; a stage has its flows, and a hook round them when it changes files:
+Three parts, one job each:
 
-- [flows/](flows) say how each kind of job is done: what must be known, the steps, their commands.
-- [hooks/](hooks) say how a stage that changes files is opened and closed: a change gets a [worktree of its own](hooks/worktree.yaml), a small one is made [in the dev checkout](hooks/small.yaml), and both are checked on their way to dev.
-- [contexts/](contexts/index/main.md) hold the rules, one question a file, and name no command.
-- [cli/](cli/README.md) holds the commands, each a small tool.
+- [contexts/](contexts) is **read**: one page for each job, holding only what goes wrong though every check passes. [AGENTS.md](AGENTS.md) names the page.
+- [cli/](cli/README.md) is **called**: the steps that need an order, a lock or a refusal.
+- [packages/](packages/README.md) **enforce**: components, types and lints that refuse what is wrong, and ready parts to build from.
 
 ## The parts
 
 | folder | holds |
 |---|---|
 | [cli/](cli/README.md) | the `starci` command (npm `starci-harness`), one TypeScript source: core verbs, the harness verbs and the app verbs |
-| `contexts/machine/host-stack/what.yaml` | what is put on a machine: roles, host services, the addon catalog and the server stacks |
-| [.config.example/](.config.example/) | host settings and resource defaults with private overrides in `.config/` |
-| [contexts/lane/data/](contexts/lane/data) | the numbers and lists code reads: banned loosening markers, the secret scan, the CI that is waited for, a UAT run, a hotfix |
-| [contexts/](contexts/index/main.md) | how StarCi app code and UI are written: app shape, stack, code patterns, grammars, UI rules, vendor parity |
+| [contexts/](contexts) | the pages an agent reads |
 | [packages/](packages/README.md) | the packages apps install from npm, one line each in its README |
+| [example/](example/README.md) | one small app that runs, to look at and to test the packages with |
+| `infra/`, [charts/](charts/README.md) | what is put on a machine: roles, host services, server stacks, Helm charts |
+| [.config.example/](.config.example/) | host settings and resource defaults with private overrides in `.config/` |
 | [images/](images/README.md) | canonical Dockerfiles for service images built from pinned fork source, with their build contexts and published provenance |
-| [flows/](flows) and [hooks/](hooks) | the order of steps and their commands: a job, and what a stage opens and closes |
-| `skills/` | doors called by name, each leading to a flow |
+| `skills/` | doors a person calls by name, each leading to a page |
 
 ## Build from source
 

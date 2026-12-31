@@ -1,6 +1,0 @@
-ask: How do an app's installs and a machine's collector push to the monitoring centre?
-answer: >-
-  Through the one door of the chart. An app is one entry of `charts/monitor/files/ingest.yaml` (or `door.apps`): its `label`, its `alertStack`, the
-  fixed instances whose tokens stand in the door's Secret, or the `verify` URL and `header` that name an instance, and its log caps.
-held: [review]
-paths: ['charts/monitor/files/ingest.yaml', 'charts/monitor/templates/_door.tpl']

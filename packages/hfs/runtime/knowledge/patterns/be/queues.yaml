@@ -1,5 +1,5 @@
 # What `starci app add` lays down for this topic, and nothing else: the path of each file, its slot and its body under templates/be/patterns/.
-# How the code is written is in contexts/code/be/queues/.
+# How the code is written is in contexts/code/jobs.md.
 pattern: queue
 # Its templates stand on @starci/jobs, as ADAPTED_TOPICS of scaffold/add-queue.mts says: platform/jobs is the glue of the package.
 adapter: true

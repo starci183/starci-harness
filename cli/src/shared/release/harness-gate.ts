@@ -439,7 +439,7 @@ export interface GivenRecords {
 }
 
 /**
- * Opens the harness check cache for a gate over `root` (contexts/lane/cache/harness.yaml): the committed records, each checked (an edited or malformed record is a
+ * Opens the harness check cache for a gate over `root` (contexts/work/lane.md): the committed records, each checked (an edited or malformed record is a
  * HARNESS_CHECK_CACHE_FORGED finding and is never reused). A gate trusts the work tree's records, as an app's host run does; the `release` gate, whose
  * verdict goes to npm, trusts them while the nightly verify (`cache-verify.yml`) is green or has not run, and, when it is red only because
  * steps did not verify, all but those steps and their dependents (`trustOf`); `--fresh` trusts none. Every cached step that ran green writes its record, and a step that ran red while a committed record says it is green is a

@@ -1,6 +1,0 @@
-ask: "How many web and api servers does an app run on this machine?"
-answer: >-
-  One of each, those of the shared dev stack. A lane starts no other to look at what runs or to shoot it; it lands, the sync brings the change,
-  and it looks at the running stack. A worktree has no live reload. The one exception is an api under the lock (`lane/stack/api-before-landing`),
-  never a web. The pictures of a draft need neither: their server serves one module, no app and no api, and ends with its run.
-held: ["STACK_LOCAL_SECOND_COPY: something else listens on the port", TEST_SHOOT_NO_SERVER]

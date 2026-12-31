@@ -55,7 +55,7 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-raw-media": noRawMedia,
 })
 
-defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-raw-media-element.yaml")
+defineFamilyRules(rules, "packages/hfs/catalog/rule/fe-ui/fe-raw-media-element.yaml")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

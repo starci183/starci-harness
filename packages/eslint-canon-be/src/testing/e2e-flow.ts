@@ -1,5 +1,5 @@
 /**
- * The rules that hold the e2e half of `contexts/code/be/test/` (catalog `be-spec-quality` `BE_SPEC_QUALITY`).
+ * The rules that hold the e2e half of `contexts/code/test.md` (catalog `be-spec-quality` `BE_SPEC_QUALITY`).
  *
  * A rule earns its place by being exact: it fires on a syntactic or typed shape, never on a judgement, or it becomes
  * something authors learn to work around. What these four rules enforce is transport bypass (a bus or an actor called
@@ -48,7 +48,7 @@ const bindingOf = (context: Context, node: Node, name: string): Binding | null =
     return { global: true }
 }
 
-// -- contexts/code/be/test/assert.yaml -------------------------------------------------------------
+// -- contexts/code/test.md -------------------------------------------------------------
 
 /** The modules whose `setTimeout`/`setInterval` are timers. */
 const TIMER_MODULES = ["timers", "node:timers", "timers/promises", "node:timers/promises"]
@@ -170,13 +170,13 @@ export const noBranchInFlowStep: RuleModule = {
     },
 }
 
-// -- contexts/code/be/test/no-own-world.yaml (the per-file half: a spec builds no wiring of its own) ----
+// -- contexts/code/test.md (the per-file half: a spec builds no wiring of its own) ----
 
 /** A flow boots through the shared setup; it does not build its own copy of the app. */
 export const noWiringInFlowSpec: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "An e2e spec boots through the shared setup and builds no testing module of its own (contexts/code/be/test/no-own-world.yaml)." },
+        docs: { description: "An e2e spec boots through the shared setup and builds no testing module of its own (contexts/code/test.md)." },
         schema: [],
         messages: {
             wiring:

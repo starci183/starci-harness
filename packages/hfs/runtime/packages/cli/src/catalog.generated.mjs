@@ -86,6 +86,16 @@ export const CATALOG = {
               "summary": "the trusted commit whose harness check cache (.cache/check) CI may reuse: a package whose every job step has a green record there that stands for this tree gets no job and is named in `reused`; the work tree's own records are checked, and a forged one fails the plan (HARNESS_CHECK_CACHE_FORGED)"
             },
             {
+              "name": "every",
+              "type": "boolean",
+              "summary": "plan a run that speaks for the whole tree, the one main is prepared with: a package the diff leaves alone gets a job too when no record of the cache base stands for one of its steps"
+            },
+            {
+              "name": "judged",
+              "type": "boolean",
+              "summary": "for a push of main: when a green dispatched ci run of dev judged this very tree, but for the check records, plan no job and name that run and its plan in `judged`"
+            },
+            {
               "name": "built",
               "type": "string",
               "summary": "the folders this fresh checkout has built already, by a blank: with it the plan builds a sibling whose build moved, once, to see whether what its dependants load moved with it; without it such a dependant gets its job"
@@ -117,7 +127,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "promote": {
-          "summary": "the harness release train (promote.yml runs it after a green dispatched ci of dev): dev's green tip checked with starci check --release, its records committed as the release record and main fast-forwarded to it by the push gate's judgements; a main dev lacks is brought back into dev first; dry until --execute",
+          "summary": "the harness release train (promote.yml runs it after a green dispatched ci of dev): dev's green tip checked with starci check --release over the records of that run, the records committed as the release record and main fast-forwarded to it by the push gate's judgements; a main dev lacks is brought back into dev first; dry until --execute",
           "flags": [
             {
               "name": "remote",
@@ -128,6 +138,11 @@ export const CATALOG = {
               "name": "sha",
               "type": "string",
               "summary": "the dev commit the green ci run tested; a dev that moved past it releases nothing (its newer run does)"
+            },
+            {
+              "name": "ci-run",
+              "type": "string",
+              "summary": "the id of the green dispatched ci run of dev that tested this commit: its records are taken and what it judged is not judged again (without it everything no committed record proves runs here)"
             },
             {
               "name": "execute",
@@ -142,14 +157,54 @@ export const CATALOG = {
     },
     "check": {
       "verbs": {
+        "job": {
+          "summary": "the part of the harness gate one job of CI takes: the build order of a package or the CLI, the steps named and its spec files or a part of them; a green job writes the records of what it judged into a folder of its own",
+          "flags": [
+            {
+              "name": "steps",
+              "type": "string",
+              "summary": "the steps besides the build and the spec files, by a blank: declarations, types, lint, esm-dist"
+            },
+            {
+              "name": "test",
+              "type": "string",
+              "summary": "the command of the spec files this job takes, run in the package; npm test for all of them, empty for none"
+            },
+            {
+              "name": "cache-base",
+              "type": "string",
+              "summary": "the trusted commit whose records may prove a step here; without it every step runs"
+            },
+            {
+              "name": "records",
+              "type": "string",
+              "summary": "the folder the records of this node are written to, laid out as the repository's own",
+              "required": true
+            }
+          ],
+          "positional": [
+            {
+              "name": "node",
+              "required": true,
+              "variadic": false
+            }
+          ],
+          "json": "flag"
+        },
+        "catalog": {
+          "summary": "judge the HFS catalog, the capability owners and the Grammar contract: every slot's rule code and every enforcer of a rule resolve, one condition has one rule, one capability one owner (a gap exits 1)",
+          "flags": [],
+          "positional": [],
+          "json": "flag"
+        },
         "loosening": {
-          "summary": "scan the tree as it stands for banned loosening markers (contexts/lane/data/loosening.yaml); red with file:line for each",
+          "summary": "scan the tree as it stands for banned loosening markers (cli/data/loosening.yaml); red with file:line for each",
           "flags": [],
           "positional": [],
           "json": "flag"
         },
         "secrets": {
-          "summary": "scan the changed files (every file with --all) for secrets per contexts/lane/data/security.yaml; red with file:line and rule, never the value",
+          "summary": "scan the changed files (every file with --all) for secrets per cli/data/security.yaml; red with file:line and rule, never the value",
           "flags": [
             {
               "name": "base",
@@ -166,13 +221,13 @@ export const CATALOG = {
           "json": "flag"
         },
         "shape": {
-          "summary": "place every file of the harness tree in its slot of contexts/hfs/harness-slot; red for an unplaced or forbidden file, a missing required slot, or a stale or expired exception",
+          "summary": "place every file of the harness tree in its slot of packages/hfs/catalog/harness-slot; red for an unplaced or forbidden file, a missing required slot, or a stale or expired exception",
           "flags": [],
           "positional": [],
           "json": "flag"
         },
         "pins": {
-          "summary": "judge the CLI's own @starci packages against contexts/package/stack/pins.yaml: every requirement of cli/package.json and every copy cli/package-lock.json resolves is at its pin; red names each CLI_PIN_SKEW with the package, where, the pin and the version found; pending (exit 0) when every skew pins a version of this repository that npm does not serve yet, which the commit's publication brings",
+          "summary": "judge the CLI's own @starci packages against cli/data/pins.yaml: every requirement of cli/package.json and every copy cli/package-lock.json resolves is at its pin; red names each CLI_PIN_SKEW with the package, where, the pin and the version found; pending (exit 0) when every skew pins a version of this repository that npm does not serve yet, which the commit's publication brings",
           "flags": [
             {
               "name": "note-own-version",
@@ -184,7 +239,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "shape-pick": {
-          "summary": "in an app: judge every part drawn by the records fe/**/shape.yaml the branch changed against origin/dev: it names its component and a choice and row that exist in contexts/, and another component than the row's says why; a record the branch adds is in English, its samples too",
+          "summary": "in an app: judge every part drawn by the records fe/**/shape.yaml the branch changed against origin/dev: it names its component, one the app's Grammar exports; a record the branch adds is in English, its samples too",
           "flags": [
             {
               "name": "all",
@@ -244,7 +299,7 @@ export const CATALOG = {
             {
               "name": "contract",
               "type": "string",
-              "summary": "the contexts folder whose grammar/law/ is measured (default the harness's own)"
+              "summary": "the contract folder whose law/ is measured (default the harness's packages/grammar/contract)"
             },
             {
               "name": "widths",
@@ -286,6 +341,11 @@ export const CATALOG = {
             "summary": "the train's dev -> main merge: the committed records are trusted only as the nightly verify allows"
           },
           {
+            "name": "ci-run",
+            "type": "string",
+            "summary": "with --release: the id of the green dispatched ci run of dev that judged this very commit; its light gates are not run again and the records its jobs wrote stand beside the committed ones, so what runs here is what that run left unproven"
+          },
+          {
             "name": "verdict",
             "type": "string",
             "summary": "write the gate's verdict (starci/check-verdict: the sha, the forged records it found, the cached steps that did not verify) to this file; the nightly cache-verify.yml uploads it so the release check can trust the records of every step a red run did verify"
@@ -325,7 +385,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "check": {
-          "summary": "--release is the release check: every row of the release on a clean HEAD, reusing the committed check cache while the newest cache verify is green and running fresh otherwise or with --fresh, then with --execute the L4 record and the annotated tag; without --release, run the app ESLint canons and judge the tree, managed output, contracts, formatting and architecture, and run the project checks ext/manifest.json `checks` declares as their own step wherever the hfs gate runs (a red one is HFS_PROJECT_CHECK_FAILED with its exit and output); there is ONE level: a lane gate, a push of dev or main, the release and CI run the same whole check, which judges the whole tree and reuses every record that still stands (a push first runs the deps gate, always for main and a release tag, and reuses results only after validating the inputs of each gate); audit and the Sonar server answer ask an outside service, so on a person's computer they run only when asked by --gate (CI runs them on every push of dev and main); --save-baseline saves local input hashes, --compute-diff lists changed inputs or passes source changes to --files with an explicit --gate, --cache-status inspects schema compatibility and per-gate reuse, --gate selects, --files <path,...> with one or more --gate selections runs local PARTIAL diagnostics without renewing check records, --side limits the lint, --fix fixes it, --out writes the Sonar import, --staged is the pre-commit guard; --env local|prod (default local) judges the same code checks in both (prod first refuses HOST_SERVICE_MISSING when an environment's declared hostServices are hosted by none of its machines in this host's settings.yaml) and checks live dev state only in local mode. A lane skips the shared dev stack entirely and checks its migrations with starci app db drift. The dev checkout checks ports, pending migrations and repeated dead letters. Findings a local-registry loop alone causes (a pin the lockfile resolved from the local registry, a cache written from a build with no source digest) are report-only (local) or block (prod: the pre-push hook, CI, the release gate); every run is under the branch profile of the branch it judges (`branches` of .starcistacks/application-stacks.yaml, chosen in CI from GITHUB_BASE_REF, where a pull request into main is the full gate, then GITHUB_HEAD_REF, then GITHUB_REF, else the checked-out branch): a gate the profile reports runs and records but never counts, an off gate does not run, and where lint reports the lint ratchet blocks a commit that adds lint findings to a file it touches; --profile prints the profile (with one --gate, that gate's mode), --ratchet is the pre-commit lint ratchet; an app may also declare gates off for the whole app on every branch (`gates` of .starcistacks/application-stacks.yaml: any gate but hfs and secrets, each `{ run: off, reason }`, contexts/lane/lint/gate-off.yaml): a declared gate does not run, is listed `off (declared: <reason>)` and is never counted as passed",
+          "summary": "--release is the release check: every row of the release on a clean HEAD, reusing the committed check cache while the newest cache verify is green and running fresh otherwise or with --fresh, then with --execute the L4 record and the annotated tag; without --release, run the app ESLint canons and judge the tree, managed output, contracts, formatting and architecture, and run the project checks ext/manifest.json `checks` declares as their own step wherever the hfs gate runs (a red one is HFS_PROJECT_CHECK_FAILED with its exit and output); there is ONE level: a lane gate, a push of dev or main, the release and CI run the same whole check, which judges the whole tree and reuses every record that still stands (a push first runs the deps gate, always for main and a release tag, and reuses results only after validating the inputs of each gate); audit and the Sonar server answer ask an outside service, so on a person's computer they run only when asked by --gate (CI runs them on every push of dev and main); --save-baseline saves local input hashes, --compute-diff lists changed inputs or passes source changes to --files with an explicit --gate, --cache-status inspects schema compatibility and per-gate reuse, --gate selects, --files <path,...> with one or more --gate selections runs local PARTIAL diagnostics without renewing check records, --side limits the lint, --fix fixes it, --out writes the Sonar import, --staged is the pre-commit guard; --env local|prod (default local) judges the same code checks in both (prod first refuses HOST_SERVICE_MISSING when an environment's declared hostServices are hosted by none of its machines in this host's settings.yaml) and checks live dev state only in local mode. A lane skips the shared dev stack entirely and checks its migrations with starci app db drift. The dev checkout checks ports, pending migrations and repeated dead letters. Findings a local-registry loop alone causes (a pin the lockfile resolved from the local registry, a cache written from a build with no source digest) are report-only (local) or block (prod: the pre-push hook, CI, the release gate); every run is under the branch profile of the branch it judges (`branches` of .starcistacks/application-stacks.yaml, chosen in CI from GITHUB_BASE_REF, where a pull request into main is the full gate, then GITHUB_HEAD_REF, then GITHUB_REF, else the checked-out branch): a gate the profile reports runs and records but never counts, an off gate does not run, and where lint reports the lint ratchet blocks a commit that adds lint findings to a file it touches; --profile prints the profile (with one --gate, that gate's mode), --ratchet is the pre-commit lint ratchet; an app may also declare gates off for the whole app on every branch (`gates` of .starcistacks/application-stacks.yaml: any gate but hfs and secrets, each `{ run: off, reason }`, contexts/work/lane.md): a declared gate does not run, is listed `off (declared: <reason>)` and is never counted as passed",
           "flags": [],
           "positional": [
             {
@@ -409,7 +469,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "draw": {
-          "summary": "<shot>: the one way a project draws a picture (contexts/media/brand/one-road.yaml): joins the art direction of .starcistacks/brand/ with shots/<shot>.yaml and prints the prompt; --execute hands it and the reference pictures to the Codex CLI of this machine, on the person's own Codex sign-in, writes the picture and its .prompt.yaml under statics/ as a draft (approvedBy null) and prints what must not be in it, to be looked for by eye; an approved picture is never drawn over, and --redraw replaces a draft",
+          "summary": "<shot>: the one way a project draws a picture (contexts/app/brand.md): joins the art direction of .starcistacks/brand/ with shots/<shot>.yaml and prints the prompt; --execute hands it and the reference pictures to the Codex CLI of this machine, on the person's own Codex sign-in, writes the picture and its .prompt.yaml under statics/ as a draft (approvedBy null) and prints what must not be in it, to be looked for by eye; an approved picture is never drawn over, and --redraw replaces a draft",
           "flags": [],
           "positional": [
             {
@@ -633,7 +693,7 @@ export const CATALOG = {
     "test": {
       "verbs": {
         "ui-audit": {
-          "summary": "prepare the next UI audit round of a gallery screen (contexts/media/screen-record/run.yaml): record the shot sha256 of 1440.png and 390.png, write the next round as ten open lenses into gallery/pages/<area>/<screen>/screen.yaml and print the brief (shots at full size, the ten lenses, the laws) that an auditor agent other than the builder reads and fills; --builder and --auditor name the agents, --out writes the brief to a file",
+          "summary": "prepare the next UI audit round of a gallery screen (contexts/app/brand.md): record the shot sha256 of 1440.png and 390.png, write the next round as ten open lenses into gallery/pages/<area>/<screen>/screen.yaml and print the brief (shots at full size, the ten lenses, the laws) that an auditor agent other than the builder reads and fills; --builder and --auditor name the agents, --out writes the brief to a file",
           "flags": [],
           "positional": [
             {
@@ -657,7 +717,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "ui-review": {
-          "summary": "the one quick look at a shape record (contexts/media/shape/review-commands.yaml): print the brief for a reviewer who did not build it, naming the live sheet of its shapes; <record> is the folder of its component under fe, --by names the reviewer's model, --out writes the brief to a file, --all puts every record that is due into one brief, --again looks a second time on the owner's word",
+          "summary": "the one quick look at a shape record (contexts/app/brand.md): print the brief for a reviewer who did not build it, naming the live sheet of its shapes; <record> is the folder of its component under fe, --by names the reviewer's model, --out writes the brief to a file, --all puts every record that is due into one brief, --again looks a second time on the owner's word",
           "flags": [],
           "positional": [
             {
@@ -681,7 +741,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "uat": {
-          "summary": "run a Playwright ESM script in the pinned Playwright image (contexts/lane/data/uat.yaml), after giving the checkout its install and the workspace dependencies its app imports (UAT_APP_SETUP_FAILED when one cannot be given): host ports forwarded on 127.0.0.1, named variables and -- arguments handed to it, whose values are taken out of all it prints and leaves. The run gets a folder of its own in the harness state, at /evidence in the container, and leaves its pictures and result.yaml there (contexts/harness/state/walk.yaml), with --journey every step of it to be judged; older runs of the journey go. Exit 0 is a script that ran through; a walk whose every page answered 5xx refuses UAT_APP_UNSERVED and leaves no run",
+          "summary": "run a Playwright ESM script in the pinned Playwright image (cli/data/uat.yaml), after giving the checkout its install and the workspace dependencies its app imports (UAT_APP_SETUP_FAILED when one cannot be given): host ports forwarded on 127.0.0.1, named variables and -- arguments handed to it, whose values are taken out of all it prints and leaves. The run gets a folder of its own in the harness state, at /evidence in the container, and leaves its pictures and result.yaml there (contexts/machine/computer.md), with --journey every step of it to be judged; older runs of the journey go. Exit 0 is a script that ran through; a walk whose every page answered 5xx refuses UAT_APP_UNSERVED and leaves no run",
           "flags": [
             {
               "name": "journey",
@@ -696,7 +756,7 @@ export const CATALOG = {
             {
               "name": "timeout",
               "type": "string",
-              "summary": "seconds to the deadline of the run; the container is killed and removed at it (default contexts/lane/data/uat.yaml timeoutMs)"
+              "summary": "seconds to the deadline of the run; the container is killed and removed at it (default cli/data/uat.yaml timeoutMs)"
             },
             {
               "name": "image",
@@ -821,7 +881,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "look": {
-          "summary": "look at the running dev stack with real data (contexts/media/ui-change/look-on-dev.yaml): sign in as the app's seed owner (fe/gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, whose memory is booked in the pool, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
+          "summary": "look at the running dev stack with real data (contexts/app/brand.md): sign in as the app's seed owner (fe/gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, whose memory is booked in the pool, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
           "flags": [
             {
               "name": "app",
@@ -1204,7 +1264,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "hotfix": {
-          "summary": "the coordinator's hotfix (contexts/lane/hotfix/make.yaml): land the uncommitted edit of the app's dev checkout (edited in place, from the coordinator chat) on dev and restart dev at once; it judges only the size (at most contexts/lane/data/hotfix.yaml maxFiles files and maxLines changed lines, else \"quá lớn cho hotfix (N file / M dòng), mở lane\") and runs NO check (no typecheck, hfs, secrets or spec). Under the dev lock it refuses while a lane pull of the checkout runs, makes ONE commit with a Hotfix: trailer, rebases it onto origin/dev and pushes dev (never forced; the pre-push gate is skipped for this one push by the pass hotfix writes, the only path that skips it), then restarts the stack through lane pull (light: the changed api/web only; the full steps when a lockfile, migration, schema or workspace package changed, said in the output), waits for --health-url to answer 200, and starts the CI watch, which judges the commit after the fact. --only names the hotfix's paths (a new file lands only when named; tracked changes outside the list refuse HOTFIX_FOREIGN). In the harness (--profile harness, --only required) nothing is a dev server: after the push it rebuilds the CLI copy (_cli-<sha9>, then _cli-current repointed), runs starci npm publish-dev and syncs every app of devSync.repos at once. A coordinator verb; a subagent opens a lane. --dry-run prints the size and the restart plan",
+          "summary": "the coordinator's hotfix (contexts/work/lane.md): land the uncommitted edit of the app's dev checkout (edited in place, from the coordinator chat) on dev and restart dev at once; it judges only the size (at most cli/data/hotfix.yaml maxFiles files and maxLines changed lines, else \"quá lớn cho hotfix (N file / M dòng), mở lane\") and runs NO check (no typecheck, hfs, secrets or spec). Under the dev lock it refuses while a lane pull of the checkout runs, makes ONE commit with a Hotfix: trailer, rebases it onto origin/dev and pushes dev (never forced; the pre-push gate is skipped for this one push by the pass hotfix writes, the only path that skips it), then restarts the stack through lane pull (light: the changed api/web only; the full steps when a lockfile, migration, schema or workspace package changed, said in the output), waits for --health-url to answer 200, and starts the CI watch, which judges the commit after the fact. --only names the hotfix's paths (a new file lands only when named; tracked changes outside the list refuse HOTFIX_FOREIGN). In the harness (--profile harness, --only required) nothing is a dev server: after the push it rebuilds the CLI copy (_cli-<sha9>, then _cli-current repointed), runs starci npm publish-dev and syncs every app of devSync.repos at once. A coordinator verb; a subagent opens a lane. --dry-run prints the size and the restart plan",
           "flags": [
             {
               "name": "message",
@@ -1215,7 +1275,7 @@ export const CATALOG = {
             {
               "name": "health-url",
               "type": "string",
-              "summary": "after the restart, wait until this url answers 200 (contexts/lane/data/hotfix.yaml healthWaitSeconds); without it the restart's own health wait stands"
+              "summary": "after the restart, wait until this url answers 200 (cli/data/hotfix.yaml healthWaitSeconds); without it the restart's own health wait stands"
             },
             {
               "name": "dry-run",
@@ -1298,7 +1358,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "remove": {
-          "summary": "remove a lane worktree safely, the only sanctioned way: refuse a main or unregistered checkout or tracked changes, hold a removal lock the install paths respect, unlink every junction and symlink as a link (never its target), check none remains, then git worktree remove and prune; the branch is kept (dry until --execute)",
+          "summary": "remove a lane worktree safely, the only sanctioned way: refuse a main or unregistered checkout, tracked changes or a process that works in the worktree, hold a removal lock the install paths respect, unlink every junction and symlink as a link (never its target), check none remains, then git worktree remove and prune; the branch is kept (dry until --execute)",
           "flags": [
             {
               "name": "keep-branch",
@@ -1393,33 +1453,34 @@ export const CATALOG = {
     },
     "contexts": {
       "verbs": {
-        "anatomy": {
-          "summary": "judge contexts/, flows/ and hooks/: each truth asks one question and answers it once, a flow or a hook leads only to folders, commands and flags that are there, every name of a truth leads to one, contexts/index/ is as generated (drift or a gap exits 1); --execute writes it",
+        "anchor": {
+          "summary": "judge the pages of contexts/: only those the table of AGENTS.md names, each within its length, every relative link alive and every starci command one this CLI has (exit 1 otherwise)",
           "flags": [
             {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "write contexts/index/, then exit 1 when the gate finds a gap (default: a dry run that exits 1 for a gap and for a page that differs from the generator)"
-            },
-            {
-              "name": "only",
+              "name": "cwd",
               "type": "string",
-              "summary": "judge one folder of contexts/ (code/be/error), or flows, or hooks: its gaps alone, no generated file"
+              "summary": "the tree to judge instead of the harness's own"
             }
           ],
           "positional": [],
           "json": "flag"
         },
-        "anchor": {
-          "summary": "judge the ids and links of contexts/, infra/, the skills and the harness documents: exit 1 when an id names two places or a link names none",
+        "components": {
+          "summary": "list the components of @starci/grammar with the line of their JSDoc and the import path, by family; a word keeps those whose name or line holds it. Read from the Grammar of the folder you stand in, else the harness's own",
           "flags": [
             {
-              "name": "cwd",
+              "name": "family",
               "type": "string",
-              "summary": "the tree to judge instead of the harness's own (contexts/, infra/, skills/, docs)"
+              "summary": "one family, such as core or offset-pop (default every one)"
             }
           ],
-          "positional": [],
+          "positional": [
+            {
+              "name": "word",
+              "required": false,
+              "variadic": false
+            }
+          ],
           "json": "flag"
         }
       }
@@ -1455,12 +1516,12 @@ export const CATALOG = {
           "json": "flag"
         },
         "guard": {
-          "summary": "judge a shell command line before it runs: an npm, pnpm or yarn command that writes node_modules (ci, install, i, uninstall, update, prune, dedupe, rebuild, link and their aliases), chained, in the background or wrapped (&&, ;, |, &, start /b, cmd /c, sh -c), is refused when its target node_modules is a junction or symlink or another worktree's node_modules links to it; --hook reads a pre-tool hook's JSON on stdin and prints the deny decision, and for a file edit names the flows and the truths of contexts/ that hold for that file",
+          "summary": "judge a shell command line before it runs: an npm, pnpm or yarn command that writes node_modules (ci, install, i, uninstall, update, prune, dedupe, rebuild, link and their aliases), chained, in the background or wrapped (&&, ;, |, &, start /b, cmd /c, sh -c), is refused when its target node_modules is a junction or symlink or another worktree's node_modules links to it; --hook reads a pre-tool hook's JSON on stdin and prints the deny decision, and never denies a file edit",
           "flags": [
             {
               "name": "hook",
               "type": "boolean",
-              "summary": "read the host's pre-tool hook input ({ tool_input: { command } or { file_path }, cwd }) on stdin and print its answer: a deny decision, or the flows and truths that hold for an edited file"
+              "summary": "read the host's pre-tool hook input ({ tool_input: { command } or { file_path }, cwd }) on stdin and print its answer: a deny decision, or an empty answer"
             }
           ],
           "positional": [
@@ -1925,7 +1986,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "grant": {
-          "summary": "give one app environment deploy access to a managed server: a per-project deploy user (docker group, no sudo, no password) with a key made here, sealed into the app's .starcistacks/<env>/<stack>/secrets/vps.enc.yaml through `app secret set` (contexts/project/secrets/deploy-transport.yaml); a grant again rotates the key; with --service <name>: seal that shared service's key into the environment's member through `app secret set` instead, which reaches no server (the environment opts in with `services.<name>`); a dry run until --execute",
+          "summary": "give one app environment deploy access to a managed server: a per-project deploy user (docker group, no sudo, no password) with a key made here, sealed into the app's .starcistacks/<env>/<stack>/secrets/vps.enc.yaml through `app secret set` (contexts/app/secret.md); a grant again rotates the key; with --service <name>: seal that shared service's key into the environment's member through `app secret set` instead, which reaches no server (the environment opts in with `services.<name>`); a dry run until --execute",
           "flags": [
             {
               "name": "app",

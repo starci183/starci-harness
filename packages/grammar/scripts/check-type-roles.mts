@@ -3,11 +3,12 @@ import { dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 /**
- * Contract check (the final type scale): 14 for all UI text, 12 for small names, no 13 (`--grammar-text-sm` is
- * 14), display sizes 18 (page title) and 20 (figure value) only. Before it, the type roles of 0.28: The rules that draw a role are pinned to its tokens, so a
+ * Contract check (the type scale). Core's console has four sizes and two weights (400, 500): 24 a key figure and a sign-in card's heading,
+ * 18 / 26 the one heading of a page or of the open item in the white pane, 14 row names, group headings, buttons and running text, 12 muted
+ * the rest (`core/ramps.css`). Common keeps its own steps for Offset Pop, the site and reading groups. The rules that draw a role are pinned to its tokens, so a
  * later edit cannot drift a tab, a body Text or a table cell off its step: every tab sm 13; Text md 14 / sm 13 / xs 12, `isStrong` 500;
  * page title xl 18 / 500; card title lg 16 / 500; row primary md 14 / 500, its description sm 13, its meta xs 12; table header xs 12,
- * cell md 14, row header 500; a Link inherits the size around it; a Sublabel is 12 / 500 muted; the page header band's content takes the page measure like the body (one start edge, contexts/ui/structure/width/start-edge.yaml, 0.41.0); the page body and the workspace main pane are capped at 80rem and centred.
+ * cell md 14, row header 500; a Link inherits the size around it; a Sublabel is 12 / 500 muted; the page header band's content takes the page measure like the body (one start edge, 0.41.0); the page body and the workspace main pane are capped at 80rem and centred.
  */
 const common = resolve(dirname(fileURLToPath(import.meta.url)), "..", "src", "common")
 const sheets = ["styles.css", "components-navigation.css", "components-forms.css"].map((name) => ({ name, text: readFileSync(resolve(common, name), "utf8") }))
@@ -78,6 +79,16 @@ for (const [role, size, line, weight] of ROLES) {
     const body = roleMatch?.[1] ?? ""
     if (roleMatch === null || !["font-size", "line-height", "font-weight"].every((part) => reads(part).test(body))) problems.push(`styles.css: .starci-type-${role} must read its three role tokens`)
 }
+/* CORE'S CONSOLE SCALE: four sizes, two weights. */
+const core = resolve(common, "..", "core")
+const coreRamps = readFileSync(resolve(core, "ramps.css"), "utf8").replace(/\r\n/g, "\n")
+const coreRoot = /\.grammar-common-root\[data-grammar-family="core"\] \{([^}]*)\}/.exec(coreRamps)?.[1] ?? ""
+for (const [role, size, line] of [["title-page", "1.125rem", "1.625rem"], ["title-section", "0.875rem", "1.25rem"], ["label-field", "0.75rem", "1rem"]] as const) {
+    if (!coreRoot.includes(`--grammar-type-${role}-size: ${size};`) || !coreRoot.includes(`--grammar-type-${role}-line: ${line};`)) problems.push(`core/ramps.css: ${role} must be ${size} / ${line}`)
+}
+for (const name of ["look-controls", "look-surfaces", "look-navigation", "look-fields", "look-choices", "look-conversation"]) {
+    if (/(?:font-weight|--grammar-weight-[a-z]+):\s*(?:[6-9]00|bold)/.test(readFileSync(resolve(core, `${name}.css`), "utf8"))) problems.push(`core/${name}.css: Core has two weights, 400 and 500`)
+}
 /*
  * THE SITE GROUP (0.55.0, "3. THÊM NHÓM"): five roles of the public site, each with its 390 value and its steps from 48rem and
  * 64rem in ramps.css; the display roles track -0.02em; every line holds the 1.33x floor for Vietnamese diacritics.
@@ -135,17 +146,17 @@ for (const pin of PINS) {
         if (!declared.includes(hold)) problems.push(`${pin.selector}: must declare \`${hold}\``)
     }
 }
-/* contexts/ui/structure/surface/card-edge.yaml: a card is one object with a 1px --border edge and no shadow on every ground; no Common rule gives a card or a table a shadow. */
+/* a card is one object with a 1px --border edge and no shadow on every ground; no Common rule gives a card or a table a shadow. */
 for (const match of all.matchAll(/([^{}]*)\{([^}]*)\}/g)) {
     const selector = (match[1] ?? "").trim()
-    if (/\.starci-core-(surface|data-table)(?![-\w])/.test(selector.split(",").pop() ?? "") && /box-shadow:\s*var\(--surface-shadow\)/.test(match[2] ?? "")) problems.push(`${selector}: a card or a table casts no shadow (contexts/ui/structure/surface/card-edge.yaml)`)
+    if (/\.starci-core-(surface|data-table)(?![-\w])/.test(selector.split(",").pop() ?? "") && /box-shadow:\s*var\(--surface-shadow\)/.test(match[2] ?? "")) problems.push(`${selector}: a card or a table casts no shadow`)
 }
 /* ONE LOOK FOR A LIST (0.43.0): a list section is plain rows on its surface; no rule gives it a frame, fill, radius or shadow. */
 for (const match of all.matchAll(/([^{}]*\.starci-core-section-list[^{}]*)\{([^}]*)\}/g)) {
     if (/(^|[;\s])(border|border-radius|background|box-shadow)\s*:/.test(match[2] ?? "")) problems.push(`${(match[1] ?? "").trim()}: a list section is flat, no border, radius, fill or shadow (one look, 0.43.0)`)
 }
-/* ONE START EDGE (contexts/ui/structure/width/start-edge.yaml, 0.41.0): the header band's PageContainer keeps the page measure; no rule uncaps or un-centres it. */
-if (bodiesOf(".starci-core-page-header .starci-core-page-container").length > 0) problems.push("the page header's content must keep the page measure, capped and centred like the body (contexts/ui/structure/width/start-edge.yaml, 0.41.0)")
+/* ONE START EDGE (0.41.0): the header band's PageContainer keeps the page measure; no rule uncaps or un-centres it. */
+if (bodiesOf(".starci-core-page-header .starci-core-page-container").length > 0) problems.push("the page header's content must keep the page measure, capped and centred like the body (0.41.0)")
 const tableSource = readFileSync(resolve(common, "..", "core", "branch", "DataTable", "index.tsx"), "utf8")
 if (!tableSource.includes('variant="secondary"') || /readonly surface\??:/.test(tableSource) || /data-grammar-table-surface/.test(tableSource + all)) problems.push("a DataTable has one flat look: HeroUI's secondary variant, no `surface` prop and no surface rule")
 /* THE BUBBLE SHAPE AND REACTIONS (0.32.0): Messenger grouping with logical corners (RTL mirrors), reactions with transform/opacity motion only. */
@@ -156,7 +167,7 @@ for (const [needle, message] of [
     [/\[data-grammar-bubble-side="incoming"\]:is\(\[data-grammar-bubble-group="middle"\],\s*\[data-grammar-bubble-group="last"\]\)\s*\.starci-core-message-bubble-body\s*\{\s*border-start-start-radius/, "an incoming run squares the top-start corner of middle and last"],
     [/\[data-grammar-bubble-side="outgoing"\]:is\(\[data-grammar-bubble-group="first"\],\s*\[data-grammar-bubble-group="middle"\]\)\s*\.starci-core-message-bubble-body\s*\{\s*border-end-end-radius/, "an outgoing run mirrors it on the end side"],
     [/\[data-grammar-bubble-side="outgoing"\]:is\(\[data-grammar-bubble-group="middle"\],\s*\[data-grammar-bubble-group="last"\]\)\s*\.starci-core-message-bubble-body\s*\{\s*border-start-end-radius/, "an outgoing run mirrors it on the end side"],
-    [/border:\s*var\(--grammar-border-edge\)(?:\s*!important)?;\s*background:\s*var\(--surface\)(?:\s*!important)?;\s*color:\s*var\(--foreground\)(?:\s*!important)?;\s*box-shadow:\s*none(?:\s*!important)?;/, "an incoming bubble and a MessageBubble content=card are one flat look on every host: the surface fill, the 1px edge line, no shadow (contexts/grammar/rule/talk/message.faces.yaml)"],
+    [/border:\s*var\(--grammar-border-edge\)(?:\s*!important)?;\s*background:\s*var\(--surface\)(?:\s*!important)?;\s*color:\s*var\(--foreground\)(?:\s*!important)?;\s*box-shadow:\s*none(?:\s*!important)?;/, "an incoming bubble and a MessageBubble content=card are one flat look on every host: the surface fill, the 1px edge line, no shadow"],
     [/@keyframes\s+starci-core-reaction-rise/, "the reaction burst needs its keyframes"],
     [/\.starci-core-reaction-burst-layer\s*\{\s*display:\s*none;\s*\}/, "the burst is off under prefers-reduced-motion"],
 ] as const) {

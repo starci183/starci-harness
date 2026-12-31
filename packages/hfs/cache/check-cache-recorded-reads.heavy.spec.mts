@@ -1,4 +1,4 @@
-// contexts/lane/cache/invalidated-by.yaml: the reads of a child of the check (cache/read-recorder.mts, cache/recorded-reads.mts). What the preload cannot follow leaves the run
+// contexts/work/lane.md: the reads of a child of the check (cache/read-recorder.mts, cache/recorded-reads.mts). What the preload cannot follow leaves the run
 // without reads, and a mark names a thing whose change moves the key.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
@@ -411,4 +411,12 @@ test('a module is printed once on a machine, by its own text: an edit prints tha
   assert.notEqual(edited, first);
   const forged = kept.map((record) => ({ ...record, data: Object.fromEntries(Object.keys(record.data as object).map((key) => [key, 'forged'])) }));
   assert.deepEqual(await ask(forged), [edited, 2]);
+});
+
+test('a kept entry that names a module the checker no longer has is a miss, not a failed step', (t) => {
+  const root = mkdtemp(t, 'starci-gone-'), files = { 'package.json': '{}' };
+  write(root, files);
+  const session = createFakeSession({ root, files }), kept = ['code\thfs\truntime/scripts/lib/gone.mjs'];
+  assert.equal(keyOfMarks(session, 'base', kept), keyOfMarks(session, 'base', kept), 'the key stands still');
+  assert.notEqual(keyOfMarks(session, 'base', kept), keyOfMarks(session, 'base', ['code\thfs\tcache/recorded-reads.mjs']));
 });

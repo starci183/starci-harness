@@ -33,6 +33,8 @@ const FEATURED_CONTEXT: BentoContextValue = { isFeatured: true }
 const PLAIN_CONTEXT: BentoContextValue = { isFeatured: false }
 
 /**
+ * Use when one overview mixes unlike blocks of different widths; not when peers weigh the same: `Grid kind="cards"`.
+ *
  * FRAME - `BentoGrid`: a 6-column responsive asymmetric layout grid whose `BentoCell` children declare their relative
  * column span (`2 | 3 | 4 | 6`). Collapses to 2 columns on medium containers and 1 column on narrow containers.
  */

@@ -1,4 +1,4 @@
-// machine-store.mts - the store of this machine that every worktree reads (contexts/lane/cache/machine-local.yaml): results keyed by the content of everything they
+// machine-store.mts - the store of this machine that every worktree reads (contexts/work/lane.md): results keyed by the content of everything they
 // were made from, so where they were made says nothing. It is host state under the tool cache, never committed and never read by CI. Each kind keeps its newest
 // entries only. A disk error is a miss, never a failure of the run.
 import fs from 'node:fs';

@@ -1,5 +1,5 @@
 // proves: FE_SLOT_FILE_ROLE
-// The two files of a shape record (contexts/media/shape/record.yaml) in the slot manifest: `shape.yaml` and `shape.json` stand beside the component of a block, page,
+// The two files of a shape record (contexts/app/brand.md) in the slot manifest: `shape.yaml` and `shape.json` stand beside the component of a block, page,
 // layout or overlay and beside a route's page.tsx or layout.tsx; the gallery site is fe/gallery and no slot of a root gallery holds a record or a sample.
 import test from 'node:test';
 import assert from 'node:assert/strict';

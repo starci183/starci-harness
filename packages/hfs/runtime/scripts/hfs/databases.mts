@@ -1,4 +1,4 @@
-// databases.mts - the databases an app declares BY NAME (contexts/code/be/database/names.yaml, `db-databases-missing`): hfs.json `databases` holds
+// databases.mts - the databases an app declares BY NAME (contexts/code/data.md, `db-databases-missing`): hfs.json `databases` holds
 //   "databases": { "core": { "schema": "public", "apps": ["api", "mcp"] }, "licensing": { "schema": "licensing", "apps": ["license"] } }
 // one entry per database: its name (kebab-case), the schema it lives in and the be apps that connect to it. Nothing is hard-coded: no database is
 // called `primary`, and an app with a back end that has a database declares them all here. Per database `<N>` (the name in UPPER_SNAKE) the
@@ -122,7 +122,7 @@ export function cdcProblems(at: string, value: unknown): string[] {
 }
 
 /**
- * Shape problems of hfs.json `databases`, in the words of modules/schemas/hfs-repo.schema.yaml. `beApps` are the names of the apps the be side declares:
+ * Shape problems of hfs.json `databases`. `beApps` are the names of the apps the be side declares:
  * a database lists only those. `declared` is whether the be side exists; the key belongs to a project that has one.
  */
 export function databasesShapeProblems(block: unknown, beApps: ReadonlySet<string>, beDeclared: boolean, declaration: unknown = {}): string[] {

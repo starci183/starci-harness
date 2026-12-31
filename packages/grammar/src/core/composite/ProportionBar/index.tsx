@@ -7,8 +7,11 @@ import { useIsLoading, useRegionOwnsBusy } from "../../regionScope.js"
 import { BarFill, BarTrack } from "../../barTrack.js"
 import type { NoChildren } from "../../tier.js"
 
-/** The tone of one part: a HeroUI status or brand token, so a part is told from the next by more than its place. */
-export type ProportionBarTone = "accent" | "info" | "success" | "warning" | "danger" | "neutral"
+/**
+ * The tone of one part: a HeroUI status or brand token, so a part is told from the next by more than its place. `ink`, `neutral` and `muted` are the three greys, dark to pale:
+ * they say nothing about a part, for a whole of many parts of which none is good or bad (a disk by kind of file).
+ */
+export type ProportionBarTone = "accent" | "info" | "success" | "warning" | "danger" | "neutral" | "ink" | "muted"
 
 /** One part of the whole: a label, an amount, and what the amount reads as. */
 export type ProportionBarPart = {
@@ -60,6 +63,8 @@ const SEQUENCE: readonly ProportionBarTone[] = ["accent", "success", "warning", 
 type SegmentStyle = CSSProperties & { readonly "--starci-core-proportion-share": string }
 
 /**
+ * Use when one whole is split in parts read as amounts, or filled against a quota (`total`, `rest`, never a neutral part for what is left); not when several wholes are compared: `SegmentBar`.
+ *
  * One track split into segments, each part's share of the whole, with a legend under it (a dot in the part's tone, its label and
  * its amount as real text). With a `total` the parts fill only their share of it and the rest of the track stays empty. The track is HeroUI ProgressBar's (8px at md, its corner, never a pill). A list for assistive technology: every item reads "label, amount". It draws no axis, no percentage
  * and no animation; two or three parts of one whole are this, many columns on one scale are the ext `BarChart`.

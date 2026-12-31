@@ -32,9 +32,9 @@ function groupedBoundaryHeld(slotId: string, target: string, files: Iterable<str
   return false;
 }
 
-/** The record of a folder and its sample data (contexts/media/shape/record.yaml). */
+/** The record of a folder and its sample data (contexts/app/brand.md). */
 const SHAPE_FILES = new Set(['shape.yaml', 'shape.json']);
-/** The front-end owners a record stands in; their records are committed before their code (contexts/media/shape/when-written.yaml). */
+/** The front-end owners a record stands in; their records are committed before their code (contexts/app/brand.md). */
 const RECORDED_SLOTS = new Set(['fe.components', 'fe.feature']);
 
 /** Whether the folder of `target` holds its record and nothing else yet. */

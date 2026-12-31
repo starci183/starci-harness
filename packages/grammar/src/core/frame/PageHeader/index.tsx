@@ -53,7 +53,7 @@ export const headerTabRows = (tabs: PageHeaderTabs | TabRows | undefined): { rea
 }
 
 export type PageHeaderProps = PageHeaderTabRows & {
-    /** The page heading, the document's one `h1` (contexts/ui/structure/type/rank.yaml). */
+    /** The page heading, the document's one `h1`. */
     readonly title: ReactNode
     /** Optional short topic/category pill kicker above the page heading, led by the brand accent dot (Q04=B). */
     readonly eyebrow?: string
@@ -66,9 +66,9 @@ export type PageHeaderProps = PageHeaderTabRows & {
      * trail by design. An app console page states one of the two (lint `page-breadcrumbs`); `"root"` draws nothing.
      */
     readonly breadcrumbs?: PageHeaderBreadcrumbs | "root"
-    /** The one supporting line under the heading (contexts/ui/structure/type/rank.yaml, muted). */
+    /** The one supporting line under the heading (muted). */
     readonly description?: ReactNode
-    /** A short summary line of facts about the page's subject (contexts/ui/structure/type/rank.yaml, muted), e.g. "Acme Pay · Globex Bank · ****6789". */
+    /** A short summary line of facts about the page's subject (muted), e.g. "Acme Pay · Globex Bank · ****6789". */
     readonly meta?: ReactNode
     /** Status chips beside the heading (`Badge`, `StatusDot`): settled facts about the page's subject. */
     readonly status?: ReactNode
@@ -79,7 +79,7 @@ export type PageHeaderProps = PageHeaderTabRows & {
     /** The measure of the page content below, so the header's content edges align with it. Default `product`. */
     readonly measure?: PageContainerProps["measure"]
     /**
-     * Draw the header as inert geometry while the subject is unresolved (contexts/ui/state/loading-and-failed.yaml). Skeleton parity: `title`,
+     * Draw the header as inert geometry while the subject is unresolved. Skeleton parity: `title`,
      * `description`, `meta`, `status`, `mark` and `actions` keep their slots and are laid out unseen as measured
      * placeholders under a shimmer, so the loading band has the ready band's box. The breadcrumbs and the tabs stay real
      * (a crumb whose label is unknown takes its own `isLoading`); the root is `aria-busy`.
@@ -94,18 +94,13 @@ const slot = (content: ReactNode, isLoading: boolean, shape: "text" | "block" = 
     isLoading ? <SkeletonPlaceholder shape={shape}>{content}</SkeletonPlaceholder> : content
 
 /**
- * The page header band: the trail, the page heading with its mark, status and summary, the page's commands, the level-1 page tabs and the toolbar
- * tier, on a surface band across the primary region.
+ * Use when a `Page` draws it from `header`; not placed by an app.
  *
- * THE BAND IS FIXED, THE BODY SCROLLS. The band is sticky under the app bar on the solid surface; everything in it (trail, title,
- * description, actions, tabs, toolbar) stays while the page body scrolls under it. Its rhythm is the header's own: 16 above the trail, 16 from the
- * description to the tabs, the tabs flush on the line (0), 8 to the toolbar and 8 under it. The lines:
- * - row 1 alone: the band's bottom border IS the tab baseline, one line edge to edge of the region (the strip is hosted and draws none; the tab
- *   text keeps the content edge), always drawn;
- * - row 2 or a `toolbar`: row 1 stands on the tab row's own full-width edge; the toolbar tier follows, its compact tabs drawing no line of their
- *   own, and the band's bottom edge under it is its ONE closing hairline, always drawn;
- * - no tabs and no toolbar: the band's bottom border is the divider between the header and the content, always drawn, edge to edge of the
- *   region.
+ * The page header band: the trail, the page heading with its mark, status and summary, the page's commands, the level-1 page tabs and the toolbar
+ * tier, on a band across the primary region.
+ *
+ * THE BAND IS FIXED, THE BODY SCROLLS. The band is sticky under the app bar and opaque; everything in it (trail, title, description, actions, tabs,
+ * toolbar) stays while the page body scrolls under it.
  *
  * The band's content sits in a `PageContainer` of the page's measure, so its edges are the content's edges by construction. Place the header first in
  * the primary region, outside the page's `PageContainer`; it is a plain `div`, never `<header>`, because the page banner belongs to the app bar.

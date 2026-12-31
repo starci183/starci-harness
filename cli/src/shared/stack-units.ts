@@ -1,4 +1,4 @@
-// The two axes of an app's .starcistacks (contexts/project/stacks/home.yaml), as the CLI reads them: the ENVIRONMENT (dev | staging | prod)
+// The two axes of an app's .starcistacks (contexts/app/stack.md), as the CLI reads them: the ENVIRONMENT (dev | staging | prod)
 // and the STACK (what runs), one deployable unit being `<env>/<stack>`. The same semantics as packages/hfs/runtime/scripts/lib/stack-units.mts, which
 // the CLI does not import; the declaration and the folder `.starcistacks/<env>/<stack>/` are keyed by the unit id, and the names that carry no slash
 // (a GitHub Environment, a CI job, a file suffix) use its slug `<env>-<stack>`.
@@ -16,7 +16,7 @@ export const levelOf = (id: unknown): EnvironmentLevel | null => (isUnitId(id) ?
 /** The slug of a unit for names that carry no slash: `<env>-<stack>`. */
 export const unitSlug = (id: string): string => id.replace("/", "-")
 
-/** The unit ids a parsed declaration declares, in declared order (a key that is no unit id is the one-level layout, refused by the hfs shape rule, never read here). */
+/** The unit ids a parsed declaration declares, in declared order (a key that is no unit id is refused by the hfs shape rule, never read here). */
 export const declaredUnits = (doc: unknown): string[] => {
     const environments = typeof doc === "object" && doc !== null ? (doc as Record<string, unknown>).environments : undefined
     return typeof environments === "object" && environments !== null && !Array.isArray(environments) ? Object.keys(environments).filter(isUnitId) : []

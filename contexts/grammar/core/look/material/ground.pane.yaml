@@ -1,9 +1,0 @@
-ask: How does the main pane of a `PaneGrid` stand beside its neighbours?
-answer: >-
-  The main pane (`main`, `room`, `thread`, `chat`) is the raised surface; so are the primary region of a `ResizableSplitPane` and the editor column of
-  a `VaultFrame`. Under a page head its edges stand on the head's two inline edges.
-rows:
-  - { when: "a pane declared `content=\"cards\"`", then: "on the ground: its cards are the surfaces" }
-  - { when: "from 48rem, beside another pane", then: "raised, half a rem off its neighbours, its content at the container inset on both sides" }
-  - { when: "below 48rem", then: "the main pane runs from edge to edge, square, without a ring or a shadow; its neighbours stand on the ground, in the order of the app's `base` areas or as a drawer (`ui/use/pane-grid/phone`)" }
-see: [pane-grid.choose.frame]

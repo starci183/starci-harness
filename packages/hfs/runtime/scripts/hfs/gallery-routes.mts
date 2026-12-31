@@ -1,4 +1,4 @@
-// gallery-routes.mts - the routes of an app's front end, read so that a route a record names is the route of one app (`app-gallery-invalid`, contexts/media/gallery/route-app.yaml).
+// gallery-routes.mts - the routes of an app's front end, read so that a route a record names is the route of one app (`app-gallery-invalid`, contexts/app/brand.md).
 // A user-facing route is a Next app router `page.tsx` under `fe/apps/<app>/src/app` (slot fe.route). The route pattern of a page is its folder
 // path with the structure stripped: the first `[locale]` segment (the i18n prefix), route groups `(console)`, and nothing else; a dynamic segment (`[id]`, `[...rest]`,
 // `[[...rest]]`) stays, written `[id]`. A parallel slot (`@modal`), an intercepting route (`(.)photo`) and a private folder (`_parts`) own no screen of their own and are skipped.

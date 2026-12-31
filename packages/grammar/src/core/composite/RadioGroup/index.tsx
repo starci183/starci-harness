@@ -1,5 +1,6 @@
 "use client"
 
+import { useChoiceVariant } from "../../collectionItem.js"
 import { keepUnit, textLength } from "../../textMeasure.js"
 import { useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react"
 import { withRegionLoading } from "../../regionScope.js"
@@ -37,7 +38,7 @@ export type RadioOptionLead =
 
 /**
  * One option of a `RadioGroup`: a `ChoiceOption` with the facts that say WHAT is being chosen. The group draws itself from them
- * (a fact in, a look out: contexts/update/grammar); the app never names a shape.
+ * (a fact in, a look out: CONTRIBUTING.md); the app never names a shape.
  */
 export type RadioOption = ChoiceOption & RadioOptionLead & {
     /** Content shown under the description only while the option is selected (a people picker under "Only the people chosen"). */
@@ -101,7 +102,7 @@ export type RadioGroupProps = NoChildren & FieldControlProps & {
      * picked colour goes to `onValueChange` as `#rrggbb`; a `value` that is no option's and starts with `#` is shown in it.
      */
     readonly ownColor?: { readonly label: string }
-    /** Initial unresolved content (contexts/ui/state/loading-and-failed.yaml): the same anatomy, inert, its control painted as a Skeleton. */
+    /** Initial unresolved content: the same anatomy, inert, its control painted as a Skeleton. */
     readonly isLoading?: boolean
 }
 
@@ -143,7 +144,7 @@ export const radioGroupShapeOf = (options: ReadonlyArray<RadioOption>, appearanc
  */
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity: `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const RadioGroupInner = ({ isLoading = false, ...props }: RadioGroupProps) => isLoading
@@ -173,6 +174,7 @@ const RadioGroupControl = ({
     isDataLoading = false,
     ...field
 }: Omit<RadioGroupProps, "isLoading"> & { readonly isDataLoading?: boolean }) => {
+    const choiceVariant = useChoiceVariant()
     const look = radioGroupShapeOf(options, appearance)
     const isTextLook = look === "rows" || look === "plain"
     // `segments` keeps the app's orientation, so a family without that drawing shows the same plain radios as before.
@@ -197,7 +199,7 @@ const RadioGroupControl = ({
     }
     const isOwnColor = look === "swatches" && typeof current === "string" && current.startsWith("#") && !options.some((option) => option.value === current)
     return (
-        <HeroRadioGroup
+        <HeroRadioGroup variant={choiceVariant}
             data-tier="composite"
             data-component="RadioGroup"
             data-grammar-orientation={layout}
@@ -290,7 +292,9 @@ const RadioGroupControl = ({
 }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
+ * Use when a form keeps one of a few options; not when the answer is graded: `GradedChoice`, or posted at once in a chat: `ChoiceCard`.
+ *
+ * Skeleton parity: `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 export const RadioGroup = withRegionLoading(RadioGroupInner)

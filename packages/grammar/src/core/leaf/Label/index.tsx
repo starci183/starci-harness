@@ -25,7 +25,10 @@ export type LabelProps = {
     readonly as?: "span" | "h2" | "h3" | "h4" | "h5" | "h6"
 }
 
-/** Names a bounded surface region without claiming document-outline heading rank. */
+/**
+ * Names a bounded surface region without claiming document-outline heading rank.
+ * Use when a part you build names a surface region; not when `Section`, `SurfaceCard` or a field takes `label` itself.
+ */
 export const Label = ({ id, children, depth = "top", as = "span", isLoading = false }: LabelProps) => {
     const onGround = useOnTintedGround()
     const shared = {

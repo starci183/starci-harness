@@ -1,6 +1,6 @@
 # Every console page states its trail
 
-Law module: `layout/page-breadcrumbs.ts`. Knowledge: `contexts/ui/use/page-header/job.yaml`. Finding code: `FE_PAGE_BREADCRUMBS`.
+Law module: `layout/page-breadcrumbs.ts`. Finding code: `FE_PAGE_BREADCRUMBS`.
 
 Every page of the app console gives the reader a way up. The root page of a console says so with `breadcrumbs: "root"`, which draws no trail.
 
@@ -24,5 +24,3 @@ Console pages are the `Page` elements drawn in a page owner or layout owner (`fe
 <Page header={{ title: "Main account", breadcrumbs: { label: "Trail", items } }}>...</Page>
 <Page header={{ title: "Overview", breadcrumbs: "root" }}>...</Page>
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

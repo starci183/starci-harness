@@ -1,4 +1,0 @@
-ask: Which data stands in the draft of a screen?
-answer: 'That of a working day: the app''s own copy from its message catalog, and records in English (`code/shared/comment/english-source`) that look real, with names,
-  amounts and their currency, dates as the locale writes them. No placeholder text and no image from outside: a person is an avatar of initials, a picture one the app holds or none.'
-held: [DNA-COMMON-SCREEN-OWNER-REVIEWED, review]

@@ -1,4 +1,3 @@
-import type { ChangeList } from "../change-list.js"
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { Refusal } from "../errors.js"
@@ -6,7 +5,7 @@ import { configuredLanesRoot, takeLiveLock } from "../config/lanes.js"
 import type { DevCiVerdict } from "../check/ci.js"
 
 /**
- * The state of a machine's lanes folder (contexts/lane/land/landing.yaml): the dev lock a landing holds while it pushes dev, the
+ * The state of a machine's lanes folder (contexts/work/lane.md): the dev lock a landing holds while it pushes dev, the
  * status a landed lane leaves, the slots. Every file lives in one lanes folder shared by the lanes of a machine.
  */
 
@@ -34,8 +33,6 @@ export interface LaneStatus {
     readonly reason?: string
     /** Migration files the lane added, to apply once landed. */
     readonly migrations?: readonly string[]
-    /** Each changed file with its flows, and what the change adds: what whoever reviews it asks "where from?" of. */
-    readonly changes?: ChangeList
     /** The GitHub CI verdict of the dev commit that carries it, written by the watcher the landing started (shared/lane/dev-ci-watch.ts). */
     readonly ci?: DevCiVerdict
 }

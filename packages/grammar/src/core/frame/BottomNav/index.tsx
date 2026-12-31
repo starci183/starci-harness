@@ -51,6 +51,8 @@ const nameProps = ({ label, badge, badgeLabel, badgeMax }: Place): { readonly "a
 }
 
 /**
+ * Use when an app opened day by day on a phone has three places or more, as the `compactNavigation` of `WorkspaceShell`; not for commands, or for an app worked at a desk: a `Sidebar` drawer.
+ *
  * FRAME - `BottomNav` (0.46.0): the compact width's bar of the places used every day, drawn at the foot of the phone: a glyph, its name and
  * an optional count each, one of them current, and an optional last place, "more", that opens a bottom sheet of the rest. It stands only in
  * `WorkspaceShell` `compactNavigation`, whose `<nav aria-label>` (`compactNavigationLabel`) is the landmark and which shows it below the wide

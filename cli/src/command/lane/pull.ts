@@ -59,10 +59,10 @@ export const markResyncWhole = async (root: string, why: string): Promise<void> 
     }
 }
 
-/** The product's Work beside its stacks (contexts/project/work/tree.yaml) and the design canvas: read by agents, never by a process. */
+/** The product's Work beside its stacks (contexts/app/docs.md) and the design canvas: read by agents, never by a process. */
 const WORK = /^\.starcistacks\/(?:(?:brand|canvas|concepts|tech-debt|uat|writing)\/|master-plan\.yaml$)/
 
-/** The gallery site and the shape records beside the components (contexts/media/shape/record.yaml): no app process reads them. */
+/** The gallery site and the shape records beside the components (contexts/app/brand.md): no app process reads them. */
 const GALLERY = /^fe\/(?:gallery\/|(?:.*\/)?shape\.(?:yaml|json)$)/
 
 /** Files no running process reads: a change of these alone restarts nothing. */
@@ -278,7 +278,7 @@ const devSyncLocked = async (request: DevSyncRequest, deps: DevSyncDeps, root: s
     if (dirty.length > 0) throw new Refusal("LANE_PULL_DIRTY", `${root} has tracked changes that are not a local overlay's: ${dirty.slice(0, 5).join(", ")}; the dev checkout only follows origin/dev, commit them on a lane instead`)
     // The overlay's own files are put back with git, which would take an edit somebody made beside its pins.
     const edited = record === undefined ? [] : editedBeside(root, record)
-    if (edited.length > 0) throw new Refusal("LANE_PULL_DIRTY", `${edited.join(", ")} in ${root} holds an edit beside the pins of the local overlay (${overlayBefore.join(", ")}); keep it before it is taken out: contexts/lane/worktree/move-edit.yaml`)
+    if (edited.length > 0) throw new Refusal("LANE_PULL_DIRTY", `${edited.join(", ")} in ${root} holds an edit beside the pins of the local overlay (${overlayBefore.join(", ")}); keep it before it is taken out: contexts/work/lane.md`)
     const branch = await currentBranch(root)
     // A detached HEAD at origin/dev is a valid main checkout: it is accepted once it is origin/dev or behind it.
     const detached = branch === undefined
@@ -583,7 +583,7 @@ export const summaryLine = (data: DevSyncData): string => {
 
 /**
  * `starci lane pull`: brings an app's main dev checkout to the current origin/dev and its running dev stack onto that code, so the owner tests
- * dev the moment a lane lands (contexts/release/train/dev-and-prod.yaml). It never moves prod and never waits for it.
+ * dev the moment a lane lands (contexts/work/release.md). It never moves prod and never waits for it.
  */
 export const lanePullVerb = defineVerb({
     path: ["lane", "pull"],

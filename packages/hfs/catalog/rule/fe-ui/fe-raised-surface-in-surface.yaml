@@ -1,0 +1,11 @@
+ask: What does FE_RAISED_SURFACE_IN_SURFACE require?
+answer: A `SurfaceCard` never stands inside another `SurfaceCard`, judged within one file by lint and across files by the machine check, which also refuses a PaneGrid drawn outside both a Pane and a Page with chrome panes. A Pane or overlay may host a card.
+data:
+
+  code: "FE_RAISED_SURFACE_IN_SURFACE"
+  failureCodes: ["FE_RAISED_SURFACE_IN_SURFACE", "FE_SURFACE_NESTING"]
+  enforcers:
+    - {kind: eslint-grammar, id: no-raised-surface-in-surface}
+    - {kind: machine, id: surface-nesting, at: scripts/hfs/architecture/surface-nesting.mjs}
+  covers: split/fe-raised-surface-in-surface
+  split: eslint judges a card written inside a card in one file; the machine judges nesting across files and where a PaneGrid is drawn.

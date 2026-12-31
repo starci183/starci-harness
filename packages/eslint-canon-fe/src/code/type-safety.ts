@@ -20,7 +20,7 @@ import { isProductSource } from "../lib/scope.ts"
 /** True when a type node is the `unknown` keyword. */
 const isUnknown = (node: Node | null | undefined): boolean => Boolean(node) && node?.type === "TSUnknownKeyword"
 
-// -- contexts/code/shared/typing/no-escape.yaml ----------------------------------------------------
+// -- contexts/code/be.md ----------------------------------------------------
 
 /** A cast through `unknown` erases what the compiler knew, at the seam where it mattered. */
 export const noDoubleCast = defineRule({
@@ -47,7 +47,7 @@ export const noDoubleCast = defineRule({
   },
 })
 
-// -- contexts/code/shared/typing/no-escape.yaml ----------------------------------------------------
+// -- contexts/code/be.md ----------------------------------------------------
 
 /** True for `as const`, the one assertion that narrows without claiming anything. */
 const isConstAssertion = (type: TSESTree.TypeNode): boolean => type.type === "TSTypeReference" && type.typeName.type === "Identifier" && type.typeName.name === "const"
@@ -89,7 +89,7 @@ export const noTypeAssertion = defineRule({
   },
 })
 
-// -- contexts/code/shared/typing/no-escape.yaml ----------------------------------------------------
+// -- contexts/code/be.md ----------------------------------------------------
 
 /** `x!` says a value is present without proving it. */
 export const noNonNullAssertion = defineRule({
@@ -108,7 +108,7 @@ export const noNonNullAssertion = defineRule({
   },
 })
 
-// -- contexts/code/shared/typing/no-escape.yaml ----------------------------------------------------
+// -- contexts/code/be.md ----------------------------------------------------
 
 /** `any` switches checking off for everything it touches. */
 export const noExplicitAny = defineRule({

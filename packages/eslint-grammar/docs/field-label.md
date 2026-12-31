@@ -1,6 +1,6 @@
 # A control is labelled by its own label prop
 
-Law module: `control/field-label.ts`. Knowledge: `contexts/grammar/role/input.yaml`. Finding code: `FE_FIELD_LABEL`.
+Law module: `control/field-label.ts`. Knowledge: `packages/grammar/contract/role/input.yaml`. Finding code: `FE_FIELD_LABEL`.
 
 The Field contract spaces label to control 8, control to help 4 and field to field 24 (the Form or the field stack). A `Text` placed beside a control as its label is spaced by whoever placed it.
 
@@ -22,5 +22,3 @@ A Grammar `Text` or `Label`, or a plain `label` or `span` with literal text, sta
 ```tsx
 <Input label="Name" value={name} onChange={setName} />
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

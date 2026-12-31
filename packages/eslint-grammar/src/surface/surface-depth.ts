@@ -9,7 +9,7 @@ import { leavesFragments } from "../lib/leaves-fragments.ts"
  * The surface nesting law (HFS `fe-raised-surface-in-surface` `FE_RAISED_SURFACE_IN_SURFACE`): a surface never stands inside another surface. A
  * `SurfaceCard` inside another `SurfaceCard` is refused (a card inside a card is the only nesting refused; a `Pane`, `Drawer`,
  * `Dialog` or `Popover` hosts cards, drawn bordered with no shadow). The Grammar throws the same refusal in development; this is its
- * same-file half, and `fe-surface-nesting` closes it across files.
+ * same-file half, and the `surface-nesting` machine of the same rule closes it across files.
  *
  * WHAT IT READS. A `SurfaceCard` element (or `<ns>.SurfaceCard`) imported from `@starci/grammar` that a `SurfaceCard`,
  * `SurfaceCard` of the same file encloses. A surface nobody encloses in this file
@@ -90,7 +90,7 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-raised-surface-in-surface": noRaisedSurfaceInSurface,
 })
 
-defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-raised-surface-in-surface.yaml")
+defineFamilyRules(rules, "packages/hfs/catalog/rule/fe-ui/fe-raised-surface-in-surface.yaml")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

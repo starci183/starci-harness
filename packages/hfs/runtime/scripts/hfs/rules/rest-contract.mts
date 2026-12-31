@@ -1,8 +1,8 @@
-// rest-contract.mts - the REST contract of an api app whose hfs.json entry declares `contract: "rest"` (contexts/code/be/transport/contract-kind.yaml),
+// rest-contract.mts - the REST contract of an api app whose hfs.json entry declares `contract: "rest"` (contexts/code/be.md),
 // judged on the committed `contracts/<app>/openapi.json` that `starci app emit` writes (its freshness is `contract-snapshot-drift`'s):
 //   `be-rest-operation-id` BE_REST_OPERATION_ID   every operation names an explicit operationId `<area>.<action>` (dotted lower camel), unique in the document;
 //        BE_REST_UNTYPED        every request body is JSON of a named schema of components.schemas (a $ref, or an array of one; no door takes
-//                               a multipart upload, contexts/code/be/transport/upload.yaml), and a 2xx answer other than 204 declares at least
+//                               a multipart upload, contexts/code/be.md), and a 2xx answer other than 204 declares at least
 //                               one media type, each of them concrete and typed: a JSON one (application/json, */*+json) by a named schema, any
 //                               other (a file, text/csv too: download.yaml answers bytes) by the binary schema {type: string, format: binary},
 //                               and an event stream (text/event-stream), which is text and no file, by {type: string};
@@ -27,7 +27,7 @@ const METHODS = ['get', 'put', 'post', 'delete', 'patch', 'options', 'head', 'tr
 const OPERATION_ID = /^[a-z][a-zA-Z0-9]*(?:\.[a-z][a-zA-Z0-9]*)+$/u;
 const SCHEMA_REF = /^#\/components\/schemas\/([^/]+)$/u;
 const JSON_TYPE = 'application/json';
-/** What an `@Sse` method answers (contexts/code/be/realtime/channel.yaml). */
+/** What an `@Sse` method answers (contexts/code/be.md). */
 const EVENT_STREAM = 'text/event-stream';
 const JSON_MEDIA = /^(?:application\/json|[^/]+\/[^/]+\+json)$/u;
 
@@ -170,14 +170,14 @@ export function restContractFindings({ repoRoot, repo, files = [] }: { repoRoot:
   const apis = (repo.apps ?? []).filter((entry: Parsed) => isHttpApp(entry));
   if (apis.length > 0 && apis.every((entry: Parsed) => contractOf(entry) === 'rest')) {
     for (const file of files) {
-      if (GRAPHQL_PLATFORM.test(file) || GRAPHQL_DOOR.test(file)) findings.push(found('BE_REST_APP_GRAPHQL', file, `${file} is a GraphQL door or the GraphQL platform, but the api apps of this back end declare contract rest: a rest back end serves controllers (transport/http) described by contracts/<app>/openapi.json (contexts/code/be/transport/contract-kind.yaml)`));
+      if (GRAPHQL_PLATFORM.test(file) || GRAPHQL_DOOR.test(file)) findings.push(found('BE_REST_APP_GRAPHQL', file, `${file} is a GraphQL door or the GraphQL platform, but the api apps of this back end declare contract rest: a rest back end serves controllers (transport/http) described by contracts/<app>/openapi.json (contexts/code/be.md)`));
     }
   }
   for (const app of (repo.apps ?? []).filter((entry: Parsed) => isHttpApp(entry) && contractOf(entry) === 'rest')) {
     const snapshot = restSnapshotPath(app.name);
     const doc = tracked.has(snapshot) ? readJson(repoRoot, snapshot) : null;
     if (!plain(doc)) continue;
-    for (const [code, message] of restContractProblems(doc)) findings.push(found(code, snapshot, `${snapshot}: ${message} (contexts/code/be/transport/openapi-operation.yaml)`, { app: app.name }));
+    for (const [code, message] of restContractProblems(doc)) findings.push(found(code, snapshot, `${snapshot}: ${message} (contexts/code/be.md)`, { app: app.name }));
     const pin = restPinPath(app.name);
     const pinned = tracked.has(pin) ? readJson(repoRoot, pin) : null;
     if (!plain(pinned)) continue;

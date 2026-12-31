@@ -38,7 +38,7 @@ const bootstrap = async (): Promise<void> => {
     })
     applyCorrelation(app)
     applyHttpSecurity(app, options.httpSecurity, { trustProxy: 1 })
-    // Serves the OpenAPI document of the rest contract over the head the emit reads (contexts/code/be/transport/openapi.yaml).
+    // Serves the OpenAPI document of the rest contract over the head the emit reads (contexts/code/be.md).
     SwaggerModule.setup("docs", app, () => SwaggerModule.createDocument(app, OPENAPI))
     app.enableShutdownHooks()
     await app.listen(options.server.port)

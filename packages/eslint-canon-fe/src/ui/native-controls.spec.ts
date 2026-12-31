@@ -25,7 +25,7 @@ test("every rule this law declares is a rule", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
 })
 
-test("contexts/code/fe/ui/compose-grammar.yaml: no bare select, input, textarea or button in product source", () => {
+test("contexts/ui/screen.md: no bare select, input, textarea or button in product source", () => {
   assert.doesNotThrow(() => tester.run("no-native-form-control", noNativeFormControl, {
     valid: [
       { filename: BLOCK, code: "const E = () => <Button onPress={go}>{t(\"go\")}</Button>" },
@@ -44,7 +44,7 @@ test("contexts/code/fe/ui/compose-grammar.yaml: no bare select, input, textarea 
   }))
 })
 
-test("contexts/hfs/rule/fe-ui/fe-native-form-control.yaml: a next/image reserves its space", () => {
+test("packages/hfs/catalog/rule/fe-ui/fe-native-form-control.yaml: a next/image reserves its space", () => {
   const IMPORT = "import Image from 'next/image'\n"
   assert.doesNotThrow(() => tester.run("image-has-size", imageHasSize, {
     valid: [

@@ -1,0 +1,7 @@
+ask: What does harness slot root.contributing hold?
+data:
+  order: 170
+  path: CONTRIBUTING.md
+  presence: required
+  holds: the one place that says how the harness is changed, for a person and for an agent
+  rule: CONTRIBUTING.md#every-change

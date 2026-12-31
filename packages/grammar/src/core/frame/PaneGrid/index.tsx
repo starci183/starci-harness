@@ -30,7 +30,7 @@ import { TabsLineHost } from "../../zoneContext.js"
 import { VerticalScrollRegionPart } from "../VerticalScrollRegion/index.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { useOverlayContainer } from "../../overlayScope.js"
-import { PaneContext, PaneHeadRowContext, PaneHostContext, PaneOpenerContext, usePageChrome, usePaneContext, usePaneHeadRow, type PaneContextValue, type PaneHeadRowMode, type PaneInset, type PaneOpenerValue } from "../../paneContext.js"
+import { PaneContext, PaneHeadRowContext, PaneHostContext, PaneOpenerContext, usePageChrome, usePaneContext, usePaneHeadRow, type PaneContextValue, type PaneHeadRowMode, type PaneInset, type PaneOpenerValue, InPaneSectionContext } from "../../paneContext.js"
 import {
     buildResponsivePaneGridModels,
     paneBreakpoints,
@@ -62,7 +62,7 @@ type PaneAreaProps = {
 
 /** A pane that holds one chat: its one child is a `ChatFrame`, which draws the header, the thread and the footer, so the pane takes no `footer`, `head` or `inset`. */
 type PaneChatProps = {
-    /** `chat`: the pane IS one chat, full-bleed on the one white ground (contexts/grammar/rule/talk/chat-frame.zones.yaml). */
+    /** `chat`: the pane IS one chat, full-bleed. */
     readonly content: "chat"
     /** The one `ChatFrame`. */
     readonly children: ReactNode
@@ -78,11 +78,12 @@ type PaneBandsProps = {
      */
     readonly inset?: PaneInset
     /**
-     * What the pane holds (contexts/ui/structure/width/start-edge.yaml). `cards`: a well of cards; its content is capped at `--grammar-content-max` (80rem) and centred INSIDE the pane,
+     * What the pane holds. `cards`: a well of cards; its content is capped at `--grammar-content-max` (80rem) and centred INSIDE the pane,
      * while the pane itself spans its grid track. `full`: a graph canvas, an editor or a side pane (a rail, an aside), full-bleed, never capped.
+     * `narrow`: use when a pane holds little, a few rows or settings: one column of 560 in the middle of the pane, which keeps its full size.
      * Default: `cards`.
      */
-    readonly content?: "cards" | "full"
+    readonly content?: "cards" | "full" | "narrow"
     /** PaneSection elements, or one PaneGrid. */
     readonly children?: ReactNode
     /**
@@ -207,8 +208,13 @@ const usePaneRegistry = (area: string, inset: PaneInset, checks: boolean): PaneC
 }
 
 /**
- * One pane of a PaneGrid, placed by `area`. Panes sit flush; the divider on its start edges is drawn from the grid's
- * layout at each breakpoint, and the pane paints nothing else: every pane stands on the one white ground (full white, 0.64.18). The pane owns its content inset:
+ * Use when a named area of a `PaneGrid` holds bands (`PaneSection`), one grid or one `ChatFrame`; not a `SurfaceCard` round it.
+ *
+ * One pane of a PaneGrid, placed by `area`. Panes sit flush. The pane in area `main`, `room`, `thread` or
+ * `chat` is the white sheet (`--surface`); the others stand on the desk (`--background`). Columns have no line between them; panes stacked in rows
+ * keep one. A list on a bare pane (`rail`, `aside`, `list`, any other name)
+ * that can be pressed (a link, button or control in it, or its skeleton) stands in one white sheet there; a read-only list stays bare. A white pane
+ * keeps the full height of the grid however little it holds; for little content take `content="narrow"`. The pane owns its content inset:
  * it never pads itself, it publishes the inline and block insets (and whether its block end is the grid's outer edge or
  * a divider) to its PaneSections, so dividers and scrollbars stay full-bleed. A pane takes no app class.
  */
@@ -315,7 +321,10 @@ export type PaneGridProps = Omit<AriaAttributes, "aria-label"> & {
     readonly areas: PaneResponsive<ReadonlyArray<string>>
     /** Column tracks, left to right (also per breakpoint); a missing track is `fill`. */
     readonly columns?: PaneResponsive<ReadonlyArray<PaneTrack>>
-    /** Row tracks, top to bottom (also per breakpoint); a missing track is `fill`. */
+    /**
+     * Row tracks, top to bottom (also per breakpoint); a missing track is `fill`. The grid is the height of the page, so `auto` is a row as tall as
+     * its content only beside a `fill` row: rows that are all `auto` share the whole height between them.
+     */
     readonly rows?: PaneResponsive<ReadonlyArray<PaneTrack>>
     /** `Pane` elements as direct children (`null`, `false` and arrays of Panes are legal; anything else throws, in production too). A `Pane` built in a server component is recognised. */
     readonly children?: ReactNode
@@ -541,7 +550,7 @@ const useStackedMode = () => {
             // Stacked, the last row takes the height the page has left (never the first ones), and its panes say they stand at the grid's foot, so the bar under them knows their ground (`host`: the pane holds a grid of its own, whose foot panes say it).
             tracks.style.setProperty("--_pane-stacked-rows", `${"auto ".repeat(Math.max(0, rowCount - 1))}minmax(auto, 1fr)`)
             const footAreas = (areaRows.at(-1) ?? "").slice(1, -1).split(" ")
-            // A pane without a surface stands on the page ground, so its lists stand as a page's do (contexts/ui/structure/surface/bare-or-surface.yaml), at every width; only beside a pane that has a surface are they bare.
+            // A pane without a surface stands on the page ground, so its lists stand as a page's do, at every width; only beside a pane that has a surface are they bare.
             const shownRows = areaRows.map((row) => new Set(row.slice(1, -1).split(" ")))
             const surfaceAreas = new Set([...tracks.children].filter(showsSurface).map(areaOf))
             for (const pane of tracks.children) {
@@ -569,7 +578,7 @@ const useStackedMode = () => {
 const CHAT_MIN_PX = 384
 
 /**
- * A chat in a scrolling page (contexts/grammar/rule/talk/chat-frame.zones.yaml). A `report` page gives no height, so a grid holding a chat grew with the thread and the composer
+ * A chat in a scrolling page. A `report` page gives no height, so a grid holding a chat grew with the thread and the composer
  * went below the screen. The outermost such grid is bounded to the room between its own top (the page unscrolled) and the foot of the scroll port, never under
  * `CHAT_MIN_PX` nor over the port: the thread then scrolls and the head and composer stay whole. A workspace page already gives a height and is left alone.
  */
@@ -600,12 +609,13 @@ const useChatRoom = (ref: { readonly current: HTMLElement | null }) => {
 }
 
 /**
- * Generic bounded pane grid: named areas laid out flush on the one white ground, a divider between adjacent panes, each
- * pane optionally its own scroll owner.
+ * Use when parts touch, fill the height and scroll each on its own; not when the page scrolls once: `Grid kind="main-rail"` or `DocsFrame`.
  *
- * The host supplies a height; the grid fills it and owns the height chain below. Panes sit with no gap and one
- * divider line (n-1, never doubled, none on an outer edge) separates neighbours: vertical between columns, horizontal
- * between rows. The arrangement is chosen per breakpoint by CSS container queries on the
+ * Generic bounded pane grid: named areas laid out flush, each pane optionally its own scroll owner.
+ *
+ * The host supplies a height; the grid fills it and owns the height chain below. Panes sit with no gap, and a change of ground separates
+ * neighbours; only rows draw a line between them.
+ * The arrangement is chosen per breakpoint by CSS container queries on the
  * grid's own width, so there is no layout shift. A pane with `collapse="drawer"` becomes a Drawer opened from a
  * trigger above the grid wherever its area is not arranged. Grammar supplies layout only and no business meaning:
  * the app composes its own pieces into the panes. While a drawer is open its pane renders a second time inside it.
@@ -615,6 +625,10 @@ export const PaneGrid = (props: PaneGridProps) => {
     const flat = Children.toArray(children)
     const parent = usePaneContext()
     useEffect(() => parent?.register(), [parent])
+    const isInSection = useContext(InPaneSectionContext)
+    useEffect(() => {
+        if (isDevelopment && isInSection) console.error(`PANE_GRID_IN_SECTION: ${label}: a PaneGrid stands in a Pane, never inside a PaneSection`)
+    }, [isInSection, label])
     // A child that is not a Pane is refused in production too: dropping it would draw an empty grid with no sign of why.
     const stray = flat.find((child) => !isPane(child))
     if (stray !== undefined) throw new Error(`PANE_GRID_CHILD_NOT_PANE: ${childTypeName(stray)}`)

@@ -1,7 +1,0 @@
-ask: What does harness slot never.examples hold?
-data:
-  order: 20
-  path: "**/examples/"
-  presence: forbidden
-  holds: scattered example trees. The one reusable app lives at the repository root in example/
-  rule: update/rule/examples

@@ -166,7 +166,7 @@
     /* @grammar-owner: Textarea */
 
     /*
-     * Loading field (contexts/ui/state/loading-real-parts.yaml).
+     * Loading field.
      * A loading control draws HeroUI's own Skeleton shapes in the field's anatomy (`FieldSkeletonScope`), never its real control painted over: one fill and shimmer,
      * no border, no ring, no tone. This sheet only places and sizes the shapes; their look is the vendor's.
      */
@@ -201,7 +201,7 @@
         [data-component="CheckboxGroup"]:not([data-grammar-family="offset-pop"] *) .starci-core-field-skeleton-choice:first-child { margin-block-start: calc(-1 * var(--_choice-room)); }
     }
 
-    /* The bones stand on the ready label's line and step, so the field is the same height before and after (contexts/ui/state/nothing-jumps.yaml). */
+    /* The bones stand on the ready label's line and step, so the field is the same height before and after. */
     .starci-core-field-skeleton-label { font-size: var(--grammar-text-sm); line-height: var(--grammar-leading-sm); }
     .starci-core-field-skeleton-description { font-size: var(--grammar-text-xs); line-height: var(--grammar-leading-xs); }
     .starci-core-field-skeleton > .starci-core-field-skeleton-label { margin-block-end: var(--grammar-inline-gap); }
@@ -507,7 +507,7 @@
     }
 
     /*
-     * ONE FOCUS RING PER FIELD (contexts/ui/judge/focus/visible.yaml). The ring is drawn once, on the field frame:
+     * ONE FOCUS RING PER FIELD. The ring is drawn once, on the field frame:
      * the group of SearchField, NumberField, ComboBox and the date fields, the trigger of Select, the control itself
      * for Input and a native control handed to Field. The inner text input of a grouped field never draws a ring,
      * outline or shadow of its own, whatever the page's global `:focus-visible` rule says, so the wrapper and the input
@@ -806,7 +806,7 @@
         --_switch-width: var(--grammar-switch-compact-width);
         --_switch-thumb: var(--grammar-switch-compact-thumb);
         --_switch-inset: var(--grammar-switch-compact-inset);
-        /* The compact track is a mark; the switch it stands in is still pressed on the one control size (contexts/grammar/token/size.yaml, 0.64.49). */
+        /* The compact track is a mark; the switch it stands in is still pressed on the one control size (0.64.49). */
         min-block-size: var(--starci-core-control-min-size);
         align-items: center;
     }
@@ -1008,6 +1008,14 @@
 
     .starci-core-form[data-grammar-form-layout="inline"] > :is([data-component="Button"], .starci-core-tooltip-disabled-trigger) {
         flex: 1 0 auto;
+    }
+
+    /* A message under a field makes the field taller, by one line or more: the row then stands on its start, and the button one label (HeroUI's line of five spacing steps) and its gap below it, level with the control. */
+    .starci-core-form[data-grammar-form-layout="inline"]:has(> [data-component] > :is(.starci-core-field-error, [data-slot="error-message"]):not(:empty)) {
+        align-items: flex-start;
+    }
+    .starci-core-form[data-grammar-form-layout="inline"]:has(> [data-component] > [data-grammar-field-label]):has(> [data-component] > :is(.starci-core-field-error, [data-slot="error-message"]):not(:empty)) > :is([data-component="Button"], .starci-core-tooltip-disabled-trigger) {
+        margin-block-start: calc(var(--spacing) * 5 + var(--grammar-inline-gap));
     }
 
     .starci-core-form[data-grammar-form-layout="inline"] > .starci-core-tooltip-disabled-trigger {
@@ -1249,7 +1257,7 @@
     }
 
     /*
-     * There is no compact field step (0.64.49, contexts/grammar/token/size.yaml): a single-line field is the one control size,
+     * There is no compact field step (0.64.49): a single-line field is the one control size,
      * in a form, a toolbar, a list head or a pane head alike.
      */
 
@@ -1278,7 +1286,7 @@
 
     /*
      * ColorPicker (0.64.56): the vendor's ColorInputGroup is 36 tall; it is the one single-line field box here (the control size, the field corner, full
-     * width, contexts/grammar/token/size.yaml). The swatch button at its start is the swatch alone, at the inline gap from the hex text, its
+     * width). The swatch button at its start is the swatch alone, at the inline gap from the hex text, its
      * hit area the full field height; the popover is the vendor's, at the width of its colour area.
      */
     .starci-core-color-group {
@@ -1465,6 +1473,9 @@
     /* @grammar-owner: Input, ComboBox, Textarea */
     :is(.starci-core-input-field, .starci-core-combo-box-input, .starci-core-textarea-control):is(:focus, [data-focused="true"]):not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *) {
         border-color: var(--field-border) !important;
+    }
+    /* Core paints a field's focus by its ground (core/look-fields.css). */
+    :is(.starci-core-input-field, .starci-core-combo-box-input, .starci-core-textarea-control):is(:focus, [data-focused="true"]):not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *):where(:not([data-grammar-family="core"] *)) {
         background-color: var(--field-background) !important;
     }
     .starci-core-combo-box-group:focus-within {
@@ -1485,7 +1496,7 @@
         font-size: var(--grammar-text-md) !important;
     }
 
-    /* A labelled switch is a row (contexts/ui/use/field/switch-description.yaml): label 14 and description 12 at both kinds, never a section title's size. */
+    /* A labelled switch is a row: label 14 and description 12 at both kinds, never a section title's size. */
     [data-component="Switch"] .starci-core-switch-text > [data-grammar-field-label] {
         font-size: var(--grammar-text-md) !important;
         font-weight: var(--grammar-weight-medium) !important;

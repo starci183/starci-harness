@@ -1,7 +1,7 @@
 # @starci/eslint-canon-fe
 
 Universal front-end laws for TypeScript and Next.js applications, classified by
-`contexts/code/fe/ownership/placement.yaml` (the StarCi runtime's `contexts/code/fe/ownership/placement.yaml`).
+[code/fe](../../contexts/code/fe.md).
 The canon owns composition, data and effect boundaries, translations, accessibility, source
 structure, typed contracts, token discipline and check integrity across Grammar families.
 
@@ -37,7 +37,7 @@ and its configs stand at the root.
 | --- | --- |
 | `boundary/` | client and server edges, module directives, env access, Next.js conventions, renderer and presentational splits |
 | `boundary/project-graph/` | the rules that read the project graph, and their specs |
-| `code/` | source form: naming, comments, types, imports, size budgets, hygiene, Sonar parity |
+| `code/` | source form: naming (arrow exports, `onX` handlers, no version in a name, a file, a media key or a declared key: `no-version-in-name`), comments, types, imports, size budgets, hygiene, Sonar parity |
 | `data/` | transport, SWR and loading state |
 | `i18n/` | translated copy and the served locale |
 | `ui/` | how components are drawn: props and slots, shapes, controls, surfaces, spacing, type and tokens |
@@ -51,11 +51,8 @@ failure codes and English guidance for the catalogued rules.
 tree. `starciTypedSourceConfig({ root })` provides the shared typed, React Hooks and Sonar
 configuration for source that has not adopted the product composition laws.
 
-The [surface composition law](docs/surface-rules.md) (`fe-nested-variant`) holds `contexts/ui/structure/surface/box-by-hand.yaml` for every
-family that publishes the shared HeroUI surface and field API: `no-app-surface-paint` keeps surface paint in Grammar (`FE_GRAMMAR_LAYOUT_ONLY`) and
-`no-hand-built-panes` refuses a multi-pane frame drawn by hand, a vertical divider as a column seam or
-columns inside a joined card, where `PaneGrid` owns both (`FE_HAND_BUILT_PANES`), and
-`no-heading-above-card` refuses a `Section` around a single card (`FE_HEADING_ABOVE_CARD`), `no-fill-command-in-header` refuses a `width="fill"` Button in a page, card or section header slot (`FE_COMMAND_FILLS_HEADER`), and `no-table-in-card` refuses a `DataTable` inside a `SurfaceCard`, where a `Section` holds the table and a `Section kind="list"` with its note as `caption` holds plain rows (`FE_TABLE_IN_CARD`). The `fe-size-and-state-budget` budget law's
+The [surface composition law](docs/surface-rules.md) (`fe-nested-variant`): `no-app-surface-paint` keeps surface paint in Grammar
+(`FE_GRAMMAR_LAYOUT_ONLY`), for every family that publishes the shared HeroUI surface and field API. The `fe-size-and-state-budget` budget law's
 `no-app-relative-clock` leaves live relative time and countdowns to Grammar's shared clock.
 
 The spacing law (`fe-spacing-utility`) leaves every distance to Grammar: `no-spacing-utility` refuses a padding, margin, gap
@@ -63,7 +60,7 @@ or space utility (`p-*`, `px-*`, `m*-*`, `gap-*`, `space-*`, arbitrary values an
 string, where a role prop names the relation instead (`Stack`/`Cluster` `gap`, `Grid` `kind`, `PaneSection`, `Page`;
 `FE_SPACING_UTILITY`). It runs at error alongside every other FE canon rule.
 
-The [button intent law](docs/button-intent.md) (`contexts/ui/structure/action/primary-count.yaml`) requires every app Button and IconButton to
+The [button intent law](docs/button-intent.md) requires every app Button and IconButton to
 declare intent and leave variants to Grammar. It contains destructive confirms in their same-file
 dialog, counts mutually exclusive render paths separately and reserves commit for the view's
 decision rather than repeated collection items.
@@ -74,14 +71,13 @@ canonical page renderer. Only those exact input members may take `children`; ord
 renderers and shape records containing rendered trees remain refused. The selected canonical Grammar catalog owns
 semantic renderer bindings; universal code carries no concrete renderer spelling.
 
-The [explicit exported surface](../../contexts/code/shared/typing/export-types.yaml) (`explicit-export-surface`) is `explicit-export-surface`
-(`HFS_EXPLICIT_EXPORT_SURFACE`): an exported function's return type, an exported variable's type and a parameter's type are
+`explicit-export-surface` (`HFS_EXPLICIT_EXPORT_SURFACE`): an exported function's return type, an exported variable's type and a parameter's type are
 written where they are exported, never inferred from a body or from other files; a component that returns only JSX, `null` or
 `undefined` is explicit. It reports each export TypeScript's isolated declaration emit cannot write, at the offending span, and says
 which annotation to add. It reads the classifier the lint result cache reads (`declarationSurface`, the bundled
 `runtime/scripts/lib/declaration-surface.mjs`), so it reports exactly the files the cache counts as open.
 
-[Imports first](../../contexts/code/shared/imports/imports-first.yaml) (`imports-first`) is `imports-first` (`HFS_IMPORTS_FIRST`): every import
+`imports-first` (`HFS_IMPORTS_FIRST`): every import
 of a module comes before its other statements, after the directive prologue only; its fix moves the imports up and never moves
 another statement.
 

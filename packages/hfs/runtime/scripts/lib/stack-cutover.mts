@@ -1,5 +1,5 @@
 // stack-cutover.mts - the one reader of an environment's `cutover` declaration (.starcistacks/application-stacks.yaml
-// `environments.<env>/<stack>.cutover`, contexts/project/cutover/cutover-pending.yaml). An app that lands the code of its next shape before an
+// `environments.<env>/<stack>.cutover`, contexts/app/stack.md). An app that lands the code of its next shape before an
 // environment is cut over declares that environment `cutover: {state: pending, reason, until, keep?}`: `starci app check` then reports, for
 // that environment alone, the findings the not-yet-cut-over state causes (the codes the failure-code catalog marks `cutoverTolerant`), and
 // every deploying verb refuses the environment (STACK_CUTOVER_PENDING) until the cutover runbook removes the declaration. This file imports
@@ -71,7 +71,7 @@ export function readCutoverDeclarations(doc: unknown, today: string = todayOf())
   if (!plain(environments)) return result;
   const problem = (at: string, message: string): void => { result.problems.push({ at, message }); };
   for (const [env, spec] of Object.entries(environments)) {
-    // A key that is no unit id is the one-level layout, refused by the shape rule; it declares no cutover here.
+    // A key that is no unit id is refused by the shape rule; it declares no cutover here.
     if (!isUnitId(env) || !plain(spec) || !Object.hasOwn(spec, 'cutover')) continue;
     result.present.push(env);
     const one = readOne(env, spec['cutover'], today, problem);

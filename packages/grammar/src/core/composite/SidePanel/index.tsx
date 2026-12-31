@@ -29,6 +29,8 @@ export type SidePanelProps = NoChildren & {
 }
 
 /**
+ * Use when a vault shows the views of the open note in the `right` of `VaultFrame`; not for page tabs: `Tabs`.
+ *
  * COMPOSITE - `SidePanel` (0.64.43; an underline strip since 0.64.55): the side pane of a vault (`VaultFrame` slot `right`): an underline
  * tab strip at the top (links in, links out, outline, tags, a local graph), no ground and no frame, the tabs sharing its width, each its glyph
  * with its count right beside it and named in a tooltip, the current one in the accent ink on the accent underline; the strip is as tall as

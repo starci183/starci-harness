@@ -1,5 +1,6 @@
 // The assembler of the design canvas (skills/design/kit/build.mjs) shows a screen in the colours the app ships: a brand file sets only what differs from the
-// Grammar's theme, so the theme an app's stylesheet imports goes in front of tokens.css (contexts/media/brand/canvas-tokens.yaml). Judged on the Grammar's own sheets.
+// theme, so HeroUI's variables and then the Grammar theme the app's stylesheet imports go in front of tokens.css (contexts/app/brand.md). Judged on the
+// installed sheets themselves.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
@@ -10,6 +11,7 @@ import test from "node:test"
 
 const ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 const GRAMMAR = join(ROOT, "packages", "grammar")
+const HEROUI = join(GRAMMAR, "node_modules", "@heroui", "styles")
 const BRAND = ":root, .light, .dark {\n  --accent: teal;\n}\n"
 const PAGE = '<section class="page" id="items-list" data-pid="items/list" data-title="Items"><p style="border-color:var(--border)">Item</p></section>\n'
 
@@ -29,6 +31,8 @@ const appWith = (sheets: string[], installed = true): string => {
         const target = join(root, "node_modules", "@starci", "grammar")
         cpSync(join(GRAMMAR, "package.json"), join(target, "package.json"))
         cpSync(join(GRAMMAR, "src"), join(target, "dist"), { recursive: true, filter: (file) => !/\.[a-z]+$/.test(file) || file.endsWith(".css") })
+        const hero = join(root, "node_modules", "@heroui", "styles")
+        for (const file of ["package.json", "dist/themes/default"]) cpSync(join(HEROUI, file), join(hero, file), { recursive: true })
     }
     return root
 }
@@ -55,10 +59,12 @@ for (const family of ["core", "offset-pop"]) {
         assert.equal(status, 0, error)
         const css = bare(page ?? "")
         const light = declared(family, "light")
-        assert.ok(light.some((line) => line.startsWith("--border:")), "the theme sheet names the neutrals")
+        assert.ok(light.length > 0, "the theme sheet sets tokens of its own")
         assert.deepEqual(light.filter((line) => !css.includes(line)), [], "these tokens of the theme are missing")
         assert.match(css, /--accent-soft:/, "the tones that come with the family's stylesheet are there")
-        assert.ok(css.indexOf("--border:") < css.indexOf("--accent: teal"), "the brand is written after the theme")
+        assert.match(css, /--border: oklch/, "the neutrals are HeroUI's")
+        assert.ok(css.indexOf("--border: oklch") < css.indexOf(light[0] ?? ""), "HeroUI's variables are written before the family's theme")
+        assert.ok(css.indexOf(light[0] ?? "") < css.indexOf("--accent: teal"), "the brand is written after the theme")
     })
 }
 

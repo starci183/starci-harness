@@ -1,0 +1,9 @@
+ask: What does FE_FOLD_SHAPE require?
+answer: "A negative or cautionary Alert is never folded away, unless it answers a form of the same folded content."
+data:
+
+  code: "FE_FOLD_SHAPE"
+  failureCodes: ["FE_FOLD_SHAPE"]
+  enforcers:
+    - {kind: eslint-grammar, id: fold-shape}
+  covers: code/fe-fold-shape

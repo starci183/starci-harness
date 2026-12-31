@@ -1,4 +1,4 @@
-// The cli pattern names a group's run sub-command `<Group>RunCli`, so two groups never share a command class name (contexts/code/be/cli/class-names.yaml).
+// The cli pattern names a group's run sub-command `<Group>RunCli`, so two groups never share a command class name (contexts/code/be.md).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

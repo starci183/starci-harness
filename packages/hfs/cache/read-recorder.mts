@@ -1,4 +1,4 @@
-// read-recorder.mts - the preload that writes down what a child of the check reads (contexts/lane/cache/what-is-reused.yaml), so its verdict can be keyed on that and on
+// read-recorder.mts - the preload that writes down what a child of the check reads (contexts/work/lane.md), so its verdict can be keyed on that and on
 // nothing else (recorded-reads.mts). It notes every module node resolves, every file the process opens to read, every path it asks about, every folder it lists and every
 // child it starts. What it cannot follow (another program, a worker thread, a glob, the network, a file read and then written) it names as opaque: such a run has no reads.
 // Environment, clock and host facts are not reads of a file and are not noted: a check whose verdict hangs on them must not be keyed on its reads.

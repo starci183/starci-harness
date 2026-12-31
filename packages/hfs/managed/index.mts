@@ -3,7 +3,7 @@
 //
 // An app is one repository: its root holds the one package.json (all dependencies, all scripts), the lockfile, the hfs.json of
 // kind app, CI, the hooks, the formatter and Sonar configuration and .starcistacks; its sides be/ and fe/ hold each side's tool
-// configuration. The managed set is read from the slot manifest (contexts/hfs/slot): every slot that names `managedBy`
+// configuration. The managed set is read from the slot manifest (packages/hfs/catalog/slot): every slot that names `managedBy`
 // lists, in its `path`, the whole files rendered here, and `managedBy` names the template directory they are rendered from:
 // templates/<scope or common>/<managedBy>/<file path with each leading dot dropped>, with dotted skeleton paths tried when no
 // undotted template exists. The scope is app for a root slot and the
@@ -83,7 +83,7 @@ export class ManagedError extends Error {
 export type AppSide = RepoView;
 /** The app declaration hfs.json resolves to (resolveRepoDeclaration): the project, the optional slots and both sides. */
 export type ResolvedApp = AppRepo;
-/** A slot of the slot manifest (contexts/hfs/slot). */
+/** A slot of the slot manifest (packages/hfs/catalog/slot). */
 type ManifestSlot = Slot;
 export type { SlotManifest };
 /** A managed file, before it is rendered: its path (relative to its scope), template and mode. */
@@ -123,7 +123,7 @@ export interface AppSourceFacts {
   rootPackages?: readonly string[];
   /** The root packages whose `src/` holds a `*.spec.ts`, a subset of rootPackages: their specs run in the unit run, measured or not. */
   rootPackageSpecs?: readonly string[];
-  /** The unmeasured globs of each root package the project declares sound slots for (ext/manifest.json packages, contexts/lane/lint/package-slots.yaml), by app-relative folder. */
+  /** The unmeasured globs of each root package the project declares sound slots for (ext/manifest.json packages, contexts/work/lane.md), by app-relative folder. */
   packageScopes?: Readonly<Record<string, readonly string[]>>;
   /** The default locale the app declares in its i18n routing source (the gallery's UI language, ruleParams.gallery); absent when none is declared. */
   defaultLocale?: string | null;
@@ -133,8 +133,8 @@ export interface AppSourceFacts {
 /**
  * The condition a slot's `managedWhen` names: `swarm` (some environment of the stack declaration runs
  * docker-swarm, the one runtime stack-deploy.yml deploys) or `k3s-ci` (some k3s environment declares deploy.auto, which k3s-deploy.yml deploys). Without source facts (a render of the declaration alone, a scaffold) the starter's facts hold: its
- * prod/app is a Swarm unit. `screen-gallery` holds for an app whose root gallery/ still keeps a screen (contexts/media/gallery/old-screens),
- * `gallery-site` for one whose fe/gallery/ holds a gallery site (contexts/media/gallery/app).
+ * prod/app is a Swarm unit. `screen-gallery` holds for an app whose root gallery/ still keeps a screen (contexts/app/brand.md),
+ * `gallery-site` for one whose fe/gallery/ holds a gallery site (contexts/app/brand.md).
  */
 const factHolds = (fact: string, source: AppSourceFacts | undefined): boolean => {
   // A stack the declaration does not decide (no declaration file, a hand-built stub) keeps the starter's Swarm workflow.
@@ -199,7 +199,7 @@ function manifestOf(app: Pick<ResolvedApp, 'sides'>, manifest: SlotManifest): Sl
 
 function slotTargets(slot: ManifestSlot, scope: string, hasTemplate: (name: string) => boolean, enabled: (slot: ManifestSlot) => boolean, declares: (side: string) => boolean, needs: (fact: string) => boolean, feApps: readonly { name: string; kind: string; signIn?: boolean }[]): Target[] {
   if (!slot.profiles.includes(scope)) return [];
-  // A slot whose managed files serve a side renders them only for a project that declares it (managedWhenSides, contexts/project/shape/missing-side.yaml).
+  // A slot whose managed files serve a side renders them only for a project that declares it (managedWhenSides, contexts/app/stack.md).
   if ((slot.managedWhenSides ?? []).some(side => !declares(side))) return [];
   // A slot whose managed files serve a condition (managedWhen: swarm, k3s-ci) renders them only for a project where it holds.
   if ((slot.managedWhen ?? []).some(fact => !needs(fact))) return [];
@@ -292,11 +292,11 @@ export function trailingNewline(text: string): string {
 }
 
 /**
- * The digest-pinned StarCi PostgreSQL image (contexts/package/stack/pins.yaml images postgresql), which already holds pgvector, pgmq and the contrib set.
+ * The digest-pinned StarCi PostgreSQL image (cli/data/pins.yaml images postgresql), which already holds pgvector, pgmq and the contrib set.
  */
 export { DB_BASE_IMAGE };
 /**
- * The digest-pinned image of an app's declared Redis, in every environment that runs it (`starciwork-forbidden`): the Docker Official redis as is (contexts/package/stack/pins.yaml
+ * The digest-pinned image of an app's declared Redis, in every environment that runs it (`capability-wiring`): the Docker Official redis as is (cli/data/pins.yaml
  * images redis); the app's stack runs it with `--appendonly yes`.
  */
 export const REDIS_IMAGE = 'redis:7.4.11@sha256:c6eabf748fc7a61dbb5a705c78bcf3d6377b1127a97d0ce965c11c44ba46896f';
@@ -306,7 +306,7 @@ const redisDevText = (project: string): string => render(readBundled('app/packag
 /** The development scripts of an app's declared Redis (create once, then start and stop it), as a scripts object. */
 export const redisDevScripts = (project: string): Record<string, string> => JSON.parse(`{${redisDevText(project).trim().replace(/,$/, '')}}`);
 
-/** What the app's sync reads from the jest preset it installs for its be side: the Sonar exclusions ({ sonarExclusions }); every app installs it (`starciwork-forbidden`). */
+/** What the app's sync reads from the jest preset it installs for its be side: the Sonar exclusions ({ sonarExclusions }); every app installs it (`capability-wiring`). */
 export async function loadPresets(root: string): Promise<Presets> {
   const name = '@starci/jest-preset';
   const require = createRequire(path.join(root, 'package.json'));
@@ -406,7 +406,7 @@ export const rootPackageFolders = (source: Partial<Pick<AppSourceFacts, 'rootPac
 
 /**
  * The root packages the back end measures and builds as libraries: the root workspace packages less the nivoos packages the project declares. A declared
- * nivoos package is SDK-authored business content that `nivoos package check` proves (contexts/project/business-repo/package-gate.yaml): it has no unit specs, no dist and no `build`
+ * nivoos package is SDK-authored business content that `nivoos package check` proves (contexts/app/stack.md): it has no unit specs, no dist and no `build`
  * script, so it is no jest project, Codecov path or component, Sonar source, test or tsconfig, and no `build:modules` or dev watch entry. Its source is
  * still linted (packagesLintTargets) and its seed output is kept out of the formatter (nivoosSeedIgnore).
  */
@@ -432,7 +432,7 @@ export const buildModulesCommand = (workspaces: readonly string[]): string => `t
 export const nivoosSeedIgnore = (app: Pick<ResolvedApp, 'nivoosPackages'>): string[] =>
   (app.nivoosPackages ?? []).map(entry => `packages/${entry.name}/${path.posix.normalize(entry.out).replace(/^(?:\.\/)+/, '').replace(/\/+$/, '')}/`);
 
-/** The i18n routing files an app declares its languages in: the product i18n package of an app, then each web app's i18n module (contexts/code/fe/i18n/stack-owner.yaml). */
+/** The i18n routing files an app declares its languages in: the product i18n package of an app, then each web app's i18n module (contexts/code/fe.md). */
 function routingFiles(root: SourceRoot): string[] {
   const names = (dir: string): string[] => entriesOf(root, dir).filter(entry => entry.isDirectory()).map(entry => entry.name).sort(byCodeUnit);
   return [
@@ -452,7 +452,7 @@ export function appDefaultLocale(root: SourceRoot): string | null {
   return null;
 }
 
-/** Whether the root gallery/ still keeps a screen (contexts/media/gallery/old-screens). */
+/** Whether the root gallery/ still keeps a screen (contexts/app/brand.md). */
 function screenGalleryOf(root: SourceRoot): boolean {
   return entriesOf(root, 'gallery/pages').some(area => area.isDirectory() && entriesOf(root, `gallery/pages/${area.name}`)
     .some(screen => screen.isDirectory() && ['screen.yaml', 'explain.md'].some(file => regular(root, `gallery/pages/${area.name}/${screen.name}/${file}`))));
@@ -701,7 +701,7 @@ function bootCheckModules(be: { apps?: readonly { name: string; boot?: unknown }
  */
 function packagesLintTargets(app: ResolvedApp, source: AppSourceFacts | undefined): RenderedTarget[] {
   if (!source?.rootPackages?.length) return [];
-  // The canon of a side lints the packages' subpaths only when the project declares that side (contexts/project/shape/missing-side.yaml): its canon is installed with it.
+  // The canon of a side lints the packages' subpaths only when the project declares that side (contexts/app/stack.md): its canon is installed with it.
   const withFe = sideDeclared(app, 'fe');
   const grammar = withFe ? grammarLintFor(app.sides.fe.grammar) : null;
   const family = grammar?.package ? { name: grammar.package, factory: grammar.factory.replace(/Config$/, 'PackagesConfig') } : null;
@@ -730,11 +730,11 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
   // Every coverage number of the canon (knowledge/sonar-gate.yaml): the per-file floor, the patch bar and the tier bars.
   const bar = coverageBar();
   // The root packages are built before anything imports them (typecheck, lint, the fe build and the be
-  // run), and their logic is measured by the back end's unit run like its own (packagesCoverage, contexts/code/be/test/coverage.yaml).
+  // run), and their logic is measured by the back end's unit run like its own (packagesCoverage, contexts/code/test.md).
   const rootPackages = packagesCoverage(libraryPackageFolders(app, source), (folder) => source.packageScopes?.[folder] ?? null);
   const moduleDirs = rootPackages.folders;
   // A declared nivoos package is no library package (no build:modules, Sonar source or tsconfig path: its SDK is linked), but its logic is measured by the same
-  // unit run at the business bar (contexts/code/be/test/coverage.yaml): it joins the packages of the jest coverage scope and of codecov.yml, in a component of its own.
+  // unit run at the business bar (contexts/code/test.md): it joins the packages of the jest coverage scope and of codecov.yml, in a component of its own.
   const businessFolders = rootPackageFolders(source).filter(folder => (app.nivoosPackages ?? []).some(entry => `packages/${entry.name}` === folder));
   const business = packagesCoverage(businessFolders, (folder) => source.packageScopes?.[folder] ?? null);
   const measuredPackages: PackagesCoverage = { folders: [...moduleDirs, ...business.folders], files: [...rootPackages.files, ...business.files], excludes: [...rootPackages.excludes, ...business.excludes] };
@@ -749,7 +749,7 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     // The gallery's words follow the app's default locale (vi and en; en when none is declared or the locale has no table, gallery.mts GALLERY_LABELS).
     ...galleryTexts(source.defaultLocale, app.project, galleryPort(source.stack?.basePort, galleryParams(manifest)) ?? ''),
     galleryVite: galleryParams(manifest).vite,
-    // The gallery app is the published @starci/gallery at the version canon-pins.yaml pins (contexts/media/gallery/app.yaml): the managed gallery/ is a thin config over it.
+    // The gallery app is the published @starci/gallery at the version canon-pins.yaml pins (contexts/app/brand.md): the managed gallery/ is a thin config over it.
     // Read when a template names it, so a render without a gallery rests on no pin.
     get galleryPackage() { return (pins ?? bundledPins())['@starci/gallery']?.version ?? ''; },
     // The tunnel hosts the stack declares for the gallery (`local.tunnel.routes[]` named gallery): Vite answers 403 to any other Host.
@@ -767,10 +767,10 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     dbBaseImage: DB_BASE_IMAGE,
     minioImage: STORAGE_IMAGE,
     mcImage: MC_IMAGE,
-    // An app's declared Redis (sides.be.backing, `starciwork-forbidden`) runs in development as one container of its pinned image.
+    // An app's declared Redis (sides.be.backing, `capability-wiring`) runs in development as one container of its pinned image.
     backingScripts: (app.sides.be.backing ?? []).includes('redis') ? redisDevText(app.project) : '',
     // turbo builds every fe app workspace; ^build (turbo.json) builds the packages each app imports first, and caches both. A project without fe
-    // (contexts/project/shape/missing-side.yaml) has no fe build and no wire codegen (scripts/codegen.mts is rendered with fe only: managedWhenSides), and its typecheck and lint
+    // (contexts/app/stack.md) has no fe build and no wire codegen (scripts/codegen.mts is rendered with fe only: managedWhenSides), and its typecheck and lint
     // generate nothing first.
     buildScripts: withFe ? [
       `"build:fe": ${JSON.stringify(`${modulesFirst}npm run codegen --silent && turbo run build --filter=./fe/apps/*`)},`,
@@ -797,7 +797,7 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     lcovReport: LCOV_REPORT,
     cpdExclusions: SONAR_CPD_EXCLUSIONS.join(','),
     ...ciWorkflowCommands(source, LCOV_REPORT, quality, { app, packages, rootPackages: moduleDirs.length > 0, runner: stack.runner }),
-    // The coverage scope measures exactly the source the unit run measures (`starciwork-forbidden`).
+    // The coverage scope measures exactly the source the unit run measures (`capability-wiring`).
     jestCoverage: scope === 'be' ? jestCoverageSource(jestCoverage(manifest, providers), bar.file) : '',
     jestPackages: scope === 'be' ? jestPackagesSource(measuredPackages, specOnlyFolders) : '',
     coverageExclusions: scope === APP_SCOPE ? [...sonarCoverageExclusions(manifest, providers), ...rootPackages.excludes].join(',') : '',
@@ -824,7 +824,7 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
 
 /**
  * Where the managed sign-in keeps its tables: the declared database `identity`, else `core`. The entities state the schema that database declares in
- * hfs.json (contexts/code/be/database/names.yaml), so an app whose identity service has its own schema reads its own tables; a declaration without databases is one on `public`.
+ * hfs.json (contexts/code/data.md), so an app whose identity service has its own schema reads its own tables; a declaration without databases is one on `public`.
  */
 function identityVariables(app: ResolvedApp): { identityConnection: string; identityEntityManagerToken: string; identitySchema: string } {
   const declared = (name: string) => app.databases?.find(database => database.name === name);
@@ -874,7 +874,7 @@ function renderOnce(hfs: unknown, presets: Presets | null | undefined, { sonarKe
   const app = validateHfs(hfs, whole);
   const manifest = manifestOf(app, whole);
   const hasTemplate = (name: string): boolean => { try { return readTemplate(name) !== undefined; } catch { return false; } };
-  // The root and each side the app declares (contexts/project/shape/missing-side.yaml): an undeclared side has no managed file.
+  // The root and each side the app declares (contexts/app/stack.md): an undeclared side has no managed file.
   return [APP_SCOPE, ...declaredAppSides(app)].flatMap(scope => {
     const vars = variables(app, scope, presets, sonarKey, manifest, source, pins);
     const repo = scope === APP_SCOPE ? app : app.sides[scope as 'be' | 'fe'];
@@ -982,16 +982,13 @@ const STACK_DEPLOY_WORKFLOW = '.github/workflows/stack-deploy.yml';
 const SWARM_RETIRED_REASON = 'no environment of .starcistacks/application-stacks.yaml runs docker-swarm, the one runtime stack-deploy.yml deploys (a k3s environment deploys through k3s-deploy.yml)';
 const K3S_DEPLOY_WORKFLOW_PATH = '.github/workflows/k3s-deploy.yml';
 const K3S_RETIRED_REASON = 'no k3s environment of .starcistacks/application-stacks.yaml declares deploy.auto, the one deploy k3s-deploy.yml runs (it is rolled by starci app stack deploy)';
-/** The commit hook an app no longer has (contexts/lane/check/levels.yaml): the push and the lane gate judge what it judged. */
-const COMMIT_HOOK = '.husky/pre-commit';
-const COMMIT_HOOK_REASON = 'an app has no commit hook, the pre-push hook and the lane gate judge what it judged, with the records of the check cache';
-const RETIRED_REASONS: Readonly<Record<string, string>> = { [STACK_DEPLOY_WORKFLOW]: SWARM_RETIRED_REASON, [K3S_DEPLOY_WORKFLOW_PATH]: K3S_RETIRED_REASON, [COMMIT_HOOK]: COMMIT_HOOK_REASON };
-/** Why a retired managed file goes: the commit hook always, a conditional file when its `managedWhen` condition no longer holds. */
+const RETIRED_REASONS: Readonly<Record<string, string>> = { [STACK_DEPLOY_WORKFLOW]: SWARM_RETIRED_REASON, [K3S_DEPLOY_WORKFLOW_PATH]: K3S_RETIRED_REASON };
+/** Why a conditional managed file goes: its `managedWhen` condition no longer holds. */
 export const retiredReason = (file: string): string => RETIRED_REASONS[file] ?? K3S_RETIRED_REASON;
 
 /**
- * The app-relative managed files that still exist under `root` and serve nothing: the commit hook, and a conditional file whose `managedWhen` condition
- * no longer holds; the check asks for their deletion. `swarm` false retires stack-deploy.yml, and `k3sCi` false retires k3s-deploy.yml.
+ * The app-relative managed files that still exist under `root` and serve nothing: a conditional file whose `managedWhen` condition no longer holds; the
+ * check asks for their deletion. `swarm` false retires stack-deploy.yml, and `k3sCi` false retires k3s-deploy.yml.
  */
 export function retiredFiles(root: string, { swarm = true, k3sCi = false, index }: { swarm?: boolean; k3sCi?: boolean; index?: ManagedIndex | undefined } = {}): string[] {
   const found: string[] = [];
@@ -1006,7 +1003,6 @@ export function retiredFiles(root: string, { swarm = true, k3sCi = false, index 
     if (stat.isDirectory()) for (const name of fs.readdirSync(full).sort(byCodeUnit)) walk(`${rel}/${name}`);
     else found.push(rel);
   };
-  walk(COMMIT_HOOK);
   if (!swarm) walk(STACK_DEPLOY_WORKFLOW);
   if (!k3sCi) walk(K3S_DEPLOY_WORKFLOW_PATH);
   return found;

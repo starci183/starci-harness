@@ -14,9 +14,9 @@ export const SignInPage = () => {
       footer={<NavLandmark label="Hỗ trợ" layout="bar"><Link href="/help">Trợ giúp</Link><Link href="/privacy">Quyền riêng tư</Link><Link href="/terms">Điều khoản</Link></NavLandmark>}
     >
       <Stack gap="section">
-        <SurfaceCard ariaLabel="Đăng nhập" measure="formCompact">
+        <SurfaceCard ariaLabel="Đăng nhập">
           <Stack gap="section">
-            <Heading level={1}>Đăng nhập</Heading>
+            <Heading level={1} scale="title">Đăng nhập</Heading>
             <SocialSignIn providers={[{ id: 'google', label: 'Tiếp tục với Google' }]} dividerLabel="hoặc" pendingId={provider} pendingLabel="Đang chuyển sang Google…" onChoose={setProvider} />
             <Form label="Đăng nhập bằng email" onSubmit={noop}>
               <Stack gap="row">

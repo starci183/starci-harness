@@ -1,9 +1,0 @@
-ask: Of which kind is a shape record?
-answer: The folder it stands in says it; `kind` is written only where what is drawn is another kind, never when it equals the folder's.
-rows:
-  - { when: "a folder of `components/blocks`, or of a layer of a package (`composites`, `frames` and the like)", then: "a block, cut out of its page" }
-  - { when: "`features/pages/<Name>/` or the folder of a `page.tsx`, whichever holds the code", then: "a page: its regions as a whole, without the layout round it; inner differences belong to the block, so usually one to three shapes" }
-  - { when: "`features/layouts/<Name>/` or the folder of a `layout.tsx`", then: "a layout: the frame round the pages, with the page masked" }
-  - { when: "`features/overlays/<Name>/`", then: "an overlay (a dialog, drawer, menu or picker), without what it covers: a record of its own, also when one page or block alone opens it" }
-  - { when: "a folder whose `page.tsx` and `layout.tsx` both draw", then: "the page is the top of the record, the layout a view" }
-  - { when: "what is drawn is another kind than its folder, as a dialog a block draws itself", then: "the view writes its `kind`; the top writes it too when it is the dialog that is recorded" }

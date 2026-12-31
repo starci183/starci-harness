@@ -1,8 +1,0 @@
-ask: Where does a notice stand, once it is chosen?
-answer: The choice between a field, a toast, an `Alert` and the state of a page is made in `ui/pick/state/toast-alert.choose.owner`; this says only where an `Alert` stands.
-rows:
-- {when: an `Alert`, then: 'on the canvas at the top of what it concerns, before the collection; two with one cause are one'}
-- when: two about the same thing with different causes
-  then: 'the `negative` one first, since it holds the one filled `action` (`ui/structure/action/primary-owner`); the other keeps a quieter one. Of two with the same tone, the one that blocks the reader'
-held: [review]
-see: [ui/pick/state/toast-alert.choose.owner, ui/judge/ux/answers-in-time, ui/state/claim-done, ui/state/loading-and-failed, grammar/rule/state/region.failed]

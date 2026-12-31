@@ -1,4 +1,4 @@
-// The config an app's gallery is: the dev server the stack expects (contexts/media/gallery/port.yaml) and the plugin that serves the data module and the entry.
+// The config an app's gallery is: the dev server the stack expects (contexts/app/brand.md) and the plugin that serves the data module and the entry.
 import assert from "node:assert/strict"
 import fs from "node:fs"
 import os from "node:os"

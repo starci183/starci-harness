@@ -1,4 +1,0 @@
-ask: Where does the message of a failed request come from?
-answer: From the catalog, by the key `errors.<CODE>` and the locale of the request. A client matches on the code, never on the message.
-held: [ "user-copy-through-catalog: `be-user-copy-literal`" ]
-see: [ code/be/messages/bundle, code/be/messages/locale ]

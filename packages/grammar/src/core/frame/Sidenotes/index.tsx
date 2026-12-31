@@ -47,6 +47,8 @@ const SidenotesContext = createContext<SidenotesContextValue | null>(null)
 const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
 
 /**
+ * Use when prose has terms explained in the margin; not for an outline: `TableOfContents`.
+ *
  * FRAME - `Sidenotes`: prose with its terms explained in the margin (a lesson's vocabulary). On a wide frame the notes
  * stand in a column beside the prose, in reading order from the heading down, each level with the dotted term it explains only where that costs at most two gaps of room (no void in the column); a frame with no notes draws no heading;
  * hovering or focusing a term marks its note, and its note is the term's description. On a narrow frame (under 52rem) the column folds

@@ -1,0 +1,53 @@
+/*
+ * The ramp steps Core takes where it differs from Common (common/ramps.css). The console has four type sizes and two weights (400, 500):
+ * 24 for a key figure and the heading of a sign-in card; 18 / 26 for the one heading of a page or of the open item in the white pane;
+ * 14 for row names, group headings, buttons (500) and running text (400); 12 muted for secondary text, times, group labels and table heads.
+ * The reading and site groups keep Common's values, as Offset Pop does.
+ */
+@layer starci-grammar-core {
+    .grammar-common-root[data-grammar-family="core"] {
+        --grammar-type-title-page-size: 1.125rem;
+        --grammar-type-title-page-line: 1.625rem;
+        /* A group's heading. Where the same words head the white pane, the block below gives them the page's step. */
+        --grammar-type-title-section-size: 0.875rem;
+        --grammar-type-title-section-line: 1.25rem;
+        --grammar-type-label-field-size: 0.75rem;
+        --grammar-type-label-field-line: 1rem;
+    }
+
+    /* The head of the white pane (its PaneHeader, a Heading that opens it, an empty state that is all it holds) is the open item's heading. */
+    /* @grammar-owner: PaneHeader, Heading, EmptyNotice */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]) .starci-core-pane-header:not(.starci-core-pane:not(:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"])) *, .starci-core-surface *),
+    .grammar-common-root[data-grammar-family="core"] .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]) .starci-core-pane-section:first-child > [data-component="Heading"]:first-child:not(.starci-core-pane:not(:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"])) *, .starci-core-surface *),
+    .grammar-common-root[data-grammar-family="core"] .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]) .starci-core-empty-notice:not([data-grammar-in-section], .starci-core-pane:not(:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"])) *, .starci-core-surface *) {
+        --grammar-type-title-section-size: var(--grammar-type-title-page-size);
+        --grammar-type-title-section-line: var(--grammar-type-title-page-line);
+    }
+
+    /* The footer is the site's, and an article's and a code block's words are read: they keep Common's steps. */
+    /* @grammar-owner: Footer */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-footer {
+        --grammar-type-title-section-size: 1rem;
+        --grammar-type-title-section-line: 1.5rem;
+    }
+
+    /* @grammar-owner: MarkdownArticle */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-markdown-article[data-grammar-markdown-kind="article"] {
+        --grammar-type-title-page-size: 1.375rem;
+        --grammar-type-title-page-line: 1.75rem;
+    }
+
+    /* @grammar-owner: CodeBlock */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-code-block-code {
+        --grammar-type-label-field-size: 0.8125rem;
+        --grammar-type-label-field-line: 1.125rem;
+    }
+
+    /* One white card in the middle of the ground: a centred entry's form is 424 wide. */
+    /* @grammar-owner: EntryFrame */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-entry-frame[data-grammar-entry-layout="centred"] { --grammar-entry-form-measure: 26.5rem; }
+
+    @media (max-width: 47.999rem) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-entry-frame[data-grammar-entry-layout="centred"] { --grammar-entry-form-measure: 100%; }
+    }
+}

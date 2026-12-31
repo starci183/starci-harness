@@ -1,6 +1,6 @@
 // proves: HFS_GATE_DECLARATION_INVALID
 // proves: HFS_GATE_DECLARATION_INVALID
-// The gates an app switches off for the whole app (`gates` of .starcistacks/application-stacks.yaml, contexts/lane/lint/gate-off.yaml): the reader refuses hfs and secrets, an id that is
+// The gates an app switches off for the whole app (`gates` of .starcistacks/application-stacks.yaml, contexts/work/lane.md): the reader refuses hfs and secrets, an id that is
 // no gate, a missing reason and a gate whose reader stays on; the one reader (activeProfile) folds the declaration into every gate's mode on every branch, the default branch
 // included; the managed hooks, the rendered CI and the release gate follow it, and every one reports an off gate as `off (declared: <reason>)`.
 import { nativeOrchestrate } from '../../../../test/fixtures/orchestrate.mts';
@@ -73,7 +73,7 @@ test('HFS_GATE_DECLARATION_INVALID: the reader keeps a sound declaration and ref
   assert.match(readGateDeclarations(doc(off('test'))).problems.map((problem) => problem.message).join('\n'), /test is switched off but coverage, codecov, sonar read its output/u);
   assert.match(readGateDeclarations(doc(off('lint'))).problems[0]?.message ?? '', /sonar reads its output/u);
   assert.deepEqual(readGateDeclarations(doc(off('lint', 'sonar'))).problems, []);
-  assert.match(readGateDeclarations(doc(off('format')), new Set(['lint'] as const)).problems[0]?.message ?? '', /format may not be switched off: contexts\/lane\/data\/loosening\.yaml optionalGates allows lint/u);
+  assert.match(readGateDeclarations(doc(off('format')), new Set(['lint'] as const)).problems[0]?.message ?? '', /format may not be switched off: cli\/data\/loosening\.yaml optionalGates allows lint/u);
 });
 
 test('HFS_GATE_DECLARATION_INVALID: the app check names a refused declaration as an error finding and accepts a sound one', (t) => {

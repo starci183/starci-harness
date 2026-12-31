@@ -1,4 +1,4 @@
-// Spec: `app check --env local|prod` and the source key of a harness package (contexts/lane/app-check/env.yaml, contexts/lane/cache/trust.yaml).
+// Spec: `app check --env local|prod` and the source key of a harness package (contexts/work/lane.md).
 //  - a harness or tool package is keyed by the source digest its manifest carries, so the local-registry build and the npm build of one source yield identical keys, a source change yields different ones,
 //    and a run on the local build leaves records that stay valid after `starci npm install-local --restore`, which CI trusts;
 //  - a local-registry install without a digest (an old build) has no portable fingerprint;
@@ -182,7 +182,7 @@ test('the managed hook, the CI templates and the release gate judge as prod', ()
     const verify = read(`${flavour}/github/workflows/cache-verify.yml`);
     assert.match(verify, /starci app check --env prod --fresh \$\{\{ matrix\.args \}\} --verdict /mu, 'every shard of the verify judges as prod');
     const ci = read(`${flavour}/github/workflows/ci.yml`);
-    // The format step is rendered by managed/ci-commands.mts (`ciFormatRun`: an off gate renders an echo instead, contexts/lane/lint/gate-off-shown.yaml): the placeholder stands for a command that judges as prod.
+    // The format step is rendered by managed/ci-commands.mts (`ciFormatRun`: an off gate renders an echo instead, contexts/work/lane.md): the placeholder stands for a command that judges as prod.
     const rendered = ciWorkflowCommands({ files: [], read: () => { throw Object.assign(new Error('absent'), { code: 'ENOENT' }); } });
     const runs = ci.split('\n').filter((line) => /starci app check\b/u.test(line) && !line.trimStart().startsWith('#'));
     assert.ok(runs.length > 0 || ci.includes('{{ciFormatRun}}'));

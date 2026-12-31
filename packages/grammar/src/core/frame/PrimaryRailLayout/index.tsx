@@ -29,6 +29,8 @@ export type PrimaryRailLayoutProps = {
 }
 
 /**
+ * Use when one main content has one subordinate rail; not when an app can name it with `Grid kind="main-rail"`.
+ *
  * Dominant product content plus one subordinate rail. The composition changes
  * to a single reading flow when the owning container becomes constrained.
  */

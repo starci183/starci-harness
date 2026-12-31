@@ -16,7 +16,7 @@ const ROWS = [
 ];
 const card = (label: string) => <G.SurfaceCard label={label}><G.Text>{ROWS.map((row) => row.title).join(', ')}</G.Text></G.SurfaceCard>;
 
-/** A `SurfaceCard` in the main pane, in the aside and in an open drawer, all on the one white ground: white, 1px border, no shadow on all three. */
+/** A `SurfaceCard` in the main pane, in the aside and in an open drawer. */
 export const CardOnWhiteGround: Story = {
   render: () => (
     <div style={{ height: 420 }}>

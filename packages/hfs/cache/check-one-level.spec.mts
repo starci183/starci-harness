@@ -1,4 +1,4 @@
-// The one level of `starci app check` (contexts/lane/check/levels.yaml): a lane's gate, a push of dev or main, the release and CI run the same whole check.
+// The one level of `starci app check` (contexts/work/lane.md): a lane's gate, a push of dev or main, the release and CI run the same whole check.
 // `--level` is refused; the two gates that ask an outside service (`audit`, the Sonar server) run on a person's computer only when `--gate` names them and
 // in CI on every push of dev and main; `git commit` keeps its staged guard, which is no level of the check.
 import { nativeOrchestrate } from '../test/fixtures/orchestrate.mts';

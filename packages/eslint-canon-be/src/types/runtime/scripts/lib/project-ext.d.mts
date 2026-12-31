@@ -1,4 +1,4 @@
-// The types of runtime/scripts/lib/project-ext.mjs, the part a canon factory calls (contexts/lane/lint/own-rules.yaml).
+// The types of runtime/scripts/lib/project-ext.mjs, the part a canon factory calls (contexts/work/lane.md).
 
 /** One ESLint block of the project's extension: the files a rule's appliesTo names inside the config, the extension's plugin and the rule at its severity. */
 export interface ExtEslintConfig {

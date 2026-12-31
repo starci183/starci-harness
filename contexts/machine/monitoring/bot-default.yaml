@@ -1,5 +1,0 @@
-ask: When does the monitor bot run?
-answer: >-
-  When the centre's values set `bot.enabled: true`, list its bots in `bot.bots` and name the Secret with their tokens. It is off until the bot's
-  image is published by CI and recorded by digest.
-held: [review]

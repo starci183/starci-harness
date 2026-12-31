@@ -15,7 +15,10 @@ export type KbdProps = NoChildren & {
     readonly keys: readonly string[]
 }
 
-/** LEAF - `Kbd`: one neutral shortcut chord as a single `<kbd>` element (contexts/ui/judge/truth/neutral-fact.yaml); a named key shows as on the reader's keyboard. */
+/**
+ * LEAF - `Kbd`: one neutral shortcut chord as a single `<kbd>` element; a named key shows as on the reader's keyboard.
+ * Use when a shortcut chord is shown; not for code: `Code`.
+ */
 export const Kbd = ({ keys }: KbdProps) => (
     <HeroKbd data-tier="leaf" data-component="Kbd" className="starci-core-kbd">
         <KbdChord keys={keys} />

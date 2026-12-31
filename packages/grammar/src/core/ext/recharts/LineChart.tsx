@@ -15,7 +15,11 @@ export type LineChartProps<Row extends ChartRow> = NoChildren & ChartBaseProps<R
     readonly height?: number
 }
 
-/** EXT - `LineChart`: one series as a line over a category or date axis, with the grid, axes and tooltip. See `BarChart`. */
+/**
+ * Use when one level over dates is never summed (a price, a rate); not for a count that adds up: `AreaChart`.
+ *
+ * EXT - `LineChart`: one series as a line over a category or date axis, with the grid, axes and tooltip. See `BarChart`.
+ */
 export const LineChart = <Row extends ChartRow>({ data, xKey, yKey, tone = "accent", height = DEFAULT_CHART_HEIGHT, ariaLabel, emptyLabel, isLoading, ...axes }: LineChartProps<Row>) => {
     const color = chartToneColor(tone)
     return (

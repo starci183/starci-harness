@@ -28,7 +28,7 @@ test("the UI rules stand at error", () => {
   }
 });
 
-test(`contexts/ui/structure/space/who-writes.yaml: application selectors cannot restyle Grammar internals`, () => {
+test(`contexts/ui/screen.md: application selectors cannot restyle Grammar internals`, () => {
     assert.doesNotThrow(() => slotTester().run(
       "no-grammar-internal-selector",
       noGrammarInternalSelector,
@@ -79,7 +79,7 @@ test(`contexts/ui/structure/space/who-writes.yaml: application selectors cannot 
     ));
   });
 
-test("contexts/ui/structure/action/primary-in-item.yaml repeated commands are border and never primary", () => {
+test("contexts/ui/screen.md repeated commands are border and never primary", () => {
   assert.doesNotThrow(() => slotTester().run(
     "no-commit-in-collection-item",
     buttonRules["no-commit-in-collection-item"],

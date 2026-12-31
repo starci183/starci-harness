@@ -1,7 +1,3 @@
-import { changeList } from "../../shared/change-list.js"
-import type { ChangeList } from "../../shared/change-list.js"
-import { readFlowTree } from "../../shared/flow-tree.js"
-import { runtimeRoot } from "../../shared/state/ledger.js"
 import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { captureGit, mainCheckout, gitOutcome as gitOut, mergeOrAbort } from "../../shared/git.js"
@@ -15,24 +11,24 @@ import { publishDev } from "../../shared/release/dev-publish.js"
 import type { DevPublishData } from "../../shared/release/dev-publish.js"
 import { requestDevSync } from "./pull-runner.js"
 import { startDevCiWatch } from "../../shared/lane/dev-ci-watch.js"
-import { commitCacheRecords } from "./lane-generated.js"
+import { commitCacheRecords } from "./lane-records.js"
 import { skipCiOf, withSkipCi } from "../../shared/skip-ci.js"
 import { assertLaneVersions } from "./version-gate.js"
 import { withoutHooks } from "./unchecked.js"
 import { OWED_TRAILER, owedAt, settledTrailer } from "../../shared/lane/owed-check.js"
 
 /**
- * `lane gate --push --land`: the lane lands on dev itself, right after its own green gate, or before it when both switches say so (contexts/lane/land/unchecked.yaml). Under the repository's dev lock (the one a
+ * `lane gate --push --land`: the lane lands on dev itself, right after its own green gate, or before it when both switches say so (contexts/work/lane.md). Under the repository's dev lock (the one a
  * hotfix and `release back-merge` take too, so no two push dev at once) it fetches and merges the newest
  * origin/dev into the lane, first committing the check cache records the gate's own runs left in the tree (an app's pre-push hook writes them while the push
- * runs, so no commit carried them yet: command/lane/lane-generated.ts commitCacheRecords), so the merge never stops on files the gate wrote; when dev moved since the gate's merge, it runs the fast re-check (the app's codegen and typecheck, the harness CLI's typecheck)
+ * runs, so no commit carried them yet: command/lane/lane-records.ts commitCacheRecords), so the merge never stops on files the gate wrote; when dev moved since the gate's merge, it runs the fast re-check (the app's codegen and typecheck, the harness CLI's typecheck)
  * under the heavy governor, never the whole gate again, and none for a landing before its full check; it squashes the lane into ONE commit on dev (its message: the lane, its branch and
  * sha, its Landed-lane trailer) and pushes dev, never forced. A conflict stops with the files for the lane's agent to resolve. After the push: on the harness
  * the dev line is published (`starci npm publish-dev`) when the landing changed a published package, and the dev checkouts are marked for their debounced sync
  * (command/lane/pull-runner.ts), the app's own, or after a harness publish every app's.
  *
  * A repository whose lanes land into an integration branch (`landInto` of the local settings, or `lane gate --land --into <branch>`;
- * contexts/lane/branch/integration-branch.yaml) lands the same way on that branch, under that branch's own lock: it merges origin/<into>, squashes onto it
+ * contexts/work/lane.md) lands the same way on that branch, under that branch's own lock: it merges origin/<into>, squashes onto it
  * and pushes it, writes the status and starts the CI watch, but marks no lane pull and publishes no harness dev line: only dev runs the app's dev stack,
  * and dev moves to the integration branch only by `starci lane promote`.
  */
@@ -81,7 +77,7 @@ const tail = (run: ToolRun): string => `${run.stdout}\n${run.stderr}`.trim().spl
 export const APP_RECHECK_ARGS: readonly string[] = ["app", "check", "--gate", "types", "--env", "prod"]
 
 /**
- * The fast re-check after dev moved: an app's `starci app check --gate types` (the one owner of checking, contexts/lane/lint/one-check.yaml),
+ * The fast re-check after dev moved: an app's `starci app check --gate types` (the one owner of checking, contexts/work/lane.md),
  * or the harness's version comparison against the moved branch (assertLaneVersions, which refuses by itself: a lane that landed meanwhile may have taken
  * this lane's number) and the CLI's typecheck under the heavy governor.
  */
@@ -119,24 +115,11 @@ export const recheckMoved = async (given: { readonly root: string; readonly prof
 }
 
 /**
- * What `to` changes since it left `from`, by the flows of the harness (a harness lane: by its own); null where it cannot be told. It judges
- * nothing, so nothing that goes wrong in it stops a landing. The settings of git of whoever runs it change nothing in the form it reads.
- */
-export const changesBetween = async (root: string, from: string, to: string, profile: LandProfileName): Promise<ChangeList | null> => {
-    try {
-        const diff = await captureGit(["-c", "core.quotePath=false", "diff", "-M", "-U0", "--no-color", "--no-ext-diff", "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/", `${from}...${to}`], root)
-        return diff.exitCode === 0 ? changeList(diff.stdout, readFlowTree(profile === "harness" ? root : runtimeRoot()).flows, profile === "app") : null
-    } catch {
-        return null
-    }
-}
-
-/**
  * Lands the gated lane at `root` on `into` (default dev). `gatedBase` is the origin/<into> commit the gate merged (undefined when it merged nothing).
  * Refuses LANE_LAND_NO_BRANCH (origin lacks `into`), LANE_LAND_CONFLICT (the files), LANE_LAND_RED (the re-check after the branch moved) and LANE_LAND_PUSH;
  * the lock is released in every case.
  */
-export const landLane = async (given: { readonly root: string; readonly lane: string; readonly branch: string; readonly profile: LandProfileName; readonly dir: string; readonly gatedBase: string | undefined; readonly into?: string | undefined; readonly changes?: ChangeList | null; readonly unchecked?: boolean; readonly say: (line: string) => void }, deps: LandDeps = realLandDeps): Promise<LaneLanded> => {
+export const landLane = async (given: { readonly root: string; readonly lane: string; readonly branch: string; readonly profile: LandProfileName; readonly dir: string; readonly gatedBase: string | undefined; readonly into?: string | undefined; readonly unchecked?: boolean; readonly say: (line: string) => void }, deps: LandDeps = realLandDeps): Promise<LaneLanded> => {
     const { root, lane, branch, profile, dir, say } = given
     const into = given.into ?? "dev"
     const onDev = into === "dev"
@@ -148,7 +131,7 @@ export const landLane = async (given: { readonly root: string; readonly lane: st
     await takeDevLock(dir, say, scope)
     const landed = await (async (): Promise<{ readonly sha: string; readonly base: string; readonly rechecked: boolean; readonly migrations: readonly string[]; readonly laneSha: string }> => {
         try {
-            // A push dev refused because it moved meanwhile (a push that holds no lock of this machine: CI's back-merge, contexts/lane/branch/harness-branches.yaml)
+            // A push dev refused because it moved meanwhile (a push that holds no lock of this machine: CI's back-merge, contexts/work/lane.md)
             // goes round once more: the newest dev merged again and re-checked, LAND_PUSH_TRIES pushes at most, never forced.
             let judged = given.gatedBase
             let rechecked = false
@@ -158,7 +141,7 @@ export const landLane = async (given: { readonly root: string; readonly lane: st
                 const based = await gitOut(root, ["rev-parse", "--verify", "-q", `${remote}^{commit}`])
                 if (!based.ok || based.out === "") throw new Refusal("LANE_LAND_NO_BRANCH", `origin has no branch ${into}: create it from dev first (git push origin origin/dev:refs/heads/${into})`)
                 const base = based.out
-                // The records the gate wrote are the lane's (contexts/lane/cache/what.yaml): committed with its code, never left to block the merge.
+                // The records the gate wrote are the lane's (contexts/work/lane.md): committed with its code, never left to block the merge.
                 await commitCacheRecords(root, profile, say, withoutHooks(unchecked))
                 const merge = await mergeOrAbort(root, remote, [], withoutHooks(unchecked))
                 if (!merge.ok) throw new Refusal("LANE_LAND_CONFLICT", merge.files.length > 0 ? `${remote} (${base.slice(0, 10)}) conflicts with ${lane} in ${merge.files.join(", ")}: merge ${remote} in the lane, resolve, commit, then run lane gate --push --land again` : `git merge ${remote}: ${merge.err}`)
@@ -203,7 +186,7 @@ export const landLane = async (given: { readonly root: string; readonly lane: st
         }
     })()
     // The landing stands from here: what follows is said, never thrown.
-    writeStatus(dir, { lane, state: "landed", sha: landed.sha, laneSha: landed.laneSha, branch, ...(onDev ? {} : { into }), migrations: landed.migrations, ...(given.changes ? { changes: given.changes } : {}), reason: unchecked ? "landed by lane gate --land before its full check, which is owed" : `landed by lane gate --land${onDev ? "" : ` --into ${into}`}` })
+    writeStatus(dir, { lane, state: "landed", sha: landed.sha, laneSha: landed.laneSha, branch, ...(onDev ? {} : { into }), migrations: landed.migrations, reason: unchecked ? "landed by lane gate --land before its full check, which is owed" : `landed by lane gate --land${onDev ? "" : ` --into ${into}`}` })
     const repo = await mainCheckout(root)
     if (!onDev) {
         // Only dev runs the app's dev stack and feeds the harness dev line: a landing on the integration branch marks no sync and publishes nothing.

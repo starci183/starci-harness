@@ -61,7 +61,7 @@ export const Centred: Story = {
       <G.SurfaceCard ariaLabel="Sign in">
         <G.Stack gap="section">
           <G.Stack gap="inline">
-            <G.Heading level={1}>Sign in</G.Heading>
+            <G.Heading level={1} scale="title">Sign in</G.Heading>
             <G.Text tone="muted">Use your workspace email to continue.</G.Text>
           </G.Stack>
           <G.Input id="centred-email" name="email" label="Email address" kind="email" />

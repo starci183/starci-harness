@@ -9,7 +9,7 @@ import { scheduleSchema } from "./schedule-schema.js"
 import { machineSettingCall } from "../config/machines.js"
 
 /**
- * The host roles of infra/roles.yaml: what a machine can host (contexts/machine/vps/role-catalog.yaml). A machine lists one or more roles in
+ * The host roles of infra/roles.yaml: what a machine can host (contexts/machine/server.md). A machine lists one or more roles in
  * the local settings.yaml (shared/config/machines.ts) and may toggle single services; `vps up` and `host doctor --host <name>` work on the union of the
  * services its roles turn on. This module only reads the generic catalog and computes that union; it reaches no machine.
  */
@@ -237,7 +237,7 @@ export type Site = "local" | "remote"
 /** The placement of a service on a site, or undefined when it does not run there. */
 export const placementOf = (catalog: HostRoles, id: string, site: Site): Placement | undefined => roleService(catalog, id).on[site]
 
-/** The images of a placement as `repo:tag@digest`, pins resolved by contexts/package/stack/pins.yaml. */
+/** The images of a placement as `repo:tag@digest`, pins resolved by cli/data/pins.yaml. */
 export const placementImages = (placement: Placement, infraDir: string = locateInfra()): string[] => {
     const pinned = Object.fromEntries(placement.images.flatMap((image, index) => ("pin" in image ? [[String(index), image]] : [])))
     const resolved = resolveImages(pinned, infraDir)

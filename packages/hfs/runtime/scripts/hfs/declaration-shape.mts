@@ -1,5 +1,5 @@
 // declaration-shape.mts - the dependency-free hfs.json shape validation used by the HFS slot loader. Semantic checks
-// against a loaded manifest remain in slots.mts; this module mirrors modules/schemas/hfs-repo.schema.yaml only.
+// against a loaded manifest remain in slots.mts; this module holds the shape of hfs.json only.
 import { rolePatternProblem } from './db-roles.mjs';
 import type { Parsed } from './manifest-shape.mjs';
 import { isPlainObject } from '../../engine/plain-object.mjs';
@@ -54,11 +54,11 @@ const validServerTransports = (transports: Parsed): boolean => Array.isArray(tra
 const supportsContract = (app: Parsed): boolean => app.kind === 'api'
   || (app.kind === 'server' && Array.isArray(app.transports) && app.transports.some((entry: Parsed) => entry === 'http' || entry === 'graphql'));
 
-/** Shape problems of a next app's reader (contexts/ui/words/audience.yaml): `audience` is business or technical. A concept the audit reads; no check reads the copy. */
+/** Shape problems of a next app's reader (contexts/ui/words.md): `audience` is business or technical. A concept the audit reads; no check reads the copy. */
 function contentShapeProblems(app: Parsed, at: string, side: Parsed): string[] {
   if (app.audience === undefined) return [];
   if (side !== 'fe' || app.kind !== 'next') return [`${at}.audience is declared by a next app of fe only`];
-  return app.audience === 'business' || app.audience === 'technical' ? [] : [`${at}.audience is business or technical (contexts/ui/words/audience.yaml)`];
+  return app.audience === 'business' || app.audience === 'technical' ? [] : [`${at}.audience is business or technical (contexts/ui/words.md)`];
 }
 
 /** Shape problems of one app's `boot` (`be-boot-entry-failed`): the back-end module file the check composes, the export that is its root (or the factory that returns it) and the stub env it runs with. */
@@ -143,9 +143,9 @@ function declarationSideProblems(side: Parsed, value: Parsed, names: Parsed): st
   const at = `sides.${side}`;
   if (!isPlainObject(value)) return [`${at} must be an object`];
   for (const key of Object.keys(value)) if (!['apps', 'optionalSlots', 'patterns', 'kinds', 'connections', 'reads', 'extraPackages', 'grammar', 'backing', 'dbFunctions', 'sqlPassThrough', 'engineOwned', 'ddlRenderers', 'receiptPorts', 'coverageTiers', 'signUp'].includes(key)) bad.push(`${at} has unknown key ${key}`);
-  // Which measured module is held to which coverage tier (contexts/code/be/test/tier.yaml): the app's own declaration, the numbers the canon's.
+  // Which measured module is held to which coverage tier (contexts/code/test.md): the app's own declaration, the numbers the canon's.
   if (value.coverageTiers !== undefined) bad.push(...(side === 'be' ? tierDeclarationProblems(value.coverageTiers) : [`${at}.coverageTiers belongs to the be side`]));
-  // How a person signs up with email and password (contexts/code/be/api-auth/sign-up.yaml).
+  // How a person signs up with email and password (contexts/code/be.md).
   bad.push(...signUpProblems(side, value.signUp));
   if (value.dbFunctions !== undefined && (side !== 'be' || !dbFunctionsOk(value.dbFunctions, { bare: true }))) bad.push(`${at}.dbFunctions belongs to the be side and lists {name, reason} database functions, each schema-qualified (schema.name, never pg_catalog) or a bare pg built-in of the canon's list, with unique names`);
   if (value.sqlPassThrough !== undefined && (side !== 'be' || !sqlPassThroughOk(value.sqlPassThrough))) bad.push(`${at}.sqlPassThrough belongs to the be side and lists {file, reason} files relative to the side folder, forward slashes, unique, each with the reason its SQL text is not the app's own`);
@@ -202,7 +202,7 @@ const RUNTIME_DECLARATION_KEYS = new Set(['hfs', 'kind', 'project']);
 
 function productDeclarationProblems(declaration: Parsed, profiles: Parsed): string[] {
   const bad: string[] = [];
-  for (const key of Object.keys(declaration)) if (!DECLARATION_KEYS.has(key)) bad.push(key === 'rulePacks' || key === 'checks' ? `unknown key ${key}: a project adds its own laws and checks in its ext/ folder (ext/manifest.json, contexts/lane/lint/own-rules.yaml), never through hfs.json` : `unknown key ${key}`);
+  for (const key of Object.keys(declaration)) if (!DECLARATION_KEYS.has(key)) bad.push(key === 'rulePacks' || key === 'checks' ? `unknown key ${key}: a project adds its own laws and checks in its ext/ folder (ext/manifest.json, contexts/work/lane.md), never through hfs.json` : `unknown key ${key}`);
   bad.push(...dbBlockProblems(declaration.db), ...observeBlockProblems(declaration.observe), ...publishesProblems(declaration.publishes), ...depsBlockProblems(declaration.deps), ...docsBlockProblems(declaration[DOCS_KEY]));
   if (declaration.browser !== undefined && declaration.browser !== true) bad.push('browser is `true` when the app has a browser journey (slot app.browser), and is left out otherwise');
   if (declaration.kind !== APP_KIND) bad.push(`kind must be ${APP_KIND} (a product is one app repository of the sides it declares) or ${RUNTIME_KIND} (the StarCi runtime repository)`);
@@ -217,7 +217,7 @@ function productDeclarationProblems(declaration: Parsed, profiles: Parsed): stri
 }
 
 /**
- * contexts/project/shape/project.yaml: `sides` declares a non-empty subset of be, fe and packages; `packages` is the empty object `{}` (the root workspace packages/*).
+ * contexts/app/stack.md: `sides` declares a non-empty subset of be, fe and packages; `packages` is the empty object `{}` (the root workspace packages/*).
  * It may also hold `nivoos`, the business packages authored with the nivoos SDK, each at packages/<name>/ (nivoos-side.mts, `nivoos-package-missing`), and `desktop`, the
  * Tauri shell that wraps a front-end app in a native window at desktop/ (desktop-side.mts).
  */
@@ -245,7 +245,7 @@ function crossSideReadProblems(sides: Parsed): string[] {
   return bad;
 }
 
-/** Shape problems of a parsed hfs.json, in the words of modules/schemas/hfs-repo.schema.yaml. */
+/** Shape problems of a parsed hfs.json. */
 export function declarationShapeProblems(declaration: Parsed, profiles: Parsed): string[] {
   const bad: string[] = [];
   if (!isPlainObject(declaration)) return ['hfs.json is not an object'];

@@ -1,3 +1,0 @@
-ask: How is a dev stack that ran the old chain reset?
-answer: By removing its data volumes by hand before the stack is brought up again; no command does it.
-held: [review]

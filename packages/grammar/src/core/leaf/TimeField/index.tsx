@@ -15,7 +15,7 @@ import { DateFieldBox, DateSegments } from "../DateField/index.js"
 import type { NoChildren } from "../../tier.js"
 
 export type TimeFieldProps = NoChildren & FieldControlProps & {
-    /** Unresolved (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
+    /** Unresolved: the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
     readonly isLoading?: boolean
     readonly value?: TimeValue | null
     readonly defaultValue?: TimeValue | null
@@ -74,4 +74,5 @@ const TimeFieldRegion = ({ isLoading = false, ...props }: TimeFieldProps) => isL
     ? <FieldSkeletonScope component="TimeField" field={props} control={{ kind: "field" }} />
     : <TimeFieldControl {...props} />
 
+/** Use when any time of day may be given; not when only some times are offered: `Select` or `RadioGroup`. */
 export const TimeField = withRegionLoading(TimeFieldRegion)

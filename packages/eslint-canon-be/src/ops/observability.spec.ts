@@ -33,7 +33,7 @@ test("every rule this law declares is exported under its published name, at erro
   for (const level of Object.values(recommended)) assert.equal(level, "error")
 })
 
-test("contexts/code/be/logging/event.yaml: a Logger call's first argument is a member of a log-events enum", () => {
+test("contexts/code/be.md: a Logger call's first argument is a member of a log-events enum", () => {
   assert.doesNotThrow(() => {
       tester.run("no-interpolated-log-message", noInterpolatedLogMessage, {
         valid: [
@@ -66,7 +66,7 @@ test("contexts/code/be/logging/event.yaml: a Logger call's first argument is a m
   })
 })
 
-test("contexts/code/be/logging/event.yaml: a failure log carries the exception's code, not only its wording", () => {
+test("contexts/code/be.md: a failure log carries the exception's code, not only its wording", () => {
   assert.doesNotThrow(() => {
       tester.run("no-error-wording-as-log-identity", noErrorWordingAsLogIdentity, {
         valid: [
@@ -94,7 +94,7 @@ test("contexts/code/be/logging/event.yaml: a failure log carries the exception's
   })
 })
 
-test("contexts/code/be/error/log.yaml: a DomainError is answered by the errors filter, never logged as a failure", () => {
+test("contexts/code/be.md: a DomainError is answered by the errors filter, never logged as a failure", () => {
   const HEAD = [
     'import type { Logger } from "@modules/platform/logging/logging.port"',
     'import { DomainError } from "@modules/platform/errors"',

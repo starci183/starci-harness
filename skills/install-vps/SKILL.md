@@ -8,4 +8,4 @@ disable-model-invocation: true
 
 # Install a VPS
 
-Begin at [AGENTS.md](../../AGENTS.md). The flow is [flows/server.yaml](../../flows/server.yaml).
+Begin at [AGENTS.md](../../AGENTS.md). The page is [machine/server](../../contexts/machine/server.md).

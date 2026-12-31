@@ -671,7 +671,7 @@ test('with a real Jest: closures come from its resolver and mapper, warm runs re
   }
 });
 
-/** A root workspace package (contexts/project/package/specs.yaml) beside the back end: its specs run in a second unit project rooted at the app root. */
+/** A root workspace package (contexts/app/stack.md) beside the back end: its specs run in a second unit project rooted at the app root. */
 const PACKAGE_SOURCES: Record<string, string> = {
   'packages/sdk/package.json': JSON.stringify({ name: '@demo/sdk', private: true }),
   'packages/sdk/src/index.ts': 'export { pick } from "./pick";\n',
@@ -849,7 +849,7 @@ test('a direct package.json read observes the version and custom fields of a sta
 
 test('a spec that lists a folder of the app or starts a process keeps no record and still counts; a listing outside the app is nothing', async () => {
   const w = world();
-  for (const [entry, stored_] of [['!list:src', 1], ['!list:..', 1], ['!child', 1], ['!child:worker', 1], ['!child:glob', 1], ['!child:future', 1], ['!list:../../elsewhere', 2], ['!list:../node_modules/typeorm', 2]] as const) {
+  for (const [entry, stored_] of [['!list:src', 1], ['!list:..', 1], ['!child:worker', 1], ['!child:glob', 1], ['!child:future', 1], ['!list:../../elsewhere', 2], ['!list:../node_modules/typeorm', 2]] as const) {
     w.loads = { 'be/src/a.service.spec.ts': [entry] };
     const first = await runOnce(w, []);
     assert.equal(stored(first).length, stored_, entry);
@@ -866,7 +866,7 @@ test('a spec that lists a folder of the app or starts a process keeps no record 
 
 test('a spec with multiple hidden reads counts once per cause and still leaves no record', async () => {
   const w = world();
-  w.loads = { 'be/src/a.service.spec.ts': ['!child', '!child:process', '!child:glob', '!child:process', '!child:unknown-value'] };
+  w.loads = { 'be/src/a.service.spec.ts': ['!child:process', '!child:glob', '!child:process', '!child:unknown-value'] };
   const first = await runOnce(w, []);
   assert.match(first.result.report.reason, /1 spec leaves no record: glob: 1, process: 1/u);
   assert.doesNotMatch(first.result.report.reason, /unknown-value/u);

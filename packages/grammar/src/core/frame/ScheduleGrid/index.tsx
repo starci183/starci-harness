@@ -284,6 +284,8 @@ const CellView = (props: CellProps) => {
 }
 
 /**
+ * Use when each entry stands on two axes (day and hour, person, week) or lasts across time; not when the reader picks a date: `Calendar`.
+ *
  * Entries placed by row and column: a week by hour, people by day, a month by week, a plan by project. A real table (a caption,
  * column headings, a heading per row) on a wide container; below 48rem of its own width it reads as an agenda, each row a block
  * whose entries name their column, and empty cells are not drawn. A loading grid keeps the headings it was given as real

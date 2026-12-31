@@ -55,7 +55,7 @@ type Shell = {
     /** A note under the card: a small muted line, full width. */
     readonly note?: ReactNode
     /**
-     * The first read has no data yet (contexts/ui/state/loading-and-failed.yaml): the card keeps its ready geometry, drawn from the content it was
+     * The first read has no data yet: the card keeps its ready geometry, drawn from the content it was
      * given, with the label kept. A refresh that has data is not loading. A card inside a loading region follows the region.
      */
     readonly isLoading?: boolean
@@ -130,6 +130,8 @@ type TileCard = Shell & TileData & {
 export type SurfaceCardProps = BodyCard | SpotlightCard | TileCard
 
 /**
+ * Use when one object has its own face and commands (never nested in a surface); not for rows, facts or figures of a page: `Section`.
+ *
  * The one card: ONE object with its own face (a customer, an agent, a provider, a plan, a message, an approval), never a collection.
  * A list is `Section kind="list"`, a table is a flat `DataTable` under its `Section`, a strip of figures is `Section kind="figures"`, facts
  * are a `DescriptionList` and a choice is a `RadioGroup` or `CheckboxGroup`: none of them is a card. Two kinds: `tile` (the mark or
@@ -138,6 +140,7 @@ export type SurfaceCardProps = BodyCard | SpotlightCard | TileCard
  * A card that heads a group has a `label`, drawn outside the material as an unpainted row above it; a tile has its `name` and mark or
  * media drawn inside. Every card is white with a 1px `--border` edge, the card radius and no shadow, on every ground. A card never
  * stands inside another card (development throws).
+ * In Core on a phone a card standing in a standard page's own flow is a sheet: edge to edge and square, with no shadow.
  */
 export const SurfaceCard = (props: SurfaceCardProps) => {
     const host = useSurfaceHost()
@@ -193,8 +196,6 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
         : rawFace
 
     const inBentoFeatured = useBentoContext()?.isFeatured === true
-    // A second card on a white host, with no ground of its own, is a grey fill for what stands in it.
-    const isFill = isOnHost === true && props.isHighlight !== true && tileGround === undefined && !isFeatured
     const surface = (
         <Card.Content
             aria-label={labelled === undefined && !isTile ? accessibleName : undefined}
@@ -216,7 +217,7 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             data-grammar-surface-split={spotlightMedia === undefined ? undefined : "true"}
             data-grammar-surface-bleed={props.kind === "tile" && props.poster?.bleed === true ? "true" : undefined}
         >
-            <Stand isOnHost isRaised {...(isFill ? { isOnFill: true } : {})}>
+            <Stand isOnHost isRaised>
             {spotlightMedia === undefined || failure !== undefined ? null : (
                 <div className="starci-core-surface-media" data-grammar-surface-media="true">
                     <LoadingScope isLoading={isLoading}>{spotlightMedia}</LoadingScope>

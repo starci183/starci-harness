@@ -4,58 +4,26 @@ import { z } from "zod"
 import { recordOf, SHAPE_FILE } from "@starci/hfs/runtime/scripts/hfs/shape-yaml.mjs"
 import { Refusal } from "../../shared/errors.js"
 import { captureGit, changedFiles, refExists, repositoryRoot } from "../../shared/git.js"
-import { BY_GRAMMAR, NO_COMPONENT, readPicks } from "../../shared/pick-files.js"
-import { runtimeRoot } from "../../shared/state/ledger.js"
-import { readTruthTree, rowKeys } from "../../shared/truth-tree.js"
+import { componentNamesOf, findGrammar } from "../../shared/grammar-components.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 
 /**
- * `starci check shape-pick`, run in an app: every part drawn by a shape record (contexts/media/shape/parts.yaml) names its component and the
- * choice and row it was made by, and both are read against the choices this CLI ships. A record the branch adds is written in English
- * (contexts/media/shape/language.yaml). A record is read, never a render.
+ * `starci check shape-pick`, run in an app: every part drawn by a shape record (contexts/app/brand.md) names its component, one
+ * the app's Grammar family exports, and may say why in plain words. A record the branch adds is written in English
+ * (contexts/app/brand.md). A record is read, never a render.
  */
 
-/** The records stand beside their components under the front end (contexts/media/shape/record.yaml). */
+/** The records stand beside their components under the front end (contexts/app/brand.md). */
 const FRONT = "fe"
 const TRUNK = "origin/dev"
-/** The samples beside a record (contexts/media/shape/data.yaml). */
+/** The samples beside a record (contexts/app/brand.md). */
 const DATA_FILE = "shape.json"
-/** The `pick` of a part no row fits. */
-const NO_ROW = "none"
 /** Folders that hold no record of the app. */
 const SKIPPED: ReadonlySet<string> = new Set(["node_modules", "dist", ".next"])
 /** A part that is not drawn by its record. */
 const NOT_DRAWN: ReadonlySet<unknown> = new Set(["omitted", "page"])
 /** How many of its foreign strings a finding quotes; the rest are counted. */
 const QUOTED = 3
-const PICK = /^([a-z0-9-]+\.choose\.[a-z0-9.-]+):([a-z0-9-]+)$/
-
-/** A choice as a record may cite it: its rows, the one family that has it (none when every family does), and what a row draws in a family. */
-interface Choice {
-    readonly rows: readonly string[]
-    readonly only: string | undefined
-    readonly draws: (row: string, family: string) => string | undefined
-}
-
-/** Every choice of `knowledge`: the pick files, then the `*.choose.*` truths of ui/ and of a family, which name no component. */
-const catalogOf = (knowledge: string): ReadonlyMap<string, Choice> => {
-    const picks = readPicks(knowledge)
-    const catalog = new Map<string, Choice>()
-    for (const truth of readTruthTree(knowledge).truths) {
-        if (!truth.short.includes(".choose.") || (truth.domain !== "ui" && truth.family === undefined)) continue
-        catalog.set(truth.short, { rows: rowKeys(truth), only: truth.family, draws: () => undefined })
-    }
-    for (const choice of picks.choices) {
-        const draws = (row: string, family: string): string | undefined => {
-            const shared = choice.rows.find((one) => one.row === row)?.use
-            const use = picks.answers.get(family)?.get(`${choice.id}:${row}`)?.row.use ?? shared
-            return use === NO_COMPONENT || use === BY_GRAMMAR ? undefined : use
-        }
-        catalog.set(choice.id, { rows: choice.rows.map((row) => row.row), only: choice.family, draws })
-    }
-    return catalog
-}
-
 /** One part that is wrong: the record, the part, and what is wrong with what is expected. */
 export interface ShapePickFinding {
     readonly file: string
@@ -63,11 +31,12 @@ export interface ShapePickFinding {
     readonly says: string
 }
 
-/** What a run judged and found; `base` is null when every record was judged. */
+/** What a run judged and found; `base` is null when every record was judged. A notice is said and turns nothing red. */
 export interface ShapePickReport {
     readonly base: string | null
     readonly judged: number
     readonly findings: readonly ShapePickFinding[]
+    readonly notices: readonly string[]
 }
 
 const map = z.record(z.string(), z.unknown())
@@ -77,32 +46,11 @@ const mapOf = (value: unknown): Readonly<Record<string, unknown>> | undefined =>
 
 const isFilled = (value: unknown): value is string => filled.safeParse(value).success
 
-/** What is wrong with one `pick` of a part, or undefined; its choice and row come back when both exist. */
-const readPick = (one: unknown, catalog: ReadonlyMap<string, Choice>, family: string): { readonly says: string } | { readonly choice: Choice; readonly id: string; readonly row: string } => {
-    const match = typeof one === "string" ? PICK.exec(one) : null
-    if (match === null) return { says: `${String(one)} is not a choice and its row, such as tabs.choose.level:region` }
-    const [, id = "", row = ""] = match
-    const choice = catalog.get(id)
-    if (choice === undefined) return { says: `${id} is no choice of contexts/: write the file name of its truth (contexts/ui/think/cite-choice.yaml)` }
-    if (choice.only !== undefined && choice.only !== family) return { says: `${id} is a choice of ${choice.only} alone, and this app is ${family}: cite a choice ${family} has` }
-    return choice.rows.includes(row) ? { choice, id, row } : { says: `${id} has no row ${row}; its rows: ${choice.rows.join(", ")}` }
-}
-
-/** What is wrong with a part that is drawn. */
-const partFaults = (part: Readonly<Record<string, unknown>>, catalog: ReadonlyMap<string, Choice>, family: string): string[] => {
-    const out: string[] = []
+/** What is wrong with a part that is drawn; `exported` is undefined where no Grammar is installed to say. */
+const partFaults = (part: Readonly<Record<string, unknown>>, exported: ReadonlySet<string> | undefined, family: string): string[] => {
     const component = part.component
-    if (!isFilled(component)) out.push("has no component: write the one Grammar component that draws it (contexts/media/shape/parts.yaml)")
-    const pick = part.pick
-    if (pick === undefined) return [...out, `has no pick: write the choice and row it was made by, or \`pick: ${NO_ROW}\` with a \`why\` (contexts/ui/think/cite-choice.yaml)`]
-    if (pick === NO_ROW) return isFilled(part.why) ? out : [...out, `pick is ${NO_ROW} with no why: say why no row fits`]
-    const picks: readonly unknown[] = Array.isArray(pick) ? pick : [pick]
-    const read = picks.map((one) => readPick(one, catalog, family))
-    out.push(...read.flatMap((one) => ("says" in one ? [one.says] : [])))
-    const [only] = read
-    if (read.length !== 1 || only === undefined || "says" in only || !isFilled(component) || isFilled(part.why)) return out
-    const use = only.choice.draws(only.row, family)
-    return use === undefined || use === component ? out : [...out, `is drawn with ${component}, and ${only.id}:${only.row} draws ${use}: say why, or draw it with ${use}`]
+    if (!isFilled(component)) return ["has no component: write the one Grammar component that draws it (contexts/app/brand.md)"]
+    return exported === undefined || exported.has(component) ? [] : [`is drawn with ${component}, which @starci/grammar/${family} does not export: the types under node_modules/@starci/grammar/dist/${family}/ are what it does`]
 }
 
 /** The parts of one record: its own, and those of each view under the view's name. Undefined when the record holds neither. */
@@ -113,14 +61,19 @@ const partsOf = (record: Readonly<Record<string, unknown>> | undefined): readonl
     return [...Object.entries(own ?? {}), ...views.flatMap(([view, held]) => Object.entries(mapOf(mapOf(held)?.parts) ?? {}).map(([part, value]) => [`${view}/${part}`, value] as const))]
 }
 
-const recordFaults = (file: string, text: string, catalog: ReadonlyMap<string, Choice>, family: string): ShapePickFinding[] => {
+/** One drawn part of the records read: what is wrong with it, and whether it still carries a `pick`. */
+const recordFaults = (file: string, text: string, exported: ReadonlySet<string> | undefined, family: string): { readonly findings: readonly ShapePickFinding[]; readonly picks: number } => {
     const parts = partsOf(mapOf(recordOf(text)))
-    if (parts === undefined) return [{ file, part: "-", says: "is not a record with a map of parts (contexts/media/shape/record.yaml)" }]
-    return parts.flatMap(([part, value]) => {
+    if (parts === undefined) return { findings: [{ file, part: "-", says: "is not a record with a map of parts (contexts/app/brand.md)" }], picks: 0 }
+    let picks = 0
+    const findings = parts.flatMap(([part, value]) => {
         const held = mapOf(value)
         if (held === undefined) return [{ file, part, says: "is not a map" }]
-        return NOT_DRAWN.has(held.place) ? [] : partFaults(held, catalog, family).map((says) => ({ file, part, says }))
+        if (NOT_DRAWN.has(held.place)) return []
+        if (held.pick !== undefined) picks += 1
+        return partFaults(held, exported, family).map((says) => ({ file, part, says }))
     })
+    return { findings, picks }
 }
 
 /** Every text of a record, the names of its parts and shapes included; a comment is none. */
@@ -139,7 +92,7 @@ const languageFaults = (file: string, held: unknown): ShapePickFinding[] => {
     if (foreign.length === 0) return []
     const more = foreign.length > QUOTED ? ` and ${String(foreign.length - QUOTED)} more` : ""
     const quoted = foreign.slice(0, QUOTED).map((one) => `"${one}"`).join(", ")
-    return [{ file, part: "-", says: `is new and not in English: ${quoted}${more}. Write every text of it in English, and name a control by what it does; the app's own labels come from its message catalog (contexts/media/shape/language.yaml)` }]
+    return [{ file, part: "-", says: `is new and not in English: ${quoted}${more}. Write every text of it in English, and name a control by what it does; the app's own labels come from its message catalog (contexts/app/brand.md)` }]
 }
 
 /** What the samples beside a record hold; nothing when there are none, or when they are no JSON, which the form check says. */
@@ -218,24 +171,36 @@ const newRecords = async (root: string, base: string, files: readonly string[]):
     }))
 }
 
-/** Judges the records of the app at `root` against the choices of `knowledge` (a contexts/ folder): the changed ones, or all of them. */
-export const judgeShapePicks = async (root: string, knowledge: string, all: boolean): Promise<ShapePickReport> => {
+/** What the app's Grammar family exports, or undefined where no Grammar is installed. */
+const exportedBy = (root: string, family: string): ReadonlySet<string> | undefined => {
+    const place = findGrammar(root)
+    return place === undefined ? undefined : componentNamesOf(place, family)
+}
+
+/** Judges the records of the app at `root`: the changed ones, or all of them. */
+export const judgeShapePicks = async (root: string, all: boolean): Promise<ShapePickReport> => {
     const { base, files } = all ? { base: null, files: allRecords(root) } : await changedRecords(root)
-    if (files.length === 0) return { base, judged: 0, findings: [] }
+    if (files.length === 0) return { base, judged: 0, findings: [], notices: [] }
     const family = familyOf(root)
-    const catalog = catalogOf(knowledge)
+    const exported = exportedBy(root, family)
     const fresh = base === null ? new Set<string>() : await newRecords(root, base, files)
-    const findings = files.flatMap((file) => {
+    const read = files.map((file) => {
         const text = readFileSync(join(root, file), "utf8")
-        return [...(fresh.has(file) ? newRecordFaults(root, file, text) : []), ...recordFaults(file, text, catalog, family)]
+        const parts = recordFaults(file, text, exported, family)
+        return { picks: parts.picks, findings: [...(fresh.has(file) ? newRecordFaults(root, file, text) : []), ...parts.findings] }
     })
-    return { base, judged: files.length, findings }
+    const picks = read.reduce((sum, one) => sum + one.picks, 0)
+    const notices = [
+        ...(picks === 0 ? [] : [`${String(picks)} part(s) still carry \`pick\`, which nothing reads: the component's doc comment says when to use it, and \`why\` says it in plain words`]),
+        ...(exported === undefined ? ["no @starci/grammar is installed here, so no component name was checked"] : []),
+    ]
+    return { base, judged: files.length, findings: read.flatMap((one) => one.findings), notices }
 }
 
 /** `starci check shape-pick [--all]`, in an app. */
 export const checkShapePickVerb = defineVerb({
     path: ["check", "shape-pick"],
-    summary: "in an app: judge every part drawn by the records fe/**/shape.yaml the branch changed against origin/dev: it names its component and a choice and row that exist in contexts/, and another component than the row's says why; a record the branch adds is in English, its samples too",
+    summary: "in an app: judge every part drawn by the records fe/**/shape.yaml the branch changed against origin/dev: it names its component, one the app's Grammar exports; a record the branch adds is in English, its samples too",
     effect: "read",
     judges: true,
     roles: EVERYONE,
@@ -243,11 +208,11 @@ export const checkShapePickVerb = defineVerb({
     flags: { all: { kind: "boolean", summary: "judge every record, not only the ones the branch changed" } },
     run: async (context, flags) => {
         const root = await repositoryRoot(context.cwd)
-        const report = await judgeShapePicks(root, join(runtimeRoot(), "contexts"), flags.all)
+        const report = await judgeShapePicks(root, flags.all)
         const verdict = report.findings.length === 0 ? "green" : "red"
         const scope = report.base === null ? "every record" : `the records changed against ${TRUNK}`
         const none = report.judged === 0 && report.base !== null ? "; --all judges every record" : ""
-        const message = [...report.findings.map((finding) => `${finding.file}: parts.${finding.part} ${finding.says}`), `${String(report.judged)} record(s) judged, ${scope}${none}`, `verdict: ${verdict}`].join("\n")
+        const message = [...report.findings.map((finding) => `${finding.file}: parts.${finding.part} ${finding.says}`), ...report.notices.map((notice) => `notice: ${notice}`), `${String(report.judged)} record(s) judged, ${scope}${none}`, `verdict: ${verdict}`].join("\n")
         return { data: { ...report, verdict }, message, exitCode: verdict === "green" ? 0 : 1 }
     },
 })

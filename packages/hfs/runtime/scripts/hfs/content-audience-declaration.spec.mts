@@ -1,4 +1,4 @@
-// contexts/ui/words/audience.yaml: a next app of fe declares its reader, `audience: business | technical`. A concept the audit's
+// contexts/ui/words.md: a next app of fe declares its reader, `audience: business | technical`. A concept the audit's
 // tech-leak lens judges against; no check reads the copy, no word list, no words map ("k muốn render kĩ thuật là nói
 // concepts để fe sửa thôi").
 import test from 'node:test';

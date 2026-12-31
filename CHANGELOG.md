@@ -2,6 +2,28 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.0.0 - 2026-12-31
+
+- Changed: the harness is three parts: `contexts/` (19 pages, one per job, named in the table of AGENTS.md), `cli/`, `packages/`. Flows, hooks, the truth index, the rule yaml under `contexts/` and the plan with guideline rows are gone; the catalog lives in `packages/hfs/catalog`, the CLI's data in `cli/data`.
+- Changed: nothing stands in two versions side by side; the old form of everything below is gone, not deprecated.
+- Removed: `starci contexts anatomy`. Added: `starci check catalog` (the harness's own).
+- Changed: `starci check shape-pick` asks a part for its component, not for a choice and row; an old `pick` field is read by nothing and said in a notice.
+- Changed: requires @starci/hfs 6.18.135 and @starci/seed 0.3.7 (moved by the publish run once npm serves them).
+
+App follow-up: the whole work list of an app taking 2.0.0, in this order. Run each find at the app's root. No command edits an app, except where one is named.
+
+1. Before the raise, on every environment with a database: count the rows of the shared ledger (`select count(*) from supabase_migrations.schema_migrations`). A database whose history stands only there is moved with the version the app has now (`starci app db adopt --database <name>`, read it, `--execute`): 2.0.0 no longer reads that ledger.
+2. AGENTS.md: find `git grep -nE "contexts/index|guideline" -- "*AGENTS.md" "*CLAUDE.md"`. Old form: take the steps of `<harness>/AGENTS.md`, beginning with `contexts/index/main.md`, one plan row per guideline line. New form: read `<harness>/AGENTS.md` whole, then the page its table names for your job. By hand.
+3. Cited paths that are gone: find `git grep -nE "contexts/[A-Za-z0-9/._<>-]+\.yaml|(flows|hooks)/[a-z-]+\.yaml|starci contexts anatomy"`. Cite the page (`contexts/<folder>/<page>.md`) or drop the pointer. By hand; nothing refuses a leftover.
+4. `database.adopt.legacyHistory`: find `git grep -n legacyHistory`; delete the key (the declaration is refused with it). By hand.
+5. Old layouts: find `git ls-files .husky/pre-commit .starciwork` and look for a `.starcistacks` with stacks that are not `<env>/<stack>`. `starci app check` refuses them by the general rules (`HFS_SLOT_UNDECLARED`, `STACKS_UNDECLARED_ENVIRONMENT`, `STACKS_UNIT_UNKNOWN`). Remove or move by hand.
+6. Removed codes: find `git grep -nE "FE_(APP_SHELL_BOTTOM_TABS|APP_SHELL_FRAME|CHIP_LABEL_CASE|NAVBAR_CLUSTER|NAVBAR_CREATE)|HFS_(IDENTITY_CUSTODY|STARCIWORK_FORBIDDEN|WORK_IN_FE)|SEALED_CUSTODY_LOCATION|DB_LEGACY_PRIMARY"`; drop each mention. By hand.
+7. Removed lint rules: find `git grep -nE "starci-grammar/(no-primary-tabs-misuse|pane-children|no-pane-section-padding|no-label-in-grid|surface-card-kind|layout-two-axis)|starci-fe/(no-hand-built-panes|no-fill-command-in-header|no-heading-above-card|no-table-in-card)"`; delete the disable comments and settings. `starci app check --gate lint` names what is left. By hand.
+8. Versions in names (`starci-be/no-version-in-name` and `starci-fe/no-version-in-name`, at error): find `starci app check --gate lint`. Rename; a key or route that stored data or a caller already uses needs its own migration. By hand.
+9. Managed files (workflows, pre-push hook, sonar properties, the .gitignore block): find `starci app check`; each finding prints the expected text. Copy it by hand.
+10. A storage job or chart copied from the templates: find `git grep -n "mc mirror"`; add `--attr "Cache-Control=no-cache"`, so a redrawn picture that keeps its name is asked again. By hand.
+11. Packages: take the follow-ups of @starci/auth, @starci/ai-router, @starci/bus and the Grammar (its `Look:` lines: judge every screen at 390 and 1440, light and dark).
+
 ## 1.0.88 - 2026-12-31
 
 - Changed: the CLI requires @starci/hfs@6.18.134, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).

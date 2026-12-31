@@ -11,7 +11,7 @@ import type { NoChildren } from "../../tier.js"
 export type SliderValue = number | ReadonlyArray<number>
 
 export type SliderProps = NoChildren & FieldControlProps & {
-    /** Unresolved (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
+    /** Unresolved: the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
     readonly isLoading?: boolean
     readonly value?: SliderValue
     readonly defaultValue?: SliderValue
@@ -155,4 +155,5 @@ const SliderRegion = ({ isLoading = false, ...props }: SliderProps) => isLoading
     ? <FieldSkeletonScope component="Slider" field={props} control={{ kind: "slider" }} />
     : <SliderControl {...props} />
 
+/** Use when a value is felt along a range; not when an exact figure matters: `NumberField`. */
 export const Slider = withRegionLoading(SliderRegion)

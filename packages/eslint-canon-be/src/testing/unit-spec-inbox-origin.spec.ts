@@ -39,3 +39,14 @@ test(`spec-infra-double-from-kit: distinguishes Inbox from domain services and q
         ],
     })
 })
+
+test(`spec-infra-double-from-kit: a service whose name spells a port is a collaborator, so its double is a mock`, () => {
+    const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
+    const head = `import { mock, fakeLock } from "@starci/jest-preset"
+import { ParcelHoldStreamService } from "@modules/domain/parcel/parcel-hold-stream.service"
+`
+    ruleTester({ root: TYPED_ROOT, hfs }).run("spec-infra-double-from-kit", specInfraDoubleFromKit, {
+        valid: [{ filename: SPEC, code: `${head}const p = { provide: ParcelHoldStreamService, useValue: mock<ParcelHoldStreamService>() }` }],
+        invalid: [{ filename: SPEC, code: `${head}const p = { provide: ParcelHoldStreamService, useValue: fakeLock() }`, errors: [{ messageId: "wrong" }] }],
+    })
+})

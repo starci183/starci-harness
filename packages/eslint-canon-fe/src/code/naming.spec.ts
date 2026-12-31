@@ -9,9 +9,12 @@
  * reading what it says.
  */
 import assert from "node:assert/strict"
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import test from "node:test"
 import { at, slotTester } from "../../fixtures/typed/tester.ts"
-import { handlerOnPrefix, noDirectConstAlias, preferArrowExport, rules } from "./naming.ts"
+import { handlerOnPrefix, noDirectConstAlias, noVersionInName, preferArrowExport, rules } from "./naming.ts"
 
 const tester = slotTester()
 
@@ -21,7 +24,7 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("contexts/code/shared/naming/arrow-functions.yaml: a module-level function declaration goes back to an arrow const", () => {
+test("contexts/code/be.md: a module-level function declaration goes back to an arrow const", () => {
   assert.doesNotThrow(() => tester.run("prefer-arrow-export", preferArrowExport, {
     valid: [
       "export const E = () => null",
@@ -56,7 +59,7 @@ test("contexts/code/shared/naming/arrow-functions.yaml: a module-level function 
   }))
 })
 
-test("contexts/code/fe/naming/contract-parts.yaml: a handler is named for the slot it will be passed into", () => {
+test("contexts/code/fe.md: a handler is named for the slot it will be passed into", () => {
   assert.doesNotThrow(() => tester.run("handler-on-prefix", handlerOnPrefix, {
     valid: [
       "const onClaim = () => claim()",
@@ -121,4 +124,38 @@ test("machine-only: a const introduces a value instead of renaming one identifie
       { filename: at("apps/web/src/modules/routes/page.ts"), code: "export const metadata = shared", errors: [{ messageId: "alias" }] },
     ],
   }))
+})
+
+test("a version does not go in a name, a file or a key the app declares", () => {
+  assert.doesNotThrow(() => tester.run("no-version-in-name", noVersionInName, {
+    valid: [
+      "export const Card = () => null",
+      "export const SITE_KEY_URL = 'https://www.google.com/recaptcha/api/v3'",
+      { filename: at("apps/web/src/components/ip-v4.ts"), code: "export const isIpv4 = 1" },
+    ],
+    invalid: [
+      { code: "export const CardV2 = () => null", errors: [{ messageId: "versioned" }] },
+      { code: "export const STORAGE_KEY = 'theme-v2'", errors: [{ messageId: "versioned" }] },
+      { code: "export const E = () => <img src='customers-v2.png' />", filename: at("apps/web/src/components/E.tsx"), errors: [{ messageId: "versioned" }] },
+      { filename: at("apps/web/src/app/home-v2/page.tsx"), code: "export default () => null", errors: [{ messageId: "versioned" }] },
+    ],
+  }))
+})
+
+test("a vendor the app declares by its mark keeps its own version; a name of the app's own does not", (context) => {
+  const app = mkdtempSync(join(tmpdir(), "vendor-marks-"))
+  context.after(() => rmSync(app, { recursive: true, force: true }))
+  writeFileSync(join(app, "hfs.json"), "{}")
+  mkdirSync(join(app, "statics", "vendors"), { recursive: true })
+  writeFileSync(join(app, "statics", "vendors", "sepay.svg"), "<svg/>")
+  const file = (name: string): string => join(app, "be", "src", name)
+  assert.doesNotThrow(() => {
+    tester.run("no-version-in-name", noVersionInName, {
+      valid: [{ filename: file("sepay-v2-account.policy.ts"), code: "export const sepayV2Account = { key: 'sepay.v2' }" }],
+      invalid: [
+        { filename: file("billing-v2.policy.ts"), code: "export const billing = 1", errors: [{ messageId: "versioned" }] },
+        { filename: file("sepay-v2-account.policy.ts"), code: "export const billingV2 = 1", errors: [{ messageId: "versioned" }] },
+      ],
+    })
+  })
 })

@@ -10,7 +10,6 @@ import { glyphSource, type GlyphName } from "../Icon/glyphs.js"
 import { HeroXMark } from "../Icon/heroicons.js"
 import { BUTTON_VENDOR_VARIANT, type ButtonVariant } from "../Button/index.js"
 import type { NoChildren } from "../../tier.js"
-import { useStanding } from "../../standingContext.js"
 
 /**
  * The plate an icon-only action wears is one of the Button's four looks (`link` 2026-12-02 "icon as link"), from `variant`:
@@ -31,12 +30,14 @@ type IconButtonGlyph =
     }
 
 export type IconButtonProps = NoChildren & {
-    /** Required accessible name for the glyph-only action. */
+    /**
+     * Required accessible name. Where a list repeats the command, it names the thing too.
+     */
     readonly label: string
     /** The look: `border` (default), `link`, `primary` or `danger`, as on `Button`. */
     readonly variant?: ButtonVariant
     /**
-     * `md` (default) is the one control size, wherever the button stands (0.64.49, contexts/grammar/token/size.yaml); `lg` (48) is the landing
+     * `md` (default) is the one control size, wherever the button stands (0.64.49); `lg` (48) is the landing
      * hero step.
      */
     readonly size?: "md" | "lg"
@@ -89,7 +90,7 @@ export const iconButtonBadgeText = (badge: number | string | undefined, max = 99
  */
 const SKELETON_CLASS_NAME = skeletonVariants({ animationType: "shimmer" }).base()
 
-/** Circular glyph-only action with a mandatory accessible name (contexts/ui/judge/accessibility/icon-name.yaml). */
+/** Circular glyph-only action with a mandatory accessible name. */
 const IconButtonInner = (props: IconButtonProps) => (props.isLoading === true ? <HiddenSkeleton><IconButtonFace {...props} /></HiddenSkeleton> : <IconButtonFace {...props} />)
 
 const IconButtonFace = ({
@@ -115,9 +116,7 @@ const IconButtonFace = ({
     const partClass = part === "row-more" ? "starci-core-row-more" : part === "field-action" ? "starci-core-field-action" : undefined
     const hostGround = useGroundContext()
     const hostGroundAttr = hostGround?.kind === "band" ? { "data-grammar-host-ground": "band" } : {}
-    const { isOnFill, isFillRefused } = useStanding()
     const standingAttrs = {
-        ...(isOnFill === true && isFillRefused !== true ? { "data-grammar-on-fill": "true" } : {}),
         ...(hostGround?.kind === "alert" ? { "data-grammar-in-alert": "true" } : {}),
         ...(hostGround?.kind === "toast" ? { "data-grammar-in-toast": "true" } : {}),
     }
@@ -185,5 +184,8 @@ const IconButtonFace = ({
     )
 }
 
-/** Circular glyph-only action with a mandatory accessible name (contexts/ui/judge/accessibility/icon-name.yaml). */
+/**
+ * Circular glyph-only action with a mandatory accessible name.
+ * Use when a side command has a glyph everyone knows; not for the main action or a glyph that needs explaining: `Button`.
+ */
 export const IconButton = withRegionInert(IconButtonInner)

@@ -58,6 +58,8 @@ const RibbonButton = ({ item, isActive, onSelect }: { readonly item: RibbonItem;
 }
 
 /**
+ * Use when a vault offers its places and tools in the `ribbon` of `VaultFrame`; not for the places of an app: `Sidebar`.
+ *
  * COMPOSITE - `Ribbon` (0.64.43): the narrow column of glyph buttons at the far start of a vault (`VaultFrame` slot `ribbon`): the places
  * and tools of the page (files, search, graph, a command), each a square button with its name in a tooltip after it, the current one on
  * the selected fill, a count on its top end. The `bottomItems` stand at the foot of the column. A list of buttons for assistive technology,

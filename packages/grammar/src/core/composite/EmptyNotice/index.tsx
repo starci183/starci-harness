@@ -160,7 +160,7 @@ type EmptyNoticeRegular = EmptyNoticeMedia & EmptyNoticeAction & {
     readonly secondary?: EmptyNoticeSecondary
     /** The read failed: the notice is a live alert with a warning mark, so a failure never reads as empty. The mark props are ignored. */
     readonly isError?: boolean
-    /** Why the read gave nothing, with `isError`: it picks the mark (`failed` by default, `offline`, `forbidden`, `missing`). */
+    /** Why the read gave nothing, with `isError`: it picks the mark (`failed` by default, `offline`, `forbidden`, `missing`). A retry repeats the failed read alone, never a purchase or another write that is unsafe twice. */
     readonly reason?: ErrorReason
     /** The code of the failure with its copy button, the last and quietest line under the actions, for the person who asks for help with it. */
     readonly code?: ErrorCode
@@ -169,6 +169,8 @@ type EmptyNoticeRegular = EmptyNoticeMedia & EmptyNoticeAction & {
 export type EmptyNoticeProps = EmptyNoticeBase & (EmptyNoticeRegular | EmptyNoticeAllClear)
 
 /**
+ * Use when a page, region or value has nothing to show or could not be read (one notice for several parts with one cause); not when content is there and something is wrong with it: `Alert`.
+ *
  * The one empty state of the Grammar: a centred stack of media, title, description and actions (one primary and at most one
  * secondary). Settled answer for a region with nothing, a page that has never held content, a no-match, or a page-level
  * failure. Every state takes an icon; only the 404 and the 500 that took the app's whole frame take an illustration. One page that failed while the frame

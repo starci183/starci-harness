@@ -8,8 +8,6 @@
 // proves: HFS_SRC_LAYOUT_INVALID
 // proves: HFS_MODULE_TIER_INVALID
 // proves: HFS_MODULE_TIER_INVALID
-// proves: HFS_WORK_IN_FE
-// proves: HFS_WORK_IN_FE
 // proves: HFS_STACKS_IN_SIDE
 // proves: HFS_STACKS_IN_SIDE
 // `slot-undeclared`, the repository tree layout of the architecture machine (scripts/hfs/architecture/hfs.mts): the root entries of a side and of the app, the back-end
@@ -24,7 +22,6 @@ import type { ArchitectureCheckResult } from './index.mjs';
 import { archFixture, appDeclaration, runArch } from '../../../../test/helpers/hfs-arch-fixture.mjs';
 import { checkHfsWithoutConfig } from './hfs.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
-import { LEGACY_WORK_DIR } from '../../lib/legacy-work.mjs';
 
 const APP_ROOT = {
   '../.gitattributes': '* text=auto\n', '../.gitignore': 'node_modules\n', '../.github/workflows/ci.yml': 'name: ci\non: workflow_dispatch\n', '../.husky/pre-commit': 'npm run lint\n',
@@ -78,11 +75,6 @@ test(`a back-end src child no slot knows is refused, the known children are acce
 test(`a module tier no slot names is refused, the known tiers are accepted`, (context) => {
   assert.deepEqual(paths(sideRun(context, 'be', { ...ROOT_BE, 'src/modules/bogus/alpha/index.ts': SOURCE }), 'HFS_MODULE_TIER_INVALID'), ['src/modules/bogus']);
   assert.deepEqual(paths(sideRun(context, 'be', { ...ROOT_BE, 'src/modules/domain/alpha/index.ts': SOURCE, 'src/modules/platform/clock/index.ts': SOURCE }), 'HFS_MODULE_TIER_INVALID'), []);
-});
-
-test(`a Work tree inside the front-end side is refused, the app root keeps it`, (context) => {
-  assert.deepEqual(paths(sideRun(context, 'fe', { ...ROOT_FE, ...APP_FE, [`${LEGACY_WORK_DIR}/master-plan.yaml`]: 'schema: starci/master-plan\n' }), 'HFS_WORK_IN_FE'), [LEGACY_WORK_DIR]);
-  assert.deepEqual(paths(sideRun(context, 'fe', { ...ROOT_FE, ...APP_FE }), 'HFS_WORK_IN_FE'), []);
 });
 
 test(`a stack declaration inside a side is refused, the app root keeps it`, (context) => {

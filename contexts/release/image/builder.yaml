@@ -1,9 +1,0 @@
-ask: "Where are images built?"
-rows:
-  - { when: dev application image, then: "on the local Docker engine (machine/buildkit/dev)" }
-  - { when: production application image, then: "only on the project's declared self-hosted VPS CI runner, with its own Docker engine" }
-  - { when: pull request, then: "on the hosted runner without remote builder credentials or publishing" }
-  - { when: shared image outside a pull request with no builder declared, then: on the runner of the job }
-  - { when: "shared image outside a pull request with `ci.imageBuilder: remote` in `application-stacks.yaml`", then: "on the BuildKit of a managed server, and on the runner when that does not answer" }
-  - { when: "shared image outside a pull request with `ci.imageBuilder: buildkit-host` there", then: "on the daemon the own runner names in `BUILDKIT_HOST`, with nothing in its place" }
-see: [machine]

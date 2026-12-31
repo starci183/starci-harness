@@ -52,6 +52,8 @@ const EntityView = (moreLabel: SchemaMapProps["moreLabel"]) =>
 const EDGE_TYPES = { step: StepEdge }
 
 /**
+ * Use when a node is a kind of object and a relation only links two; not when fields and cardinality matter: `ErdMap`.
+ *
  * The schema map: a box per entity (its label, description, figure and fields) and an arrow per relation, laid out by ELK like a flow.
  * Read-only; pressing a box selects it and calls `onNodePress`. Render it inside a Grammar `Fragment` with a reason.
  */

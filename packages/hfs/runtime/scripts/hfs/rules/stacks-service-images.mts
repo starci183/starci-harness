@@ -15,7 +15,7 @@ import { found, readJson } from './read.mjs';
 import type { Parsed, Repo } from './rule-types.mjs';
 import { UNIT_ID } from '../../lib/stack-units.mjs';
 
-/** An environments key judged here: a unit id `<env>/<stack>` (a key that is no unit id is the one-level layout, refused by the shape rule). */
+/** An environments key judged here: a unit id `<env>/<stack>` (a key that is no unit id is refused by the shape rule). */
 const ENV_NAME = UNIT_ID;
 const DATA_ROOT = /^(?:\$\{(?:data|STACK_DATA_DIR|STACK_GRANT_[A-Z0-9_]+)\}|\$(?:data|STACK_DATA_DIR|STACK_GRANT_[A-Z0-9_]+))(?:[\\/]|$)/u;
 const DATA_FILE = /\.(?:json|ya?ml|toml|conf|cnf|cfg|ini|properties|txt|pem|crt|csv)$/iu;
@@ -26,7 +26,10 @@ type Finding = ReturnType<typeof found>;
 /** One volume entry as { source, readOnly } when it is a bind mount (a host path), else null. */
 function bindOf(entry: unknown): { source: string; readOnly: boolean } | null {
   if (typeof entry === 'string') {
-    const [source = '', , mode = ''] = entry.split(':');
+    const parts = entry.split(':');
+    const [source = '', , mode = ''] = parts;
+    // one absolute path and nothing else is an anonymous volume: it names where the container keeps data, no host path
+    if (parts.length === 1 && source.startsWith('/')) return null;
     if (!/^(?:\.|\/|~|\$\{|\$[A-Za-z])/u.test(source)) return null;
     return { source, readOnly: mode.split(',').includes('ro') };
   }

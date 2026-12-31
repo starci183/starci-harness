@@ -1,3 +1,0 @@
-ask: May a `Section` hold one card and nothing else?
-answer: 'No: that is a heading over one card, and so is a card whose `ariaLabel` repeats the section''s title. Several cards under one `Section` are fine.'
-held: [starci-fe/no-heading-above-card (`fe-heading-above-card`)]

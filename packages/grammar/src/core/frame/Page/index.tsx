@@ -36,9 +36,8 @@ export type PageMinHeight = "none" | "sm" | "md" | "lg"
 export type { PageChrome } from "../../pageChromeContext.js"
 
 /**
- * The page's frame type, declared once (the layout law). `report`: card surfaces in one vertical column on the one white ground, `chrome="standard"`.
- * `workspace`: a grid of panes split by dividers (`chrome="panes"`) or a full-height chat or editor (`chrome="bleed"`). `document`: a scrolling
- * document of full-width sections (`chrome="document"`). Omitted, it follows `chrome`; given, it must agree with it (`PAGE_LAYOUT_CHROME_MISMATCH`).
+ * The page's frame type. `report`: one scrolling column (`chrome="standard"`). `workspace`: a grid of panes (`chrome="panes"`) or a full-height chat or
+ * editor (`chrome="bleed"`). `document`: a scrolling document of full-width sections (`chrome="document"`). Omitted, it follows `chrome`.
  */
 export type PageLayout = "report" | "workspace" | "document"
 
@@ -54,7 +53,7 @@ type PageCommonProps = {
      * the page's only head. Pass it only while a narrow grid shows a detail pane; wide screens and a list pane keep the band.
      */
     readonly headerCollapse?: "narrow"
-    /** Unresolved page subject (contexts/ui/state/nothing-jumps.yaml): passed to the header, which keeps its slots' boxes. The body owns its own loading. */
+    /** Unresolved page subject: passed to the header, which keeps its slots' boxes. The body owns its own loading. */
     readonly isLoading?: boolean
     /**
      * The content zone is loading (0.52.3): everything below the page header is skeleton edge to edge, section headings, labels and copy
@@ -138,6 +137,8 @@ const isPaneGridElement = (child: ReactNode): boolean => {
 }
 
 /**
+ * Use when a route draws its one page; not a second time inside it or in the routed child of a segment whose layout draws it.
+ *
  * One route page: the header band across the region, then the body in the page measure and gutter, one region step
  * below it. Page is the single owner of the page inset and the page's vertical rhythm; layout frames (WorkspaceShell,
  * Grid, PaneGrid) only place regions and never wrap a page in a measure of their own. PageHeader, PageContainer and
@@ -147,12 +148,7 @@ const isPaneGridElement = (child: ReactNode): boolean => {
  * edge, under the trail alone or under a band. `chrome="document"` is the scrolling document (a public site page): the body is as tall as its content and
  * never clips, with no gutter and no block padding, and a page with no header draws no box of its own, so it lays out as the same children with no Page.
  *
- * THE LAYOUT LAW. `layout` (`report` | `workspace`) declares the frame type, which `chrome` carries (`standard` is a report; `panes` and `bleed` are workspaces), so a page has one frame type. A REPORT page is `chrome="standard"`:
- * card surfaces stacked in ONE vertical column 24 apart (side by side only for sibling cards of one role and height; lint
- * `layout-two-axis`). A WORKSPACE page is `chrome="panes"` (a grid of panes split by dividers; side panes run at full height,
- * never cards; the main pane may hold cards that follow the report law) or `chrome="bleed"` (a full-height chat or editor). Every page, pane, rail and
- * well stands on ONE white ground (full white, 0.64.18): regions are told apart by hairline dividers and spacing, never by a tinted ground. Ask:
- * is there a persistent selection column or a full-height chat/editor? Then a workspace, else a report.
+ * The page is the desk (`--background`); what stands on it as a sheet (a card, the main pane) is `--surface`, and that change of ground tells regions apart.
  */
 export const Page = (props: PageProps) => {
     const { chrome = "standard", header, children: content, measure = "product", isLoading = false, isContentLoading = false } = props

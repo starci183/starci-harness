@@ -2,6 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.10.0 - 2026-12-31
+
+- Removed: the option `google` of `AuthOptions` (list `google({...})` in `providers`), `AUTH_GOOGLE_STATE`, `AUTH_GOOGLE_STRATEGY`, `GoogleStateClient`, `GOOGLE_STATE_TTL_MS`, the type `GoogleCompletion`, `AuthFlows.beginGoogle` and `completeGoogle` (the doors keep theirs).
+- Removed: `cookie.legacyPaths`, and the clearing of a refresh cookie on the old path `/auth`. A browser still holding one from a path other than the live one keeps it until it expires.
+  App follow-up: find `git grep -nE "google:|AUTH_GOOGLE_(STATE|STRATEGY)|GoogleStateClient|GOOGLE_STATE_TTL_MS|GoogleCompletion|legacyPaths|flows\.(begin|complete)Google"`. `google: x` becomes `providers: [google(x)]`, `google: null` is dropped; read the strategy from `AUTH_PROVIDERS`; `flows.begin("google", ...)`. By hand; the type check names each.
+
 ## 0.9.9 - 2026-12-30
 
 - Changed: The authentication guide cites the HFS rule for Passport ownership by name.

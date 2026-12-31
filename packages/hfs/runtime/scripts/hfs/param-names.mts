@@ -1,5 +1,5 @@
-// param-names.mts - the one shape of `ruleParams.be.paramNames` of contexts/hfs/slot (`be-raw-inject` injected-param-name): a non-empty list of unique
-// entries `{type | typeSuffix, names, nameSuffix?}`. The loader of scripts/hfs/slots.mts calls it; the schema (modules/schemas/hfs-slots.schema.yaml)
+// param-names.mts - the one shape of `ruleParams.be.paramNames` of packages/hfs/catalog/slot (`be-raw-inject` injected-param-name): a non-empty list of unique
+// entries `{type | typeSuffix, names, nameSuffix?}`. The loader of scripts/hfs/slots.mts calls it; the schema
 // states the same shape.
 import type { Parsed } from './manifest-shape.mjs';
 import { isPlainObject } from '../../engine/plain-object.mjs';

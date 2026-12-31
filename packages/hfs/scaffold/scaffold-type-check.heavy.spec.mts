@@ -143,7 +143,7 @@ const freePort = (): Promise<number> => new Promise((resolve, reject) => {
 });
 
 /**
- * The Grammar root of a new app stands around the chrome and the routed body with the app's router (contexts/code/fe/i18n/navigation.yaml). The built
+ * The Grammar root of a new app stands around the chrome and the routed body with the app's router (contexts/code/fe.md). The built
  * app shows it: on a page of a prefixed language every internal address, the wordmark's too, leads with that language; a root without `useHref`, or a
  * chrome outside the root, leaves the bare path.
  */

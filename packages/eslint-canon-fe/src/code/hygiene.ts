@@ -26,7 +26,7 @@ import { EFFECT_HOOKS, reactHookOf } from "../lib/react.ts"
 import { isProductSource } from "../lib/scope.ts"
 import { isPromiseValued } from "../lib/types.ts"
 
-// -- contexts/hfs/rule/fe/fe-size-and-state-budget.yaml -----------------------------------------------------------------
+// -- packages/hfs/catalog/rule/fe/fe-size-and-state-budget.yaml -----------------------------------------------------------------
 
 /** The platform functions that start a timer or a frame callback and hand back a handle. */
 const HANDLE_STARTERS = new Map<string, "timer" | "frame">([
@@ -408,7 +408,7 @@ export const effectSubscriptionNeedsCleanup = defineRule({
   },
 })
 
-// -- contexts/code/fe/data/read-hook.yaml ----------------------------------------------------------
+// -- contexts/code/fe.md ----------------------------------------------------------
 
 /** The call at the bottom of a chain: `a().b().c()` starts at `a()`. */
 const rootCallOf = (call: TSESTree.CallExpression): TSESTree.CallExpression => {
@@ -502,7 +502,7 @@ export const noDataFetchInEffect = defineRule({
   },
 })
 
-// -- contexts/code/shared/loosening/no-suppression.yaml --------------------------------------------
+// -- contexts/code/be.md --------------------------------------------
 
 /** A `catch` block with nothing in it, or a promise `.catch` handler with nothing in it. */
 export const noEmptyCatch = defineRule({
@@ -538,7 +538,7 @@ export const noEmptyCatch = defineRule({
   },
 })
 
-// -- contexts/code/fe/error/hard-stop.yaml ---------------------------------------------------------
+// -- contexts/code/fe.md ---------------------------------------------------------
 
 /** No `console.*` in product source. */
 export const noConsole = defineRule({

@@ -7,7 +7,7 @@
  * `textTransform` style, is a typography decision that skipped the scale: it does not move with the grammar, drifts from the
  * other screens and breaks the label / content hierarchy.
  *
- * THE FACE IS THE BRAND'S (contexts/media/brand/typeface-module.yaml, HFS `fe-font-load`). A font family is named in no component or page: not by a style, an SVG
+ * THE FACE IS THE BRAND'S (contexts/app/brand.md, HFS `fe-font-load`). A font family is named in no component or page: not by a style, an SVG
  * `fontFamily` attribute, a style object kept in a const, nor a family utility (`font-serif`, `font-(...)`, `[font-family:...]`).
  *
  * WHAT IT DELIBERATELY LEAVES ALONE: text colour utilities (`text-foreground`, `text-muted`), alignment (`text-center`),
@@ -50,7 +50,7 @@ export const noRawFont = defineRule({
       style:
         "An inline `{{key}}`. Typography is the grammar's scale, never a style on a component: use `Text`, `Heading` or a Section, list or row part.",
       family:
-        "`{{key}}` names a font family. The brand's one font module loads the face and `<body>` carries it (contexts/media/brand/typeface-module.yaml): drop it, and the text inherits the face.",
+        "`{{key}}` names a font family. The brand's one font module loads the face and `<body>` carries it (contexts/app/brand.md): drop it, and the text inherits the face.",
     },
   },
   create(context) {

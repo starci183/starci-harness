@@ -22,7 +22,6 @@ import { rules as fieldLabelRules } from "./control/field-label.ts"
 import { rules as gapProximityRules } from "./layout/gap-proximity.ts"
 import { rules as grammarBoundaryRules } from "./boundary/grammar-boundary.ts"
 import { rules as iconRules } from "./art/icon.ts"
-import { rules as layoutTwoAxisRules } from "./layout/layout-two-axis.ts"
 import { rules as linkLookRules } from "./control/link-look.ts"
 import { rules as linkPlacementRules } from "./control/link-placement.ts"
 import { rules as illustrationAssetSlotRules } from "./art/illustration-asset-slot.ts"
@@ -46,7 +45,6 @@ import { rules as noNestedLabelRules } from "./control/no-nested-label.ts"
 import { rules as sectionHeadActionRules } from "./layout/section-head-action.ts"
 import { rules as siteTypeRoleRules } from "./type/site-type-role.ts"
 import { rules as sameLineSizeRules } from "./row/same-line-size.ts"
-import { rules as surfaceCardRules } from "./surface/surface-card.ts"
 import { rules as surfaceDepthRules } from "./surface/surface-depth.ts"
 import { rules as surfaceInSurfaceRules } from "./surface/surface-in-surface.ts"
 import { rules as typeNestingRules } from "./type/type-nesting.ts"
@@ -86,7 +84,6 @@ const CONTRIBUTIONS: readonly { readonly law: string; readonly rules: Readonly<R
   { law: "gap-proximity", rules: gapProximityRules },
   { law: "grammar-boundary", rules: grammarBoundaryRules },
   { law: "icon", rules: iconRules },
-  { law: "layout-two-axis", rules: layoutTwoAxisRules },
   { law: "link-look", rules: linkLookRules },
   { law: "link-placement", rules: linkPlacementRules },
   { law: "illustration-asset-slot", rules: illustrationAssetSlotRules },
@@ -110,7 +107,6 @@ const CONTRIBUTIONS: readonly { readonly law: string; readonly rules: Readonly<R
   { law: "no-nested-label", rules: noNestedLabelRules },
   { law: "section-head-action", rules: sectionHeadActionRules },
   { law: "site-type-role", rules: siteTypeRoleRules },
-  { law: "surface-card", rules: surfaceCardRules },
   { law: "surface-depth", rules: surfaceDepthRules },
   { law: "surface-in-surface", rules: surfaceInSurfaceRules },
   { law: "tabs", rules: tabsRules },
@@ -183,13 +179,13 @@ export const grammarConfig: (input: { readonly hfs: GrammarHfsView }) => Linter.
 /**
  * The Grammar rules for the front-end files of an app's root workspace packages (every `.tsx` file and the slots the project declares `lint: "fe"`, ext/manifest.json packages):
  * the config of `grammarConfig` over the package view (`loadPackagesHfs` of the universal canon), narrowed to those files, so a root
- * package draws with the Grammar's components alone under the very laws of the front end (contexts/code/fe/folder/package-draws.yaml).
+ * package draws with the Grammar's components alone under the very laws of the front end (contexts/code/fe.md).
  * @param input - The package view of the app root.
  * @returns A typed source block with every family rule at error over the package files.
  */
 export const grammarPackagesConfig: typeof grammarConfig = (input) => scopeToPackages(grammarConfig(input), input.hfs)
 
-// The result cache of `starci app check --gate lint` (contexts/lane/cache/what.yaml) reads the disk inputs the family rules declare.
+// The result cache of `starci app check --gate lint` (contexts/work/lane.md) reads the disk inputs the family rules declare.
 export { crossFileInputs } from "./lib/cross-file-inputs.ts"
 export type { CrossFileInput } from "./lib/cross-file-inputs.ts"
 

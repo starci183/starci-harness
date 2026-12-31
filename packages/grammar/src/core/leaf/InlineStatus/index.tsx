@@ -21,12 +21,13 @@ export type InlineStatusState = MarkState | TileActivity
 export const inlineActivityOf = (state: InlineStatusState): TileActivity => (state in MARK_STATE_ACTIVITY ? MARK_STATE_ACTIVITY[state as MarkState] : (state as TileActivity))
 
 export type InlineStatusProps = NoChildren & {
+    /** The state the system reports: `done` only once it has confirmed success. */
     readonly state: InlineStatusState
     /** The state in words, in the app's language ("Đã xong", "Đang chạy"). Required: a status is never a bare glyph. */
     readonly label: string
     /** What trails the words: a time or a short fact ("2 phút trước"). */
     readonly meta?: ReactNode
-    /** Unresolved status (contexts/ui/state/loading-and-failed.yaml): the glyph and the words as one short skeleton line. */
+    /** Unresolved status: the glyph and the words as one short skeleton line. */
     readonly isLoading?: boolean
 }
 
@@ -38,6 +39,7 @@ export type InlineStatusProps = NoChildren & {
  * cell, a legend, a graph edge label, and the status that trails a (B) or (C) tile in a row: glyph, then words, then time.
  * A sentence breaks its words under themselves, the glyph on the first line; the time goes on after the last word, or whole to the next line when there is no room. A place that is
  * as wide as its words (a table cell, the end of a wide row, a chip) keeps it on one line.
+ * Use when a state is said in words in a row, a legend or beside a tile; not as a chip: `Badge state`.
  */
 export const InlineStatus = ({ state, label, meta, isLoading: ownLoading }: InlineStatusProps) => {
     const isLoading = useIsLoading(ownLoading)

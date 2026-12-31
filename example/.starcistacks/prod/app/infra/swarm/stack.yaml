@@ -164,7 +164,7 @@ services:
         condition: on-failure
         delay: 5s
   # One Swarm job per release of the statics image (deploy.mode replicated-job): it mirrors statics/ into the bucket through S3 once the storage
-  # service answers, adds and overwrites only, and limits public reads to the statics prefix (contexts/media/statics/deployed-media.yaml). An unchanged image digest runs nothing.
+  # service answers, adds and overwrites only, and limits public reads to the statics prefix (contexts/app/stack.md). An unchanged image digest runs nothing.
   storage-init:
     image: "example/static-assets:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
     environment:
@@ -187,7 +187,7 @@ services:
         until wget -q -T 4 -O /dev/null http://storage:9000/minio/health/ready; do sleep 2; done
         mc alias set store http://storage:9000 "$$(cat "$$MINIO_ROOT_USER_FILE")" "$$(cat "$$MINIO_ROOT_PASSWORD_FILE")" >/dev/null
         mc mb --ignore-existing "store/$$STATICS_BUCKET" >/dev/null
-        mc mirror --overwrite --quiet /statics "store/$$STATICS_BUCKET/$$STATICS_PREFIX/"
+        mc mirror --overwrite --quiet --attr "Cache-Control=no-cache" /statics "store/$$STATICS_BUCKET/$$STATICS_PREFIX/"
         mc anonymous set "$$STATICS_PUBLIC" "store/$$STATICS_BUCKET/$$STATICS_PREFIX/" >/dev/null
     deploy:
       mode: replicated-job

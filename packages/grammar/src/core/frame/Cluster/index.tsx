@@ -25,6 +25,8 @@ export type ClusterProps = {
 }
 
 /**
+ * Use when items share a line and wrap; not when fields must stay aligned: `Grid kind="form"`.
+ *
  * Items side by side in the inline axis that wrap onto further lines (chips, filters, a toolbar group, a badge
  * row). The column gap and the row gap are the one relation `gap` names.
  */

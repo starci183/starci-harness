@@ -18,7 +18,11 @@ export type FieldsetProps = {
     readonly isDisabled?: boolean
 }
 
-/** A named group of related fields: a native `fieldset` + `legend` with the field rhythm. */
+/**
+ * Use when fields of a form form a named group; not as a box round other content.
+ *
+ * A named group of related fields: a native `fieldset` + `legend` with the field rhythm.
+ */
 export const Fieldset = ({ legend, isLegendHidden = false, description, errorMessage, children, actions, isDisabled = false }: FieldsetProps) => {
     const id = useId().replaceAll(":", "")
     const descriptionId = description == null ? undefined : `fieldset${id}-description`

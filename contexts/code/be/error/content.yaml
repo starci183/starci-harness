@@ -1,8 +1,0 @@
-ask: What does an error carry?
-answer: "`{ code, params?, cause? }` and no sentence: its `message` is the code."
-rows:
-  - { when: "`params`", then: the values that fill the display text }
-  - { when: "`cause`", then: the value that was caught }
-why: A sentence in an error is copy for people in the wrong layer.
-held: [ "user-copy-through-catalog: `be-user-copy-literal`", "no-secret-in-error: `be-log-secret`" ]
-see: [ code/be/messages/bundle ]

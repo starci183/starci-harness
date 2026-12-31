@@ -7,7 +7,7 @@ import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { cliPackageName, packageVersion } from "../../shared/cli-package.js"
 
 /**
- * `starci app data-standard init [--adapter]`: makes the folder a seed-standard copy repository (contexts/project/data/seed-copies.yaml)
+ * `starci app data-standard init [--adapter]`: makes the folder a seed-standard copy repository (contexts/code/data.md)
  * that cannot exist without its guard: `.gitattributes` (`* -text`, as the git driver of @starci/seed writes it), an empty plain
  * `manifest.json` (`starci/data-manifest`, exactly what the driver renders for no entry), the commit hook `.githooks/pre-commit` and the CI
  * workflow `.github/workflows/seed-standard.yml`, each running `starci app check --staged` (`data-in-code`; `data-adapter-drift`), with `core.hooksPath` set to
@@ -16,7 +16,7 @@ import { cliPackageName, packageVersion } from "../../shared/cli-package.js"
  * A file that exists is kept, never overwritten, and listed; `--force` rewrites the managed files.
  */
 
-/** The @starci/seed an adapter pins: the version whose git entry exports `renderStandard` and `runStandardAdapter` (contexts/package/stack/pins.yaml). */
+/** The @starci/seed an adapter pins: the version whose git entry exports `renderStandard` and `runStandardAdapter` (cli/data/pins.yaml). */
 export const SEED_PIN = "0.3.6"
 /** The commit hook and workflow paths `data-adapter-drift` checks for, and the guard each runs. */
 export const STANDARD_HOOK = ".githooks/pre-commit"
@@ -194,7 +194,7 @@ export const standardFiles = (name: string, project: string, adapter: boolean, c
 export function initStandard(root: string, options: { readonly adapter: boolean; readonly force: boolean; readonly name?: string | undefined }): StandardInitData {
     // `name` names the repository when the folder does not (a repository converted in place during its rename); it is validated, never the folder.
     const name = options.name ?? basename(root)
-    if (!NAME.test(name)) throw new Refusal("DATA_COPY_NAME", `${name} is no seed-standard name: a standard's repository is <name>-seed-standard, lowercase kebab (contexts/project/data/copy-repository-name.yaml)${options.name === undefined ? "; a folder named otherwise takes --name <name>-seed-standard" : ""}`)
+    if (!NAME.test(name)) throw new Refusal("DATA_COPY_NAME", `${name} is no seed-standard name: a standard's repository is <name>-seed-standard, lowercase kebab (contexts/code/data.md)${options.name === undefined ? "; a folder named otherwise takes --name <name>-seed-standard" : ""}`)
     if (existsSync(join(root, "hfs.json"))) throw new Refusal("DATA_IN_CODE", `${root} holds hfs.json: a code project is never a copy repository (\`data-in-code\`); init a standard in its own repository`)
     const project = name.slice(0, -"-seed-standard".length)
     const written: string[] = []

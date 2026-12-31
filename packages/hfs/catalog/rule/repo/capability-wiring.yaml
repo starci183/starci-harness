@@ -1,0 +1,12 @@
+ask: What does an app's use of a capability require?
+answer: >-
+  `sides.be.backing` names the clients, patterns and imported integrations that consume each service (`HFS_BACKING_*`, `hfs/params/be/backing`).
+  The `HFS_PACKAGE_*` checks require the consuming workspace to declare and wire each capability through its owner.
+  Direct driver imports fail. An unused StarCi dependency warns and activates no service.
+data:
+  code: "HFS_BACKING_UNDECLARED"
+  failureCodes: ["HFS_BACKING_UNDECLARED", "HFS_BACKING_UNUSED", "HFS_PACKAGE_REQUIRED", "HFS_PACKAGE_OWNER", "HFS_PACKAGE_WIRING", "HFS_PACKAGE_BYPASS", "HFS_PACKAGE_UNUSED"]
+  enforcers:
+    - {kind: hfs, id: package-use, at: scripts/hfs/rules/package-use.mjs}
+    - {kind: hfs, id: edition, at: scripts/hfs/rules/edition.mjs}
+  covers: repo/capability-wiring

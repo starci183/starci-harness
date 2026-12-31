@@ -1,4 +1,4 @@
-// types-family.mts - the `--types` family of the app check cache (contexts/lane/cache/what-is-reused.yaml): each workspace's `tsc --noEmit` through the
+// types-family.mts - the `--types` family of the app check cache (contexts/work/lane.md): each workspace's `tsc --noEmit` through the
 // app's own TypeScript, one program at a time. A program's key covers each tracked path, its content when the compiler may read it, staged entries and the
 // untracked files its TypeScript reads (generated code). Its record adds every other file `tsc` listed it read
 // (`--listFiles`): each installed package by its content digest (package-content.mts), else its lockfile digest (the TypeScript lib files, the `@types` and every package whose declarations the program loads) and

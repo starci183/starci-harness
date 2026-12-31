@@ -209,5 +209,9 @@ const GradedChoiceInner = (props: GradedChoiceProps) => {
     )
 }
 
-/** Inside a loading region the answers wait inert: a question is never answered before it is read. */
+/**
+ * Use when a lesson question has one right answer; not when the value is only kept: `RadioGroup`, or several answers are right: `Form`.
+ *
+ * Inside a loading region the answers wait inert: a question is never answered before it is read.
+ */
 export const GradedChoice = withRegionInert(GradedChoiceInner)

@@ -323,6 +323,8 @@ const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", 
 }
 
 /**
+ * Use when several people, agents or providers stand together as one identity; not when it is one: `Avatar`.
+ *
  * A group of round items, people and marks together, in two sizes (`md` 40px, `sm` 24px); hover, focus or a tap opens the list of every member.
  */
 export const AvatarGroup = withRegionGeometry(AvatarGroupInner)

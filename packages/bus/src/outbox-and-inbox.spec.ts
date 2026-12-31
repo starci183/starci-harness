@@ -350,3 +350,45 @@ describe("OutboxRelayService", () => {
         assert.equal(sent.size, 2)
     })
 })
+
+describe("an outbox row that names no consumer", () => {
+    const rowOf = (id: string, consumers: readonly string[] = ["test-consumer"]): BusOutboxRow =>
+        ({ id, topic: "billing.invoice.created", version: 1, payload: { invoiceId: id }, dedupeKey: `inv:${id}`, correlationId: "c", occurredAt: "2026-01-01T00:00:00.000Z", consumers })
+
+    it("stays pending and fails loudly while the rows behind it are sent, even when such rows fill the batch", async () => {
+        const { store, rows, sent } = createInMemoryStore()
+        rows.push(rowOf("bad-1", []), rowOf("bad-2", [" "]), rowOf("good-1"), rowOf("good-2"), rowOf("good-3"))
+        const relay = new OutboxRelayService(store, new EventEmitterTransportAdapter(), { sender: "billing", batchSize: 2 })
+        const refused = (error: unknown): boolean => error instanceof BusError && error.code === BUS_ERROR_CODES.NoConsumer && error.params.eventId === "bad-1,bad-2"
+
+        await assert.rejects(relay.drainOnce(), refused)
+        assert.deepEqual([...sent], ["good-1", "good-2"])
+        await assert.rejects(relay.drainOnce(), refused)
+        assert.deepEqual([...sent], ["good-1", "good-2", "good-3"])
+        await assert.rejects(relay.drainOnce(), refused)
+        assert.deepEqual((await store.readPending(10)).map((row) => row.id), ["bad-1", "bad-2"])
+    })
+
+    it("is told of once for each new row, and is not taken for an outage", async () => {
+        const { store, rows } = createInMemoryStore()
+        const errors: unknown[] = []
+        const failing: unknown[] = []
+        const relay = new OutboxRelayService(store, new EventEmitterTransportAdapter(), {
+            sender: "billing",
+            onError: (error) => { errors.push(error) },
+            onFailing: (error) => { failing.push(error) },
+        })
+        const pass = async (): Promise<void> => {
+            relay.nudge()
+            await new Promise((resolve) => setImmediate(resolve))
+        }
+
+        rows.push(rowOf("bad-1", []))
+        await pass()
+        await pass()
+        assert.deepEqual([errors.length, failing.length], [2, 1])
+        rows.push(rowOf("bad-2", []))
+        await pass()
+        assert.deepEqual([errors.length, failing.length], [3, 2])
+    })
+})

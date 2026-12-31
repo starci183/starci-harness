@@ -95,7 +95,7 @@ export interface PolicyRules {
 export function policyCreationRules(repoRoot: string, rules: readonly SopsRule[], policy: RecipientPolicy = recipientPolicy()): PolicyRules {
   let stackDoc: unknown = null;
   try { stackDoc = parseYaml(fs.readFileSync(path.join(repoRoot, ".starcistacks", "application-stacks.yaml"), "utf8")); } catch { stackDoc = null; }
-  // The units the declaration declares; a key that is no unit id is the one-level layout (refused by the shape rule) and gets no rule.
+  // The units the declaration declares; a key that is no unit id is refused by the shape rule and gets no rule.
   const environments = declaredUnits(stackDoc).sort();
   const next: SopsRule[] = [...rules];
   const result: PolicyRules = { rules: next, written: [], kept: [], skipped: [] };

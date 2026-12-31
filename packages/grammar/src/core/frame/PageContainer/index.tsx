@@ -35,5 +35,9 @@ export const PageContainerPart = ({
     />
 )
 
-/** Centred responsive page inset using the packaged StarCi measure scale; inside the page header band too, so the band's content and the body share one start edge. */
+/**
+ * Use when a `chrome="document"` page's section brings its own measure; not inside an ordinary `Page`, which holds it.
+ *
+ * Centred responsive page inset using the packaged StarCi measure scale; inside the page header band too, so the band's content and the body share one start edge.
+ */
 export const PageContainer = (props: PageContainerProps) => <PageContainerPart {...props} />

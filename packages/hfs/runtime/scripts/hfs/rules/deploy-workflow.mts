@@ -255,7 +255,7 @@ function unboundOf(name: string, job: Parsed, file: string): { names: string[]; 
   return names.length ? { names, allowed: true, where: '' } : null;
 }
 /**
- * A job that leaves names without an environment reads the repository's SOPS_AGE_KEY for them (the app's CI key, contexts/project/secrets/ci-member-key.yaml): accepted only
+ * A job that leaves names without an environment reads the repository's SOPS_AGE_KEY for them (the app's CI key, contexts/app/secret.md): accepted only
  * in stack-deploy.yml and images.yml's sealed job, behind the release-tag steps, for names the declaration gives deploy.custody ci-key.
  */
 function unboundFindings(name: string, job: Parsed, doc: Parsed, file: string, ciKey: ReadonlySet<string>, refuse: Parsed) {
@@ -298,7 +298,7 @@ const readsAgeKey = (value: Parsed) => strings(value).some((text: string) => AGE
 
 /**
  * A job that reads secrets.SOPS_AGE_KEY opens the members of one environment, so it is bound to that GitHub Environment, whose
- * SOPS_AGE_KEY is the environment's server identity (contexts/project/secrets/ci-member-key.yaml); unbound, it would read a repository secret of that name.
+ * SOPS_AGE_KEY is the environment's server identity (contexts/app/secret.md); unbound, it would read a repository secret of that name.
  * Disabled steps do not count. A deployment job is judged by deploymentJobFindings, which already requires its environment.
  */
 function ageKeyJobFindings(doc: Parsed, file: string, refuse: Parsed, ciKey: ReadonlySet<string>) {
@@ -382,7 +382,7 @@ export function deployWorkflowFindings(ctx: Parsed) {
 
 /**
  * The units the stack declaration gives deploy.custody ci-key, each by its id `<env>/<stack>` and by its slug `<env>-<stack>` (its GitHub Environment
- * name, which a workflow binding carries); a key that is no unit id is the one-level layout, refused by the shape rule, and grants nothing.
+ * name, which a workflow binding carries); a key that is no unit id is refused by the shape rule, and grants nothing.
  */
 function ciKeyEnvironments(declaration: Parsed): ReadonlySet<string> {
   const environments = record(declaration) && record(declaration.environments) ? Object.entries<Parsed>(declaration.environments).filter(([name]) => isUnitId(name)) : [];

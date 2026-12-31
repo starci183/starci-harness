@@ -18,7 +18,7 @@ test("every rule this law declares is a rule", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule?.meta && rule.create, `${name} is not a rule`)
 })
 
-test("contexts/code/fe/error/hard-stop.yaml: no URL literal or address/secret default as a fallback", () => {
+test("contexts/code/fe.md: no URL literal or address/secret default as a fallback", () => {
   assert.doesNotThrow(() => {
   tester.run("no-hardcoded-endpoint-fallback", noHardcodedEndpointFallback, {
     valid: [

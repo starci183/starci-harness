@@ -1,5 +1,5 @@
-// What a shape record may say beside its parts and shapes (contexts/media/shape/record.yaml): the thinking written before the code, what every record says of it (what it is
-// for, what draws each part and why), and the one look at it (contexts/media/shape/review.yaml) with the command that hands it out. Nothing compares a record with its code.
+// What a shape record may say beside its parts and shapes (contexts/app/brand.md): the thinking written before the code, what every record says of it (what it is
+// for, what draws each part and why), and the one look at it (contexts/app/brand.md) with the command that hands it out. Nothing compares a record with its code.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -49,19 +49,16 @@ const run = (root: string, ...argv: string[]): { code: number; out: string; err:
 };
 const problems = (yaml: string): string => recordProblems(recordOf(yaml) as Record<string, unknown>, 'block', ANY).join('; ');
 
-test('every record says what it is for, and every drawn part what draws it and why that one', () => {
+test('every record says what it is for, and every drawn part what draws it', () => {
   const tool = 'component: Select, pick: "select.choose.role:words"';
   const said = (more: string): string => problems(YAML.replace(tool, more));
   assert.equal(problems(YAML), '');
-  assert.equal(said('component: Select, pick: ["select.choose.role:words", "button.choose.variant:border"]'), '', 'a part of several pieces');
-  assert.match(problems(YAML.replace('purpose: Chọn công cụ trước khi chạy.\n', '')), /needs purpose.*contexts\/media\/shape\/record\.yaml/u);
+  assert.equal(said('component: Select'), '', 'a part names its component alone');
+  assert.equal(said('component: Select, pick: hai phím có logo'), '', 'an old pick is read by nothing');
+  assert.match(problems(YAML.replace('purpose: Chọn công cụ trước khi chạy.\n', '')), /needs purpose.*contexts\/app\/brand\.md/u);
   assert.match(problems(YAML.replace('purpose: Chọn công cụ trước khi chạy.', 'purpose: [a]')), /purpose is not a text/u);
-  assert.match(said('pick: "select.choose.role:words"'), /parts\.tool has no component.*contexts\/media\/shape\/parts\.yaml/u);
-  assert.match(said('component: [Select, Button], pick: "select.choose.role:words"'), /parts\.tool\.component is a list: .*one name.*carries its decision.*`pick`.*parts\.yaml/u, 'the one that carries the decision');
-  assert.match(said('component: Select'), /parts\.tool has no pick.*tabs\.choose\.level:region.*`pick: none`.*`why`.*contexts\/ui\/think\/cite-choice\.yaml/u);
-  for (const pick of ['hai phím có logo', '[a.b:c]', '[]', '[none]', '["select.choose.role:words", 3]', '"contexts/ui/pick/choose/select.choose.role:words"']) assert.match(said(`component: Select, pick: ${pick}`), /parts\.tool\.pick is not/u, pick);
-  assert.match(said('component: Select, pick: none'), /parts\.tool\.pick is none with no `why`/u);
-  assert.equal(said('component: Select, pick: none, why: Hai phím có logo'), '');
+  assert.match(said('why: chưa biết'), /parts\.tool has no component.*contexts\/app\/brand\.md/u);
+  assert.match(said('component: [Select, Button]'), /parts\.tool\.component is a list: .*one name.*carries its decision.*contexts\/app\/brand\.md/u, 'the one that carries the decision');
 });
 
 test('a part that is not drawn here needs neither', () => {
@@ -148,7 +145,7 @@ test('a record written before its code is held to the same', () => {
 
 test('the review is one flat block: who looked, when, the shapes seen and what was found', () => {
   assert.equal(problems(reviewed('seen: [main], findings: []')), '');
-  assert.equal(problems(reviewed('seen: [main], findings: [{shape: main, says: x, fix: y, root: sample, law: contexts/ui/think/x.yaml, verdict: open}], ask: Which of the two?')), '');
+  assert.equal(problems(reviewed('seen: [main], findings: [{shape: main, says: x, fix: y, root: sample, law: contexts/ui/screen.md, verdict: open}], ask: Which of the two?')), '');
   for (const [more, said] of [
     ['seen: [main]', /review needs findings/u], ['findings: []', /review needs seen/u], ['seen: [main], findings: [], rounds: []', /review has an unknown key `rounds`/u],
     ['seen: [main], findings: [], builder: a', /unknown key `builder`/u], ['seen: [main], findings: [{shape: main, verdict: open}]', /review\.findings\[0\] needs says/u],
@@ -177,7 +174,7 @@ test('a record gets one look: the brief names the sheet and the records, and no 
   assert.equal(reviewOf(root), null);
   const first = run(root, 'review', 'Use', ...MODEL);
   assert.equal(first.code, 0, first.err);
-  assert.match(first.out, /contexts\/ui\/judge\/order\.yaml[\s\S]*Sheet: \/#\/sheet\?things=Use\n[\s\S]*- fe\/apps\/web\/src\/components\/blocks\/Use\/shape\.yaml: main/u);
+  assert.match(first.out, /contexts\/app\/brand\.md[\s\S]*Sheet: \/#\/sheet\?things=Use\n[\s\S]*- fe\/apps\/web\/src\/components\/blocks\/Use\/shape\.yaml: main/u);
   assert.doesNotMatch(first.out, /select\.choose|Công cụ|Lời dẫn/u);
   assert.deepEqual([reviewOf(root).by, reviewOf(root).seen, reviewOf(root).findings], ['claude-sonnet-5-6', ['main'], null]);
   assert.equal(run(root, 'review', BLOCK).code, 0, 'a look nobody wrote is handed out again');

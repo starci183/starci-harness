@@ -12,6 +12,8 @@ export type MediaRowProps = {
 }
 
 /**
+ * Use when one picture stands beside its words in a card, pane or message; not for two parts of a page: `Grid kind="pair"`.
+ *
  * FRAME - `MediaRow`: pairs a media item beside its supporting copy inside a card, pane or message frame.
  * Collapses to a vertical stack when its container narrows below its container-query threshold.
  */

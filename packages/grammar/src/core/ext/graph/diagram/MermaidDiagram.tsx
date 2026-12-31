@@ -86,7 +86,7 @@ export type MermaidDiagramProps = NoChildren & {
     readonly errorTitle?: string
     /** Accessible name of the source code block in the error state. Default: `${label} source`. */
     readonly sourceLabel?: string
-    /** Unresolved source (contexts/ui/state/loading-and-failed.yaml): the frame at its height with a Skeleton block, Mermaid not loaded, `aria-busy`. */
+    /** Unresolved source: the frame at its height with a Skeleton block, Mermaid not loaded, `aria-busy`. */
     readonly isLoading?: boolean
     /**
      * The tone of a flowchart node or a state, by its id (`{ B: "danger", C: "success" }`). The source may say the same with Mermaid's own
@@ -549,7 +549,7 @@ const graphElements = (
             ...still,
         }
     })
-    // No two edges in one corridor (contexts/grammar/rule/ext/graph.shared-line), and none cut back to another's line: a middle run in a corridor moves aside.
+    // No two edges in one corridor, and none cut back to another's line: a middle run in a corridor moves aside.
     // The architecture layout's calls share their trunk and bar on purpose (the merge-bar rule): they are drawn as laid out.
     const merged = drawn.merged ?? new Set<string>()
     const once = dedupeRuns(
@@ -1009,7 +1009,7 @@ const keepIcons = (given: ParsedDiagram, iconNames: ReadonlySet<string>): Parsed
 /** Lays a parsed diagram out: ELK for a graph, the sequence layout for a sequence, Mermaid's SVG for any other kind. */
 const draw = async (given: ParsedDiagram, source: string, id: string, anchor: HTMLElement, isPhone: boolean, iconNames: ReadonlySet<string>): Promise<Drawn> => {
     const known = keepIcons(given, iconNames)
-    // On a phone a flowchart or a state diagram is laid out top-down, so it fits the width (contexts/grammar/rule/ext/graph.phone).
+    // On a phone a flowchart or a state diagram is laid out top-down, so it fits the width.
     const parsed: ParsedDiagram = isPhone && (known.kind === "flowchart" || known.kind === "state") ? { ...known, direction: "TB" } : known
     if (parsed.kind === "flowchart" || parsed.kind === "state") {
         const frameWidth = anchor.getBoundingClientRect().width
@@ -1035,6 +1035,8 @@ const draw = async (given: ParsedDiagram, source: string, id: string, anchor: HT
 }
 
 /**
+ * Use when a diagram is authored as Mermaid text; not when the steps are data: `FlowGraph`.
+ *
  * A Mermaid diagram on the graph ext's canvas: the author writes Mermaid, Mermaid's own parser reads it, and the Grammar draws it on
  * xyflow with the graph's dot grid, pan and zoom, fit and reset, its nodes, edges, arrowheads and fonts. A flowchart and a state diagram are laid out by
  * ELK (layered, few crossings; `[(db)]` a cylinder, a subgraph or a composite state a container); a sequence is laid out row by row (headers, dashed
