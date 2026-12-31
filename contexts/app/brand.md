@@ -22,7 +22,7 @@ Only this road, so that pictures stay alike and can be drawn again: no other ima
 5. `approvedBy` in its `.prompt.yaml` takes the name of who looked, on their word, never yours.
 6. Commit the `.webp` and its prompt file, not the large PNG.
 
-A redrawn picture keeps its name and replaces the old file. `app draw --redraw` draws over a draft only: remove an approved picture and its prompt file first, on the owner's word, and do not take the `-v2` key its refusal offers. The address stays, so a browser or a CDN may show the old picture for as long as the statics server's `Cache-Control` says, or, where it sends none (a plain `mc mirror`), for a time each one guesses: say so in the report; who must see the new one reloads without cache, and whoever runs a CDN purges it.
+A redrawn picture keeps its name and replaces the old file. `app draw --redraw` draws over a draft only: remove an approved picture and its prompt file first, on the owner's word. The storage job of the app's stack uploads with `Cache-Control: no-cache`, so a browser asks again and takes the new one. An object uploaded without that header keeps what it had until it is uploaded again, and a CDN that overrides the header needs a purge: say either in the report.
 
 Pictures and video live in `statics/`, not beside code; code holds keys, never URLs. A supplied photo names its source and permission in the commit; a real person on it needs their permission.
 

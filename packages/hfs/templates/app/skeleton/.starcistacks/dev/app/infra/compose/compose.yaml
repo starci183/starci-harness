@@ -109,7 +109,7 @@ services:
         if mc stat "$$marker" >/dev/null 2>&1; then current=$$(mc cat "$$marker"); fi
         if [ "$$current" != "$$digest" ]; then
           if [ -s /tmp/statics.entries ]; then
-            mc mirror --overwrite --quiet /tmp/media "$$target"
+            mc mirror --overwrite --quiet --attr "Cache-Control=no-cache" /tmp/media "$$target"
           fi
           printf '%s\n' "$$digest" | mc pipe "$$marker" >/dev/null
         fi
