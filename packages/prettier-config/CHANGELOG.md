@@ -2,7 +2,7 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
-## Unreleased
+## 1.1.4 - 2027-01-01
 
 - Changed: the README says the choice and no longer its history. App follow-up: none.
 

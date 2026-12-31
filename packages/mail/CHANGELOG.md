@@ -2,7 +2,7 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
-## Unreleased
+## 0.4.0 - 2027-01-01
 
 - Removed: names of the entry that no app and no package imports: the default limits and `admitsContentType`. Everything the README names stays.
 

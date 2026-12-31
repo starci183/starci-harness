@@ -1,6 +1,6 @@
 {
   "name": "@starci/steps",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Ordered steps of one run on one machine, kept in a file: each step says how it is proven done, what a cut in it means and how often it is tried again, so a killed run goes on where it stood. No database and no queue.",
   "keywords": [
     "steps",

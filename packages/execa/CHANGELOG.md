@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 - 2027-01-01
 
 - Removed: the entry `@starci/execa/nest`. No app imports it; the process adapter of the app calls `run` of the root.
   App follow-up: find `git grep -n "execa/nest"`.

@@ -11,11 +11,11 @@ pins:
     side: fe
     source: packages/heroicons/package.json
   '@starci/event-stream':
-    version: 0.2.3
+    version: 0.3.0
     side: fe
     source: packages/event-stream/package.json
   '@starci/next-data':
-    version: 0.2.5
+    version: 0.3.0
     side: fe
     source: packages/next-data/package.json
   '@starci/grammar':
@@ -24,7 +24,7 @@ pins:
     side: fe
     source: packages/grammar/package.json
   '@starci/next-i18n':
-    version: 0.1.5
+    version: 0.2.0
     side: fe
     source: packages/next-i18n/package.json
   '@starci/eslint-canon-be':
@@ -47,11 +47,11 @@ pins:
     side: fe
     source: packages/stylelint-canon/package.json
   '@starci/tsconfig':
-    version: 2.1.5
+    version: 2.1.6
     side: both
     source: packages/tsconfig/package.json
   '@starci/prettier-config':
-    version: 1.1.3
+    version: 1.1.4
     side: both
     source: packages/prettier-config/package.json
   '@starci/jest-preset':
@@ -59,11 +59,11 @@ pins:
     side: be
     source: packages/jest-preset/package.json
   '@starci/test-world':
-    version: 2.2.14
+    version: 2.3.0
     side: be
     source: packages/test-world/package.json
   '@starci/ai-router':
-    version: 0.13.0
+    version: 0.14.0
     side: be
     source: packages/ai-router/package.json
   '@starci/nest-kit':
@@ -71,20 +71,20 @@ pins:
     side: be
     source: packages/nest-kit/package.json
   '@starci/auth':
-    version: 0.10.0
+    version: 0.11.0
     side: both
     source: packages/auth/package.json
 
   '@starci/object-storage':
-    version: 0.3.7
+    version: 0.4.0
     side: be
     source: packages/object-storage/package.json
   '@starci/mail':
-    version: 0.3.5
+    version: 0.4.0
     side: be
     source: packages/mail/package.json
   '@starci/seed':
-    version: 0.3.7
+    version: 0.4.0
     side: both
     source: packages/seed/package.json
   '@starci/gallery':
@@ -92,15 +92,15 @@ pins:
     side: fe
     source: packages/gallery/package.json
   '@starci/monitor':
-    version: 0.1.4
+    version: 0.2.0
     side: both
     source: packages/monitor/package.json
   '@starci/bus':
-    version: 0.3.0
+    version: 0.4.0
     side: be
     source: packages/bus/package.json
   '@starci/jobs':
-    version: 0.1.8
+    version: 0.2.0
     side: be
     source: packages/jobs/package.json
   '@starci/vendor-crypto':
@@ -108,11 +108,11 @@ pins:
     side: be
     source: packages/vendor-crypto/package.json
   '@starci/execa':
-    version: 0.1.0
+    version: 0.2.0
     side: be
     source: packages/execa/package.json
   '@starci/steps':
-    version: 0.1.1
+    version: 0.2.0
     side: be
     source: packages/steps/package.json
   '@starci/hfs':
