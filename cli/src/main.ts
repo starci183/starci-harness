@@ -87,7 +87,7 @@ const run = async ({ verb, options, flags }: CommandLine, verbs: readonly AnyVer
         }
         await primed
         // What earlier runs measured is written before this one reads the tree: written after it, the declaration this run judged would be another one and its records would not hold.
-        if (label === "app check" && editableCheck(process.argv)) syncBudgets(cwd, heavyRules().safetyFactor)
+        if (profile !== undefined && label === "app check" && editableCheck(process.argv)) syncBudgets(cwd, heavyRules().safetyFactor)
         const perform = (): ReturnType<AnyVerb["run"]> => verb.run(context, flags)
         // What `app check` judges runs in children, which book themselves; this is its own process, until a measured figure says it needs none.
         const ownMb = key === "app check" ? Math.max(heavyRules().checkMb, check?.parentMb ?? 0) : undefined
