@@ -110,6 +110,10 @@
 
     /* @grammar-owner: PaneHeader */
     .grammar-common-root[data-grammar-family="core"] .starci-core-pane-header-copy { gap: 0; }
+    /* A narrow head: the way back is a bare arrow, so the arrow itself stands on the pane's inset and the name starts sooner after it. */
+    @container (max-width: 36rem) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-pane-header-back { margin-inline: -0.75rem -0.5rem; }
+    }
 
     /* @grammar-owner: DescriptionList */
     /* Narrow facts: the label over its value, both at the start. In a side pane the facts are short: the term at the start and its value at the end of the line. A wide list keeps its two columns. */

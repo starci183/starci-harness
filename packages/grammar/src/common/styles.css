@@ -4892,8 +4892,8 @@
         .starci-core-pane-header-lead:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary:only-child [data-component="Button"]) { flex: 9999 1 auto; }
         .starci-core-pane-header-lead + .starci-core-pane-header-actions > .starci-core-pane-header-primary:only-child:has([data-component="Button"]) { flex-basis: auto; }
 
-        /* One Button beside the "...": both stand on the title's row, in the order of a wide head, while 9rem are left for the title; else they go under it together. */
-        .starci-core-pane-header-lead:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary:not(:only-child):has([data-component="Button"]):not(:has([data-component="Button"] ~ [data-component="Button"]))) { flex-basis: 9rem; }
+        /* One Button beside the "...": both stand on the title's row, in the order of a wide head, while the name fits whole beside them; else they go under it together. */
+        .starci-core-pane-header-lead:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary:not(:only-child) [data-component="Button"]):not(:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary [data-component="Button"] ~ [data-component="Button"])) { flex: 9999 1 auto; }
         .starci-core-pane-header-actions:has(> .starci-core-pane-header-primary:not(:only-child) [data-component="Button"]):not(:has(> .starci-core-pane-header-primary [data-component="Button"] ~ [data-component="Button"])) { display: inline-flex; }
         .starci-core-pane-header-actions > .starci-core-pane-header-primary:not(:only-child):has([data-component="Button"]):not(:has([data-component="Button"] ~ [data-component="Button"])) { flex: none; order: 0; }
         .starci-core-pane-header-actions:has(> .starci-core-pane-header-primary:not(:only-child) [data-component="Button"]):not(:has(> .starci-core-pane-header-primary [data-component="Button"] ~ [data-component="Button"])) > .starci-core-pane-header-secondary { order: 1; }
