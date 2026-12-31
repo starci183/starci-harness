@@ -1,16 +1,16 @@
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { dirname, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
-import { APP_OWNED_LIBRARIES, EXT_LIBRARIES, extBoundaryProblem, libraryProblem, MOTION_LIBRARIES } from "./lint/eslint-plugin.mts"
+import { APP_OWNED_LIBRARIES, EXT_LIBRARIES, libraryProblem, MOTION_LIBRARIES } from "./lint/eslint-plugin.mts"
 
 /**
  * Contract check (DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY): the Grammar imports no animation library (`motion`, `framer-motion`, `gsap`,
  * ...), and a graph or markdown library (`@xyflow/react`, `elkjs`, `d3-force`, `unified`, `remark-*`, `shiki`, `beautiful-mermaid`) only
- * inside its own core ext (`src/core/ext/graph`, `src/core/ext/markdown`); the core never imports an ext. A library an app owns (a rich text
+ * inside its own core ext (`src/core/ext/graph`, `src/core/ext/markdown`). A library an app owns (a rich text
  * editor: `@tiptap/*`, `prosemirror-*`; a PDF viewer: `pdfjs-dist`) is imported nowhere and declared in no field of the manifest. The manifest declares an ext
- * library only as an OPTIONAL peer (and a devDependency to build it), never as a dependency, and no animation library at all. The lint
- * rules `starci-grammar/no-graph-or-animation-library` and `starci-grammar/ext-boundary` judge the published source; this check also
- * reads the stories (never linted) and the manifest.
+ * library only as an OPTIONAL peer (and a devDependency to build it), never as a dependency, and no animation library at all. No lint rule says
+ * it again: this check reads every source file, the stories included, and the manifest. Which file may import which (the core never an ext) is
+ * the lint rule `starci-grammar/ext-boundary`'s.
  */
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const IMPORT = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|^\s*import\s+)(["'])([^"']+)\1/gm
@@ -27,7 +27,7 @@ for (const file of walk(resolve(root, "src"))) {
     const rel = relative(root, file).replaceAll("\\", "/")
     for (const match of readFileSync(file, "utf8").matchAll(IMPORT)) {
         const specifier = match[2] ?? ""
-        const problem = libraryProblem(rel, specifier) ?? extBoundaryProblem(rel, specifier)
+        const problem = libraryProblem(rel, specifier)
         if (problem !== null) problems.push(`${rel}: ${problem}`)
     }
 }
@@ -55,4 +55,4 @@ if (problems.length > 0) {
     console.error(`The Grammar uses no animation library, and a graph or markdown library only inside its own core ext:\n${problems.join("\n")}`)
     process.exit(1)
 }
-console.log(`check-libraries: ${checked} source files and the manifest: no animation library, ext libraries only in their ext and as optional peers, no core import of an ext`)
+console.log(`check-libraries: ${checked} source files and the manifest: no animation library, ext libraries only in their ext and as optional peers`)

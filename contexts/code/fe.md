@@ -32,4 +32,4 @@ Data, forms, routes, languages. A screen also takes [ui/screen](../ui/screen.md)
 
 ## Shared code
 
-- What a second app could use goes into a package; what is visual goes into the Grammar. A defect of the Grammar is mended there.
+- What a second app could use goes into a package.

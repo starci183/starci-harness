@@ -30,13 +30,6 @@ export type TextProps = {
     readonly startContent?: ReactNode
     /**
      * The type role of the line: its size, line height, weight and (for the muted roles) its tone. Without one the line is `body`.
-     *
-     * Three laws hold the roles together:
-     * - NESTED NOT LARGER (DNA-COMMON-TYPE-NESTED-NOT-LARGER): a line inside a block (a `Section`, a `SurfaceCard`, an `Accordion`
-     *   item, a `Disclosure`) is never larger than that block's own heading, in size or weight, at any depth.
-     * - SIBLINGS SAME (DNA-COMMON-TYPE-SIBLINGS-SAME): blocks of one level draw the same role in the same size and weight.
-     * - LEAD PAGE ONLY (DNA-COMMON-TYPE-LEAD-PAGE-ONLY): `reading.body`, `reading.title` and `lead` are the page's own narration,
-     *   standing directly on the page; inside a block the copy is `body`. `starci-grammar/type-nesting` refuses the static case.
      */
     readonly role?: TextRole
     readonly tone?: TextTone

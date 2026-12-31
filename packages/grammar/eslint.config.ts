@@ -27,7 +27,6 @@ export default defineConfig(
         rules: {
             "@typescript-eslint/ban-ts-comment": "error",
             "starci-grammar/ext-boundary": "error",
-            "starci-grammar/no-graph-or-animation-library": "error",
             "starci-grammar/no-literal-look": "error",
             "starci-grammar/tier-props": "error",
         },

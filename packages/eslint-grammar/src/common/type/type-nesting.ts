@@ -10,8 +10,7 @@ import { isSiteFile } from "../../lib/site-scope.ts"
 import { SITE_ROLES } from "./site-type-role.ts"
 
 /**
- * THE TYPE NESTING LAW (TYPE-NESTING; DNA-COMMON-TYPE-NESTED-NOT-LARGER and
- * DNA-COMMON-TYPE-LEAD-PAGE-ONLY). Type steps down, or stays equal, as blocks nest: text inside a block is never larger than the
+ * THE TYPE NESTING LAW (TYPE-NESTING; DNA-COMMON-TYPE-NESTED-NOT-LARGER). Type steps down, or stays equal, as blocks nest: text inside a block is never larger than the
  * block's own heading, and the reading and lead sizes are the page's own narration, never a nested block's.
  *
  * WHAT IT READS, in product source, the part a file states statically:

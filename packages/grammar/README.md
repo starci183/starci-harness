@@ -66,8 +66,8 @@ export const ProductSurface = () => (
 )
 ```
 
-Core is HeroUI as it comes: an app on Core sets the accent (in `theme.css`, or `<BrandTheme accent>` for a tenant's colour)
-and no other colour token of HeroUI. The app also loads the Inter file behind `--font-sans`; without it the system face stands in.
+Core is HeroUI as it comes: an app on Core sets the accent (in `theme.css`, or `<BrandTheme accent>` for a tenant's colour).
+The app also loads the Inter file behind `--font-sans`; without it the system face stands in.
 
 `STARCI_CORE_DNA` exposes the immutable design values. `STARCI_CORE_SPACING_SCALE` exposes the
 4px spacing steps. `STARCI_CORE_TOKEN_NAMES` lists the CSS variables, and
@@ -90,9 +90,8 @@ export const App = () => (
 
 ## One root, one mode, one theme
 
-An app mounts one family root around itself and imports that family's stylesheet once. Light or dark is the app's: the class
-`.dark` on `html`, which `useSystemColorScheme` writes for an app that follows the system. What an app may set is the closed
-list `GRAMMAR_THEME_CONTRACT`; `--starci-core-*`, `--grammar-*` and `--offset-pop-*` are the package's own.
+An app mounts one family root around itself. Light or dark is the app's: the class
+`.dark` on `html`, which `useSystemColorScheme` writes for an app that follows the system.
 
 ## Client-side navigation
 
@@ -147,7 +146,7 @@ follow for apps:
 
 A heavy library is an optional peer of one extension. Install it only when the app imports that entry. An extension's job
 is never drawn by hand and its library never imported by the app; an app builds its own rich text editor or PDF viewer from
-public Grammar parts, and no animation library is used anywhere.
+public Grammar parts.
 
 | Entry | Its job | Stylesheet | Install |
 | --- | --- | --- | --- |

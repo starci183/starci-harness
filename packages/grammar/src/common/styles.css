@@ -5373,7 +5373,7 @@
 
     /*
      * A column is one lane: it stands on the neutral recessed ground `--surface-secondary` and its items are white cards with their own 1px edge standing on it,
-     * so each stage reads as one box. The ground is recessed, not raised (no edge, no shadow): a card on it is not a card in a card (DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE).
+     * so each stage reads as one box. The ground is recessed, not raised (no edge, no shadow): a card on it is not a card in a card.
      * The inset is the inline step and the radius the family's card radius from the radius scale; the drop outline draws on the same box.
      */
     /* @grammar-owner: Board */
