@@ -2902,11 +2902,16 @@
      * THE ALIGNED TRAIL (`Section kind="list" trail="aligned"`): the rows' ends stand in shared columns down the list. The list is a grid of
      * named tracks (leading, copy, value, meta, chips, commands), each end track as wide as its widest row; each row spans it as a subgrid, so the time, the status
      * chip and the command of every row line up. The row keeps its padding, divider and hover; an empty track takes no room (the gaps are margins of the
-     * parts that are there). Below 30rem of the list's width the rows keep the narrow layout, each spanning the list.
+     * parts that are there). Lists that stand together in one column are told the widest of each track (`core/sharedTrail.ts`). Below 30rem of the list's width the rows keep the narrow layout, each spanning the list.
      */
     .starci-core-section-list[data-grammar-list-trail="aligned"] {
+        --_trail-value: 0px;
+        --_trail-meta: 0px;
+        --_trail-chips: 0px;
+        --_trail-act: 0px;
+
         display: grid;
-        grid-template-columns: [lead-start] auto [lead-end copy-start] minmax(0, 1fr) [copy-end value-start] auto [value-end meta-start] auto [meta-end chips-start] auto [chips-end act-start] auto [act-end];
+        grid-template-columns: [lead-start] auto [lead-end copy-start] minmax(0, 1fr) [copy-end value-start] minmax(var(--_trail-value), auto) [value-end meta-start] minmax(var(--_trail-meta), auto) [meta-end chips-start] minmax(var(--_trail-chips), auto) [chips-end act-start] minmax(var(--_trail-act), auto) [act-end];
     }
 
     .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row { grid-column: 1 / -1; }
