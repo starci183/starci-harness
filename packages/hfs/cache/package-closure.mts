@@ -88,13 +88,15 @@ export function readsOfData(data: JsonValue | undefined): ToolReads | null {
 }
 
 /** A mixture of read schemas cannot prove which inputs the gate tracked. Start with an empty index. */
-export function indexToolReads(records: readonly CacheRecord[], step: string): ReadonlyMap<string, { record: CacheRecord; reads: ToolReads }> {
-  const index = new Map<string, { record: CacheRecord; reads: ToolReads }>();
+export function indexToolReads(records: readonly CacheRecord[], step: string): ReadonlyMap<string, { record: CacheRecord; reads: ToolReads; probes: Readonly<Record<string, string>> }> {
+  const index = new Map<string, { record: CacheRecord; reads: ToolReads; probes: Readonly<Record<string, string>> }>();
   for (const record of records) {
     if (record.step !== step) continue;
-    const reads = readsOfData(record.data);
+    // The data of a lazy record is parsed on every read (jsonl.mts): it is read once here, for all that is kept of it.
+    const data = record.data;
+    const reads = readsOfData(data);
     if (reads === null) return new Map();
-    index.set(record.path, { record, reads });
+    index.set(record.path, { record, reads, probes: (data as { probes?: Record<string, string> } | undefined)?.probes ?? {} });
   }
   return index;
 }

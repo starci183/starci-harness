@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { lazyRecord, parseRecords, recordLine, serializeRecords, toLazyRecord } from './jsonl.mjs';
+import { lazyRecord, parseRecords, recordLine, serializeRecords, toLazyRecord, unstampedLine } from './jsonl.mjs';
+import { indexToolReads } from './package-closure.mjs';
 import { unionOfRecords, type SourceItems } from './test-family.mjs';
 import type { CacheRecord, JsonValue } from './types.mjs';
 import { mkdtemp } from '../test/helpers/tmpdir.mjs';
@@ -27,6 +28,25 @@ test('a lazy record writes back its own line and parses its data each time it is
   const [kept] = parseRecords(`${loose}\n`, { lazy: true }).records;
   assert.equal(recordLine(kept as CacheRecord), recordLine(JSON.parse(loose) as CacheRecord), 'a line that is not canonical is held parsed and written canonically');
   assert.equal(lazyRecord(recordLine(eager), eager).path, 'be/src/a.spec.ts');
+});
+
+test('a line without its stamp is the line of the same record under any fingerprint, held parsed or not', () => {
+  const plain = record('be/src/a.spec.ts', { 'be/src/a.ts': { under: 'x' } });
+  const stamped = { ...plain, under: '0123456789abcdef' };
+  assert.notEqual(recordLine(stamped), recordLine(plain));
+  for (const one of [plain, stamped, toLazyRecord(plain), toLazyRecord(stamped)]) assert.equal(unstampedLine(one), recordLine(plain));
+  assert.notEqual(unstampedLine({ ...stamped, hash: 'another' }), recordLine(plain));
+});
+
+test('the index of what the specs read parses the data of a record once', () => {
+  let asked = 0;
+  const data = { reads: { entries: {}, files: ['be/src/a.ts'], packages: [] }, probes: { 'be/src/gone.ts': 'nothing' } } as unknown as JsonValue;
+  const one = { path: 'be/src/a.spec.ts', step: 'unit-spec', hash: 'k', findings: [], get data() { asked += 1; return data; } } as CacheRecord;
+  const entry = indexToolReads([one], 'unit-spec').get('be/src/a.spec.ts');
+  assert.equal(entry?.record, one);
+  assert.deepEqual(entry?.reads.files, ['be/src/a.ts']);
+  assert.deepEqual(entry?.probes, { 'be/src/gone.ts': 'nothing' });
+  assert.equal(asked, 1);
 });
 
 test('the union folds the records one at a time and keeps each item\'s merged count in the merge\'s order', () => {

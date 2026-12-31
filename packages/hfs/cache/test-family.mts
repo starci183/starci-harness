@@ -13,8 +13,9 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { childrenInTurn, completedNode, isMeasured, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { combineHashes, hashFile, hashText } from './hash.mjs';
-import { canonicalJson, recordLine, toLazyRecord } from './jsonl.mjs';
+import { canonicalJson, recordLine, sortRecords, toLazyRecord, unstampedLine } from './jsonl.mjs';
 import { checkedKey, indexToolReads, installOf, readsContext, readsJson, readsOfPaths, sessionReadsContext, type ToolReads } from './package-closure.mjs';
+import { localRecordsOf, replaceLocalRecords } from './records.mjs';
 import type { CacheRecord, CheckSession, FamilyReport, JsonValue } from './types.mjs';
 import { typescriptFrom } from './build-info.mjs';
 import { lockEntries, lockPackageName, packageDigests, platformOwners } from './fingerprint.mjs';
@@ -26,6 +27,8 @@ import { randomUUID } from 'node:crypto';
 export const TEST_FOLDER = 'test-coverage';
 /** The step of a unit spec's record. */
 export const SPEC_STEP = 'unit-spec';
+/** The step of the machine-local record of the last merge of this checkout (`mergeOnce`). */
+export const MERGE_STEP = 'merged-coverage';
 /** How often the spec coverage a running Jest has written is turned into records (and journaled), in ms. */
 export const DRAIN_MS = 10_000;
 /** The Jest projects a warm run never skips: they reach services, data and time a key cannot hold. */
@@ -188,9 +191,17 @@ function probesOf(appRoot: string, files: readonly string[]): Record<string, 'di
 }
 
 /** Whether everything a record's spec looked at still is what it was: a file, a folder, or nothing. */
-function probesHold(appRoot: string, files: readonly string[], data: unknown): boolean {
-  const probes = (data as { probes?: Record<string, string> } | undefined)?.probes ?? {};
-  return files.every((file) => kindOf(path.join(appRoot, file)) === (probes[file] ?? 'file'));
+function probesHold(files: readonly string[], probes: Readonly<Record<string, string>>, kindAt: (file: string) => string): boolean {
+  return files.every((file) => kindAt(file) === (probes[file] ?? 'file'));
+}
+
+/** `read` asked once per file: many specs read the same ones, and one pass over the specs takes the tree as it is at that pass. */
+function once<T>(read: (file: string) => T): (file: string) => T {
+  const known = new Map<string, T>();
+  return (file) => {
+    if (!known.has(file)) known.set(file, read(file));
+    return known.get(file) as T;
+  };
 }
 
 /** The line a V8 heap exhaustion prints (`FATAL ERROR: Reached heap limit ...`, `JavaScript heap out of memory`, the last Mark-Compact). */
@@ -209,6 +220,40 @@ export function runnerDeath(outcome: RunOutcome, unreported: number): string | u
   return undefined;
 }
 
+/** What a merge writes that is read after it. */
+const MERGED_FILES = ['coverage-final.json', 'lcov.info'] as const;
+
+/** The digest of the merged coverage in `outDir`, or null while a file of it is missing. */
+function mergedDigest(outDir: string): string | null {
+  const parts: Record<string, string> = {};
+  for (const name of MERGED_FILES) {
+    const hash = hashFile(path.join(outDir, name));
+    if (hash === undefined) return null;
+    parts[name] = hash;
+  }
+  return combineHashes(parts);
+}
+
+/**
+ * Merges the records into `<side>/coverage`, unless the files there are the ones a merge of the very same records wrote. That is known by a record of this checkout alone (the
+ * files are no part of a commit): what went in (every record whole, in order, the settings that hold the judge and the preset, the lockfile that holds the libraries it merges
+ * and writes with, Node, and the folder, since coverage-final.json names absolute paths) and the digest of what came out, which is read again from the files each time.
+ */
+function mergeOnce({ session, records, side, configHash, merge }: { session: CheckSession; records: readonly CacheRecord[]; side: string; configHash: string; merge: MergeSpecRecords }): string {
+  const rootDir = path.join(session.root, side);
+  const outDir = path.join(rootDir, 'coverage');
+  const key = combineHashes({ '#settings': configHash, '#lock': hashFile(path.join(session.root, 'package-lock.json')) ?? 'absent', '#node': process.versions.node.split('.')[0] ?? '', '#root': path.resolve(rootDir),
+    '#records': combineHashes(Object.fromEntries(records.map((record) => [record.path, hashText(unstampedLine(record))]))) });
+  const place = posix(path.relative(session.root, outDir));
+  const last = localRecordsOf(session, TEST_FOLDER).find((record) => record.step === MERGE_STEP && record.path === place);
+  if (last === undefined || last.hash !== key || last.data !== mergedDigest(outDir)) {
+    merge((function* sources() { for (const record of records) yield sourcesOf(record); })(), { outDir, reportRoot: rootDir, recordRoot: session.root });
+    const written = mergedDigest(outDir);
+    replaceLocalRecords(session, TEST_FOLDER, written === null ? [] : [{ path: place, step: MERGE_STEP, hash: key, findings: [], data: written }]);
+  }
+  return path.join(outDir, 'lcov.info');
+}
+
 /**
  * Runs the unit specs against the cache. Diff mode runs the specs with no current record, full mode all of them; a passing spec's coverage is stored under its key,
  * a failing one's is not, and the folder is replaced with exactly the current specs' records. The merged total is written to `<side>/coverage/lcov.info` and judged.
@@ -216,7 +261,9 @@ export function runnerDeath(outcome: RunOutcome, unreported: number): string | u
 export async function runTestFamily(options: TestFamilyOptions): Promise<TestFamilyResult> {
   const { session, jest, side, merge, judge } = options;
   const decision = session.decide('test');
-  const hashOf = (file: string): string | undefined => session.index.hashOf(file) ?? hashFile(path.join(session.root, file));
+  const fromDisk = once((file) => hashFile(path.join(session.root, file)));
+  const hashOf = (file: string): string | undefined => session.index.hashOf(file) ?? fromDisk(file);
+  const kindAt = once((file) => kindOf(path.join(session.root, file)));
   const context = withPackedFiles(session.root, sessionReadsContext(session)), owners = platformOwners(lockEntries(session.root));
   const keys = new Map(jest.specs.map((spec) => [spec, specKey({ spec, closure: jest.closureOf(spec), configHash: jest.configHash, hashOf })]));
   const stored = indexToolReads(session.records(TEST_FOLDER), SPEC_STEP);
@@ -227,7 +274,7 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
     const local = keys.get(spec);
     if (decision.mode !== 'diff' || entry === undefined || local === undefined) return undefined;
     const { record, reads } = entry;
-    if (record.hash !== checkedKey(local, reads, context) || !probesHold(session.root, reads.files, record.data)) return undefined;
+    if (record.hash !== checkedKey(local, reads, context) || !probesHold(reads.files, entry.probes, kindAt)) return undefined;
     readsBySpec.set(spec, reads);
     return record;
   };
@@ -320,10 +367,11 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
     }
   }
   // Recheck every candidate against disk, including a reused spec whose inputs another running spec could change.
-  const onDisk = withPackedFiles(session.root, readsContext(session.root, () => undefined));
+  const nowOnDisk = once((file) => hashFile(path.join(session.root, file)));
+  const onDisk = withPackedFiles(session.root, readsContext(session.root, nowOnDisk));
   const configStable = jest.configUnchanged?.() !== false;
   const records = [...kept, ...fresh].filter((record) => {
-    const local = specKey({ spec: record.path, closure: jest.closureOf(record.path), configHash: jest.configHash, hashOf: (file) => hashFile(path.join(session.root, file)) });
+    const local = specKey({ spec: record.path, closure: jest.closureOf(record.path), configHash: jest.configHash, hashOf: nowOnDisk });
     const reads = readsBySpec.get(record.path);
     if (configStable && local === keys.get(record.path) && reads !== undefined && (unkept.has(record.path) || checkedKey(local, reads, onDisk) === record.hash)) return true;
     failed.push(record.path);
@@ -340,10 +388,8 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
   let lcov: string | undefined;
   let threshold: TestFamilyResult['threshold'];
   if (records.length > 0) {
-    const rootDir = path.join(session.root, side);
-    const outDir = path.join(rootDir, 'coverage');
-    merge((function* sources() { for (const record of records) yield sourcesOf(record); })(), { outDir, reportRoot: rootDir, recordRoot: session.root });
-    lcov = path.join(outDir, 'lcov.info');
+    // In the order of the specs, whichever ran now: istanbul's merge depends on it where two specs split a range differently.
+    lcov = mergeOnce({ session, records: sortRecords(records), side, configHash: jest.configHash, merge });
     // A failed spec leaves its sources short in the total, so the threshold is judged only when every spec reported.
     if (failed.length === 0 && died === undefined) threshold = judge(lcov);
   }
@@ -557,10 +603,9 @@ export async function createJestEnvironment({ appRoot, side, jestFrom, project =
   const tracked = (file: string): boolean => !file.split(/[\\/]/u).includes('node_modules');
   /** The project whose haste map holds `file`: a module is resolved the way the project that runs its spec resolves it. */
   const projectOf = (file: string): (typeof projects)[number] => projects.find((entry) => entry.hasteFS.exists(file)) ?? (projects[0] as (typeof projects)[number]);
-  // A spec and its siblings often reach the same modules. Resolution belongs to one project's current haste map.
+  // The specs reach the same modules again and again: what a module imports is resolved once a run, against its project's haste map, which is as old as the run.
   const edges = new Map<DependencyResolverLike, Map<string, readonly string[]>>()
   const dependencies = (resolver: DependencyResolverLike, file: string): readonly string[] => {
-      if (!diagnosticsOnly) return resolver.resolve(file)
       let known = edges.get(resolver)
       if (!known) edges.set(resolver, known = new Map())
       let children = known.get(file)
@@ -574,7 +619,7 @@ export async function createJestEnvironment({ appRoot, side, jestFrom, project =
       const file = queue.pop();
       if (file === undefined || seen.has(file)) continue;
       seen.add(file);
-      for (const next of dependencies(owner.resolver, file)) if ((diagnosticsOnly || tracked(next)) && !seen.has(next)) queue.push(next);
+      for (const next of dependencies(owner.resolver, file)) if (!seen.has(next)) queue.push(next);
     }
     return [...seen];
   };

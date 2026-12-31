@@ -342,6 +342,55 @@ test('the merged total equals the full run\'s, whichever specs were run now and 
   assert.equal(fs.readFileSync(warm.result.lcov as string, 'utf8'), fs.readFileSync(full.result.lcov as string, 'utf8'));
 });
 
+test('the coverage is merged once: again only when a record, a setting, the lockfile or a merged file is another', async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'check-cache-merge-once-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const w = world();
+  writeFiles(root, w.files);
+  writeLock(root, {});
+  const both = (): ReturnType<typeof fakeMerge> => {
+    const plain = fakeMerge();
+    const merge = Object.assign(((given, at) => { plain(given, at); merge.merged = plain.merged; fs.writeFileSync(path.join(at.outDir, 'coverage-final.json'), JSON.stringify(plain.merged)); }) as MergeSpecRecords, { merged: [] as Array<Record<string, SourceItems>> });
+    return merge;
+  };
+  /** One check of the app, and what its merge was given: nothing when it did not merge. */
+  const check = async (configHash = 'config-1'): Promise<{ merged: string[][]; total: string; ran: number; ok: boolean }> => {
+    w.ran = [];
+    const session = createDiskSession({ root, tracked: Object.keys(w.files), env: {}, progress: silentProgress, journalRoot: false, fingerprint: { parts: [{ name: 'hfs', sha256: 'h1' }], portable: true, localReasons: [] } });
+    const merge = both();
+    const result = await runTestFamily({ session, jest: fakeJest(w, configHash), side: 'be', merge, judge });
+    session.flush();
+    return { merged: merge.merged.map((record) => Object.keys(record)), total: fs.readFileSync(result.lcov as string, 'utf8'), ran: w.ran.flat().length, ok: result.ok };
+  };
+  const inOrder = [['be/src/a.service.ts'], ['be/src/a.service.ts', 'be/src/b.service.ts']], NONE: string[][] = [];
+  const first = await check();
+  assert.deepEqual([first.merged, first.ran, first.ok], [inOrder, 2, true]);
+  const second = await check();
+  assert.deepEqual([second.merged, second.ran, second.ok, second.total], [NONE, 0, true, first.total], 'the records now carry the stamp of the session that wrote them, and say the same');
+
+  const out = path.join(root, 'be', 'coverage');
+  for (const name of ['lcov.info', 'coverage-final.json']) {
+    fs.appendFileSync(path.join(out, name), 'edited');
+    assert.deepEqual((await check()).merged, inOrder, `${name} was edited`);
+    fs.rmSync(path.join(out, name));
+    assert.deepEqual((await check()).merged, inOrder, `${name} is gone`);
+    assert.deepEqual((await check()).merged, NONE);
+  }
+  writeLock(root, { 'node_modules/istanbul-lib-coverage': '9.0.0' });
+  const raised = await check();
+  assert.deepEqual([raised.merged, raised.ran], [inOrder, 0], 'the lockfile names the libraries of the merge');
+
+  (w.covers['be/src/a.service.spec.ts'] as Record<string, unknown>)['src/a.service.ts'] = { lines: 4, covered: [1] };
+  w.files['be/src/a.service.spec.ts'] = 'test("a", () => { /* less */ });\n';
+  writeFiles(root, w.files);
+  const less = await check();
+  assert.deepEqual([less.merged, less.ran, less.ok], [inOrder, 1, false], 'the spec that ran now stands in its place among the kept ones');
+  assert.notEqual(less.total, first.total);
+  const again = await check();
+  assert.deepEqual([again.merged, again.ok, again.total], [NONE, false, less.total], 'the threshold is judged each time');
+  assert.deepEqual((await check('config-2')).merged, inOrder);
+});
+
 test('the threshold is judged on the merged total: a file no single spec covers in full passes when the specs together do', async () => {
   const w = world();
   const run = await runOnce(w, []);

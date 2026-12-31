@@ -51,6 +51,9 @@ export function recordLine(record: CacheRecord): string {
   return raw ?? canonicalJson({ ...record, findings: sortFindings(record.findings) });
 }
 
+/** The canonical line of a record without the stamp of the fingerprint it was judged under (`under`, the last key of the line): the same before and after the session stamps it. */
+export const unstampedLine = (record: CacheRecord): string => recordLine(record).replace(/,"under":"[^"\\]*"\}$/u, '}');
+
 /**
  * A record that keeps its canonical line and parses its `data` only when it is read, and again on every read (memory plan, streaming): a family whose
  * records are large (the per-spec coverage, hundreds of MB in a large app) holds each as one line of text instead of its parsed tree, which is about
@@ -157,7 +160,7 @@ const recordBytes = new WeakMap<CacheRecord, number>();
 const lineBytes = (record: CacheRecord): number => {
   const known = recordBytes.get(record);
   if (known !== undefined) return known;
-  const bytes = Buffer.byteLength(canonicalJson({ ...record, findings: sortFindings(record.findings) })) + 1;
+  const bytes = Buffer.byteLength(recordLine(record)) + 1;
   recordBytes.set(record, bytes);
   return bytes;
 };
