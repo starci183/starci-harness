@@ -1,5 +1,4 @@
 {
-  "cache/cache-format-family.heavy.spec.mts": 3,
   "cache/check-cache-canon-pins-part.heavy.spec.mts": 10,
   "cache/check-cache-determinism.heavy.spec.mts": 17,
   "cache/check-cache-judge-molds.heavy.spec.mts": 3,
@@ -9,7 +8,6 @@
   "cache/check-cache-precise-keys.heavy.spec.mts": 5,
   "cache/check-cache-record-layout.heavy.spec.mts": 14,
   "cache/check-cache-recorded-reads.heavy.spec.mts": 13,
-  "cache/check-cache-secret-records.heavy.spec.mts": 5,
   "cache/check-cache-sonar-scan.heavy.spec.mts": 2,
   "cache/check-cache-streaming.heavy.spec.mts": 7,
   "cache/check-cache-structure-declaration.heavy.spec.mts": 24,
@@ -114,7 +112,6 @@
   "scaffold/scaffold-template-canon-fe.heavy.spec.mts": 9,
   "scaffold/scaffold-type-check.heavy.spec.mts": 75,
   "src/check-files-programs.heavy.spec.mts": 27,
-  "src/check-resident.heavy.spec.mts": 18,
   "stack/data-adapter.heavy.spec.mts": 5,
   "stack/managed-nested-lock.heavy.spec.mts": 4,
   "stack/scaffold-stack-secrets.heavy.spec.mts": 6,

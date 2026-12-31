@@ -76,7 +76,6 @@
     "src/main.mjs",
     "src/check-files-programs.mjs",
     "src/check-files-project.mjs",
-    "src/check-resident.mjs",
     "src/main.d.mts",
     "emit/**",
     "stack/**",

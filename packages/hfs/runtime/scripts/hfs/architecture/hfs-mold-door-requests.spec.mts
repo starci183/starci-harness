@@ -5,7 +5,7 @@ import { createRequire } from "node:module"
 import path from "node:path"
 import { test } from "node:test"
 import { archFixture, ts, writeFiles } from "../../../../test/helpers/hfs-arch-fixture.mjs"
-import { residentCheck } from "../../../../src/main.mjs"
+import { namedFindings } from "../../../../test/fixtures/named-files.mts"
 import { specifierTargets } from "./mold-door.mjs"
 import { loadArchitectureConfig } from "./config.mjs"
 import { buildTypeScriptContext } from "./typescript.mjs"
@@ -14,7 +14,7 @@ const compilerOptions = { target: "ES2022", module: "ESNext", moduleResolution: 
 const AT = "src/modules/domain/order/order.service.ts"
 
 for (const [name, code] of [["import()", "export const load = () => import(\"@gap\")\n"], ["require()", "declare const require: (name: string) => unknown\nexport const load = () => require(\"@gap\")\n"]] as const) {
-    test(`a resident check follows ${name} to a file made after the request before`, async t => {
+    test(`a named-file check follows ${name} to a file made after the request before`, async t => {
         // The features folder is left out of the include: making a file there renews no reading of the tsconfig.
         const side = archFixture(t, { files: { "tsconfig.json": JSON.stringify({ compilerOptions, include: ["src/modules/**/*", "apps/**/*"] }), [AT]: code } })
         const root = path.dirname(side)
@@ -26,8 +26,7 @@ for (const [name, code] of [["import()", "export const load = () => import(\"@ga
         })
         const reds = async () => {
             execFileSync("git", ["add", "-A"], { cwd: root })
-            const tracked = execFileSync("git", ["ls-files"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean)
-            return (await residentCheck(root, "hfs", ["be/" + AT], tracked)).findings.filter(item => item.code === "BE_TRANSPORT_SHAPE").length
+            return (await namedFindings(root, ["be/" + AT])).filter(item => item.code === "BE_TRANSPORT_SHAPE").length
         }
         assert.equal(await reds(), 0)
         writeFiles(side, { "src/features/api/gap/index.ts": "export const gap = 1\n" })

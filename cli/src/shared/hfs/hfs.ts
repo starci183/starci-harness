@@ -1,4 +1,3 @@
-import { residentClient, warmFiles, workerChannel } from "./check-daemon.js"
 import { allocation, parentKey } from "../allocation.js"
 import { spawnSync } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
@@ -73,32 +72,6 @@ export const argSet = (args: readonly string[], name: string): boolean =>
         return !token.includes("=") || token.slice(token.indexOf("=") + 1) === "true"
     })
 
-/** Identify a single source-only worker request. HFS still parses and validates every argument. */
-export function fileEngine(args: readonly string[]): "hfs" | "lint" | undefined {
-    let gate: "hfs" | "lint" | undefined
-    let files = false
-    for (let i = 0; i < args.length; i++) {
-        const token = args[i] ?? ""
-        const at = token.indexOf("=")
-        const flag = at < 0 ? token : token.slice(0, at)
-        if (flag !== "--gate" && flag !== "--files") return undefined
-        const value = at < 0 ? args[++i] : token.slice(at + 1)
-        if (!value || value.startsWith("-")) return undefined
-        if (flag === "--gate") {
-            if (gate || (value !== "hfs" && value !== "lint")) return undefined
-            gate = value
-        } else {
-            if (!value.split(",").every(file => /\.[cm]?[jt]sx?$/u.test(file))) return undefined
-            files = true
-        }
-    }
-    return files ? gate : undefined
-}
-
-/** Whether HFS can use a local diagnostic worker. */
-export const usesResidentCheck = (args: readonly string[]): boolean =>
-    indexesOf(args, "files").length > 0 || argSet(args, "compute-diff")
-
 /** A forwarded argv without `--name` and its value: a flag the CLI resolves itself and @starci/hfs never sees. */
 export const withoutArg = (args: readonly string[], name: string): string[] => {
     const drop = new Set(indexesOf(args, name).flatMap((at) => ((args[at] ?? "").includes("=") ? [at] : [at, at + 1])))
@@ -156,12 +129,9 @@ export const childResult = (ran: RunResult): ChildResult => ({
 const planOrchestrator = (context: VerbContext, verb: HfsVerb): Orchestrate => (steps) => orchestrate(steps, { call: context.call, label: `app ${verb}`, cwd: context.cwd, kind: "check" })
 
 /** Size the real app check before admission. A launcher waiting for its heap-sized replacement holds no check reservation. */
-export const prepareAppCheck = (cwd: string, argv: readonly string[], write: (text: string) => void, client = false): { parentMb: number } | { exitCode: number } => {
+export const prepareAppCheck = (cwd: string, argv: readonly string[], write: (text: string) => void): { parentMb: number } | { exitCode: number } => {
     const rules = heavyRules()
-    // An admitted worker owns the graph or TypeScript program. Its client holds no
-    // source program or coverage records. Cold and whole checks retain the full plan.
-    const scope = client ? { coverageMb: 0, recordMb: 0, largestMb: 0 } : measureScope(appRootOf(cwd))
-    const plan = planMemory(scope, rules)
+    const plan = planMemory(measureScope(appRootOf(cwd)), rules)
     if (!needsReexec(plan)) {
         process.env[MEMORY_PLAN_ENV] = JSON.stringify(plan)
         if (argv.includes("--explain")) write(formatPlan(plan, rules, availableParallelism()).join("\n") + "\n")
@@ -233,25 +203,8 @@ export const runHfs = async (context: VerbContext, verb: HfsVerb, argv: readonly
     const io = context.json
         ? { cwd: context.cwd, harness, stdin, hostIdentity, orchestrate: planOrchestrator(context, verb), stackIo, stdout: (text: string) => { stdout += text }, stderr: (text: string) => { stderr += text; process.stderr.write(text) } }
         : { cwd: context.cwd, harness, stdin, hostIdentity, orchestrate: planOrchestrator(context, verb), stackIo, stdout: (text: string) => { process.stdout.write(text) }, stderr: (text: string) => { process.stderr.write(text) } }
-    const gate = verb === "check" ? fileEngine(argv) : undefined
-    if (gate && existsSync(workerChannel(context.cwd, gate))) {
-        const files = indexesOf(argv, "files").flatMap(at => (argv[at]?.startsWith("--files=") ? argv[at].slice(8) : argv[at + 1] ?? "").split(","))
-        let answer: Awaited<ReturnType<typeof warmFiles>>
-        const [step] = await io.orchestrate([{ id: "file diagnostics", judge: async () => {
-            answer = await warmFiles(context.cwd, gate, files, context.json)
-        } }])
-        if (step?.state !== "passed") throw new Error(step?.reason ?? "File diagnostics interrupted")
-        if (answer) {
-            io.stdout(answer.stdout)
-            io.stderr(answer.stderr)
-            const data: HfsRunData = { verb, argv: full, exitCode: answer.exitCode, output: context.json ? parsed(stdout.trim()) : null, stderr }
-            return { data, message: "", exitCode: answer.exitCode }
-        }
-    }
-    const { main, residentCheck } = await import("@starci/hfs")
-    const resident = verb === "check" && typeof residentCheck === "function" && usesResidentCheck(full)
-        ? residentClient(context.cwd) : undefined
-    const exitCode = await main([verb, ...full], { ...io, resident })
+    const { main } = await import("@starci/hfs")
+    const exitCode = await main([verb, ...full], io)
     const data: HfsRunData = { verb, argv: full, exitCode, output: context.json ? parsed(stdout.trim()) : null, stderr }
     return { data, message: "", exitCode }
 }

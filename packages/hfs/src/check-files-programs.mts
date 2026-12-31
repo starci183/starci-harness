@@ -23,19 +23,13 @@ interface Request {
     execute: HeavyNodeRun
     run: CommandRun
     explain: (reason: string) => void
-    outcomes?: Map<string, boolean>
     coverageDirectory?: string
-    /** The resident worker's limit: a larger unit selection is answered as `cold` and not run. */
-    residentSpecs?: number
-    /** The unit specs the resident worker already selected. */
-    selected?: readonly string[]
 }
 
 interface Report {
     findings: CheckFinding[]
     expanded: string[]
     checked: number
-    cold?: string[]
 }
 
 function unjudged(input: Request, reason: string): Report {
@@ -63,7 +57,7 @@ function textsAt(repoRoot: string, commit: string, files: readonly string[]): st
 
 /**
  * Which named sources differ from the merge base of HEAD with the trunk, and what every differing source held there. Never the previous run: a committed
- * change still counts, and a cold and a resident check answer alike. Without a base every named source counts as changed.
+ * change still counts. Without a base every named source counts as changed.
  */
 function sinceTrunk(repoRoot: string, env: NodeJS.ProcessEnv, sources: readonly string[]): Selection {
     const absolute = (file: string) => path.resolve(repoRoot, file)
@@ -208,19 +202,15 @@ async function tests(input: Request, scratch: string, discover: typeof createJes
         if (source !== spec && requested.has(source)) direct.add(spec)
     }
     // A colocated spec never stands for the specs that reach its source through another module.
-    const selected = input.selected ?? jest.specs.filter(spec => shared || direct.has(spec) || jest.closureOf(spec).some(file => requested.has(file)))
+    const selected = jest.specs.filter(spec => shared || direct.has(spec) || jest.closureOf(spec).some(file => requested.has(file)))
     if (!selected.length) return unjudged(input, "No unit spec or Jest dependency matches the selected files.")
-    if (!input.selected) explain(shared ? "Shared configuration affects every unit spec." : `Jest runs named or colocated specs and every spec that loads a named file (${selected.length} of ${jest.specs.length}).`)
-    if (input.residentSpecs !== undefined && selected.length > input.residentSpecs) {
-        explain(`${selected.length} specs, over ${input.residentSpecs}: Jest runs them in its own workers, outside the resident worker, which runs one at a time.`)
-        return { findings: [], expanded: [], checked: 0, cold: [...selected] }
-    }
+    explain(shared ? "Shared configuration affects every unit spec." : `Jest runs named or colocated specs and every spec that loads a named file (${selected.length} of ${jest.specs.length}).`)
     const dir = path.join(scratch, "reports")
     fs.mkdirSync(dir)
     singleWorker = selected.length <= 2
     const result = await jest.run(selected, dir)
-    const reports = input.outcomes ? [] : jest.readCoverage(dir)
-    const bySpec = input.outcomes ?? new Map(reports.map(report => [path.posix.join("be", report.spec), report.passed]))
+    const reports = jest.readCoverage(dir)
+    const bySpec = new Map(reports.map(report => [path.posix.join("be", report.spec), report.passed]))
     const findings: CheckFinding[] = []
     for (const spec of selected) {
         const report = bySpec.get(spec)

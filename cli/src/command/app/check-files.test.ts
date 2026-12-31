@@ -1,4 +1,4 @@
-// The real command on a small app: a signature of A changes, B is not named, and the finding in B must come out, with a resident worker and without one.
+// The real command on a small app: a signature of A changes, B is not named, and the finding in B must come out, by `--files` and by `--compute-diff`.
 import assert from "node:assert/strict"
 import { execFile, execFileSync } from "node:child_process"
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
@@ -6,10 +6,9 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test, { type TestContext } from "node:test"
 import { fileURLToPath } from "node:url"
-import { toolCacheDir } from "@starci/hfs/tool-cache"
 import { ownStore } from "../../shared/heavy/virtual-host-fixture.js"
 
-// A pool of its own: in the one of the check that runs this spec, no worker would get its turn before the command stops waiting for it.
+// A pool of its own: in the one of the check that runs this spec, no step would get its turn before the command stops waiting for it.
 const store = ownStore("starci-check-files-")
 test.after(store.remove)
 
@@ -54,8 +53,7 @@ const fixture = (t: TestContext): { root: string; change: () => void; starci: (.
         execFile(process.execPath, [main, ...args], { cwd: root, env: clean, maxBuffer: 1 << 26, timeout: 300_000 },
             (error, stdout, stderr) => { resolve({ exit: typeof error?.code === "number" ? error.code : error ? -1 : 0, output: stdout + stderr }) })
     })
-    t.after(async () => {
-        await starci("app", "daemon", "stop")
+    t.after(() => {
         rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
     })
     return { root, change, starci }
@@ -65,22 +63,7 @@ const FOUND = { types: /be\/src\/b\.ts:2/u, lint: /be\/src\/b\.ts.*floating|floa
 
 for (const gate of ["types", "lint"] as const) {
     void test(`app check --files judges the dependants of a changed signature: ${gate}`, async t => {
-        const { starci, change } = fixture(t)
-        change()
-        // The first call starts the worker, the second is answered by it.
-        for (const call of ["cold", "warm"]) {
-            const answer = await starci("app", "check", `--files=${A}`, "--gate", gate)
-            assert.match(answer.output, FOUND[gate], call)
-            assert.equal(answer.exit, 1, `${call}: ${answer.output}`)
-            assert.doesNotMatch(answer.output, /gave no answer/u, call)
-        }
-    })
-
-    void test(`app check --files judges them without a resident worker: ${gate}`, async t => {
-        const { root, change, starci } = fixture(t)
-        // A file where the workers' folder belongs: no worker can start, and the command runs the compiler and ESLint as its own steps.
-        mkdirSync(toolCacheDir(root), { recursive: true })
-        writeFileSync(join(toolCacheDir(root), "workers-v1"), "")
+        const { change, starci } = fixture(t)
         // `--compute-diff` compares with the inputs saved here, before the change.
         const saved = await starci("app", "check", "--save-baseline")
         assert.equal(saved.exit, 0, saved.output)
@@ -89,7 +72,6 @@ for (const gate of ["types", "lint"] as const) {
             const answer = await starci("app", "check", ...args, "--gate", gate)
             assert.match(answer.output, FOUND[gate], args.join(" "))
             assert.equal(answer.exit, 1, `${args.join(" ")}: ${answer.output}`)
-            assert.match(answer.output, /check worker gave no answer \(.+\)/u, args.join(" "))
         }
     })
 }
