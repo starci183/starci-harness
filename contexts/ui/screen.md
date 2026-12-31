@@ -18,11 +18,11 @@ You compose it from the Grammar. How it is arranged, what is large and what beco
 ## In this order
 
 1. Look at the page as it runs, and list what it does, before the first edit. Then arrange it from what the reader came for, as if it were new: a redrawn page is not a tidier copy of its present layout. This choice decides how good the page gets; polishing the old arrangement does not.
-2. **Sketch before code, and go round until the sketch is good.** Three static pages outside the repository, in the look of the installed Grammar and with the page's real data, at 1440 and 390. They differ in what leads and in what becomes a picture, not in spacing or colour. Two fresh agents (step 8) look at them beside the page of today.
+2. **Sketch before code, and go round until the sketch is good.** Three static pages outside the repository, at 1440 and 390, of what the code can build: the data the page gets today, the actions it has, and the parts of the installed Grammar with the markup and CSS taken from the running page. The doc comments of the installed Grammar say what each component is for and when to take it: `node_modules/@starci/grammar/dist/core/<tier>/<Component>/index.d.ts` (Offset Pop: `dist/offset-pop/`). A part the Grammar lacks is named as such on the sketch. They differ in what leads and in what becomes a picture, not in spacing or colour. Two fresh agents (step 8) look at them beside the page of today.
    - The best is below 8 from either: go round again with another arrangement drawn from what they missed, not a polish of the last one, and ask two new agents.
    - 8 or more from both: build that one.
    - Five rounds without it: build the best, and say its figures and what was missed.
-3. `starci app add <kind> <name>` lays down a new part (page, layout, overlay, block, composite, branch, leaf); `starci app slot <path>` says where any other file lies. The doc comments of the installed Grammar say what each component is for and when to take it: `node_modules/@starci/grammar/dist/core/<tier>/<Component>/index.d.ts` (Offset Pop: `dist/offset-pop/`).
+3. `starci app add <kind> <name>` lays down a new part (page, layout, overlay, block, composite, branch, leaf); `starci app slot <path>` says where any other file lies.
 4. The Grammar cannot do it: ask it of the Grammar, or draw it in one Fragment whose reason begins with `own:`. Never flatten the idea, never copy a component.
 5. A value the screen shows is computed, filtered or sorted in a `.ts` file, not in the component: then [code/fe](../code/fe.md) is yours too.
 6. A `shape.yaml` that stands for what you change is changed with it.
