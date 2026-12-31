@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 1.0.88 - 2026-12-31
 
+- Changed: the CLI requires @starci/hfs@6.18.134, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
+
 - Changed: a landing on dev with `land.unchecked` on, in the repository or in this computer's settings, runs no check, no secret scan and no git hook, and starts no CI. The full check runs when main is prepared.
   App follow-up: to land that way, declare `land: { unchecked: true }` in the stack declaration.
 

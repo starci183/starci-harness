@@ -10,6 +10,7 @@ import { Linter, RuleTester } from "eslint"
 import tsParser from "@typescript-eslint/parser"
 import { canonTester } from "../../fixtures/typed/tester.ts"
 import { rules, recommended } from "./grammar-shim.ts"
+import { eslintPlugin } from "../lib/eslint-boundary.ts"
 import { why } from "../lib/why.ts"
 
 /** A package folder named like the Grammar: its own entries re-export by design. */
@@ -65,7 +66,7 @@ test("a process that stays reads a package manifest again when it moves, in both
   const linter = new Linter({ cwd: root })
   const verdicts = (): number => linter.verify('export { SurfaceCard } from "@starci/grammar"', [{
     files: ["**/*.ts"],
-    plugins: { fe: { rules } },
+    plugins: { fe: eslintPlugin({ meta: { name: "fe" }, rules }) },
     rules: { "fe/no-grammar-shim": "error" },
   }], { filename: join(root, "card.ts") }).length
   const manifest = join(root, "package.json")
