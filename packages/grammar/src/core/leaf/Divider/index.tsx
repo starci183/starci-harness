@@ -66,7 +66,7 @@ export const Divider = (props: DividerProps) => {
             className="starci-core-divider"
         >
             <Separator aria-label={props.label} className="starci-core-divider-rule" />
-            <span aria-hidden="true"><Text as="span" role="body" tone="muted">{props.label}</Text></span>
+            <span aria-hidden="true"><Text as="span" role="caption" tone="muted">{props.label}</Text></span>
             <Separator aria-hidden="true" className="starci-core-divider-rule" />
         </div>
     )
