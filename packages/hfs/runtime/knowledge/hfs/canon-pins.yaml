@@ -221,6 +221,21 @@ pins:
     group: tooling
     side: both
     why: all six product repositories resolve 5.9.3 already; the declared ranges (^5, ^5.7.3) become exact.
+  '@typescript/native':
+    version: npm:typescript@7.1.2
+    group: tooling
+    side: both
+    why: the native compiler, TypeScript 7, under a name of its own beside typescript 5.9.3; it alone judges types (`app check --gate types`), while the parser of ESLint, hfs and Jest read code through the JavaScript interface of 5.9.3, which 7 does not have.
+  oxlint:
+    version: 1.100.0
+    group: tooling
+    side: both
+    why: the linter of the rules any TypeScript project wants (`app check --gate oxlint`), with one configuration that @starci/hfs carries.
+  oxlint-tsgolint:
+    version: 7.1.2000
+    group: tooling
+    side: both
+    why: the part of oxlint that judges the rules that need types; it is built on TypeScript 7, so its number follows the compiler's.
   turbo:
     version: 2.11.6
     group: tooling

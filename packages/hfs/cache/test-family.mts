@@ -17,7 +17,7 @@ import { canonicalJson, recordLine, sortRecords, toLazyRecord, unstampedLine } f
 import { checkedKey, indexToolReads, installOf, readsContext, readsJson, readsOfPaths, sessionReadsContext, type ToolReads } from './package-closure.mjs';
 import { localRecordsOf, replaceLocalRecords } from './records.mjs';
 import type { CacheRecord, CheckSession, FamilyReport, JsonValue } from './types.mjs';
-import { typescriptFrom } from './build-info.mjs';
+import { typescriptFrom } from './app-typescript.mjs';
 import { lockEntries, lockPackageName, packageDigests, platformOwners } from './fingerprint.mjs';
 import { withPackedFiles, contentDigestOf } from './package-content.mjs';
 import { judgeDigest } from './judge-digest.mjs';

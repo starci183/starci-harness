@@ -79,14 +79,15 @@ test('HFS_BYPASS_MARKER: the tree rule and the staged pre-commit guard refuse a 
 test('HFS_BYPASS_MARKER: inline disable and type-escape directives in app source fail the HFS gate, while skipped tests in TypeScript specs stay with `be-spec-quality`', (t) => {
   const root = stagedRepo(t, {
     'fe/src/bad-eslint.ts': `export const a = 1;\n${form('eslint-disable line')}`,
+    'fe/src/bad-oxlint.ts': `export const e = 1;\n// ${['oxlint', '-disable'].join('')}-next-line no-undef\n`,
     'fe/src/bad-style.css': `${form('stylelint-disable')}\n.x { color: red; }\n`,
     'fe/src/bad-ts-ignore.tsx': `export const b = 1;\n${form('ts-ignore')}`,
     'fe/src/bad-ts-expect.ts': `export const c = 1;\n${form('ts-expect-error')}`,
     'fe/src/bad-ts-nocheck.ts': `${form('ts-nocheck')}export const d = 1;\n`,
     'be/src/bad.service.spec.ts': form('describe.skip'),
   });
-  const files = ['fe/src/bad-eslint.ts', 'fe/src/bad-style.css', 'fe/src/bad-ts-ignore.tsx', 'fe/src/bad-ts-expect.ts', 'fe/src/bad-ts-nocheck.ts', 'be/src/bad.service.spec.ts'];
-  const expected = ['fe/src/bad-eslint.ts', 'fe/src/bad-style.css', 'fe/src/bad-ts-expect.ts', 'fe/src/bad-ts-ignore.tsx', 'fe/src/bad-ts-nocheck.ts'];
+  const files = ['fe/src/bad-eslint.ts', 'fe/src/bad-oxlint.ts', 'fe/src/bad-style.css', 'fe/src/bad-ts-ignore.tsx', 'fe/src/bad-ts-expect.ts', 'fe/src/bad-ts-nocheck.ts', 'be/src/bad.service.spec.ts'];
+  const expected = ['fe/src/bad-eslint.ts', 'fe/src/bad-oxlint.ts', 'fe/src/bad-style.css', 'fe/src/bad-ts-expect.ts', 'fe/src/bad-ts-ignore.tsx', 'fe/src/bad-ts-nocheck.ts'];
   const found = bypassMarkerFindings({ repoRoot: root, files });
   assert.deepEqual(found.map((f) => f.path).sort(), expected);
   assert.ok(found.every((f) => f.code === 'HFS_BYPASS_MARKER' && f.level === 'error'));

@@ -131,6 +131,8 @@ jobs:
         run: {{ciTypecheckRun}}
         env:
           NODE_OPTIONS: {{nodeOptions}}
+      - name: oxlint
+        run: {{ciOxlintRun}}
 
   lint:
     needs: plan

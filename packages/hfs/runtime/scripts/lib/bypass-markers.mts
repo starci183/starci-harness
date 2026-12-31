@@ -27,7 +27,7 @@ type Labelled = readonly [Matcher, string];
 const join = (...parts: string[]): string => parts.join('');
 
 const SUPPRESSION_WORDS = [
-  join('eslint', '-disable'), join('stylelint', '-disable'), join('tslint', ':disable'), join('prettier', '-ignore'), join('biome', '-ignore'),
+  join('eslint', '-disable'), join('oxlint', '-disable'), join('stylelint', '-disable'), join('tslint', ':disable'), join('prettier', '-ignore'), join('biome', '-ignore'),
   join('@ts', '-ignore'), join('@ts', '-expect-error'), join('@ts', '-nocheck'),
   join('istanbul', ' ignore'), join('c8', ' ignore'), join('v8', ' ignore'), join('jscpd', ':ignore'), join('eslint', '-env'),
 ];

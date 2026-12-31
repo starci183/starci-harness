@@ -3,7 +3,7 @@
     "prepare": "husky",
     {{appScripts}}
 {{> app/package-scripts/core.json}}
-    "typecheck:tests": "tsc -p be/src/tests/tsconfig.json",
+    "typecheck:tests": "node node_modules/@typescript/native/bin/tsc -p be/src/tests/tsconfig.json",
     "test": "{{modulesFirst}}cd be && jest --selectProjects unit --coverage",
     "test:integration": "npm run typecheck:tests && cd be && jest --selectProjects integration",
     "test:e2e": "npm run typecheck:tests && cd be && jest --selectProjects e2e",

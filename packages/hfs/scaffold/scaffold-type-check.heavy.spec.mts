@@ -102,7 +102,7 @@ const manifests = (folder: string): string[] =>
   });
 
 /** The dependencies only a lint, a format, a unit-test run, a code generation or a dev loop uses: a type-check and a build need none of them. */
-const TOOLING: ReadonlySet<string> = new Set(['@graphql-codegen/cli', '@graphql-codegen/client-preset', 'eslint', 'eslint-plugin-react-hooks', 'husky', 'jest', 'prettier',
+const TOOLING: ReadonlySet<string> = new Set(['@typescript/native', 'oxlint', 'oxlint-tsgolint', '@graphql-codegen/cli', '@graphql-codegen/client-preset', 'eslint', 'eslint-plugin-react-hooks', 'husky', 'jest', 'prettier',
   'starci-harness', 'stylelint', 'ts-jest', 'ts-node-dev', 'tsconfig-paths', 'turbo']);
 
 /** The sections of a manifest that name dependencies. */

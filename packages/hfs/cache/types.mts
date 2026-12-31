@@ -12,9 +12,9 @@ export const READS_SHAPE = {
 export const CACHE_DIR = '.starcistacks/cache';
 
 /** Record identifiers, including CI families that may still have stored results. */
-export const FAMILIES = ['hfs', 'format', 'secrets', 'wiring', 'types', 'lint', 'test', 'sonar', 'build', 'audit'] as const;
+export const FAMILIES = ['hfs', 'format', 'secrets', 'wiring', 'types', 'oxlint', 'lint', 'test', 'sonar', 'build', 'audit'] as const;
 /** The families that keep no records: every run judges what it selects, and a `check/<family>` folder an app still commits is removed at the next write (prune.mts). */
-export const RECORDLESS: ReadonlySet<(typeof FAMILIES)[number]> = new Set(['format', 'secrets']);
+export const RECORDLESS: ReadonlySet<(typeof FAMILIES)[number]> = new Set(['format', 'secrets', 'types', 'oxlint']);
 export type FamilyId = (typeof FAMILIES)[number];
 /** The only families selectable by app check, including its explicit external audit. */
 export const APP_CHECK_FAMILIES: readonly FamilyId[] = FAMILIES.filter((family) => family !== 'build' && family !== 'wiring');

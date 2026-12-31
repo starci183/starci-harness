@@ -2,8 +2,7 @@
 // A package that exports what it built (`exports`, `main`, `module` or `types` pointing into a folder git does not track, `dist/`) has no declarations in a fresh tree, so a
 // program that imports it reports hundreds of unresolved imports that are no code defect. The `prepare` step (prepare.mts) therefore builds these packages first, each by the app's own `build`
 // script of the package, dependencies first. A build is skipped while its stamp (the tracked sources of the package, those of the built packages it depends on and the
-// lockfile) is unchanged and every output is present; the stamp is host state in the untracked tool cache and is never committed. A program's cache key reads the folders of
-// the built packages it depends on, so a source change in one re-keys exactly the programs that read it (programsWithBuiltReads).
+// lockfile) is unchanged and every output is present; the stamp is host state in the untracked tool cache and is never committed.
 // A fresh worktree takes the outputs over from the machine store when everything the build reads is the same (built-store.mts). For a package built by one `tsc` that key is
 // also its stamp, so a config outside the package rebuilds it.
 import fs from 'node:fs';
@@ -103,6 +102,23 @@ function reachedBy(root: string, dir: string, built: readonly BuiltPackage[]): B
   return [...reached.values()];
 }
 
+/** The folders of the workspaces the manifest of `dir` depends on, those they need in turn included: what a program of `dir` reads, by its source or by what it built. */
+export function workspacesReadBy(root: string, tracked: readonly string[], dir: string): string[] {
+  const dirs = new Map(workspaceDirs(readJson(root, 'package.json'), tracked).map((folder) => [readJson(root, `${folder}/package.json`)?.['name'], folder] as const));
+  const reached = new Set<string>();
+  const add = (folder: string): void => {
+    const manifest = readJson(root, `${folder}/package.json`);
+    for (const name of DEPENDENCY_FIELDS.flatMap((field) => Object.keys((manifest?.[field] ?? {}) as Json))) {
+      const need = dirs.get(name);
+      if (need === undefined || need === dir || reached.has(need)) continue;
+      reached.add(need);
+      add(need);
+    }
+  };
+  add(dir);
+  return [...reached];
+}
+
 /**
  * The packages of `built` a run over one side (`be`, `fe` or `packages`) reads. A package that lies in the folder of the other side is left out, unless a manifest outside that
  * folder needs it; one that lies in neither may be read by both and stays.
@@ -115,20 +131,7 @@ export function builtPackagesOfSide(root: string, tracked: readonly string[], bu
   return built.filter((pkg) => !foreign(`${pkg.dir}/`) || needed.has(pkg.name));
 }
 
-/**
- * The programs with the folders of the built packages they depend on added to what they read, so the key of a program that resolves a package through its build output
- * changes when that package's tracked sources do (the build output itself is untracked and no key part). A program keeps its first `reads` entry first.
- */
-export function programsWithBuiltReads(programs: readonly TypesProgram[], built: readonly BuiltPackage[], root: string): TypesProgram[] {
-  if (built.length === 0) return [...programs];
-  return programs.map((program) => {
-    const dir = path.posix.dirname(program.tsconfig);
-    const extra = reachedBy(root, dir, built).map((pkg) => pkg.dir).filter((folder) => !(program.reads ?? [dir]).includes(folder));
-    return extra.length === 0 ? program : { ...program, reads: [...(program.reads ?? [dir]), ...extra] };
-  });
-}
-
-/** The programs that depend on a package of `names` (as `programsWithBuiltReads` reads them). */
+/** The programs that depend on a package of `names`. */
 export function programsDependingOn(programs: readonly TypesProgram[], built: readonly BuiltPackage[], names: ReadonlySet<string>, root: string): string[] {
   return programs.filter((program) => reachedBy(root, path.posix.dirname(program.tsconfig), built).some((pkg) => names.has(pkg.name))).map((program) => program.name);
 }

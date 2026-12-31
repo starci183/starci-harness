@@ -13,7 +13,7 @@ import { git } from './git.mjs';
 import { silentProgress } from './progress.mjs';
 import { createDiskSession } from './session.mjs';
 import { runTypesForApp } from './app-families.mjs';
-import { createTscRunner } from './types-family.mjs';
+import { createProgramRun, nativeCompiler } from './types-family.mjs';
 import { runProjectChecks } from './project-checks.mjs';
 import { VERDICT_FOLDER } from './check-verdicts.mjs';
 import { sideKey, untrackedProgramInputs } from './side-key.mjs';
@@ -86,6 +86,9 @@ function checkout(t: TestContext, remote: string): string {
   return root;
 }
 
+/** The native compiler beside this package. */
+const NATIVE = nativeCompiler(path.resolve(import.meta.dirname, '..'));
+
 const machine: MachineFn = () => ({ ok: true, files: 1, kinds: [], violations: [], errors: [] });
 
 /** One `app check` over the families this spec covers, against the cache in the work tree; returns what the flush wrote into the committed cache. */
@@ -94,8 +97,7 @@ async function check(root: string): Promise<{ written: readonly string[]; remove
   const env = { STARCI_CACHE_HOME: path.join(root, 'node_modules', '.tool-cache') };
   const session = createDiskSession({ root, tracked, env, progress: silentProgress, journalRoot: false, fingerprint: PORTABLE });
   await structurePass(session, { repoRoot: root, tracked, hfs: true, secrets: false, presets: bundledPresets(), machine, execute: analysisNode(), harness: { version: '0.0.0' } });
-  const tsc = createTscRunner({ appRoot: root, typescriptFrom: path.join(root, 'package.json'), execute: nativeTestNode });
-  const types = await runTypesForApp(session, { repoRoot: root, tracked, env, tsc });
+  const types = await runTypesForApp(session, { repoRoot: root, tracked, run: createProgramRun({ appRoot: root, execute: nativeTestNode, compiler: NATIVE }) });
   await runProjectChecks({ repoRoot: root, env, session, run: async () => ({ status: 0, stdout: '', stderr: '' }) });
   const flushed = session.flush();
   assert.deepEqual(flushed.warnings, []);
@@ -127,7 +129,8 @@ test('a checkout of the cache-warm commit with build artifacts and moved remote 
     commit(clean, 'chore(cache): warm the check cache');
   }
   const files = [...committedCache(clean).keys()];
-  assert.ok(files.some((file) => file.startsWith('check/types/')), `the types family recorded: ${files.join(', ')}`);
+  assert.ok(files.length > 0, 'the run recorded what it keeps');
+  assert.ok(!files.some((file) => file.startsWith('check/types/')), 'the type check keeps nothing');
   const verdicts = [...committedCache(clean)].filter(([file]) => file.startsWith(`${VERDICT_FOLDER}/`)).map(([, text]) => text).join('');
   assert.ok(!verdicts.includes('project-check/published-seed'), 'a verdict keyed on a ref is machine-local, never committed');
 
