@@ -1010,9 +1010,12 @@
         flex: 1 0 auto;
     }
 
-    /* A message under a field makes the field taller, not the row: the button stays level with the control, one caption line and its gap above the end. */
-    .starci-core-form[data-grammar-form-layout="inline"]:has(> [data-component] > .starci-core-field-error:not(:empty)) > :is([data-component="Button"], .starci-core-tooltip-disabled-trigger) {
-        margin-block-end: calc(1rem + var(--grammar-identity-gap));
+    /* A message under a field makes the field taller, by one line or more: the row then stands on its start, and the button one label and its gap below it, level with the control. */
+    .starci-core-form[data-grammar-form-layout="inline"]:has(> [data-component] > :is(.starci-core-field-error, [data-slot="error-message"]):not(:empty)) {
+        align-items: flex-start;
+    }
+    .starci-core-form[data-grammar-form-layout="inline"]:has(> [data-component] > [data-grammar-field-label]):has(> [data-component] > :is(.starci-core-field-error, [data-slot="error-message"]):not(:empty)) > :is([data-component="Button"], .starci-core-tooltip-disabled-trigger) {
+        margin-block-start: calc(1.25rem + var(--grammar-inline-gap));
     }
 
     .starci-core-form[data-grammar-form-layout="inline"] > .starci-core-tooltip-disabled-trigger {
