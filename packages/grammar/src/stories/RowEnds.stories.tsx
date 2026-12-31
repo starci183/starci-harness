@@ -107,3 +107,28 @@ export const OneListOnePlace: Story = {
     </G.SurfaceCard>
   ),
 };
+
+/** Aligned lists that stand together share their end columns: the times of a list without commands stand where those of the list above do. */
+export const AlignedListsOneColumn: Story = {
+  render: () => (
+    <G.Stack gap="section">
+      <G.Section
+        kind="list"
+        title="Waiting"
+        trail="aligned"
+        items={[
+          { id: 'quote', title: 'Send the quote', description: 'The guest asked for a price', meta: { text: '08:40' }, badges: [{ label: 'Due 17:00', tone: 'warning' }], action: { label: 'Review', press: noop } },
+          { id: 'reply', title: 'Answer the guest', description: 'Which hours on Sunday', meta: { text: '08:10' }, action: { label: 'Reply', press: noop } },
+        ]}
+        empty={<G.EmptyNotice message="Nothing here." />}
+      />
+      <G.Section
+        kind="list"
+        title="Running"
+        trail="aligned"
+        items={[{ id: 'daily', title: 'Daily report', description: 'Collecting the figures', meta: { text: '10:00' } }]}
+        empty={<G.EmptyNotice message="Nothing here." />}
+      />
+    </G.Stack>
+  ),
+};

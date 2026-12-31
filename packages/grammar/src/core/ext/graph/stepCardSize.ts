@@ -1,6 +1,7 @@
 import type { LayoutPort } from "./layout.js"
 import type { StepCardProps } from "./StepCard.js"
 import { hasModeBadge } from "./steps/stateRules.js"
+import { stepSlotOf } from "./steps/slots.js"
 
 // How large a step's row is and where its ports stand, as plain functions: no "use client", because a layout computed on the server calls them.
 
@@ -19,7 +20,7 @@ export const STEP_CARD = { width: 432, joined: 320, branch: 238, narrow: 212, le
 export const STEP_PILL = { height: 22, below: 11 } as const
 
 /** What a card's size depends on, `StepCardProps`' own fields: a canvas passes the props it draws the card with, its `width` among them. */
-export type StepCardText = Pick<StepCardProps, "title" | "subtitle" | "state" | "people" | "mode" | "modeLabels" | "triggers" | "triggerLabel" | "actions" | "isStacked"> & Partial<Pick<StepCardProps, "width">>
+export type StepCardText = Pick<StepCardProps, "title" | "subtitle" | "state" | "people" | "mode" | "modeLabels" | "triggers" | "triggerLabel" | "actions" | "isStacked" | "status" | "tags"> & Partial<Pick<StepCardProps, "width">>
 
 /** The parts of a row and the type its words are set in: the 40 tile, the name 14/18 in the medium weight, the line 12/16 and what stands at its end. */
 export const STEP_ROW = {
@@ -131,6 +132,14 @@ export interface StepRowBox {
     readonly width: number
     readonly height: number
     readonly isStacked?: boolean
+    /** An edit tag stands on its top edge: the layout keeps the road into it long enough for the tag under the road's insert button. */
+    readonly hasTag?: boolean
+}
+
+/** Whether a step's top edge wears an edit tag (a run state takes the slot first). */
+export const hasEditTag = (text: Pick<StepCardText, "status" | "tags"> | undefined): boolean => {
+    const slot = stepSlotOf(text)
+    return slot !== undefined && slot !== "status"
 }
 
 /** The layout box of a card: the width it is given (`text.width`, else a straight run's) by its height (`stepCardHeight`). */
@@ -138,6 +147,7 @@ export const stepCardBox = (rows: number, text?: StepCardText): StepRowBox => ({
     width: text?.width ?? STEP_CARD.width,
     height: stepCardHeight(rows, text),
     ...(text === undefined ? {} : { isStacked: stepRowLines(text).isStacked }),
+    ...(hasEditTag(text) ? { hasTag: true } : {}),
 })
 
 /** The ports of a card in a top-down step graph, one in and one out: `in` at the top-mid and `out` at the bottom-mid of its box. */

@@ -2902,11 +2902,16 @@
      * THE ALIGNED TRAIL (`Section kind="list" trail="aligned"`): the rows' ends stand in shared columns down the list. The list is a grid of
      * named tracks (leading, copy, value, meta, chips, commands), each end track as wide as its widest row; each row spans it as a subgrid, so the time, the status
      * chip and the command of every row line up. The row keeps its padding, divider and hover; an empty track takes no room (the gaps are margins of the
-     * parts that are there). Below 30rem of the list's width the rows keep the narrow layout, each spanning the list.
+     * parts that are there). Lists that stand together in one column are told the widest of each track (`core/sharedTrail.ts`). Below 30rem of the list's width the rows keep the narrow layout, each spanning the list.
      */
     .starci-core-section-list[data-grammar-list-trail="aligned"] {
+        --_trail-value: 0px;
+        --_trail-meta: 0px;
+        --_trail-chips: 0px;
+        --_trail-act: 0px;
+
         display: grid;
-        grid-template-columns: [lead-start] auto [lead-end copy-start] minmax(0, 1fr) [copy-end value-start] auto [value-end meta-start] auto [meta-end chips-start] auto [chips-end act-start] auto [act-end];
+        grid-template-columns: [lead-start] auto [lead-end copy-start] minmax(0, 1fr) [copy-end value-start] minmax(var(--_trail-value), auto) [value-end meta-start] minmax(var(--_trail-meta), auto) [meta-end chips-start] minmax(var(--_trail-chips), auto) [chips-end act-start] minmax(var(--_trail-act), auto) [act-end];
     }
 
     .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row { grid-column: 1 / -1; }
@@ -4887,8 +4892,11 @@
         .starci-core-pane-header-lead:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary:only-child [data-component="Button"]) { flex: 9999 1 auto; }
         .starci-core-pane-header-lead + .starci-core-pane-header-actions > .starci-core-pane-header-primary:only-child:has([data-component="Button"]) { flex-basis: auto; }
 
-        /* One Button beside the "...": both stand on the title's row, in the order of a wide head, while 9rem are left for the title; else they go under it together. */
-        .starci-core-pane-header-lead:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary:not(:only-child):has([data-component="Button"]):not(:has([data-component="Button"] ~ [data-component="Button"]))) { flex-basis: 9rem; }
+        /* One Button beside the "...": both stand on the title's row, in the order of a wide head. */
+        /* On a phone the lead asks for no more than its longest word: the name takes a second line beside them, and only a word wider than its room sends them under. */
+        @media (max-width: 47.999rem) {
+            .starci-core-pane-header-lead:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary:not(:only-child) [data-component="Button"]):not(:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary [data-component="Button"] ~ [data-component="Button"])) { flex: 9999 1 auto; inline-size: min-content; }
+        }
         .starci-core-pane-header-actions:has(> .starci-core-pane-header-primary:not(:only-child) [data-component="Button"]):not(:has(> .starci-core-pane-header-primary [data-component="Button"] ~ [data-component="Button"])) { display: inline-flex; }
         .starci-core-pane-header-actions > .starci-core-pane-header-primary:not(:only-child):has([data-component="Button"]):not(:has([data-component="Button"] ~ [data-component="Button"])) { flex: none; order: 0; }
         .starci-core-pane-header-actions:has(> .starci-core-pane-header-primary:not(:only-child) [data-component="Button"]):not(:has(> .starci-core-pane-header-primary [data-component="Button"] ~ [data-component="Button"])) > .starci-core-pane-header-secondary { order: 1; }
@@ -9467,6 +9475,25 @@
             -webkit-box-orient: vertical;
             -webkit-line-clamp: 2;
             white-space: normal !important;
+        }
+    }
+
+    /* One Button beside the "...", on a phone: the name breaks between words, never inside one, and its supporting line is one line, so the head stays low. */
+    @media (max-width: 47.999rem) {
+        @container (max-width: 36rem) {
+            /* @grammar-owner: Heading */
+            .starci-core-pane-header-lead:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary:not(:only-child) [data-component="Button"]):not(:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary [data-component="Button"] ~ [data-component="Button"])) [data-component="Heading"][data-grammar-in-pane-header] { overflow-wrap: normal !important; }
+
+            /* @grammar-owner: PaneHeader */
+            .starci-core-pane-header-lead:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary:not(:only-child) [data-component="Button"]):not(:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary [data-component="Button"] ~ [data-component="Button"])) { --_pane-head-lines: 1; }
+
+            /* @grammar-owner: Text */
+            [data-component="Text"][data-grammar-in-pane-header] {
+                display: -webkit-box;
+                overflow: hidden;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: var(--_pane-head-lines);
+            }
         }
     }
     /* @grammar-owner: PaneGrid, Pane, PaneDrawerOpener */

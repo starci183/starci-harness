@@ -55,14 +55,13 @@
         white-space: nowrap !important;
         text-overflow: ellipsis !important;
     }
-    /* A phone has no pointer to read a cut name by: the label takes a second line before it is cut. */
-    @media (max-width: 47.999rem) {
-        .grammar-common-root .starci-core-list-box-item [data-grammar-item-label="true"] {
-            display: -webkit-box !important;
-            -webkit-box-orient: vertical !important;
-            -webkit-line-clamp: 2 !important;
-            line-clamp: 2 !important;
-            white-space: normal !important;
-        }
+    /* A row's name takes a second line before it is cut, as a list row's does: a cut name cannot be read (a phone has no pointer either). */
+    .grammar-common-root .starci-core-list-box-item [data-grammar-item-label="true"] {
+        display: -webkit-box !important;
+        -webkit-box-orient: vertical !important;
+        -webkit-line-clamp: 2 !important;
+        line-clamp: 2 !important;
+        white-space: normal !important;
+        overflow-wrap: break-word !important;
     }
 }

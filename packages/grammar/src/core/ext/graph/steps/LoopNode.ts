@@ -16,7 +16,7 @@ import type { StepTriggerSlots } from "./triggers.js"
 export type LoopVariant = "forEach" | "until"
 
 /** What a loop node's box depends on (`LoopNodeProps`' own fields): the canvas passes the props it draws the node with. */
-export type LoopNodeText = Pick<LoopNodeProps, "title" | "line" | "state" | "people" | "mode" | "modeLabels" | "triggers" | "triggerLabel" | "width" | "isStacked">
+export type LoopNodeText = Pick<LoopNodeProps, "title" | "line" | "state" | "people" | "mode" | "modeLabels" | "triggers" | "triggerLabel" | "width" | "isStacked" | "status" | "tags">
 
 export interface LoopNodeProps extends StepSetupSlots, StepTriggerSlots, StepGiven {
     /** The loop step's id, given back by `onLoopOpen`. */

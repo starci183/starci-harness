@@ -1,5 +1,6 @@
 "use client"
 
+import { useSharedTrail } from "../../sharedTrail.js"
 import { useId, type ReactNode } from "react"
 import { BandInkScope } from "../../bandInkContext.js"
 import { ListRow, hasLongMeta } from "../../composite/ListRow/index.js"
@@ -63,7 +64,7 @@ type ListSection = {
     /**
      * `aligned` (a rows list whose rows end in a time, a status chip and a command: threads, runs): the ends of every row stand in the same
      * columns down the list, one track each for the `meta` (time), the `badges` (status chip) and the commands (`action`, `menu`, the chevron), each track
-     * as wide as its widest row, so the list reads as columns and never ragged. Below 30rem of the list's width the rows keep the phone layout.
+     * as wide as its widest row, so the list reads as columns and never ragged; aligned lists that stand together in one column share those widths. Below 30rem of the list's width the rows keep the phone layout.
      */
     readonly trail?: "aligned"
     readonly items: readonly SectionRow[]
@@ -180,6 +181,8 @@ export const FilterRow = ({ filter, isLoading }: { readonly filter: ReactNode; r
 )
 
 const ListBody = ({ list, isLoading, error }: { readonly list: ListSection; readonly isLoading: boolean; readonly error: ErrorData | undefined }) => {
+    const isAligned = list.trail === "aligned" && (list.layout === undefined || list.layout === "rows")
+    const rows = useSharedTrail<HTMLOListElement & HTMLUListElement>(isAligned && !isLoading && list.items.length > 0)
     const ordered = list.items.length > 0 && list.items.every((item) => item.leading?.position !== undefined || item.leading?.step !== undefined)
     const Rows = ordered ? "ol" : "ul"
     const filter = <FilterRow filter={list.filter} isLoading={isLoading} />
@@ -189,12 +192,13 @@ const ListBody = ({ list, isLoading, error }: { readonly list: ListSection; read
             {filter}
             {!isLoading && list.items.length === 0 ? list.empty : (
                 <Rows
+                    ref={rows}
                     className="starci-core-section-list"
                     role="list"
                     aria-busy={isLoading || undefined}
                     data-grammar-list="true"
                     {...(list.layout === "keyValue" || list.layout === "suggestions" || list.layout === "settings" ? { "data-grammar-list-layout": list.layout } : {})}
-                    {...(list.trail === "aligned" && (list.layout === undefined || list.layout === "rows") ? { "data-grammar-list-trail": "aligned" } : {})}
+                    {...(isAligned ? { "data-grammar-list-trail": "aligned" } : {})}
                 >
                     <Stand isRaised list={{ layout: list.layout ?? "rows", isMetaUnder: list.items.some(hasLongMeta) }}>{listRows(list, isLoading)}</Stand>
                 </Rows>
