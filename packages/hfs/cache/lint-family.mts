@@ -38,7 +38,7 @@ export interface RuleGroup { readonly rules: readonly string[]; readonly files: 
 /** What one ESLint run of the family asks beside its files. */
 export interface EslintAsk { readonly only: readonly RuleGroup[]; /** Whether the run hands out the project graph its rules built. */ readonly graph: boolean }
 
-/** The journal an ESLint run of a side streams to: `file` for one child, `part(i)` the file of the i-th of several parallel chunks (`part(0)` is `file`). */
+/** The journal an ESLint run of a side streams to: `file` for the first child, `part(i)` the file of the i-th child of the run (`part(0)` is `file`). */
 export interface LintJournal { readonly file: string; part(index: number): string }
 
 /** Record steps of the `lint/<side>` folder. */
@@ -1050,7 +1050,7 @@ export async function lintSide(input: LintSideInput, clean?: Map<string, string>
     const remaining = eslintList.filter((file) => !freshEslint.has(file));
     const sink = session.journal?.(folder, 'raw', context);
     sink?.open();
-    // Each parallel ESLint chunk appends to a file of its own (one writer each); every file carries the same header, so the next run reads them all.
+    // Each ESLint child of the side appends to a file of its own (one writer each); every file carries the same header, so the next run reads them all.
     const partSink = (index: number): string => {
       const own = index === 0 ? sink : session.journal?.(folder, 'raw', context, index);
       own?.open();
