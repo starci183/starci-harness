@@ -67,7 +67,7 @@ export type UnknownReason =
   | 'unresolved'
   /** The name or the member is declared nowhere the cards show. */
   | 'undeclared'
-  /** Two `export *` give one name, a chain comes back to itself, or a file adds to a global name the library may declare as well. */
+  /** A chain of names comes back to itself, or a file adds to a global name the library may declare as well. */
   | 'ambiguous';
 
 export interface Known<T> { readonly is: 'known'; readonly value: T }
@@ -620,7 +620,10 @@ export type Ending =
 export interface NameGraph {
   /** What a name a file exports ends at, through lists, `from`, `export *` and import bindings. */
   exported(file: File, name: string): Answer<Ending>;
-  /** Every name the file exports, stars followed: own names first, in the order of the text. A star that leads into a package adds nothing here. */
+  /**
+   * Every name the file exports, stars followed: own names first, then those of each star, all in the order of the text; the first of two of one name stands, as with the
+   * compiler. A star never gives `default`, and one that leads into a package adds nothing here.
+   */
   exportsOf(file: File): readonly { readonly name: string; readonly ending: Answer<Ending> }[];
   /**
    * What `a.b.c` written at the top of a file ends at. The caller has looked for a local `a` already (`to` in `shapes`). A name neither the file nor another's `globals`
