@@ -48,9 +48,10 @@
         .grammar-common-root[data-grammar-family="core"] .starci-core-section-list:not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-row-commands]) > :is(.starci-core-list-row-value, .starci-core-list-row-trail) { grid-column: auto; justify-content: flex-end; }
     }
 
-    /* In a narrow list what a row holds under its words (its buttons, a bar of steps) takes the row's whole width, from under its mark, 12 under them. */
+    /* In a narrow list what a row holds stands 12 under its words: its buttons begin where the words begin, anything else (a bar of steps) takes the row's whole width from under its mark. */
     @container starci-core-surface (max-width: 30rem) {
-        .grammar-common-root[data-grammar-family="core"] .starci-core-section-list:not([data-grammar-list-layout]) > .starci-core-list-row.starci-core-list-row[data-grammar-row] > .starci-core-list-row-detail { grid-column: 1 / -1; margin-block-start: var(--grammar-identity-gap); }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-section-list:not([data-grammar-list-layout]) > .starci-core-list-row.starci-core-list-row[data-grammar-row] > .starci-core-list-row-detail { margin-block-start: var(--grammar-identity-gap); }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-section-list:not([data-grammar-list-layout]) > .starci-core-list-row.starci-core-list-row[data-grammar-row] > .starci-core-list-row-detail:not(:has(.starci-core-button)) { grid-column: 1 / -1; }
         .grammar-common-root[data-grammar-family="core"] .starci-core-section-list:not([data-grammar-list-layout]) > .starci-core-list-row:has(> .starci-core-list-row-detail .starci-core-button) { padding-block: var(--grammar-inset); }
     }
 
