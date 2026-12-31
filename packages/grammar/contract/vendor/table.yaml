@@ -24,11 +24,11 @@ data:
           reason: "a header cell takes the container inset inline and the nested step in the block axis, on the spacing scale"
         - kind: style
           target: "Table.Column:font"
-          reason: "the head of a column is label.field (grammar/rule/type/type.role)"
+          reason: "the head of a column is label.field"
         - kind: style
           target: "Table.Cell:padding"
-          reason: "a cell takes the container inset inline and the nested step in the block axis (grammar/rule/space/space.inset)"
-        - { kind: style, target: "Table.Cell:font", reason: "a cell is body (grammar/rule/type/type.role)" }
+          reason: "a cell takes the container inset inline and the nested step in the block axis"
+        - { kind: style, target: "Table.Cell:font", reason: "a cell is body" }
         - { kind: style, target: "Table.Cell:color", reason: "table cell uses Grammar --foreground primary ink" }
         - kind: style
           target: "Table.Cell:background"

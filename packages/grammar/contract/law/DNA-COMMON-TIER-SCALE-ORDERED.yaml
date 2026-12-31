@@ -6,4 +6,3 @@ data:
     kind: style
     select: '[data-component="TierScale"] [data-grammar-tier-state="tentative"]'
     checks: [ { metric: border-top-style, op: "=", value: dashed } ]
-  owner: grammar/rule/read/tier-scale.kinds

@@ -9,4 +9,3 @@ data:
     metric: color
     op: "="
     value: { token: --accent-foreground }
-  owner: grammar/rule/read/section.role

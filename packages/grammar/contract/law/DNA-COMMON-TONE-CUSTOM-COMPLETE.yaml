@@ -10,4 +10,3 @@ data:
       - { metric: --grammar-tone-foreground, op: set }
       - { metric: --grammar-tone-soft, op: set }
       - { metric: --grammar-tone-soft-foreground, op: set }
-  owner: grammar/rule/theme/theme.custom-tone

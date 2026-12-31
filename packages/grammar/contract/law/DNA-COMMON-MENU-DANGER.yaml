@@ -3,4 +3,3 @@ answer: "A destructive menu item carries the danger tone."
 data:
   role: menu
   measure: { kind: source, check: "lint:starci-grammar/destructive-menu-entry-needs-danger-tone" }
-  owner: grammar/rule/act/menu.danger

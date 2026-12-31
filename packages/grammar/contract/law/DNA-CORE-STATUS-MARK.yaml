@@ -8,4 +8,3 @@ data:
     checks:
       - { metric: width, op: "=", value: 24 }
       - { metric: height, op: "=", value: 24 }
-  owner: grammar/rule/icon/icon.size

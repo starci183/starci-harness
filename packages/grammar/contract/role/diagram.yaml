@@ -6,4 +6,3 @@ data:
     height: { chosenBy: "app, from the drawing" }
   states: [ loading, ready, error ]
   grammarMayChange: [ "the paint of the frame, through tokens" ]
-see: [ui/use/diagram]

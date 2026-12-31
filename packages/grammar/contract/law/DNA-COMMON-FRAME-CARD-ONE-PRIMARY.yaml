@@ -8,4 +8,3 @@ data:
     select: '[data-component="CardKeyboard"] [data-grammar-variant="primary"]'
     op: "<="
     value: 1
-  owner: grammar/rule/talk/card-keyboard.place

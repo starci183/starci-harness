@@ -8,4 +8,3 @@ data:
     checks:
       - { metric: background-color, op: "=", value: { token: --overlay } }
       - { metric: border-top-left-radius, op: "=", value: { token: --grammar-radius-surface } }
-  owner: grammar/role/editor-menus

@@ -3,4 +3,3 @@ answer: "Avatars in a row or from a list are one AvatarGroup, which shows `max` 
 data:
   role: avatar
   measure: { kind: source, check: "lint:starci-grammar/avatar-row-uses-group" }
-  owner: grammar/rule/recognise/avatar.group

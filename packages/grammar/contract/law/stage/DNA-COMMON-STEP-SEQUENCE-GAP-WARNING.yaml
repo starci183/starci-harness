@@ -9,4 +9,3 @@ data:
       - { metric: color, op: "=", value: { token: --warning-soft-foreground } }
       - { metric: background-color, op: "=", value: { token: --warning-soft } }
       - { metric: border-top-style, op: "=", value: dashed }
-  owner: grammar/rule/state/step-sequence.relation

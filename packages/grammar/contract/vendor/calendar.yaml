@@ -12,7 +12,7 @@ data:
       overrides:
         - kind: style
           target: "Calendar.Cell:block-size"
-          reason: "a day of a full-width month is a circle of 40 at every width, `--grammar-calendar-day-size`; on a phone the room round it is pressed too (grammar/token/target)"
+          reason: "a day of a full-width month is a circle of 40 at every width, `--grammar-calendar-day-size`; on a phone the room round it is pressed too"
         - kind: style
           target: "Calendar.Cell:background"
           reason: "loading calendar cell paints Grammar surface-secondary skeleton geometry"
@@ -27,4 +27,4 @@ data:
           reason: "loading calendar cell matches Grammar --grammar-radius-item skeleton corner role"
         - kind: style
           target: "Calendar.NavButton:color"
-          reason: "month arrows stand on a neutral ground, so they read --accent, not HeroUI's accent-soft-foreground (grammar/rule/paint/tone.by-ground)"
+          reason: "month arrows stand on a neutral ground, so they read --accent, not HeroUI's accent-soft-foreground"

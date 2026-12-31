@@ -16,6 +16,6 @@ data:
       overrides:
         - kind: slot
           target: ".tabs__list"
-          reason: "a row of underlined tabs starts at the content edge (grammar/rule/space/space.edge)"
+          reason: "a row of underlined tabs starts at the content edge"
         - { kind: slot, target: ".tabs__tab", reason: "a tab has the size of body copy and the row step as padding" }
         - { kind: slot, target: ".tabs__indicator", reason: "underline tab indicator lies flush on the separator hairline" }

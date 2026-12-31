@@ -8,4 +8,3 @@ data:
     select: 'document [data-component="BottomNav"]:not([data-grammar-workspace-compact-navigation] [data-component="BottomNav"])'
     op: "="
     value: 0
-  owner: grammar/rule/frame/shell.phone

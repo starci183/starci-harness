@@ -9,4 +9,3 @@ data:
     badgeTone: { chosenBy: "app, from the fact: work that waits for the reader is danger or warning" }
   states: [ sidebar open, sidebar folded, drawer open, current place, '"more" sheet open' ]
   grammarMayChange: [ the paint of bar and sidebar ]
-see: [ui/structure/shell]

@@ -6,4 +6,3 @@ data:
     kind: style
     select: '[data-component="TableOfContents"] [data-grammar-toc-active="true"]'
     checks: [ { metric: text-decoration-line, op: "=", value: none } ]
-  owner: grammar/rule/go/contents.form

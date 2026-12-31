@@ -7,4 +7,3 @@ data:
     select: '[data-component="Button"]:is([disabled],[data-disabled="true"],[aria-disabled="true"])'
     act: [ focus ]
     then: { select: 'document [role="tooltip"]', kind: text, metric: text, op: "=", value: { fixture: disabledReason } }
-  owner: grammar/rule/act/button.disabled-reason

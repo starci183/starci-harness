@@ -15,7 +15,7 @@ data:
       overrides:
         - kind: style
           target: "Drawer.Heading:font"
-          reason: "the title of a dialog or a drawer is title.section (grammar/rule/type/type.role)"
+          reason: "the title of a dialog or a drawer is title.section"
         - { kind: slot, target: ".drawer__dialog", reason: "drawer surface binds Grammar overlay inset and scroll ownership" }
         - { kind: slot, target: "drawer-handle-bar", reason: "bottom drawer drag handle bar uses Grammar muted token" }
         - kind: style

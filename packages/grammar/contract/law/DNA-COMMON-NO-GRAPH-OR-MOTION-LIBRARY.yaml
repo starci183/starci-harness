@@ -4,4 +4,3 @@ answer: >-
 data:
   role: fragment
   measure: { kind: source, check: "lint:starci-grammar/no-graph-or-animation-library, lint:starci-grammar/ext-boundary, npm run check:libraries" }
-  owner: grammar/rule/ext/ext.direction

@@ -8,4 +8,3 @@ data:
     select: '[data-grammar-badge-dot="true"]'
     op: "<="
     value: 1
-  owner: grammar/rule/state/chip.dot

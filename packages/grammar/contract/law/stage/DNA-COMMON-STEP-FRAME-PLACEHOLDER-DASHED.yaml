@@ -3,4 +3,3 @@ answer: "A step card that is not set up yet has a dashed line."
 data:
   role: workflow-graph
   measure: { kind: style, select: '.starci-step-frame[data-placeholder="true"]', metric: border-top-style, op: "=", value: dashed }
-  owner: grammar/role/workflow-graph

@@ -3,4 +3,3 @@ answer: "A Section with an `id` sets a scroll margin."
 data:
   role: section
   measure: { kind: style, select: '[data-component="Section"][id]', checks: [ { metric: scroll-margin-top, op: ">", value: 0px } ] }
-  owner: grammar/rule/read/section.anchor

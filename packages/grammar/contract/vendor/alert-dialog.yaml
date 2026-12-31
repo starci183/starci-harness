@@ -15,7 +15,7 @@ data:
       overrides:
         - kind: style
           target: "AlertDialog.Heading:font"
-          reason: "the title of a dialog or a drawer is title.section (grammar/rule/type/type.role)"
+          reason: "the title of a dialog or a drawer is title.section"
         - kind: style
           target: "AlertDialog.Container:padding"
           reason: "the backdrop holds the page gutter; the container adds no off-scale inset (components-spacing.css)"

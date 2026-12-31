@@ -21,7 +21,7 @@ data:
         - kind: slot
           target: ".select__trigger"
           rule: starci-grammar/one-control-size
-          reason: "one control height (grammar/token/size)"
+          reason: "one control height"
         - { kind: slot, target: ".select__value", reason: "select value truncates cleanly without widening its form column" }
         - kind: slot
           target: ".select__popover"

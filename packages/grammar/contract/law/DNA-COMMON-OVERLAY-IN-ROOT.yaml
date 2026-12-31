@@ -8,4 +8,3 @@ data:
       :is([role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],[role="tooltip"]):not(.grammar-common-root[data-grammar-family] *)'
     op: "="
     value: 0
-  owner: grammar/rule/root/root.overlay

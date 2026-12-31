@@ -3,4 +3,3 @@ answer: "A document holds at most one WorkspaceShell."
 data:
   role: shell
   measure: { kind: count, select: 'document [data-component="WorkspaceShell"]', op: "<=", value: 1 }
-  owner: grammar/rule/frame/shell.one

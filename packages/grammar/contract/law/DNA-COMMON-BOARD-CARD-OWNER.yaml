@@ -8,4 +8,3 @@ data:
     checks:
       - { metric: background-color, op: "=", value: { token: --surface } }
       - { metric: border-radius, op: "=", value: { token: --grammar-radius-item } }
-  owner: grammar/rule/host/host.owner

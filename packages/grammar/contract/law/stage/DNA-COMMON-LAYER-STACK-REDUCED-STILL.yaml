@@ -9,4 +9,3 @@ data:
     cases:
       - { select: '[data-component="LayerStack"] .starci-core-layer-stack-layer', metric: opacity, value: "1" }
       - { select: '[data-component="LayerStack"] .starci-core-layer-stack-picture', metric: animation-name, value: none }
-  owner: grammar/rule/motion/motion.static-first

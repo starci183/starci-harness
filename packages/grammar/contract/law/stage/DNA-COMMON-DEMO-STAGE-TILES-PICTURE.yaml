@@ -8,4 +8,3 @@ data:
     cases:
       - { select: '[data-component="DemoStageTiles"]', metric: role, value: img }
       - { select: '[data-component="DemoStageTiles"] .starci-core-demo-stage-tile', metric: aria-hidden, value: "true" }
-  owner: grammar/rule/motion/demo.overlays

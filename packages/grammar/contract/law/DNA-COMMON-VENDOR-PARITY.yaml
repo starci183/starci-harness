@@ -3,4 +3,3 @@ answer: "Every wrapper keeps HeroUI's parts, roles, keyboard, focus, props, clos
 data:
   role: root
   measure: { kind: source, check: "parity:always" }
-  owner: grammar/rule/heroui/heroui.keep

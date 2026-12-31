@@ -8,4 +8,3 @@ data:
   states: [ flowing, pinned beside, stacked, contents bar, current section ]
   grammarMayChange: [ "the paint of separator, marker and muted ink, through tokens" ]
 held: [ starci-grammar/tier-props ]
-see: [ui/use/lesson]

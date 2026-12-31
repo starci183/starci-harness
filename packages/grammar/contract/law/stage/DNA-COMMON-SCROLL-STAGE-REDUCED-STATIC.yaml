@@ -9,4 +9,3 @@ data:
     cases:
       - { select: '[data-component="ScrollStage"] > .starci-core-scroll-stage-frame', metric: position, value: static }
       - { select: '[data-component="ScrollStage"] .starci-core-scroll-stage-dots', metric: display, value: none }
-  owner: grammar/rule/motion/motion.static-first

@@ -3,4 +3,3 @@ answer: "Core changes HeroUI by tokens alone; every other departure is declared 
 data:
   role: root
   measure: { kind: source, check: "parity:strict" }
-  owner: grammar/rule/heroui/heroui.parity-mode

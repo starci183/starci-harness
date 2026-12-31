@@ -6,4 +6,3 @@ data:
     kind: style
     select: '[data-component="VisuallyHidden"]'
     checks: [ { metric: position, op: "=", value: absolute }, { metric: overflow, op: "=", value: hidden } ]
-  owner: grammar/rule/read/visually-hidden.use

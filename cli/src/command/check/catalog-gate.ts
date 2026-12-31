@@ -5,7 +5,7 @@ import { z } from "zod"
 import { slugOf } from "../../shared/contributing.js"
 import { Refusal } from "../../shared/errors.js"
 import { readHfsRules, readHfsSlots } from "../../shared/hfs-source.js"
-import { contractDir, readContractTree } from "../../shared/truth-tree.js"
+import { contractDir, readContractTree } from "../../shared/contract-tree.js"
 import { capabilityGaps } from "./capability-owners.js"
 import { unknownRoles } from "./dna-rules.js"
 
@@ -163,8 +163,8 @@ const unresolvedPath = (root: string, cited: string): string | undefined => {
 
 /** What is wrong with the Grammar's contract of the harness at `root`: a file that is not its form, and a law that names a role the contract lacks. */
 const contractGaps = (root: string): Gap[] => {
-    const { truths, faults } = readContractTree(contractDir(root))
-    const found = [...faults.map((fault) => ({ file: fault.file, detail: fault.detail })), ...unknownRoles(truths).map(({ file, role }) => ({ file, detail: `names the role ${role}, and role/ has no such file` }))]
+    const { entries, faults } = readContractTree(contractDir(root))
+    const found = [...faults.map((fault) => ({ file: fault.file, detail: fault.detail })), ...unknownRoles(entries).map(({ file, role }) => ({ file, detail: `names the role ${role}, and role/ has no such file` }))]
     return found.map(({ file, detail }) => gap("contract", `packages/grammar/contract/${file}`, `packages/grammar/contract/${file}: ${detail}`))
 }
 

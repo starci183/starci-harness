@@ -9,4 +9,3 @@ data:
     cases:
       - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-bar', metric: display, value: none }
       - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-fold', metric: display, value: flex }
-  owner: grammar/rule/go/contents.form

@@ -4,14 +4,14 @@ import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { runtimeRoot } from "../../shared/state/ledger.js"
-import { ROOT_ROLE, contractDir, grammarFamilies, readContractTree } from "../../shared/truth-tree.js"
-import type { LawData, TokenData, Truth } from "../../shared/truth-tree.js"
+import { ROOT_ROLE, contractDir, grammarFamilies, readContractTree } from "../../shared/contract-tree.js"
+import type { ContractEntry, LawData, TokenData } from "../../shared/contract-tree.js"
 
 /*
  * The DNA measurement: the one owner of the shape a measured law of packages/grammar/contract/law/ takes, and of how a measured value is judged
- * against it. shared/truth-tree.ts reads the files:
+ * against it. shared/contract-tree.ts reads the files:
  *
- *   law/<DNA-ID>.yaml   { ask, answer, data: { role, measure, owner, followUp? } }   the id says the scope: DNA-COMMON-* or one grammar's
+ *   law/<DNA-ID>.yaml   { ask, answer, data: { role, measure, followUp? } }   the id says the scope: DNA-COMMON-* or one grammar's
  *
  * A measure names a `kind` (what is read on the rendered page), a `select` (which elements), a `metric`, an `op` and a `value`.
  * Kinds: box, style, attr, relation, uniform, count, seams, a11y, text, tokens, interaction, source. Values: a literal with its
@@ -149,7 +149,6 @@ const entrySchema = z.strictObject({
     role: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]),
     law: z.string().min(1),
     measure: measureSchema,
-    owner: z.string().min(1),
     followUp: z.string().min(1).optional(),
 })
 
@@ -210,7 +209,6 @@ export interface DnaEntry {
     readonly id: string
     readonly law: string
     readonly roles: readonly string[]
-    readonly owner: string
     /** The grammars it binds: every grammar of the contract for a `common` law, else the one grammar. */
     readonly families: readonly string[]
     readonly followUp: string | null
@@ -223,9 +221,6 @@ export interface DnaContract {
     readonly grammars: readonly string[]
     readonly entries: readonly DnaEntry[]
 }
-
-/** The contexts folder of this harness. */
-export const defaultKnowledge = (): string => join(runtimeRoot(), "contexts")
 
 /** The Grammar's contract of this harness or packaged CLI: the laws, and the roles, token groups and thresholds they read. */
 export const defaultContract = (): string => contractDir(runtimeRoot())
@@ -368,9 +363,9 @@ const variantsOf = (measure: z.infer<typeof measureSchema>, sources: Sources, id
     return [make(measure.select, measure.metric, measure.op, measure.value)]
 }
 
-const entryOf = (truth: Truth, grammars: readonly string[], sources: Sources): DnaEntry => {
+const entryOf = (truth: ContractEntry, grammars: readonly string[], sources: Sources): DnaEntry => {
     const file = `${sources.file}/${truth.file}`
-    const parsed = entrySchema.safeParse({ ...(truth.doc.data as LawData), id: truth.short, law: truth.doc.answer })
+    const parsed = entrySchema.safeParse({ ...(truth.doc.data as LawData), id: truth.id, law: truth.doc.answer })
     if (!parsed.success) throw new Refusal("DNA_CONTRACT_INVALID", `${file} is not a measured law: ${z.prettifyError(parsed.error)}`)
     const entry = parsed.data
     const scope = ["common", ...grammars].find((one) => entry.id.startsWith(`DNA-${one.toUpperCase()}-`))
@@ -379,7 +374,6 @@ const entryOf = (truth: Truth, grammars: readonly string[], sources: Sources): D
         id: entry.id,
         law: entry.law,
         roles: typeof entry.role === "string" ? [entry.role] : entry.role,
-        owner: entry.owner,
         families: scope === "common" ? grammars : [scope],
         followUp: entry.followUp ?? null,
         variants: variantsOf(entry.measure, sources, entry.id),
@@ -387,8 +381,8 @@ const entryOf = (truth: Truth, grammars: readonly string[], sources: Sources): D
 }
 
 /** The laws of `truths` that name a role the contract has no file for; `root` is every grammar's. */
-export const unknownRoles = (truths: readonly Truth[]): { readonly file: string; readonly role: string }[] => {
-    const roles = new Set([ROOT_ROLE, ...truths.filter((truth) => truth.kind === "role").map((truth) => truth.short)])
+export const unknownRoles = (truths: readonly ContractEntry[]): { readonly file: string; readonly role: string }[] => {
+    const roles = new Set([ROOT_ROLE, ...truths.filter((truth) => truth.kind === "role").map((truth) => truth.id)])
     return truths
         .filter((truth) => truth.kind === "law")
         .flatMap(({ file, doc }) => [(doc.data as LawData).role].flat().filter((role) => !roles.has(role)).map((role) => ({ file, role })))
@@ -398,9 +392,9 @@ export const unknownRoles = (truths: readonly Truth[]): { readonly file: string;
  * Reads every measured law of `contract` (packages/grammar/contract/) for the grammars `families`; refuses a file that is not its form,
  * a law that names a role the contract lacks and a law of a scope that is neither `common` nor a grammar.
  */
-export const loadDnaContract = (contract: string = defaultContract(), families: readonly string[] = grammarFamilies(join(defaultKnowledge(), "grammar"))): DnaContract => {
+export const loadDnaContract = (contract: string = defaultContract(), families: readonly string[] = grammarFamilies(runtimeRoot())): DnaContract => {
     if (!existsSync(join(contract, "law"))) throw new Refusal("DNA_CONTRACT_MISSING", `${join(contract, "law")} does not exist`)
-    const { truths, faults } = readContractTree(contract)
+    const { entries: truths, faults } = readContractTree(contract)
     // only what this gate reads can break it: a role, a law or a token group
     const broken = faults.find((fault) => !fault.file.startsWith("vendor/"))
     if (broken !== undefined) throw new Refusal("DNA_CONTRACT_INVALID", `${contract}/${broken.file}: ${broken.detail}`)
@@ -408,7 +402,7 @@ export const loadDnaContract = (contract: string = defaultContract(), families: 
     if (lost !== undefined) throw new Refusal("DNA_CONTRACT_INVALID", `${contract}/${lost.file} names the role ${lost.role}, and role/ has no such file`)
     const thresholdsFile = thresholdsFileOf(contract)
     if (!existsSync(thresholdsFile)) throw new Refusal("DNA_CONTRACT_INVALID", `the laws read thresholds from ${thresholdsFile}, which does not exist`)
-    const tokens = Object.fromEntries(truths.filter((truth) => truth.kind === "token").map((truth) => [truth.short, (truth.doc.data as TokenData | undefined)?.tokens]))
+    const tokens = Object.fromEntries(truths.filter((truth) => truth.kind === "token").map((truth) => [truth.id, (truth.doc.data as TokenData | undefined)?.tokens]))
     const sources: Sources = { contract: { tokens }, thresholds: thresholdsOf(thresholdsFile), file: contract }
     const entries = truths.filter((truth) => truth.kind === "law").map((truth) => entryOf(truth, families, sources))
     return { file: contract, grammars: families, entries }

@@ -19,7 +19,7 @@ const lawTree = (t: { after: (fn: () => void) => void }, measure: string, name =
     mkdirSync(join(folder, "role"), { recursive: true })
     writeFileSync(join(folder, "thresholds.yaml"), "ask: Which number?\ndata: {}\n")
     writeFileSync(join(folder, "role", "button.yaml"), "ask: What is a button?\ndata: { title: Button, renderers: [Button] }\n")
-    writeFileSync(join(folder, "law", `${name}.yaml`), `ask: What does a press keep?\nanswer: Its width.\ndata:\n  role: button\n  measure: ${measure}\n  owner: fixture\n`)
+    writeFileSync(join(folder, "law", `${name}.yaml`), `ask: What does a press keep?\nanswer: Its width.\ndata:\n  role: button\n  measure: ${measure}\n`)
     return folder
 }
 
@@ -74,6 +74,12 @@ void test("an interaction refuses the internal after name in a public contract",
         const file = lawTree(t, `{ kind: interaction, select: button, act: [click], ${extra} }`)
         assert.throws(() => loadDnaContract(file), (error: unknown) => error instanceof Error && /unrecognized.*after/i.test(error.message))
     }
+})
+
+void test("with no family named, the laws bind the families that have a page in contexts/grammar", () => {
+    const contract = loadDnaContract()
+    assert.deepEqual(contract.grammars, ["core", "offset-pop"])
+    assert.deepEqual(contract.entries.filter((entry) => entry.families.length === 0), [])
 })
 
 void test("the name of a law says whom it binds: every grammar, or one that is there", (t) => {

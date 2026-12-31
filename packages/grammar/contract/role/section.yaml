@@ -3,9 +3,8 @@ data:
   title: Section
   renderers: [ Section ]
   variants:
-    kind: { chosenBy: "app, by `list-table.choose.role`" }
-    sectionRole: { chosenBy: "app, by `grammar/rule/read/section.role`" }
+    kind: { chosenBy: "app" }
+    sectionRole: { chosenBy: "app" }
     layout, trail: { chosenBy: "app, from what a row says" }
   states: [ ready, loading, error, empty ]
   grammarMayChange: [ the weight of the heading ]
-see: [ui/use/list-table]

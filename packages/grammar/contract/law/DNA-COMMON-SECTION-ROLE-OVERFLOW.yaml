@@ -6,4 +6,3 @@ data:
     kind: style
     select: '[data-component="Section"][data-grammar-section-role]'
     checks: [ { metric: overflow-x, op: "=", value: visible }, { metric: overflow-y, op: "=", value: visible } ]
-  owner: grammar/rule/read/section.role

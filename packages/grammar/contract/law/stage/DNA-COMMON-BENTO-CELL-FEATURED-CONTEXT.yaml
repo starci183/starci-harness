@@ -8,4 +8,3 @@ data:
     metric: data-grammar-in-bento-featured
     op: "="
     value: "true"
-  owner: grammar/rule/frame/bento.cell

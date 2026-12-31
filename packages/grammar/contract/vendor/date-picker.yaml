@@ -14,7 +14,7 @@ data:
           reason: "date-picker popover binds Grammar overlay corner role and surface elevation"
         - kind: style
           target: "Calendar.NavButton:color"
-          reason: "month arrows stand on a neutral ground, so they read --accent, not HeroUI's accent-soft-foreground (grammar/rule/paint/tone.by-ground)"
+          reason: "month arrows stand on a neutral ground, so they read --accent, not HeroUI's accent-soft-foreground"
         - kind: style
           target: "RangeCalendar.NavButton:color"
-          reason: "month arrows stand on a neutral ground, so they read --accent, not HeroUI's accent-soft-foreground (grammar/rule/paint/tone.by-ground)"
+          reason: "month arrows stand on a neutral ground, so they read --accent, not HeroUI's accent-soft-foreground"

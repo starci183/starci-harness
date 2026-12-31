@@ -8,4 +8,3 @@ data:
     checks:
       - { metric: padding-top, op: "=", value: { token: --grammar-inset-open } }
       - { metric: padding-left, op: "=", value: { token: --grammar-inset-open } }
-  owner: grammar/role/card

@@ -9,4 +9,3 @@ data:
       - { metric: background-color, op: "=", value: { token: --accent-soft } }
       - { metric: color, op: "=", value: { token: --accent-soft-foreground } }
       - { metric: width, op: "=", value: { token: --grammar-tile-item-size } }
-  owner: grammar/rule/read/checklist.mark

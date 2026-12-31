@@ -8,5 +8,4 @@ data:
     where: { metric: background-color, op: "=", value: { token: --accent } }
     op: "<="
     value: { threshold: budgets.commitPerView.max }
-  owner: ui/structure/action/primary-count
   followUp: "Offset Pop skeleton-parity content story: Alert action and commit are both pink"

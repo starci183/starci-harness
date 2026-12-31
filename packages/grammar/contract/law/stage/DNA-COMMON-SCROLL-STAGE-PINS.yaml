@@ -3,4 +3,3 @@ answer: "With motion allowed the frame of a ScrollStage sticks."
 data:
   role: motion
   measure: { kind: style, select: '[data-component="ScrollStage"] > .starci-core-scroll-stage-frame', metric: position, op: "=", value: sticky }
-  owner: grammar/rule/motion/motion.pieces

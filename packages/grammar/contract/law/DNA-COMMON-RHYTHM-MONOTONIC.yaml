@@ -6,4 +6,3 @@ data:
     kind: tokens
     metric: [ --grammar-region-gap, --grammar-section-gap, --grammar-row-gap, --grammar-inline-gap, --grammar-identity-gap ]
     op: ">"
-  owner: grammar/token/spacing

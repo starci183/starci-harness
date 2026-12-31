@@ -29,7 +29,7 @@ data:
         - kind: style
           target: "Button.Root:block-size"
           rule: starci-grammar/one-control-size
-          reason: "every control has one height (grammar/token/size)"
+          reason: "every control has one height"
         - kind: style
           target: "Button.Root:radius"
           reason: "a Button is a pill, --grammar-radius-pill, whatever the brand's --radius"
@@ -42,7 +42,7 @@ data:
         - kind: style
           target: "Button.Root:color"
           reason: "Button ground/tone/link variants, BackToTop and ScheduleGrid bars read Grammar foreground tokens"
-        - { kind: style, target: "Button.Root:font", reason: "the label of a button takes its type role (grammar/rule/type/type.weight)" }
+        - { kind: style, target: "Button.Root:font", reason: "the label of a button takes its type role" }
         - kind: style
           target: "Button.Root:cursor"
           reason: "ScheduleGrid draggable/pressable items and disabled link-buttons set semantic cursor"

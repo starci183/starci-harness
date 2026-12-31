@@ -9,4 +9,3 @@ data:
     cases:
       - { select: '[data-component="DemoStageTiles"] .starci-core-demo-stage-tile', metric: opacity, value: "1" }
       - { select: '[data-component="DemoStageTiles"] .starci-core-demo-stage-flash', metric: display, value: none }
-  owner: grammar/rule/motion/motion.static-first

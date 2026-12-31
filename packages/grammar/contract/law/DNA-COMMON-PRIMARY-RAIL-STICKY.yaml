@@ -7,4 +7,3 @@ data:
     context: { widths: [ 1920 ] }
     select: '[data-component="PrimaryRailLayout"] [data-grammar-layout-rail-sticky="true"] > .starci-core-rail-region'
     checks: [ { metric: position, op: "=", value: sticky } ]
-  owner: grammar/rule/frame/rail.sticky

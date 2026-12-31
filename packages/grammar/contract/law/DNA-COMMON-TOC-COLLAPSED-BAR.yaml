@@ -15,4 +15,3 @@ data:
       - select: '[data-grammar-toc-collapses="true"][data-grammar-toc-open="false"] > .starci-core-toc-fold'
         metric: display
         value: none
-  owner: grammar/rule/go/contents.form

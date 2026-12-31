@@ -3,4 +3,3 @@ answer: "Every item of a PlacedGraph's reader list is keyed by its node or edge,
 data:
   role: workflow-graph
   measure: { kind: count, scope: '[data-component="PlacedGraphReader"]', select: 'li:not([data-id])', op: "=", value: 0 }
-  owner: grammar/role/workflow-graph

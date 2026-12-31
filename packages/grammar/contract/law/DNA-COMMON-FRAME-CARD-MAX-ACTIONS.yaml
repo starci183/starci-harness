@@ -8,4 +8,3 @@ data:
     select: '[data-component="Button"]'
     op: "<="
     value: 3
-  owner: grammar/rule/talk/card-keyboard.place

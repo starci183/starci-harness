@@ -54,8 +54,6 @@ export interface LawRow {
     readonly status: "green" | "red" | "not-exercised" | "known" | "not-run"
     readonly followUp: string | null
     readonly law: string
-    /** The truth that says why the law stands and how it is mended. */
-    readonly owner: string
     readonly evaluated: number
     readonly broken: number
     readonly pages: number
@@ -69,8 +67,6 @@ interface Row {
     readonly family: string
     readonly followUp: string | null
     readonly law: string
-    /** The truth that says why the law stands and how it is mended. */
-    readonly owner: string
     status: LawRow["status"]
     evaluated: number
     broken: number
@@ -194,7 +190,7 @@ const planOf = (contract: ReturnType<typeof loadDnaContract>, rows: Map<string, 
             for (const variant of entry.variants) {
                 const key = `${family}|${entry.id}`
                 if (!rows.has(key)) {
-                    const row = { id: entry.id, family, status: "not-run" as LawRow["status"], followUp: entry.followUp, law: entry.law, owner: entry.owner, evaluated: 0, broken: 0, pages: 0, notes: isStatic ? [] : ["not run here: a source, contextual or acting law"], examplesMutable: [], pageSet: new Set<string>() }
+                    const row = { id: entry.id, family, status: "not-run" as LawRow["status"], followUp: entry.followUp, law: entry.law, evaluated: 0, broken: 0, pages: 0, notes: isStatic ? [] : ["not run here: a source, contextual or acting law"], examplesMutable: [], pageSet: new Set<string>() }
                     rows.set(key, row)
                 }
                 if (variant.kind === "source" || isDynamic(variant) || hasContext(variant)) continue

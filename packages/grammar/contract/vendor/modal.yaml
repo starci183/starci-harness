@@ -19,7 +19,7 @@ data:
       overrides:
         - kind: style
           target: "Modal.Heading:font"
-          reason: "the title of a dialog or a drawer is title.section (grammar/rule/type/type.role)"
+          reason: "the title of a dialog or a drawer is title.section"
         - kind: slot
           target: ".modal__dialog"
           reason: "dialog surface binds Grammar overlay inset, radius and scroll ownership"

@@ -17,15 +17,15 @@ data:
         - kind: slot
           target: ".input-group"
           rule: starci-grammar/one-control-size
-          reason: "one control height (grammar/token/size) and the field corner (`ui/structure/surface/corner`)"
+          reason: "one control height and the field corner"
         - kind: slot
           target: ".input"
           rule: starci-grammar/one-control-size
-          reason: "one control height (grammar/token/size) and the field corner (`ui/structure/surface/corner`)"
+          reason: "one control height and the field corner"
         - kind: style
           target: "InputGroup.Root:block-size"
           rule: starci-grammar/one-control-size
-          reason: "one control height (grammar/token/size)"
+          reason: "one control height"
         - kind: style
           target: "InputGroup.Root:radius"
           reason: "field frame takes Grammar --grammar-radius-item corner role"

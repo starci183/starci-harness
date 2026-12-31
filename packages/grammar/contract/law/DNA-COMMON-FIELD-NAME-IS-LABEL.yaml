@@ -9,5 +9,4 @@ data:
     metric: name
     op: "="
     value: { fixture: label }
-  owner: ui/judge/accessibility/field-name
   followUp: "no story declares the label fixture"

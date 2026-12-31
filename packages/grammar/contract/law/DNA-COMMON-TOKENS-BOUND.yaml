@@ -3,4 +3,3 @@ answer: "Every colour token resolves to a value: the app's, the family's or Hero
 data:
   role: root
   measure: { kind: tokens, metric: { contract: tokens.colour }, op: set }
-  owner: grammar/token/colour

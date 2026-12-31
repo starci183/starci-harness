@@ -15,4 +15,3 @@ data:
       - select: '[data-component="BentoCell"] .starci-core-checklist:not([data-grammar-in-bento])'
         metric: animation-name
         value: none
-  owner: grammar/rule/frame/bento.cell

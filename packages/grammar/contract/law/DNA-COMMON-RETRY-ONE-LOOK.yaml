@@ -10,4 +10,3 @@ data:
     cases:
       - { select: '[data-grammar-error="true"] [data-grammar-notice-actions] > [data-component="Button"]:not([href]):first-child' }
       - select: '[data-component="Alert"][data-grammar-tone="negative"] [data-component="Button"]:not([data-grammar-variant="danger"])'
-  owner: grammar/rule/state/region.failed

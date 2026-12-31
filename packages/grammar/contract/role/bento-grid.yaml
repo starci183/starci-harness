@@ -8,4 +8,3 @@ data:
   states: [ ready, featured ]
   grammarMayChange: [ "the grid's gap and breakpoints, the track view and its loop, through tokens" ]
 held: [ starci-grammar/tier-props ]
-see: [ui/use/data-views]

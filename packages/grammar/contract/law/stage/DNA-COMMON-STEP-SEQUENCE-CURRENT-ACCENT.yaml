@@ -8,4 +8,3 @@ data:
     metric: border-top-color
     op: "="
     value: { token: --accent }
-  owner: grammar/rule/state/step-sequence.current

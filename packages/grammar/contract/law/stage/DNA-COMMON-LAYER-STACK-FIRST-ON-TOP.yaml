@@ -12,4 +12,3 @@ data:
       - select: '[data-component="LayerStack"] .starci-core-layer-stack-layer[data-grammar-layer-stack-position="0"]'
         metric: z-index
         value: auto
-  owner: grammar/role/motion

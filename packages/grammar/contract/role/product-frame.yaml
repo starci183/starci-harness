@@ -4,4 +4,3 @@ data:
   renderers: [ ProductFrame ]
   states: [ at full size, scaled ]
   grammarMayChange: [ "the surface's edge, corner and elevation, through tokens" ]
-see: [ui/use/product-frame]

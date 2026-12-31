@@ -15,4 +15,4 @@ data:
         - { kind: style, target: "Pagination.Link:color", reason: "the current page paints its exclusive mark" }
         - kind: style
           target: "Pagination.Summary:font"
-          reason: "the summary of a pager is caption (grammar/rule/type/type.role)"
+          reason: "the summary of a pager is caption"

@@ -9,4 +9,3 @@ data:
     metric: display
     op: "="
     value: none
-  owner: grammar/rule/motion/motion.pieces

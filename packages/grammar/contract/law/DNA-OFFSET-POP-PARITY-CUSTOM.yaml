@@ -3,4 +3,3 @@ answer: "Offset Pop re-skins paint and arrangement inside its own scope; anatomy
 data:
   role: root
   measure: { kind: source, check: "parity:custom" }
-  owner: grammar/rule/heroui/heroui.parity-mode

@@ -9,4 +9,3 @@ data:
     metric: animation-name
     op: "="
     value: none
-  owner: grammar/rule/motion/motion.static-first

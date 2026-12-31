@@ -8,4 +8,3 @@ data:
     select: ':is([data-component="Button"],[data-component="TextAction"])'
     op: "<="
     value: 2
-  owner: grammar/rule/state/empty.parts

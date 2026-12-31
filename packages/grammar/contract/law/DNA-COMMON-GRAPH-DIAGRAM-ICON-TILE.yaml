@@ -8,4 +8,3 @@ data:
     metric: radius
     op: "="
     value: { token: --grammar-radius-round }
-  owner: grammar/rule/host/host.owner

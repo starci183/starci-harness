@@ -9,4 +9,3 @@ data:
   states: [ picture, initials, mark, ringed, channel badge, group cluster, group photo, loading ]
   grammarMayChange: [ ring, paint of the initials ]
 held: [ starci-grammar/avatar-row-uses-group ]
-see: [ui/use/identity-mark]

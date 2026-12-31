@@ -8,4 +8,3 @@ data:
     cases:
       - { select: '[data-component="ProductFrame"]', metric: overflow, value: hidden }
       - { select: '[data-component="ProductFrame"] [data-grammar-product-frame-viewport="true"]', metric: overflow, value: hidden }
-  owner: grammar/rule/frame/product-frame.scale

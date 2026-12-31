@@ -8,4 +8,3 @@ data:
     metric: height
     op: "="
     ref: { within: '[data-component="CompositionPlayer"]', select: '.starci-composition-player-frame', metric: height }
-  owner: grammar/rule/read/composition-player.controls

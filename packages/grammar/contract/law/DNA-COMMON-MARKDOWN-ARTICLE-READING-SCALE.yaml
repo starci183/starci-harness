@@ -8,4 +8,3 @@ data:
     checks:
       - { metric: font-size, op: "=", value: { token: --grammar-type-reading-body-size } }
       - { metric: line-height, op: "=", value: { token: --grammar-type-reading-body-line } }
-  owner: grammar/rule/read/markdown.kinds

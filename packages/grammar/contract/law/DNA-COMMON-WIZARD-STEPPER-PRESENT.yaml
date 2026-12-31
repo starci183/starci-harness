@@ -8,4 +8,3 @@ data:
     metric: data-component
     op: "="
     value: Stepper
-  owner: grammar/rule/go/wizard.progress

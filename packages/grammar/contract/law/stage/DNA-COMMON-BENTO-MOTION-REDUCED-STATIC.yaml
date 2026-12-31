@@ -12,4 +12,3 @@ data:
       - select: '[data-component="BentoCell"] [data-component="Meter"][data-grammar-in-bento] .starci-core-meter-fill'
         metric: animation-name
         value: none
-  owner: grammar/rule/motion/motion.static-first

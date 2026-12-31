@@ -8,4 +8,3 @@ data:
     select: '[data-component="PrimaryRailLayout"] [data-grammar-layout-rail-sticky="true"]:not(:has(> .starci-core-rail-region
       [data-grammar-toc-collapses="true"])) > .starci-core-rail-region'
     checks: [ { metric: position, op: "=", value: static } ]
-  owner: grammar/rule/frame/rail.sticky

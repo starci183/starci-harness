@@ -3,9 +3,8 @@ data:
   title: EmptyState
   renderers: [ EmptyNotice ]
   variants:
-    scope: { chosenBy: "app, by `empty-state.choose.scope`" }
+    scope: { chosenBy: "app" }
     reason: { chosenBy: "app, with `isError`; the Grammar draws its icon and reads the browser's offline state itself" }
     actions: { chosenBy: "app, when a real next step exists" }
   states: [ ready, action pending, picture loading, picture failed ]
   grammarMayChange: [ the paint of glyph and text ]
-see: [ui/use/empty-state]

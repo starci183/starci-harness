@@ -13,4 +13,3 @@ held:
     starci-grammar/fragment-only-library,
     starci-grammar/fragment-css-import
   ]
-see: [ui/use/fragment]

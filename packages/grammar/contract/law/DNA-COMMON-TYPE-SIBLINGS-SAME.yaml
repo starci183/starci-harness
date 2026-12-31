@@ -7,4 +7,3 @@ data:
     select: ':is(:is(h2, h3, h4).starci-core-section-title, [data-component="Heading"][data-scale="standard"]:is([data-level="2"], [data-level="3"]))'
     metric: [ font-size, font-weight ]
     op: "="
-  owner: grammar/rule/type/type.level

@@ -3,4 +3,3 @@ answer: "No element that scrolls sits inside another that scrolls on the same ax
 data:
   role: [ shell, vault ]
   measure: { kind: style, select: '*', metric: [ scroll-owners-x, scroll-owners-y ], op: "<=", value: 1 }
-  owner: grammar/rule/frame/shell.one

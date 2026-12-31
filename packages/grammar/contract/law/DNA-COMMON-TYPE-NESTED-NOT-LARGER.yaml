@@ -9,7 +9,6 @@ data:
     metric: font-size
     op: "<="
     ref: { within: '[data-component="Section"]', select: '.starci-core-section-title', metric: font-size }
-  owner: grammar/rule/type/type.level
 why: >-
   The measure reads a Section's lines; cards, folded items and weights are read by the lint and by the app's own type probe. A figure and the site's
   display roles are no copy.

@@ -3,4 +3,3 @@ answer: "A Fragment names its reason, a literal that says why no Grammar compone
 data:
   role: fragment
   measure: { kind: source, check: "lint:starci-grammar/fragment-has-reason" }
-  owner: grammar/rule/fragment/fragment.use
