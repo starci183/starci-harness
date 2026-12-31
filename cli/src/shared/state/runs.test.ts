@@ -6,7 +6,6 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { borrowReading } from "../host-reader.js"
 import type { HostProcess } from "../process-table.js"
 import { judgeRun, launchersOf, readRuns, reapRuns, registerRun, type ProcessId, type ReapProbe, type RunRecord } from "./runs.js"
 
@@ -84,10 +83,7 @@ type Row = readonly [pid: number, ppid: number, startedMs: number]
 
 const listed = (rows: readonly Row[]): HostProcess[] => rows.map(([pid, ppid, startedMs]) => ({ pid, ppid, startedMs, name: "node.exe", workingSetMb: 1, commandLine: "", cpuMs: 0, cwd: null }))
 
-/** The same rows as a helper's `table` answer. */
-const answered = (rows: readonly Row[]): string => ["1000,100", ...rows.map(([pid, ppid, startedMs]) => [pid, ppid, 1_048_576, (BigInt(startedMs) + 11_644_473_600_000n) * 10_000n, 0].join(","))].join("|")
-
-void test("a run is recorded from a lent reading as from the listing, and listed when the reading lacks this process", async (t) => {
+void test("a run is recorded from a host reading as from the listing, and listed when the reading lacks this process", async (t) => {
     const root = mkdtempSync(join(tmpdir(), "starci-runs-"))
     const ci = process.env.CI
     delete process.env.CI
@@ -102,8 +98,8 @@ void test("a run is recorded from a lent reading as from the listing, and listed
         listings += 1
         return Promise.resolve(listed(table))
     }
-    const recorded = async (platform: NodeJS.Platform): Promise<RunRecord> => {
-        const run = await registerRun(root, "a check", "x", { platform, list })
+    const recorded = async (platform: NodeJS.Platform, rows: readonly Row[] = table): Promise<RunRecord> => {
+        const run = await registerRun(root, "a check", "x", { platform, list, host: () => Promise.resolve({ rows: listed(rows).map((row) => ({ ...row, cpuMs: 0 })) }) })
         const [record] = readRuns(root) as [RunRecord]
         run.done()
         return { ...record, at: "" }
@@ -111,14 +107,10 @@ void test("a run is recorded from a lent reading as from the listing, and listed
     const fromListing = await recorded("linux")
     assert.deepEqual(fromListing.launchers, [{ pid: parent, startMs: 2000 }, { pid: 70001, startMs: 1000 }])
     assert.equal(listings, 1)
-    const now = Date.now()
-    assert.equal(borrowReading({ askedMs: now - 2, line: answered(table) }, 60_000), true)
     assert.deepEqual(await recorded("win32"), fromListing)
-    assert.equal(listings, 1, "the lent reading made the record")
-    assert.equal(borrowReading({ askedMs: now - 1, line: answered(table.slice(1)) }, 60_000), true)
-    assert.deepEqual(await recorded("win32"), fromListing)
+    assert.equal(listings, 1, "the reading made the record")
+    assert.deepEqual(await recorded("win32", table.slice(1)), fromListing)
     assert.equal(listings, 2, "a reading without this process is not used")
-    assert.equal(borrowReading({ askedMs: now, line: answered([[process.pid, parent + 4, 3000], ...table.slice(1)]) }, 60_000), true)
-    assert.deepEqual(await recorded("win32"), fromListing)
+    assert.deepEqual(await recorded("win32", [[process.pid, parent + 4, 3000], ...table.slice(1)]), fromListing)
     assert.equal(listings, 3, "nor one where this pid has another parent: an earlier process of the pid")
 })

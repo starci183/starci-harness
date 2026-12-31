@@ -55,7 +55,7 @@ export interface HygieneFinding { file: string; code: string; message: string }
 const PLAINTEXT_NAME = /(^|\/)(\.env(\..*)?|[^/]*\.(pem|key|identity|age))$/;
 /** The app root's stack tree, app-relative (`starci app check --staged` runs at the app root); the product's Work lives in it. */
 const STACKS = '.starcistacks/';
-/** The committed check cache: written by the CLI, judged by what its files hold (secret-records.mts through the secret judgement), never by a `secrets/` folder in its path. */
+/** The committed check cache: written by the CLI, never judged by a `secrets/` folder in its path. */
 const CACHE = '.starcistacks/cache/';
 const GUARDED = (file: string): boolean => file.startsWith(STACKS);
 /** A path the ignore rules guard as Work: concepts/, writing/, uat/, tech-debt/, a loose file, or a folder that is neither reserved nor an environment (evidence/, logs/, runs/ ...). */

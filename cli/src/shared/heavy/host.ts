@@ -3,7 +3,7 @@ import { availableParallelism, freemem, totalmem } from "node:os"
 import { posix } from "node:path"
 import type { DatabaseSync } from "node:sqlite"
 import { setTimeout as sleep } from "node:timers/promises"
-import { borrowReading, commitNow, helperAsked, lastReading, readHost } from "../host-reader.js"
+import { commitNow, helperAsked, lastReading, readHost } from "../host-reader.js"
 import type { CommitReading } from "../host-reader.js"
 import { bootMs, selfStartMs } from "../process-start.js"
 import { processStarts } from "../process-table.js"
@@ -50,9 +50,6 @@ export const lookAtHost = async (): Promise<void> => {
     const reading = lastReading()
     if (reading === undefined || Date.now() - reading.askedMs >= heavyRules().sampleSeconds * 1000) await readHost()
 }
-
-/** Takes a reading lent by a process of this checkout, as fresh as one of this process's own would have to be (`lookAtHost`). */
-export const borrowHostReading = (lent: unknown): boolean => borrowReading(lent, heavyRules().sampleSeconds * 1000)
 
 /** The page file Windows has allocated; 0 elsewhere. */
 export const pageFileMb = (): number => commitOfHost()?.pageFileMb ?? 0

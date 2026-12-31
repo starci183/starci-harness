@@ -11,7 +11,7 @@ import type { CacheRecord, FamilyId } from './types.mjs';
 const OWNED_HEADS: ReadonlySet<string> = new Set(['check', 'lint', 'test-coverage', 'sonar-baseline', 'codecov-baseline']);
 
 /** The families whose records are keyed by a repository path (a file, or the side or folder a family judged); the others key theirs by a name of their own (lint's are relative to a side). */
-const PATH_KEYED: ReadonlySet<FamilyId> = new Set(['hfs', 'secrets', 'format']);
+const PATH_KEYED: ReadonlySet<FamilyId> = new Set(['hfs']);
 
 /** What a flush does with a record file it did not write this run. */
 export type PruneVerdict = { readonly action: 'keep' } | { readonly action: 'remove' } | { readonly action: 'rewrite'; readonly text: string };

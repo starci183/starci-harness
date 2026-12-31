@@ -8,7 +8,8 @@ import { createRequire } from "node:module"
 import { execFileSync } from "node:child_process"
 import { archFixture, runArch, writeFiles, ts, type FileMap } from "../../../../test/helpers/hfs-arch-fixture.mjs"
 import { nativeOrchestrate } from "../../../../test/fixtures/orchestrate.mts"
-import { residentCheck, main } from "../../../../src/main.mjs"
+import { main } from "../../../../src/main.mjs"
+import { namedFindings } from "../../../../test/fixtures/named-files.mts"
 import { loadArchitectureConfig, withCanonicalPaths } from "./config.mjs"
 import { moldSources } from "./mold-sources.mjs"
 import { braceVariants } from "../../lib/glob.mjs"
@@ -44,19 +45,20 @@ function app(t: Parameters<typeof archFixture>[0]) {
   execFileSync("git", ["add", "-A"], { cwd: root })
   // A new file nobody has staged is linted; an ignored one is not.
   writeFiles(side, { [NEW]: bare("PushProcessor"), "scratch/pay.js": script })
-  const tracked = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean)
-  return { side, root, tracked }
+  return { side, root }
 }
 
 const CODES = ["BE_JOB_SHAPE", "BE_THIRD_PARTY_OWNER"]
 
 test("back end: the whole gate and --files judge a file no program holds", async t => {
-  const { side, root, tracked } = app(t)
+  const { side, root } = app(t)
   const whole = runArch(side).violations.filter(item => CODES.includes(item.ruleId)).map(item => `${item.ruleId} ${item.path}`).sort()
   assert.deepEqual(whole, [`BE_JOB_SHAPE ${NEW}`, `BE_JOB_SHAPE ${EXCLUDED}`, `BE_THIRD_PARTY_OWNER ${SCRIPT}`])
 
+  // A named file is a tracked one.
+  execFileSync("git", ["add", "-A"], { cwd: root })
   for (const file of [EXCLUDED, NEW, SCRIPT]) {
-    const found = (await residentCheck(root, "hfs", ["be/" + file], tracked)).findings.filter(item => CODES.includes(item.code))
+    const found = (await namedFindings(root, ["be/" + file])).filter(item => CODES.includes(item.code))
     assert.deepEqual(found.map(item => item.path), ["be/" + file])
   }
   let out = ""
@@ -113,8 +115,7 @@ test("back end: a test folder under its own tsconfig is typed under it, whole an
     "node_modules/typescript/index.js": `module.exports = require(${JSON.stringify(compiler)});\n`,
   })
   execFileSync("git", ["add", "-A"], { cwd: root })
-  const tracked = execFileSync("git", ["ls-files"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean)
   assert.deepEqual(runArch(side).violations.filter(item => item.ruleId === "BE_JOB_SHAPE").map(item => item.path), [AT])
-  const named = (await residentCheck(root, "hfs", ["be/" + AT], tracked)).findings.filter(item => item.code === "BE_JOB_SHAPE")
+  const named = (await namedFindings(root, ["be/" + AT])).filter(item => item.code === "BE_JOB_SHAPE")
   assert.deepEqual(named.map(item => item.path), ["be/" + AT])
 })

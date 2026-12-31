@@ -5,7 +5,7 @@ import path from "node:path"
 import { createRequire } from "node:module"
 import { execFileSync } from "node:child_process"
 import { archFixture, runArch, writeFiles, type FileMap } from "../../../../test/helpers/hfs-arch-fixture.mjs"
-import { residentCheck } from "../../../../src/main.mjs"
+import { namedFindings } from "../../../../test/fixtures/named-files.mts"
 
 const step = "export class Greet { run(): void {} }\n"
 const follow = 'import type { JobFollow } from "@starci/jobs"\nexport const watch = (jobs: JobFollow) => jobs.follow("a")\n'
@@ -48,11 +48,10 @@ test("the molds judge the root packages where the back-end lint did, whole and o
     "node_modules/typescript/index.js": `module.exports = require(${JSON.stringify(compiler)});\n`,
   })
   execFileSync("git", ["add", "-A"], { cwd: root })
-  const tracked = execFileSync("git", ["ls-files"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean)
   const whole = runArch(side).violations.filter(item => CODES.has(item.ruleId) && item.path?.startsWith("../packages/"))
   for (const [file, , codes] of cases) {
     assert.deepEqual(whole.filter(item => item.path === "../" + file).map(item => item.ruleId), codes, "whole " + file)
-    const named = (await residentCheck(root, "hfs", [file], tracked)).findings.filter(item => CODES.has(item.code))
+    const named = (await namedFindings(root, [file])).filter(item => CODES.has(item.code))
     assert.deepEqual(named.map(item => [item.code, item.path]), codes.map(code => [code, file]), "named " + file)
   }
 })

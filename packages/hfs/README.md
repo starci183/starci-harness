@@ -303,7 +303,7 @@ Its own checks (`scripts/hfs/check.mts`, `scripts/hfs/rules/`; the rendered-file
 | `AUDIT_EXCEPTION_ACTIVE` | report only | an exception that exempted a finding, printed on every run with advisory, package, via, reason, approvedBy, expires and days left |
 | `AUDIT_REPORT_UNREADABLE` | error | `npm audit --json` printed no report (registry unreachable, npm error) |
 | `HFS_SONAR_CONFIG` | error | `sonar-project.properties` differs from its render: no `sonar.host.url`, the ESLint report and HFS import paths, the `sonar.exclusions` of the installed jest preset, the be lcov import with the coverage scope the slot manifest derives as the only coverage scope (`sonar-config`; `managed/managed.mts`); or the stack declaration names another quality gate than the one of `knowledge/sonar-gate.yaml` |
-| `HFS_FORMAT` | error | a tracked file the repository's own prettier would change (`format`; `managed/format.mts`, run in batches by the format family) |
+| `HFS_FORMAT` | error | a tracked file the repository's own prettier would change (`format`; `managed/format.mts`, every file on every run, a long list split over threads) |
 | `HFS_FORMAT_TOOL_MISSING` | refusal (exit 2) | prettier is not installed in the repository; the format check is never skipped |
 
 The managed files are judged by `managed/managed.mts` and `managed/ts-strict.mts` (the package renders the templates; the runtime copy does not). The list of managed

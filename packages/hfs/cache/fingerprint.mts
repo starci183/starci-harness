@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { combineHashes, hashFile, hashText } from './hash.mjs';
 import { codeDigest } from './rule-digest.mjs';
 import { typescriptOf } from './app-typescript.mjs';
-import { RECORD_SHAPE, READS_SHAPE, FAMILIES, type FamilyId, type FingerprintPart } from './types.mjs';
+import { RECORD_SHAPE, READS_SHAPE, FAMILIES, RECORDLESS, type FamilyId, type FingerprintPart } from './types.mjs';
 
 /**
  * The tracked files (by base name) that are parts by content. `package-lock.json` is not one: each tool family reads its own toolchain from it (`lock:<family>`)
@@ -51,9 +51,8 @@ export function sourcePartsOf(manifest: Record<string, unknown> | undefined): Re
  * on them. `test` is the runner (Jest, its transform and the compiler the transform runs); a package a spec loads is in that spec's own record
  * (package-closure.mts), and a program's packages in its `tsc` record.
  */
-const LOCK_TOOLCHAIN: Readonly<Record<'lint' | 'format' | 'test', RegExp>> = {
+const LOCK_TOOLCHAIN: Readonly<Record<'lint' | 'test', RegExp>> = {
   lint: /^(?:eslint|eslint-.+|@eslint\/.+|@eslint-community\/.+|typescript|typescript-eslint|@typescript-eslint\/.+|@stylistic\/.+|stylelint|stylelint-.+|postcss|postcss-.+|globals|jiti|@next\/eslint-plugin-next)$/u,
-  format: /^(?:prettier|prettier-plugin-.+|@prettier\/.+)$/u,
   test: /^(?:jest|jest-.+|@jest\/.+|babel-jest|babel-plugin-istanbul|babel-preset-jest|ts-jest|typescript|@swc\/jest|@swc\/core|expect|pretty-format|v8-to-istanbul|@bcoe\/v8-coverage|collect-v8-coverage|istanbul-lib-.+|istanbul-reports)$/u,
 };
 
@@ -63,7 +62,6 @@ const STARCI_FAMILIES: Readonly<Record<string, readonly FamilyId[]>> = {
   'eslint-canon-fe': ['lint', 'sonar'],
   'eslint-grammar': ['lint', 'sonar'],
   'stylelint-canon': ['lint', 'sonar'],
-  'prettier-config': ['format'],
   tsconfig: ['types', 'lint', 'test', 'sonar'],
   'jest-preset': ['test', 'sonar'],
   'test-world': ['test', 'sonar'],
@@ -78,7 +76,6 @@ function familiesOfConfig(base: string): readonly FamilyId[] {
   if (/^tsconfig/u.test(base)) return ['types', 'lint', 'test', 'sonar'];
   if (base === 'eslint.config.mjs' || base === 'stylelint.config.mjs') return ['lint', 'sonar'];
   if (/^jest\.config/u.test(base)) return ['test', 'sonar'];
-  if (/^(?:\.prettier|prettier\.config)/u.test(base) || base === '.editorconfig') return ['format'];
   if (base === 'sonar-project.properties' || base === 'codecov.yml') return ['sonar'];
   return [];
 }
@@ -99,9 +96,6 @@ export function familiesOfPart(name: string): readonly FamilyId[] {
  * - types: `pkg:@starci/tsconfig` and every tsconfig file: `#settings` (`programSettings`: the resolved compiler options, references and file list, whatever
  *   file of the `extends` chain sets them; a tsconfig under the program's folders is also a tracked file of the key). What a shared package ships as
  *   declarations is in the record's reads.
- * - format: `pkg:@starci/prettier-config`, `.prettierrc*`, `prettier.config*`: the options Prettier resolves for the file (`data.settings`, `options`);
- *   `lock:format` (prettier, its plugins): the content of the install of prettier and of every plugin those options name (`base`, `plugins`); `.editorconfig`:
- *   `editorconfig` (each one above the file, by text); `.prettierignore`: `base`; a manifest: its `prettier` field and its `type` show in the resolved options.
  * - test: `pkg:@starci/jest-preset` and `test-world`: `#harness` (the content of their install) beside what each spec loaded; `pkg:@starci/tsconfig` and every
  *   tsconfig file: `compiler:<n>` (the resolved options and what `include`, `files` and `exclude` say) beside the files a spec read; the Jest config of the
  *   back end: `project:<n>` (the resolved config) and the spec's closure, which holds the file and what it imports. A Jest config elsewhere is held by none.
@@ -114,7 +108,6 @@ export function familiesOfPart(name: string): readonly FamilyId[] {
  */
 const HELD_BY_KEY: Partial<Record<FamilyId, RegExp>> = {
   types: /^(?:pkg:@starci\/tsconfig|file:(?:.*\/)?tsconfig[^/]*)$/u,
-  format: /^(?:pkg:@starci\/prettier-config|lock:format|shape:.*|file:(?:.*\/)?(?:\.prettier[^/]*|prettier\.config[^/]*|\.editorconfig))$/u,
   test: /^(?:pkg:@starci\/(?:jest-preset|test-world|tsconfig)|file:(?:.*\/)?tsconfig[^/]*|file:be\/jest\.config[^/]*)$/u,
   lint: /^(?:hfs|pkg:@starci\/(?:hfs|eslint-canon-be|eslint-canon-fe|eslint-grammar|stylelint-canon|tsconfig)|shape:.*|scripts:.*|file:hfs\.json|file:(?:.*\/)?tsconfig[^/]*\.json)$/u,
 };
@@ -132,9 +125,9 @@ export function familiesReading(name: string): readonly FamilyId[] {
   if (name.startsWith('pkg:@starci/')) return STARCI_FAMILIES[name.slice('pkg:@starci/'.length)] ?? [];
   if (name.startsWith('lock:')) {
     const family = name.slice('lock:'.length);
-    return family === 'lint' || family === 'test' ? [family, 'sonar'] : (FAMILIES as readonly string[]).includes(family) ? [family as FamilyId] : [];
+    return family === 'lint' || family === 'test' ? [family, 'sonar'] : (FAMILIES as readonly string[]).includes(family) && !RECORDLESS.has(family as FamilyId) ? [family as FamilyId] : [];
   }
-  if (name.startsWith('shape:')) return ['lint', 'types', 'test', 'format', 'sonar'];
+  if (name.startsWith('shape:')) return ['lint', 'types', 'test', 'sonar'];
   if (name.startsWith('scripts:')) return ['lint', 'sonar'];
   if (name.startsWith('file:') && extensionLintInput(name.slice('file:'.length))) return ['lint', 'sonar'];
   if (name.startsWith('file:')) return familiesOfConfig(path.posix.basename(name.slice('file:'.length)));
@@ -417,7 +410,7 @@ export function differencesByFamily(differences: readonly string[]): Map<FamilyI
 /** The family whose records a cache folder holds (`check/<family>`, the CI build's verdicts in `check/build` among them, `lint/<side>`, `test-coverage`, the Sonar and Codecov baselines). */
 export function familyOfFolder(folder: string): FamilyId | null {
   const [head, second] = folder.split('/');
-  if (head === 'check') return (FAMILIES as readonly string[]).includes(second ?? '') ? (second as FamilyId) : null;
+  if (head === 'check') return (FAMILIES as readonly string[]).includes(second ?? '') && !RECORDLESS.has(second as FamilyId) ? (second as FamilyId) : null;
   if (head === 'lint') return 'lint';
   if (head === 'test-coverage') return 'test';
   if (head === 'sonar-baseline' || head === 'codecov-baseline') return 'sonar';

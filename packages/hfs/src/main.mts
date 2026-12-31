@@ -149,7 +149,7 @@ import { newCodeSince, runSonarForApp, runTestForApp, runTestShard, runTypesForA
 import { asksOutside } from '../cache/outside-gates.mjs';
 import type { EslintResult } from "../cache/lint-family.mjs"
 import { cacheStatus, createDiskSession, type DiskSession } from '../cache/session.mjs';
-import { type InstalledManifests, installDifference, installElsewhere, installRemedy } from '../cache/install-record.mjs';
+import { installDifference, installElsewhere, installRemedy } from '../cache/install-record.mjs';
 import { freshnessFindings } from '../cache/freshness.mjs';
 import { git as cacheGit } from '../cache/git.mjs';
 import { FORGED } from '../cache/trust.mjs';
@@ -235,14 +235,8 @@ interface AppIo {
   // stdin reaches ci (text or a function) and secret (a function or a stream): main passes the shape both take.
   run?: unknown; stackMain?: ((argv: string[], io: { cwd: string; out: unknown; err: unknown }) => unknown) | undefined; env: NodeJS.ProcessEnv; stdin?: (() => string) | undefined; prompt?: Prompt | undefined;
   hostIdentity?: AgeHost | null | undefined; sops?: SecretSops | null | undefined; tools?: ({ spawn?: GhSpawn | undefined } & SecretToolOverrides) | undefined; platform?: NodeJS.Platform | undefined; stackIo?: Record<string, unknown> | undefined; runLinter?: LinterRunner | undefined;
-  lintScopes?: Map<string, (file: string) => boolean> | undefined;
   /** The @starci/hfs whose digest the records are kept under, for a spec: the one that runs unless named. */
   hfsDir?: string | undefined;
-  structureResolver?: Parameters<typeof checkSelectedStructure>[5];
-  watcher?: Parameters<typeof selectedArchitecture>[0]["watcher"];
-  resident?: (((gate: string, files: string[], tracked: string[]) => Promise<(FileDiagnostics & { reasons: string[] }) | undefined>) & {
-    install?: (gates: string[]) => Promise<string | null | undefined>
-  }) | undefined;
   checkApp?: ((args: Dynamic) => Dynamic) | undefined;
   /** The CLI's orchestrator: it runs the plan a verb hands it, every step a CLI command or a judge of this package (cache/steps.mts). */
   orchestrate?: Orchestrate | undefined;
@@ -1026,10 +1020,6 @@ function printProfile(opts: Opts, io: AppIo): number {
  * Stops a run whose install is not the one package-lock.json names, in front of everything that reads node_modules and keeps what it found under the lock file:
  * a tool reads the installed packages, the keys read the lock file. The staged guard of `git commit` reads no installed library and does not come here.
  */
-// Only the local worker holds this map. Full checks always read the installation directly.
-const manifests: InstalledManifests = new Map()
-export const residentInstall = (root: string) => installDifference(root, manifests)
-
 function requireInstall(repoRoot: string, behind = installDifference(repoRoot)): void {
   if (behind !== null) throw new UsageError(`CHECK_INSTALL_BEHIND: the install is not the one package-lock.json names (${behind}). ${installRemedy(repoRoot)}. No record was read or written`);
 }
@@ -1083,24 +1073,6 @@ function checkTargets(root: string, values: string[], listed: string[]): string[
 
 type FileGate = Exclude<typeof CHECK_GATES[number], "wiring" | "build">
 
-/** Only the admitted local worker calls this. No arbitrary executable or compiler arguments cross the channel. */
-export async function residentCheck(cwd: string, name: string, requested: string[], tracked: string[]) {
-    if (name !== "types" && name !== "lint" && name !== "test" && name !== "hfs") throw new Error("Unsupported diagnostic")
-    const files = checkTargets(cwd, requested, tracked)
-    if (!files.length || !files.every(file => /\.[cm]?[jt]sx?$/u.test(file))) throw new Error("Expected source files")
-    const { residentNode, residentLint, residentScopes, architectureWatcher, residentResolver, RESIDENT_SPEC_LIMIT } = await import("./check-resident.mjs")
-    const reasons: string[] = []
-    const io = { cwd, env: process.env, stdout: () => undefined, stderr: () => undefined, runLinter: residentLint, lintScopes: residentScopes, watcher: architectureWatcher, structureResolver: name === "hfs" || name === "lint" ? residentResolver(cwd) : undefined }
-    const outcomes = new Map<string, boolean>()
-    const execute = residentNode(outcomes)
-    const run = () => { throw new Error("No commands in a resident check") }
-    const explain = (reason: string) => { reasons.push(reason) }
-    const result = name === "test"
-        ? await checkProgramFiles({ gate: name, repoRoot: cwd, env: io.env, files, tracked, execute, run, explain, outcomes, residentSpecs: RESIDENT_SPEC_LIMIT })
-        : await fileDiagnostics(io, execute, run, name, files, tracked, explain, undefined)
-    return { ...result, reasons }
-}
-
 /**
  * What the lint records answer for `files` in this very tree: the results the lint gate would reuse (cachedLinters `held`). Records are read alone, never written: a partial
  * run proves nothing for a gate. A file no record holds for is not in the answer, nor is any when the records cannot be read.
@@ -1124,24 +1096,13 @@ interface FileDiagnostics {
     findings: CheckFinding[]
     expanded: string[]
     lines?: string[]
-    /** The resident worker's unit selection, too large to run inside it. */
-    cold?: string[]
 }
 
 async function fileDiagnostics(io: AppIo, execute: HeavyNodeRun, run: CommandRun, gate: FileGate, files: string[], tracked: string[], explain: (reason: string) => void, coverage: ReturnType<typeof selectedCoverage> | undefined): Promise<FileDiagnostics> {
     const { cwd: repoRoot, env } = io
     const input = { repoRoot, tracked, files, env, execute, run, explain }
-    let selected: string[] | undefined
-    if (io.resident && !coverage && ["lint", "types", "test", "hfs"].includes(gate) && files.every(file => /\.[cm]?[jt]sx?$/u.test(file))) {
-        const report = await io.resident(gate, files, tracked)
-        if (report) {
-            for (const reason of report.reasons) explain(reason)
-            if (!report.cold) return { checked: report.checked, expanded: report.expanded, findings: report.findings }
-            selected = report.cold
-        }
-    }
     if (coverage && (gate === "test" || gate === "sonar" || gate === "codecov")) return coverage({ ...input, gate })
-    if (gate === "types" || gate === "test") return checkProgramFiles({ ...input, gate, ...(selected ? { selected } : {}) })
+    if (gate === "types" || gate === "test") return checkProgramFiles({ ...input, gate })
     if (gate === "format") {
         let checked = 0
         const findings = await checkBatch({ repoRoot, files, prettier: io.prettier ?? loadPrettier(repoRoot), onCheck: () => { checked += 1 } })
@@ -1152,7 +1113,7 @@ async function fileDiagnostics(io: AppIo, execute: HeavyNodeRun, run: CommandRun
         const dependants = await dependantFiles(input)
         const recorded = await recordedLint(io, tracked, dependants)
         const asked = [...files, ...dependants.filter(file => !recorded.has(file))]
-        const result = await lintSelectedFiles(repoRoot, asked, linterOf(io, execute), explain, io.lintScopes, io.structureResolver?.repo, recorded)
+        const result = await lintSelectedFiles(repoRoot, asked, linterOf(io, execute), explain, undefined, undefined, recorded)
         const linted = result.linted.filter(file => !files.includes(file)), expanded = [...linted, ...recorded.keys()]
         if (linted.length) explain(`Changed exported types reach ${linted.length} dependent files: ESLint judges them too, with every rule of their config.`)
         if (recorded.size) explain(`Changed exported types reach ${recorded.size} dependent files that the lint gate judged as they stand: their recorded findings are given, ESLint does not judge them again.`)
@@ -1163,9 +1124,9 @@ async function fileDiagnostics(io: AppIo, execute: HeavyNodeRun, run: CommandRun
         return { checked: result.checked, findings, expanded }
     }
     if (gate === "hfs" || gate === "secrets") {
-        const result = checkSelectedStructure(repoRoot, gate, files, tracked, explain, io.structureResolver)
+        const result = checkSelectedStructure(repoRoot, gate, files, tracked, explain)
         if (gate === "secrets") return result
-        const graph = selectedArchitecture({ ...input, watcher: io.watcher })
+        const graph = selectedArchitecture(input)
         return { checked: result.checked, findings: [...result.findings, ...graph.findings], expanded: [...new Set([...result.expanded, ...graph.expanded])] }
     }
     return checkProjectFiles({ ...input, gate }, checkProgramFiles)
@@ -1189,7 +1150,7 @@ async function checkFiles(opts: Opts, io: AppIo, values: string[], selected?: { 
     const files = checkTargets(repoRoot, values, tracked)
     const setup = performance.now()
     const selectionMillis = setup - selecting
-    if (!selected) requireInstall(repoRoot, await io.resident?.install?.(gates))
+    if (!selected) requireInstall(repoRoot)
     const modes = selectedModes(repoRoot, io.env, gates)
     const setupMillis = performance.now() - setup
     const coverage = gates.some(gate => (gate === "sonar" || gate === "codecov") && modes[gate] !== "off") ? selectedCoverage(checkProgramFiles) : undefined
@@ -1564,7 +1525,7 @@ function errorMessage(error: unknown): string {
  */
 export async function main(argv: string[], {
   cwd: baseCwd = process.cwd(), harness, stdout = (s: string): unknown => process.stdout.write(s), stderr = (s: string): unknown => process.stderr.write(s), presets, prettier, lock, run, stackMain,
-  env = process.env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, runLinter, orchestrate, resident, checkApp, hfsDir, stderrIsTty = process.stderr.isTTY === true,
+  env = process.env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, runLinter, orchestrate, checkApp, hfsDir, stderrIsTty = process.stderr.isTTY === true,
 }: MainOptions = {}): Promise<number> {
   try {
     const global = globalOptions(argv, path.resolve(baseCwd));
@@ -1573,7 +1534,7 @@ export async function main(argv: string[], {
     const out = global.quiet && verb !== 'check' ? () => {} : stdout;
     if (global.help) { out(usageOf(verb)); return 0; }
     if (!VERBS.includes(verb as string)) { stderr(USAGE); return 2; }
-    return await dispatchMain(verb as string, given, { cwd: global.cwd, harness, quiet: global.quiet, stderrIsTty, stdout: out, stderr, presets, prettier, lock, run, stackMain, env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, orchestrate, resident, runLinter, checkApp, hfsDir });
+    return await dispatchMain(verb as string, given, { cwd: global.cwd, harness, quiet: global.quiet, stderrIsTty, stdout: out, stderr, presets, prettier, lock, run, stackMain, env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, orchestrate, runLinter, checkApp, hfsDir });
   } catch (error) {
     stderr(errorMessage(error));
     return 2;

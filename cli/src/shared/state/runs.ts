@@ -63,8 +63,7 @@ export interface TableSources {
 }
 
 /**
- * The table a record is made from. It takes pids, parents and starts alone, which the host reading of Windows carries, this process's own or one a warm
- * worker lent: that serves when this very process is in it (its pid under its parent; a reading taken before it started is not), else the listing does.
+ * The table a record is made from. It takes pids, parents and starts alone, which the host reading of Windows carries, this process's own: that serves when this very process is in it (its pid under its parent; a reading taken before it started is not), else the listing does.
  */
 const recordTable = async ({ platform = process.platform, host = readHost, list = () => listProcesses(false) }: TableSources): Promise<Parameters<typeof launchersOf>[0]> => {
     if (platform === "win32") {

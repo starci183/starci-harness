@@ -12,18 +12,10 @@ import path from 'node:path';
 import { createDiskSession } from './session.mjs';
 import { silentProgress } from './progress.mjs';
 import { resolveTrust, FORGED, STALE, MISSING } from './trust.mjs';
-import { runFormatFamily } from './format-family.mjs';
 import { git } from './git.mjs';
 import { gateVerdict } from '../runtime/scripts/hfs/gate-verdict.mjs';
-import type { Prettier } from '../managed/format.mjs';
+import type { CheckSession } from './types.mjs';
 
-/** A prettier double: a text with `;;` is unformatted. */
-const prettier: Prettier = {
-  getFileInfo: () => ({ ignored: false, inferredParser: 'typescript' }),
-  resolveConfig: () => ({}),
-  check: (text) => !text.includes(';;'),
-  format: (text) => text,
-};
 const PORTABLE = { parts: [{ name: 'hfs', sha256: 'h1' }], portable: true, localReasons: [] };
 const CI = { CI: 'true', GITHUB_EVENT_NAME: 'pull_request', GITHUB_BASE_REF: 'main' };
 
@@ -40,10 +32,15 @@ function commit(root: string): string {
   return git(root, ['rev-parse', 'HEAD']).stdout.trim();
 }
 
+/** A step that keeps records, standing for any: a text with `;;` is its finding. */
+function judge(session: CheckSession, root: string, tracked: readonly string[]): void {
+  session.replace('check/types', tracked.map((file) => ({ path: file, step: 'tsc', hash: session.index.hashOf(file) ?? '', findings: fs.readFileSync(path.join(root, file), 'utf8').includes(';;') ? [{ path: file, line: 1, column: 1, rule: 'TS_DIAGNOSTIC', message: `${file} is wrong` }] : [] })));
+}
+
 /** A host run that commits the cache of `a.ts`, then a branch from it. */
 async function seeded(root: string, tracked: string[]): Promise<string> {
   const host = createDiskSession({ root, tracked, env: {}, progress: silentProgress, journalRoot: false, fingerprint: PORTABLE });
-  await runFormatFamily(host, { files: tracked, prettier });
+  judge(host, root, tracked);
   host.flush();
   const base = commit(root);
   git(root, ['checkout', '-q', '-b', 'change']);
@@ -54,7 +51,7 @@ async function seeded(root: string, tracked: string[]): Promise<string> {
 async function ciRun(root: string, tracked: string[]) {
   const trust = resolveTrust({ root, env: CI });
   const ci = createDiskSession({ root, tracked, env: CI, progress: silentProgress, fingerprint: PORTABLE, trust });
-  await runFormatFamily(ci, { files: tracked, prettier });
+  judge(ci, root, tracked);
   ci.flush();
   return ci.verdicts();
 }
@@ -63,7 +60,7 @@ test(`HFS_CHECK_CACHE_FORGED@ violating: a record that matches the tree with its
   const root = app();
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   await seeded(root, ['a.ts']);
-  const file = path.join(root, '.starcistacks/cache/check/format/root.jsonl');
+  const file = path.join(root, '.starcistacks/cache/check/types/root.jsonl');
   const forged = fs.readFileSync(file, 'utf8').replace(/"findings":\[\{.*?\}\]/u, '"findings":[]');
   assert.notEqual(forged, fs.readFileSync(file, 'utf8'));
   fs.writeFileSync(file, forged);
@@ -108,7 +105,7 @@ test('the check cache folder is a slot of its own: no stacks shape finding, no e
   const declaration = { hfs: 3, kind: 'app', project: 'cache-slot', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } };
   fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify(declaration));
   const opened = openHfs({ repoRoot: root });
-  const cached = ['.starcistacks/cache/fingerprint.jsonl', '.starcistacks/cache/check/format/root.jsonl', '.starcistacks/cache/lint/be/modules/billing.jsonl', '.starcistacks/cache/test-coverage/be/src.jsonl'];
+  const cached = ['.starcistacks/cache/fingerprint.jsonl', '.starcistacks/cache/check/types/root.jsonl', '.starcistacks/cache/lint/be/modules/billing.jsonl', '.starcistacks/cache/test-coverage/be/src.jsonl'];
   for (const file of cached) assert.equal(opened.classifyPath(file).status, 'owned', `${file}`);
   assert.deepEqual(stacksFindings({ repoRoot: root, files: cached, resolver: opened }), []);
 });

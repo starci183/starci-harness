@@ -23,7 +23,7 @@ import { combineHashes } from './hash.mjs';
 import { RecordSet, hostData, portableData } from './records.mjs';
 import { FILE_RULES_STEP, RULE_STEP_PREFIX, UNIT_STEP_PREFIX, createStructureMemo, declarationHash } from './structure-memo.mjs';
 import { makeReport } from './report.mjs';
-import { SECRETS_FOLDER, SECRET_CODES, safeSecretFinding, safeSecretRecords } from './secret-records.mjs';
+import { SECRET_CODES } from '../runtime/scripts/lib/secret-codes.mjs';
 import { withoutDelegated } from '../runtime/scripts/hfs/architecture/surface.mjs';
 import { analyseSides, type SideAnalysis, type SideAnswers } from './side-analysis.mjs';
 import { fileRuleJudge, judgeDigest } from './judge-digest.mjs';
@@ -33,7 +33,7 @@ import type { CacheRecord, CheckSession, FamilyReport, Finding, JsonValue } from
 import { timed, type UnfollowedRun } from './unfollowed.mjs';
 
 export const HFS_FOLDER = 'check/hfs';
-export { SECRETS_FOLDER, SECRET_CODES };
+export { SECRET_CODES };
 
 /** What the structure pass answers. */
 export interface PassResult {
@@ -387,10 +387,8 @@ export async function judgeStructure(session: CheckSession, input: JudgeInput, a
   let secretsReport: FamilyReport | null = null;
   if (input.secrets) {
     const secretDecision = session.decide('secrets');
-    const prior = session.records(SECRETS_FOLDER);
     const secretFindings = result.findings.filter((finding) => SECRET_CODES.has(finding.code));
-    if (stable) session.replace(SECRETS_FOLDER, safeSecretRecords(findingRecords(secretFindings, session.index.hashOf.bind(session.index), 'secrets')));
-    secretsReport = makeReport({ family: 'secrets', mode: secretDecision.mode, reason: secretDecision.reason + detail, checked: filesChecked, reused: filesReused, previous: prior.flatMap((record) => record.findings.map(safeSecretFinding)), current: secretFindings.map((finding) => safeSecretFinding(compact(finding))) });
+    secretsReport = makeReport({ family: 'secrets', mode: secretDecision.mode, reason: secretDecision.reason + detail, checked: filesChecked, reused: filesReused, previous: [], current: secretFindings.map(compact) });
     session.report(secretsReport);
   }
   return { result, contracts, machineReused: reasons, report, secretsReport, heavySkipped: skipped, unfollowed: analyses.unfollowed };
