@@ -105,9 +105,9 @@ function settingsHash(text: string, scope: Scope): string {
 const LINT_CODE = /(^|\/)(eslint\.config\.[cm]?[jt]s|ext\/(rules\/eslint|lint)\/.*\.[cm]?[jt]sx?)$/u
 const CODE = /\.[cm]?[jt]sx?$/u
 const DATA_NAME = /(?:^|\/)([\w.-]+\.(?:ya?ml|json))$/u
-/** The one entry of `app check` into the lint and the files it runs by path (cache/fingerprint.mts `judge:lint`). */
-const LINT_STARTS = { "lint/run.mjs": ["cachedLinters"] }
-const LINT_RUNS = ["lint/eslint-list.cjs", "lint/bound-sys.cjs"]
+/** The one entry of `app check` into the lint and the files it runs by path. */
+const LINT_STARTS = { "lint/run.mjs": ["lintRepository"] }
+const LINT_RUNS = ["lint/eslint-list.cjs"]
 
 /** What one source takes from @starci/hfs (`null`: all of a module), and the data files it names. Throws where the source cannot be followed. */
 function hfsUses(ts: typeof TypeScript, file: string, text: string, uses: Map<string, Set<string> | null>, data: Set<string>): void {

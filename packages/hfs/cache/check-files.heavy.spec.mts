@@ -2,8 +2,6 @@ import assert from "node:assert/strict"
 import fs from "node:fs"
 import path from "node:path"
 import test from "node:test"
-import { runLinter } from "../lint/run.mjs"
-import { nativeTestNode } from "../test/fixtures/heavy-node.mts"
 import { toolCacheDir } from "./run-log.mjs"
 import { CACHE_DIR } from "./types.mjs"
 import { MANAGED_CI } from "../runtime/scripts/lib/bypass-markers.mjs"
@@ -201,9 +199,9 @@ test("repeated gates judge only the named files with Prettier, ESLint, stylelint
             check: (_text, options) => { formatted.push(String(options.filepath)); return false }
         },
         runLinter: async spec => {
-            const paths = spec.pkg === "eslint" ? (spec.list ?? []) : spec.args.filter(arg => arg.endsWith(".css"))
+            const paths = spec.files
             linted.push(...paths.map(file => path.join(spec.cwd, file)))
-            return { results: paths.map(file => spec.pkg === "eslint"
+            return { results: paths.map(file => spec.linter === "eslint"
                 ? { filePath: path.join(spec.cwd, file), messages: [{ ruleId: "app/file", severity: 2, message: "source issue" }] }
                 : { source: path.join(spec.cwd, file), warnings: [{ rule: "app/style", text: "style issue" }] }) }
         }
@@ -230,25 +228,6 @@ test("a requested gate that judged no applicable input reports it and cannot ret
     assert.match(result.output, /PARTIAL/u)
     assert.match(result.output, /not judged/u)
     assert.equal(fs.existsSync(path.join(cwd, CACHE_DIR)), false)
-})
-
-test("app check ESLint keeps local rules and never enters a project graph rule", async t => {
-    const cwd = appRepo(t)
-    write(cwd, "node_modules/eslint/package.json", JSON.stringify({ name: "eslint", bin: "eslint.js", main: "index.js" }))
-    write(cwd, "node_modules/eslint/index.js", `
-        exports.ESLint = class {
-            constructor({ruleFilter}) {
-                for(const ruleId of ["starci-be/owner-cycle", "starci-fe/tier-direction"]) if(ruleFilter({ruleId})) throw Error(ruleId)
-                if(!ruleFilter({ruleId:"starci-be/jwt-alg-pinned"})) throw Error("lost native rule")
-            }
-            async lintFiles(files) { return files.map(filePath => ({ filePath, messages: [] })) }
-        }
-    `)
-    for (const options of [{}, { list: ["src/notes.ts"] }, { list: ["src/notes.ts"], only: [{ rules: ["starci-be/jwt-alg-pinned", "starci-be/owner-cycle"], files: ["src/notes.ts"], untyped: false }] }]) {
-        const answer = await runLinter({ cwd: path.join(cwd, "be"), bound: cwd, pkg: "eslint", bin: "eslint", args: ["."], ...options }, nativeTestNode)
-        assert.equal(answer.error, undefined)
-        assert.equal(answer.results?.length, 1)
-    }
 })
 
 test("selected lint and types share a plan, submit independently and report in request order", async t => {
@@ -316,8 +295,8 @@ test("selected lint judges the named files alone, whatever their exported types 
         await main(["check", "--gate=lint", "--files", a, "--json"], {
             cwd, env: {}, orchestrate: orchestrateWith(nativeCommand, []), stdout: text => { output += text }, stderr: () => {},
             runLinter: async spec => {
-                linted.push(...(spec.list ?? []))
-                return { results: (spec.list ?? []).map(file => ({ filePath: path.join(spec.cwd, file), messages: [] })) }
+                linted.push(...spec.files)
+                return { results: spec.files.map(file => ({ filePath: path.join(spec.cwd, file), messages: [] })) }
             }
         })
         const data = JSON.parse(output) as { expanded: string[], reports: { checked: number }[] }

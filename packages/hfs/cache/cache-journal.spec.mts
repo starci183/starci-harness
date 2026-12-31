@@ -6,14 +6,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import ts from 'typescript';
-import { createFakeSession } from './fake-session.mjs';
 import { createSink, journaledRaw, journaledRecords, journalFolders, writeAtomic } from './journal.mjs';
 import { createDiskSession } from './session.mjs';
 import { silentProgress } from './progress.mjs';
 import { hashText } from './hash.mjs';
 import { recordLine } from './jsonl.mjs';
-import { lintSide, type CanonDeclarations, type EslintResult } from './lint-family.mjs';
 import { readCacheDir } from './trust.mjs';
 import type { CacheRecord, FingerprintPart } from './types.mjs';
 
@@ -194,80 +191,3 @@ test('a forged record that reaches the committed cache through a journal is caug
   assert.equal(ci.verdicts().some((verdict) => verdict.code === 'HFS_CHECK_CACHE_FORGED'), true, 'the committed record that says clean where the check finds something is forged');
 });
 
-// ------------------------------------------------------------------------------------------------ the lint family resumes
-
-const canon: CanonDeclarations = { name: 'fake-canon', crossFileInputs: [], graphRules: false, projectGraph: null };
-
-function side(t: test.TestContext): { root: string; files: string[]; run: (options?: { eslint?: (list: readonly string[] | null, stream?: { file: string }) => Promise<{ results: EslintResult[]; errors: string[] }>; full?: string | null }) => Promise<Awaited<ReturnType<typeof lintSide>>>; session: ReturnType<typeof createFakeSession>; journalDir: string } {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cache-journal-lint-'));
-  const journalDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cache-journal-lint-dir-'));
-  t.after(() => {
-    fs.rmSync(root, { recursive: true, force: true });
-    fs.rmSync(journalDir, { recursive: true, force: true });
-  });
-  fs.writeFileSync(path.join(root, 'tsconfig.json'), JSON.stringify({ compilerOptions: { module: 'esnext', moduleResolution: 'bundler', target: 'es2022', strict: true } }));
-  const files = ['a.ts', 'b.ts', 'c.ts', 'd.ts', 'e.ts', 'f.ts'];
-  for (const file of files) fs.writeFileSync(path.join(root, file), `export const ${file[0] ?? 'x'} = ${file === 'c.ts' ? 'BAD' : '1'}\n`);
-  const tree = Object.fromEntries(files.map((file) => [`be/${file}`, fs.readFileSync(path.join(root, file), 'utf8')]));
-  const session = createFakeSession({ files: tree, root });
-  const fp = 'lint-fp';
-  session.journal = (folder, kind, ctx = '') => createSink(path.join(journalDir, ...folder.split('/'), `run1-${kind}-${hashText(ctx).slice(0, 8)}.jsonl`), { kind, fp, ctx });
-  session.journaled = (folder, ctx) => journaledRaw(path.join(journalDir, ...folder.split('/')), fp, ctx);
-  const lintOne = (file: string): EslintResult => ({ filePath: path.join(root, file), messages: fs.readFileSync(path.join(root, file), 'utf8').includes('BAD') ? [{ ruleId: 'fake/no-bad', message: `BAD in ${file}`, line: 1, column: 1, severity: 2 }] : [] });
-  const run: ReturnType<typeof side>['run'] = (options = {}) => lintSide({
-    session, side: 'be', sideRoot: root, scope: files, stylesheets: [], canons: [canon], styleCanon: null, typescript: () => ts, generated: [], full: options.full ?? null, write: true,
-    eslint: options.eslint ?? (async (list) => ({ results: (list ?? files).map(lintOne), errors: [] })),
-    stylelint: null,
-  });
-  return { root, files, run, session, journalDir };
-}
-
-test('a lint run killed at file 4 of 6 keeps the results it had judged: the next run lints only the rest and writes the records a full run writes', async (t) => {
-  const world = side(t);
-  const lintOne = (file: string): string => JSON.stringify({ key: file, messages: world.files.includes(file) && file === 'c.ts' ? [{ ruleId: 'fake/no-bad', message: 'BAD in c.ts', line: 1, column: 1, severity: 2 }] : [] });
-  await assert.rejects(world.run({
-    eslint: async (list, stream) => {
-      assert.ok(stream !== undefined, 'the family hands the child its journal file');
-      // The child judges its list in batches and appends each; it dies after the second batch (4 of 6 files) with a line half written.
-      fs.appendFileSync(stream.file, `${(list ?? []).slice(0, 4).map(lintOne).join('\n')}\n{"key":"e.ts","mess`);
-      throw new Error('killed');
-    },
-  }), /killed/u);
-  assert.equal(world.session.replaced.size, 0, 'a killed run replaced no record');
-
-  const asked: (readonly string[] | null)[] = [];
-  const resumed = await world.run({ eslint: async (list, stream) => { asked.push(list); assert.ok(stream !== undefined); return { results: (list ?? []).map((file) => ({ filePath: path.join(world.root, file), messages: [] })), errors: [] }; } });
-  assert.deepEqual(asked, [['e.ts', 'f.ts']], 'only the two files the killed run had not judged are linted');
-  assert.deepEqual(resumed.errors, []);
-  assert.match(resumed.stats.reason, /4 of them already judged by an interrupted run/u);
-  const messages = resumed.eslint.flatMap((result) => result.messages.map((message) => `${path.basename(result.filePath)}: ${message.message}`));
-  assert.deepEqual(messages, ['c.ts: BAD in c.ts'], 'the journaled finding is reported as a full run reports it');
-
-  const plain = side(t);
-  const full = await plain.run({ full: 'compare' });
-  const withoutJournal = (records: readonly CacheRecord[] | undefined): string[] => (records ?? []).map((record) => `${record.path}|${record.step}|${record.hash}|${JSON.stringify(record.findings)}`).sort();
-  assert.deepEqual(withoutJournal(world.session.replaced.get('lint/be')), withoutJournal(plain.session.replaced.get('lint/be')), 'the records equal those of a run that was never interrupted');
-  assert.equal(resumed.eslint.length, full.eslint.length);
-});
-
-test('a lint journal of another tree is not resumed: an edited file changes the content key', async (t) => {
-  const world = side(t);
-  await assert.rejects(world.run({
-    eslint: async (_list, stream) => {
-      assert.ok(stream !== undefined);
-      fs.appendFileSync(stream.file, '{"key":"a.ts","messages":[]}\n{"key":"b.ts","messages":[]}\n');
-      throw new Error('killed');
-    },
-  }), /killed/u);
-  fs.writeFileSync(path.join(world.root, 'f.ts'), 'export const f = 2\n');
-  const edited = createFakeSession({ files: Object.fromEntries(world.files.map((file) => [`be/${file}`, fs.readFileSync(path.join(world.root, file), 'utf8')])), root: world.root });
-  const { journal, journaled } = world.session;
-  if (journal !== undefined) edited.journal = journal;
-  if (journaled !== undefined) edited.journaled = journaled;
-  const asked: (readonly string[] | null)[] = [];
-  await lintSide({
-    session: edited, side: 'be', sideRoot: world.root, scope: world.files, stylesheets: [], canons: [canon], styleCanon: null, typescript: () => ts, generated: [], full: null, write: true,
-    eslint: async (list) => { asked.push(list); return { results: (list ?? world.files).map((file) => ({ filePath: path.join(world.root, file), messages: [] })), errors: [] }; }, stylelint: null,
-  });
-  assert.equal(asked.flat().length, 6, 'every file is linted again');
-});

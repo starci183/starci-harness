@@ -4,9 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { TestContext } from 'node:test';
-import { eslintRepository } from './run.mjs';
+import { lintRepository } from './run.mjs';
 import type { LinterRunner, LinterSpec } from './run.mjs';
-import { loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { renderRepo } from '../managed/index.mjs';
 import { PRESETS } from '../test/helpers/hfs-cli-fixture.mjs';
 
@@ -54,41 +53,31 @@ function recorder(root: string, specs: LinterSpec[]): LinterRunner {
   };
 }
 
-const app = (root: string) => readRepoDeclaration(loadSlotManifest(), root);
-
 test('the packages are a lint scope of the app root: run from the root over packages/, the sources chosen by the root config', async (t) => {
   const root = appWithPackages(t);
   const specs: LinterSpec[] = [];
-  const result = await eslintRepository({ repoRoot: root, app: app(root), opts: { side: 'packages' }, run: recorder(root, specs) });
-  assert.deepEqual(result.errors, []);
-  assert.equal(specs.length, 1);
-  assert.equal(specs[0]?.cwd, root);
-  assert.deepEqual(specs[0]?.args, ['--format', 'json', '--max-warnings=0', 'packages']);
-  assert.equal(specs[0]?.files, 3, 'the build output, the installed packages and nothing else are left out of the scope');
-  assert.deepEqual(result.engine.sides, { packages: { files: 3 } });
-  assert.deepEqual(result.findings.map((finding) => [finding.path, finding.code, finding.rule, finding.line]), [['packages/sdk/src/node/index.ts', 'HFS_EXPLICIT_EXPORT_SURFACE', 'starci-be/explicit-export-surface', 1]]);
+  const { eslint } = await lintRepository({ repoRoot: root, side: 'packages', run: recorder(root, specs) });
+  assert.deepEqual(eslint.errors, []);
+  assert.deepEqual(specs.map(({ cwd, files }) => [cwd, files]), [[root, ['packages/sdk/src/index.ts', 'packages/sdk/src/node/index.ts', 'packages/sdk/src/workbench/View.tsx']]], 'neither the build output nor an installed package');
+  assert.deepEqual(eslint.engine.sides, { packages: { files: 3 } });
+  assert.deepEqual(eslint.findings.map((finding) => [finding.path, finding.code, finding.rule, finding.line]), [['packages/sdk/src/node/index.ts', 'HFS_EXPLICIT_EXPORT_SURFACE', 'starci-be/explicit-export-surface', 1]]);
 });
 
 test('without the root config an app has no packages scope: the sides are the whole lint', async (t) => {
   const root = appWithPackages(t, { config: false });
   const specs: LinterSpec[] = [];
-  const result = await eslintRepository({ repoRoot: root, app: app(root), opts: { side: 'packages' }, run: recorder(root, specs) });
-  assert.deepEqual(specs, []);
-  assert.deepEqual(result.engine.sides, {});
-  assert.deepEqual(result.findings, []);
+  const { eslint } = await lintRepository({ repoRoot: root, side: 'packages', run: recorder(root, specs) });
+  assert.deepEqual([specs, eslint.engine.sides, eslint.findings], [[], {}, []]);
 });
 
-test('a changed list reaches the packages scope by its app-relative files only', async (t) => {
+test('named files reach the packages scope by their app-relative path', async (t) => {
   const root = appWithPackages(t);
   const specs: LinterSpec[] = [];
-  const quiet = await eslintRepository({ repoRoot: root, app: app(root), opts: { side: 'packages' }, changed: ['be/src/a.ts'], existing: ['be/src/a.ts'], run: recorder(root, specs) });
-  assert.deepEqual(quiet.engine.sides, { packages: { files: 0, skipped: 'no changed source file' } });
-  assert.equal(specs.length, 0);
-  const seen: LinterSpec[] = [];
-  const listed = await eslintRepository({ repoRoot: root, app: app(root), opts: { side: 'packages' }, changed: ['packages/sdk/src/node/index.ts'], existing: ['packages/sdk/src/node/index.ts'], run: async (spec) => { seen.push(spec); return { results: [{ filePath: path.join(root, 'packages/sdk/src/node/index.ts'), messages: [] }] }; } });
-  assert.deepEqual(listed.errors, []);
-  assert.deepEqual(seen[0]?.list, ['packages/sdk/src/node/index.ts']);
-  assert.equal(seen[0]?.cwd, root);
+  const run: LinterRunner = async (spec) => { specs.push(spec); return { results: spec.files.map((file) => ({ filePath: path.join(root, file), messages: [] })) }; };
+  const none = await lintRepository({ repoRoot: root, side: 'packages', files: ['be/src/a.ts'], run });
+  assert.deepEqual([specs, none.eslint.engine.sides], [[], { packages: { files: 0, skipped: 'no source file' } }]);
+  await lintRepository({ repoRoot: root, side: 'packages', files: ['packages/sdk/src/node/index.ts'], run });
+  assert.deepEqual(specs.map(({ cwd, files }) => [cwd, files]), [[root, ['packages/sdk/src/node/index.ts']]]);
 });
 
 test('sync renders the root config for an app with root packages, selecting the family of the app, and none for an app without', async (t) => {

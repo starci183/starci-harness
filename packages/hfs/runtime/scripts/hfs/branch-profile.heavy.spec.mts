@@ -12,10 +12,8 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { main } from '../../../src/main.mjs';
-import { RATCHET_TEXTS_PER_CHILD, committedLintCounts, ratchetFindings, sessionLintCounts, type RecordedCounts } from '../../../lint/ratchet.mjs';
-import { hashText } from '../../../cache/hash.mjs';
+import { ratchetFindings } from '../../../lint/ratchet.mjs';
 import { completedNode, incompleteReason } from '../api/node/run-node.mjs';
 import { checkRepo } from './check.mjs';
 import { activeProfile, familyModes, profileNotices } from './branch-profile.mjs';
@@ -27,8 +25,7 @@ import { parseWorkflow } from './runtime-rules/workflow-source.mjs';
 import { renderTargets } from '../../../managed/index.mjs';
 import { APP, PRESETS } from '../../../test/helpers/hfs-cli-fixture.mjs';
 import { mkdtemp } from '../../../test/helpers/tmpdir.mjs';
-import { runLinter, type LinterRunner } from '../../../lint/run.mjs';
-import type { HeavyNodeRun } from '../api/node/run-node.mjs';
+import { PART_FILES, type LinterRunner } from '../../../lint/run.mjs';
 
 // reason: a rendered workflow and the JSON report are parsed data the cases read freely
 type Doc = any;
@@ -122,12 +119,10 @@ function scratchApp(t: TestContext, branch: string, branches = DEV): App {
 }
 
 /** One lint finding per `BAD` of the text: a file on disk for a whole-side run, the text itself for a ratchet run. */
-const counting = (calls: { texts: number }[] = []): LinterRunner => async ({ cwd, pkg, args, list, texts }) => {
-  if (pkg !== 'eslint') return { results: [] };
+const counting = (calls: { texts: number }[] = []): LinterRunner => async ({ cwd, linter, files, texts }) => {
+  if (linter !== 'eslint') return { results: [] };
   const messages = (text: string) => [...text.matchAll(/BAD/gu)].map((_, index) => ({ ruleId: 'fixture/no-bad', severity: 2, message: `BAD ${String(index)}`, line: 1, column: 1 }));
   if (texts !== undefined) { calls.push({ texts: texts.length }); return { results: texts.map(({ file, text }) => ({ filePath: path.join(cwd, file), messages: messages(text) })) }; }
-  const files = list ?? fs.readdirSync(path.join(cwd, 'src')).map((name) => `src/${name}`);
-  void args;
   return { results: files.map((file) => ({ filePath: path.join(cwd, file), messages: messages(fs.readFileSync(path.join(cwd, file), 'utf8')) })) };
 };
 
@@ -256,18 +251,6 @@ test('lint off on dev does not run lint and says so; --profile prints the profil
   assert.equal((await check(dev, ['--profile', '--fix'])).exit, 2, '--profile takes only --gate and --json');
 });
 
-test('the ratchet explains missing records only when a file needed lint', async (t) => {
-  const app = scratchApp(t, 'dev');
-  const empty = await check(app, ['--ratchet']);
-  assert.equal(empty.exit, 0, empty.stdout);
-  assert.match(empty.stdout, /0 linted\n$/u);
-  fs.writeFileSync(path.join(app.root, 'be/src/clean.ts'), 'export const c = 2;\n');
-  app.git('add', 'be/src/clean.ts');
-  const changed = await check(app, ['--ratchet']);
-  assert.equal(changed.exit, 0, changed.stdout);
-  assert.match(changed.stdout, /1 linted \(no matching clean record for the index and current inputs\)/u);
-});
-
 test('the ratchet: touching a dirty file without adding findings passes, adding one fails, a new file with a finding fails (staged and range)', async (t) => {
   const app = scratchApp(t, 'dev');
   const stage = (file: string, text: string): void => { fs.writeFileSync(path.join(app.root, file), text); app.git('add', file); };
@@ -356,11 +339,10 @@ test('a check in a tree whose node_modules is another tree\'s says it reads and 
 });
 
 /** One lint finding per line that holds `BAD`, on that line (the finding of `counting` always sits on line 1). */
-const byLine: LinterRunner = async ({ cwd, pkg, list, texts }) => {
-  if (pkg !== 'eslint') return { results: [] };
+const byLine: LinterRunner = async ({ cwd, linter, files, texts }) => {
+  if (linter !== 'eslint') return { results: [] };
   const messages = (text: string) => text.split('\n').flatMap((line, index) => (line.includes('BAD') ? [{ ruleId: 'fixture/no-bad', severity: 2, message: `BAD on line ${String(index + 1)}`, line: index + 1, column: 1 }] : []));
   if (texts !== undefined) return { results: texts.map(({ file, text }) => ({ filePath: path.join(cwd, file), messages: messages(text) })) };
-  const files = list ?? fs.readdirSync(path.join(cwd, 'src')).map((name) => `src/${name}`);
   return { results: files.map((file) => ({ filePath: path.join(cwd, file), messages: messages(fs.readFileSync(path.join(cwd, file), 'utf8')) })) };
 };
 
@@ -397,39 +379,6 @@ test('on dev a lint finding on a line changed since main blocks and an old one o
   const main = await check(app, ['--gate', 'lint', '--json'], { env: { GITHUB_REF: 'refs/heads/main' }, run: byLine });
   assert.equal((main.report.findings as Doc[]).some((finding) => finding.code === 'LINT_NEW_CODE_FINDING'), false);
   assert.equal(main.report.branchProfile.profile, null);
-});
-
-test('ESLint lints a text as the file it stands for through a typed config (lintText with filePath): the ratchet base is judged by the same program', async (t) => {
-  const root = mkdtemp(t, 'starci-ratchet-eslint-');
-  const own = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/u, '$1'));
-  // The package's own install, linked in; the link is unlinked as a link before the folder goes (never a recursive delete through it).
-  fs.symlinkSync(path.join(own, '..', '..', '..', 'node_modules'), path.join(root, 'node_modules'), 'junction');
-  try {
-  fs.writeFileSync(path.join(root, 'package.json'), '{"private":true,"type":"module"}');
-  fs.writeFileSync(path.join(root, 'tsconfig.json'), JSON.stringify({ compilerOptions: { module: 'esnext', moduleResolution: 'bundler', target: 'es2022', strict: true, noEmit: true }, include: ['src'] }));
-  fs.mkdirSync(path.join(root, 'src'));
-  fs.writeFileSync(path.join(root, 'src', 'kind.ts'), 'export const kind = "BAD" as const;\n');
-  fs.writeFileSync(path.join(root, 'src', 'use.ts'), 'export const fine = 1;\n');
-  // A type-aware rule: a variable whose initialiser has the type "BAD", a type that comes from another file of the program.
-  fs.writeFileSync(path.join(root, 'eslint.config.mjs'), [
-    `import tsParser from ${JSON.stringify(pathToFileURL(path.join(own, '..', '..', '..', 'node_modules', '@typescript-eslint', 'parser', 'dist', 'index.js')).href)};`,
-    'const rule = { meta: { type: "problem", schema: [], messages: { bad: "typed BAD" } }, create(context) { const services = context.sourceCode.parserServices; const checker = services.program.getTypeChecker();',
-    '  return { VariableDeclarator(node) { if (node.init && checker.typeToString(checker.getTypeAtLocation(services.esTreeNodeToTSNodeMap.get(node.init))) === \'"BAD"\') context.report({ node, messageId: "bad" }); } }; } };',
-    'export default [{ files: ["src/**/*.ts"], languageOptions: { parser: tsParser, parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } }, plugins: { fixture: { rules: { typed: rule } } }, rules: { "fixture/typed": "error" } }];',
-  ].join('\n'));
-  // The CLI's admission of a heavy child is a plain spawn here.
-  const execute: HeavyNodeRun = async (request) => {
-    const child = spawnSync(process.execPath, request.args, { cwd: request.cwd, env: request.env ?? process.env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-    return { status: child.status, signal: child.signal, stdout: child.stdout, stderr: child.stderr, ...(child.error ? { error: child.error } : {}) };
-  };
-  const linted = await runLinter({ cwd: root, pkg: 'eslint', bin: 'eslint', args: ['--format', 'json'], bound: root, texts: [
-    { file: 'src/use.ts', text: 'import { kind } from "./kind";\nexport const a = kind;\nexport const b = kind;\n' },
-    { file: 'src/use.ts', text: 'import { kind } from "./kind";\nexport const a = kind;\n' },
-  ] }, execute);
-  assert.equal(linted.error, undefined, linted.error);
-  assert.deepEqual((linted.results ?? []).map((result: Doc) => [path.basename(result.filePath), result.messages.map((message: Doc) => message.ruleId)]),
-    [['use.ts', ['fixture/typed', 'fixture/typed']], ['use.ts', ['fixture/typed']]], 'each text is judged as src/use.ts with the types of src/kind.ts, not as the file on disk');
-  } finally { fs.unlinkSync(path.join(root, 'node_modules')); }
 });
 
 test('CI: a push to dev runs the reduced CI (sonar and codecov report, lint through the app check), main and a pull request into main the full gate', (t) => {
@@ -505,28 +454,14 @@ test('CI: a push to a branch a pattern covers runs the reduced plan; the plan ma
   assert.deepEqual(['ui/3', 'dev', 'main', 'uix'].map(run), ['report', 'blocking', 'blocking', 'blocking']);
 });
 
-test('the range ratchet trusts the lint records: a file the base cache and this run both hold with no rule risen needs no child; the rest is linted in bounded chunks', async (t) => {
+test('the texts of a large range are linted in several children', async (t) => {
   const app = scratchApp(t, 'dev');
-  const many = Array.from({ length: RATCHET_TEXTS_PER_CHILD + 10 }, (_, index) => ({ file: `be/src/f${String(index)}.ts`, base: 'export const a = "BAD";\n', current: 'export const a = "BAD";\nexport const b = 1;\n' }));
-  const touched = [...many, { file: 'be/src/rose.ts', base: 'export const a = 1;\n', current: 'export const a = "BAD";\n' }];
-  const recorded = (pick: (file: { base: string; current: string }) => string, count: (text: string) => number): RecordedCounts => ({
-    counts: (side, file, hash) => {
-      const found = touched.find((entry) => entry.file === `${side}/${file}` && hashText(pick(entry)) === hash);
-      return found === undefined ? undefined : new Map([['fixture/no-bad', count(pick(found))]]);
-    },
-  });
-  const bad = (text: string): number => [...text.matchAll(/BAD/gu)].length;
+  const many = Array.from({ length: PART_FILES }, (_, index) => ({ file: `be/src/f${String(index)}.ts`, base: 'export const a = "BAD";\n', current: 'export const a = "BAD";\nexport const b = 1;\n' }));
   const calls: { texts: number }[] = [];
-  const cached = await ratchetFindings({ repoRoot: app.root, touched, branch: 'dev', run: counting(calls), base: recorded((entry) => entry.base, bad), now: recorded((entry) => entry.current, bad) });
-  assert.deepEqual([cached.fromCache, cached.linted, cached.findings.map((finding) => finding.path)], [RATCHET_TEXTS_PER_CHILD + 10, 1, ['be/src/rose.ts']], 'only the file whose records rose is linted, and it is judged by the linter');
-  assert.deepEqual(calls, [{ texts: 2 }]);
-  // Without records (a first push whose base holds no cache), the touched files are linted in chunks that never exceed the bound of one child.
-  const bounded: { texts: number }[] = [];
-  const cold = await ratchetFindings({ repoRoot: app.root, touched, branch: 'dev', run: counting(bounded) });
-  assert.equal(cold.fromCache, 0);
-  assert.equal(cold.compared, touched.length);
-  assert.ok(bounded.length > 1 && bounded.every((call) => call.texts <= RATCHET_TEXTS_PER_CHILD), JSON.stringify(bounded));
-  assert.deepEqual(cold.findings.map((finding) => finding.path), ['be/src/rose.ts']);
+  const { compared, findings } = await ratchetFindings({ repoRoot: app.root, touched: [...many, { file: 'be/src/rose.ts', base: 'export const a = 1;\n', current: 'export const a = "BAD";\n' }], branch: 'dev', run: counting(calls) });
+  assert.equal(compared, PART_FILES + 1);
+  assert.deepEqual(calls.map(({ texts }) => texts), [PART_FILES, PART_FILES, 2]);
+  assert.deepEqual(findings.map((finding) => finding.path), ['be/src/rose.ts']);
 });
 
 test('a child that ends without a measurement is named with its cause: the heap it ran out of, the signal, the spawn error', () => {
@@ -537,20 +472,3 @@ test('a child that ends without a measurement is named with its cause: the heap 
   assert.equal(incompleteReason({ status: null, signal: null, stderr: '' }), 'it ended without an exit status');
 });
 
-test('the lint records the ratchet trusts: the committed cache at a commit, read from git, and the records of this run, each by side, path and content hash', (t) => {
-  const app = scratchApp(t, 'dev');
-  const text = 'export const a = "BAD";\n';
-  const record = { path: 'src/a.ts', step: 'eslint', hash: hashText(text), findings: [{ path: 'be/src/a.ts', line: 1, column: 1, rule: 'fixture/no-bad', message: 'BAD' }], data: { ends: [] } };
-  fs.mkdirSync(path.join(app.root, '.starcistacks', 'cache', 'lint', 'be', 'src'), { recursive: true });
-  fs.writeFileSync(path.join(app.root, '.starcistacks', 'cache', 'lint', 'be', 'src.jsonl'), `${JSON.stringify(record)}\n`);
-  app.git('add', '-f', '.starcistacks/cache/lint');
-  app.git('commit', '-qm', 'the cache');
-  const head = app.git('rev-parse', 'HEAD').trim();
-  const committed = committedLintCounts(app.root, head);
-  assert.deepEqual([...(committed.counts('be', 'src/a.ts', hashText(text)) ?? [])], [['fixture/no-bad', 1]]);
-  assert.equal(committed.counts('be', 'src/a.ts', hashText('other')), undefined, 'a record of another content stands for nothing');
-  assert.equal(committedLintCounts(app.root, null).counts('be', 'src/a.ts', hashText(text)), undefined);
-  const run = sessionLintCounts((folder) => (folder === 'lint/be' ? [record] : []));
-  assert.deepEqual([...(run.counts('be', 'src/a.ts', hashText(text)) ?? [])], [['fixture/no-bad', 1]]);
-  assert.equal(run.counts('fe', 'src/a.ts', hashText(text)), undefined);
-});

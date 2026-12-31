@@ -4,13 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { silentProgress } from './progress.mjs';
-import { createDiskSession } from './session.mjs';
-import { cachedLinters, type LinterRunner } from '../lint/run.mjs';
+import { type LinterRunner } from '../lint/run.mjs';
 import type { CommandStep, StepResult } from '../runtime/scripts/api/node/plan.mjs';
-import { trackedFiles } from '../runtime/scripts/hfs/check.mjs';
-import { loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
-import { PORTABLE, write } from '../test/helpers/structure-fixture.mjs';
+import { write } from '../test/helpers/structure-fixture.mjs';
 import { askedFiles, checkApp, lintApp } from '../test/fixtures/lint-app.mts';
 import { nativeCommand, outcomeStep } from '../test/fixtures/orchestrate.mts';
 
@@ -67,48 +63,3 @@ test('a failed generation is the finding; what reads the code is named as not ju
   assert.deepEqual([codes(mended), mended.exit, judged.includes(READER)], [[], 0, true], 'the next run judges it');
 });
 
-/** The cached lint of one check, its records on disk as an installed build keeps them (a build that runs from its own checkout writes none): what it found and the files ESLint was given. */
-async function cachedLint(root: string): Promise<[string[], string[]]> {
-  const judged: string[] = [];
-  const session = createDiskSession({ root, tracked: trackedFiles(root), env: {}, progress: silentProgress, journalRoot: false, fingerprint: PORTABLE });
-  const { eslint } = await cachedLinters({ repoRoot: root, app: readRepoDeclaration(loadSlotManifest(), root), run: typedLint(root, judged), session });
-  assert.deepEqual([eslint.errors, session.flush().warnings], [[], []]);
-  return [eslint.findings.map((finding) => finding.rule), judged.filter((file) => !file.startsWith('packages/')).sort()];
-}
-
-test('a lint record holds for the generated files it read: one that appears, changes or goes has its readers linted again, and no other file', async (t) => {
-  const root = lintApp(t, FILES);
-  const run = (): ReturnType<typeof cachedLint> => cachedLint(root);
-  const unsafe = '@typescript-eslint/no-unsafe-return';
-  const [absent, all] = await run();
-  assert.deepEqual(absent, [unsafe]);
-  assert.ok(all.includes(READER) && all.includes(OTHER));
-  assert.deepEqual(await run(), [[unsafe], []], 'the same tree is reused');
-  write(root, TYPES, ORDER);
-  assert.deepEqual(await run(), [[], [READER]], 'the types appeared');
-  assert.deepEqual(await run(), [[], []]);
-  write(root, TYPES, ORDER.replace('string', 'number'));
-  assert.deepEqual(await run(), [[], [READER]], 'the types changed');
-  fs.rmSync(path.join(root, TYPES));
-  assert.deepEqual(await run(), [[unsafe], [READER]], 'the types are gone');
-});
-
-test('a lint record holds for the workspace packages it read, and for those they depend on', async (t) => {
-  const pkg = (name: string, needs: Record<string, string> = {}): string => JSON.stringify({ name, private: true, types: './src/index.ts', dependencies: needs });
-  const root = lintApp(t, {
-    'package.json': JSON.stringify({ name: 'demo', private: true, workspaces: ['packages/*'] }),
-    'package-lock.json': JSON.stringify({ lockfileVersion: 3, packages: { 'packages/kit': {}, 'packages/base': {}, 'node_modules/@demo/kit': { resolved: 'packages/kit', link: true }, 'node_modules/@demo/base': { resolved: 'packages/base', link: true } } }),
-    'packages/kit/package.json': pkg('@demo/kit', { '@demo/base': '*' }), 'packages/kit/src/index.ts': "export type { Id } from '@demo/base';\n",
-    'packages/base/package.json': pkg('@demo/base'), 'packages/base/src/index.ts': 'export type Id = string;\n', 'packages/base/src/index.spec.ts': 'void 0;\n',
-    [OTHER]: FILES[OTHER] as string, [READER]: "import type { Id } from '@demo/kit';\nexport const same = (id: Id): Id => id;\n",
-  });
-  fs.mkdirSync(path.join(root, 'node_modules/@demo'), { recursive: true });
-  for (const name of ['kit', 'base']) fs.symlinkSync(path.join(root, 'packages', name), path.join(root, 'node_modules/@demo', name), 'junction');
-  const run = async (): Promise<string[]> => (await cachedLint(root))[1];
-  await run();
-  assert.deepEqual(await run(), []);
-  write(root, 'packages/base/src/index.ts', 'export type Id = number;\n');
-  assert.deepEqual(await run(), [READER], 'a package the imported one takes its types from');
-  write(root, 'packages/base/src/index.spec.ts', 'void 1;\n');
-  assert.deepEqual(await run(), [], 'nobody imports a spec');
-});

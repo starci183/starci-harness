@@ -6,14 +6,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import ts from 'typescript';
 import { computeFingerprint, differencesByFamily, familiesOfPart, familyOfFolder, fingerprintDifferences, localReasonOf } from './fingerprint.mjs';
 import { lockPackageName, packageDigests, workspaceMemberOf } from './lockfile.mjs';
 import { packageOf } from './rule-digest.mjs';
-import { buildImportGraph, dirtySetOf, resolveReferences, type ImportGraph, type ImportNode } from './import-graph.mjs';
 import { FAMILIES } from './types.mjs';
-
-const node = (hash: string, imports: string[] = [], packages: string[] | undefined = []): ImportNode => ({ hash, imports, declaresGlobals: false, api: hash, open: false, refs: imports, packages });
 
 const lock = (versions: Record<string, string>): string => JSON.stringify({
   lockfileVersion: 3,
@@ -124,99 +120,6 @@ test('a package name is the scope and name of a bare specifier', () => {
   assert.equal(packageOf('@starci/auth/server'), '@starci/auth');
   assert.equal(packageOf('lodash/fp'), 'lodash');
   assert.equal(packageOf('react'), 'react');
-});
-
-test('a workspace alias resolves through the importing project even with stale declarations in the install', (t) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-graph-workspace-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const caller = 'apps/web/src/call.ts', source = 'packages/shared/src/index.ts';
-  const write = (file: string, text: string): void => {
-    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-    fs.writeFileSync(path.join(root, file), text);
-  };
-  write('tsconfig.json', JSON.stringify({ compilerOptions: { moduleResolution: 'node' } }));
-  write('apps/web/tsconfig.json', JSON.stringify({ extends: '../../tsconfig.json', compilerOptions: { paths: { '@s/shared': ['../../packages/shared/src/index.ts'] } } }));
-  write('node_modules/@s/shared/index.d.ts', 'export declare const save: () => void;');
-  write(caller, "import { save } from '@s/shared'; export const run = (): void => { save(); };");
-  write(source, 'export const save = (): void => {};');
-  const readText = (file: string): string | null => fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
-  const host = { ts, sideRoot: root, readText, fileExists: fs.existsSync, hashOf: (file: string) => readText(path.join(root, file)) };
-  const first = buildImportGraph(host, [caller, source], null).graph;
-  assert.deepEqual(first.get(caller)?.imports, [source]);
-  assert.deepEqual(first.get(caller)?.packages, ['@s/shared save'], 'a project may still read the installed declaration');
-  write(source, 'export const save = (): void | Promise<void> => {};');
-  const changed = buildImportGraph(host, [caller, source], first).graph;
-  assert.ok(dirtySetOf(first, changed).dirty.has(caller));
-  assert.equal(dirtySetOf(changed, changed).dirty.size, 0);
-});
-
-test('an excluded inner config cannot hide an intermediate or side alias', (t) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-graph-fallback-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const caller = 'apps/web/src/call.ts';
-  const targets = ['root.ts', 'parent.ts', 'inner.ts'];
-  for (const [i, folder] of ['', 'apps', 'apps/web'].entries()) {
-    fs.mkdirSync(path.join(root, folder), { recursive: true });
-    const target = '../'.repeat(i) + String(targets[i]);
-    fs.writeFileSync(path.join(root, folder, 'tsconfig.json'), JSON.stringify({
-      compilerOptions: { paths: { '@s/shared': [target] }, moduleResolution: 'node' },
-      include: i === 2 ? ['unrelated/**/*'] : ['**/*'],
-    }));
-    fs.writeFileSync(path.join(root, String(targets[i])), 'export const save = (): void => {};');
-  }
-  fs.mkdirSync(path.dirname(path.join(root, caller)));
-  fs.writeFileSync(path.join(root, caller), "export { save } from '@s/shared';");
-  const readText = (file: string): string | null => fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
-  const host = { ts, sideRoot: root, readText, fileExists: fs.existsSync, hashOf: (file: string) => readText(path.join(root, file)) };
-  const first = buildImportGraph(host, [caller, ...targets], null).graph;
-  assert.deepEqual(first.get(caller)?.imports, [...targets].sort());
-  assert.deepEqual(first.get(caller)?.refs, [...targets].sort());
-  for (const target of targets) {
-    fs.writeFileSync(path.join(root, target), 'export const save = (): void | Promise<void> => {};');
-    const after = buildImportGraph(host, [caller, ...targets], first).graph;
-    assert.ok(dirtySetOf(first, after).dirty.has(caller), target);
-    fs.writeFileSync(path.join(root, target), 'export const save = (): void => {};');
-  }
-});
-
-test('a referenced leaf config supplies a workspace alias even behind a cyclic solution', (t) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-graph-references-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  fs.mkdirSync(path.join(root, 'web'));
-  fs.writeFileSync(path.join(root, 'tsconfig.json'), JSON.stringify({ files: [], references: [{ path: './web' }] }));
-  fs.writeFileSync(path.join(root, 'web/tsconfig.json'), JSON.stringify({ files: [], references: [{ path: './tsconfig.app.json' }] }));
-  fs.writeFileSync(path.join(root, 'web/tsconfig.app.json'), JSON.stringify({
-    references: [{ path: '../tsconfig.json' }],
-    compilerOptions: { moduleResolution: 'node', paths: { '@s/shared': ['../shared.ts'] } },
-  }));
-  fs.writeFileSync(path.join(root, 'web/call.ts'), "export { save } from '@s/shared';");
-  fs.writeFileSync(path.join(root, 'shared.ts'), 'export const save = (): void => {};');
-  const readText = (file: string): string | null => fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
-  const host = { ts, sideRoot: root, readText, fileExists: fs.existsSync, hashOf: (file: string) => readText(path.join(root, file)) };
-  const first = buildImportGraph(host, ['web/call.ts', 'shared.ts'], null).graph;
-  assert.deepEqual(first.get('web/call.ts')?.imports, ['shared.ts']);
-  assert.deepEqual(first.get('web/call.ts')?.refs, ['shared.ts']);
-});
-
-test('the graph records what a file takes of the modules of packages, by the module and the name, one nothing is installed for too, never a relative one or one of the runtime', (t) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-graph-packages-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  fs.mkdirSync(path.join(root, 'node_modules', '@s', 'lib'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'node_modules', '@s', 'lib', 'package.json'), JSON.stringify({ name: '@s/lib', types: 'index.d.ts' }));
-  fs.writeFileSync(path.join(root, 'node_modules', '@s', 'lib', 'index.d.ts'), 'export declare const lib: number;\n');
-  fs.writeFileSync(path.join(root, 'b.ts'), 'export const b = 1;\n');
-  const host = { ts, sideRoot: root, readText: (file: string) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null), fileExists: (file: string) => fs.existsSync(file), hashOf: () => 'h' };
-  const found = resolveReferences(host, { moduleResolution: ts.ModuleResolutionKind.Node10 }, 'a.ts', "import { lib } from '@s/lib';\nimport { b } from './b';\nimport { gone } from 'missing/part';\nimport fs from 'node:fs';\n");
-  assert.deepEqual(found, { imports: ['b.ts'], packages: ['@s/lib lib', 'missing/part gone'], hidden: [], named: [] });
-});
-
-test('a changed package dirties the files that import it and, through their surface, their importers; an unchanged one dirties nothing', () => {
-  const before: ImportGraph = new Map([['a', node('a', ['b'])], ['b', node('b', [], ['@s/lib'])], ['c', node('c', [], ['other'])], ['d', node('d')]]);
-  const after: ImportGraph = new Map(before);
-  assert.deepEqual([...dirtySetOf(before, after).dirty], []);
-  assert.deepEqual([...dirtySetOf(before, after, new Set(['@s/lib'])).dirty].sort(), ['a', 'b']);
-  const unknown: ImportGraph = new Map([...after, ['d', { ...node('d'), packages: undefined }]]);
-  assert.ok(dirtySetOf(before, unknown, new Set(['@s/lib'])).dirty.has('d'), 'a record that never listed its packages is judged again');
 });
 
 type Install = { version: string; dependencies?: Record<string, string> };

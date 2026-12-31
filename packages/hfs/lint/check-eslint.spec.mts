@@ -70,11 +70,10 @@ const cleanCheck = (root: string, findings: Record<string, unknown>[] = []) => (
   findings, counts: { error: findings.length, warning: 0, info: 0 }, machine: { status: 'ran', files: 3, kinds: ['backend', 'frontend'] } });
 
 function transport(fixture: Fixture, calls: Run[]): LinterRunner {
-  return async ({ cwd, pkg, args: options, list }) => {
-    assert.equal(pkg, 'eslint');
+  return async ({ cwd, linter, files }) => {
+    assert.equal(linter, 'eslint');
     const side = path.basename(cwd);
-    const args = [...options, ...(list ?? [])];
-    calls.push({ side, args });
+    calls.push({ side, args: [...files] });
     const universal = await import(fixture.entries[side]!);
     const family = side === 'fe' ? await import(fixture.entries['family']!) : null;
     const before = { universal: universal.calls, family: family?.calls };
@@ -84,8 +83,7 @@ function transport(fixture: Fixture, calls: Run[]): LinterRunner {
       assert.equal(family.calls - before.family, 1, 'one family factory call in the same ESLint invocation');
       assert.deepEqual(config.map((block: { settings: unknown }) => block.settings), [{ universal: 'fe' }, { family: 'core' }]);
     }
-    const selected = args.at(-1) === '.' ? fixture.files[side]! : fixture.files[side]!.filter((file) => args.includes(file));
-    return { results: selected.map((file) => ({ filePath: path.join(cwd, file), messages: file.endsWith('family.tsx')
+    return { results: files.map((file) => ({ filePath: path.join(cwd, file), messages: file.endsWith('family.tsx')
       ? [{ ruleId: 'starci-grammar/app-shell-frame', message: `[${familyCode}] Fixed frame is required.`, line: 1, column: 1 }]
       : [] })) };
   };
@@ -145,13 +143,13 @@ test('app check --gate lint --side be judges the back end alone, and a scope tha
 
 test('app check --fix runs ESLint and stylelint with --fix before the check, and is refused unless --gate lint is selected', async context => {
   const app = fixture(context);
-  const calls: { pkg: string; args: string[] }[] = [];
+  const calls: [string, boolean][] = [];
   const run: LinterRunner = async (spec) => {
-    calls.push({ pkg: spec.pkg, args: spec.args });
-    return { results: spec.pkg === 'eslint' ? app.files[path.basename(spec.cwd)]!.map((file) => ({ filePath: path.join(spec.cwd, file), messages: [] })) : [] };
+    calls.push([spec.linter, spec.fix === true]);
+    return { results: spec.linter === 'eslint' ? app.files[path.basename(spec.cwd)]!.map((file) => ({ filePath: path.join(spec.cwd, file), messages: [] })) : [] };
   };
   const checked = await invoke(['check', '--gate', 'lint', '--fix', '--side', 'fe'], app, ({ repoRoot }) => cleanCheck(repoRoot), run);
-  assert.deepEqual(calls.map(call => [call.pkg, call.args.includes('--fix')]), [['eslint', true], ['stylelint', true], ['eslint', false]], 'the fixing pass comes first, the judging pass after it');
+  assert.deepEqual(calls.slice(0, 2).concat(calls.slice(2).sort()), [['eslint', true], ['stylelint', true], ['eslint', false]], 'the fixing pass comes first, the judging pass after it');
   assert.deepEqual(checked.report.eslint.errors, []);
   assert.equal(checked.exit, 0);
   let stderr = '';
@@ -236,7 +234,7 @@ test('error-only lint gate (--max-warnings=0, no warn budget): any ESLint warnin
 
 
 for (const code of ['CLI_TOOL_INCOMPLETE', 'HFS_NODE_GOVERNOR_MISSING', 'HEAVY_DEFERRED']) {
-  test(`app check tells ${code} of a lint child once the sibling child has settled: the queue's refusal ends the run, any other is the finding of the lint family`, async context => {
+  test(`app check tells ${code} of a lint child once the sibling child has settled: the queue's refusal ends the run, any other is a tool error of the lint`, async context => {
     const app = fixture(context);
     const refusal = Object.assign(new Error('execution reached no verdict'), { code });
     const base = transport(app, []);
@@ -258,10 +256,10 @@ for (const code of ['CLI_TOOL_INCOMPLETE', 'HFS_NODE_GOVERNOR_MISSING', 'HEAVY_D
       assert.equal(stdout, '', 'a run the queue refused has no report');
       return;
     }
-    assert.equal(exit, 1);
-    const report = JSON.parse(stdout) as { ok: boolean; findings: { code: string; family?: string; message?: string }[] };
+    assert.equal(exit, 2);
+    const report = JSON.parse(stdout) as Report;
     assert.equal(report.ok, false);
-    assert.deepEqual(report.findings.filter((finding) => finding.code === 'HFS_STEP_FAILED').map((finding) => [finding.family, finding.message]), [['lint', 'the lint step reached no verdict: execution reached no verdict']]);
+    assert.match((report.eslint.errors as string[]).join('|'), /^eslint (?:did not complete|could not start) in be\/: execution reached no verdict$/u);
   });
 }
 

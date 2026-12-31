@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { loadTypescript } from '../runtime/scripts/lib/package-at.mjs';
 import { ENTITY_LIST } from '../db/entity-list.mjs';
-import { compilerOptionsOf, resolveReferences } from './import-graph.mjs';
+import type TypeScript from 'typescript';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
 import { childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
 import type { CommandRun } from './steps.mjs';
@@ -69,6 +69,13 @@ const SQL_SOURCE = /^be\/src\/.+\.(?:sql|entity)\.[cm]?tsx?$/u;
 /** A file the migrations are made of. */
 const isDbInput = (file: string): boolean => file.startsWith('db/') || file === 'supabase' || file.startsWith('supabase/') || file.endsWith('.sql');
 
+/** What a tsconfig resolves to with everything it extends; without one the compiler's own defaults. */
+function compilerOptions(ts: typeof TypeScript, file: string): TypeScript.CompilerOptions {
+  if (!fs.existsSync(file)) return {};
+  const { config = {} } = ts.readConfigFile(file, (name) => ts.sys.readFile(name)) as { config?: unknown };
+  return ts.parseJsonConfigFileContent(config, { ...ts.sys, readDirectory: () => [] }, path.dirname(file), undefined, file).options;
+}
+
 /**
  * The back-end files the entity list reaches through its imports (side-relative resolution, app-relative paths). The imports are resolved with the app's
  * TypeScript, else the one beside this package (resolution reads the tsconfig and the tree, not the compiler's version); every back-end file when no compiler resolves at all.
@@ -79,20 +86,22 @@ function entityFiles(session: CheckSession): ReadonlySet<string> {
   const beRoot = path.join(root, 'be');
   const ts = loadTypescript(beRoot, root, path.dirname(fileURLToPath(import.meta.url)));
   if (ts === null) return new Set(session.index.paths.filter((file) => file.startsWith('be/')));
-  const readText = (file: string): string | null => { try { return fs.readFileSync(file, 'utf8'); } catch { return null; } };
-  const fileExists = (file: string): boolean => fs.existsSync(file) && fs.statSync(file).isFile();
-  const host = { ts, sideRoot: beRoot, readText, fileExists, hashOf: () => null };
-  const options = compilerOptionsOf(ts, beRoot, readText, fileExists);
+  const options = compilerOptions(ts, path.join(beRoot, 'tsconfig.json'));
   const seen = new Set<string>();
   const queue = [ENTITY_LIST.slice('be/'.length)];
   while (queue.length > 0) {
     const file = queue.pop() as string;
     if (seen.has(file)) continue;
     seen.add(file);
-    const text = readText(path.join(beRoot, file));
-    if (text === null) continue;
-    const found = resolveReferences(host, options, file, text);
-    for (const next of found.imports) if (!seen.has(next)) queue.push(next);
+    const absolute = path.join(beRoot, file);
+    let text: string;
+    try { text = fs.readFileSync(absolute, 'utf8'); } catch { continue; }
+    for (const { fileName } of ts.preProcessFile(text, true, true).importedFiles) {
+      const resolved = ts.resolveModuleName(fileName, absolute, options, ts.sys).resolvedModule;
+      if (resolved === undefined || resolved.isExternalLibraryImport === true) continue;
+      const next = path.relative(beRoot, resolved.resolvedFileName).split(path.sep).join('/');
+      if (!next.startsWith('../') && !path.isAbsolute(next) && !seen.has(next)) queue.push(next);
+    }
   }
   return new Set([...seen].map((file) => `be/${file}`));
 }

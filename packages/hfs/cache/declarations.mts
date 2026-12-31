@@ -20,12 +20,7 @@ export interface KeptVerdict {
 export interface NeverKept { readonly never: string }
 export type GateDeclaration = KeptVerdict | NeverKept;
 
-const lint: GateDeclaration = {
-  judge: 'the code each rule reaches in our canons, its settings, and the installed ESLint, parser and other plugins, and the Node major',
-  reads: 'the text of the file, the declaration files its imports lead to and those that speak to every file, the code a rule was handed of other files, the inputs a rule declares, the compiler settings and manifests above it, the findings of the project graph',
-  unit: 'file and rule', wider: 'a rule of a plugin from elsewhere is judged by the installed version of its package; a rule that may read code elsewhere without noting it stands by the content of all the file reaches',
-};
-const sonar: GateDeclaration = { judge: 'the canons and the sonar settings', reads: 'the lint records, the coverage and sonar-project.properties', unit: 'app' };
+const sonar: GateDeclaration = { judge: 'the canons and the sonar settings', reads: 'the coverage and sonar-project.properties', unit: 'app' };
 
 export const APP_GATES: Readonly<Record<AppGateId, GateDeclaration>> = {
   prepare: { never: 'it writes the generated code and the built packages other steps read; nothing of it is kept' },
@@ -36,7 +31,7 @@ export const APP_GATES: Readonly<Record<AppGateId, GateDeclaration>> = {
   },
   types: { never: 'TypeScript 7 judges every program of the app faster than what a program reads could be compared' },
   oxlint: { never: 'oxlint judges every file of the app faster than what its rules read could be compared' },
-  lint,
+  lint: { never: 'a rule judges one file from that file alone: every run judges every file again' },
   hfs: { never: 'every run judges every file again' },
   secrets: { never: 'every run scans every file again' },
   format: { never: 'every run judges every file again' },
@@ -45,7 +40,7 @@ export const APP_GATES: Readonly<Record<AppGateId, GateDeclaration>> = {
   coverage: { never: 'it reads the coverage this run merged' },
   sonar,
   codecov: { judge: 'the codecov settings', reads: 'the coverage and codecov.yml', unit: 'app' },
-  ratchet: { never: 'it compares the staged files with HEAD from the lint records' },
+  ratchet: { never: 'it lints both versions of the files a change touches, on every run' },
   'sonar-scan': { never: 'the server judges what it is sent, on every run' },
 };
 
