@@ -10,6 +10,8 @@ Earlier release notes are in Git at `85624cbbe`.
 - Changed: `starci check shape-pick` asks a part for its component, not for a choice and row; an old `pick` field is read by nothing and said in a notice.
 - Fixed: `starci app check` writes the measured memory figures before it judges, so the records of a run fit the tree it leaves and the next run judges nothing again.
 - Changed: `starci app check` asks npm about the packages of a lockfile side by side, each version once, while the check loads.
+- Changed: `starci app check` lints a side in one ESLint child after another instead of many at once (@starci/hfs 6.18.135), so a large app needs far less memory.
+- Removed: `plan.lintChunk` of `.config/heavy.yaml`. A file that still holds it is refused, and the refusal names the key to delete.
 - Changed: requires @starci/hfs 6.18.135 and @starci/seed 0.3.7 (moved by the publish run once npm serves them).
 
 App follow-up: the whole work list of an app taking 2.0.0, in this order. Run each find at the app's root. No command edits an app, except where one is named.
@@ -25,6 +27,7 @@ App follow-up: the whole work list of an app taking 2.0.0, in this order. Run ea
 9. Managed files (workflows, pre-push hook, sonar properties, the .gitignore block): find `starci app check`; each finding prints the expected text. Copy it by hand.
 10. A storage job or chart copied from the templates: find `git grep -n "mc mirror"`; add `--attr "Cache-Control=no-cache"`, so a redrawn picture that keeps its name is asked again. By hand.
 11. Packages: take the follow-ups of @starci/auth, @starci/ai-router, @starci/bus and the Grammar (its `Look:` lines: judge every screen at 390 and 1440, light and dark).
+12. On each computer, server or CI runner with its own `.config/heavy.yaml`: find `git grep --no-index -n lintChunk -- .config/heavy.yaml` in the harness checkout; delete `plan.lintChunk` with its three keys (`files`, `referenceHeapMb`, `sourceKiBPerFile`). Nothing takes its place: `caps.eslint.capMb` says how large an ESLint child grows, and it hands the rest to a fresh one at half of it. By hand.
 
 ## 1.0.88 - 2026-12-31
 
