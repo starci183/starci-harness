@@ -2,7 +2,9 @@
 // two read each other's files. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { buildEdges, buildOrder, jobOrder, needsOf, waitsIn } from "../../shared/release/affected.js"
+import { fileURLToPath } from "node:url"
+import { captureTool } from "../../shared/exec.js"
+import { affectedBy, buildEdges, buildOrder, jobOrder, needsOf, waitsIn } from "../../shared/release/affected.js"
 
 const need = (
     hard: readonly string[],
@@ -112,4 +114,16 @@ void test("a folder waits only for folders earlier in its order: what a cycle le
     const needs: Record<string, readonly string[]> = { hfs: ["seed"], canon: ["hfs"], seed: [] }
     const waits = waitsIn(["seed", "hfs", "canon"], (dir) => needs[dir] ?? [], (dir) => (dir === "hfs" ? ["canon", "seed"] : []))
     assert.deepEqual(waits, { seed: { install: [], build: [] }, hfs: { install: ["seed"], build: ["seed"] }, canon: { install: [], build: ["hfs"] } })
+})
+
+// Two places work out what the CLI is installed on: the script CI's install and `installPackage` read, and the plan the CLI's job builds by.
+void test("the CLI's job builds exactly the packages the CLI is installed on, on this tree", async () => {
+    const root = fileURLToPath(new URL("../../../../", import.meta.url))
+    const script = await captureTool(process.execPath, [".github/scripts/cli-siblings.mts"], root)
+    assert.equal(script.exitCode, 0, script.stderr)
+    const installed = script.stdout.split(/\r?\n/u).filter((line) => line !== "").map((line) => line.split(" ")[1] ?? "")
+    const built = (await affectedBy(root, undefined, undefined)).cliBuild.filter((dir) => dir !== "cli")
+    const sorted = (dirs: readonly string[]): string[] => dirs.toSorted((left, right) => left.localeCompare(right))
+    assert.ok(installed.length > 0, "the CLI is installed on packages of this tree")
+    assert.deepEqual(sorted(built), sorted(installed))
 })

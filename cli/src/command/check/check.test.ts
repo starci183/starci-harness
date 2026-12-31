@@ -320,6 +320,17 @@ void test("installs and builds that wait for no other run side by side, each aft
     assert.equal(seen.filter((line) => line === "start install base").length, 1, "no folder is installed twice")
 })
 
+void test("no more installs are under way at once than the limit, however many wait for nothing", async () => {
+    const folders = Array.from({ length: PREPARED_AT_ONCE + 3 }, (_, n) => `packages/free-${String(n)}`)
+    const nothing = { install: [], build: [] }
+    const free = plan({
+        packages: [{ name: "@starci/top", dir: "packages/top", build: [...folders, "packages/top"], waits: { ...Object.fromEntries(folders.map((dir) => [dir, nothing])), "packages/top": { install: folders, build: folders } } }],
+    })
+    const runner = slow()
+    assert.equal((await runHarnessGate("/r", free, topScripts, [], runner.run)).verdict, "green")
+    assert.equal(runner.most(), PREPARED_AT_ONCE)
+})
+
 void test("a red build side by side stops what waits for it and nothing else", async () => {
     const runner = slow(["build base"])
     const gate = await runHarnessGate("/r", branched(), topScripts, [], runner.run)
