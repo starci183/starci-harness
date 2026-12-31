@@ -2,7 +2,7 @@
 
 Releasing and deploying a green release is your job where your role holds it. A tag's own deploy needs no yes. What needs the owner's: every `--execute` you type on a server that serves customers, anything that loses or restores data, publishing from a computer.
 
-First name the repository, version, commit and unit `<env>/<stack>`, and read the unit's declaration, runbook and key list as they are at that tag. `git fetch origin --tags`, `gh run list --commit <sha>`: follow what already runs or is done; start neither twice.
+`git fetch origin --tags`, `gh run list --commit <sha>`: follow what already runs or is done; start neither twice.
 
 ## An app
 
@@ -44,10 +44,8 @@ Jobs: `starci app stack task <name>` (Swarm), `run-command --command <name>` (k3
 
 ## Prove it
 
-`git ls-remote origin main "refs/tags/<tag>^{}"` prints your commit twice. Follow the tag's run to its end. On every unit `starci app stack status` and `starci app stack verify`; read the migration and seed steps and each workload's version (an empty list proves nothing). Harness: `npm view <package> version`, and `main` is back in `dev`.
+`git ls-remote origin main "refs/tags/<tag>^{}"` prints your commit twice. Follow the tag's run to its end. On every unit `starci app stack status` and `starci app stack verify`; read the migration and seed steps and each workload's version. Harness: `npm view <package> version`, and `main` is back in `dev`.
 
-A customer's own server changes only when they upgrade: a release mends nothing there.
-
-Red: first read what runs now and which migrations ran, then mend on `dev` in a lane and release the newer commit.
+Red: mend on `dev` in a lane and release the newer commit.
 
 An integration branch reaches `dev` only when the owner asks: `starci lane promote --dir <app> --from <branch>`, then `--execute`.

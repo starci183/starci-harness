@@ -11,9 +11,9 @@ Data, forms, routes, languages. A screen also takes [ui/screen](../ui/screen.md)
 
 ## Reading
 
-- A cache key holds the tenant and the request's identities; a missing one makes it `null`. To reach the viewer's cache use the app's `createViewerCache()`: SWR's own `mutate` misses it.
+- A cache key holds the tenant and the request's identities; a missing one makes it `null`. The viewer's cache is reached through the app's `createViewerCache()`.
 - One way to refresh each resource. A push only when a person waits before the screen; else `refreshInterval`. A stream revalidates its reads on every reconnect.
-- More rows come by cursor (`useSWRInfinite`), never a growing `limit`. A list that pages is searched in the database, never over the loaded page. A board loads each column by itself.
+- More rows come by cursor (`useSWRInfinite`), never a growing `limit`. A board loads each column by itself.
 
 ## Writing and keeping
 
@@ -28,8 +28,7 @@ Data, forms, routes, languages. A screen also takes [ui/screen](../ui/screen.md)
 ## Routes and values
 
 - `push` when the reader went somewhere (opened a record); `replace` for a filter, a tab, a search or a redirect.
-- A day without a time stays `YYYY-MM-DD`, shown in UTC. A workspace's own time zone, when the app keeps one, decides for every reader. Money is a whole number of the smallest unit, never a float.
-- A toast says which action failed.
+- A day without a time stays `YYYY-MM-DD`, shown in UTC. A workspace's own time zone, when the app keeps one, decides for every reader.
 - Errors are tracked through `@starci/monitor`; ask the owner before the first event leaves or a source map is sent.
 
 ## Shared code

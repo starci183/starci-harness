@@ -20,10 +20,10 @@ In an app, `starci` after the install is the worktree's own (`node_modules/.bin/
 
 - Check only what you touched: its types, its lint, the specs that reach it. The gate runs the rest.
 - `starci app check` builds nothing, and judges everything anew but the unit tests: a spec runs again when something it loads changed.
-- Commit only your own paths; read `git diff --cached --stat` first.
+- Commit only your own paths.
 - Where someone else's uncommitted work lies: no `stash`, `reset --hard`, `clean -f`, branch switch, or `checkout`/`restore` of a file with their lines. To move your edit out: `git diff --binary --output=<patch> HEAD -- <files>`, `git apply` it in a new lane, then `git apply --reverse` the same patch. A new file is copied.
 - The dev stack is shared. Without being given it you may start one thing on it: one api of your back end, for as long as you look at it, on a free port of its own: `starci lane lock stack -- node <built main.js of the api>`. No web server. Never apply your migration to the shared database, and never edit, install in or restart the dev checkout.
-- Never delete a worktree or `node_modules` by hand: either may be a link into what others use.
+- Never delete a worktree or `node_modules` by hand.
 
 ## Land it
 
@@ -51,4 +51,4 @@ It lands with **no check at all**. Edit the dev checkout, after `git status` sho
 starci lane hotfix --message "<what it fixes>" --only <path>   # one --only a path
 ```
 
-It lands on `dev` and restarts what changed: see it work, and watch CI. If it grows past a hotfix, move the edit into a lane as above; if you give up, keep it as a patch and clear the checkout.
+It lands on `dev` and restarts what changed: see it work, and watch CI.

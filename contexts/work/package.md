@@ -19,7 +19,6 @@ In a lane of the app, one app first when several take it. No command edits the a
 2. `starci npm install-local <package>@<version>... --execute` takes it from this computer's registry. If it is not there, `starci npm publish-local --execute` in the harness worktree that makes it. The `-dev` builds a landing puts there serve the dev checkout and are never pinned.
 3. `starci npm run codegen --kind build` where the app has it, before you judge anything.
 4. `starci app check`. A file the app has to match is copied from the text the finding prints.
-5. A message was unclear or a follow-up line missing: mend that in the harness before the next app starts.
 
 **The Grammar.** Before and after the raise, look at what it reaches (gallery, else running pages) at 390 and 1440, and in dark mode on a running app. Worse the same way everywhere: mend the Grammar and keep the app on the old version. Worse on one page only: mend the page.
 

@@ -24,7 +24,7 @@ How a package is used stands in its README and doc comments. Decisions and runbo
 
 ## A documentation site
 
-A site is `docs/<name>/`, declared in `hfs.json` under `docs.sites`. Vietnamese and English change together, page for page. A secret is named by its key, never its value. A changed package, command or concept changes its page in the same commit.
+A site is `docs/<name>/`, declared in `hfs.json` under `docs.sites`. Vietnamese and English change together, page for page.
 
 No gate builds a site, so before committing:
 

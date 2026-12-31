@@ -24,28 +24,28 @@ starci app stack logs --env <dev unit> --service <name>
 starci app stack down --env <dev unit> --execute
 ```
 
-- A process without `serve` runs `argv` even without `--watch`, so merged code reloads half-written.
-- Start Next without `-H 127.0.0.1`: it loops on locale redirects.
+- Every process of the dev stack declares `serve`.
+- Next starts without `-H 127.0.0.1`.
 - The bring-up runs no ops `cli` command. By hand: `node be/dist/apps/cli/src/main.js <group> <command>` with what `be/apps/cli/src/cli.env.ts` reads, the database URL as the file the stack keeps in `StarCi/secrets/<project>/<env>/<stack>/` of the user's data folder. Never declare it as a seed or process.
 - A tunnel is a public door to the dev data. A route not already declared takes the owner's yes, is removed afterwards, and never reaches the database, mail or object-store console.
 
 ## Things that look fine and are not
 
-- The ingress publishes in host mode where a limit counts per client IP; the Swarm routing mesh hides it.
-- Web and api on different hosts need `AUTH_COOKIE_DOMAIN` on the api; two apps under one parent domain need different `AUTH_COOKIE_NAME`s. No check reads either.
+- The ingress publishes in host mode where a limit counts per client IP.
+- Web and api on different hosts need `AUTH_COOKIE_DOMAIN` on the api; two apps under one parent domain need different `AUTH_COOKIE_NAME`s.
 - On k3s nothing opens a bucket for presigned uploads: route only that bucket's path in the app's chart, keep it private, and upload once from a browser on staging.
 - A third-party script that watches visitors is the owner's decision.
-- A front-end build argument is public: it stands in the image's provenance. A secret is a mounted file. For one image across staging and prod, set `runtimePublicEnv` so `NEXT_PUBLIC_*` arrive at runtime.
-- A reused image keeps its old root `package.json`: show the version from `<APP>_VERSION`, set by the chart.
+- A secret is a mounted file, never a build argument. For one image across staging and prod, set `runtimePublicEnv` so `NEXT_PUBLIC_*` arrive at runtime.
+- The version an app shows comes from `<APP>_VERSION`, set by the chart.
 - A database a chart installs is prepared by hook jobs in this order, each with `--execute`: `starci app db bootstrap --db-url-env <NAME> --database <a>,<b>`, `db adopt --if-pending`, `db migrate`, then bootstrap again for the grants that waited.
-- A server needs its backup outside itself before the first `up`: one it holds only on itself is not a backup.
+- A server needs its backup outside itself before the first `up`.
 - A command an operator may need (`queues resume`, first account, a backup on k3s) is declared before it is needed; on k3s its Deployment ships in an earlier release or the same.
 - `k3ses.<guest>.size` and the app's terraform table change in one commit. A `vcpu` or memory plan says "update" but shuts the VM down; a disk change shows no plan at all. Owner's yes, with the time.
-- A `statics/` object is never deleted by the sync, and the whole folder stays under 256 MiB. A new page origin is added to the store's CORS.
+- A `statics/` object is never deleted by the sync, and the whole folder stays under 256 MiB.
 
 ## Desktop
 
-`sides.desktop` wraps the deployed web app: `starci app desktop init`, `doctor`, `dev`, `build`; releases come from a `v*` tag, never a laptop. The `identifier` never changes after the first release. The updater key is the owner's. A private repository's downloads are unreachable to the public: a public releases repository is the owner's act.
+`sides.desktop` wraps the deployed web app: `starci app desktop init`, `doctor`, `dev`, `build`; releases come from a `v*` tag, never a laptop. The `identifier` never changes after the first release. The updater key is the owner's. A public releases repository is the owner's act.
 
 ## Shared services and monitoring
 

@@ -2,7 +2,7 @@
 
 For work that runs later, repeats or crosses services. Also read [be](be.md).
 
-The machinery is in `@starci/jobs`, `@starci/bus` and `@starci/steps` (a command on one machine that must survive a kill): read the package before using it.
+The machinery is in `@starci/jobs`, `@starci/bus` and `@starci/steps` (a command on one machine that must survive a kill).
 
 ## In this order
 
@@ -25,7 +25,7 @@ The machinery is in `@starci/jobs`, `@starci/bus` and `@starci/steps` (a command
 - Events come in any order, and a failed one comes back after newer ones: read the current state, or carry the row's revision and ignore the older.
 - A copy of another context's facts is upserted under that guard and can be rebuilt by replay.
 - `nack(false)` drops an event for good: only for one that can never be handled.
-- A new consumer is added to the event's `consumers`; it gets nothing published before.
+- A new consumer is added to the event's `consumers`.
 
 ## Acting outside
 
@@ -41,7 +41,7 @@ Say `notMade` only when you know nothing left the process. A timeout, a reset or
 
 - Let it throw to the runner. The job's ladder is `waited` when a person is waiting, else `background`.
 - What it needs is full: throw `JobNotNow` before the first act. It costs no try.
-- A job set aside reaches a person only if the app binds `FlowAlerts`; unbound, it is one log line.
+- The app binds `FlowAlerts`, so a job set aside reaches a person.
 - A job whose failure shows on its owner's screen declares `resume: 'person'`. The button calls `JobRetries` in the transaction that resets the app's row; the service first proves the job belongs to that person, because the door checks no right.
 - A customer whose run stopped unanswered gets one honest line, once, promising nothing.
 
