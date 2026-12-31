@@ -14,6 +14,6 @@ rows:
   - { when: "none of these", then: "the task works without it: leave it out. It does not: ask (`every-task/owner-question`)" }
 never:
   - a thing decided that stands in no row of `zone`
-why: How an open thing is made stands in a folder of type `creative`, `contexts/creative/` for any job.
+why: A folder of type `creative` says how an open thing is made in one job (a picture, a way in code); a look has none.
 held: [review]
 see: [every-task/made-up, ui/lines, every-task/needs, every-task/where-to-look]
