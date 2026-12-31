@@ -28,5 +28,3 @@ A row list declared elsewhere and passed by name is not followed. A `figure` Tex
 <DataTable renderCell={(row) => <Text isStrong>{row.name}</Text>} … />
 <Section kind="list" items={rows.map((r) => ({ id: r.id, title: r.name, description: r.note }))} />
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).

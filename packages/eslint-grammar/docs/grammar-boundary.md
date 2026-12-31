@@ -33,5 +33,3 @@ export const Home = () => <SurfaceCard><Text>{t("intro")}</Text></SurfaceCard>
 **Why:** Raw `<tag>` in `<file>`. Page structure and text are composed from grammar components, not written as raw HTML.
 
 **Fix:** Replace it with the matching grammar component (`Heading`, `Text`, `SurfaceCard`, ...); if the grammar lacks one, add it to the grammar or the ui package instead of drawing it in place.
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).

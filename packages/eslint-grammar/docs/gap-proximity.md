@@ -27,5 +27,3 @@ Left alone: a `SurfaceCard`, `Drawer`, `Dialog`, `AlertDialog` or `Popover` rese
 ```
 
 The message names the child and its role, the parent and its role, and the role to use: one step below the parent (a `Section` or a `Grid` fixes its own role, so the parent steps up or the element is not nested there).
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).

@@ -26,5 +26,3 @@ A row that does not open may hold a link in its title. A Link in the description
 <Section kind="list" items={[{ id: "a", title: "A", href: "/a" }]} />
 <DataTable onRowAction={open} renderCell={(row) => <Text isStrong>{row.name}</Text>} … />
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).

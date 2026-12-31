@@ -87,8 +87,8 @@ const moduleRef = await Test.createTestingModule({
 const service = moduleRef.get(CommissionService)
 ```
 
-No `new` of the service, no `imports`, no `overrideProvider`, no `jest.mock`, no casts, no `Date.now()` and no `process.env`. The
-full rules and the dependency-to-double-to-cases table are `contexts/code/test.md`. Every
+No `new` of the service, no `imports`, no `overrideProvider`, no `jest.mock`, no casts, no `Date.now()` and no `process.env`.
+Every
 export below is on the package root (`@starci/jest-preset`); the sub-paths `./mock`, `./clock`, `./entity-manager`, `./ids`,
 `./query-builder`, `./matchers`, `./cache`, `./lock`, `./event-bus`, `./queue`, `./inbox` and `./builders` exist as well.
 

@@ -23,5 +23,3 @@ import { CheckIcon } from "@heroicons/react/16/solid"
 ```tsx
 import { CheckCircleIcon } from "@heroicons/react/24/outline"
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).

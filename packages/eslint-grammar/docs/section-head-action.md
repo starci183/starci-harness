@@ -8,7 +8,7 @@ Every rule below is an error in `grammarConfig`; none can be switched off or sup
 
 ## `starci-grammar/section-head-action`
 
-- A Grammar `Button` inside a `Section`'s `action` prop that is not a border Button (no `variant`, or `variant="border"`) at the one control size (no `size`, `size="md"`, or the deprecated `size="sm"`, which renders as it) (message `button`), or that carries an icon prop (`startGlyph`, `startContent`, `endContent`, `icon`; message `icon`).
+- A Grammar `Button` inside a `Section`'s `action` prop that is not a border Button (no `variant`, or `variant="border"`) at the one control size (no `size`, `size="md"`, or `size="sm"`, which renders as it) (message `button`), or that carries an icon prop (`startGlyph`, `startContent`, `endContent`, `icon`; message `icon`).
 - More than one Grammar `Button`, `Link`, `IconButton` or `TextAction` inside that `action` (message `many`).
 
 **Invalid**
@@ -27,5 +27,3 @@ Every rule below is an error in `grammarConfig`; none can be switched off or sup
 <Section title="Runs" action={<IconButton label="About runs" glyph="more" />}>...</Section>
 <Section title="Provider" count={2} action={<Button onPress={add}>Add provider</Button>}>...</Section>
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).

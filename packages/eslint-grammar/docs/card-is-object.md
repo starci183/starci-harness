@@ -52,5 +52,3 @@ filter), a lone field, a `Fieldset`, a `Section` holding the form, and every col
 // packages/app-ui/src/leaves/SiteCompanyForm/index.tsx
 <SurfaceCard><Form label="Contact"><Stack gap="section">{fields}<Button variant="primary" type="submit">Send</Button></Stack></Form></SurfaceCard>
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).

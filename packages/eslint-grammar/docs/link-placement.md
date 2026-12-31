@@ -21,5 +21,3 @@ Runs at error. In product source it reports a Grammar `Button` or `IconButton` w
 <PageHeader title="Brain" actions={<Button onPress={go}>Import</Button>} />
 <IconButton variant="link" glyph="upload" label="Upload" />
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).

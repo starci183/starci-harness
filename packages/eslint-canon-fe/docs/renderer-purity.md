@@ -1,6 +1,6 @@
 # Renderer purity (RENDERER-PURITY-1, `fe-renderer-logic`)
 
-A renderer of a root workspace package (every `.tsx` file of its source, `packages/<pkg>/src/**/*.tsx`) holds presentation only: it maps rows to components, chooses what to show and formats. The unit run measures `.ts` only (`contexts/code/test.md`) and the front end has no tests (`contexts/code/test.md`), so logic written inside a renderer has no spec and no coverage bar. The logic lives in a measured `.ts` module (a hook or a rules module beside the renderer) that the renderer calls.
+A renderer of a root workspace package (every `.tsx` file of its source, `packages/<pkg>/src/**/*.tsx`) holds presentation only: it maps rows to components, chooses what to show and formats. The unit run measures `.ts` only and the front end has no tests ([code/test](../../../contexts/code/test.md)), so logic written inside a renderer has no spec and no coverage bar. The logic lives in a measured `.ts` module (a hook or a rules module beside the renderer) that the renderer calls.
 
 | Rule | Finding code | Fix |
 |---|---|---|

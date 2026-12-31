@@ -15,5 +15,3 @@ client owner. Its trigger is checked; drawer bodies and footers retain their nor
 | `navbar-control-size` | A navbar `IconButton` uses `size="sm"`; the theme `Switch` is `kind="compact"`. | The `IconButton` keeps `md`; the theme `Switch` is `kind="toggle"`. |
 
 The rule is an error in the gathered FE canon and runs through the ordinary application gate.
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).

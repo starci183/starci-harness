@@ -524,22 +524,3 @@ native vector of Qwen3 Embedding 8B has 4096.
   overshot by one call per process.
 - A blacklisted key's secret is resolved at each pick to notice a new one: a resolver that is slow or rate-limited (a
   vault) is called that often.
-
-## Migration from 0.4
-
-- `ProviderConfig.baseUrl` is optional for a kind with a default; `kind` defaults to `openai-compatible`, so a 0.4 pool
-  routes exactly as before.
-- `ErrorClass` gains `quota`. A spent quota was a 429 `rate_limit` with a 10-second cooldown; it is now a blacklist.
-  Code that switches over `errorClass` adds the case.
-- `KeyDisabledEvent.reason` gains `quota` and the event may carry `code`; `KeyHealth` gains `disabledUntil`;
-  `ProviderHealth` gains `kind` and `spend`; `CatalogProfile` gains `pinned` and `serves`; `RouterEvents` gains
-  `key-restored`.
-- A key refused for its secret comes back when the secret changes, without `reset()`; a missing secret comes back when
-  it is set.
-- When every key is blacklisted, the router fails with `quota` or `auth` rather than `no_candidate`, and the gateway
-  answers 503 (`pool_auth_failed` was 502) with `Retry-After`.
-- Embeddings never fall back to another model identity, and the gateway gives a direct embeddings model no fallback.
-- `HealthRecord` gains fields; a custom `StateStore` adapter stores them as it stores the rest (records it wrote before
-  read with the new fields empty).
-- Apps replace hand-rolled key lists (`OPENROUTER_API_KEY` plus `_2..._9`) with `poolFromEnv`, keep `STARCI_AI_KEY` as
-  their one virtual key (`virtualKeyFromEnv`), pass no admin token, and pass a durable `store`.

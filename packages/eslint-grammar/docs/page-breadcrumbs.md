@@ -24,5 +24,3 @@ Console pages are the `Page` elements drawn in a page owner or layout owner (`fe
 <Page header={{ title: "Main account", breadcrumbs: { label: "Trail", items } }}>...</Page>
 <Page header={{ title: "Overview", breadcrumbs: "root" }}>...</Page>
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).

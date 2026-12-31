@@ -16,7 +16,7 @@ In product source, an arrow, check or cross character in rendered text is a find
 
 The characters: the Unicode Arrows block U+2190-U+21FF (→ ← ↑ ↓ ↗ ⇒ ↻ …), the dingbat check and cross marks U+2713-U+2718 (✓ ✔ ✕ ✖ ✗ ✘), the
 dingbat arrows U+2794-U+27BF (➔ ➜ …), the long arrows U+27F0-U+27FF (⟶), and ASCII `->`. A check or a cross is the Heroicons outline check or x
-(an `InlineStatus`, an `Icon`). i18n message values are JSON the lint does not read; contexts/ui/screen.md holds them. That gap is accepted.
+(an `InlineStatus`, an `Icon`). i18n message values are JSON the lint does not read; review holds them. That gap is accepted.
 
 ```tsx
 <Text>Xem đơn →</Text>                 // refused
@@ -48,5 +48,3 @@ A `Button` bound to `@starci/grammar` is a finding when:
 <Button href="/runs" endArrow>View runs</Button>
 <Button variant="primary" onPress={send} startGlyph="send">Send</Button>
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).

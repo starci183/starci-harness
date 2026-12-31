@@ -29,5 +29,3 @@ Every rule below is an error in `grammarConfig`; none can be switched off or sup
 <Section title="Facts"><DescriptionList isDivided items={facts} /></Section>
 <Section title="Runs" caption="Everyone on the team">...</Section>
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).

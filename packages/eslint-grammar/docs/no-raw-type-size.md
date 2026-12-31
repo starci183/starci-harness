@@ -31,5 +31,3 @@ It leaves alone colour utilities (`text-muted`), the role classes, the app's the
 ## Warning now, blocking later
 
 `grammarConfig` runs the rule at error like every other family rule. An app has no override, because its `eslint.config.mjs` is the managed one-liner (`rule-off-without-replacement`).
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).

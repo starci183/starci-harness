@@ -26,5 +26,3 @@ A Grammar `Section` with `title`, or a `SurfaceCard` with `label`, whose JSX anc
   <SurfaceCard sublabel="Ask first">...</SurfaceCard>
 </Section>
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).

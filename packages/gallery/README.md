@@ -1,6 +1,6 @@
 # `@starci/gallery`
 
-The screenshot gallery of a StarCi app ([contexts/app/brand.md](../../contexts/app/brand.md)) as one Vite config. The app's `gallery/`
+The screenshot gallery of a StarCi app as one Vite config. The app's `gallery/`
 folder holds the pages (`pages/<area>/<screen>/` with the shots, `screen.yaml`, `links.json`) and `flows.json`; this package reads them with the
 design canvas (`.starcistacks/canvas`: `design.json` and the fragments of `pages/`) and shows each screen.
 
@@ -28,14 +28,14 @@ export default defineGallery({ app: "shop", locale: "vi", allowedHosts: [] })
 - The top bar: counts ("127 màn · 0 khớp · 6 đã code chưa ghi duyệt · 121 chưa code", which add up), the width switch (1440, 390), the three views (Bản vẽ, Đối chiếu, Ảnh thật) and a legend of the dots. Đối chiếu compares the approved design frame and the real shot side by side, with a slider, as an onion skin or as a difference (a shape that differs lights up); a view that needs the missing side is disabled with its reason. A canvas page with no shot yet (drafted, or approved and not coded) shows read-only with its note. The flow map is a second view.
 - The tree: areas and screens, each with the dot of its status in `design.json`: matches green, built but differs amber, stale red (the shots are not the recorded
   sha256, or an approved screen still records shots), not built grey.
-- The states of a page: sibling screens named with the state suffixes of `contexts/app/brand.md` (`-detail`, `-empty`, `-first-visit`, `-loading`, `-error`,
+- The states of a page: sibling screens named with the state suffixes (`-detail`, `-empty`, `-first-visit`, `-loading`, `-error`,
   `-no-match`, `-editing`) are chips over the viewer.
 - The explanation: the screen's `screen.yaml` (sections, the options considered and the UI audit table) (or the note of its canvas fragment when it has no folder yet), the overview as rows, each region with
   its `Vì sao`, `Luật` and `Grammar` lines, the flags `CHƯA RÕ` and `SAI`.
 
 ## The gallery by shape: drawn live from the code
 
-The states of an app's components ([media/shape/record](../../contexts/app/brand.md): `shape.yaml` and `shape.json` beside each component under
+The states of an app's components (`shape.yaml` and `shape.json` beside each component under
 `fe/`) are no pictures. The book draws every shape in a frame from the app's own code, with the sample's answers, without a server or an API of the app.
 It lives in `fe/gallery/`, whose `package.json` names this package as its only dependency:
 

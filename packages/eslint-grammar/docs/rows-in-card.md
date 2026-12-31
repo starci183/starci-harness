@@ -22,5 +22,3 @@ A Grammar `DescriptionList` that no `SurfaceCard` or `Section` of the same file 
 <Section title="Details"><DescriptionList isDivided items={items} /></Section>
 <SurfaceCard label="Agent"><DescriptionList items={items} /><Button>Pause</Button></SurfaceCard>
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).

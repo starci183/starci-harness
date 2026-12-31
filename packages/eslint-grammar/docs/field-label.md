@@ -22,5 +22,3 @@ A Grammar `Text` or `Label`, or a plain `label` or `span` with literal text, sta
 ```tsx
 <Input label="Name" value={name} onChange={setName} />
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).

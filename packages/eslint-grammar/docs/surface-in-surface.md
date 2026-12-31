@@ -24,5 +24,3 @@ A Grammar `Stack`, or a `ul`, `ol` or `div`, whose rendered children include a G
 <Drawer title="Runs"><Section kind="list" items={runs} /></Drawer>
 <Stack><Section kind="figures" ariaLabel="Totals" items={totals} /><Section kind="list" title="Runs" items={runs} empty={null} /></Stack>
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).

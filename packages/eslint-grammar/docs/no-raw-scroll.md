@@ -24,5 +24,3 @@ The `className` (or `class`) of any element in product source is a finding when 
 <PaneSection scroll={{ label: "Messages" }}>{messages}</PaneSection>
 <VerticalScrollRegion isScrollable aria-label="Files">{rows}</VerticalScrollRegion>
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).

@@ -83,5 +83,3 @@ and a page owner under it draws its body only:
 ```
 
 **Finding code:** `FE_ROUTE_PAGE_OUTSIDE_PAGE`
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).

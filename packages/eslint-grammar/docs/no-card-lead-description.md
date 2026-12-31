@@ -21,5 +21,3 @@ A Grammar `Text` with `tone="muted"` written immediately before a Grammar `Surfa
 ```tsx
 <Section title="Mode"><RadioGroup label="Mode" isLabelHidden options={[{ value: "auto", label: "Automatic", description: "The agent answers at once; you review later." }]} ... /></Section>
 ```
-
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).
