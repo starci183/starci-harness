@@ -13,8 +13,6 @@ import {
 } from "../Field/index.js"
 import type { NoChildren } from "../../tier.js"
 
-export type SwitchSize = "md" | "lg" | "control"
-
 /**
  * The two StarCi switches: `toggle` is the standalone control, 72 wide and the control size tall (its thumb 8 less), `compact` the 32x18 track with a 14px thumb for a setting in a row or a list.
  */
@@ -41,13 +39,7 @@ export type SwitchProps = NoChildren & Omit<FieldControlProps, "description" | "
      */
     readonly kind?: SwitchKind
     /**
-     * Kept for compatibility. `control` is the same as `kind="toggle"`; `md` and `lg` are HeroUI's own smaller sizes, kept for a dense table cell. When `kind` is given it wins and `size` is
-     * ignored; without `kind` the switch is the `toggle` (`control`) unless `size` says `md` or `lg`. New code states `kind`.
-     * With `isLabelHidden` the label stays the accessible name and draws nothing, for a switch that carries only an aria label.
-     */
-    readonly size?: SwitchSize
-    /**
-     * A glyph drawn centred in the thumb, at the canon icon size: 20px (`Icon` `leading`) on `lg` and `control`, the 16px `chip` step on `md`. With `selectedThumbIcon` it is the glyph of the off state.
+     * A glyph drawn centred in the thumb, at the canon icon size, 20px (`Icon` `leading`). With `selectedThumbIcon` it is the glyph of the off state.
      */
     readonly thumbIcon?: IconSource
     /** The thumb glyph while on (a sun/moon theme switch passes the moon here). Needs `thumbIcon`; without one it is ignored. */
@@ -76,21 +68,19 @@ const SwitchInner = ({ isLoading = false, ...props }: SwitchProps) => isLoading
     ? <FieldSkeletonScope component="Switch" field={props} control={{ kind: "switch", size: props.kind === "compact" ? "compact" : "toggle" }} />
     : <SwitchControl {...props} />
 
-const SwitchControl = ({ value, isSelected, defaultSelected, onSelectedChange, kind, size = "control", thumbIcon: wantedThumbIcon, selectedThumbIcon: wantedSelectedThumbIcon, ...field }: Omit<SwitchProps, "isLoading">) => {
-    /* `kind` wins over the legacy `size`; a compact switch is too small for a glyph. */
-    const look: SwitchSize | "compact" = kind === "compact" ? "compact" : kind === "toggle" ? "control" : size
-    const thumbIcon = look === "compact" ? undefined : wantedThumbIcon
-    const selectedThumbIcon = look === "compact" ? undefined : wantedSelectedThumbIcon
+const SwitchControl = ({ value, isSelected, defaultSelected, onSelectedChange, kind = "toggle", thumbIcon: wantedThumbIcon, selectedThumbIcon: wantedSelectedThumbIcon, ...field }: Omit<SwitchProps, "isLoading">) => {
+    /* A compact switch is too small for a glyph. */
+    const thumbIcon = kind === "compact" ? undefined : wantedThumbIcon
+    const selectedThumbIcon = kind === "compact" ? undefined : wantedSelectedThumbIcon
     return (
     <HeroSwitch
         data-tier="leaf"
         data-component="Switch"
-        data-grammar-switch-size={look}
-        data-grammar-switch-kind={look === "compact" ? "compact" : "toggle"}
+        data-grammar-switch-kind={kind}
         data-grammar-switch-labelled={field.isLabelHidden === true ? "false" : "true"}
         data-grammar-switch-icons={thumbIcon === undefined ? "none" : selectedThumbIcon === undefined ? "single" : "swap"}
         className="starci-core-choice starci-core-switch"
-        size={look === "control" ? "lg" : look === "compact" ? "sm" : look}
+        size={kind === "compact" ? "sm" : "lg"}
         {...vendorFieldProps(field)}
         isReadOnly={field.isReadOnly === true}
         {...(value === undefined ? {} : { value })}
@@ -112,7 +102,7 @@ const SwitchControl = ({ value, isSelected, defaultSelected, onSelectedChange, k
                         <FieldErrorText>{field.errorMessage}</FieldErrorText>
                     </span>
                 )}
-            <SwitchTrack look={look} thumbIcon={thumbIcon} selectedThumbIcon={selectedThumbIcon} />
+            <SwitchTrack thumbIcon={thumbIcon} selectedThumbIcon={selectedThumbIcon} />
         </HeroSwitch.Content>
         {/* A bare control's description and error stand under it, outside the press target, so the target stays the track. */}
         {field.isLabelHidden === true ? <FieldDescription>{field.description}</FieldDescription> : null}
@@ -121,7 +111,7 @@ const SwitchControl = ({ value, isSelected, defaultSelected, onSelectedChange, k
     )
 }
 
-const SwitchTrack = ({ thumbIcon, selectedThumbIcon }: { readonly look: SwitchSize | "compact"; readonly thumbIcon: IconSource | undefined; readonly selectedThumbIcon: IconSource | undefined }) => (
+const SwitchTrack = ({ thumbIcon, selectedThumbIcon }: { readonly thumbIcon: IconSource | undefined; readonly selectedThumbIcon: IconSource | undefined }) => (
     <HeroSwitch.Control className="starci-core-choice-control" data-grammar-choice-control="switch" data-grammar-switch-track="true">
         <HeroSwitch.Thumb data-grammar-switch-thumb="true">
             {thumbIcon === undefined ? null : (

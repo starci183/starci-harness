@@ -1,5 +1,5 @@
 export type ActionAppearance = "inline" | "muted" | "choice" | "route" | "tab" | "section" | "disclosure" | "plain" | "destructive"
-export type ActionTextSize = "xs" | "sm" | "md" | "control"
+export type ActionTextSize = "xs" | "md"
 
 /**
  * One typography/selection recipe shared by native links and text-styled actions.

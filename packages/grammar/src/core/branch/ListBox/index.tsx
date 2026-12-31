@@ -98,7 +98,7 @@ const loadingSkeleton = (items: ReadonlyArray<ListBoxRow>, size: ListBoxSize) =>
     <div className="starci-core-list-box-skeleton" data-grammar-list-skeleton="true">
         {(items.length > 0 ? items : Array.from({ length: LOADING_ROWS }, (_, index): ListBoxRow => ({ id: String(index), label: " ", description: " " }))).map((item) => (
             <div key={item.id} aria-hidden="true" className="starci-core-list-box-skeleton-option" data-grammar-skeleton="true" data-grammar-list-size={item.size ?? size}>
-                {item.leading === undefined ? null : <span data-grammar-list-leading="true"><Skeleton shape="circle" size={item.size ?? size} /></span>}
+                {item.leading === undefined ? null : <span data-grammar-list-leading="true"><Skeleton shape="circle" size={(item.size ?? size) === "sm" ? "sm" : "md"} /></span>}
                 <span data-grammar-list-copy="true">
                     <span className="starci-core-list-box-label"><Skeleton shape="text" /></span>
                     {item.description === undefined ? null : <span className="starci-core-list-box-description"><Skeleton shape="text" lines={item.descriptionLines === 2 || item.descriptionLines === 3 ? item.descriptionLines : 1} /></span>}

@@ -9,11 +9,6 @@ import { ScrollShadow } from "@heroui/react"
  */
 export type VerticalScrollRegionOverflow = "always" | "needed"
 
-/**
- * @deprecated The region paints no ground in either value: it shows what it stands on. Drop the prop.
- */
-export type VerticalScrollRegionTone = "surface" | "background"
-
 export type VerticalScrollRegionProps = AriaAttributes & {
     readonly children: ReactNode
     readonly id?: string
@@ -41,8 +36,6 @@ export type VerticalScrollRegionProps = AriaAttributes & {
     readonly hideScrollBar?: boolean
     /** The region's own overflow answer; the stamp and the render both follow it. */
     readonly overflow?: VerticalScrollRegionOverflow
-    /** @deprecated It paints nothing in either value; kept so no app breaks. */
-    readonly tone?: VerticalScrollRegionTone
 }
 
 /**
@@ -72,7 +65,7 @@ export type VerticalScrollRegionPartProps = VerticalScrollRegionProps & {
 
 /** The region as a frame's own part, with the class and style its stylesheet names. */
 export const VerticalScrollRegionPart = (props: VerticalScrollRegionPartProps) => {
-    const { children, isScrollable, as: Element = "div", isFocusable = true, hideScrollBar = true, overflow = "always", tone: _deprecatedTone, ...regionProps } = props
+    const { children, isScrollable, as: Element = "div", isFocusable = true, hideScrollBar = true, overflow = "always", ...regionProps } = props
     const component = regionProps["data-component"] ?? "VerticalScrollRegion"
     const tier = regionProps["data-tier"] ?? "frame"
     return isScrollable

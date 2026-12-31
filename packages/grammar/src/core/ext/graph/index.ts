@@ -7,7 +7,6 @@ export { BAR_PREFIX, COLUMN_PITCH, SPINE, layoutSpine } from "./spine.js"
 export {
     StepCard,
     type StepCardAction,
-    type StepCardActivity,
     type StepCardFrameFacts,
     type StepCardKind,
     type StepCardMode,
@@ -21,7 +20,7 @@ export { STEP_CARD_DASH, STEP_CARD_EDGE, STEP_CARD_GLYPHS, STEP_CARD_KINDS, STEP
 export { STEP_CARD, STEP_PILL, stepCardBox, STEP_ROW, hasTriggers, stepCardHeight, stepCardPorts, stepRowHeight, stepRowLines, stepTextWidth, type StepCardText, type StepRowBox, type StepRowLines, type TextWidth } from "./stepCardSize.js"
 export { StepShape, type StepShapeKind, type StepShapeText, type StepShapePort, type StepShapePortId, type StepShapeProps } from "./steps/StepShape.js"
 export { STEP_END, STEP_SHAPE, STEP_SHAPES, STEP_SHAPE_PORT, stepShapeFrame, stepShapePorts, stepShapeSize } from "./steps/stepShapeSize.js"
-export { StepBar, type StepBarLook, type StepBarPort, type StepBarProps } from "./steps/StepBar.js"
+export { StepBar, type StepBarLook, type StepBarProps } from "./steps/StepBar.js"
 export { STEP_BAR, stepBarPorts, stepBarSize } from "./steps/stepBarSize.js"
 export { LoopNode, type LoopNodeProps, type LoopNodeText, type LoopVariant } from "./steps/LoopNode.js"
 export { LOOP_GLYPHS, LOOP_NODE, loopNodeBox, loopNodePorts } from "./steps/loopNodeSize.js"
@@ -83,8 +82,8 @@ export {
     type PortSide,
     type SizedNode,
 } from "./layout.js"
-export { KIND_TONES, STATUS_TONE, edgeClassName, edgeKindClassName, edgeStyleOf, findConcurrentRunning, isEdgeAnimated, kindTone, nodeAriaLabel, nodeClassName, normalizeKind, normalizeStatus, statusTone, tileTone } from "./shared/status.js"
-export type { EdgeStyle, StepKind } from "./shared/status.js"
+export { KIND_TONES, STATUS_TONE, edgeClassName, edgeKindClassName, edgeStyleOf, findConcurrentRunning, isEdgeAnimated, kindTone, nodeAriaLabel, nodeClassName, normalizeStatus, statusTone, tileTone } from "./shared/status.js"
+export type { EdgeStyle } from "./shared/status.js"
 export { FLOW_END, MAIN_KINDS, NOTE_CHARS, cardHeight, mergeParallel, edgeKindOf, isDiamond, shapeOf, portSide, resolveFlow } from "./model.js"
 export type { EdgeMark, FlowLayoutMode, FlowModel, ResolvedEdge, ResolvedPort } from "./model.js"
 export { BAR_THICKNESS, buildBarNodes, buildEntityNodes, buildFlowEdges, buildFlowNodes, buildSchemaEdges, entityHeight, schemaSizes, structureKey, visibleFields } from "./build.js"
@@ -100,7 +99,6 @@ export type {
     FlowPort,
     FlowShape,
     FlowStatus,
-    FlowStatusInput,
     FlowStatusLabels,
     FlowStepCard,
     FlowWait,
@@ -123,9 +121,10 @@ export { layoutErd, type ErdLayout, type ErdRoute } from "./erd/layout.js"
 export { endMarker } from "./erd/markers.js"
 export { resolveErd } from "./erd/model.js"
 export type { ErdEnd, ErdEntity, ErdField, ErdFileKind, ErdFileMark, ErdMapProps, ErdRelation } from "./erd/types.js"
+export type { TileActivity } from "../../index.js"
 export { GROUP_TONES, groupToneAt, type GroupTone } from "../../groupTones.js"
 export { KnowledgeMap } from "./knowledge/KnowledgeMap.js"
-export { CLUSTER_TONES, STATE_GLYPH } from "./knowledge/looks.js"
+export { STATE_GLYPH } from "./knowledge/looks.js"
 export { layoutKnowledge, layoutPlaced, isPlaced, REGION_PADDING, REGION_GAP, REGION_NAME_HEIGHT, REGION_NOTE_HEIGHT, linePairs, pullPairs, lineHeads, headKey, radiusOf, labelWidth, MIN_RADIUS, MAX_RADIUS, BUBBLE_GAP, LABEL_GAP, LABEL_HEIGHT, ITEM_NAME_WIDTH, ITEM_NAME_HEIGHT, ITEM_NAME_GAP } from "./knowledge/layout.js"
 export type { Bubble, KnowledgeLayout, LabelBox } from "./knowledge/layout.js"
 export { KnowledgeLanes } from "./knowledge/KnowledgeLanes.js"

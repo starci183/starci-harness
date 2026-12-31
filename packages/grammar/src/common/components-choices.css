@@ -350,7 +350,7 @@
     .starci-core-file-dropzone-change {
         background: var(--surface) !important;
         color: var(--foreground) !important;
-        font-size: var(--grammar-text-sm) !important;
+        font-size: var(--grammar-text-md) !important;
         font-weight: var(--grammar-weight-medium) !important;
     }
     .starci-core-file-dropzone-caption {

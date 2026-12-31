@@ -17,7 +17,7 @@ type Story = StoryObj;
 
 const noop = () => undefined;
 
-const ROWS: readonly G.SectionRow[] = [
+const ROWS: readonly G.ListRowData[] = [
   { id: 'a', title: 'Request lifecycle', description: 'Source: System Design module 1', onPress: noop },
   { id: 'b', title: 'Caching layers', description: 'Source: System Design module 2', onPress: noop },
   { id: 'c', title: 'Message queues', description: 'Source: System Design module 3', onPress: noop },

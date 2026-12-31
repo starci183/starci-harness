@@ -292,7 +292,7 @@ const TagGroupControl = ({
     )
     const clearAll = onClearAll === undefined || clearAllLabel === undefined || items.length === 0 ? null : (
         <span className="starci-core-tag-clear" data-grammar-tag-clear="true">
-            <TextAction appearance="muted" size="control" onPress={onClearAll}>{clearAllLabel}</TextAction>
+            <TextAction appearance="muted" onPress={onClearAll}>{clearAllLabel}</TextAction>
         </span>
     )
     const row = addControl === null && clearAll === null ? tags : <div className="starci-core-tag-filter-row" data-grammar-tag-filter-row="true">{tags}{addControl}{clearAll}</div>

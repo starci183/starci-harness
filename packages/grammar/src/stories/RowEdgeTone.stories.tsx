@@ -12,7 +12,7 @@ const meta: Meta = { title: 'Surfaces/Row edge tone (0.45.1)', parameters: { lay
 export default meta;
 type Story = StoryObj;
 
-const ROWS: readonly G.SectionRow[] = [
+const ROWS: readonly G.ListRowData[] = [
   { id: 'a', title: 'Send a quote of 8,640,000 VND to Thu Trang', description: 'Sales assistant, waits for you', leading: { icon: BellGlyph }, badges: [{ label: 'To approve', tone: 'warning' }], meta: { text: '2 h 58 min left' }, edgeTone: 'warning', onPress: noop },
   { id: 'b', title: 'Hoa Moc Spa', description: 'Opened most recently', leading: { icon: BellGlyph }, meta: { text: '5 min ago' }, edgeTone: 'accent', onPress: noop },
   { id: 'c', title: 'Zalo OA lost its connection', description: 'Five retries failed', leading: { icon: BellGlyph }, edgeTone: 'danger', onPress: noop },

@@ -61,8 +61,8 @@
     }
     .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="rows"] .starci-core-radio > [data-slot="description"] {
         padding-inline-start: 0 !important;
-        font-size: var(--grammar-text-sm) !important;
-        line-height: var(--grammar-leading-sm) !important;
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-md) !important;
         overflow-wrap: anywhere !important;
     }
 
@@ -126,7 +126,7 @@
         font-weight: var(--grammar-weight-medium) !important;
     }
     .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="amounts"] .starci-core-radio > [data-slot="description"] {
-        font-size: var(--grammar-text-sm) !important;
+        font-size: var(--grammar-text-md) !important;
         font-variant-numeric: tabular-nums !important;
     }
 

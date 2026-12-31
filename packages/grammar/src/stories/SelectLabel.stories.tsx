@@ -63,7 +63,7 @@ const PLAN_OPTIONS: ReadonlyArray<G.ListOption> = [
   { id: 'business', label: 'Doanh nghiệp có nhiều chi nhánh trên toàn quốc' },
 ];
 
-/** The three appearances of Select beside an Input: every box is 44 on the phone (the vendor's 16px value no longer grows the trigger). */
+/** The three appearances of Select beside an Input: every box is 44 on the phone (the vendor's 16px value does not grow the trigger). */
 const SelectHeights = () => (
   <div style={{ padding: 16 }}>
     <G.Stack gap="row">

@@ -181,8 +181,8 @@
 
     /*
      * THE COMMAND PALETTE is a dialog that stands at the top of the page, not in its middle, so the results growing and shrinking while the person types
-     * never move the field. On a phone (below 40rem) it takes the full width at the top and stays as tall as its results (it no longer fills the screen,
-     * which left a tall empty sheet under a short list), capped by the screen; the results scroll inside.
+     * never move the field. On a phone (below 40rem) it takes the full width at the top and stays as tall as its results (it does not fill the screen,
+     * which would leave a tall empty sheet under a short list), capped by the screen; the results scroll inside.
      */
     .starci-core-dialog-container:has(.starci-core-command-palette) {
         justify-content: flex-start;
@@ -1166,8 +1166,6 @@
         block-size: var(--starci-core-control-min-size);
     }
 
-    .starci-core-skeleton[data-shape="button"][data-size="sm"] { block-size: var(--grammar-skeleton-button-sm-height); }
-
     .starci-core-skeleton[data-shape="switch"] {
         inline-size: var(--grammar-switch-compact-width);
         block-size: var(--grammar-switch-compact-height);
@@ -1286,7 +1284,7 @@
     /*
      * THE EMPTY TRACK: every measure's empty track (Meter, its segments, Progress, its steps, ProportionBar) is one visible neutral,
      * the theme hook `--starci-core-track`, by default the foreground at 10% over the surface (about neutral-200 on white), one step lighter than the Switch's
-     * off track (a control, 16%, its own hook). It is no longer the vendor's `--default`, which a white theme sets to the surface, so an empty bar vanished on a
+     * off track (a control, 16%, its own hook). It is not the vendor's `--default`, which a white theme sets to the surface, so an empty bar would vanish on a
      * white page. `!important`: the vendor track (`bg-default`, a `components`-layer rule) may be imported on either side of this sheet.
      */
     .starci-core-meter-track {
@@ -1507,7 +1505,7 @@
         border-radius: var(--grammar-radius-pill) !important;
         background: var(--surface) !important;
         color: var(--muted) !important;
-        font-size: var(--grammar-text-sm) !important;
+        font-size: var(--grammar-text-md) !important;
         line-height: var(--grammar-leading-snug) !important;
         box-shadow: var(--surface-shadow) !important;
     }

@@ -164,8 +164,7 @@ const CentredShell = ({ globals, page }: { readonly globals: Readonly<Record<str
 /**
  * PAGE EMPTY STATE CENTRED: a page-level state fills the page BODY, from under the page header down to the viewport bottom (less the phone's
  * bottom navigation and the page's bottom step), and its stack sits in the body's middle on both axes, with no scroll, at 1440 and at 390, on a tall
- * or a short viewport. Taller content grows it and the page scrolls. Before, it was 70dvh of the whole viewport: under about 820px of height (a laptop
- * window, a phone) it overflowed the body under the top bar and the header, so the stack sat low and the page scrolled. Resize the canvas height:
+ * or a short viewport. Taller content grows it and the page scrolls. Resize the canvas height:
  * the art, the words and the actions stay in the middle of the space under the header.
  */
 export const PageEmptyStateCentred: Story = {

@@ -361,7 +361,7 @@
         background: var(--accent-soft);
         color: var(--accent-soft-foreground);
         font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-leading-sm);
+        line-height: var(--grammar-leading-md);
         vertical-align: baseline;
         cursor: pointer;
     }

@@ -4,18 +4,17 @@ import { createContext, useContext, type ReactNode } from "react"
 
 /**
  * The framed host surrounding an `Image`:
- * - `mascot`: legacy transparent cut-out ground slot (character art now uses `Illustration` with `fit="contain"`).
  * - `link`: a media `Link` whose plate-less image keeps its own box without clipping or rounding.
  * - `bleed`: a bleed tile poster in `SurfaceCard` where the card's own corners clip the image so the image drops its own radius.
  *
  * `Image` reads this context and stamps `data-grammar-in-framed-ground` on itself so its own
  * CSS section owns its look without a parent override or a new look prop.
  */
-export type FramedGroundHost = "mascot" | "link" | "bleed"
+export type FramedGroundHost = "link" | "bleed"
 
 export const FramedGroundContext = createContext<FramedGroundHost | null>(null)
 
-/** Supplies framed-ground context (`mascot` or `link`) to a child `Image`. */
+/** Supplies framed-ground context (`link` or `bleed`) to a child `Image`. */
 export const FramedGroundScope = ({
     host,
     children,

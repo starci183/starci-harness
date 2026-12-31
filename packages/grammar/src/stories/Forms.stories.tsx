@@ -413,12 +413,12 @@ export const Switch: Story = {
         <G.Switch description="Short description." label="Notifications" defaultSelected />
       </State>
       <State label="Large look, with thumb glyphs">
-        <G.Switch description="Short description." label="Appearance" size="lg" thumbIcon={SettingsGlyph} selectedThumbIcon={StarGlyph} />
-        <G.Switch description="Short description." label="Appearance" size="lg" defaultSelected thumbIcon={SettingsGlyph} selectedThumbIcon={StarGlyph} />
-        <G.Switch description="Short description." label="Appearance" size="lg" isLoading />
+        <G.Switch description="Short description." label="Appearance" thumbIcon={SettingsGlyph} selectedThumbIcon={StarGlyph} />
+        <G.Switch description="Short description." label="Appearance" defaultSelected thumbIcon={SettingsGlyph} selectedThumbIcon={StarGlyph} />
+        <G.Switch description="Short description." label="Appearance" isLoading />
       </State>
       <State label="The one control height, label hidden but accessible">
-        <G.Switch label="Dark mode" isLabelHidden size="control" thumbIcon={SettingsGlyph} selectedThumbIcon={StarGlyph} />
+        <G.Switch label="Dark mode" isLabelHidden thumbIcon={SettingsGlyph} selectedThumbIcon={StarGlyph} />
         <G.Avatar name="Alex Morgan" size="md" onPress={() => undefined} />
         <G.IconButton source={SettingsGlyph} label="Settings" />
       </State>

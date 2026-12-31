@@ -3,7 +3,7 @@ import * as G from '../common/index.js';
 
 /**
  * Two layout fixes. A list row that carries a `value`, `badges` and an end `action` is one line (name block, value, badge, command at the end,
- * vertically centred); the value is a grid track of its own, so the command no longer drops under it. An Alert's stacked action button (below 30rem)
+ * vertically centred); the value is a grid track of its own, so the command does not drop under it. An Alert's stacked action button (below 30rem)
  * stays inside the banner's box and padding, and the banner grows to contain it.
  */
 const meta: Meta = { title: 'Row value and Alert stack (0.37.36)', parameters: { grammar: { bleed: false } } };
@@ -11,7 +11,7 @@ export default meta;
 type Story = StoryObj;
 
 const noop = () => undefined;
-const muted = (text: string) => <span style={{ display: 'block', color: 'var(--muted)', fontSize: 'var(--grammar-text-sm)' }}>{text}</span>;
+const muted = (text: string) => <span style={{ display: 'block', color: 'var(--muted)', fontSize: 'var(--grammar-text-md)' }}>{text}</span>;
 
 const ROWS = [
   { id: 'fee', title: 'City delivery fee', description: <G.Text as="span" role="caption">Document · Shop rules</G.Text>, value: <span>$3.00 per order</span>, badges: [{ label: '1 proposal', tone: 'warning' }] as const, actionPlacement: 'end' as const, action: { label: 'Edit', press: noop } },

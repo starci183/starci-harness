@@ -74,7 +74,7 @@ const SESSIONS: ReadonlyArray<G.ListBoxItem> = [
   { id: 'price', label: 'Bảng giá tháng 12', description: 'Chờ bạn · 3 tin · bản 2 · 22/12', leading: <G.Avatar name="ChatGPT" size="md" /> },
   { id: 'care', label: 'Tin chăm sóc khách cũ', description: 'Chờ bạn · 3 tin · bản 3 · 22/12', leading: <G.Avatar name="Gemini" size="md" /> },
 ];
-const pressRow = (id: string, title: string): G.SectionRow => ({ id, title, description: 'Mở để xem', href: `#${id}` });
+const pressRow = (id: string, title: string): G.ListRowData => ({ id, title, description: 'Mở để xem', href: `#${id}` });
 
 const ListShell = ({ children }: { readonly children: ReactNode }) => (
   <div style={{ blockSize: 844, display: 'flex', flexDirection: 'column' }}>

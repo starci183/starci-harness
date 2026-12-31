@@ -30,7 +30,7 @@ export const FigureLinkCue: Story = {
   ),
 };
 
-const ROWS: ReadonlyArray<G.SectionRow> = [
+const ROWS: ReadonlyArray<G.ListRowData> = [
   { id: 'a', title: 'Gửi báo giá cho Mai Phương', description: 'Hạn hôm nay', leading: { position: 1 }, badges: [{ label: 'Chờ duyệt', tone: 'warning' }], action: { label: 'Duyệt', press: noop } },
   { id: 'b', title: 'Gọi lại Quốc Bảo', description: 'Trễ 1 ngày', leading: { position: 2 }, badges: [{ label: 'Quá hạn', tone: 'danger' }], action: { label: 'Mở cuộc gọi', press: noop }, menu: { label: 'Thêm', entries: [{ id: 'skip', label: 'Bỏ qua', onAction: noop }] } },
   { id: 'c', title: 'Nhắc lịch hẹn', description: 'Thứ Năm 10:00', leading: { position: 3 }, meta: { text: '2 ngày' } },

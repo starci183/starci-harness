@@ -99,8 +99,8 @@
 }
 @layer starci-grammar-lock {
     .starci-core-funnel-head {
-        font-size: var(--grammar-text-sm) !important;
-        line-height: var(--grammar-leading-sm) !important;
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-md) !important;
     }
     .starci-core-funnel-label {
         color: var(--foreground) !important;
@@ -120,8 +120,8 @@
     }
     .starci-core-funnel-lost {
         border-block-start: 1px solid var(--separator) !important;
-        font-size: var(--grammar-text-sm) !important;
-        line-height: var(--grammar-leading-sm) !important;
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-md) !important;
     }
     .starci-core-funnel-lost-label { color: var(--foreground) !important; font-weight: var(--grammar-weight-medium) !important;
     }

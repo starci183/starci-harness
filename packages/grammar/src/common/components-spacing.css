@@ -45,7 +45,7 @@
     }
 
     /* Buttons: the inline padding of the size step (md, the one control size, or lg), one step less on the side a glyph stands on. */
-    .starci-core-button:is([data-size="md"], [data-size="control"]) {
+    .starci-core-button[data-size="md"] {
         padding-inline: var(--grammar-control-padding-inline-md);
     }
 
@@ -61,10 +61,9 @@
 
     /*
      * A Button with a glyph (a primary's start icon, an arrow that leads somewhere) takes HeroUI v3's own measures on BOTH sides: px-3 on sm, px-4 on md and lg,
-     * the icon 20px on a phone and 16px from 640px (sm: 16px on every width), the vendor's own -2px inline margin on the icon (`-mx-0.5`, kept), and the 8px gap above. Before,
-     * the glyph side was one step less (8 on md), so the icon sat about 8px tighter than HeroUI draws it.
+     * the icon 20px on a phone and 16px from 640px (sm: 16px on every width), the vendor's own -2px inline margin on the icon (`-mx-0.5`, kept), and the 8px gap above.
      */
-    .starci-core-button:is([data-size="md"], [data-size="control"], [data-size="lg"]):is([data-grammar-button-start="glyph"], [data-grammar-button-end="glyph"]) {
+    .starci-core-button:is([data-size="md"], [data-size="lg"]):is([data-grammar-button-start="glyph"], [data-grammar-button-end="glyph"]) {
         padding-inline: var(--grammar-button-icon-padding);
     }
 

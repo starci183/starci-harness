@@ -213,8 +213,8 @@
         box-shadow: var(--grammar-shadow-popover) !important;
     }
     .starci-graph-view-switch {
-        font-size: var(--grammar-text-sm) !important;
-        line-height: var(--grammar-leading-sm) !important;
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-md) !important;
     }
     .starci-graph-view-swatch {
         border-radius: var(--grammar-radius-round) !important;

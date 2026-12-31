@@ -192,12 +192,12 @@
         outline-offset: 2px !important;
     }
     .starci-core-avatar-group[data-grammar-avatar-size="sm"] .starci-core-avatar-overflow > * {
-        font-size: var(--grammar-text-2xs) !important;
+        font-size: var(--grammar-text-xs) !important;
     }
     .starci-core-avatar-group-members-name {
         font-weight: var(--grammar-weight-medium) !important;
-        font-size: var(--grammar-text-sm) !important;
-        line-height: var(--grammar-leading-sm) !important;
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-md) !important;
         text-overflow: ellipsis !important;
         white-space: nowrap !important;
     }

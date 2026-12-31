@@ -11,7 +11,7 @@ const meta: Meta = { title: 'Surfaces/Unread row (0.46.0)', parameters: { layout
 export default meta;
 type Story = StoryObj;
 
-const ROWS: readonly G.SectionRow[] = [
+const ROWS: readonly G.ListRowData[] = [
   { id: 'a', title: 'Send a quote of 8,640,000 VND to Thu Trang', description: 'Sales assistant, waits for you', leading: { icon: BellGlyph }, meta: { text: '2 min ago' }, emphasis: 'unread', unreadLabel: 'Unread', onPress: noop },
   { id: 'b', title: 'Booking synced', description: 'Calendar, 09:12', leading: { icon: BellGlyph }, meta: { text: '1 h ago' }, onPress: noop },
   { id: 'c', title: 'Zalo OA lost its connection, five retries failed and the customer messages are waiting', description: 'Connections', leading: { icon: BellGlyph }, badges: [{ label: 'Needs you', tone: 'warning' }], emphasis: 'unread', unreadLabel: 'Unread', onPress: noop },

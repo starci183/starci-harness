@@ -27,13 +27,13 @@ export const ConvergedMarks: Story = {
             <State label="FlowLegend kind swatches via StatusDotMark (no data-tile-tone)" direction="column">
                 <FlowLegend
                     items={[
-                        { kind: "trigger", label: "Điểm kích hoạt đơn hàng" },
+                        { kind: "event", label: "Điểm kích hoạt đơn hàng" },
                         { kind: "action", label: "Tác vụ tự động" },
                         { kind: "ask", label: "Bước duyệt của quản lý" },
                         { status: "done", label: "Đã hoàn tất" },
                         { status: "running", label: "Đang xử lý" },
                     ]}
-                    kindTones={{ trigger: "accent", action: "info", ask: "warning" }}
+                    kindTones={{ event: "accent", action: "info", ask: "warning" }}
                 />
             </State>
             <State label="Agent avatar at ramp size sm (24px, never cropped from outside)" direction="row">

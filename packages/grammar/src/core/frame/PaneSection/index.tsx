@@ -14,8 +14,6 @@ export type PaneSectionProps = {
     /** Its own vertical scroll owner with the inset inside the scroller. Implies grow. */
     readonly scroll?: {
         readonly label: string
-        /** @deprecated `tone` paints nothing in either value; kept so no app breaks. Drop it. */
-        readonly tone?: "surface" | "background"
         /**
          * Where the content stands when it is shorter than the band. `start` (default): at the top. `end`: at the foot. `center`: in the middle of the free space
          * (an empty state's greeting). The content is at least as tall as the band and scrolls once it is taller; nothing above the first line is ever unreachable.
@@ -27,7 +25,7 @@ export type PaneSectionProps = {
     /** `inline`: the one horizontal scroller in it reaches both pane edges and takes the inset as scroll padding. */
     readonly bleed?: "inline"
     /**
-     * Gap between its own children. Default `inline` (`row` before 0.27): the bands of a pane stand a row step apart, so a band's
+     * Gap between its own children. Default `inline`: the bands of a pane stand a row step apart, so a band's
      * children stand one step closer (the proximity law). `row` and `section` are for a band alone in its pane.
      */
     readonly gap?: "inline" | "row" | "section"

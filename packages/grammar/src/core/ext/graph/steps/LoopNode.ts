@@ -3,7 +3,7 @@
 import { createElement as h, type ReactElement, type ReactNode } from "react"
 import type { IconSource } from "../../../index.js"
 import type { LayoutPort } from "../layout.js"
-import type { StepCardActivity } from "../StepCard.js"
+import type { TileActivity } from "../../../index.js"
 import type { StepGiven } from "./given.js"
 import { LOOP_GLYPHS, LOOP_NODE, loopNodeBox, loopNodePorts } from "./loopNodeSize.js"
 import type { StepEditTag, StepEditTagLabels } from "./slots.js"
@@ -33,7 +33,7 @@ export interface LoopNodeProps extends StepSetupSlots, StepTriggerSlots, StepGiv
     /** The loop's glyph over the variant's (`LOOP_GLYPHS`). */
     readonly icon?: IconSource
     /** Where the run is at the loop: the tile takes the state's soft pair; left out, neutral. */
-    readonly activity?: StepCardActivity
+    readonly activity?: TileActivity
     /** The run's state at the loop, on its top edge ("Round 3 of 5"), and the outline in its tone. Left out, a plain outline. */
     readonly status?: StepRunStatus
     /** The editor's edit tags: ONE shown, by priority `problem`, `changed`, `new`, in the same top slot as `status` (`status` wins). */

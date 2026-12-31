@@ -116,7 +116,7 @@ const customerColumns: readonly G.DataTableColumn<Customer>[] = [
   { id: 'city', label: 'City', hideBelow: 'tablet' },
 ];
 
-const CONTACTS: readonly G.SectionRow[] = [
+const CONTACTS: readonly G.ListRowData[] = [
   { id: 'k1', title: 'Hoa Sen Cafe', description: 'Owner: Tran Thi Hoa', meta: { text: 'Today' } },
   { id: 'k2', title: 'Hoa Sen Cafe', description: 'Billing: accounts@hoasen.example', meta: { text: '3 days ago' } },
 ];

@@ -552,10 +552,6 @@
     .starci-core-image[data-grammar-in-framed-ground="bleed"] {
         border-radius: 0 !important;
     }
-    .starci-core-image[data-grammar-in-framed-ground="mascot"] {
-        border-radius: 0 !important;
-        background: transparent !important;
-    }
     .starci-core-image[data-grammar-in-framed-ground="link"][data-grammar-image-plate="none"] {
         border-radius: 0 !important;
     }

@@ -612,8 +612,8 @@
     .starci-core-note-tab {
         border-inline-end: var(--grammar-hairline) solid var(--separator) !important;
         color: var(--muted) !important;
-        font-size: var(--grammar-text-sm) !important;
-        line-height: var(--grammar-leading-sm) !important;
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-md) !important;
     }
     .starci-core-note-tab:hover {
         color: var(--foreground) !important;
@@ -648,9 +648,9 @@
     }
     .starci-core-side-panel-title {
         color: var(--foreground) !important;
-        font-size: var(--grammar-text-sm) !important;
+        font-size: var(--grammar-text-md) !important;
         font-weight: var(--grammar-weight-semibold) !important;
-        line-height: var(--grammar-leading-sm) !important;
+        line-height: var(--grammar-leading-md) !important;
     }
     .starci-core-side-panel-title-count {
         color: var(--muted) !important;

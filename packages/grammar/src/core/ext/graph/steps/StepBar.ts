@@ -8,9 +8,6 @@ import { stepBarPorts, stepBarSize } from "./stepBarSize.js"
 /** The bars of a parallel step: `fork` the one its branches leave at once, `join` the one they meet at again. */
 export type StepBarLook = "fork" | "join"
 
-/** A bar's port: `in` (or `in:<i>` on a join), `out:<i>` (or `out` on a join), at the bar's edge over its branch. */
-export type StepBarPort = LayoutPort
-
 export interface StepBarProps {
     readonly look: StepBarLook
     /** How many branches leave a fork or meet at a join. */
@@ -22,7 +19,7 @@ export interface StepBarProps {
     /** A bar the run did not reach: it fades like the wires around it. */
     readonly dimmed?: boolean
     /** The app's handle at a port (an xyflow `Handle` with the port's id). */
-    readonly renderPort?: (port: StepBarPort) => ReactNode
+    readonly renderPort?: (port: LayoutPort) => ReactNode
 }
 
 /** Use when the branches of a parallel step leave or meet again; not for the cases of a switch, which leave its shape. Never pressed, never selected. */

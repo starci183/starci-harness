@@ -2,7 +2,7 @@
 
 import { createElement as h, type ReactElement } from "react"
 import { Text, type IconSource } from "../../../index.js"
-import type { StepCardActivity } from "../StepCard.js"
+import type { TileActivity } from "../../../index.js"
 import { stepRowLines } from "../stepCardSize.js"
 import { stepPeople, stepTile, type StepGiven } from "./given.js"
 import { modeBadge, rowState, type StepSetupSlots } from "./state.js"
@@ -12,7 +12,7 @@ import { triggersSlot, type StepTriggerSlots } from "./triggers.js"
 export interface StepRowFacts extends StepGiven, StepSetupSlots, StepTriggerSlots {
     readonly title: string
     readonly subtitle?: string
-    readonly activity?: StepCardActivity
+    readonly activity?: TileActivity
     readonly width?: number
     readonly isStacked?: boolean
 }

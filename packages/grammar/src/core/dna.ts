@@ -14,7 +14,6 @@
  * the desk): every field is white and the plain button clear (HeroUI's outline), both with one line, `line` (`--border`). `fieldEdge` is HeroUI's field border, which is none. `field`
  * is ink over whatever it stands on, so it is written as the mix HeroUI draws.
  */
-import { COMMON_SPACING_SCALE } from "../common/spacing.js"
 export const STARCI_CORE_DNA = Object.freeze({
     id: "core",
     version: 1,
@@ -132,12 +131,6 @@ export const STARCI_CORE_DNA = Object.freeze({
         easing: "cubic-bezier(0.2, 0, 0, 1)",
     }),
 } as const)
-
-/** The family spacing scale is Common's (common/spacing.ts): the family does not re-space. */
-export const STARCI_CORE_SPACING_SCALE = COMMON_SPACING_SCALE
-
-export type StarCiCoreSpacingStep = keyof typeof STARCI_CORE_SPACING_SCALE
-export type StarCiCoreSpacingValue = (typeof STARCI_CORE_SPACING_SCALE)[StarCiCoreSpacingStep]
 
 /**
  * Sticky-band geometry the package PUBLISHES rather than expects.

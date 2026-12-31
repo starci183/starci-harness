@@ -10,7 +10,7 @@ const meta: Meta = { title: 'Overlays/Alert form slot (0.46.2)', parameters: { l
 export default meta;
 type Story = StoryObj;
 
-const FIELDS: readonly G.SectionRow[] = [
+const FIELDS: readonly G.ListRowData[] = [
   { id: 'to', title: 'To', value: 'Thu Trang' },
   { id: 'amount', title: 'Amount', value: '8,640,000 VND' },
   { id: 'valid', title: 'Valid until', value: '12/11/2026' },

@@ -15,11 +15,8 @@ export type { PresentationState } from "./state.js"
 export {
     STARCI_CORE_BAND_TOKEN_NAMES,
     STARCI_CORE_DNA,
-    STARCI_CORE_SPACING_SCALE,
     type StarCiCoreBandTokenName,
     type StarCiCoreDna,
-    type StarCiCoreSpacingStep,
-    type StarCiCoreSpacingValue,
 } from "./dna.js"
 
 /** StarCi Core is one visual family implementing the Common contract. */

@@ -31,7 +31,7 @@ const TextActionInner = (props: TextActionProps) => {
         startContent,
         endContent,
         appearance = "inline",
-        size = "sm",
+        size = "md",
         isCurrent = false,
         isDisabled = false,
         isPending = false,
@@ -50,7 +50,6 @@ const TextActionInner = (props: TextActionProps) => {
         "data-action-pending": isPending ? "true" : "false",
         "aria-busy": isPending || undefined,
         "data-size": size,
-        "data-grammar-control-size": size === "control" ? "control" : undefined,
         className: getActionClassName(),
     } as const
 

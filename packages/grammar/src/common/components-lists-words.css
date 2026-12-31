@@ -108,7 +108,7 @@
 
 @layer starci-grammar-lock {
     /* @grammar-owner: Accordion */
-    .starci-core-generic-accordion-description { color: var(--muted) !important; font-size: var(--grammar-text-sm) !important; font-weight: var(--grammar-weight-regular) !important; line-height: var(--grammar-leading-sm) !important; }
+    .starci-core-generic-accordion-description { color: var(--muted) !important; font-size: var(--grammar-text-md) !important; font-weight: var(--grammar-weight-regular) !important; line-height: var(--grammar-leading-md) !important; }
     .starci-core-generic-accordion-trigger[data-grammar-accordion-lines="two"] > .starci-core-generic-accordion-summary { white-space: nowrap !important; }
 
     /* @grammar-owner: MessageBubble */
@@ -124,7 +124,7 @@
     @media (max-width: 40rem) {
         .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame tr { border-block-end: var(--grammar-hairline) solid var(--separator) !important; }
         .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame tr:last-child { border-block-end: 0 !important; }
-        .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame td { padding: 0 !important; border: 0 !important; color: var(--muted) !important; font-size: var(--grammar-text-sm) !important; line-height: var(--grammar-leading-sm) !important; }
+        .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame td { padding: 0 !important; border: 0 !important; color: var(--muted) !important; font-size: var(--grammar-text-md) !important; line-height: var(--grammar-leading-md) !important; }
         .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame td:first-child { color: var(--foreground) !important; font-size: var(--grammar-text-md) !important; font-weight: var(--grammar-weight-semibold) !important; line-height: var(--grammar-leading-md) !important; }
         .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame td::before { content: none !important; }
     }
@@ -151,5 +151,5 @@
     /* @grammar-owner: Dialog */
     .starci-core-overlay-backdrop:has(> .starci-core-dialog-container[data-size="full"]) { padding: 0 !important; }
     .starci-core-dialog-container[data-size="full"]:not([data-grammar-dialog-presentation="inline"]) > .starci-core-dialog { border-radius: 0 !important; }
-    .starci-core-picture-viewer-caption, .starci-core-picture-viewer-place { color: var(--muted) !important; font-size: var(--grammar-text-sm) !important; line-height: var(--grammar-leading-sm) !important; }
+    .starci-core-picture-viewer-caption, .starci-core-picture-viewer-place { color: var(--muted) !important; font-size: var(--grammar-text-md) !important; line-height: var(--grammar-leading-md) !important; }
 }

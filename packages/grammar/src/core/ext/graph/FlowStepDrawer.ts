@@ -2,8 +2,8 @@
 
 import { createElement as h, type ReactElement, type ReactNode } from "react"
 import { Badge, Cluster, Drawer, InlineStatus, Section, Stack } from "../../index.js"
-import { markState, normalizeStatus } from "./shared/status.js"
-import type { FlowStatusInput } from "./types.js"
+import { markState } from "./shared/status.js"
+import type { FlowStatus } from "./types.js"
 import { FLOW_STEP_PARTS } from "./stepParts.js"
 export type FlowStepPart = (typeof FLOW_STEP_PARTS)[number]
 
@@ -25,7 +25,7 @@ export interface FlowStepDrawerProps {
     /** The version of the step's code ("v2.1"), a badge under the title. */
     readonly version?: string
     /** The step's state in the run and its word (the graph's `statusLabels`). */
-    readonly status?: { readonly state: FlowStatusInput; readonly label: string }
+    readonly status?: { readonly state: FlowStatus; readonly label: string }
     /** The step's mark before the title (its icon tile). */
     readonly leading?: ReactNode
     readonly closeLabel: string
@@ -51,7 +51,7 @@ export const FlowStepDrawer = ({ isOpen, onOpenChange, title, version, status, l
                   gap: "inline",
                   children: [
                       version === undefined ? null : h(Badge, { key: "version", tone: "accent" }, version),
-                      status === undefined ? null : h(InlineStatus, { key: "status", state: markState(normalizeStatus(status.state)), label: status.label }),
+                      status === undefined ? null : h(InlineStatus, { key: "status", state: markState(status.state), label: status.label }),
                   ],
               })
     return h(

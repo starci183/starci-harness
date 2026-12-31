@@ -6,7 +6,7 @@ const meta: Meta = { title: 'Surfaces/Section roles and anchor' };
 export default meta;
 type Story = StoryObj;
 
-const workflowRows: readonly G.SectionRow[] = [
+const workflowRows: readonly G.ListRowData[] = [
   { id: 'order-intake', title: 'Order intake and confirmation', description: 'Reads incoming messages, drafts the order summary, and waits for owner approval before posting.' },
   { id: 'shipping-updates', title: 'Shipping status updates', description: 'Notifies customers automatically when carrier tracking moves to out for delivery.' },
 ];

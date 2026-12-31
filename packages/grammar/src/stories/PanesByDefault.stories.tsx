@@ -50,7 +50,7 @@ const facts = (id: string) => (
   />
 );
 
-const BOOKS: readonly G.SectionRow[] = ['Lịch sử vùng đất phương Nam qua bản đồ cổ', 'Kỹ thuật đóng và phục chế sách', 'Tuyển tập truyện ngắn thiếu nhi'].map((title, index) => ({ id: `b${String(index)}`, title, description: `Kệ ${String(index + 3)} · còn 2 bản`, href: `#b${String(index)}` }));
+const BOOKS: readonly G.ListRowData[] = ['Lịch sử vùng đất phương Nam qua bản đồ cổ', 'Kỹ thuật đóng và phục chế sách', 'Tuyển tập truyện ngắn thiếu nhi'].map((title, index) => ({ id: `b${String(index)}`, title, description: `Kệ ${String(index + 3)} · còn 2 bản`, href: `#b${String(index)}` }));
 
 const sideColumn = (
   <G.Pane area="side" content="full" label="Thông tin phiếu">

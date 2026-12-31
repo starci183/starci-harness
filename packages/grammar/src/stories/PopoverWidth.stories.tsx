@@ -10,7 +10,7 @@ const meta: Meta = { title: 'Overlays/Popover width (0.45.1)', parameters: { gra
 export default meta;
 type Story = StoryObj;
 
-const NOTICES: readonly G.SectionRow[] = [
+const NOTICES: readonly G.ListRowData[] = [
   { id: 'n1', title: 'Sales assistant waits for you to approve a quote of 8,640,000 VND for Thu Trang', description: 'Open the card in Office, 2 h 58 min left', leading: { icon: BellGlyph }, meta: { text: '3 min' }, action: { label: 'Approve', press: noop }, actionPlacement: 'end', edgeTone: 'warning' },
   { id: 'n2', title: 'Zalo OA lost its connection', description: 'Open Connections, 5 retries failed', leading: { icon: BellGlyph }, meta: { text: '09:12' }, action: { label: 'Reconnect', press: noop }, actionPlacement: 'end', edgeTone: 'danger' },
   { id: 'n3', title: 'Overdue: call back Mai Phuong', description: 'Minh Tran is responsible, 1 day late', leading: { icon: BellGlyph }, meta: { text: 'Yesterday' } },

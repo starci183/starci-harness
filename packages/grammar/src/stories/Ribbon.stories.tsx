@@ -68,7 +68,7 @@ const MONTH_FIGURES: readonly G.Figure[] = [
   { id: 'overdue', term: 'Overdue invoices', value: 7, meta: 'Oldest 18 days' },
 ];
 
-const ATTENTION: readonly G.SectionRow[] = [
+const ATTENTION: readonly G.ListRowData[] = [
   { id: 'a1', title: 'Refund for DH-1042', description: 'Waiting for your approval', meta: { text: '12 min' }, onPress: noop },
   { id: 'a2', title: 'Invoice HD-2044 is overdue', description: 'Pham Quoc Bao, 5,900,000 VND', meta: { text: 'Overdue 18 days', tone: 'danger' }, onPress: noop },
   { id: 'a3', title: 'Zalo OA needs to be reconnected', description: 'The token expires tomorrow', meta: { text: '1 day' }, onPress: noop },
