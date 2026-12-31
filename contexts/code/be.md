@@ -8,7 +8,7 @@ Work that runs later or crosses services: [jobs](jobs.md). Tables: [data](data.m
 2. `starci app add <api|webhook|queue|job|cli> <name>` lays down and registers a new part (`api`, `webhook` and `cli` also take `--service <Class>=<module>`); `starci app slot <path>` says where another file lies. The first of its kind is also declared in `hfs.json` (`sides.be.kinds` and `patterns`). 
 3. A fault: first a spec, red for exactly that cause.
 4. The rule in its domain service, then the command or query, then the door.
-5. In `be/`: `starci npm exec -- jest --selectProjects unit --findRelatedTests <files>`, `-- eslint <files>`, `-- tsc --noEmit -p tsconfig.json`; in the root `starci npm exec --kind eslint -- prettier --write <files>`.
+5. In `be/`: `starci npm exec -- jest --selectProjects unit --findRelatedTests <files>`, `-- eslint <files>`, `-- tsc --noEmit -p tsconfig.json`; in the root `starci npm exec --kind eslint -- prettier --write <files>` where `--check` passed before your edit (else it rewrites lines that are not yours).
 6. To see it run before it lands: `starci npm run build:be --kind build`, then `starci lane lock stack -- node <built main.js of the api>` on a port of your own.
 7. `starci app emit` writes the contract files. Nothing else does; they belong to the change.
 

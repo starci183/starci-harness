@@ -9,9 +9,14 @@ You compose it from the Grammar. How it is arranged, what is large and what beco
 - **In words.** What happened, to whom and what comes next, in the reader's words.
 - **Nothing lost.** A redrawn page still does everything the page did, at 390 as at 1440, by keyboard and with larger text.
 
+## Where it goes flat though every check passes
+
+- **One thing leads**: what the reader came for stands first, and everything else is quieter. Where all rows weigh the same, only pills and buttons stand out, and nothing is urgent.
+- **A row is a name, one line, at most one state.** A fact stands once, not as a tint and a pill, a badge and a word. Colour is for what needs somebody; "done" is plain text.
+
 ## In this order
 
-1. Look at the page as it runs, and at what it does, before the first edit.
+1. Look at the page as it runs, and list what it does, before the first edit. Then arrange it from what the reader came for, as if it were new: a redrawn page is not a tidier copy of its present layout.
 2. `starci app add <kind> <name>` lays down a new part (page, layout, overlay, block, composite, branch, leaf); `starci app slot <path>` says where any other file lies. The doc comments of the installed Grammar say what each component is for and when to take it: `node_modules/@starci/grammar/dist/core/<tier>/<Component>/index.d.ts` (Offset Pop: `dist/offset-pop/`).
 3. The Grammar cannot do it: ask it of the Grammar, or draw it in one Fragment whose reason begins with `own:`. Never flatten the idea, never copy a component.
 4. A value the screen shows is computed, filtered or sorted in a `.ts` file, not in the component: then [code/fe](../code/fe.md) is yours too.
