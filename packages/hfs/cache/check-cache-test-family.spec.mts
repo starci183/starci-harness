@@ -475,7 +475,7 @@ test('a killed run keeps what it judged: the next one runs only the rest', async
   const session = { ...createFakeSession({ files: w.files }), root };
   // One spec has reported and was drained; then the run ends without a word.
   jest.run = async (specs, dir) => {
-    fakeJest({ ...w, ran: [], diesAfter: 1 }).run(specs, dir);
+    void fakeJest({ ...w, ran: [], diesAfter: 1 }).run(specs, dir);
     await new Promise((done) => setTimeout(done, 60));
     throw new Error('killed');
   };
