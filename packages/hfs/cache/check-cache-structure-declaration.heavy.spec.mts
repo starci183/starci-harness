@@ -12,29 +12,30 @@ import { silentProgress } from './progress.mjs';
 import { analyseStructure, judgeStructure } from './hfs-family.mjs';
 import { judgeStructureApart } from './structure-judge.mjs';
 import { bundledPresets } from '../managed/index.mjs';
-import { analysisNode, appRepo, FILES, PORTABLE, changed, runPass, write } from '../test/helpers/check-cache-structure-support.mjs';
+import { appRepo, FILES, PORTABLE, changed, write } from '../test/helpers/check-cache-structure-support.mjs';
+import { analysisNodeParallel, runPassParallel } from '../test/helpers/structure-rest-node.mjs';
 
 test('spacing in the root declaration keeps both machine runs and the rule keys except its own file', async (t) => {
   const root = appRepo(t, { ...FILES, 'package.json': '{"scripts":{"show":"cat .demo/inputs"}}' });
-  await runPass(root, { realMachine: true });
-  const cold = await runPass(root, { realMachine: true });
+  await runPassParallel(root, { realMachine: true });
+  const cold = await runPassParallel(root, { realMachine: true });
   const original = FILES['hfs.json']!;
   write(root, 'hfs.json', ' ' + JSON.stringify(JSON.parse(original), null, 2) + '\n');
-  const next = await runPass(root, { realMachine: true });
+  const next = await runPassParallel(root, { realMachine: true });
   assert.deepEqual(next.pass.result.findings, cold.pass.result.findings);
   assert.deepEqual(changed(cold.hfs, next.hfs).filter((key) => !key.endsWith(' hfs')), ['hfs.json file-rules']);
   assert.equal(next.pass.report?.checked, 1);
   const plaintext = (pass: typeof next): boolean => pass.pass.result.findings.some((f) => f.code === 'HFS_SCRIPT_PLAINTEXT_LOAD' && f.path === 'package.json');
   assert.ok(plaintext(next));
   write(root, 'hfs.json', original.replace('"demo"', '"other"'));
-  const moved = await runPass(root, { realMachine: true });
+  const moved = await runPassParallel(root, { realMachine: true });
   assert.equal(plaintext(moved), false);
   for (const name of ['be machine', 'fe machine', '. rule:scriptHygieneFindings']) assert.ok(changed(next.hfs, moved.hfs).includes(name), name);
 });
 
 test('a declaration edit while judging cannot publish a record for the old snapshot', async (t) => {
   const root = appRepo(t);
-  const result = await runPass(root, { during: () => write(root, 'hfs.json', ' ' + FILES['hfs.json']!) });
+  const result = await runPassParallel(root, { during: () => write(root, 'hfs.json', ' ' + FILES['hfs.json']!) });
   assert.equal(result.hfs.length, 0);
 });
 
@@ -70,7 +71,7 @@ test('a second reader of hfs.json still records its bytes beside the slot reader
 test('the slot declaration on disk cannot publish under an absent index hash', async (t) => {
   const root = appRepo(t);
   const tracked = Object.keys(FILES).filter((file) => file !== 'hfs.json');
-  const result = await runPass(root, { tracked });
+  const result = await runPassParallel(root, { tracked });
   assert.equal(result.hfs.length, 0);
 });
 
@@ -78,12 +79,12 @@ test('a warm declaration must still match the snapshot before analysis, before j
   const files = { ...FILES, 'package.json': '{}' };
   const root = appRepo(t, files);
   const tracked = Object.keys(files).sort();
-  await runPass(root, { realMachine: true, tracked });
-  await runPass(root, { realMachine: true, tracked });
+  await runPassParallel(root, { realMachine: true, tracked });
+  await runPassParallel(root, { realMachine: true, tracked });
   const edit = (): void => write(root, 'hfs.json', FILES['hfs.json']!.replace('"demo"', '"other"'));
   const open = () => createDiskSession({ root, tracked, env: {}, progress: silentProgress, journalRoot: false, fingerprint: PORTABLE });
   const session = open();
-  const input = { repoRoot: root, tracked, hfs: true, secrets: true, presets: bundledPresets(), execute: analysisNode(), harness: { version: '0.0.0' } };
+  const input = { repoRoot: root, tracked, hfs: true, secrets: true, presets: bundledPresets(), execute: analysisNodeParallel(), harness: { version: '0.0.0' } };
   const analyses = await analyseStructure(session, input);
   assert.deepEqual(analyses.answers.entries.map(([name]) => name), []);
   edit();
