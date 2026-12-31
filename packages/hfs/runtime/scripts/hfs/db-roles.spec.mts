@@ -72,7 +72,7 @@ test('the bootstrap creates the four roles, none a superuser, and gives the sche
   assert.match(sql, /GRANT "shop_owner" TO "shop_migrator"/u);
   assert.match(sql, /CREATE SCHEMA IF NOT EXISTS "shop" AUTHORIZATION "shop_owner"/u);
   assert.match(sql, /REVOKE CREATE ON SCHEMA public FROM PUBLIC/u);
-  assert.match(sql, /GRANT SELECT ON ALL TABLES IN SCHEMA "shop" TO "shop_readonly"/u);
+  assert.match(sql, /IF NOT EXISTS \(SELECT 1 FROM pg_default_acl[^;]*THEN\s+GRANT SELECT ON ALL TABLES IN SCHEMA "shop" TO "shop_readonly"/u, 'only the first bootstrap reads the tables that already stand');
   assert.doesNotMatch(sql, /GRANT[^;]*(INSERT|UPDATE|DELETE)[^;]*TO "shop_app"/u, 'table DML of the app role is what the migrations grant explicitly');
   assert.ok(sql.startsWith('BEGIN;') && sql.trimEnd().endsWith('COMMIT;'));
 });
