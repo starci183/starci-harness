@@ -9,6 +9,7 @@ import { judgeLocalRegistry, NPMJS_FLAGS } from "../local-refs.js"
 import { PORT, registryVersions } from "./local-registry.js"
 import { judgeLockIntegrity } from "./lock-integrity.js"
 import type { ServedLookup } from "./lock-integrity.js"
+import type { NpmCopy } from "./npm-copy.js"
 import { committedPins } from "./packages.js"
 import type { Pin } from "./packages.js"
 import { committedWorkspaceMembers, workspaceSatisfies } from "./workspace-pins.js"
@@ -34,7 +35,7 @@ export interface PushJudgement {
 export interface PushGateOptions {
     /** The refs the push updates (the pre-push hook's stdin). Only a target that lands on dev can accept local pins; a release verb passes none. */
     readonly target?: PushTarget
-    /** Whether npm serves `name@spec` (default: `npm view` on the public registry). */
+    /** Whether npm serves `name@spec` (default: what npm answered for the lockfiles when it served that very version, else `npm view` on the public registry). */
     readonly published?: (root: string, name: string, spec: string) => Promise<boolean>
     /** Whether the local registry serves exactly `name@version` (default: its version list). */
     readonly servedLocally?: (root: string, name: string, version: string) => Promise<boolean>
@@ -76,8 +77,9 @@ export const judgePush = async (root: string, revision = "HEAD", options: PushGa
         accepted.add("DEPS_LOCAL_REGISTRY_COMMITTED")
         return true
     })
+    const copies = new Map<string, Promise<NpmCopy | undefined>>()
     try {
-        await judgeLockIntegrity(root, revision, options.served)
+        await judgeLockIntegrity(root, revision, options.served, copies)
     } catch (error) {
         if (!(devLocal && error instanceof Refusal && error.code === "DEPS_LOCK_INTEGRITY")) throw error
         accepted.add("DEPS_LOCK_INTEGRITY")
@@ -87,7 +89,8 @@ export const judgePush = async (root: string, revision = "HEAD", options: PushGa
     if (tree !== "app") return { app: false, revision, pins: [], notes: ["not a StarCi app (no app hfs.json): nothing to judge", ...notesOf()], accepted: [...accepted] }
     const pins = await committedPins(root, revision)
     const members = await committedWorkspaceMembers(root, revision)
-    const isPublished = options.published ?? published
+    // The lockfiles have asked npm for most of these versions a moment ago: one it served is published. Any other answer, or none, is asked for as before.
+    const isPublished = options.published ?? (async (at: string, name: string, spec: string): Promise<boolean> => (await copies.get(`${name}@${spec}`)) !== undefined || (await published(at, name, spec)))
     const servedLocally = options.servedLocally ?? servedByLocalRegistry
     const asked = new Map<string, Promise<boolean>>()
     const verdicts = await atOnce(pins, async (pin): Promise<PinVerdict> => {

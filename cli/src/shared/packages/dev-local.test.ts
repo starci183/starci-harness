@@ -144,3 +144,24 @@ void test("a tag on a clean commit passes from a checkout whose own lockfile nam
     t.after(done)
     assert.deepEqual(await judgePushed(root, prePushTarget(stdin), seams()), [])
 })
+
+void test("a pin at the version npm served for the lockfile is published: npm is not asked a second time", async () => {
+    const { root, done } = app(false)
+    try {
+        const tarball = JSON.parse(lock) as { readonly packages: Readonly<Record<string, { readonly integrity?: string }>> }
+        writeFileSync(join(root, "package-lock.json"), lock.replace(/http:\/\/127\.0\.0\.1:4873/u, "https://registry.npmjs.org"))
+        assert.equal(captureGitSync(["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "-q", "-am", "npm's"], root).exitCode, 0)
+        const asked: string[] = []
+        // npm holds no such version: a question to it would refuse the pin.
+        const judged = await judgePush(root, "HEAD", {
+            served: (name, version) => {
+                asked.push(`${name}@${version}`)
+                return Promise.resolve({ integrity: tarball.packages["node_modules/@starci/grammar"]?.integrity, source: undefined })
+            },
+        })
+        assert.deepEqual(asked, [`@starci/grammar@${LOCAL}`])
+        assert.deepEqual(judged.pins.map(({ name, published }) => [name, published]), [["@starci/grammar", true]])
+    } finally {
+        done()
+    }
+})

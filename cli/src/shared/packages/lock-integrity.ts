@@ -34,9 +34,9 @@ export const integrityMismatches = async (file: string, text: string, served: Se
  * Refuses DEPS_LOCK_INTEGRITY when a lockfile committed at `revision` holds a harness package (a `@starci` package or the CLI) at a version
  * npm serves with another integrity: CI and production install that lockfile from npm and would fail on the mismatch, as they would on a
  * build from the local registry (`starci npm install-local --restore` puts npm's back). It judges every repository, an app or the harness alike.
+ * `asked` keeps what npm answered, by `name@version`, for a caller that has a question of its own about the same versions.
  */
-export const judgeLockIntegrity = async (root: string, revision: string, served: ServedLookup = (name, version) => npmCopy(root, name, version)): Promise<void> => {
-    const asked = new Map<string, Promise<NpmCopy | undefined>>()
+export const judgeLockIntegrity = async (root: string, revision: string, served: ServedLookup = (name, version) => npmCopy(root, name, version), asked: Map<string, Promise<NpmCopy | undefined>> = new Map()): Promise<void> => {
     const files = await committedFiles(root, revision, (base) => LOCKFILE.test(base))
     const found = (await inOrder(files, async (file) => integrityMismatches(file, await git(root, ["show", `${revision}:${file}`]), served, asked))).flat()
     if (found.length === 0) return
