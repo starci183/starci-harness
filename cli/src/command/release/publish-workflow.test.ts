@@ -120,6 +120,21 @@ void test("publish.yml goes by the jobs of the run that judged the tree with mai
     assert.match(readFileSync(join(repo, ".github", "workflows", "publish.yml"), "utf8"), /pattern: tarball-\*[\s\S]*?run-id: \$\{\{ steps\.tested\.outputs\.run \}\}/u, "its tarballs too")
 })
 
+void test("a job of several gates runs every one, and one red gate or an empty list makes it red", () => {
+    const { jobs } = parse(readFileSync(join(repo, ".github", "workflows", "ci.yml"), "utf8")) as { jobs: { gates: { steps: { env?: { GATES?: string }; run?: string }[] } } }
+    const script = jobs.gates.steps.find((step) => step.env?.GATES !== undefined)?.run
+    assert.ok(script)
+    // `node` stands for the CLI: it keeps what it was asked and is red for the gate named `red`.
+    const judge = (gates: string): { readonly status: number | null; readonly asked: readonly string[] } => {
+        const run = spawnSync("bash", ["-e", "-c", `node() { echo "asked \${*:2}"; [ "$3" != red ]; }\n${script}`], { encoding: "utf8", env: { ...process.env, GATES: gates } })
+        return { status: run.status, asked: run.stdout.split("\n").filter((line) => line.startsWith("asked ")).map((line) => line.slice("asked ".length)) }
+    }
+    assert.deepEqual(judge("check red\ncheck secrets --all\n"), { status: 1, asked: ["check red", "check secrets --all"] })
+    assert.deepEqual(judge("check shape\ncheck red\n"), { status: 1, asked: ["check shape", "check red"] })
+    assert.deepEqual(judge("check shape\ncontexts anchor\n"), { status: 0, asked: ["check shape", "contexts anchor"] })
+    assert.equal(judge("").status, 1)
+})
+
 void test("the plan of ci.yml hands publish.yml what it reads, a judged tree runs no job again, and only the run that speaks for the whole tree hands on records", () => {
     const ci = readFileSync(join(repo, ".github", "workflows", "ci.yml"), "utf8")
     const { jobs } = parse(ci) as { jobs: Record<string, { name?: string; if?: string; needs?: string | readonly string[]; steps: { if?: string; run?: string; uses?: string; with?: Record<string, unknown> }[] }> }

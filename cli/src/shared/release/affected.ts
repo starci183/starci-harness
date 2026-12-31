@@ -83,9 +83,19 @@ export interface Needs extends OrderNeeds {
 
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
 
-/** A relative path of one text that holds `../<base>/`. */
-const pathsTo = (text: string, base: string): string[] =>
-    text.match(new RegExp(String.raw`[^\s"'\`()<>\[\]{},;=:|]*\.\./${escapeRegExp(base)}/[^\s"'\`()<>\[\]{},;=:|]*`, "g")) ?? []
+/** A run of a text that can hold one path: no blank, quote, bracket or separator ends inside it. */
+const PATH_RUN = /[^\s"'`()<>[\]{},;=:|]+/g
+
+const climbed = new WeakMap<SourceFile, readonly string[]>()
+
+/** The runs of a file that climb (`../`), each read once however many siblings are asked about: a scan for each sibling costs the square of a long run. */
+const climbsOf = (source: SourceFile): readonly string[] => {
+    const known = climbed.get(source)
+    if (known !== undefined) return known
+    const runs = source.text.includes("../") ? (source.text.match(PATH_RUN) ?? []).filter((run) => run.includes("../")) : []
+    climbed.set(source, runs)
+    return runs
+}
 
 /**
  * Whether `path`, written in `file`, is a file or folder of the node itself (`../auth/door.ts` from `src/x/` is `src/auth/`, no sibling
@@ -104,8 +114,9 @@ const readsOf = (files: readonly SourceFile[], base: string): { readonly any: re
     const segments = new RegExp(String.raw`["']\.\.["'],\s*(?:["']\.\.["'],\s*)*["']${escapeRegExp(base)}["']`)
     const any: string[] = []
     const dist: string[] = []
-    for (const { file, text } of files) {
-        const paths = pathsTo(text, base).filter((path) => !isOwn(path, file, files))
+    for (const source of files) {
+        const { file, text } = source
+        const paths = climbsOf(source).filter((path) => path.includes(`../${base}/`) && !isOwn(path, file, files))
         if (paths.length > 0 || segments.test(text)) any.push(file)
         if (paths.some((path) => path.includes(`../${base}/dist`))) dist.push(file)
     }

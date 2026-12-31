@@ -113,8 +113,8 @@ void test("the light gates are the list of ci.yml's gates job itself, and a work
     const listed = ciLightGates(readFileSync(new URL("../../../../.github/workflows/ci.yml", import.meta.url), "utf8")).map((args) => args.join(" "))
     for (const known of ["check heavy-sites", "check secrets --all", "check catalog"]) assert.ok(listed.includes(known), known)
     const jobs = ciGateJobs(readFileSync(new URL("../../../../.github/workflows/ci.yml", import.meta.url), "utf8"))
-    assert.equal(jobs.length, listed.length)
-    assert.ok(jobs.includes("gate (repo) loosening (cli/data/loosening.yaml)"), "each by the name its job has in a run")
+    assert.deepEqual(jobs, ["gate (repo) loosening, secret scan, harness shape", "gate (harness) catalog, CLI pins, publish shape, heavy spawn sites, contexts anchor"], "one job for each scope, by the name it has in a run")
+    assert.equal(listed.length, 8, "every gate of every job, one on each line")
     for (const text of ["jobs: {}", "jobs: { gates: { strategy: { matrix: { include: [] } } } }"]) {
         assert.throws(() => ciLightGates(text), (error: unknown) => error instanceof Error && "code" in error && error.code === "HARNESS_GATE_CI_LIST")
     }

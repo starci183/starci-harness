@@ -50,8 +50,8 @@ const gatesIn = (workflow: string): readonly { readonly gate: string; readonly s
     return parsed.data.jobs.gates.strategy.matrix.include
 }
 
-/** The light gates CI runs. Pure. */
-export const ciLightGates = (workflow: string): LightGate[] => gatesIn(workflow).map((gate) => gate.run.split(/\s+/u))
+/** The light gates CI runs: one on each line of the `run` of a gates job. Pure. */
+export const ciLightGates = (workflow: string): LightGate[] => gatesIn(workflow).flatMap((job) => job.run.split(/\r?\n/u).map((line) => line.trim()).filter((line) => line !== "").map((line) => line.split(/\s+/u)))
 
 /** The gate CI's list does not hold, run last by every gate: it loads every back-end package from its built dist, so it needs all of them built when it runs. It has a record (`LOADS`), so an unchanged output runs nothing. */
 export const ESM_DIST: LightGate = ["check", "esm-dist"]
@@ -107,7 +107,7 @@ export const harnessGateSteps = (
     return steps
 }
 
-/** The names the jobs of CI's light gates have in a run, one for each of `ciLightGates`. Pure. */
+/** The names the jobs of CI's light gates have in a run, one for each job of the list. Pure. */
 export const ciGateJobs = (workflow: string): string[] => gatesIn(workflow).map((gate) => `gate (${gate.scope}) ${gate.gate}`)
 
 /** The step as the plan in the gate's log names it: with the label and the kind of the run it starts, `judge` when it starts none. */

@@ -34,9 +34,14 @@ runs:
         BUILD_HERE: ${{ inputs.from-plan }}
       run: |
         set -euo pipefail
-        (cd cli && npm ci --ignore-scripts --no-audit --no-fund)
+        # The CLI's own lockfile names registry versions only, so its install waits for nothing here and runs beside what follows.
+        (cd cli && npm ci --ignore-scripts --no-audit --no-fund) > "$RUNNER_TEMP/cli-ci.log" 2>&1 &
+        installing=$!
+        # A red install ends the step, with its output.
+        installed() { local code=0; wait "$installing" || code=$?; cat "$RUNNER_TEMP/cli-ci.log"; return "$code"; }
         ready="$RUNNER_TEMP/prepared"
         if [ "$FETCHED" = true ] && [ -f "$ready/dist/main.js" ] && (cd "$ready" && sha256sum --check --quiet manifest); then
+          installed
           cp -R "$ready/dist" cli/
           if compgen -G "$ready/*.tgz" > /dev/null; then
             (cd cli && npm install --no-save --ignore-scripts --no-audit --no-fund "$ready"/*.tgz)
@@ -57,12 +62,15 @@ runs:
               npm ci --no-audit --no-fund && npm run build --if-present
             fi
             if [ "$step" = pack ]; then
-              npm pack --pack-destination "$packs" > /dev/null
+              # A `prepack` that only builds would build a second time what the line above just built.
+              packed=$(node -p 'const s = require("./package.json").scripts ?? {}; s.build && s.prepack === "npm run build" && !s.prepare && !s.postpack ? "--ignore-scripts" : ""')
+              npm pack $packed --pack-destination "$packs" > /dev/null
               echo "the CLI runs on $dir at $(node -p 'require("./package.json").version')"
             fi
           )
         done <<< "$steps"
         echo "built=${built# }" >> "$GITHUB_OUTPUT"
+        installed
         if compgen -G "$packs/*.tgz" > /dev/null; then
           (cd cli && npm install --no-save --ignore-scripts --no-audit --no-fund "$packs"/*.tgz)
         fi

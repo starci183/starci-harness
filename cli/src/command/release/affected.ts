@@ -61,7 +61,8 @@ export const releaseAffectedVerb = defineVerb({
             const forged = await treeFaults(root)
             return { data: { ...plan, harness: false, matrix: { include: [] }, parts: { include: [] }, judged: release, findings: forged, summary }, message: [...summary, ...forged.map((finding) => `  ${finding.code} ${finding.path} ${finding.message}`)].join("\n"), exitCode: forged.length === 0 ? 0 : 1 }
         }
-        const whole = flags.every ? await affectedBy(root, "", flags.sha) : plan
+        // A plan with no base to diff against is the whole tree's already.
+        const whole = flags.every && plan.base !== null ? await affectedBy(root, "", flags.sha) : plan
         const unjudged = release === undefined ? [] : [`not judged before (${release.why}): every job of the plan runs`]
         const all = listPackages(root)
         const scriptsOf = (dir: string): Readonly<Record<string, string>> => all.find((pkg) => pkg.relativeDir === dir)?.scripts ?? {}
