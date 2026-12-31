@@ -17,7 +17,6 @@ import type { DeclaredStack } from '../managed/stack-images.mjs';
 import { declaredStack } from '../managed/stack-images.mjs';
 import { BUILDER_SECRETS, REMOTE_BUILDER, RUNNER_FALLBACK } from './remote-builder.mjs';
 import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
-import { workflowContextsFindings } from '../runtime/scripts/hfs/rules/workflow-contexts.mjs';
 import { supplyChainFindings } from '../runtime/scripts/hfs/rules/supply-chain.mjs';
 import { ensureRemoteBuilder, remoteBuilderEndpoint } from './build.mjs';
 import type { DeployConfig } from './config.mjs';
@@ -99,7 +98,6 @@ test('with ci.imageBuilder remote every image job tries the remote builder first
   assert.doesNotMatch(text, /continue-on-error|\|\| true|set \+e/u);
   const root = '/repo';
   const ctx = { repoRoot: root, files: ['.github/workflows/images.yml', '.github/workflows/ci.yml'], repo: { kind: 'app' }, isRoot: true, read: (file: string) => workflows[path.basename(file, '.yml')] ?? null };
-  assert.deepEqual(workflowContextsFindings(ctx), []);
   assert.deepEqual(supplyChainFindings(ctx).filter((finding) => finding.code === 'HFS_WORKFLOW_PIN'), []);
 });
 

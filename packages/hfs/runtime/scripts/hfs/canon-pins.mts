@@ -17,7 +17,7 @@ export const HARNESS_PACKAGE = 'starci-harness';
  * One pin row of canon-pins.yaml: `version` is the exact version a scaffold or sync writes; a Grammar family row may add `range`, the same-minor
  * range an app's pin must meet instead (`~0.21.38`, CONTRIBUTING.md#release-it), so a Grammar patch needs no release of hfs or the canons.
  */
-export interface CanonPin { version: string; range?: string; group?: string; install?: string; side?: string; [key: string]: unknown }
+export interface CanonPin { version: string; range?: string; side?: string; [key: string]: unknown }
 /** The pin map: package name to its pin row. */
 export type CanonPins = Record<string, CanonPin>;
 
@@ -30,5 +30,5 @@ export const bundledPins = (root: string = skillRoot): CanonPins => parseYaml(fs
 export function canonPins({ root = skillRoot, harness }: { root?: string; harness?: { version?: string | undefined } | undefined } = {}): CanonPins {
   const pins = bundledPins(root);
   if (harness?.version === undefined) return pins;
-  return { ...pins, [HARNESS_PACKAGE]: { version: harness.version, group: 'starci', install: 'registry', side: 'both' } };
+  return { ...pins, [HARNESS_PACKAGE]: { version: harness.version, side: 'both' } };
 }

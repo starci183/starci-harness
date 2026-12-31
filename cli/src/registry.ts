@@ -65,7 +65,6 @@ import { vpsRestartVerb } from "./command/vps/restart.js"
 import { vpsBuildKeyVerb } from "./command/vps/build-key.js"
 import { vpsDeployKeyVerb, vpsSealVerb } from "./command/vps/seal.js"
 import { hostConfigSetVerb } from "./command/host/config-set.js"
-import { checkDnaVerb } from "./command/check/dna.js"
 import { dockerBuildVerb } from "./command/docker/build.js"
 import { dockerDownVerb } from "./command/docker/down.js"
 import { dockerUpVerb } from "./command/docker/up.js"
@@ -173,7 +172,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     vpsDomainVerb,
     vpsCloudflareVerb,
     hostConfigSetVerb,
-    checkDnaVerb,
     npmInstallLocalVerb,
     npmPublishLocalVerb,
     npmPublishDevVerb,

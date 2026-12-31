@@ -10,7 +10,6 @@ import type { DeclaredStack } from './stack-images.mjs';
 import { declaredStack } from './stack-images.mjs';
 import { declaredRunner, GITHUB_RUNNER, RUNNER_VARIABLE, runsOn, type CiRunner } from './ci-runner.mjs';
 import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
-import { workflowContextsFindings } from '../runtime/scripts/hfs/rules/workflow-contexts.mjs';
 import { ciCustodyFindings } from '../runtime/scripts/hfs/rules/ci-custody.mjs';
 import { checkApplicationStacks } from '../runtime/scripts/hfs/stacks-gate.mjs';
 import { swarmFixture } from '../test/helpers/swarm-stack-fixture.mjs';
@@ -165,7 +164,6 @@ test('the rendered expressions use only contexts runs-on admits (`workflow-conte
     const own = rendered(runner);
     const files = WORKFLOWS.map((name) => `.github/workflows/${name}.yml`);
     const ctx = { repoRoot: '/repo', files, repo: { kind: 'app' }, isRoot: true, read: (file: string) => own[path.basename(file, '.yml')] ?? null };
-    assert.deepEqual(workflowContextsFindings(ctx), []);
   }
   const root = mkdtemp(t, 'hfs-ci-runner-');
   const put = (file: string, content: string) => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), content); };

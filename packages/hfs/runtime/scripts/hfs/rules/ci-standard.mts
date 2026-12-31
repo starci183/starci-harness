@@ -1,5 +1,4 @@
-// ci-standard.mts - `ci-standard` CI_STANDARD: the one StarCi CI standard (knowledge/hfs/ci-standard.yaml: .claude defines ONE standard CI
-// ruleset, its own CI and the examples follow it, and apps inherit it). This file checks the items the standard marks `check: ci-standard`:
+// ci-standard.mts - `ci-standard` CI_STANDARD: the managed .github/workflows/ci.yml of an app holds the one CI standard (knowledge/hfs/ci-standard.yaml):
 //   job-shape              the managed ci.yml holds exactly the standard's jobs; the unit run is in `test`, the proof and the Codecov upload in `coverage` (the one OIDC job)
 //   full-history-base-ref  every actions/checkout fetches the full history; a job that lints writes STARCI_BASE_REF before it lints
 //   heap-per-step          every heavy step (heap.steps) declares NODE_OPTIONS --max-old-space-size >= heap.minMiB on the step
@@ -12,8 +11,7 @@
 //   timeouts               every job declares timeout-minutes
 //   sha-pinned-actions     every remote `uses:` names a 40-hex commit sha (docker:// a sha256 digest; ./ local actions allowed)
 // Coverage and test may be absent when switched off. The boot step always runs to check declared roots even when ordinary wiring is off.
-// `ciStandardFindings({doc, file, scope})` is the pure core: scope `app-ci` (an app's managed .github/workflows/ci.yml: the example apps and every app through the
-// app check) or `runtime` (the runtime repository's own workflows, scripts/hfs/runtime-rules/runtime-ci-standard.mjs), each checking the items whose `covers` names it.
+// `ciStandardFindings({doc, file})` is the pure core.
 import fs from 'node:fs';
 import { parseYaml } from '../../../engine/yaml.mjs';
 import { runsManualSuite } from '../architecture/automatic-gates.mjs';
@@ -43,7 +41,7 @@ const COVERAGE_PROOF = /app coverage verify\b/;
 function ciStandard() {
   if (!cached) {
     const doc = parseYaml(fs.readFileSync(STANDARD_FILE, 'utf8'));
-    if (doc?.schema !== 'starci/ci-standard' || !Array.isArray(doc.items)) throw new Error('knowledge/hfs/ci-standard.yaml is not a starci/ci-standard standard');
+    if (doc?.schema !== 'starci/ci-standard' || !record(doc.jobs)) throw new Error('knowledge/hfs/ci-standard.yaml is not a starci/ci-standard standard');
     cached = doc;
   }
   return cached;
@@ -53,9 +51,6 @@ const jobsOf = (doc: Parsed) => (record(doc?.jobs) ? Object.entries<Parsed>(doc.
 const stepsOf = (job: Parsed) => (Array.isArray(job.steps) ? job.steps.filter(record) : []);
 const usesOf = (step: Parsed) => String(step.uses ?? '').trim();
 const runOf = (step: Parsed) => (typeof step.run === 'string' ? step.run : '');
-
-/** The items of the standard this file checks for `scope`: their ids. */
-const checkedItems = (standard: Parsed, scope: Parsed) => new Set(standard.items.filter((item: Parsed) => item.check === 'ci-standard' && item.covers.includes(scope)).map((item: Parsed) => item.id));
 
 function jobShape(doc: Parsed, standard: Parsed, say: Parsed, off: GatesOff) {
   const shape = standard.jobs;
@@ -289,10 +284,9 @@ function shaPinned(doc: Parsed, say: Parsed) {
   return out;
 }
 
-/** The `ci-standard` findings of one workflow document: scope `app-ci` or `runtime`. Pure over the document and the standard. */
-export function ciStandardFindings({ doc, file, scope, standard = ciStandard(), appSides = ['be', 'fe'], off = {} }: { doc: Parsed; file: string; scope: Parsed; standard?: Parsed; appSides?: readonly string[]; off?: GatesOff }) {
+/** The `ci-standard` findings of one workflow document. Pure over the document and the standard. */
+export function ciStandardFindings({ doc, file, standard = ciStandard(), appSides = ['be', 'fe'], off = {} }: { doc: Parsed; file: string; standard?: Parsed; appSides?: readonly string[]; off?: GatesOff }) {
   if (!record(doc)) return [];
-  const items = checkedItems(standard, scope);
   const say = (item: Parsed, why: string) => found(CI_STANDARD, file, `${CI_STANDARD} ${file}: [${item}] ${why} (knowledge/hfs/ci-standard.yaml)`, { item });
   const checks = {
     'job-shape': () => jobShape(doc, standard, say, off),
@@ -308,12 +302,12 @@ export function ciStandardFindings({ doc, file, scope, standard = ciStandard(), 
     timeouts: () => timeouts(doc, say),
     'sha-pinned-actions': () => shaPinned(doc, say),
   };
-  return Object.entries(checks).filter(([id]) => items.has(id)).flatMap(([, check]) => check());
+  return Object.values(checks).flatMap((check) => check());
 }
 
-/** `ci-standard` over an app: its managed .github/workflows/ci.yml (the app check, and the runtime check over every example app). */
+/** `ci-standard` over an app: its managed .github/workflows/ci.yml . */
 export function ciStandardAppFindings(ctx: Parsed) {
   const off = declaredGatesOff(ctx.repoRoot);
   return appWorkflowFindings({ ...ctx, inScope: (file: string) => file === APP_CI && (ctx.inScope ?? (() => true))(file) },
-    ({ path: file, text }: { path: string; text: string }) => ciStandardFindings({ doc: parseWorkflow(text), file, scope: 'app-ci', appSides: (['be', 'fe'] as const).filter((side) => sideDeclared(ctx.repo, side)), off }), { dedupe: true });
+    ({ path: file, text }: { path: string; text: string }) => ciStandardFindings({ doc: parseWorkflow(text), file, appSides: (['be', 'fe'] as const).filter((side) => sideDeclared(ctx.repo, side)), off }), { dedupe: true });
 }

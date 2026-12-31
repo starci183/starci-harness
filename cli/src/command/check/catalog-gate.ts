@@ -5,9 +5,7 @@ import { z } from "zod"
 import { slugOf } from "../../shared/contributing.js"
 import { Refusal } from "../../shared/errors.js"
 import { readHfsRules, readHfsSlots } from "../../shared/hfs-source.js"
-import { contractDir, readContractTree } from "../../shared/contract-tree.js"
 import { capabilityGaps } from "./capability-owners.js"
-import { unknownRoles } from "./dna-rules.js"
 
 /** The finding code of each gap. */
 export const GAP_CODES = {
@@ -16,7 +14,6 @@ export const GAP_CODES = {
     "code-two-rules": "CATALOG_CODE_TWO_RULES",
     "capability-reimplemented": "CATALOG_CAPABILITY_REIMPLEMENTED",
     "capability-known-stale": "CATALOG_CAPABILITY_KNOWN_STALE",
-    contract: "CATALOG_CONTRACT",
 } as const
 type GapKind = keyof typeof GAP_CODES
 
@@ -86,16 +83,9 @@ const unresolvedPath = (root: string, cited: string): string | undefined => {
     return headings.some((heading) => slugOf(heading) === anchor) ? undefined : `has no heading #${anchor}`
 }
 
-/** What is wrong with the Grammar's contract of the harness at `root`: a file that is not its form, and a law that names a role the contract lacks. */
-const contractGaps = (root: string): Gap[] => {
-    const { entries, faults } = readContractTree(contractDir(root))
-    const found = [...faults.map((fault) => ({ file: fault.file, detail: fault.detail })), ...unknownRoles(entries).map(({ file, role }) => ({ file, detail: `names the role ${role}, and role/ has no such file` }))]
-    return found.map(({ file, detail }) => gap("contract", `packages/grammar/contract/${file}`, `packages/grammar/contract/${file}: ${detail}`))
-}
-
 /**
  * The gate of `starci check catalog` over the harness at `root`: every code a slot names resolves to a rule, every path a law cites
- * resolves, one code has one rule, one capability one owner, and the Grammar's contract is in its form.
+ * resolves, one code has one rule and one capability one owner.
  */
 export const judgeCatalog = (root: string): readonly Gap[] => {
     const rules = validated("the rules of packages/hfs/catalog", readHfsRules(root), rulesSchema)
@@ -105,5 +95,5 @@ export const judgeCatalog = (root: string): readonly Gap[] => {
         return why === undefined ? [] : [gap("law-path-unresolved", rule.id, `${rule.id}'s law cites ${path}, which ${why}`)]
     }))
     const capabilities = capabilityGaps(root, join(root, "cli", "data", "capabilities.yaml")).map((found) => gap(found.kind, found.subject, found.detail))
-    return [...slotRuleGaps(slots, rules), ...cited, ...oneOwnerGaps(rules), ...capabilities, ...contractGaps(root)]
+    return [...slotRuleGaps(slots, rules), ...cited, ...oneOwnerGaps(rules), ...capabilities]
 }

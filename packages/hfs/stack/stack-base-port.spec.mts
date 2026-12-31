@@ -21,7 +21,6 @@ import { loadLocalConfig } from './local-config.mjs';
 import { upLocal } from './local-up.mjs';
 import { stackContext } from './context.mjs';
 import type { StackIo } from './context.mjs';
-import { parse as parseYaml } from 'yaml';
 
 /** A local block whose native processes are `processes` (name -> port) and whose compose-only ports are `containers`. */
 function block(processes: Record<string, number>, { basePort, containers = { cache: 56379 } }: { basePort?: number; containers?: Record<string, number> } = {}) {

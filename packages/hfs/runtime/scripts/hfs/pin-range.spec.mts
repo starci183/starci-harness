@@ -32,8 +32,8 @@ test('an exact pin meets only itself; a same-minor range meets an exact version 
 });
 
 const PINS: CanonPins = {
-  '@starci/grammar': { version: '0.21.38', range: '~0.21.38', group: 'starci', side: 'fe' },
-  '@starci/eslint-canon-fe': { version: '9.14.3', group: 'starci', side: 'fe' },
+  '@starci/grammar': { version: '0.21.38', range: '~0.21.38', side: 'fe' },
+  '@starci/eslint-canon-fe': { version: '9.14.3', side: 'fe' },
 };
 
 test(`HFS_CANON_PIN_DRIFT@\`canon-pin-drift\` accepts a Grammar pin inside its range and refuses one outside it, while a canon stays exact`, (t) => {

@@ -1,5 +1,0 @@
-ask: "May a card stand inside another card?"
-answer: "A card never stands inside another card."
-data:
-  role: card
-  measure: { kind: count, select: '[data-grammar-surface-card] [data-grammar-surface-card]', op: "=", value: 0 }

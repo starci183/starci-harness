@@ -59,7 +59,7 @@ export function readRuleSource(hfsDir, parse) {
     .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
 
-/** The shape of the harness repository itself: harness-manifest/ and harness-slot/. */
+/** The shape of the harness repository itself: harness-slot/. */
 export function readHarnessSource(hfsDir, parse) {
-  return { ...headOf(hfsDir, 'harness-manifest', parse), slots: slotsOf(hfsDir, 'harness-slot', parse) };
+  return { slots: slotsOf(hfsDir, 'harness-slot', parse) };
 }

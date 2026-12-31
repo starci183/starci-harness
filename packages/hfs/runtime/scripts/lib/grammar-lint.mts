@@ -19,7 +19,6 @@ export interface GrammarComponentContract {
   styleEntries: readonly string[];
   themeEntries: readonly string[];
   peers: readonly string[];
-  semanticRoles?: unknown;
 }
 /** A family's own public entries over the shared contract (`familyEntries` in knowledge/grammars/index.yaml). */
 export interface GrammarFamilyEntries { entry?: unknown; styleEntry?: unknown; themeEntries?: unknown }
@@ -47,15 +46,6 @@ function selectedFamily(family: unknown): { catalog: GrammarCatalog; selected: G
   const matches = (catalog.families ?? []).filter(entry => entry.id === family);
   if (matches.length !== 1) throw new Error(`Grammar family ${family} has no declared lint contract in knowledge/grammars/index.yaml`);
   return { catalog, selected: matches[0] as GrammarFamilyEntry };
-}
-
-/**
- * Resolve a selection to its declared family id; only a catalog family id resolves, there are no aliases.
- * @param {string} family - The id an app or caller names (sides.fe.grammar).
- * @returns {{ id: string }} The declared family id.
- */
-export function resolveGrammarFamily(family: unknown): Readonly<{ id: string }> {
-  return Object.freeze({ id: selectedFamily(family).selected.id });
 }
 
 /** The declared family's lint contract, including an explicit null package when that family has no rules. */

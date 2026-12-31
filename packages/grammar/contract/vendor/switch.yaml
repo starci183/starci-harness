@@ -1,41 +1,28 @@
-ask: What does the Grammar keep and change of HeroUI's Switch?
-data:
-  component: Switch
-  keep:
-    - 'Control, Thumb, Content, Icon'
-    - 'the sizes'
-  mayChange:
-    - 'the paint of track and thumb'
-  wrappers:
-    - file: core/leaf/Switch/index.tsx
-      wraps: [ Switch ]
-      overrides:
-        - kind: slot
-          target: "description"
-          rule: fe-control-height
-          reason: "the control-size switch track is wider than the vendor's, so the description indents past it to stay aligned with the label"
-        - kind: style
-          target: "Switch.Control:block-size"
-          rule: fe-control-height
-          reason: "the control-size switch track is drawn at the control height"
-        - { kind: style, target: "Switch.Control:radius", reason: "switch track uses Grammar --grammar-radius-pill corner role" }
-        - kind: style
-          target: "Switch.Control:background"
-          reason: "unselected switch track uses Grammar neutral surface token"
-        - kind: style
-          target: "Switch.Thumb:block-size"
-          rule: fe-control-height
-          reason: "the control-size switch thumb fills that track"
-        - { kind: style, target: "Switch.Thumb:radius", reason: "switch thumb uses Grammar --grammar-radius-round corner role" }
-        - kind: style
-          target: "Switch.Thumb:margin"
-          rule: fe-control-height
-          reason: "control and compact switch thumb travel matches track width"
-        - kind: style
-          target: "Switch.Thumb:inset-inline-start"
-          rule: fe-control-height
-          reason: "HeroUI 3.2.9 moves the thumb by an inset; Grammar moves it by its margin, so the inset stays 0"
-        - { kind: style, target: "Switch.Thumb:background", reason: "switch thumb uses Grammar surface token" }
-        - { kind: style, target: "Switch.Thumb:color", reason: "switch thumb glyph uses Grammar foreground token" }
-        - { kind: style, target: "Switch.Thumb:shadow", reason: "switch thumb uses Grammar subtle elevation token" }
-        - { kind: style, target: "Switch.Thumb:transition", reason: "switch thumb motion reads Grammar motion tokens" }
+wrappers:
+  - file: core/leaf/Switch/index.tsx
+    wraps: [ Switch ]
+    overrides:
+      - kind: slot
+        target: "description"
+        reason: "the control-size switch track is wider than the vendor's, so the description indents past it to stay aligned with the label"
+      - kind: style
+        target: "Switch.Control:block-size"
+        reason: "the control-size switch track is drawn at the control height"
+      - { kind: style, target: "Switch.Control:radius", reason: "switch track uses Grammar --grammar-radius-pill corner role" }
+      - kind: style
+        target: "Switch.Control:background"
+        reason: "unselected switch track uses Grammar neutral surface token"
+      - kind: style
+        target: "Switch.Thumb:block-size"
+        reason: "the control-size switch thumb fills that track"
+      - { kind: style, target: "Switch.Thumb:radius", reason: "switch thumb uses Grammar --grammar-radius-round corner role" }
+      - kind: style
+        target: "Switch.Thumb:margin"
+        reason: "control and compact switch thumb travel matches track width"
+      - kind: style
+        target: "Switch.Thumb:inset-inline-start"
+        reason: "HeroUI 3.2.9 moves the thumb by an inset; Grammar moves it by its margin, so the inset stays 0"
+      - { kind: style, target: "Switch.Thumb:background", reason: "switch thumb uses Grammar surface token" }
+      - { kind: style, target: "Switch.Thumb:color", reason: "switch thumb glyph uses Grammar foreground token" }
+      - { kind: style, target: "Switch.Thumb:shadow", reason: "switch thumb uses Grammar subtle elevation token" }
+      - { kind: style, target: "Switch.Thumb:transition", reason: "switch thumb motion reads Grammar motion tokens" }

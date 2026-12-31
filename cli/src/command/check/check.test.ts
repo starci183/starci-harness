@@ -235,12 +235,10 @@ void test("long failing names never push the last lines out: the names line and 
     assert.equal(findingLines({ code: "HARNESS_GATE_TEST", path: step.dir, message }).length, 16)
 })
 
-void test("a family's context counts as the proof of its component's change", () => {
+void test("a component changed without a story that names it is a notice", () => {
     const changed = ["packages/grammar/src/offset-pop/frame/Ticket/index.tsx", "packages/grammar/src/stories/Ticket.stories.tsx"]
-    const read = () => "Ticket"
-    assert.equal(grammarProofNotices(changed, read).length, 1)
-    assert.deepEqual(grammarProofNotices([...changed, "contexts/grammar/offset-pop.md"], read), [])
-    assert.equal(grammarProofNotices([...changed, "contexts/grammar/core.md"], read).length, 1)
+    assert.deepEqual(grammarProofNotices(changed, () => "Ticket"), [])
+    assert.equal(grammarProofNotices(changed, () => "Other").length, 1)
 })
 
 void test("a CLI that trails a pin is red, unless npm does not serve the pin yet", () => {

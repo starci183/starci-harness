@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { grammarLintFor, resolveGrammarFamily } from '../runtime/scripts/lib/grammar-lint.mjs';
+import { grammarLintFor } from '../runtime/scripts/lib/grammar-lint.mjs';
 import { canonScope, installedLintConfig } from '../lint/run.mjs';
 import type { RenderedTarget } from './index.mjs';
 import { render, renderTargets } from './index.mjs';
@@ -56,10 +56,8 @@ test('the selected family chooses its own package and factory', () => {
 });
 
 test('only core and offset-pop resolve; any other id, starci and starci-core included, has no lint contract', () => {
-  assert.deepEqual(resolveGrammarFamily('core'), { id: 'core' });
-  assert.deepEqual(resolveGrammarFamily('offset-pop'), { id: 'offset-pop' });
   for (const family of ['starci', 'starci-core', 'StarCi', 'core ', 'paper']) {
-    assert.throws(() => resolveGrammarFamily(family), /no declared lint contract/);
+    assert.throws(() => grammarLintFor(family), /no declared lint contract/);
   }
   assert.notEqual(grammarLintFor('offset-pop').family, grammarLintFor('core').family);
 });

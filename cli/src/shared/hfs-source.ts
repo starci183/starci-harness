@@ -26,5 +26,5 @@ export const readHfsSlots = (root: string): HfsDocument => assembler().readSlotS
 /** The rules of the harness at `root`: rule/ of the catalog. */
 export const readHfsRules = (root: string): readonly HfsDocument[] => assembler().readRuleSource(catalogDir(root), readYaml)
 
-/** The shape of the harness repository at `root`: harness-manifest/ and harness-slot/ of the catalog. */
+/** The shape of the harness repository at `root`: harness-slot/ of the catalog. */
 export const readHarnessShape = (root: string): HfsDocument => assembler().readHarnessSource(catalogDir(root), readYaml)

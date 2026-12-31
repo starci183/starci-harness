@@ -1,4 +1,0 @@
-ask: Which number does a measured law of the page read?
-data:
-  budgets:
-    commitPerView: { max: 1, unit: count }

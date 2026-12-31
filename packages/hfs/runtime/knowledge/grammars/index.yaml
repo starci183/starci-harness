@@ -1,52 +1,13 @@
-schema: starci/knowledge-source
-id: grammars
-title: Grammar families
-purpose: |
-  Catalog of authored UI Grammar families. Inventory only — not a default-family rule.
-  The selected design specification names the applicable installed family. The app binds that choice
-  explicitly in sides.fe.grammar; the catalog resolves its lint package and component contract.
-  A missing or ambiguous family never silently resolves to a family.
-appliesTo:
-  - grammar
-guidance:
-  - id: catalog-not-default
-    requirement: |
-      Do not treat this catalog as selecting a default Grammar family. Family choice belongs to the
-      current design specification and its explicit sides.fe.grammar declaration.
-    rationale: |
-      Silent fallback to a family would invent product direction and override an absent/ambiguous design.
-  - id: verify-before-use
-    requirement: |
-      Before applying a family's API, inspect the selected repository's package identity/version, exported
-      types, CSS and renderer source.
-    rationale: |
-      Installed exports differ between versions. Inventing missing APIs is forbidden.
+# The Grammar families an app may name in hfs.json sides.fe.grammar: the entries its code may import and the lint package it runs.
 families:
   - id: common
-    title: common
     componentContract:
       package: '@starci/grammar'
       entry: '@starci/grammar/common'
       styleEntry: '@starci/grammar/common.css'
-      semanticRoles:
-        page:
-          export: Page
-          entries: ['@starci/grammar/common', '@starci/grammar/<family>']
-          segment: { attribute: header, member: tabs }
-          bodyContainers: [PaneGrid, Pane, Stack, PaneSection, Section]
-          # Native body transparency follows the renderer's exact context, status and intrinsic-element API.
-          bodyContainerConstraints:
-            Pane: { providesContext: pane }
-            Stack: { literalProps: { as: [div, header, footer] } }
-            PaneSection: { requiresContext: pane, absentProps: [error], literalProps: { as: [div, header, footer] } }
-            Section: { absentProps: [error], literalProps: { kind: [region] } }
       peers: [react, '@heroui/react', react-aria-components]
   - id: core
-    title: core
     contractRef: common
-    # The family's own public entries over the common contract (packages/grammar/README.md "Entry point"): its root and components from
-    # `@starci/grammar/core` (which re-exports Common), one base stylesheet (each family sheet imports Common anatomy first) and the
-    # optional default palette. The common entries stay admitted.
     familyEntries:
       entry: '@starci/grammar/core'
       styleEntry: '@starci/grammar/core/styles.css'
@@ -56,11 +17,7 @@ families:
       factory: grammarConfig
       prefix: starci-grammar
   - id: offset-pop
-    title: offset-pop
     contractRef: common
-    # The family's own public entries over the common contract (packages/grammar/README.md "Entry point"): its root and components from
-    # `@starci/grammar/offset-pop` (which re-exports Common), one base stylesheet (each family sheet imports Common anatomy first) and the
-    # optional default palette. The common entries stay admitted.
     familyEntries:
       entry: '@starci/grammar/offset-pop'
       styleEntry: '@starci/grammar/offset-pop/styles.css'

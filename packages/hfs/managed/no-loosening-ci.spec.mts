@@ -30,7 +30,7 @@ test(`managed CI renders no escape hatch and its Sonar token check fails the job
   assert.match(token.run, /exit 1/u, 'and refused');
   const upload = doc.jobs.coverage.steps.find((step: { name: string }) => step.name === 'coverage upload');
   assert.equal(upload.with.fail_ci_if_error, true);
-  assert.deepEqual(ciStandardFindings({ doc, file: '.github/workflows/ci.yml', scope: 'app-ci' }), []);
+  assert.deepEqual(ciStandardFindings({ doc, file: '.github/workflows/ci.yml' }), []);
 });
 
 test(`hooks and package scripts render no escape hatch`, () => {
@@ -91,7 +91,7 @@ test('the CI standard refuses continue-on-error, a probe, a secret-gated provide
     '      - uses: SonarSource/sonarqube-scan-action@c7ee0f9df90b7aa20e8dcf9695dcfe2e7da5b4f2',
     "        if: ${{ env.SONAR_TOKEN != '' }}",
   ].join('\n'));
-  const findings = ciStandardFindings({ doc, file: 'ci.yml', scope: 'app-ci' });
+  const findings = ciStandardFindings({ doc, file: 'ci.yml' });
   const messages = findings.map((finding) => finding.message).join('\n');
   assert.ok(findings.some((finding) => finding.item === 'required-providers'));
   assert.ok(findings.some((finding) => finding.item === 'test-sharding'));

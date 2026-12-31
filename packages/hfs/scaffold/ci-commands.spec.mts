@@ -70,7 +70,7 @@ test('an app with root packages builds them before its boot proof and before the
   assert.match(ci, /^ {8}side: \[be, fe, packages\]$/m);
   const sonar = stepNames(doc, 'sonar');
   assert.ok(sonar.indexOf('build the workspace packages') >= 0 && sonar.indexOf('build the workspace packages') < sonar.findIndex((name) => name.startsWith('SonarSource/sonarqube-scan-action@')), sonar.join(' | '));
-  assert.deepEqual(ciStandardFindings({ doc, file: '.github/workflows/ci.yml', scope: 'app-ci' }), []);
+  assert.deepEqual(ciStandardFindings({ doc, file: '.github/workflows/ci.yml' }), []);
   assert.ok(!stepNames(parseWorkflow(verify), 'verify').includes('build the workspace packages'), 'the check of a shard builds them itself');
 });
 
@@ -80,5 +80,5 @@ test('an app without root packages renders no package build and no build:modules
   assert.doesNotMatch(ci, /build:modules|build the workspace packages/);
   assert.doesNotMatch(verify, /build:modules|build the workspace packages/);
   assert.match(ci, /^ {8}side: \[be, fe\]$/m);
-  assert.deepEqual(ciStandardFindings({ doc: parseWorkflow(ci), file: '.github/workflows/ci.yml', scope: 'app-ci' }), []);
+  assert.deepEqual(ciStandardFindings({ doc: parseWorkflow(ci), file: '.github/workflows/ci.yml' }), []);
 });

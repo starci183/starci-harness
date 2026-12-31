@@ -17,7 +17,7 @@ const declaration = () => ({ hfs: 3, kind: 'app', project: 'no-world', sides: {
   fe: { grammar: 'core', apps: [{ name: 'web', kind: 'next' }], reads: ['be/contracts/'] },
 } });
 const rendered = (file: string) => renderTargets(declaration(), { sonarExclusions: '' }).find((item) => item.path === file)?.content;
-const worldFindings = (doc: unknown) => ciStandardFindings({ doc, file: FILE, scope: 'app-ci' }).filter((finding) => finding.item === 'no-world-layers');
+const worldFindings = (doc: unknown) => ciStandardFindings({ doc, file: FILE }).filter((finding) => finding.item === 'no-world-layers');
 const workflowRunning = (run: string) => ({
   name: 'ci',
   on: { push: { branches: ['main'] } },
