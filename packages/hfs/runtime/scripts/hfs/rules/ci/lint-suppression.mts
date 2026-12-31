@@ -4,7 +4,7 @@
 //   - a package.json script named `lint:suppressions` (or any `<x>:suppressions`), or one that passes `--suppressions-location`,
 //     `--suppress-all`, `--suppress-rule` or `--prune-suppressions` to eslint;
 //   - an `eslint.config.*` that names a suppressions configuration.
-// Comment-level suppression (`eslint-disable`) is the lint rule `no-inline-suppression`'s (`inline-suppression`).
+// A comment that switches a rule off in place is `bypass-marker`'s.
 import { found, readJson, readText } from '../read.mjs';
 import type { Parsed } from '../rule-types.mjs';
 

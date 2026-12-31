@@ -60,7 +60,7 @@ const stagedRepo = (t: TestContext, files: Record<string, string>) => {
   return root;
 };
 
-test('HFS_BYPASS_MARKER: the tree rule and the staged pre-commit guard refuse a bypass the canon lint does not read', async (t) => {
+test('HFS_BYPASS_MARKER: the tree rule and the staged pre-commit guard refuse a suppression comment and a swallowed failure', async (t) => {
   const root = stagedRepo(t, {
     'fe/src/ok.ts': 'export const ok = 1;\n',
     'scripts/bad.mjs': `export const bad = 1;\n${form('eslint-disable line')}`,
@@ -84,10 +84,12 @@ test('HFS_BYPASS_MARKER: inline disable and type-escape directives in app source
     'fe/src/bad-ts-ignore.tsx': `export const b = 1;\n${form('ts-ignore')}`,
     'fe/src/bad-ts-expect.ts': `export const c = 1;\n${form('ts-expect-error')}`,
     'fe/src/bad-ts-nocheck.ts': `${form('ts-nocheck')}export const d = 1;\n`,
+    'be/src/sonar.ts': `export const f = 1; // ${['NO', 'SONAR'].join('')}\n`,
+    'fe/src/coverage.ts': `/* ${['istanbul', ' ignore'].join('')} next */\nexport const g = 1;\n`,
     'be/src/bad.service.spec.ts': form('describe.skip'),
   });
-  const files = ['fe/src/bad-eslint.ts', 'fe/src/bad-oxlint.ts', 'fe/src/bad-style.css', 'fe/src/bad-ts-ignore.tsx', 'fe/src/bad-ts-expect.ts', 'fe/src/bad-ts-nocheck.ts', 'be/src/bad.service.spec.ts'];
-  const expected = ['fe/src/bad-eslint.ts', 'fe/src/bad-oxlint.ts', 'fe/src/bad-style.css', 'fe/src/bad-ts-expect.ts', 'fe/src/bad-ts-ignore.tsx', 'fe/src/bad-ts-nocheck.ts'];
+  const files = ['fe/src/bad-eslint.ts', 'fe/src/bad-oxlint.ts', 'fe/src/bad-style.css', 'fe/src/bad-ts-ignore.tsx', 'fe/src/bad-ts-expect.ts', 'fe/src/bad-ts-nocheck.ts', 'be/src/sonar.ts', 'fe/src/coverage.ts', 'be/src/bad.service.spec.ts'];
+  const expected = ['be/src/sonar.ts', 'fe/src/bad-eslint.ts', 'fe/src/bad-oxlint.ts', 'fe/src/bad-style.css', 'fe/src/bad-ts-expect.ts', 'fe/src/bad-ts-ignore.tsx', 'fe/src/bad-ts-nocheck.ts', 'fe/src/coverage.ts'];
   const found = bypassMarkerFindings({ repoRoot: root, files });
   assert.deepEqual(found.map((f) => f.path).sort(), expected);
   assert.ok(found.every((f) => f.code === 'HFS_BYPASS_MARKER' && f.level === 'error'));

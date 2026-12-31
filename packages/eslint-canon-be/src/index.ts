@@ -31,7 +31,6 @@ import { recommended as cliRecommended, rules as cliRules } from "./code/cli.ts"
 import { recommended as emptyOptionsRecommended, rules as emptyOptionsRules } from "./architecture/empty-options.ts"
 import { recommended as specNoSkipRecommended, rules as specNoSkipRules } from "./testing/spec-no-skip.ts"
 import { recommended as explicitSurfaceRecommended, rules as explicitSurfaceRules } from "./code/explicit-surface.ts"
-import { recommended as suppressionRecommended, rules as suppressionRules } from "./code/suppression.ts"
 import { recommended as temporalRecommended, rules as temporalRules } from "./code/temporal.ts"
 import { recommended as testWorldRecommended, rules as testWorldRules } from "./testing/test-world.ts"
 import { recommended as typeSafetyRecommended, rules as typeSafetyRules } from "./code/type-safety.ts"
@@ -76,7 +75,6 @@ const CONTRIBUTIONS: Contribution[] = [
     { law: "empty-options", rules: emptyOptionsRules, recommended: emptyOptionsRecommended },
     { law: "spec-no-skip", rules: specNoSkipRules, recommended: specNoSkipRecommended },
     { law: "explicit-surface", rules: explicitSurfaceRules, recommended: explicitSurfaceRecommended },
-    { law: "suppression", rules: suppressionRules, recommended: suppressionRecommended },
     { law: "temporal", rules: temporalRules, recommended: temporalRecommended },
     { law: "test-world", rules: testWorldRules, recommended: testWorldRecommended },
     { law: "type-safety", rules: typeSafetyRules, recommended: typeSafetyRecommended },

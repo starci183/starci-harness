@@ -4,6 +4,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## Unreleased
 
+- Changed: `HFS_BYPASS_MARKER` reports every suppression comment of a TypeScript source too: Sonar, coverage and Prettier ones beside those of ESLint and TypeScript. App follow-up: fix the cause and delete the comment.
 - Changed: every page, layout, overlay and block of the web has its `shape.yaml` (`shape.json` stays optional), no push leaves without them, a push of `dev` included, `starci app add page|overlay|layout|block` and the app scaffold write them, and no slot holds a record under `src/app`. App follow-up: write the missing shape.yaml (the push names them); a record beside a route moves to its page's folder.
 - Changed: a folder of the source is a domain. `cache/` is `check/` (the steps of `app check`); `runtime/scripts/hfs/` and its `rules/` are sorted into `slot`, `check`, `app`, `be`, `fe`, `database`, `secret`, `stack`, `gallery`, `ci` and `test`. The paths under `@starci/hfs/runtime/` move with them. App follow-up: none.
 - Removed: every rule and finding code that judged a plain fault or a body and not the mold: missing doc paths, commands and rule names in docs, corrupt text, workflow step context, swallowed flow failures, the exit of a cli or a worker, uncreated database functions, GraphQL documents against the snapshot, deep Grammar imports.
