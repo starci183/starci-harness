@@ -2,6 +2,13 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## Unreleased
+
+- Changed: the unit specs of one process load each library once and share one environment; the app's files are still loaded for every spec. What a spec leaves on the globals, `process.env`, the prototypes, the timers or a library is taken back. A spec that is green only in an environment of its own carries the warning `JEST_PRESET_SHARED_STATE`; `STARCI_SPEC_ALONE=1` gives every spec its own.
+- Changed: in the unit project an import of a barrel loads the file that defines the name, not the whole barrel. A spec that mocks a file of the app keeps the imports as written.
+- Added: `@starci/jest-preset/straight-imports`, which `@starci/hfs` reads for the key of a spec.
+  App follow-up: none.
+
 ## 3.0.4 - 2026-12-31
 
 - Changed: a hidden read is noted by its kind only (the `!child` marker is gone); comments name the pages of 2.0.0.

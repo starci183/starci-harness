@@ -74,6 +74,10 @@
       "types": "./dist/merge.d.ts",
       "default": "./dist/merge.js"
     },
+    "./straight-imports": {
+      "types": "./dist/straight-imports.d.ts",
+      "default": "./dist/straight-imports.js"
+    },
     "./spec-coverage": {
       "types": "./dist/spec-coverage.d.ts",
       "default": "./dist/spec-coverage.js"
