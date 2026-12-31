@@ -14,8 +14,11 @@
  *     consequence. That half is read by a person, and the rule says so rather than pretending.
  *   - `no-non-ascii-source` takes no exemption marker, so text a program depends on
  *     lives in a message catalog (slot be.domain.messages, of any module tier, or be.feature.messages), the only place Vietnamese may appear (a declared nivoos package
- *     is not judged by this rule at all: its business copy, comments included, is Vietnamese, lib/nivoos-profile.ts NIVOOS_RELAXED). Specs
- *     and fixtures get no exemption. The same law reads the text a string or template DECODES to: a letter written as a `\u`, `\u{...}`
+ *     is not judged by this rule at all: its business copy, comments included, is Vietnamese, lib/nivoos-profile.ts NIVOOS_RELAXED). In a
+ *     spec the string literals, templates and regular expressions may hold another language, the titles of `describe` and `it` excepted: a spec
+ *     proves the very sentence a customer reads, and a constant in its place hides what is proven, while a title is written for the reader of
+ *     the repository (lib/spec-text.ts). Its comments and names stay English, an emoji or ornament is refused in its strings too, and
+ *     a fixture outside the i18n slot gets no exemption. The same law reads the text a string or template DECODES to: a letter written as a `\u`, `\u{...}`
  *     or `\x` escape is refused like the letter itself (the line scan cannot see it), by Unicode category, while an escape that
  *     decodes to a control, whitespace, zero-width or punctuation character, and a regex literal, pass.
  *   - `no-restated-name-jsdoc` holds the decidable slice of contexts/code/be.md - a doc block whose only
@@ -30,6 +33,7 @@ import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import { nameOrValue } from "../lib/ast.ts"
 import { hfsOf } from "../lib/hfs.ts"
 import { normalizePath } from "../lib/path.ts"
+import { isQuotedInSpec } from "../lib/spec-text.ts"
 import { hasSecondLanguage } from "@starci/hfs/runtime/scripts/lib/language.mjs"
 import { jsdocBefore, jsdocDescription } from "../../runtime/scripts/lib/jsdoc.mjs"
 import type { Comment, Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
@@ -67,7 +71,7 @@ const ORNAMENT = /[✅❌✔✖✗✘⭐⬆⬇➡⬅]/
 
 /**
  * The fixtures slot that may carry localized text: a test data file that reproduces a real localized string. Placement is
- * the whole marker (there is no pragma), and specs never live there, so a test title is never exempt.
+ * the whole marker (there is no pragma), and specs never live there; what a spec may quote is lib/spec-text.ts.
  */
 const FIXTURE_SLOTS = new Set<string | null>(["be.tests.fixtures.i18n"])
 
@@ -100,9 +104,10 @@ const decodedEscapes = (raw: string): string => {
  * literal text (a Vietnamese letter, an emoji, an ornament) and, beyond that, by Unicode category: any letter or combining mark
  * outside ASCII is refused, while control, whitespace, zero-width and punctuation escapes decode to non-letters and pass.
  */
-const escapedOffenceIn = (raw: string): string | null => {
+const escapedOffenceIn = (raw: string, quoted: boolean): string | null => {
   if (!raw.includes("\\")) return null
   const decoded = decodedEscapes(raw)
+  if (quoted) return markIn(decoded)
   return offenceIn(decoded) ?? (NON_ASCII_LETTER.test(decoded.normalize("NFC")) ? "a non-ASCII letter written as an escape" : null)
 }
 
@@ -118,10 +123,23 @@ const DOCUMENTED_KINDS = new Set([
 /** What a line offends with, or null. */
 const offenceIn = (line: string): string | null => {
   const withoutEndonym = line.normalize("NFC").replace(ENDONYM, "")
-  if (hasSecondLanguage(withoutEndonym)) return "a Vietnamese letter"
-  if (EMOJI.test(withoutEndonym)) return "an emoji"
-  if (ORNAMENT.test(withoutEndonym)) return "an ornamental symbol"
-  return null
+  return hasSecondLanguage(withoutEndonym) ? "a Vietnamese letter" : markIn(withoutEndonym)
+}
+
+/** The emoji or ornament a text carries, or null: refused in every text, also in one a spec quotes. */
+const markIn = (text: string): string | null => {
+  if (EMOJI.test(text)) return "an emoji"
+  return ORNAMENT.test(text) ? "an ornamental symbol" : null
+}
+
+/** The source with every text a spec quotes blanked out, line breaks and length kept: what is left to be English. */
+const withoutQuoted = (source: string, quoted: readonly TSESTree.Range[]): string => {
+  let left = "", at = 0
+  for (const [start, end] of [...quoted].sort((a, b) => a[0] - b[0])) {
+    left += source.slice(at, start) + source.slice(start, end).replace(/[^\r\n\u2028\u2029]/g, " ")
+    at = end
+  }
+  return left + source.slice(at)
 }
 
 /** A declaration of one of the DOCUMENTED_KINDS, or a variable declaration. */
@@ -336,7 +354,7 @@ export const requireEnumMemberJsdoc: RuleModule = {
 export const noNonAsciiSource: RuleModule = {
   meta: {
     type: "problem",
-    docs: { description: "Source stays English; no exemption marker." },
+    docs: { description: "Source stays English, but for what a spec quotes; no exemption marker." },
     schema: [],
     messages: {
       escapedText:
@@ -350,26 +368,30 @@ export const noNonAsciiSource: RuleModule = {
     // a message catalog is product copy in two languages; every other file is prose for the next reader
     const slot = hfsOf(context).slotOf(context.filename)
     if (CATALOG_SLOTS.has(slot) || FIXTURE_SLOTS.has(slot)) return {}
-    const reportEscaped = (node: TSESTree.Node, raw: string): void => {
-      const offence = escapedOffenceIn(raw)
+    const quoted: TSESTree.Range[] = []
+    const reportEscaped = (node: TSESTree.Literal | TSESTree.TemplateElement, raw: string): void => {
+      const offence = escapedOffenceIn(raw, isQuotedInSpec(context.filename, node))
       if (offence !== null) context.report({ node, messageId: "escapedText", data: { offence } })
     }
     return {
       Literal(node) {
+        if (isQuotedInSpec(context.filename, node)) quoted.push(node.range)
         // a regex literal has no string value, and JSX attribute text reads a backslash literally, so neither decodes an escape
         if (typeof node.value !== "string" || node.parent.type === "JSXAttribute") return
         reportEscaped(node, node.raw)
       },
       TemplateElement(node) {
+        if (isQuotedInSpec(context.filename, node)) quoted.push(node.range)
         // String.raw keeps the backslash as written, so its text is not decoded either
         const tag = node.parent.parent
         if (tag?.type === "TaggedTemplateExpression" && tag.tag.type === "MemberExpression" && tag.tag.property.type === "Identifier" && tag.tag.property.name === "raw") return
         reportEscaped(node, node.value.raw)
       },
       "Program:exit"(node) {
-        const lines = sourceCode.text.split(/\r\n|[\r\n\u2028\u2029]/u)
-        for (const [index, line] of lines.entries()) {
-          const offence = offenceIn(line)
+        const linesOf = (text: string): string[] => text.split(/\r\n|[\r\n\u2028\u2029]/u)
+        const english = linesOf(withoutQuoted(sourceCode.text, quoted))
+        for (const [index, line] of linesOf(sourceCode.text).entries()) {
+          const offence = offenceIn(english[index] ?? "") ?? markIn(line)
           if (offence === null) continue
           context.report({
             node,

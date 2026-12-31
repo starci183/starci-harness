@@ -1,5 +1,5 @@
 ask: What does FE_SOURCE_FORM require?
-answer: Front-end files sit in their tier folder with fixed names (a package's one other legal place is `src/entries/<name>.ts`, exactly the entries its `package.json` `exports` map declares as `"./<name>"`), export arrow functions named after the folder, carry English JSDoc and hold English-only text outside the i18n catalogs and fixtures.
+answer: Front-end files sit in their tier folder with fixed names (a package's one other legal place is `src/entries/<name>.ts`, exactly the entries its `package.json` `exports` map declares as `"./<name>"`), export arrow functions named after the folder, carry English JSDoc and hold English-only text outside the i18n catalogs and what a spec quotes in a string, template or regular expression, its titles excepted.
 data:
   code: "FE_SOURCE_FORM"
   failureCodes: ["FE_SOURCE_FORM", "FE_SOURCE_LAYOUT_INVALID"]
