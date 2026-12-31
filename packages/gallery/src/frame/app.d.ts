@@ -8,6 +8,4 @@ declare module "virtual:starci-gallery/app" {
     export const messages: Record<string, unknown>
     export const locale: string
     export const timeZone: string
-    /** Where this app's jobs are read from. */
-    export const data: string
 }

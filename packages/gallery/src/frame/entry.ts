@@ -4,7 +4,7 @@ import { blockBox, groundOf, maskPage, masksPage, overlayBox, PLACE_STYLE, withM
 import { install } from "./door.ts"
 import type { Door } from "./door.ts"
 import type { Box, FrameMessage, Job } from "./job.ts"
-import { calm } from "./quiet.ts"
+import { calm, memoryOf } from "./quiet.ts"
 import { act, find, isVisible, sleep, until } from "./runner.ts"
 import { spaced } from "./selector.ts"
 import { fill, labelsFor } from "../labels.ts"
@@ -93,9 +93,12 @@ async function read<T>(real: typeof fetch, url: string): Promise<T> {
 
 async function draw(id: string): Promise<void> {
     const real = window.fetch.bind(window)
-    const app = await import("virtual:starci-gallery/app")
-    const [job, defaults] = await Promise.all([read<Job>(real, `${app.data}/${encodeURIComponent(id)}.json`), read<Record<string, unknown>>(real, `${app.data}/answers.json`)])
+    const data = document.documentElement.dataset.jobs ?? ""
+    const [job, defaults] = await Promise.all([read<Job>(real, `${data}/${encodeURIComponent(id)}.json`), read<Record<string, unknown>>(real, `${data}/answers.json`)])
+    // before the app's own code, which may read what the browser remembers as soon as it is loaded
+    Object.defineProperty(window, "localStorage", { value: memoryOf(job.storage), configurable: true })
     calm(job.now)
+    const app = await import("virtual:starci-gallery/app")
     const door = install(window, job, defaults)
     const still = stillOf(door)
     window.__route = job.route

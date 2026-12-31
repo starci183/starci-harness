@@ -29,6 +29,8 @@ export interface Job {
     readonly layouts: readonly string[]
     readonly now: string | null
     readonly guest: boolean
+    /** What the browser remembers when the app starts; words as they are, any other value as JSON. */
+    readonly storage: Readonly<Record<string, unknown>>
     readonly waitFor: string | null
     readonly actions: readonly Action[]
     readonly rest: readonly RestAnswer[]
