@@ -108,6 +108,9 @@
 }
 
 @layer starci-grammar-lock-core {
+    /* @grammar-owner: ListBox */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-list-box-item:not([data-selected="true"], [data-grammar-list-emphasis="unread"]):has(> [data-grammar-list-leading="true"] > .starci-core-icon) [data-grammar-item-label="true"] { font-weight: var(--grammar-weight-regular) !important; }
+
     /* @grammar-owner: Tabs */
     /* In a side pane and on a phone a short strip takes the whole width and its tabs share it. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"][data-grammar-tabs-pane="side"]:not([data-grammar-tabs-folds="true"], .starci-core-top-bar-subnavigation *) .starci-core-tabs :is(.starci-horizontal-scroll-frame, [data-grammar-tabs-track]) { inline-size: 100% !important; }
@@ -223,6 +226,9 @@
 
     /* @grammar-owner: ListBox */
     .grammar-common-root[data-grammar-family="core"] .starci-core-list-box-item[data-selected="true"] { --_logo-disc: var(--surface); }
+    /* An option led by a bare icon is a place to go, as in the menu: the icon at 20 in its own box, a row of 40. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-list-box-item > [data-grammar-list-leading="true"]:has(> .starci-core-icon) { inline-size: auto; block-size: auto; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-list-box-item > [data-grammar-list-leading="true"] > .starci-core-icon { inline-size: var(--grammar-nav-item-icon); block-size: var(--grammar-nav-item-icon); }
 
     /* @grammar-owner: Section */
     /* The one filter of a section ends the line of its title while both are whole there. */
