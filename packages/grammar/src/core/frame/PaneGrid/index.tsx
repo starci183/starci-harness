@@ -80,9 +80,10 @@ type PaneBandsProps = {
     /**
      * What the pane holds. `cards`: a well of cards; its content is capped at `--grammar-content-max` (80rem) and centred INSIDE the pane,
      * while the pane itself spans its grid track. `full`: a graph canvas, an editor or a side pane (a rail, an aside), full-bleed, never capped.
+     * `narrow`: use when a pane holds little, a few rows or settings: one column of 560 in the middle of the pane, which keeps its full size.
      * Default: `cards`.
      */
-    readonly content?: "cards" | "full"
+    readonly content?: "cards" | "full" | "narrow"
     /** PaneSection elements, or one PaneGrid. */
     readonly children?: ReactNode
     /**
@@ -213,8 +214,7 @@ const usePaneRegistry = (area: string, inset: PaneInset, checks: boolean): PaneC
  * `chat` is the white sheet (`--surface`); the others stand on the desk (`--background`). Columns have no line between them; panes stacked in rows
  * keep one. A list on a bare pane (`rail`, `aside`, `list`, any other name)
  * that can be pressed (a link, button or control in it, or its skeleton) stands in one white sheet there; a read-only list stays bare. A white pane
- * ends where its content ends, unless something in the grid really scrolls (a chat frame, a scrolling section, a pane footer):
- * then the panes fill the height. The pane owns its content inset:
+ * keeps the full height of the grid however little it holds; for little content take `content="narrow"`. The pane owns its content inset:
  * it never pads itself, it publishes the inline and block insets (and whether its block end is the grid's outer edge or
  * a divider) to its PaneSections, so dividers and scrollbars stay full-bleed. A pane takes no app class.
  */
@@ -323,8 +323,7 @@ export type PaneGridProps = Omit<AriaAttributes, "aria-label"> & {
     readonly columns?: PaneResponsive<ReadonlyArray<PaneTrack>>
     /**
      * Row tracks, top to bottom (also per breakpoint); a missing track is `fill`. The grid is the height of the page, so `auto` is a row as tall as
-     * its content only beside a `fill` row: rows that are all `auto` share the whole height between them (a white pane in one still ends at its content
-     * when nothing in the grid scrolls).
+     * its content only beside a `fill` row: rows that are all `auto` share the whole height between them.
      */
     readonly rows?: PaneResponsive<ReadonlyArray<PaneTrack>>
     /** `Pane` elements as direct children (`null`, `false` and arrays of Panes are legal; anything else throws, in production too). A `Pane` built in a server component is recognised. */

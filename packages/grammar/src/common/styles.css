@@ -4295,6 +4295,13 @@
         margin-inline: auto;
     }
 
+    /* A pane that holds little: one column in its middle, the pane's own insets outside the column's 560. */
+    .starci-core-pane[data-grammar-pane-content="narrow"] .starci-core-pane-stack {
+        inline-size: 100%;
+        max-inline-size: calc(var(--grammar-column-measure) + 2 * var(--grammar-pane-inset-inline));
+        margin-inline: auto;
+    }
+
     /* 0.37.3: a pane that holds a PaneGrid (a tab pane of nested panes) is never capped: the grid and its panes span the full width. */
     .starci-core-page[data-grammar-page-layout="workspace"] .starci-core-pane:has(> .starci-core-pane-stack > .starci-core-pane-grid) > .starci-core-pane-stack {
         max-inline-size: none;
@@ -4975,6 +4982,9 @@
         z-index: 2;
         inset-block-end: 0;
     }
+
+    /* A grid with no Page round it takes the room its shell has left, so a short page's ground still reaches the foot. */
+    .starci-core-workspace-shell-primary > .starci-core-pane-grid[data-grammar-pane-stacked="grow"] { flex: 1 0 auto; }
 
     .starci-core-page-fill:has(.starci-core-pane-grid[data-grammar-pane-stacked="grow"]) {
         height: auto;
