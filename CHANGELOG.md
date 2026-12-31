@@ -14,9 +14,9 @@ Earlier release notes are in Git at `85624cbbe`.
 
 App follow-up, in this order, at the app's root:
 
-1. Take the packages of this release, then `starci app sync`: the workflows and the check step for Oxlint are rendered again.
+1. Take the packages of this release and declare `oxlint`, `oxlint-tsgolint` and `@typescript/native` in the devDependencies of the app's root at the versions of `canon-pins.yaml`, then `starci app sync`: the workflows and the check step for Oxlint are rendered again.
 2. `git rm -r --cached --ignore-unmatch .starcistacks/cache/check .starcistacks/cache/test-coverage`: these folders are no longer kept. The Sonar and Codecov figures stay.
-3. Delete `reads` and `refs` from the `checks` of `ext/manifest.json`, and `--gate build` where a script names it.
+3. Delete `reads` and `refs` from the `checks` of `ext/manifest.json`, and `--gate build` where a script names it. Delete `fe/i18n-dynamic-keys.yaml` and `be/i18n-dynamic-keys.yaml`, and `repo.i18n-dynamic-keys` from `optionalSlots` of `hfs.json`: a declaration that names it is refused.
 4. Comments that switch off a rule that is gone are refused; delete them.
 5. Run `starci app check`. The first run after the raise has no kept test results and runs every spec.
 
