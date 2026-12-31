@@ -32,7 +32,7 @@ npm install @starci/bus
 ### What the app brings
 
 1. Each file of `migrations/` as a migration of every database whose outbox is relayed, with `@@schema@@` and `@@appRole@@` filled in. The relay refuses to start without it (`BUS_CONFIG_SCHEMA_OUTDATED`).
-2. In its store: `owed: databaseOwedEvents({ call })`, where `call(name, parameters)` runs `select * from <schema>.<name>($1, ...)`; and `consumers` of the outbox row, written and read back. A row without them answers `[]` and is not followed.
+2. In its store: `owed: databaseOwedEvents({ call })`, where `call(name, parameters)` runs `select * from <schema>.<name>($1, ...)`; and `consumers` of the outbox row, written and read back. The relay refuses a row that names none (`BUS_NO_CONSUMER`), and sends nothing until the row names them or is taken out.
 3. `consumers` in each `defineEvent`, by the names under which they subscribe, and `sender` for each relay.
 
 `verifyOwedEventsContract(owed)` of `@starci/bus/testing` shows against the real database that the first two fit.

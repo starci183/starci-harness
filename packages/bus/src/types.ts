@@ -189,7 +189,7 @@ export interface BusOutboxRow {
     readonly dedupeKey: string
     readonly correlationId: string
     readonly occurredAt: string
-    /** The consumers that are owed it, kept beside the event; empty for a row an older build wrote, which nobody follows. */
+    /** The consumers that are owed it, kept beside the event; the relay refuses a row that names none. */
     readonly consumers: readonly string[]
 }
 
