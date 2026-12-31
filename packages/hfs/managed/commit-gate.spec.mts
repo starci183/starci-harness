@@ -9,9 +9,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { checkAppRoot } from '../runtime/scripts/hfs/architecture/hfs.mjs';
-import { openHfs } from '../runtime/scripts/hfs/slots.mjs';
+import { createSlotResolver, loadSlotManifest, openHfs, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
+import { pathFindings } from '../runtime/scripts/hfs/path-findings.mjs';
 import { branchHygieneFindings, runWorkHygiene } from './hygiene.mjs';
-import { retiredFiles, retiredReason } from './index.mjs';
+import { retiredFiles } from './index.mjs';
 import { starterDeclaration } from '../scaffold/app.mjs';
 
 /** The app declaration the package's own scaffold writes: the package proof carries no examples/ tree. */
@@ -109,10 +110,10 @@ test('what a branch brings is judged by the app check: a new logic file without 
   assert.deepEqual(branchHygieneFindings(root, [old, policy, spec], 'HEAD^'), [], 'a spec on the disk counts before it is committed');
 });
 
-test('an app that still has the commit hook is asked to delete it, with the reason; one without it is told nothing', (t) => {
-  const root = appRepo(t, 'hfs-retired-hook-');
+test('a hook the shape does not declare is refused by the general path rule', (t) => {
+  const root = appRepo(t, 'hfs-undeclared-hook-');
+  const manifest = loadSlotManifest();
+  const resolver = createSlotResolver(manifest, readRepoDeclaration(manifest, root));
+  assert.deepEqual(pathFindings({ files: ['.husky/pre-commit', '.husky/pre-push'], resolver, profile: 'app' }).map(({ code, path: file }) => [code, file]), [['HFS_SLOT_UNDECLARED', '.husky/pre-commit']]);
   assert.deepEqual(retiredFiles(root, { swarm: true, k3sCi: true }), []);
-  write(root, '.husky/pre-commit', 'exit 0\n');
-  assert.deepEqual(retiredFiles(root, { swarm: true, k3sCi: true }), ['.husky/pre-commit']);
-  assert.match(retiredReason('.husky/pre-commit'), /no commit hook/);
 });

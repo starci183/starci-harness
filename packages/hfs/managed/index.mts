@@ -982,16 +982,13 @@ const STACK_DEPLOY_WORKFLOW = '.github/workflows/stack-deploy.yml';
 const SWARM_RETIRED_REASON = 'no environment of .starcistacks/application-stacks.yaml runs docker-swarm, the one runtime stack-deploy.yml deploys (a k3s environment deploys through k3s-deploy.yml)';
 const K3S_DEPLOY_WORKFLOW_PATH = '.github/workflows/k3s-deploy.yml';
 const K3S_RETIRED_REASON = 'no k3s environment of .starcistacks/application-stacks.yaml declares deploy.auto, the one deploy k3s-deploy.yml runs (it is rolled by starci app stack deploy)';
-/** The commit hook an app no longer has (contexts/work/lane.md): the push and the lane gate judge what it judged. */
-const COMMIT_HOOK = '.husky/pre-commit';
-const COMMIT_HOOK_REASON = 'an app has no commit hook, the pre-push hook and the lane gate judge what it judged, with the records of the check cache';
-const RETIRED_REASONS: Readonly<Record<string, string>> = { [STACK_DEPLOY_WORKFLOW]: SWARM_RETIRED_REASON, [K3S_DEPLOY_WORKFLOW_PATH]: K3S_RETIRED_REASON, [COMMIT_HOOK]: COMMIT_HOOK_REASON };
-/** Why a retired managed file goes: the commit hook always, a conditional file when its `managedWhen` condition no longer holds. */
+const RETIRED_REASONS: Readonly<Record<string, string>> = { [STACK_DEPLOY_WORKFLOW]: SWARM_RETIRED_REASON, [K3S_DEPLOY_WORKFLOW_PATH]: K3S_RETIRED_REASON };
+/** Why a conditional managed file goes: its `managedWhen` condition no longer holds. */
 export const retiredReason = (file: string): string => RETIRED_REASONS[file] ?? K3S_RETIRED_REASON;
 
 /**
- * The app-relative managed files that still exist under `root` and serve nothing: the commit hook, and a conditional file whose `managedWhen` condition
- * no longer holds; the check asks for their deletion. `swarm` false retires stack-deploy.yml, and `k3sCi` false retires k3s-deploy.yml.
+ * The app-relative managed files that still exist under `root` and serve nothing: a conditional file whose `managedWhen` condition no longer holds; the
+ * check asks for their deletion. `swarm` false retires stack-deploy.yml, and `k3sCi` false retires k3s-deploy.yml.
  */
 export function retiredFiles(root: string, { swarm = true, k3sCi = false, index }: { swarm?: boolean; k3sCi?: boolean; index?: ManagedIndex | undefined } = {}): string[] {
   const found: string[] = [];
@@ -1006,7 +1003,6 @@ export function retiredFiles(root: string, { swarm = true, k3sCi = false, index 
     if (stat.isDirectory()) for (const name of fs.readdirSync(full).sort(byCodeUnit)) walk(`${rel}/${name}`);
     else found.push(rel);
   };
-  walk(COMMIT_HOOK);
   if (!swarm) walk(STACK_DEPLOY_WORKFLOW);
   if (!k3sCi) walk(K3S_DEPLOY_WORKFLOW_PATH);
   return found;
