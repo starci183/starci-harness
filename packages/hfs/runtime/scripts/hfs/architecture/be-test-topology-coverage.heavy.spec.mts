@@ -1,15 +1,13 @@
-// proves: BE_TEST_TOPOLOGY
+// proves: BE_SPEC_INDEX_MISSING
 // proves: BE_UNIT_SPEC_NOT_STAGED
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { appDeclaration, sideFixture, ts } from '../../../../test/helpers/side-fixture.mjs';
 import type { FileMap, Side } from '../../../../test/helpers/side-fixture.mjs';
-import { checkHfs } from './hfs.mjs';
 import { checkSelectedStructure } from "../check/check-structure.mjs"
 import { appRepo, FILES, runPass, write } from "../../../../test/helpers/structure-fixture.mjs"
-import { testTopologyFindings } from '../rules/test/test-topology.mjs';
-import { byCodeUnit } from '../../lib/list.mjs';
+import { scenarioFindings } from '../rules/test/scenario-index.mjs';
 import { stagedSpecFindings } from '../rules/test/staged-specs.mjs';
 import { loadSlotManifest } from '../slot/slots.mjs';
 
@@ -19,45 +17,6 @@ function fixture(t: TestContext, profile: Side, files: FileMap) {
     '../hfs.json': JSON.stringify({ ...appDeclaration(profile, { apps: [{ name: profile === 'be' ? 'core' : 'web', kind: profile === 'be' ? 'api' : 'next' }] }) }),
   } });
 }
-
-test(`backend rejects unsupported test suffixes`, t => {
-  const root = fixture(t, 'be', {
-    'src/modules/domain/cart/schema.int-spec.ts': 'export {};',
-    'src/tests/e2e/cart/flow.harness-spec.ts': 'export {};',
-  });
-  const hits = checkHfs({ root, kinds: ['backend'] }).violations.filter(hit => hit.ruleId === 'BE_TEST_TOPOLOGY');
-  assert.deepEqual(hits.map(hit => hit.ruleId), ['BE_TEST_TOPOLOGY', 'BE_TEST_TOPOLOGY']);
-  assert.deepEqual(hits.map(hit => hit.path).sort(byCodeUnit), ['src/modules/domain/cart/schema.int-spec.ts', 'src/tests/e2e/cart/flow.harness-spec.ts']);
-});
-
-test(`backend accepts sanctioned test names`, t => {
-  const root = fixture(t, 'be', {
-    'src/modules/domain/cart/cart.service.spec.ts': 'export {};',
-    'src/tests/integration/cart/cart.integration-spec.ts': 'export {};',
-    'src/tests/e2e/cart/cart.e2e-spec.ts': 'export {};',
-    'src/tests/contract/gateway/payment.contract-spec.ts': 'export {};',
-  });
-  assert.deepEqual(checkHfs({ root, kinds: ['backend'] }).violations.filter(hit => hit.ruleId === 'BE_TEST_TOPOLOGY'), []);
-});
-
-test(`frontend passes unsupported backend suffixes without topology judgment`, t => {
-  const root = fixture(t, 'fe', {
-    'apps/web/src/app/schema.int-spec.ts': 'export {};',
-    'apps/web/src/app/flow.harness-spec.ts': 'export {};',
-  });
-  assert.deepEqual(checkHfs({ root, kinds: ['frontend'] }).violations.filter(hit => hit.ruleId === 'BE_TEST_TOPOLOGY'), []);
-});
-
-test(`topology tree rejects test aliases and extra jest configuration`, t => {
-  const files = ['src/modules/domain/cart/cart.test.ts', 'src/modules/domain/cart/testing/mock.ts', 'jest.config.e2e.js', 'package.json'];
-  const root = fixture(t, 'be', { 'package.json': JSON.stringify({ jest: {} }) });
-  assert.deepEqual(testTopologyFindings({ repoRoot: root, files }).map(hit => hit.code), Array(4).fill('BE_TEST_TOPOLOGY'));
-});
-
-test(`topology tree accepts colocated specs and one root jest configuration`, t => {
-  const root = fixture(t, 'be', {});
-  assert.deepEqual(testTopologyFindings({ repoRoot: root, files: ['src/modules/domain/cart/cart.service.spec.ts', 'jest.config.js'] }), []);
-});
 
 
 const policy = 'be/src/modules/domain/order/order.policy.ts';
@@ -87,15 +46,15 @@ for (const kind of ["e2e", "integration", "contract"]) test("a " + kind + " grou
     const files = [dir + spec, index]
     const data = { version: 1, purpose: "payment", specs: { [spec]: scenario } }
     const root = fixture(t, "be", { [files[0]!]: "export {}", [index]: JSON.stringify(data) })
-    const judge = (paths = files) => testTopologyFindings({ repoRoot: root, files: paths })
+    const judge = (paths = files) => scenarioFindings(root, paths)
     assert.deepEqual(judge(), [])
-    assert.equal(judge([dir + spec])[0]?.code, "BE_TEST_TOPOLOGY")
+    assert.equal(judge([dir + spec])[0]?.code, "BE_SPEC_INDEX_MISSING")
     assert.equal(judge([index])[0]?.path, index)
     for (const broken of ["[", "version: 1\nversion: 2", { ...data, version: 2 }, { ...data, purpose: " " }, { ...data, fake: true },
         { ...data, specs: { ["../" + spec]: scenario } }, { ...data, specs: { [spec]: scenario, ["another." + kind + "-spec.ts"]: scenario } },
         ...[{ scenarios: [] }, { rerunWhen: "once" }, { addWhen: [""] }, { scenarios: [{ when: "start" }] }].map(change => ({ ...data, specs: { [spec]: { ...scenario, ...change } } }))]) {
         write(root, index, typeof broken === "string" ? broken : JSON.stringify(broken))
-        assert.equal(judge()[0]?.code, "BE_TEST_TOPOLOGY", JSON.stringify(broken))
+        assert.equal(judge()[0]?.code, "BE_SPEC_INDEX_MISSING", JSON.stringify(broken))
     }
 })
 
@@ -106,12 +65,12 @@ test("a focused check reads just the selected scenario folder and catches stale 
     const files = { ...FILES, [dir + spec]: "export {}", [index]: "bad", "be/src/tests/e2e/another/index.yaml": "bad" }
     const root = appRepo(t, files)
     const judge = (name: string, tracked = Object.keys(files)) => checkSelectedStructure(root, "hfs", [name], tracked, () => undefined).findings
-        .filter(finding => finding.code === "BE_TEST_TOPOLOGY" || finding.code === "HFS_SLOT_UNDECLARED")
+        .filter(finding => finding.code === "BE_SPEC_INDEX_MISSING" || finding.code === "HFS_SLOT_UNDECLARED")
     assert.deepEqual(judge(dir + spec).map(row => row.path), [index])
     write(root, index, JSON.stringify({ version: 1, purpose: "payment", specs: { [spec]: scenario } }))
     assert.deepEqual(judge(index), [])
     assert.deepEqual(judge(dir + spec), [])
-    assert.equal(judge(index, Object.keys(files).filter(file => file !== dir + spec))[0]?.code, "BE_TEST_TOPOLOGY")
+    assert.equal(judge(index, Object.keys(files).filter(file => file !== dir + spec))[0]?.code, "BE_SPEC_INDEX_MISSING")
 })
 
 
@@ -121,7 +80,7 @@ test("a later structure pass follows index edits when no test has changed", asyn
     const index = dir + "index.yaml"
     const valid = JSON.stringify({ version: 1, purpose: "payment", specs: { [spec]: scenario } })
     const root = appRepo(t, { ...FILES, [dir + spec]: "export {}", [index]: valid })
-    const check = async () => (await runPass(root)).result.findings.filter(item => item.code === "BE_TEST_TOPOLOGY").map(item => item.path)
+    const check = async () => (await runPass(root)).result.findings.filter(item => item.code === "BE_SPEC_INDEX_MISSING").map(item => item.path)
     assert.deepEqual(await check(), [])
     assert.deepEqual(await check(), [])
     write(root, index, "version: 2")

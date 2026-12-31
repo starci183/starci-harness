@@ -51,7 +51,7 @@ const sagaRepo = (override: Record<string, string | null> = {}) => (dir: string)
 test('the saga slots are enabled only by the declared pattern: an undeclared saga is one line that names what to add to hfs.json', () => {
   const findings = run(WITHOUT_PATTERN, sagaRepo());
   assert.deepEqual(only(findings, 'HFS_SLOT_NOT_ENABLED').filter((f) => f.path!.includes('/features/saga/')), []);
-  assert.ok(only(findings, 'BE_KIND_DECLARATION').some((f) => /saga.*sides\.be\.patterns/u.test(f.message)));
+  assert.ok(only(findings, 'BE_KIND_DECLARATION').some((f) => /saga.*sides\.be\.patterns/u.test(f.message ?? '')));
   assert.deepEqual(only(run(WITH_SAGA, sagaRepo()), 'HFS_SLOT_NOT_ENABLED'), []);
 });
 

@@ -55,3 +55,25 @@ test('two databases of a stack at one address', (t) => {
     '../.starcistacks/dev/app/runtime/env/a.env': 'CORE_DB_URL=postgres://u:p@h/db\nAUDIT_DB_URL="postgres://v:q@h/db"\n',
   }), ['BE_CONNECTION_DUPLICATE ../.starcistacks/dev/app/runtime/env']);
 });
+
+const INJECTED = "import { injector, type TypedParameterDecorator } from '@modules/platform/composition';\nimport { EntityManager, DataSource } from 'typeorm';\n";
+const COMPOSITION: FileMap = {
+  'src/modules/platform/composition/injector.ts': 'export type TypedParameterDecorator<T> = ParameterDecorator & { readonly of?: T };\nexport const injector = <T>(token: symbol): TypedParameterDecorator<T> => null as never;\n',
+  'src/modules/platform/composition/index.ts': "export { injector, type TypedParameterDecorator } from './injector';\n",
+};
+
+test('one injector of an EntityManager, under its own name', (t) => {
+  const wrong = 'src/modules/domain/orders/wrong.ts';
+  assert.deepEqual(judge(t, { ...COMPOSITION,
+    [wrong]: `${INJECTED}export const InjectOrders = (): TypedParameterDecorator<EntityManager> => null as never;\nexport const InjectPlan = injector<EntityManager>(Symbol());\nexport function InjectMore(): TypedParameterDecorator<EntityManager> { return null as never; }\n`,
+    'src/modules/domain/orders/right.ts': `${INJECTED}export const InjectClock = (): TypedParameterDecorator<Date> => injector<Date>(Symbol());\n`,
+  }), [3, 4, 5].map(line => `BE_CONNECTION_DUPLICATE ${wrong}:${line}`));
+});
+
+test('a registration or a DataSource of its own stands in the platform database and the cli alone', (t) => {
+  const wrong = 'src/modules/domain/orders/wrong.ts';
+  const found = judge(t, {
+    [wrong]: `${INJECTED}import { TypeOrmModule } from '@nestjs/typeorm';\nexport const imports = [TypeOrmModule.forRoot({})];\nexport const source = new DataSource({});\n`,
+  });
+  assert.deepEqual(found, [4, 5].map(line => `BE_CONNECTION_DUPLICATE ${wrong}:${line}`));
+});

@@ -56,3 +56,8 @@ test(`a nivoos package keeps its specs beside its flows, as its slot asks`, () =
   const files = ['packages/shop/src/agents/sales/one-way.flow.spec.ts', 'scripts/x.spec.mjs'];
   assert.deepEqual(specPlacementFindings({ files, resolver }).map((finding) => finding.path), ['scripts/x.spec.mjs']);
 });
+
+test('a banned kind of test file and a testing/ folder are placement findings', () => {
+  const files = ['src/modules/domain/cart/cart.test.ts', 'src/modules/domain/cart/schema.int-spec.ts', 'src/tests/e2e/cart/flow.harness-spec.ts', 'src/modules/domain/cart/testing/mock.ts'];
+  assert.deepEqual(specPlacementFindings({ files, resolver: resolverFor() }).map((finding) => finding.path), files);
+});
