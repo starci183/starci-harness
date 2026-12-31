@@ -1077,7 +1077,6 @@ function checkTargets(root: string, values: string[], listed: string[]): string[
 
 type FileGate = typeof CHECK_GATES[number]
 
-}
 
 interface FileDiagnostics {
     checked: number

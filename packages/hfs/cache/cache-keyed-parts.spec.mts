@@ -103,7 +103,6 @@ test('a script of a manifest voids no lint record, whose side record holds it, a
   assert.deepEqual(familiesOfPart('scripts:be/package.json'), ['sonar']);
 });
 
-});
 
 test('test: what a tsconfig includes is in the digest every spec key holds, as its compiler options are', (t) => {
   const root = app(t);
