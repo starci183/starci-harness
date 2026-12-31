@@ -64,3 +64,17 @@ export const HeadFactsWithAvatars: Story = {
 };
 
 HeadFactsWithAvatars.parameters = { ...{ layout: 'padded' }, ...HeadFactsWithAvatars.parameters };
+
+/** A narrow list: each label over its value, a command after the last word; in a side pane the value stands at the line's end. */
+export const NarrowValues: Story = {
+  render: () => (
+    <div style={{ maxWidth: '22rem' }}>
+      <G.DescriptionList
+        items={[
+          { id: 'when', term: 'Runs when', description: <G.Cluster gap="inline" align="center"><G.Text>A new booking arrives, or 08:00 every day</G.Text><G.Link href="#diagram">Open the diagram</G.Link></G.Cluster> },
+          { id: 'fails', term: 'When a run fails', description: 'The run stops at the failed step and the owner chooses to run again, take over or end it.' },
+        ]}
+      />
+    </div>
+  ),
+};

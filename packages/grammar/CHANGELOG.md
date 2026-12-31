@@ -3,6 +3,8 @@
 Earlier release notes are in Git at `85624cbbe`.
 
 ## 0.64.143 - Look, Core: Core is HeroUI. `core/theme.css` sets only the brand accent pair, the font and the Terminal tokens: every grey, status hue, shadow and field token is HeroUI's own, light and dark.
+- Fixed, both families: on a narrow `DescriptionList` a command composed after a value follows its last word instead of taking a line of its own.
+- Look, Core: on a narrow container a `DescriptionList` puts each label over its value, both at the start; only in a side pane does the value still stand at the line's end.
 - Fixed, both families: on a phone the `summary` of an `Accordion` row with a mark stands under its title, in the text column, not under the mark.
 - Fixed, both families: a `FileButton` with a description or an error at the end of a wide row keeps its button at the row's edge, the words under it ending there; the words no longer push the button out of the column.
 - Look, both families: on a phone a chat composer whose words run over one line gives them its whole width and stands its commands on a row under them; empty or short it stays one row.

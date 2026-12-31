@@ -112,9 +112,10 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-pane-header-copy { gap: 0; }
 
     /* @grammar-owner: DescriptionList */
-    /* Facts in a side pane: the term at the start, small, and its value at the end of the line. A wide list keeps its two columns. */
+    /* Narrow facts: the label over its value, both at the start. In a side pane the facts are short: the term at the start and its value at the end of the line. A wide list keeps its two columns. */
     @container starci-core-description-list (min-width: 16rem) and (max-width: 28rem) {
-        .grammar-common-root[data-grammar-family="core"] .starci-core-description-list[data-grammar-description-layout="columns"]:not([data-grammar-in-header-meta="true"]) .starci-core-description-pair { grid-template-columns: auto minmax(0, 1fr); }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-description-list[data-grammar-description-layout="columns"]:not([data-grammar-in-header-meta="true"]) .starci-core-description-pair { grid-template-columns: minmax(0, 1fr); gap: var(--grammar-identity-gap); }
+        .grammar-common-root[data-grammar-family="core"] :is(.starci-core-pane:not([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]), .starci-core-rail-region, .starci-core-vault-pane, .starci-core-sidenotes-side, .starci-core-docs-frame-aside, .starci-core-side-panel-body, .starci-core-pane-drawer-scroll:not([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"])) .starci-core-description-list[data-grammar-description-layout="columns"]:not([data-grammar-in-header-meta="true"]) .starci-core-description-pair { grid-template-columns: auto minmax(0, 1fr); gap: var(--grammar-item-gap); }
     }
 
     .grammar-common-root[data-grammar-family="core"] .starci-core-description-list[data-grammar-description-layout="stat-strip"] { --_figure-pad-inline: 0.5rem; }
@@ -163,7 +164,7 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-description-term { font-size: var(--grammar-text-xs) !important; }
 
     @container starci-core-description-list (min-width: 16rem) and (max-width: 28rem) {
-        .grammar-common-root[data-grammar-family="core"] .starci-core-description-list[data-grammar-description-layout="columns"]:not([data-grammar-in-header-meta="true"]) .starci-core-description-value { text-align: end !important; }
+        .grammar-common-root[data-grammar-family="core"] :is(.starci-core-pane:not([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]), .starci-core-rail-region, .starci-core-vault-pane, .starci-core-sidenotes-side, .starci-core-docs-frame-aside, .starci-core-side-panel-body, .starci-core-pane-drawer-scroll:not([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"])) .starci-core-description-list[data-grammar-description-layout="columns"]:not([data-grammar-in-header-meta="true"]) .starci-core-description-value { text-align: end !important; }
     }
 
     /* Key figures side by side are parted by room alone. */

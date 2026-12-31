@@ -2028,6 +2028,15 @@
         }
     }
 
+    /* On a narrow list a value made of words and a command reads as one line of text: the command follows the last word, never alone under the value. */
+    @container starci-core-description-list (max-width: 28rem) {
+        .starci-core-description-value > .starci-core-cluster { display: block; }
+        .starci-core-description-value > .starci-core-cluster > * { display: inline-flex; vertical-align: baseline; }
+        .starci-core-description-value > .starci-core-cluster > .starci-core-text { display: inline; }
+        .starci-core-description-value > .starci-core-cluster > .starci-core-cluster { vertical-align: middle; }
+        .starci-core-description-value > .starci-core-cluster > :not(:last-child) { margin-inline-end: var(--grammar-inline-gap); }
+    }
+
     /* grid (0.48.0): a block of facts, each a label over its value, wrapping into as many columns as the width fits, no dividers. */
     .starci-core-description-list[data-grammar-description-layout="grid"] {
         display: grid;
