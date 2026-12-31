@@ -21,7 +21,7 @@ No command fits: `starci vps exec <id> --script <file>`.
 
 Ask before `bootstrap` on a bare box whose sshd must keep password logins, and when the file says `tunnel` yet turns Traefik on, or runners meet cgroup v1. On a box with CSF and Docker never `csf -r`: it flushes Docker's chains.
 
-Apply only the plan that was reviewed; a changed one is reviewed again. Anything that costs money is the owner's yes.
+Apply only the plan that was reviewed; a changed one is reviewed again, and one that replaces or destroys a VM or a volume is not applied without the owner. Anything that costs money is the owner's yes.
 
 ## It does not answer
 
