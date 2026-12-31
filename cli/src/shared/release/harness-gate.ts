@@ -6,7 +6,7 @@ import { z } from "zod"
 import type { PlannedStep } from "../heavy/index.js"
 import { Refusal } from "../errors.js"
 import { inOrder } from "../sequential.js"
-import type { Affected } from "./affected.js"
+import type { Affected, Waits } from "./affected.js"
 import { bookOf, CACHED_STEPS, FORGED, isIn, joined, listVerifyRuns, loadPrimitives, LOADS, openJudges, openTree, readRunVerdict, readsHold, readTreeFiles, recordOf, trustOf, writeRecords } from "./check-cache.js"
 import type { Answer, AskedStep, Book, HarnessRecord, Judge, StepRef, Trust, VerifyRun } from "./check-cache.js"
 import { buildKey, keep, lookBefore, restore } from "./build-store.js"
@@ -63,18 +63,22 @@ export const ESM_DIST: LightGate = ["check", "esm-dist"]
  * way, after the siblings it is installed on; then the `closing` gates (`starci check` closes with `check esm-dist`). `scriptsOf` reads a folder's npm scripts: a step whose script a folder lacks is left out. Pure.
  */
 export const harnessGateSteps = (
-    plan: Pick<Affected, "packages" | "cliBuild">,
+    plan: Pick<Affected, "packages" | "cliBuild" | "cliWaits">,
     scriptsOf: (dir: string) => Readonly<Record<string, string>>,
     light: readonly LightGate[],
     closing: readonly LightGate[] = [],
 ): GateStep[] => {
     const steps: GateStep[] = []
     const prepared = new Set<string>()
-    const prepare = (dir: string): void => {
+    // A folder waits for what the first order that holds it says: everything that order puts before it is prepared by then, so no two folders wait for each other.
+    const prepare = (dir: string, waits: Waits | undefined): void => {
         if (prepared.has(dir)) return
         prepared.add(dir)
-        steps.push({ dir, kind: "install" })
-        if (scriptsOf(dir).build !== undefined) steps.push({ dir, kind: "build" })
+        steps.push({ dir, kind: "install", ...(waits === undefined ? {} : { after: waits.install }) })
+        if (scriptsOf(dir).build !== undefined) steps.push({ dir, kind: "build", ...(waits === undefined ? {} : { after: waits.build }) })
+    }
+    const prepareCli = (): void => {
+        for (const dir of plan.cliBuild) prepare(dir, plan.cliWaits?.[dir])
     }
     const own = (dir: string): void => {
         const scripts = scriptsOf(dir)
@@ -90,14 +94,14 @@ export const harnessGateSteps = (
         steps.push({ dir: ".", kind: "check", args })
     }
     if (light.length > 0) {
-        plan.cliBuild.forEach(prepare)
+        prepareCli()
         light.forEach(check)
     }
     for (const pkg of plan.packages) {
-        for (const dir of pkg.build) prepare(dir)
+        for (const dir of pkg.build) prepare(dir, pkg.waits?.[dir])
         own(pkg.dir)
     }
-    plan.cliBuild.forEach(prepare)
+    prepareCli()
     own(CLI_DIR)
     closing.forEach(check)
     return steps
@@ -239,6 +243,29 @@ export interface GateCache {
 const isPreparation = (step: GateStep): boolean => step.kind === "install" || step.kind === "build"
 const RUN_ALL: Answer = { state: "moved", units: [""] }
 
+/**
+ * How many installs and builds of one gate are started at once: an install mostly waits for the registry, and a CI runner has four cores. What runs of them is still the
+ * pool's to say (cli/src/shared/heavy/pool.ts).
+ */
+export const PREPARED_AT_ONCE = 4
+
+/** Runs what it is given, `width` of them at most at a time, in the order they asked. */
+const limited = (width: number): (<T>(work: () => Promise<T>) => Promise<T>) => {
+    let running = 0
+    const waiting: (() => void)[] = []
+    return async <T>(work: () => Promise<T>): Promise<T> => {
+        if (running >= width) await new Promise<void>((resolve) => waiting.push(resolve))
+        else running += 1
+        try {
+            return await work()
+        } finally {
+            const next = waiting.shift()
+            if (next === undefined) running -= 1
+            else next()
+        }
+    }
+}
+
 /** The order a folder is prepared in: its own build order, else the part of another's that leads to it. */
 const orderIn = (plan: Pick<Affected, "packages" | "cliBuild">, dir: string): readonly string[] => {
     const own = dir === CLI_DIR ? plan.cliBuild : plan.packages.find((pkg) => pkg.dir === dir)?.build
@@ -259,7 +286,10 @@ class GateRun {
     readonly #say: (line: string) => void
     readonly #cache: GateCache | undefined
     readonly #broken = new Set<string>()
+    /** The folders whose install and build are under way or done, and those done. */
+    readonly #preparing = new Map<string, Promise<void>>()
     readonly #prepared = new Set<string>()
+    readonly #slot = limited(PREPARED_AT_ONCE)
     /** The typechecks under way: each reads what its folder and the packages of its build order built before it, and writes nothing, so they run together (cli/src/shared/heavy/pool.ts bounds them). */
     readonly #pending: Promise<void>[] = []
 
@@ -298,21 +328,62 @@ class GateRun {
         }
     }
 
-    /** Installs and builds `dir` and all it is built on, each once, up to the first that is red. */
-    async prepare(dir: string): Promise<void> {
-        await inOrder([...orderIn(this.#plan, dir)], async (folder) => {
-            if (this.#prepared.has(folder)) return
-            this.#prepared.add(folder)
-            await inOrder(this.#steps.map((step, index) => ({ step, index })).filter(({ step }) => step.dir === folder && isPreparation(step)), async ({ step, index }) => {
-                if (this.isBlocked(folder)) {
+    /** The folders the install or the build waits for: what the plan says of it, else every folder of its build order that the steps prepare before it. */
+    #waitsOf(step: GateStep): readonly string[] {
+        if (step.after !== undefined) return step.after
+        const folders = [...new Set(this.#steps.filter(isPreparation).map((each) => each.dir))]
+        const order = orderIn(this.#plan, step.dir)
+        return folders.slice(0, folders.indexOf(step.dir)).filter((dir) => order.includes(dir))
+    }
+
+    /** Whether the install or the build must not run: it waits for a red folder, or, where the plan says nothing of its waits, its build order holds one. */
+    #isStopped(step: GateStep): boolean {
+        if (this.#broken.has(step.dir)) return true
+        return step.after === undefined ? this.isBlocked(step.dir) : step.after.some((dir) => this.#broken.has(dir))
+    }
+
+    /** The install and then the build of one folder, each as soon as what it waits for is prepared. */
+    async #prepareFolder(folder: string): Promise<void> {
+        await inOrder(this.#steps.map((step, index) => ({ step, index })).filter(({ step }) => step.dir === folder && isPreparation(step)), async ({ step, index }) => {
+            await Promise.all(this.#waitsOf(step).map((dir) => this.#prepareOnce(dir)))
+            await this.#slot(async () => {
+                if (this.#isStopped(step)) {
                     this.outcomes[index] = { ...step, ok: "skipped" }
+                    this.#broken.add(folder)
                     return
                 }
                 await this.#execute(index, step)
                 if (this.outcomes[index]?.ok === false) this.#broken.add(folder)
             })
-            this.#cache?.built(folder)
         })
+        this.#cache?.built(folder)
+        this.#prepared.add(folder)
+    }
+
+    #prepareOnce(folder: string): Promise<void> {
+        const known = this.#preparing.get(folder)
+        if (known !== undefined) return known
+        const started = this.#prepareFolder(folder)
+        this.#preparing.set(folder, started)
+        return started
+    }
+
+    /** Installs and builds `dir` and all it is built on, each once and side by side where none waits for another; what waits for a red one is skipped. */
+    async prepare(dir: string): Promise<void> {
+        await Promise.all(orderIn(this.#plan, dir).map((folder) => this.#prepareOnce(folder)))
+    }
+
+    /**
+     * The installs and builds that stand together in the steps: each is judged once those it waits for are, as one after another would judge it, and runs
+     * beside the others.
+     */
+    async runPreparation(batch: readonly { readonly step: GateStep; readonly index: number }[]): Promise<void> {
+        const judged = new Map<string, Promise<void>>()
+        for (const { step, index } of batch) {
+            const before = [...this.#waitsOf(step), step.dir].flatMap((dir) => judged.get(dir) ?? [])
+            judged.set(step.dir, Promise.all(before).then(() => this.runStep(index, step)))
+        }
+        await Promise.all(judged.values())
     }
 
     /** Whether the install or build of the folder, or of one it is built on, is red. */
@@ -328,7 +399,7 @@ class GateRun {
         while (answer.state === "ask") {
             const missing = answer.nodes.filter((node) => !this.#prepared.has(node))
             if (missing.length === 0) return RUN_ALL
-            await inOrder(missing, (node) => this.prepare(node))
+            await Promise.all(missing.map((node) => this.prepare(node)))
             answer = this.#cache.answer(step)
         }
         return answer
@@ -365,7 +436,7 @@ class GateRun {
 
     /** Waits for what still runs, whatever became of the rest. */
     async settle(): Promise<void> {
-        await Promise.allSettled(this.#pending)
+        await Promise.allSettled([...this.#preparing.values(), ...this.#pending])
     }
 
     /** Every step with its end: a preparation nothing asked for was not needed. */
@@ -373,6 +444,17 @@ class GateRun {
         await Promise.all(this.#pending)
         this.#steps.forEach((step, index) => { this.outcomes[index] ??= { ...step, ok: "reused" } })
     }
+}
+
+/** The steps in their order, the installs and builds that stand next to each other in one batch, every other step alone. */
+const batchesOf = (steps: readonly GateStep[]): { readonly step: GateStep; readonly index: number }[][] => {
+    const batches: { readonly step: GateStep; readonly index: number }[][] = []
+    steps.forEach((step, index) => {
+        const last = batches.at(-1)
+        if (last?.[0] !== undefined && isPreparation(step) && isPreparation(last[0].step)) last.push({ step, index })
+        else batches.push([{ step, index }])
+    })
+    return batches
 }
 
 /** The folders a light gate needs built: the CLI it is a verb of, and for `check esm-dist`, which loads every package from its built dist, all of them. */
@@ -398,10 +480,17 @@ export const runGateSteps = async (root: string, plan: Affected, steps: readonly
     const gate = new GateRun(root, plan, steps, scriptsOf, run, say, cache)
     let refusedEarly = false
     try {
-        await inOrder(steps.map((step, index) => ({ step, index })), async ({ step, index }) => {
+        await inOrder(batchesOf(steps), async (batch) => {
+            const [first] = batch
+            if (first === undefined) return
+            const { step, index } = first
             if (refusedEarly && (step.kind !== "check" || closing.includes(step.args ?? []))) {
                 // What was prepared for the light gates keeps the end it had.
-                if (gate.outcomes[index] === undefined) gate.skip(index, step)
+                for (const each of batch) if (gate.outcomes[each.index] === undefined) gate.skip(each.index, each.step)
+                return
+            }
+            if (isPreparation(step)) {
+                await gate.runPreparation(batch)
                 return
             }
             await gate.runStep(index, step)

@@ -7,7 +7,7 @@ import { join } from "node:path"
 import test from "node:test"
 import { blockingFindings } from "../../shared/lane/lane-state.js"
 import { verifyLightGates } from "./check.js"
-import { ciGateJobs, ciLightGates, ESM_DIST, failingTests, failureMessage, harnessGateSteps, runHarnessGate } from "../../shared/release/harness-gate.js"
+import { ciGateJobs, ciLightGates, ESM_DIST, failingTests, failureMessage, harnessGateSteps, PREPARED_AT_ONCE, runHarnessGate } from "../../shared/release/harness-gate.js"
 import { judgeSkews } from "./pins.js"
 import { findingLines, tsSpecifierDeclarations } from "../../shared/release/check-steps.js"
 import type { GateCache } from "../../shared/release/harness-gate.js"
@@ -265,4 +265,65 @@ void test("only the run that proves the cache writes a CLI that trails this repo
     // the verify notes the own one and still refuses a pin that is not this repository's version
     assert.deepEqual(judgeSkews([own, foreign], [false, false], due, true), { notes: [own], pending: [], red: [foreign] })
     assert.deepEqual(judgeSkews([own], [true], due, true), { notes: [own], pending: [], red: [] })
+})
+
+/** One package on five folders: `base` alone, `left` and `right` on it, `free` alone, then the package on `left`, `right` and `free`. */
+const branched = (): Affected => {
+    const waits = (install: string[], build: string[] = install): { install: string[]; build: string[] } => ({ install, build })
+    return plan({
+        packages: [{
+            name: "@starci/top", dir: "packages/top", build: ["packages/base", "packages/left", "packages/right", "packages/free", "packages/top"],
+            waits: {
+                "packages/base": waits([]), "packages/left": waits(["packages/base"]), "packages/right": waits([], ["packages/base"]), "packages/free": waits([]),
+                "packages/top": waits(["packages/left"], ["packages/left", "packages/right", "packages/free"]),
+            },
+        }],
+    })
+}
+
+/** A runner whose every step ends a turn later, keeping the order of the starts and the ends, and how many were under way at most. */
+const slow = (red: readonly string[] = []) => {
+    const seen: string[] = []
+    let active = 0
+    let most = 0
+    const run = async (_root: string, step: GateStep): Promise<{ ok: boolean; output: string }> => {
+        const name = `${step.kind} ${step.dir.replace("packages/", "")}`
+        seen.push(`start ${name}`)
+        active += 1
+        most = Math.max(most, active)
+        await new Promise<void>((resolve) => setTimeout(resolve, 5))
+        active -= 1
+        seen.push(`end ${name}`)
+        return { ok: !red.includes(name), output: "" }
+    }
+    return { seen, run, most: () => most }
+}
+
+const topScripts = (dir: string): Readonly<Record<string, string>> => (dir === "cli" ? {} : { build: "tsc", lint: "eslint ." })
+const at = (seen: readonly string[], line: string): number => {
+    assert.ok(seen.includes(line), `${line} is among ${seen.join(", ")}`)
+    return seen.indexOf(line)
+}
+
+void test("installs and builds that wait for no other run side by side, each after those it waits for, and the package's own steps after them all", async () => {
+    const runner = slow()
+    const gate = await runHarnessGate("/r", branched(), topScripts, [], runner.run)
+    const seen = runner.seen
+    assert.equal(gate.verdict, "green")
+    for (const first of ["install right", "install free"]) assert.ok(at(seen, `start ${first}`) < at(seen, "end install base"), `${first} waits for nothing`)
+    assert.ok(at(seen, "end build base") < at(seen, "start install left"), "a copy is taken of a built folder")
+    assert.ok(at(seen, "end build base") < at(seen, "start build right"), "a build follows the builds it needs")
+    assert.ok(at(seen, "end build left") < at(seen, "start install top"))
+    for (const need of ["left", "right", "free"]) assert.ok(at(seen, `end build ${need}`) < at(seen, "start build top"))
+    assert.ok(at(seen, "end build top") < at(seen, "start lint top"), "the package's own steps come after all preparation")
+    assert.ok(runner.most() > 1 && runner.most() <= PREPARED_AT_ONCE, String(runner.most()))
+    assert.equal(seen.filter((line) => line === "start install base").length, 1, "no folder is installed twice")
+})
+
+void test("a red build side by side stops what waits for it and nothing else", async () => {
+    const runner = slow(["build base"])
+    const gate = await runHarnessGate("/r", branched(), topScripts, [], runner.run)
+    const started = runner.seen.filter((line) => line.startsWith("start ")).map((line) => line.slice("start ".length))
+    assert.deepEqual(started.filter((name) => !name.endsWith("cli")).toSorted((left, right) => left.localeCompare(right)), ["build base", "build free", "install base", "install free", "install right"])
+    assert.deepEqual(gate.findings.map((finding) => [finding.code, finding.path]), [["HARNESS_GATE_BUILD", "packages/base"]])
 })

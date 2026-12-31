@@ -13,6 +13,8 @@ export interface GateStep {
     readonly kind: "install" | "build" | "typecheck" | "declarations" | "lint" | "test" | "check"
     /** A `check` step: the CLI verb CI's gates job runs (`check shape`, `contexts anchor`, ...). */
     readonly args?: readonly string[]
+    /** An install or a build: the folders whose preparation it waits for (affected.ts `Waits`); without them it waits for the folder prepared before. */
+    readonly after?: readonly string[]
 }
 
 export const CLI_DIR = "cli"

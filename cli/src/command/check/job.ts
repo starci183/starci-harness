@@ -25,12 +25,12 @@ export interface CiJob {
 const ALL_SPECS = "npm test"
 
 /** The steps of the harness gate one job takes: the build order of its node, then what it was given. Refuses CHECK_JOB_UNKNOWN for a node or a step the gate does not have. Pure. */
-export const jobSteps = (plan: Pick<Affected, "packages" | "cliBuild">, scriptsOf: (dir: string) => Readonly<Record<string, string>>, job: CiJob): GateStep[] => {
+export const jobSteps = (plan: Pick<Affected, "packages" | "cliBuild" | "cliWaits">, scriptsOf: (dir: string) => Readonly<Record<string, string>>, job: CiJob): GateStep[] => {
     const loads = job.node === LOADS.dir
     const packages = plan.packages.filter((pkg) => loads || pkg.dir === job.node)
     const order = new Set(job.node === CLI_DIR ? plan.cliBuild : packages.flatMap((pkg) => pkg.build))
     if (order.size === 0) throw new Refusal("CHECK_JOB_UNKNOWN", `${job.node} is no node of this repository: name a folder of packages/, ${CLI_DIR}, or ${LOADS.dir} for ${LOADS.step}`)
-    const every = harnessGateSteps({ packages, cliBuild: plan.cliBuild }, scriptsOf, [], loads ? [ESM_DIST] : [])
+    const every = harnessGateSteps({ packages, cliBuild: plan.cliBuild, ...(plan.cliWaits === undefined ? {} : { cliWaits: plan.cliWaits }) }, scriptsOf, [], loads ? [ESM_DIST] : [])
     const wanted = new Set([...job.steps, ...(job.test === "" ? [] : [CACHED_STEPS.test])])
     const own = every.filter((step) => (step.kind === "check" ? wanted.delete(LOADS.step) : step.dir === job.node && step.kind !== "install" && step.kind !== "build" && wanted.delete(CACHED_STEPS[step.kind])))
     if (wanted.size > 0) throw new Refusal("CHECK_JOB_UNKNOWN", `${job.node} has no step ${[...wanted].join(", ")}: a job takes declarations, types, lint, its specs or ${LOADS.step}, and a package has those its scripts name`)

@@ -194,13 +194,34 @@ export const buildOrder = (start: string, edges: ReadonlyMap<string, ReadonlySet
     return order
 }
 
+/** The folders of one order a folder's preparation waits for, every one earlier in that order: its `npm ci` for those it installs a copy of, its build for those it needs. */
+export interface Waits {
+    readonly install: readonly string[]
+    readonly build: readonly string[]
+}
+
+/**
+ * The waits of every folder of `order`, by folder: `installs` are the `file:` siblings of a folder, `needs` the siblings its build needs. A need that stands later in
+ * the order is one a cycle left out, and is no wait. Pure.
+ */
+export const waitsIn = (order: readonly string[], needs: (dir: string) => Iterable<string>, installs: (dir: string) => Iterable<string>): Record<string, Waits> =>
+    Object.fromEntries(order.map((dir, at) => {
+        const earlier = order.slice(0, at)
+        const [copied, needed] = [new Set(installs(dir)), new Set(needs(dir))]
+        return [dir, { install: earlier.filter((other) => copied.has(other)), build: earlier.filter((other) => needed.has(other)) }]
+    }))
+
 /**
  * The build order of one job: what `start` itself reads (`read`) and, of every sibling in it, only what reaches a dependant (`carried`).
  * A sibling's specs run in the sibling's job, so what only they read is neither built here nor carried on.
  */
-export const jobOrder = (start: string, needs: ReadonlyMap<string, Pick<Needs, "read" | "carried">>): string[] => {
+export const jobOrder = (start: string, needs: ReadonlyMap<string, Pick<Needs, "read" | "carried">>): string[] => jobGraph(start, needs).order
+
+/** `jobOrder` with the edges it follows: what a build of each folder of the order needs. */
+export const jobGraph = (start: string, needs: ReadonlyMap<string, Pick<Needs, "read" | "carried">>): { readonly order: string[]; readonly edges: ReadonlyMap<string, ReadonlySet<string>> } => {
     const own = new Map([...needs].map(([dir, need]) => [dir, dir === start ? need.read : need.carried]))
-    return buildOrder(start, buildEdges(own), own.get(start)?.soft ?? [])
+    const edges = buildEdges(own)
+    return { order: buildOrder(start, edges, own.get(start)?.soft ?? []), edges }
 }
 
 /**
@@ -252,9 +273,12 @@ export interface Affected {
     readonly head: string
     readonly full: boolean
     readonly changed: readonly string[]
-    readonly packages: readonly { readonly name: string; readonly dir: string; readonly build: readonly string[] }[]
+    /** `waits`: what the preparation of each folder of `build` waits for; without it each folder waits for the one before. */
+    readonly packages: readonly { readonly name: string; readonly dir: string; readonly build: readonly string[]; readonly waits?: Readonly<Record<string, Waits>> }[]
     /** The build order of the CLI: the siblings it is installed on and what those install, each once, then the CLI. */
     readonly cliBuild: readonly string[]
+    /** `waits` of `cliBuild`; the CLI's own install waits for all of them, since it packs the built siblings. */
+    readonly cliWaits?: Readonly<Record<string, Waits>>
     readonly harness: boolean
     readonly matrix: { readonly include: readonly { readonly package: string; readonly name: string; readonly build: string }[] }
     /** The plan in two lines: what was measured, then the packages and jobs that run. */
@@ -365,9 +389,15 @@ export const affectedBy = async (cwd: string, baseFlag: string | undefined, head
     const packageOnly = (dirs: ReadonlySet<string>): Set<string> => new Set([...dirs].filter((need) => need.startsWith("packages/")))
     const packagesOf = (needed: OrderNeeds): OrderNeeds => ({ hard: packageOnly(needed.hard), built: packageOnly(needed.built), soft: packageOnly(needed.soft) })
     const packageNeeds = new Map([...needs].map(([dir, needed]) => [dir, { read: packagesOf(needed.read), carried: packagesOf(needed.carried) }]))
+    const copiesOf = (dir: string): readonly string[] => nodes.find((node) => node.pkg.relativeDir === dir)?.pkg.fileDependencies ?? []
     const packages = nodes
         .filter((node) => node.pkg.relativeDir.startsWith("packages/") && hit.has(node.pkg.relativeDir))
-        .map((node) => ({ name: node.pkg.name, dir: node.pkg.relativeDir, build: jobOrder(node.pkg.relativeDir, packageNeeds) }))
+        .map((node) => {
+            const { order, edges } = jobGraph(node.pkg.relativeDir, packageNeeds)
+            return { name: node.pkg.name, dir: node.pkg.relativeDir, build: order, waits: waitsIn(order, (dir) => edges.get(dir) ?? [], copiesOf) }
+        })
+    const cliBuild = buildOrder("cli", new Map([...needs].map(([dir, { hard }]) => [dir, hard])))
+    const cliWaits = waitsIn(cliBuild, (dir) => [...(needs.get(dir)?.carried.hard ?? []), ...(needs.get(dir)?.carried.soft ?? [])], (dir) => (dir === "cli" ? cliBuild : copiesOf(dir)))
     const harness = hit.has("cli")
     const tops = readdirSync(root).filter((entry) => entry !== "node_modules" && entry !== ".git" && entry !== ".cache" && entry !== ".runtime")
     const graph: GraphNode[] = nodes.map((node) => {
@@ -390,7 +420,8 @@ export const affectedBy = async (cwd: string, baseFlag: string | undefined, head
         full,
         changed: changed ?? [],
         packages,
-        cliBuild: buildOrder("cli", new Map([...needs].map(([dir, { hard }]) => [dir, hard]))),
+        cliBuild,
+        cliWaits,
         harness,
         matrix: { include: packages.map((pkg) => ({ package: pkg.dir, name: pkg.name, build: pkg.build.join(" ") })) },
         summary,

@@ -2,7 +2,7 @@
 // two read each other's files. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { buildEdges, buildOrder, jobOrder, needsOf } from "../../shared/release/affected.js"
+import { buildEdges, buildOrder, jobOrder, needsOf, waitsIn } from "../../shared/release/affected.js"
 
 const need = (
     hard: readonly string[],
@@ -106,4 +106,10 @@ void test("what code that is no spec reads, a built dist or a source, is built f
 void test("what a sibling installs on is built for every dependant, however far", () => {
     const needs = needsIn({ canon: { requires: ["hfs"] }, hfs: { requires: ["seed"] }, seed: { requires: ["common"] }, common: {} })
     assert.deepEqual(orderIn("canon", needs), ["common", "seed", "hfs", "canon"])
+})
+
+void test("a folder waits only for folders earlier in its order: what a cycle left for later is no wait", () => {
+    const needs: Record<string, readonly string[]> = { hfs: ["seed"], canon: ["hfs"], seed: [] }
+    const waits = waitsIn(["seed", "hfs", "canon"], (dir) => needs[dir] ?? [], (dir) => (dir === "hfs" ? ["canon", "seed"] : []))
+    assert.deepEqual(waits, { seed: { install: [], build: [] }, hfs: { install: ["seed"], build: ["seed"] }, canon: { install: [], build: ["hfs"] } })
 })
