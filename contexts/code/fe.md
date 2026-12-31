@@ -24,6 +24,8 @@ Data, forms, routes, languages. A screen also takes [ui/screen](../ui/screen.md)
 - A write is sent once. No answer may mean done: say it failed and let the person decide. One that would charge or send twice carries one key for every try.
 - After a write, revalidate exactly the reads it changed.
 - Words typed in a box that serves several records belong to the record (a draft by its id), or they are sent to the wrong person.
+- An address to go to after signing in is checked to be our own, or the page is an open redirect.
+- A link for signing up or resetting is confirmed by a press: a mail scanner opens links and spends the token.
 - A password, token or code never goes into storage, an address or a log. Nor does a draft holding somebody else's personal data.
 - Form bounds come from the generated `INPUT_BOUNDS`, never a copied number.
 

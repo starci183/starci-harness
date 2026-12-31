@@ -30,7 +30,7 @@
 - **No command makes a copy of the data sets yet, stored files included.** A database dump is not one. Never report data as backed up. Without a healthy copy younger than the set allows, overwrite nothing.
 - `starci app data status`, `verify`, then `sync --env <unit> --set <id> --from <commit>`, dry first, restores a backup into its own environment only.
 - A queue or cache is rebuilt, never copied beside a restored database: it would deliver done work again.
-- A folded migration chain is refused by every database that ran the old one until its owner empties it.
+- `starci app db baseline --squash` folds a chain, from a rehearsal database only, and never when hosted data must be restored into it. A folded chain is refused by every database that ran the old one until its owner empties it.
 
 ## A new Postgres major, a renamed stack
 

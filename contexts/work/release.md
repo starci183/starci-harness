@@ -46,6 +46,8 @@ Jobs: `starci app stack task <name>` (Swarm), `run-command --command <name>` (k3
 
 `git ls-remote origin main "refs/tags/<tag>^{}"` prints your commit twice. Follow the tag's run to its end. On every unit `starci app stack status` and `starci app stack verify`; read the migration and seed steps and each workload's version (an empty list proves nothing). Harness: `npm view <package> version`, and `main` is back in `dev`.
 
+A customer's own server changes only when they upgrade: a release mends nothing there.
+
 Red: first read what runs now and which migrations ran, then mend on `dev` in a lane and release the newer commit.
 
 An integration branch reaches `dev` only when the owner asks: `starci lane promote --dir <app> --from <branch>`, then `--execute`.

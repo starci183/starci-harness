@@ -5,7 +5,7 @@ Work that runs later, repeats or crosses services: [jobs](jobs.md). Tables: [dat
 ## In this order
 
 1. Read the operation as it runs today, from its door to its table, and the specs beside it.
-2. `starci app add <api|webhook|queue|job|cli> <name>` lays down and registers a new part (`api`, `webhook` and `cli` also take `--service <Class>=<module>`); `starci app slot <path>` says where any other file lies. The first part of its kind is also declared in `hfs.json` (`sides.be.kinds` and `patterns`). A pattern the app lacks is added, never replaced by something weaker.
+2. `starci app add <api|webhook|queue|job|cli> <name>` lays down and registers a new part (`api`, `webhook` and `cli` also take `--service <Class>=<module>`); `starci app slot <path>` says where any other file lies. The first part of its kind is also declared in `hfs.json` (`sides.be.kinds` and `patterns`). 
 3. A fault: first a spec, red for exactly that cause.
 4. The rule in its domain service, then the command or query, then the door.
 5. In `be/`: `starci npm exec -- jest --selectProjects unit --findRelatedTests <files>`, `-- eslint <files>`, `-- tsc --noEmit -p tsconfig.json`; in the root `starci npm exec --kind eslint -- prettier --write <files>`.
@@ -24,8 +24,8 @@ Work that runs later, repeats or crosses services: [jobs](jobs.md). Tables: [dat
 
 ## Outside the database
 
-- A file is removed only when no row of any table names its key, by a job enqueued in the transaction that ended the last one. Every write gets a fresh key.
-- A picture others will see is re-encoded by a job first; the uploaded bytes are never served to them.
+- A file is removed only when no row of any table names its key, by a job enqueued in the transaction that ended the last one. Every write gets a fresh key. A row keeps bucket and key, never an address: the address is made when it is read.
+- A picture others will see is re-encoded by a job first.
 - A provider is designed from its documentation as read today, never from memory.
 - A realtime frame is published after the commit (with the Postgres hub, inside the transaction).
 - A text is in the language of its reader, not the operator's; a job carries the recipient's locale.
@@ -34,7 +34,7 @@ Work that runs later, repeats or crosses services: [jobs](jobs.md). Tables: [dat
 
 ## Models
 
-- Every call goes through the app's `@starci/ai-router` gateway and names a profile, not a provider's model. A workspace's own key is the one exception.
+- Every call goes through the app's `@starci/ai-router` gateway and names a profile, not a provider's model. A workspace's own key is the one exception: used for that workspace only, and never in a log, an error, a span or a row.
 - Read answers with `.stream()`, also when nobody watches: `.invoke()` passes a cut answer as success. No `finish_reason`, or `length`, is a failure that says the tokens were paid. Take usage from the last piece that has one; the concatenated sum adds them twice. `maxRetries: 0`.
 - A retriever sees only what this caller may read.
 - The `embed` profile stays on one embedding model: vectors of two cannot be compared.
