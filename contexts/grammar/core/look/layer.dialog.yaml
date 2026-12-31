@@ -1,4 +1,0 @@
-ask: What does a `Dialog` look like?
-answer: A white panel at an open inset, its body words muted, with no line between head, body and foot. A body that opens with a heading stands 24 from the head. `size="full"` is the whole window, with no
-  corner and nothing of the page round it; a `badge` follows its title and `tools` stand before the close.
-see: [dialog-drawer.choose.role]

@@ -1,7 +1,0 @@
-ask: How do the reader's own words differ from someone else's?
-rows:
-  - { when: the reader's own, then: "the one bubble: a soft neutral fill, `--default`, at the end side, one corner on every side, no tail, no avatar" }
-  - { when: someone else's, then: "plain words beside the avatar, no fill and no edge, as wide as the thread; the avatar stands at the first message of a run" }
-  - { when: "a table stands in a message", then: "rows with a hairline between them, no box, columns as wide as their words; on a phone one block for each row, the first cell its title, the others one muted line" }
-  - { when: "a quiet fold or a line of the system stands in the talk", then: "one line of the talk for the fold; the system's line breaks its words" }
-see: [message-bubble.choose.part]

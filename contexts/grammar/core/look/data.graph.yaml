@@ -1,7 +1,0 @@
-ask: How do the boxes of a graph look?
-answer: "As Common draws it: the family adds no paint of its own. It reads the root's tokens."
-rows:
-  - { when: a graph in a pane, then: "no border and no corner of its own, the pane is the frame" }
-  - { when: the overview of a `KnowledgeGraph`, then: drawn only while part of the graph is out of view }
-  - { when: "a compact `KnowledgeGraph`", then: "no zoom buttons: the canvas is the graph's" }
-see: [graph.choose.map]

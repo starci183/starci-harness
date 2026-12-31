@@ -1,4 +1,0 @@
-ask: How does a pane grid stand on a phone?
-answer: It grows with its content and the page scrolls once (from 48rem to 70rem too, when its panes stack in more than one row), in the order of the app's `base` areas; with a `ChatFrame` or a scrolling band it keeps
-  its bounded height, and so does a pane with a footer that stands alone. The footer of a pane that has another one under it stays at the foot of the screen while its pane is read, then rests at the end of that pane. From a server component `<Page chrome="panes"><PaneGrid>` is accepted.
-held: [story Surfaces/Pane grid stacked]

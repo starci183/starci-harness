@@ -1,3 +1,0 @@
-ask: How does an app point at one thing of the page?
-answer: With `Spotlight` round the target, whose `shape` follows its corners; never with outline utilities.
-held: [story Navigation & Data/Spotlight]
