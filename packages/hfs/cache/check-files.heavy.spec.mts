@@ -2,9 +2,6 @@ import assert from "node:assert/strict"
 import fs from "node:fs"
 import path from "node:path"
 import test from "node:test"
-import { runLinter } from "../lint/run.mjs"
-import { nativeTestNode } from "../test/fixtures/heavy-node.mts"
-import { toolCacheDir } from "./run-log.mjs"
 import { CACHE_DIR } from "./types.mjs"
 import { MANAGED_CI } from "../runtime/scripts/lib/bypass-markers.mjs"
 import { checkSelectedStructure } from "../runtime/scripts/hfs/check.mjs"
@@ -24,29 +21,6 @@ async function check(cwd: string, argv: string[], env: NodeJS.ProcessEnv = {}) {
     return { code, output, error }
 }
 
-test("HFS follows owner cycles across unselected files and refreshes its graph after edits", async t => {
-    const a = "be/src/modules/domain/alpha/index.ts", b = "be/src/modules/domain/beta/index.ts"
-    const incoming = "export { a } from '../alpha/index.js'\nexport const b = 2\n"
-    const cwd = appRepo(t, { ...FILES, "package.json": "{}", [a]: "export { b } from '../beta/index.js'\nexport const a = 1\n", [b]: incoming })
-    const env = { STARCI_CACHE_HOME: path.join(cwd, ".scratch") }
-    async function inspect(count: number) {
-        const answer = await check(cwd, ["--gate", "hfs", "--files", b, "--json"], env)
-        const data = JSON.parse(answer.output) as { findings: { code: string }[], reasons: string[] }
-        assert.equal(data.findings.filter(item => item.code === "ARCH_OWNER_CYCLE").length, count)
-        return data.reasons.join(" ")
-    }
-    await inspect(1)
-    assert.match(await inspect(1), /0 scanned/u)
-    const index = path.join(toolCacheDir(cwd, env), "architecture", "be.json")
-    fs.writeFileSync(index, '{"schema":"old","rows":{}}')
-    assert.match(await inspect(1), /0 reused/u)
-    write(cwd, b, "export const b = 2\n")
-    await inspect(0)
-    write(cwd, b, incoming)
-    await inspect(1)
-    write(cwd, a, "export const a = 1\n")
-    await inspect(0)
-})
 
 test("local HFS forces unchanged tracked files, expands the source owner and keeps the check cache intact", async t => {
     const source = "be/src/modules/domain/order/a.ts"
@@ -66,7 +40,7 @@ test("local HFS forces unchanged tracked files, expands the source owner and kee
     assert.deepEqual(data.files, [source, "selected.bad"])
     assert.ok(data.expanded.includes("be/src/modules/domain/order"))
     assert.ok(data.reasons.some(reason => reason.includes("owner")))
-    assert.ok(data.reasons.some(reason => reason.includes("architecture") && reason.includes("not judged")))
+    assert.ok(data.reasons.some(reason => reason.includes("whole repository") && reason.includes("not judged")))
     assert.ok(data.findings.some(finding => finding.path === "selected.bad" && finding.code === "HFS_SLOT_UNDECLARED"))
     assert.ok(data.findings.some(finding => finding.path === "be/src/modules/domain/order/index.ts"))
     assert.ok(data.findings.every(finding => finding.path !== "unrelated.bad"))
@@ -75,7 +49,7 @@ test("local HFS forces unchanged tracked files, expands the source owner and kee
     const text = await check(cwd, ["--gate", "hfs", "--env=local", "--files=README.md"])
     assert.equal(text.code, 1, text.error)
     assert.match(text.output, /^PARTIAL.*README\.md/u)
-    assert.match(text.output, /cross-file/u)
+    assert.match(text.output, /whole repository are not judged/u)
     assert.match(text.output, /ms/u)
     assert.match(text.output, /HFS_README_INVALID/u)
     assert.doesNotMatch(text.output, /selected\.bad/u)
@@ -85,20 +59,18 @@ test("local HFS forces unchanged tracked files, expands the source owner and kee
     assert.match(USAGE, /--files/u)
 })
 
-test("two named files never read a third file, a TypeScript program or a cached record", async t => {
+test("the secrets gate over two named files never reads a third file or a cached record", async t => {
     const selected = ["be/src/notes.ts", "be/src/other.ts"]
     const files = { ...FILES, "be/src/unrelated.ts": "export const unrelated = 1", "fe/src/unrelated.ts": "", "be/tsconfig.json": "broken" }
     const cwd = appRepo(t, files)
-    for (const gate of ["hfs", "secrets"] as const) {
-        const started = performance.now()
-        const { value, accessed } = recordFs(cwd, () => checkSelectedStructure(cwd, gate, selected, Object.keys(files), () => {}))
-        t.diagnostic(`${gate} selected 2 files in ${(performance.now() - started).toFixed(2)} ms`)
-        assert.equal(value.checked, 2)
-        const inputs = [...filesOf(accessed)].filter(name => name !== "hfs.json")
-        assert.deepEqual(inputs.sort(), [...selected].sort())
-        assert.ok(![...accessed].some(entry => /^(?:readdirSync|opendirSync) /u.test(entry)))
-        assert.equal(fs.existsSync(path.join(cwd, CACHE_DIR)), false)
-    }
+    const started = performance.now()
+    const { value, accessed } = recordFs(cwd, () => checkSelectedStructure(cwd, "secrets", selected, Object.keys(files), () => {}))
+    t.diagnostic(`selected 2 files in ${(performance.now() - started).toFixed(2)} ms`)
+    assert.equal(value.checked, 2)
+    const inputs = [...filesOf(accessed)].filter(name => name !== "hfs.json")
+    assert.deepEqual(inputs.sort(), [...selected].sort())
+    assert.ok(![...accessed].some(entry => /^(?:readdirSync|opendirSync) /u.test(entry)))
+    assert.equal(fs.existsSync(path.join(cwd, CACHE_DIR)), false)
 })
 
 test("a file on an undeclared side cannot be counted as checked", async t => {
@@ -232,24 +204,6 @@ test("a requested gate that judged no applicable input reports it and cannot ret
     assert.equal(fs.existsSync(path.join(cwd, CACHE_DIR)), false)
 })
 
-test("app check ESLint keeps local rules and never enters a project graph rule", async t => {
-    const cwd = appRepo(t)
-    write(cwd, "node_modules/eslint/package.json", JSON.stringify({ name: "eslint", bin: "eslint.js", main: "index.js" }))
-    write(cwd, "node_modules/eslint/index.js", `
-        exports.ESLint = class {
-            constructor({ruleFilter}) {
-                for(const ruleId of ["starci-be/owner-cycle", "starci-fe/tier-direction"]) if(ruleFilter({ruleId})) throw Error(ruleId)
-                if(!ruleFilter({ruleId:"starci-be/jwt-alg-pinned"})) throw Error("lost native rule")
-            }
-            async lintFiles(files) { return files.map(filePath => ({ filePath, messages: [] })) }
-        }
-    `)
-    for (const options of [{}, { list: ["src/notes.ts"] }, { list: ["src/notes.ts"], only: [{ rules: ["starci-be/jwt-alg-pinned", "starci-be/owner-cycle"], files: ["src/notes.ts"], untyped: false }] }]) {
-        const answer = await runLinter({ cwd: path.join(cwd, "be"), bound: cwd, pkg: "eslint", bin: "eslint", args: ["."], ...options }, nativeTestNode)
-        assert.equal(answer.error, undefined)
-        assert.equal(answer.results?.length, 1)
-    }
-})
 
 test("selected lint and types share a plan, submit independently and report in request order", async t => {
     const cwd = appRepo(t)

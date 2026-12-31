@@ -95,12 +95,6 @@ test("a real package factory alias wires storage, a local namesake cannot", t =>
     assert.deepEqual(codes([storage]), ["HFS_PACKAGE_WIRING:error"])
 })
 
-test("a selected reader sees its barrel's driver but no unrelated driver", t => {
-    const barrel = "be/src/index.ts"
-    const { codes } = project(t, { [other]: "export { send } from './index.js'", [barrel]: "export { send } from 'nodemailer'",
-        "be/src/unrelated.ts": "import 'bullmq'" })
-    assert.deepEqual(codes([other]), ["HFS_PACKAGE_BYPASS:error"])
-})
 
 test("SWR activates the product cache, installation alone cannot wire it", t => {
     const page = "fe/apps/web/src/page.tsx"

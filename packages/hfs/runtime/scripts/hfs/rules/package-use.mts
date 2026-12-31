@@ -12,7 +12,6 @@ interface Input {
     rows: Map<string, { uses: Use[] }>
     scope?: Set<string> | undefined
     metadata?: string[] | undefined
-    previous?: Map<string, { uses: Use[] }>
     editionChecked?: boolean
 }
 const bare = (name: string) => name.split("/").slice(0, name.startsWith("@") ? 2 : 1).join("/")
@@ -41,7 +40,7 @@ function capabilities(params: Parsed, side: string): Map<string, Capability> {
     return front
 }
 
-export function judgePackages({ root, side, params, rows, scope, metadata = [], previous, editionChecked }: Input): Finding[] {
+export function judgePackages({ root, side, params, rows, scope, metadata = [], editionChecked }: Input): Finding[] {
     const catalog = capabilities(params, side)
     const owners: Record<string, string[]> = side === "be" ? params.infraOwners : {}
     const drivers = new Map([...catalog].flatMap(([key, value]) => value.drivers.map(driver => [driver, key] as const)))
@@ -85,7 +84,7 @@ export function judgePackages({ root, side, params, rows, scope, metadata = [], 
         const file = fileOf(name)
         const key = glue.get(name)
         if (key) include(file, key)
-        for (const row of [rows.get(name), previous?.get(name)]) for (const use of row?.uses ?? []) {
+        for (const use of rows.get(name)?.uses ?? []) {
             const target = resolve(file, use.specifier)
             if (catalog.has(target)) include(file, target)
             const companion = side === "fe" && companions.get(target)

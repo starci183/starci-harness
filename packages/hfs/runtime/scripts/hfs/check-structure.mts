@@ -336,12 +336,14 @@ export function checkSelectedStructure(repoRoot: string, gate: "hfs" | "secrets"
         for (const side of sides) {
             const local = (names: string[]): string[] => names.filter(file => file.startsWith(side + "/")).map(file => file.slice(side.length + 1))
             const selected = local(files)
+            const sideRoot = path.join(repoRoot, side)
+            const manifests = files.filter(file => /(?:^|\/)package\.json$/u.test(file) || file === "hfs.json")
+            if (gate === "hfs" && (selected.length || manifests.length)) {
+                findings.push(...judgePackages({ root: repoRoot, side, params: root.manifest.ruleParams.be, rows: collectPackageFacts(sideRoot, local(tracked)), scope: new Set(selected), metadata: manifests }))
+            }
             if (!selected.length) continue
             inspect(root.sides![side], selected, local(tracked), side)
-            const sideRoot = path.join(repoRoot, side)
-            if (gate !== "hfs") continue
-            findings.push(...judgePackages({ root: repoRoot, side, params: root.sides![side].ruleParams(), rows: collectPackageFacts(sideRoot, local(tracked)), editionChecked: true, scope: new Set(selected), metadata: files }))
-            findings.push(...moldFindings(judgedSide(judgeSide, { repositoryRoot: sideRoot, paths: selected }), side, sideRoot))
+            if (gate === "hfs") findings.push(...moldFindings(judgedSide(judgeSide, { repositoryRoot: sideRoot, paths: selected }), side, sideRoot))
         }
     }
     return { findings, checked: files.length, expanded: [...expanded] }
