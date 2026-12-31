@@ -6,4 +6,4 @@ disable-model-invocation: true
 
 # Deploy
 
-Begin at [AGENTS.md](../../AGENTS.md). The flow is [flows/release.yaml](../../flows/release.yaml).
+Begin at [AGENTS.md](../../AGENTS.md). The page is [work/release](../../contexts/work/release.md).
