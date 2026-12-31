@@ -142,7 +142,7 @@ pins:
     install: registry
     side: be
   '@starci/hfs':
-    version: 6.18.135
+    version: 6.18.136
     group: starci
     install: registry
     side: both
