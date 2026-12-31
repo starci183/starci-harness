@@ -124,3 +124,14 @@ test('an app accepts an e2e flow and a test:e2e script, and the check reports th
   assert.ok(findings.some((finding) => finding.code === 'BE_SPEC_WORLD_MISSING'));
   assert.ok(findings.some((finding) => finding.code === 'BE_TEST_TOPOLOGY' && finding.path === 'src/tests/fixtures/e2e/world.ts'));
 });
+
+test('a homemade world of the back end is one finding of the app check, and one outside the sides is judged too', (t) => {
+  const spec = "import { createServer } from 'node:http';\ncreateServer().listen(0);\n";
+  const files = { 'be/src/tests/integration/parcel/send.integration-spec.ts': spec, 'packages/kit/src/tests/integration/kit.integration-spec.ts': spec };
+  const root = repoWith(t, files);
+  const declaration = { hfs: 3, kind: 'app', project: 'demo', sides: { be: { apps: [{ name: 'api', kind: 'api' }] } } };
+  const findings = checkRepo({ repoRoot: root, pins: specPins(), declaration, files: Object.keys(files), tree: false }).findings;
+  const at = (code: string) => findings.filter((finding) => finding.code === code && String(finding.path).endsWith('.integration-spec.ts')).map((finding) => finding.path).sort();
+  assert.deepEqual(at('BE_SPEC_WORLD_MISSING'), Object.keys(files));
+  assert.deepEqual(at('BE_TEST_TOPOLOGY'), Object.keys(files));
+});

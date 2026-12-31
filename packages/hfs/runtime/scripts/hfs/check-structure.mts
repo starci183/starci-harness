@@ -206,17 +206,19 @@ const fill =(text: string, bindings: Record<string, string>): string => String(t
 /** Instances (slot, root, bindings) present in the tracked tree, for every slot that names required files or a minimum. */
 function instancesOf(resolver: CheckResolver, files: string[]): SlotInstance[] {
   const found = new Map<string, SlotInstance>();
-  const note = (slotId: string, root: string, bindings: Record<string, string>): void => {
+  const note = (file: string, slotId: string, root: string, bindings: Record<string, string>): void => {
     const slot = resolver.slot(slotId);
     if (!slot || !(slot.requires?.length || slot.minInstances)) return;
+    // A file directly in the folder that holds the instances of a folder slot is no instance; that it lies there is another rule's finding.
+    if (root === file && slot.path.endsWith('/')) return;
     const key = `${slotId}|${root}`;
     if (!found.has(key)) found.set(key, { slot: slotId, root, bindings });
   };
   for (const file of files) {
     const c = resolver.classifyPath(file);
-    if (c.status === 'owned') note(c.slot, c.root, c.bindings);
+    if (c.status === 'owned') note(file, c.slot, c.root, c.bindings);
     const owner = c.status === 'owned' ? resolver.ownerOf(file) : null;
-    if (owner) note(owner.slot, owner.root, owner.bindings);
+    if (owner) note(file, owner.slot, owner.root, owner.bindings);
   }
   return [...found.values()];
 }

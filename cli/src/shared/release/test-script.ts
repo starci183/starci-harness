@@ -82,11 +82,11 @@ const LIGHT_PARTS = 3
 /** The light spec files a machine gets through in about a minute: a part with fewer is not worth a machine. */
 const LIGHT_PART_FILES = 100
 /** The machines the heavy spec files of one package are dealt out to, at most. */
-const HEAVY_PARTS = 4
+const HEAVY_PARTS = 6
 /** The runner that takes a group of the files and a part of it (packages/hfs/scripts/node-test.mts). */
 const DEALS = /\bnode-test\.mjs\s/u
 
-/** What CI runs of a package's specs: the command of its own job, empty for none, and that of each further job, named `light 2/3` or `heavy 1/4`. */
+/** What CI runs of a package's specs: the command of its own job, empty for none, and that of each further job, named `light 2/3` or `heavy 1/6`. */
 export interface CiTests {
     readonly test: string
     readonly parts: readonly { readonly part: string; readonly test: string }[]

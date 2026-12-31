@@ -16,7 +16,7 @@ import type { StepTriggerSlots } from "./triggers.js"
 export type LoopVariant = "forEach" | "until"
 
 /** What a loop node's box depends on (`LoopNodeProps`' own fields): the canvas passes the props it draws the node with. */
-export type LoopNodeText = Pick<LoopNodeProps, "title" | "line" | "state" | "people" | "mode" | "modeLabels" | "triggers" | "triggerLabel" | "width">
+export type LoopNodeText = Pick<LoopNodeProps, "title" | "line" | "state" | "people" | "mode" | "modeLabels" | "triggers" | "triggerLabel" | "width" | "isStacked">
 
 export interface LoopNodeProps extends StepSetupSlots, StepTriggerSlots, StepGiven {
     /** The loop step's id, given back by `onLoopOpen`. */
@@ -24,6 +24,8 @@ export interface LoopNodeProps extends StepSetupSlots, StepTriggerSlots, StepGiv
     readonly variant: LoopVariant
     /** The width of the column the layout gave the step (`layoutSteps`); left out, a straight run's. */
     readonly width?: number
+    /** The words stand under the tile and what is at the row's end, because those of a step beside it do (`StepsLaid.stacked`); left out, only when they have no room there. */
+    readonly isStacked?: boolean
     /** The loop's name: up to two lines, then an ellipsis. */
     readonly title: string
     /** One muted line, the app's words: what a `forEach` runs over ("Each item of the list"), an `until`'s condition and spacing ("Until it is paid, every day"). */

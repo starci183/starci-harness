@@ -13,7 +13,7 @@ const light = groupOf(files, 'light');
 const dealtOf = (group: readonly string[], of: number): string[][] => Array.from({ length: of }, (_, at) => shardOf(group, seconds, { index: at + 1, of }));
 
 test('every spec file of the package lies in exactly one part', () => {
-  for (const parts of [1, 3, 4, 7]) {
+  for (const parts of [1, 3, 6, 7]) {
     assert.deepEqual([...dealtOf(light, parts), ...dealtOf(heavy, parts)].flat().sort(), [...files].sort());
   }
 });
@@ -25,7 +25,7 @@ test('the light parts differ by one file at most, whatever order the files are n
 });
 
 test('the parts take about the same time, also with a file the table does not know', () => {
-  const sums = [1, 2, 3, 4].map((index) => shardOf(heavy, seconds, { index, of: 4 }).reduce((sum, file) => sum + (seconds[file] ?? 0), 0));
+  const sums = [1, 2, 3, 4, 5, 6].map((index) => shardOf(heavy, seconds, { index, of: 6 }).reduce((sum, file) => sum + (seconds[file] ?? 0), 0));
   assert.ok(Math.max(...sums) <= Math.min(...sums) * 1.2, `the parts take ${sums.join(', ')} s: test/heavy-seconds.json no longer deals them out evenly`);
   assert.deepEqual([1, 2].flatMap((index) => shardOf(['a', 'b', 'new'], { a: 9, b: 1 }, { index, of: 2 })).sort(), ['a', 'b', 'new']);
 });

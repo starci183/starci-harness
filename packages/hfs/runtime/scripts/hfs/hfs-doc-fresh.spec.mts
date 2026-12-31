@@ -116,6 +116,38 @@ test(`HFS_DOC_PATH_MISSING@a path in running text ends before its bracket, quote
   }
 });
 
+const missingPaths = (context: DocContext) => docFreshFindings(context).filter((finding) => finding.code === 'HFS_DOC_PATH_MISSING').map((finding) => finding.reference);
+
+test(`HFS_DOC_PATH_MISSING@a source sample, the tail of an address, a kind of file and a build folder cite no path; a dead path beside them does`, (t) => {
+  const context = fixture(t, { ...manifests,
+    'be/apps/api/src/orders/shape.yaml': 'parts: []',
+    'README.md': [
+      'Every part has a `shape.yaml` beside it, `ghost.yaml` has none. The build writes `be/dist` and be/apps/api/dist/, never `be/gone/dist`.',
+      'The fields: https://vendor.example/reference/orders, .../refunds and `.../reference/rooms/`.',
+      '```ts',
+      'import { Order } from "../order.ts"',
+      '```',
+      '```sh',
+      'cat be/src/retired.sh',
+      '```',
+      'Then `be/src/after.ts`.',
+    ].join('\n'),
+  });
+  assert.deepEqual(missingPaths(context), ['ghost.yaml', 'be/gone/dist', 'be/src/retired.sh', 'be/src/after.ts']);
+});
+
+test(`HFS_DOC_PATH_MISSING@the README of a package npm serves shows its reader's project; a link and a path from the repository root are judged`, (t) => {
+  const readme = [
+    'The keys stand in `src/keys.ts`, the first flow under `src/flows/daily/`. The vendor says so under `guide/orders/`.',
+    'It is tried by `be/src/retired.spec.ts` and `packages/kit/src/gone.ts`. [Guide](./guide.md), [Index](./src/index.ts).',
+  ].join('\n');
+  const tree = (manifest: object) => fixture(t, { ...manifests, 'packages/kit/package.json': manifest, 'packages/kit/src/index.ts': 'export {}', 'packages/kit/README.md': readme });
+  const dead = ['./guide.md', 'be/src/retired.spec.ts', 'packages/kit/src/gone.ts'];
+  assert.deepEqual(missingPaths(tree({ name: '@demo/kit', version: '1.0.0' })), dead);
+  // a package of the app alone has no other reader: its paths are this repository's
+  assert.deepEqual(missingPaths(tree({ name: '@demo/kit', version: '1.0.0', private: true })), ['src/keys.ts', 'src/flows/daily/', 'guide/orders/', ...dead]);
+});
+
 test(`HFS_DOC_PATH_MISSING@environment API expressions pass while file citations remain checked`, (t) => {
   const context = fixture(t, { ...manifests,
     'README.md': 'Read values through `process.env` or `import.meta.env`. Load `missing.env` and [file](process.env).',

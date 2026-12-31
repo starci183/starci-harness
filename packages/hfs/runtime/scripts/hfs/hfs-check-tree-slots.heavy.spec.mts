@@ -61,6 +61,13 @@ test(`violating: a missing required file is ${SLOT_REQUIRED_MISSING}, per slot a
   assert.deepEqual(only(feature, SLOT_REQUIRED_MISSING).map((f) => f.path), ['be/src/features/api/orders/index.ts']);
 });
 
+test('a file that lies beside the instances of a folder slot is judged for its place and is no instance that lacks files', () => {
+  const stray = 'be/src/features/api/orders-homes.spec.ts';
+  const result = checkRepo({ pins: specPins(), repoRoot: repoOf(APP, (dir) => put(dir, stray)) });
+  assert.deepEqual(only(result, SLOT_REQUIRED_MISSING), []);
+  assert.deepEqual(only(result, 'BE_KIND_EMPTY').map((f) => f.path), [stray]);
+});
+
 test(`valid: every required file and instance tracked leaves ${SLOT_REQUIRED_MISSING} and ${MIN_INSTANCES} silent`, () => {
   for (const declaration of [APP, TWO_FE_APPS]) {
     const result = checkRepo({ pins: specPins(), repoRoot: repoOf(declaration) });

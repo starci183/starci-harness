@@ -19,7 +19,7 @@ export const STEP_CARD = { width: 432, joined: 320, branch: 238, narrow: 212, le
 export const STEP_PILL = { height: 22, below: 11 } as const
 
 /** What a card's size depends on, `StepCardProps`' own fields: a canvas passes the props it draws the card with, its `width` among them. */
-export type StepCardText = Pick<StepCardProps, "title" | "subtitle" | "state" | "people" | "mode" | "modeLabels" | "triggers" | "triggerLabel" | "actions"> & Partial<Pick<StepCardProps, "width">>
+export type StepCardText = Pick<StepCardProps, "title" | "subtitle" | "state" | "people" | "mode" | "modeLabels" | "triggers" | "triggerLabel" | "actions" | "isStacked"> & Partial<Pick<StepCardProps, "width">>
 
 /** The parts of a row and the type its words are set in: the 40 tile, the name 14/18 in the medium weight, the line 12/16 and what stands at its end. */
 export const STEP_ROW = {
@@ -89,7 +89,7 @@ const endWidth = (text: StepCardText, width: TextWidth): number => {
     return parts.length === 0 ? 0 : parts.reduce((sum, part) => sum + part, 0) + (parts.length - 1) * chip.gap
 }
 
-/** How a row lays itself out at its width: the lines its name and its line take, and whether its words stand under the tile (`isStacked`). */
+/** How a row lays itself out at its width: the lines its name and its line take, and whether its words stand under the tile (`isStacked`): no room beside its end, or a step beside it has none. */
 export interface StepRowLines {
     readonly title: 1 | 2
     readonly line: 0 | 1 | 2
@@ -102,7 +102,7 @@ export const stepRowLines = (text: StepCardText, width: TextWidth = stepTextWidt
     const across = text.width ?? STEP_CARD.width
     const atEnd = endWidth(text, width)
     const beside = across - start - tile - gap - end - (atEnd === 0 ? 0 : atEnd + gap)
-    const isStacked = atEnd > 0 && (beside < words || linesOf(text.title, beside, title.size, title.weight, 3, width) > 2)
+    const isStacked = text.isStacked === true || (atEnd > 0 && (beside < words || linesOf(text.title, beside, title.size, title.weight, 3, width) > 2))
     const room = isStacked ? across - 2 * end : beside
     return {
         title: linesOf(text.title, room, title.size, title.weight, 2, width) >= 2 ? 2 : 1,
@@ -126,10 +126,18 @@ export const stepRowHeight = (text: StepCardText, width: TextWidth = stepTextWid
 export const stepCardHeight = (rows: number, text?: StepCardText): number =>
     (text === undefined ? STEP_CARD.height : stepRowHeight(text)) + rows * STEP_CARD.row + (text?.actions !== undefined && text.actions.length > 0 ? STEP_ROW.actions : 0)
 
+/** The box of a step that is a row, and whether its words stand under its tile, which the layout then gives every step beside it (`StepNode.box`). */
+export interface StepRowBox {
+    readonly width: number
+    readonly height: number
+    readonly isStacked?: boolean
+}
+
 /** The layout box of a card: the width it is given (`text.width`, else a straight run's) by its height (`stepCardHeight`). */
-export const stepCardBox = (rows: number, text?: StepCardText): { readonly width: number; readonly height: number } => ({
+export const stepCardBox = (rows: number, text?: StepCardText): StepRowBox => ({
     width: text?.width ?? STEP_CARD.width,
     height: stepCardHeight(rows, text),
+    ...(text === undefined ? {} : { isStacked: stepRowLines(text).isStacked }),
 })
 
 /** The ports of a card in a top-down step graph, one in and one out: `in` at the top-mid and `out` at the bottom-mid of its box. */

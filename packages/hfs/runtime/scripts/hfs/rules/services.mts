@@ -5,7 +5,8 @@
 //                                   fe/apps/<app>, fe/packages/<pkg> or a root packages/<name>, the screenshot gallery's of `app-gallery-invalid`, or the
 //                                   agent workbench's of a package: packages/<pkg>/workbench/<app>/, a standalone front-end app with exact
 //                                   dependency versions, outside the npm workspaces; or the manifest of a documentation site the app declares
-//                                   in hfs.json `docs.sites`, `docs/<site>/package.json`, which `docs-site-undeclared` requires)
+//                                   in hfs.json `docs.sites`, `docs/<site>/package.json`, which `docs-site-undeclared` requires; or a manifest that is data and
+//                                   starts nothing: of a test fixture, or in a folder a workspace package lists in its `files`)
 //                                   exists only at be/apps/<service>/ (fe/apps/<app>/Dockerfile is a front end's);
 //   `image-unpinned` HFS_IMAGE_UNPINNED         in a multi-service product every component image of application-stacks.yaml is a digest or an exact
 //                                   version (x.y.z), never a missing tag, `latest`, a branch word or a major/minor-only tag;
@@ -43,6 +44,13 @@ const DOCKERFILE = /(?:^|\/)Dockerfile(?:\.[^/]+)?$/;
 const WORKSPACE_PACKAGE_JSON = /^(?:fe\/(?:packages|apps)|packages)\/[^/]+\/package\.json$/;
 /** The manifest of an agent workbench: a standalone Vite app a package ships (`packages/<pkg>/workbench/<app>/package.json`), built by the package's cli. */
 const WORKBENCH_PACKAGE_JSON = /^packages\/[^/]+\/workbench\/[^/]+\/package\.json$/;
+/** A test fixture of the back end: what a test reads, never what the app runs. */
+const TEST_FIXTURE = /^be\/src\/tests\/fixtures\//;
+/** A folder below a root workspace package, which the package may ship as it stands: `packages/<pkg>/<rest>/package.json`. */
+const PACKAGE_CONTENT = /^(packages\/[^/]+)\/(.+)\/package\.json$/;
+/** What a service is started by: a Dockerfile, or the entry of a Nest app. */
+const START_FILE = /^(?:Dockerfile(?:\.[^/]+)?|(?:src\/)?main\.[cm]?[jt]s)$/;
+const START_SCRIPT = /\b(?:start|serve)\b/;
 const EXACT_VERSION = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/;
 const DEPENDENCY_BLOCKS = ['dependencies', 'devDependencies', 'optionalDependencies'];
 const SNAPSHOT = /^be\/contracts\/([^/]+)\/events\.json$/;
@@ -82,6 +90,23 @@ function workbenchProblems({ repoRoot, file, files }: { repoRoot: string; file: 
   return problems;
 }
 
+/** True when the folder of the manifest `file` has a start of its own: a script that starts or serves, a Dockerfile, a main entry. A manifest that cannot be read counts as one. */
+function startsItself({ repoRoot, file, files }: { repoRoot: string; file: string; files: string[] }): boolean {
+  const manifest = readJson(repoRoot, file);
+  if (manifest === null) return true;
+  const folder = `${path.posix.dirname(file)}/`;
+  if (files.some((other) => other.startsWith(folder) && START_FILE.test(other.slice(folder.length)))) return true;
+  return Object.entries<unknown>(manifest.scripts ?? {}).some(([name, command]) => START_SCRIPT.test(name) || START_SCRIPT.test(String(command)));
+}
+
+/** True when a manifest is data somebody else reads, never a part the app runs: it lies in a test fixture or in a folder its package lists in `files`, and it starts nothing. */
+function isContentManifest({ repoRoot, file, files }: { repoRoot: string; file: string; files: string[] }): boolean {
+  const [, owner, rest] = PACKAGE_CONTENT.exec(file) ?? [];
+  const shipped: unknown = owner === undefined ? undefined : readJson(repoRoot, `${owner}/package.json`)?.files;
+  const listed = Array.isArray(shipped) && shipped.some((entry) => typeof entry === 'string' && `${rest}/`.startsWith(`${entry.replace(/^\.\//, '').replace(/\/$/, '')}/`));
+  return (listed || TEST_FIXTURE.test(file)) && !startsItself({ repoRoot, file, files });
+}
+
 /**
  * Findings of `service-placement`: a service root outside `be/apps/<service>/`. The manifest of a client cli (`be/apps/<name>/package.json` of an app hfs.json
  * declares with kind `client-cli`) is the package `be-cli-client` requires that app to publish, so it is no second service root; the same file of any
@@ -102,7 +127,7 @@ function servicePlacementFindings({ repoRoot, files, repo }: { repoRoot: string;
       if (problems.length > 0) findings.push(found(SERVICE_PLACEMENT, file, `${file} is the manifest of an agent workbench (packages/<pkg>/workbench/<app>/), a standalone front-end app, but ${problems.join('; ')}.`));
       continue;
     }
-    const manifest = path.posix.basename(file) === 'package.json' && file !== 'package.json' && !galleries.has(file) && !WORKSPACE_PACKAGE_JSON.test(file) && !clientCliManifests.has(file) && !docsManifests.has(file);
+    const manifest = path.posix.basename(file) === 'package.json' && file !== 'package.json' && !galleries.has(file) && !WORKSPACE_PACKAGE_JSON.test(file) && !clientCliManifests.has(file) && !docsManifests.has(file) && !isContentManifest({ repoRoot, file, files });
     const rootDockerfile = file === 'Dockerfile';
     if (!dockerfile && !manifest && !rootDockerfile) continue;
     const what = manifest ? 'a package.json of its own' : 'a Dockerfile';

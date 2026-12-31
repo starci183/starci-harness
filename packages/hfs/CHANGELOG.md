@@ -6,6 +6,11 @@ Earlier release notes are in Git at `85624cbbe`.
 
 - Fixed: a project check that declares `reads` is not reused over a change it was seen to read: what an unfollowed run did read, the files git does not track yet under `reads`, and what it found at an untracked path it only asked about, are in its key; nothing is kept of a run during which a file git does not track came, left or changed, or in which Node itself opened a connection, asked a name or sent a datagram. What another program asks of the network is not seen. App follow-up: a declared check that needs the network through another program leaves out `reads`; every declared check is judged once after the raise.
 - Fixed: the check of a nivoos package calls `nivoos build <entry> --check --out <out>`, the verb the CLI has now; a CLI that refuses the call is reported as that, with the side to raise, and no verdict of the old call is reused. App follow-up: a nivoos CLI that knows `nivoos build --check`.
+- Fixed: `HFS_DOC_PATH_MISSING` no longer takes a path in a source sample, the tail of an address, a build folder, a bare file name a tracked file bears, or the layout a published package describes for its reader, for a path of the repository. App follow-up: a README that cites a file of the harness links to it.
+- Fixed: `HFS_SLOT_REQUIRED_MISSING` no longer takes a file that lies beside the folders of a slot for one of them; the file is judged for its place alone. App follow-up: none.
+- Fixed: `BE_SPEC_WORLD_MISSING` and `BE_TEST_TOPOLOGY` report a spec of `be/` once, with its side. App follow-up: none.
+- Fixed: `HFS_SERVICE_PLACEMENT` leaves a manifest that starts nothing and is data: of a test fixture, or of a folder a root package lists in its `files`. App follow-up: none.
+- Fixed: `HFS_PLAINTEXT_SECRET` leaves the `secret` of `reach.hmacEquals`, which names a sealed field of the account. App follow-up: none.
 - Fixed: `FE_GRAPHQL_CONTRACT` reads a fragment an operation takes from another file by a relative import or re-export; it was reported as unresolved. App follow-up: none.
 - Fixed: `HFS_UNUSED_FILE` roots `apps/<app>/src/openapi.ts` of a `rest` app, which `app emit` reads. App follow-up: none.
 - Fixed: `STACKS_CODE_BIND_MOUNT` takes a volume of one container path (`/data`) for the anonymous volume it is. App follow-up: none.

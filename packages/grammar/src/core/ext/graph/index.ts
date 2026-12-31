@@ -18,7 +18,7 @@ export {
     type StepCardRowTone,
 } from "./StepCard.js"
 export { STEP_CARD_DASH, STEP_CARD_EDGE, STEP_CARD_GLYPHS, STEP_CARD_KINDS, STEP_CARD_LINE, STEP_CARD_ROW_TONES, STEP_FLASH_MS, stepCardFrame } from "./stepCardLook.js"
-export { STEP_CARD, STEP_PILL, stepCardBox, STEP_ROW, hasTriggers, stepCardHeight, stepCardPorts, stepRowHeight, stepRowLines, stepTextWidth, type StepCardText, type StepRowLines, type TextWidth } from "./stepCardSize.js"
+export { STEP_CARD, STEP_PILL, stepCardBox, STEP_ROW, hasTriggers, stepCardHeight, stepCardPorts, stepRowHeight, stepRowLines, stepTextWidth, type StepCardText, type StepRowBox, type StepRowLines, type TextWidth } from "./stepCardSize.js"
 export { StepShape, type StepShapeKind, type StepShapeText, type StepShapePort, type StepShapePortId, type StepShapeProps } from "./steps/StepShape.js"
 export { STEP_END, STEP_SHAPE, STEP_SHAPES, STEP_SHAPE_PORT, stepShapeFrame, stepShapePorts, stepShapeSize } from "./steps/stepShapeSize.js"
 export { StepBar, type StepBarLook, type StepBarPort, type StepBarProps } from "./steps/StepBar.js"

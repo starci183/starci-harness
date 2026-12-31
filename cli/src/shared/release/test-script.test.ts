@@ -47,15 +47,15 @@ void test("a run of some spec files names each of them once, in as many commands
 const DIR = "packages/a"
 const DEALING = { typecheck: "tsc", test: 'npm run typecheck && node scripts/node-test.mjs "**/*.spec.mts"' }
 const LIGHT = [`${DIR}/a.spec.mts`, `${DIR}/b.spec.mts`]
-const HEAVY = [1, 2, 3, 4, 5].map((at) => `${DIR}/h${String(at)}.heavy.spec.mts`)
+const HEAVY = [1, 2, 3, 4, 5, 6, 7].map((at) => `${DIR}/h${String(at)}.heavy.spec.mts`)
 const RUN = 'node scripts/node-test.mjs "**/*.spec.mts"'
 const many = (count: number): readonly string[] => Array.from({ length: count }, (_, at) => `${DIR}/m${String(at)}.spec.mts`)
 
 void test("CI runs the spec files that moved, the heavy ones in jobs of their own, and npm test where a step has one verdict", () => {
     const all = ciTests(DEALING, DIR, [...LIGHT, ...HEAVY], undefined)
     assert.equal(all.test, `${RUN} --group light`)
-    assert.deepEqual(all.parts.map((job) => job.part), ["heavy 1/4", "heavy 2/4", "heavy 3/4", "heavy 4/4"])
-    assert.equal(all.parts[1]?.test, `${RUN} --group heavy --shard 2/4`)
+    assert.deepEqual(all.parts.map((job) => job.part), ["heavy 1/6", "heavy 2/6", "heavy 3/6", "heavy 4/6", "heavy 5/6", "heavy 6/6"])
+    assert.equal(all.parts[1]?.test, `${RUN} --group heavy --shard 2/6`)
     assert.deepEqual(ciTests(DEALING, DIR, [...LIGHT, ...HEAVY], [`${DIR}/b.spec.mts`]), { test: 'node scripts/node-test.mjs "b.spec.mts"', parts: [] })
     assert.deepEqual(ciTests(DEALING, DIR, [...LIGHT, ...HEAVY], [`${DIR}/h3.heavy.spec.mts`]), { test: "", parts: [{ part: "heavy 1/1", test: 'node scripts/node-test.mjs "h3.heavy.spec.mts" --shard 1/1' }] })
     assert.deepEqual(ciTests(DEALING, DIR, LIGHT, undefined), { test: "npm test", parts: [] }, "few light files and no heavy one")

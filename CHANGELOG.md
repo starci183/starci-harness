@@ -17,6 +17,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Fixed: `starci check` keeps no record of a test that asked for a built file of a package nobody had built: it may have skipped itself, and its record stood wherever nothing is built.
 - Fixed: `starci check` runs a step again when `.gitignore` begins to ignore a file the step looked for in another package and did not find; from then on a build may bring it.
 - Changed: `starci app check` reads what npm serves of the packages of a lockfile from the registry itself, side by side and each version once, and starts npm only where that gives no answer; a pin at a version npm just served for the lockfile is not asked for again.
+- Fixed: `starci npm install-local` writes a pin that stands only in a package.json outside the workspaces, with no lockfile of its own, and says that no lockfile carries it; the other packages stay installed. It put every pin back with INSTALL_LOCAL_NOT_RESOLVED.
 - Changed: requires @starci/hfs 6.18.135 and @starci/seed 0.3.7 (moved by the publish run once npm serves them).
 
 App follow-up: the whole work list of an app taking 2.0.0, in this order. Run each find at the app's root. No command edits an app, except where one is named.
