@@ -10,7 +10,7 @@ data:
   tests: none
   coverage: none
   managedBy: auth
-  # The doors a mail leads to: an app whose sign-up is direct has none of them (hfs.json sides.be.signUp, `code/be/api-auth/sign-up`).
+  # The doors a mail leads to: an app whose sign-up is direct has none of them (hfs.json sides.be.signUp).
   managedFilesWhen:
     sign-up-mail:
       - src/features/api/auth/application/confirm.command.ts

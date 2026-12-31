@@ -13,7 +13,7 @@ data:
     [
       "[locale]/**/{page,layout,template,loading,error,not-found,default}.tsx",
       "[locale]/providers.tsx",
-      "shape.{yaml,json}", # the record and sample data of the page.tsx or layout.tsx that draws (media/shape/record)
+      "shape.{yaml,json}", # the record and sample data of the page.tsx or layout.tsx that draws
       "[locale]/**/shape.{yaml,json}",
       global-error.tsx,
       page.tsx, # the root page.tsx only redirects (FE_ROUTE_FILES_THIN)

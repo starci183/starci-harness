@@ -2,7 +2,7 @@
 // built once per process for a repository and cached, so every file a lint rule visits looks itself up in it.
 //
 // Both @starci/eslint-canon-be and @starci/eslint-canon-fe ship a byte copy of this file (and of the machine it imports) in their
-// runtime/ bundle (scripts/hfs/sync-runtime.mjs). There is no second graph: `projectGraph` runs `checkArchitecture`
+// runtime/ bundle. There is no second graph: `projectGraph` runs `checkArchitecture`
 // (scripts/hfs/architecture/index.mjs) with `surface: 'lint'`, which judges exactly the checks whose findings attach to a
 // TypeScript file, and indexes the findings by repository-relative path. `starci app check` runs the other surface ('check') and never
 // the lint one, so no rule has two enforcers.

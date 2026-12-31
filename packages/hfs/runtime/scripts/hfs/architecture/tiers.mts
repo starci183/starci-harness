@@ -171,7 +171,7 @@ function reportReasonedTierViolation(graph: HfsGraph, edge: GraphEdge, answer: I
   if (verdict.reason === 'crossApp') ruleId = graph.profile === 'be' ? 'BE_SERVICE_ISOLATION' : 'FE_APP_ISOLATION';
   const typeOnly = edge.runtime ? '' : ' (type-only imports count)';
   const message = crossKind
-    ? `${edge.from} -> ${edge.to}: a ${fromKind} feature imports a ${toKind} feature${typeOnly}. Move shared logic to a domain service. Hand off work through a job, a realtime publication or a declared event bus as code/be/architecture/kinds describes.`
+    ? `${edge.from} -> ${edge.to}: a ${fromKind} feature imports a ${toKind} feature${typeOnly}. Move shared logic to a domain service. Hand off work through a job, a realtime publication or a declared event bus.`
     : `${edge.from} -> ${edge.to}: ${describe(verdict)}${typeOnly}.`;
   violations.push({
     ruleId,

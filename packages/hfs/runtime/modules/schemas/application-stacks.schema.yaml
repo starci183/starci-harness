@@ -3,8 +3,7 @@ id: starci/application-stacks
 title: Application stack declaration
 description: >-
   Static, repository-owned inventory for reproducible environments. It declares intended topology,
-  custody and runbook location; it is not evidence that a stack ran. This is the machine form of
-  modules/schemas/stacks-layout.yaml's CONTENT half - the layout governs the TREE, this document governs the
+  custody and runbook location; it is not evidence that a stack ran. The slot catalog governs the TREE, this document governs the
   fields inside application-stacks.yaml. Runtime content rules require the applicable
   deployment declarations; optional schema fields preserve compatibility with older inventories.
 type: object
@@ -1680,4 +1679,4 @@ $defs:
         uniqueItems: true
         items: {type: string, pattern: '^[A-Za-z][A-Za-z0-9_]*$'}
       recipientPolicy: {type: string, minLength: 1, description: "Which age recipients the envelope is encrypted to: its environment's rule of the app's managed .sops.yaml."}
-      keyCustody: {type: string, minLength: 1, description: "Where the shared decrypting identity is held; docs/host-secrets.md owns host custody and its execution prerequisites."}
+      keyCustody: {type: string, minLength: 1, description: "Where the shared decrypting identity is held."}

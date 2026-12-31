@@ -122,7 +122,7 @@ export function cdcProblems(at: string, value: unknown): string[] {
 }
 
 /**
- * Shape problems of hfs.json `databases`, in the words of modules/schemas/hfs-repo.schema.yaml. `beApps` are the names of the apps the be side declares:
+ * Shape problems of hfs.json `databases`. `beApps` are the names of the apps the be side declares:
  * a database lists only those. `declared` is whether the be side exists; the key belongs to a project that has one.
  */
 export function databasesShapeProblems(block: unknown, beApps: ReadonlySet<string>, beDeclared: boolean, declaration: unknown = {}): string[] {

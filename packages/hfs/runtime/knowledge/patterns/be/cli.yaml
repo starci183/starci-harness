@@ -1,5 +1,5 @@
 # What `starci app add` lays down for this topic, and nothing else: the path of each file, its slot and its body under templates/be/patterns/.
-# How the code is written is in contexts/code/be/cli/.
+# How the code is written is in contexts/code/be.md.
 pattern: cli
 files:
   - path: apps/cli/Dockerfile

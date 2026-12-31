@@ -70,7 +70,7 @@
 //                                            contexts/app/stack.md): a Tauri shell around the deployed web app; init declares and renders it, build runs on a machine with Rust, CI builds every system.
 //   starci test world <up|down|status> [--stack <dir>] [--services <list>] [--k3d] [--force] [--json]   the local test world (the installed @starci/test-world cli), on request
 //   starci app stack <action> --env <env> [--execute]
-//                                            the Swarm deploy tooling of stack/ (dry run unless --execute; never prints a secret value; see docs/application-stacks.md).
+//                                            the Swarm deploy tooling of stack/ (dry run unless --execute; never prints a secret value).
 //   starci app secret init | set --env <env> <slug> <KEY> [--generate <bytes>] | get --env <env> <slug> [KEY] --to-file [--reveal]
 //   starci app secret unset --env <env> <slug> <KEY> [--execute] | rename --env <env> <slug> <OLD> <NEW> [--execute] | remove --env <env> <slug> [--execute] [--force-nonempty]
 //   starci app secret materialize --env <env> | list --env <env> | verify --env <env> | recipients --env <env> [--add|--remove <age1...|owner>] [--execute]

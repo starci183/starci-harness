@@ -2,7 +2,7 @@
 // manifest of kind runtime (knowledge/hfs/runtime-slots.yaml): the slot fields, the tier map and ruleParams.runtime.
 // scripts/hfs/slots.mts (loadSlotManifest) is the only reader; it adds the app kind's own rules
 // (sides, app kinds) and refuses a manifest whole on any problem (HFS_MANIFEST_INVALID). Pure: every function takes a
-// parsed manifest or slot and returns a list of problems in the words of modules/schemas/hfs-slots.schema.yaml.
+// parsed manifest or slot and returns a list of problems.
 import { isPlainObject } from '../../engine/plain-object.mjs';
 import { stringList, byCodeUnit } from '../lib/list.mjs';
 import { braceVariants } from '../lib/glob.mjs';
@@ -467,7 +467,7 @@ function runtimeSectionsProblems(m: Parsed): string[] {
   return bad;
 }
 
-/** Shape problems of a parsed manifest of kind runtime (knowledge/hfs/runtime-slots.yaml), in the words of modules/schemas/hfs-slots.schema.yaml. */
+/** Shape problems of a parsed manifest of kind runtime (knowledge/hfs/runtime-slots.yaml). */
 export function runtimeShapeProblems(m: Parsed): string[] {
   return [...runtimeHeaderProblems(m), ...runtimeSectionsProblems(m)];
 }

@@ -6,21 +6,21 @@ rows:
   - { when: "`e2e-in-automatic-gate`, the world layers run on a local machine only", then: "Move the integration, e2e or contract run out of the hook, the coverage run or the workflow; run it only on request, locally (`npm run test:e2e`); the release gate has no world row either." }
   - { when: "`docker-build-context`, image builds are reproducible", then: "Build from the app root and copy only from inside the build context." }
   - { when: "`docker-entry`, image entry", then: "Start the built entry in exec form with the port, exposure and HEALTHCHECK of the app kind." }
-  - { when: "`docker-base-pin`, base images are pinned", then: "Use a prior stage, the canon node base from `package/stack/pins.yaml`, or a digest-pinned image." }
+  - { when: "`docker-base-pin`, base images are pinned", then: "Use a prior stage, the canon node base of `runtime/knowledge/hfs/canon-pins.yaml`, or a digest-pinned image." }
   - { when: "`docker-secrets`, no secret in an image", then: "Remove the copied file, URL or credential-named ARG or ENV; pass secrets at run time." }
   - { when: "`secret-custody`, secret custody", then: "Keep secrets only in the sealed `.starcistacks/<env>/<stack>/secrets/<slug>.enc` members." }
   - { when: "`env-value-shape`, environment values parse", then: "Fix the stored value so it parses as the type its `EnvSource` reader declares." }
   - { when: "`deploy-workflow`, deploy workflows are safe", then: "Declare protected environments, permissions and concurrency; pin actions by commit SHA." }
   - { when: "`script-plaintext-load`, scripts do not leak secrets", then: "Remove plaintext secret loads and xtrace from scripts and workflows." }
   - { when: "`stacks-release-undeclared`, a release can be restored", then: "Declare the images lock, release pointers, health assertions and a backup with a restore proof." }
-  - { when: "`dependabot-missing`, supply chain is watched", then: "Add Dependabot schedules, the production dependency audit (its owner-approved, time-boxed exceptions are `lane/lint/audit-exception`) in CI, and an SBOM and provenance on release images." }
+  - { when: "`dependabot-missing`, supply chain is watched", then: "Add Dependabot schedules, the production dependency audit (with its owner-approved, time-boxed exceptions) in CI, and an SBOM and provenance on release images." }
   - { when: "`release-tag-mismatch`, release tags", then: "Tag `v<package version>`, push images under `sha-<sha>` and retag the digest for the release name." }
   - { when: "`stacks-ingress-invalid`, one ingress", then: "Declare one ingress component with a digest-pinned image and its hosts per Swarm environment." }
   - { when: "`stacks-backing-undeclared-store`, one database, declared backing only", then: "Use the stack's `db` service; declare Redis or Qdrant in `sides.be.backing` before running one, durably, on a declared volume." }
   - { when: "`stack-tooling-reimplemented`, deploy tooling has one owner", then: "Call the canon stack verbs instead of re-implementing them in scripts or workflows." }
   - { when: "`stacks-deploy-config-invalid`, deploy config is coherent", then: "Fix the environment's deploy block until the stack verbs normalise it against the real tree." }
   - { when: "`stacks-local-config-invalid`, dev environment is runnable", then: "Declare a `dev/<stack>` unit of `environments` as docker-compose with a `local` block the dev verbs normalise; an app has one." }
-  - { when: "`stacks-base-port-undeclared`, dev ports derive from a base port", then: "Declare `local.basePort`: front end +0, api +1, AI gateway +2, other native processes to +79, compose services +80 to +99 (database +90, mail +91 and +92, storage +93 and +94), published from `local.ports` (`project/dev-stack`)." }
+  - { when: "`stacks-base-port-undeclared`, dev ports derive from a base port", then: "Declare `local.basePort`: front end +0, api +1, AI gateway +2, other native processes to +79, compose services +80 to +99 (database +90, mail +91 and +92, storage +93 and +94), published from `local.ports`." }
   - { when: "`ci-secret-sealed`, service custody and CI execution copies", then: "Bind each sealed tooling copy to its exact product service, project, environment, member and key; keep runtime keys out of CI." }
   - { when: "`app-secret-in-ci`, app secrets are not CI secrets", then: "Remove from CI secrets or vars any key granted to the app container." }
   - { when: "`ci-declaration-drift`, CI declarations match use", then: "Declare each referenced secret or variable in its CI class, and drop declarations nothing consumes." }

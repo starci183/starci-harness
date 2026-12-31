@@ -2,7 +2,7 @@ ask: What does slot app.starcistacks.canvas hold?
 data:
   order: 750
   profiles: [app]
-  # The design canvas of the app (`media/canvas/purpose`): drawings of screens made earlier, one fragment per page, the shared kit, the
+  # The design canvas of the app: drawings of screens made earlier, one fragment per page, the shared kit, the
   # briefs, the assembled canvas and design.json, the status of every designed gallery screen. Nothing new is drawn on it; never rendered by sync;
   # outside every lint and format scope (.prettierignore ignores .starcistacks/, eslint and stylelint judge the sides only).
   path: ".starcistacks/canvas/"

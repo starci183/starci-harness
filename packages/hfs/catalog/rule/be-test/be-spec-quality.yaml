@@ -1,5 +1,5 @@
 ask: What does BE_SPEC_QUALITY require?
-answer: A service spec supplies the constructor dependencies required by `code/be/test/subject`. Specs prove behavior without source inspection, cast helpers, call-only assertions or skipped tests. An e2e flow exercises production transport and verifies persisted state.
+answer: A service spec supplies the constructor dependencies of its subject. Specs prove behavior without source inspection, cast helpers, call-only assertions or skipped tests. An e2e flow exercises production transport and verifies persisted state.
 data:
   code: "BE_SPEC_QUALITY"
   failureCodes: ["BE_SPEC_QUALITY"]

@@ -1,5 +1,5 @@
 ask: What does BE_SPEC_FORM_ALL_ROLES require?
-answer: A logic-role unit spec constructs its subject as `code/be/test/subject` specifies, uses the kit doubles and asserts concrete outcomes. `hfs/rule/be-test/be-test-topology` owns placement.
+answer: A logic-role unit spec constructs its subject with its constructor dependencies, uses the kit doubles and asserts concrete outcomes. `hfs/rule/be-test/be-test-topology` owns placement.
 data:
   code: "BE_SPEC_FORM_ALL_ROLES"
   failureCodes: ["BE_SPEC_FORM_ALL_ROLES"]

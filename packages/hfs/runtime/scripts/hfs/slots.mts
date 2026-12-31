@@ -2,10 +2,10 @@
 //   which slot owns path P           slotOf(P) / classifyPath(P)   (an unknown path reports its nearest slot)
 //   is import A -> B allowed         importAllowed(A, B)           (tier matrix, cross-owner entry, cross-app, layers)
 //   which files are required         requiredFiles(P) / requiredPaths()
-//   is this path tracked             isTracked(P) / trackingOf(P); the rule catalog (packages/hfs/catalog/rule, modules/schemas/hfs-rules.schema.yaml) loads through loadRuleCatalog / rules().
+//   is this path tracked             isTracked(P) / trackingOf(P); the rule catalog (packages/hfs/catalog/rule) loads through loadRuleCatalog / rules().
 // Every check and lint rule of HFS reads packages/hfs/catalog/slot through this module; none keeps its own path
-// list. The manifest shape is modules/schemas/hfs-slots.schema.yaml and hfs.json is modules/schemas/hfs-repo.schema.yaml;
-// the installed runtime carries no npm dependency, so this file re-states those shapes instead of loading ajv.
+// list. The installed runtime carries no npm dependency,
+// so the shapes of the manifest and of hfs.json are stated in code instead of loading ajv.
 //
 // A product is ONE app repository: hfs.json at the app root has kind `app` and declares its two sides, `be` and `fe`, each in
 // the folder of that name. The resolver of the app answers for the whole tree: a root path with the slots of profile `app`,

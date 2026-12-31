@@ -2,7 +2,7 @@ ask: What does slot fe.hooks.swr hold?
 data:
   order: 1740
   profiles: [fe]
-  # The data hooks (fe-stack data, `code/fe/data/read-hook`): one useSWR / useSWRMutation / useSWRSubscription wrapper per modules/api operation, keyed
+  # The data hooks (fe-stack data): one useSWR / useSWRMutation / useSWRSubscription wrapper per modules/api operation, keyed
   # QUERY_<X>_SWR_KEY / MUTATE_<X>_SWR_KEY / SUBSCRIBE_<X>_SWR_KEY plus the identity of the request; SwrSideEffects.tsx runs the app-wide hooks once.
   path: "apps/<app>/src/hooks/swr/"
   presence: optional

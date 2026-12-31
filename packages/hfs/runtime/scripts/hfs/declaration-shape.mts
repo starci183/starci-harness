@@ -1,5 +1,5 @@
 // declaration-shape.mts - the dependency-free hfs.json shape validation used by the HFS slot loader. Semantic checks
-// against a loaded manifest remain in slots.mts; this module mirrors modules/schemas/hfs-repo.schema.yaml only.
+// against a loaded manifest remain in slots.mts; this module holds the shape of hfs.json only.
 import { rolePatternProblem } from './db-roles.mjs';
 import type { Parsed } from './manifest-shape.mjs';
 import { isPlainObject } from '../../engine/plain-object.mjs';
@@ -245,7 +245,7 @@ function crossSideReadProblems(sides: Parsed): string[] {
   return bad;
 }
 
-/** Shape problems of a parsed hfs.json, in the words of modules/schemas/hfs-repo.schema.yaml. */
+/** Shape problems of a parsed hfs.json. */
 export function declarationShapeProblems(declaration: Parsed, profiles: Parsed): string[] {
   const bad: string[] = [];
   if (!isPlainObject(declaration)) return ['hfs.json is not an object'];

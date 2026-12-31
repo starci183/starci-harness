@@ -1,5 +1,5 @@
 # What `starci app add` lays down for this topic, and nothing else: the path of each file, its slot and its body under templates/be/patterns/.
-# How the code is written is in contexts/code/be/jobs/.
+# How the code is written is in contexts/code/jobs.md.
 pattern: fenced-job
 # Its templates stand on @starci/jobs, as ADAPTED_TOPICS of scaffold/add-queue.mts says; the glue of the package comes with the queue topic.
 adapter: true

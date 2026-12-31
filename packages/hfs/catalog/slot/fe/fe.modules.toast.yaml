@@ -2,7 +2,7 @@ ask: What does slot fe.modules.toast hold?
 data:
   order: 1950
   profiles: [fe]
-  # Mutation feedback (fe-stack toast, `code/fe/form/toast`): showGraphQLToast, which writes a GraphQLResponse to the Grammar's toastQueue, and the
+  # Mutation feedback (fe-stack toast): showGraphQLToast, which writes a GraphQLResponse to the Grammar's toastQueue, and the
   # use*WithToast hooks with next-intl labels.
   path: "apps/<app>/src/modules/toast/"
   presence: optional

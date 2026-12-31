@@ -112,7 +112,7 @@ function checkRule(rule: Parsed, index: Parsed, catalog: Parsed, codeOwner: Pars
   checkRuleEnforcers(rule, label, bad);
 }
 
-/** Shape and semantic problems of a parsed packages/hfs/catalog/rule, in the words of modules/schemas/hfs-rules.schema.yaml. */
+/** Shape and semantic problems of a parsed packages/hfs/catalog/rule. */
 function ruleCatalogProblems(catalog: Parsed): string[] {
   const bad: string[] = [];
   if (!isPlainObject(catalog)) return ['the rule catalog is not a map'];

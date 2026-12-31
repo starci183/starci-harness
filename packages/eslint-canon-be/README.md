@@ -21,8 +21,7 @@ export default starciBeConfig({ hfs: loadHfs(import.meta.url) })
 ```
 
 That is the whole configuration. `loadHfs` reads the repository's `hfs.json` beside the config file and the slot
-manifest this package ships in `runtime/` (a byte copy of `packages/hfs/catalog/slot`, refreshed by
-`scripts/hfs/sync-runtime.mjs`). `starciBeConfig` returns the flat config: typed linting
+manifest this package ships in `runtime/` (the slot catalog of the installed `@starci/hfs`). `starciBeConfig` returns the flat config: typed linting
 (`parserOptions.projectService`) over every `.ts/.mts/.cts/.js/.mjs/.cjs`, ignores `dist/`, `coverage/` and
 `node_modules/` only, `noInlineConfig` with unused-disable reporting, the borrowed typescript-eslint rules, every canon
 rule at `error` but the pure style rules of `STYLE` (`src/lib/config.ts`: array-type, the JSDoc rules and the default export rule), which ship at

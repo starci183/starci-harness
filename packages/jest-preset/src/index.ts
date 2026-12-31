@@ -132,7 +132,7 @@ function packageThresholdsOf(packages: StarciPackagesScope, root: string, perFil
 
 /**
  * Sonar `sonar.exclusions`: specs, e2e specs, dist and coverage output are not analysed at all. The list lives in sonar-exclusions.ts, a
- * require-free module whose built file @starci/hfs also ships (packages/hfs/runtime, scripts/hfs/sync-runtime.mjs), so `starci app scaffold`
+ * require-free module whose built file @starci/hfs also ships (packages/hfs/runtime), so `starci app scaffold`
  * renders the same exclusions before any app dependency is installed.
  */
 function sonarExclusions(): string {

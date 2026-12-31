@@ -84,7 +84,10 @@ async function fit(still: ReturnType<typeof stillOf>): Promise<void> {
 
 async function read<T>(real: typeof fetch, url: string): Promise<T> {
     const answer = await real(url)
-    if (!answer.ok) throw new Error(`the build has no ${url}`)
+    if (!answer.ok) {
+        const said = (await answer.json().catch(() => null)) as { readonly error?: string } | null
+        throw new Error(said?.error ?? `the build has no ${url}`)
+    }
     return (await answer.json()) as T
 }
 

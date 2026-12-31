@@ -1,5 +1,5 @@
 ask: What does BE_TEST_TOPOLOGY require?
-answer: The back end has one jest config with the unit, integration, e2e and contract projects, unit specs beside their subjects as `code/be/test/unit-owed` requires, coverage measured by `code/be/test/coverage`, and `be/src/tests/world/` as the only test infrastructure, running the real stack. Each populated integration, e2e and contract group indexes its spec files in `index.yaml` (`code/be/test/scenario-index`).
+answer: The back end has one jest config with the unit, integration, e2e and contract projects, unit specs beside their subjects, coverage measured per tier, and `be/src/tests/world/` as the only test infrastructure, running the real stack. Each populated integration, e2e and contract group indexes its spec files in `index.yaml`.
 data:
   code: "BE_TEST_TOPOLOGY"
   failureCodes: ["BE_TEST_TOPOLOGY", "BE_CONTRACT_UNGUARDED", "BE_UNIT_SPEC_NOT_STAGED", "BE_SPEC_WORLD_MISSING"]

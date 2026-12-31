@@ -1,5 +1,5 @@
 ask: What does BE_KIND_ISOLATION require?
-answer: A feature never imports another trigger kind, even for a type. A domain service hands off the work as `code/be/architecture/kinds` specifies.
+answer: A feature never imports another trigger kind, even for a type. A domain service hands off the work through a job, a realtime publication or a declared event bus.
 data:
   code: "BE_KIND_ISOLATION"
   failureCodes: ["BE_KIND_ISOLATION"]

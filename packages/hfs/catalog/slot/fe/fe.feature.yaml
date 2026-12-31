@@ -9,7 +9,7 @@ data:
   owner: true
   kinds: [pages, layouts, overlays]
   requires: [index.tsx]
-  # `shape.yaml` and `shape.json` are the record of the folder and its sample data (media/shape/record); no code imports either (fe-file-mold).
+  # `shape.yaml` and `shape.json` are the record of the folder and its sample data; no code imports either (fe-file-mold).
   allows: [index.tsx, component.tsx, classNames.ts, shape.yaml, shape.json]
   roles: {entry: index.tsx, drawing: component.tsx, styles: classNames.ts} # the connected entry, the pure drawing half and the styling declarations of a component owner
   tests: none

@@ -10,7 +10,7 @@ data:
   tests: unit-beside
   coverage: none
   managedBy: auth
-  # The files of one way to sign up (hfs.json sides.be.signUp, `code/be/api-auth/sign-up`): the links a mail carries, or the sign-up that signs in at once.
+  # The files of one way to sign up (hfs.json sides.be.signUp): the links a mail carries, or the sign-up that signs in at once.
   managedFilesWhen:
     sign-up-mail:
       - src/modules/domain/identity/identity-email.log-events.ts

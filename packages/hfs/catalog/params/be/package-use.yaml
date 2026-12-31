@@ -1,6 +1,6 @@
 ask: Which back-end capabilities use a StarCi package when the app chooses them?
 data:
-  # The keys are package names. BE owners live in infraOwners. FE concerns and forbidden alternatives live in package/stack/fe.
+  # The keys are package names. BE owners live in infraOwners. FE concerns and forbidden alternatives live in catalog/stack/fe.
   packageUse:
     "@starci/execa": {drivers: [child_process, execa, cross-spawn], runtimeDriversOnly: true}
     "@starci/auth":

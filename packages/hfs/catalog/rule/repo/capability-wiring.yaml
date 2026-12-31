@@ -10,4 +10,3 @@ data:
     - {kind: hfs, id: package-use, at: scripts/hfs/rules/package-use.mjs}
     - {kind: hfs, id: edition, at: scripts/hfs/rules/edition.mjs}
   covers: repo/capability-wiring
-see: [code/be/infra/package-glue]

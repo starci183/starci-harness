@@ -165,14 +165,14 @@ pins:
     install: registry
     side: fe
     source: packages/gallery/package.json
-    why: 'the screenshot gallery of an app over the Grammar (contexts/media/gallery/app.yaml), a devDependency of its gallery folder only: the screens of gallery/pages with the design canvas through defineGallery of @starci/gallery/vite, and the states of components drawn live from the code by the command `starci test gallery` over fe/gallery/.'
+    why: 'the screenshot gallery of an app over the Grammar (contexts/app/brand.md), a devDependency of its gallery folder only: the screens of gallery/pages with the design canvas through defineGallery of @starci/gallery/vite, and the states of components drawn live from the code by the command `starci test gallery` over fe/gallery/.'
   '@starci/monitor':
     version: 0.1.4
     group: starci
     install: registry
     side: both
     source: packages/monitor/package.json
-    why: 'monitoring from inside an app: metrics with closed labels, errors to a Sentry-compatible tracker and traces (contexts/code/be/monitor/start.yaml, contexts/code/fe/error/tracker.yaml).'
+    why: 'monitoring from inside an app: metrics with closed labels, errors to a Sentry-compatible tracker and traces (contexts/code/be.md, contexts/code/fe.md).'
   '@starci/bus':
     version: 0.2.3
     group: starci
@@ -348,22 +348,22 @@ pins:
     version: 1.3.5
     group: framework
     side: be
-    why: 'the LangChain core of the one AI integration (contexts/code/be/ai/client.yaml): prompt templates, output parsers, runnables and BaseRetriever; @langchain/openai takes it as its peer; 1.3.5 is the floor of the peer range @starci/ai-router 0.8.0 declares.'
+    why: 'the LangChain core of the one AI integration (contexts/code/be.md): prompt templates, output parsers, runnables and BaseRetriever; @langchain/openai takes it as its peer; 1.3.5 is the floor of the peer range @starci/ai-router 0.8.0 declares.'
   '@langchain/openai':
     version: 1.8.2
     group: framework
     side: be
-    why: 'ChatOpenAI and OpenAIEmbeddings of the one AI integration, pointed at the ai-router gateway with a virtual key (contexts/code/be/ai/gateway.yaml, contexts/code/be/ai/client.yaml, `be-ai-gateway-client`); peer @langchain/core ^1.3.1; 1.8.2 is the floor of the peer range @starci/ai-router 0.8.0 declares.'
+    why: 'ChatOpenAI and OpenAIEmbeddings of the one AI integration, pointed at the ai-router gateway with a virtual key (contexts/code/be.md, `be-ai-gateway-client`); peer @langchain/core ^1.3.1; 1.8.2 is the floor of the peer range @starci/ai-router 0.8.0 declares.'
   openai:
     version: 7.62.0
     group: framework
     side: be
-    why: 'the official OpenAI SDK of the bring-your-own-key streaming integration integrations/ai-byok, built with a workspace''s own sealed key and nothing else (contexts/code/be/ai/own-key.yaml, `be-infra-owner`).'
+    why: 'the official OpenAI SDK of the bring-your-own-key streaming integration integrations/ai-byok, built with a workspace''s own sealed key and nothing else (contexts/code/be.md, `be-infra-owner`).'
   '@anthropic-ai/sdk':
     version: 1.12.0
     group: framework
     side: be
-    why: 'the official Anthropic SDK of the bring-your-own-key streaming integration integrations/ai-byok, built with a workspace''s own sealed key and nothing else (contexts/code/be/ai/own-key.yaml, `be-infra-owner`).'
+    why: 'the official Anthropic SDK of the bring-your-own-key streaming integration integrations/ai-byok, built with a workspace''s own sealed key and nothing else (contexts/code/be.md, `be-infra-owner`).'
   '@nestjs/cqrs':
     version: 11.0.3
     group: framework
@@ -495,7 +495,7 @@ pins:
     group: ui
     side: fe
     why: 'the PostCSS plugin tailwindcss 4 runs through; the reference app declares ^4 and resolves 4.3.3.'
-  # --- front-end stack (contexts/package/stack/fe.yaml)
+  # --- front-end stack (contexts/code/fe.md)
   '@apollo/client':
     version: 4.1.6
     group: framework
@@ -741,7 +741,7 @@ pins:
     version: 11.4.8
     group: framework
     side: be
-    why: 'the OpenAPI document of a rest app (contexts/code/be/transport/openapi.yaml): starci app emit builds contracts/<app>/openapi.json with it and main.ts serves the same document as Swagger; the 11 line, whose peers are @nestjs/common and @nestjs/core ^11.0.1 (12.x requires Nest 12).'
+    why: 'the OpenAPI document of a rest app: starci app emit builds contracts/<app>/openapi.json with it and main.ts serves the same document as Swagger; the 11 line, whose peers are @nestjs/common and @nestjs/core ^11.0.1 (12.x requires Nest 12).'
   socket.io:
     version: 4.8.3
     group: framework
@@ -751,7 +751,7 @@ pins:
     version: 0.5.0
     group: framework
     side: be
-    why: 'the stateless socket.io adapter of a back end without Redis that runs several api replicas (LISTEN/NOTIFY, no sticky sessions, websocket only), imported only by platform/realtime (contexts/code/be/realtime/hub.yaml); the latest registry version on 2026-10-24.'
+    why: 'the stateless socket.io adapter of a back end without Redis that runs several api replicas (LISTEN/NOTIFY, no sticky sessions, websocket only), imported only by platform/realtime (contexts/code/be.md); the latest registry version on 2026-10-24.'
   '@socket.io/redis-adapter':
     version: 8.3.0
     group: framework
@@ -781,12 +781,12 @@ pins:
     version: 3.19.0
     group: framework
     side: be
-    why: 'the adapter of the Logger port of platform/logging, its one owner (`be-infra-owner`, contexts/code/be/logging/port.yaml): JSON lines on stdout and stderr and the Loki transport behind one winston logger; the latest registry version on 2026-11-26.'
+    why: 'the adapter of the Logger port of platform/logging, its one owner (`be-infra-owner`): JSON lines on stdout and stderr and the Loki transport behind one winston logger; the latest registry version on 2026-11-26.'
   winston-loki:
     version: 6.1.7
     group: framework
     side: be
-    why: 'the Loki push of platform/logging (loki-transport.adapter.ts, `be-infra-owner`, contexts/code/be/logging/loki.yaml): batched JSON pushes, bounded and never fatal; the latest registry version on 2026-11-26.'
+    why: 'the Loki push of platform/logging (loki-transport.adapter.ts, `be-infra-owner`): batched JSON pushes, bounded and never fatal; the latest registry version on 2026-11-26.'
   # --- identity (integrations/passport)
   '@nestjs/passport':
     version: 11.0.5

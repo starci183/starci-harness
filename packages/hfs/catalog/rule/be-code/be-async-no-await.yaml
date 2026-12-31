@@ -1,5 +1,5 @@
 ask: What does BE_ASYNC_NO_AWAIT require?
-answer: "An async function may forward a promise. The typed check rejects synchronous bodies (code/shared/typing/type-aware). This rule covers empty async bodies outside generators and methods bound by a base, interface or decorator."
+answer: "An async function may forward a promise. The typed check rejects synchronous bodies. This rule covers empty async bodies outside generators and methods bound by a base, interface or decorator."
 data:
   code: "BE_ASYNC_NO_AWAIT"
   failureCodes: ["BE_ASYNC_NO_AWAIT"]
