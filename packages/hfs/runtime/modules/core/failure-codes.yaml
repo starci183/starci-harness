@@ -224,6 +224,24 @@ BACKUP_UNDECLARED:
   nextStep_vi: "Thêm backup cho từng component có trạng thái với nơi lưu, chính sách giữ và chủ sở hữu; nêu rõ miền lỗi của bản sao."
   kind: check-finding
 
+BE_AI_GATEWAY_CLIENT:
+  title: "A model client is built outside the ai-router gateway"
+  title_vi: "Client gọi model không đi qua cổng ai-router"
+  meaning_vi: "Code dựng một client của `@langchain/openai` không phải `ChatOpenAI` hay `OpenAIEmbeddings`, là hai client duy nhất được trỏ tới cổng ai-router."
+  causes_vi:
+    - "Vi phạm luật `be-ai-gateway-client`: mọi lời gọi model phải đi qua cổng ai-router để khoá, hạn mức và chi phí nằm ở một chỗ."
+  nextStep_vi: "Dùng `ChatOpenAI` hoặc `OpenAIEmbeddings`, đọc `configuration.baseURL` từ options của integration và lấy `apiKey` từ `Secret`."
+  kind: check-finding
+
+BE_AI_KEY_CUSTODY:
+  title: "A provider key is named outside the ai-gateway integration"
+  title_vi: "Khoá của nhà cung cấp AI bị gọi tên ngoài integrations/ai-gateway"
+  meaning_vi: "Một tệp ngoài `integrations/ai-gateway` gọi tên biến khoá của nhà cung cấp model."
+  causes_vi:
+    - "Vi phạm luật `be-ai-key-custody`: chỉ `integrations/ai-gateway` giữ khoá của nhà cung cấp; phần còn lại gọi model qua cổng bằng khoá ảo."
+  nextStep_vi: "Bỏ biến khoá khỏi tệp đó và gọi model qua cổng ai-router bằng khoá ảo."
+  kind: check-finding
+
 BE_AMBIENT_CLOCK:
   title: "Ambient clock read directly"
   title_vi: "Đọc đồng hồ hệ thống trực tiếp"
@@ -2027,6 +2045,24 @@ FE_CONSOLE_CALL:
   causes_vi:
     - "Vi phạm luật `fe-size-and-state-budget`: Không `console.*` trong mã sản phẩm; trả outcome có kiểu, hiển thị trạng thái lỗi, hoặc để lỗi tới `error.tsx`."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra; chia phần nợ cũ thành các lane sửa cơ học. Không thêm ngoại lệ hoặc tắt luật."
+  kind: check-finding
+
+FE_GRAMMAR_TIER_DIRECTION:
+  title: "A Grammar component imports a tier above its own"
+  title_vi: "Component của Grammar import tầng cao hơn tầng của nó"
+  meaning_vi: "Một component trong `src/core/<tầng>/` import, trực tiếp hoặc qua một module chung, component của tầng cao hơn; import chỉ lấy type cũng tính."
+  causes_vi:
+    - "Vi phạm luật `be-tier-direction`: thứ tự là leaf, branch, composite, frame, và một tầng không import gì ở trên nó."
+  nextStep_vi: "Chuyển phần dùng chung xuống tầng thấp hơn, hoặc chuyển component lên tầng có quyền import."
+  kind: check-finding
+
+FE_GRAMMAR_TIER_STAMP:
+  title: "A data-tier stamp differs from the folder of the component"
+  title_vi: "Dấu data-tier khác thư mục của component"
+  meaning_vi: "Component ghi `data-tier` bằng tên một tầng khác với thư mục `src/core/<tầng>/` nó đang nằm."
+  causes_vi:
+    - "Vi phạm luật `be-tier-direction`: dấu tầng chính là tên thư mục; component được chuyển tầng mà chưa sửa dấu."
+  nextStep_vi: "Sửa `data-tier` thành tên thư mục đang chứa component."
   kind: check-finding
 
 FE_GROUPED_CHOICE_CONTROL:
