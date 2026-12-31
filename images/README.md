@@ -1,7 +1,6 @@
 # StarCi service images
 
-An image a StarCi app or chart runs is chosen in this order, the owner's rule
-([contexts/work/release.md](../contexts/work/release.md)):
+An image a StarCi app or chart runs is chosen in this order, the owner's rule:
 
 1. **Upstream as is.** An upstream image that works is pinned by digest in [cli/data/pins.yaml](../cli/data/pins.yaml) and
    used directly; it has no folder here. Examples: the official `redis`, Keycloak, Rancher.
@@ -99,4 +98,4 @@ An app's `db` service runs the pinned `postgresql` and its `storage` service the
 `mc`, and a k3s app's `static-assets` job image is `FROM` it with the app's own statics; a declared Redis runs the pinned upstream `redis`. Any other service an app customises builds from its own image folder
 `.starcistacks/images/<service>/Dockerfile`, whose final stage is `FROM` the pinned image (a StarCi image or the upstream one) and adds
 only the app's own files. The app runs that one image in dev and production and bind-mounts no code, plugins or scripts into it
-([contexts/app/stack.md](../contexts/app/stack.md), lint `stacks-code-bind-mount`; that the final stage is the pinned image is held by review).
+(lint `stacks-code-bind-mount`; that the final stage is the pinned image is held by review).

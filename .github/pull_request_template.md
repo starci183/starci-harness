@@ -14,4 +14,4 @@
 - [ ] `cd cli && npm run typecheck && npm run lint && npm run build`
 - [ ] `node cli/dist/main.js check loosening` and `node cli/dist/main.js check secrets`
 - [ ] A changed package's version and CHANGELOG are raised, and its specs pass
-- [ ] Rules applied (their paths under contexts/):
+- [ ] Pages read (under contexts/):
