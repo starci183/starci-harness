@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createFakeSession } from './fake-session.mjs';
-import { BACK_END_RULES, FRONT_END_RULES, NOT_IN_SPECS, OXLINT_CONFIG, createOxlintRun, oxlintBin, oxlintFiles, oxlintScopes, ruleOf, runOxlintForApp, type OxlintScope } from './oxlint-family.mjs';
+import { OXLINT_CONFIG, createOxlintRun, oxlintBin, oxlintFiles, oxlintScopes, ruleOf, runOxlintForApp, type OxlintScope } from './oxlint-family.mjs';
 import type { HeavyNodeRequest } from '../runtime/scripts/api/node/run-node.mjs';
 
 const TRACKED = ['package.json', 'be/package.json', 'be/apps/api/src/main.ts', 'be/src/a.ts', 'be/jest.config.mjs', 'fe/apps/web/src/app/page.tsx', 'fe/apps/web/next.config.ts', 'fe/packages/ui/src/index.ts', 'fe/packages/sdk/src/__generated__/wire.ts', 'packages/kit/src/index.ts', 'packages/kit/tsconfig.json'];
@@ -29,11 +29,9 @@ test('named files are handed over themselves, each in the run of its side', () =
   assert.deepEqual(oxlintScopes(TRACKED, ['fe/apps/web/src/app/page.tsx', 'be/src/a.ts', 'package.json']), [{ side: 'be', targets: ['be/src/a.ts'] }, { side: 'fe', targets: ['fe/apps/web/src/app/page.tsx'] }]);
 });
 
-test('a run takes the one shipped configuration, no other, and drops the rules of the other side', async () => {
+test('a run takes the one shipped configuration, and no other', async () => {
   const { asked, run } = runOf(printed([]));
   for (const scope of oxlintScopes(TRACKED)) await run(scope);
-  const allowed = asked.map(({ args }) => args.flatMap((arg, at) => args[at - 1] === '--allow' ? [arg] : []));
-  assert.deepEqual(allowed, [[...FRONT_END_RULES], [...BACK_END_RULES], []]);
   for (const { args, cwd } of asked) {
     assert.equal(cwd, ROOT);
     assert.equal(args[args.indexOf('--config') + 1], OXLINT_CONFIG);
@@ -41,9 +39,8 @@ test('a run takes the one shipped configuration, no other, and drops the rules o
   }
 });
 
-test('every rule a table names stands in the configuration, as an error', () => {
+test('every rule of the configuration is an error, and a comment switches none off', () => {
   const config = JSON.parse(fs.readFileSync(OXLINT_CONFIG, 'utf8')) as { rules: Record<string, string | [string, ...unknown[]]>; options: Record<string, unknown> };
-  for (const rule of [...FRONT_END_RULES, ...BACK_END_RULES, ...NOT_IN_SPECS]) assert.ok(rule in config.rules, rule);
   for (const [rule, value] of Object.entries(config.rules)) assert.equal(Array.isArray(value) ? value[0] : value, 'error', rule);
   assert.equal(config.options['respectEslintDisableDirectives'], false);
 });
@@ -55,12 +52,6 @@ test('a finding names the file, the place and the rule as the configuration writ
     { path: 'fe/x.tsx', line: 3, column: 5, rule: 'react/exhaustive-deps', message: 'Promises must be awaited' },
   ]);
   assert.equal(ruleOf(undefined), 'oxlint/unreadable', 'a file that does not parse is a finding');
-});
-
-test('a spec is not held to the rules of plain style, and is held to the others', async () => {
-  const spec = { filename: 'be/src/a.spec.ts' };
-  const { run } = runOf(printed([diagnostic(spec), diagnostic({ ...spec, code: 'eslint(no-await-in-loop)' }), diagnostic({ ...spec, filename: 'be/src/a.e2e-spec.ts', code: 'eslint(no-void)' }), diagnostic({ code: 'eslint(no-void)' })]), 1);
-  assert.deepEqual((await run(BE)).findings.map((found) => [found.path, found.rule]), [['be/src/a.spec.ts', 'typescript/no-floating-promises'], ['be/src/a.ts', 'eslint/no-void']]);
 });
 
 test('a run that broke, judged no file or printed no verdict is an error, never clean', async () => {

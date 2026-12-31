@@ -13,14 +13,6 @@ import type { CheckSession, FamilyReport, Finding } from './types.mjs';
 /** The configuration of every app. */
 export const OXLINT_CONFIG = fileURLToPath(new URL('../oxlint/oxlintrc.json', import.meta.url));
 
-/** The rules that judge the front end alone, and those that judge the back end alone; the root packages may hold code of either, so they answer to both. */
-export const FRONT_END_RULES = ['react/jsx-key', 'react/no-array-index-key', 'react/no-unstable-nested-components', 'react/rules-of-hooks', 'react/exhaustive-deps', 'react/jsx-no-useless-fragment', 'react/no-children-prop', 'react/hook-use-state', 'jsx-a11y/media-has-caption', 'jsx-a11y/prefer-tag-over-role'] as const;
-export const BACK_END_RULES = ['typescript/no-unsafe-function-type', 'typescript/no-implied-eval', 'typescript/no-unnecessary-type-parameters', 'eslint/no-eval', 'eslint/no-new-func', 'eslint/preserve-caught-error', 'oxc/no-const-enum'] as const;
-
-/** What a spec is not held to: a loop that awaits its cases in turn, and the rules of plain style. */
-export const NOT_IN_SPECS: ReadonlySet<string> = new Set(['eslint/no-await-in-loop', 'unicorn/prefer-code-point', 'unicorn/prefer-string-raw', 'unicorn/prefer-export-from', 'eslint/no-nested-ternary', 'eslint/no-void', 'eslint/no-unused-vars', 'eslint/max-params', 'import/no-duplicates', 'eslint/no-warning-comments', 'react/jsx-no-useless-fragment', 'react/no-children-prop', 'react/hook-use-state', 'jsx-a11y/prefer-tag-over-role', 'oxc/no-const-enum']);
-const SPEC = /\.(?:e2e-)?spec\.[cm]?[jt]sx?$/u;
-
 /** One part of the app oxlint judges in a run of its own. */
 export interface OxlintScope {
   readonly side: 'be' | 'fe' | 'packages';
@@ -55,7 +47,7 @@ export type OxlintRun = (scope: OxlintScope) => Promise<OxlintVerdict>;
 interface OxlintDiagnostic { readonly message: string; readonly code?: string; readonly filename: string; readonly help?: string; readonly labels?: readonly { readonly span?: { readonly line?: number; readonly column?: number } }[] }
 
 /** The plugin as the configuration names it, for the names oxlint prints of the ones it took over. */
-const PLUGIN: Readonly<Record<string, string>> = { 'typescript-eslint': 'typescript', 'eslint-plugin-unicorn': 'unicorn', 'eslint-plugin-import': 'import', 'eslint-plugin-jest': 'jest', 'eslint-plugin-react': 'react', 'eslint-plugin-react-hooks': 'react', 'react-hooks': 'react', 'eslint-plugin-jsx-a11y': 'jsx-a11y', 'jsx_a11y': 'jsx-a11y' };
+const PLUGIN: Readonly<Record<string, string>> = { 'typescript-eslint': 'typescript', 'eslint-plugin-react': 'react', 'eslint-plugin-react-hooks': 'react', 'react-hooks': 'react', 'eslint-plugin-jsx-a11y': 'jsx-a11y', 'jsx_a11y': 'jsx-a11y' };
 
 /** `plugin(rule)` as the configuration writes the rule; a diagnostic without one is a file oxlint could not read. */
 export function ruleOf(code: string | undefined): string {
@@ -72,7 +64,7 @@ export function verdictOf(stdout: string, root: string): OxlintVerdict | undefin
     const span = diagnostic.labels?.[0]?.span;
     return { path: path.relative(root, path.resolve(root, diagnostic.filename)).split(path.sep).join('/'), line: span?.line ?? 1, column: span?.column ?? 1, rule: ruleOf(diagnostic.code), message: diagnostic.message };
   });
-  return { files: printed.number_of_files as number, findings: findings.filter((finding) => !(NOT_IN_SPECS.has(finding.rule) && SPEC.test(finding.path))) };
+  return { files: printed.number_of_files as number, findings };
 }
 
 /** The entry of the app's own oxlint; its type-aware half must be installed beside it. */
@@ -90,10 +82,9 @@ export function oxlintBin(appRoot: string): string {
 export function createOxlintRun({ appRoot, execute, bin }: { appRoot: string; execute?: HeavyNodeRun | undefined; bin?: string | undefined }): OxlintRun {
   return async ({ side, targets }) => {
     const label = `app check oxlint ${side}`;
-    const off = side === 'be' ? FRONT_END_RULES : side === 'fe' ? BACK_END_RULES : [];
     const result = completedNode(await runHeavyNode(execute, {
       kind: 'tsc', cacheMode: 'no-cache', label, cwd: appRoot, workloadDir: path.join(appRoot, side), maxBuffer: 256 * 1024 * 1024,
-      args: [bin ?? oxlintBin(appRoot), '--config', OXLINT_CONFIG, '--disable-nested-config', '--type-aware', '--format', 'json', ...off.flatMap((rule) => ['--allow', rule]), ...targets],
+      args: [bin ?? oxlintBin(appRoot), '--config', OXLINT_CONFIG, '--disable-nested-config', '--type-aware', '--format', 'json', ...targets],
     }), label);
     const verdict = result.status === 0 || result.status === 1 ? verdictOf(result.stdout, appRoot) : undefined;
     // Exit 1 with nothing found is a run that broke, and a scope of no file is no scope: the caller hands over only what holds one.

@@ -2,6 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## Unreleased
+
+- Changed: the gate `oxlint` holds 29 rules, the same for both sides; `react/rules-of-hooks` judges the front end alone. A component handed over as a prop and a `switch` with a `default` pass. App follow-up: none.
+- Removed from the gate `oxlint`: what the compiler already refuses (`no-unused-vars`), taste, and what refused right code: `require-await`, `no-await-in-loop`, `no-empty-function`, `no-unnecessary-type-parameters` and `jest/expect-expect`.
+- Changed: `explicit-export-surface` is said once for each declaration. Removed: `runtime/scripts/hfs/function-budget.mjs`.
+
 ## 6.19.0 - 2027-01-01
 
 - Changed: the unit specs keep their records on the computer that ran them, outside git: one compressed file for each spec that passed, shared by the worktrees of a repository, deleted when no run used it for 14 days (`cache/spec-store.mts`). A record that is missing or does not read means the spec runs. CI reads and writes none: it runs every spec. No record of an older release is read. App follow-up: none; the first `app check` runs every spec once.
