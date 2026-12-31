@@ -22,6 +22,8 @@ Earlier release notes are in Git at `85624cbbe`.
 - Changed: the CI workflows restore npm downloads and Jest's transform cache, nothing else; every job installs, and the lint job no longer generates code and builds packages before the check does it. App follow-up: `starci app sync` renders the workflows again.
 - Changed: a unit spec is keyed on the files its names come from, not on the barrel they are imported through, as `@starci/jest-preset` loads them: a change behind a barrel runs only the specs that use it. A spec with a mock keeps the barrel in its key. The report names a spec that is green only in an environment of its own.
   App follow-up: none; it needs the `@starci/jest-preset` of the same release.
+- Fixed: `shape.json` may say `storage`, what the browser remembers when the app starts, as `@starci/gallery` 0.1.92 reads it; it was told as an unknown key. App follow-up: none.
+- Fixed: a package of the author SDK under `be/src/tests/fixtures/e2e/packages/` is judged as a package: its steps are no job steps and its own media may lie beside it. App follow-up: none.
 
 ## 6.18.136 - 2026-12-31
 

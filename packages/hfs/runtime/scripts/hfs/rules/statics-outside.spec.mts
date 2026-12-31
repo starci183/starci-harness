@@ -14,6 +14,8 @@ test(`HFS_STATIC_ASSET_OUTSIDE_STATICS is a media file under fe public or under 
 test(`route metadata files, favicon.ico and back-end build assets are exempt`, () => {
   for (const file of ['fe/apps/web/src/app/icon.png', 'fe/apps/web/src/app/favicon.ico', 'fe/apps/web/src/app/apple-icon.png', 'fe/apps/web/src/app/opengraph-image.png', 'fe/apps/web/src/app/twitter-image.jpg', 'fe/apps/web/public/favicon.ico', 'be/src/assets/images/logo.png', 'fe/apps/web/src/app/[locale]/(auth)/cv/[slug]/opengraph-image.png', 'fe/apps/web/src/app/[locale]/x/icon1.png']) assert.equal(isStaticAssetOutside(file), false, file);
   assert.equal(isStaticAssetOutside('fe/apps/web/src/components/icon.png'), true);
+  assert.equal(isStaticAssetOutside('be/src/tests/fixtures/e2e/packages/shop/src/shop.svg'), false, 'a package fixture holds its own media');
+  assert.equal(isStaticAssetOutside('be/src/tests/fixtures/shop.svg'), true);
 });
 
 test(`public holds only the favicon, the logo and the PWA icons`, () => {

@@ -27,6 +27,7 @@ $defs:
       mock: {description: 'The answer of each read, by the name of its GraphQL operation or by `/<path>` or `<METHOD> /<path>`, the path a regular expression over the whole path.', type: object, propertyNames: {pattern: '^([A-Za-z_][A-Za-z0-9_]*|((GET|POST|PUT|PATCH|DELETE) )?/\S*)$'}}
       guest: {anyOf: [{type: boolean}, {$ref: '#/$defs/taken'}]}
       member: {$ref: '#/$defs/text'}
+      storage: {description: 'What the browser remembers when the app starts: each key of its local storage with the value read there, any JSON.', type: object}
       now: {description: The instant the clock is fixed at., $ref: '#/$defs/text'}
       waitFor: {anyOf: [{type: [string, 'null']}, {$ref: '#/$defs/taken'}]}
       keep: {description: The reads left to answer for themselves., anyOf: [{type: array, items: {$ref: '#/$defs/text'}}, {$ref: '#/$defs/taken'}]}

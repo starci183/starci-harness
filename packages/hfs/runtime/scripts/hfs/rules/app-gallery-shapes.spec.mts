@@ -106,6 +106,7 @@ test('the data has an entry for every shape and no other, and its shared files e
 test('an entry takes every key of the form, with a shared file where a value may stand', () => {
   assert.equal(entry({
     path: '/a', params: { id: '1' }, mock: { A: 'empty', B: 'hang', C: { $shared: 'orders' } }, guest: true, member: 'owner-2', now: '2026-12-30T03:00:00+07:00', waitFor: null, keep: ['MyWorkspaces'],
+    storage: { 'app.profile': { state: { id: 'p-1' }, version: 0 }, 'app.theme': 'dark' },
     rest: [{ match: '/v\\.mp4$', file: 'fe/gallery/shared/film.webm', contentType: 'video/webm' }, { match: '/x', status: 404, json: {} }],
     patch: { Agent: [['data.agent.name', 'Lan']], Other: { $shared: 'renamed' } },
     actions: [{ click: 'a', optional: true, settle: 500 }, { eval: '1' }, { press: 'Escape', timeout: 10 }, { type: '', into: 'input' }],
@@ -121,6 +122,7 @@ test('a mistyped key, a wrong type and an unknown action are told with the shape
   assert.match(entry({ guest: 'yes' }), /waiting\.guest is not true or false/u);
   assert.match(entry({ params: { id: 1 } }), /waiting\.params\.id is not a text/u);
   assert.match(entry({ mock: [] }), /waiting\.mock is not a map/u);
+  assert.match(entry({ storage: [] }), /waiting\.storage is not a map/u);
   assert.match(entry({ waitFor: 3 }), /waiting\.waitFor is/u);
   assert.match(entry({ now: 'today' }), /waiting\.now is not an ISO timestamp/u);
   assert.match(entry({ patch: { Agent: [[1, 2]] } }), /waiting\.patch\.Agent\[0\]\[0\] is not a text/u);

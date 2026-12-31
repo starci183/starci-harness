@@ -55,7 +55,9 @@ const judgeJobFile = (judging: Judging, file: TreeFile): void => {
 const JOB_SHAPE: TreeRule = {
   codes: ['BE_JOB_SHAPE'], sides: ['be'],
   judge(judging) {
-    for (const file of judging.tree.sources.values()) if (!file.package?.nivoos) judgeJobFile(judging, file);
+    // A step of a package is the author SDK's, wherever the package lies: at the root or among the fixtures of the tests.
+    const isAuthored = (file: TreeFile): boolean => Boolean(file.package?.nivoos) || (file.slot !== null && (judging.ask.slot(file.slot) as { lintProfile?: string } | null)?.lintProfile === 'nivoos');
+    for (const file of judging.tree.sources.values()) if (!isAuthored(file)) judgeJobFile(judging, file);
   },
 };
 

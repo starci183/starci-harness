@@ -31,6 +31,10 @@ test('a fenced processor, a declared chain and a guarded progress door are silen
   assert.deepEqual(judge(t, {}), []);
 });
 
+test('a step of a package fixture is the author SDK\'s, not a job\'s', (t) => {
+  assert.deepEqual(judge(t, { 'src/tests/fixtures/e2e/packages/shop/src/workflows/again/steps/say.step.ts': 'export class Say {}\n' }), []);
+});
+
 test('a processor elsewhere, under another name, without the fence or beside a second class', (t) => {
   assert.deepEqual(judge(t, {
     [`${QUEUE}/reindex.processor.ts`]: `${processor('ReindexProcessor', '')}export class Second {}\n`,

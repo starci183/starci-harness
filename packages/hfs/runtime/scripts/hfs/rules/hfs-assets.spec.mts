@@ -91,3 +91,7 @@ test('HFS_ASSET_KIND: backslash paths and uppercase media extensions are normali
   const findings = assetsFindings({ repoRoot: tree(t, {}), files: ['src\\media\\clip.MP4'], repo: { profile: 'be' } });
   assert.deepEqual(findings.map((finding) => [finding.code, finding.path]), [['HFS_ASSET_KIND', 'src/media/clip.MP4']]);
 });
+
+test(`HFS_ASSET_KIND: a package fixture holds its own media`, (t) => {
+  assert.deepEqual(judge(t, { 'src/tests/fixtures/e2e/packages/shop/src/shop.svg': 'image' }), []);
+});

@@ -68,6 +68,8 @@ export function assetsFindings({ repoRoot, files = [], repo, manifest, isRoot = 
   for (const raw of new Set(files)) {
     if (!inScope(raw)) continue;
     const file = raw.replaceAll('\\', '/');
+    // A package of the author SDK among the fixtures of the tests holds its own media, as a root package does.
+    if (file.startsWith('src/tests/fixtures/e2e/packages/')) continue;
     const kind = refusedKind(file, policy.extensions);
     if (kind) findings.push(found(HFS_ASSET_KIND, file, `${file} is ${kind}; keep only small build-time binaries in src/assets/<kind>/, put user media in object storage, and keep model weights and datasets outside git`));
     if (!file.startsWith('src/assets/')) continue;
