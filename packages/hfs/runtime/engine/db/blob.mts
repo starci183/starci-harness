@@ -306,12 +306,6 @@ function bundleManifest(ref: BlobRef, { db = null, root = null }: { db?: SqlDb |
   return doc?.schema === BUNDLE_SCHEMA ? doc : null;
 }
 
-/** Direct blob references of a bundle, validated by the storage format owner; ordinary blobs have none. Reads never materialize a view. */
-export function blobReferences(ref: BlobRef, { root = null }: { root?: string | null } = {}): string[] {
-  const manifest = bundleManifest(ref, { root });
-  return manifest ? bundleEntries(manifest).map(([, sha]) => sha) : [];
-}
-
 /**
  * Remove a staging directory this call made: the files it wrote, then the directories above them, deepest first. It never walks a tree: the link-safe
  * recursive delete is scripts/api/fs/safe-remove.mts, which the db tier cannot import, and a staging tree holds only what this call created.
@@ -366,15 +360,4 @@ export function bundleDir(ref: BlobRef, { db = null, root = null }: { db?: SqlDb
   }
   if (!verifiedBundle(dir, entries, opts)) throw new Error(`blob bundle publication is incomplete: ${sha}`);
   return dir;
-}
-
-/**
- * The readable file of one record asset: a product asset kept in the tree ({path}, a ui direction the owner accepted,
- * decision Q2) resolves against the record's directory; agent output ({artifact?, sha256, name}) resolves in the blob
- * store as a copy carrying the extension of its artifact name. Null when neither is readable.
- */
-export function assetFileOf(recordDir: string, asset: { path?: unknown; name?: unknown; sha256?: unknown; artifact?: unknown } | null | undefined, { db = null, root = null }: { db?: SqlDb | null; root?: string | null } = {}): string | null {
-  if (!asset || typeof asset !== 'object') return null;
-  if (typeof asset.path === 'string' && asset.path) { const file = path.resolve(recordDir, asset.path); return fs.existsSync(file) ? file : null; }
-  return blobAsFile(asset, { ext: path.extname(String(asset.name ?? '')).toLowerCase(), db, root });
 }

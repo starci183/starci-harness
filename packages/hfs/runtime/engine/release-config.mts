@@ -7,7 +7,6 @@ export interface ReleaseBlock { suite?: string | null }
 export const RELEASE_KEYS=Object.freeze(['suite']);
 /** Where the full test suite of a release is judged: `local` (the release check also runs the L4 rows before it tags, the shipped default) or `ci` (the GitHub workflows judge EVERY row on each push to main; the release check runs none). */
 export const SUITE_MODES=Object.freeze(['local','ci']);
-const RELEASE_DEFAULTS=Object.freeze({suite:'local'});
 
 /**
  * config.yaml `release` - {suite?: local | ci}: who judges the full suite of a release. `local` is the shipped default: `starci app check --release` also runs the
@@ -25,6 +24,3 @@ export function validateRelease(release: unknown): void{
   if(value==='none')bad('.suite: "none" is not a mode: write "ci" (no local full suite, CI judges) or "local".');
   if(typeof value!=='string'||!SUITE_MODES.includes(value))bad(`.suite must be ${SUITE_MODES.join(' or ')}, or null.`);
 }
-
-/** The suite mode a validated owner config names; an absent block or key is the shipped default. */
-export const releaseSuiteMode=(config?: {release?: ReleaseBlock | null} | null): string=>config?.release?.suite??RELEASE_DEFAULTS.suite;

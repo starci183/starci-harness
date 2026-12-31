@@ -44,24 +44,8 @@ export type PublicAgeOutcome = PublicAgeFailure | { ok: true; publicRecipient: s
 /** What the installer's publication of a captured identity answers. */
 export interface Publication { ok: boolean; effectState: 'none' | 'unknown' | 'complete'; created: boolean; durability: string }
 export interface IdentityRequest { env: Env; cwd: string; invocation: SopsInvocation; assertLease: () => boolean; consume: (identity: Buffer, recipient: string) => Publication }
-interface IdentityFailure { ok: false; reason: string; captureState: string; effectState: string }
-type IdentityOutcome = IdentityFailure | { ok: true; captureState: 'generated'; effectState: 'complete'; created: boolean; durability: string; publicRecipient: string };
-interface GenState { captures: Capture[]; generated: boolean; identity: Buffer | undefined }
 type Run = (program: string, args: string[], bytes?: Buffer, childEnv?: Env) => Capture;
 
-const FORMATS: Record<string, string> = { yaml: 'yaml', yml: 'yaml', json: 'json', env: 'dotenv', dotenv: 'dotenv' };
-
-/** The sops input type `<name>.<format>.enc` states, or the explicit override. Throws when neither names one. */
-export function custodyInputType(file: unknown, override?: string | null): string {
-  if (override) {
-    if (!Object.values(FORMATS).includes(override)) throw new Error(`unsupported --input-type ${override}`);
-    return override;
-  }
-  const match = /\.([a-z]+)\.enc$/iu.exec(String(file));
-  const type = match ? FORMATS[(match[1] ?? '').toLowerCase()] : undefined;
-  if (!type) throw new Error(`${file}: name it <name>.<yaml|json|env>.enc or pass --input-type`);
-  return type;
-}
 
 const sopsNames = (env: NodeJS.ProcessEnv, win: boolean, pathext: boolean): string[] => {
   if (!win) return ['sops'];
@@ -408,69 +392,9 @@ export function runSelectedUpdateKeys(bin: string | null, { file, config, inputT
   finally { wipeCaptures(captures); }
 }
 
-const identityRequestValid = (request: Partial<IdentityRequest>): request is IdentityRequest => Boolean(
-  request.env && typeof request.env === 'object' && path.isAbsolute(request.cwd ?? '') && typeof request.consume === 'function'
-    && typeof request.assertLease === 'function' && typeof request.invocation?.runProgram === 'function'
-    && typeof request.invocation?.resolveRealTool === 'function');
-const identityLinesValid = (lines: string[], identities: string[]): boolean => identities.length === 1 && /^AGE-SECRET-KEY-1[0-9A-Z]+$/.test(identities[0] ?? '')
-  && !lines.some(line => line.startsWith('#') && !/^# (?:created:|public key:)/.test(line));
-const declaredRecipientMatches = (lines: string[], recipient: string): boolean => {
-  const declared = lines.filter(line => line.startsWith('# public key:'));
-  return declared.length === 1 && declared[0]?.slice('# public key:'.length).trim() === recipient;
-};
-const publicationShaped = (publication: Publication | null | undefined): publication is Publication => Boolean(publication && typeof publication.ok === 'boolean' && ['none', 'unknown', 'complete'].includes(publication.effectState));
-const publicationDurable = (publication: Publication): boolean => [true, false].includes(publication.created) && ['file-fsync', 'file-and-parent-fsync', 'file-fsync-namespace-unqualified'].includes(publication.durability);
 
-const identityFailure = (reason: string, generated: boolean): IdentityFailure => ({ ok: false, reason, captureState: generated ? 'unknown' : 'none', effectState: generated ? 'unknown' : 'none' });
 
 // The outcome of handing the captured identity to the installer's publication.
-const publicationOutcome = (publication: Publication | null | undefined, recipient: string): IdentityOutcome => {
-  if (!publicationShaped(publication)) return identityFailure('publication-unknown', true);
-  if (!publication.ok || publication.effectState !== 'complete') return { ok: false, captureState: 'generated', effectState: publication.effectState,
-    reason: 'publication-held' };
-  if (!publicationDurable(publication)) return identityFailure('publication-unknown', true);
-  return { ok: true, captureState: 'generated', effectState: 'complete', created: publication.created,
-    durability: publication.durability, publicRecipient: recipient };
-};
 
 // One age-keygen run under the caller's lease, its capture kept for wiping.
-const leasedAgeRunner = (invocation: SopsInvocation, age: string, options: SpawnSyncOptions & { maxBuffer: number }, captures: Capture[], assertLease: () => boolean) => (args: string[], input?: Buffer): BufferCapture => {
-  if (assertLease() !== true) throw new Error('initial age lease lost');
-  const result = invocation.runProgram(age, args, { ...options, input });
-  captures.push(result);
-  if (!captured(result) || result.stdout.length > options.maxBuffer || result.stderr.length > options.maxBuffer) throw new Error('initial age capture incomplete');
-  return result;
-};
 
-const generateAndPublish = (state: GenState, { env, cwd, invocation, assertLease, consume }: IdentityRequest): IdentityOutcome => {
-  const age = invocation.resolveRealTool('age-keygen', { env });
-  if (!nativeFile(age)) return identityFailure('native-tool-unavailable', false);
-  const options: SpawnSyncOptions & { maxBuffer: number } = { cwd, env: isolatedSopsEnv(env, null), shell: false, encoding: 'buffer', windowsHide: true,
-    stdio: ['pipe', 'pipe', 'pipe'], timeout: IDENTITY_TIMEOUT_MS, maxBuffer: CREDENTIAL_FILE_MAX_BYTES };
-  const run = leasedAgeRunner(invocation, age, options, state.captures, assertLease);
-  const version = run(['--version']);
-  if (!SELECTED_AGE_VERSIONS.has(/^v?(\d+\.\d+\.\d+)/.exec(decoded(version.stdout))?.[1] ?? '')) return identityFailure('unsupported-tool-profile', false);
-  if (assertLease() !== true) return identityFailure('lease-lost', false);
-  state.generated = true;
-  const made = run([]), lines = decoded(made.stdout).trim().split(/\r?\n/);
-  const identities = lines.filter(line => line && !line.startsWith('#'));
-  if (!identityLinesValid(lines, identities)) return identityFailure('capture-incomplete', true);
-  state.identity = Buffer.from(identities[0] ?? '', 'utf8');
-  const recipient = recipientOf(run(['-y'], state.identity).stdout);
-  if (recipient === null) return identityFailure('recipient-unproven', true);
-  if (!declaredRecipientMatches(lines, recipient) || assertLease() !== true) return identityFailure('recipient-unproven', true);
-  return publicationOutcome(consume(state.identity, recipient), recipient);
-};
-
-/** One real private capture for an admitted initial request; the installer owns its durable attempt. */
-export function withGeneratedAgeIdentity(request: Partial<IdentityRequest> = {}): IdentityOutcome {
-  if (!identityRequestValid(request)) return identityFailure('invalid-request', false);
-  const state: GenState = { captures: [], generated: false, identity: undefined };
-  try {
-    return generateAndPublish(state, request);
-  } catch { return identityFailure('capture-or-publication-unknown', state.generated); }
-  finally {
-    state.identity?.fill(0);
-    wipeCaptures(state.captures);
-  }
-}

@@ -158,13 +158,7 @@ test('use variable reads the repository variable at each run and falls back to t
   for (const name of ['stack-deploy', 'cache-verify'] as const) assert.deepEqual(distinct(own[name]!), [trusted], name);
 });
 
-test('the rendered expressions use only contexts runs-on admits (`workflow-context`) and the managed variable needs no declaration (`ci-declaration-drift`)', (t) => {
-  const runners: CiRunner[] = [{ use: 'self-hosted', labels: ['starci'] }, { use: 'variable', labels: ['starci'] }];
-  for (const runner of runners) {
-    const own = rendered(runner);
-    const files = WORKFLOWS.map((name) => `.github/workflows/${name}.yml`);
-    const ctx = { repoRoot: '/repo', files, repo: { kind: 'app' }, isRoot: true, read: (file: string) => own[path.basename(file, '.yml')] ?? null };
-  }
+test('the managed variable needs no declaration (`ci-declaration-drift`)', (t) => {
   const root = mkdtemp(t, 'hfs-ci-runner-');
   const put = (file: string, content: string) => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), content); };
   const line = runsOnLines(rendered({ use: 'variable', labels: ['starci'] })['cache-verify']!)[0]!;

@@ -9,8 +9,6 @@ const FLOOR_LIMITS=Object.freeze({minFreeDiskGb:Infinity,minFreeDiskPct:100,minF
 type FloorKey=keyof typeof FLOOR_LIMITS;
 /** The validated config.yaml `resources` block (and the shipped `allocation.resources` it overrides). */
 export type ResourcesBlock={[key in FloorKey]?: number | null};
-/** The floors in force. */
-export interface HostFloors {minFreeDiskGb: number; minFreeDiskPct: number | null; minFreeRamPct: number}
 const inRange=(value: unknown,limit: number): value is number=>typeof value==='number'&&Number.isFinite(value)&&value>0&&value<=limit;
 
 /** The keys of the resources block. */
@@ -34,23 +32,3 @@ export function validateResources(resources: unknown): void{
   }
 }
 
-const declared=(block: ResourcesBlock | null | undefined,key: FloorKey,source: string): number | null=>{
-  const value=block?.[key];
-  if(value===undefined||value===null)return null;
-  if(!inRange(value,FLOOR_LIMITS[key]))throw new Error(`${source}.${key} must be a number above 0 (at most ${FLOOR_LIMITS[key]})`);
-  return value;
-};
-
-/**
- * The floors in force: the owner's `resources` (config.yaml) over the shipped `allocation.resources`.
- * {minFreeDiskGb, minFreeDiskPct (null when unset), minFreeRamPct}. The shipped policy owns the default numbers: when it
- * omits or misspells minFreeDiskGb or minFreeRamPct this refuses, there is no fallback constant.
- */
-export function hostFloors(shipped: ResourcesBlock | null | undefined,owner: ResourcesBlock | null | undefined=null): HostFloors{
-  const source='default host resources';
-  const base={minFreeDiskGb:declared(shipped,'minFreeDiskGb',source),minFreeDiskPct:declared(shipped,'minFreeDiskPct',source),minFreeRamPct:declared(shipped,'minFreeRamPct',source)};
-  for(const key of ['minFreeDiskGb','minFreeRamPct'] as const)if(base[key]===null)throw new Error(`${source}.${key} must declare a positive number`);
-  if(owner!==null&&owner!==undefined)validateResources(owner);
-  const pick=(key: FloorKey): number | null=>declared(owner,key,'config.yaml resources')??base[key];
-  return {minFreeDiskGb:pick('minFreeDiskGb') as number,minFreeDiskPct:pick('minFreeDiskPct'),minFreeRamPct:pick('minFreeRamPct') as number};
-}

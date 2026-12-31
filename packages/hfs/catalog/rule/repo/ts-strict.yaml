@@ -1,2 +1,2 @@
-law: tsconfig extends `@starci/tsconfig` and lowers no flag; no assertion, `!` or `any` in product source.
+law: "The tsconfig extends `@starci/tsconfig` and lowers no flag."
 codes: [HFS_TS_STRICT]

@@ -1,2 +1,2 @@
-law: 'The front end serves no API: no `"use server"` directive, and no route handler but the health route.'
+law: "The front end has no route handler but the health route."
 codes: [FE_ROUTE_HANDLER_FORBIDDEN]

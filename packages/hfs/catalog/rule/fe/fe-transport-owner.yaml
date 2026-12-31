@@ -1,2 +1,2 @@
-law: "A front end has one transport, the auth and no-auth Apollo clients with their link chain plus one axios instance for uploads and auth endpoints, read by components only through SWR hooks. SWR keys include the identities the fetcher depends on."
+law: "A front end has one transport: one Apollo client and link chain, one axios instance and one stream reader in the client folder of `modules/api`; an operation runs through them, and only the hooks read an operation."
 codes: [FE_TRANSPORT_OWNER]

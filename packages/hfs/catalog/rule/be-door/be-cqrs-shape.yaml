@@ -1,2 +1,2 @@
-law: Commands and queries are typed and readonly. A handler can name input fields with `const` and returns exactly one service or projection call, without decisions, loops, use-case classes, forwarder services or in-process events.
+law: "A command or a query extends its base with its result type and carries one `readonly params`; a handler is given services and projections alone; there is no use-case class and no in-process event bus."
 codes: [BE_CQRS_SHAPE, BE_READONLY_BOUNDARY]

@@ -1,2 +1,2 @@
-law: A projection exposes only `recompute*` and `get*` methods, exports no entity from its index, and is never recomputed by an api feature.
+law: "A projection has only `recompute*` and `get*` as public methods and exports no entity from its index."
 codes: [BE_PROJECTION_SHAPE]

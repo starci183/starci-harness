@@ -23,6 +23,3 @@ export { starciLocalRoot, starciSourceRoot } from '../../engine/runtime-root.mjs
 
 /** The directory a command was started in: `io.cwd` when the caller injects one, else the process working directory. A default for flags only. */
 export const invocationDir = (io: { cwd?: string } | undefined = undefined): string => path.resolve(io?.cwd ?? process.cwd());
-
-/** The trees (workflow tree, main checkout) a product's records may live in. */
-export interface TreeOptions { tree?: string | null; repo?: string | null }

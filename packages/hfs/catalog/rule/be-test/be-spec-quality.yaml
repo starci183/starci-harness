@@ -1,2 +1,2 @@
-law: A service spec supplies the constructor dependencies of its subject. Specs prove behavior without source inspection, cast helpers, call-only assertions or skipped tests. An e2e flow exercises production transport and verifies persisted state.
+law: "A spec imports no AI vendor's client, and an e2e spec none of the buses or actors behind the transport."
 codes: [BE_SPEC_QUALITY]
