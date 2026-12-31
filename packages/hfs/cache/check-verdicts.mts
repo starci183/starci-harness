@@ -2,12 +2,12 @@
 // beside the CI-parity verdicts, each under its own step, so a check that declares what it reads is judged again only when something it reads changed. A verdict is keyed on the tracked
 // files the check declares (by content hash), what else decides it (the Node major, the commit a ref names, the code that launches it) and what its run really read besides
 // (recorded-reads.mts: the packages it loaded, the helpers it imported, the files and folders it looked at), and is stored only when the check ran to its own exit and none of what it read
-// changed during the run. A run that could not be followed is keyed on the harness version and the whole lockfile instead. A check that declares nothing it reads has no key and runs every
+// changed during the run. A run that could not be followed is keyed on the harness version and the whole lockfile, and on what the recorder did see of it (`seen`). A check that declares nothing it reads has no key and runs every
 // time, as before (`project-check-failed`).
 import { git } from './git.mjs';
 import { combineHashes, hashText } from './hash.mjs';
 import { RecordSet, localRecordsOf, replaceLocalRecords } from './records.mjs';
-import { keyOfRun, marksOfData, type RunReads } from './recorded-reads.mjs';
+import { keyOfMarks, keyOfRun, marksOfData, type RunReads } from './recorded-reads.mjs';
 import { HEAP_EXHAUSTED } from '../runtime/scripts/api/node/run-node.mjs';
 import type { CacheRecord, CheckSession, JsonValue } from './types.mjs';
 
@@ -47,6 +47,10 @@ export function verdictKey(session: CheckSession, reads: readonly string[], extr
 /** `own` with the harness version and the whole lockfile. */
 export const wholeKey = (session: CheckSession, own: KeyOfInputs): KeyOfInputs => ({ ...own, key: keyOfRun(session, own.key, null) });
 
+/** The marks a record of an unfollowed run carries in `data.seen`, or null when it carries none. */
+const seenOfData = (data: JsonValue | undefined): readonly string[] | null =>
+  data !== null && typeof data === 'object' && !Array.isArray(data) ? marksOfData({ marks: (data as { readonly [key: string]: JsonValue })['seen'] ?? null }) : null;
+
 /** The code of the functions that launch a check and read its exit, as part of its key: they judge with it. */
 export const codeOf = (...judges: readonly ((...args: never[]) => unknown)[]): string => hashText(judges.map(String).join('\n'));
 
@@ -79,13 +83,17 @@ export class VerdictBook {
     this.live.add(id);
     const found = this.reuse ? (local ? this.local : this.records).get(id, this.step) : undefined;
     // The key of an unfollowed run reads the whole harness: it is not worked out for a check that has no verdict to compare it with.
-    if (found === undefined || found.hash !== this.hashOf(key, marksOfData(found.data))) return undefined;
+    if (found === undefined || found.hash !== this.hashOf(key, found.data)) return undefined;
     const data = found.data as { red?: unknown; message?: unknown } | undefined;
     return data === undefined ? undefined : { red: data.red === true, message: typeof data.message === 'string' ? data.message : '' };
   }
 
-  private hashOf(key: VerdictKey, marks: readonly string[] | null): string {
-    return marks === null ? key.whole().key : keyOfRun(this.session, key.key, marks);
+  /** The hash of a record whose `data` this is: the key with the marks of a followed run, else the wide key, with the marks an unfollowed run did leave (`data.seen`). */
+  private hashOf(key: VerdictKey, data: JsonValue | undefined): string {
+    const marks = marksOfData(data);
+    if (marks !== null) return keyOfRun(this.session, key.key, marks);
+    const seen = seenOfData(data), whole = key.whole().key;
+    return seen === null ? whole : keyOfMarks(this.session, whole, seen);
   }
 
   /** Records the verdict of a check that ran to its own exit, when nothing it read changed while it ran. `reads` is what its run read besides what its key holds. */
@@ -97,7 +105,9 @@ export class VerdictBook {
     const marks = 'marks' in reads ? reads.marks : null;
     const { inputs, captured } = marks === null ? key.whole() : key;
     if (!this.session.unchanged(inputs, captured)) return;
-    const record: CacheRecord = { path: id, step: this.step, hash: this.hashOf(key, marks), findings: [], data: { red: verdict.red, message: verdict.message, ...(marks === null ? {} : { marks }) } as JsonValue };
+    const seen = 'marks' in reads ? undefined : reads.seen;
+    const data = { red: verdict.red, message: verdict.message, ...(marks !== null ? { marks } : seen === undefined ? {} : { seen }) } as JsonValue;
+    const record: CacheRecord = { path: id, step: this.step, hash: this.hashOf(key, data), findings: [], data };
     (local ? this.local : this.records).put(record);
   }
 

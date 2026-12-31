@@ -233,3 +233,90 @@ test('a check whose child cannot be followed keeps the key of the whole lockfile
   assert.equal((await judged(t, tree, first.records)).calls, 0);
   assert.equal((await judged(t, { ...tree, 'package-lock.json': lockOf({ used: '1.0.0', unused: '2.0.0' }) }, first.records)).calls, 1);
 });
+
+/** A check that lists and reads what it declares (`data`), imports a helper, and reads and lists a folder it does not declare; red when a file of `data` says the helper's word. */
+const JUDGING = "import fs from 'node:fs';\nimport { word } from './word.mts';\nfs.readFileSync('notes/extra.md');\nfs.readdirSync('notes');\nfor (const name of fs.readdirSync('data')) if (fs.readFileSync(`data/${name}`, 'utf8').includes(word)) process.exit(1);\n";
+const UNFOLLOWABLE = "import { execSync } from 'node:child_process';\nexecSync('node --version');\n";
+
+const treeOfCheck = (program: string): Record<string, string> => ({
+  'hfs.json': JSON.stringify(DECLARATION),
+  'ext/manifest.json': manifestOf([{ id: 'shape', run: 'ext/checks/shape.mts', why: 'shape', reads: ['data'] }]),
+  'ext/checks/shape.mts': program,
+  'ext/checks/word.mts': "export const word = 'BAD';\n",
+  'data/one': 'x', 'data/two': 'y', 'notes/extra.md': 'a',
+  'package-lock.json': LOCK,
+});
+
+interface Kept { readonly records: readonly CacheRecord[]; readonly local: readonly CacheRecord[] }
+
+/** Runs the declared check for real in a git work tree holding `tree` as tracked files and `added` as files git does not track yet. */
+async function inRepositoryOf(t: TestContext, tree: Record<string, string>, kept: Kept = { records: [], local: [] }, added: Record<string, string> = {}): Promise<Kept & { calls: number; red: boolean; lines: string[] }> {
+  const repoRoot = appWith(t, { ...tree, ...PACKAGES, '.gitignore': 'node_modules/\n' });
+  for (const args of [['init', '-q'], ['add', '--', '.gitignore', ...Object.keys(tree)]]) assert.equal(spawnSync('git', args, { cwd: repoRoot }).status, 0, args.join(' '));
+  for (const [file, text] of Object.entries(added)) {
+    fs.mkdirSync(path.dirname(path.join(repoRoot, file)), { recursive: true });
+    fs.writeFileSync(path.join(repoRoot, file), text);
+  }
+  const session = createFakeSession({ root: repoRoot, files: tree, records: { [VERDICT_FOLDER]: kept.records }, local: { [VERDICT_FOLDER]: kept.local } });
+  const { run, asked } = recordingRun();
+  const { findings, lines } = await runProjectChecks({ repoRoot, session, run, env: process.env });
+  return { calls: asked.length, red: findings.length > 0, lines, records: session.replaced.get(VERDICT_FOLDER) ?? [], local: session.replacedLocal.get(VERDICT_FOLDER) ?? [] };
+}
+
+for (const [how, prelude] of [['followed', ''], ['unfollowed', UNFOLLOWABLE]] as const) {
+  test(`a ${how} check is reused while nothing moved and runs again after any change of what it declares or was seen to read`, async (t) => {
+    const tree = treeOfCheck(`${prelude}${JUDGING}`);
+    const first = await inRepositoryOf(t, tree);
+    assert.deepEqual([first.calls, first.red, first.records.length], [1, false, 1]);
+    assert.equal((await inRepositoryOf(t, tree, first)).calls, 0, 'nothing moved');
+    const { 'data/two': _two, ...deleted } = tree;
+    const moves: readonly (readonly [string, Record<string, string>, Record<string, string>?])[] = [
+      ['a changed file', { ...tree, 'data/one': 'z' }],
+      ['a new file git does not track', tree, { 'data/new.sql': 'select 1;' }],
+      ['a new tracked file', { ...tree, 'data/three': 'z' }],
+      ['a deleted file', deleted],
+      ['a file new in a folder it lists', tree, { 'notes/other.md': 'b' }],
+      ['changed check code', { ...tree, 'ext/checks/shape.mts': `${prelude}${JUDGING}// changed\n` }],
+      ['a changed helper', { ...tree, 'ext/checks/word.mts': "export const word = 'WORSE';\n" }],
+      ['a changed file read outside reads', { ...tree, 'notes/extra.md': 'b' }],
+    ];
+    for (const [what, changed, added] of moves) assert.equal((await inRepositoryOf(t, changed, first, added)).calls, 1, what);
+  });
+
+  test(`a ${how} check keeps a new untracked file in its key, on this machine alone`, async (t) => {
+    const tree = treeOfCheck(`${prelude}${JUDGING}`);
+    const added = { 'data/new.sql': 'select 1;' };
+    const first = await inRepositoryOf(t, tree, undefined, added);
+    assert.deepEqual([first.records.length, first.local.length], [0, 1]);
+    assert.equal((await inRepositoryOf(t, tree, first, added)).calls, 0, 'nothing moved');
+    const edited = await inRepositoryOf(t, tree, first, { 'data/new.sql': 'BAD' });
+    assert.deepEqual([edited.calls, edited.red], [1, true], 'its content is in the key');
+  });
+
+  test(`a ${how} check never answers a mended tree with its old red, nor a red one with a green`, async (t) => {
+    const tree = treeOfCheck(`${prelude}${JUDGING}`);
+    const broken = { ...tree, 'data/one': 'BAD' };
+    const green = await inRepositoryOf(t, tree);
+    const red = await inRepositoryOf(t, broken, green);
+    assert.deepEqual([red.calls, red.red], [1, true]);
+    const again = await inRepositoryOf(t, broken, red);
+    assert.deepEqual([again.calls, again.red], [how === 'followed' ? 0 : 1, true], 'an unfollowed red is never kept');
+    const mended = await inRepositoryOf(t, tree, red);
+    assert.deepEqual([mended.calls, mended.red], [1, false]);
+  });
+}
+
+test('a new file that a run writes under what it declares keeps its verdict out of the records', async (t) => {
+  const tree = treeOfCheck("import fs from 'node:fs';\nfs.writeFileSync('data/out.txt', 'made');\n");
+  const first = await inRepositoryOf(t, tree);
+  assert.deepEqual([first.records, first.local], [[], []]);
+  assert.match(first.lines.at(-1) ?? '', /judged on every run: 1, .*a new file under what it declares changed during the run/u);
+});
+
+test('a check that opens a connection is never kept and its line says so', async (t) => {
+  const tree = treeOfCheck("import net from 'node:net';\nconst socket = net.connect(9, '127.0.0.1');\nsocket.on('error', () => {});\nsocket.on('connect', () => socket.destroy());\n");
+  const first = await inRepositoryOf(t, tree);
+  assert.deepEqual([first.records, first.local], [[], []]);
+  assert.match(first.lines.at(-1) ?? '', /judged on every run: 1, .*it opened a connection/u);
+  assert.equal((await inRepositoryOf(t, tree, first)).calls, 1);
+});

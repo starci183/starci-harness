@@ -5,15 +5,18 @@
 // printed. A check reads what it reads (the tree, a generated file, the network), so by default no cache key could hold its verdict: it runs on every run that
 // selects hfs, never reused. A check that DECLARES what it reads (`reads`: tracked files or folders; `refs`: git revisions `<ref>:<path>` whose object it compares the tree with) is scoped: its verdict
 // is a record of check/build (cache/check-verdicts.mts) keyed on the content of those tracked paths, the objects the refs name, its own file, the Node major and what its run read besides (the
-// packages it loaded, its helpers: cache/recorded-reads.mts; the harness version and the whole lockfile when the run could not be followed), and an unchanged key reuses it (a check whose
-// verdict hangs on the network, the clock or the environment must not declare reads). The shape of the declaration is judged with the rest of the manifest (scripts/lib/project-ext.mts, `ext-invalid`).
+// packages it loaded, its helpers: cache/recorded-reads.mts; the harness version and the whole lockfile besides when the run could not be followed), and an unchanged key reuses it. A declaration only
+// adds to the key: whatever the run was seen to read beyond it is keyed too, and so are the files git neither tracks nor ignores under `reads` (such a verdict is machine-local). A run that opened a
+// connection is never kept (a check whose verdict hangs on the clock or the environment must not declare reads). The shape of the declaration is judged with the rest of the manifest (scripts/lib/project-ext.mts, `ext-invalid`).
 import fs from 'node:fs';
 import path from 'node:path';
 import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
-import { hashText } from './hash.mjs';
+import { hashFile, hashText } from './hash.mjs';
 import { childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
+import { isGeneratedOutput } from './codegen.mjs';
 import { judgeChecks, PROJECT_EXT_API, PROJECT_EXT_MANIFEST, PROJECT_EXT_SCHEMA, type ExtCheck } from '../runtime/scripts/lib/project-ext.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
+import { newFilesOf } from '../runtime/scripts/hfs/architecture/required-files.mjs';
 import { codeOf, judgedByItself, revisionSha, under, VerdictBook, verdictKey, type VerdictKey } from './check-verdicts.mjs';
 import { withRecording } from './recorded-reads.mjs';
 import { timed, unfollowedLines, unkeptLines, type UnfollowedRun } from './unfollowed.mjs';
@@ -42,10 +45,39 @@ export function declaredChecks(repoRoot: string): ProjectCheck[] {
 /** The last TAIL_LINES non-empty lines of a check's output, joined. */
 const tailOf = (text: string): string => text.split(/\r?\n/u).map((line) => line.trimEnd()).filter((line) => line.trim() !== '').slice(-TAIL_LINES).join('\n');
 
-/** The key of a check that declares what it reads, and whether its verdict may be stored (every ref it names resolved); undefined for a check that declares no reads. */
-function keyOfCheck(session: CheckSession, repoRoot: string, check: ProjectCheck, packagesKey: string): { key: VerdictKey; complete: boolean } | undefined {
+/** The files of `listed` (git neither tracks nor ignores them) at or below `reads`, each with the hash of its content, as parts of a key. */
+const newUnder = (repoRoot: string, listed: readonly string[], reads: readonly string[]): Record<string, string> =>
+  Object.fromEntries(listed.filter((file) => reads.some((prefix) => under(file, prefix))).sort().map((file) => [`new:${file}`, hashFile(path.join(repoRoot, file)) ?? 'absent']));
+
+/**
+ * The folders under `reads` whose names the key of a check already holds, so its run needs no mark for them: each folder of a path in the key. A folder of generated code is not
+ * one of them: its listing also names files git ignores, which no path of the key is.
+ */
+function keyedFolders(files: readonly string[], reads: readonly string[]): ReadonlySet<string> {
+  const folders = new Set<string>();
+  for (const file of files) {
+    for (let at = path.posix.dirname(file); reads.some((prefix) => under(at, prefix)); at = path.posix.dirname(at)) {
+      if (!isGeneratedOutput(`${at}/`)) folders.add(at);
+      if (at === '.') break;
+    }
+  }
+  return folders;
+}
+
+/** The key of a check that declares what it reads. */
+interface CheckKey {
+  readonly key: VerdictKey;
+  /** Whether its verdict may be stored: every ref it names resolved. */
+  readonly complete: boolean;
+  /** The files under `reads` that git does not track yet, as the key took them. */
+  readonly added: Readonly<Record<string, string>>;
+}
+
+/** The key of a check that declares what it reads; undefined for a check that declares no reads. `listed` are the files of the app git neither tracks nor ignores. */
+function keyOfCheck(session: CheckSession, repoRoot: string, check: ProjectCheck, packagesKey: string, listed: () => readonly string[]): CheckKey | undefined {
   if (check.reads === undefined) return undefined;
-  const extra: Record<string, string> = { '#program': check.run, '#why': check.why, '#packagesLint': packagesKey, '#judge': codeOf(runProjectChecks, runChecks, tailOf) };
+  const added = newUnder(repoRoot, listed(), check.reads);
+  const extra: Record<string, string> = { '#program': check.run, '#why': check.why, '#packagesLint': packagesKey, '#judge': codeOf(runProjectChecks, runChecks, tailOf, newUnder, keyedFolders), ...added };
   let complete = true;
   for (const revision of check.refs ?? []) {
     const sha = revisionSha(repoRoot, revision);
@@ -54,7 +86,7 @@ function keyOfCheck(session: CheckSession, repoRoot: string, check: ProjectCheck
   }
   const key = verdictKey(session, [...check.reads, check.run], extra);
   if (!key.inputs.includes(check.run) || !check.reads.every((prefix) => key.inputs.some((file) => under(file, prefix)))) return undefined;
-  return { key, complete };
+  return { key, complete, added };
 }
 
 /**
@@ -86,16 +118,20 @@ async function runChecks(checks: ProjectCheck[], repoRoot: string, run: CommandR
   const lines: string[] = [];
   const unfollowed: UnfollowedRun[] = [], unkept: UnfollowedRun[] = [];
   const children = childrenInTurn();
+  // Asked of git once until a check runs: a run may have written a file.
+  let found: readonly string[] | undefined;
+  const listed = (): readonly string[] => (found ??= newFilesOf(repoRoot));
   for (const check of checks) {
     if (!fs.statSync(path.join(repoRoot, check.run), { throwIfNoEntry: false })?.isFile()) {
       findings.push({ code: PROJECT_CHECK_FAILED, level: 'error', path: check.run, message: `project check ${check.id} runs ${check.run}, which the app does not hold: restore the file or remove the check from ext/manifest.json checks` });
       lines.push(`  project check ${check.id} (${check.run}): red, the file is missing`);
       continue;
     }
-    const keyed = session === undefined ? undefined : keyOfCheck(session, repoRoot, check, packagesKey);
+    const keyed = session === undefined ? undefined : keyOfCheck(session, repoRoot, check, packagesKey, listed);
     const recordId = `${PROJECT_CHECK_STEP}/${check.id}`;
-    // A check that names refs is keyed on what this checkout fetched, not on what its commit carries: its verdict is machine-local (CheckSession.localRecords).
-    const local = (check.refs ?? []).length > 0;
+    // A check that names refs is keyed on what this checkout fetched, and one with a new file under its reads on what no commit carries yet: that verdict is machine-local (CheckSession.localRecords).
+    const named = (check.refs ?? []).length > 0;
+    const local = named || Object.keys(keyed?.added ?? {}).length > 0;
     if (local) book?.dropCommitted(recordId);
     const held = keyed === undefined || !keyed.complete ? undefined : book?.held(recordId, keyed.key, local);
     if (held !== undefined) {
@@ -108,14 +144,21 @@ async function runChecks(checks: ProjectCheck[], repoRoot: string, run: CommandR
     }
     const launch = (childEnv: NodeJS.ProcessEnv) => children.of(() => timed(() => run({ kind: 'build', label: `app check project check ${check.id}`, cwd: repoRoot, argv: [process.execPath, check.run], env: childEnv }), (facts) => facts));
     const covered = new Set(keyed?.key.inputs);
+    const folders = keyedFolders([...covered, ...Object.keys(keyed?.added ?? {}).map((part) => part.slice('new:'.length))], check.reads ?? []);
     const { result: ran, reads } = session === undefined || keyed?.complete !== true ? { result: await launch(env), reads: undefined } : await withRecording(async (recording) => ({
       result: await launch(recording.env(env, path.join(repoRoot, check.run))),
       // A check that names refs compares the tree with them through git: what it asks git is the commit its key holds.
-      reads: recording.reads(session, { file: (file) => covered.has(file), git: () => local }),
+      reads: recording.reads(session, { file: (file) => covered.has(file), names: (at) => folders.has(at), git: () => named, strict: true }),
     }));
+    found = undefined;
     if (ran === undefined) continue;
     const { result, seconds } = ran;
-    if (keyed?.complete !== true) unkept.push({ name: check.id, why: check.reads === undefined ? 'it declares no reads' : keyed === undefined ? 'a path it declares holds no tracked file' : 'a git revision it names is not fetched', seconds });
+    // The new files under its reads are listed and hashed again: one that appeared or changed during the run may not be the one it read.
+    const moved = keyed?.complete === true && JSON.stringify(newUnder(repoRoot, listed(), check.reads ?? [])) !== JSON.stringify(keyed.added);
+    const why = keyed?.complete !== true ? (check.reads === undefined ? 'it declares no reads' : keyed === undefined ? 'a path it declares holds no tracked file' : 'a git revision it names is not fetched')
+      : moved ? 'a new file under what it declares changed during the run'
+        : reads !== undefined && 'unstable' in reads ? (reads.untraced.includes('the network') ? 'it opened a connection' : reads.untraced) : undefined;
+    if (why !== undefined) unkept.push({ name: check.id, why, seconds });
     else if (reads !== undefined && 'untraced' in reads) unfollowed.push({ name: check.id, why: reads.untraced, seconds });
     const output = tailOf(`${result.stdout}\n${result.stderr}`);
     const exit = result.error === undefined ? `exit ${String(result.status)}` : result.error.message;
@@ -123,7 +166,7 @@ async function runChecks(checks: ProjectCheck[], repoRoot: string, run: CommandR
     // A red whose children nobody followed may be the end of a killed child, not a verdict: only a green of such a run is kept.
     const settled = judgedByItself(result) && (green || (reads !== undefined && 'marks' in reads));
     const message = `project check ${check.id} (${check.run}) failed (${exit}); it guards: ${check.why}${output === '' ? '' : `\n${output}`}`;
-    if (keyed?.complete === true && settled) book?.put(recordId, keyed.key, { red: !green, message }, local, reads);
+    if (keyed?.complete === true && settled && !moved) book?.put(recordId, keyed.key, { red: !green, message }, local, reads);
     else book?.forget(recordId);
     if (green) {
       lines.push(`  project check ${check.id} (${check.run}): green (exit 0)${output === '' ? '' : `: ${output.split('\n').at(-1) ?? ''}`}`);
