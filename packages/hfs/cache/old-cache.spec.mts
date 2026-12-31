@@ -19,9 +19,9 @@ const left = (root: string): string[] => fs.existsSync(path.join(root, CACHE))
 
 test('the records of the unit specs and of every step that keeps nothing are gone, the quality baselines and what is still written stay', (t) => {
   const root = mkdtemp(t, 'starci-old-cache-');
-  const stay = ['check/hfs/be.jsonl', 'codecov-baseline/a.jsonl', 'fingerprint.jsonl', 'lint/be/src.jsonl', 'sonar-baseline/a.jsonl'];
-  put(root, ...stay, 'test-coverage/be/src.jsonl', 'test-coverage/be/deep/x.jsonl', 'test/e2e/be.jsonl', 'check/types/root.jsonl', 'check/build/root.jsonl', 'note.txt');
-  assert.equal(removeOldCache(root), 6);
+  const stay = ['codecov-baseline/a.jsonl', 'fingerprint.jsonl', 'lint/be/src.jsonl', 'sonar-baseline/a.jsonl'];
+  put(root, ...stay, 'check/hfs/be.jsonl', 'test-coverage/be/src.jsonl', 'test-coverage/be/deep/x.jsonl', 'test/e2e/be.jsonl', 'check/types/root.jsonl', 'check/build/root.jsonl', 'note.txt');
+  assert.equal(removeOldCache(root), 7);
   assert.deepEqual(left(root), stay);
   assert.equal(fs.existsSync(path.join(root, CACHE, 'test-coverage')), false);
   assert.equal(removeOldCache(root), 0, 'a second run finds nothing');

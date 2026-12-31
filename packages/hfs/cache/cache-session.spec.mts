@@ -56,38 +56,38 @@ test('a foreign row among current records discards the folder across all shards'
 test('a format mismatch discards all incompatible shards even if a different gate runs first', (t) => {
   const root = repo({ 'a.ts': 'x', 'src/b.ts': 'y' });
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const open = (shared: string, hfs: string) => createDiskSession(options(root, ['a.ts', 'src/b.ts'], {
-    fingerprint: { ...PORTABLE, parts: [{ name: 'cache-format', sha256: shared }, { name: 'cache-format:hfs', sha256: hfs }] },
+  const open = (shared: string, audit: string) => createDiskSession(options(root, ['a.ts', 'src/b.ts'], {
+    fingerprint: { ...PORTABLE, parts: [{ name: 'cache-format', sha256: shared }, { name: 'cache-format:audit', sha256: audit }] },
   }));
   const first = open('app', 'old');
-  first.replace('check/hfs', [rec('a.ts', 'x'), rec('src/b.ts', 'y')]);
-  first.replace('check/format', [rec('a.ts', 'x')]);
+  first.replace('check/audit', [rec('a.ts', 'x'), rec('src/b.ts', 'y')]);
+  first.replace('check/sonar', [rec('a.ts', 'x')]);
   first.replace('lint/be', [rec('a.ts', 'x')]);
   first.replace('sonar-baseline', [rec('a.ts', 'x')]);
-  const shards = first.flush().written.filter((file) => file.includes('/check/hfs/'));
+  const shards = first.flush().written.filter((file) => file.includes('/check/audit/'));
   assert.ok(shards.length >= 2);
   const changed = open('app', 'new');
-  assert.equal(changed.decide('hfs').mode, 'full');
-  assert.deepEqual(changed.records('check/hfs'), []);
-  assert.equal(changed.decide('format').mode, 'diff');
+  assert.equal(changed.decide('audit').mode, 'full');
+  assert.deepEqual(changed.records('check/audit'), []);
+  assert.equal(changed.decide('sonar').mode, 'diff');
   assert.equal(changed.records('lint/be').length, 1);
-  changed.replace('check/format', changed.records('check/format'));
+  changed.replace('check/sonar', changed.records('check/sonar'));
   const dropped = changed.flush();
   assert.deepEqual([...dropped.removed].sort(), shards.sort());
-  assert.equal(fs.existsSync(path.join(root, '.starcistacks/cache/check/hfs/made-under.parts')), false);
+  assert.equal(fs.existsSync(path.join(root, '.starcistacks/cache/check/audit/made-under.parts')), false);
   const restored = open('app', 'old');
-  assert.deepEqual(restored.records('check/hfs'), [], 'switching back must not resurrect old records');
+  assert.deepEqual(restored.records('check/audit'), [], 'switching back must not resurrect old records');
   const all = open('next', 'new');
   assert.deepEqual(all.records('lint/be'), []);
-  assert.equal(all.decide('format').mode, 'full');
+  assert.equal(all.decide('sonar').mode, 'full');
   all.flush();
   const after = open('next', 'new');
-  assert.deepEqual(after.records('check/format'), []);
+  assert.deepEqual(after.records('check/sonar'), []);
   assert.deepEqual(after.records('lint/be'), []);
   assert.equal(after.records('sonar-baseline').length, 1, 'a baseline is not a check result');
-  after.replace('check/hfs', [rec('a.ts', 'x')]);
+  after.replace('check/audit', [rec('a.ts', 'x')]);
   after.flush();
-  assert.equal(open('next', 'new').records('check/hfs').length, 1);
+  assert.equal(open('next', 'new').records('check/audit').length, 1);
 });
 
 test('a tree with no cache runs full, writes the records byte-stably and the next run is diff', (t) => {
@@ -157,15 +157,15 @@ test('a differing part leaves the folders a run did not rewrite beside the parts
   const root = repo({ 'a.ts': 'x\n' });
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const seed = createDiskSession(options(root, ['a.ts']));
-  seed.replace('check/format', [rec('a.ts', 'x\n')]);
-  seed.replace('check/hfs', [rec('a.ts', 'x\n')]);
+  seed.replace('check/sonar', [rec('a.ts', 'x\n')]);
+  seed.replace('check/audit', [rec('a.ts', 'x\n')]);
   seed.replace('lint/be', [rec('a.ts', 'x\n')]);
   seed.flush();
   const next = createDiskSession(options(root, ['a.ts'], { fingerprint: { ...PORTABLE, parts: [{ name: 'hfs', sha256: 'h2' }, { name: 'judge:lint', sha256: 'j2' }] } }));
-  next.replace('check/format', [rec('a.ts', 'x\n')]);
+  next.replace('check/sonar', [rec('a.ts', 'x\n')]);
   next.flush();
-  assert.ok(fs.existsSync(path.join(root, '.starcistacks/cache/check/format/root.jsonl')));
-  assert.equal(fs.existsSync(path.join(root, '.starcistacks/cache/check/hfs/made-under.parts')), false, 'the structure checks do not read the part: their records are still of now');
+  assert.ok(fs.existsSync(path.join(root, '.starcistacks/cache/check/sonar/root.jsonl')));
+  assert.equal(fs.existsSync(path.join(root, '.starcistacks/cache/check/audit/made-under.parts')), false, 'the audit does not read the part: their records are still of now');
   assert.ok(fs.existsSync(path.join(root, '.starcistacks/cache/lint/be/made-under.parts')), 'another code decided what the lint judges and records, so its records are of the old parts');
   assert.deepEqual(parseFingerprint(fs.readFileSync(path.join(root, '.starcistacks/cache/fingerprint.jsonl'), 'utf8')), [{ name: 'hfs', sha256: 'h2' }, { name: 'judge:lint', sha256: 'j2' }]);
 });
