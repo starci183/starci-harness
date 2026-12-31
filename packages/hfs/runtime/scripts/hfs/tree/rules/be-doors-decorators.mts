@@ -1,9 +1,10 @@
 // be-doors-decorators.mts - what the decorators and written types of a door say: where a controller stands, no guard per door, what a transport class is
 // given, the reason of a public door, and no free-form JSON.
-import { entryOf } from '../ask.mjs';
 import type { TreeRule } from '../rule.mjs';
 import type { Member, Parameter, Written } from '../skeleton.mjs';
 import {
+  propertyOf,
+  follow,
   declaredClasses, decoratedBy, decoratorsIn, enumMember, fileRule, injectedOf, isDecoratorOf, isOwner, KIND_DOOR_SLOTS, lastName, slotName, valuesOf, writtenValues,
 } from './be-doors-shared.mjs';
 
@@ -37,14 +38,19 @@ const transportInjections = fileRule('BE_TRANSPORT_SHAPE', ({ ask, file, say }) 
   }
 });
 
-/** `@Public` names a member of the `PublicReason` enum of `domain/identity`. */
+/** `@Public` names a member of the `PublicReason` enum of `domain/identity`. Options or a reason the tree cannot follow are not judged. */
 const publicReason = fileRule('BE_DEFAULT_DENY', ({ tree, ask, file, say }) => {
   if (file.rel.endsWith('.d.ts')) return;
   for (const decorator of decoratorsIn(file.skeleton)) {
     const isPublic = lastName(decorator.name) === 'Public' || ask.origin(file.rel, decorator.name)?.name === 'Public';
     if (!isPublic) continue;
-    const found = enumMember(tree, file.rel, entryOf(decorator.args?.[0], 'reason'));
-    if (found?.name !== 'PublicReason' || !isOwner(ask, found.file, 'domain', 'identity')) say(decorator.at, '`@Public()` needs `{ reason: PublicReason.X }` with a member of the `PublicReason` enum of `domain/identity`.');
+    const [options] = decorator.args ?? [];
+    const held = options && follow(tree, file.rel, options).value;
+    const reason = propertyOf(tree, file.rel, options, 'reason');
+    const found = reason && enumMember(tree, reason.rel, reason.value);
+    const isMissing = !held || held.is === 'literal' || (held.is === 'object' && !reason && !held.spreads);
+    const isWrong = found ? found.name !== 'PublicReason' || !isOwner(ask, found.file, 'domain', 'identity') : reason !== null && follow(tree, reason.rel, reason.value).value.is === 'literal';
+    if (isMissing || isWrong) say(decorator.at, '`@Public()` needs `{ reason: PublicReason.X }` with a member of the `PublicReason` enum of `domain/identity`.');
   }
 });
 

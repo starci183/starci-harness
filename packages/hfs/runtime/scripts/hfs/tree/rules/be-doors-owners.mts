@@ -64,8 +64,9 @@ const errorFamily = fileRule('BE_ERROR_HOME', (judging) => {
   else {
     const value = new RegExp(`^${upper}_[A-Z0-9]+(?:_[A-Z0-9]+)*$`, 'u');
     for (const member of code.members) {
-      const text = typeof member.value === 'string' ? member.value : null;
-      if (text === null || !value.test(text) || /_(?:EXCEPTION|ERROR)$/u.test(text)) say(member.at, `\`${member.name}\` must be a string \`${upper}_...\` that does not end in \`_ERROR\` or \`_EXCEPTION\`.`);
+      if (member.value === null) continue;
+      const text = String(member.value);
+      if (typeof member.value !== 'string' || !value.test(text) || /_(?:EXCEPTION|ERROR)$/u.test(text)) say(member.at, `\`${member.name}\` must be a string \`${upper}_...\` that does not end in \`_ERROR\` or \`_EXCEPTION\`.`);
     }
   }
   const table = named.find(item => item.is === 'variable' && item.name === kindsName);
@@ -194,6 +195,8 @@ const consumerShape = fileRule('BE_EVENT_CONSUMER_SHAPE', ({ ask, file, say }) =
     if (!inTransport || !isConsumerFile) { say(item.at, `\`${name}\` implements \`EventConsumer\` outside \`transport/message/<event>.consumer.ts\`.`); continue; }
     const property = item.members.find(member => member.form === 'property' && member.name === 'event');
     const event = property?.value?.is === 'name' ? eventNameOf(ask, file.rel, property.value.name) : null;
+    const isUnread = property?.value?.is === 'name' && !ask.origin(file.rel, property.value.name)?.declarations.some(declared => declared.is === 'class');
+    if (event === null && isUnread) continue;
     if (event === null) { say(property?.at ?? item.at, `\`${name}.event\` must be an event class whose static \`eventName\` is a string literal.`); continue; }
     const stem = event.replaceAll(/[._]/gu, '-');
     const actual = base.slice(0, -'.consumer.ts'.length);
@@ -208,23 +211,28 @@ const eventKey = fileRule('BE_EVENT_BUS_SHAPE', ({ file, say }) => {
   for (const { item } of declaredClasses(file.skeleton)) {
     if (calledName(item.extends?.value) !== 'BaseEvent') continue;
     const seen = new Set<string>();
-    const carries = (name: string): boolean => {
+    // `null`: a type of another file, which is not read.
+    const anyOf = (answers: readonly (boolean | null)[]): boolean | null => (answers.includes(true) ? true : answers.includes(null) ? null : false);
+    const carries = (name: string): boolean | null => {
       if (name === 'EventPayload') return true;
       const declaration = local.get(name);
-      if (!declaration || seen.has(name)) return false;
+      if (!declaration) return null;
+      if (seen.has(name)) return false;
       seen.add(name);
       if (declaration.is === 'type') return carriesType(declaration.type);
-      return declaration.is === 'interface' && (declaresKey(declaration.members) || (declaration.extends ?? []).some(type => type.is === 'name' && carries(type.name)));
+      if (declaration.is !== 'interface') return false;
+      return declaresKey(declaration.members) || anyOf((declaration.extends ?? []).map(type => (type.is === 'name' ? carries(type.name) : false)));
     };
-    const carriesType = (type: Written): boolean => {
+    const carriesType = (type: Written): boolean | null => {
       if (type.is === 'object') return declaresKey(type.members);
-      if (type.is === 'intersection') return type.parts.some(carriesType);
-      return type.is === 'name' && carries(type.name);
+      if (type.is === 'intersection') return anyOf(type.parts.map(carriesType));
+      return type.is === 'name' ? carries(type.name) : false;
     };
-    const payload: Written | undefined = item.members.find(member => member.form === 'property' && member.name === 'payload')?.type
+    const declared = item.members.find(member => member.form === 'property' && member.name === 'payload')
       ?? item.members.filter(member => member.form === 'constructor').flatMap(member => member.parameters ?? [])
-        .find(parameter => parameter.name === 'payload' && (parameter.access !== undefined || parameter.readonly))?.type;
-    if (!payload || !carriesType(payload)) say(item.at, `The payload of \`${item.name ?? 'the event'}\` has no \`dedupeKey\`.`);
+        .find(parameter => parameter.name === 'payload' && (parameter.access !== undefined || parameter.readonly));
+    if (declared && !declared.type) continue;
+    if (!declared?.type || carriesType(declared.type) === false) say(item.at, `The payload of \`${item.name ?? 'the event'}\` has no \`dedupeKey\`.`);
   }
 }, file => /(?:^|\/)src\/modules\/events\/.+\.event\.ts$/u.test(file.rel));
 

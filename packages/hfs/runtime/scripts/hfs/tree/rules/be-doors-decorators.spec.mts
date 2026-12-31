@@ -12,7 +12,7 @@ const HEAD = "import { Controller, Module, UseGuards as Guards } from '@nestjs/c
 test('a controller, its guards, what it is given and why it is public', (t) => {
   assert.deepEqual(said(judged(t, DOOR_DECORATOR_RULES, { files: {
     ...identity,
-    [`${http}/a.controller.ts`]: `${HEAD}const REASON = PublicReason.Health;\n@Controller('a') export class A {\n  constructor(private readonly bus: CommandBus) {}\n  @Public({ reason: REASON }) a() {}\n  @Public({ reason: PublicReason.Health }) b() {}\n}\n@Module({}) export class M { constructor(readonly other: Other) {} }\n`,
+    [`${http}/a.controller.ts`]: `${HEAD}const REASON = PublicReason.Health;\n@Controller('a') export class A {\n  constructor(private readonly bus: CommandBus) {}\n  @Public({ reason: REASON }) a() {}\n  @Public({ reason: PublicReason.Health }) b() {}\n  @Public({ reason: Elsewhere.Health }) c() {}\n  @Public(makeOptions()) d() {}\n}\n@Module({}) export class M { constructor(readonly other: Other) {} }\n`,
   } })), []);
   assert.deepEqual(said(judged(t, DOOR_DECORATOR_RULES, { files: {
     ...identity,

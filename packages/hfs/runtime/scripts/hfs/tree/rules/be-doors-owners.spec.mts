@@ -12,6 +12,7 @@ const TABLE = 'export const ORDERS_ERROR_KINDS: Record<OrdersErrorCode, ErrorKin
 test('an error family and its file', (t) => {
   assert.deepEqual(said(judged(t, DOOR_OWNER_RULES, { files: {
     [errors]: `${HEAD}${ENUM}${TABLE}export class OrdersError extends DomainError<OrdersErrorCode> {}\n`,
+    'src/modules/domain/other/errors/other.error.ts': `${HEAD}export enum OtherErrorCode { Missing = prefix('x') }\nexport const OTHER_ERROR_KINDS: Record<OtherErrorCode, ErrorKind> = {};\nexport class OtherError extends DomainError<OtherErrorCode> {}\n`,
     [`${orders}/a.spec.ts`]: `${HEAD}class Double extends DomainError<string> {}\n`,
   } })), []);
   const wrong = judged(t, DOOR_OWNER_RULES, { files: {
@@ -55,6 +56,8 @@ test('a projection, a consumer and the payload of its event', (t) => {
     ...shared,
     [`${consumers}/order-paid.consumer.ts`]: consumer,
     [`${projection}/totals.projection.ts`]: 'export class Totals { recompute() {} getOne() {} private other() {} }\n',
+    [`${consumers}/far.consumer.ts`]: "import type { EventConsumer } from '@modules/platform/event-bus';\nimport { FarEvent } from '@far/events';\nexport class F implements EventConsumer { readonly event = FarEvent; }\n",
+    'src/modules/events/orders/far.event.ts': "import type { P } from '@far/events';\nexport class FarEvent extends BaseEvent { static readonly eventName = 'far'; declare payload: P; }\n",
   } })), []);
   assert.deepEqual(said(judged(t, DOOR_OWNER_RULES, { files: {
     ...shared,
