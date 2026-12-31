@@ -26,6 +26,8 @@ In an app, `starci` after the install is the worktree's own (`node_modules/.bin/
 
 ## Land it
 
+The session working in an app lands its own lane; an agent it sent lands only if its brief says so.
+
 ```sh
 starci lane gate <name> --push --land     # merges the newest branch, checks, lands one commit, removes the worktree
 starci lane batch --push --land           # the coordinator, for several ready lanes at once
