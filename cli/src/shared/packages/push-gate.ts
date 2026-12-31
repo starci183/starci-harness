@@ -1,4 +1,4 @@
-import { inOrder } from "../sequential.js"
+import { atOnce, inOrder } from "../sequential.js"
 import { Refusal } from "../errors.js"
 import { captureNpm } from "../exec.js"
 import { captureGitSync } from "../git.js"
@@ -89,12 +89,13 @@ export const judgePush = async (root: string, revision = "HEAD", options: PushGa
     const members = await committedWorkspaceMembers(root, revision)
     const isPublished = options.published ?? published
     const servedLocally = options.servedLocally ?? servedByLocalRegistry
-    const asked = new Map<string, boolean>()
-    const verdicts = await inOrder(pins, async (pin): Promise<PinVerdict> => {
+    const asked = new Map<string, Promise<boolean>>()
+    const verdicts = await atOnce(pins, async (pin): Promise<PinVerdict> => {
         const key = `${pin.name}@${pin.spec}`
         // A workspace member of this repository at exactly the pinned version is linked by npm ci, so the workspace satisfies the pin; the release still publishes it later.
-        const known = asked.get(key) ?? ((await workspaceSatisfies(root, revision, members, pin.name, pin.spec)) || (await isPublished(root, pin.name, pin.spec)))
-        asked.set(key, known)
+        const answer = asked.get(key) ?? workspaceSatisfies(root, revision, members, pin.name, pin.spec).then(async (linked) => linked || (await isPublished(root, pin.name, pin.spec)))
+        asked.set(key, answer)
+        const known = await answer
         if (known || !devLocal || !EXACT_VERSION.test(pin.spec)) return { ...pin, published: known }
         // A declared dev push may hold an exact version the local registry serves; anything else stays refused.
         return (await servedLocally(root, pin.name, pin.spec)) ? { ...pin, published: false, local: true } : { ...pin, published: false }

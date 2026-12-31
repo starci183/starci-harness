@@ -1,4 +1,4 @@
-import { inOrder } from "../sequential.js"
+import { atOnce, inOrder } from "../sequential.js"
 import { Refusal } from "../errors.js"
 import { git } from "../git.js"
 import { committedFiles, LOCKFILE } from "../local-refs.js"
@@ -17,13 +17,14 @@ const short = (integrity: string): string => `${integrity.slice(0, 19)}...`
  * does not serve is not judged here (the pin gates and the release plan judge it); a harness package of a lockfile is the tarball npm
  * publishes, never a copy of the same version built elsewhere, whose bytes (and so integrity) differ.
  */
-export const integrityMismatches = async (file: string, text: string, served: ServedLookup, asked: Map<string, NpmCopy | undefined> = new Map()): Promise<string[]> => {
+export const integrityMismatches = async (file: string, text: string, served: ServedLookup, asked: Map<string, Promise<NpmCopy | undefined>> = new Map()): Promise<string[]> => {
     const locked: LockedPackage[] = harnessLocked(text, file).filter((one) => one.version !== undefined && one.integrity !== undefined)
-    const lines = await inOrder(locked, async (one): Promise<string[]> => {
+    const lines = await atOnce(locked, async (one): Promise<string[]> => {
         const { version = "", integrity = "" } = one
         const key = `${one.name}@${version}`
-        if (!asked.has(key)) asked.set(key, await served(one.name, version))
-        const theirs = asked.get(key)?.integrity
+        const answer = asked.get(key) ?? served(one.name, version)
+        asked.set(key, answer)
+        const theirs = (await answer)?.integrity
         return theirs === undefined || theirs === integrity ? [] : [`${file} ${one.key}: ${key} has ${short(integrity)}, npm serves ${short(theirs)}`]
     })
     return lines.flat()
@@ -35,7 +36,7 @@ export const integrityMismatches = async (file: string, text: string, served: Se
  * build from the local registry (`starci npm install-local --restore` puts npm's back). It judges every repository, an app or the harness alike.
  */
 export const judgeLockIntegrity = async (root: string, revision: string, served: ServedLookup = (name, version) => npmCopy(root, name, version)): Promise<void> => {
-    const asked = new Map<string, NpmCopy | undefined>()
+    const asked = new Map<string, Promise<NpmCopy | undefined>>()
     const files = await committedFiles(root, revision, (base) => LOCKFILE.test(base))
     const found = (await inOrder(files, async (file) => integrityMismatches(file, await git(root, ["show", `${revision}:${file}`]), served, asked))).flat()
     if (found.length === 0) return

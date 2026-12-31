@@ -36,7 +36,12 @@ const profileOf = async (root: string): Promise<{ readonly modes: Readonly<Recor
 const checkPorts = (context: VerbContext, root: () => string): CheckPorts => {
     return {
         depsOff: async () => (await profileOf(root())).modes.deps === "off",
-        deps: (target) => judgePushed(root(), target),
+        deps: (target) => {
+            // The check loads while npm answers; a load that fails is reported where the check asks for it.
+            applyHfsEnv()
+            import("@starci/hfs").catch(() => undefined)
+            return judgePushed(root(), target)
+        },
         hfs: (forwarded) => runHfs(context, "check", forwarded, true),
         say: (line) => {
             process.stderr.write(`${line}\n`)

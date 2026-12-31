@@ -295,6 +295,23 @@ void test("a harness package locked with an integrity other than npm's for its v
     assert.ok(lines[1]?.includes("starci-harness@1.1.0-alpha.91"))
 })
 
+void test("a lockfile's packages are asked about side by side, each version once", async () => {
+    const names = ["common", "grammar", "hfs", "seed"]
+    const text = lock(Object.fromEntries(["", "be/", "fe/"].flatMap((side) => names.map((name) => [`${side}node_modules/@starci/${name}`, { version: "1.0.0", resolved: NPM, integrity: "sha512-mine" }]))))
+    const asked: string[] = []
+    let answer = (): void => undefined
+    const all = new Promise<void>((resolve) => { answer = resolve })
+    // No question is answered before every package was asked about: asked one after the other, this never ends.
+    const lines = await integrityMismatches("package-lock.json", text, async (name) => {
+        asked.push(name)
+        if (asked.length === names.length) answer()
+        await all
+        return { integrity: "sha512-npm", source: undefined }
+    })
+    assert.deepEqual(asked.toSorted(), names.map((name) => `@starci/${name}`))
+    assert.equal(lines.length, 12)
+})
+
 void test("the push gate refuses a committed lockfile whose harness integrity is not npm's, and passes npm's", async (t) => {
     const base = realpathSync(mkdtempSync(join(tmpdir(), "starci-lock-gate-")))
     t.after(() => {
