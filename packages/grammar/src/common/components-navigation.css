@@ -2572,7 +2572,16 @@
 
     /* The steps of one list read one way on a phone: what a step says of itself is always the line under its name, however short. */
     @media (max-width: 30rem) {
-        .starci-core-generic-accordion-leading ~ .starci-core-generic-accordion-summary { flex-basis: 100%; }
+        /* Beside a mark the two lines are one column: the summary stands under the title, never under the mark, and the mark stands level with both. */
+        .starci-core-generic-accordion-trigger:has(> .starci-core-generic-accordion-leading):has(> .starci-core-generic-accordion-summary) {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            justify-items: start;
+        }
+
+        .starci-core-generic-accordion-trigger:has(> .starci-core-generic-accordion-summary) > .starci-core-generic-accordion-leading { grid-row: 1 / span 2; grid-column: 1; }
+        .starci-core-generic-accordion-leading ~ .starci-core-generic-accordion-title:has(+ .starci-core-generic-accordion-summary) { grid-column: 2; max-inline-size: 100%; }
+        .starci-core-generic-accordion-leading ~ .starci-core-generic-accordion-summary { grid-column: 2; }
     }
 
     .starci-core-generic-accordion-summary ~ .starci-core-generic-accordion-indicator {
