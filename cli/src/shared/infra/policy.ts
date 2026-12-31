@@ -7,6 +7,7 @@ import { z } from "zod"
 import { Refusal } from "../errors.js"
 import { configDir, LOCAL, machineSealedFile, readMachines } from "../config/machines.js"
 import { locateInfra } from "../config/infra.js"
+import { locateLaneData } from "../config/policy.js"
 import { harnessHomeOf } from "../config/secret-env.js"
 
 /**

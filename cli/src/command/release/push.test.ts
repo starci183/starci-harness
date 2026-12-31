@@ -31,5 +31,5 @@ void test("a secret in a file git reports as a copy is found in the pushed range
     writeFileSync(join(root, "a.txt"), "changed\n", { flag: "a" })
     git(root, "add", ".")
     git(root, "commit", "-q", "-m", "copy")
-    await assert.rejects(pushJudged(root, "origin", "main", true), { code: "PUSH_SECRET_FOUND" })
+    await assert.rejects(pushJudged(root, "origin", "main", true, []), { code: "PUSH_SECRET_FOUND" })
 })

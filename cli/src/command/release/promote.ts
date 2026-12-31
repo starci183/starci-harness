@@ -107,7 +107,7 @@ export const realPromoteDeps = (context: VerbContext): PromoteDeps => ({
         return { green: run.state === "passed" && answer.success, message }
     },
     backMerge: (root, remote) => backMergeSettled({ root, remote, execute: true, say: context.progress }),
-    push: (root, remote) => pushJudged(root, remote, "main", false),
+    push: (root, remote) => pushJudged(root, remote, "main", false, context.verbs),
 })
 
 /**

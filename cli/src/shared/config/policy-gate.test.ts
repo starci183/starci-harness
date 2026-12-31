@@ -8,26 +8,16 @@ import { Refusal } from "../errors.js"
 import { captureGitSync } from "../git.js"
 import { loadPolicy, locateLaneData } from "./policy.js"
 
-import { ruleBookIds } from "./rule-book.js"
+import { isCitable } from "./cites.js"
 
-void test("policy resolves exact rule paths and slot names without loading unrelated rules, falling back for embedded ids", t => {
+void test("a policy cites a page of contexts/, a heading of one or a heading of CONTRIBUTING.md, and nothing else", t => {
     const root = mkdtempSync(join(tmpdir(), "starci-citations-"))
     t.after(() => { rmSync(root, { recursive: true, force: true }) })
-    const dir = join(root, "contexts")
-    mkdirSync(join(dir, "hfs", "harness-slot"), { recursive: true })
-    writeFileSync(join(dir, "hfs", "harness-slot", "charts.chart.yaml"), "{}")
-    writeFileSync(join(dir, "scope.yaml"), "{}")
-    writeFileSync(join(dir, "other.yaml"), "id: hidden-7")
-    mkdirSync(join(dir, "hfs", "rule", "repo"), { recursive: true })
-    writeFileSync(join(dir, "hfs", "rule", "repo", "tech-debt.yaml"), "{}")
-    const read = (ids: string[]) => ruleBookIds(root, ids)
-    const known = read(["scope", "charts.chart"])
-    assert.ok(known.has("scope") && known.has("charts.chart"))
-    assert.equal(known.has("other"), false)
-    assert.ok(read(["hfs/rule/repo/tech-debt"]).has("hfs/rule/repo/tech-debt"))
-    assert.equal(read(["tech-debt"]).has("tech-debt"), false)
-    assert.ok(read(["hidden-7"]).has("hidden-7"))
-    for (const bad of ["Scope", "../scope", "other/../scope", "missing"]) assert.equal(read([bad]).has(bad), false)
+    mkdirSync(join(root, "contexts", "work"), { recursive: true })
+    writeFileSync(join(root, "contexts", "work", "lane.md"), "# Lane\n\n## Land it\n")
+    writeFileSync(join(root, "CONTRIBUTING.md"), "# Change\n\n## Prove it\n")
+    for (const cite of ["contexts/work/lane.md", "contexts/work/lane.md#land-it", "CONTRIBUTING.md#prove-it"]) assert.equal(isCitable(root, cite), true, cite)
+    for (const cite of ["CONTRIBUTING.md", "contexts/work/gone.md", "contexts/work/lane.md#gone", "contexts/work/../../CONTRIBUTING.md", "charts.chart", "work/lane"]) assert.equal(isCitable(root, cite), false, cite)
 })
 
 const copyOfPolicy = (): string => {
@@ -64,7 +54,7 @@ void test("a quality.yaml that sets gate.errorLimit is refused with a message th
 
 /** A committed git repository at `root` holding a copy of the runtime checks under `cli/data/`. */
 const repositoryWithChecks = (root: string): void => {
-    cpSync(locateLaneData(), join(root, "contexts", "lane", "data"), { recursive: true })
+    cpSync(locateLaneData(), join(root, "cli", "data"), { recursive: true })
     assert.equal(captureGitSync(["init", "-q", "-b", "dev", root], root).exitCode, 0)
     assert.equal(captureGitSync(["-C", root, "add", "-A", "-f"], root).exitCode, 0)
     assert.equal(captureGitSync(["-C", root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x"], root).exitCode, 0)
@@ -80,7 +70,7 @@ void test("a linked worktree of the runtime repository is the runtime and keeps 
     repositoryWithChecks(runtime)
     const worktree = join(base, "release-main")
     assert.equal(captureGitSync(["-C", runtime, "worktree", "add", "-q", "-b", "main", worktree], runtime).exitCode, 0)
-    const checks = join(runtime, "contexts", "lane", "data")
+    const checks = join(runtime, "cli", "data")
     const own = loadPolicy(runtime, checks)
     const linked = loadPolicy(worktree, checks)
     assert.ok(own.loosening.exceptions.length > 0)
