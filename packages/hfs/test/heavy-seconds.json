@@ -27,6 +27,7 @@
   "cache/check-cache-structure-side-key.heavy.spec.mts": 22,
   "cache/check-cache-structure.heavy.spec.mts": 17,
   "cache/check-cache-test-family.heavy.spec.mts": 19,
+  "cache/check-cache-oxlint.heavy.spec.mts": 6,
   "cache/check-cache-types.heavy.spec.mts": 10,
   "cache/check-files-recorded.heavy.spec.mts": 4,
   "cache/check-files.heavy.spec.mts": 11,
