@@ -16,6 +16,16 @@ export type TsApi = typeof import('typescript');
 
 const runs = new AsyncLocalStorage<Map<TsApi, Map<string, unknown>>>();
 
+const libraries = new AsyncLocalStorage<Map<string, TypeScript.SourceFile>>();
+
+/**
+ * Keep the parsed files of the compiler's own library folder while `run` lasts, across every program run inside it, and nothing else: for a
+ * process that judges many small apps one after another (the specs). The check of one app opens its program run alone and asks for no such thing.
+ */
+export function withKeptCompilerLibraries<T>(run: () => T): T {
+  return libraries.getStore() ? run() : libraries.run(new Map<string, TypeScript.SourceFile>(), run);
+}
+
 /** Share compiler inputs only until this check finishes; nested callers join the same run. */
 export function withTypeScriptProgramRun<T>(run: () => T): T {
   return runs.getStore() ? run() : runs.run(new Map<TsApi, Map<string, unknown>>(), run);
@@ -64,24 +74,42 @@ export function createTypeScriptProgram(ts: TsApi, { rootNames, options, project
 }
 
 function sharedSourceHost(ts: TsApi, options: TypeScript.CompilerOptions): TypeScript.CompilerHost | undefined {
-  if (!runs.getStore()) return undefined;
-  const registry = sharedInProgramRun('documents', ts, null,
-    () => ts.createDocumentRegistry(ts.sys.useCaseSensitiveFileNames, ts.sys.getCurrentDirectory()));
+  const kept = libraries.getStore();
+  const inRun = runs.getStore() !== undefined;
+  if (!inRun && !kept) return undefined;
   const host = ts.createCompilerHost(options);
   const readSource = host.getSourceFile;
-  // TypeScript's registry separates parse-affecting settings and Node module formats. Sharing syntax trees leaves
-  // module resolution and symbol/type caches with each program, including projects with different path aliases.
-  host.getSourceFile = (file, sourceOptions, onError, fresh) => {
-    if (fresh) return readSource(file, sourceOptions, onError, fresh);
-    let text: string | undefined;
-    try { text = host.readFile(file); } catch (error) {
-      onError?.(String((error as { message?: unknown }).message ?? error));
-      text = '';
-    }
-    if (text === undefined) return undefined;
-    return registry.acquireDocument(file, options, ts.ScriptSnapshot.fromString(text), '0', undefined, sourceOptions);
-  };
+  if (inRun) {
+    const registry = sharedInProgramRun('documents', ts, null,
+      () => ts.createDocumentRegistry(ts.sys.useCaseSensitiveFileNames, ts.sys.getCurrentDirectory()));
+    // TypeScript's registry separates parse-affecting settings and Node module formats. Sharing syntax trees leaves
+    // module resolution and symbol/type caches with each program, including projects with different path aliases.
+    host.getSourceFile = (file, sourceOptions, onError, fresh) => {
+      if (fresh) return readSource(file, sourceOptions, onError, fresh);
+      let text: string | undefined;
+      try { text = host.readFile(file); } catch (error) {
+        onError?.(String((error as { message?: unknown }).message ?? error));
+        text = '';
+      }
+      if (text === undefined) return undefined;
+      return registry.acquireDocument(file, options, ts.ScriptSnapshot.fromString(text), '0', undefined, sourceOptions);
+    };
+  }
+  if (kept) keepLibraries(ts, options, host, readSource, kept);
   return host;
+}
+
+/** A file of the compiler's library folder is parsed the first time a program asks for it and handed to every later one. */
+function keepLibraries(ts: TsApi, options: TypeScript.CompilerOptions, host: TypeScript.CompilerHost, readSource: TypeScript.CompilerHost['getSourceFile'], kept: Map<string, TypeScript.SourceFile>): void {
+  const folder = `${slash(path.dirname(ts.getDefaultLibFilePath(options)))}/`;
+  const otherSource = host.getSourceFile;
+  host.getSourceFile = (file, sourceOptions, onError, fresh) => {
+    if (fresh || !slash(file).startsWith(folder)) return otherSource(file, sourceOptions, onError, fresh);
+    const key = `${file}\0${JSON.stringify(sourceOptions)}`;
+    const source = kept.get(key) ?? readSource(file, sourceOptions, onError);
+    if (source) kept.set(key, source);
+    return source;
+  };
 }
 
 /** A tsconfig read by readTypeScriptProject: the parsed project, or null with the read error. */
