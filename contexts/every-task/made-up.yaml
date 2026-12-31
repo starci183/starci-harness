@@ -9,4 +9,4 @@ do:
 never:
   - "`usual`, `standard` or `best practice` as the fact"
 held: [review]
-see: [every-task/zone, ui/judge/truth/claims]
+see: [every-task/zone, ui/lines]

@@ -3,7 +3,7 @@ answer: "Only what something opened; the row of your plan names it. How a page l
 rows:
   - { when: "a rule, the prompt or a concept says it already", then: "closed: it is done that way, and stands in `strict`" }
   - { when: "it weighs: money, a right, personal data, a law, safety, what it costs to run, a promise to customers", then: "closed until the owner says yes. To charge, pay, grant, promise, let somebody see, or send outside the company what no person has read weighs; to show, count or export what the app holds to whoever sees it already does not, money too. A prompt that hands it over opens the proposal, not the
-      landing (`creative/business`)" }
+      landing (`project/concept/new-rule`)" }
   - { when: "a number, a reward or a price stands in the code or in a policy, and nothing pays, charges or opens by it yet", then: "it is a draft, no yes: the first time it does, it weighs, as the row above. Mend what is wrong beside it, and ask about this" }
   - { when: "it is how a page looks or is arranged, and no type, default, lint or `dna` of the family refuses it", then: "open: `creative/page`" }
   - { when: "the app does it one way elsewhere, and no rule is against it", then: "closed: it is done that way too, and stands in `strict`" }
@@ -16,4 +16,4 @@ never:
   - a thing decided that stands in no row of `zone`
 why: How an open thing is made stands in a folder of type `creative`, `contexts/creative/` for any job.
 held: [review]
-see: [creative/made-up, creative/page, every-task/needs, every-task/where-to-look]
+see: [every-task/made-up, creative/page, every-task/needs, every-task/where-to-look]

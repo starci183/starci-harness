@@ -22,7 +22,7 @@ Secrets and public actions are held in both cases (`every-task/secret`, `every-t
    ([what each stands for](contexts/every-task/placeholder.yaml)). Open that folder's page of the index: `code/be/error` has `contexts/index/domains/code/be/error.md`, a folder without a page of its own stands in
    `contexts/index/domains/<domain>.md`. Pick the questions there that touch your task, open their yaml files and read each to its last line, several in one call only when nothing of the output is cut; write the
    row, and only then take the next line. `cli` is the command that does or checks that very thing. A `model` folder is where you begin, no rule.
-6. **`zone`**: what you decide yourself in this task, each thing with [what opened it](contexts/every-task/zone.yaml), the `creative` guide you make it by (`contexts/creative/`), and [the test](contexts/creative/made-up.yaml) that it is
+6. **`zone`**: what you decide yourself in this task, each thing with [what opened it](contexts/every-task/zone.yaml), and [the test](contexts/every-task/made-up.yaml) that it is
    created and not made up. How a page looks and is arranged is open by itself: a type, a default, a lint and the `dna` of the family hold what must hold, and `creative/page` is how the rest is made. Of anything else, that no rule speaks of it opens nothing.
 7. **Go round again**, for a rule brings a file, a file its flow and a flow its rules, until a round changes nothing in the plan. A plan that asks the owner something, or touches what weighs, is then read by another agent for what is wrong in it
    ([when, and how](contexts/every-task/plan-check.yaml)); settle what it finds. Then begin, with the `start` of the hook.

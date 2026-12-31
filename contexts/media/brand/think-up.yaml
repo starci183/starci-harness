@@ -6,6 +6,6 @@ do:
   - "Look at what was drawn as `media/brand/look` says; a failed item changes the shot, not the list. After the third failed drawing show the nearest one, with what fails."
 never:
   - "a character, a mark, a text or a person the brand sheet does not name; a new character changes the brand, so it is the owner's"
-  - "a picture in a place that `ui/pick/recognise/illustration.choose.place` closes and the brand folder does not name"
+  - "a picture inside a working page, or in a place the brand folder does not name"
 held: [review]
-see: [creative/made-up, ui/structure/rank/generated-picture]
+see: [every-task/made-up]

@@ -21,7 +21,7 @@ export type Place = (typeof PLACES)[number];
 /** The most sections a schema 2 document places `open`, unless it states a `workspace` (the budget of contexts/ui/structure/fold/open-regions.yaml). */
 export const MAX_OPEN = 4;
 /**
- * The seven core lenses of the UI audit, in order, then the three content lenses (t195, contexts/ui/words/business-first.yaml): a round has all ten. A round written before the content lenses
+ * The seven core lenses of the UI audit, in order, then the three content lenses (t195, contexts/ui/words/write.yaml): a round has all ten. A round written before the content lenses
  * existed carries the seven alone and stays valid; a round with any content lens carries all three. `starci test ui-audit` writes all ten.
  */
 export const CORE_LENSES = ['order', 'layout', 'actionable', 'live', 'words', 'states', 'truth'] as const;
@@ -36,9 +36,9 @@ export const LENS_MEANING: Readonly<Record<Lens, string>> = Object.freeze({
   words: 'No mixed English or raw ids; one term per concept.',
   states: 'Empty, loading, error and no-permission states exist at 1440 and 390.',
   truth: 'The data is real, or marked "cần API".',
-  business: 'Which of the 2-3 owner questions in screen.yaml does each region answer (results, what needs me, who), in plain Vietnamese? A summary showing run counts, trigger kinds, provider keys, raw codes or step chains fails (contexts/ui/words/business-first.yaml).',
+  business: 'Which of the 2-3 owner questions in screen.yaml does each region answer (results, what needs me, who), in plain Vietnamese? A summary showing run counts, trigger kinds, provider keys, raw codes or step chains fails (contexts/ui/words/write.yaml).',
   'hand-composed': 'Is a known situation (contexts/ui/pick) built from primitives instead of its Grammar component: a summary card from Text and Stack, a hand-drawn status circle, an avatar row with no AvatarGroup?',
-  'tech-leak': 'Per the app audience (contexts/ui/words/audience.yaml): a business app shows no raw error or refusal code, English engine text, internal id or jargon outside a collapsed "Chi tiết kỹ thuật"; a technical app puts the human sentence first.',
+  'tech-leak': 'Per the app audience (contexts/ui/words/write.yaml): a business app shows no raw error or refusal code, English engine text, internal id or jargon outside a collapsed "Chi tiết kỹ thuật"; a technical app puts the human sentence first.',
 });
 /** The lenses a round carries: all ten, or the seven core ones for a round from before the content lenses. */
 export const lensesOf = (lenses: Readonly<Record<string, unknown>> | undefined): readonly Lens[] => (lenses !== undefined && CONTENT_LENSES.some((lens) => lens in lenses) ? LENSES : CORE_LENSES);
@@ -256,8 +256,8 @@ export function docProblems(value: unknown, id: string): string[] {
   else considered.forEach((entry, index) => { if (!plain(entry) || !text(entry['option']) || typeof entry['chosen'] !== 'boolean' || typeof entry['why'] !== 'string') problems.push(`considered[${index}] needs option, chosen (true or false) and why`); });
   if (!('audit' in value)) problems.push('audit is missing: null for a screen not audited yet (grandfathered)');
   if ('app' in value && !text(value['app'])) problems.push('app is not a front-end app name (the app that serves the route; omit it when one app does)');
-  // the owner's questions the screen answers (contexts/ui/words/business-first.yaml, t195): two or three plain sentences, read by the business lens
-  if ('questions' in value && !(strings(value['questions']) && (value['questions'] as string[]).length >= 2 && (value['questions'] as string[]).length <= 3 && (value['questions'] as string[]).every((question) => text(question)))) problems.push('questions is the 2 or 3 owner questions the screen answers, each a text (contexts/ui/words/business-first.yaml)');
+  // the owner's questions the screen answers (contexts/ui/words/write.yaml, t195): two or three plain sentences, read by the business lens
+  if ('questions' in value && !(strings(value['questions']) && (value['questions'] as string[]).length >= 2 && (value['questions'] as string[]).length <= 3 && (value['questions'] as string[]).every((question) => text(question)))) problems.push('questions is the 2 or 3 owner questions the screen answers, each a text (contexts/ui/words/write.yaml)');
   const known = new Set(['schema', 'screen', 'title', 'route', 'app', 'area', 'summary', 'questions', 'code', 'shots', 'sections', 'considered', 'audit', 'workspace', 'form']);
   const unknown = Object.keys(value).filter((key) => !known.has(key));
   if (unknown.length > 0) problems.push(`has the unknown key${unknown.length === 1 ? '' : 's'} ${unknown.join(', ')}`);

@@ -16,7 +16,7 @@ In product source, an arrow, check or cross character in rendered text is a find
 
 The characters: the Unicode Arrows block U+2190-U+21FF (→ ← ↑ ↓ ↗ ⇒ ↻ …), the dingbat check and cross marks U+2713-U+2718 (✓ ✔ ✕ ✖ ✗ ✘), the
 dingbat arrows U+2794-U+27BF (➔ ➜ …), the long arrows U+27F0-U+27FF (⟶), and ASCII `->`. A check or a cross is the Heroicons outline check or x
-(an `InlineStatus`, an `Icon`). i18n message values are JSON the lint does not read; contexts/ui/words/typed-marks.yaml holds them. That gap is accepted.
+(an `InlineStatus`, an `Icon`). i18n message values are JSON the lint does not read; contexts/ui/lines.yaml holds them. That gap is accepted.
 
 ```tsx
 <Text>Xem đơn →</Text>                 // refused

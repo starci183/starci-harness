@@ -79,7 +79,7 @@ test(`the three content lenses (business, hand-composed, tech-leak): a round car
   assert.match(doc([legacy(1), partial]).join('; '), /lenses\.hand-composed is missing/);
 });
 
-test(`screen.yaml questions (contexts/ui/words/business-first.yaml): optional, and when present the 2 or 3 owner questions as texts`, () => {
+test(`screen.yaml questions (contexts/ui/words/write.yaml): optional, and when present the 2 or 3 owner questions as texts`, () => {
   const doc = (questions: unknown) => parseScreen(screen({ questions }), 'customers/list').doc.join('; ');
   assert.doesNotMatch(doc(['Hôm nay bán được bao nhiêu?', 'Việc gì cần tôi?']), /questions/);
   assert.doesNotMatch(parseScreen(screen(), 'customers/list').doc.join('; '), /questions/, 'a screen from before the rule passes');

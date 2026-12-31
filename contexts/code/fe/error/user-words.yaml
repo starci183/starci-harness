@@ -17,4 +17,4 @@ data: |
 why: >-
   The text of an exception is in no language of the reader and leaks internals; a message chosen by a code is written for them. "Error" over "Something went wrong" says one thing twice, and not which act failed.
 held: ["review: no lint reads where a rendered sentence came from"]
-see: [ui/words/business-first, code/fe/form/toast]
+see: [ui/words/write, code/fe/form/toast]
