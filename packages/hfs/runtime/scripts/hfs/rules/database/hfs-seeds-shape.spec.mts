@@ -90,7 +90,7 @@ test('`seeds-shape` accepts the three levels with their manifests, and judges no
   assert.deepEqual(judge(t, { '.starcistacks/application-stacks.yaml': DECLARATION }), []);
 });
 
-test('HFS_SEEDS_SHAPE: a loose seed, a level of an undeclared environment and custody in a level', (t) => {
+test('HFS_SEEDS_SHAPE: a loose seed, a level of an undeclared environment; custody in a level is left to the secret judges', (t) => {
   const list = judge(t, {
     '.starcistacks/application-stacks.yaml': DECLARATION,
     '.starcistacks/dev/app/seeds/old.sql': 'select 1;\n',
@@ -98,7 +98,7 @@ test('HFS_SEEDS_SHAPE: a loose seed, a level of an undeclared environment and cu
     '.starcistacks/seeds/data/ai.enc.yaml': 'sops: {}\n',
     '.starcistacks/seeds/files/tls.pem': 'x\n',
   });
-  assert.deepEqual(codes(list), ['HFS_SEEDS_SHAPE .starcistacks/dev/app/seeds/old.sql', 'HFS_SEEDS_SHAPE .starcistacks/seeds/data/ai.enc.yaml', 'HFS_SEEDS_SHAPE .starcistacks/seeds/files/tls.pem', 'HFS_SEEDS_SHAPE .starcistacks/staging/app/seeds/seeds.yaml']);
+  assert.deepEqual(codes(list), ['HFS_SEEDS_SHAPE .starcistacks/dev/app/seeds/old.sql', 'HFS_SEEDS_SHAPE .starcistacks/staging/app/seeds/seeds.yaml']);
   assert.match(list.find((item) => item.path.endsWith('old.sql'))?.message ?? '', /is no part of a seed level/u);
 });
 

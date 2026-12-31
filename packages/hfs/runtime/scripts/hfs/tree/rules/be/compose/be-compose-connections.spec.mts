@@ -45,11 +45,9 @@ export class OrdersService { constructor(@InjectEntityManager() a: unknown,
 export const InjectOrderEntityManager = 1;
 `,
   }), [
-    `BE_CONNECTION_DUPLICATE ${SERVICE}:3`,
-    `BE_CONNECTION_DUPLICATE ${SERVICE}:4`,
+    // lines 3 and 4 are raw decorators, BE_RAW_INJECT's line
     `BE_CONNECTION_DUPLICATE ${SERVICE}:5`,
-    `BE_CONNECTION_DUPLICATE ${SERVICE}:6`,
-  ].sort());
+  ]);
 });
 
 test('two databases of a stack at one address', (t) => {

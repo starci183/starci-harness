@@ -7,7 +7,7 @@ const FEATURE = 'src/features/api/orders';
 const DIR = 'src/modules/domain/orders';
 const lines = (findings: ReturnType<typeof judged>): string[] => findings.map(item => `${(item.path ?? '').split('/').at(-1)}:${item.line} ${item.message}`).sort();
 
-test('a feature keeps the roles of its two layers apart, and owns no schema', (t) => {
+test('the names rule leaves the layers of a feature and its schemas to the rules of the place', (t) => {
   assert.deepEqual(said(judged(t, SOURCE_NAME_RULES, { files: {
     [`${FEATURE}/application/pay.command.ts`]: 'export class PayCommand {}\n',
     [`${FEATURE}/transport/graphql/pay.resolver.ts`]: 'export class PayResolver {}\n',
@@ -22,18 +22,8 @@ test('a feature keeps the roles of its two layers apart, and owns no schema', (t
     [`${FEATURE}/migrations/1700000000-Init.ts`]: 'export class Init {}\n',
     [`${FEATURE}/application/pay.entity.ts`]: "import { Entity, EntitySchema } from 'typeorm';\n@Entity()\nexport class PayEntity {}\nexport const table = [new EntitySchema({})];\n",
   } })), [
-    // command outside application/
-    `BE_FEATURE_LAYOUT_INVALID ${FEATURE}/pay.command.ts:1`,
-    // a resolver in application/: not under transport/, and a transport role in application/
-    `BE_FEATURE_LAYOUT_INVALID ${FEATURE}/application/pay.resolver.ts:1`, `BE_FEATURE_LAYOUT_INVALID ${FEATURE}/application/pay.resolver.ts:1`,
-    `BE_FEATURE_LAYOUT_INVALID ${FEATURE}/application/transport/x/pay.ts:1`,
-    // a query in transport/: not in application/, a role of the other layer, no protocol folder
-    ...Array.from({ length: 3 }, () => `BE_FEATURE_LAYOUT_INVALID ${FEATURE}/transport/pay.query.ts:1`),
-    `BE_FEATURE_LAYOUT_INVALID ${FEATURE}/migrations/1700000000-Init.ts:1`,
-    // entity file, entity class, schema
-    `BE_FEATURE_LAYOUT_INVALID ${FEATURE}/application/pay.entity.ts:1`, `BE_FEATURE_LAYOUT_INVALID ${FEATURE}/application/pay.entity.ts:3`,
-    `BE_FEATURE_LAYOUT_INVALID ${FEATURE}/application/pay.entity.ts:4`,
-  ].sort());
+  ]);
+  // a role in the wrong layer is BE_FEATURE_SHAPE's line, an entity or a schema BE_SCHEMA_OWNER's: the names rule says nothing of the place
 });
 
 test('a file name, a class, a class value, an enum and an object contract say the role', (t) => {
@@ -51,7 +41,6 @@ test('a file name, a class, a class value, an enum and an object contract say th
     [`${DIR}/state.ts`]: "export const enum State { Open = 'open' }\nexport enum state { open = 'open', Shut = 2 }\n",
     [`${DIR}/pay.input.ts`]: 'export interface Payment {}\nexport type Refund = Partial<Payment> | null;\n',
   } })), [
-    'Pay_Now.service.ts:1 Source basename Pay_Now.service must use kebab-case segments plus an explicit role suffix.',
     'pay.input.ts:1 Public object contract Payment in a input source file must end in Input.',
     'pay.input.ts:2 Public object contract Refund in a input source file must end in Input.',
     'pay.service.ts:1 Exported class Payer must end in Service for a service source file, or in the name of the port it implements.',

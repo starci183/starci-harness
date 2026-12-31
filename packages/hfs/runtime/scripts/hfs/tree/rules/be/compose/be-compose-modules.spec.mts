@@ -35,9 +35,8 @@ test('a module without its definition, its base or a registration', (t) => {
     [`${ORDERS}/orders.module.ts`]: `${HEAD}@Module({})\nexport class OrdersModule {}\n`,
     [`${ORDERS}/other.ts`]: `${HEAD}import { OrdersModule } from './orders.module';\n@Module({ imports: [OrdersModule] }) export class Other {}\n`,
   }, 'BE_MODULE_DEFINITION'), [
+    // one line for a module without its definition files: the base class follows from them
     `BE_MODULE_DEFINITION_MISSING ${ORDERS}/orders.module.ts:1`,
-    `BE_MODULE_DEFINITION_MISSING ${ORDERS}/orders.module.ts:1`,
-    `BE_MODULE_DEFINITION_MISSING ${ORDERS}/orders.module.ts:2`,
     `BE_MODULE_DEFINITION_MISSING ${ORDERS}/other.ts:3`,
   ].sort());
 });
@@ -45,7 +44,7 @@ test('a module without its definition, its base or a registration', (t) => {
 test('an app registers a capability app-wide', (t) => {
   assert.deepEqual(judge(t, {
     [ROOT]: root('ClockModule, ClockModule.register({ isGlobal: false }),\n  OrdersHttpModule.register({})'),
-  }, 'BE_MODULE_SHAPE'), [`BE_MODULE_SHAPE ${ROOT}:4`, `BE_MODULE_SHAPE ${ROOT}:4`]);
+  }, 'BE_MODULE_COMPOSITION'), [`BE_MODULE_COMPOSITION ${ROOT}:4`, `BE_MODULE_COMPOSITION ${ROOT}:4`]);
 });
 
 test('a second importer of a sub-module; one the app root registers is no sub-module', (t) => {
@@ -54,7 +53,7 @@ test('a second importer of a sub-module; one the app root registers is no sub-mo
     [`${ORDERS}/part.module.ts`]: `${HEAD}@Module({}) export class PartModule {}\n`,
     ...sub('a', 'PartModule'),
     ...sub('b', 'PartModule,\n  ClockModule'),
-  }, 'BE_MODULE_SHAPE'), [`BE_MODULE_SHAPE ${ORDERS}/b.module.ts:4`]);
+  }, 'BE_MODULE_COMPOSITION'), [`BE_MODULE_COMPOSITION ${ORDERS}/b.module.ts:4`]);
 });
 
 test('a feature has one module per transport, and its definitions and builders stay beside them', (t) => {
@@ -62,11 +61,11 @@ test('a feature has one module per transport, and its definitions and builders s
     [`${HTTP}/place/place.module.ts`]: `${HEAD}@Module({}) export class PlaceModule {}\n`,
     [`${APP}/application/extra.module-definition.ts`]: 'export const x = 1;\n',
     [`${APP}/application/build.ts`]: "import { ConfigurableModuleBuilder } from '@nestjs/common';\nexport const built = new ConfigurableModuleBuilder().build();\n",
-  }, 'BE_MODULE_SHAPE'), [
-    `BE_MODULE_SHAPE ${APP}/application/build.ts:2`,
-    `BE_MODULE_SHAPE ${APP}/application/extra.module-definition.ts:1`,
-    `BE_MODULE_SHAPE ${HTTP}/place/place.module.ts:1`,
-    `BE_MODULE_SHAPE ${HTTP}/place/place.module.ts:2`,
+  }, 'BE_MODULE_COMPOSITION'), [
+    `BE_MODULE_COMPOSITION ${APP}/application/build.ts:2`,
+    `BE_MODULE_COMPOSITION ${APP}/application/extra.module-definition.ts:1`,
+    `BE_MODULE_COMPOSITION ${HTTP}/place/place.module.ts:1`,
+    `BE_MODULE_COMPOSITION ${HTTP}/place/place.module.ts:2`,
   ].sort());
 });
 
@@ -74,7 +73,7 @@ test('an app lists transport modules of its kind, never an application module', 
   assert.deepEqual(judge(t, {
     ...built(`${APP}/transport/queue`, 'orders-queue', 'OrdersQueueModule'),
     [ROOT]: root('OrdersModule.register({}),\n  OrdersQueueModule.register({})', "import { OrdersModule } from '@features/api/orders/orders.module';\nimport { OrdersQueueModule } from '@features/api/orders/transport/queue/orders-queue.module';\n"),
-  }, 'BE_MODULE_SHAPE'), [`BE_MODULE_SHAPE ${ROOT}:4`, `BE_MODULE_SHAPE ${ROOT}:5`]);
+  }, 'BE_MODULE_COMPOSITION'), [`BE_MODULE_COMPOSITION ${ROOT}:4`, `BE_MODULE_COMPOSITION ${ROOT}:5`]);
 });
 
 test('a name a statement of register binds is unknown', (t) => {

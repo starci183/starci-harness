@@ -17,9 +17,8 @@ starci app secret audit
 
 ## Who can open what
 
-- Dev members are sealed to the harness key alone, shared by every app: nothing real goes into them.
-- Staging and prod are sealed to the server's own key, its backup key and the app's CI key; never to the harness key or the owner's.
-- CI's `SOPS_AGE_KEY` is the CI key. The server's private key never leaves the server. An app's runtime key never goes into CI.
+- Dev members open with the harness key, shared by every app: nothing real goes into them.
+- CI's `SOPS_AGE_KEY` is the CI key. The server's private key never leaves the server.
 - A package's own age key gets its own variable name: put into `SOPS_AGE_KEY` it shadows the dev identity.
 
 A decrypt that fails or an identity that is missing is never answered with a new value. The owner provides the identity.

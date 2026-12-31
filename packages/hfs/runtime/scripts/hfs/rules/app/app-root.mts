@@ -25,7 +25,7 @@ import { pipelineFindings } from '../ci/pipeline.mjs';
 import { seedsFindings } from '../database/seeds.mjs';
 import { serviceFindings } from '../be/services.mjs';
 import { stacksFindings } from '../stack/stacks.mjs';
-import { testTopologyFindings } from '../test/test-topology.mjs';
+import { scenarioFindings } from '../test/scenario-index.mjs';
 import { testInfraPlacementFindings } from '../test/test-infra-placement.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -54,12 +54,12 @@ export function appRootFindings({ repoRoot, files, all, repo, resolver, harness,
     ...contractCompatFindings({ repoRoot, files: all }),
     ...eventClassContractFindings({ repoRoot, files: all, repo }),
     ...serviceFindings({ repoRoot, files: all, repo }),
-    ...(be ? kindFindings({ files: all, repo, repoRoot }) : []),
+    ...(be ? kindFindings({ files: all, repo }) : []),
     ...(be ? crossDatabaseSqlFindings({ repoRoot, files: all, declaration: repo, ts: loadTypescript(repoRoot, HERE) }) : []),
     // the specs of be/ are judged with their side
     ...(be ? testInfraPlacementFindings({ repoRoot, files }) : []),
     ...pipelineFindings({ repoRoot, files, harness }),
-    ...testTopologyFindings({ repoRoot, files }),
+    ...scenarioFindings(repoRoot, files),
     ...(fe ? appFrontendFindings({ repoRoot, files: all, repo, phase }) : []),
     ...stacksFindings({ repoRoot, files, resolver }),
     ...seedsFindings({ repoRoot, files }),

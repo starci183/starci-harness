@@ -4,7 +4,7 @@ Work that runs later or crosses services: [jobs](jobs.md). Tables: [data](data.m
 
 ## In this order
 
-1. `starci app add <api|webhook|queue|job|cli> <name>` lays down and registers a new part (`api`, `webhook` and `cli` also take `--service <Class>=<module>`). The first of its kind is also declared in `hfs.json` (`sides.be.kinds` and `patterns`).
+1. `starci app add <api|webhook|queue|job|cli> <name>` lays down and registers a new part (`api`, `webhook` and `cli` also take `--service <Class>=<module>`).
 2. The rule lives in its domain service.
 3. Check the files you touched as [work/lane](../work/lane.md) says.
 4. To see it run before it lands: `starci npm run build:be --kind build`, then your own api as [work/lane](../work/lane.md) says.
@@ -29,7 +29,7 @@ Work that runs later or crosses services: [jobs](jobs.md). Tables: [data](data.m
 
 ## Models
 
-- Every call goes through the app's `@starci/ai-router` gateway and names a profile, not a provider's model. A workspace's own key is the one exception: used for that workspace only, and never in a log, an error, a span or a row.
+- A workspace's own model key is used for that workspace only, and never in a log, an error, a span or a row.
 - Read answers with `.stream()`, also when nobody watches. No `finish_reason`, or `length`, is a failure that says the tokens were paid. `maxRetries: 0`: the gateway does the trying again.
 - A retriever sees only what this caller may read.
 - An agent loop runs in the agent runtime and acts only through the app's MCP tools; code never loops a model that writes business data.

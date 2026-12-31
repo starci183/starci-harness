@@ -7,7 +7,7 @@ import { parseWorkflow } from '../runtime-rules/workflow-source.mjs';
 import { shellCommands } from '../../lib/dockerfile.mjs';
 import { readTextFile } from '../../lib/read-text.mjs';
 
-// Integration, e2e and contract (the world layers) run only when a person asks for them, on a local machine (`npm run test:e2e`); no release gate row runs them. No hook, default typecheck,
+// Integration, e2e and contract (the world layers) run only when a person asks for them, on a local machine (`starci test e2e --spec <file>`); no release gate row runs them. No hook, default typecheck,
 // coverage run or CI workflow, whatever its trigger, may include those trees or run those projects. Linting the e2e files is not running them: ESLint reads them
 // as syntax in the one repository-wide lint run (the factory's e2e block), so no `lint:e2e` command exists to judge.
 const UNIT_RUN_SCRIPTS = ['test', 'test:unit', 'test:ci', 'test:coverage', 'test:cov'];
@@ -318,7 +318,7 @@ function inspectWorkflows(state: GateState) {
       }
     }
     if (runs)
-      state.finding(state.rule, file, `${file} runs integration, e2e or contract. No workflow runs them, whatever its trigger: remove the step: they run only on request, on the local machine (npm run test:e2e), and are no part of CI.`);
+      state.finding(state.rule, file, `${file} runs integration, e2e or contract. No workflow runs them, whatever its trigger: remove the step; they run only on request, on a local machine: \`starci test e2e --spec <file>\`.`);
   }
 }
 

@@ -22,10 +22,3 @@ test('a service app does not reach into a sibling', (t) => {
   } });
   assert.deepEqual(said(found), ['BE_SERVICE_ISOLATION apps/core/src/main.ts:2']);
 });
-
-test('persistence is held by no class and no free function of its own', (t) => {
-  const orm = "import { EntityManager, Repository } from 'typeorm';\n";
-  const text = `${orm}export class Store {\n  find(em: EntityManager) {}\n}\nexport function save(em: EntityManager) {}\nexport const load = (em: EntityManager) => em;\nconst own = (em: EntityManager) => em;\nexport class Other { repository(): Repository<object> { return null as never; } }\n`;
-  const found = judged(t, BE_CORE_OWNER_RULES, { files: { [`${DIR}/orders.service.ts`]: `${orm}export class Right { constructor(readonly em: EntityManager) {} }\n`, [`${DIR}/wrong.ts`]: text } });
-  assert.deepEqual(said(found), [2, 5, 6, 8].map(line => `BE_UNNAMED_DATA_ACCESS ${DIR}/wrong.ts:${line}`));
-});

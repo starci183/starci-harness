@@ -6,5 +6,5 @@ data:
   tracked: tracked
   tier: none
   tests: none
-  rules: [HFS_ROOT_ENTRY_FORBIDDEN]
+  rules: [HFS_SLOT_UNDECLARED]
 see: [hfs/slot/app/app.readme]

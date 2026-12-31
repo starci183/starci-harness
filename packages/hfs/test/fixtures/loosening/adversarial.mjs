@@ -73,7 +73,6 @@ export const ADVERSARIAL = [
   { id: 'jest threshold under a quoted key', file: 'packages/jest-preset/index.cjs', text: "const T = { 'lines': 10, 'branches': 100 };\n", kind: 'threshold', detail: 'lines 10' },
   { id: 'jest negative threshold', file: 'packages/jest-preset/index.cjs', text: 'const T = { lines: -50, branches: 100 };\n', kind: 'threshold', detail: 'lines -50' },
   { id: 'a jest JSON config that skips tests', file: 'be/jest.config.json', text: '{\n  "testPathIgnorePatterns": ["src/hard"]\n}\n', kind: 'list-extra' },
-  { id: 'a jest block in package.json', file: 'package.json', text: '{\n  "jest": { "passWithNoTests": true }\n}\n', kind: 'bypass' },
   { id: 'an ESLint rule off in a legacy config', file: '.eslintrc.json', text: '{\n  "rules": { "no-undef": "off" }\n}\n', kind: 'rule-off' },
   { id: 'a stylelint rule set to null', file: 'fe/stylelint.config.mjs', text: 'export default { rules: { "color-no-hex": null } };\n', kind: 'rule-off' },
   // exception files

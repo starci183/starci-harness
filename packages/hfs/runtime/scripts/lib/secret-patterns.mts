@@ -17,6 +17,13 @@ const UNIT_SECRETS = new RegExp(String.raw`(?:^|/)${UNIT_PATH_SOURCE}secrets/`, 
 export const FORBIDDEN_FILES: ForbiddenFile[] = [
   { name: 'env-file', test: (f) => /(^|\/)\.env(\.[^/]*)?$/i.test(f) && !/\.env\.(example|sample|template)$/i.test(f) },
   { name: 'secrets-dir', test: (f) => /(^|\/)\.secrets\//i.test(f) },
+  // The age identity stays on the host; a tracked identity file is the identity committed.
+  { name: 'age-identity', test: (f) => /(^|\/)keys\.txt$|\.agekey$|^\.claude\/secret\.env$/i.test(f) },
+  // `secrets.env` at any depth, plus `.secret.env` / `.secrets.env`: a dotenv file named for what it holds.
+  { name: 'secrets-env', test: (f) => /(^|\/)\.?secrets?\.env$/i.test(f) },
+  // A plaintext secret store, `secrets/<name>.yaml` and friends. A unit's secrets folder is the rule below; a package's `<name>.sops.yaml`
+  // is the one sealed package secret, judged by secret-custody-only.
+  { name: 'secrets-store', test: (f) => /(^|\/)secrets\/[^/]+\.(ya?ml|env|json|conf|cfg|ini|toml|txt|properties)$/i.test(f) && !UNIT_SECRETS.test(f) && !/^packages\/[^/]+\/secrets\/[^/]+\.sops\.ya?ml$/i.test(f) },
   { name: 'private-key-file', test: (f) => /\.(pem|key|p12|pfx)$/i.test(f) || /(^|\/)id_(rsa|ed25519|ecdsa)$/i.test(f) },
   // .starcistacks/<env>/<stack>/secrets/ commits sops twins only: a plaintext
   // credential there - a test password included - is git-ignored by the product repo and never pushed.
@@ -128,6 +135,9 @@ export const SECRET_PATTERNS: SecretPattern[] = [
   { name: 'telegram-bot-token', re: /\b\d{8,10}:AA[0-9A-Za-z_-]{33}\b/ },
   { name: 'stripe-secret', re: /\b(?:sk|rk)_live_[0-9A-Za-z]{20,}\b/ },
   { name: 'jwt', re: /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/ },
+  { name: 'supabase-personal-access-token', re: /\bsbp_[A-Za-z0-9_-]{20,}\b/u },
+  { name: 'supabase-publishable-key', re: /\bsb_publishable_[A-Za-z0-9_-]{20,}\b/u },
+  { name: 'supabase-secret-token', re: /\bsb_secret_[A-Za-z0-9_-]{20,}\b/u },
   { name: 'age-secret-key', re: /\bAGE-SECRET-KEY-1[0-9A-Z]{20,}\b/ },
   { name: 'password-connection-string', re: /\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis):\/\/[^:\s/@]+:[^@\s/${}]{8,}@/iu },
   // A value written `env(NAME)` (a config reference form) names a variable, not a secret.

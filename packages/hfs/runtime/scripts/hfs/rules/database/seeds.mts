@@ -71,11 +71,12 @@ function schemaStatements(text: string): Array<{ line: number; word: string }> {
   });
 }
 
-/** Where one seed file sits: the shape finding of a file outside the kind folders, of an undeclared environment's level, or of custody. */
+/** Where one seed file sits: the shape finding of a file outside the kind folders or of an undeclared environment's level. */
 function shapeFinding(file: string, environments: Map<string, string> | null): Finding | null {
   const [, level = '', rest = ''] = SEED_PATH.exec(file) ?? [];
   const env = level.split('/').slice(1, -1).join('/') || SEEDS_DIR;
-  if (CUSTODY.test(file)) return found(HFS_SEEDS_SHAPE, file, `${file} is custody, not seed data; a secret is sealed with sops at .starcistacks/<env>/<stack>/secrets/<slug>.enc.yaml and read by *_FILE`);
+  // a key, an env file or a sealed file here is the secret judges' line (rules/secret/)
+  if (CUSTODY.test(file)) return null;
   if (env !== SEEDS_DIR && environments !== null && !environments.has(String(env))) return found(HFS_SEEDS_SHAPE, file, `${file} is in the seed level of ${String(env)}, which is no unit (<env>/<stack>) of .starcistacks/application-stacks.yaml`);
   if (!LEVEL_FILE.test(rest)) return found(HFS_SEEDS_SHAPE, file, `${file} is no part of a seed level (${SEEDS_MANIFEST}, sql/, data/, files/)`);
   return null;
@@ -84,7 +85,7 @@ function shapeFinding(file: string, environments: Map<string, string> | null): F
 /** The manifest findings of one level: its problems, and every file of its kind folders that no entry covers. */
 function manifestFindings(repoRoot: string, level: SeedLevel, files: string[]): Finding[] {
   const manifest = `${level.dir}/${SEEDS_MANIFEST}`;
-  const own = files.filter((file) => file.startsWith(`${level.dir}/`) && file !== manifest);
+  const own = files.filter((file) => file.startsWith(`${level.dir}/`) && file !== manifest && !CUSTODY.test(file));
   if (own.length > 0 && !files.includes(manifest)) return [found(HFS_SEEDS_SHAPE, manifest, `${level.dir} holds seed files but no ${SEEDS_MANIFEST}; every seed is an entry of its level's manifest`)];
   const covered = new Set(level.entries.flatMap((entry) => entryFiles(path.join(repoRoot, level.dir), entry).map((file) => `${level.dir}/${file}`)));
   return [

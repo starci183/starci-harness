@@ -53,7 +53,7 @@ export function scenarioFindings(repoRoot: string, files: string[], selected?: s
         const hasIndex = names.delete("index.yaml")
         note?.(index)
         const issue = !hasIndex ? "add index.yaml beside these specs" : !names.size ? "remove the index of an empty group" : problem(readText(repoRoot, index) ?? "", names)
-        if (issue) result.push(found("BE_TEST_TOPOLOGY", index, index + " — " + issue))
+        if (issue) result.push(found("BE_SPEC_INDEX_MISSING", index, index + " — " + issue))
     }
     return result
 }

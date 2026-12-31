@@ -8,6 +8,8 @@ import type { Parsed, Repo } from '../rule-types.mjs';
 const WORKFLOW = /(?:^|\/)\.github\/workflows\/[^/]+\.ya?ml$/;
 const DEPLOY = /(?:^|\/)deploy\//;
 const SCRIPT = /(?:^|\/)scripts\//;
+// The Work beside the stacks (concepts, writing, the journeys, the Master Plan) is prose no machine runs, so it may name what it forbids.
+const STACK_SOURCE = /^\.starcistacks\/(?!concepts\/|uat\/|writing\/|master-plan\.yaml$)/;
 const COMPOSE = /(?:^|\/)(?:docker-)?compose(?:[.-][^/]*)?\.ya?ml$/;
 const DOCKERFILE = /(?:^|\/)Dockerfile(?:\.[^/]*)?$/;
 const CREDENTIAL_FILE_PARTS = [/(?:^|\/)secrets?\.env(?:\.[^/]*)?/, /(?:^|\/)\.env(?:\.[^/]*)?/, /(?:^|\/)secrets\//, /\.enc(?:\.yaml)?$/];
@@ -110,7 +112,7 @@ function inlineSql(text: string) {
 
 function deploymentSource(file: string) {
   if (CREDENTIAL_FILE.test(file) || /\.(?:md|png|jpe?g|svg|pdf|zip|gz)$/i.test(file)) return false;
-  return DEPLOY.test(file) || SCRIPT.test(file) || WORKFLOW.test(file) || COMPOSE.test(file) || DOCKERFILE.test(file);
+  return DEPLOY.test(file) || SCRIPT.test(file) || WORKFLOW.test(file) || COMPOSE.test(file) || DOCKERFILE.test(file) || STACK_SOURCE.test(file);
 }
 
 function stackEnvironments(text: string) {

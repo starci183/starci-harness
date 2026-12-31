@@ -26,9 +26,9 @@ test('a stray feature file, a banned test kind, an orphan spec and a subject wit
     [`${ORDERS}/orders.service.ts`]: unit,
   } })), [
     `BE_FEATURE_SHAPE ${FEATURE}/helpers/x.ts:1`,
-    `BE_TEST_TOPOLOGY ${ORDERS}/lost.service.spec.ts:1`,
-    `BE_TEST_TOPOLOGY ${ORDERS}/orders.module.spec.ts:1`,
-    `BE_TEST_TOPOLOGY ${ORDERS}/orders.service.ts:1`,
-    `BE_TEST_TOPOLOGY ${ORDERS}/orders.test.ts:1`,
+    // `orders.test.ts` is spec-placement's line (BE_SPEC_PLACEMENT, rules/test/spec-placement.mts)
+    `BE_SPEC_PLACEMENT ${ORDERS}/lost.service.spec.ts:1`,
+    `BE_SPEC_PLACEMENT ${ORDERS}/orders.module.spec.ts:1`,
+    `BE_UNIT_SPEC_MISSING ${ORDERS}/orders.service.ts:1`,
   ].sort());
 });

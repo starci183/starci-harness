@@ -76,9 +76,6 @@ function checkRootPresentation(state: PresentationState): void {
       addFinding(state, 'HFS_ROOT_MARKDOWN_FORBIDDEN', entry, `Root Markdown ${entry} belongs under docs/ or the owning Work record.`);
     if (state.nonNpmEntries.has(entry)) addFinding(state, 'HFS_PACKAGE_MANAGER_MIXED', entry, `${entry} contradicts the npm package manager contract.`);
   }
-  for (const entry of ['.gitattributes', 'README.md']) {
-    if (!tree.hasFile(entry)) addFinding(state, 'HFS_ROOT_ENTRY_MISSING', entry, `Repository presentation requires root ${entry}.`);
-  }
   if (tree.hasFile('package.json')) checkRootPackageManager(state);
 }
 
@@ -184,7 +181,7 @@ export function checkRepoPresentationImpl({ root, runtime, tree, profile, nonNpm
   let readme: string;
   try { readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8'); }
   catch {
-    addFinding(state, 'HFS_ROOT_ENTRY_MISSING', 'README.md', 'Tracked README.md is not readable.');
+    // a README that is not there is its required slot's line (HFS_SLOT_REQUIRED_MISSING)
     return presentationResult(state);
   }
   const lines = readme.split(/\r?\n/u);

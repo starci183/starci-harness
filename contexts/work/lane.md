@@ -33,7 +33,7 @@ starci lane gate <name> --push --land     # merges the newest branch, checks, la
 starci lane batch --push --land           # the coordinator, for several ready lanes at once
 ```
 
-- Never push `dev` or `main` by hand. `land.unchecked` is the owner's switch: never turn it on.
+- Never push `dev` by hand. `land.unchecked` is the owner's switch: never turn it on.
 - It said `landed unchecked, full check owed`: your report says so. The coordinator settles it with `--full` on the newest `dev`.
 - It printed `kept:`: end the processes you started, by the pid you noted, then from outside `starci lane remove <worktree> --execute`.
 - Nobody syncs, installs or restarts after a landing. Wait for `starci lane pull-runner --status --dir <dev checkout>` to say `synced`, then see the change work there.

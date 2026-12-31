@@ -15,6 +15,9 @@ const SPEC_BESIDE = 'HFS_NIVOOS_SPEC_MISSING';
 const SPEC_FILE = /(?:\.(?:spec|test)|-spec)\.[cm]?[jt]sx?$/;
 const TEST_SLOT_TESTS = new Set(['unit-beside', 'e2e']);
 
+/** A test file under a name that is no kind of test. */
+const WRONG_NAME = /(?:\.test|\.int-spec|\.harness-spec)\.[cm]?[jt]sx?$/;
+
 /** True for a file name that is a spec or a test. */
 export const isSpecFile = (file: string) => SPEC_FILE.test(file);
 
@@ -22,7 +25,16 @@ export const isSpecFile = (file: string) => SPEC_FILE.test(file);
 export function specPlacementFindings({ files, resolver }: { files: string[]; resolver: Resolver }) {
   const findings = [];
   for (const file of files) {
-    if (!isSpecFile(file) || file.includes('node_modules/')) continue;
+    if (file.includes('node_modules/')) continue;
+    if (WRONG_NAME.test(file)) {
+      findings.push(found(SPEC_PLACEMENT, file, `${file} is a banned kind of test file: a unit spec is <name>.spec.ts beside its subject, any other is *.integration-spec.ts, *.e2e-spec.ts or *.contract-spec.ts under its own src/tests folder`));
+      continue;
+    }
+    if (file.split('/').slice(0, -1).includes('testing')) {
+      findings.push(found(SPEC_PLACEMENT, file, `${file} sits in a testing/ folder; doubles and builders live in src/tests/fixtures/ and specs sit beside their subject`));
+      continue;
+    }
+    if (!isSpecFile(file)) continue;
     const classified = resolver.classifyPath(file);
     const slot = classified.status === 'owned' ? resolver.slot(classified.slot) : null;
     if (slot && (TEST_SLOT_TESTS.has(slot.tests) || slot.rules?.includes(SPEC_BESIDE))) continue;

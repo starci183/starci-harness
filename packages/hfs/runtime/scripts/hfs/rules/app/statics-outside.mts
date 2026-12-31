@@ -34,5 +34,5 @@ export function isStaticAssetOutside(file: string): boolean {
 export function staticsOutsideFindings({ repo, isRoot, all = [] }: { repo: Repo; isRoot: boolean; all?: string[] }): Finding[] {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   return all.map((file) => file.replaceAll(String.fromCharCode(92), '/')).filter(isStaticAssetOutside)
-    .map((file) => found('HFS_STATIC_ASSET_OUTSIDE_STATICS', file, `${file} is a media file beside the code: move it to statics/<area>/ and reference it by its staticsKey, the path under statics/ (contexts/app/brand.md)`));
+    .map((file) => found('HFS_STATIC_ASSET_OUTSIDE_STATICS', file, `${file} is a media file beside the code: move it to statics/<area>/ and reference it by its staticsKey, the path under statics/ (contexts/app/brand.md); a small file the build needs lies in be/src/assets/<kind>/`));
 }

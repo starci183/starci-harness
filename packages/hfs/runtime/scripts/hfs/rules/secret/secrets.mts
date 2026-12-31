@@ -1,4 +1,4 @@
-// secrets.mts - HFS_PLAINTEXT_SECRET (`plaintext-secret`): secrets exist only as `.starcistacks/<env>/<stack>/secrets/<slug>.enc` sops envelopes.
+// secrets.mts - HFS_PLAINTEXT_SECRET (`plaintext-secret`): secrets exist only as `.starcistacks/<env>/<stack>/secrets/<provider>.enc.yaml` sops envelopes.
 // It judges the tracked tree with the one list of secret shapes the push scan refuses (scripts/lib/secret-patterns.mts):
 //   - a tracked file that is a secret by being (an env file, a key file, a credentials file, a plaintext member of a
 //     secrets directory), and every path a forbidden `external` slot names HFS_PLAINTEXT_SECRET for (the slot manifest);
@@ -7,7 +7,7 @@
 // A finding names the file, the line and the pattern, never the value.
 import fs from 'node:fs';
 import path from 'node:path';
-import { FORBIDDEN_FILES, secretHitsInFile } from '../../../lib/secret-patterns.mjs';
+import { FORBIDDEN_FILES, secretHits, secretHitsInFile, secretNameLike } from '../../../lib/secret-patterns.mjs';
 import { isSopsEnvelope } from '../../../lib/sops-envelope.mjs';
 import { found, readText } from '../read.mjs';
 import type { Parsed, Repo, Resolver } from '../rule-types.mjs';
@@ -27,8 +27,16 @@ export function untrackedSecretFindings({ repoRoot, files, repo }: { repoRoot: s
   } catch {
     return [];
   }
-  return [found(PLAINTEXT_SECRET, 'secrets.env', 'secrets.env is an untracked plaintext secret at the app root; seal it with starci app secret set --env <env> into .starcistacks/<env>/<stack>/secrets/<slug>.enc and remove the plaintext file; read materialized values by *_FILE', { level: 'warning', pattern: 'untracked-secrets-env' })];
+  return [found(PLAINTEXT_SECRET, 'secrets.env', 'secrets.env is an untracked plaintext secret at the app root; seal it with starci app secret set --env <env> into .starcistacks/<env>/<stack>/secrets/<provider>.enc.yaml and remove the plaintext file; read materialized values by *_FILE', { level: 'warning', pattern: 'untracked-secrets-env' })];
 }
+
+// A non-dot `<name>.env` or `<name>.env.<profile>` file (deploy/prod.env, config.env.local); the example and template suffixes are shareable forms.
+const ENV_FILE = /(?:^|\/)[^/.][^/]*\.env(?:\.(?!example|sample|template)[^/]*)?$/i;
+const KEY_LINE = /^\s*(?:export\s+)?([A-Za-z_$][\w$]*)\s*=/;
+const holdsSecretKeys = (file: string, text: string) => text.split(/\r?\n/).some((line: string) => {
+  const key = KEY_LINE.exec(line);
+  return Boolean(key && secretNameLike(key[1] as string)) || secretHits(file, line).length > 0;
+});
 
 /**
  * The findings of `plaintext-secret` for one tracked file that no forbidden slot claims: a secret by being (an env file, a key file), an `.enc` that is
@@ -37,15 +45,16 @@ export function untrackedSecretFindings({ repoRoot, files, repo }: { repoRoot: s
  */
 export function secretFileFindings({ file, text, manifestText }: { file: string; text: string | null; manifestText?: string | null | undefined }) {
   const being = FORBIDDEN_FILES.find((rule: Parsed) => rule.test(file));
-  if (being) return [found(PLAINTEXT_SECRET, file, `${file} is a plaintext secret by being (${being.name}); a secret is committed only as a sops envelope at .starcistacks/<env>/<stack>/secrets/<slug>.enc`, { pattern: being.name })];
+  if (being) return [found(PLAINTEXT_SECRET, file, `${file} is a plaintext secret by being (${being.name}); a secret is committed only as a sops envelope at .starcistacks/<env>/<stack>/secrets/<provider>.enc.yaml`, { pattern: being.name })];
   if (text === null || text === undefined || !secretReadsContent(file)) return [];
+  if (ENV_FILE.test(file) && holdsSecretKeys(file, text)) return [found(PLAINTEXT_SECRET, file, `${file} is a dotenv file holding secret keys; a secret is committed only as a sops envelope at .starcistacks/<env>/<stack>/secrets/<provider>.enc.yaml`, { pattern: 'env-file' })];
   if (/\.enc(?:\.yaml)?$/.test(file)) return isSopsEnvelope(text) ? [] : [found(PLAINTEXT_SECRET, file, `${file} is named like a sealed secret but is not a sops envelope; encrypt the value with sops and commit only the envelope`, { pattern: 'sops-not-envelope' })];
   const findings = [];
   const seen = new Set();
   for (const { line, pattern } of secretHitsInFile(file, text, typeof manifestText === 'string' ? { manifestText } : {})) {
     if (seen.has(pattern)) continue;
     seen.add(pattern);
-    findings.push(found(PLAINTEXT_SECRET, file, `${file}:${line} holds a plaintext secret (${pattern}); seal it with sops at .starcistacks/<env>/<stack>/secrets/<slug>.enc and read it by *_FILE`, { line, pattern }));
+    findings.push(found(PLAINTEXT_SECRET, file, `${file}:${line} holds a plaintext secret (${pattern}); seal it with sops at .starcistacks/<env>/<stack>/secrets/<provider>.enc.yaml and read it by *_FILE`, { line, pattern }));
   }
   return findings;
 }
@@ -66,19 +75,6 @@ export function secretFindings({ repoRoot, files, resolver }: { repoRoot: string
     const manifestPath = readmeManifestOf(file)?.[0];
     const manifestText = manifestPath === undefined ? undefined : readText(repoRoot, manifestPath);
     findings.push(...secretFileFindings({ file, text: secretReadsContent(file) ? readText(repoRoot, file) : null, manifestText }));
-  }
-  return findings;
-}
-
-// The age identity stays on the host: `.claude/secret.env` (SOPS_AGE_KEY) or the sops config dir's `keys.txt`,
-// both host-local files. A tracked `secret.env`, `keys.txt` or `*.agekey` is the identity committed.
-const AGE_KEY_FILE = /^\.claude\/secret\.env$|(?:^|\/)keys\.txt$|\.agekey$/i;
-export function ageKeyCustodyFindings({ files, inScope }: { files: string[]; inScope: (file: string) => boolean }) {
-  const findings = [];
-  for (const file of files.filter((f: Parsed) => !inScope || inScope(f))) {
-    if (!AGE_KEY_FILE.test(file)) continue;
-    findings.push(found('HFS_AGE_KEY_CUSTODY', file,
-      `${file} is a tracked sops/age identity file; the age key lives only in the host-local .claude/secret.env or the sops keys.txt - never commit the identity`));
   }
   return findings;
 }

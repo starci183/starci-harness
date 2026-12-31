@@ -39,7 +39,7 @@ starci lane remove <worktree> --execute   # a landed lane of your own
 
 ## The dev stack does not follow `dev`
 
-`starci lane pull-runner --status --dir <checkout>` names the reason. Settle it, then the same with `--request`. A dirty checkout is someone's edit: keep it first ([work/lane](../work/lane.md)). Do not sync, install or restart by hand.
+`starci lane pull-runner --status --dir <checkout>` names the reason. Settle it, then the same with `--request`. A dirty checkout is someone's edit: keep it first ([work/lane](../work/lane.md)).
 
 ## Backups
 

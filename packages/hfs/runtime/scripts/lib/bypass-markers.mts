@@ -323,9 +323,8 @@ function codeHits(file: string, text: string): BypassHit[] {
   return [...hits, ...stringHits(strings, code)].sort((x, y) => x.line - y.line).filter((hit) => !seen.has(hit.line) && seen.add(hit.line));
 }
 
-/** package.json: every command a shell runs (scripts, lint-staged, husky, simple-git-hooks) and a tool config kept outside its own file. */
+/** package.json: every command a shell runs (scripts, lint-staged, husky, simple-git-hooks). A tool config kept there is managed's (HFS_TOOL_CONFIG_LOCAL). */
 const COMMAND_KEYS = ['scripts', 'lint-staged', 'husky', 'simple-git-hooks'];
-const TOOL_BLOCKS = ['jest', 'eslintConfig', 'stylelint'];
 
 function commandStrings(value: unknown, name: string): [string, string][] {
   if (typeof value === 'string') return [[name, value]];
@@ -339,9 +338,7 @@ function manifestHits(text: string): BypassHit[] {
   const lines = text.split('\n');
   const lineOf = (name: string): number => lines.findIndex((line) => line.includes(JSON.stringify(name))) + 1;
   const commands = COMMAND_KEYS.flatMap((key) => commandStrings(doc?.[key], key));
-  const hits = commands.flatMap(([name, command]) => labelsOf(SWALLOW, withoutSubstitutions(command)).map((label) => ({ line: lineOf(name), label, text: command.trim() })));
-  const blocks = TOOL_BLOCKS.filter((key) => doc?.[key] !== undefined).map((key) => ({ line: lineOf(key), label: `a ${key} config kept in package.json`, text: key }));
-  return [...hits, ...blocks];
+  return commands.flatMap(([name, command]) => labelsOf(SWALLOW, withoutSubstitutions(command)).map((label) => ({ line: lineOf(name), label, text: command.trim() })));
 }
 
 /**

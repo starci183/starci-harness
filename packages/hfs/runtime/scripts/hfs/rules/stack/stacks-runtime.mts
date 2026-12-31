@@ -7,34 +7,17 @@ import { findStackDeclaration, readDeclaration } from '../../../lib/stack-declar
 import { isInside } from '../../../lib/walk.mjs';
 import { composeIncludePaths, swarmInventoryIssues, swarmModelIssues } from '../../../lib/swarm-stack.mjs';
 import { isUnitId, UNIT_PATH_SOURCE, unitOfPath } from '../../../lib/stack-units.mjs';
-import { found, readText } from '../read.mjs';
+import { found } from '../read.mjs';
 import type { Finding, Parsed } from '../rule-types.mjs';
 
 const CODE = 'HFS_STACKS_SHAPE';
 const DECLARATION = '.starcistacks/application-stacks.yaml';
-// The Work beside the stacks (concepts, writing, the journeys, the Master Plan) is prose no machine runs, so it may name what it forbids.
-const HOST_CRON_PATH = /^(?:\.github\/workflows|deploy|scripts|\.starcistacks(?!\/(?:concepts\/|uat\/|writing\/|master-plan\.yaml$)))\//;
-const HOST_CRON = /\bcrontab\s+(?:-l\b|-(?=\s|[;|&)]|$))|(?:\/etc\/)?\bcron\.d(?:\/|\b)|@reboot\b/i;
 const mapping = (value: Parsed) => plain(value) ? value : {};
 /** The units of `environments:` (keys `<env>/<stack>`); a key that is no unit id is refused by the shape rule, and judged by nothing here. */
 const unitMapping = (value: Parsed) => Object.fromEntries(Object.entries<Parsed>(mapping(value)).filter(([key]) => isUnitId(key)));
 /** A Swarm source of a unit, `.starcistacks/<env>/<stack>/infra/swarm/...`, capturing the unit id. */
 const SWARM_SOURCE = new RegExp(`^${UNIT_PATH_SOURCE}infra/swarm/`, 'u');
 const issueFinding = (file: string, issue: Parsed) => found(CODE, file, `${file}: ${issue.at}: ${issue.message}`);
-
-/** The app's tracked automation sources; locations are reported without returning any source text. */
-export function hostCrontabFindings({ repoRoot, files }: { repoRoot: string; files: string[] }) {
-  const findings = [];
-  for (const file of files.filter((file: string) => HOST_CRON_PATH.test(file) && !/\.enc(?:\.yaml)?$/.test(file))) {
-    const text = readText(repoRoot, file);
-    if (text === null) continue;
-    for (const [index, line] of text.split(/\r?\n/).entries()) {
-      if (HOST_CRON.test(line)) findings.push(found(CODE, file,
-        `${file}:${index + 1}: host crontab installation is forbidden; recurring work must use an app queue scheduler, a pg_cron tick enqueueing through the queue outbox, or a declared Swarm scheduler and replicated-job`, { line: index + 1 }));
-    }
-  }
-  return findings;
-}
 
 function safeStackFile(repoRoot: string, envDir: Parsed, relative: string) {
   if (typeof relative !== 'string' || path.isAbsolute(relative) || relative.split(/[\\/]/).includes('..')) return null;

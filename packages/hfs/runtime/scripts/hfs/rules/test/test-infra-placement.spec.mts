@@ -1,4 +1,4 @@
-// proves: BE_TEST_TOPOLOGY
+// proves: BE_TEST_INFRA
 // proves: BE_SPEC_WORLD_MISSING
 // `be-test-topology` / contexts/code/test.md: test infrastructure lives only in src/tests/world/, no test overrides a provider, and every integration or
 // e2e spec gets its world from useTestWorld of src/tests/world/use-test-world. Apps carry e2e flows too (useTestWorld({ apps })).
@@ -54,11 +54,11 @@ const HOMEMADE: Files = {
   'src/tests/integration/chat/chat.integration-spec.ts': "import { bootWorld } from '../../fixtures/e2e/world';\nit('boots', async () => { await bootWorld(); });\n",
 };
 
-test(`BE_TEST_TOPOLOGY: infrastructure outside src/tests/world/ and a provider override are refused`, (t) => {
+test(`BE_TEST_INFRA: infrastructure outside src/tests/world/ is refused`, (t) => {
   const hits = run(repoWith(t, HOMEMADE));
-  const topology = hits.filter((hit) => hit.code === 'BE_TEST_TOPOLOGY' && hit.path === 'src/tests/fixtures/e2e/world.ts');
+  const topology = hits.filter((hit) => hit.code === 'BE_TEST_INFRA' && hit.path === 'src/tests/fixtures/e2e/world.ts');
   const messages = topology.map((hit) => hit.message);
-  for (const needle of ['imports @nestjs/testing', 'imports an app module', 'calls createTestingModule', 'calls .listen(', 'overrideProvider(...)']) {
+  for (const needle of ['imports @nestjs/testing', 'imports an app module']) {
     assert.ok(messages.some((message) => message.includes(needle)), `expected a finding for ${needle}`);
   }
   assert.ok(topology.every((hit) => hit.level === 'error'));
@@ -69,7 +69,7 @@ test(`BE_SPEC_WORLD_MISSING: an integration spec that boots its own world is ref
   assert.deepEqual(hits.map((hit) => hit.path), ['src/tests/integration/chat/chat.integration-spec.ts']);
 });
 
-test(`BE_TEST_TOPOLOGY and BE_SPEC_WORLD_MISSING: the world itself, builders and specs on useTestWorld pass`, (t) => {
+test(`BE_TEST_INFRA and BE_SPEC_WORLD_MISSING: the world itself, builders and specs on useTestWorld pass`, (t) => {
   const root = repoWith(t, {
     'src/tests/world/test-world.config.ts': "import { Test } from '@nestjs/testing';\nexport const useTestWorld = () => Test; export const useSandbox = () => null;\n",
     'src/tests/world/use-test-world.ts': WORLD_ENTRY,
@@ -91,13 +91,12 @@ test(`BE_SPEC_WORLD_MISSING: an e2e spec and a spec that imports useTestWorld fr
   assert.deepEqual(run(root).filter((hit) => hit.code === 'BE_SPEC_WORLD_MISSING').map((hit) => hit.path), ['src/tests/e2e/deploy/deploy.e2e-spec.ts', 'src/tests/integration/chat/chat.integration-spec.ts']);
 });
 
-test(`BE_TEST_TOPOLOGY: override calls in a non-unit spec outside src/tests are refused, a unit spec is left to \`be-spec-quality\``, (t) => {
+test('the calls of a homemade world (override*, createTestingModule, listen) are the lint canon\'s, not a line here', (t) => {
   const root = repoWith(t, {
     'src/tests/world/use-test-world.ts': WORLD_ENTRY,
-    'src/modules/domain/orders/orders.service.spec.ts': "import { Test } from '@nestjs/testing';\nTest.createTestingModule({}).overrideGuard('g');\n",
     'src/modules/domain/orders/orders.contract-spec.ts': "declare const b: { overrideModule(x: string): void };\nb.overrideModule('m');\n",
   });
-  assert.deepEqual(run(root).map((hit) => [hit.path, hit.code]), [['src/modules/domain/orders/orders.contract-spec.ts', 'BE_TEST_TOPOLOGY']]);
+  assert.deepEqual(run(root), []);
 });
 
 test('a monorepo side prefix resolves the world entry of its own side', (t) => {
@@ -110,10 +109,9 @@ test('a monorepo side prefix resolves the world entry of its own side', (t) => {
 });
 
 test('an app accepts an e2e flow and a test:e2e script, and the check reports the homemade world through the app check', (t) => {
+  const sources = { ...HOMEMADE, 'src/tests/e2e/deploy/deploy.e2e-spec.ts': E2E_SPEC, 'src/tests/world/use-test-world.ts': WORLD_ENTRY };
   const root = repoWith(t, {
-    ...HOMEMADE,
-    'src/tests/e2e/deploy/deploy.e2e-spec.ts': E2E_SPEC,
-    'src/tests/world/use-test-world.ts': WORLD_ENTRY,
+    ...Object.fromEntries(Object.entries(sources).map(([file, text]) => [`be/${file}`, text])),
     'package.json': JSON.stringify({ scripts: { 'test:e2e': 'jest --selectProjects e2e' } }),
   });
   const declaration = { hfs: 3, kind: 'app', project: 'demo', sides: { be: { apps: [{ name: 'api', kind: 'api' }] } } };
@@ -122,10 +120,10 @@ test('an app accepts an e2e flow and a test:e2e script, and the check reports th
   assert.deepEqual(findings.filter((finding) => finding.code === 'HFS_EDITION_FORBIDDEN_PRESENT'), []);
   assert.deepEqual(findings.filter((finding) => finding.code === 'HFS_FORBIDDEN_PRESENT' && String(finding.path).includes('tests/e2e')), []);
   assert.ok(findings.some((finding) => finding.code === 'BE_SPEC_WORLD_MISSING'));
-  assert.ok(findings.some((finding) => finding.code === 'BE_TEST_TOPOLOGY' && finding.path === 'src/tests/fixtures/e2e/world.ts'));
+  assert.ok(findings.some((finding) => finding.code === 'BE_TEST_INFRA' && finding.path === 'be/src/tests/fixtures/e2e/world.ts'));
 });
 
-test('a homemade world of the back end is one finding of the app check, and one outside the sides is judged too', (t) => {
+test('a homemade world of the back end is one line of the app check, and one outside the sides is judged too', (t) => {
   const spec = "import { createServer } from 'node:http';\ncreateServer().listen(0);\n";
   const files = { 'be/src/tests/integration/parcel/send.integration-spec.ts': spec, 'packages/kit/src/tests/integration/kit.integration-spec.ts': spec };
   const root = repoWith(t, files);
@@ -133,5 +131,6 @@ test('a homemade world of the back end is one finding of the app check, and one 
   const findings = checkRepo({ repoRoot: root, pins: specPins(), declaration, files: Object.keys(files), tree: false }).findings;
   const at = (code: string) => findings.filter((finding) => finding.code === code && String(finding.path).endsWith('.integration-spec.ts')).map((finding) => finding.path).sort();
   assert.deepEqual(at('BE_SPEC_WORLD_MISSING'), Object.keys(files));
-  assert.deepEqual(at('BE_TEST_TOPOLOGY'), Object.keys(files));
+  // the spec imports nothing a world is made of; its `.listen(` is the lint canon's (no-wiring-in-flow-spec)
+  assert.deepEqual(at('BE_TEST_INFRA'), []);
 });

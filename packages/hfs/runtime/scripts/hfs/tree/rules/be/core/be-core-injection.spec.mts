@@ -13,7 +13,8 @@ test('an injector is no raw one and decorates a constructor parameter', (t) => {
     [`${DIR}/right.ts`]: "import { InjectClock } from './orders.decorators';\nexport class Right { constructor(@InjectClock() readonly clock: object) {} }\n",
     [`${DIR}/wrong.ts`]: `${nest}import { InjectClock } from './orders.decorators';\nexport class Wrong {\n  constructor(@Inject('A') readonly a: object) {}\n  @InjectClock() clock: object;\n  run(@InjectClock() clock: object) {}\n  b(@InjectRepository(Wrong) x: object) {}\n}\n`,
   } });
-  assert.deepEqual(said(found), [4, 5, 6, 7].map(line => `BE_RAW_INJECT ${DIR}/wrong.ts:${line}`));
+  // line 7 injects a repository: the data rule's line (BE_UNNAMED_DATA_ACCESS)
+  assert.deepEqual(said(found), [4, 5, 6].map(line => `BE_RAW_INJECT ${DIR}/wrong.ts:${line}`));
 });
 
 test('infrastructure is received through an injector', (t) => {

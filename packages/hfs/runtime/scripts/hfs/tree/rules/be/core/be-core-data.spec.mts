@@ -16,8 +16,8 @@ test('an EntityManager is injected by the named injector, in a file that may rea
     [`${DIR}/orders.policy.ts`]: `${orm}${inject}export class Policy { constructor(@InjectEntityManagerOf('core') readonly em: EntityManager) {} }\n`,
   } });
   assert.deepEqual(said(found), [
-    `BE_TRANSPORT_SHAPE ${DIR}/orders.policy.ts:4`,
-    `BE_UNNAMED_DATA_ACCESS ${DIR}/wrong.service.ts:5`, `BE_UNNAMED_DATA_ACCESS ${DIR}/wrong.service.ts:6`, `BE_UNNAMED_DATA_ACCESS ${DIR}/wrong.service.ts:7`,
+    `BE_UNNAMED_DATA_ACCESS ${DIR}/orders.policy.ts:4`,
+    `BE_UNNAMED_DATA_ACCESS ${DIR}/wrong.service.ts:5`, `BE_UNNAMED_DATA_ACCESS ${DIR}/wrong.service.ts:7`,
   ]);
 });
 
@@ -41,7 +41,7 @@ test('no repository is injected, written or registered, and every entity names i
     [`${DIR}/right.service.ts`]: "import { Entity } from 'typeorm';\n@Entity('plan')\nexport class A {}\n@Entity({ name: `plan_item` })\nexport class B {}\n",
     [`${DIR}/wrong.service.ts`]: `${orm}${inject}import { Entity } from 'typeorm';\nexport class Wrong {\n  constructor(@InjectRepository(Wrong) readonly a: Repository<object>) {}\n  list(): Repository<object>[] { return []; }\n}\nexport const imports = [TypeOrmModule.forFeature([])];\n@Entity()\nexport class Unnamed {}\n`,
   } });
-  assert.deepEqual(said(found), [6, 7, 9, 10].map(line => `BE_UNNAMED_DATA_ACCESS ${DIR}/wrong.service.ts:${line}`).sort());
+  assert.deepEqual(said(found), [`BE_SCHEMA_OWNER ${DIR}/wrong.service.ts:10`, ...[6, 7, 9].map(line => `BE_UNNAMED_DATA_ACCESS ${DIR}/wrong.service.ts:${line}`)].sort());
 });
 
 test('an entity inherits the columns every table shares', (t) => {
@@ -52,4 +52,12 @@ test('an entity inherits the columns every table shares', (t) => {
     [`${DIR}/persistence/entities/wrong.entity.ts`]: `${head}@Entity('a')\nexport class A {\n  @PrimaryGeneratedColumn('uuid') id: string;\n  @CreateDateColumn({ name: 'created_at' }) createdAt: Date;\n  @UpdateDateColumn({ name: 'updated_at' }) updatedAt: Date;\n}\n`,
   } });
   assert.deepEqual(said(found), [4, 5, 6].map(line => `BE_ENTITY_EXTENDS_BASE ${DIR}/persistence/entities/wrong.entity.ts:${line}`));
+});
+
+test('persistence is held by no class and no free function of its own', (t) => {
+  const orm = "import { EntityManager, Repository } from 'typeorm';\n";
+  const text = `${orm}export class Store {\n  find(em: EntityManager) {}\n}\nexport function save(em: EntityManager) {}\nexport const load = (em: EntityManager) => em;\nconst own = (em: EntityManager) => em;\nexport class Other { repository(): Repository<object> { return null as never; } }\n`;
+  const found = judged(t, BE_CORE_DATA_RULES, { files: { [`${DIR}/orders.service.ts`]: `${orm}export class Right { constructor(readonly em: EntityManager) {} }\n`, [`${DIR}/wrong.ts`]: text } });
+  // `Right` holds a manager no injector names: the injector line, on its own file
+  assert.deepEqual(said(found), [`BE_UNNAMED_DATA_ACCESS ${DIR}/orders.service.ts:2`, ...[2, 5, 6, 8].map(line => `BE_UNNAMED_DATA_ACCESS ${DIR}/wrong.ts:${line}`)]);
 });

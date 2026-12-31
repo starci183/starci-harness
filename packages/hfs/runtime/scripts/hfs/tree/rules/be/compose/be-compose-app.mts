@@ -233,7 +233,15 @@ const isEntrypoint = (file: TreeFile): boolean => (Boolean(file.slot?.startsWith
 const ENTRYPOINT: TreeRule = {
   codes: ['BE_ENTRYPOINT_ONLY_IN_APPS'], sides: ['be'],
   judge(judging) {
+    const declared = new Set(judging.tree.config.hfs.repo.apps.map(app => app.name));
+    const unknown = new Set<string>();
     for (const file of judging.tree.files.values()) {
+      const app = /^apps\/([^/]+)\//u.exec(file.rel)?.[1];
+      if (app !== undefined && !declared.has(app)) {
+        if (!unknown.has(app)) judging.report('BE_ENTRYPOINT_ONLY_IN_APPS', `apps/${app}/`, null, `${app} is not in sides.be.apps of hfs.json; declare it.`);
+        unknown.add(app);
+        continue;
+      }
       if (isEntrypoint(file)) continue;
       for (const use of file.skeleton.uses) {
         if (use.specifier !== '@nestjs/core' || !use.runtime) continue;

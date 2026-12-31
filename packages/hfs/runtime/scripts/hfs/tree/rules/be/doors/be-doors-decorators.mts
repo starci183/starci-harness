@@ -1,21 +1,34 @@
 // be-doors-decorators.mts - what the decorators and written types of a door say: where a controller stands, no guard per door, what a transport class is
 // given, the reason of a public door, and no free-form JSON.
+import fs from 'node:fs';
+import path from 'node:path';
 import type { TreeRule } from '../../../rule.mjs';
-import type { Member, Parameter, Written } from '../../../skeleton.mjs';
+import type { Written } from '../../../skeleton.mjs';
 import {
   propertyOf,
   follow,
-  declaredClasses, decoratedBy, decoratorsIn, enumMember, fileRule, injectedOf, isDecoratorOf, isOwner, KIND_DOOR_SLOTS, lastName, slotName, valuesOf, writtenValues,
+  declaredClasses, decoratedBy, decoratorsIn, enumMember, fileRule, injectedOf, isDecoratorOf, isOwner, FILE_AT, isSpec, KIND_DOOR_SLOTS, lastName, slotName,
 } from './be-doors-shared.mjs';
 
 const CONTROLLER_SLOTS = ['be.transport.http', 'be.feature.webhooks.http', 'be.feature.realtime.sse'];
 const JSON_SCALARS = ['GraphQLJSON', 'GraphQLJSONObject', 'JSON', 'JSONObject', 'JSONResolver', 'JSONObjectResolver'];
 
-const doorLives = fileRule('BE_TRANSPORT_SHAPE', ({ ask, file, say }) => {
-  if (CONTROLLER_SLOTS.includes(slotName(file) ?? '')) return;
+const SSE_SLOT = 'be.feature.realtime.sse';
+
+/** A header or a type call that opens a server-sent event stream; the skeleton keeps no body, so the text is read. */
+const STREAM_TEXT = /content-type['"`]?\s*[,:]\s*['"`]text\/event-stream|\.(?:type|contentType)\(\s*['"`]text\/event-stream/iu;
+const COMMENTS = /\/\*[\s\S]*?\*\/|(?<![:'"`\\])\/\/[^\n]*/gu;
+
+const doorLives = fileRule('BE_TRANSPORT_SHAPE', ({ tree, ask, file, say }) => {
+  const slot = slotName(file) ?? '';
+  const stream = `an SSE door is the one \`@Sse\` method of \`<channel>.controller.ts\` under \`features/realtime/<channel>/transport/sse/\`; this file is in slot \`${slot || 'none'}\`.`;
   for (const decorator of decoratorsIn(file.skeleton)) {
-    if (isDecoratorOf(ask, file.rel, decorator, '@nestjs/common', 'Controller')) say(decorator.at, `A \`@Controller\` belongs in the \`transport/http\` slot of a feature (or the webhook or sse door slot of its kind); this file is in slot \`${slotName(file) ?? 'none'}\`.`);
+    if (!CONTROLLER_SLOTS.includes(slot) && isDecoratorOf(ask, file.rel, decorator, '@nestjs/common', 'Controller')) say(decorator.at, `A \`@Controller\` belongs in the \`transport/http\` slot of a feature (or the webhook or sse door slot of its kind); this file is in slot \`${slot || 'none'}\`.`);
+    if (slot !== SSE_SLOT && isDecoratorOf(ask, file.rel, decorator, '@nestjs/common', 'Sse')) say(decorator.at, `\`@Sse\` opens a server-sent event stream; ${stream}`);
   }
+  if (slot === SSE_SLOT || isSpec(file.rel) || !file.rel.startsWith('src/') || file.rel.startsWith('src/tests/')) return;
+  const text = fs.readFileSync(path.join(tree.config.root, ...file.rel.split('/')), 'utf8');
+  if (STREAM_TEXT.test(text.replace(COMMENTS, ' '))) say(FILE_AT, `This file writes a \`text/event-stream\` answer; ${stream}`);
 });
 
 const noUseGuards = fileRule('BE_DEFAULT_DENY', ({ ask, file, say }) => {
@@ -55,7 +68,7 @@ const publicReason = fileRule('BE_DEFAULT_DENY', ({ tree, ask, file, say }) => {
 });
 
 /** A door's input and output are typed classes: no JSON scalar is imported there. */
-const jsonScalar = fileRule('BE_TRANSPORT_SHAPE', ({ ask, file, say }) => {
+const jsonScalar = fileRule('BE_DOOR_UNTYPED', ({ ask, file, say }) => {
   const slot = slotName(file) ?? '';
   if (!slot.startsWith('be.transport.') && !KIND_DOOR_SLOTS.includes(slot)) return;
   for (const use of file.skeleton.uses) {
@@ -66,36 +79,9 @@ const jsonScalar = fileRule('BE_TRANSPORT_SHAPE', ({ ask, file, say }) => {
       const origin = ask.origin(file.rel, binding.as);
       const isScalar = use.specifier === 'graphql-type-json' || (use.specifier === 'graphql-scalars' && JSON_SCALARS.includes(imported))
         || origin?.module === 'graphql-type-json' || (origin?.module === 'graphql-scalars' && (JSON_SCALARS.includes(origin.name) || origin.name === 'default'));
-      if (isScalar) say(binding.at, `\`${imported}\` is the free-form JSON scalar. An input or output of a door is a typed class.`);
+      if (isScalar) say(binding.at, `\`${imported}\` is the free-form JSON scalar. An input or output of a door is a typed class: write an input type.`);
     }
   }
 });
 
-const UNTYPED = 'GraphQLJSON';
-const namesUntyped = (type: Written | undefined): boolean => {
-  if (!type) return false;
-  if (type.is === 'name') return lastName(type.name) === UNTYPED || (type.args ?? []).some(namesUntyped);
-  if (type.is === 'typeof') return lastName(type.name) === UNTYPED;
-  if (type.is === 'array') return namesUntyped(type.of);
-  return 'parts' in type && type.parts.some(namesUntyped);
-};
-
-/** `GraphQLJSON` tunnels untyped data: nobody writes its name, as a value of a decorator or a field, or as a type. */
-const untypedBody = fileRule('BE_DEFAULT_DENY', ({ file, say }) => {
-  if (file.rel.endsWith('.d.ts')) return;
-  const message = `\`${UNTYPED}\` tunnels untyped data through the schema.`;
-  for (const value of writtenValues(file.skeleton)) if (value.is === 'name' && value.name.split('.').includes(UNTYPED)) say(value.at, message);
-  const typed = (item: Member | Parameter): void => { if (namesUntyped(item.type)) say(item.at, message); };
-  for (const { item } of declaredClasses(file.skeleton)) {
-    for (const member of item.members) {
-      typed(member);
-      for (const parameter of member.parameters ?? []) typed(parameter);
-    }
-  }
-  // A decorator argument written as an arrow (`() => GraphQLJSON`) gives the name.
-  for (const value of decoratorsIn(file.skeleton).flatMap(item => item.args ?? [])) {
-    if (value.is === 'function' && value.gives) for (const given of valuesOf(value.gives)) if (given.is === 'name' && given.name.split('.').includes(UNTYPED)) say(given.at, message);
-  }
-});
-
-export const DOOR_DECORATOR_RULES: readonly TreeRule[] = [doorLives, noUseGuards, transportInjections, publicReason, jsonScalar, untypedBody];
+export const DOOR_DECORATOR_RULES: readonly TreeRule[] = [doorLives, noUseGuards, transportInjections, publicReason, jsonScalar];

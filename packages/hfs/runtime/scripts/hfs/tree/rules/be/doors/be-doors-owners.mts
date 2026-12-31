@@ -237,13 +237,14 @@ const eventKey = fileRule('BE_EVENT_BUS_SHAPE', ({ file, say }) => {
 }, file => /(?:^|\/)src\/modules\/events\/.+\.event\.ts$/u.test(file.rel));
 
 /** An integration or e2e spec runs in the one test world. A call inside a function is not read: only a constant written at the top is. */
-const worldShape = fileRule('BE_TEST_TOPOLOGY', ({ file, say }) => {
+const worldShape = fileRule('BE_SPEC_WORLD_MISSING', ({ file, say }) => {
   const slot = slotName(file);
   const wants = slot === 'be.tests.integration' ? 'modules' : slot === 'be.tests.e2e' ? 'apps' : null;
   if (!wants) return;
   const { uses, declarations } = file.skeleton;
   const isBound = declarations.some(item => item.name === 'useTestWorld') || uses.some(use => (use.names ?? []).some(item => item.as === 'useTestWorld' || (item.name === '*' && (use.members ?? []).includes('useTestWorld'))));
-  if (!isBound) { say(FILE_AT, 'This spec never calls `useTestWorld(...)`: integration and e2e specs run inside the one test world.'); return; }
+  // a spec that never takes the world is test-infra-placement's line
+  if (!isBound) return;
   const literal = 'The options of `useTestWorld(...)` must be one object literal with plain keys.';
   for (const value of writtenValues(file.skeleton)) {
     if (value.is !== 'call' || calledName(value.of) !== 'useTestWorld') continue;
