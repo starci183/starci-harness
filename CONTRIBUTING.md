@@ -15,19 +15,31 @@ node cli/dist/main.js check loosening     # nothing weakens a check
 node cli/dist/main.js check secrets       # nothing secret lies in the tree
 ```
 
-## One way
+## One way, in one home
 
-Where a job has several right ways, the harness writes down **one**, and everybody takes it. What is plainly wrong is never written: no page, no rule and no check of ours says it.
+The harness does not teach how to code. It does two things.
+
+**n → 1.** Where a job has several right ways, the harness writes down **one**, and everybody takes it. What is plainly wrong is never written: no page, no rule and no check of ours says it.
 
 | | Several right ways: write the one | Plainly wrong: say nothing |
 | --- | --- | --- |
 | Reading a row | a repository, a query builder or the entity manager: **the entity manager** | SQL glued together from input |
 | A button | a `<button>` with classes or the component: **the Grammar's `Button`** | a button that does nothing |
 | Where a command is handled | a service, a controller or a handler: **`<name>.handler.ts` with one `process`** | a handler that computes the wrong sum |
+| What lies sunken and what is raised | a card for everything, one flat sheet, or both: **what is only read lies bare on the ground, what is worked on is a raised surface** | text nobody can read on its ground |
 
-The test: could a good engineer argue for the other way? Then choose, once, in one home, and give the form to write, not the reasons. Nobody could? Then it is a fault: `tsc`, oxlint and the tests of the app find it, or whoever wrote it mends it.
+The test: could a good engineer or designer argue for the other way? Then choose, once, and give the form to write, not the reasons. Nobody could? Then it is a fault: `tsc`, oxlint and the tests of the app find it, or whoever wrote it mends it.
 
-The one home of a choice: folders, names, class form and imports in hfs; a pattern of the code inside a file in `eslint-canon-be` and `eslint-canon-fe`; what is drawn (elements, classes, colours, sizes) in the Grammar and `eslint-grammar`; the rest is one sentence of `contexts/`. Never in two of them.
+**Unique.** A choice has exactly one home, and inside that home one place:
+
+| The choice is about | Its home | One place |
+| --- | --- | --- |
+| folders, names, class form, imports | hfs | one check function, one code |
+| a pattern of the code inside a file | `eslint-canon-be`, `eslint-canon-fe` | one rule |
+| what is drawn: elements, classes, colours, sizes | the Grammar, `eslint-grammar` | a type of the component, else one rule |
+| anything no machine can hold | `contexts/` | one sentence on one page; another page links to it |
+
+What a machine holds is not said again in `contexts/`, and what a type refuses gets no rule. The same line of an app is never reported twice for one fact. A new choice looks for its home first: what stands there already is changed, not joined by a second.
 
 ## Why is it needed?
 
