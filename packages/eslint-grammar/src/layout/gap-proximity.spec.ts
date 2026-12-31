@@ -4,8 +4,12 @@
  *   node --test src/layout/gap-proximity.spec.ts
  */
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
 import test from "node:test"
-import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
+import * as parser from "@typescript-eslint/parser"
+import { Linter } from "eslint"
+import { at, fixtureHfs, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
 import { gapProximity, recommended, rules } from "./gap-proximity.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Runs/component.tsx")
@@ -99,13 +103,53 @@ test("GAP-PROXIMITY: a child stands at least one step closer than its parent", (
   })
 })
 
+test("side-by-side sections of a pane stand at the pane's own section gap, and nothing else does", () => {
+  slotTester().run("gap-proximity", gapProximity, {
+    valid: ["pair", "sections", "featured"].map((kind) => ({ filename: BLOCK, code: code(`<PaneSection gap="section"><Grid kind="${kind}" /></PaneSection>`) })),
+    invalid: [
+      { filename: BLOCK, code: code("<PaneSection><Grid kind=\"pair\" /></PaneSection>"), errors: [wide] },
+      { filename: BLOCK, code: code("<PaneSection gap=\"row\"><Grid kind=\"pair\" /></PaneSection>"), errors: [wide] },
+      { filename: BLOCK, code: code("<PaneSection gap=\"section\"><Stack gap=\"section\"><Text>A</Text></Stack></PaneSection>"), errors: [wide] },
+      { filename: BLOCK, code: code("<PaneSection gap=\"section\"><Grid kind=\"form\" /></PaneSection>"), errors: [wide] },
+      { filename: BLOCK, code: code("<Section><Grid kind=\"pair\" /></Section>"), errors: [wide] },
+    ],
+  })
+})
+
+test("the message asks only for a gap the component's type takes", () => {
+  /** The values of a `gap` type in the Grammar's source. */
+  const taken = (file: string, type: RegExp): string[] => [...(type.exec(readFileSync(resolve(import.meta.dirname, "../../../grammar/src", file), "utf8"))?.[1] ?? "").matchAll(/"(\w+)"/g)].map((found) => found[1] ?? "")
+  const gaps = {
+    PaneSection: taken("core/frame/PaneSection/index.tsx", /readonly gap\?: ([^\n]+)/),
+    "Grid kind=\"form\"": taken("core/frame/FormGrid/index.tsx", /type FormGridGap = ([^\n]+)/),
+    Stack: ["identity", "inline", "row", "section", "region"],
+    Cluster: ["identity", "inline", "row", "section"],
+  }
+  assert.deepEqual(taken("core/frame/Cluster/index.tsx", /type ClusterGap = Exclude<GapRole, ([^>]+)>/), ["region"])
+  const linter = new Linter({ cwd: at("") })
+  const open = (name: string, gap: string): string => `<${name}${gap === "" ? "" : ` gap="${gap}"`}`
+  const kinds = [...Object.entries(gaps).flatMap(([name, all]) => all.map((gap) => [name, gap] as const)), ["Section", ""], ["Form", ""], ["Grid kind=\"pair\"", ""], ["Grid kind=\"cards\"", ""]] as const
+  let asked = 0
+  for (const [parent, outer] of kinds) for (const [child, inner] of kinds) {
+    const text = code(`${open(parent, outer)}>${open(child, inner)} /></${parent.split(" ")[0] ?? ""}>`)
+    const found = linter.verify(text, [{ files: ["**/*.tsx"], languageOptions: { parser }, settings: { starci: { hfs: fixtureHfs() } }, plugins: { law: { rules: { gap: gapProximity } } }, rules: { "law/gap": "error" } }], { filename: BLOCK })
+    assert.ok(found.every((one) => !one.fatal && one.ruleId !== null), found[0]?.message)
+    for (const { message } of found) for (const [, name = "", gap = ""] of message.matchAll(/ive (?:the )?`([^`]+)`(?: around it)? gap="(\w+)"/g)) {
+      asked += 1
+      assert.ok((gaps as Record<string, readonly string[]>)[name]?.includes(gap), `${name} takes no gap="${gap}": ${message}`)
+    }
+  }
+  assert.ok(asked > 20, "the messages were read")
+})
+
 test("the message gives the step to take", () => {
   slotTester().run("gap-proximity", gapProximity, {
     valid: [],
     invalid: [
-      { filename: BLOCK, code: code("<Stack gap=\"section\"><Stack gap=\"section\" /></Stack>"), errors: [{ messageId: "wide", data: { child: "Stack", childRole: "section", childPixels: 32, parentPixels: 32, parent: "Stack", parentRole: "section", advice: "Give it gap=\"row\" (one step below the parent), or step the parent up." } }] },
-      { filename: BLOCK, code: code("<Section><Section /></Section>"), errors: [{ messageId: "wide", data: { child: "Section", childRole: "row", childPixels: 16, parent: "Section", parentRole: "row", parentPixels: 16, advice: "`Section` fixes its own gap role (row), so step the parent up (a section gap) or do not nest Section there." } }] },
-      { filename: BLOCK, code: code("<Cluster gap=\"identity\"><Cluster gap=\"identity\" /></Cluster>"), errors: [{ messageId: "wide", data: { child: "Cluster", childRole: "identity", childPixels: 4, parent: "Cluster", parentRole: "identity", parentPixels: 4, advice: "`Cluster` is the narrowest role: split the parent instead of nesting inside it." } }] },
+      { filename: BLOCK, code: code("<Stack gap=\"section\"><Stack gap=\"section\" /></Stack>"), errors: [{ messageId: "wide", data: { child: "Stack", childRole: "section", childPixels: 32, parentPixels: 32, parent: "Stack", parentRole: "section", advice: "Give `Stack` gap=\"row\", or give the `Stack` around it gap=\"region\"." } }] },
+      { filename: BLOCK, code: code("<PaneSection gap=\"row\"><Grid kind=\"pair\" /></PaneSection>"), errors: [{ messageId: "wide", data: { child: "Grid kind=\"pair\"", childRole: "section", childPixels: 32, parent: "PaneSection", parentRole: "row", parentPixels: 16, advice: "Give the `PaneSection` around it gap=\"section\"." } }] },
+      { filename: BLOCK, code: code("<Section><Section /></Section>"), errors: [{ messageId: "wide", data: { child: "Section", childRole: "row", childPixels: 16, parent: "Section", parentRole: "row", parentPixels: 16, advice: "Neither takes a gap that fits: do not nest `Section` in `Section`." } }] },
+      { filename: BLOCK, code: code("<Cluster gap=\"identity\"><Cluster gap=\"identity\" /></Cluster>"), errors: [{ messageId: "wide", data: { child: "Cluster", childRole: "identity", childPixels: 4, parent: "Cluster", parentRole: "identity", parentPixels: 4, advice: "Give the `Cluster` around it gap=\"inline\"." } }] },
     ],
   })
 })

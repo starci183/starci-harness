@@ -95,7 +95,7 @@ export const why: Record<string, WhyEntry> = {
   "gap-proximity": {
     code: "FE_GAP_PROXIMITY",
     en: "A Grammar layout element in `<file>` (Stack, Cluster, PaneSection, Section, Grid, Form, Fieldset) stands directly inside another whose gap role is not wider: the child's gap is not at least one step closer than its container's.",
-    fix: "Step the child down one role (region -> section -> row -> inline -> identity), or step the parent up. Section is always row and Grid and Form fix their own role: do not nest them where the parent is as close. A field stack of controls inside a Form or Fieldset is exempt.",
+    fix: "Step the child down one role (region -> section -> row -> inline -> identity), or step the parent up. Section is always row and Grid and Form fix their own role: do not nest them where the parent is as close. A field stack of controls inside a Form or Fieldset is exempt, and so is a pair, sections or featured Grid in a PaneSection of gap section.",
   },
   "illustration-asset-slot-required": {
     code: "FE_ILLUSTRATION_ASSET_SLOT_MISSING",

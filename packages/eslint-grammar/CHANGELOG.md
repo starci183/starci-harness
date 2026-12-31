@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.64.29 - 2027-01-01
+
+- Fixed: `gap-proximity` accepts a `Grid` of kind `pair`, `sections` or `featured` directly in a `PaneSection gap="section"`: its portions are sections of the pane. Its message asks only for a gap the component's type takes, and names the scale as it is (4, 8, 16, 32, 48).
+  App follow-up: none.
+
 ## 0.64.28 - 2026-12-31
 
 - Added: `fragment-reason-form` also accepts `own: <the thing only this page has>`, once a page.
