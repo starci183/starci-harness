@@ -542,3 +542,36 @@ test('a glob node loaded before the preload stays unfollowed: no patch reaches i
     assert.match(untraced(recording.reads(createFakeSession({ root, files: {} }), {})), /^fs\.globSync/u);
   });
 });
+
+for (const [where, files, asked, mark] of [
+  ['at the root', {}, ['flag'], 'at\t.\tflag'],
+  ['below a folder', { 'deep/kept.txt': '' }, ['deep/x.sql', 'deep/flag'], 'at\tdeep\tflag\tx.sql'],
+] as const) {
+  test(`a strict run that asked about an untracked path ${where} is judged again when it appears, whatever its name ends with`, async (t) => {
+    const program = `import fs from 'node:fs'; ${asked.map((file) => `fs.existsSync('${file}');`).join(' ')}\n`;
+    const { reads, root } = await readsOf(t, program, { ...files }, { strict: true });
+    const [, folder, ...names] = mark.split('\t'), folded = marksOf(reads).find((one) => one.startsWith(`at\t${folder}\t`))?.split('\t') ?? [];
+    for (const name of names) assert.ok(folded.includes(name), `one mark a folder, naming ${name}: ${marksOf(reads).join(' | ')}`);
+    const key = (): string => keyOfMarks(createFakeSession({ root, files: { 'run.mjs': program, ...files } }), 'base', marksOf(reads));
+    const before = key();
+    for (const file of asked) {
+      write(root, { [file]: '' });
+      assert.notEqual(key(), before, file);
+      fs.rmSync(path.join(root, file));
+    }
+    assert.ok(!marksOf((await readsOf(t, program, { ...files })).reads).some((one) => one.startsWith('at\t')), 'other runs keep their marks');
+  });
+}
+
+test('a path a strict run asked about that comes before the run ends leaves no record', async (t) => {
+  const root = mkdtemp(t, 'starci-reads-'), tracked = { 'run.mjs': "import fs from 'node:fs'; fs.existsSync('flag');\n" };
+  write(root, tracked);
+  const session = createFakeSession({ root, files: tracked });
+  await nextTick();
+  await withRecording(async (recording) => {
+    assert.equal(spawnSync(process.execPath, ['run.mjs'], { cwd: root, env: recording.env(process.env, path.join(root, 'run.mjs')) }).status, 0);
+    await nextTick();
+    write(root, { flag: '' });
+    assert.deepEqual(recording.reads(session, { strict: true }), { untraced: 'changed during the run: flag', unstable: true });
+  });
+});

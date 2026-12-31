@@ -17,6 +17,8 @@
 //   built <folder>          a workspace package read through its build output: its tracked sources, never the output (side-key.mts)
 //   names <folder>          the names in a folder of the app in which something was looked for or listed: tracked ones, and any source file git does not track
 //   there <name>          whether the root of the app holds that name: the root is where everybody looks for something, so its names count one by one
+//   at <folder> <name>...   what each of those names in a folder of the app is now (absent, a file, a folder): paths a strict run asked about that git neither tracks nor ignores,
+//                           whatever their names end with
 //   tracked <path>          the paths git tracks at or below a path, and which of them the work tree no longer holds (`git ls-files`)
 //   new <path>              the files at or below a path that git neither tracks nor ignores (`git ls-files --others --exclude-standard`)
 //   scope <folder>          how the manifests above a module of the app make node load it (`type`, `imports`, `exports`)
@@ -175,6 +177,44 @@ function changedSince(file: string, since: number): boolean {
     if (stat !== undefined) return Math.floor(stat.mtimeMs) > since;
     if (at === path.dirname(at)) return true;
   }
+}
+
+/** What lies at `file` itself, a link not followed; undefined when nothing does. */
+function lstatOf(file: string): fs.Stats | undefined {
+  try { return fs.lstatSync(file); } catch (error) {
+    if (['ENOENT', 'ENOTDIR'].includes((error as NodeJS.ErrnoException).code ?? '')) return undefined;
+    throw error;
+  }
+}
+
+/** What an `at` mark says of one path. */
+function kindAt(file: string): string {
+  const stat = lstatOf(file);
+  return stat === undefined ? 'absent' : stat.isDirectory() ? 'folder' : 'file';
+}
+
+/**
+ * Whether what an `at` mark says of `file` came to be after `since`: a file that was written or moved there, a folder that was made. One that is gone is not told here (its folder
+ * changes by any output beside it): a file that leaves the app is told by the list of new files, taken before and after the run (project-checks.mts).
+ */
+function cameSince(file: string, since: number): boolean {
+  const stat = lstatOf(file);
+  return stat !== undefined && Math.floor(stat.isDirectory() ? stat.birthtimeMs : Math.max(stat.mtimeMs, stat.ctimeMs)) > since;
+}
+
+/** `marks` with the `at` marks of one folder folded into one: a resolver asks for many names in a folder. */
+function foldedAt(marks: ReadonlySet<string>): string[] {
+  const out: string[] = [], asked = new Map<string, string[]>();
+  for (const mark of marks) {
+    const [kind, folder = '', name = ''] = mark.split('\t');
+    if (kind !== 'at') out.push(mark);
+    else {
+      const names = asked.get(folder) ?? [];
+      asked.set(folder, names);
+      names.push(name);
+    }
+  }
+  return [...out, ...[...asked].map(([folder, names]) => ['at', folder, ...names.sort()].join('\t'))];
 }
 
 /** What of a package no run is judged by: its notes and maps, the TypeScript its JavaScript was built from, its specs, and what is installed or kept inside it. */
@@ -401,6 +441,7 @@ class Tree {
         return hashText(stat?.isDirectory() === true ? newFilesOf(at).sort().join('\n') : stat === undefined ? 'absent' : 'a file');
       }
       case 'there': return String(this.#names('.').includes(first));
+      case 'at': return mark.split('\t').slice(2).map((name) => kindAt(path.join(root, first, name))).join(',');
       case 'scope': {
         const above: string[] = [];
         for (let at = first; ; at = path.posix.dirname(at)) { above.push(entryFields(readJson(path.join(root, at, 'package.json')))); if (at === '.') break; }
@@ -447,14 +488,17 @@ class Tree {
       if (path.posix.basename(app) === 'node_modules') return asked === 'list' ? null : [];
       const at = app === '' ? '.' : app;
       if (covered.file?.(at) === true || (seen === 'probe' && asked !== 'manifest' && covered.names?.(at) === true)) return [];
+      // The names of a folder hold tracked names and new source files only: a strict run also says what it found at a path git does not track, whatever its name.
+      const own = covered.strict === true && asked === 'probe' && at !== '.' && !leftovers.has(at) && this.#session.index.hashOf(at) === undefined && !this.#tracked().has(at)
+        && covered.names?.(path.posix.dirname(at)) !== true ? [`at\t${path.posix.dirname(at)}\t${path.posix.basename(at)}`] : [];
       const built = this.#built.find((pkg) => at.startsWith(`${pkg.dir}/`));
-      if (built !== undefined && this.#session.index.hashOf(at) === undefined) return [`built\t${built.dir}`];
+      if (built !== undefined && this.#session.index.hashOf(at) === undefined) return [`built\t${built.dir}`, ...own];
       if ((asked === 'probe' || asked === 'list') && leftovers.has(at)) return [];
       if (asked === 'unpinned' || asked === 'unmeasured') return [`${asked}\t${at}`];
       if (asked === 'manifest') return [`scope\t${path.posix.dirname(at)}`];
       if (asked === 'list') return covered.strict === true ? [`names\t${at}`, `new\t${at}`] : [`names\t${at}`];
-      if (asked === 'probe' && path.posix.dirname(at) === '.') return at === '.' ? [] : [`there\t${at}`, ...(path.posix.extname(at) === '' ? [`names\t${at}`] : [])];
-      if (asked === 'probe') return [`names\t${path.posix.dirname(at)}`, ...(path.posix.extname(at) === '' ? [`names\t${at}`] : [])];
+      if (asked === 'probe' && path.posix.dirname(at) === '.') return at === '.' ? [] : [`there\t${at}`, ...(path.posix.extname(at) === '' ? [`names\t${at}`] : []), ...own];
+      if (asked === 'probe') return [`names\t${path.posix.dirname(at)}`, ...(path.posix.extname(at) === '' ? [`names\t${at}`] : []), ...own];
       return [`file\t${at}`, ...(asked === 'module' ? [`scope\t${path.posix.dirname(at)}`] : [])];
     }
     const hfs = within(HFS, file);
@@ -580,9 +624,14 @@ export class Recording {
         for (const mark of found) marks.add(mark);
       }
     }
+    const held = foldedAt(marks);
     // A file git does not track was hashed by nobody before the run: one written meanwhile may not be the one that was read.
-    for (const mark of marks) {
-      const [kind, target = ''] = mark.split('\t');
+    for (const mark of held) {
+      const [kind, target = '', ...names] = mark.split('\t');
+      if (kind === 'at') {
+        const came = names.find((name) => cameSince(path.join(session.root, target, name), this.#startedAt));
+        if (came !== undefined) return { untraced: `changed during the run: ${path.posix.join(target, came)}`, unstable: true };
+      }
       if (kind !== 'file' && kind !== 'unpinned' && kind !== 'unmeasured') continue;
       const known = session.index.hashOf(target);
       if (known === undefined) {
@@ -592,10 +641,10 @@ export class Recording {
       return { untraced: `changed during the run: ${target}`, unstable: true };
     }
     // Nor does anybody watch the installed packages: one that was written or removed meanwhile would be recorded as it lies there now, not as it was read.
-    const moved = [...marks].find((mark) => tree.movedSince(mark, this.#startedAt));
+    const moved = held.find((mark) => tree.movedSince(mark, this.#startedAt));
     if (moved !== undefined) return { untraced: `changed during the run: ${moved.split('\t').slice(1).join('/')}`, unstable: true };
     if (question !== undefined) return { untraced: question, unstable: true };
-    return gap === undefined ? { marks: [...marks].sort() } : { untraced: gap, seen: [...marks].sort() };
+    return gap === undefined ? { marks: held.sort() } : { untraced: gap, seen: held.sort() };
   }
 
   end(): void { fs.rmSync(this.#folder, { recursive: true, force: true }); }
