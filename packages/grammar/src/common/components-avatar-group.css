@@ -1,6 +1,6 @@
 @layer starci-grammar-common {
     /*
-     * THE CLUSTER (0.60.0): a group identity is NOT one big circle cut into tiles. It is a square the size of one Avatar
+     * THE CLUSTER: a group identity is NOT one big circle cut into tiles. It is a square the size of one Avatar
      * (40 or 24) that holds small ROUND member avatars set close in a 2 by 2, the way Zalo draws a group: two on the diagonal, three as two over one, four or more as
      * three and a count cell. Nothing clips the square, so no outer circle exists; every member is its own circle, a surface seam keeps neighbours apart where
      * they touch. A lone member (or a group photo) is the whole square.

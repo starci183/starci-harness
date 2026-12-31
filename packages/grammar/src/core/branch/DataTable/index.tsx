@@ -43,7 +43,7 @@ export type DataTableColumn<Row extends DataTableRow = DataTableRow> = {
      */
     readonly editor?: (row: Row) => ReactNode
     /**
-     * The width of the column (0.37.3). `"fill"` takes what the other columns leave (with `minWidth`, and `truncate` for a one-line ellipsis); `"fit"` is as wide as its content and
+     * The width of the column. `"fill"` takes what the other columns leave (with `minWidth`, and `truncate` for a one-line ellipsis); `"fit"` is as wide as its content and
      * never wraps; a number is a fixed width in px. Default: when no column says, the first column that is not numeric fills and the numeric ones fit.
      */
     readonly width?: DataTableColumnWidth
@@ -72,10 +72,10 @@ export type DataTableRow = {
     readonly id: string
     /** A destination: the whole row becomes a link target, so a click or Enter on the row navigates through the app's router. */
     readonly href?: string
-    /** The tone of the row's 2px leading edge (0.45.1): a row that waits for the reader or leads the table. A selected row draws the accent bar instead. */
+    /** The tone of the row's 2px leading edge: a row that waits for the reader or leads the table. A selected row draws the accent bar instead. */
     readonly edgeTone?: RowEdgeTone
     /**
-     * The tone of the row's ground (0.46.2): the row is painted with that tone's soft pair (`x-soft` behind, `x-soft-foreground` on the words), full width, for a row whose status the
+     * The tone of the row's ground: the row is painted with that tone's soft pair (`x-soft` behind, `x-soft-foreground` on the words), full width, for a row whose status the
      * whole row should answer (an overdue invoice, a failed run). It stands beside `edgeTone` (the 2px bar) and the two may be set together; a selected row draws the selection fill over it.
      * The row's badge or cell still says the status in words: the colour is never the only cue.
      */
@@ -83,7 +83,7 @@ export type DataTableRow = {
 }
 
 /**
- * The totals row of a table (0.46.2): one row after the last row, its `label` in the first column and each `values` entry, keyed by column id, in that column's cell, so a figure stands
+ * The totals row of a table: one row after the last row, its `label` in the first column and each `values` entry, keyed by column id, in that column's cell, so a figure stands
  * under its own column in the same tabular numerals and alignment as the rows above it. Where the table scrolls (`maxBlockSize` or `fill`) the row stays at the bottom of the scroll region,
  * directly over the `footer`. It is not a data row: it is not selectable or pressable. A column the table folds into its rows on a narrow container keeps its figure as stacked secondary text.
  */
@@ -158,7 +158,7 @@ export type DataTableProps<Row extends DataTableRow> = NoChildren & DataTableRow
      */
     readonly onRowAction?: (id: string) => void
     /**
-     * The detail of an open row (0.64.121): called per row, it returns what the row opened to, or null while the row is closed. It is drawn in a row of its own under the
+     * The detail of an open row: called per row, it returns what the row opened to, or null while the row is closed. It is drawn in a row of its own under the
      * record, across every column, and under the row's values in the phone list and cards. Never draw a detail inside a cell: it takes one column's width and stretches the row.
      * The app keeps which rows are open; a `RowExpander` in the row's last cell opens them. A press inside the detail never runs the row's action or selects it.
      */
@@ -195,10 +195,10 @@ export type DataTableProps<Row extends DataTableRow> = NoChildren & DataTableRow
      * Default false: the table is as tall as its rows.
      */
     readonly fill?: boolean
-    /** A totals row after the last row, aligned to the columns and sticky at the foot of the scroll region (0.46.2). Hidden while the table is loading, failed or empty. */
+    /** A totals row after the last row, aligned to the columns and sticky at the foot of the scroll region. Hidden while the table is loading, failed or empty. */
     readonly totals?: DataTableTotals
     /**
-     * Phone list with a `selectionMode` (0.46.2): the list starts selecting on a long press (about half a second) on a row, which selects it; while anything is selected a press toggles a row
+     * Phone list with a `selectionMode`: the list starts selecting on a long press (about half a second) on a row, which selects it; while anything is selected a press toggles a row
      * instead of running its action or link, and each row's checkbox (named by `selectRowLabel`) shows. This is the words the count is announced with, e.g. `(count) => `${count} selected``;
      * it is drawn as a polite live status. Without it nothing is announced beyond the checkboxes' own state.
      */
@@ -281,11 +281,11 @@ const writeWidths = (id: string, widths: Readonly<Record<string, number>>) => {
 /** The width a column takes: its own, else (when no column names one) the first text column fills and the numeric ones fit. */
 const widthOf = <Row extends DataTableRow>(column: DataTableColumn<Row>, columns: ReadonlyArray<DataTableColumn<Row>>): DataTableColumnWidth | undefined => {
     if (column.width !== undefined) return column.width
-    // A numeric column fits its content whatever the other columns say (0.37.5): it never wraps and never shrinks below its figure.
+    // A numeric column fits its content whatever the other columns say: it never wraps and never shrinks below its figure.
     if (column.isNumeric === true) return "fit"
     // A multiline prose column fills available width so sentences wrap naturally instead of forcing nowrap.
     if (column.isMultiline === true) return "fill"
-    // SHORT COLUMNS NEVER WRAP (owner law, 0.37.9): every column that is not the fill column is `fit` (nowrap, as wide as its content); the one fill column takes the rest and truncates.
+    // SHORT COLUMNS NEVER WRAP (owner law): every column that is not the fill column is `fit` (nowrap, as wide as its content); the one fill column takes the rest and truncates.
     if (columns.some((other) => other.width === "fill")) return "fit"
     const flexible = columns.find((other) => other.width === undefined && other.isNumeric !== true && other.isLabelHidden !== true)
     return flexible?.id === column.id ? "fill" : "fit"
@@ -353,7 +353,7 @@ type CellBodyProps<Row extends DataTableRow> = {
 }
 
 /**
- * The anchor of a table row that has an `href` (0.39.4). The vendor row already navigates on press and on Enter through the app's router, but a `tr` is not an
+ * The anchor of a table row that has an `href`. The vendor row already navigates on press and on Enter through the app's router, but a `tr` is not an
  * anchor: it has no middle-click, no "open in new tab" and no copy-link. The row-header cell's content is therefore also a real `<a>` stretched over the row
  * (CSS `::after`); it is out of the tab order (the row is the one keyboard stop, with its focus ring) and a primary click is left to the row's press, which
  * navigates through `GrammarRoot`'s router (and opens a new tab itself on a modifier click), so one click navigates once. A middle-click or the context menu is the platform's.
@@ -456,7 +456,7 @@ export const DataTable = <Row extends DataTableRow>({
     const press = useRef<{ timer: number | undefined; x: number; y: number; fired: boolean; touch: boolean }>({ timer: undefined, x: 0, y: 0, fired: false, touch: false })
     useEffect(() => () => { if (press.current.timer !== undefined) window.clearTimeout(press.current.timer) }, [])
     const [width, setWidth] = useState<number | null>(null)
-    // The scroll region scrolls sideways (0.48.0): it is then a named, keyboard-focusable region, so a keyboard reader reaches the hidden columns with the arrows.
+    // The scroll region scrolls sideways: it is then a named, keyboard-focusable region, so a keyboard reader reaches the hidden columns with the arrows.
     const [overflows, setOverflows] = useState(false)
     const belowTablet = useViewportBelow(BELOW_PX.tablet)
     const belowDesktop = useViewportBelow(BELOW_PX.desktop)
@@ -745,7 +745,7 @@ export const DataTable = <Row extends DataTableRow>({
         </div>
     )
     const orderMark = (row: Row) => orderColumn === undefined || orderColumn === titleColumn ? null : <span className="starci-core-data-table-order">{renderCell(row, orderColumn.id)}</span>
-    // Selection on a phone list or cards (0.46.2): a long press on a row selects it, a press toggles while anything is selected, every row holds a real checkbox for the keyboard and assistive technology.
+    // Selection on a phone list or cards: a long press on a row selects it, a press toggles while anything is selected, every row holds a real checkbox for the keyboard and assistive technology.
     const selectableList = isStacked && selectionMode !== "none" && !isLoading && !failed
     const selectedCount = selection === "all" ? rows.length : selection.length
     const selecting = selectableList && selectedCount > 0

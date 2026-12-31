@@ -91,7 +91,7 @@ export interface FlowWait {
 }
 
 /**
- * A step drawn as the workflow step card (0.64.2, `StepCard`): its provider's logo (the node's `mark`) or its kind's glyph on the neutral tile (or the
+ * A step drawn as the workflow step card (`StepCard`): its provider's logo (the node's `mark`) or its kind's glyph on the neutral tile (or the
  * run state's, `activity`), its short state, the mode badge, its people, and a control step's ways out as rows (`rows`, with their `state` in a run: the taken
  * row lit, the others dimmed; a parallel branch's own mark). The run status stays on the card's top edge. Its `mark` and `people` win over the node's.
  */
@@ -269,7 +269,7 @@ export interface GraphCanvasProps {
     /** Pan and zoom. Default on; `false` draws a still picture (fitted on load, no zoom buttons or overview map). Selection and editing still work. */
     readonly interactive?: boolean
     /**
-     * A still picture's zoom floor (0.64.79; read only when `interactive` is `false`): a graph whose whole fit would show under this zoom is held AT it
+     * A still picture's zoom floor (read only when `interactive` is `false`): a graph whose whole fit would show under this zoom is held AT it
      * instead (a landing reel at 0.8 keeps its cards readable). The picture opens with its first step (the topmost) at the top, centred across, and then
      * follows `focusId`: whenever it names another step, the camera glides (not under reduced motion) to centre that step at the floor, never scrolling
      * above the graph's top. A graph that fits at or above the floor is fitted whole, as without it. Left out, the still picture fits the whole graph.

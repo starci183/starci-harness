@@ -71,7 +71,7 @@
         --grammar-item-gap: 0.75rem;
         --grammar-row-inset-block: 0.75rem;
         --grammar-bar-inset-block: 0.75rem;
-        /* A list row's own inner inline padding (0.48.0): the text is indented this far (the 4 step) under the section title while the divider and the hover fill start at the title's edge. */
+        /* A list row's own inner inline padding: the text is indented this far (the 4 step) under the section title while the divider and the hover fill start at the title's edge. */
         --grammar-row-inset-inline: var(--grammar-inset-card);
         /* The 16 a row keeps on a side that touches the list's edge (its first row's top, its last row's bottom); a side that touches a divider keeps --grammar-row-inset-block (12). */
         --grammar-row-inset-edge: var(--grammar-inset-card);
@@ -99,18 +99,18 @@
         --grammar-inset-wide: 2rem;
         /* The page gutter steps by breakpoint (16 on a phone, 24 from 48rem, 32 from 80rem), never fluid; so does the gap between a report page's cards (16, then 24). */
         --grammar-page-inset: 1rem;
-        /* Where a sidebar item's icon starts from the sidebar's edge: the list's inset (12) plus the item's own (8) (0.48.0, TopBar startInset="sidebar"). */
+        /* Where a sidebar item's icon starts from the sidebar's edge: the list's inset (12) plus the item's own (8) (TopBar startInset="sidebar"). */
         --grammar-sidebar-icon-inset: calc(0.75rem + 0.5rem);
         /*
-         * THE ONE NAV ITEM (0.64.46; every list row since 0.64.48): every row of a column or a list
+         * THE ONE NAV ITEM (every list row): every row of a column or a list
          * (a Sidebar entry, a FileTree row, every ListRow of a `Section kind="list"` on any page) is this one box, so no part draws a denser row than the
-         * app's own nav: the one control size on every pointer and width (0.64.49, a row that holds a control is
+         * app's own nav: the one control size on every pointer and width (a row that holds a control is
          * at least the control), 8 inline padding, the inline step (8) from its 16 glyph to its 14 words on a 20 line, the md corner. Its row action,
          * the ghost "..." (`RowMore`), is the one control size too (`--grammar-nav-item-action`), so it fills the row's height and never bulges it.
          */
         --grammar-nav-item-height: var(--starci-core-control-min-size);
         /*
-         * The block padding of a row (0.64.52): 4, so a row of two or more lines keeps 4 against its dividers. A one-line row is still
+         * The block padding of a row: 4, so a row of two or more lines keeps 4 against its dividers. A one-line row is still
          * exactly its min height, with or without its "...": a row action or control pulls itself back over the padding by the same 4
          * (`--grammar-nav-item-action-margin-block`, THE ONE ROW below), so it never lifts the row to 48.
          */
@@ -140,13 +140,13 @@
          * other; side by side (PANE INSET below) the pane read as the page takes 24 and the panes beside it 12.
          */
         --grammar-pane-inset-inline: var(--grammar-inset-card);
-        /* The inline inset of a pane side on the grid's outer edge (0.64.23): the pane inset, and the page inset in a `Page chrome="panes"`. */
+        /* The inline inset of a pane side on the grid's outer edge: the pane inset, and the page inset in a `Page chrome="panes"`. */
         --grammar-pane-outer-inset-inline: var(--grammar-pane-inset-inline);
         --grammar-pane-inset-block-start: var(--grammar-inset-card);
         --grammar-pane-inset-block-end-outer: var(--grammar-inset-card);
         --grammar-pane-inset-block-end-divider: var(--grammar-inset-card);
         /*
-         * The one head row of a workspace grid (0.37.1): a touch-size control between two bar insets (68), the same height in every pane that stands
+         * The one head row of a workspace grid: a touch-size control between two bar insets (68), the same height in every pane that stands
          * beside another. It is a bar, so it takes the bar inset and not the pane's: a wider pane never makes its head taller.
          */
         --_pane-head-size: calc(var(--grammar-touch-size) + 2 * var(--grammar-bar-inset-block));
@@ -250,7 +250,7 @@
      * position (CSS scroll-driven animation: no fade where nothing overflows, none on the edge already reached).
      * The timeline names the axis the scroller scrolls: `scroll(self)` is the BLOCK axis, so a strip that scrolls only sideways
      * (breadcrumbs, a table, a code block, the top bar's links) keeps `scroll(self inline)`, or its timeline stays inactive and
-     * its end never fades (StarCi Next audit round 5: a long last crumb cut mid-word at 390px). A browser without scroll-driven
+     * its end never fades. A browser without scroll-driven
      * animations skips the whole block: no fade, nothing masked, the strip still scrolls.
      * A panel that scrolls itself (the Popover) drops it while it leaves: the vendor keeps a leaving panel until its animations end, and one driven by the scroll never does.
      */
@@ -314,7 +314,7 @@
 
     /*
      * The page body is capped at the page measure (80rem) and centred in its region. The header band's ground runs the region's full width, and its
-     * content is a PageContainer of the same measure, so the title, the tabs and the body share one start edge at every width (0.41.0: before,
+     * content is a PageContainer of the same measure, so the title, the tabs and the body share one start edge at every width (before,
      * the band's content stayed flush left at the page inset while the body centred, two start edges on a screen wider than the measure).
      */
     .starci-core-page-container {
@@ -350,7 +350,7 @@
         padding: 0;
     }
 
-    /* `fill` (0.37.3): a section that is a cell of a stretched grid fills it, and its body (everything between the head and the caption) takes what is left. */
+    /* `fill`: a section that is a cell of a stretched grid fills it, and its body (everything between the head and the caption) takes what is left. */
     .starci-core-section[data-grammar-section-fill="true"] {
         block-size: 100%;
         min-block-size: 0;
@@ -428,14 +428,14 @@
     .starci-core-section-title {
         margin: 0;
         max-width: 100%;
-        /* The type scale (0.48.0): the page title is 18 / 500; a section title 16 / 500 (below); a label 16 / 400; content 14; meta 12. */
+        /* The type scale: the page title is 18 / 500; a section title 16 / 500 (below); a label 16 / 400; content 14; meta 12. */
     }
 
-    /* A section's label (0.36.0): 14, weight 500. The count chip beside it is 12. */
+    /* A section's label: 14, weight 500. The count chip beside it is 12. */
     /* The title is read whole, on as many lines as it takes; its count follows the last word and never leaves it. */
     :is(h2, h3, h4, h5, h6).starci-core-section-title {
         display: block;
-        /* 0.54.0: the section title is the title.section role (16 / 24 / 500) with the count chip beside it. */
+        /* The section title is the title.section role (16 / 24 / 500) with the count chip beside it. */
     }
 
     .starci-core-section-description { margin: 0; }
@@ -531,7 +531,7 @@
     .starci-core-section-header[data-grammar-section-has-eyebrow="true"] > :is(.starci-core-section-action, .starci-core-section-meta) { margin-block-start: calc(1rem + var(--grammar-identity-gap)); }
 
     /*
-     * The filter row of a section, a list's or a region's alike (0.43.1): ONE flat wrapping row in the order given, the controls on one bottom
+     * The filter row of a section, a list's or a region's alike: ONE flat wrapping row in the order given, the controls on one bottom
      * edge. The tabs hug their labels, the search grows into what is left (never under 12rem), each select keeps its own width and
      * never wraps its words; a peer that no longer fits wraps to the next line. Every peer is a field the vendor draws full width, so the row
      * sets each one's share here. Its own width decides the narrow step (48rem, the Grammar's stacking step): below it the tabs, the search and a
@@ -629,7 +629,7 @@
         padding-inline: var(--grammar-inline-gap);
     }
 
-    /* The trailing meta (0.6.0): the section's source time, muted, at the end of the row. */
+    /* The trailing meta: the section's source time, muted, at the end of the row. */
     .starci-core-section-meta {
         display: flex;
         min-width: 0;
@@ -840,7 +840,7 @@
     }
 
     /*
-     * A logo (`BrandMark`, 0.64.29): the control icon size (16), a block so no text baseline moves it, never shrunk by the button's flex row. Each path carries its
+     * A logo (`BrandMark`): the control icon size (16), a block so no text baseline moves it, never shrunk by the button's flex row. Each path carries its
      * own brand colour; a black mark paints `currentColor`.
      */
     .starci-core-brand-mark {
@@ -1071,8 +1071,7 @@
         }
 
         /*
-         * SEARCH AND THE FILTER ON ONE ROW (0.64.65, h-grammar-mobile-2; NIVO mobile-adoption at 375: the lone "Lọc" landed on a right-aligned
-         * row of its own under the search). On a phone the search no longer takes a whole line: it grows into the room the row leaves (a floor
+         * SEARCH AND THE FILTER ON ONE ROW. On a phone the search no longer takes a whole line: it grows into the room the row leaves (a floor
          * of 8rem keeps a few words readable) and the folded filter button ("Lọc" and its count, a border Button) and the view's commands
          * stand after it on the SAME row. Only when the end is wider than the row less that floor does it wrap under the search, at the start.
          * Tabs on the row keep a line of their own above the search, so the strip is never squeezed beside it.
@@ -1155,8 +1154,8 @@
     }
 
     /*
-     * The header rhythm sets where the body starts. A band with no tabs and no toolbar closes on its hairline (0.64.68), so the body
-     * starts one tab line step (16) under that line, as under a band with tabs (0.64.70: it started 8 under it, and a first block with no heading of
+     * The header rhythm sets where the body starts. A band with no tabs and no toolbar closes on its hairline, so the body
+     * starts one tab line step (16) under that line, as under a band with tabs (it started 8 under it, and a first block with no heading of
      * its own, the figures, hugged the line); a band with a toolbar tier holds 8 under the toolbar, then its closing hairline, and the list starts
      * 8 under that line. Neither leaves a dead band of page body above the content.
      */
@@ -1173,7 +1172,7 @@
         padding-block-start: var(--grammar-inset-wide);
     }
 
-    /* A trail with no band owns its top gap (0.36.2), so the sticky trail covers it and no strip of well stands above the breadcrumb when scrolled. */
+    /* A trail with no band owns its top gap, so the sticky trail covers it and no strip of well stands above the breadcrumb when scrolled. */
     .starci-core-page[data-grammar-page-trail="true"] > .starci-core-page-trail {
         padding-block-start: var(--grammar-inset-wide);
     }
@@ -1210,7 +1209,7 @@
      */
     .starci-core-page[data-grammar-page-chrome="panes"] {
         /*
-         * A panes page reads like a standard one (0.64.23): the band keeps the page inset (32 / 24 / 16),
+         * A panes page reads like a standard one: the band keeps the page inset (32 / 24 / 16),
          * and the outer side of the first and the last pane takes it too, so the title, the first tab and the panes' content share one start edge and
          * one end edge; between panes the pane inset stays. A pane grid nested in a pane takes the pane inset on its own outer sides.
          */
@@ -1316,7 +1315,7 @@
     }
 
     /*
-     * Page fill="container" (0.64.80): a bleed or panes page that fills its PARENT box, not the window. A bounded frame (a demo window, a framed preview) is the
+     * Page fill="container": a bleed or panes page that fills its PARENT box, not the window. A bounded frame (a demo window, a framed preview) is the
      * room: the page is 100% of it, the fill box takes what the band leaves, and no viewport height, fill measure or floor applies. It also takes the compact
      * container inset (`--grammar-inset-open`, 1.5rem) on itself so its header band and outer panes share the narrower edge without an app ever setting
      * `--grammar-page-inset` inline. Every window-sized rule above (the fill height, the flow and stacked-grow floors, the fill minimum) yields here, by the extra attribute.
@@ -1537,7 +1536,7 @@
     }
 
     /*
-     * LABEL / SUBLABEL HIERARCHY (0.37.7). A Label (section head, 14 / 500) stands one ROW step (16) above its content: the Section's own gap and the card's
+     * LABEL / SUBLABEL HIERARCHY. A Label (section head, 14 / 500) stands one ROW step (16) above its content: the Section's own gap and the card's
      * label gap are both --grammar-row-gap. A Sublabel (12 / 500 muted) names a group nested in a labelled section and stands one INLINE step (8) above its card; sibling groups
      * ALSO stand 8 apart (owner: they must read as belonging to their Label); the larger step (32) is only BETWEEN top-level Label sections. A section or card with a sublabel has no Label of its own (the types refuse both).
      */
@@ -1732,7 +1731,7 @@
         flex-direction: row;
         flex-wrap: nowrap;
         align-items: center;
-        /* The chip and the fact sit right after the label (0.37.3); only the end action takes the far end (margin-inline-start: auto). */
+        /* The chip and the fact sit right after the label; only the end action takes the far end (margin-inline-start: auto). */
         justify-content: flex-start;
         /* As tall as its words, with an act at its end or without one, as a section's heading is (above): the names of cards and sections side by side stand on one line. */
         block-size: var(--grammar-type-title-section-line);
@@ -1762,7 +1761,7 @@
         min-width: 0;
         margin: 0;
         /* A label names what follows it: full foreground, never the muted tone a vendor body passes down (TONE). */
-        /* A card or panel title: the title.section role (0.54.0, 16 / 24 / 500). */
+        /* A card or panel title: the title.section role (16 / 24 / 500). */
     }
     /* @grammar-owner: SurfaceCard */
     /* The command at the end of a card's label is one line. */
@@ -1972,7 +1971,7 @@
         min-width: 1.25rem;
     }
 
-    /* format="hash": "#1", muted at the small text size, in a column wide enough for two digits (numbered passages). Regular weight (0.48.0): a step numeral is reading structure, never emphasis (the console uses 400 and 500 only). */
+    /* format="hash": "#1", muted at the small text size, in a column wide enough for two digits (numbered passages). Regular weight: a step numeral is reading structure, never emphasis (the console uses 400 and 500 only). */
     .starci-core-leading-number[data-grammar-number-format="hash"] {
         min-width: 1.5rem;
     }
@@ -2016,7 +2015,7 @@
     /* @grammar-owner: StaticList */
 
     /*
-     * THE ROW EDGE TONE (0.45.1). A row `edgeTone` draws the same 2px leading edge as the verdict, in the theme token of its tone (accent, success,
+     * THE ROW EDGE TONE. A row `edgeTone` draws the same 2px leading edge as the verdict, in the theme token of its tone (accent, success,
      * warning, danger): an inset shadow, so the row's content never moves, painted under hover too. It wins over `verdict` when both are set.
      * `DataTable` rows read `--_row-edge-color` the same way (see components-navigation.css).
      */
@@ -2152,7 +2151,7 @@
     .starci-core-page-toolbar-tabs:not(:first-child) > .starci-core-tabs-frame[data-grammar-tabs-host="pane-head-slot-filter"] { --_tabs-bleed-start: 0px; }
     .starci-core-page-toolbar-tabs:not(:last-child) > .starci-core-tabs-frame[data-grammar-tabs-host="pane-head-slot-filter"] { --_tabs-bleed-end: 0px; }
 
-    /* The underline's colour is the accent by default; `--starci-core-tabs-indicator` (0.40.0) takes it (the vendor paints it, so `!important`). */
+    /* The underline's colour is the accent by default; `--starci-core-tabs-indicator` takes it (the vendor paints it, so `!important`). */
     .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__indicator {
         /* The vendor indicator is `top-0 size-full`; its `top-auto bottom-0` reaches only a `.tabs__list-container` child, which a folding strip (list rendered bare, no container) does not have. Without `top: auto` the 2px bar keeps `top: 0` and is drawn ABOVE the label. */
         top: auto !important;
@@ -2171,7 +2170,7 @@
     }
 
     /*
-     * TABS WITH PROGRESS (0.64.65, h-grammar-mobile-2): a strip of auto-advancing views (a reel). Every tab that carries a `progress` share
+     * TABS WITH PROGRESS: a strip of auto-advancing views (a reel). Every tab that carries a `progress` share
      * draws a 2px line where the selected underline would lie (on the strip's line, across the tab's label box: the tab's own inline padding
      * kept clear), the empty track (`--grammar-bar-track`, the one neutral every bar is drawn on) filled from the reading start in the
      * strip's underline colour by the share. The fill IS the selection's mark, so the vendor's travelling indicator is not drawn on such a
@@ -2183,7 +2182,7 @@
     }
 
     /*
-     * NO TAB SELECTED (0.64.67, `selectedKey: null`): a page outside the tab set. The Tabs component takes `data-selected` and `aria-selected` off every tab
+     * NO TAB SELECTED (`selectedKey: null`): a page outside the tab set. The Tabs component takes `data-selected` and `aria-selected` off every tab
      * (so no selected ink or weight reads), and the vendor's underline, which it still draws under the tab it holds as selected, is not drawn.
      */
     .starci-core-tabs-frame[data-grammar-tabs-none="true"] .starci-core-tabs .tabs__indicator {
@@ -2287,7 +2286,7 @@
 
     /* A compact search field spans up to 26rem and stays at the start (a list pane's search above its tabs). */
     .starci-core-search-field[data-grammar-search-measure="compact"] { max-inline-size: 26rem; }
-    /* 0.47.1: `toolbar` is a search field of 15rem (240px) that stays at the start of a toolbar's row; below 30rem (a phone) it fills, as a thumb target. */
+    /* `toolbar` is a search field of 15rem (240px) that stays at the start of a toolbar's row; below 30rem (a phone) it fills, as a thumb target. */
     @media (min-width: 30rem) {
         .starci-core-search-field[data-grammar-search-measure="toolbar"] { max-inline-size: 15rem; }
     }
@@ -2316,8 +2315,8 @@
     .starci-core-tabs-frame[data-grammar-tabs-kind="filter"]:not([data-grammar-tabs-shape="pill"]) .starci-core-tabs .tabs__list { overflow: visible; }
 
     /*
-     * A filter strip as pills (`shape="pill"`, 0.46.2): the primary switch's one pill look (HeroUI's primary variant, the pill on its track, drawn by the vendor and the rules
-     * of `data-grammar-tabs-variant="primary"` above), so no second pill is styled here. What a filter strip adds stays: the count chip, the sideways scroll (0.48.0), the row it
+     * A filter strip as pills (`shape="pill"`): the primary switch's one pill look (HeroUI's primary variant, the pill on its track, drawn by the vendor and the rules
+     * of `data-grammar-tabs-variant="primary"` above), so no second pill is styled here. What a filter strip adds stays: the count chip, the sideways scroll, the row it
      * stands in. The frame hugs its pills, centred on the strip's height, and draws no line.
      */
     .starci-core-tabs-frame[data-grammar-tabs-kind="filter"][data-grammar-tabs-shape="pill"] {
@@ -2331,7 +2330,7 @@
     .starci-core-tabs-frame[data-grammar-tabs-kind="filter"][data-grammar-tabs-shape="pill"] .starci-core-tabs .tabs__list { overflow: visible; }
 
     /*
-     * A filter strip never folds (0.48.0): wider than its row, it scrolls sideways inside its own scroller (the underline strip in the views' scroll frame with its
+     * A filter strip never folds: wider than its row, it scrolls sideways inside its own scroller (the underline strip in the views' scroll frame with its
      * fading edges and page controls, the pills in a fading scroller), so every group stays one swipe away at 390 and the page never scrolls sideways.
      */
     .starci-core-tabs-frame[data-grammar-tabs-kind="filter"] { min-width: 0; max-width: 100%; }
@@ -2406,7 +2405,7 @@
     /* @grammar-owner: StaticList */
 
     /*
-     * ONE LOOK FOR A LIST (0.43.0): `Section kind="list"` is plain rows on whatever it stands on (the page canvas, a card
+     * ONE LOOK FOR A LIST: `Section kind="list"` is plain rows on whatever it stands on (the page canvas, a card
      * body, a drawer or dialog, a pane band, a rail), divided by their hairlines, with no frame, fill, radius or shadow. The rows keep the
      * row rhythm on their block sides and no inline inset, so the row content starts on the section title's edge. A list is never a card:
      * cards are for real objects, and a hand-made row list (blocks divided by `Divider`) is refused (lint
@@ -2415,14 +2414,14 @@
     .starci-core-section-list {
         /* The rows lay out by the list's own width (one line from 30rem, key-value columns from 28rem), as they did in a card. */
         container: starci-core-surface / inline-size;
-        /* 0.64.48 (one row size): each row has the nav item's padding (4 block, 8 inline), so a list row is the Sidebar entry's box; the text stands 8 in from the title's edge while the hairline and the hover fill run from it to the list's end. No border around the list. */
+        /* each row has the nav item's padding (4 block, 8 inline), so a list row is the Sidebar entry's box; the text stands 8 in from the title's edge while the hairline and the hover fill run from it to the list's end. No border around the list. */
         --_row-inset: var(--grammar-nav-item-padding-block) var(--grammar-nav-item-padding-inline);
         /* How far a filled row's ground reaches past the row: nothing here, the row has its own inline padding. */
         --_row-fill-reach: 0px;
         min-width: 0;
     }
 
-    /* 0.64.48: a row that touches the list's edge keeps the nav item's block padding too (it was 16 there, 12 at a divider): every row is the one box. */
+    /* A row that touches the list's edge keeps the nav item's block padding too (it was 16 there, 12 at a divider): every row is the one box. */
     /* A list that stands without a surface and holds nothing to press has no ground to inset its words from, so they stand level with the heading above it. */
     .starci-core-section-list:not([data-grammar-list-layout], :has(a, button, input, select, textarea, [role="switch"], [tabindex="0"], [data-grammar-skeleton="true"])):not(:is(.starci-core-surface, .starci-core-pane-section, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row { padding-inline: 0; }
     .starci-core-section-list:not([data-grammar-list-layout]):not(:is(.starci-core-surface, .starci-core-pane-section, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row:first-child:not([data-grammar-diff], [data-grammar-diff-skeleton]) { padding-block-start: var(--grammar-nav-item-padding-block); }
@@ -2555,7 +2554,7 @@
         .starci-core-section-list[data-grammar-list-layout="settings"] > .starci-core-list-row[data-grammar-leading="true"][data-grammar-trail="true"]:not([data-grammar-row-commands]) > .starci-core-list-row-leading { grid-row: span 2; align-self: start; }
     }
 
-    /* A settings list is flush with its title at the start, and its controls end at the same inset from the end as the commands and chevrons of a rows list (0.48.0). */
+    /* A settings list is flush with its title at the start, and its controls end at the same inset from the end as the commands and chevrons of a rows list. */
     .starci-core-section-list[data-grammar-list-layout="settings"] {
         --_row-inset: var(--grammar-nav-item-padding-block) var(--grammar-nav-item-padding-inline) var(--grammar-nav-item-padding-block) 0;
     }
@@ -2573,7 +2572,7 @@
     }
 
     /*
-     * THE PLAIN LINE (0.48.0, `mark="none"`): a no-match, an empty panel, a palette with no result, an empty sub-section.
+     * THE PLAIN LINE (`mark="none"`): a no-match, an empty panel, a palette with no result, an empty sub-section.
      * No tile, no picture, no card: one muted 14 / 400 line and its hint at the region's start edge, the small action after it, the row inset (12) above and below (the illustration rule).
      */
     /* @grammar-owner: EmptyNotice */
@@ -2614,8 +2613,8 @@
         --_row-track-chevron: ;
 
         /*
-         * THE ONE ROW (0.64.48): at least the nav item's height (the one control size), its content centred in it, 4 of block padding
-         * (0.64.52); a row with more (a description, badges, a 40 tile) grows and keeps the 4 against its dividers.
+         * THE ONE ROW: at least the nav item's height (the one control size), its content centred in it, 4 of block padding
+         *; a row with more (a description, badges, a 40 tile) grows and keeps the 4 against its dividers.
          */
         box-sizing: border-box;
         min-block-size: var(--grammar-nav-item-height);
@@ -2636,7 +2635,7 @@
 
     /*
      * A row's actions (the "..." `RowMore`, a command, a row `control`, all in the actions group) take back the row's block padding, so a one-line row
-     * stays exactly one control tall (0.64.52); in a taller row they stay centred and the copy keeps its 4 against the dividers.
+     * stays exactly one control tall; in a taller row they stay centred and the copy keeps its 4 against the dividers.
      */
     .starci-core-list-row > .starci-core-list-row-actions {
         margin-block: var(--grammar-nav-item-action-margin-block);
@@ -2649,7 +2648,7 @@
     }
 
     /*
-     * LIST-ROW-DIFF (0.37.28, owner drawing "Compare versions"; a block since 0.55.0): a diff row is a ROUNDED block
+     * LIST-ROW-DIFF ("Compare versions"; a block): a diff row is a ROUNDED block
      * in its tone's soft pair (added success, removed danger, changed warning), at the item corner (a row inside a surface) with 12
      * padding on every side (`--grammar-inset`), and consecutive diff blocks stand a small gap (8) apart with no hairline between them. The gutter mark (+, −, ~)
      * is monospace in the pair's ink, one width, in a column of its own the mark gap (12) from the copy, on the title's line. `diffLabel` is a visible 12 label in
@@ -2685,7 +2684,7 @@
     .starci-core-list-row-leading:has(> .starci-core-list-row-diff + *) { gap: var(--grammar-mark-gap); }
 
     /*
-     * A numbered row (0.64.11): its number is the round 20 item tile even on a pressable row,
+     * A numbered row: its number is the round 20 item tile even on a pressable row,
      * centred in the 40 tile's column, so the titles of numbered rows and icon rows (a locked lesson's lock) stand in one column. Keyed on the
      * step tile the row draws (`data-grammar-step`; its loading row marks the leading column), no prop of its own.
      */
@@ -2712,7 +2711,7 @@
     .starci-core-list-row-copy {
         display: flex;
         min-width: 0;
-        /* Collapsed (flex) row: the copy keeps at least 12rem before the actions wrap under it (0.9.4). */
+        /* Collapsed (flex) row: the copy keeps at least 12rem before the actions wrap under it. */
         flex: 1 1 12rem;
         flex-direction: column;
         gap: var(--starci-core-copy-gap);
@@ -2730,14 +2729,14 @@
     /* The row primary: md 14 / 500; its description sm 13 muted; its meta xs 12 muted (the type roles, 0.27). */
     /* The row's press button wears the title's own size and weight (Link owns its row look via LinkHostContext). */
 
-    /* 0.54.0: the row's title is the label.item role (14 / 20 / 500) in the primary colour; its meta is the caption role. */
+    /* The row's title is the label.item role (14 / 20 / 500) in the primary colour; its meta is the caption role. */
     .starci-core-list-row-name {
         min-width: 0;
         /* The label.item role (14 / 20 / 500): the same 14 on a 20 line as --grammar-nav-item-text and --grammar-nav-item-line. */
     }
 
     /*
-     * THE UNREAD ROW (0.46.0): one look, the fact of a `ListBox` item's `emphasis: "unread"` on a `ListRow`. The title takes the strong weight (the link or the press
+     * THE UNREAD ROW: one look, the fact of a `ListBox` item's `emphasis: "unread"` on a `ListRow`. The title takes the strong weight (the link or the press
      * button inside it inherits it) and an accent dot follows it, on the title line, so the row's box does not change. The dot is decorative; the hidden `unreadLabel`
      * is its word.
      */
@@ -2757,7 +2756,7 @@
 
     /* A pressable row: the title is the one focusable button and its hit area is the whole row; commands and the menu sit above it. */
     .starci-core-list-row[data-grammar-row-pressable="true"] { position: relative; }
-    /* 0.48.0: a pressable row keeps its original hover (the secondary surface) and never transforms. The row is the full-width band of its list (see .starci-core-section-list), so the fill covers the same area as the divider, and the content sits on the row's inner padding. */
+    /* A pressable row keeps its original hover (the secondary surface) and never transforms. The row is the full-width band of its list (see .starci-core-section-list), so the fill covers the same area as the divider, and the content sits on the row's inner padding. */
     .starci-core-list-row[data-grammar-row-pressable="true"] { cursor: pointer; }
 
     .starci-core-list-row-press {
@@ -2773,7 +2772,7 @@
     }
     .starci-core-list-row[data-grammar-row-pressable="true"] .starci-core-list-row-actions { position: relative; z-index: 1; }
     /*
-     * A press over a part of the actions place that is no control reaches the row (0.64.80): the chevron-only end of a pressable row is a mark, not a button, and
+     * A press over a part of the actions place that is no control reaches the row: the chevron-only end of a pressable row is a mark, not a button, and
      * `actionsInert` actions are drawn for show. Both pass the pointer through, so the title's stretched hit area still opens the row.
      */
     .starci-core-list-row[data-grammar-chevron-only="true"] > .starci-core-list-row-actions,
@@ -2860,7 +2859,7 @@
 
     .starci-core-list-row-actions {
         display: flex;
-        /* Stays at the end of the copy line while leading + 12rem copy + actions fit; wraps only when they do not (0.9.4). */
+        /* Stays at the end of the copy line while leading + 12rem copy + actions fit; wraps only when they do not. */
         flex: 0 1 auto;
         flex-wrap: wrap;
         align-items: center;
@@ -2875,7 +2874,7 @@
     .starci-core-list-row[data-grammar-skeleton="true"] .starci-core-list-row-leading[data-grammar-leading-size="sm"] .starci-core-list-row-skeleton-tile { inline-size: 2rem; block-size: 2rem; }
     .starci-core-list-row-skeleton-tile > .starci-core-skeleton { inline-size: 100%; block-size: 100%; aspect-ratio: auto; }
     .starci-core-list-row-control { display: inline-flex; min-width: 0; align-items: center; }
-    /* A Progress in a row control (0.37.21): an intrinsic bar of 7rem that still shrinks in a narrow row, never a collapsed dot. */
+    /* A Progress in a row control: an intrinsic bar of 7rem that still shrinks in a narrow row, never a collapsed dot. */
     :is(.starci-core-list-row-control, .starci-core-list-row-control > .starci-core-skeleton-placeholder) > [data-component="Progress"] { flex: 0 1 var(--grammar-row-progress-width); inline-size: var(--grammar-row-progress-width); min-inline-size: 3rem; max-inline-size: 100%; }
     /* The width of the button it stands for. */
     .starci-core-list-row-skeleton-action { display: block; inline-size: 4rem; block-size: var(--starci-core-control-min-size); }
@@ -2937,7 +2936,7 @@
         .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row:not([data-grammar-leading="true"]) > .starci-core-list-row-detail { grid-column: lead-start / act-end !important; }
     }
 
-    /* actionPlacement="foot" (0.55.1): the commands stand on a row of their own after the detail, on the copy's start edge, at every width; the copy keeps the row's width. */
+    /* actionPlacement="foot": the commands stand on a row of their own after the detail, on the copy's start edge, at every width; the copy keeps the row's width. */
     .starci-core-list-row[data-grammar-action-placement="foot"] > .starci-core-list-row-actions { grid-column: var(--_row-copy-line) / -1; justify-content: flex-start; }
 
     @container starci-core-surface (min-width: 30.001rem) {
@@ -2981,7 +2980,7 @@
     }
 
     /*
-     * THE COMMANDS OF A NARROW ROW (0.64.118). The copy never shares its line with more than one short command and the "...", so it is never a column of one or two words, and
+     * THE COMMANDS OF A NARROW ROW. The copy never shares its line with more than one short command and the "...", so it is never a column of one or two words, and
      * a command never takes a line of its own while there is room beside the title. `data-grammar-row-commands` (ListRow) names the part that stands beside the copy:
      * `action` (a button short enough), `control` (a switch, a check) or `none`; the "..." always ends the first line. Every other command, and a control that is wide by
      * nature (a select, an input, a slider, two buttons), stands under all the row says, on the copy's edge; a wide control takes the copy's whole width. The value, the
@@ -3147,7 +3146,7 @@
     }
 
     /*
-     * 0.47.2: a bleed poster is flush to the card's top and both side edges: it cancels the card's padding on those three sides, and the
+     * A bleed poster is flush to the card's top and both side edges: it cancels the card's padding on those three sides, and the
      * card clips it at its own top corners (the clip is the padding box, so the picture meets the edge or outline, never crosses it). The
      * picture drops its own radius: the card's corners are the only rounding. Name, badges, facts and figure keep the card's padding.
      */
@@ -3186,7 +3185,7 @@
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);
         align-items: start;
-        /* 0.47.1: the rows of a tile shorter than its row keep their own height at the top; the grid never stretches them to the card's height. */
+        /* The rows of a tile shorter than its row keep their own height at the top; the grid never stretches them to the card's height. */
         align-content: start;
         column-gap: var(--grammar-mark-gap);
         row-gap: var(--starci-core-copy-gap);
@@ -3203,7 +3202,7 @@
     .starci-core-tile[data-grammar-tile-media="false"][data-grammar-tile-menu-only="true"]:has(> .starci-core-tile-mark) > .starci-core-tile-foot { grid-area: 1 / 3 / span 2; inline-size: auto; margin-block: 0; }
 
     /*
-     * 0.64.53: a tile's `status` stands on its OWN line under the name (the chip beside the name cut "Meta (..." and "Zalo O..."): a tone dot and muted words,
+     * A tile's `status` stands on its OWN line under the name (the chip beside the name cut "Meta (..." and "Zalo O..."): a tone dot and muted words,
      * one line, truncating. The name takes the whole width of its line and truncates only when it is truly longer than the tile. The mark spans the name and the status lines.
      */
     .starci-core-tile[data-grammar-tile-media="false"][data-grammar-tile-status="true"]:has(> .starci-core-tile-mark) > .starci-core-tile-copy > .starci-core-tile-status {
@@ -3260,8 +3259,8 @@
 
     /* The action stands at the start of the foot; the overflow menu is pushed to its end. */
     .starci-core-tile-foot > .starci-core-tile-actions { flex: 1 1 auto; }
-    /* 0.37.8: with a whole-card action the menu trigger stands above the stretched link (z-index 1) as its own tab stop and press target. */
-    /* 0.37.10: the ⋯ of a body card stands at its top end, above the whole-card link (z-index 1) as its own target. */
+    /* With a whole-card action the menu trigger stands above the stretched link (z-index 1) as its own tab stop and press target. */
+    /* The ⋯ of a body card stands at its top end, above the whole-card link (z-index 1) as its own target. */
     .starci-core-body-menu { position: absolute; z-index: 2; inset-block-start: var(--grammar-inline-gap); inset-inline-end: var(--grammar-inline-gap); display: inline-flex; }
     /* The room for the ⋯ is reserved ONLY on the content the menu sits beside: the body pads its end; the actions band keeps its full width. */
     .starci-core-surface:has(> .starci-core-body-menu) > [data-grammar-surface-content="true"] { padding-inline-end: calc(var(--grammar-touch-size) + var(--grammar-inline-gap)); }
@@ -3570,7 +3569,7 @@
     }
 
     @container starci-core-surface (max-width: 28rem) {
-        /* A narrow card stacks its label row only when it holds an end action (0.37.21), except when the end holds one status badge ("Live"): it stays beside the label. A label with a count chip or a fact stays one row at any width: the label truncates, the chip follows it (before, the fixed-height column squeezed the label to nothing). */
+        /* A narrow card stacks its label row only when it holds an end action, except when the end holds one status badge ("Live"): it stays beside the label. A label with a count chip or a fact stays one row at any width: the label truncates, the chip follows it (before, the fixed-height column squeezed the label to nothing). */
         .starci-core-surface-label:has(> .starci-core-surface-label-end):not(:has(> .starci-core-surface-label-end > [data-component="Badge"]:only-child)) {
             align-items: flex-start;
             flex-direction: column;
@@ -3600,7 +3599,7 @@
         }
 
         /*
-         * A rail that holds a responsive outline (TableOfContents, 0.64.112) becomes its phone contents bar: it leads the column and sticks under
+         * A rail that holds a responsive outline (TableOfContents) becomes its phone contents bar: it leads the column and sticks under
          * the site header (the sticky rail offset) for the layout's whole length. A grid item can stick only inside its own grid area, so the
          * collapsed column is a flex column here, whose items stick across the whole layout.
          */
@@ -3992,7 +3991,7 @@
         justify-content: center;
     }
 
-    /* The header slot owns its top inset (0.64.66): the rail's own 12, the list's inset, so a brand mark never sits flush on the rail's top edge. */
+    /* The header slot owns its top inset: the rail's own 12, the list's inset, so a brand mark never sits flush on the rail's top edge. */
     .starci-core-sidebar-header {
         min-width: 0;
         padding-inline: 0.75rem;
@@ -4080,7 +4079,7 @@
         min-width: 0;
         flex: 1 1 0%;
         overflow: hidden;
-        /* 0.40.0: `--starci-core-sidebar-weight` takes the weight of an unselected item (default medium, as a selected one). */
+        /* `--starci-core-sidebar-weight` takes the weight of an unselected item (default medium, as a selected one). */
     }
 
     .starci-core-sidebar-item-trailing {
@@ -4103,7 +4102,7 @@
     }
 
     /*
-     * THE "MORE" ITEM (0.64.49): the rail ends its groups with a separator and ONE item (`Sidebar more`) that opens a menu of the rest of the destinations.
+     * THE "MORE" ITEM: the rail ends its groups with a separator and ONE item (`Sidebar more`) that opens a menu of the rest of the destinations.
      * It is a sidebar item (the nav item box, the selected pair while the current page is one of its destinations), so the list above it does not grow
      * to fill the rail: it takes its own height and the item follows directly; the footer keeps the foot of the rail. Collapsed, the item is the glyph alone.
      */
@@ -4176,7 +4175,7 @@
     }
 
     /*
-     * BOTTOM NAV (0.46.0). The compact navigation slot of the shell shows below 48rem; a `BottomNav` fills it edge to edge, so the slot gives up its inset. The bar is the
+     * BOTTOM NAV. The compact navigation slot of the shell shows below 48rem; a `BottomNav` fills it edge to edge, so the slot gives up its inset. The bar is the
      * places in one row, each an equal share: a glyph over its one-line name, the control height with the hit area stretched to the bar's
      * height by a pseudo element, so the box never grows. The bar keeps the device's bottom safe area. The count is the sidebar's, pinned to the glyph's end corner.
      */
@@ -4192,7 +4191,7 @@
     }
 
     /*
-     * THE LABELS FIT (0.64.65, h-grammar-mobile-2; NIVO mobile-adoption: "Khách hàng" was cut to "Khách hà..." at 375). The label is already
+     * THE LABELS FIT. The label is already
      * the 12 floor (`--grammar-text-xs`, no text under 12), so the type cannot step down. The room is given back instead: the places stand
      * flush (no gap between them, no inline padding in a place; only the current place draws a ground, so two grounds never touch), which
      * gives a five-place bar at 375 about 72 per place, enough for a two-word Vietnamese label on one line. A label longer
@@ -4336,14 +4335,14 @@
         margin-inline: auto;
     }
 
-    /* 0.37.3: a pane that holds a PaneGrid (a tab pane of nested panes) is never capped: the grid and its panes span the full width. */
+    /* A pane that holds a PaneGrid (a tab pane of nested panes) is never capped: the grid and its panes span the full width. */
     .starci-core-page[data-grammar-page-layout="workspace"] .starci-core-pane:has(> .starci-core-pane-stack > .starci-core-pane-grid) > .starci-core-pane-stack {
         max-inline-size: none;
         margin-inline: 0;
     }
 
     /*
-     * THE SCROLL LAW (0.36.0). The sidebar and the page header band (breadcrumbs, title, tabs, sub-tabs) never scroll away: the band and the trail are sticky at the
+     * THE SCROLL LAW. The sidebar and the page header band (breadcrumbs, title, tabs, sub-tabs) never scroll away: the band and the trail are sticky at the
      * top of whatever scrolls. Layout A (report): the page body scrolls as one block under the band. Layout B (workspace): the page does not scroll; each
      * pane scrolls on its own with its head (a header band or a PaneHeader band) sticky, and a pane that holds a scroll band (a chat thread) keeps its head and
      * composer fixed while only the thread scrolls. Scrollbars are never drawn.
@@ -4351,7 +4350,7 @@
     .starci-core-page > :is(.starci-core-page-header:not([data-grammar-page-header-chrome="document"]), .starci-core-page-trail) {
         position: sticky;
         z-index: 3;
-        /* Flush at the top of whatever scrolls (0.36.2): inside a fixed shell the bar is outside the scroller, so an offset would push the band down and leave a strip above it. */
+        /* Flush at the top of whatever scrolls: inside a fixed shell the bar is outside the scroller, so an offset would push the band down and leave a strip above it. */
         top: 0;
     }
 
@@ -4389,11 +4388,11 @@
         top: 0;
     }
 
-    /* A pane head is ALWAYS white (0.37.1), owned by PaneSection via PageChromeContext (Law 7). */
+    /* A pane head is ALWAYS white, owned by PaneSection via PageChromeContext (Law 7). */
     /* @grammar-owner: PaneSection */
 
     /*
-     * THE SHARED HEAD ROW (0.37.0, layout B; only when the page has a head, 0.37.1; across nested grids, 0.37.2): the panes of a workspace page share ONE head row.
+     * THE SHARED HEAD ROW (layout B; only when the page has a head; across nested grids): the panes of a workspace page share ONE head row.
      * The row is the top of the page's outer PaneGrid and reaches every pane that stands at the top of it, however many PaneGrids the app nests (a tab pane that holds a
      * grid of a main and an aside, whose main holds a list and a thread): a head is the first band of a pane's stack that is not under another band. A page in which no pane
      * has a head has no row and no divider. Every head is the same height, --_pane-head-size, white, with no divider of its own; the outer grid draws ONE continuous
@@ -4420,7 +4419,7 @@
         padding-block-start: var(--_pane-head-size);
     }
     /*
-     * TAB-STRIP HEADS (0.64.55: a vault page's explorer head, note tabs and side panel strip on ONE line). A grid whose row holds
+     * TAB-STRIP HEADS (a vault page's explorer head, note tabs and side panel strip on ONE line). A grid whose row holds
      * a tab-strip head takes the touch size (44) as its head height (`data-grammar-head-row-size="tab"`, written by PaneGrid); PaneSection itself
      * reads `PaneHeadRowContext` and owns its head-row, lone-head and tab-strip-head styles in PaneSection's own section below.
      */
@@ -4429,7 +4428,7 @@
     }
 
     /*
-     * THE PANE FOOTER (0.37.5): a pane with a `footer` is a column of a body and a band. The pane clips; the body (the scroll region, no scrollbar) takes the room and is
+     * THE PANE FOOTER: a pane with a `footer` is a column of a body and a band. The pane clips; the body (the scroll region, no scrollbar) takes the room and is
      * the only part that scrolls; the footer holds the pane's bottom edge, over a hairline (none in Core over a PinnedActionBar: core/look-surfaces.css).
      */
     .starci-core-pane[data-grammar-pane-footer="true"] {
@@ -4455,7 +4454,7 @@
     }
 
     /*
-     * 0.64.49 (a long note that would not scroll): a stack that holds a growing section (`PaneSection grow`) is bound to the pane's
+     * A stack that holds a growing section (`PaneSection grow`) is bound to the pane's
      * height, so that section takes the room left between the fixed bands (a pane's tab row, its footer) and its own scroll region scrolls. Unbound,
      * the stack grew to its content, the growing section never overflowed, and its `overscroll-behavior: contain` kept the wheel from the pane body.
      */
@@ -4523,7 +4522,7 @@
         justify-content: center;
         gap: var(--grammar-row-gap);
         min-block-size: var(--_pane-head-size);
-        /* the line counts inside the head height (0.64.55): a touch-size head ends on the same y as a PaneHeader head and a tab-strip head beside it */
+        /* the line counts inside the head height: a touch-size head ends on the same y as a PaneHeader head and a tab-strip head beside it */
         padding-block: var(--grammar-bar-inset-block) calc(var(--grammar-bar-inset-block) - var(--grammar-hairline));
         padding-inline: var(--grammar-pane-inset-inline);
     }
@@ -4554,7 +4553,7 @@
     }
 
     /*
-     * The empty thread (0.60.0): messages sit at the foot of the thread, but a thread with nothing to show is one notice in the
+     * The empty thread: messages sit at the foot of the thread, but a thread with nothing to show is one notice in the
      * MIDDLE of the message area on both axes, never pushed to the foot with the messages' gravity. The frame's `empty` slot sets the attribute; a bare empty
      * notice as the thread's only child is centred the same way.
      */
@@ -4623,7 +4622,7 @@
     }
 
     /*
-     * 0.37.5 THE GRID OWNS THE HEIGHT CHAIN. A pane that holds a nested PaneGrid (a tab pane of panes) is not a scroller: it clips, its stack is bounded by the pane
+     * THE GRID OWNS THE HEIGHT CHAIN. A pane that holds a nested PaneGrid (a tab pane of panes) is not a scroller: it clips, its stack is bounded by the pane
      * (flex 1 1 0, min-height 0, never `0 auto` which let the stack grow to the content), and the nested grid fills it, so every scroll band of every nested pane is bounded
      * and only the thread, a list or a pane body scrolls (the page, the band, the heads and the composers never move).
      */
@@ -4811,11 +4810,11 @@
      * so the heads of a grid row share one height whether or not they hold a command. The title is the one shrinking part.
      */
     .starci-core-pane-header {
-        /* its own width decides how the secondary commands stand (0.64.66), so a side pane folds them on a desktop too */
+        /* its own width decides how the secondary commands stand, so a side pane folds them on a desktop too */
         container-type: inline-size;
         inline-size: 100%;
         display: flex;
-        /* a narrow head's primary Button takes a line of its own (0.64.70); a wide head never wraps, its copy grows from 0 */
+        /* a narrow head's primary Button takes a line of its own; a wide head never wraps, its copy grows from 0 */
         flex-wrap: wrap;
         min-width: 0;
         min-height: var(--grammar-touch-size);
@@ -4860,7 +4859,7 @@
         .starci-core-pane-header-secondary[data-grammar-pane-header-secondary="menu"] { display: inline-flex; }
 
         /*
-         * A narrow head (0.64.70): the primary Button leaves the title row for a line of its own under it, start-aligned, so the title and the
+         * A narrow head: the primary Button leaves the title row for a line of its own under it, start-aligned, so the title and the
          * description keep the row between the back control, the mark and the icon buttons. The commands' span dissolves so the icon buttons
          * ("...", the drawer opener, close) stay on the title row; a head whose `actions` hold icon buttons only keeps one row.
          */
@@ -4918,7 +4917,7 @@
         flex-direction: column;
         /* the name and its supporting line are one reading cluster */
         gap: var(--grammar-identity-gap);
-        /* the description wraps inside the head (0.64.66): a long run (an address, host:port) breaks rather than pass the head's edge, and the head grows with its lines */
+        /* the description wraps inside the head: a long run (an address, host:port) breaks rather than pass the head's edge, and the head grows with its lines */
     }
 
     /* The supporting lines take the width the title leaves them and never ask for more of their own. */
@@ -5004,7 +5003,7 @@
     }
 
     /*
-     * 0.37.14 (PANE-GRID-STACKED): below the stacking breakpoint (the grid's own width under 48rem; the grid writes `data-grammar-pane-stacked="grow"` on itself when none of its panes is a chat thread, or has a footer while it stands alone) the panes of a grid
+     * below the stacking breakpoint (the grid's own width under 48rem; the grid writes `data-grammar-pane-stacked="grow"` on itself when none of its panes is a chat thread, or has a footer while it stands alone) the panes of a grid
      * stop owning their height and their scroll: the grid, its tracks and its panes grow with their content (rows auto, nothing clipped), the page fill becomes a floor instead
      * of a height, and the page (or the shell's primary region) scrolls ONCE. The aside is the first block of the well, as the app's `base` areas order it. A grid that holds a
      * chat thread (a scrolling PaneSection), or a pane footer with no pane stacked over or under it, keeps its bounded height: only those scroll inside their pane.
@@ -5025,7 +5024,7 @@
         overflow: visible !important;
     }
 
-    /* A `Pane scroll` stacked (0.37.21) is no scroll owner: its body grows with its content, so the rows of the stack are their content's height, never an equal share. */
+    /* A `Pane scroll` stacked is no scroll owner: its body grows with its content, so the rows of the stack are their content's height, never an equal share. */
     .starci-core-pane-grid[data-grammar-pane-stacked="grow"] .starci-core-pane-scroll {
         flex: 1 0 auto;
         overflow: visible;
@@ -5275,7 +5274,7 @@
 
     /*
      * ============================================================================================
-     * SHIPPED OBJECT GEOMETRY (0.4.4)
+     * SHIPPED OBJECT GEOMETRY
      * ============================================================================================
      *
      * A utility class only exists if the CONSUMER's Tailwind build scanned the file that
@@ -5319,8 +5318,7 @@
     /*
      * THE FORM MEASURE WINS OVER THE CARD'S FULL WIDTH. `measure="form"` / `"formCompact"` stamp
      * `.starci-core-form-surface(--compact)` on this same root, but the important `width: 100%` above
-     * beat their normal `min(100%, 30rem)`, so a form card stretched across the whole content region
-     * (the StarCi Next sign-in card at 1184px). The capped card is centred in its
+     * beat their normal `min(100%, 30rem)`, so a form card stretched across the whole content region. The capped card is centred in its
      * column (a cap plus `mx-auto`, never a left-aligned cap).
      */
     .starci-core-surface-card.starci-core-form-surface {
@@ -5328,7 +5326,7 @@
         margin-inline: auto;
     }
 
-    /* measure="narrow" (0.37.5): an order card is capped at 30rem and stays at the start edge (never centred like a form). */
+    /* measure="narrow": an order card is capped at 30rem and stays at the start edge (never centred like a form). */
     .starci-core-surface-card.starci-core-surface-card--narrow {
         width: min(100%, var(--starci-core-narrow-measure)) !important;
     }
@@ -5404,7 +5402,7 @@
 
     /* The column a dragged card would land in. */
     /*
-     * A column that refuses the dragged card (`BoardColumn.canDrop`, 0.46.2): the same dashed outline in the danger token (a drop place that says no), the `not-allowed` pointer, and its
+     * A column that refuses the dragged card (`BoardColumn.canDrop`): the same dashed outline in the danger token (a drop place that says no), the `not-allowed` pointer, and its
      * reason written under the head in the danger soft pair, so the colour is never the only cue. The note stays a few seconds after the card sprang back.
      */
     .starci-core-board-column[data-grammar-drop="refused"] { cursor: not-allowed; }
@@ -5438,7 +5436,7 @@
         user-select: none;
     }
     /*
-     * SECONDARY COMMANDS AT REST (0.64.16, `ListRowData.actionsAtRest: "hidden"`): a Board card's "take it" button and its menu are drawn only while the pointer is
+     * SECONDARY COMMANDS AT REST (`ListRowData.actionsAtRest: "hidden"`): a Board card's "take it" button and its menu are drawn only while the pointer is
      * over the card or focus is inside it, and always where nothing can hover (a touch screen). They fade (opacity, never display), so a keyboard still reaches them by
      * Tab: focus inside the row draws them. They take no room of their own: they stand over the end of the title's line on a small sheet, so the words keep the whole
      * row, a card is as tall as its facts, and nothing jumps.
@@ -5463,7 +5461,7 @@
         .starci-core-list-row[data-grammar-actions-at-rest="hidden"] > .starci-core-list-row-actions { transition: none; }
     }
     /*
-     * THE NAV ITEM CLASS (0.64.46): `.starci-core-nav-item` puts any row a person moves between in a column on the one nav item box
+     * THE NAV ITEM CLASS: `.starci-core-nav-item` puts any row a person moves between in a column on the one nav item box
      * (`--grammar-nav-item-*`): at least the one control size tall, the inline step from its 16 glyph to its 14 words on a 20 line, the md corner. The
      * Sidebar entry and the FileTree row carry it; a page's own column of items (a providers list, a settings nav) takes it instead of a size of
      * its own. The vendor's list-box item rule comes in a later layer, so the box values are important.
@@ -5479,9 +5477,8 @@
         block-size: var(--grammar-nav-item-icon);
     }
     /*
-     * THE ROW'S "..." (0.64.46, `RowMore`): a row's menu trigger is `IconButton variant="link"`
-     * (0.64.51: the link look below draws it), at the one control size in a list row and inside a nav item alike (0.64.49,
-     * one control size). It shows on the row's hover and on focus inside the row (opacity, never visibility: it stays in the tab order, so
+     * THE ROW'S "..." (`RowMore`): a row's menu trigger is `IconButton variant="link"`
+     * (the link look below draws it), at the one control size in a list row and inside a nav item alike (* one control size). It shows on the row's hover and on focus inside the row (opacity, never visibility: it stays in the tab order, so
      * Tab reaches it and the focus shows it), stays while its menu is open, and is always drawn where nothing can hover. Its glyph is 16.
      */
     .starci-core-row-more {
@@ -5518,7 +5515,7 @@
         visibility: hidden;
         pointer-events: none;
     }
-    /* A card drawn on its own (BoardCardGhost, boardCardGhostHtml, 0.64.80): ListRow owns the lifted ghost shadow via `data-grammar-board-card="ghost"`; the ghost list takes no pointer. */
+    /* A card drawn on its own (BoardCardGhost, boardCardGhostHtml): ListRow owns the lifted ghost shadow via `data-grammar-board-card="ghost"`; the ghost list takes no pointer. */
     .starci-core-board-cards[data-grammar-board-ghost="true"] { pointer-events: none; }
     /* @grammar-owner: Board */
     .starci-core-board-slot {
@@ -5584,7 +5581,7 @@
         vertical-align: top;
     }
 
-    /* Today's cell: the accent soft fill by default; `--starci-core-schedule-current` (0.40.0) takes it, so a theme can mark today with a neutral fill. */
+    /* Today's cell: the accent soft fill by default; `--starci-core-schedule-current` takes it, so a theme can mark today with a neutral fill. */
     .starci-core-schedule-cell-column { display: none; }
 
     .starci-core-schedule-cell-label {
@@ -5649,7 +5646,7 @@
     }
 
     /* The words before a Select's value ("Position:"): muted, one line, never squeezed. */
-    /* 0.47.1: the glyph at the start of a Select trigger: muted, one 16px box, a gap before the value, never squeezed. */
+    /* The glyph at the start of a Select trigger: muted, one 16px box, a gap before the value, never squeezed. */
     /* @grammar-owner: Select */
     .starci-core-select-icon { display: inline-flex; flex: none; align-items: center; margin-inline-end: var(--grammar-identity-gap); }
     .starci-core-select-prefix { flex: none; margin-inline-end: var(--grammar-identity-gap); }
@@ -5666,7 +5663,7 @@
         place-items: center;
     }
 
-    /* tone="solid" (0.46.0): the solid accent plate, a standalone x pair. tone="strong": the neutral strong plate, the foreground with the background as its ink. */
+    /* tone="solid": the solid accent plate, a standalone x pair. tone="strong": the neutral strong plate, the foreground with the background as its ink. */
     .starci-core-avatar[data-grammar-avatar-tone="solid"] [data-grammar-avatar-fallback="true"] {
         display: grid;
         place-items: center;
@@ -5677,7 +5674,7 @@
         place-items: center;
     }
 
-    /* A ToneSlot (0.55.1): the app's own soft pair, { soft, ink } on two variables; a lone avatar, a row member or a grid tile alike. */
+    /* A ToneSlot: the app's own soft pair, { soft, ink } on two variables; a lone avatar, a row member or a grid tile alike. */
     .starci-core-avatar[data-grammar-avatar-tone="slot"] [data-grammar-avatar-fallback="true"] {
         display: grid;
         place-items: center;
@@ -5690,13 +5687,13 @@
     }
 
     /*
-     * Select appearance="pill": the trigger is a pill (a picker in a page head), the field tone, no shadow. 0.40.0: the plate hook (THE PLATE HOOK)
+     * Select appearance="pill": the trigger is a pill (a picker in a page head), the field tone, no shadow. The plate hook (THE PLATE HOOK)
      * paints its fill: `--starci-core-plate` (default `--surface-secondary`); its edge stays the field border.
      */
     /* Select appearance="compact": the pill with no prefix room, for a toolbar, a pane head or a card zone, at the one control size. */
     .starci-core-select[data-grammar-select-appearance="compact"] .starci-core-select-trigger { min-block-size: var(--starci-core-field-min-height); block-size: var(--starci-core-field-min-height); padding-block: 0; }
     /*
-     * A pill sizes to its content (0.42.0), in a Cluster, a Stack or a page head alike: the vendor's `fullWidth` stretched the root and the trigger to the row,
+     * A pill sizes to its content, in a Cluster, a Stack or a page head alike: the vendor's `fullWidth` stretched the root and the trigger to the row,
      * so a pill in a Cluster stood full width. It takes its value's width, never under 8rem nor over 20rem (nor the row), and cuts a longer value with an
      * ellipsis on one line. The `field` appearance keeps filling its column.
      */
@@ -5707,7 +5704,7 @@
         max-inline-size: min(100%, 20rem);
     }
     .starci-core-select:is([data-grammar-select-appearance="pill"], [data-grammar-select-appearance="compact"]) .starci-core-select-trigger { inline-size: 100%; min-inline-size: 0; }
-    /* A long selected value of a Select stays on one line with an ellipsis, in the field appearance too (0.9.8: the single-line fields are one family, one height); the trigger never grows to a second line. */
+    /* A long selected value of a Select stays on one line with an ellipsis, in the field appearance too (the single-line fields are one family, one height); the trigger never grows to a second line. */
     .starci-core-select .select__value { min-width: 0; overflow: hidden; }
     .starci-core-select:is([data-grammar-select-appearance="pill"], [data-grammar-select-appearance="compact"]) .select__value { min-width: 0; overflow: hidden; }
 
@@ -5865,7 +5862,7 @@
 
     /*
      * A measured stack that holds a grouped choice card (RadioGroup appearance="rows") stands on its host's start edge at the host's full
-     * width: the card lines up with the section title, never centred under it nor capped by the form measure (0.64.24).
+     * width: the card lines up with the section title, never centred under it nor capped by the form measure.
      */
     .starci-core-stack:is([data-grammar-measure="form"], [data-grammar-measure="reading"]):has(> [data-grammar-radio-appearance="rows"]) {
         width: 100%;
@@ -5889,7 +5886,7 @@
     }
 
     .starci-core-grid[data-grammar-grid-kind="cards"] {
-        /* Cards are siblings of one row: the card gap (16 on a phone and in a pane, 24 from 48rem) between them, and every card stretches to the height of the tallest (0.37.3). */
+        /* Cards are siblings of one row: the card gap (16 on a phone and in a pane, 24 from 48rem) between them, and every card stretches to the height of the tallest. */
         --_grid-gap: var(--grammar-card-gap);
         --_grid-min: 16rem;
         display: grid;
@@ -5900,7 +5897,7 @@
     }
 
     .starci-core-grid[data-grammar-grid-kind="cards"][data-grammar-grid-gap="inline"] { --_grid-gap: var(--grammar-inline-gap); }
-    /* 0.47.1: `size="tile"` lowers the track floor to 9rem, so two small cards stand side by side at 390 (the 16rem floor of a card holds one). */
+    /* `size="tile"` lowers the track floor to 9rem, so two small cards stand side by side at 390 (the 16rem floor of a card holds one). */
     .starci-core-grid[data-grammar-grid-kind="cards"][data-grammar-grid-size="tile"] { --_grid-min: 9rem; }
     /* The 9rem is for words. Bare pictures have none: in a host too narrow for three such tracks they take a third of it each, never under 5rem. */
     .starci-core-grid[data-grammar-grid-kind="cards"][data-grammar-grid-size="tile"]:has(> .starci-core-image):not(:has(> :not(.starci-core-image))) {
@@ -5944,7 +5941,7 @@
 
     .starci-core-grid-regions > * { min-inline-size: 0; }
 
-    /* The slots of a pair or a featured row stretch to the row's height (0.37.3), and what they hold fills the slot, so equal cards stand at one height. */
+    /* The slots of a pair or a featured row stretch to the row's height, and what they hold fills the slot, so equal cards stand at one height. */
     .starci-core-grid-regions > [data-grammar-grid-slot] {
         display: flex;
         flex-direction: column;
@@ -5962,7 +5959,7 @@
         }
 
         /*
-         * THE SECTION DIVIDER HOOK (0.42.0): `--starci-core-grid-section-divider` (a border, default 0: none, the look before) draws a hairline between two
+         * THE SECTION DIVIDER HOOK: `--starci-core-grid-section-divider` (a border, default 0: none, the look before) draws a hairline between two
          * section columns, in the middle of their gap and the row's full height. It stands before the second column of a row only, never on the row-start
          * column, and never when the grid is one column (under 80rem, a phone at 390 included), since this rule lives in the two-column query.
          */
@@ -6063,7 +6060,7 @@
     }
 
     /*
-     * A disabled Button's reason (0.43.1): one element, the description the button points at. Where a pointer can hover, the tooltip
+     * A disabled Button's reason: one element, the description the button points at. Where a pointer can hover, the tooltip
      * shows it and this line stays out of sight. Where none can (a touch phone), the tooltip never opens, so the line stands under the
      * button in the field-description style (muted, xs, snug), an identity step below it, wrapping within the button's column.
      */
@@ -6095,7 +6092,7 @@
         }
     }
 
-    /* --- Pinned action bar (0.6.0): the narrow-screen page command, sticky at the bottom edge. --- */
+    /* --- Pinned action bar: the narrow-screen page command, sticky at the bottom edge. --- */
     /* @grammar-owner: PinnedActionBar */
     .starci-core-pinned-action-bar {
         position: sticky;
@@ -6282,7 +6279,7 @@
     /* --- Icon button: a HeroUI `Button` worn as a circle. --- */
     /*
      * One control height (`--starci-core-control-min-size`) is the default of every
-     * control, wherever it stands (0.64.49). `md` and `control` are the same square circle in both
+     * control, wherever it stands. `md` and `control` are the same square circle in both
      * axes (the vendor's md:h-9 desktop step is overridden, and a square needs both axes or it collapses into an oval); `lg` (3rem) is the landing hero step, never smaller.
      */
     .starci-core-icon-button[data-size="md"],
@@ -6301,7 +6298,7 @@
     }
 
     /*
-     * ONE CONTROL SIZE (0.64.49, lint `starci-grammar/one-control-size`). Every control is the field height,
+     * ONE CONTROL SIZE (lint `starci-grammar/one-control-size`). Every control is the field height,
      * `--starci-core-field-min-height` = `--starci-core-control-min-size`, 40 on a desk and 44 on a phone, wherever it stands: a page head, a toolbar, a form, a card, a drawer,
      * a pane head, a row. Select `appearance="compact"` draws the same field; the toolbar tabs, the nav item and its "...", the RowExpander and interactive Avatar press targets, the quiet Disclosure and every
      * trigger row are that size too. Only `lg` (48, the landing hero) is another step, and it is larger. The vendor's own icon-only buttons Grammar draws inside a
@@ -6309,7 +6306,7 @@
      * words, an inline icon, an avatar.
      */
     /*
-     * THE LINK LOOK (0.64.51): `variant="link"` on a Button or an IconButton is the vendor
+     * THE LINK LOOK: `variant="link"` on a Button or an IconButton is the vendor
      * ghost repainted to paint NOTHING in any state: no background, no border, no shadow, no hover tint. Its content (the glyph, the label) is clear at rest
      * (opacity 1, the foreground ink) and dims to 0.6 on hover and while pressed; the cursor is a pointer; keyboard focus keeps the focus ring; selected
      * (`isActive`, `aria-pressed`, the current tab) is the accent ink at 1; disabled is the content at 0.3 (its `disabledReason` as on every Button).
@@ -6374,7 +6371,7 @@
 
     /*
      * The round-mark sizes: `md` 40px, the common size, and `sm` 24px, the icon size, drawn here over the
-     * vendor boxes (the vendor `sm` is 32px); `lg` 56px (0.64.28) is the lone identity being edited. An Avatar, a grid AvatarGroup, a row group's "+N" and a loading avatar all carry the class and the size.
+     * vendor boxes (the vendor `sm` is 32px); `lg` 56px is the lone identity being edited. An Avatar, a grid AvatarGroup, a row group's "+N" and a loading avatar all carry the class and the size.
      */
     .starci-core-avatar[data-grammar-avatar-size="md"] {
         --avatar-size: var(--grammar-avatar-md-size);
@@ -6451,7 +6448,7 @@
     /* @grammar-owner: TextAction */
     /* @grammar-owner: IconButton */
 
-    /* The round button's glyph (or its pending spinner) sits on the exact centre at 32, 40 and 48, like a tile's: a block glyph with no baseline offset (0.64.28). */
+    /* The round button's glyph (or its pending spinner) sits on the exact centre at 32, 40 and 48, like a tile's: a block glyph with no baseline offset. */
     .starci-core-icon-button > :is(svg, .starci-core-icon) {
         display: block;
         flex: none;
@@ -6490,7 +6487,7 @@
      * page head or an empty state. Both are round, like the item 20 and the status marks.
      */
     /*
-     * Its glyph sits on the plate's exact centre at every size (20, 40, 48; 0.64.28: a play glyph sat top-left): the plate is a
+     * Its glyph sits on the plate's exact centre at every size (20, 40, 48: a play glyph sat top-left): the plate is a
      * one-cell grid that centres its one child on both axes, its line box is 1 so no inherited line height lifts the cell, and the glyph is a
      * block with no margin, so no text baseline offsets it. The spinning ring is absolutely placed and takes no cell.
      */
@@ -6541,7 +6538,7 @@
     }
 
     /*
-     * The item tile (0.64.9): the round 24 that leads one line of a checklist, in every form (an identity glyph,
+     * The item tile: the round 24 that leads one line of a checklist, in every form (an identity glyph,
      * a number, a status mark). It is 20, its glyph 12 and its number the caption's size. A status mark that has
      * not run is the empty circle: no plate, its outline only, nothing inside; the rule names the artwork and loading flags so it outranks the
      * neutral plate's rule written after it.
@@ -6615,12 +6612,12 @@
 
     /* A tone pair is painted only when the plate draws its own glyph. */
 
-    /* A ToneSlot (0.55.1): the glyph on the app's own soft pair, { soft, ink } on two variables. */
+    /* A ToneSlot: the glyph on the app's own soft pair, { soft, ink } on two variables. */
 
-    /* Grammar's own pink pair (0.64.17): the plate of a subject tile asking the reader (`activity="ask"`), from `--grammar-pink` of tones-soft.css. */
+    /* Grammar's own pink pair: the plate of a subject tile asking the reader (`activity="ask"`), from `--grammar-pink` of tones-soft.css. */
 
     /*
-     * A subject tile's activity (0.64.17, `IconTile activity`, the run-state table): the eight run states and rest, each its
+     * A subject tile's activity (`IconTile activity`, the run-state table): the eight run states and rest, each its
      * soft pair through the tone rules above (`TILE_ACTIVITY_LOOK`): running info, needsYou warning, ask pink, done success, error danger, and
      * pending, expired, stopped and idle neutral. Never the accent, never a solid plate.
      */
@@ -6635,7 +6632,7 @@
     }
 
     /*
-     * --- Status marks (0.55.0): (B) the round 40px tile, `data-grammar-mark="status"`, always `data-size="md"`; its plate tone is
+     * --- Status marks: (B) the round 40px tile, `data-grammar-mark="status"`, always `data-size="md"`; its plate tone is
      * the state's. Case 1 carries the status glyph at 20px (check, x or a small ring; the ring spins while running); case 2 the subject icon, still while running (its
      * status beside it turns). (A) `InlineStatus`: the bare glyph (1em of the words beside it, the text-sized glyph rule) and its words in the state's ink, no plate.
      */
@@ -6667,7 +6664,7 @@
     .starci-core-inline-status-meta { display: inline-block; max-inline-size: 100%; }
 
     /*
-     * The run-state glyph (0.64.19): a Heroicons outline glyph at 16 beside its words, at 20 inside a
+     * The run-state glyph: a Heroicons outline glyph at 16 beside its words, at 20 inside a
      * list row (its rows are 44 and taller), in the words' ink, never 1em of the text. Running turns (`.starci-core-status-spin`, still under
      * reduced motion).
      */
@@ -6750,7 +6747,7 @@
     }
 
     /*
-     * In-field actions (0.64.64): the reveal eye and the copy action are
+     * In-field actions: the reveal eye and the copy action are
      * `IconButton variant="link" part="field-action"` in the InputGroup suffix, inside the field's one box. The suffix is no segment: no
      * divider, no ground, no padding but a small end inset, so the hit area sits on the field's own edge. The glyph is muted at rest and
      * takes the foreground on hover or press (it darkens, it never dims and never paints a ground); keyboard focus shows only the ring,
@@ -6795,7 +6792,7 @@
     }
 
     /*
-     * ONE BOX (0.64.64): an Input with an end action is HeroUI's InputGroup, and the group is the field box: its edge, its hover edge and its
+     * ONE BOX: an Input with an end action is HeroUI's InputGroup, and the group is the field box: its edge, its hover edge and its
      * focus ring (an outline, which nothing inside can clip) are drawn on the whole group (the value and the actions), never on the inner input alone, so the ring is never cut at the
      * eye. The inner input paints nothing of its own; the group keeps overflow visible so the ring is whole.
      */
@@ -6808,11 +6805,8 @@
     /* --- Heading: the FONT rank each level stamps, drawn from the family's own sheet. --- */
     /*
      * `Heading` renders through the vendor's `Typography.Heading`, which sizes `.typography--h1`
-     * through `--h4` from the vendor's own sheet. Until 0.4.12 the family answered that with the
-     * Tailwind utility classes on the component alone - and a utility class exists only where the
-     * CONSUMER's Tailwind build scanned this package's dist, which is the same debt
-     * the family already refuses for layout. A consumer whose scan stopped finding
-     * the package measured 36px for a page title and 30px for a section title: the vendor's sizes. The scale is the family's, so the family's sheet draws it, the way
+     * through `--h4` from the vendor's own sheet. A utility class exists only where the
+     * consumer's Tailwind build scanned this package's dist. The scale is the family's, so the family's sheet draws it, the way
      * `.starci-core-text` above already draws its own.
      *
      * `!important` because the vendor rule has to lose in either import order - consumers import
@@ -6831,7 +6825,7 @@
      * level, so siblings of one level differed (DNA-COMMON-TYPE-SIBLINGS-SAME).
      */
 
-    /* A pane's (side panel's) title is the title.section role (0.54.0), at whatever level its outline gives it (via PaneHostContext). */
+    /* A pane's (side panel's) title is the title.section role, at whatever level its outline gives it (via PaneHostContext). */
     /* @grammar-owner: PageHeader */
     /* @grammar-owner: Heading */
 
@@ -6847,7 +6841,7 @@
      */
     /* @grammar-owner: Text */
 
-    /* A state said in words (`Text tone`, 0.64.28): the tone's soft foreground (hue-800), the soft tone rule's ink, no dot and no plate. */
+    /* A state said in words (`Text tone`): the tone's soft foreground (hue-800), the soft tone rule's ink, no dot and no plate. */
 
     /* On an outgoing bubble's brand fill (`OutgoingBubbleContext`): inherit the bubble's ink; muted softens via opacity. */
 
@@ -6875,7 +6869,7 @@
     .starci-core-text[data-start-content="true"]:has(> .starci-core-text-start > kbd) { align-items: baseline; }
 
     /* Authored overflow behaviour: wrap is the resting answer, the other two are opted into. */
-    /* An explicit wrap wraps even where its host keeps one line (a DataTable cell is nowrap): white-space returns to normal (0.64.11). */
+    /* An explicit wrap wraps even where its host keeps one line (a DataTable cell is nowrap): white-space returns to normal. */
 
     .starci-core-text[data-overflow="truncate"] {
         display: block;
@@ -6904,7 +6898,7 @@
     .starci-core-text[data-loading="true"] > :not(.starci-core-text-skeleton) { visibility: hidden; }
 
     /*
-     * A figure's unit (`Text unit`, 0.64.79): "/tháng" after "490.000đ", "người" after "12". Lighter than the value: the
+     * A figure's unit (`Text unit`): "/tháng" after "490.000đ", "người" after "12". Lighter than the value: the
      * body role's size, line and weight in the muted ink, on the value's baseline, with no tracking or tabular figures of its own. It is
      * part of the figure's one line (a line reads as one Text), the look of a figure cell's unit in `Section kind="figures"`. A loading
      * figure keeps its unit's place, unseen (the rule above).
@@ -6923,11 +6917,7 @@
     /* --- Text action: one recipe, eight appearances, selected by data attributes. --- */
     /*
      * A TextAction is a BUTTON however text-shaped it looks, so the family's pressable floor belongs
-     * to the recipe rather than to one appearance. `route` carried it alone until 0.4.10, which left
-     * the padding-less appearances - inline, muted, disclosure, plain - collapsing to their line box:
-     * a rail action measured 86 x 20 CSS px against a 44px floor. The floor moves up to the recipe
-     * here and `route` keeps its own row, now redundant but harmless, so no appearance can lose it
-     * again. `min-block-size` rather than `padding-block` for the reason `route` already states:
+     * to the recipe rather than to one appearance. `min-block-size` rather than `padding-block` for the reason `route` already states:
      * these appearances draw no background at rest, so the extra block size is invisible chrome
      * around unchanged typography and inset and never a bigger pill. `align-items: center`
      * above keeps the glyph and label centred inside the taller box.
@@ -7036,12 +7026,12 @@
      * size rules above hold the floor).
      */
 /*
-     * A Button on a band (0.48.0, `ground`): on an `accent` band (the brand colour) or an `inverse` one (the foreground as the ground) the looks keep their rank and
+     * A Button on a band (`ground`): on an `accent` band (the brand colour) or an `inverse` one (the foreground as the ground) the looks keep their rank and
      * take the band's contrast. `primary` is filled with the band's foreground and inked in the band's colour; `border` and `danger` are the band's foreground as ink with a
      * 1px outline of it, transparent inside; hover and press tint with that ink. One look in both families; contrast at least 4.5:1 by construction (the pair).
      */
     /*
-     * A toned primary (0.55.0, `variant="primary" tone`): a SOLID fill in the tone's own colour, never an outline.
+     * A toned primary (`variant="primary" tone`): a SOLID fill in the tone's own colour, never an outline.
      * The vendor's `primary` carries the box; Grammar paints it the tone's pair, `--<tone>` filled and `--<tone>-foreground` inked.
      */
     .starci-core-button[data-grammar-button-tone="accent"] { --_button-tone: var(--accent); --_button-tone-ink: var(--accent-foreground); }
@@ -7097,7 +7087,7 @@
     }
 
     /*
-     * `width="wrap"` (0.37.30): content width, capped at its container. A short label hugs its pill exactly as `content` does; a
+     * `width="wrap"`: content width, capped at its container. A short label hugs its pill exactly as `content` does; a
      * label longer than the container wraps inside the pill (same radius, same inline padding, the text at the reading edge) and
      * the box grows from its size step (the size rules above hold the floor), so a long suggestion never spills out of its row.
      */
@@ -7232,7 +7222,7 @@
         --_badge-inset: 0.5rem;
 
         padding-inline: var(--_badge-inset);
-        /* The badge role (0.54.0): 12 / 16 / 400 in the badge's own tone. */
+        /* The badge role: 12 / 16 / 400 in the badge's own tone. */
     }
 
     /* A muted badge has no fill, so it has no inline padding either: its word stands on the edge of the words above it and at the row's end. */
@@ -7254,9 +7244,9 @@
 
     /* Badge muted: the content carries the muted ink on HeroUI's transparent tertiary Chip. */
     /* An app-declared Badge tone: the soft pair its tokens give (set by customToneProps on the root). */
-    /* The built-in info Badge (0.55.0): HeroUI has no info Chip colour, so the default Chip takes the info soft pair. */
+    /* The built-in info Badge: HeroUI has no info Chip colour, so the default Chip takes the info soft pair. */
 
-    /* The pink Badge (0.64.21: the agent asks the reader): Grammar's own pink soft pair, pink-50 ground and pink-800 words at 400, like every soft chip. */
+    /* The pink Badge (the agent asks the reader): Grammar's own pink soft pair, pink-50 ground and pink-800 words at 400, like every soft chip. */
 
     /* On an outgoing bubble's brand fill (`OutgoingBubbleContext`): inverse pair (accent-foreground ground, accent ink). */
 
@@ -7398,7 +7388,7 @@
     }
 
     /*
-     * Markdown inside a bubble (0.60.0, MessageMarkdown): the subset a message needs, set to the bubble's own size and foreground. Paragraphs touch the bubble's lines
+     * Markdown inside a bubble (MessageMarkdown): the subset a message needs, set to the bubble's own size and foreground. Paragraphs touch the bubble's lines
      * (no outer margin), a second block is one row step below, a list is indented with its markers, a nested list tucks under its item.
      */
     .starci-core-message-markdown { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); }
@@ -7449,7 +7439,7 @@
     /* The other party's message and a card bubble are the flat surface: `--surface`, `--foreground`, the edge line, no shadow. */
 
     /*
-     * A card with a reply keyboard (0.64.16, `MessageBubble replyKeyboard`): the face and the keyboard are one column that fills the card's measure; the face's
+     * A card with a reply keyboard (`MessageBubble replyKeyboard`): the face and the keyboard are one column that fills the card's measure; the face's
      * bottom corners are squared so the keyboard under it continues its edge and takes the rounded bottom corners (CardKeyboard placement attached).
      */
     .starci-core-message-bubble-face {
@@ -7651,7 +7641,7 @@
         padding: var(--grammar-inset-nested);
     }
 
-    /* 0.40.0: `--starci-core-quote` (fill, default `--surface-secondary`) and `--starci-core-quote-edge` (a `border` value on the start edge, default `0`). */
+    /* `--starci-core-quote` (fill, default `--surface-secondary`) and `--starci-core-quote-edge` (a `border` value on the start edge, default `0`). */
 
     /*
      * Quote (M13 removed variant="line" in favour of ReplyStrip):
@@ -7693,7 +7683,7 @@
     .starci-core-textarea-box > .starci-core-textarea-control { display: block; }
 
     /*
-     * A chat composer (a Textarea with onSubmitShortcut, 0.52.0): one line at the control height, the box grows with its text up to
+     * A chat composer (a Textarea with onSubmitShortcut): one line at the control height, the box grows with its text up to
      * 6 lines (set from the content by the component), then scrolls with no bar, and shrinks back when the text is cleared. The block
      * padding centres one line in the box at any type size (14/20 on a desktop, 16 on a phone).
      */
@@ -7762,7 +7752,7 @@
         list-style: none;
     }
 
-    /* A composer is docked at the foot of its chat (0.52.0): its mention list opens upward, above the box, so the viewport never cuts it. */
+    /* A composer is docked at the foot of its chat: its mention list opens upward, above the box, so the viewport never cuts it. */
     .starci-core-textarea-control[data-grammar-composer="true"] ~ .starci-core-mention-list {
         inset-block-start: auto;
         inset-block-end: calc(100% + 0.25rem);
@@ -11254,7 +11244,7 @@
 
 
 @layer starci-grammar-common {
-    /* KEY-VALUE ROWS (0.37.5): `Section kind="list" layout="keyValue"`. The key (title) is muted, the value is normal text at the end; a narrow card wraps the value under the key. */
+    /* KEY-VALUE ROWS: `Section kind="list" layout="keyValue"`. The key (title) is muted, the value is normal text at the end; a narrow card wraps the value under the key. */
     /* @grammar-owner: ListRow */
     /* The value takes its own width and stands at the row's end; the words take the rest, so they wrap only when the row is full. */
     .starci-core-list-row-value {
@@ -11279,15 +11269,15 @@
         max-inline-size: 50%;
     }
 
-    /* 0.54.0: the key is a row title, the label.item role (14 / 20 / 500, primary); the value is the 14 secondary content. */
+    /* The key is a row title, the label.item role (14 / 20 / 500, primary); the value is the 14 secondary content. */
 
     /*
-     * CARD SUGGESTIONS (0.37.31): `Section kind="list" layout="suggestions"`, the replies a message card offers. A row is its plain text
+     * CARD SUGGESTIONS: `Section kind="list" layout="suggestions"`, the replies a message card offers. A row is its plain text
      * (14, regular, wrapping at the reading edge, never truncated) and the trailing chevron; the whole row is the one button (`onPress` sends that text).
      */
 
     /*
-     * At every width (0.37.35): a suggestion row is a grid of the text and the chevron, so the chevron stays at the end of the row,
+     * At every width: a suggestion row is a grid of the text and the chevron, so the chevron stays at the end of the row,
      * centred on the text's lines, and the text wraps beside it. The collapsed flex row (under 28rem) let the chevron wrap under a long text at 390.
      */
     [data-grammar-list-layout="suggestions"] > .starci-core-list-row {
@@ -11380,14 +11370,14 @@
 
 
 /*
- * THE TYPE ROLES (0.54.0): one public class per role, dots as dashes, each reading its three tokens of
+ * THE TYPE ROLES: one public class per role, dots as dashes, each reading its three tokens of
  * ramps.css. `<Text role>` wears the same class; an app moves a raw size utility (`text-sm`) onto the class of its role
  * without restructuring its JSX. The rules come last in the layer, so a role wins over the base Text step.
  */
 @layer starci-grammar-common {
-    /* THE SITE GROUP (0.55.0, "3. THÊM NHÓM"): the public marketing site only. Each class reads its role's tokens, whose
+    /* THE SITE GROUP ("3. THÊM NHÓM"): the public marketing site only. Each class reads its role's tokens, whose
        responsive steps live in ramps.css; the display roles add their tracking, the figure its tabular figures. No colour: the tone stays on the element. */
-    /* THE READING GROUP (0.55.1): a lesson's headline and prose; the phone step lives in ramps.css. The title balances its lines, the prose avoids a lone last word. */
+    /* THE READING GROUP: a lesson's headline and prose; the phone step lives in ramps.css. The title balances its lines, the prose avoids a lone last word. */
 }
 @layer starci-grammar-lock{
 

@@ -8,7 +8,7 @@ import { SearchGlyph } from './fixtures.js';
 import { BellGlyph } from './fixtures.js';
 
 /**
- * TOPBAR-FIT (0.47.5): `TopBar fit` carries a site header's links and actions as data on one line. What does not fit the row's width moves, whole, into the menu opened by the
+ * TOPBAR-FIT: `TopBar fit` carries a site header's links and actions as data on one line. What does not fit the row's width moves, whole, into the menu opened by the
  * three-line trigger; an action label is never broken over two lines, every control is the one control size and the header never overflows the page sideways. The truths
  * are what a phone header keeps and moves; look at these stories at 320, 360 and 390.
  */

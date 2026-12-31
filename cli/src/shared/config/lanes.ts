@@ -29,9 +29,6 @@ const lanesSchema = z.strictObject({
 /** .config/lanes.yaml, validated. */
 export type LaneRules = z.infer<typeof lanesSchema>
 
-/** The schema of .config/lanes.yaml. */
-export const LANES_SCHEMA = "starci/lanes"
-
 /** Loads and validates .config/lanes.yaml over the built-in defaults. */
 export const loadLaneRules = (): LaneRules => {
     const file = ".config/lanes.yaml"

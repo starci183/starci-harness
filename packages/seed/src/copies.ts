@@ -99,11 +99,6 @@ export function causeLabel(cause: unknown): string {
     return code === null ? name : `${name} ${code}${table}`
 }
 
-/** True when the export equals the one the last receipt recorded: a scheduled backup then writes nothing. */
-export function unchangedSince(manifest: DataManifest, lastExportDigest: string | null): boolean {
-    return lastExportDigest !== null && manifest.exportDigest === lastExportDigest
-}
-
 /** Writes the one export to every driver; each leg is isolated, so a failing driver never stops another. */
 export async function writeEverywhere(source: ExportSource, drivers: readonly DriverAdapter[], context: WriteContext): Promise<CopyRun> {
     const legs: CopyLeg[] = []

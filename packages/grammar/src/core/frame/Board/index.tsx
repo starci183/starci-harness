@@ -125,7 +125,7 @@ export type BoardProps = {
      */
     readonly onMove?: (move: BoardMove) => void
     readonly moveLabels?: BoardMoveLabels
-    /** A move a column's `canDrop` refused, with its reason (0.46.2): the app may also raise a Toast. The Board has already announced the reason. */
+    /** A move a column's `canDrop` refused, with its reason: the app may also raise a Toast. The Board has already announced the reason. */
     readonly onRefuse?: (move: BoardMove, reason: string) => void
     /** A stage answered `boardNeedsData(kind)` to a move: open the app's dialog for `kind`, and move the card (`columns` again) once it is confirmed. The card has not moved. */
     readonly onNeedsData?: (move: BoardMove, data: string) => void
@@ -241,7 +241,7 @@ export type BoardCardGhostProps = {
 /**
  * Use when a demo draws a board card outside its column (give the `Board` its `carriedId`); not as a card of your own.
  *
- * A card drawn on its own, outside any column, with the Board card look (0.64.80): the lifted card of a drag in a demo, a ghost under the pointer, a card carried to
+ * A card drawn on its own, outside any column, with the Board card look: the lifted card of a drag in a demo, a ghost under the pointer, a card carried to
  * its new column by the app's own motion. It is the card face, its row and a soft shadow, aria-hidden and inert, and it takes the width of the box the app puts it in
  * (the app places and moves that box; Grammar draws what is in it). Its commands are drawn, not pressed (`actionsInert`), and it is no drag source.
  */

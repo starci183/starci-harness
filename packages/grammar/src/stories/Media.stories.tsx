@@ -220,7 +220,7 @@ export const IllustrationHero: Story = {
   render: () => <div style={{ padding: 'var(--grammar-page-inset, 1rem)' }}><HeroDemo /></div>,
 };
 
-/** Loading, error and meaningful art: the box keeps its ratio (no plate since 0.64.18), the art never carries the only copy. */
+/** Loading, error and meaningful art: the box keeps its ratio (no plate), the art never carries the only copy. */
 export const IllustrationStates: Story = {
   render: () => (
     <Matrix maxWidth={480}>

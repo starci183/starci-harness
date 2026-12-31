@@ -5,7 +5,7 @@ import * as G from '../common/index.js';
 import { BellGlyph, BookGlyph, ChartGlyph, GroupGlyph, HomeGlyph, MenuGlyph, MemoryRouterRoot, SettingsGlyph, StarGlyph, UserGlyph } from './fixtures.js';
 
 /**
- * THE BOTTOM NAV (0.46.0). The compact width's bar of the places used every day, in `WorkspaceShell` `compactNavigation`: a glyph, its name and an optional count each, one current
+ * THE BOTTOM NAV. The compact width's bar of the places used every day, in `WorkspaceShell` `compactNavigation`: a glyph, its name and an optional count each, one current
  * (`aria-current="page"`), and a last place, "more", that opens a bottom sheet of the rest. The shell shows it below 48rem and names the landmark (`compactNavigationLabel`); above
  * it the navigation is the sidebar and the bar is not drawn. The bar keeps the device's bottom safe area. Evidence: NIVO console shell canvas (`01-shell-app.html`, the five
  * places and the sheet of the rest at 390).

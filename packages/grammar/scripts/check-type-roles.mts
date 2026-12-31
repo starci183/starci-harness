@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url"
  * the rest (`core/ramps.css`). Common keeps its own steps for Offset Pop, the site and reading groups. The rules that draw a role are pinned to its tokens, so a
  * later edit cannot drift a tab, a body Text or a table cell off its step: every tab sm 13; Text md 14 / sm 13 / xs 12, `isStrong` 500;
  * page title xl 18 / 500; card title lg 16 / 500; row primary md 14 / 500, its description sm 13, its meta xs 12; table header xs 12,
- * cell md 14, row header 500; a Link inherits the size around it; a Sublabel is 12 / 500 muted; the page header band's content takes the page measure like the body (one start edge, 0.41.0); the page body and the workspace main pane are capped at 80rem and centred.
+ * cell md 14, row header 500; a Link inherits the size around it; a Sublabel is 12 / 500 muted; the page header band's content takes the page measure like the body (one start edge); the page body and the workspace main pane are capped at 80rem and centred.
  */
 const common = resolve(dirname(fileURLToPath(import.meta.url)), "..", "src", "common")
 const sheets = ["styles.css", "components-navigation.css", "components-forms.css"].map((name) => ({ name, text: readFileSync(resolve(common, name), "utf8") }))
@@ -43,7 +43,7 @@ const PINS: readonly { readonly selector: string; readonly holds: readonly strin
     { selector: ".starci-core-data-table .table__column", holds: ["border-block-end: var(--grammar-seam-width) solid var(--border)"] },
     { selector: ".starci-core-data-table .table__row .table__cell", holds: ["border-block-end: var(--grammar-seam-width) solid var(--separator)"] },
     { selector: '.starci-core-data-table-row[data-grammar-selected="true"]', holds: ["background: var(--accent-soft)"] },
-    /* THE FLAT FIGURES (0.64.72): no tile, no ground, no outer border; the figures touch and draw inner hairlines only. */
+    /* THE FLAT FIGURES: no tile, no ground, no outer border; the figures touch and draw inner hairlines only. */
     { selector: '.starci-core-description-list[data-grammar-description-layout="stat-strip"]', holds: ["gap: 0", "border: 0", "background: transparent"] },
     { selector: '.starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair', holds: ["border: 0", "background: transparent"] },
     { selector: ".starci-core-section-caption", holds: ["font-size: var(--grammar-text-xs)"] },
@@ -62,9 +62,9 @@ const problems: string[] = []
 const ramps = readFileSync(resolve(common, "ramps.css"), "utf8")
 const all = sheets.map(({ text }) => text).join("\n")
 if (!/--grammar-text-sm:\s*0\.875rem;/.test(ramps)) problems.push("ramps.css: --grammar-text-sm must be 0.875rem (no 13 anywhere)")
-/* 0.54.0: 13 is the label.field role alone; no other rule or token is 13. */
+/* 13 is the label.field role alone; no other rule or token is 13. */
 if (/0\.8125rem/.test(all + ramps.replace("--grammar-type-label-field-size: 0.8125rem;", ""))) problems.push("a 13px size (0.8125rem) outside the label.field role")
-/* THE TYPE ROLES (0.54.0): ten roles, three tokens each, one public class each reading them; weights 400 and 500 only. */
+/* THE TYPE ROLES: ten roles, three tokens each, one public class each reading them; weights 400 and 500 only. */
 const ROLES: readonly (readonly [string, string, string, "regular" | "medium"])[] = [
     ["figure", "1.5rem", "2rem", "medium"], ["title-page", "1.375rem", "1.75rem", "medium"], ["title-section", "1rem", "1.5rem", "medium"],
     ["label-item", "0.875rem", "1.25rem", "medium"], ["body", "0.875rem", "1.375rem", "regular"], ["label-field", "0.8125rem", "1.125rem", "medium"],
@@ -90,7 +90,7 @@ for (const name of ["look-controls", "look-surfaces", "look-navigation", "look-f
     if (/(?:font-weight|--grammar-weight-[a-z]+):\s*(?:[6-9]00|bold)/.test(readFileSync(resolve(core, `${name}.css`), "utf8"))) problems.push(`core/${name}.css: Core has two weights, 400 and 500`)
 }
 /*
- * THE SITE GROUP (0.55.0, "3. THÊM NHÓM"): five roles of the public site, each with its 390 value and its steps from 48rem and
+ * THE SITE GROUP ("3. THÊM NHÓM"): five roles of the public site, each with its 390 value and its steps from 48rem and
  * 64rem in ramps.css; the display roles track -0.02em; every line holds the 1.33x floor for Vietnamese diacritics.
  */
 const SITE_ROLES: readonly { readonly role: string; readonly weight: "regular" | "medium"; readonly tracking: boolean; readonly steps: readonly (readonly [string, string, string])[] }[] = [
@@ -151,15 +151,15 @@ for (const match of all.matchAll(/([^{}]*)\{([^}]*)\}/g)) {
     const selector = (match[1] ?? "").trim()
     if (/\.starci-core-(surface|data-table)(?![-\w])/.test(selector.split(",").pop() ?? "") && /box-shadow:\s*var\(--surface-shadow\)/.test(match[2] ?? "")) problems.push(`${selector}: a card or a table casts no shadow`)
 }
-/* ONE LOOK FOR A LIST (0.43.0): a list section is plain rows on its surface; no rule gives it a frame, fill, radius or shadow. */
+/* ONE LOOK FOR A LIST: a list section is plain rows on its surface; no rule gives it a frame, fill, radius or shadow. */
 for (const match of all.matchAll(/([^{}]*\.starci-core-section-list[^{}]*)\{([^}]*)\}/g)) {
     if (/(^|[;\s])(border|border-radius|background|box-shadow)\s*:/.test(match[2] ?? "")) problems.push(`${(match[1] ?? "").trim()}: a list section is flat, no border, radius, fill or shadow (one look, 0.43.0)`)
 }
-/* ONE START EDGE (0.41.0): the header band's PageContainer keeps the page measure; no rule uncaps or un-centres it. */
+/* ONE START EDGE: the header band's PageContainer keeps the page measure; no rule uncaps or un-centres it. */
 if (bodiesOf(".starci-core-page-header .starci-core-page-container").length > 0) problems.push("the page header's content must keep the page measure, capped and centred like the body (0.41.0)")
 const tableSource = readFileSync(resolve(common, "..", "core", "branch", "DataTable", "index.tsx"), "utf8")
 if (!tableSource.includes('variant="secondary"') || /readonly surface\??:/.test(tableSource) || /data-grammar-table-surface/.test(tableSource + all)) problems.push("a DataTable has one flat look: HeroUI's secondary variant, no `surface` prop and no surface rule")
-/* THE BUBBLE SHAPE AND REACTIONS (0.32.0): Messenger grouping with logical corners (RTL mirrors), reactions with transform/opacity motion only. */
+/* THE BUBBLE SHAPE AND REACTIONS: Messenger grouping with logical corners (RTL mirrors), reactions with transform/opacity motion only. */
 for (const [needle, message] of [
     [/--grammar-bubble-radius:\s*1\.125rem/, "a lone bubble must be rounded 18"],
     [/--grammar-bubble-tail:\s*0\.25rem/, "a touching corner must be 4"],

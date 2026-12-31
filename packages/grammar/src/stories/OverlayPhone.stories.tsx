@@ -5,7 +5,7 @@ import * as G from '../common/index.js';
 import { BellGlyph, BookGlyph, HomeGlyph } from './fixtures.js';
 
 /**
- * OVERLAYS ON A PHONE (0.48.0). A `Popover` has a 1px border and a soft shadow; at 480px and narrower it is a sheet on the bottom edge, the full width, over a
+ * OVERLAYS ON A PHONE. A `Popover` has a 1px border and a soft shadow; at 480px and narrower it is a sheet on the bottom edge, the full width, over a
  * scrim. The `CommandPalette` at 390 takes the full width at the top and stays as tall as its results (it no longer fills the screen), draws no keys footer on a
  * touch screen, and the row the arrows are on wears the selected fill, never a heavy focus ring.
  */

@@ -1,7 +1,7 @@
 import type { GraphViewBounds, GraphViewEdge, KnowledgeGraphNode } from '../core/ext/graph/index.js';
 
 /**
- * A sample knowledge graph as the NIVO server lays it out (0.64.53 story data): its 5 notes and the 10 services they link, each box sized by the server's box rule
+ * A sample knowledge graph as the NIVO server lays it out (story data): its 5 notes and the 10 services they link, each box sized by the server's box rule
  * (note 36 tall, chips 28, up to about 28 characters before the title is cut) and placed by its layout (no box overlaps another, no link runs through a box; mean
  * link about 200, 3 crossings). "Dịch vụ của spa" is the open note.
  */

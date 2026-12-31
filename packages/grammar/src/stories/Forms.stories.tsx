@@ -32,7 +32,7 @@ const choiceOptions: ReadonlyArray<G.ChoiceOption> = [
 const formColumn = 420;
 
 /**
- * `autoComplete` (0.64.67): the autofill hint a login form names so a password manager fills it. A `kind="text"` field says `off` by default, so the
+ * `autoComplete`: the autofill hint a login form names so a password manager fills it. A `kind="text"` field says `off` by default, so the
  * account field takes `autoComplete="username"`; the `password` kind already says `current-password`, `newPassword` says `new-password`.
  */
 export const InputAutofillHints: Story = {
@@ -74,7 +74,7 @@ export const Input: Story = {
 };
 
 /** `isCopyable` adds a copy action after the control (it copies the current value); `isReadOnly` keeps a value selectable but fixed. */
-/** 0.9.8: a row of inputs that label themselves by position (`isLabelHidden`), with `onBlur` / `onPaste` / `autoFocus` and a trailing action aligned to the control box. */
+/** A row of inputs that label themselves by position (`isLabelHidden`), with `onBlur` / `onPaste` / `autoFocus` and a trailing action aligned to the control box. */
 export const InputRowHiddenLabel: Story = {
   name: 'Input (hidden label row, error beside an action)',
   render: () => (
@@ -649,7 +649,7 @@ const longPlanOptions: ReadonlyArray<G.ListOption> = [
 ];
 
 /**
- * 0.9.8: the single-line fields are one family. On the secondary layer Input, Select, ComboBox, SearchField,
+ * The single-line fields are one family. On the secondary layer Input, Select, ComboBox, SearchField,
  * NumberField, DateField and TimeField share one radius, one height and one trigger placement, and a long selected
  * value of Select / ComboBox stays on one line with an ellipsis (the full text is the title; options may still wrap).
  */
@@ -858,7 +858,7 @@ const MentionComposer = () => {
 };
 
 /**
- * Mention suggestions and the Enter-to-send shortcut of a chat composer (0.52.0): one line at the control size growing to 6, the attach action inside the
+ * Mention suggestions and the Enter-to-send shortcut of a chat composer: one line at the control size growing to 6, the attach action inside the
  * box at its start, and Send as its own Button 12px after the box (the round icon button below 48rem).
  */
 export const TextareaMentions: Story = {

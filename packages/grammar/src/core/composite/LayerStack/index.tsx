@@ -30,7 +30,7 @@ type LayerVars = CSSProperties & Readonly<Record<`--grammar-layer-stack-${string
 const clamp01 = (value: number): number => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 1)
 
 /**
- * COMPOSITE - `LayerStack` (0.64.112, A21): the layers of a system drawn as stacked slabs, the first on top, one picture (`role="img"`). `spread` opens
+ * `LayerStack`: the layers of a system drawn as stacked slabs, the first on top, one picture (`role="img"`). `spread` opens
  * them from packed to apart (a scroll story drives it from its step, inside `ScrollStage`); `activeId` singles one out: it slides out with a halo and the
  * others fade to the faded opacity; spread with none singled out, a beam of light joins them. Each layer floats gently while motion is allowed. Under reduced
  * motion the stack is still and complete: spread, every layer at full opacity, no float, no slide. Positions, distances and timing are the Grammar's tokens.

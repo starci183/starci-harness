@@ -35,7 +35,7 @@ const PLAIN_CONTEXT: BentoContextValue = { isFeatured: false }
 /**
  * Use when one overview mixes unlike blocks of different widths; not when peers weigh the same: `Grid kind="cards"`.
  *
- * FRAME - `BentoGrid`: a 6-column responsive asymmetric layout grid whose `BentoCell` children declare their relative
+ * `BentoGrid`: a 6-column responsive asymmetric layout grid whose `BentoCell` children declare their relative
  * column span (`2 | 3 | 4 | 6`). Collapses to 2 columns on medium containers and 1 column on narrow containers.
  */
 export const BentoGrid = ({ children, label }: BentoGridProps) => (
@@ -47,7 +47,7 @@ export const BentoGrid = ({ children, label }: BentoGridProps) => (
 )
 
 /**
- * FRAME - `BentoCell`: layout-only cell inside a `BentoGrid` owning column span and `BentoContext` (zero card chrome); every cell publishes it, so a
+ * `BentoCell`: layout-only cell inside a `BentoGrid` owning column span and `BentoContext` (zero card chrome); every cell publishes it, so a
  * tile's moving parts (`CheckList`, `Meter`) know they stand in a bento.
  * Wrap a `SurfaceCard` inside `BentoCell`; when `isFeatured` is true, `SurfaceCard` reads `BentoContext` and draws
  * its featured edge in its own CSS section.

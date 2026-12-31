@@ -57,7 +57,7 @@ const isRange = (value: unknown): value is readonly [number, number] => Array.is
 const COMPONENT_FILE = /[\\/]src[\\/]core[\\/](leaf|branch|composite|frame)[\\/]([A-Za-z0-9]+)[\\/]index\.tsx$/
 /**
  * The components whose content is inline (a sentence holds Code, Link and Kbd): `Text`, whose block content the lint rule
- * `text-inline-only` refuses, and `Quote` (0.64.11), whose `children` are its words when they carry inline code or marks.
+ * `text-inline-only` refuses, and `Quote`, whose `children` are its words when they carry inline code or marks.
  */
 const INLINE_CONTENT = new Set(["Text", "Quote"])
 /** Types of a part the component receives, not props it takes: an icon source's own props. */
@@ -159,7 +159,7 @@ export const MOTION_LIBRARIES: readonly RegExp[] = [
 ]
 
 /**
- * The libraries an APP owns and the Grammar never imports anywhere (0.64.55: the core's ext holds only the parts that need
+ * The libraries an APP owns and the Grammar never imports anywhere (the core's ext holds only the parts that need
  * deep customisation): a rich text editor (Tiptap, ProseMirror) and a PDF viewer (pdf.js) are the app's own components, built from public Grammar parts.
  */
 export const APP_OWNED_LIBRARIES: readonly RegExp[] = [/^@tiptap\/[^/]+(?:\/|$)/u, /^prosemirror-[\w-]+(?:\/|$)/u, /^pdfjs-dist(?:\/|$)/u]

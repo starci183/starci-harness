@@ -8,8 +8,7 @@ the OpenAI and the Anthropic protocols. It is usable three ways over one engine:
 - **as a gateway service** (`run.js serve`): an HTTP endpoint in the OpenAI shape (`/v1/chat/completions`, streaming
   included, `/v1/embeddings`, `/v1/models`) and in the Anthropic Messages shape (`/v1/messages`) with its own virtual
   API keys, per-key quotas and usage accounting, so any app (LangChain, an OpenAI or Anthropic SDK, curl, a non-Node
-  service) uses the pool by pointing its base URL at it; `@starci/ai-router/langchain` hands a LangChain app the right
-  client for a name;
+  service) uses the pool by pointing its base URL at it;
 - **as a NestJS module**: register the pool once at the app root, inject `AiRouterService`, and call `chat`, `stream`
   and `embeddings`; `AiRouterGatewayModule` hosts the gateway in the same process;
 - **as a plain Node library**: `createRouter(config)` from `@starci/ai-router/gateway`, with no Nest at all.
@@ -19,12 +18,11 @@ quota or credit is spent until its window ends (or its secret changes), asks a d
 back across providers and models by profile, keeps embeddings on one model, and tells you what it did without ever
 exposing a key or a prompt. [docs/design.md](docs/design.md) is the design: the provider matrix, the error
 classification per provider, the blacklist lifecycle, profiles and key scopes, the Anthropic adapter, prompt caching,
-thinking with tools, the native Anthropic route, the LangChain entry and the env naming.
+thinking with tools, the native Anthropic route and the env naming.
 
 - ESM, typed, Node 20 or newer (the durable key store needs Node 22.13 or newer for `node:sqlite`). One runtime
   dependency, `yaml`, for the config file. `@nestjs/common`, `@nestjs/core` (11 or 12) and `reflect-metadata` are
   optional peer dependencies: the root entry needs them, `@starci/ai-router/gateway`, `@starci/ai-router/cli` and the `run.js` process entry do not.
-  `@langchain/openai`, `@langchain/anthropic` and `@langchain/core` are optional peers of `@starci/ai-router/langchain` alone.
 - OpenAI chat-completions and embeddings shapes in and out. A provider's `kind` sets its protocol, auth header, default
   base URL and error classification: `anthropic` (the Messages API, through a protocol adapter for chat, streaming,
   tools and JSON), `openrouter`, `qwen` (DashScope compatible mode), `deepseek`, `openai`, `gemini` (its OpenAI
@@ -32,13 +30,6 @@ thinking with tools, the native Anthropic route, the LangChain entry and the env
   `openai-compatible` (the default: vLLM, Together, LiteLLM...).
 - Keys are references (an environment variable name or a resolver function), read at each attempt and named by alias
   everywhere else.
-
-## Why
-
-One key hits its rate limit, another is revoked, a provider has a bad five minutes, and a model is briefly overloaded.
-Hand-written retry loops get each of those slightly wrong: they retry a 400, hammer a key that answered 401, ignore
-`retry-after`, retry the same overloaded key, or ask again after a lost answer that the provider has done and billed. This package owns that loop once, behind one gateway every app can
-call, or as a Nest capability with a testing module to prove your use of it.
 
 ## Install
 
@@ -489,49 +480,6 @@ curl http://127.0.0.1:3002/v1/chat/completions -H "Authorization: Bearer $STARCI
   -H "content-type: application/json" -d '{"model":"chat","stream":true,"messages":[{"role":"user","content":"hi"}]}'
 ```
 
-### LangChain clients by name
-
-An app that uses LangChain asks `@starci/ai-router/langchain` for the client of a name and never builds a provider
-client itself. `kind` is the wire protocol the gateway serves that name through (`openai` for every OpenAI-compatible
-provider, `anthropic` for an Anthropic one); the common path uses `model` and never reads it.
-
-```ts
-import { createRoutedModels, usageOf } from "@starci/ai-router/langchain"
-import { createAgent } from "langchain"
-
-const ai = createRoutedModels({ gatewayUrl: "http://127.0.0.1:3002", virtualKey: process.env.STARCI_AI_KEY ?? "", fetch: platformFetch, timeoutMs: 120_000 })
-
-const picked = await ai.chat("auto-heavy") // a pool model id, an alias or a profile
-const agent = createAgent({ model: picked.model, tools }) // a ChatAnthropic or a ChatOpenAI: the agent does not care
-const reply = await picked.model.invoke(messages)
-usageOf(reply) // { inputTokens, cacheReadTokens, cacheWriteTokens, outputTokens, reasoningTokens, model, provider, cost }
-
-if (picked.kind === "anthropic") {
-    // a provider's own feature, on its own client: automatic prompt caching as a call option
-    await picked.model.invoke(messages, { cache_control: { type: "ephemeral" } })
-}
-
-const next = picked.fallbacks[0] // the same name through its other protocol, for the app's own retry
-const { embeddings, dimensions } = await ai.embeddings("embed")
-```
-
-- `ai.chat(name, { timeoutMs?, maxTokens?, fields? })` reads the gateway's `GET /v1/models` once (again when a name is
-  unknown, or on `ai.refresh()`) and builds the client: `maxRetries: 0` (the router fails over between keys and
-  providers; the app owns its tries), usage on streams, the injected `fetch`, the timeout. `fields.openai` and
-  `fields.anthropic` are extra constructor fields of that kind's client.
-- A profile whose candidates span two protocols is the client of its first candidate's protocol; `fallbacks` holds the
-  other protocols' clients in the order the pool tries them, each kept on its own protocol's providers. Moving to one
-  is the app's retry.
-- `usageOf(reply)` has one shape for both kinds, unary and streamed (the chunks added up): `inputTokens` is the prompt
-  billed at the full price, beside the cache reads and writes; `model` and `provider` are the pool's ids of the lane
-  that answered.
-- `@langchain/openai`, `@langchain/anthropic` and `@langchain/core` are optional peer dependencies, imported when a kind
-  is first built: install the ones the pool's protocols need. A refusal is a `RoutedModelsError` with a code
-  (`ROUTED_NAME_UNKNOWN`, `ROUTED_CATALOG_UNAVAILABLE`, `ROUTED_KIND_UNSUPPORTED`, `ROUTED_NOT_CHAT`,
-  `ROUTED_NOT_EMBEDDINGS`, `ROUTED_PACKAGE_MISSING`).
-- A new protocol is one interface member and one factory: `declare module "@starci/ai-router/langchain" { interface
-  RoutedChatKinds { gemini: ChatGoogle } }` and `registerChatKind("gemini", async (context) => new ChatGoogle(...))`.
-
 ### Call it from an Anthropic client
 
 `POST /v1/messages` speaks the Anthropic Messages protocol under the same virtual key, sent as `x-api-key`. The request
@@ -604,7 +552,7 @@ fails with an `AiRouterError` saying the port is unknown and `listen.port` is th
 (`127.0.0.1`) and is `0.0.0.0` only when you set it. With `serve`, `gateway.appPort` plus `gateway.portOffset`
 (default 1) does the same; it cannot be combined with `gateway.port`.
 
-A client of an API on 3001 uses `http://127.0.0.1:3002/v1` as its OpenAI base URL: LangChain (below) or any
+A client of an API on 3001 uses `http://127.0.0.1:3002/v1` as its OpenAI base URL: LangChain or any
 OpenAI-compatible agent, with a virtual `sk-starci-...` key as its API key.
 
 ## Use it in a Nest app

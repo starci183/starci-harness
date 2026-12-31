@@ -17,16 +17,13 @@ export const laneCiWatchVerb = defineVerb({
         sha: { kind: "string", summary: "the dev commit to follow", positional: true },
         dir: { kind: "string", summary: "the lanes folder (default: STARCI_LANES_DIR)" },
         lanes: { kind: "string", summary: "the lanes the commit landed, comma-separated (their status files get the verdict)" },
-        minutes: { kind: "string", summary: "the time limit in minutes (default ciWatch.minutes)" },
     },
     run: async (context, flags): Promise<VerbResult<unknown>> => {
         const sha = flags.sha ?? ""
         if (!/^[0-9a-f]{7,40}$/u.test(sha)) return { data: null, message: "name the dev commit: starci lane ci-watch <sha>", exitCode: 2 }
         const settings = loadDevSettings().ciWatch
-        const limit = flags.minutes === undefined ? settings.minutes : Number(flags.minutes)
-        if (!Number.isFinite(limit) || limit <= 0) return { data: null, message: `--minutes ${flags.minutes ?? ""} is no positive number`, exitCode: 2 }
         const lanes = (flags.lanes ?? "").split(",").map((lane) => lane.trim()).filter((lane) => lane !== "")
-        const verdict = await watchDevCi({ root: await repositoryRoot(context.cwd), dir: lanesDir(flags.dir), sha, lanes, limitMs: limit * 60_000, mayStartNone: loadDevSettings().land.unchecked, ...(settings.notifySession === undefined ? {} : { notifySession: settings.notifySession }), say: context.progress }, { ...realCiWatchDeps, afterGreen: releaseAfterGreen })
+        const verdict = await watchDevCi({ root: await repositoryRoot(context.cwd), dir: lanesDir(flags.dir), sha, lanes, limitMs: settings.minutes * 60_000, mayStartNone: loadDevSettings().land.unchecked, ...(settings.notifySession === undefined ? {} : { notifySession: settings.notifySession }), say: context.progress }, { ...realCiWatchDeps, afterGreen: releaseAfterGreen })
         return { data: verdict, message: `dev CI of ${sha.slice(0, 10)}: ${verdict.state} (${verdict.reason})`, ...(verdict.state === "red" ? { exitCode: 1 } : {}) }
     },
 })

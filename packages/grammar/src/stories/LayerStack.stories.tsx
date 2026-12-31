@@ -4,7 +4,7 @@ import * as G from "../common/index.js"
 import { Matrix, State } from "./fixtures.js"
 
 /**
- * LAYER STACK (0.64.112, A21): the layers of a system as stacked slabs in one picture. `spread` opens them, `activeId` singles one out while the others fade;
+ * LAYER STACK: the layers of a system as stacked slabs in one picture. `spread` opens them, `activeId` singles one out while the others fade;
  * spread with none singled out, a beam joins them. The `ScrollStage` story maps a five-step scroll story onto it (packed, each layer explained, then joined).
  * Each story draws every state side by side so the DNA check sees all of them.
  */

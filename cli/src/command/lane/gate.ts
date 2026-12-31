@@ -203,9 +203,9 @@ const reportOf = async (root: string, label: string, run: ToolRun): Promise<{ re
  * (`starci check`), and with --push a green gate is followed by
  * `git push origin HEAD:<branch>` (the harness has no pre-push hook that would run it again).
  */
-const gateHarness = async (given: { readonly root: string; readonly lane: string; readonly branch: string; readonly ref: string; readonly merging: boolean; readonly push: boolean; readonly slots: string; readonly wait: number | undefined; readonly say: (line: string) => void }): Promise<HarnessGated> => {
+const gateHarness = async (given: { readonly root: string; readonly lane: string; readonly branch: string; readonly ref: string; readonly push: boolean; readonly slots: string; readonly wait: number | undefined; readonly say: (line: string) => void }): Promise<HarnessGated> => {
     const { root, lane, branch, ref, push, slots, wait, say } = given
-    const base = (await gitOut(root, ["rev-parse", given.merging ? ref : "HEAD"])).out
+    const base = (await gitOut(root, ["rev-parse", ref])).out
     const profile = harnessProfile(join(runningCliRoot(), "dist", "main.js"))
     const stale = await staleCli(root, runningCliRoot(), base)
     if (stale !== undefined) say(`WARNING: ${stale}`)
@@ -247,7 +247,6 @@ export const laneGateVerb = defineVerb({
         lane: { kind: "string", summary: "the lane name (default: STARCI_LANE, else the branch lane/<lane>)", positional: true },
         ref: { kind: "string", summary: "the ref merged before the gate (default: origin/<the land branch>, origin/dev unless the repository lands into an integration branch)" },
         into: { kind: "string", summary: "the branch to merge and land into, overriding devSync.repos.<repo>.landInto of the local settings (default dev): an integration branch (dev2) lands under its own lock, marks no lane pull and publishes no harness dev line; dev takes it with starci lane promote" },
-        "skip-merge": { kind: "boolean", summary: "gate the tree as it is, merging nothing" },
         install: { kind: "boolean", summary: "run npm ci whatever the merge changed" },
         push: { kind: "boolean", summary: "instead of the check, app push origin HEAD:<branch>: one push, whose pre-push hook runs the check" },
         land: { kind: "boolean", summary: "land the lane on dev now, after a green push, or with no check and no git hook when land.unchecked is on: under the dev lock merge the newest origin/dev, re-check (the app's app check --gate types, the harness CLI's typecheck) only when dev moved since the gate, squash into ONE commit on dev and push it (never forced); a conflict refuses LANE_LAND_CONFLICT with its files; then the harness publishes its dev line and the dev checkout is marked for its debounced sync; with an integration branch (--into, landInto) all of it happens on that branch, and neither the dev publish nor the lane pull follows" },
@@ -267,17 +266,14 @@ export const laneGateVerb = defineVerb({
         const lane = await laneHolder(root, flags.lane)
         const branch = await currentBranch(root)
         if (branch === undefined) throw new Refusal("LANE_GATE_DETACHED", "the worktree is on no branch")
-        const merging = !flags["skip-merge"]
         const profileName = profileNameFor(root, flags.profile)
         // The branch the lane merges and lands into: --into, else the repository's landInto of the local settings, else dev (contexts/work/lane.md).
         const into = landInto(flags.into, await mainCheckout(root))
         const ref = flags.ref ?? `origin/${into}`
         // A landing before its full check starts no hook, in the commits and the merge it makes before the push too.
         const quiet = withoutHooks(flags.land && (await mayLandUnchecked({ root, profile: profileName, into, full: flags.full, ref })))
-        if (merging || flags.push) {
-            const dirty = await trackedChanges(root)
-            if (dirty.length > 0) throw new Refusal("LANE_GATE_DIRTY", `${String(dirty.length)} tracked path(s) are not committed (${dirty.slice(0, 3).join(", ")}): commit first; a merge and a push need a clean tree`)
-        }
+        const dirty = await trackedChanges(root)
+        if (dirty.length > 0) throw new Refusal("LANE_GATE_DIRTY", `${String(dirty.length)} tracked path(s) are not committed (${dirty.slice(0, 3).join(", ")}): commit first; a merge and a push need a clean tree`)
         const slots = lanesRoot(flags.dir)
         // An early warning while the drive still has room: the landed worktrees that can go are listed, never removed here.
         for (const line of await diskWarningLines(lanesDir(flags.dir), lane)) say(line)
@@ -291,7 +287,7 @@ export const laneGateVerb = defineVerb({
         const gate = profileName === "harness" ? "check" : appGate
         const landLabel = `lane land ${lane}`
         recordPlan([{ id: "gate", label: gate, kind: gate === "app check" ? "check" : "gate" }, ...(flags.land ? [{ id: "land", label: landLabel, kind: "land" }] : [])])
-        const merged = merging ? await mergeRef(root, ref, say, quiet) : null
+        const merged = await mergeRef(root, ref, say, quiet)
         // A switch on: the lane lands with no check at all and its full check is owed (contexts/work/lane.md). Read from the merged tree, the one that lands.
         const fullGate = flags.land ? fullGateReason({ root, profile: profileName, into, full: flags.full }) : undefined
         const unchecked = flags.land && fullGate === undefined
@@ -320,7 +316,7 @@ export const laneGateVerb = defineVerb({
             return { data, message: gateLines(data).join("\n"), exitCode: 0 }
         }
         if (profileName === "harness") {
-            const harness = await gateHarness({ root, lane, branch, ref, merging, push: flags.push, slots, wait, say })
+            const harness = await gateHarness({ root, lane, branch, ref, push: flags.push, slots, wait, say })
             const landed = await land(harness.pushed)
             const cleanup = await tidy(landed)
             const data: LaneGate = { lane, branch, merged, installed: false, installSource: "none", timings: [], prepared: [], mode: flags.push ? "push" : "check", profile: profileName, exitCode: harness.exitCode, verdict: harness.verdict, findings: harness.findings, pushed: harness.pushed, landed, cleanup, }

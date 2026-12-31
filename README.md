@@ -41,7 +41,7 @@ npx starci-harness explain lane                 # lane commands and flags
 
 Three parts, one job each:
 
-- [contexts/](contexts) is **read**: one page for each job, holding only what goes wrong though every check passes. [AGENTS.md](AGENTS.md) names the page.
+- [contexts/](contexts) is **read**: one page for each job, holding the one way we take where several are right. [AGENTS.md](AGENTS.md) names the page.
 - [cli/](cli/README.md) is **called**: the steps that need an order, a lock or a refusal.
 - [packages/](packages/README.md) **enforce**: components, types and lints that refuse what is wrong, and ready parts to build from.
 

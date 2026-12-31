@@ -34,7 +34,7 @@ export type PlaceholderSlotCardProps = NoChildren & {
 export type PlaceholderSlotProps = PlaceholderSlotMarkProps | PlaceholderSlotCardProps
 
 /**
- * COMPOSITE - `PlaceholderSlot`: marks an unfilled example slot (a dashed mark frame or a dashed story-card format)
+ * `PlaceholderSlot`: marks an unfilled example slot (a dashed mark frame or a dashed story-card format)
  * with an explicit example badge so readers never mistake it for live customer data.
  */
 const PlaceholderSlotInner = (props: PlaceholderSlotProps) => {

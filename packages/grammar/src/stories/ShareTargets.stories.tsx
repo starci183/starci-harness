@@ -4,7 +4,7 @@ import * as G from '../common/index.js';
 import { PlusGlyph } from './fixtures.js';
 
 /**
- * THE ROW OF SHARE TARGETS (0.64.125). Links that open another site and the command that opens the system's share sheet stand in equal cells: the mark in
+ * THE ROW OF SHARE TARGETS. Links that open another site and the command that opens the system's share sheet stand in equal cells: the mark in
  * a quiet round tile, its name under it, the whole cell the press target. The logos are the app's.
  */
 const meta: Meta = { title: 'Controls/Share targets (0.64.125)', parameters: { layout: 'padded' } };

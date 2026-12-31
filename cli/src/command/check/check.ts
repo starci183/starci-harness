@@ -31,9 +31,6 @@ const changedSinceFork = async (root: string): Promise<string[]> => {
     return diff.stdout.split("\n").filter((line) => line !== "")
 }
 
-/** Flags of the two-level check, kept only so that each is refused with what to run instead. */
-const GONE = ["base", "level"] as const
-
 /**
  * `starci check`: the harness's own check (contexts/work/lane.md), one level everywhere: the gate a lane lands with runs the same steps as CI.
  */
@@ -43,14 +40,7 @@ export const checkVerb = defineVerb({
     effect: "local-write",
     roles: EVERYONE,
     schema: "starci/release-gate",
-    flags: {
-        base: { kind: "string", summary: "gone: starci check judges the whole tree" },
-        level: { kind: "string", summary: "gone: starci check has one level" },
-    },
-    demands: (given) => {
-        const gone = GONE.find((flag) => given[flag] !== undefined)
-        return gone === undefined ? undefined : `--${gone} is gone: starci check has one level and judges the whole tree. Run \`starci check\`.`
-    },
+    flags: {},
     run: async (context) => {
         assertPosixSh("check")
         const root = await repositoryRoot(context.cwd)

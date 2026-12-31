@@ -1,8 +1,8 @@
 # Release, deploy, rollback
 
-Releasing and deploying a green release is your job where your role holds it. What needs the owner's yes: `--execute` on a server that serves customers, anything that loses or restores data, publishing from a computer.
+Releasing and deploying a green release is your job where your role holds it. A tag's own deploy needs no yes. What needs the owner's: every `--execute` you type on a server that serves customers, anything that loses or restores data, publishing from a computer.
 
-First name the repository, version, commit and unit `<env>/<stack>`, and read the unit's declaration, runbook and key list as they are at that tag. `git fetch origin --tags`, `gh run list --commit <sha>`: follow what already runs or is done; start neither twice.
+`git fetch origin --tags`, `gh run list --commit <sha>`: follow what already runs or is done; start neither twice.
 
 ## An app
 
@@ -10,8 +10,8 @@ A lane asks for a release by raising the root `package.json` version and lockfil
 
 The release is the full check, the record, the tag, then `main` and the tag in one push; the tag's CI builds and deploys every unit with `deploy.auto`.
 
-- Without `land.unchecked` the watcher releases after a green `dev`. `starci app auto-release` says what it would release.
-- With it, on the owner's word for a release: `starci app auto-release --prepare-main`, then add `--execute`.
+- Where `land.unchecked` is off the watcher releases after a green `dev`. `starci app auto-release` says what it would release.
+- Where the owner has it on, on their word for a release: `starci app auto-release --prepare-main`, then add `--execute`.
 - Only if neither can: a detached worktree at the commit; read the diff from `origin/main`, the pins, that the tag is free; `starci npm ci`, the app's `codegen` and `build:modules`; `npx --no-install starci app check --release --execute`; `npx --no-install starci app release push --execute`.
 
 ## The harness
@@ -38,16 +38,14 @@ A unit with `deploy.auto` is deployed by the tag's run. Any other needs first: t
 
 Restore, on the owner's yes with the time span of data it loses: stop what writes; keep what stands now with `starci app db dump --passphrase-env <NAME> --out <folder>`; then `starci app db restore <file> --passphrase-env <NAME>`, then `--execute`. `--replace` drops what is there. Several databases are restored one by one, so a failure leaves the earlier ones restored.
 
-A k3s unit keeps no backup command: before a risky migration take the copy yourself.
+No deploy on k3s takes a copy, and `stack backup` is Swarm's: before a risky migration run the backup command the unit declares, or take the copy yourself with `db dump`.
 
 Jobs: `starci app stack task <name>` (Swarm), `run-command --command <name>` (k3s), `seed`, `jobs failed` and `jobs retry <id>`, each with `--env`; only declared commands.
 
 ## Prove it
 
-`git ls-remote origin main "refs/tags/<tag>^{}"` prints your commit twice. Follow the tag's run to its end. On every unit `starci app stack status` and `starci app stack verify`; read the migration and seed steps and each workload's version (an empty list proves nothing). Harness: `npm view <package> version`, and `main` is back in `dev`.
+`git ls-remote origin main "refs/tags/<tag>^{}"` prints your commit twice. Follow the tag's run to its end. On every unit `starci app stack status` and `starci app stack verify`; read the migration and seed steps and each workload's version. Harness: `npm view <package> version`, and `main` is back in `dev`.
 
-A customer's own server changes only when they upgrade: a release mends nothing there.
-
-Red: first read what runs now and which migrations ran, then mend on `dev` in a lane and release the newer commit.
+Red: mend on `dev` in a lane and release the newer commit.
 
 An integration branch reaches `dev` only when the owner asks: `starci lane promote --dir <app> --from <branch>`, then `--execute`.

@@ -37,7 +37,7 @@ export type SpecimenCardTypeProps = NoChildren & {
 export type SpecimenCardProps = SpecimenCardArtworkProps | SpecimenCardTypeProps
 
 /**
- * COMPOSITE - `SpecimenCard`: displays a brand artwork lockup on its approved semantic ground or a typography
+ * `SpecimenCard`: displays a brand artwork lockup on its approved semantic ground or a typography
  * specimen with its display glyph, sample sentence and character marks.
  */
 const SpecimenCardInner = (props: SpecimenCardProps) => {

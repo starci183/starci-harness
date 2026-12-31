@@ -137,7 +137,7 @@
     }
 
     /*
-     * Dialog presentation="inline" (0.64.80): the dialog's own look in the flow of its box, with no backdrop and no portal. The vendor's modal surface paints the
+     * Dialog presentation="inline": the dialog's own look in the flow of its box, with no backdrop and no portal. The vendor's modal surface paints the
      * panel (the overlay ground, its ink and its shadow); here the panel carries them itself, so the picture is the modal's, sized by the same `size` widths.
      */
     .starci-core-dialog-container[data-grammar-dialog-presentation="inline"] {
@@ -180,8 +180,8 @@
     }
 
     /*
-     * THE COMMAND PALETTE (0.46.0) is a dialog that stands at the top of the page, not in its middle, so the results growing and shrinking while the person types
-     * never move the field. On a phone (below 40rem) it takes the full width at the top and stays as tall as its results (0.48.0: it no longer fills the screen,
+     * THE COMMAND PALETTE is a dialog that stands at the top of the page, not in its middle, so the results growing and shrinking while the person types
+     * never move the field. On a phone (below 40rem) it takes the full width at the top and stays as tall as its results (it no longer fills the screen,
      * which left a tall empty sheet under a short list), capped by the screen; the results scroll inside.
      */
     .starci-core-dialog-container:has(.starci-core-command-palette) {
@@ -209,7 +209,7 @@
         }
     }
 
-    /* The keys hint (arrows, Enter, Escape) is for a keyboard: a touch screen has none, so the palette's footer is not drawn on a coarse pointer (0.48.0). */
+    /* The keys hint (arrows, Enter, Escape) is for a keyboard: a touch screen has none, so the palette's footer is not drawn on a coarse pointer. */
     @media (pointer: coarse) {
         .starci-core-dialog-container:has(.starci-core-command-palette) .starci-core-overlay-footer {
             display: none !important;
@@ -400,7 +400,7 @@
         width: min(100%, 32rem);
     }
 
-    /* 0.37.8: on a phone (< 768) a side drawer is FULL width: no strip of the page stays visible beside it (the vendor sheet keeps a margin and a max width). */
+    /* On a phone (< 768) a side drawer is FULL width: no strip of the page stays visible beside it (the vendor sheet keeps a margin and a max width). */
     @media (max-width: 47.99rem) {
         .starci-core-drawer-content[data-placement="right"],
         .starci-core-drawer-content[data-placement="left"],
@@ -468,7 +468,7 @@
 
     /* ---------------------------------------------------------------- popover */
     /*
-     * The panel is 26rem wide, or the viewport less 2rem (0.45.1; it was capped at 20rem with no floor, so a panel of rows with a leading mark, copy and an action
+     * The panel is 26rem wide, or the viewport less 2rem (it was capped at 20rem with no floor, so a panel of rows with a leading mark, copy and an action
      * collapsed to one word per line). The width is definite on purpose: a row list is a size container (the rows lay out by the list's width), which has no
      * intrinsic width, so a content-sized panel would shrink to its floor. An app sets no width.
      */
@@ -479,7 +479,7 @@
         overflow: auto;
     }
 
-    /* `size` (0.46.2): the panel's own widths, each capped at the viewport less 2rem like the default. */
+    /* `size`: the panel's own widths, each capped at the viewport less 2rem like the default. */
     .starci-core-popover[data-size="sm"] {
         width: min(18rem, calc(100vw - 2rem));
         max-width: min(18rem, calc(100vw - 2rem));
@@ -495,7 +495,7 @@
     }
 
     /*
-     * The panel's edge (0.48.0): a 1px `--border` and a soft shadow, so a panel over a white surface reads as a layer and never as a hole in the page. One look in
+     * The panel's edge: a 1px `--border` and a soft shadow, so a panel over a white surface reads as a layer and never as a hole in the page. One look in
      * every family; the vendor's heavier overlay shadow is replaced.
      */
 
@@ -509,7 +509,7 @@
     /* @grammar-owner: ListBox */
 
     /*
-     * A phone (at most 30rem, 480px): the popover is a sheet (0.48.0). It leaves its trigger and stands on the bottom edge at the full width, its top corners rounded,
+     * A phone (at most 30rem, 480px): the popover is a sheet. It leaves its trigger and stands on the bottom edge at the full width, its top corners rounded,
      * at most 85% of the screen tall, over a scrim that dims the page (a spread shadow of the foreground at 40%, the modal backdrop's tone). A press on the scrim
      * is outside the panel, so it closes, as before. The arrow has no trigger to point at and is not drawn.
      */
@@ -862,9 +862,8 @@
      * `--<tone>-soft` at full strength and its glyph, title and description are all `--<tone>-soft-foreground`, in every tone; no tile, no plate, no
      * shadow, no border, the surface corner (`--grammar-radius-surface`), 12 by 16 inset and a 12 gap. The glyph is the original Heroicons 24 outline mark at its
      * native size and stroke, pulled up 2px onto the centre of the 20px title line; pending's spinner is 24px too. The copy is the label.item role:
-     * the title 14/20 at 500, the description 14/20 at 400. The tone maps informative -> info (0.55.0, blue), neutral, pending and unavailable ->
-     * default, affirmative -> success, cautionary -> warning, negative -> danger, accent -> accent. Its buttons take the banner's tone (0.55.1,
-     * below). The row wraps at a narrow width so the action stays inside it.
+     * the title 14/20 at 500, the description 14/20 at 400. The tone maps informative -> info (blue), neutral, pending and unavailable ->
+     * default, affirmative -> success, cautionary -> warning, negative -> danger, accent -> accent. Its buttons take the banner's tone (* below). The row wraps at a narrow width so the action stays inside it.
      */
     /* @grammar-owner: Alert */
     .starci-core-alert {
@@ -874,7 +873,7 @@
         flex-wrap: wrap;
     }
 
-    /* An informative notice is the built-in info tone (0.55.0, blue; Principle 6). Accent stays the brand for "new" and "selected". */
+    /* An informative notice is the built-in info tone (blue; Principle 6). Accent stays the brand for "new" and "selected". */
     .starci-core-alert[data-grammar-tone="informative"] { --_alert-soft: var(--info-soft); --_alert-ink: var(--info-soft-foreground); }
     /* A tone the app declared: its soft pair, read through the component variables customToneProps sets. */
     .starci-core-alert[data-grammar-tone-custom="true"] { --_alert-soft: var(--grammar-tone-soft); --_alert-ink: var(--grammar-tone-soft-foreground); }
@@ -907,7 +906,7 @@
 
     /* HeroUI sizes the content h-full; in a wrapped row that height is circular and pushes the action out of the
        surface, so the content takes its own height. Where the banner's own height is definite (a Stack in a height-bound
-       Page well) h-full resolves to the whole box, the first line fills it and the stacked action lands below the box (0.37.36). */
+       Page well) h-full resolves to the whole box, the first line fills it and the stacked action lands below the box. */
     .starci-core-alert-content {
         min-width: min(100%, 12rem);
         block-size: auto;
@@ -981,7 +980,7 @@
     /* @grammar-owner: Alert */
 
     /*
-     * THE ALERT ACTION LOOK (0.55.1): a Button inside a banner, in its actions or anywhere in its copy, takes the
+     * THE ALERT ACTION LOOK: a Button inside a banner, in its actions or anywhere in its copy, takes the
      * BANNER'S TONE, never a white or neutral outline on the tint. The fill is one step stronger than the banner's soft background: a film of the banner's
      * ink (its `--<tone>-soft-foreground`) over it, 10% at rest and 16% on hover and press, so it reads in light and dark and on an app's own tone alike.
      * The label is that ink at the button label weight (500, the label.item role); the box keeps Grammar's pill, size and focus ring. Every one of them
@@ -1006,7 +1005,7 @@
     }
 
     /*
-     * The form slot (0.46.2): the fields the banner is about stand under its description, a row step down, on the text's own edge. The words and rows inside keep the banner's
+     * The form slot: the fields the banner is about stand under its description, a row step down, on the text's own edge. The words and rows inside keep the banner's
      * ink. With a form the actions do not sit at the end of the first row but take a row of their own under it, at the end, so the decision reads after the fields.
      */
     .starci-core-alert-form {
@@ -1144,7 +1143,7 @@
     .starci-core-skeleton-placeholder[data-shape="block"] { display: inline-flex; }
     .starci-core-skeleton-placeholder[data-shape="circle"] { display: inline-flex; }
     /*
-     * The box shapes (0.52.2): HeroUI's Skeleton with the same fill and shimmer as every skeleton, no border or ring, sized to the box it stands for.
+     * The box shapes: HeroUI's Skeleton with the same fill and shimmer as every skeleton, no border or ring, sized to the box it stands for.
      * `box` and `field` take the caller's width (`--starci-core-skeleton-width`, default the full width); `box` its height and `data-radius`.
      */
     .starci-core-skeleton:is([data-shape="box"], [data-shape="field"], [data-shape="button"], [data-shape="switch"]) {
@@ -1282,10 +1281,10 @@
     }
     /* @grammar-owner: Meter */
 
-    /* labelTone="muted" (0.46.0): the quiet reading, label and value muted, 12 regular. */
+    /* labelTone="muted": the quiet reading, label and value muted, 12 regular. */
 
     /*
-     * THE EMPTY TRACK (0.41.0): every measure's empty track (Meter, its segments, Progress, its steps, ProportionBar) is one visible neutral,
+     * THE EMPTY TRACK: every measure's empty track (Meter, its segments, Progress, its steps, ProportionBar) is one visible neutral,
      * the theme hook `--starci-core-track`, by default the foreground at 10% over the surface (about neutral-200 on white), one step lighter than the Switch's
      * off track (a control, 16%, its own hook). It is no longer the vendor's `--default`, which a white theme sets to the surface, so an empty bar vanished on a
      * white page. `!important`: the vendor track (`bg-default`, a `components`-layer rule) may be imported on either side of this sheet.

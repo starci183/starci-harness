@@ -1,5 +1,5 @@
-// The compact-width and global chrome of an app shell added to the Common contract (0.46.0): the bottom bar of places and the command palette;
-// and the header of a public marketing site (0.64.65), with its mega menus and its phone sheet.
+// The compact-width and global chrome of an app shell added to the Common contract: the bottom bar of places and the command palette;
+// and the header of a public marketing site, with its mega menus and its phone sheet.
 // A renderer lives in the folder of its tier under src/core.
 import { BottomNav } from "../core/frame/BottomNav/index.js"
 import { CommandPalette } from "../core/frame/CommandPalette/index.js"

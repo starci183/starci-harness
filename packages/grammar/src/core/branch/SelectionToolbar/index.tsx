@@ -80,7 +80,7 @@ const clampAboveSelection = (anchor: EditorAnchorRect, width: number, height: nu
 }
 
 /**
- * BRANCH - `SelectionToolbar`: a floating formatting toolbar anchored over a text selection (`role="toolbar"`).
+ * `SelectionToolbar`: a floating formatting toolbar anchored over a text selection (`role="toolbar"`).
  * Composes `IconButton` (`variant="link"`) with arrow-key navigation, prevents pointer press from collapsing editor
  * selection, supports an optional `inlinePrompt` (for example entering a link URL), and optionally portals into the
  * nearest `.grammar-common-root` when `anchor` coordinates are supplied.

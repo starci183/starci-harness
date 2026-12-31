@@ -601,7 +601,6 @@ export const laneBatchVerb = defineVerb({
         full: { kind: "boolean", summary: "with --land: run the full gate although land.unchecked of this computer or of the repository would let the batch land before it; green, it settles every full check dev owes" },
         keep: { kind: "boolean", summary: "with --land: keep each landed lane's worktree (default: removed as lane gate --land removes it)" },
         into: { kind: "string", summary: "the branch to merge from and land into, overriding devSync.repos.<repo>.landInto of the local settings (default dev)" },
-        prefix: { kind: "string", summary: "the prefix of the batch branch (default: the <word>- every chosen lane's name starts with, e.g. h-, else none)" },
         wait: { kind: "string", summary: "seconds each gate waits for a lock another process holds before LOCK_BUSY (default: until it is free)" },
         dir: { kind: "string", summary: "the lanes folder (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml)" },
         profile: { kind: "string", summary: "app or harness (default: harness in the harness checkout, else app)" },
@@ -630,7 +629,7 @@ export const laneBatchVerb = defineVerb({
             return { data, message: [`no lane is ready to land (${String(skipped.length)} skipped)`, ...skipped.map((skip) => `  ${skip.lane}: ${skip.reason}`)].join("\n"), exitCode: only === undefined ? 0 : 1 }
         }
         const branches = (await gitOut(main, ["for-each-ref", "--format=%(refname:short)", "refs/heads", "refs/remotes/origin"])).out.split("\n").map((ref) => ref.replace(/^origin\//u, ""))
-        const name = nextBatchName(flags.prefix ?? commonPrefix(chosen.map((lane) => lane.lane)), branches)
+        const name = nextBatchName(commonPrefix(chosen.map((lane) => lane.lane)), branches)
         say(`${name}: ${chosen.map((lane) => lane.lane).join(", ")} from origin/${into} ${base.slice(0, 10)}`)
         const whole = realBatchGate({ dir, into, profile, push: flags.push, wait: flags.wait, say })
         const data = await runLaneBatch({ main, dir, into, base, name, lanes: chosen, profile, push: flags.push, land: flags.land, full: flags.full, keep: flags.keep, settings, skipped, say }, {

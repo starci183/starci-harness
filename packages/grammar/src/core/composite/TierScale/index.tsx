@@ -31,7 +31,7 @@ export type TierScaleProps = NoChildren & {
 }
 
 /**
- * COMPOSITE - `TierScale`: an ordered `<ol>` scale of ranked levels (`kind="levels"`) or cumulative stepped rungs
+ * `TierScale`: an ordered `<ol>` scale of ranked levels (`kind="levels"`) or cumulative stepped rungs
  * (`kind="ladder"`). Each rung carries a marker, title, description, and optional semantic state (`current` or `tentative`).
  */
 const TierScaleInner = ({ label, items, kind = "levels" }: TierScaleProps) => (

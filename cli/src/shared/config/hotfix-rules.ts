@@ -9,7 +9,6 @@ import { locateLaneData } from "./policy.js"
 const hotfixSchema = z.strictObject({
     maxFiles: z.number().int().positive(),
     maxLines: z.number().int().positive(),
-    healthWaitSeconds: z.number().int().positive(),
 })
 
 /** The limits of a hotfix (cli/data/hotfix.yaml). */

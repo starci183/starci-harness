@@ -75,13 +75,6 @@ const parseKey = (key: string): { readonly file: string; readonly path: readonly
     return { file, path }
 }
 
-/** A settings file name as `--file` gives it (`heavy` or `heavy.yaml`); refuses unknown files. */
-export const settingsFileOf = (name: string): string => {
-    const file = name.replace(/\.yaml$/, "")
-    if (!Object.hasOwn(SETTINGS, file)) throw new Refusal("CONFIG_FILE_UNKNOWN", `no settings file ${name} (files: ${SETTINGS_FILES.join(", ")})`)
-    return file
-}
-
 const privateFiles = new Map(["lanes", "heavy", "telegram"].map((file) => [file, `${file}.yaml`] as const))
 
 /** Each file of the tree: its folder below the root, and its path in that folder. */

@@ -4,7 +4,7 @@ import * as G from '../common/index.js';
 import { BellGlyph, noop } from './fixtures.js';
 
 /**
- * THE ROW EDGE TONE (0.45.1). A `ListRow` (a `Section kind="list"` item, a `Board` item) and a `DataTable` row take `edgeTone` (`accent`, `success`, `warning`, `danger`): the
+ * THE ROW EDGE TONE. A `ListRow` (a `Section kind="list"` item, a `Board` item) and a `DataTable` row take `edgeTone` (`accent`, `success`, `warning`, `danger`): the
  * 2px bar a selected table row draws, on the row's start edge, in the theme token of the tone. It marks a row that waits for the reader or leads the list; the words stay in
  * the badge and the meta. A selected table row draws the accent bar over it.
  */

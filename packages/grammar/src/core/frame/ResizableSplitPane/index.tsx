@@ -163,7 +163,7 @@ const SplitSeparator = ({ side, value, min, max, label, onCommit, onDraggingChan
 /**
  * Use when the reader drags the line between touching parts; not when tracks are fixed: `PaneGrid`.
  *
- * FRAME - `ResizableSplitPane`: a two- or three-column workspace split with interactive pointer-capture
+ * `ResizableSplitPane`: a two- or three-column workspace split with interactive pointer-capture
  * and keyboard-accessible vertical resize separators (`role="separator"`, Arrow/Home/End keys).
  * Supports both controlled (`width` + `onWidthChange`) and uncontrolled (`defaultWidth`) pane widths.
  */

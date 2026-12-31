@@ -45,7 +45,7 @@ type MessageBubbleMessage = {
     /** The message body. Plain text keeps its line breaks. */
     readonly body: ReactNode
     /**
-     * How a string `body` is read (0.60.0). `plain` (default): words, line breaks kept. `markdown`: safe Markdown (bold, italic, strikethrough, inline code, links,
+     * How a string `body` is read. `plain` (default): words, line breaks kept. `markdown`: safe Markdown (bold, italic, strikethrough, inline code, links,
      * lists; nothing else: no heading, image, table or raw HTML, a link off http(s), mailto, tel is its words) drawn by `MessageMarkdown`. A body that is not a string
      * is drawn as given.
      */
@@ -103,7 +103,7 @@ type MessageBubbleFace =
     | {
         readonly content: "card"
         /**
-         * The card's bottom area (0.64.16, `CardKeyboard`): `rows` of 1 to 3 keys (bordered buttons inside the card in Core, cells edge to edge of the card in Offset Pop), a `list` of picks (label start, meta end),
+         * The card's bottom area (`CardKeyboard`): `rows` of 1 to 3 keys (bordered buttons inside the card in Core, cells edge to edge of the card in Offset Pop), a `list` of picks (label start, meta end),
          * an `input` row (the app's field and the send key), or the `settled` line of an answered card. Omitted, the card has no bottom area.
          * Answers are this data, never `Button`s or a `Grid` in the body; a card that is only a question is a `ChoiceCard`.
          */

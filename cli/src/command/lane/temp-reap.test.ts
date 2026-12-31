@@ -3,11 +3,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, 
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { UsageError } from "../../shared/errors.js"
 import {
     TEMP_SCRATCH_PREFIXES,
     isTempScratchName,
-    parseTempMinutes,
     reapTemp,
     tempReapLines,
     unlinkSafeTree,
@@ -24,15 +22,6 @@ void test("isTempScratchName matches all known prefixes case-insensitively and r
     }
     for (const unrelated of ["my-project", "vscode-typescript", "npm-cache", "starci", "hfs"]) {
         assert.equal(isTempScratchName(unrelated), false, unrelated)
-    }
-})
-
-void test("parseTempMinutes validates whole non-negative minutes", () => {
-    assert.equal(parseTempMinutes(undefined), 60)
-    assert.equal(parseTempMinutes("0"), 0)
-    assert.equal(parseTempMinutes("120"), 120)
-    for (const bad of ["-1", "abc", "1.5", ""]) {
-        assert.throws(() => parseTempMinutes(bad), UsageError)
     }
 })
 

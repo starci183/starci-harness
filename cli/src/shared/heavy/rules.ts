@@ -164,9 +164,5 @@ export const machineWorkers = (rules: Pick<HeavyRules, "testRun" | "safetyFactor
 export const plannedMb = (rules: HeavyRules, kind: Kind, cores: number = availableParallelism(), workers?: number): number =>
     kind === "test" ? testRunSizing(rules, cores, workers).holdMb : rules.caps[kind].capMb
 
-/** `plannedMb` of a kind as a row names it: 1 for a word that is no kind (another CLI copy's). */
-export const heavyWeight = (rules: HeavyRules, kind: string, cores: number = availableParallelism(), workers?: number): number =>
-    (RUN_KINDS as readonly string[]).includes(kind) ? plannedMb(rules, kind as Kind, cores, workers) : 1
-
 /** The OS priority of a heavy child. */
 export const HEAVY_PRIORITY = constants.priority.PRIORITY_BELOW_NORMAL

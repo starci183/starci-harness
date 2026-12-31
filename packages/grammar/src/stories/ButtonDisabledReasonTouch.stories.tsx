@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 
 /**
- * A disabled Button's reason where no pointer can hover (0.43.1). A tooltip opens on hover and keyboard focus, so on a touch phone the reason
+ * A disabled Button's reason where no pointer can hover. A tooltip opens on hover and keyboard focus, so on a touch phone the reason
  * was never seen. Where `(hover: none)` or `(pointer: coarse)` matches, the one description element is drawn as a muted helper line under the
  * button (the field-description style); elsewhere it stays out of sight and the tooltip shows it. In both modes the button and its trigger
  * point at that one element, so a screen reader hears the reason once. Open the story with touch emulation (a phone device in the browser's

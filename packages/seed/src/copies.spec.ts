@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { StoredEntry } from "./copies.ts"
-import { causeLabel, chooseCopy, compareCopies, exportOnce, memorySpool, restoreFrom, spooledSource, unchangedSince, writeEverywhere } from "./copies.ts"
+import { causeLabel, chooseCopy, compareCopies, exportOnce, memorySpool, restoreFrom, spooledSource, writeEverywhere } from "./copies.ts"
 import type { CopyReceipt, CopyRef, CopyVerdict, DriverAdapter, WriteContext } from "./driver.ts"
 import { DataRefusal } from "./driver.ts"
 import type { DataEntry, DataManifest, DataSetSummary, ManifestHeader, Selection } from "./manifest.ts"
@@ -137,13 +137,6 @@ test("memorySpool keeps entries in order, can be replayed twice and is empty aft
     assert.equal((await collect(spool.replay())).length, 2)
     await spool.dispose()
     assert.equal((await collect(spool.replay())).length, 0)
-})
-
-test("unchangedSince is true only when the digest equals the last one recorded", () => {
-    const manifest = { exportDigest: "d1" } as DataManifest
-    assert.equal(unchangedSince(manifest, null), false)
-    assert.equal(unchangedSince(manifest, "d0"), false)
-    assert.equal(unchangedSince(manifest, "d1"), true)
 })
 
 async function sourceOf(): Promise<Awaited<ReturnType<typeof exportOnce>>> {

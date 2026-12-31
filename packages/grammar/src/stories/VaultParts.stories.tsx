@@ -6,7 +6,7 @@ import { HeroHashtag } from './heroicons.js';
 import { COMMANDS, RIBBON, RIBBON_BOTTOM, SWITCHER_ITEMS, TREE, glyph } from './vaultFixtures.js';
 
 /**
- * THE VAULT PARTS (0.64.43). The Common parts of a page that works like a notes vault: `Ribbon` (the glyph column, a `Tooltip` after each
+ * THE VAULT PARTS. The Common parts of a page that works like a notes vault: `Ribbon` (the glyph column, a `Tooltip` after each
  * button), `FileTree` (folders, notes and records; carets at the row end; drag to move, the menu by right click, long press or the more
  * button, rename in place), `NoteTabs`, `SidePanel`, `StatusBar`, `VaultFrame` (the shell: resizable and collapsible side panes, sheets on a
  * phone) and the items mode of `CommandPalette` (a quick switcher and a command palette that filter themselves, accents ignored) with
@@ -41,7 +41,7 @@ export const FileTree: Story = {
     const [log, setLog] = useState('');
     const rename = (list: readonly G.FileTreeNode[], id: string, name: string): G.FileTreeNode[] =>
       list.map((node) => (node.id === id ? { ...node, name } : node.children === undefined ? node : { ...node, children: rename(node.children, id, name) }));
-    // A drop (or the menu's "Chuyển tới") moves the node for real, so the tree shows where it landed (0.64.44).
+    // A drop (or the menu's "Chuyển tới") moves the node for real, so the tree shows where it landed.
     const find = (list: readonly G.FileTreeNode[], id: string): G.FileTreeNode | undefined =>
       list.reduce<G.FileTreeNode | undefined>((found, node) => found ?? (node.id === id ? node : find(node.children ?? [], id)), undefined);
     const without = (list: readonly G.FileTreeNode[], id: string): G.FileTreeNode[] =>

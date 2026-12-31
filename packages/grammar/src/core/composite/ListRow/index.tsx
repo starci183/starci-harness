@@ -28,9 +28,9 @@ import { RowMore } from "../../RowMore.js"
 import { useInSidePanel } from "../../sidePanelContext.js"
 import { Stand, useStanding } from "../../standingContext.js"
 
-/** The gutter mark of a diff row (0.37.28): plus, the true minus sign, tilde; monospace, so the three stand in one column of their own. */
+/** The gutter mark of a diff row: plus, the true minus sign, tilde; monospace, so the three stand in one column of their own. */
 const DIFF_GLYPHS = { added: "+", removed: "−", changed: "~" } as const
-/** The visible label over a diff row's value (0.55.0) when the app passes no `diffLabel`: an app localises it ("Đang dùng", "Sau khi duyệt"). */
+/** The visible label over a diff row's value when the app passes no `diffLabel`: an app localises it ("Đang dùng", "Sau khi duyệt"). */
 const DIFF_LABELS = { added: "Added", removed: "Removed", changed: "Changed" } as const
 
 /**
@@ -272,13 +272,13 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
             >
                 {hasLeading || row.diff !== undefined ? (
                     <span className="starci-core-list-row-leading" {...(row.leading?.step === undefined ? {} : { "data-grammar-leading-step": "true" })} data-grammar-leading-size={row.leading !== undefined && "state" in row.leading && row.leading.state !== undefined ? "md" : row.leading !== undefined && "size" in row.leading ? row.leading.size ?? "md" : "md"}>
-                        {/* A diff row loads with the same gutter column (0.37.29): the mark's box is kept, its glyph not shown, so the loading row is the loaded row's box. */}
+                        {/* A diff row loads with the same gutter column: the mark's box is kept, its glyph not shown, so the loading row is the loaded row's box. */}
                         {row.diff === undefined ? null : <span className="starci-core-list-row-diff" data-grammar-diff-mark={row.diff} aria-hidden="true">{DIFF_GLYPHS[row.diff]}</span>}
                         {!hasLeading ? null : row.leading?.step !== undefined ? <Skeleton shape="box" width="var(--grammar-tile-item-size)" height="var(--grammar-tile-item-size)" radius="full" /> : row.leading?.icon === undefined && !(row.leading !== undefined && "logo" in row.leading) ? <Skeleton shape="circle" size="md" /> : <span className="starci-core-list-row-skeleton-tile"><Skeleton shape="box" width="100%" height="100%" radius="full" /></span>}
                     </span>
                 ) : null}
                 <span className="starci-core-list-row-copy">
-                    {/* The diff label's line loads as a skeleton line of the label's own type, so the loading block is the loaded block's box (0.55.0). */}
+                    {/* The diff label's line loads as a skeleton line of the label's own type, so the loading block is the loaded block's box. */}
                     {row.diff === undefined ? null : <span className="starci-core-list-row-diff-label"><Skeleton shape="text" /></span>}
                     <span className="starci-core-list-row-title"><span className="starci-core-list-row-name"><Skeleton shape="text" /></span></span>
                     {row.description === undefined ? null : <span className="starci-core-list-row-description"><Skeleton shape="text" /></span>}
@@ -350,7 +350,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                     </span>
                 )}
                 <span className="starci-core-list-row-copy">
-                    {/* The diff label is visible text over the value (0.55.0), read once before it; it is never struck through. */}
+                    {/* The diff label is visible text over the value, read once before it; it is never struck through. */}
                     {row.diff === undefined ? null : <span className="starci-core-list-row-diff-label" data-grammar-diff-label="true">{row.diffLabel ?? DIFF_LABELS[row.diff]}</span>}
                     <span className="starci-core-list-row-title">
                         {row.emphasis !== "unread" || row.unreadLabel === undefined ? null : <span className="starci-core-visually-hidden" data-grammar-unread-label="true">{`${row.unreadLabel}: `}</span>}
@@ -392,7 +392,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 {chevronOnly ? <span className="starci-core-list-row-actions"><RowChevron /></span> : null}
                 {hasActions && !isFoot ? actions : null}
                 {row.detail == null ? null : <div className="starci-core-list-row-detail">{row.detail}</div>}
-                {/* foot (0.55.1): the commands follow the detail in the reading and focus order, on a row of their own */}
+                {/* foot: the commands follow the detail in the reading and focus order, on a row of their own */}
                 {hasActions && isFoot ? actions : null}
             </li>
         </Stand>

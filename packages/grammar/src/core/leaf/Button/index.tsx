@@ -31,13 +31,13 @@ import { useStanding } from "../../standingContext.js"
  */
 export type ButtonVariant = "primary" | "border" | "danger" | "link"
 /**
- * ONE control size (0.64.49): `md` is the one
+ * ONE control size: `md` is the one
  * height, 40 on a desk and 44 on a phone, wherever the button stands (a page head, a toolbar, a card, a row, a drawer); `lg` (48) is the landing hero step.
  */
 export type ButtonSize = "md" | "lg"
 export type ButtonType = "button" | "submit" | "reset"
 export type ButtonWidth = "content" | "fill" | "fill-narrow" | "wrap"
-/** The colour a `primary` is filled with when it is not the accent (0.55.0): the action of a toned notice (an Alert's action wears its banner's tone). */
+/** The colour a `primary` is filled with when it is not the accent: the action of a toned notice (an Alert's action wears its banner's tone). */
 export type ButtonTone = "accent" | "info" | "success" | "warning"
 
 /** The vendor variant each look draws with. */
@@ -48,7 +48,7 @@ export type ButtonLook =
     | {
         readonly variant: "primary"
         /**
-         * The colour of the solid fill (0.55.0): `--<tone>` inked `--<tone>-foreground` (HeroUI ships
+         * The colour of the solid fill: `--<tone>` inked `--<tone>-foreground` (HeroUI ships
          * no success, warning or info variant, so Grammar paints its primary). Default: the accent. Not with `ground`.
          */
         readonly tone?: ButtonTone
@@ -71,7 +71,7 @@ type ButtonBase = {
     readonly endContent?: ReactNode
     readonly isDisabled?: boolean
     /**
-     * The ground the button stands on when it is not the page's (0.48.0): `accent` a band in the brand colour (a site's burgundy call-to-action band), `inverse` a
+     * The ground the button stands on when it is not the page's: `accent` a band in the brand colour (a site's burgundy call-to-action band), `inverse` a
      * dark band (`--foreground` as the ground). The looks keep their rank and take that ground's contrast: `primary` is the ground's foreground filled with the
      * ground's colour as ink, `border` and `danger` the ground's foreground as an outline and its ink, so the label never sinks into the band. An app writes no class.
      */
@@ -79,7 +79,7 @@ type ButtonBase = {
     /**
      * Why the action is unavailable. A disabled Button carries these words as its accessible description and shows them in a Tooltip on
      * hover and keyboard focus; where no pointer can hover (a touch phone, `(hover: none)` or `(pointer: coarse)`) it draws them as a
-     * muted helper line under the button instead (0.43.1), since a tooltip cannot be reached there. It has no effect while the Button is enabled.
+     * muted helper line under the button instead, since a tooltip cannot be reached there. It has no effect while the Button is enabled.
      */
     readonly disabledReason?: string
     /**
@@ -252,7 +252,7 @@ const DisabledReason = ({ reason, reasonId, children }: { readonly reason: strin
 }
 
 /**
- * THE WHOLE LABEL ON HOVER WHEN IT IS CUT (0.64.65, h-grammar-mobile-2). A Button's label is one line and is never cut, except where a frame
+ * THE WHOLE LABEL ON HOVER WHEN IT IS CUT. A Button's label is one line and is never cut, except where a frame
  * lets the button shrink (the TopBar's brand slot: the workspace switcher on a phone ends its name in an ellipsis). When a pointer rests on
  * the label, its `title` is set to the whole label only while the label overflows its box, and removed when it fits again, so an uncut
  * button never shows a tooltip. It reads the size once per hover, never on a resize, so no observer runs. The accessible name is the label's

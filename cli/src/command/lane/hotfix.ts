@@ -20,13 +20,12 @@ const COMMON = {
 /** `starci lane hotfix`: lands the dev checkout's uncommitted edit as one `Hotfix:` commit on dev and restarts dev at once, judging only its size. */
 export const laneHotfixVerb = defineVerb({
     path: ["lane", "hotfix"],
-    summary: "the coordinator's hotfix (contexts/work/lane.md): land the uncommitted edit of the app's dev checkout (edited in place, from the coordinator chat) on dev and restart dev at once; it judges only the size (at most cli/data/hotfix.yaml maxFiles files and maxLines changed lines, else \"quá lớn cho hotfix (N file / M dòng), mở lane\") and runs NO check (no typecheck, hfs, secrets or spec). Under the dev lock it refuses while a lane pull of the checkout runs, makes ONE commit with a Hotfix: trailer, rebases it onto origin/dev and pushes dev (never forced; the pre-push gate is skipped for this one push by the pass hotfix writes, the only path that skips it), then restarts the stack through lane pull (light: the changed api/web only; the full steps when a lockfile, migration, schema or workspace package changed, said in the output), waits for --health-url to answer 200, and starts the CI watch, which judges the commit after the fact. --only names the hotfix's paths (a new file lands only when named; tracked changes outside the list refuse HOTFIX_FOREIGN). In the harness (--profile harness, --only required) nothing is a dev server: after the push it rebuilds the CLI copy (_cli-<sha9>, then _cli-current repointed), runs starci npm publish-dev and syncs every app of devSync.repos at once. A coordinator verb; a subagent opens a lane. --dry-run prints the size and the restart plan",
+    summary: "the coordinator's hotfix (contexts/work/lane.md): land the uncommitted edit of the app's dev checkout (edited in place, from the coordinator chat) on dev and restart dev at once; it judges only the size (at most cli/data/hotfix.yaml maxFiles files and maxLines changed lines, else \"quá lớn cho hotfix (N file / M dòng), mở lane\") and runs NO check (no typecheck, hfs, secrets or spec). Under the dev lock it refuses while a lane pull of the checkout runs, makes ONE commit with a Hotfix: trailer, rebases it onto origin/dev and pushes dev (never forced; the pre-push gate is skipped for this one push by the pass hotfix writes, the only path that skips it), then restarts the stack through lane pull (light: the changed api/web only; the full steps when a lockfile, migration, schema or workspace package changed, said in the output), and starts the CI watch, which judges the commit after the fact. --only names the hotfix's paths (a new file lands only when named; tracked changes outside the list refuse HOTFIX_FOREIGN). In the harness (--profile harness, --only required) nothing is a dev server: after the push it rebuilds the CLI copy (_cli-<sha9>, then _cli-current repointed), runs starci npm publish-dev and syncs every app of devSync.repos at once. A coordinator verb; a subagent opens a lane. --dry-run prints the size and the restart plan",
     effect: "remote",
     roles: COORDINATOR,
     schema: "starci/lane-hotfix",
     flags: {
         message: { kind: "string", summary: "what the hotfix fixes: the subject of its commit", required: true },
-        "health-url": { kind: "string", summary: "after the restart, wait until this url answers 200 (cli/data/hotfix.yaml healthWaitSeconds); without it the restart's own health wait stands" },
         "dry-run": { kind: "boolean", summary: "print the size, the limits and the restart plan; take no lock, commit nothing" },
         ...ONLY,
         ...COMMON,
@@ -36,22 +35,20 @@ export const laneHotfixVerb = defineVerb({
         const root = await repositoryRoot(context.cwd)
         const profile = profileNameFor(root, flags.profile)
         const dir = flags["dry-run"] ? (flags.dir ?? "") : lanesDir(flags.dir)
-        const landed = await hotfixLand({ root, dir, profile, message: flags.message, rules: loadHotfixRules(), only: flags.only, dryRun: flags["dry-run"], healthUrl: flags["health-url"], say: context.progress })
+        const landed = await hotfixLand({ root, dir, profile, message: flags.message, rules: loadHotfixRules(), only: flags.only, dryRun: flags["dry-run"], say: context.progress })
         if (landed.dryRun) return { data: landed, message: `hotfix dry run: ${String(landed.scope.files)} file(s) / ${String(landed.scope.lines)} line(s), within the limits` }
         const failed = [...landed.restarts.filter((restart) => restart.state === "failed"), ...(landed.cliCopy?.state === "failed" ? [landed.cliCopy] : []), ...landed.publishFailed]
-        const unhealthy = landed.health.startsWith("FAILED")
         const restart = profile === "harness"
             ? landed.consumed.length === 0 ? "no app restart or sync (it changes no package the apps consume)" : `apps synced: ${String(landed.restarts.length)} (it changes ${landed.consumed.join(", ")})`
             : `restart ${landed.escalation.length === 0 ? "light" : `FULL (${landed.escalation.join("; ")})`}`
         const lines = [
             `hotfix ${landed.sha.slice(0, 10)} is on dev (${String(landed.scope.files)} file(s) / ${String(landed.scope.lines)} line(s)); ${restart}`,
             ...landed.restarts.map((one) => `${one.state === "done" ? "restarted" : "RESTART FAILED"} ${one.checkout}: ${one.note}`),
-            `health: ${landed.health}`,
             ...(landed.cliCopy === undefined ? [] : [`CLI copy: ${landed.cliCopy.state}: ${landed.cliCopy.note}`]),
             ...(landed.published.length === 0 ? [] : [`published to the dev line: ${landed.published.join(", ")}`]),
             ...landed.publishFailed.map((failure) => `dev publish FAILED ${failure}`),
             "CI watch started: its verdict is in `gh run list` for the commit",
         ]
-        return { data: landed, message: lines.join("\n"), ...(failed.length > 0 || unhealthy ? { exitCode: 1 } : {}) }
+        return { data: landed, message: lines.join("\n"), ...(failed.length > 0 ? { exitCode: 1 } : {}) }
     },
 })

@@ -202,7 +202,7 @@ const SwitchRow = ({ initial }: { readonly initial: boolean }) => {
   );
 };
 
-/** 0.36.2: no border on any Switch; off and on. */
+/** No border on any Switch; off and on. */
 export const SwitchNoBorder: Story = {
   render: () => (
     <div style={{ display: 'grid', gap: '1.5rem' }}>
@@ -212,7 +212,7 @@ export const SwitchNoBorder: Story = {
   ),
 };
 
-/** 0.36.2: a Section fact is the grey chip; five object cards balance as 3 + 2; an EmptyNotice navigation action is a head Link. */
+/** A Section fact is the grey chip; five object cards balance as 3 + 2; an EmptyNotice navigation action is a head Link. */
 export const FactBalancedAndNoticeLink: Story = {
   render: () => (
     <div style={{ display: 'grid', gap: '1.5rem', maxInlineSize: '64rem' }}>
@@ -226,7 +226,7 @@ export const FactBalancedAndNoticeLink: Story = {
   ),
 };
 
-/** 0.37.3 column sizing: Customer `fill` + `truncate` (one line, ellipsis, tooltip), Status and Amount `fit`, Date hidden under 768; `resizable` remembers the widths; under 768 it is a list. */
+/** column sizing: Customer `fill` + `truncate` (one line, ellipsis, tooltip), Status and Amount `fit`, Date hidden under 768; `resizable` remembers the widths; under 768 it is a list. */
 export const TableColumnSizing: Story = {
   render: () => (
     <G.DataTable<Item>
@@ -247,7 +247,7 @@ export const TableColumnSizing: Story = {
 };
 
 /**
- * 0.37.3 equal heights: a `Grid kind="cards"` (the 24 card gap, `align="stretch"` by default) holds three cells that are `Section fill`s, each filling its cell:
+ * equal heights: a `Grid kind="cards"` (the 24 card gap, `align="stretch"` by default) holds three cells that are `Section fill`s, each filling its cell:
  * a table whose white body grows and whose footer sticks to the bottom (`DataTable fill`), and two lists. The head is one fixed 32px row
  * in every section, with the info button inside it.
  */
@@ -265,7 +265,7 @@ export const EqualHeightRow: Story = {
   ),
 };
 
-/* ---------- columns never collapse (0.37.5) ---------- */
+/* ---------- columns never collapse ---------- */
 
 type Order = G.DataTableRow & { readonly code: string; readonly customer: string; readonly product: string; readonly total: string; readonly status: string; readonly date: string; readonly channel: string };
 
@@ -307,7 +307,7 @@ const NeverCollapse = ({ width }: { readonly width: number }) => (
 );
 
 /**
- * 0.37.5: the fit, numeric and chip columns of a table never wrap below their content (a letter per line was `overflow-wrap: anywhere` on a fitting table), at 1100, 800
+ * The fit, numeric and chip columns of a table never wrap below their content (a letter per line was `overflow-wrap: anywhere` on a fitting table), at 1100, 800
  * and 600px; the fill column truncates, and a table too narrow for its columns scrolls inside its frame.
  */
 export const ColumnsNeverCollapse: Story = {
@@ -319,7 +319,7 @@ export const ColumnsNeverCollapse: Story = {
 };
 
 /**
- * 0.37.9 (owner law): short columns NEVER wrap. A 4-column table with no widths given: the first text column fills and truncates, the status, date and money columns are `fit`
+ * short columns NEVER wrap. A 4-column table with no widths given: the first text column fills and truncates, the status, date and money columns are `fit`
  * (nowrap, as wide as their content), at a 1440 and a 1024 container ("Paid" stays on one line).
  */
 const FourColumns = ({ width }: { readonly width: number }) => (

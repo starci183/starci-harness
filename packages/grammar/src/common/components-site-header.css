@@ -1,5 +1,5 @@
 /*
- * SITE HEADER (0.64.65, h-grammar-mobile-2): the header of a public marketing site (`SiteHeader`, core/frame/SiteHeader). One row in the page
+ * SITE HEADER: the header of a public marketing site (`SiteHeader`, core/frame/SiteHeader). One row in the page
  * measure: the brand, the entries (wide only), then the end (the ghost tools, the secondary and the primary; on a phone the short primary and
  * the menu button). A mega menu's panel spans the window under the row and dims the page under it. The layout switches at the breakpoint the
  * header names (`data-grammar-site-header-wide-from`: md 48rem, lg 64rem, xl 80rem): below it only the phone parts draw, from it only the

@@ -1,7 +1,7 @@
 export { BUS, BUS_TRANSPORT, InjectBus } from "./tokens.ts"
 export { BUS_ERROR_CODES, BUS_ERROR_KINDS, BusError } from "./errors.ts"
 export type { BusErrorCode, BusErrorKind, BusErrorOptions } from "./errors.ts"
-export { assertValidConsumers, assertValidCorrelationId, assertValidDedupeKey, assertValidTopic, assertValidVersion, defineEvent } from "./events.ts"
+export { assertValidCorrelationId, defineEvent } from "./events.ts"
 export type { EventDefinition, EventSpec } from "./events.ts"
 export type {
     BusAdapterConfig,
@@ -49,7 +49,7 @@ export type { NatsMessageLike } from "./adapters/nats-delivery.ts"
 export type { DeliveryLedger, LedgerText } from "./adapters/delivery-ledger.ts"
 export { EVENT_LADDER } from "./adapters/redelivery.policy.ts"
 export type { EventLadder } from "./adapters/redelivery.policy.ts"
-export { BUS_MIGRATIONS, BUS_SCHEMA_VERSION, databaseOwedEvents } from "./owed-events.ts"
+export { BUS_SCHEMA_VERSION, databaseOwedEvents } from "./owed-events.ts"
 export type {
     ClosedEvent,
     DatabaseOwedEventsOptions,
@@ -62,7 +62,7 @@ export type {
     UntoldEvent,
 } from "./owed-events.ts"
 export { FOLLOW_WAITS_MS } from "./event-follower.ts"
-export { DEFAULT_BATCH_SIZE, DEFAULT_POLL_INTERVAL_MS, OutboxRelayService } from "./outbox-relay.service.ts"
+export { OutboxRelayService } from "./outbox-relay.service.ts"
 export type { OutboxRelayOptions } from "./outbox-relay.service.ts"
-export { BusConsumerRegistry, runManagedDelivery } from "./consumer-registry.ts"
+export { BusConsumerRegistry } from "./consumer-registry.ts"
 export { BusModule } from "./bus.module.ts"

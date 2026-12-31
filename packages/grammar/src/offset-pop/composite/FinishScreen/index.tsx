@@ -29,7 +29,7 @@ const Action = ({ action, variant }: { readonly action: TicketAction; readonly v
     : <Button variant={variant} size={variant === "primary" ? "lg" : "md"} width="fill" href={action.href}>{action.label}</Button>
 
 /**
- * COMPOSITE - `FinishScreen` (Offset Pop): the end of what was entered by a `Ticket`, on a screen of its own with no navigation. The ticket is stamped,
+ * `FinishScreen` (Offset Pop): the end of what was entered by a `Ticket`, on a screen of its own with no navigation. The ticket is stamped,
  * its stub tears off and the sticker lands, one after the other within 1.8 s. The buttons answer from the first frame; reduced motion shows the last
  * frame at once, and no fact lives in the motion alone.
  * Use when a lesson or a round has just ended; not after a payment or a sent form, which had no ticket: a `Section` with the facts and one next `Button`.

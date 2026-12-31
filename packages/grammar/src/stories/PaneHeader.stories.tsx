@@ -152,9 +152,9 @@ const atPhone375 = {
 const detailDescription = "Khách Tấn Dũng, root, 203.113.152.10:22 (cổng quản trị qua máy chủ trung gian)"
 
 /**
- * ONE LINE EACH ON A PHONE (0.64.70). In a workspace page the heads of a grid row share one height and the grid draws ONE divider under the row. Below
+ * ONE LINE EACH ON A PHONE. In a workspace page the heads of a grid row share one height and the grid draws ONE divider under the row. Below
  * 36rem of the head's own width the title and the description are one line each, ended in an ellipsis, so a long description (an address, host:port)
- * never stacks into a narrow column; a wider head still lets the description wrap, and the row grows to the tallest head (0.64.66).
+ * never stacks into a narrow column; a wider head still lets the description wrap, and the row grows to the tallest head.
  */
 export const DescriptionWrapsPhone: Story = {
     name: "Description on one line in a phone head (375)",
@@ -186,7 +186,7 @@ const secondary = {
 }
 
 /**
- * ONE PRIMARY ACTION, THE REST IN `secondary` (0.64.66). A head keeps the single-Button rule (`actions`: the primary `Button` and icon buttons).
+ * ONE PRIMARY ACTION, THE REST IN `secondary`. A head keeps the single-Button rule (`actions`: the primary `Button` and icon buttons).
  * Further text commands go to `secondary`: `border` Buttons while the head is 36rem or wider, one "..." icon button with the same commands in its menu below
  * it (the head's own width, so a side pane folds them on a desktop too). At 375 three commands no longer pass the phone's edge.
  */
@@ -257,7 +257,7 @@ const narrowPrimaryHead = (
 )
 
 /**
- * THE PRIMARY ACTION DROPS BELOW THE TITLE ROW (0.64.70). Below 36rem of the head's own width the one primary `Button` of `actions` takes a line of its
+ * THE PRIMARY ACTION DROPS BELOW THE TITLE ROW. Below 36rem of the head's own width the one primary `Button` of `actions` takes a line of its
  * own under the title row, start-aligned; the back control, the mark, the title with its description and the "..." menu keep the first row, and the
  * title and the description are one line each, ended in an ellipsis. Before, the title and the description were squeezed into a narrow column between
  * the back control, the mark, the menu and a long Button.

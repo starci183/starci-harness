@@ -6,7 +6,7 @@ import { SAMPLE_BOUNDS, SAMPLE_EDGES, SAMPLE_NODES } from './knowledgeGraphSampl
 import { GRAPH_LABELS, KNOWLEDGE_BOUNDS, KNOWLEDGE_EDGES, KNOWLEDGE_NODES, LOCAL_BOUNDS, LOCAL_EDGES, LOCAL_NODES } from './vaultFixtures.js';
 
 /**
- * KNOWLEDGE GRAPH (0.64.46), the core's graph ext on the step graphs' xyflow canvas. The server lays the graph out and sizes every box by the box
+ * KNOWLEDGE GRAPH, the core's graph ext on the step graphs' xyflow canvas. The server lays the graph out and sizes every box by the box
  * rule (`KNOWLEDGE_GRAPH_BOX`: note card 32 tall, chips 28); the canvas draws each node exactly at its box: a note a card (round 20 file IconTile,
  * the title on one line or two, cut past that, whole in a tooltip), a record a soft success chip, a file a neutral soft chip; the open note the accent ring,
  * a failed note the danger pair. Links are floating lines ending on the borders. Hover dims all but the neighbours; nodes never drag. The
@@ -48,7 +48,7 @@ export const Compact: Story = {
 };
 
 /**
- * 0.64.53: the Hiền Mai Spa brain at real size. The fit never goes under 90%: on a pane narrower than the graph (a phone) the open note stands in the middle and the rest
+ * The Hiền Mai Spa brain at real size. The fit never goes under 90%: on a pane narrower than the graph (a phone) the open note stands in the middle and the rest
  * is panned to; titles stay 13 to 14px.
  */
 export const HienMaiSpa: Story = {

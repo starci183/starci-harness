@@ -7,20 +7,9 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
-import { checkVerb } from "./check.js"
 import { captureGitSync } from "../../shared/git.js"
 
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "main.js")
-
-void test("starci check has one level: --base and --level are refused with a line that says what to run", () => {
-    assert.deepEqual(Object.keys(checkVerb.flags), ["base", "level"])
-    for (const flag of ["base", "level"]) {
-        const line = checkVerb.demands?.({ [flag]: "dev" }) ?? ""
-        assert.match(line, new RegExp(`^--${flag} is gone: starci check has one level`, "u"))
-        assert.match(line, /Run `starci check`/u)
-    }
-    assert.equal(checkVerb.demands?.({}), undefined)
-})
 
 void test("the command line routes starci check and its subcommands, each to its own flags", () => {
     const outside = mkdtempSync(join(tmpdir(), "starci-check-verb-"))

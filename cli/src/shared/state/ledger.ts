@@ -369,9 +369,6 @@ export const ledgerPath = (root: string): string | undefined => {
     return file !== undefined && existsSync(file) ? file : undefined
 }
 
-/** Opens (and creates) the project's ledger, `<state base>/projects/<ledger_id>/` `PROJECT_FILE`, shared by every linked worktree of the repository; with WAL and a busy timeout for concurrent commands. */
-export const openLedger = (root: string): DatabaseSync => openWith(join(projectDir(root), PROJECT_FILE), PROJECT_SCHEMA)
-
 /** Opens the project's ledger only when it exists, for reads that must leave no ledger behind. */
 export const openExistingLedger = (root: string): DatabaseSync | undefined => {
     const file = ledgerPath(root)

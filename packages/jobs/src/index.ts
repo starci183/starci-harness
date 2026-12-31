@@ -6,10 +6,19 @@ export { JOBS_ERROR_CODES, JOBS_ERROR_KINDS, JobsError } from "./errors.ts"
 export type { JobsErrorCode } from "./errors.ts"
 export { JOBS_MESSAGES } from "./messages.ts"
 export type { JobsTexts } from "./messages.ts"
-export { assertJobsSchema, JOBS_MIGRATIONS, JOBS_SCHEMA_VERSION } from "./schema-version.ts"
-export { DEFAULT_RETENTION } from "./retention.ts"
+export { JOBS_MIGRATIONS } from "./schema-version.ts"
 export type { JobRetention, JobRetentionPolicy } from "./retention.ts"
-export { PARKED_JOBS_SWEEP_QUEUE, QUEUE_ERROR_CODES, QUEUE_ERROR_KINDS, QUEUE_LOG_EVENTS, QUEUE_OUTBOX, QUEUE_TRANSPORT, QUEUE_WORKER_REGISTRY, QueueError, QueueRelay, UNWORKED_QUEUES } from "./queue/index.ts"
+export {
+    PARKED_JOBS_SWEEP_QUEUE,
+    QUEUE_ERROR_CODES,
+    QUEUE_ERROR_KINDS,
+    QUEUE_LOG_EVENTS,
+    QUEUE_OUTBOX,
+    QUEUE_TRANSPORT,
+    QueueError,
+    QueueRelay,
+    UNWORKED_QUEUES,
+} from "./queue/index.ts"
 export type { JobsQueuesOptions, JobsRedisOptions, JobsRelayOptions, QueueDelivery, QueueErrorCode, QueueOutbox, QueueSchedulerDefinition, QueueStoreOptions, QueueTransport, QueueWorkerRegistry, QueueWriteOptions, RevealedSecret } from "./queue/index.ts"
 export { isEffectKey } from "./effects/effect-key.ts"
 export type { EffectKey } from "./effects/effect-key.ts"
@@ -62,10 +71,9 @@ export { JobNotNow } from "./jobs/not-now.ts"
 export { observeJob } from "./jobs/jobs.observe.ts"
 export type { JobObservation, JobObservationAnswer } from "./jobs/jobs.observe.ts"
 export type { JobNotNowInit } from "./jobs/not-now.ts"
-export { JOBS_LOG_EVENTS } from "./jobs/jobs.log-events.ts"
 export type { ClosedJobItems, FencedWork, FlowAlerts, JobClaims, JobProcessorRegistry, JobProgress, JobRetries, JobRetryOptions, JobStates, JobStep, ScopedWork } from "./jobs/jobs.port.ts"
 export type { JobPruneCounts, JobPruneService } from "./jobs/jobs.prune.ts"
-export { PARKED_JOBS_SWEEP_JOB, ParkedJobResumerService } from "./jobs/jobs.resume.ts"
+export { ParkedJobResumerService } from "./jobs/jobs.resume.ts"
 export type { ParkedJobResumeRequestsService } from "./jobs/jobs.resume.ts"
 export type { WorkspaceConcurrency } from "./jobs/jobs.runner.ts"
 export {
@@ -91,3 +99,4 @@ export {
     PARKED_JOB_RESUME_REQUESTS,
 } from "./jobs/jobs.tokens.ts"
 export type { TypedParameterDecorator } from "./jobs/jobs.tokens.ts"
+export { JOBS_LOG_EVENTS } from "./jobs/jobs.log-events.ts"

@@ -24,7 +24,7 @@ export type CommandPaletteGroup = {
 }
 
 /**
- * One entry of a palette that filters itself (0.64.43, the items mode): a note of a quick switcher, a command of a command palette. The
+ * One entry of a palette that filters itself (the items mode): a note of a quick switcher, a command of a command palette. The
  * palette matches the query against `label` and `hint` (accents ignored, letters in order) and lists the matches best first, under `group`.
  */
 export type CommandPaletteEntry = {

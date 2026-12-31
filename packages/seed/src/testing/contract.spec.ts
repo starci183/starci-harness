@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { DriverAdapter, WriteContext } from "../driver.ts"
 import type { DataEntry } from "../manifest.ts"
+import { recordEntry } from "../manifest.ts"
 import type { StoreAdapter } from "../store.ts"
 import type { ContractCase } from "./contract.ts"
 import { driverContract, storeContract } from "./contract.ts"
@@ -48,6 +49,16 @@ test("the memory store passes every case of storeContract", async () => {
 test("the memory store passes storeContract for blobs only, which updates a blob in place", async () => {
     const blobs = (): Promise<StoreAdapter> => Promise.resolve(memoryStore({ id: "db", sets: { images: { logo: new Uint8Array([1]) } } }))
     assert.deepEqual(failing(await results(storeContract(blobs, empty))), [])
+})
+
+test("a store of typed rows says itself how an entry changes", async () => {
+    const asked: string[] = []
+    const change = (entry: DataEntry): DataEntry => {
+        asked.push(entry.key)
+        return recordEntry(entry.set, entry.key, { n: 99 })
+    }
+    assert.deepEqual(failing(await results(storeContract(fresh, empty, { change }))), [])
+    assert.ok(asked.length > 0)
 })
 
 test("an empty store is no vacuous pass: the cases that need content fail", async () => {

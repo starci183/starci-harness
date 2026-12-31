@@ -7,7 +7,7 @@ import { prefersReducedMotion, supportsViewTimeline } from "../../motion.js"
 export type RevealKind = "rise" | "stagger"
 
 /**
- * How far into the viewport the region has come when its rise is done (0.64.80): a length from the viewport's bottom edge, `10vh`, `80px` or `15%`. The rise starts when the
+ * How far into the viewport the region has come when its rise is done: a length from the viewport's bottom edge, `10vh`, `80px` or `15%`. The rise starts when the
  * region's top edge touches the bottom of the viewport and ends at this distance, so a small value is a quick, early rise ("finish by 10vh") for a band that is mostly on screen
  * as it arrives. Omitted, the rise runs over its own default range.
  */
@@ -27,7 +27,7 @@ type RevealState = "idle" | "pending" | "in"
 /**
  * Use when a section of a public page below the first screen rises once; not on the first screen or in a console.
  *
- * Fades a region up as it scrolls into view (0.47.3). Where the browser has scroll-driven animations (`animation-timeline: view()`) the stylesheet does
+ * Fades a region up as it scrolls into view. Where the browser has scroll-driven animations (`animation-timeline: view()`) the stylesheet does
  * it alone, with no script. Elsewhere a small observer marks the region `pending` only when it starts below the fold, and `in` as it arrives. The content is
  * visible by default: the server render and the first client render draw it in place, so a page whose script never runs shows everything. Under
  * reduced motion nothing slides and nothing is hidden.

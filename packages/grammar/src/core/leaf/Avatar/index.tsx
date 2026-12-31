@@ -21,7 +21,7 @@ import { useStanding } from "../../standingContext.js"
  * The round-mark sizes:
  * `md` 40px, the common size (a header, a detail view, a list lead, the control height of a bar), and `sm` 24px, the icon size (inline beside text, in a table cell or
  * a chip, the agents on an account row, a fact of a page head). `xs` 16px is for a mark alone, a `kind="logo"` or a glyph `mark`; a person or an agent is
- * never under 24 (`xs` draws `sm`). `lg` 56px (0.64.28) is the identity being EDITED alone: the picture beside a "name and picture"
+ * never under 24 (`xs` draws `sm`). `lg` 56px is the identity being EDITED alone: the picture beside a "name and picture"
  * setting, never a list, a group or a head. In Core a mark in the app's bar and beside a message
  * is drawn a step smaller by its place, so no page asks for it.
  */
@@ -78,14 +78,14 @@ export type AvatarProps = NoChildren & {
     readonly isCurrent?: boolean
     /**
      * `accent`: the initials on the accent soft pair (a shop or workspace mark that belongs to the brand) instead of a generated colour
-     * from the name. `solid` (0.46.0): the initials on the solid accent plate (`--accent` with `--accent-foreground`), the brand mark. `strong` (0.46.0): the initials on the
+     * from the name. `solid`: the initials on the solid accent plate (`--accent` with `--accent-foreground`), the brand mark. `strong`: the initials on the
      * neutral strong plate (`--foreground` with `--background`), the signed-in person among the others. Default `default`: the generated colour that tells people apart.
      * `danger`: the default plate (or the mark) with a ring in the danger token, for a broken account; it is drawn in the avatar's own box, never as a wider hit area.
-     * A `ToneSlot` (`{ soft, ink }`, 0.55.1): the initials on the app's own soft pair, for an identity palette the app owns (which colour a team or an agent wears).
+     * A `ToneSlot` (`{ soft, ink }`): the initials on the app's own soft pair, for an identity palette the app owns (which colour a team or an agent wears).
      */
     readonly tone?: AvatarTone | ToneSlot
     /**
-     * The channel this person writes from (0.60.0): a small round badge with the channel's logo on the avatar's bottom end corner, on a white plate
+     * The channel this person writes from: a small round badge with the channel's logo on the avatar's bottom end corner, on a white plate
      * ringed in the surface so it reads on a photo and on initials alike. It is outside the avatar's round clip, never inside it. The badge is named by `channelLabel`
      * (the brand's own name when omitted) so the avatar and its channel are one image for assistive technology.
      */
@@ -214,7 +214,7 @@ export const avatarA11yProps = (name: string, isDecorative: boolean, kind: Avata
     ? { "aria-hidden": true as const }
     : { role: "img" as const, "aria-label": avatarAccessibleName(name, kind) }
 
-/** The plate an avatar with no image puts its initials on (0.46.0 adds `solid` and `strong`); `danger` is the default plate with a danger ring. */
+/** The plate an avatar with no image puts its initials on (adds `solid` and `strong`); `danger` is the default plate with a danger ring. */
 export type AvatarTone = "default" | "accent" | "solid" | "strong" | "danger"
 
 /** What the avatar's `data-grammar-avatar-tone` says: a named tone, or `slot` for an app's `ToneSlot` (its pair rides on two variables). */
@@ -228,7 +228,7 @@ export const avatarToneProps = (tone: AvatarTone | ToneSlot): { readonly plate: 
 const plateOf = (tone: AvatarPlate): Exclude<AvatarPlate, "danger"> => tone === "danger" ? "default" : tone
 
 /**
- * A MARK (0.55.0): the round identity of a provider or a channel, its brand LOGO on a circle of one colour, shown beside people in the same `AvatarGroup`. It is
+ * A MARK: the round identity of a provider or a channel, its brand LOGO on a circle of one colour, shown beside people in the same `AvatarGroup`. It is
  * decorative (the avatar's `name` names it). A provider always shows its real brand logo, never initials ("ZA", "FA"): Grammar ships no brand logos, the app
  * passes its own through `logo` (overview-v2).
  */

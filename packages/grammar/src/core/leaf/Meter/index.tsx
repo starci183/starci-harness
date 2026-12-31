@@ -51,7 +51,7 @@ export type MeterProps = NoChildren & {
      */
     readonly isLoading?: boolean
     /**
-     * The reading's voice (0.46.0). `default`: the label in the foreground, 14 / 500. `muted`: the quiet reading of a secondary gauge (a usage line at the foot of a rail): the label and the
+     * The reading's voice. `default`: the label in the foreground, 14 / 500. `muted`: the quiet reading of a secondary gauge (a usage line at the foot of a rail): the label and the
      * value muted, 12 / 400. It colours words, never the fill (`tone` does).
      */
     readonly labelTone?: "default" | "muted"
@@ -81,7 +81,7 @@ const clampSegments = (segments: number) => Math.min(MAX_SEGMENTS, Math.max(MIN_
 const wholeNumber = (value: number, fallback: number) => (Number.isFinite(value) ? Math.round(value) : fallback)
 
 /**
- * LEAF - `Meter`: a static reading inside a known range (`role="meter"`).
+ * `Meter`: a static reading inside a known range (`role="meter"`).
  *
  * The role is exactly `meter` (ARIA 1.2), never React Aria's `"meter progressbar"` fallback list:
  * validators resolve a role list to an unsupported token and reject the `aria-value*` attributes

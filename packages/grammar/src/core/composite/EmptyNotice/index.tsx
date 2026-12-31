@@ -46,7 +46,7 @@ type EmptyNoticeIcon = { readonly icon: IconSource; readonly illustration?: neve
 type EmptyNoticeMedia =
     | {
         readonly scope?: "region"
-        /** `icon` (default): the glyph tile over the words. `none` (0.48.0) is the plain line, see `EmptyNoticeLine`. */
+        /** `icon` (default): the glyph tile over the words. `none` is the plain line, see `EmptyNoticeLine`. */
         readonly mark?: "icon"
         /** The glyph of the condition; without one the notice wears Grammar's `empty` glyph, so a notice is never bare words. */
         readonly media?: EmptyNoticeIcon
@@ -60,7 +60,7 @@ type EmptyNoticeMedia =
     }
 
 /**
- * THE PLAIN LINE (0.48.0, the illustration rule): a no-match after a filter or a search, an empty panel, a palette with no result, an empty sub-section.
+ * THE PLAIN LINE (the illustration rule): a no-match after a filter or a search, an empty panel, a palette with no result, an empty sub-section.
  * No tile and no picture: one muted 14 line (and its optional hint) at the start edge of the region, the action, if any, a small button after it.
  * Only on a region; the type refuses `media` with it, and a page-level state keeps its mark.
  */
@@ -90,7 +90,7 @@ type EmptyNoticeAction =
         readonly actionStartContent?: never
     }
 
-/** One numbered step of a first-run notice (0.46.2). */
+/** One numbered step of a first-run notice. */
 export type EmptyNoticeStep = {
     readonly id: string
     /** What to do, in a few words ("Connect your Google Drive"). */
@@ -109,14 +109,14 @@ type EmptyNoticeBase = NoChildren & {
     readonly message: string
     readonly description?: string
     /**
-     * `frameless` (default since 0.37.4): no border, background or shadow, a notice that is words on the ground of the pane or well it stands on
+     * `frameless` (default): no border, background or shadow, a notice that is words on the ground of the pane or well it stands on
      * (`data-grammar-empty-frame="none"`). `card` is opt-in: one surface card, for a region's notice among cards. A `page` notice never draws one: an empty page has no card to be.
      */
     readonly frame?: "card" | "frameless"
 }
 
 /**
- * The good-news state (0.46.2): a region that is empty because nothing needs the reader ("All caught up", "No approvals waiting"). It wears a success mark, says it in the title and
+ * The good-news state: a region that is empty because nothing needs the reader ("All caught up", "No approvals waiting"). It wears a success mark, says it in the title and
  * the description, and has no action: there is nothing to do, so every action prop, `steps`, `media` and `isError` are refused by the type.
  */
 type EmptyNoticeAllClear = {
@@ -141,7 +141,7 @@ type EmptyNoticeAllClear = {
 type EmptyNoticeRegular = EmptyNoticeMedia & EmptyNoticeAction & {
     readonly isAllClear?: false
     /**
-     * A first-run notice with numbered steps (0.46.2), two to five (a development error otherwise): the steps stand as a numbered list under the description, a finished step wears a
+     * A first-run notice with numbered steps, two to five (a development error otherwise): the steps stand as a numbered list under the description, a finished step wears a
      * check, and the FIRST OPEN step carries the notice's one primary action (`actionLabel` with `onAction` or `actionHref`), drawn under that step's words, so the way in is always one
      * press. Later open steps are grey numbers; a notice whose steps are all done draws its action where a plain notice does. `secondary` stays at the foot.
      */
@@ -201,11 +201,11 @@ export const EmptyNotice = ({
         throw new Error(`EmptyNotice steps holds ${EMPTY_NOTICE_MIN_STEPS} to ${EMPTY_NOTICE_MAX_STEPS} steps; this one has ${steps.length}.`)
     }
     const openIndex = steps?.findIndex((step) => step.isDone !== true) ?? -1
-    // Inside a card the card is the frame (0.36.2): the notice is words, never a second framed box.
+    // Inside a card the card is the frame: the notice is words, never a second framed box.
     const inCard = useSurfaceHost() === "card"
     const inThread = useInChatThread()
     const inSection = usePaneHost() === "section"
-    // A page-level state fills the page body below its own top (measured), so its stack sits in the body's middle (0.64.27).
+    // A page-level state fills the page body below its own top (measured), so its stack sits in the body's middle.
     // Alone in a growing band of a pane it does the same where the pane has no height of its own (a grid stacked on a phone).
     const inGrowingBand = useInGrowingBand()
     const urlOf = useMediaUrl()

@@ -16,7 +16,7 @@ export type KbdProps = NoChildren & {
 }
 
 /**
- * LEAF - `Kbd`: one neutral shortcut chord as a single `<kbd>` element; a named key shows as on the reader's keyboard.
+ * `Kbd`: one neutral shortcut chord as a single `<kbd>` element; a named key shows as on the reader's keyboard.
  * Use when a shortcut chord is shown; not for code: `Code`.
  */
 export const Kbd = ({ keys }: KbdProps) => (

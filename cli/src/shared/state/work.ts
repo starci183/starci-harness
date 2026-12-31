@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, statSync } from "node:fs"
-import { basename, dirname, join, posix, relative, resolve } from "node:path"
+import { basename, dirname, join, relative, resolve } from "node:path"
 import { z } from "zod"
 import { Refusal } from "../errors.js"
 import { mainCheckout, repositoryRoot, samePath } from "../git.js"
@@ -90,19 +90,4 @@ export const projectOf = async (cwd: string, mint = true): Promise<Project> => {
     const project: Project = { root, key: key ?? "", name: basename(root) }
     if (key !== undefined) projects.set(resolve(cwd), project)
     return project
-}
-
-const WORK_SEGMENT = /^[a-z0-9][a-z0-9-]*$/
-
-/**
- * The file that holds the Work record `id`, repository-relative, or undefined for no Work id: `brand` is
- * `.starcistacks/brand/index.yaml`, `master-plan` is `.starcistacks/master-plan.yaml` and `environment.<name>` its resource.yaml (the
- * inverse of lanes.ts recordOfPath).
- */
-export const recordFileOfId = (id: string): string | undefined => {
-    if (id === "brand") return posix.join(WORK_DIR, "brand", "index.yaml")
-    if (id === "master-plan") return posix.join(WORK_DIR, "master-plan.yaml")
-    const [family, name, ...rest] = id.split(".")
-    if (family !== "environment" || name === undefined || !WORK_SEGMENT.test(name) || rest.length > 0) return undefined
-    return posix.join(WORK_DIR, "_resources", "environments", name, "resource.yaml")
 }

@@ -28,7 +28,7 @@
      * to another page; a command is a Button. A current link keeps its own look (below).
      */
 
-    /* The plain variant (0.37.14): a destination with no accent, no underline and no icon; the component around it (a navigation row with its chevron, a shell brand) is the affordance. */
+    /* The plain variant: a destination with no accent, no underline and no icon; the component around it (a navigation row with its chevron, a shell brand) is the affordance. */
     .starci-core-link:is([data-grammar-link-host="footer"], [data-grammar-link-host="footer-muted"]) {
         display: inline-flex;
         align-items: center;
@@ -46,7 +46,7 @@
         inset: 0;
     }
 
-    /* The head variant (0.36.0): the label then an arrow that slides 3px toward the end on hover and focus; the underline on hover is the vendor's. */
+    /* The head variant: the label then an arrow that slides 3px toward the end on hover and focus; the underline on hover is the vendor's. */
     .starci-core-link[data-grammar-link-variant="head"] { display: inline-flex; align-items: center; gap: 0.25rem; }
     .starci-core-link-external { display: inline-flex; margin-inline-start: 0.25rem; vertical-align: middle; }
     .starci-core-link-arrow { display: inline-flex; flex: none; transition: transform var(--starci-core-motion-duration) var(--starci-core-motion-easing); }
@@ -120,7 +120,7 @@
         gap: var(--grammar-inline-gap);
     }
 
-    /* Breadcrumbs are meta: 12 secondary (0.48.0), whatever the vendor link sets. */
+    /* Breadcrumbs are meta: 12 secondary, whatever the vendor link sets. */
 
     .starci-core-breadcrumb-label {
         display: inline-flex;
@@ -475,7 +475,7 @@
         min-block-size: calc(3.5rem - 1px);
     }
 
-    /* density="adaptive" (0.46.0): the default bar (64) from 48rem, 52 below it; the controls keep the one control size and the bar's padding takes the rest. */
+    /* density="adaptive": the default bar (64) from 48rem, 52 below it; the controls keep the one control size and the bar's padding takes the rest. */
     @media (max-width: 47.999rem) {
         .starci-core-top-bar[data-grammar-top-bar-density="adaptive"] .starci-core-top-bar-main {
             block-size: calc(3.25rem - 1px);
@@ -541,8 +541,7 @@
     }
 
     /*
-     * THE BRAND SLOT IS ONE LINE (0.64.65, h-grammar-mobile-2; NIVO mobile-adoption at 375: the launch bar's "Launch" chip wrapped under the
-     * logo, and the console's workspace switcher was cut to "Cửa hàn" with no ellipsis). Whatever the app puts in the brand (a logo and a
+     * THE BRAND SLOT IS ONE LINE. Whatever the app puts in the brand (a logo and a
      * product chip in a `Cluster`, a mark beside a switcher `Button`) stands on ONE line and never wraps: the brand's own flex children and any
      * Cluster in it are `nowrap` and may shrink. A `Button` in the brand (the workspace switcher) is the part that gives way: it shrinks to the
      * room left, its label ends in an ellipsis and its caret (`endContent`) stays whole; the label keeps the full name as the button's
@@ -600,7 +599,7 @@
     }
 
     /*
-     * THE PHONE BAR DEGRADES IN ORDER (0.64.65). Under 48rem, where the navigation has left the row, the brand is the part that matters most:
+     * THE PHONE BAR DEGRADES IN ORDER. Under 48rem, where the navigation has left the row, the brand is the part that matters most:
      * it takes every pixel the menu trigger and the end cluster leave (`flex: 1 1 auto`), the row's gap tightens from the row gap (16) to the
      * inline gap (8) so the switcher keeps more of its name, and under 30rem a product chip in the brand is dropped (the logo alone names the
      * product on a phone; the chip comes back from 30rem). The actions never shrink: they are the bar's commands.
@@ -641,7 +640,7 @@
     }
 
     /*
-     * The fitting row (0.47.5): navigation links and action buttons on ONE line. It takes the room the brand and the fixed cluster leave (flex-basis 0), never wraps and never
+     * The fitting row: navigation links and action buttons on ONE line. It takes the room the brand and the fixed cluster leave (flex-basis 0), never wraps and never
      * scrolls; TopBarFit keeps the items that fit its width and moves the rest into the menu, so what the row holds is always whole. An item is never shrunk or broken.
      */
     .starci-core-top-bar-fit {
@@ -681,7 +680,7 @@
     }
 
     /*
-     * THE SEARCH SLOT (0.48.0): before the end cluster, pushed to the end like it; `wide` shows from 48rem, `compact` below. The actions after it then sit beside it,
+     * THE SEARCH SLOT: before the end cluster, pushed to the end like it; `wide` shows from 48rem, `compact` below. The actions after it then sit beside it,
      * not pushed again. The width decides in CSS, so an app writes no media class.
      */
     .starci-core-top-bar-search {
@@ -705,7 +704,7 @@
     }
 
     /*
-     * startInset="sidebar" (0.48.0): from 48rem the brand starts on the column of the sidebar's item icons (the sidebar list's inset plus the item's own), so the brand mark
+     * startInset="sidebar": from 48rem the brand starts on the column of the sidebar's item icons (the sidebar list's inset plus the item's own), so the brand mark
      * and the icons under it stand on one vertical line. Below 48rem the sidebar leaves and the bar keeps the page inset.
      */
     @media (min-width: 48rem) {
@@ -714,7 +713,7 @@
         }
     }
 
-    /* The custom buttons (0.37.15): round icon buttons before the app's fixed cluster; the attention dot sits at the glyph's top end. At phone width only the first stays. */
+    /* The custom buttons: round icon buttons before the app's fixed cluster; the attention dot sits at the glyph's top end. At phone width only the first stays. */
     .starci-core-top-bar-custom {
         display: flex;
         align-items: center;
@@ -832,7 +831,7 @@
     }
 
     /*
-     * Footer columns, brand placement and link tone (0.64.80). `columns` sets the directory's columns at the full width: 2 on a phone, 3 from 48rem (when it has more),
+     * Footer columns, brand placement and link tone. `columns` sets the directory's columns at the full width: 2 on a phone, 3 from 48rem (when it has more),
      * the count from 64rem. `brandPlacement="last"` stands the brand block under the directory across the whole width, after a hairline, with the source order unchanged.
      * `linkTone="muted"` draws the links in the muted ink and brings the foreground back on hover.
      */
@@ -951,7 +950,7 @@
 
     /*
      * AgentName: the name, then the small neutral "AI" Chip right after it, on one line; the name shrinks and wraps, the Chip keeps its size. The Chip is
-     * SMALL (0.55.0, owner): the caption size, 12/16 in a 16px box with a 4px inset, never the 24px Badge pill, and it stands on the name's baseline.
+     * SMALL: the caption size, 12/16 in a 16px box with a 4px inset, never the 24px Badge pill, and it stands on the name's baseline.
      */
     .starci-core-agent-name {
         display: inline-flex;
@@ -965,7 +964,7 @@
     .starci-core-avatar-skeleton { display: inline-flex; }
 
     /*
-     * Round at every size (0.60.0): a circle avatar is a square box (its size on both axes, an aspect ratio of 1, never
+     * Round at every size: a circle avatar is a square box (its size on both axes, an aspect ratio of 1, never
      * squeezed by a flex row or stretched by a grid slot) clipped by a 50% radius, so the image, the initials and the plate are all inside one true circle at `md`, at
      * `sm` and wherever a size variable lands. `square` keeps its own rule below.
      */
@@ -983,7 +982,7 @@
     }
 
     /*
-     * THE CHANNEL BADGE (0.60.0, `Avatar channel`): the customer's channel as a small round logo on the avatar's bottom end corner. It stands OUTSIDE the avatar's round
+     * THE CHANNEL BADGE (`Avatar channel`): the customer's channel as a small round logo on the avatar's bottom end corner. It stands OUTSIDE the avatar's round
      * clip (the wrapper is not clipped), on the white logo plate, ringed in the surface so it reads over a photo and over initials alike. A third of the avatar, and
      * 0.4 at the 24px size where a third would be a speck.
      */
@@ -1078,7 +1077,7 @@
     }
 
     /*
-     * `size="control"`: the bare pressable's press target is the one control size (0.64.49), at least that on both axes
+     * `size="control"`: the bare pressable's press target is the one control size, at least that on both axes
      * with its content centred: an interactive Avatar (a 24 mark too), a RowExpander caret, an account lockup in a bar. It still draws no box.
      */
     [data-component="PlainPressable"][data-grammar-control-size="control"] {
@@ -1249,7 +1248,7 @@
         gap: var(--grammar-inline-gap);
     }
 
-    /* 0.47.1: a row of active filter values: the chips wrap, "Clear all" stands after the last chip on the chip height and drops under them when the row is full. */
+    /* A row of active filter values: the chips wrap, "Clear all" stands after the last chip on the chip height and drops under them when the row is full. */
     .starci-core-tag-filter-row {
         display: flex;
         min-width: 0;
@@ -1362,7 +1361,7 @@
     }
 
     /*
-     * A table wider than its region (0.48.0): the scroll region is a focusable, named region (Tab reaches it, the arrows scroll it) with the focus ring inside its
+     * A table wider than its region: the scroll region is a focusable, named region (Tab reaches it, the arrows scroll it) with the focus ring inside its
      * edge, and its fading edges (the scroll fade) show that columns wait beyond them. At a phone width the end edge also carries a hairline shadow while more
      * columns wait, so the cue holds where the fade is subtle or unsupported.
      */
@@ -1405,7 +1404,7 @@
         width: 100%;
     }
 
-    /* A fitting table never wraps a short column (0.37.9, owner law): status, chips, money and dates are nowrap at fit width; the fill column truncates. */
+    /* A fitting table never wraps a short column: status, chips, money and dates are nowrap at fit width; the fill column truncates. */
 
     .starci-core-data-table[data-grammar-table-sticky="true"] .starci-core-data-table-header {
         position: sticky;
@@ -1414,7 +1413,7 @@
     }
 
     /*
-     * THE TOTALS ROW (0.46.2). The last row of the body, its figures in the cells of their own columns (the same alignment and tabular numerals as the rows above), the
+     * THE TOTALS ROW. The last row of the body, its figures in the cells of their own columns (the same alignment and tabular numerals as the rows above), the
      * label in the first column. It has its own opaque ground (the secondary surface) and a `--border` line above, 14 / 600, and it is sticky at the foot of the scroll
      * region, so in a bounded or `fill` table it stays over the footer while the rows scroll under it; in a table as tall as its rows it is simply the last row.
      */
@@ -1429,13 +1428,13 @@
      * The type of a table: the header 12 / 500 muted, a cell 14 / 400, the row-header cell (the row primary) 14 / 500. A Text in a cell
      * takes the same steps (`Text isStrong` 14 / 500, `Text size="sm" tone="muted"` 13).
      */
-    /* The header is the label.field role (0.54.0): 13 / 18 / 500, muted. */
+    /* The header is the label.field role: 13 / 18 / 500, muted. */
 
     /* Amounts and counts: one line, tabular numerals. */
 
     /* A group heading row: one cell across the table, 12 / 600 muted over a `--border` line, no fill; its label at the start and its fact at the end. */
 
-    /* AN OPEN ROW'S DETAIL (0.64.121): a row of its own across every column, no line between the record and what it opened to. Its content is a page's, so its words wrap. */
+    /* AN OPEN ROW'S DETAIL: a row of its own across every column, no line between the record and what it opened to. Its content is a page's, so its words wrap. */
     .starci-core-data-table-detail {
         min-width: 0;
         max-width: 100%;
@@ -1463,10 +1462,10 @@
         width: var(--starci-core-control-min-size);
     }
 
-    /* A row `edgeTone` (0.45.1) draws the same 2px bar on its start edge in its tone; a selected row, below, takes the accent soft fill and keeps this bar. */
+    /* A row `edgeTone` draws the same 2px bar on its start edge in its tone; a selected row, below, takes the accent soft fill and keeps this bar. */
 
     /*
-     * THE ROW GROUND TONE (0.46.2). A row `groundTone` paints the whole row with its tone's soft pair, the words in the pair's foreground, for a row whose status the whole row answers.
+     * THE ROW GROUND TONE. A row `groundTone` paints the whole row with its tone's soft pair, the words in the pair's foreground, for a row whose status the whole row answers.
      * It sits beside `edgeTone` (the 2px bar, above) and under the selected row's fill (below, which comes later and wins). A pressable row darkens it a step on hover instead of
      * swapping it for the neutral hover fill.
      */
@@ -1504,7 +1503,7 @@
         cursor: pointer;
     }
 
-    /* 0.39.4: a row with an `href` carries a real anchor (the row-header cell's content) stretched over the row, so middle-click, "open in new tab" and copy-link work; the row stays the one keyboard stop. */
+    /* A row with an `href` carries a real anchor (the row-header cell's content) stretched over the row, so middle-click, "open in new tab" and copy-link work; the row stays the one keyboard stop. */
     .starci-core-data-table-row[data-grammar-table-row-link="true"] { position: relative; }
 
     .starci-core-data-table-row-link::after {
@@ -1546,7 +1545,7 @@
     }
 
     /*
-     * COLUMN SIZING (0.37.3). `fill` takes the rest of the row (with a minimum), `fit` is as wide as its content and never wraps, a number is fixed; `truncate` is one line with an
+     * COLUMN SIZING. `fill` takes the rest of the row (with a minimum), `fit` is as wide as its content and never wraps, a number is fixed; `truncate` is one line with an
      * ellipsis. A table that sizes its columns fits its container.
      */
     .starci-core-data-table { --_col-min: 8rem; --_col-fills: 1; }
@@ -1566,7 +1565,7 @@
     }
 
     /*
-     * AN ACTION CELL NEVER WRAPS (0.42.0). A cell that holds buttons (Button, IconButton, a disabled one inside its reason's trigger) keeps them on
+     * AN ACTION CELL NEVER WRAPS. A cell that holds buttons (Button, IconButton, a disabled one inside its reason's trigger) keeps them on
      * one line, and its column sizes to them: a `Cluster` of two buttons wraps by default, and a `fit` column's min-content was its widest button, so
      * a delete button stood under a disable button. The row grows nowhere; a table wider than its container scrolls as any wide table does.
      */
@@ -1647,7 +1646,7 @@
 
     .starci-core-data-table-list-row[data-grammar-table-row-pressable="true"] { cursor: pointer; }
 
-    /* 0.39.4: a list row with an `href` is a real anchor: the title Link stretches over the row (as a `ListRow`'s does); the focus ring is drawn on the row, not on the title text. */
+    /* A list row with an `href` is a real anchor: the title Link stretches over the row (as a `ListRow`'s does); the focus ring is drawn on the row, not on the title text. */
     .starci-core-data-table-list-row[data-grammar-table-row-link="true"] { position: relative; }
 
     .starci-core-data-table-list-link::after {
@@ -1785,7 +1784,7 @@
     /* The totals item of the phone list: the last row, on the secondary surface, its figures labelled by their column. */
 
     /*
-     * SELECTION ON THE PHONE LIST (0.46.2). A long press on a row selects it, then a press toggles; the platform's own text selection and callout stay out of the way. Every
+     * SELECTION ON THE PHONE LIST. A long press on a row selects it, then a press toggles; the platform's own text selection and callout stay out of the way. Every
      * row holds a real checkbox: it is invisible (still the keyboard's and assistive technology's control) until a row is selected or the checkbox has focus, when a 24px mark
      * stands at the start of the title line and the selected row takes the same accent soft fill as a selected table row.
      */
@@ -2037,7 +2036,7 @@
         .starci-core-description-value > .starci-core-cluster > :not(:last-child) { margin-inline-end: var(--grammar-inline-gap); }
     }
 
-    /* grid (0.48.0): a block of facts, each a label over its value, wrapping into as many columns as the width fits, no dividers. */
+    /* grid: a block of facts, each a label over its value, wrapping into as many columns as the width fits, no dividers. */
     .starci-core-description-list[data-grammar-description-layout="grid"] {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
@@ -2124,7 +2123,7 @@
     /* @grammar-owner: DescriptionList */
 
     /*
-     * THE FLAT FIGURES (0.64.71): the one look of a strip of key figures
+     * THE FLAT FIGURES: the one look of a strip of key figures
      * (`Section kind="figures"`, `data-grammar-description-layout="stat-strip"`), wherever it stands (the page, a pane, a drawer). Each figure is a
      * small `--muted` label over a large `--foreground` value in tabular numerals, an optional soft delta chip right after the value; there is NO
      * tile, no ground, no border and no shadow, on a figure or on the strip: the figures are parted by inner hairlines and their padding. The strip is its own container and answers its own width: one row from 40rem,
@@ -2153,11 +2152,11 @@
     .starci-core-figure-strip:not(:has(.starci-core-figure-link)) { overflow-y: clip; }
 
     /*
-     * ONE LINE FOR THE VALUES OF A ROW (0.64.72). A figure spans five rows of the strip (label, value, flag, meta, trend) and takes them as a SUBGRID,
+     * ONE LINE FOR THE VALUES OF A ROW. A figure spans five rows of the strip (label, value, flag, meta, trend) and takes them as a SUBGRID,
      * so the figures of one row share their rows: a label that wraps to two lines grows its row, and every value of that row still starts on
      * the same line, the labels staying at the top. A row with no figure holding a meta or a trend has no height there.
      *
-     * THE INNER HAIRLINES (0.64.72): a 1px `--border` line between two figures of a row
+     * THE INNER HAIRLINES: a 1px `--border` line between two figures of a row
      * and between two rows, like a plus sign on a 2 x 2; never on the strip's outer edge. A figure draws its own start and top edge (an inset
      * shadow, set by the layout of the width: only the figures that have a figure before them in the row, or a row above them), and keeps
      * 18 of padding either side of a vertical line and 12 above and below a horizontal one. The figures at the strip's ends carry no padding on the
@@ -2285,7 +2284,7 @@
         min-width: 0;
         align-items: center;
         gap: 0.5rem;
-        /* The stat label is the label.group role (0.54.0): 12 / 16 / 500, muted. */
+        /* The stat label is the label.group role: 12 / 16 / 500, muted. */
         /* The label breaks between words and keeps one or two lines; a word breaks only when it alone is wider than the cell. */
     }
 
@@ -2310,7 +2309,7 @@
         align-items: baseline;
         gap: 0.5rem;
         margin: 0;
-        /* The stat value is the figure role (0.54.0): 24 / 32 / 500, tabular. */
+        /* The stat value is the figure role: 24 / 32 / 500, tabular. */
     }
 
     /* A figure's value is one word: it never breaks inside the number (its unit may wrap under it). */
@@ -2321,7 +2320,7 @@
     }
 
     /*
-     * A figure that needs the reader (`Figure flag`, 0.64.72, replacing the tone dot of 0.64.70): a soft chip on the figure's foot line, under the value, saying
+     * A figure that needs the reader (`Figure flag`): a soft chip on the figure's foot line, under the value, saying
      * what to do. The foot is a row of the strip every figure shares, so the chips of one row stand on one line. The label and the value stay neutral.
      */
     .starci-core-description-flag {
@@ -2331,7 +2330,7 @@
     }
 
     /*
-     * A figure's own command (`Figure action`, 0.64.28): the value line runs the cell's width and centres its parts, so the round 32 button stands at
+     * A figure's own command (`Figure action`): the value line runs the cell's width and centres its parts, so the round 32 button stands at
      * the line's end on the value's centre line, never under it.
      */
     .starci-core-description-figure[data-grammar-figure-action="true"] {
@@ -2346,7 +2345,7 @@
     }
 
     /*
-     * A figure's change (`Figure delta`, 0.64.71): the Grammar Badge, a chip of the tone's soft pair (the only soft ramp a figure paints), right
+     * A figure's change (`Figure delta`): the Grammar Badge, a chip of the tone's soft pair (the only soft ramp a figure paints), right
      * after the value and its unit, centred on the value's line.
      */
     .starci-core-description-figure-delta {
@@ -2364,7 +2363,7 @@
     }
 
     /*
-     * A figure that is a link draws no chevron or arrow (0.60.0): the whole cell is the one press target and shows it with the pointer cursor
+     * A figure that is a link draws no chevron or arrow: the whole cell is the one press target and shows it with the pointer cursor
      * and the row hover fill (--surface-secondary) under a pointer.
      */
     .starci-core-description-pair[data-grammar-figure-destination="true"]:has(> dd > .starci-core-figure-link) { cursor: pointer; }
@@ -2417,7 +2416,7 @@
         flex: 0 0 auto;
     }
 
-    /* A list option is a pressable row: at least the one control size on every pointer and width (0.64.49). */
+    /* A list option is a pressable row: at least the one control size on every pointer and width. */
     .starci-core-list-box-item {
         --_list-leading-size: 2.5rem;
         min-block-size: var(--starci-core-control-min-size);
@@ -2552,7 +2551,7 @@
     .starci-core-generic-accordion-title:has(+ .starci-core-generic-accordion-summary) { flex: 0 1 auto; }
     .starci-core-generic-accordion-summary { order: 2; }
     /*
-     * THE ACCORDION HEAD IS ONE CONTROL TALL (0.64.65, h-grammar-mobile-2). The vendor trigger is `py-4` (16 above, 16 below) round
+     * THE ACCORDION HEAD IS ONE CONTROL TALL. The vendor trigger is `py-4` (16 above, 16 below) round
      * a 20 line, so a one-line head stood 52, taller than every other control. The padding is the half of what the control size leaves round one
      * 20 line (on a desk 8 + 24 room for a 20 line or a 24 glyph = 40), so a one-line head is exactly one control tall and a head that wraps grows by its lines only, with
      * the same room above and below. A head that leads with a 40 row tile grows to the tile plus that breathing room, as a row does.
@@ -2656,7 +2655,7 @@
 
     /*
      * kind="quiet": a small muted line (the secondary text colour, never the link or the accent), its caret the size of its words; its
-     * hit row is the one control size (0.64.49), so a quiet trigger stands as tall as every other trigger row.
+     * hit row is the one control size, so a quiet trigger stands as tall as every other trigger row.
      */
     .starci-core-disclosure[data-grammar-disclosure-kind="quiet"] .starci-core-disclosure-trigger {
         display: inline-flex;
@@ -2712,7 +2711,7 @@
     .starci-core-image[data-grammar-image-fit="cover"] .starci-core-image-element { object-fit: cover; }
     .starci-core-image[data-grammar-image-fit="contain"] .starci-core-image-element { object-fit: contain; }
 
-    /* An eager picture (0.48.0) is never held back for script: it paints with its bytes, before hydration, over the plate; no shimmer is drawn over it. */
+    /* An eager picture is never held back for script: it paints with its bytes, before hydration, over the plate; no shimmer is drawn over it. */
 
     .starci-core-image[data-grammar-image-state="loaded"] .starci-core-image-element {
         transition: opacity var(--starci-core-motion-duration) var(--starci-core-motion-easing);
@@ -2772,7 +2771,7 @@
 
     /* ---------- Timeline ---------- */
     /*
-     * THE STEP PROGRESS (0.64.64, the approved step design): one round 20 tile per step in a 20 column, the title (label.item,
+     * THE STEP PROGRESS (the approved step design): one round 20 tile per step in a 20 column, the title (label.item,
      * 14 / 20 / 500) on the tile's centre line and one muted meta line under it (caption). A 2px connector runs from under one tile to the next:
      * the success tone under a done step, a quiet grey seen at 3:1 under any other. It holds at a 360 phone: the copy column shrinks and wraps, nothing
      * reaches past the list.

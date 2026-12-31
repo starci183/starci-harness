@@ -16,12 +16,12 @@ import type { NoChildren } from "../../tier.js"
 export type SwitchSize = "md" | "lg" | "control"
 
 /**
- * The two StarCi switches (0.40.1, owner): `toggle` is the standalone control, 72 wide and the control size tall (its thumb 8 less), `compact` the 32x18 track with a 14px thumb for a setting in a row or a list.
+ * The two StarCi switches: `toggle` is the standalone control, 72 wide and the control size tall (its thumb 8 less), `compact` the 32x18 track with a 14px thumb for a setting in a row or a list.
  */
 export type SwitchKind = "toggle" | "compact"
 
 /**
- * A Switch with a visible label MUST carry its description (0.37.5): the row is label + description at the start and the control at the end.
+ * A Switch with a visible label MUST carry its description: the row is label + description at the start and the control at the end.
  * Only a bare control (`isLabelHidden`, an icon-only or theme switch) may go without.
  */
 export type SwitchDescription =
@@ -34,7 +34,7 @@ export type SwitchProps = NoChildren & Omit<FieldControlProps, "description" | "
     readonly defaultSelected?: boolean
     readonly onSelectedChange?: (isSelected: boolean) => void
     /**
-     * Which StarCi switch (0.40.1, owner). `toggle` (default) is the standalone, prominent switch: a track 72 wide and the control size tall (the IconButton and bar control height) with a round thumb 8 less that
+     * Which StarCi switch. `toggle` (default) is the standalone, prominent switch: a track 72 wide and the control size tall (the IconButton and bar control height) with a round thumb 8 less that
      * may carry a glyph, so it lines up with the buttons beside it (the theme switch). `compact` is 32x18 with a 14px thumb inset 2px, for a setting in a settings or list row, a table
      * cell or a toolbar; it draws no thumb glyph (too small), so `thumbIcon` and `selectedThumbIcon` are ignored on it. The track is the accent when on, the focus ring the field ring,
      * disabled 45%, and the thumb travels in 150ms (none under reduced motion), on both kinds.
@@ -66,10 +66,9 @@ export type SwitchProps = NoChildren & Omit<FieldControlProps, "description" | "
  */
 
 /**
- * An immediate on/off setting (`role="switch"`). Use Checkbox for a choice that only takes effect
- * on submit. The label is part of the hit area; Space toggles.
+ * An immediate on/off setting (`role="switch"`). The label is part of the hit area; Space toggles.
  *
- * ONE layout (0.37.5, owner): with a label the Switch is a single row, the label (14, weight 500) and the description (12, muted) at the start filling the row, the
+ * ONE layout: with a label the Switch is a single row, the label (14, weight 500) and the description (12, muted) at the start filling the row, the
  * control at the end edge centred vertically, the whole row the hit target. There is no placement prop: the control cannot be put before the text. `isLabelHidden`
  * keeps the bare control for an icon-only switch (a theme toggle).
  */
@@ -99,10 +98,9 @@ const SwitchControl = ({ value, isSelected, defaultSelected, onSelectedChange, k
         {...(onSelectedChange === undefined ? {} : { onChange: onSelectedChange })}
     >
         {/*
-          * The press target is the drawn control (0.54.1): `Switch.Content` is React Aria's SwitchButton, the `<label>` around the visually
+          * The press target is the drawn control: `Switch.Content` is React Aria's SwitchButton, the `<label>` around the visually
           * hidden input, so the track is drawn INSIDE it. With a label it is the whole row (text, then the track); with a hidden label it
-          * holds only the screen-reader label (out of flow) and the track, so its box is exactly the track. 0.54.0 drew the track beside
-          * the label, and a hidden-label switch had no pressable box at all.
+          * holds only the screen-reader label (out of flow) and the track, so its box is exactly the track.
           */}
         <HeroSwitch.Content className="starci-core-switch-content" data-grammar-choice-target="true">
             {field.isLabelHidden === true
@@ -139,8 +137,7 @@ const SwitchTrack = ({ thumbIcon, selectedThumbIcon }: { readonly look: SwitchSi
 )
 
 /**
- * An immediate on/off setting (`role="switch"`). Use Checkbox for a choice that only takes effect
- * on submit. The label is part of the hit area; Space toggles.
+ * An immediate on/off setting (`role="switch"`). The label is part of the hit area; Space toggles.
  * Use when an on or off setting takes effect when pressed; not when it waits for a submit: `Checkbox`.
  */
 export const Switch = withRegionLoading(SwitchInner)

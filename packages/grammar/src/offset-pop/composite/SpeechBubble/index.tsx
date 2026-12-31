@@ -146,7 +146,7 @@ const SpeechBubbleInner = (props: SpeechBubbleProps) => {
 }
 
 /**
- * COMPOSITE - `SpeechBubble` (Offset Pop): one short message as a comic bubble. The voice is its shape, the side says who, and the tail is part of the
+ * `SpeechBubble` (Offset Pop): one short message as a comic bubble. The voice is its shape, the side says who, and the tail is part of the
  * outline. An answer to a message opens with a `ReplyStrip`; a bubble has no menu of copy, pin or recall.
  * Use when a speaker says something short; not when it is long or structured: `splitSpeech` keeps the first sentence here and sends the rest to `Narration`.
  */

@@ -64,7 +64,7 @@ export const TrendAndSparkline: Story = {
 };
 
 /**
- * THE FLAT FIGURES WITH INNER HAIRLINES (0.64.72). No tile, no ground and no outer border: a muted
+ * THE FLAT FIGURES WITH INNER HAIRLINES. No tile, no ground and no outer border: a muted
  * label over a foreground value, a 1px hairline between the figures (inner lines only). A figure that needs the reader carries a soft `flag` chip under its value
  * (no tone dot any more); the label and the digits stay neutral.
  */
@@ -95,7 +95,7 @@ const deltaFigures: readonly G.Figure[] = [
   { id: 'refunds', term: 'Refunds', value: 3 },
 ];
 
-/** `Figure.delta` (0.64.71): the signed change in a soft chip right after the value (the Badge, the soft success, danger or neutral pair); the digits stay the foreground. */
+/** `Figure.delta`: the signed change in a soft chip right after the value (the Badge, the soft success, danger or neutral pair); the digits stay the foreground. */
 export const DeltaChip: Story = {
   name: 'Flat with delta chips (0.64.71)',
   render: () => (
@@ -106,7 +106,7 @@ export const DeltaChip: Story = {
   ),
 };
 
-/** A long label next to a short one, and a flag on one of them (0.64.72): the values must share one line. */
+/** A long label next to a short one, and a flag on one of them: the values must share one line. */
 const longLabelFigures: readonly G.Figure[] = [
   { id: 'running', term: 'Running', value: 2 },
   { id: 'waiting', term: 'Waiting to install', value: 1 },

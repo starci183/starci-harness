@@ -22,8 +22,7 @@ says why the pieces are shaped as they are, and what was read to shape them.
 
 - **Above:** every client of an app speaks OpenAI chat-completions and embeddings, or Anthropic Messages
   (`/v1/messages`), to the gateway with one virtual key per app and environment (`STARCI_AI_KEY`,
-  `sk-starci-<label>-...`), mounted from a sealed secret (`virtualKeyFromEnv`). It names a profile as its `model`; a
-  LangChain app asks `@starci/ai-router/langchain` for the client of that name. No app uses the admin token or the admin API; both stay in
+  `sk-starci-<label>-...`), mounted from a sealed secret (`virtualKeyFromEnv`). It names a profile as its `model`. No app uses the admin token or the admin API; both stay in
   the package for an operator who runs the standalone gateway.
 - **Below:** each provider is declared with an array of keys (`<PREFIX>_API_KEY`, `_2`, ...). A lane is one
   (provider, key, model). The router picks a lane per attempt by health, weight and headroom, and translates the
@@ -398,43 +397,6 @@ on both routes, unary and streamed: in a chat completion's `usage` and its final
 event carry it with the key's alias; a client may name its call with an `x-request-id` header (letters, digits and
 `._:-`, up to 128, unique per call since providers see it as the idempotency key) to match the gateway's call to
 those events.
-
-## The LangChain entry
-
-`@starci/ai-router/langchain` gives an app LangChain clients over the gateway, by name:
-
-```ts
-const ai = createRoutedModels({ gatewayUrl, virtualKey })
-const picked = await ai.chat(node.model)          // a pool model id or a profile
-const agent = createAgent({ model: picked.model, tools })
-const usage = usageOf(reply)                      // tokens by part, model, provider: the same for every kind
-```
-
-- **`kind` is the protocol**, never the model family: `{ kind: "openai", model: ChatOpenAI }` for every OpenAI-compatible
-  provider, `{ kind: "anthropic", model: ChatAnthropic }` for an Anthropic one. It comes from the gateway's catalog
-  (`GET /v1/models`, read once and again when a name is unknown). The common path uses `picked.model` and never reads
-  `kind`; a provider's own feature does.
-- **A profile of two protocols** is the client of its first candidate's protocol, with the other protocols' clients in
-  `picked.fallbacks`, in the order the pool tries them. Each client sends `x-ai-router-kind`, so it stays on its own
-  protocol's providers: the router fails over between keys and providers inside a protocol, and moving to the next
-  protocol is the app's retry. The fallbacks are not wrapped into one runnable because LangChain's
-  `RunnableWithFallbacks` is no chat model (it has no `bindTools`), so an agent could not take it, and because the
-  clients never retry (`maxRetries: 0`): the app owns its tries and decides which one moves on, by the `outcome` in the error body.
-- **New kinds** extend one interface, `RoutedChatKinds` (module augmentation), and register a factory with
-  `registerChatKind`; the core and the built-in kinds are untouched.
-- **Optional peers.** `@langchain/openai`, `@langchain/anthropic` and `@langchain/core` are optional peer dependencies,
-  imported the first time a kind is built; the router's core imports none of them.
-- **Usage.** `usageOf(reply)` reads LangChain's `usage_metadata` (which both clients fill the same way: the whole
-  input, with `cache_read` and `cache_creation` as parts) and the `usage.served` the gateway wrote, which both keep in
-  `response_metadata.usage`: `inputTokens` (full price), `cacheReadTokens`, `cacheWriteTokens`, `outputTokens`,
-  `reasoningTokens`, `model`, `provider`, `cost`.
-- **Embeddings.** `ai.embeddings(name)` is `{ kind: "openai", embeddings: OpenAIEmbeddings, dimensions }` for a pinned
-  profile or an embeddings model; it never changes model identity, and Anthropic has no embeddings API.
-
-Verified against `@langchain/openai` 1.8.2, `@langchain/anthropic` 1.6.2 and `@langchain/core` 1.3.6: the constructor
-fields the entry sets (`configuration.baseURL`, `anthropicApiUrl`, `clientOptions`, `maxRetries`, `streamUsage`), and
-where each puts usage. `ChatAnthropic` sends `thinking` only when the app sets it, and its own `max_tokens` default for
-a name it does not know is 4096, so the entry sends 16000 unless told otherwise.
 
 ## Config from env
 

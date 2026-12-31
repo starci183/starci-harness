@@ -9,7 +9,6 @@ interceptors, a typed error, and the same call in a callback form and a `for awa
 - Doubling backoff with jitter that honours the server's `retry:` field.
 - A heartbeat timeout: a silent stream is aborted and reopened.
 - A spec-compliant parser (WHATWG event-stream rules), exported on its own.
-- An adapter for `useSWRSubscription` at `@starci/event-stream/swr`.
 
 The browser `EventSource` cannot send an `Authorization` header (and a token in the URL leaks into logs), which is why
 this reads the response with `fetch`.
@@ -178,27 +177,6 @@ parser.feed("lo\r\n\r\n")
 It follows the WHATWG rules: CRLF, LF and CR line endings (also split across chunks), multi-line `data:`, a leading byte
 order mark, comment lines, `id:` that persists (and resets when empty, and is ignored with a NUL), digits-only `retry:`, and
 an unfinished event dropped with its connection.
-
-## SWR
-
-`@starci/event-stream/swr` adapts a stream to `useSWRSubscription`. React and SWR are optional peer dependencies of this
-subpath only; the adapter itself imports neither.
-
-```tsx
-import useSWRSubscription from "swr/subscription"
-import { subscribeEventStream } from "@starci/event-stream/swr"
-
-const { data, error } = useSWRSubscription(
-  ["booking-status", id],
-  subscribeEventStream(events, `/bookings/${id}/stream`, {
-    parse: parseStatus,
-    onOpen: () => mutate(["booking", id]), // revalidate the snapshot on every (re)open
-  }),
-)
-```
-
-The data of every default frame goes to SWR's `next`, a failed attempt goes as its error (the next frame clears it), and
-unsubscribing closes the stream. `select(frame)` picks what SWR receives instead of `frame.data`.
 
 ## Types
 

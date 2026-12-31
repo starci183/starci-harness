@@ -10,10 +10,8 @@ export type {
     RecordedRequest,
     WebhookDelivery,
 } from "./framework/contracts"
-export { createFakeBridge, createFakeHandles } from "./framework/bridge"
-export { FakesHost } from "./framework/host"
 export type { FakesHostStarted, StartedFake } from "./framework/host"
-export { createBaseClient, defineHttpFake, matchPath } from "./framework/http-fake"
+export { defineHttpFake } from "./framework/http-fake"
 export type {
     FakeHttpReply,
     FakeHttpRequest,
@@ -23,18 +21,16 @@ export type {
     HttpFakeRoute,
     HttpFakeSpec,
 } from "./framework/http-fake"
-export { FailureQueue, FakeControlRejected, FakeTimers, RequestLog, runBaseControl } from "./framework/failures"
+export { FailureQueue, RequestLog, runBaseControl } from "./framework/failures"
 export type { BaseControlTargets, RecordingHandle } from "./framework/failures"
-export { answerJson, deliverWebhook, headersOf, parseForm, parseJson, readBody } from "./framework/http-kit"
 export type { WebhookRequest } from "./framework/http-kit"
 export { fakeTls, issueFakeTls } from "./framework/tls"
 export type { FakeTls } from "./framework/tls"
-export { parseMessage } from "./framework/mime"
 export type { MailAttachment, ParsedMessage } from "./framework/mime"
 
 export { smtpFake } from "./shared/smtp"
 export type { SentMail, SmtpFakeClient } from "./shared/smtp"
-export { embeddingVector, openaiCompatibleFake } from "./shared/openai-compatible"
+export { openaiCompatibleFake } from "./shared/openai-compatible"
 export type {
     OpenAiChatRequest,
     OpenAiCompatibleClient,

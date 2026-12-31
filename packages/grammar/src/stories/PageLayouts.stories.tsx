@@ -76,7 +76,7 @@ export const FullWhite: Story = {
 };
 
 /**
- * A panes page reads like a report page (0.64.23): the band (breadcrumb, title, tabs) keeps the page
+ * A panes page reads like a report page: the band (breadcrumb, title, tabs) keeps the page
  * inset (32 / 24 / 16), the first pane's content starts on the title's edge and the last pane's content ends at the page inset; between the panes the
  * pane inset (24 in the pane that is read, 12 beside it) stays and the divider runs full height. A flush pane (a canvas) stays edge to edge. Compare with `ReportPage` at the same width.
  */

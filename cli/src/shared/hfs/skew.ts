@@ -12,7 +12,7 @@ const HARNESS = "starci-harness"
 const HFS = "@starci/hfs"
 const EXACT = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/
 /** The verbs whose verdict or output is a version's own (templates, rules, pins); the others do not depend on which hfs runs them. */
-const JUDGING: ReadonlySet<HfsVerb> = new Set<HfsVerb>(["check", "audit", "uiaudit", "shape", "gallery", "coverage", "emit", "release", "ci"])
+const JUDGING: ReadonlySet<HfsVerb> = new Set<HfsVerb>(["check", "audit", "gallery", "coverage", "emit", "release", "ci"])
 
 /** What one run was judged with, and what the app asks for. */
 export interface SkewInput {

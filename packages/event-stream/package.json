@@ -1,7 +1,7 @@
 {
   "name": "@starci/event-stream",
   "version": "0.2.3",
-  "description": "A framework-agnostic Server-Sent Events client for browsers and Node 18+: Bearer auth with one renewal, Last-Event-ID resume, backoff, heartbeat timeout, interceptors, an async iterator and a useSWRSubscription adapter.",
+  "description": "A framework-agnostic Server-Sent Events client for browsers and Node 18+: Bearer auth with one renewal, Last-Event-ID resume, backoff, heartbeat timeout, interceptors and an async iterator.",
   "type": "module",
   "license": "MIT",
   "author": "starci183",
@@ -30,10 +30,6 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./swr": {
-      "types": "./dist/swr.d.ts",
-      "import": "./dist/swr.js"
-    },
     "./package.json": "./package.json"
   },
   "engines": {
@@ -44,18 +40,6 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test --experimental-test-coverage --test-coverage-include=\"dist/**/*.js\" --test-coverage-exclude=\"dist/**/*.spec.js\" --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 \"dist/**/*.spec.js\"",
     "prepack": "npm run test"
-  },
-  "peerDependencies": {
-    "react": ">=19",
-    "swr": ">=2"
-  },
-  "peerDependenciesMeta": {
-    "react": {
-      "optional": true
-    },
-    "swr": {
-      "optional": true
-    }
   },
   "devDependencies": {
     "@starci/common": "file:../common",

@@ -1,6 +1,5 @@
 import type { DatabaseSync } from "node:sqlite"
 import { now } from "./ledger.js"
-import { withCore } from "./store.js"
 
 /** One event of a lock or of a row of the pool. */
 export interface SlotEvent {
@@ -28,15 +27,4 @@ export const logEvent = (db: DatabaseSync, event: SlotEvent): void => {
         event.by,
         event.evidence,
     )
-}
-
-/** Appends one event on its own; never fails the caller (the log is a record, the slot change already stands). */
-export const recordEvent = (event: SlotEvent): void => {
-    try {
-        withCore((db) => {
-            logEvent(db, event)
-        })
-    } catch {
-        // a busy or unreadable store loses one log line, never a release
-    }
 }

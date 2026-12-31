@@ -94,7 +94,7 @@ const FIRST_RUN_STEPS: ReadonlyArray<G.EmptyNoticeStep> = [
 ];
 
 /**
- * A first-run notice with numbered steps (0.46.2), two to five. A finished step wears a check, the first OPEN step is the current one (the accent number) and carries the
+ * A first-run notice with numbered steps, two to five. A finished step wears a check, the first OPEN step is the current one (the accent number) and carries the
  * notice's one primary action under its words, and the later steps are grey numbers. The steps read from the start edge inside the centred stack.
  */
 export const FirstRunSteps: Story = {
@@ -122,7 +122,7 @@ export const FirstRunSteps: Story = {
   ),
 };
 
-/** The good-news state (0.46.2): nothing needs the reader. A success mark, the words, and no action (the type refuses every action prop on it). */
+/** The good-news state: nothing needs the reader. A success mark, the words, and no action (the type refuses every action prop on it). */
 export const AllClear: Story = {
   render: () => (
     <Matrix maxWidth={560}>
@@ -162,7 +162,7 @@ const CentredShell = ({ globals, page }: { readonly globals: Readonly<Record<str
 );
 
 /**
- * PAGE EMPTY STATE CENTRED (0.64.27): a page-level state fills the page BODY, from under the page header down to the viewport bottom (less the phone's
+ * PAGE EMPTY STATE CENTRED: a page-level state fills the page BODY, from under the page header down to the viewport bottom (less the phone's
  * bottom navigation and the page's bottom step), and its stack sits in the body's middle on both axes, with no scroll, at 1440 and at 390, on a tall
  * or a short viewport. Taller content grows it and the page scrolls. Before, it was 70dvh of the whole viewport: under about 820px of height (a laptop
  * window, a phone) it overflowed the body under the top bar and the header, so the stack sat low and the page scrolled. Resize the canvas height:
@@ -287,7 +287,7 @@ const loneStory = (name: string, isScrolling: boolean, notice: ReactNode): Story
   },
 });
 
-/** A notice alone in a big pane stands in its middle by itself (0.64.123): nothing picked, nothing yet. A list's no-match beside it stays one line at the top. */
+/** A notice alone in a big pane stands in its middle by itself: nothing picked, nothing yet. A list's no-match beside it stays one line at the top. */
 export const LoneNoticeCentredInPane: Story = loneStory('Lone notice centred in a pane', false, <G.EmptyNotice message="Pick a note to open" description="Pick a note on the left." media={{ icon: BookGlyph }} />);
 
 /** The same in a band that scrolls. */

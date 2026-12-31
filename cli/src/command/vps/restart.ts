@@ -1,7 +1,6 @@
 import { awaitHealthy, judgeAll, observe, openReach, run, withConfigDrifts } from "../../shared/services/machine.js"
 import { contentDigest } from "../../shared/infra/drift.js"
 import type { DesiredFile } from "../../shared/infra/drift.js"
-import { megabytes } from "../../shared/infra/services.js"
 import { shellQuote } from "../../shared/infra/ssh.js"
 import { HOST_COMPOSE_ADAPTERS } from "../../shared/services/host-compose.js"
 import { machineScope, planUp, runUpPlan } from "../../shared/infra/host-machine.js"
@@ -91,9 +90,6 @@ export const bytesLabel = (bytes: number): string => {
     if (bytes % 1024 ** 2 === 0) return `${String(bytes / 1024 ** 2)}M`
     return `${String(bytes)} bytes`
 }
-
-/** A compose size (`32G`) in bytes, for comparing with what a container runs with. */
-export const sizeBytes = (size: string): number => megabytes(size) * 1024 ** 2
 
 /** A running container of the project, read from `docker inspect` (memory and swap in bytes, 0 for none). */
 export interface RunningContainer {

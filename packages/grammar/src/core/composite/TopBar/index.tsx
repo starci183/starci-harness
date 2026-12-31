@@ -27,7 +27,7 @@ export type TopBarMenu = {
     readonly controls?: string
     /** `compact` shows the trigger only below 48rem, where `navigation` leaves the bar. */
     readonly visibility?: "compact" | "always"
-    /** A count on the trigger (0.64.50), as a navigation count: the sum of what waits inside the menu it opens; 0 or absent draws none. */
+    /** A count on the trigger, as a navigation count: the sum of what waits inside the menu it opens; 0 or absent draws none. */
     readonly badge?: number | string
     /** The count's words ("3 waiting"); the trigger's name carries them. */
     readonly badgeLabel?: string
@@ -35,7 +35,7 @@ export type TopBarMenu = {
 }
 
 /**
- * An app-owned command in the bar's end cluster (0.37.15), before the app's fixed cluster (language, theme, account): a round outline icon button of the same kind as the
+ * An app-owned command in the bar's end cluster, before the app's fixed cluster (language, theme, account): a round outline icon button of the same kind as the
  * language button. `label` is its accessible name; `badge` draws the attention dot when work is waiting. Exactly one of `onPress` (a command) or `href` (a destination).
  * At phone width only the FIRST stays in the bar; the rest are offered by `useTopBarOverflowEntries()` for the account menu.
  */
@@ -62,7 +62,7 @@ const isPhone = () => typeof window !== "undefined" && window.matchMedia(PHONE_Q
 const TopBarOverflowContext = createContext<readonly TopBarCustomButton[]>([])
 
 /**
- * The entries (glyph + label) of the custom buttons that left the bar at phone width (0.37.15: all but the first), for the account menu to append to its own entries. Empty above
+ * The entries (glyph + label) of the custom buttons that left the bar at phone width (all but the first), for the account menu to append to its own entries. Empty above
  * 48rem and outside a `TopBar`. The app's account `DropdownMenu` spreads it: `entries={[...accountEntries, ...useTopBarOverflowEntries()]}`.
  */
 export const useTopBarOverflowEntries = (): readonly DropdownMenuItem[] => {
@@ -105,7 +105,7 @@ type WithSubnavigation = { readonly subnavigation: ReactNode; readonly subnaviga
 type WithoutSubnavigation = { readonly subnavigation?: undefined; readonly subnavigationLabel?: never }
 
 /**
- * The fitting row, `fit` (0.47.5): the bar's navigation links and action buttons as DATA, on one line that never wraps. What does not fit the row's width moves, in order (navigation first,
+ * The fitting row, `fit`: the bar's navigation links and action buttons as DATA, on one line that never wraps. What does not fit the row's width moves, in order (navigation first,
  * the quiet actions next, the primary action last), into a menu opened by the three-line trigger at the row's end; the trigger exists only while the menu holds something. A site
  * header of a phone-first product passes these and nothing hand-built: the buttons stay at the one control height and a label is never broken over two lines.
  */
@@ -117,7 +117,7 @@ export type TopBarFit = {
 }
 
 /**
- * The bar's search (0.48.0), by width: `wide` stands from 48rem (a `SearchField`, or a `Button` with a `Kbd` that opens the `CommandPalette`), `compact` below it (an
+ * The bar's search, by width: `wide` stands from 48rem (a `SearchField`, or a `Button` with a `Kbd` that opens the `CommandPalette`), `compact` below it (an
  * `IconButton` that opens the same palette). Give one or both; a slot left out shows nothing at its widths. Both are drawn and the stylesheet shows the one the width takes,
  * so the server and the client agree and the app writes no media class.
  */
@@ -140,21 +140,21 @@ export type TopBarProps = NoChildren & AriaAttributes & (WithSubnavigation | Wit
     readonly navigation?: ReactNode
     /** Trailing actions: search, notifications, account. They stay visible at every width. */
     readonly actions?: ReactNode
-    /** App-owned round icon buttons (a bell, a help) in the end cluster BEFORE `actions` (0.37.15); at phone width only the first stays, the rest go to `useTopBarOverflowEntries()`. */
+    /** App-owned round icon buttons (a bell, a help) in the end cluster BEFORE `actions`; at phone width only the first stays, the rest go to `useTopBarOverflowEntries()`. */
     readonly customButtons?: readonly TopBarCustomButton[]
     /** The mobile menu trigger. */
     readonly menu?: TopBarMenu
     /** The search control, wide and compact (see `TopBarSearch`): before the end cluster. */
     readonly search?: TopBarSearch
     /**
-     * Where the brand starts (0.48.0). `page` (default): the page inset. `sidebar`: on the column of the sidebar's item icons, so the brand mark and the icons
+     * Where the brand starts. `page` (default): the page inset. `sidebar`: on the column of the sidebar's item icons, so the brand mark and the icons
      * under it stand on one vertical line in a `WorkspaceShell` with a sidebar. Below 48rem, where the sidebar leaves, both start at the page inset.
      */
     readonly startInset?: "page" | "sidebar"
-    /** How wide the bar's content runs (0.64.116). `full` (default): edge to edge, over a sidebar. `page`: in the centred column of a `Page`, for an app with no sidebar. */
+    /** How wide the bar's content runs. `full` (default): edge to edge, over a sidebar. `page`: in the centred column of a `Page`, for an app with no sidebar. */
     readonly measure?: "full" | "page"
     readonly position?: "static" | "sticky"
-    /** `compact`: a 56px bar (a public page under the brand); `default`: 64px, the app's bar; `adaptive` (0.46.0): 64px from 48rem and 52px below it, the app bar of a phone-first product. */
+    /** `compact`: a 56px bar (a public page under the brand); `default`: 64px, the app's bar; `adaptive`: 64px from 48rem and 52px below it, the app bar of a phone-first product. */
     readonly density?: "default" | "compact" | "adaptive"
 }
 

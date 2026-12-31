@@ -2,6 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## Unreleased
+
+- Removed: the entries `@starci/auth/client/react` and `@starci/auth/client/oidc`, with the types and codes only they used. No app imports them: a browser keeps its session with `createAuthClient`, and an outside identity provider is reached through the server.
+- Removed: constants and helpers of `./server`, `./oidc` and `./client` that no app imports and the README does not name.
+  App follow-up: find `git grep -nE "auth/client/(react|oidc)"`.
+
 ## 0.10.0 - 2026-12-31
 
 - Removed: the option `google` of `AuthOptions` (list `google({...})` in `providers`), `AUTH_GOOGLE_STATE`, `AUTH_GOOGLE_STRATEGY`, `GoogleStateClient`, `GOOGLE_STATE_TTL_MS`, the type `GoogleCompletion`, `AuthFlows.beginGoogle` and `completeGoogle` (the doors keep theirs).

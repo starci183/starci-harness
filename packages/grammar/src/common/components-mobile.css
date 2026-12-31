@@ -1,5 +1,5 @@
 /*
- * THE MOBILE STANDARD (0.64.64: a look bug is fixed once here and every app
+ * THE MOBILE STANDARD (a look bug is fixed once here and every app
  * takes it). The defaults below hold at a 360 and a 375 phone with no prop and no app CSS. What other sheets already own is named, not restated:
  * the one control size (styles.css "ONE CONTROL SIZE"), the full-width side drawer under 48rem
  * (components-overlays.css "drawer / bottom sheet"), the popover sheet under 30rem, the DataTable phone list (`phone`, automatic from three
@@ -69,9 +69,8 @@
     }
 
     /*
-     * SELECT IS ONE CONTROL TALL ON A PHONE TOO (0.64.65, h-grammar-mobile-2; NIVO mobile-adoption measured a trigger 2 too tall at 375 and 390). The vendor trigger is
-     * `min-h-9 py-2` around its value, and under 40rem the value is set at 16px (no phone zoom) on a 24 line: 8 + 24 + 8 + the 1px edges = 42. The
-     * 0.64.64 fix above reached only Input. The trigger is ONE line (a single choice: the chosen label, a prefix, a glyph, the caret), so its box is
+     * SELECT IS ONE CONTROL TALL ON A PHONE TOO. The vendor trigger is
+     * `min-h-9 py-2` around its value, and under 40rem the value is set at 16px (no phone zoom) on a 24 line: 8 + 24 + 8 + the 1px edges = 42. The trigger is ONE line (a single choice: the chosen label, a prefix, a glyph, the caret), so its box is
      * exactly the control size at every width and in every appearance (`field`, `pill`, `compact`): the padding gives way, the value centres in
      * the box (`align-items: center`, components-forms.css), and the 16px value stays. A long label is cut by the vendor's own ellipsis.
      */

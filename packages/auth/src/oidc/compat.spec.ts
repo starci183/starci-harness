@@ -1,15 +1,9 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import type { AuthClient } from "../client/index.ts"
 import type { AuthPrincipal, PrincipalVerifier as ServerPrincipalVerifier } from "../server/index.ts"
-import type { OidcAuthClient } from "../client/oidc/index.ts"
-import { createOidcClient } from "../client/oidc/index.ts"
-import type { OidcClientOutcome, OidcPrincipal, PrincipalVerifier } from "../contracts/oidc.ts"
+import type { OidcPrincipal, PrincipalVerifier } from "../contracts/oidc.ts"
 import { createOidc } from "./oidc.ts"
 import { FakeOidcIssuer } from "../testing/index.ts"
-
-/** The part of `AuthClient` of `@starci/auth/client` a session consumer reads; the OIDC client answers all of it. Of `signOut` only that it can be awaited: the OIDC client leaves through the provider and has no sign-out that waits for it. */
-type SessionSurface = { signOut(): Promise<unknown> } & Pick<AuthClient, "renew" | "accessToken" | "peek" | "user" | "headers" | "drop" | "subscribe" | "getSnapshot" | "getServerSnapshot" | "watch">
 
 describe("one interface for both verifiers", () => {
     it("the OIDC verifier is a PrincipalVerifier of @starci/auth, so a guard typed against it does not change", async () => {
@@ -32,13 +26,5 @@ describe("one interface for both verifiers", () => {
         assert.deepEqual(principal?.roles, ["x"])
         const refusal = await verifier.verify("junk")
         assert.equal(refusal.kind === "refused" && refusal.code, "PASSPORT_ACCESS_TOKEN_INVALID")
-    })
-
-    it("the OIDC client answers the session surface of createAuthClient, and its outcomes have the shape of AuthOutcome", () => {
-        const client: OidcAuthClient = createOidcClient({ issuer: "https://idp.test/realms/t", clientId: "c", redirectUri: "https://app.test/cb" })
-        const surface: SessionSurface = client
-        assert.equal(surface.getSnapshot().status, "loading")
-        const failed: OidcClientOutcome<number> = { success: false, message: "refused", error: "x" }
-        assert.equal(failed.success, false)
     })
 })

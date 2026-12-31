@@ -31,7 +31,7 @@ import type { Change, Changes, Scope } from "./hotfix-scope.js"
  * sync of the checkout runs, makes ONE commit of the working tree (git plumbing, no commit hook) with a `Hotfix:` trailer, rebases it onto the newest origin/dev, and pushes
  * dev, never forced. Then the dev stack restarts through `lane pull` (command/lane/pull.ts) told where the checkout was before the hotfix: a light restart of the changed
  * api/web only, or the full sync steps (npm ci, build, migrate) when a lockfile, a migration, a schema or a workspace package changed, and it says which. On the harness the
- * changed packages are published to the dev line and every app's dev checkout syncs. After the lock is released it waits for the health url and starts the CI watch.
+ * changed packages are published to the dev line and every app's dev checkout syncs. After the lock is released it starts the CI watch.
  */
 
 /** What one restart of a dev checkout came to. */
@@ -57,7 +57,6 @@ export interface HotfixDeps {
     /** A harness hotfix: builds the CLI copy of the pushed commit and repoints `_cli-current` to it (command/lane/cli-copy.ts). Never throws. */
     readonly cliCopy: (root: string, dir: string, sha: string, files: readonly string[], say: (line: string) => void) => Promise<CliCopy>
     /** Waits until `url` answers 200 (undefined) or `seconds` pass (why not). */
-    readonly health: (url: string, seconds: number) => Promise<string | undefined>
 }
 
 /** What a hotfix did. */
@@ -78,7 +77,6 @@ export interface HotfixLanded {
     readonly restarts: readonly Restart[]
     /** A harness hotfix: the rebuilt CLI copy and the junction repointed to it. */
     readonly cliCopy?: CliCopy
-    readonly health: string
 }
 
 
@@ -112,22 +110,6 @@ const realRestart: HotfixDeps["restart"] = async (checkout, request, say) => {
     }
 }
 
-const realHealth: HotfixDeps["health"] = async (url, seconds) => {
-    const until = Date.now() + seconds * 1000
-    let last = "no answer"
-    while (Date.now() < until) {
-        try {
-            const response = await fetch(url, { signal: AbortSignal.timeout(5000) })
-            if (response.status === 200) return undefined
-            last = `answered ${String(response.status)}`
-        } catch (error) {
-            last = `no answer (${firstLine(error instanceof Error ? error.message : String(error))})`
-        }
-        await new Promise((done) => setTimeout(done, 2000))
-    }
-    return `${url} ${last} after ${String(seconds)} s`
-}
-
 export const realHotfixDeps: HotfixDeps = {
     push: realLandDeps.push,
     publish: realLandDeps.publish,
@@ -141,7 +123,6 @@ export const realHotfixDeps: HotfixDeps = {
     },
     consumed: (root, files) => Promise.resolve(consumedPackages(devNodes(listPackages(root)), files)),
     cliCopy: (root, dir, sha, files, say) => rebuildCliCopy({ root, dir, sha, files, say }),
-    health: realHealth,
 }
 
 /** What a harness hotfix does for the apps, from the packages they consume that it changes. Pure. */
@@ -181,9 +162,9 @@ export const judgeScope = async (root: string, rules: Pick<HotfixRules, "maxFile
 /**
  * Lands the dev checkout's uncommitted edit as one hotfix commit on dev and restarts dev. Refuses HOTFIX_NOT_CHECKOUT, HOTFIX_NOT_DEV, HOTFIX_EMPTY, HOTFIX_SCOPE (over the limit),
  * HOTFIX_SYNC_BUSY, HOTFIX_FETCH, HOTFIX_CONFLICT (the rebase onto origin/dev; the edit is back in the working tree) and HOTFIX_PUSH (the commit is undone, the edit is back);
- * the dev lock is released in every case. A restart or health wait that fails does not undo the landing: it is reported and the exit is red.
+ * the dev lock is released in every case. A restart that fails does not undo the landing: it is reported and the exit is red.
  */
-export const hotfixLand = async (given: { readonly root: string; readonly dir: string; readonly profile: LandProfileName; readonly message: string; readonly rules: HotfixRules; readonly only?: readonly string[]; readonly dryRun?: boolean; readonly healthUrl?: string | undefined; readonly say: (line: string) => void }, deps: HotfixDeps = realHotfixDeps): Promise<HotfixLanded> => {
+export const hotfixLand = async (given: { readonly root: string; readonly dir: string; readonly profile: LandProfileName; readonly message: string; readonly rules: HotfixRules; readonly only?: readonly string[]; readonly dryRun?: boolean; readonly say: (line: string) => void }, deps: HotfixDeps = realHotfixDeps): Promise<HotfixLanded> => {
     const { root, dir, profile, say, rules } = given
     await assertDevCheckout(root)
     const { changes, scope } = await judgeScope(root, rules, given.only ?? [], profile)
@@ -194,7 +175,7 @@ export const hotfixLand = async (given: { readonly root: string; readonly dir: s
         say(`hotfix dry run: ${String(scope.files)} file(s) / ${String(scope.lines)} line(s) within ${String(rules.maxFiles)} / ${String(rules.maxLines)}: ${files.join(", ")}`)
         const consumed = profile === "harness" ? await deps.consumed(root, files) : []
         say(profile === "harness" ? harnessPlan(consumed) : escalation.length === 0 ? "restart: light (the changed api/web only)" : `restart: the full sync steps (${escalation.join("; ")})`)
-        return { dryRun: true, sha: "", base: "", files, scope, escalation, published: [], consumed, publishFailed: [], restarts: [], health: "not run" }
+        return { dryRun: true, sha: "", base: "", files, scope, escalation, published: [], consumed, publishFailed: [], restarts: [] }
     }
     const lockScopeName = lockScope(profile)
     await takeDevLock(dir, say, lockScopeName)
@@ -293,17 +274,11 @@ export const hotfixLand = async (given: { readonly root: string; readonly dir: s
     }
 }
 
-/** What follows the restart: the lock is released first (the health wait and the CI watch hold nothing), then the health wait, then the CI watch. */
-const afterLock = async (given: { readonly root: string; readonly dir: string; readonly rules: HotfixRules; readonly healthUrl?: string | undefined; readonly say: (line: string) => void; readonly sha: string; readonly base: string; readonly files: readonly string[]; readonly scope: Scope; readonly escalation: readonly string[]; readonly published: readonly string[]; readonly consumed: readonly string[]; readonly publishFailed: readonly string[]; readonly restarts: readonly Restart[]; readonly cliCopy?: CliCopy; readonly release: () => void }, deps: HotfixDeps): Promise<HotfixLanded> => {
+/** What follows the restart: the lock is released first (the CI watch holds nothing), then the CI watch. */
+const afterLock = async (given: { readonly root: string; readonly dir: string; readonly say: (line: string) => void; readonly sha: string; readonly base: string; readonly files: readonly string[]; readonly scope: Scope; readonly escalation: readonly string[]; readonly published: readonly string[]; readonly consumed: readonly string[]; readonly publishFailed: readonly string[]; readonly restarts: readonly Restart[]; readonly cliCopy?: CliCopy; readonly release: () => void }, deps: HotfixDeps): Promise<HotfixLanded> => {
     const { say } = given
     given.release()
-    let health = "not asked: no --health-url; the restart (app stack restart) waited for the stack's own health"
-    if (given.healthUrl !== undefined) {
-        const failed = await deps.health(given.healthUrl, given.rules.healthWaitSeconds)
-        health = failed === undefined ? `${given.healthUrl} answered 200` : `FAILED: ${failed}`
-    }
-    say(`health: ${health}`)
     // The watcher lives in the checkout, up to 45 minutes; a red CI is printed loudly and sent to the notify session, never reverted.
     await deps.watchCi(given.root, given.dir, given.sha, ["hotfix"], say)
-    return { dryRun: false, sha: given.sha, base: given.base, files: given.files, scope: given.scope, escalation: given.escalation, published: given.published, consumed: given.consumed, publishFailed: given.publishFailed, restarts: given.restarts, ...(given.cliCopy === undefined ? {} : { cliCopy: given.cliCopy }), health }
+    return { dryRun: false, sha: given.sha, base: given.base, files: given.files, scope: given.scope, escalation: given.escalation, published: given.published, consumed: given.consumed, publishFailed: given.publishFailed, restarts: given.restarts, ...(given.cliCopy === undefined ? {} : { cliCopy: given.cliCopy }) }
 }

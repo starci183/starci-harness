@@ -7,7 +7,6 @@
  */
 export { defineTestWorld } from "./config/define"
 export type { DefinedTestWorld, TestWorldApi } from "./config/define"
-export { INFRA_SERVICES } from "./config/types"
 export type {
     AppDeclaration,
     BucketNames,

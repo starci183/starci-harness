@@ -25,7 +25,7 @@ const LOADING_LINES: ReadonlyArray<string> = ["", "", ""]
 const FOLLOW_THRESHOLD = 8
 
 /**
- * BRANCH - `Terminal`: a dark monospace log tail. `role="log"` with `aria-live="polite"`, so new lines are announced
+ * `Terminal`: a dark monospace log tail. `role="log"` with `aria-live="polite"`, so new lines are announced
  * without interrupting. It follows the end as lines arrive, unless the reader has scrolled up; scrolling back to
  * the end follows again.
  */
@@ -65,7 +65,7 @@ const TerminalInner = ({ lines, title, label, isLoading = false }: TerminalProps
 }
 
 /**
- * BRANCH - `Terminal`: a dark monospace log tail. `role="log"` with `aria-live="polite"`, so new lines are announced
+ * `Terminal`: a dark monospace log tail. `role="log"` with `aria-live="polite"`, so new lines are announced
  * without interrupting. It follows the end as lines arrive, unless the reader has scrolled up; scrolling back to
  * the end follows again.
  * Use to tail a live log; not for code: `CodeBlock`.

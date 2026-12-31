@@ -4,7 +4,7 @@ import * as G from '../common/index.js';
 import { noop } from './fixtures.js';
 
 /**
- * A list is flat (0.43.0): its rows carry p-3 (`--grammar-row-inset-block`, 12) on every block side and no inline inset, so the row content starts on the section
+ * A list is flat: its rows carry p-3 (`--grammar-row-inset-block`, 12) on every block side and no inline inset, so the row content starts on the section
  * title's edge. Controls included: a row grows around a tall control (the Tabs pill), it never touches a separator. A control centres on the copy of its row.
  */
 const meta: Meta = { title: 'Surfaces/Row edge padding (0.37.25)', parameters: { grammar: { bleed: false } } };

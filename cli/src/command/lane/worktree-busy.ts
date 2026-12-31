@@ -67,16 +67,6 @@ export const busyRecordOf = (db: DatabaseSync, path: string): BusyRecord | undef
     return row?.kind === BUSY_EVENT ? asRecord(JSON.parse(String(row.data_json))) : undefined
 }
 
-/** Every open busy record of a ledger. */
-export const openBusyRecords = (db: DatabaseSync): BusyRecord[] =>
-    db
-        .prepare(`SELECT e.data_json FROM events e WHERE e.kind = ? AND e.id = (SELECT MAX(id) FROM events l WHERE l.subject = e.subject AND l.kind IN (?, ?))`)
-        .all(BUSY_EVENT, ...BUSY_KINDS)
-        .flatMap((row) => {
-            const record = asRecord(JSON.parse(String(row.data_json)))
-            return record === undefined ? [] : [record]
-        })
-
 /** True when a busy record's backoff has run out, so a retry is due. */
 export const busyDue = (record: BusyRecord, at: number = Date.now()): boolean => Date.parse(record.nextAt) <= at
 

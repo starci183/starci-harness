@@ -234,7 +234,7 @@ export const Pane = (props: PaneProps) => {
             vars[`--starci-core-pane-d-${breakpoint}`] = edges === undefined ? "none" : shown
             vars[`--starci-core-pane-i-${breakpoint}`] = edges?.inline === true ? "var(--grammar-hairline)" : "0px"
             vars[`--starci-core-pane-b-${breakpoint}`] = edges?.block === true ? "var(--grammar-hairline)" : "0px"
-            // The inline insets (0.64.23): a side that faces a divider keeps the pane inset; a side on the grid's outer edge takes the outer inset
+            // The inline insets: a side that faces a divider keeps the pane inset; a side on the grid's outer edge takes the outer inset
             // (the page inset in a panes page, so the first and last panes line up with the header band; the pane inset elsewhere).
             vars[`--starci-core-pane-is-${breakpoint}`] = edges?.inline === true ? "var(--grammar-pane-inset-inline)" : "var(--grammar-pane-outer-inset-inline)"
             vars[`--starci-core-pane-ie-${breakpoint}`] = edges?.inlineEnd === true ? "var(--grammar-pane-inset-inline)" : "var(--grammar-pane-outer-inset-inline)"
@@ -377,7 +377,7 @@ const gridVars = (models: Models, hasTrigger: (breakpoint: PaneBreakpoint) => bo
     return vars
 }
 
-/** The parts whose strip is a pane's head when they open its first band (0.64.55): a vault's note tabs and its side panel. */
+/** The parts whose strip is a pane's head when they open its first band: a vault's note tabs and its side panel. */
 const TAB_STRIP_HEADS = ["starci-core-note-tabs", "starci-core-side-panel"] as const
 
 /** Whether a pane's stack opens with a tab-strip head (a first band whose first element is a `NoteTabs` or a `SidePanel`). */
@@ -407,7 +407,7 @@ const stackedPanes = (leaves: ReadonlyArray<Element>): ReadonlySet<Element> => {
 }
 
 /**
- * The shared head row (0.37.3) is decided per outermost grid: `row` when EVERY leaf pane (a pane that holds no PaneGrid) has a head, `lone` when only some do or
+ * The shared head row is decided per outermost grid: `row` when EVERY leaf pane (a pane that holds no PaneGrid) has a head, `lone` when only some do or
  * when a pane stands in a stack (its head then has no neighbour to be level with, `data-grammar-pane-head-size="own"`), `none` when none does. CSS cannot ask "does every pane have a head" (no nested `:has`), so the grid writes the answer on its tracks and keeps it current.
  */
 const useHeadRowMode = () => {
@@ -430,7 +430,7 @@ const useHeadRowMode = () => {
             const mode: PaneHeadRowMode = heads === 0 ? "none" : heads === leaves.length && !tabbed && stacked.size === 0 ? "row" : "lone"
             if (tracks.getAttribute("data-grammar-head-row") !== mode) tracks.setAttribute("data-grammar-head-row", mode)
             setHeadRowMode((previous) => (previous === mode ? previous : mode))
-            // A row that holds a tab-strip head (note tabs, a side panel) is the strips' height, the touch size (0.64.55): every head of it, a PaneHeader too, is 44.
+            // A row that holds a tab-strip head (note tabs, a side panel) is the strips' height, the touch size: every head of it, a PaneHeader too, is 44.
             const size = mode === "row" && leaves.some(paneHasTabStripHead) ? "tab" : null
             if (size === null) tracks.removeAttribute("data-grammar-head-row-size")
             else if (tracks.getAttribute("data-grammar-head-row-size") !== size) tracks.setAttribute("data-grammar-head-row-size", size)
@@ -444,7 +444,7 @@ const useHeadRowMode = () => {
             }
         }
         /*
-         * The head height grows with a head that wraps (0.64.66). Every head is `--_pane-head-size` tall and the grid's one divider stands at that
+         * The head height grows with a head that wraps. Every head is `--_pane-head-size` tall and the grid's one divider stands at that
          * height, so a PaneHeader whose description wraps (a phone) crossed the line. A head is measured by its PaneHeader's own box, which stays natural
          * inside the fixed band: its height beyond the touch minimum is what the band lacks, and the tallest head sets one size for the whole row, so
          * the heads and the divider stay level. A head in a stack is out of it: it takes its own height and lends none. Written on the tracks (nested grids inherit it); removed again when nothing wraps.
@@ -523,7 +523,7 @@ const isSurface = (pane: Element) => SURFACE_AREAS.has(areaOf(pane))
 const showsSurface = (pane: Element) => isSurface(pane) || [...pane.querySelectorAll(".starci-core-pane")].some(isSurface)
 
 /**
- * PANE-GRID-STACKED (0.37.14): CSS container queries pick the arrangement, but they cannot restyle the grid's own box, so the grid writes `data-grammar-pane-stacked="grow"`
+ * PANE-GRID-STACKED: CSS container queries pick the arrangement, but they cannot restyle the grid's own box, so the grid writes `data-grammar-pane-stacked="grow"`
  * on itself while it is narrower than the stacking breakpoint and holds no chat frame, nor a footer of a pane that stands alone; the stylesheet then lets the grid, its tracks and its panes grow with their content (the page scrolls once).
  */
 const useStackedMode = () => {
@@ -780,6 +780,6 @@ const PaneDrawer = ({ pane, placement, models }: {
     )
 }
 
-// The marker Page reads (0.48.0): it survives where the identity check does not (a server component rendering the grid hands Page a client reference).
+// The marker Page reads: it survives where the identity check does not (a server component rendering the grid hands Page a client reference).
 PaneGrid.displayName = "PaneGrid"
 ;(PaneGrid as typeof PaneGrid & { grammarFrame?: string }).grammarFrame = "PaneGrid"

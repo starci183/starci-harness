@@ -5,8 +5,8 @@ import { BookGlyph } from './fixtures.js';
 import { expect } from 'storybook/test';
 
 /**
- * A section's filter row (0.43.1): `Tabs kind="filter"`, a `SearchField` and two `Select`s share ONE flat wrapping row, the controls on one
- * bottom edge, in the order given. Below the narrow step (the row's own width under 48rem, 0.44.0) the tabs and the search each take a full
+ * A section's filter row: `Tabs kind="filter"`, a `SearchField` and two `Select`s share ONE flat wrapping row, the controls on one
+ * bottom edge, in the order given. Below the narrow step (the row's own width under 48rem) the tabs and the search each take a full
  * line, and two `compact` selects keep their content width and share the next line; a `field` select takes a full line. A list's
  * `filter` and a region's draw the same row. `Headless` is a catalog region under the page title, named by `ariaLabel` with no heading of
  * its own.

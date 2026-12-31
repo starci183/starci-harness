@@ -14,7 +14,7 @@ import { Stand } from "../../standingContext.js"
 export type DialogSize = "sm" | "md" | "lg" | "full"
 
 /**
- * How the dialog is shown. `modal` (default): the dialog above the page, over its backdrop, with focus trapped and page scroll locked. `inline` (0.64.80): the dialog's
+ * How the dialog is shown. `modal` (default): the dialog above the page, over its backdrop, with focus trapped and page scroll locked. `inline`: the dialog's
  * own look drawn in place, in the flow of the box it stands in, with no backdrop, no portal, no trap and no scroll lock: a picture of a dialog for a demo frame, a reel, a
  * design board or a docs page. Nothing in it dismisses it (there is no Escape and no outside press); a trigger is not drawn.
  */
@@ -72,7 +72,7 @@ const clampProgress = (value: number): number => {
 /**
  * Use when one short task needs nothing from the page behind it; not for a yes or no on a destroying act (`AlertDialog`), a long side task (`Drawer`) or headed steps (a `Page`).
  *
- * FRAME - `Dialog` (modal): a focused task above the page.
+ * `Dialog` (modal): a focused task above the page.
  *
  * React Aria owns the behaviour: focus moves into the dialog and is trapped there, Escape and an
  * outside press dismiss it (each can be turned off), page scroll is locked, everything outside is

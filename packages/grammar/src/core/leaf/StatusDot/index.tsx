@@ -78,7 +78,7 @@ const DotOnly = ({ tone, size, echo, label }: { readonly tone: StatusDotTone; re
 }
 
 /**
- * LEAF - `StatusDot`: a status as a coloured dot alone, with its name in a Tooltip on hover and focus. `echo` adds a ring that
+ * `StatusDot`: a status as a coloured dot alone, with its name in a Tooltip on hover and focus. `echo` adds a ring that
  * expands and fades in the tone's light stop. The dot and the dot-size token are shared with `Badge isDot`, which is the form
  * with words.
  */
@@ -94,7 +94,7 @@ const StatusDotInner = ({ tone = "neutral", size = "md", "aria-label": label, ec
 }
 
 /**
- * LEAF - `StatusDot`: a status as a coloured dot alone, with its name in a Tooltip on hover and focus. `echo` adds a ring that
+ * `StatusDot`: a status as a coloured dot alone, with its name in a Tooltip on hover and focus. `echo` adds a ring that
  * expands and fades in the tone's light stop. The dot and the dot-size token are shared with `Badge isDot`, which is the form
  * with words.
  * Use when a state must show where no word fits; not when words fit: `Badge isDot`.

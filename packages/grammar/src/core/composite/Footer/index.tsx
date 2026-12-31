@@ -38,11 +38,11 @@ export type FooterProps = NoChildren & {
     readonly legal?: ReactNode
     /** App-owned assistive hint for external links, e.g. that they open a new tab. */
     readonly externalHint?: string
-    /** The directory's columns at the full width (0.64.80). Omitted, it fits as many 9rem columns as the room holds. It steps down to 3 columns from 48rem and to 2 below that. */
+    /** The directory's columns at the full width. Omitted, it fits as many 9rem columns as the room holds. It steps down to 3 columns from 48rem and to 2 below that. */
     readonly columns?: FooterColumns
-    /** Where the brand block stands (0.64.80), `start` by default. In source order it stays the first part whatever the placement: only its place on the screen changes. */
+    /** Where the brand block stands, `start` by default. In source order it stays the first part whatever the placement: only its place on the screen changes. */
     readonly brandPlacement?: FooterBrandPlacement
-    /** The tone of the directory's links (0.64.80), `default` by default. */
+    /** The tone of the directory's links, `default` by default. */
     readonly linkTone?: FooterLinkTone
 }
 
@@ -51,7 +51,7 @@ export type FooterProps = NoChildren & {
  *
  * The page footer (`<footer>`, the contentinfo landmark at page level): brand, grouped link
  * directories that reflow from columns to one column at narrow widths, free content and a legal
- * row. Links are Common `Link`s of `variant="plain"` (0.37.22, the red budget: a standalone navigation link is the foreground colour, never the accent), so the current page keeps `aria-current="page"`.
+ * row. Links are Common `Link`s of `variant="plain"` (the red budget: a standalone navigation link is the foreground colour, never the accent), so the current page keeps `aria-current="page"`.
  */
 export const Footer = ({ label, brand, groups = [], legal, externalHint, columns, brandPlacement = "start", linkTone = "default" }: FooterProps) => {
     const idPrefix = useId()

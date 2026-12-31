@@ -59,13 +59,13 @@ export type SelectProps = NoChildren & FieldControlProps & FieldSizeProps & {
     /**
      * `pill`: the trigger is a pill on the field tone (a picker in a page head: "Position: Technician"); `field` (default): the form field;
      * `compact`: the pill with no prefix room, for a picker in a toolbar, a pane head or a `Section` filter row. Every appearance is the one control
-     * size (0.64.49): `compact` is a look, never a smaller height.
+     * size: `compact` is a look, never a smaller height.
      */
     readonly appearance?: "field" | "pill" | "compact"
     /** Muted words before the value inside the trigger ("Position:"); the control stays named by `label`. */
     readonly prefix?: string
     /**
-     * A glyph at the start of the trigger, before any `prefix` and the value (0.47.1; a calendar on a date range, a funnel on a filter). Decoration: it is
+     * A glyph at the start of the trigger, before any `prefix` and the value (a calendar on a date range, a funnel on a filter). Decoration: it is
      * `aria-hidden` and the control stays named by `label`. The 20px chip step in every appearance, the muted tone; the app owns which glyph.
      */
     readonly icon?: IconSource

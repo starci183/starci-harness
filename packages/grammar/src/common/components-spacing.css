@@ -60,7 +60,7 @@
     }
 
     /*
-     * A Button with a glyph (a primary's start icon, an arrow that leads somewhere) takes HeroUI v3's own measures on BOTH sides (0.37.5): px-3 on sm, px-4 on md and lg,
+     * A Button with a glyph (a primary's start icon, an arrow that leads somewhere) takes HeroUI v3's own measures on BOTH sides: px-3 on sm, px-4 on md and lg,
      * the icon 20px on a phone and 16px from 640px (sm: 16px on every width), the vendor's own -2px inline margin on the icon (`-mx-0.5`, kept), and the 8px gap above. Before,
      * the glyph side was one step less (8 on md), so the icon sat about 8px tighter than HeroUI draws it.
      */

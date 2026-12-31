@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 import { Matrix, State } from './fixtures.js';
 
-/* Rows, table heads, page heads and tab strips on a phone (0.64.119). Read at 390. */
+/* Rows, table heads, page heads and tab strips on a phone. Read at 390. */
 const meta: Meta = { title: 'Surfaces/Phone rows, heads and tabs (0.64.119)' };
 export default meta;
 type Story = StoryObj;

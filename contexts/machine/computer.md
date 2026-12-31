@@ -1,8 +1,8 @@
 # This computer
 
-It is the owner's, and other sessions work on it. Measure before you change anything: free memory and disk, and what runs, waits or holds a lock (tables `runs`, `heavy_slots`, `lane_locks` of the newest `.runtime/host-*.sqlite`, opened read-only).
+What runs, waits or holds a lock: tables `runs`, `heavy_slots`, `lane_locks` of the newest `.runtime/host-*.sqlite`, read-only.
 
-Installs, builds, tests, lint, types and containers go through `starci`, which books their memory; a bare `npx tsc` or `docker` books nothing. A waiting command is left to wait.
+Installs, builds, tests, lint, types (`starci npm ci|install|run|exec`) and containers (`starci docker build|up|down -- <args>`) go through `starci`, which books their memory; a bare `npx tsc` or `docker` books nothing. A waiting command is left to wait.
 
 ## Services
 
@@ -17,7 +17,7 @@ A role is added with `starci host config set settings.machines.local.roles +<rol
 
 ## Disk
 
-Each of these first without `--execute`, and read what would go:
+Each of these first without `--execute`:
 
 ```sh
 starci lane prune-installs
@@ -27,9 +27,9 @@ starci lane remove <worktree> --execute   # a landed lane of your own
 ```
 
 - Delete no folder whose owner you do not know. A recursive delete follows junctions, and `robocopy /MIR` without `/XJ` destroys what a linked `node_modules` points at.
-- Never `docker volume prune`: with thousands of volumes the engine stops for hours.
+- Never `docker volume prune`.
 - A named Docker volume is data: no `volume rm`, no `compose down -v` on the dev or host stack without the owner's yes. A throwaway container is removed with `docker rm -f -v`.
-- Docker's disk file only grows. The owner compacts it, which stops every container.
+- Docker's disk file is compacted by the owner: it stops every container.
 - After a full drive Docker stays read-only until it restarts: free space, then ask the owner to restart it.
 
 ## Memory and processes
@@ -37,7 +37,6 @@ starci lane remove <worktree> --execute   # a landed lane of your own
 - A run nobody owns holds memory or a lock: `starci lane reap`, then `--execute`. Last resort: `starci lane kill <id>`, then `--execute`, and only what is yours.
 - End a process only by a pid you recorded, never by a name like `node`.
 - Memory reported short while RAM is free is WSL: `starci vps up local --execute` writes the setting, and it holds after the owner's next `wsl --shutdown`.
-- Windows PowerShell writes Vietnamese text broken without `-Encoding utf8`.
 - A process that must outlive your session is started through the system (`schtasks`), with its output in a log.
 
 ## The dev stack does not follow `dev`

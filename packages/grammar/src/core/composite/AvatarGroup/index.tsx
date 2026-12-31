@@ -36,7 +36,7 @@ export type AvatarGroupItem = {
     /** Replaces the initials while the uploaded image loads or fails. */
     readonly fallback?: ReactNode
     /**
-     * `danger`: a ring in the danger token around this item, for a broken account. A `ToneSlot` (`{ soft, ink }`, 0.55.1): the item's initials on the app's own
+     * `danger`: a ring in the danger token around this item, for a broken account. A `ToneSlot` (`{ soft, ink }`): the item's initials on the app's own
      * soft pair, in the row, the grid and the member list alike. Default `default`.
      */
     readonly tone?: "default" | "danger" | ToneSlot

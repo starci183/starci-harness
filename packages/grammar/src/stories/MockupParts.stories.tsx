@@ -250,7 +250,7 @@ export const CompactTableInAside: Story = {
 
 const agentOptions = [{ id: "all", label: "All agents" }, { id: "care", label: "Care agent" }, { id: "sales", label: "Sales agent" }]
 
-/** There is no compact field step (0.64.49): a field in a list head or toolbar is the one field; hidden label and loading keep the box. */
+/** There is no compact field step: a field in a list head or toolbar is the one field; hidden label and loading keep the box. */
 export const CompactFields: Story = {
     render: () => (
         <Matrix maxWidth={360}>

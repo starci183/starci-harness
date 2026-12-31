@@ -3,14 +3,14 @@ import { KnowledgeMap, type KnowledgeCluster, type KnowledgeItem, type Knowledge
 import '../core/ext/graph/styles.css';
 
 /**
- * KNOWLEDGE MAP AS A LEARNING ROADMAP (0.64.12). The same `KnowledgeMap` draws a course: its clusters are the parts of the course, a `concept` bubble
+ * KNOWLEDGE MAP AS A LEARNING ROADMAP. The same `KnowledgeMap` draws a course: its clusters are the parts of the course, a `concept` bubble
  * (filled in a deeper wash) is an idea to learn and a `pattern` bubble (a double ring) a way of putting concepts to work, and a `directed` link is a
  * `requires` edge, drawn with the graphs' open arrowhead whose point stands on the rim of the lesson it leads to: learn `from` before `to`. A ready
  * lesson carries the done mark; a lesson not written yet is `state: "stale"` (the not-run mark) and `disabled` (the muted ink, no click, no Tab stop,
  * its name card on hover). The family and light or dark come from the Storybook toolbar. A knowledge base's `document` and `fact` bubbles and their
  * undirected lines are unchanged (the ext demo, `npm run ext:demo`).
  *
- * READABLE ROADMAP (0.64.13). A roadmap passes `showNames` (each lesson's name under its bubble, one caption line cut with an ellipsis, the layout keeping
+ * READABLE ROADMAP. A roadmap passes `showNames` (each lesson's name under its bubble, one caption line cut with an ellipsis, the layout keeping
  * its room) and `linesOn="focus"` (no line at rest; pointing at, focusing or tapping a lesson draws only its prerequisites in and its dependents out and
  * dims the rest; on touch the first tap focuses, the second opens). A `requires` arrow never pulls a lesson out of its part: only a source line and an
  * undirected link pull, so each part's name stands over its own lessons.

@@ -4,7 +4,7 @@ import * as G from '../common/index.js';
 import { noop } from './fixtures.js';
 
 /**
- * EMPTY STATES BY SCOPE (0.48.0, the illustration rule). A picture is only for an empty main region, onboarding or a page error. A no-match, a panel, a palette
+ * EMPTY STATES BY SCOPE (the illustration rule). A picture is only for an empty main region, onboarding or a page error. A no-match, a panel, a palette
  * with no result and an empty sub-section are the PLAIN LINE (`mark="none"`): one muted 14 line at the region's start edge, no tile, no picture, no card. A
  * page-level state is titled at the page-title tier, 18 / 26 / 500. A failed page offers its way back ("Về danh sách") beside the retry, and "Thử lại" has one
  * look everywhere a read failed: the outlined `alternative` button, in an `ErrorView` and in a negative `Alert` alike.

@@ -51,7 +51,7 @@ export const App = () => (
 ```tsx
 import { CoreGrammarRoot, Grid, Page, SurfaceCard } from "@starci/grammar/core"
 import "@starci/grammar/core/styles.css"
-import "@starci/grammar/core/theme.css" // optional: Core's default palette; skip it to use your own
+import "@starci/grammar/core/theme.css"
 
 export const ProductSurface = () => (
   <CoreGrammarRoot>
@@ -72,15 +72,13 @@ and no other colour token of HeroUI. The app also loads the Inter file behind `-
 `STARCI_CORE_DNA` exposes the immutable design values. `STARCI_CORE_SPACING_SCALE` exposes the
 4px spacing steps. `STARCI_CORE_TOKEN_NAMES` lists the CSS variables, and
 `STARCI_CORE_TOKEN_DEFAULTS` / `STARCI_CORE_DARK_TOKEN_DEFAULTS` hold their exact packaged values.
-Core's DNA declares a shadow without a border at top surface depth, and a soft fill with neither
-at nested depth.
 
 ### Offset Pop
 
 ```tsx
 import { Button, OffsetPopGrammarRoot, SurfaceCard, Toaster } from "@starci/grammar/offset-pop"
 import "@starci/grammar/offset-pop/styles.css"
-import "@starci/grammar/offset-pop/theme.css" // optional: the pastel default palette; skip it to use your own
+import "@starci/grammar/offset-pop/theme.css"
 
 export const App = () => (
   <OffsetPopGrammarRoot>
@@ -100,7 +98,7 @@ list `GRAMMAR_THEME_CONTRACT`; `--starci-core-*`, `--grammar-*` and `--offset-po
 
 Every Grammar root (`GrammarRoot`, `CoreGrammarRoot`, `OffsetPopGrammarRoot`) accepts `navigate(path)` and `useHref(href)` and
 mounts react-aria's `RouterProvider`. Pass your router's functions once at the root and every Grammar `Link`, `Button href`,
-`Breadcrumbs` item, `ListBox`/`Menu` item `href` `href` navigates inside the app without a reload.
+`Breadcrumbs` item, `ListBox`/`Menu` item `href` navigates inside the app without a reload.
 
 ```tsx
 import { useHref, useNavigate } from "react-router-dom"

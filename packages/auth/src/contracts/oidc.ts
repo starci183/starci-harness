@@ -150,30 +150,3 @@ export interface OidcIdentity {
     /** The verified token expiry, which bounds a local session. */
     readonly expiresAt: Date
 }
-
-/** The person a front-end session belongs to. */
-export interface OidcSessionUser {
-    /** The subject. */
-    readonly id: string
-    /** The email, or empty text when the token has none. */
-    readonly email: string
-}
-
-/** The kinds of failure a front-end call ends with. */
-export type OidcFailureKind = "refused" | "not-found" | "invalid" | "unavailable"
-
-/** The outcome of a front-end call: a value, or a failure carrying its kind and a code. The same shape as `AuthOutcome` of `@starci/auth/contracts`. */
-export type OidcClientOutcome<T> =
-    | { readonly success: true; readonly message: "ok"; readonly data: T }
-    | { readonly success: false; readonly message: OidcFailureKind; readonly error: string }
-
-/** The codes a front-end failure carries. */
-export const OIDC_CLIENT_CODES = {
-    State: "OIDC_STATE_INVALID",
-    Nonce: "OIDC_NONCE_INVALID",
-    Issuer: "OIDC_ISSUER_MISMATCH",
-    Provider: "OIDC_PROVIDER_REFUSED",
-    Token: "OIDC_TOKEN_RESPONSE_INVALID",
-    Transport: "OIDC_TRANSPORT",
-    NoLogout: "OIDC_NO_LOGOUT_ENDPOINT",
-} as const

@@ -14,7 +14,7 @@ import { heavyRules } from "../../shared/heavy/host.js"
 import { lanesRoot } from "../../shared/config/lanes.js"
 import { registerRun } from "../../shared/state/runs.js"
 import { projectOf, registeredRoots } from "../../shared/infra/alerts.js"
-import { laneIfAny, positiveInt } from "../../shared/lane/holder.js"
+import { laneIfAny } from "../../shared/lane/holder.js"
 import { appRootAbove } from "../../shared/hfs/hfs.js"
 import { openPassword } from "./account.js"
 
@@ -328,15 +328,18 @@ const evidenceDir = (root: string, out: string | undefined, cwd: string, env: st
     return join(evidence, `${lookStamp(at)}-${unitSlug(env)}`)
 }
 
+/** How long a page rests after it settles, before the shot. */
+const SETTLE_MS = 1500
+
 /** Opens one route, waits until it is settled and shoots it whole; `problem` says why the picture shows nothing of worth. */
-const shoot = async (page: Page, shot: LookShot, file: string, settle: number): Promise<Pick<LookIndexShot, "landed" | "status" | "problem">> => {
+const shoot = async (page: Page, shot: LookShot, file: string): Promise<Pick<LookIndexShot, "landed" | "status" | "problem">> => {
     let status: number | null = null
     let problem: string | null = null
     try {
         status = (await page.goto(shot.url, { waitUntil: "domcontentloaded", timeout: 60_000 }))?.status() ?? null
         await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => undefined)
         await page.addStyleTag({ content: "nextjs-portal{display:none !important}" }).catch(() => undefined)
-        await page.waitForTimeout(settle)
+        await page.waitForTimeout(SETTLE_MS)
         await page.screenshot({ path: file, fullPage: true })
     } catch (error: unknown) {
         problem = error instanceof Error ? (error.message.split("\n")[0] ?? "failed") : "failed"
@@ -366,7 +369,6 @@ export const testLookVerb = defineVerb({
         workspace: { kind: "string", summary: "the workspace id (default: the declared demo workspace; none: paths are taken as typed)" },
         widths: { kind: "list", summary: "viewport widths, comma-separated (default 1440,390)" },
         out: { kind: "string", summary: "the folder for the PNGs and index.json (default: <app>/reports/look/<stamp>-<env>-<stack>)" },
-        settle: { kind: "string", summary: "milliseconds to wait after the page settles, before the shot (default 1500)" },
         dir: { kind: "string", summary: "the lanes folder, where the run is recorded for starci lane reap (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)" },
     },
     run: async (context, flags) => {
@@ -377,7 +379,6 @@ export const testLookVerb = defineVerb({
         const settings = lookEnvOf(existsSync(configFile) ? readFileSync(configFile, "utf8") : null, env)
         const workspace = flags.workspace === "none" ? undefined : (flags.workspace ?? settings.workspace?.default)
         const plan = lookPlan(settings, listValues(flags.paths), widthsOf(flags.widths), workspace)
-        const settle = positiveInt("settle", flags.settle) ?? 1500
         for (const url of [settings.web, settings.api]) if (!(await reachable(url))) throw new Refusal("LOOK_DEV_DOWN", `${url} does not answer: test look looks at the running ${env} stack and never starts it (starci lane pull --execute in the app's dev checkout)`)
         const started = new Date()
         const out = evidenceDir(root, flags.out, context.cwd, env, started)
@@ -396,7 +397,7 @@ export const testLookVerb = defineVerb({
                         await browserContext.addCookies(await signIn(root, env, settings))
                         const page = await browserContext.newPage()
                         for (const shot of plan.filter((each) => each.width === width)) {
-                            const seen = await shoot(page, shot, join(out, shot.file), settle)
+                            const seen = await shoot(page, shot, join(out, shot.file))
                             say(`${shot.route} @${String(width)}: ${seen.problem ?? shot.file}`)
                             results.push({ route: shot.route, url: shot.url, width, file: shot.file, time: new Date().toISOString(), ...seen })
                         }

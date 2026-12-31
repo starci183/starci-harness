@@ -56,7 +56,7 @@ type PageCommonProps = {
     /** Unresolved page subject: passed to the header, which keeps its slots' boxes. The body owns its own loading. */
     readonly isLoading?: boolean
     /**
-     * The content zone is loading (0.52.3): everything below the page header is skeleton edge to edge, section headings, labels and copy
+     * The content zone is loading: everything below the page header is skeleton edge to edge, section headings, labels and copy
      * included, with no tone and no empty copy; the shell, the breadcrumbs and the header's static parts stay real. Pass the already-gated flag (next-data
      * `useSkeletonGate`, `skeletonGate`): Page has no timer.
      */
@@ -117,7 +117,7 @@ const isBand = (chrome: PageChrome, header: PageHeaderContent | PageTrailContent
     chrome === "standard" || header.title !== undefined
 
 /**
- * Whether a child is the pane grid (0.48.0). The identity check alone failed across the RSC boundary: a server component that renders `<PaneGrid>` hands Page
+ * Whether a child is the pane grid. The identity check alone failed across the RSC boundary: a server component that renders `<PaneGrid>` hands Page
  * a client reference (`$$id` ending in `#PaneGrid`) on the server and, on the client, a lazy element until its chunk loads, never the function itself, so
  * `PAGE_PANES_CHILD_NOT_PANE_GRID` fired on a valid page. The grid carries a static marker and a `displayName`; a reference is read by its export name, and a lazy
  * element (unresolved yet) is let through, since what it resolves to renders its own frame.

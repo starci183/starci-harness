@@ -54,7 +54,7 @@ export const OneRowAtOneHeight: Story = {
     ),
 }
 
-/** No smaller step (0.64.49): a control nested in an item is as tall as any other; `lg` (48px) is only the landing hero call to action. */
+/** No smaller step: a control nested in an item is as tall as any other; `lg` (48px) is only the landing hero call to action. */
 export const NestedAndHeroSteps: Story = {
     render: () => (
         <Matrix>

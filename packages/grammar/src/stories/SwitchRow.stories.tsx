@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 
 /**
- * A labelled Switch is ONE row (0.37.5, owner): the label (14, weight 500) and the description (12, muted) at the start filling the row, the control at the end edge,
+ * A labelled Switch is ONE row: the label (14, weight 500) and the description (12, muted) at the start filling the row, the control at the end edge,
  * centred vertically, the whole row the hit target. A switch with a hidden label is the bare control.
  */
 const meta: Meta = { title: 'Controls/Switch row' };

@@ -30,13 +30,13 @@ export type DropdownMenuItem = {
     /** `danger` marks a destructive command. */
     readonly tone?: DropdownMenuItemTone
     readonly isDisabled?: boolean
-    /** A count at the item's end (0.64.49), as a navigation item's: 0 or absent draws none. */
+    /** A count at the item's end, as a navigation item's: 0 or absent draws none. */
     readonly badge?: number | string
     /** Count announcement, e.g. "3 connections need you"; the item's name carries it. */
     readonly badgeLabel?: string
     /** The tone of the count: `neutral` (default) or the tones of a navigation count. */
     readonly badgeTone?: NavigationBadgeTone
-    /** The item is the page the person is on (0.64.49): drawn in the accent soft pair, `aria-current="page"`. */
+    /** The item is the page the person is on: drawn in the accent soft pair, `aria-current="page"`. */
     readonly isCurrent?: boolean
     /** A destination: the item renders a real link. */
     readonly href?: string
@@ -73,7 +73,7 @@ export type DropdownMenuSection = {
 }
 
 /**
- * An on/off setting inside the menu (0.37.19): the row is a `menuitemcheckbox` with a Switch at its end ("Show the assistant", with a
+ * An on/off setting inside the menu: the row is a `menuitemcheckbox` with a Switch at its end ("Show the assistant", with a
  * description line). Pressing the row, Enter or Space toggles it and the menu STAYS OPEN. The Switch is the row's own mark, not a second
  * control: it is not focusable and not announced twice; the row carries the state (`aria-checked`). The app owns `isSelected`.
  */
@@ -105,7 +105,7 @@ export type DropdownMenuProps = NoChildren & OverlayOpenState & {
     /** Called with the id of any activated item (after the item's own `onAction`). */
     readonly onAction?: (id: string) => void
     readonly placement?: DropdownMenuPlacement
-    /** `nav` (0.64.49): every row stands on the nav item box (the sidebar's tokens), for a menu of destinations. */
+    /** `nav`: every row stands on the nav item box (the sidebar's tokens), for a menu of destinations. */
     readonly rows?: "nav"
 }
 
@@ -124,7 +124,7 @@ const collectItems = (entries: readonly DropdownMenuEntry[], into = new Map<stri
 }
 
 /**
- * BRANCH - `DropdownMenu`: a trigger-owned `role="menu"` of commands, links, checkable choices and
+ * `DropdownMenu`: a trigger-owned `role="menu"` of commands, links, checkable choices and
  * submenus.
  *
  * React Aria owns the keyboard model (arrow keys, Home/End, typeahead, Enter/Space, ArrowRight into

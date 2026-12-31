@@ -8,8 +8,7 @@ import type { NoChildren } from "../../tier.js"
 import { useStanding } from "../../standingContext.js"
 
 /**
- * `text` lines of copy, `rect` media of an aspect, `circle` a round mark (an avatar). The box shapes take the exact box of what they stand for (0.53.0,
- * StarCi Next GRAMMAR-GAPS #16: `isLoading ? <Skeleton /> : <Real />`, HeroUI's Skeleton as shipped, sized only by width, height and radius):
+ * `text` lines of copy, `rect` media of an aspect, `circle` a round mark (an avatar). The box shapes take the exact box of what they stand for (`isLoading ? <Skeleton /> : <Real />`, HeroUI's Skeleton as shipped, sized only by width, height and radius):
  * `box` any box (`width`, `height`, `radius`), `field` a field, `button` a Button (`md` the one control size; the deprecated `sm` is the same), `switch` a Switch track (`kind` compact 32x18 /
  * toggle 72 wide and the control size tall). Every shape is the same fill and shimmer, with no border or ring.
  */
@@ -40,7 +39,7 @@ export type SkeletonProps = NoChildren & {
 const clampLines = (lines: number) => Math.min(12, Math.max(1, Math.floor(Number.isFinite(lines) ? lines : 1)))
 
 /**
- * LEAF - `Skeleton`: inert geometry for initial unresolved content.
+ * `Skeleton`: inert geometry for initial unresolved content.
  *
  * Always `aria-hidden`: the region that is loading owns `aria-busy`; a skeleton never announces.
  * Shape geometry and the reduced-motion rule (shimmer removed, static tint kept) are SHIPPED by

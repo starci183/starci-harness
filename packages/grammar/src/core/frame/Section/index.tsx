@@ -45,7 +45,7 @@ type RegionSection = {
     /** What the section holds, set one row step apart under its head (proximity: a container in it takes the inline step or less). */
     readonly children: ReactNode
     /**
-     * The toolbar that narrows everything the section holds (0.41.0): several lists or groups under one filter, a catalog. `Tabs kind="filter"`, a
+     * The toolbar that narrows everything the section holds: several lists or groups under one filter, a catalog. `Tabs kind="filter"`, a
      * `SearchField` and its `Select`s, drawn as a flat row between the head and the children, on the surface the section stands on, never a card.
      * A toolbar of one list is that list's own `filter` (`kind="list"`).
      */
@@ -55,8 +55,8 @@ type RegionSection = {
 type ListSection = {
     readonly kind: "list"
     /**
-     * `rows` (default): title (16) with a supporting line (14), indented under the section title with p-4 at the list's edge and p-3 at a divider (0.48.0).
-     * `settings` (0.48.0): the same rows flush with the section title (no indent), each a 16 title, its 14 hint and its `control` at the end (a Switch, a Select).
+     * `rows` (default): title (16) with a supporting line (14), indented under the section title with p-4 at the list's edge and p-3 at a divider.
+     * `settings`: the same rows flush with the section title (no indent), each a 16 title, its 14 hint and its `control` at the end (a Switch, a Select).
      * `keyValue`: each row is a key (`title`, 16, primary) and its `value` (14, secondary, at the end), so the hierarchy reads key then value. `suggestions`: what one may say, one row each, its plain text (14,
      * regular, wrapping, never truncated): a reply a message card offers takes `onPress` (it sends that text) and ends in a chevron; words to take along take a `control` that copies them.
      */
@@ -72,7 +72,7 @@ type ListSection = {
     readonly empty: ReactNode
     /**
      * The row that narrows the list: `Tabs kind="filter"`, a `SearchField` and its `Select`s, drawn between the head and the rows as the same flat
-     * wrapping row a region's `filter` draws (0.43.1).
+     * wrapping row a region's `filter` draws.
      */
     readonly filter?: ReactNode
 }
@@ -86,7 +86,7 @@ type HeadlessFigures = Pick<SectionHeadProps, "id"> & {
 type HeadlessList = ListSection & HeadlessFigures
 
 /**
- * A region whose visible heading already belongs to the page or its surrounding region (0.43.1): a catalog toolbar and its lists under the
+ * A region whose visible heading already belongs to the page or its surrounding region: a catalog toolbar and its lists under the
  * page title. It draws no heading and is named by `ariaLabel`, as a headless list is.
  */
 type HeadlessRegion = RegionSection & HeadlessFigures
@@ -128,7 +128,7 @@ type SectionCaption = {
 type NoSublabel = { readonly sublabel?: never }
 
 /**
- * A GROUP inside a labelled section (0.37.7): it is named by a Sublabel (12 / 500 muted) set 8px above its body, never by a second Label. A section has
+ * A GROUP inside a labelled section: it is named by a Sublabel (12 / 500 muted) set 8px above its body, never by a second Label. A section has
  * exactly ONE Label; sibling groups stand 32px apart. `sublabel` and `title` are never given together.
  */
 type SublabelSection = (RegionSection | ListSection) & {
@@ -145,7 +145,7 @@ export type SectionProps = SectionStatus & SectionCaption & SectionRoleHost & (
 )
 
 /**
- * The placeholder row of a list that has no row to measure yet (0.48.0), in the shape its layout's real rows take, so the skeleton is the loaded list's box: a
+ * The placeholder row of a list that has no row to measure yet, in the shape its layout's real rows take, so the skeleton is the loaded list's box: a
  * `rows` row is a label over a line, a `keyValue` row a key and its value, a `settings` row a label, its hint and the control at the end, a `suggestions`
  * row one line. A block that knows more (a leading mark, a meta) passes its same-shape placeholder rows as `items`.
  */
@@ -217,7 +217,7 @@ const ListBody = ({ list, isLoading, error }: { readonly list: ListSection; read
  *
  * `kind="region"` (the default) holds `children`, with an optional flat `filter` row that narrows all of them (a catalog of several lists under one
  * toolbar, never a rowless card borrowed for its zones); a region whose heading the page already gives takes `ariaLabel` in place of `title`
- * (0.43.1). `kind="list"` is THE list, wherever it stands (the page canvas, a card body, a
+ *. `kind="list"` is THE list, wherever it stands (the page canvas, a card body, a
  * drawer, a pane): rows divided by hairlines, bare, or in one surface where the list is pressed on the page. Typed `items`, an optional `layout`, an optional `filter` and a required `empty` state; its title owns the list heading and
  * accessible name.
  * `kind="figures"` is the one strip of key figures: flat, with no tile, ground or border round a figure or the strip and a hairline between two figures, wherever it stands, never a bordered card; a required `ariaLabel`

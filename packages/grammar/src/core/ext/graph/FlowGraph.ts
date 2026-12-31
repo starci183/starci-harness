@@ -211,7 +211,7 @@ const makeNodeTypes = (Link: ElementType | undefined): NodeTypes => {
         // The spine layout names a port on its edge, so a card draws no port pills.
         const spine = data.layout === "spine"
         const ports = spine ? [] : data.ports
-        // A step card (0.64.2) draws the step's inside as `StepCard`: the kind's tile, the name and its line, the mode badge and the rows.
+        // A step card draws the step's inside as `StepCard`: the kind's tile, the name and its line, the mode badge and the rows.
         const card = node.card
         const icon = typeof node.icon === "function" ? (node.icon as IconSource) : isValidElement(node.icon) && typeof node.icon.type !== "string" ? (node.icon.type as IconSource) : undefined
         const cardSub = card?.subtitle ?? (data.status === "error" ? node.errorReason : undefined) ?? node.description

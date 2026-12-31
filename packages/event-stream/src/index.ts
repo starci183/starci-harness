@@ -1,5 +1,5 @@
 export { createEventStream } from "./client.js"
-export { EventStreamError, EventStreamErrorCode, isEventStreamError } from "./errors.js"
+export { EventStreamError, isEventStreamError } from "./errors.js"
 export type { EventStreamErrorCodeValue, EventStreamErrorInit } from "./errors.js"
 export type { Interceptor, InterceptorRegistry, InterceptorResult } from "./interceptors.js"
 export { EventStreamParser, parseEventStream } from "./parser.js"

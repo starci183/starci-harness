@@ -4,7 +4,7 @@ import * as G from '../common/index.js';
 import { BookGlyph, HomeGlyph, SearchGlyph, UserGlyph, noop } from './fixtures.js';
 
 /**
- * NAVIGATION AND DATA ON A PHONE (0.48.0). A filter strip never folds into "+n": at 390 it scrolls sideways with fading edges, every group one swipe away. A
+ * NAVIGATION AND DATA ON A PHONE. A filter strip never folds into "+n": at 390 it scrolls sideways with fading edges, every group one swipe away. A
  * `TopBar` takes `startInset="sidebar"` (the brand on the sidebar icons' column) and a `search` slot that shows its wide control from 48rem and its compact one
  * below, so an app writes no media class. A standalone head link has a 44px hit area without a visual change. A table wider than its region is a focusable,
  * named scroll region with a visible edge cue. A timeline's dot is neutral unless its entry is the current one.

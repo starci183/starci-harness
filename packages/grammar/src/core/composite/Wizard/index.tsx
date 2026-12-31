@@ -76,7 +76,7 @@ const formatStepOf = (template: string, current: number, total: number): string 
     template.replace("{current}", String(current)).replace("{total}", String(total))
 
 /**
- * COMPOSITE - `Wizard`: owns a multi-step flow's progress indicator, active step panel, Back/Next/Finish navigation,
+ * `Wizard`: owns a multi-step flow's progress indicator, active step panel, Back/Next/Finish navigation,
  * validation gate, and optional completed result panel. Composes `Stepper`, `Heading`, `Text` and `Button` with no
  * look props: sequential flows draw a segmented bar, while flows with `allowStepSelect` draw selectable step markers.
  */

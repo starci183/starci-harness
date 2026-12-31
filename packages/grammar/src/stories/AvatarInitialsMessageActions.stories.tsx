@@ -5,7 +5,7 @@ import { Matrix, State } from './fixtures.js';
 import { HeroEnvelope } from './heroicons.js';
 
 /*
- * Avatar initials, the AI Chip after a name (AgentName), the group of round marks and people, and the message hover rail (Grammar 0.55.0). The copy here is a story's own; in an app it
+ * Avatar initials, the AI Chip after a name (AgentName), the group of round marks and people, and the message hover rail. The copy here is a story's own; in an app it
  * comes from its i18n: Grammar writes no sentence.
  */
 const meta: Meta = { title: 'Navigation & Data/Avatar initials and message actions' };
@@ -42,7 +42,7 @@ export const Initials: Story = {
 };
 
 /**
- * A refetched presigned URL (Grammar 0.64.31): the same object with a new signature in its query every second. The picture stays on screen the whole time; the initials
+ * A refetched presigned URL: the same object with a new signature in its query every second. The picture stays on screen the whole time; the initials
  * show only when no source has ever loaded (the second row). A new path swaps on load, and a failing new source keeps the picture.
  */
 const RotatingSignature = () => {

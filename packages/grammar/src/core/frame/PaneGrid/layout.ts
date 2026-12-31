@@ -6,7 +6,7 @@
 
 /**
  * A track size by role. `fill`, `fill-2` and `fill-3` share the free space in proportion 1, 2 and 3 (1fr, 2fr, 3fr);
- * `compact`, `standard` and `wide` are the grammar's rail widths; `auto` is the content's size. 0.37.5: `standard` (the aside) is clamp(320px, 26%, 420px) of the grid and
+ * `compact`, `standard` and `wide` are the grammar's rail widths; `auto` is the content's size. `standard` (the aside) is clamp(320px, 26%, 420px) of the grid and
  * `list` (a list pane beside a thread) is clamp(280px, 28%, 360px); the main pane is `fill`. In Core a list is 264 of a window of 1440 beside two panes and 300 beside one.
  */
 export type PaneTrack = "auto" | "fill" | "fill-2" | "fill-3" | "compact" | "standard" | "wide" | "list"
@@ -36,7 +36,7 @@ const emptyCell = "."
 export type PaneEdges = {
     /** A pane sits to the inline-start of this one: the vertical divider is drawn on its start edge. */
     readonly inline: boolean
-    /** A pane sits to the inline-end of this one: its end edge faces a divider, else the grid's outer end edge (0.64.23). */
+    /** A pane sits to the inline-end of this one: its end edge faces a divider, else the grid's outer end edge. */
     readonly inlineEnd: boolean
     /** A pane sits above this one: the horizontal divider is drawn on its block-start edge. */
     readonly block: boolean

@@ -146,7 +146,7 @@ const connections: ReadonlyArray<G.AvatarGroupItem> = [
   { id: 'cal', name: 'Calendar', kind: 'logo', src: placeholderImage('C', 120) },
 ];
 
-/** Channel logos (0.57.0): an AvatarGroup of logo avatars, and a lone logo as an Avatar of the same size. Sized by `size` only. */
+/** Channel logos: an AvatarGroup of logo avatars, and a lone logo as an Avatar of the same size. Sized by `size` only. */
 export const ChannelLogos: Story = {
   render: () => (
     <Matrix>

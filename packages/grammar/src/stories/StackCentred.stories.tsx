@@ -6,7 +6,7 @@ const meta: Meta = { title: 'Frames/Centred stack', parameters: { layout: 'padde
 export default meta;
 type Story = StoryObj;
 
-/** A centred head whose title and lead wrap (0.64.125): every line stands in the middle, and what a card under it holds keeps its start edge. */
+/** A centred head whose title and lead wrap: every line stands in the middle, and what a card under it holds keeps its start edge. */
 export const WrappedHead: Story = {
   render: () => (
     <div style={{ maxWidth: '20rem' }}>

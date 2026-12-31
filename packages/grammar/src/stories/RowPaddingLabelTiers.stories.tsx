@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 
 /**
- * ROW PADDING AND THE LABEL / VALUE TIERS (0.48.0).
+ * ROW PADDING AND THE LABEL / VALUE TIERS.
  * A list row is a band with its own padding, px-4 (16 inline), p-4 where it touches the list's edge (the first row's top, the last row's bottom) and p-3 (12) where it touches a divider, in a list that stands on the section title's column with no border: the text is indented 16 under the title, the hairline and the
  * hover fill (the secondary surface, unchanged) run from the title's edge to the list's end. Hover and press never transform a row. A label (a row title, a key, a settings title) is 16 / 400 in the primary colour; the content under it (a description, a value, a hint) is 14 in the secondary colour; a section title is 16 / 500 and the page title 18 / 500. An empty list is an icon, a 16 title and a 12 hint.
  */
@@ -86,7 +86,7 @@ export const SettingsRows: Story = {
 };
 
 /**
- * The right edges line up: a command button, a chevron and a settings control all end at the same inset from the list's end (0.48.0). On a phone (a list of 28rem or
+ * The right edges line up: a command button, a chevron and a settings control all end at the same inset from the list's end. On a phone (a list of 28rem or
  * less) the command stands under the text instead (batch 174), so the edges are compared on a wider list only.
  */
 export const TrailingEdges: Story = {

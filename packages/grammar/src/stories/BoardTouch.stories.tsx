@@ -118,7 +118,7 @@ export const RefusedDrop: Story = {
 };
 
 /**
- * SECONDARY COMMANDS AT REST (0.64.16, `ListRowData.actionsAtRest: "hidden"`): a lead nobody holds carries "Take the lead" at its foot and the stage menu, drawn only
+ * SECONDARY COMMANDS AT REST (`ListRowData.actionsAtRest: "hidden"`): a lead nobody holds carries "Take the lead" at its foot and the stage menu, drawn only
  * while the pointer is over its card or focus is inside it; on a touch screen (no hover) they are always drawn. Their place is kept at rest, so the card never
  * jumps. Tab reaches them: focus on the card's title, then Tab, shows them. The last card keeps the default (`shown`) for comparison.
  */

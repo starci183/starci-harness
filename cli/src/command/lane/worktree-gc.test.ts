@@ -6,7 +6,7 @@ import test from "node:test"
 import { setTimeout as pause } from "node:timers/promises"
 import { captureGitSync } from "../../shared/git.js"
 import { pidAlive, startDetached } from "../../shared/exec.js"
-import { unlinkCheckoutLinks } from "../../shared/packages/install-cache.js"
+import { unlinkInstallLinks } from "../../shared/packages/install-cache.js"
 import { openCore, projectDir } from "../../shared/state/ledger.js"
 import { sameRepository, worktreeGc } from "./worktree-gc.js"
 import { processBlockReason } from "./worktree-reap.js"
@@ -36,7 +36,7 @@ const fixture = (t: { after(fn: () => void): void }): Fixture => {
         for (const clean of cleanups.toReversed()) clean()
         if (previous === undefined) delete process.env.STARCI_LOCAL_ROOT
         else process.env.STARCI_LOCAL_ROOT = previous
-        unlinkCheckoutLinks(base)
+        unlinkInstallLinks(base)
         assert.equal(dirname(base), realpathSync(tmpdir()))
         assert.ok(basename(base).startsWith("starci-gc-scope-"))
         rmSync(base, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 })

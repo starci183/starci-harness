@@ -174,7 +174,7 @@ export type ToastProps = NoChildren & {
 }
 
 /**
- * COMPOSITE - `Toast`: one transient notification, rendered by `Toaster`.
+ * `Toast`: one transient notification, rendered by `Toaster`.
  *
  * Four kinds by tone: an error, a success and a warning, and an info toast. Anatomy: the status mark, the title with at most two lines of
  * description under it, the close button, a bare X, at the end; the mark and the X stand level with the first line of the title. At most one action,
@@ -411,7 +411,7 @@ export const ToastRegionView = ({
 /**
  * Use when mounted once, to draw the shared `toastQueue`; not per page or per form.
  *
- * COMPOSITE - `Toaster`: the fixed notification region that renders a toast queue.
+ * `Toaster`: the fixed notification region that renders a toast queue.
  *
  * Mount it once inside the app's `GrammarRoot`; wherever that is, it renders into that root, as every overlay does. A
  * queue is drawn by ONE region: when several `Toaster`s attach to the same queue, the first `Toaster` draws and the rest

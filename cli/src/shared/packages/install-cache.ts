@@ -8,7 +8,6 @@ import { evidenceTail } from "../output.js"
 import { asToolRun, run as runHeavy } from "../heavy/index.js"
 import { installCachePath } from "../state/ledger.js"
 import { assertNotRemoving } from "../worktree/remove-lock.js"
-import { inOrder } from "../sequential.js"
 
 /** What one install of a checkout did: npm's run on a miss (null on a hit), and the line saying where node_modules came from. */
 export interface CachedInstall {
@@ -391,51 +390,3 @@ export const removeModules = (modules: string): void => {
 
 /** The links a real node_modules folder holds at its package level, by path. */
 export const packageLinks = (modules: string): string[] => entriesOf(modules).map((name) => join(modules, name)).filter((path) => lstatSync(path).isSymbolicLink())
-
-/** One install folder reinstallStale made anew: the lockfile folder (relative to the checkout) and what its install did. */
-export interface Reinstalled extends CachedInstall {
-    readonly folder: string
-}
-
-/**
- * Makes every install of a long-lived checkout (an Op worktree) match its own lockfile again: a lockfile folder whose node_modules
- * does not satisfy its lockfile (`installSatisfies`: the task changed the lockfile after the checkout was given the install of the
- * branch it was cut from, that install was already behind, or npm left no record of it), or that lacks a node_modules the
- * checkout was given (`expected`, folders relative to it: an earlier reinstall stopped half-way), has that node_modules removed
- * (link only when it is a link to the target's install; a real one has its package links unlinked first) and is installed anew
- * through `cachedInstall` under the key of its own inputs: from the cache when that key is cached, else by `npm ci`,
- * booked in the pool, one fill per key.
- */
-export const reinstallStale = async (checkout: string, expected: readonly string[], options: RunOptions): Promise<Reinstalled[]> => {
-    const owed = new Set(expected)
-    const stale = lockfileFolders(checkout).filter((folder) => {
-        const modules = folder === "." ? "node_modules" : `${folder}/node_modules`
-        if (lstatSync(join(checkout, modules), { throwIfNoEntry: false }) === undefined) return owed.has(modules)
-        return installSatisfies(join(checkout, folder)) !== true
-    })
-    const done: Reinstalled[] = []
-    await inOrder(stale, async (folder) => {
-        const dir = join(checkout, folder)
-        removeModules(join(dir, "node_modules"))
-        done.push({ folder, ...(await cachedInstall(dir, options)) })
-    })
-    return done
-}
-
-/**
- * Removes every link anywhere in a throwaway checkout (a clean-verify or wave checkout about to be deleted), link only, never
- * entering one: the install links unlinkInstallLinks knows, plus any a setup command or a tool made deeper down. Nothing a later
- * recursive delete of the checkout walks can then lead out of it.
- */
-export const unlinkCheckoutLinks = (checkout: string): void => {
-    unlinkInstallLinks(checkout)
-    const walk = (at: string): void => {
-        for (const entry of readdirSync(at, { withFileTypes: true })) {
-            const path = join(at, entry.name)
-            // A Dirent reads the entry itself (lstat), so a junction is a link here and is never entered.
-            if (entry.isSymbolicLink()) unlinkFolder(path)
-            else if (entry.isDirectory() && entry.name !== ".git") walk(path)
-        }
-    }
-    if (existsSync(checkout)) walk(checkout)
-}

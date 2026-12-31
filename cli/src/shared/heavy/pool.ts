@@ -570,6 +570,3 @@ export const killHeavySlot = (
     })
     return { ...base, evidence, killed: true, reclaimedOnly: false }
 }
-
-/** Why the head of the queue still waits: what admission says of it, or that nothing holds it. */
-export const headTurn = (load: Pick<HostLoad, "admits" | "reason">): string => (!load.admits ? load.reason : "admitted at its next poll")

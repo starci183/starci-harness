@@ -88,7 +88,7 @@
     .starci-core-choice > .starci-core-choice-content + .starci-core-field-description { padding-inline-start: calc(1rem + var(--grammar-inline-gap)); }
 
     /*
-     * A field's label is plain text (0.64.64): the body size and the regular
+     * A field's label is plain text: the body size and the regular
      * weight in the main foreground, in every field (Input, Select, Textarea, ComboBox, the date and number fields, `Field`). Only the
      * help under the field (the caption role below) stays muted. A table column header keeps the label.field role (13 / 18 / 500, muted).
      */
@@ -97,7 +97,7 @@
         margin-inline-start: 0.25rem;
     }
 
-    /* Helper and description text: the caption role (0.54.0, 12 / 16 / 400, muted). */
+    /* Helper and description text: the caption role (12 / 16 / 400, muted). */
     .starci-core-field-description {
         margin: 0;
     }
@@ -344,7 +344,7 @@
     }
 
     /*
-     * ONE SINGLE-LINE FIELD ANATOMY (0.9.8). Input, Select, ComboBox, SearchField, NumberField, DateField, TimeField
+     * ONE SINGLE-LINE FIELD ANATOMY. Input, Select, ComboBox, SearchField, NumberField, DateField, TimeField
      * (and the pickers built on the date group) draw one box: the same radius token, the same minimum height
      * (`--starci-core-field-min-height`: the height the loading skeletons already promise), the same border-box
      * sizing, the same 0.75rem inline padding, and a trigger or chevron 0.5rem from the inline end. The box of a
@@ -370,7 +370,7 @@
     }
 
     /*
-     * ONE CORNER (0.64.24). Every field frame takes the surface role (`--grammar-radius-surface`, which HeroUI's `--field-radius` also reads): the box of Input and Textarea (the vendor's), and the frame of
+     * ONE CORNER. Every field frame takes the surface role (`--grammar-radius-surface`, which HeroUI's `--field-radius` also reads): the box of Input and Textarea (the vendor's), and the frame of
      * Select, SearchField, NumberField, the date fields, CopyField and ComboBox, stated here so no frame depends on the vendor's.
      * The ComboBox group had no corner of its own (the vendor's `combo-box__input-group` draws none) and its input inherited it, so
      * the picker stood square beside rounded fields.
@@ -531,7 +531,7 @@
     /* Select has the same field height as Input. */
     .starci-core-select-trigger {
         min-block-size: var(--starci-core-field-min-height);
-        /* The prefix and the value sit on one line, centred in the box (0.37.23): the vendor trigger stretched its spans, so the text rode at the top of a compact pill. */
+        /* The prefix and the value sit on one line, centred in the box: the vendor trigger stretched its spans, so the text rode at the top of a compact pill. */
         align-items: center;
     }
 
@@ -546,7 +546,7 @@
     /* @grammar-owner: ComboBox */
 
     /*
-     * ONE FOCUS LOOK (0.64.24): a focused field keeps its edge and its fill and draws the 2px field ring round its frame, the
+     * ONE FOCUS LOOK: a focused field keeps its edge and its fill and draws the 2px field ring round its frame, the
      * SearchField's look. The vendor's Input, Textarea and ComboBox input also turned their edge to `--field-border-focus` and their
      * fill to `--field-focus`, so those fields wore a thicker, coloured box than a focused search. An invalid field keeps its danger
      * edge. `!important`: the vendor sets both in its own focus rules, and the sheets load in either order.
@@ -554,7 +554,7 @@
     /* @grammar-owner: ComboBox, Input, Textarea */
 
     /*
-     * THE FIELD RING HOOK (0.40.0). A field's focus ring is the vendor's 2px `--focus` ring (Tailwind `ring-2 ring-focus`) on the field box, or
+     * THE FIELD RING HOOK. A field's focus ring is the vendor's 2px `--focus` ring (Tailwind `ring-2 ring-focus`) on the field box, or
      * Grammar's own ring above (ComboBox, CopyField, a native control in `Field`). Two optional tokens retune every one of them at once and leave
      * the keyboard ring of buttons and links (`--focus`) alone: `--starci-core-field-ring` (colour, default `--focus`), e.g. a soft accent mix, and
      * `--starci-core-field-ring-width` (default `--grammar-ring-width`, 2px). On a vendor field box the width grows through the ring offset,
@@ -630,8 +630,8 @@
     }
 
     /*
-     * THE SWITCH ROW (0.37.5): with a label the switch is ONE row. The text (label 14 / weight 500, description 12 muted) fills the start, the control sits at the end
-     * edge centred vertically, and the whole row is the hit target. 0.54.1: the press target is the vendor's `Switch.Content`, the `<label>` around the hidden input,
+     * THE SWITCH ROW: with a label the switch is ONE row. The text (label 14 / weight 500, description 12 muted) fills the start, the control sits at the end
+     * edge centred vertically, and the whole row is the hit target. The press target is the vendor's `Switch.Content`, the `<label>` around the hidden input,
      * and the drawn track lives INSIDE it, so the row is that label. A switch with a hidden label is the bare control: its label holds only the out-of-flow
      * screen-reader label and the track, so the press box is exactly the drawn track (no hit layer, no size change).
      */
@@ -672,14 +672,14 @@
         gap: var(--grammar-identity-gap);
     }
 
-    /* 0.48.0: a settings row reads label over content: the title 16 / 400 in the primary colour, its hint 14 in the secondary colour. */
+    /* A settings row reads label over content: the title 16 / 400 in the primary colour, its hint 14 in the secondary colour. */
 
     [data-component="Switch"][data-grammar-switch-labelled="true"] .starci-core-switch-content > .starci-core-choice-control {
         margin-inline-start: auto;
     }
 
     /*
-     * A DISABLED BUTTON IS NEUTRAL (0.42.0), whatever its variant, Button and IconButton alike. The vendor only dims a disabled button to
+     * A DISABLED BUTTON IS NEUTRAL, whatever its variant, Button and IconButton alike. The vendor only dims a disabled button to
      * `--disabled-opacity`, so a disabled primary read as a pink accent wash and a disabled destructive as a pale red: a colour that still says "act".
      * Disabled now draws HeroUI's disabled pair at full opacity: a neutral fill (the foreground at 6% over the surface) and neutral words (the foreground
      * at 40%), with no hover or press change. A `border` button keeps its white ground (its outline keeps its neutral edge). A pending or loading button is not disabled here: it keeps its look under its spinner or skeleton. `disabledReason`
@@ -826,7 +826,7 @@
     }
 
     /*
-     * --- Switch kind "compact" (0.40.1) ---
+     * --- Switch kind "compact" ---
      * The switch of a settings or list row: a 32x18 track (2rem x 1.125rem; HeroUI's `sm` is 32x16 and has no 18px step, so the geometry is Grammar's), a 14px thumb
      * (0.875rem) inset 2px (0.125rem) on every side. No thumb glyph is drawn at this size. The on position is the same margin rule as the toggle's.
      */
@@ -835,7 +835,7 @@
         --_switch-width: var(--grammar-switch-compact-width);
         --_switch-thumb: var(--grammar-switch-compact-thumb);
         --_switch-inset: var(--grammar-switch-compact-inset);
-        /* The compact track is a mark; the switch it stands in is still pressed on the one control size (0.64.49). */
+        /* The compact track is a mark; the switch it stands in is still pressed on the one control size. */
         min-block-size: var(--starci-core-control-min-size);
         align-items: center;
     }
@@ -895,9 +895,9 @@
     }
 
     /*
-     * A SWITCH HAS NO BORDER by default (0.36.2): HeroUI's native look. Off: a grey track with no outline, hairline or ring; on: the primary
-     * colour (the accent). The off track has its own hook (0.40.2, owner): `--starci-core-switch-track-off`, by default the foreground at 28% over the
-     * surface (0.44.0: between neutral-300 and neutral-400 on white, so a compact 32x18 track reads on a white card with no app token), never
+     * A SWITCH HAS NO BORDER by default: HeroUI's native look. Off: a grey track with no outline, hairline or ring; on: the primary
+     * colour (the accent). The off track has its own hook: `--starci-core-switch-track-off`, by default the foreground at 28% over the
+     * surface (between neutral-300 and neutral-400 on white, so a compact 32x18 track reads on a white card with no app token), never
      * `--default`, which a white theme sets to the surface and which ghost hover shares. `--starci-core-switch-track-off-border` (default 0) lets a theme draw a hairline on it, as an
      * inset outline so neither the track's geometry nor the focus ring moves. The thumb is white (`--surface`) with a soft shadow, both states, and a thumb glyph takes the muted tone off and the accent on. The only
      * ring is the vendor's focus ring on keyboard focus (`:focus-visible`), which a box-shadow on the track here would hide, so the track sets none.
@@ -1292,7 +1292,7 @@
     }
 
     /*
-     * There is no compact field step (0.64.49): a single-line field is the one control size,
+     * There is no compact field step: a single-line field is the one control size,
      * in a form, a toolbar, a list head or a pane head alike.
      */
 
@@ -1320,7 +1320,7 @@
     }
 
     /*
-     * ColorPicker (0.64.56): the vendor's ColorInputGroup is 36 tall; it is the one single-line field box here (the control size, the field corner, full
+     * ColorPicker: the vendor's ColorInputGroup is 36 tall; it is the one single-line field box here (the control size, the field corner, full
      * width). The swatch button at its start is the swatch alone, at the inline gap from the hex text, its
      * hit area the full field height; the popover is the vendor's, at the width of its colour area.
      */

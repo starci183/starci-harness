@@ -38,7 +38,7 @@ void test("lane remove refuses a worktree a process runs out of, and takes it on
     t.after(() => void watcher.kill())
     await once(watcher.stdout, "data")
     const context = { cwd: main, progress: () => undefined } as unknown as Parameters<typeof laneRemoveVerb.run>[0] // reason: the verb reads cwd and progress only
-    const flags = (execute: boolean): Parameters<typeof laneRemoveVerb.run>[1] => ({ worktree: tree, "keep-branch": false, discard: false, lane: undefined, dir: undefined, execute })
+    const flags = (execute: boolean): Parameters<typeof laneRemoveVerb.run>[1] => ({ worktree: tree, discard: false, lane: undefined, dir: undefined, execute })
     const dry = await laneRemoveVerb.run(context, flags(false))
     assert.match(dry.message, new RegExp(`in use, so --execute refuses: .*pid ${String(watcher.pid)} `, "u"))
     await assert.rejects(Promise.resolve(laneRemoveVerb.run(context, flags(true))), (error: { code?: string }) => error.code === "WORKTREE_IN_USE")

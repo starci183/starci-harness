@@ -14,7 +14,7 @@ import { createBot, scopeOf, silenceMatchers, STALE_MS } from "./bot.js"
 import type { BotDeps } from "./bot.js"
 import { prometheus } from "./clients.js"
 import type { Alertmanager, Fetch, Matcher, Prometheus, Sample, Series } from "./clients.js"
-import { commandText, parseCommand, parseDuration } from "./commands.js"
+import { parseCommand, parseDuration } from "./commands.js"
 import type { Command } from "./commands.js"
 import { accessOf, normalizeUsername, parseAdmins, parseConfig } from "./config.js"
 import type { BotEntry } from "./config.js"
@@ -92,7 +92,6 @@ void test("the commands parse into checked arguments; another bot's mention, pla
     for (const text of ["/cpu 6h", "/logs api 1h", "/chart disk 7d", "/svc", "/silence all 90m"]) {
         const command = parsed(text)
         assert.ok(typeof command !== "string")
-        assert.deepEqual(parsed(commandText(command)), command, `${text} is written back as itself`)
     }
 })
 

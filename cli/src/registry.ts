@@ -10,8 +10,6 @@ import { appCheckVerb } from "./command/app/check.js"
 import { appArtifactVerb } from "./command/app/artifact.js"
 import { appCiVerb } from "./command/app/ci.js"
 import { appAuditVerb } from "./command/app/audit.js"
-import { testUiAuditCloseVerb, testUiAuditVerb } from "./command/test/ui-audit.js"
-import { testUiReviewVerb } from "./command/test/ui-review.js"
 import { appDrawVerb } from "./command/app/draw.js"
 import { appCoverageVerb } from "./command/app/coverage.js"
 import { appDataVerb } from "./command/app/data.js"
@@ -113,9 +111,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     appCiVerb,
     appCoverageVerb,
     appAuditVerb,
-    testUiAuditVerb,
-    testUiAuditCloseVerb,
-    testUiReviewVerb,
     appDrawVerb,
     appDataVerb,
     appDataStandardVerb,

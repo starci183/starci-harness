@@ -35,7 +35,7 @@ type TagGroupRemoval = ({
     readonly removeLabel: (label: string) => string
 } & ({
     /**
-     * A row of active filter values (0.47.1): a "Clear all" text action ends the group, after the last chip, and wraps under the chips when
+     * A row of active filter values: a "Clear all" text action ends the group, after the last chip, and wraps under the chips when
      * the row is narrow. It leaves with the last chip. Only a removable group has one; the app owns the words and the state.
      */
     readonly onClearAll: () => void

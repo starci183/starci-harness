@@ -40,9 +40,9 @@ export type TableOfContentsProps = NoChildren & TableOfContentsEntries & {
     readonly activeId?: string
     readonly onActiveChange?: (id: string) => void
     /**
-     * `rail` (default): the outline on a quiet rail beside the page. `bar` (0.58.0, a phone): one sticky selector at the top of the page
+     * `rail` (default): the outline on a quiet rail beside the page. `bar` (a phone): one sticky selector at the top of the page
      * that names the section in view and opens the whole list; a pick jumps to it and closes the list.
-     * A `rail` outline standing in the rail of a `Grid kind="main-rail"` (PrimaryRailLayout) is responsive (0.64.112): once that layout
+     * A `rail` outline standing in the rail of a `Grid kind="main-rail"` (PrimaryRailLayout) is responsive: once that layout
      * collapses to one column it draws as the bar itself, leading the column and sticking under the site header for the whole length of
      * the layout, so an app passes `bar` only where the outline is a bar at every width.
      */
@@ -69,10 +69,10 @@ const reachedSection = (items: readonly TableOfContentsItem[], offset: number): 
 }
 
 /**
- * COMPOSITE - `TableOfContents`: the sticky outline of a long page (a lesson's "why" part). Its sections are links on a
+ * `TableOfContents`: the sticky outline of a long page (a lesson's "why" part). Its sections are links on a
  * quiet rail (flat `items` or named `groups`); the one in view (scroll spy, whatever element scrolls) is marked on the rail in the foreground and `aria-current`. A press
  * jumps to the section (smoothly unless the reader asks for reduced motion), moves focus to it and updates the address hash. A section
- * may carry a short `meta` lead (a time) or a trailing `count` (questions in a group), and the outline may carry a `footer` slot (e.g. a share row). `kind="bar"` (0.58.0) is the same outline on a phone: one sticky selector naming the section in
+ * may carry a short `meta` lead (a time) or a trailing `count` (questions in a group), and the outline may carry a `footer` slot (e.g. a share row). `kind="bar"` is the same outline on a phone: one sticky selector naming the section in
  * view, which opens the list.
  */
 const TableOfContentsInner = ({ title, items, groups, offset = 0, activeId, onActiveChange, kind = "rail", note, position = POSITION, footer }: TableOfContentsProps) => {

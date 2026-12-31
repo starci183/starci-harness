@@ -241,7 +241,7 @@ const spacingScaleBase = (primary: unknown) => (root: Root, result: PostcssResul
 const spacingScale = createPlugin(spacingRuleName, Object.assign(spacingScaleBase, { ruleName: spacingRuleName, messages: spacingMessages }))
 
 /*
- * THE SOFT RAMPS ARE FOR MARKS (0.64.70): `--grammar-soft-<hue>-<step>` is the chip, badge and tone-mark ramp, a hued tint. A surface, a card, a tile, a
+ * THE SOFT RAMPS ARE FOR MARKS: `--grammar-soft-<hue>-<step>` is the chip, badge and tone-mark ramp, a hued tint. A surface, a card, a tile, a
  * figure, a pane or any large ground is painted from the app's semantic surface tokens (`--surface`, `--surface-secondary`, `--surface-tertiary`,
  * `--default`), whose neutrals carry the brand palette's hue (none for a chroma-0 palette); a soft ramp there tints a whole region off the palette.
  */

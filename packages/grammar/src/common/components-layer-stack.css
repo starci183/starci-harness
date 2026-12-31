@@ -1,5 +1,5 @@
 /*
- * LAYER STACK (0.64.112, A21): the layers of a system as stacked slabs inside one picture.
+ * LAYER STACK: the layers of a system as stacked slabs inside one picture.
  * Static base (reduced motion, a failed script): spread, every layer at full opacity, still. Packing, sliding, fading and float apply only under
  * `prefers-reduced-motion: no-preference`. Every position and distance is a token of ramps.css "LAYER STACK".
  */

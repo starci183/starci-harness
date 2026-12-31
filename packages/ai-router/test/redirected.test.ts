@@ -4,7 +4,6 @@ import type { IncomingHttpHeaders, Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import { after, before, beforeEach, describe, test } from "node:test"
 import { AiRouterError } from "../src/errors.ts"
-import { createRoutedModels } from "../src/langchain/index.ts"
 import { fetchOpenRouterModels } from "../src/known-models.ts"
 import { probeLocal } from "../src/local.ts"
 import { createMedia, MediaError } from "../src/media.ts"
@@ -138,30 +137,6 @@ void describe("a request that was taken and redirected is sent once", () => {
         assert.ok(state.status === "failed")
         assert.equal(state.outcome, "unknown")
         assert.equal(bySender.length, 2)
-    })
-
-    void test("the LangChain clients give the caller the redirect, and no error of a connection", async () => {
-        status = 307
-        const reads = createServer((request, response) => {
-            // The catalog is read here; the calls are sent on, as a proxy before the gateway does.
-            if (request.method === "GET") response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ data: [{ id: "o", kinds: ["openai"], serves: ["chat"] }, { id: "a", kinds: ["anthropic"], serves: ["chat"] }, { id: "e", kinds: ["openai"], serves: ["embeddings"] }] }))
-            else request.resume().on("end", () => { bySender.push({ line: String(request.url), headers: request.headers }); response.writeHead(status, { location: at(closedPort) }).end() })
-        })
-        await listen(reads)
-        try {
-            const ai = createRoutedModels({ gatewayUrl: at(portOf(reads)), virtualKey: "vk" })
-            const redirected = (error: unknown): boolean => {
-                assert.equal(Reflect.get(error as object, "status"), 307, String(error))
-                return true
-            }
-            await assert.rejects((await ai.chat("o")).model.invoke("x"), redirected)
-            await assert.rejects((await ai.chat("a")).model.invoke("x"), redirected)
-            await assert.rejects((await ai.embeddings("e")).embeddings.embedQuery("x"), redirected)
-            assert.equal(bySender.length, 3)
-        } finally {
-            reads.closeAllConnections()
-            await new Promise((resolve) => reads.close(resolve))
-        }
     })
 
     void test("the check of a self-hosted server refuses an address that every call would refuse", async () => {

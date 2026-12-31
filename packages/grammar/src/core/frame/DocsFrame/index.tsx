@@ -24,7 +24,7 @@ const BESIDE_FROM = 64
 /**
  * Use when a long article scrolls once beside a tree of the other pages; not when each column scrolls alone: `PaneGrid`.
  *
- * FRAME - `DocsFrame`: a documentation reading frame that arranges a main article beside an optional leading
+ * `DocsFrame`: a documentation reading frame that arranges a main article beside an optional leading
  * contents rail and an optional trailing on-this-page aside, collapsing side rails into single-column reading
  * order on narrow viewports. The navigation says where it stands (`data-grammar-docs-place`): beside the article it is a
  * rail and its list is flat, stacked over the article its list is a page's list, with the surface one has.

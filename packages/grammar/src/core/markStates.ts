@@ -3,7 +3,7 @@ import type { MarkState } from "./statusMark.js"
 // The states of a step's mark: plain values, which a server component can read too.
 
 /**
- * The state of one step, run or node (0.55.0, the status-mark rule). One closed set for every status mark in Grammar:
+ * The state of one step, run or node (the status-mark rule). One closed set for every status mark in Grammar:
  * `done`, `running`, `waiting`, `error`, `skipped` and `notRun`. The tone of a mark is the state's (`MARK_STATE_TONE`), never the app's choice.
  */
 export const MARK_STATES = ["done", "running", "waiting", "error", "skipped", "notRun"] as const

@@ -4,7 +4,7 @@ import { userEvent, within } from 'storybook/test';
 import * as G from '../common/index.js';
 
 /**
- * A tile with a `wholeAction` may carry a `menu` (0.37.8): the card opens as a whole, and the ⋯ trigger stands above the whole-card link as its own tab stop, so opening the menu
+ * A tile with a `wholeAction` may carry a `menu`: the card opens as a whole, and the ⋯ trigger stands above the whole-card link as its own tab stop, so opening the menu
  * never follows the card. The agent card: Open · More agents with the same role · Pause · Remove.
  */
 const meta: Meta = { title: 'Surfaces/Whole-card action with menu' };
@@ -57,7 +57,7 @@ export const AgentCard: Story = {
 };
 
 /**
- * 0.37.10: a `body` card (children: coloured chip lines a tile cannot hold: a role chip, channel chips, a red "permission not granted") takes the same `menu` with a `wholeAction`:
+ * A `body` card (children: coloured chip lines a tile cannot hold: a role chip, channel chips, a red "permission not granted") takes the same `menu` with a `wholeAction`:
  * the ⋯ stands at the top end above the whole-card link, and a keyboard user reaches both the link and the menu.
  */
 const BodyCardWithMenu = () => {

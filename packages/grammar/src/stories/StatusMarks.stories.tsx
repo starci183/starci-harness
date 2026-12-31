@@ -6,7 +6,7 @@ import * as G from '../common/index.js';
 import { Matrix, State } from './fixtures.js';
 
 /*
- * THE STATUS-MARK RULE (0.55.0). (B) the round 40px tile, (A) the inline status: a bare glyph and its words, no plate.
+ * THE STATUS-MARK RULE. (B) the round 40px tile, (A) the inline status: a bare glyph and its words, no plate.
  * What the tile carries follows the reader's question:
  *   case 1 "how far along is it?" (the steps of ONE thing): the STATUS glyph in the state's tone; the step's name is the subject; time trails.
  *   case 2 "which thing is which?" (DIFFERENT things side by side): the SUBJECT icon on the state's plate; the status trails as (A).
@@ -123,13 +123,13 @@ const ACTIVITY_WORDS: Readonly<Record<G.TileActivity, string>> = {
   running: 'Đang chạy', inProgress: 'Đang làm', needsYou: 'Chờ bạn', ask: 'Hỏi bạn', pending: 'Đang đợi', done: 'Xong', error: 'Lỗi', expired: 'Hết hạn', stopped: 'Đã dừng', idle: 'Chưa chạy',
 };
 
-/** The Badge tone that trails each run state (the chip of the table): `ask` is the pink Badge (0.64.21). */
+/** The Badge tone that trails each run state (the chip of the table): `ask` is the pink Badge. */
 const ACTIVITY_BADGE: Readonly<Partial<Record<G.TileActivity, 'info' | 'warning' | 'neutral' | 'success' | 'danger' | 'pink'>>> = {
   ask: 'pink', running: 'info', inProgress: 'info', needsYou: 'warning', pending: 'neutral', done: 'success', error: 'danger', expired: 'neutral', stopped: 'neutral', idle: 'neutral',
 };
 
 /**
- * (C) The subject tile (0.64.1; the eight run states 0.64.17, the run-state table): a workflow's own icon on ONE round
+ * (C) The subject tile (the eight run states, the run-state table): a workflow's own icon on ONE round
  * tile wherever it stands, toned by what its run is doing, each a soft pair: running blue with a blue arc spinning round it, needs-you amber pulsing
  * gently, ask pink, pending grey and still, done green, error the danger red, expired grey dimmed, stopped grey, and at rest grey. Motion only for
  * running and needs-you, still under reduced motion. The page head wears the 48 tile, a row the 40 one, a workflow named inside a sentence the 20.
@@ -430,7 +430,7 @@ export const StepTiles: Story = {
 };
 
 /*
- * The item tile (0.64.9): a tile that leads a header keeps its 40
+ * The item tile: a tile that leads a header keeps its 40
  * or 48; a tile that leads one line of a list's content is the round 24. Not run at 24 is the empty circle alone.
  */
 export const ItemTiles: Story = {
@@ -481,7 +481,7 @@ export const ItemTiles: Story = {
 };
 
 /**
- * A narrow list (0.64.21, the NIVO threads audit): a row with a holder (`value`), a chip (`badges`) and an end command at 390 wide. Under 48rem the title
+ * A narrow list: a row with a holder (`value`), a chip (`badges`) and an end command at 390 wide. Under 48rem the title
  * keeps the first line beside its tile and the end parts stand under it on the title's edge; the pink Badge is "Hỏi bạn". Then the same list at 960.
  */
 export const NarrowRowsAndPinkChip: Story = {

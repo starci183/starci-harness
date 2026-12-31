@@ -21,10 +21,6 @@ export const CUSTODY_KEYS_UNRESOLVED = "CUSTODY_KEYS_UNRESOLVED"
 /** The code of the one harness-defect ticket a run reporting a key custody holds as not declared opens; every repeat lands on it. */
 export const CUSTODY_KEY_NOT_HANDED = "CUSTODY_KEY_NOT_HANDED"
 
-/** The refusals that end a verify awaiting the owner instead of red. */
-export const CUSTODY_CODES: ReadonlySet<string> = new Set([CUSTODY_KEY_MISSING, CUSTODY_UNREADABLE, CUSTODY_KEYS_UNRESOLVED])
-
-
 /** The environment a test world boots from (`@starci/test-world`'s default stack, a unit `.starcistacks/dev/<stack>`), whose custody a live suite reads first. */
 export const TEST_ENVIRONMENT = "dev"
 

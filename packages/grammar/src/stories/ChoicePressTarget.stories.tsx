@@ -2,10 +2,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 
 /**
- * The drawn control is the press target (0.54.1). A choice control toggles on a press of what is drawn: the Switch track, the Checkbox box, the Radio
+ * The drawn control is the press target. A choice control toggles on a press of what is drawn: the Switch track, the Checkbox box, the Radio
  * dot. The element the vendor makes pressable (the `<label>` around the visually hidden input) holds the drawn control and, for a hidden-label control,
- * is exactly the drawn box: no invisible hit layer, no size change. 0.54.0 drew the Switch track outside that label, so a compact hidden-label Switch
- * (a permission matrix cell) toggled by nothing: not a click on its track, not Playwright `check()`, not focus and Space.
+ * is exactly the drawn box: no invisible hit layer, no size change.
  */
 const meta: Meta = { title: 'Controls/Choice press target' };
 export default meta;

@@ -8,8 +8,8 @@ import { HeroHashtag, HeroShare } from './heroicons.js';
 import { COMMANDS, GRAPH_LABELS, KNOWLEDGE_BOUNDS, KNOWLEDGE_EDGES, KNOWLEDGE_NODES, LOCAL_BOUNDS, LOCAL_EDGES, LOCAL_NODES, NOTE_TEXT, RIBBON, RIBBON_BOTTOM, SWITCHER_ITEMS, TREE, glyph } from './vaultFixtures.js';
 
 /**
- * THE VAULT (0.64.43): every vault part wired together as an app would build its knowledge page. `VaultFrame` holds the `Ribbon`, the
- * `FileTree` explorer, the `NoteTabs` over the app's own note editor (a plain `Textarea` here: Grammar holds no rich text editor, 0.64.55) or the `KnowledgeGraph` (graph ext, 0.64.46), a `SidePanel` with the links in,
+ * THE VAULT: every vault part wired together as an app would build its knowledge page. `VaultFrame` holds the `Ribbon`, the
+ * `FileTree` explorer, the `NoteTabs` over the app's own note editor (a plain `Textarea` here: Grammar holds no rich text editor) or the `KnowledgeGraph` (graph ext), a `SidePanel` with the links in,
  * the outline and a compact local graph, and the `StatusBar`. Ctrl O opens the quick switcher and Ctrl P the commands (`CommandPalette` items
  * mode, `useHotkey`). Sample content of a spa: notes like "Bảng giá dịch vụ", records like "Facial cơ bản". At 390 the side panes are sheets.
  */

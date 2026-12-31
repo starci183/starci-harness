@@ -4,7 +4,7 @@ import { KnowledgeLanes, type KnowledgeCluster, type KnowledgeKind, type Knowled
 import '../core/ext/graph/styles.css';
 
 /**
- * KNOWLEDGE LANES (0.64.14). A learning roadmap as a grid: one ROW per cluster (the parts of a course, in the order given), one COLUMN per learning step
+ * KNOWLEDGE LANES. A learning roadmap as a grid: one ROW per cluster (the parts of a course, in the order given), one COLUMN per learning step
  * (`stepsOf`: 0 with no prerequisite, else one past its highest prerequisite), every concept a chip in its cell. A concept with a lesson `number` is a
  * ready one: a soft success chip led by its number in the round 20 IconTile, first in its cell; the rest are muted, led by their kind's glyph (a
  * concept a filled dot, a pattern a ring), and a lesson not written yet is `disabled` (it selects and shows `soon`, it never opens). Point at, focus or

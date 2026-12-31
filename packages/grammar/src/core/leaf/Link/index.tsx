@@ -13,9 +13,9 @@ import type { NoChildren } from "../../tier.js"
 
 export type LinkKind = "internal" | "external"
 /**
- * `inline` (default): a text link in prose and meta, HeroUI v3's own link: `--link`, the foreground, weight 500, a muted 1.5px underline on hover only; it only ever goes to another page. It ends in the external anchor icon ONLY when it is `kind="external"` (0.37.14): an internal
- * destination never draws it. `plain` (0.37.14): a destination named by its label where the surrounding component owns the affordance (a navigation list row, the brand in a shell,
- * a nav entry): the text colour, no underline, no icon; a row draws its own chevron. `head`: the section-head navigation (0.36.0): the label
+ * `inline` (default): a text link in prose and meta, HeroUI v3's own link: `--link`, the foreground, weight 500, a muted 1.5px underline on hover only; it only ever goes to another page. It ends in the external anchor icon ONLY when it is `kind="external"`: an internal
+ * destination never draws it. `plain`: a destination named by its label where the surrounding component owns the affordance (a navigation list row, the brand in a shell,
+ * a nav entry): the text colour, no underline, no icon; a row draws its own chevron. `head`: the section-head navigation: the label
  * ends in the outline arrow-right icon (16px, currentColor; never the typed glyph) that slides about 3px toward the end on hover, with the hover underline and the inherited size. A `Section` head's `action`
  * takes this variant for its one navigation command (lint `section-head-action`).
  */

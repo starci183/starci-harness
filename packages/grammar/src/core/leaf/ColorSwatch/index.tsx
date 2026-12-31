@@ -34,7 +34,7 @@ export type ColorSwatchTokenProps = ColorSwatchShared & {
 export type ColorSwatchProps = ColorSwatchLiteralProps | ColorSwatchTokenProps
 
 /**
- * LEAF - `ColorSwatch`: a named preview of a color value. Accepts either a literal color reported as content
+ * `ColorSwatch`: a named preview of a color value. Accepts either a literal color reported as content
  * (the HeroUI swatch) or a registered CSS design token (`token="--accent"`) painted directly from the active theme,
  * optionally pressable to copy its computed value when `copiedLabel` is supplied.
  */

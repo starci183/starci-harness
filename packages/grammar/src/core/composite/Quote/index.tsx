@@ -11,7 +11,7 @@ import { useStanding } from "../../standingContext.js"
 
 export type QuoteProps = {
     /**
-     * The quoted words as inline content (0.64.11): a sentence that holds `Code`, strong words or a `Link`, drawn in the words element
+     * The quoted words as inline content: a sentence that holds `Code`, strong words or a `Link`, drawn in the words element
      * exactly where `text` stands, so a quote whose words name code looks the same as a plain one. Inline content only, never a block
      * (a list, a paragraph, a card). When both are given, `children` wins. Ignored while `isLoading`.
      */
@@ -30,7 +30,7 @@ export type QuoteProps = {
 }
 
 /**
- * COMPOSITE - `Quote`: words taken from a source, as a `<blockquote>`. Core draws one thin
+ * `Quote`: words taken from a source, as a `<blockquote>`. Core draws one thin
  * neutral line at its start and the words in the body's type and colour; Offset Pop draws a pull quote with its mark. It is not a surface: no shadow, no outline and no action, so it stands in a pane, a card or a
  * drawer without nesting a surface in a surface. Use it to show what was said or stored, never an outcome (that is `Alert`) and never a replied-to chat message (that is `ReplyStrip`).
  */
@@ -79,7 +79,7 @@ const QuoteInner = ({ children, text, source, byline, isLoading = false }: Quote
 /**
  * Use when words are taken from a source the reader can name; not for the page's own words (`Text`), an outcome (`Alert`) or a replied-to message (`ReplyStrip`).
  *
- * COMPOSITE - `Quote`: words taken from a source, as a `<blockquote>`. Core draws one thin
+ * `Quote`: words taken from a source, as a `<blockquote>`. Core draws one thin
  * neutral line at its start and the words in the body's type and colour; Offset Pop draws a pull quote with its mark. It is not a surface: no shadow, no outline and no action, so it stands in a pane, a card or a
  * drawer without nesting a surface in a surface. Use it to show what was said or stored, never an outcome (that is `Alert`).
  */

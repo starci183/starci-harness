@@ -2,7 +2,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { hfsLimitsEnv, oomNote, sizedArgv, testRunEnv, testWorkerArgs, withHeap } from "./child.js"
-import { heavyWeight, heapFor, machineWorkers, plannedMb, smokeFreeMb, testRunSizing, testWorkerCap } from "./rules.js"
+import { heapFor, machineWorkers, plannedMb, smokeFreeMb, testRunSizing, testWorkerCap } from "./rules.js"
 import { rulesOf } from "./virtual-host-fixture.js"
 
 const rules = rulesOf({ testWorkers: "50%" })
@@ -58,7 +58,6 @@ void test("what nothing measured is planned at its kind's cap, a test run at its
     assert.equal(plannedMb(rules, "tsc"), 8192)
     assert.equal(heapFor(rules, "install"), 3072)
     assert.equal(plannedMb(rules, "test", 12, 2), 2048 + 2 * 1536)
-    assert.equal(heavyWeight(rules, "codegen-of-another-copy"), 1)
 })
 
 void test("a machine too small to ever have the smoke's free memory smokes at a quarter of its own", () => {

@@ -1,6 +1,6 @@
 // `starci lane hotfix` (contexts/work/lane.md): the scope guard (the owner's two limits and the refusal "quá lớn cho hotfix (N file / M dòng), mở lane"), the
 // one `Hotfix:` commit on dev, the pass that lets that one push through the pre-push gate, the restart (light, or the full sync steps), the refusals that put the edit back,
-// It runs real git against a bare origin in a scratch folder and fake restart, health and CI-watch seams. Built with the CLI, run by `npm test`.
+// It runs real git against a bare origin in a scratch folder and fake restart and CI-watch seams. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -28,7 +28,7 @@ const gitIn = (cwd: string, ...args: string[]): string => {
     return run.stdout.trim()
 }
 
-const RULES: HotfixRules = { maxFiles: 5, maxLines: 200, healthWaitSeconds: 1 }
+const RULES: HotfixRules = { maxFiles: 5, maxLines: 200 }
 
 interface World {
     readonly checkout: string
@@ -87,16 +87,12 @@ const fakeDeps = (seen: Seen, extra: Partial<HotfixDeps> = {}): HotfixDeps => ({
     consumed: () => Promise.resolve([]),
     syncTargets: () => Promise.resolve([]),
     cliCopy: () => Promise.resolve({ state: "skipped", note: "unused" }),
-    health: (url) => {
-        seen.log.push(`health ${url}`)
-        return Promise.resolve(undefined)
-    },
     ...extra,
 })
 
 const seenOf = (): Seen => ({ log: [], restarts: [], passes: [] })
 
-const land = (world: World, deps: HotfixDeps, extra: { readonly healthUrl?: string; readonly rules?: HotfixRules; readonly dryRun?: boolean; readonly only?: readonly string[] } = {}): ReturnType<typeof hotfixLand> =>
+const land = (world: World, deps: HotfixDeps, extra: { readonly rules?: HotfixRules; readonly dryRun?: boolean; readonly only?: readonly string[] } = {}): ReturnType<typeof hotfixLand> =>
     hotfixLand({ root: world.checkout, dir: world.dir, profile: "app", message: "fix the typo", rules: extra.rules ?? RULES, say: () => undefined, ...extra }, deps)
 
 const refusedWith = (code: string, text = "") => (error: unknown): boolean => error instanceof Error && "code" in error && error.code === code && error.message.includes(text)
@@ -129,14 +125,14 @@ void test("what makes the restart full: a lockfile or manifest, a migration, a s
     assert.equal(escalationOf(["package-lock.json", "db/migrations/002_x.sql"]).length, 2)
 })
 
-void test("a hotfix lands as ONE commit with a Hotfix: trailer on origin/dev, the pre-push gate is passed for that push only, dev restarts light, then health and the CI watch, and the checkout is clean", async (t) => {
+void test("a hotfix lands as ONE commit with a Hotfix: trailer on origin/dev, the pre-push gate is passed for that push only, dev restarts light, then the CI watch, and the checkout is clean", async (t) => {
     const world = scratch(t)
     const before = gitIn(world.checkout, "rev-parse", "HEAD")
     writeFileSync(join(world.checkout, "fe", "copy.ts"), "export const hello = 'hello'\n")
     writeFileSync(join(world.checkout, "fe", "copy.test.ts"), "export {}\n")
     const seen = seenOf()
-    const done = await land(world, fakeDeps(seen), { healthUrl: "http://127.0.0.1:1/health", only: ["fe/copy.ts", "fe/copy.test.ts"] })
-    assert.deepEqual(seen.log, ["push", "restart", "health http://127.0.0.1:1/health", "watch hotfix sha"])
+    const done = await land(world, fakeDeps(seen), { only: ["fe/copy.ts", "fe/copy.test.ts"] })
+    assert.deepEqual(seen.log, ["push", "restart", "watch hotfix sha"])
     assert.equal(seen.passes.length, 1)
     assert.match(seen.passes[0] ?? "", /the pre-push gate is skipped for this push/u, "the hook's own check finds the pass during the push")
     assert.equal(existsSync(passFile(world.checkout) ?? ""), false, "the pass goes with the push")
@@ -149,7 +145,6 @@ void test("a hotfix lands as ONE commit with a Hotfix: trailer on origin/dev, th
     assert.match(message, /\nHotfix: 2 file\(s\) \/ 3 line\(s\)\s*$/u)
     assert.deepEqual(seen.restarts, [{ checkout: world.checkout, since: before, light: true }], "told where the checkout was before the hotfix; light")
     assert.deepEqual(done.escalation, [])
-    assert.equal(done.health, "http://127.0.0.1:1/health answered 200")
     assert.equal(gitIn(world.checkout, "status", "--porcelain"), "", "the dev checkout is clean and on the pushed commit")
     assert.equal(gitIn(world.checkout, "rev-parse", "HEAD"), done.sha)
     assert.equal(existsSync(landPaths(world.dir).devLock), false, "the dev lock is released")
@@ -251,13 +246,12 @@ void test("a refused push undoes the commit, gives the edit back, removes the pa
     assert.equal(existsSync(landPaths(world.dir).devLock), false)
 })
 
-void test("a restart or a health wait that fails does not undo the landing: it is reported, the CI watch still starts", async (t) => {
+void test("a restart that fails does not undo the landing: it is reported, the CI watch still starts", async (t) => {
     const world = scratch(t)
     writeFileSync(join(world.checkout, "a.txt"), "two\n")
     const seen = seenOf()
-    const done = await land(world, fakeDeps(seen, { restart: (checkout) => Promise.resolve({ checkout, state: "failed", note: "LANE_PULL_BUILD: boom" }), health: () => Promise.resolve("http://x answered 502 after 1 s") }), { healthUrl: "http://x" })
+    const done = await land(world, fakeDeps(seen, { restart: (checkout) => Promise.resolve({ checkout, state: "failed", note: "LANE_PULL_BUILD: boom" }) }))
     assert.equal(done.restarts[0]?.state, "failed")
-    assert.match(done.health, /^FAILED: http:\/\/x answered 502/u)
     assert.deepEqual(seen.log, ["push", "watch hotfix sha"])
     assert.equal(gitIn(world.origin, "rev-parse", "dev"), done.sha, "it stays landed")
 })

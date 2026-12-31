@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 
 /**
- * FRAGMENT (0.49.0), the escape hatch. A region where anything goes: any markup, any class name, any library (a graph editor such as
+ * FRAGMENT, the escape hatch. A region where anything goes: any markup, any class name, any library (a graph editor such as
  * @xyflow/react, an animation library such as motion) because no Grammar component fits. Like React's Fragment it renders no
  * element, only its children, so it adds no paint, inset or radius and nothing in the DOM. The Grammar lint rules report nothing
  * inside it; the rest of the page still follows the Grammar. It names its `reason`, which serves the lint and the inventory

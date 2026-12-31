@@ -5,7 +5,7 @@ import * as G from "../common/index.js"
 import { Matrix, State } from "./fixtures.js"
 
 /**
- * REEL CHOREOGRAPHY (0.64.112, A21): `DemoStageTiles`, a frame-driven field of tool tiles that enter, bob, tangle and then fuse into the centre
+ * REEL CHOREOGRAPHY: `DemoStageTiles`, a frame-driven field of tool tiles that enter, bob, tangle and then fuse into the centre
  * or scatter outward; and `DemoStageCarry`, a Board card ghost carried across the stage by the pointer while the Board hides the card it lifted.
  * Each story draws every phase side by side (the `frame` / `progress` args move the first stage), so every state is rendered for the DNA check.
  */

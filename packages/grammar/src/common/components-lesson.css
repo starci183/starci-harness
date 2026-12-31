@@ -1,5 +1,5 @@
 /*
- * THE LESSON PARTS (0.55.1, StarCi Next lesson pages): CodeBlock, GradedChoice, Sidenotes and TableOfContents. Every
+ * THE LESSON PARTS: CodeBlock, GradedChoice, Sidenotes and TableOfContents. Every
  * colour, radius, type size and step is a Grammar token; the reading roles (ramps.css) carry the prose sizes.
  */
 @layer starci-grammar-common {
@@ -208,7 +208,7 @@
         cursor: help;
     }
 
-    /* `narrow="inline"` (0.58.0): an opened note stands in the paragraph, under its term, on the accent edge; never on a wide frame. */
+    /* `narrow="inline"`: an opened note stands in the paragraph, under its term, on the accent edge; never on a wide frame. */
     .starci-core-sidenote-inline {
         display: flex;
         flex-direction: column;
@@ -297,7 +297,7 @@
     .starci-core-toc-bar-panel[hidden] { display: none; }
 
     /*
-     * The responsive outline (0.64.112): a `rail` outline in the rail of a PrimaryRailLayout carries both forms. Beside the column it is the
+     * The responsive outline: a `rail` outline in the rail of a PrimaryRailLayout carries both forms. Beside the column it is the
      * rail and its bar is not drawn; once that layout collapses (its container query) the title goes, the bar names the section in view and the
      * list folds under it. The layout makes the collapsed rail lead and stick for its whole length (PrimaryRailLayout's own section).
      */

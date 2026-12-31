@@ -7,10 +7,3 @@ export const trimEndChars = (text: string, chars: string): string => {
     while (end > 0 && chars.includes(text.charAt(end - 1))) end -= 1
     return text.slice(0, end)
 }
-
-/** `text` without the run of `chars` at its start. */
-export const trimStartChars = (text: string, chars: string): string => {
-    let start = 0
-    while (start < text.length && chars.includes(text.charAt(start))) start += 1
-    return text.slice(start)
-}

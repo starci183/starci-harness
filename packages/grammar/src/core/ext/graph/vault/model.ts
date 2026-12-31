@@ -1,7 +1,7 @@
 import { foldAccents } from "../../../fuzzy.js"
 
 /**
- * The model of a vault's graph view (0.64.43): the nodes and links the server laid out, the settings the person changes, and the pure rules
+ * The model of a vault's graph view: the nodes and links the server laid out, the settings the person changes, and the pure rules
  * the view draws them by (which nodes show, what colour a group gives, where a link stops). No React, no DOM.
  */
 

@@ -13,9 +13,8 @@ export type SpinnerProps = NoChildren & {
 }
 
 /**
- * LEAF - `Spinner`: indeterminate, action-owned waiting.
+ * `Spinner`: indeterminate, action-owned waiting.
  *
- * Use it for work a person started and is waiting on; initial unresolved content uses `Skeleton`.
  * Under `prefers-reduced-motion: reduce` the rotation is replaced by a slow opacity pulse
  * (`src/common/components-overlays.css`), so the busy state stays perceivable without spinning.
  * Use for work a person started and waits on; not for first loading: `Skeleton`.

@@ -64,7 +64,7 @@ const OpenContext = createContext<((id: string) => void) | null>(null)
 const FIT_MARGIN = 0.9
 const FIT_MAX_ZOOM = 1
 /**
- * 0.64.53: the fit never goes below this, so cards and chips stay at real size (titles 13 to 14px on screen); a graph larger
+ * The fit never goes below this, so cards and chips stay at real size (titles 13 to 14px on screen); a graph larger
  * than the pane at this zoom is centred on the current note (else on its middle) and panned, never shrunk further. The compact local graph may go a little smaller.
  */
 const FIT_MIN_ZOOM = 0.9
@@ -461,7 +461,7 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
 /**
  * Use when the notes of a vault and their links are drawn where the server placed them; not for steps: `FlowGraph`.
  *
- * EXT (graph) - `KnowledgeGraph` (0.64.46): the graph of a vault's notes and records on the xyflow canvas the step graphs use, each node drawn
+ * EXT (graph) - `KnowledgeGraph`: the graph of a vault's notes and records on the xyflow canvas the step graphs use, each node drawn
  * EXACTLY at the box the server laid out (`x`, `y` its centre, `width` and `height` its size; the server keeps every box apart, the canvas never
  * lays out nor moves a node). A note is a small card (the surface, the hairline border, the md radius): the round 20 file IconTile, then the
  * title at text-sm on one line, cut with an ellipsis, whole in a Tooltip. A record is a soft success chip (database glyph, name), a file a

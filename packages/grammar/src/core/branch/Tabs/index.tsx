@@ -28,14 +28,14 @@ export type TabItem = {
     readonly label: string
     readonly leading?: ReactNode
     /**
-     * How many items the view holds, drawn as a 12px chip after the label (0.36.0), never as "· N" text in the label. Neutral (grey)
+     * How many items the view holds, drawn as a 12px chip after the label, never as "· N" text in the label. Neutral (grey)
      * for an ordinary quantity. Page tabs (layers 1 and 2) hide the chip when it is `0`; filter tabs inside a table or list show a grey `0`. Leave it out while
      * the count is unknown.
      */
     readonly count?: number
     /**
      * The count is work waiting for the owner (to handle, to approve, an error): its chip is red (the danger soft pair). Only then; a plain quantity
-     * ("All 5") stays neutral, selected or not (0.36.0).
+     * ("All 5") stays neutral, selected or not.
      */
     readonly isAttention?: boolean
     /** Whether this tab is unavailable for selection or link navigation. */
@@ -47,7 +47,7 @@ export type TabItem = {
      */
     readonly href?: string
     /**
-     * A progress line on this tab (0.64.65, h-grammar-mobile-2): how far the view the tab stands for has run, from `0` (nothing) to `1` (all),
+     * A progress line on this tab: how far the view the tab stands for has run, from `0` (nothing) to `1` (all),
      * for a strip of AUTO-ADVANCING views (a reel of demos, a story, a carousel of cases) where each tab plays and hands over to the next.
      * Give it on every tab of such a strip (a tab not yet played `0`, a played one `1` or `0` as the reel decides, the playing one its share):
      * each tab then draws a thin empty track under its label and fills it from the reading start in the strip's accent; the strip's own
@@ -87,7 +87,7 @@ type TabsCommon = NoChildren & {
      * panel is swapped by every tab (page tabs control the page body). A string crosses a server boundary; a function does not.
      */
     readonly panelId?: string | ((key: string) => string)
-    /** Keep stable labels visible when icon-only navigation would make peer views ambiguous. A tab with no `leading` icon always shows its label (0.9.11): it has nothing else to show. */
+    /** Keep stable labels visible when icon-only navigation would make peer views ambiguous. A tab with no `leading` icon always shows its label: it has nothing else to show. */
     readonly labelVisibility?: "responsive" | "always"
     /** Accessible name of the previous-tabs scroll caret. HeroUI hardcodes English; pass the localized text. Defaults to "Scroll tabs left". */
     readonly scrollPreviousLabel?: string
@@ -123,13 +123,13 @@ export type SecondaryTabsProps = TabsCommon & {
     readonly appearance?: "secondary"
     readonly kind?: "views" | "filter"
     /**
-     * How a `kind="filter"` strip is drawn (0.46.2). `underline` (default) is the strip's own look. `pill` draws the same strip as pills on a track, the one pill look the
+     * How a `kind="filter"` strip is drawn. `underline` (default) is the strip's own look. `pill` draws the same strip as pills on a track, the one pill look the
      * `appearance="primary"` switch already has (no second pill is drawn): for a short row of PRESETS that narrow a list ("All", "Mine", "Overdue"), where the choice reads as
      * picking a saved view rather than a tab of the page. It keeps what a filter strip has (a `count` chip per tab, `isAttention`, the sideways scroll with fading edges, the selected tab always
      * visible) and the pill strip's own: no line under it. Only with `kind="filter"`; a development error otherwise.
      */
     readonly shape?: "underline" | "pill"
-    /** The accessible name of the menu that holds the folded tabs, e.g. `(count) => \`${count} more views\``. Views tabs only: a filter strip never folds (0.48.0), so it is ignored there. */
+    /** The accessible name of the menu that holds the folded tabs, e.g. `(count) => \`${count} more views\``. Views tabs only: a filter strip never folds, so it is ignored there. */
     readonly moreLabel?: (count: number) => string
     /**
      * The word the fold menu draws instead of "+n" (the app's own, e.g. "More"); the menu stays named by `moreLabel`, which
@@ -269,7 +269,7 @@ const clampShare = (share: number): number => (Number.isFinite(share) ? Math.min
 type CustomProperties = CSSProperties & { readonly [name: `--${string}`]: string | undefined }
 
 /**
- * One tab's progress line (0.64.65): the empty track across the tab's label box and its fill, scaled from the reading start by the share
+ * One tab's progress line: the empty track across the tab's label box and its fill, scaled from the reading start by the share
  * or animated over `--_tab-advance-duration` when driven by `Tabs advance`. Decoration only: `aria-hidden`.
  */
 const TabProgress = ({ share, advanceDurationMs, isAdvancing }: {
@@ -512,11 +512,11 @@ const TabsInner = (props: TabsProps) => {
     const inset = props.inset ?? "none"
     const kind = props.kind ?? "views"
     const isFilter = kind === "filter"
-    // Page (views) tabs fold only when the app names the fold menu (`overflowLabel`), else they scroll. Filter tabs never fold (0.48.0): a "+n" menu hid
+    // Page (views) tabs fold only when the app names the fold menu (`overflowLabel`), else they scroll. Filter tabs never fold: a "+n" menu hid
     // the groups a reader filters by on a phone, so the strip scrolls sideways with the fading edges and the page controls, every group one swipe away.
     const folds = !isPill && !isFilter && props.overflowLabel !== undefined
     const hasEnd = !isPill && props.end !== undefined && props.end !== null && props.end !== false
-    // A progress strip (0.64.65): `advance` or any underline tab carrying a `progress` share; the fill replaces the selected underline (the stylesheet hides the vendor indicator).
+    // A progress strip: `advance` or any underline tab carrying a `progress` share; the fill replaces the selected underline (the stylesheet hides the vendor indicator).
     const hasProgress = !isPillLook && (hasAdvance || items.some((item) => item.progress !== undefined))
     const frameData = { ...(hasEnd ? { "data-grammar-tabs-has-end": "true" } : {}), ...(tabsHost === undefined ? {} : { "data-grammar-tabs-host": tabsHost }), ...(isInSidePane ? { "data-grammar-tabs-pane": "side" } : {}), "data-component": "Tabs", "data-tier": "branch", "data-grammar-tabs": "true", "data-grammar-tabs-inset": inset, "data-grammar-tabs-variant": isPillLook ? "primary" : "secondary", ...(isPillLook ? { "data-grammar-tabs-names": String(items.length) } : {}), "data-grammar-tabs-kind": isPill ? "switch" : kind, ...(filterPill ? { "data-grammar-tabs-shape": "pill" } : {}), "data-grammar-tabs-line": line, "data-grammar-tabs-folds": folds ? "true" : "false", ...(hasProgress ? { "data-grammar-tabs-progress": "true" } : {}), ...(hasAdvance ? { "data-grammar-tabs-advance": "true", "data-grammar-tabs-advance-state": isAdvancePaused ? "paused" : "running" } : {}), ...(none ? { "data-grammar-tabs-none": "true" } : {}) } as const
 
