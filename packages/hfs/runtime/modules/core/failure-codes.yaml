@@ -1955,7 +1955,7 @@ FE_BUTTON_INTENT:
   causes_vi:
     - "Dùng variant không có trong Grammar."
     - "Đặt hai nút primary trong cùng một hộp thoại hoặc một nút primary trong mỗi thẻ của danh sách."
-  nextStep_vi: "Chọn kiểu nút theo `grammar/token/button-variant` và giữ một hành động chính theo `ui/structure/action/primary-count`."
+  nextStep_vi: "Chọn kiểu nút mà type của `Button` cho phép và giữ một hành động chính theo `ui/structure/action/primary-count`."
   kind: "check-finding"
 
 

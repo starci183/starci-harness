@@ -11,15 +11,15 @@ import type { DnaPart } from "./dna-rules.js"
 
 const part = (partial: Partial<DnaPart> & Pick<DnaPart, "op" | "measured" | "expected">): DnaPart => ({ metric: "m", pattern: false, tolerance: 0.5, ...partial })
 
-/** A contexts folder with one law of the given name. */
+/** A contract folder with one law of the given name. */
 const lawTree = (t: { after: (fn: () => void) => void }, measure: string, name = "DNA-COMMON-INTERACTION"): string => {
     const folder = mkdtempSync(join(tmpdir(), "starci-dna-law-"))
     t.after(() => { rmSync(folder, { recursive: true, force: true }) })
-    mkdirSync(join(folder, "grammar", "law"), { recursive: true })
-    mkdirSync(join(folder, "ui", "judge"), { recursive: true })
-    writeFileSync(join(folder, "ui", "judge", "thresholds.yaml"), "ask: Which number?\ndata: {}\n")
-    writeFileSync(join(folder, "grammar", "about.yaml"), "holds: x\nfamilies: [core]\n")
-    writeFileSync(join(folder, "grammar", "law", `${name}.yaml`), `ask: What does a press keep?\nanswer: Its width.\ndata:\n  role: button\n  measure: ${measure}\n  owner: fixture\n`)
+    mkdirSync(join(folder, "law"), { recursive: true })
+    mkdirSync(join(folder, "role"), { recursive: true })
+    writeFileSync(join(folder, "thresholds.yaml"), "ask: Which number?\ndata: {}\n")
+    writeFileSync(join(folder, "role", "button.yaml"), "ask: What is a button?\ndata: { title: Button, renderers: [Button] }\n")
+    writeFileSync(join(folder, "law", `${name}.yaml`), `ask: What does a press keep?\nanswer: Its width.\ndata:\n  role: button\n  measure: ${measure}\n  owner: fixture\n`)
     return folder
 }
 
@@ -78,15 +78,21 @@ void test("an interaction refuses the internal after name in a public contract",
 
 void test("the name of a law says whom it binds: every grammar, or one that is there", (t) => {
     const measure = "{ kind: text, select: span, op: set }"
-    assert.deepEqual(loadDnaContract(lawTree(t, measure, "DNA-CORE-TEXT")).entries[0]?.families, ["core"])
-    assert.throws(() => loadDnaContract(lawTree(t, measure, "DNA-GHOST-TEXT")), /DNA-GHOST-TEXT\.yaml: its name starts with neither/)
+    assert.deepEqual(loadDnaContract(lawTree(t, measure, "DNA-CORE-TEXT"), ["core"]).entries[0]?.families, ["core"])
+    assert.throws(() => loadDnaContract(lawTree(t, measure, "DNA-GHOST-TEXT"), ["core"]), /DNA-GHOST-TEXT\.yaml: its name starts with neither/)
 })
 
-void test("a broken law, or a folder without the Grammar, is refused with its file", (t) => {
+void test("a law that names a role the contract has no file for is refused", (t) => {
+    const folder = lawTree(t, "{ kind: text, select: span, op: set }")
+    rmSync(join(folder, "role", "button.yaml"))
+    assert.throws(() => loadDnaContract(folder), /names the role button/)
+})
+
+void test("a broken law, or a folder without a contract, is refused with its file", (t) => {
     assert.throws(() => loadDnaContract(lawTree(t, "[not, a, measure]")), /DNA-COMMON-INTERACTION\.yaml/)
     const empty = mkdtempSync(join(tmpdir(), "starci-dna-empty-"))
     t.after(() => { rmSync(empty, { recursive: true, force: true }) })
-    assert.throws(() => loadDnaContract(empty), /about\.yaml does not exist/)
+    assert.throws(() => loadDnaContract(empty), /law does not exist/)
 })
 
 void test("judgePart compares numbers with their unit, text blank-normalised, and set, matches and alternatives", () => {

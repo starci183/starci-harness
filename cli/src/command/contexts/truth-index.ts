@@ -83,7 +83,7 @@ const about = (tree: TruthTree, folder: string): string => {
     return holds === undefined ? "" : `: ${holds}`
 }
 
-const lineOf = (truth: Truth): string => `- ${truth.doc.ask ?? `How does ${truth.family ?? ""} answer \`${truth.short}\`?`} \`contexts/${truth.file}\``
+const lineOf = (truth: Truth): string => `- ${truth.doc.ask ?? truth.name} \`contexts/${truth.file}\``
 
 /** The truths of one page, under a heading for each folder below the page's own. */
 const lines = (tree: TruthTree, folder: string, truths: readonly Truth[]): string[] =>

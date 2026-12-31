@@ -30,19 +30,6 @@ void test("a truth with `edits` holds only when the text speaks of it", () => {
     assert.deepEqual(namesFor([pin], "packages/hfs/package.json", '"@starci/tsconfig": "1.0.0"'), [], "a file of the harness is no file of an app")
 })
 
-void test("the place of a component says its role, its look and its vendor, never the component whose name begins the same", () => {
-    const truths = [
-        truth("role/card", { data: { renderers: ["SurfaceCard"] } }, "role"),
-        truth("role/list", { data: { renderers: ["SurfaceCardList"] } }, "role"),
-        truth("core/look/surface-card.edge", {}, "look", "core"),
-        truth("offset-pop/look/surface-card.edge", {}, "look", "offset-pop"),
-        truth("vendor/card", { data: { wrappers: [{ file: "core/composite/SurfaceCard/index.tsx", wraps: ["Card"] }] } }, "vendor"),
-    ]
-    assert.deepEqual(namesFor(truths, "packages/grammar/src/core/composite/SurfaceCard/index.tsx").sort((left, right) => left.localeCompare(right)), ["role/card", "vendor/card"])
-    assert.deepEqual(namesFor(truths, "packages/grammar/src/core/look-surfaces.css", ".starci-core-surface-card__body { gap: 0 }").sort((left, right) => left.localeCompare(right)), ["core/look/surface-card.edge", "role/card"])
-    assert.deepEqual(namesFor(truths, "packages/grammar/src/core/look-surfaces.css", ".starci-core-surface-card-list { gap: 0 }"), ["role/list"])
-})
-
 void test("the closest path comes first, then the truth that shares most words with the text", () => {
     const truths = [
         truth("wide", { paths: ["cli/**"] }),
@@ -90,16 +77,16 @@ void test("an app's file is judged by the harness that runs, a harness's by its 
 
 /** Real paths of this repository: the text of an edit and the truths its editor has to see among those shown. */
 const REAL: readonly { readonly path: string; readonly text: string; readonly shown: readonly string[] }[] = [
-    { path: "packages/grammar/src/core/composite/SurfaceCard/index.tsx", text: "export const SurfaceCard = () => null", shown: ["grammar/role/card"] },
-    { path: "packages/grammar/src/core/look-surfaces.css", text: ".starci-core-surface-card { box-shadow: none }", shown: ["update/grammar/change-look", "grammar/role/card"] },
-    { path: "packages/grammar/src/offset-pop/components-forms.css", text: ".starci-core-button { box-shadow: 4px 4px 0 }", shown: ["update/grammar/change-look", "grammar/offset-pop/look/button.kind"] },
+    { path: "packages/grammar/src/core/composite/SurfaceCard/index.tsx", text: "export const SurfaceCard = () => null", shown: ["flows/grammar"] },
+    { path: "packages/grammar/src/core/look-surfaces.css", text: ".starci-core-surface-card { box-shadow: none }", shown: ["update/grammar/change-look"] },
+    { path: "packages/grammar/src/offset-pop/components-forms.css", text: ".starci-core-button { box-shadow: 4px 4px 0 }", shown: ["update/grammar/change-look"] },
     { path: "packages/grammar/package.json", text: '"version": "0.64.3"', shown: ["update/grammar/release"] },
     { path: "packages/grammar/src/stories/Button.stories.tsx", text: "export default {}", shown: ["update/grammar/prove-and-review"] },
     { path: "cli/src/command/host/guard.ts", text: "flags: {}", shown: ["update/harness/add-command-or-flag"] },
     { path: "cli/src/shared/lane/lane-state.ts", text: "", shown: ["flows/harness", "update/harness/change-code"] },
     { path: ".config.example/telegram.yaml", text: "", shown: ["update/harness/change-shared-state"] },
     { path: "contexts/hfs/rule/be-app/be-kind-isolation.yaml", text: "", shown: ["update/harness/change-rule"] },
-    { path: "contexts/ui/pick/state/chip.choose.role.yaml", text: "", shown: ["flows/harness", "update/harness/write-truth"] },
+    { path: "contexts/ui/lines.yaml", text: "", shown: ["flows/harness", "update/harness/write-truth"] },
     { path: "README.md", text: "", shown: [] },
 ]
 

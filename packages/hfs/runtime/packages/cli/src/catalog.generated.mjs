@@ -244,7 +244,7 @@ export const CATALOG = {
             {
               "name": "contract",
               "type": "string",
-              "summary": "the contexts folder whose grammar/law/ is measured (default the harness's own)"
+              "summary": "the contract folder whose law/ is measured (default the harness's packages/grammar/contract)"
             },
             {
               "name": "widths",

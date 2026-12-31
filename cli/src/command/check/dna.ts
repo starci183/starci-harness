@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { basename, dirname, join, resolve } from "node:path"
 import { z } from "zod"
-import { defaultKnowledge, entriesFor, judgePart, loadDnaContract } from "./dna-rules.js"
+import { defaultContract, entriesFor, judgePart, loadDnaContract } from "./dna-rules.js"
 import type { DnaBreak, DnaEntry, DnaVariant } from "./dna-rules.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
@@ -14,7 +14,7 @@ import { trimEndChars } from "../../shared/trim.js"
 import { inOrder } from "../../shared/sequential.js"
 
 /*
- * `starci check dna`: the measured laws of contexts/grammar/law/, judged on rendered pages in one headless browser. A
+ * `starci check dna`: the measured laws of packages/grammar/contract/law/, judged on rendered pages in one headless browser. A
  * built Storybook is opened story by story in each family and theme; a url or a folder is opened by its routes. The laws that need
  * a context of their own (a coarse pointer, forced colours) or an act on the page (hover, press, a key) are not run here: the render
  * proof of packages/grammar (Playwright over the stories) owns pixels, and the lint gates own `source` laws.
@@ -141,7 +141,7 @@ const lawEntry = (row: LawRow, family: string): string[] => {
     const lines: string[] = []
     const followUpSuffix = row.followUp === null ? "" : ` follow-up ${row.followUp}`
     const statusText = row.status === "not-exercised" ? "not exercised" : `${String(row.broken)} element(s) on ${String(row.pages)} page(s)`
-    lines.push(`${row.status === "known" ? "known" : "red"} ${row.id} [${family}]${followUpSuffix} ${statusText}: ${row.law} (why, and how to mend it: ${row.owner})`)
+    lines.push(`${row.status === "known" ? "known" : "red"} ${row.id} [${family}]${followUpSuffix} ${statusText}: ${row.law} (its file: law/${row.id}.yaml of the contract)`)
     if (row.status === "red") for (const example of row.examples.slice(0, SHOWN_EXAMPLES)) lines.push(`    ${example.page}: ${example.path}`, `      ${example.breaks[0]?.metric ?? ""} measured ${example.breaks[0]?.measured ?? ""}, wants ${example.breaks[0]?.want ?? ""}`)
     return lines
 }
@@ -219,14 +219,14 @@ export const checkDnaVerb = defineVerb({
         routes: { kind: "string", summary: "comma-separated routes under the url or folder (default /)" },
         stories: { kind: "string", summary: "only the Storybook stories whose id contains this text" },
         shard: { kind: "string", summary: "i/n: only every n-th Storybook story from the i-th, so a long run splits over several browsers (the --out reports of the shards add up)" },
-        contract: { kind: "string", summary: "the contexts folder whose grammar/law/ is measured (default the harness's own)" },
+        contract: { kind: "string", summary: "the contract folder whose law/ is measured (default the harness's packages/grammar/contract)" },
         widths: { kind: "string", summary: `comma-separated widths in px (default ${DEFAULT_WIDTHS.join(",")})` },
         browser: { kind: "string", summary: "the Chromium binary (default STARCI_BROWSER, else the installed Chrome, Edge or Chromium)" },
         timeout: { kind: "string", summary: "seconds a page may take to render its Grammar root (default 8)" },
         out: { kind: "string", summary: "a file to write the whole report to as json" },
     },
     run: async (context, flags) => {
-        const contract = loadDnaContract(flags.contract === undefined ? defaultKnowledge() : resolve(context.cwd, flags.contract))
+        const contract = loadDnaContract(flags.contract === undefined ? defaultContract() : resolve(context.cwd, flags.contract))
         if (contract.entries.length === 0) throw new Refusal("DNA_NO_LAWS", `${contract.file} holds no measured law`)
         const waitMs = Math.round(Number(flags.timeout ?? "8") * 1000)
         if (!Number.isFinite(waitMs) || waitMs < 0) throw new UsageError(`--timeout takes seconds, not ${flags.timeout ?? ""}`)

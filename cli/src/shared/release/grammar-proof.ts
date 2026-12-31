@@ -4,15 +4,15 @@ import { join } from "node:path"
 /**
  * The Grammar takes no tests and no shots (contexts/ui/judge/grammar-no-tests.yaml): a change to a component is proven by what the lane
  * writes beside it, read in review (contexts/update/grammar/prove-and-review.yaml): a story under src/stories/ that names the
- * component, and the component's truths: its role, law, token or vendor file under contexts/grammar, or its family's look. This reads the files a lane changed and names each component whose records did not move with it. It is a notice for
+ * component, and the component's records: its role, law, token or vendor file of packages/grammar/contract, or its family's page under contexts/grammar. This reads the files a lane changed and names each component whose records did not move with it. It is a notice for
  * the reviewer, never a finding: a rename or a comment fix moves no contract, and only a reader can tell. Pure but for reading the
  * changed stories from the tree.
  */
 
 const GRAMMAR_SRC = "packages/grammar/src/"
 const STORIES = `${GRAMMAR_SRC}stories/`
-/** The truths every grammar shares; a family adds its own folder. */
-const SHARED = /^contexts\/grammar\/(?:role|law|token|vendor|rule)\//
+/** The records every grammar shares: its contract; a family adds its own folder of contexts/grammar. */
+const SHARED = /^packages\/grammar\/contract\//
 const FAMILIES = ["common", "core", "offset-pop"] as const
 const TIERS = new Set(["leaf", "branch", "composite", "frame", "ext"])
 /** A component's own files: its markup and its stylesheet. A helper module (`*.ts`) moves no look of its own. */
@@ -42,7 +42,7 @@ export const unitOf = (file: string): Unit | undefined => {
 
 /**
  * The notices of a lane's changed files: one line per Grammar component changed without a story that names it, and one per component
- * changed with no change to a truth of every grammar or of its family. `read` gives a changed story's text (undefined when deleted).
+ * changed with no change to the contract or to a page of its family. `read` gives a changed story's text (undefined when deleted).
  */
 export const grammarProofNotices = (changed: readonly string[], read: (file: string) => string | undefined): string[] => {
     const units = new Map<string, Unit>()
@@ -59,7 +59,7 @@ export const grammarProofNotices = (changed: readonly string[], read: (file: str
         if (!story) notices.push(`grammar-proof: ${unit.family}/${unit.name} changed without ${unit.named ? `a changed story under ${STORIES} that names ${unit.name}` : `a changed story under ${STORIES}`}`)
         const own = `contexts/grammar/${unit.family}/`
         if (!shared && !changed.some((file) => file.startsWith(own))) {
-            notices.push(`grammar-proof: ${unit.family}/${unit.name} changed without a change to its role, law, token or vendor file under contexts/grammar/${unit.family === "common" ? "" : ` or to ${own}`}`)
+            notices.push(`grammar-proof: ${unit.family}/${unit.name} changed without a change to its role, law, token or vendor file under packages/grammar/contract/${unit.family === "common" ? "" : ` or to ${own}`}`)
         }
     }
     return notices

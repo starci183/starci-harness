@@ -16,11 +16,6 @@ export type ShapeKind = (typeof SHAPE_KINDS)[number];
 export const AUDIT_PAGE = 'contexts/ui/judge/order.yaml';
 
 const NO_SHAPE = /(?:^|-)(?:loading|skeleton|error|failed|offline|not-found)$/u;
-/** A choice as a record names it (contexts/ui/think/cite-choice.yaml). Its form alone is judged: the package carries no `contexts/ui`, so whether the choice and its row exist is judged by `starci check shape-pick`. */
-const CHOICE = /^[a-z0-9-]+\.choose\.[a-z0-9-]+:[a-z0-9-]+$/u;
-/** The `pick` of a part no row fits; its `why` says so. */
-const NO_ROW = 'none';
-
 const text = (value: unknown): value is string => typeof value === 'string' && value.trim() !== '';
 const texts = (value: unknown): value is string[] => Array.isArray(value) && value.length > 0 && value.every(text);
 const mapOf = (value: unknown): Record<string, unknown> => (plain(value) ? value as Record<string, unknown> : {});
@@ -64,24 +59,16 @@ export function pageAddressesOf(doc: Readonly<Record<string, unknown>>, folder: 
   return [...new Set(said.filter(text))];
 }
 
-/** What draws a part and the choice it was made by; a part that is omitted or moved to another page is not drawn here. */
-function choiceProblems(at: string, part: Record<string, unknown>, kind: ShapeKind): string[] {
+/** What draws a part; a part that is omitted or moved to another page is not drawn here. An old `pick` field is read by nothing. */
+function componentProblems(at: string, part: Record<string, unknown>): string[] {
   if (part['place'] === 'omitted' || part['place'] === 'page') return [];
-  const problems: string[] = [];
-  const stands = kind === 'page' ? ', beside why it stands there' : '';
-  if (Array.isArray(part['component'])) problems.push(`${at}.component is a list: write one name, the piece that carries its decision; the choices of the other pieces go in the \`pick\` list (contexts/media/shape/parts.yaml)`);
-  else if (!text(part['component'])) problems.push(`${at} has no component: write the one Grammar component that draws it, such as Select; of several pieces, the one that carries its decision (contexts/media/shape/parts.yaml)`);
-  const pick = part['pick'];
-  if (pick === undefined) problems.push(`${at} has no pick: write the choice and row it was made by, such as tabs.choose.level:region, or a list of them; where no row fits write \`pick: ${NO_ROW}\` and say so in its \`why\`${stands} (contexts/ui/think/cite-choice.yaml, contexts/media/shape/parts.yaml)`);
-  else if (pick === NO_ROW) {
-    if (!text(part['why'])) problems.push(`${at}.pick is ${NO_ROW} with no \`why\`: say there why no row fits${stands} (contexts/media/shape/parts.yaml)`);
-  } else if (!(texts(pick) ? pick : [pick]).every((one) => typeof one === 'string' && CHOICE.test(one))) problems.push(`${at}.pick is not a choice and its row, such as tabs.choose.level:region, a list of them, or ${NO_ROW} with a \`why\` (contexts/ui/think/cite-choice.yaml)`);
-  return problems;
+  if (Array.isArray(part['component'])) return [`${at}.component is a list: write one name, the piece that carries its decision (contexts/media/shape/parts.yaml)`];
+  return text(part['component']) ? [] : [`${at} has no component: write the one Grammar component that draws it, such as Select; of several pieces, the one that carries its decision (contexts/media/shape/parts.yaml)`];
 }
 
 /** The problems of one part the schema cannot say; a page says where each part stands and why (contexts/ui/structure/fold/part-place.yaml). */
 function partProblems(at: string, value: Record<string, unknown>, kind: ShapeKind): string[] {
-  const problems = choiceProblems(at, value, kind);
+  const problems = componentProblems(at, value);
   const place = value['place'];
   if (kind === 'page' && place === undefined) problems.push(`${at} has no place: a page says where each part stands (contexts/ui/structure/fold/part-place.yaml)`);
   if (kind === 'page' && !text(value['why'])) problems.push(`${at} has no why: say why it stands there (contexts/ui/structure/fold/part-place.yaml)`);

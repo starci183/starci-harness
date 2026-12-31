@@ -58,7 +58,7 @@ const { parityFindings } = (await import(resolveRuntimeModule(join(repoRoot, "pa
 }
 
 const references = await loadHeroUiReferences(packageRoot)
-const vendorRoot = join(repoRoot, "contexts/grammar/vendor")
+const vendorRoot = join(repoRoot, "packages/grammar/contract/vendor")
 const wrappers = walk(vendorRoot, (name) => name.endsWith(".yaml")).flatMap((file) => (parseYaml(readFileSync(file, "utf8")) as { readonly data?: { readonly wrappers?: readonly unknown[] } }).data?.wrappers ?? [])
 
 const sources = walk(srcRoot, (name) => /\.(ts|tsx)$/u.test(name) && !name.endsWith(".d.ts") && !/\.(test|spec)\./u.test(name)).map((full) => ({

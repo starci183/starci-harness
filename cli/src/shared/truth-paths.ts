@@ -3,12 +3,12 @@ import { dirname, join, posix, relative, resolve } from "node:path"
 import { readFlowTree } from "./flow-tree.js"
 import type { Flow } from "./flow-tree.js"
 import { readTruthTree } from "./truth-tree.js"
-import type { RoleData, Truth, VendorData } from "./truth-tree.js"
+import type { Truth } from "./truth-tree.js"
 
 /**
  * What of flows/ and contexts/ holds for one file: the edit hook of `host guard` names it before the file is written, since an agent that does not know a rule
  * exists never looks for it. A flow and a truth say so themselves (`paths`, globs from the root of the harness, or `<app>/...` for
- * a file of an app; `edits`, words of which the edited text has to hold one), and for the parts of the Grammar the place of the code says it.
+ * a file of an app; `edits`, words of which the edited text has to hold one).
  *
  * A list nobody reads helps nobody, so it is narrowed three times: a truth counts only when its path matches and, where it has `edits`, the text
  * speaks of it; the closest path comes first, then the truth that shares most words with the text; and only the first few are named with their
@@ -17,7 +17,6 @@ import type { RoleData, Truth, VendorData } from "./truth-tree.js"
 const SHOWN = { flow: 2, moment: 2, rule: 4, rest: 6 } as const
 
 const APP = "<app>/"
-const GRAMMAR = "packages/grammar/src"
 
 /** One reason a truth holds for a file: a glob, and what the edited text must hold as well. */
 interface Watch {
@@ -47,21 +46,6 @@ interface Match {
 }
 
 const escaped = (word: string): string => word.replace(/[$()*+.?[\\\]^{|}]/g, String.raw`\$&`)
-const kebab = (name: string): string => name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()
-
-/** The class names of a component's own section in a sheet: `.starci-core-surface-card`, its parts included, never `.starci-core-surface-card-list`. */
-const classOf = (names: readonly string[]): RegExp => new RegExp(`starci-[a-z-]*?(?:${names.map(escaped).join("|")})(?![a-z0-9-])`)
-
-/** What the code's own place says: a role and its components' folders and sections, a vendor file and its wrappers, a look and its family's sheets. */
-const watchesOfPlace = (truth: Truth): readonly Watch[] => {
-    if (truth.kind === "role") {
-        const names = (truth.doc.data as RoleData).renderers
-        return [...names.map((name) => ({ glob: `${GRAMMAR}/**/${name}/**` })), { glob: `${GRAMMAR}/**/*.css`, text: classOf(names.map(kebab)) }]
-    }
-    if (truth.kind === "vendor") return ((truth.doc.data as VendorData).wrappers ?? []).map(({ file }) => ({ glob: `${GRAMMAR}/${file}` }))
-    if (truth.kind === "look") return [{ glob: `${GRAMMAR}/${truth.family ?? ""}/*.css`, text: classOf([truth.short.split(".")[0] ?? ""]) }]
-    return []
-}
 
 const watched = (truth: Truth): Watched => {
     const { ask, answer, paths = [], edits } = truth.doc
@@ -71,7 +55,7 @@ const watched = (truth: Truth): Watched => {
         file: `contexts/${truth.file}`,
         says: ask ?? truth.name,
         group: truth.kind === "moment" ? "moment" : "rule",
-        watches: [...paths.map((glob) => ({ glob, ...text })), ...watchesOfPlace(truth)],
+        watches: paths.map((glob) => ({ glob, ...text })),
         about: `${truth.name} ${ask ?? ""} ${answer ?? ""}`,
     }
 }
@@ -115,8 +99,8 @@ export interface EditTruths {
     readonly holdings: readonly Holding[]
 }
 
-/** Whether a file can hold for an edit: it names paths, or its own place does. */
-const saysWhere = (file: string, text: string): boolean => /^paths:/m.test(text) || /^grammar\/(?:role|vendor|[^/]+\/look)\//.test(file)
+/** Whether a file can hold for an edit: it names paths. */
+const saysWhere = (_file: string, text: string): boolean => /^paths:/m.test(text)
 
 /** What to know before `file` gets `text`: of the harness tree it lies in, or for an app's file of the harness at `runtime`. A file of no declared tree has none. */
 export const truthsOfEdit = (file: string, text: string, runtime: string): EditTruths => {

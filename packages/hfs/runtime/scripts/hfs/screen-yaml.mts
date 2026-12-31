@@ -37,7 +37,7 @@ export const LENS_MEANING: Readonly<Record<Lens, string>> = Object.freeze({
   states: 'Empty, loading, error and no-permission states exist at 1440 and 390.',
   truth: 'The data is real, or marked "cần API".',
   business: 'Which of the 2-3 owner questions in screen.yaml does each region answer (results, what needs me, who), in plain Vietnamese? A summary showing run counts, trigger kinds, provider keys, raw codes or step chains fails (contexts/ui/words/write.yaml).',
-  'hand-composed': 'Is a known situation (contexts/ui/pick) built from primitives instead of its Grammar component: a summary card from Text and Stack, a hand-drawn status circle, an avatar row with no AvatarGroup?',
+  'hand-composed': 'Is a known situation built from primitives instead of its Grammar component: a summary card from Text and Stack, a hand-drawn status circle, an avatar row with no AvatarGroup?',
   'tech-leak': 'Per the app audience (contexts/ui/words/write.yaml): a business app shows no raw error or refusal code, English engine text, internal id or jargon outside a collapsed "Chi tiết kỹ thuật"; a technical app puts the human sentence first.',
 });
 /** The lenses a round carries: all ten, or the seven core ones for a round from before the content lenses. */
@@ -47,7 +47,7 @@ export const lensesOf = (lenses: Readonly<Record<string, unknown>> | undefined):
  * checked on the full-resolution crops at 390 and 1440, never on the shrunk full-page shot, and answered in the layout notes.
  */
 export const LAYOUT_CHECKLIST: readonly string[] = Object.freeze([
-  'control height: every button, field and menu trigger is 40px tall at 1440 and 44px at 390 wherever it stands, a list item, a toolbar and a header included (one control size: there is no sm control) - contexts/grammar/token/size.yaml, contexts/ui/structure/width/phone-controls.yaml',
+  'control height: every button, field and menu trigger is 40px tall at 1440 and 44px at 390 wherever it stands, a list item, a toolbar and a header included (one control size: there is no sm control)',
   'no wrapped label: every button label, header action and link is on ONE line at 390 - contexts/ui/structure/width/phone-controls.yaml',
   'overflow goes to the menu: a header with more actions than fit moves them into the three-line menu (TopBar fit), it never wraps, scrolls or runs off the edge - contexts/ui/structure/width/phone-header.yaml',
 ]);

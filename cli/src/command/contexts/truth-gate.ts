@@ -1,9 +1,9 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join, posix, relative } from "node:path"
 import { fits, isOpen } from "../../shared/flow-tree.js"
-import { DOMAINS, FOLDER_TYPES, ROOT_ROLE, namesOf, typeOf } from "../../shared/truth-tree.js"
+import { DOMAINS, FOLDER_TYPES, contractDir, namesOf, readContractTree, typeOf } from "../../shared/truth-tree.js"
 import type { FlowTree } from "../../shared/flow-tree.js"
-import type { LawData, Truth, TruthTree } from "../../shared/truth-tree.js"
+import type { Truth, TruthTree } from "../../shared/truth-tree.js"
 import type { AnyVerb } from "../../shared/verb.js"
 import { filesUnder } from "../../shared/yaml-form.js"
 import type { FormFault } from "../../shared/yaml-form.js"
@@ -41,8 +41,7 @@ const NAME = /^(?:[a-z0-9]+(?:[.-][a-z0-9]+)*|DNA(?:-[A-Z0-9]+)+)$/
 const ARTICLE = /(?:^|[.-])(?:a|an|the)(?=[.-]|$)/
 
 /** What is wrong with the way a truth answers. */
-const answerFault = ({ doc, kind }: Truth): string | undefined => {
-    if (kind === "choice") return undefined
+const answerFault = ({ doc }: Truth): string | undefined => {
     // a text in `data` is the thing itself, to copy: it stands beside the rows or steps that explain it
     const ways = (["rows", "do", "data"] as const).filter((way) => doc[way] !== undefined && !(way === "data" && typeof doc.data === "string" && (doc.rows ?? doc.do) !== undefined))
     if (ways.length > 1) return `answers by ${ways.map((way) => `\`${way}\``).join(" and ")}: a truth answers one question in one way, so split it`
@@ -65,7 +64,7 @@ const formFindings = (tree: TruthTree): TruthFinding[] =>
         ].map((detail) => finding("truth-form", file, detail))
     })
 
-/** The type of each folder: a domain says one, a folder below says one only where it changes, and inside creative/ there is no other. */
+/** The type of each folder: a domain says one, a folder below says one only where it changes. */
 const typeFindings = ({ abouts }: TruthTree): TruthFinding[] => {
     const kinds = FOLDER_TYPES.join(", ")
     return [...abouts].flatMap(([folder, { type }]) => {
@@ -74,7 +73,6 @@ const typeFindings = ({ abouts }: TruthTree): TruthFinding[] => {
             ...(type === undefined && parent === "." ? [`names no type: a domain says one in \`type\`, ${kinds}`] : []),
             ...(type !== undefined && !(FOLDER_TYPES as readonly string[]).includes(type) ? [`names the type ${type}, which is none of ${kinds}`] : []),
             ...(type !== undefined && parent !== "." && typeOf(abouts, parent) === type ? [`repeats the type ${type} it inherits: a folder says one only where it changes`] : []),
-            ...(type !== undefined && folder.split("/")[0] === "creative" && type !== "creative" ? [`names the type ${type}, and every folder of creative/ is of type creative`] : []),
         ]
         return faults.map((detail) => finding("truth-form", `${folder}/about.yaml`, detail))
     })
@@ -88,7 +86,7 @@ const isTable = (data: unknown): boolean => {
 
 const longFindings = (tree: TruthTree): TruthFinding[] => {
     const long = (file: string, lines: number, most: number): TruthFinding[] => (lines <= most ? [] : [finding("truth-long", file, `has ${String(lines)} lines and may have ${String(most)}: it answers more than one question, so split it`)])
-    return tree.truths.filter(({ kind, doc }) => kind !== "choice" && !isTable(doc.data)).flatMap(({ file, lines, doc }) => long(file, lines, doc.do === undefined && doc.data === undefined ? MAX_LINES.truth : MAX_LINES.listed))
+    return tree.truths.filter(({ doc }) => !isTable(doc.data)).flatMap(({ file, lines, doc }) => long(file, lines, doc.do === undefined && doc.data === undefined ? MAX_LINES.truth : MAX_LINES.listed))
 }
 
 const answerOf = ({ doc }: Truth): string => [doc.answer ?? "", ...(doc.rows ?? []).flatMap((row) => [row.when, row.outcome])].join(" ")
@@ -98,12 +96,12 @@ const runsOf = (text: string): ReadonlySet<string> => {
     return new Set(words.slice(0, Math.max(0, words.length - RUN + 1)).map((_, at) => words.slice(at, at + RUN).join(" ")))
 }
 
-/** A question asked twice where one reader meets both; the pictures of `taste/` all ask what the owner said, so each may. */
+/** A question asked twice where one reader meets both. */
 const askedTwice = (truths: readonly Truth[]): TruthFinding[] => {
     const asked = new Map<string, Truth[]>()
     return truths.flatMap((truth) => {
         const ask = wordsOf(truth.doc.ask ?? "").join(" ")
-        if (ask === "" || truth.kind === "taste") return []
+        if (ask === "") return []
         const before = asked.get(ask) ?? []
         asked.set(ask, [...before, truth])
         return before.filter((other) => meet(truth, other)).map((other) => finding("truth-twice", truth.file, `asks what ${other.file} asks: keep one file and name its path`))
@@ -142,6 +140,8 @@ const namedIn = (text: string): string[] => [...new Set([...text.matchAll(NAMED)
 /** Says of a name whether a truth, a folder of truths, a flow, a page of the index or a file of the harness has it; one that leaves a part to the task (`grammar/<family>/look`) fits a truth. */
 const resolver = (knowledge: string, tree: TruthTree): ((name: string) => boolean) => {
     const known = new Set<string>(["index"])
+    // a law is named by its id alone; it lies in the Grammar's contract
+    for (const law of readContractTree(contractDir(join(knowledge, ".."))).truths) if (law.kind === "law") known.add(law.short)
     for (const truth of tree.truths) {
         for (const name of namesOf(truth)) {
             known.add(name)
@@ -176,22 +176,10 @@ const wordFindings = (knowledge: string, { abouts }: TruthTree, { flows, hooks }
         namedIn(readFileSync(join(knowledge, file), "utf8")).filter((one) => !isThere(one)).map((one) => finding("truth-see", file, `names ${one}, which is no truth and no file`)),
     )
 
-/** A law names roles of the Grammar, and the truth that says why it stands. */
-const lawFindings = (tree: TruthTree, isThere: (name: string) => boolean): TruthFinding[] => {
-    const roles = new Set([ROOT_ROLE, ...tree.truths.filter((truth) => truth.kind === "role").map((truth) => truth.short)])
-    return tree.truths
-        .filter((truth) => truth.kind === "law")
-        .flatMap(({ file, doc }) => {
-            const { role, owner } = doc.data as LawData
-            const lost = [role].flat().filter((one) => !roles.has(one)).map((one) => `names the role ${one}, and grammar/role/ has no such file`)
-            return [...lost, ...(isThere(owner) ? [] : [`names its owner ${owner}, which is no truth: a red law sends the reader there`])].map((detail) => finding("truth-see", file, detail))
-        })
-}
-
 /** Every family that holds a truth says how it thinks in its `dna.yaml`, and all of them answer the same rows, by their `when`, in the same order. */
 const dnaFindings = ({ families, truths }: TruthTree): TruthFinding[] => {
     const whens = (truth: Truth): string => JSON.stringify((truth.doc.rows ?? []).map((row) => row.when))
-    const [first, ...others] = families.filter((family) => truths.some((truth) => truth.family === family)).map((family) => ({ family, dna: truths.find((truth) => truth.family === family && truth.kind === "dna") }))
+    const [first, ...others] = families.map((family) => ({ family, dna: truths.find((truth) => truth.family === family && truth.kind === "dna") }))
     const missing = [first, ...others].flatMap((one) =>
         one === undefined || one.dna !== undefined ? [] : [finding("family-dna", `grammar/${one.family}/dna.yaml`, "is not there: every family says how it thinks in its `dna.yaml`")],
     )
@@ -258,7 +246,6 @@ export const judgeTruths = (knowledge: string, tree: TruthTree, { flows, verbs, 
         ...answeredTwice(tree.truths),
         ...nameFindings(tree, isThere, isRule),
         ...wordFindings(knowledge, tree, flows, isThere),
-        ...lawFindings(tree, isThere),
         ...dnaFindings(tree),
         ...strayFindings(knowledge),
         ...readerFindings(knowledge, isThere),

@@ -93,9 +93,9 @@ void test("a page too long to read whole is refused: main.md, a domain, a folder
 })
 
 void test("the domains stand in groups by their type, and a page says its type, a folder with another one on its line", () => {
-    const creative: Files = { "creative/about.yaml": "holds: how to make what is left free\ntype: creative\n", "creative/words.yaml": truth("How are words made?") }
+    const creative: Files = { "release/about.yaml": "holds: how to make what is left free\ntype: creative\n", "release/words.yaml": truth("How are words made?") }
     const main = pagesOf(creative).get("index/main.md") ?? ""
-    assert.match(main, /### law: [^\n]*\n(?:- [^\n]*\n)+### creative: [^\n]*`zone`[^\n]*\n- \[creative\]/)
+    assert.match(main, /### law: [^\n]*\n(?:- [^\n]*\n)+### creative: [^\n]*`zone`[^\n]*\n- \[release\]/)
     assert.doesNotMatch(main, /### model/)
     const small = pagesOf({ "ui/state/about.yaml": "holds: the states\ntype: model\n" }).get("index/domains/ui.md") ?? ""
     assert.match(small, /^# ui\n\n<!--[^\n]*-->\n\nType: law/)

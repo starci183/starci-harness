@@ -20,7 +20,9 @@ const harness = (): string => {
     putHfs(root, { rules: "enforcerKinds:\n  hfs: a check of the hfs CLI\nrules: []\n" })
     put(root, "contexts/ui/about.yaml", "holds: what a screen holds\ntype: law\n")
     put(root, "contexts/grammar/about.yaml", "holds: how a component looks\ntype: law\nfamilies: [plain]\n")
-    put(root, "contexts/ui/order.yaml", "ask: What stands first?\nanswer: The title.\n")
+    put(root, "contexts/ui/lines.yaml", "ask: What stands first?\nanswer: The title.\n")
+    put(root, "contexts/grammar/plain/about.yaml", "holds: the plain family\n")
+    put(root, "contexts/grammar/plain/dna.yaml", "ask: How does this family think?\nrows:\n  - { when: anything, then: plainly }\n")
     put(root, "contexts/index/domains/gone.md", "a page of a domain that is gone\n")
     return root
 }
@@ -32,7 +34,7 @@ void test("contexts anatomy --execute writes into the harness of --cwd, never in
     try {
         const result = await contextsAnatomyVerb.run(contextAt(root), { execute: true } as never)
         assert.equal(result.exitCode ?? 0, 0)
-        assert.match(readFileSync(join(root, "contexts/index/domains/ui.md"), "utf8"), /- What stands first\? `contexts\/ui\/order\.yaml`/)
+        assert.match(readFileSync(join(root, "contexts/index/domains/ui.md"), "utf8"), /- What stands first\? `contexts\/ui\/lines\.yaml`/)
         assert.ok(!existsSync(join(root, "contexts/index/domains/gone.md")), "a page the generator does not write any more is deleted")
         assert.ok(!(result as { message: string }).message.includes("starci-harness"), "no path of another checkout")
     } finally {
@@ -43,12 +45,14 @@ void test("contexts anatomy --execute writes into the harness of --cwd, never in
 void test("contexts anatomy --execute writes the index and is red all the same while a gap is left, which it names", async () => {
     const root = harness()
     try {
-        put(root, "contexts/ui/order.yaml", "ask: What stands first?\n")
+        put(root, "contexts/ui/lines.yaml", "ask: What stands first?\n")
         const left = await contextsAnatomyVerb.run(contextAt(root), { execute: true } as never)
         assert.equal(left.exitCode, 1)
         assert.match((left as { message: string }).message, /^red: \d+ completeness gap\(s\); wrote [^]*\nANATOMY_[A-Z_]+: [^\n]*ui\/order/u)
         assert.ok(existsSync(join(root, "contexts/index/domains/ui.md")), "the index is written all the same")
-        put(root, "contexts/ui/order.yaml", "ask: What stands first?\nanswer: The title.\n")
+        put(root, "contexts/ui/lines.yaml", "ask: What stands first?\nanswer: The title.\n")
+        put(root, "contexts/grammar/plain/about.yaml", "holds: the plain family\n")
+        put(root, "contexts/grammar/plain/dna.yaml", "ask: How does this family think?\nrows:\n  - { when: anything, then: plainly }\n")
         assert.equal((await contextsAnatomyVerb.run(contextAt(root), { execute: true } as never)).exitCode, 0)
     } finally {
         rmSync(root, { recursive: true, force: true })

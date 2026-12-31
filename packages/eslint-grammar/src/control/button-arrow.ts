@@ -186,7 +186,7 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-typed-arrow": noTypedArrow,
 })
 
-defineFamilyRules(rules, "contexts/grammar/role/button.yaml")
+defineFamilyRules(rules, "packages/grammar/contract/role/button.yaml")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

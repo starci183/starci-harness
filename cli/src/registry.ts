@@ -45,6 +45,7 @@ import { testLiveVerb } from "./command/test/live.js"
 import { testContractVerb, testE2eVerb, testIntegrationVerb } from "./command/test/suites.js"
 import { contextsAnatomyVerb } from "./command/contexts/anatomy.js"
 import { contextsAnchorVerb } from "./command/contexts/anchor.js"
+import { contextsComponentsVerb } from "./command/contexts/components.js"
 import { hostTelegramVerb } from "./command/host/telegram.js"
 import { hostBackupVerb } from "./command/host/backup.js"
 import { hostGuardVerb } from "./command/host/guard.js"
@@ -150,6 +151,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     testContractVerb,
     contextsAnatomyVerb,
     contextsAnchorVerb,
+    contextsComponentsVerb,
     hostTelegramVerb,
     hostGuardVerb,
     hostUpVerb,

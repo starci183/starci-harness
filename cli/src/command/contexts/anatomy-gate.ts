@@ -6,7 +6,7 @@ import { Refusal } from "../../shared/errors.js"
 import { readHfsRules } from "../../shared/hfs-source.js"
 import { slotRuleGaps } from "./anatomy-render.js"
 import { CAPABILITIES_FILE, capabilityGaps } from "./capability-owners.js"
-import { judgeDnaIds, judgePicks, judgeUiFamilies } from "./knowledge-gates.js"
+import { judgeContract, judgeDnaIds, judgeLookPlaces, judgeUiFamilies } from "./knowledge-gates.js"
 import type { KnowledgeFinding } from "./knowledge-gates.js"
 import { judgeIndex } from "./truth-index.js"
 import { judgeTruths } from "./truth-gate.js"
@@ -38,7 +38,9 @@ export const GAP_CODES = {
     "enforcer-two-rules": "ANATOMY_ENFORCER_TWO_RULES",
     "capability-reimplemented": "ANATOMY_CAPABILITY_REIMPLEMENTED",
     "capability-known-stale": "ANATOMY_CAPABILITY_KNOWN_STALE",
-    "pick-file": "ANATOMY_PICK_FILE",
+    contract: "ANATOMY_CONTRACT",
+    "look-place": "ANATOMY_LOOK_PLACE",
+    "look-long": "ANATOMY_LOOK_LONG",
     "dna-id-unknown": "ANATOMY_DNA_ID_UNKNOWN",
 } as const
 type GapKind = keyof typeof GAP_CODES
@@ -211,7 +213,7 @@ export const judgeAnatomy = (knowledge: string, verbs: readonly AnyVerb[] = []):
     }
     red.push(...oneOwnerGaps(catalog))
     red.push(...capabilityGaps(join(knowledge, ".."), join(knowledge, CAPABILITIES_FILE)).map((found) => gap(found.kind, found.subject, found.detail)))
-    const knowledgeFindings: KnowledgeFinding[] = [...judgeUiFamilies(knowledge), ...judgePicks(knowledge), ...judgeDnaIds(knowledge)]
+    const knowledgeFindings: KnowledgeFinding[] = [...judgeLookPlaces(knowledge), ...judgeUiFamilies(knowledge), ...judgeContract(knowledge), ...judgeDnaIds(knowledge)]
     red.push(...knowledgeFindings.map((finding) => gap(finding.kind, finding.subject, finding.detail)))
     red.push(...truthGaps(knowledge, verbs, new Set(catalog.rules.map((rule) => rule.id))))
     return { red, planned }

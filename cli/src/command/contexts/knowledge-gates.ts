@@ -1,11 +1,11 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join, relative } from "node:path"
-import { pickFaults } from "../../shared/pick-files.js"
-import { grammarFamilies, readTruthTree } from "../../shared/truth-tree.js"
+import { contractDir, grammarFamilies, readContractTree } from "../../shared/truth-tree.js"
+import { unknownRoles } from "../check/dna-rules.js"
 
 /** One finding of a knowledge gate: what is wrong, where. */
 export interface KnowledgeFinding {
-    readonly kind: "ui-names-family" | "pick-file" | "dna-id-unknown"
+    readonly kind: "ui-names-family" | "contract" | "dna-id-unknown" | "look-place" | "look-long"
     readonly subject: string
     readonly detail: string
 }
@@ -36,7 +36,7 @@ const CODE_SPAN = /`[^`\n]+`/g
 const PAINT = /\b(?:whites?(?![\s-]+space)|gr[ae]ys?|pinks?|violets?)\b/gi
 
 /** A file of one family, named by its path. */
-const FAMILY_FILE = /\bgrammar\/[a-z][a-z-]*\/(?:(?:why|look|models|part|pick|creative|taste|kit)\/[\w./-]*|dna\b)/g
+const FAMILY_FILE = /\bgrammar\/[a-z][a-z-]*\/dna\b/g
 
 const uiPages = (knowledge: string, folder: string): Page[] => {
     const dir = join(knowledge, folder)
@@ -98,9 +98,9 @@ export const judgeUiFamilies = (knowledge: string): KnowledgeFinding[] => {
     return pages.flatMap((page) =>
         [...familyWords(page, families)].sort(([left], [right]) => left - right).map(([line, row]) => {
             const subject = `contexts/${page.path}:${String(line)}`
-            const owners = (row.families.size > 0 ? [...row.families] : families).map((id) => `contexts/grammar/${id}/look/`).join(" and ")
+            const owners = (row.families.size > 0 ? [...row.families] : families).map((id) => `contexts/grammar/${id}/dna.yaml`).join(" and ")
             const words = [...row.words].map((word) => `"${word}"`).join(", ")
-            return { kind, subject, detail: `${subject} says ${words}, and contexts/ui holds only what is true in every grammar: how it is drawn belongs in ${owners} (a whole page in models/, why the family is so in why/); keep the law here in neutral words (ground, surface, soft fill, raised) and name the path there` }
+            return { kind, subject, detail: `${subject} says ${words}, and contexts/ui holds only what is true in every grammar: how a family draws it belongs in ${owners}; keep the law here in neutral words (ground, surface, soft fill, raised) and name the path there` }
         }),
     )
 }
@@ -108,11 +108,11 @@ export const judgeUiFamilies = (knowledge: string): KnowledgeFinding[] => {
 const DNA_ID = /\bDNA(?:-[A-Z0-9]+)+(?:-\*)?/g
 
 /**
- * A `DNA-*` id is evidence only while contexts/grammar/law/ holds it: a page that cites another one names a check nobody runs.
+ * A `DNA-*` id is evidence only while the contract's law/ holds it: a page that cites another one names a check nobody runs.
  * A family of ids is written `DNA-CORE-*`, and needs one id under that name.
  */
 export const judgeDnaIds = (knowledge: string): KnowledgeFinding[] => {
-    const ids = new Set(readTruthTree(knowledge).truths.filter((truth) => truth.kind === "law").map((truth) => truth.short))
+    const ids = new Set(readContractTree(contractDir(join(knowledge, ".."))).truths.filter((truth) => truth.kind === "law").map((truth) => truth.short))
     if (ids.size === 0) return []
     const known = (cited: string): boolean => (cited.endsWith("-*") ? [...ids].some((id) => id.startsWith(cited.slice(0, -1))) : ids.has(cited))
     const places = new Map<string, Set<string>>()
@@ -122,8 +122,39 @@ export const judgeDnaIds = (knowledge: string): KnowledgeFinding[] => {
             const named = places.get(match[0]) ?? new Set()
             places.set(match[0], named.add(`contexts/${relative(knowledge, path).replaceAll("\\", "/")}`))
         }
-    return [...places].map(([id, files]) => ({ kind: "dna-id-unknown" as const, subject: id, detail: `${id} is cited by ${[...files].join(", ")} and contexts/grammar/law/ has no such file: take the citation out and keep the fact` }))
+    return [...places].map(([id, files]) => ({ kind: "dna-id-unknown" as const, subject: id, detail: `${id} is cited by ${[...files].join(", ")} and the contract's law/ has no such file: take the citation out and keep the fact` }))
 }
 
-/** What is wrong with the pick files, each on its file. */
-export const judgePicks = (knowledge: string): KnowledgeFinding[] => pickFaults(knowledge).map((fault) => ({ kind: "pick-file" as const, subject: fault.file, detail: `${fault.file}: ${fault.detail}` }))
+/** What is wrong with the Grammar's contract beside `knowledge`: a file that is not its form, and a law that names a role the contract lacks. */
+export const judgeContract = (knowledge: string): KnowledgeFinding[] => {
+    const { truths, faults } = readContractTree(contractDir(join(knowledge, "..")))
+    const found = [...faults.map((fault) => ({ file: fault.file, detail: fault.detail })), ...unknownRoles(truths).map(({ file, role }) => ({ file, detail: `names the role ${role}, and role/ has no such file` }))]
+    return found.map(({ file, detail }) => ({ kind: "contract" as const, subject: `packages/grammar/contract/${file}`, detail: `packages/grammar/contract/${file}: ${detail}` }))
+}
+
+/** The files contexts/ui and contexts/grammar may hold; a family is a folder of contexts/grammar. */
+const LOOK_PLACES: readonly RegExp[] = [
+    /^ui\/(?:about|lines)\.yaml$/,
+    /^ui\/words\/(?:about|write)\.yaml$/,
+    /^grammar\/about\.yaml$/,
+    /^grammar\/[^/]+\/(?:about|dna)\.yaml$/,
+]
+/** The most lines of contexts/ui/lines.yaml, what every screen holds to. */
+const LINES_MOST = 10
+
+/**
+ * The harness teaches a look only where an agent would choose wrong: what every screen holds to and how a family thinks. Everything else
+ * stands beside its component or is nowhere.
+ */
+export const judgeLookPlaces = (knowledge: string): KnowledgeFinding[] => {
+    const files = ["ui", "grammar"].flatMap((folder) => (existsSync(join(knowledge, folder)) ? walk(join(knowledge, folder), () => true) : []))
+    const stray = files
+        .map((file) => relative(knowledge, file).replaceAll("\\", "/"))
+        .filter((file) => !LOOK_PLACES.some((place) => place.test(file)))
+        .sort((left, right) => left.localeCompare(right, "en"))
+        .map((file) => ({ kind: "look-place" as const, subject: `contexts/${file}`, detail: `contexts/${file}: how a component is used stands in its JSDoc; how a family thinks in its dna; nothing else about a look is written` }))
+    const lines = join(knowledge, "ui", "lines.yaml")
+    const count = existsSync(lines) ? read(lines).trimEnd().split("\n").length : 0
+    const long = count <= LINES_MOST ? [] : [{ kind: "look-long" as const, subject: "contexts/ui/lines.yaml", detail: `contexts/ui/lines.yaml has ${String(count)} lines and may have ${String(LINES_MOST)}: what every screen holds to stays short, so take a line out for the one you add` }]
+    return [...stray, ...long]
+}

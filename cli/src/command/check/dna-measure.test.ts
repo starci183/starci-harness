@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { defaultKnowledge } from "./dna-rules.js"
+import { defaultContract } from "./dna-rules.js"
 import { findBrowser } from "./dna-browser.js"
 import { checkDnaVerb } from "./dna.js"
 import type { LawRow } from "./dna.js"
@@ -22,14 +22,17 @@ const browser = ((): string | undefined => {
 type LawFile = readonly [id: string, text: string]
 const law = (id: string, role: string, sentence: string, measure: string): LawFile => [id, `ask: What holds?\nanswer: ${sentence}\ndata:\n  role: ${role}\n  measure: ${measure}\n  owner: fixture\n`]
 
-/** Measures one page against the given laws, each a file of contexts/grammar/law/. */
+/** Measures one page against the given laws, each a file of a contract's law/. */
 const measured = async (laws: readonly LawFile[], page: string): Promise<readonly LawRow[]> => {
     const folder = mkdtempSync(join(tmpdir(), "starci-dna-measure-"))
-    mkdirSync(join(folder, "grammar", "law"), { recursive: true })
-    mkdirSync(join(folder, "ui", "judge"), { recursive: true })
-    writeFileSync(join(folder, "ui", "judge", "thresholds.yaml"), "ask: Which number?\ndata: {}\n")
-    writeFileSync(join(folder, "grammar", "about.yaml"), "holds: x\nfamilies: [core]\n")
-    for (const [id, text] of laws) writeFileSync(join(folder, "grammar", "law", `${id}.yaml`), text)
+    mkdirSync(join(folder, "law"), { recursive: true })
+    mkdirSync(join(folder, "role"), { recursive: true })
+    writeFileSync(join(folder, "thresholds.yaml"), "ask: Which number?\ndata: {}\n")
+    for (const [id, text] of laws) {
+        writeFileSync(join(folder, "law", `${id}.yaml`), text)
+        const role = /^ {2}role: (.+)$/m.exec(text)?.[1] ?? "root"
+        writeFileSync(join(folder, "role", `${role}.yaml`), `ask: What is ${role}?\ndata: { title: ${role}, renderers: [X] }\n`)
+    }
     writeFileSync(join(folder, "index.html"), page)
     const context = { cwd: folder, tree: "none" as const, treeRoot: undefined, verbs: [], json: false, progress: (): void => undefined, call: () => () => Promise.reject(new Error("this spec calls no command")) }
     const result = await checkDnaVerb.run(context, { target: folder, storybook: undefined, url: undefined, stories: undefined, shard: undefined, browser: undefined, timeout: "60", out: undefined, contract: folder, widths: "1280", routes: "index.html" })
@@ -62,7 +65,7 @@ void test("check dna counts inside the root a scope stands in, names a dialog by
 
 // DNA-COMMON-ONE-PRIMARY-PER-REGION, read from the law this harness ships: one filled primary per region, a nested region counting its own.
 const REGION = "DNA-COMMON-ONE-PRIMARY-PER-REGION"
-const REGION_LAW: LawFile = [REGION, readFileSync(join(defaultKnowledge(), "grammar", "law", `${REGION}.yaml`), "utf8")]
+const REGION_LAW: LawFile = [REGION, readFileSync(join(defaultContract(), "law", `${REGION}.yaml`), "utf8")]
 
 const button = (variant: string, label: string): string => `<button data-component="Button" data-grammar-variant="${variant}">${label}</button>`
 

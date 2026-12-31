@@ -14,7 +14,7 @@ import { isRuleId } from "../rule-paths.js"
  * - else the fallback: the file and the GitHub slug of the heading (`CONTRIBUTING.md#commits`), or the file and
  *   the yaml key, with the record key of an entry (`contexts/lane/data/quality.yaml#profiles.app`,
  *   `contexts/package/stack/fe.yaml#concerns.data`);
- * - a truth of contexts/ (shared/truth-tree.ts): its path, `grammar/role/card`, and the other names it answers to.
+ * - a truth of contexts/ (shared/truth-tree.ts): its path, `ui/words/write`, and the other names it answers to.
  */
 
 // The suffix starts at its `{#`; the blanks before it are trimmed with the heading text.
