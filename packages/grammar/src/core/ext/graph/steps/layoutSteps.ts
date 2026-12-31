@@ -134,10 +134,9 @@ const kindOf = <L>(shape: Shape<L>, id: string): NonNullable<StepNode["kind"]> =
 /** Whether a road is the only one into its target, so its target hangs under it. */
 const isOwn = <L>(shape: Shape<L>, road: Road<L>): boolean => (shape.into.get(road.target) ?? []).length === 1
 const isLeaf = <L>(shape: Shape<L>, road: Road<L>): boolean => isOwn(shape, road) && kindOf(shape, road.target) === "end"
-const gapInto = <L>(shape: Shape<L>, road: Road<L>, fromBar: boolean): number => {
+const gapInto = <L>(shape: Shape<L>, road: Road<L>): number => {
     const kind = kindOf(shape, road.target)
     if (road.words !== undefined) return GAP.words
-    if (fromBar) return GAP.bar
     return kind === "if" ? GAP.choice : kind === "end" ? GAP.leaf : GAP.step
 }
 
@@ -206,12 +205,12 @@ const layLeaf = <L>(shape: Shape<L>, own: Rect & { readonly id: string }, on: Ro
         const boxWidth = Math.min(box.width, isJump ? Number.POSITIVE_INFINITY : Math.max(24, most))
         const left = isJump ? Math.max(from, Math.min(x - boxWidth / 2, room - boxWidth)) : x - boxWidth / 2
         const start = isIf ? height / 2 : height
-        const top = isIf ? height + (words === undefined ? 12 : 34) : height + gapInto(shape, leaf, false)
+        const top = isIf ? height + (words === undefined ? 12 : 34) : height + gapInto(shape, leaf)
         const rect = { id: leaf.target, l: left, r: left + boxWidth, t: top, b: top + box.height }
         const points = isIf ? [{ x: half, y: start }, { x, y: start }, { x, y: top }] : [{ x, y: start }, { x, y: top }]
         beside = withWires({ nodes: [rect], wires: [], solid: [rect], open: [] }, [{ road: leaf, points, ...wordsAt(words, x, isIf ? top - 22 : (start + top) / 2) }])
     }
-    const gap = gapInto(shape, on, false)
+    const gap = gapInto(shape, on)
     const isUnder = !(isIf && isWide(shape))
     const top = isUnder ? bottomOf(beside) + gap : Math.max(height + gap, bottomOf(beside) + GAP.column)
     return joined(beside, stood(wayOf(shape, on, width, depth), [{ x: 0, y: height }, { x: 0, y: top }], wordsAt(on.words, 0, top - gap / 2)))
@@ -225,7 +224,7 @@ const layPast = <L>(shape: Shape<L>, own: Rect & { readonly id: string }, on: Ro
     const way = wayOf(shape, on, isWide(shape) ? width : Math.min(width, shape.across - 2 * GAP.lane - 12), depth)
     const words = past.words
     const lane = Math.max(way.right + GAP.lane, half + (words === undefined ? GAP.lane : words.width + 28))
-    const gap = isIf ? gapInto(shape, on, false) : Math.max(GAP.choice, gapInto(shape, on, false))
+    const gap = isIf ? gapInto(shape, on) : Math.max(GAP.choice, gapInto(shape, on))
     const top = height + gap
     const main = stood(way, [{ x: 0, y: height }, { x: 0, y: top }], wordsAt(on.words, 0, height + (isIf ? gap / 2 : gap - 20)))
     const start = half - GAP.lane
@@ -306,7 +305,7 @@ const layStack = <L>(shape: Shape<L>, own: Rect & { readonly id: string }, ways:
 }
 
 /**
- * Where the open roads into `id` meet: under everything they pass, on the axis when one of them runs down it, else in the middle of them. A road that goes
+ * Where the open roads into `id` meet: under everything they pass, on the axis when one of them runs down it (always on a phone), else in the middle of them. A road that goes
  * further on and would run into it is led round its nearer side first.
  */
 const meet = <L>(shape: Shape<L>, block: Block<L>, id: string, width: number, depth: number): Block<L> => {
@@ -314,7 +313,8 @@ const meet = <L>(shape: Shape<L>, block: Block<L>, id: string, width: number, de
     if (ours.length === 0) return block
     const isBar = kindOf(shape, id) === "bar"
     const xs = ours.map((wire) => footOf(wire).x)
-    const axis = xs.some((x) => Math.abs(x) < 1) ? 0 : Math.round((Math.min(...xs) + Math.max(...xs)) / 2)
+    // On a phone the roads of a stack come down its edge: what they lead to stands on the axis again, not under the edge.
+    const axis = !isWide(shape) || xs.some((x) => Math.abs(x) < 1) ? 0 : Math.round((Math.min(...xs) + Math.max(...xs)) / 2)
     const span = 2 * Math.max(...xs.map((x) => Math.abs(x - axis)))
     const part = layPart(shape, id, width, depth, Math.max(span, Math.min(shape.across, span + 2 * STEP_BAR.inset)))
     const [left, right] = [axis - leftOf(part), axis + rightOf(part)]
@@ -367,7 +367,8 @@ const layPart = <L>(shape: Shape<L>, id: string, width: number, depth: number, s
     const under = (): Block<L> => {
         if (first === undefined) return { nodes: [], wires: [], solid: [], open: [] }
         if (isAlone) {
-            const y = box.height + gapInto(shape, first, isBar)
+            // Under a join its words stand beside the road, clear of the state on the next step's top edge.
+            const y = box.height + (isBar && first.words === undefined ? GAP.choice : gapInto(shape, first))
             return stood(wayOf(shape, first, width, depth), [{ x: 0, y: box.height }, { x: 0, y }], wordsAt(first.words, 0, (box.height + y) / 2))
         }
         if (!isBar && node !== undefined && roads.length === 2 && second !== undefined) {

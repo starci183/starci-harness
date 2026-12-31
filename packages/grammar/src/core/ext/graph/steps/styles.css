@@ -291,7 +291,7 @@
         position: absolute;
         inset-block-start: 0;
         inset-inline-start: 50%;
-        z-index: 2;
+        z-index: 3;
         display: inline-flex;
         align-items: center;
         box-sizing: border-box;
@@ -317,10 +317,11 @@
         box-sizing: border-box;
     }
 
+    /* Beside the road out of a join, clear of its line however narrow the bar is. */
     .starci-step-bar-label {
         position: absolute;
         inset-block-start: 100%;
-        inset-inline-end: 0;
+        inset-inline-start: calc(50% + 0.625rem);
         padding-block-start: 0.25rem;
     }
 

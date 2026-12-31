@@ -22,7 +22,7 @@ export const STEP_SHAPE: Readonly<Record<StepShapeKind, { readonly width: number
     switch: { width: 240, height: 60 },
     parallel: { width: 220, height: 56 },
     wait: { width: STEP_CARD.width, height: STEP_CARD.height },
-    end: { width: 160, height: 40 },
+    end: { width: 200, height: 40 },
 }
 
 /** An end's mark at the top-mid of its box: the ring's outer size, its stroke and the dot's radius; the reason's line stands under it. */
