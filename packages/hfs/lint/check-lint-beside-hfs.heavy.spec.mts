@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { runLinter, type LinterRunner } from './run.mjs';
 import { askedFiles, checkApp, lintApp } from '../test/fixtures/lint-app.mts';
-import { nativeCommand } from '../test/fixtures/orchestrate.mts';
+import { commandApart } from '../test/helpers/node-apart.mts';
 
 const verifier = (name: string): string => `import { jwtVerify } from 'jose';\nexport const ${name} = (token: string, key: unknown) => jwtVerify(token, key, { algorithms: ['HS256'] });\n`;
 
@@ -41,10 +41,10 @@ async function check(root: string, gates: readonly string[], lint?: LinterRunner
     if (ends === 'analyses first') await analysed.opened;
     try { return await (lint as LinterRunner)(spec); } finally { linting -= 1; if (linting === 0) linted.open(); }
   }, async (step) => {
-    if (!step.args.some((arg) => arg.endsWith('side-analysis-worker.mjs'))) return nativeCommand(step);
+    if (!step.args.some((arg) => arg.endsWith('side-analysis-worker.mjs'))) return commandApart(step);
     analysing += 1;
     if (ends === 'lint first') await linted.opened;
-    try { return await nativeCommand(step); } finally { analysing -= 1; if (analysing === 0) analysed.open(); }
+    try { return await commandApart(step); } finally { analysing -= 1; if (analysing === 0) analysed.open(); }
   });
   const byLint = (finding: { engine?: string }): boolean => finding.engine === 'eslint';
   return {
@@ -58,20 +58,24 @@ const SERVER_ACTION = `FE_SERVER_ACTION_FORBIDDEN fe/${ACTION}`;
 const reported = (...files: string[]): string[] => files.map((file) => `${String(RULES[file])} ${file}`).sort();
 
 test('lint beside the analyses drops the findings lint reports itself and no other, whichever ends first', async (t) => {
-  const root = lintApp(t, APP);
-  const { machine: alone } = await check(root, ['hfs']);
-  for (const finding of [...JWT, SERVER_ACTION]) assert.ok(alone.includes(finding), `the machine makes ${finding}: ${alone.join('\n')}`);
-  const without = (...dropped: string[]): string[] => alone.filter((finding) => !dropped.includes(finding));
-  assert.ok(without(...JWT).length > 1, 'the machine has findings lint knows nothing of');
-  for (const ends of ['lint first', 'analyses first'] as const) {
+  // The check without lint and the two orders are independent of each other: each takes an app of its own, and they run side by side.
+  const without = async (): Promise<string[]> => {
+    const { machine: alone } = await check(lintApp(t, APP), ['hfs']);
+    for (const finding of [...JWT, SERVER_ACTION]) assert.ok(alone.includes(finding), `the machine makes ${finding}: ${alone.join('\n')}`);
+    assert.ok(alone.filter((finding) => !JWT.includes(finding)).length > 1, 'the machine has findings lint knows nothing of');
+    return alone;
+  };
+  const made = without();
+  await Promise.all([made, ...(['lint first', 'analyses first'] as const).map(async (ends) => {
+    const root = lintApp(t, APP);
     const judged = await check(root, ['lint', 'hfs'], eslint(root), ends);
-    assert.deepEqual(judged.machine, without(...JWT), `${ends}: lint judged every file; what is left keeps its order, the front end's finding with it`);
-    assert.deepEqual(judged.lint, reported(`be/${FIRST}`, `be/${SECOND}`, `fe/${ACTION}`), `${ends}: each dropped finding is one of lint`);
-
     const unread = await check(root, ['lint', 'hfs'], eslint(root, [`be/${SECOND}`]), ends);
-    assert.deepEqual(unread.machine, without(JWT[0] as string), `${ends}: a file ESLint could not parse keeps the finding of the machine`);
-
     const died = await check(root, ['lint', 'hfs'], outOfHeap(root), ends);
+    const alone = await made;
+    const less = (...dropped: string[]): string[] => alone.filter((finding) => !dropped.includes(finding));
+    assert.deepEqual(judged.machine, less(...JWT), `${ends}: lint judged every file; what is left keeps its order, the front end's finding with it`);
+    assert.deepEqual(judged.lint, reported(`be/${FIRST}`, `be/${SECOND}`, `fe/${ACTION}`), `${ends}: each dropped finding is one of lint`);
+    assert.deepEqual(unread.machine, less(JWT[0] as string), `${ends}: a file ESLint could not parse keeps the finding of the machine`);
     assert.deepEqual(died.machine, alone, `${ends}: a lint that ran out of heap judged nothing, so nothing is dropped`);
-  }
+  })]);
 });
