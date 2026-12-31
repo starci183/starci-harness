@@ -86,6 +86,16 @@ export const CATALOG = {
               "summary": "the trusted commit whose harness check cache (.cache/check) CI may reuse: a package whose every job step has a green record there that stands for this tree gets no job and is named in `reused`; the work tree's own records are checked, and a forged one fails the plan (HARNESS_CHECK_CACHE_FORGED)"
             },
             {
+              "name": "every",
+              "type": "boolean",
+              "summary": "plan a run that speaks for the whole tree, the one main is prepared with: a package the diff leaves alone gets a job too when no record of the cache base stands for one of its steps"
+            },
+            {
+              "name": "judged",
+              "type": "boolean",
+              "summary": "for a push of main: when a green dispatched ci run of dev judged this very tree, but for the check records, plan no job and name that run and its plan in `judged`"
+            },
+            {
               "name": "built",
               "type": "string",
               "summary": "the folders this fresh checkout has built already, by a blank: with it the plan builds a sibling whose build moved, once, to see whether what its dependants load moved with it; without it such a dependant gets its job"
@@ -117,7 +127,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "promote": {
-          "summary": "the harness release train (promote.yml runs it after a green dispatched ci of dev): dev's green tip checked with starci check --release, its records committed as the release record and main fast-forwarded to it by the push gate's judgements; a main dev lacks is brought back into dev first; dry until --execute",
+          "summary": "the harness release train (promote.yml runs it after a green dispatched ci of dev): dev's green tip checked with starci check --release over the records of that run, the records committed as the release record and main fast-forwarded to it by the push gate's judgements; a main dev lacks is brought back into dev first; dry until --execute",
           "flags": [
             {
               "name": "remote",
@@ -128,6 +138,11 @@ export const CATALOG = {
               "name": "sha",
               "type": "string",
               "summary": "the dev commit the green ci run tested; a dev that moved past it releases nothing (its newer run does)"
+            },
+            {
+              "name": "ci-run",
+              "type": "string",
+              "summary": "the id of the green dispatched ci run of dev that tested this commit: its records are taken and what it judged is not judged again (without it everything no committed record proves runs here)"
             },
             {
               "name": "execute",
@@ -142,6 +157,46 @@ export const CATALOG = {
     },
     "check": {
       "verbs": {
+        "job": {
+          "summary": "the part of the harness gate one job of CI takes: the build order of a package or the CLI, the steps named and its spec files or a part of them; a green job writes the records of what it judged into a folder of its own",
+          "flags": [
+            {
+              "name": "steps",
+              "type": "string",
+              "summary": "the steps besides the build and the spec files, by a blank: declarations, types, lint, esm-dist"
+            },
+            {
+              "name": "test",
+              "type": "string",
+              "summary": "the command of the spec files this job takes, run in the package; npm test for all of them, empty for none"
+            },
+            {
+              "name": "cache-base",
+              "type": "string",
+              "summary": "the trusted commit whose records may prove a step here; without it every step runs"
+            },
+            {
+              "name": "records",
+              "type": "string",
+              "summary": "the folder the records of this node are written to, laid out as the repository's own",
+              "required": true
+            }
+          ],
+          "positional": [
+            {
+              "name": "node",
+              "required": true,
+              "variadic": false
+            }
+          ],
+          "json": "flag"
+        },
+        "catalog": {
+          "summary": "judge the HFS catalog, the capability owners and the Grammar contract: every slot's rule code and every enforcer of a rule resolve, one condition has one rule, one capability one owner (a gap exits 1)",
+          "flags": [],
+          "positional": [],
+          "json": "flag"
+        },
         "loosening": {
           "summary": "scan the tree as it stands for banned loosening markers (cli/data/loosening.yaml); red with file:line for each",
           "flags": [],
@@ -184,7 +239,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "shape-pick": {
-          "summary": "in an app: judge every part drawn by the records fe/**/shape.yaml the branch changed against origin/dev: it names its component and a choice and row that exist in contexts/, and another component than the row's says why; a record the branch adds is in English, its samples too",
+          "summary": "in an app: judge every part drawn by the records fe/**/shape.yaml the branch changed against origin/dev: it names its component, one the app's Grammar exports; a record the branch adds is in English, its samples too",
           "flags": [
             {
               "name": "all",
@@ -284,6 +339,11 @@ export const CATALOG = {
             "name": "release",
             "type": "boolean",
             "summary": "the train's dev -> main merge: the committed records are trusted only as the nightly verify allows"
+          },
+          {
+            "name": "ci-run",
+            "type": "string",
+            "summary": "with --release: the id of the green dispatched ci run of dev that judged this very commit; its light gates are not run again and the records its jobs wrote stand beside the committed ones, so what runs here is what that run left unproven"
           },
           {
             "name": "verdict",
@@ -1298,7 +1358,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "remove": {
-          "summary": "remove a lane worktree safely, the only sanctioned way: refuse a main or unregistered checkout or tracked changes, hold a removal lock the install paths respect, unlink every junction and symlink as a link (never its target), check none remains, then git worktree remove and prune; the branch is kept (dry until --execute)",
+          "summary": "remove a lane worktree safely, the only sanctioned way: refuse a main or unregistered checkout, tracked changes or a process that works in the worktree, hold a removal lock the install paths respect, unlink every junction and symlink as a link (never its target), check none remains, then git worktree remove and prune; the branch is kept (dry until --execute)",
           "flags": [
             {
               "name": "keep-branch",
@@ -1393,33 +1453,34 @@ export const CATALOG = {
     },
     "contexts": {
       "verbs": {
-        "anatomy": {
-          "summary": "judge contexts/, flows/ and hooks/: each truth asks one question and answers it once, a flow or a hook leads only to folders, commands and flags that are there, every name of a truth leads to one, AGENTS.md is as generated (drift or a gap exits 1); --execute writes it",
+        "anchor": {
+          "summary": "judge the pages of contexts/: only those the table of AGENTS.md names, each within its length, every relative link alive and every starci command one this CLI has (exit 1 otherwise)",
           "flags": [
             {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "write AGENTS.md, then exit 1 when the gate finds a gap (default: a dry run that exits 1 for a gap and for a page that differs from the generator)"
-            },
-            {
-              "name": "only",
+              "name": "cwd",
               "type": "string",
-              "summary": "judge one folder of contexts/ (code/be/error), or flows, or hooks: its gaps alone, no generated file"
+              "summary": "the tree to judge instead of the harness's own"
             }
           ],
           "positional": [],
           "json": "flag"
         },
-        "anchor": {
-          "summary": "judge the ids and links of contexts/, infra/, the skills and the harness documents: exit 1 when an id names two places or a link names none",
+        "components": {
+          "summary": "list the components of @starci/grammar with the line of their JSDoc and the import path, by family; a word keeps those whose name or line holds it. Read from the Grammar of the folder you stand in, else the harness's own",
           "flags": [
             {
-              "name": "cwd",
+              "name": "family",
               "type": "string",
-              "summary": "the tree to judge instead of the harness's own (contexts/, infra/, skills/, docs)"
+              "summary": "one family, such as core or offset-pop (default every one)"
             }
           ],
-          "positional": [],
+          "positional": [
+            {
+              "name": "word",
+              "required": false,
+              "variadic": false
+            }
+          ],
           "json": "flag"
         }
       }
@@ -1455,12 +1516,12 @@ export const CATALOG = {
           "json": "flag"
         },
         "guard": {
-          "summary": "judge a shell command line before it runs: an npm, pnpm or yarn command that writes node_modules (ci, install, i, uninstall, update, prune, dedupe, rebuild, link and their aliases), chained, in the background or wrapped (&&, ;, |, &, start /b, cmd /c, sh -c), is refused when its target node_modules is a junction or symlink or another worktree's node_modules links to it; --hook reads a pre-tool hook's JSON on stdin and prints the deny decision, and for a file edit names the flows and the truths of contexts/ that hold for that file",
+          "summary": "judge a shell command line before it runs: an npm, pnpm or yarn command that writes node_modules (ci, install, i, uninstall, update, prune, dedupe, rebuild, link and their aliases), chained, in the background or wrapped (&&, ;, |, &, start /b, cmd /c, sh -c), is refused when its target node_modules is a junction or symlink or another worktree's node_modules links to it; --hook reads a pre-tool hook's JSON on stdin and prints the deny decision, and never denies a file edit",
           "flags": [
             {
               "name": "hook",
               "type": "boolean",
-              "summary": "read the host's pre-tool hook input ({ tool_input: { command } or { file_path }, cwd }) on stdin and print its answer: a deny decision, or the flows and truths that hold for an edited file"
+              "summary": "read the host's pre-tool hook input ({ tool_input: { command } or { file_path }, cwd }) on stdin and print its answer: a deny decision, or an empty answer"
             }
           ],
           "positional": [
