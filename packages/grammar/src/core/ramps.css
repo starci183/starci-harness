@@ -17,9 +17,11 @@
         --starci-core-pane-over: 0.5rem;
         /* A pressed field is as wide as its place; the app's bar gives its search a width of its own (TopBar). */
         --starci-core-pressed-field-size: 100%;
-        /* The panes beside the white one: 340 for what goes with it and 300 for a list, in a window of 1440. */
-        --starci-core-pane-aside-track: clamp(20rem, 28.5%, 26.25rem);
-        --starci-core-pane-list-track: clamp(17.5rem, 25.5%, 22.5rem);
+        /* The panes beside the white one: 352 for what goes with it and 264 for a list, in a window of 1440. */
+        --starci-core-pane-aside-track: clamp(20rem, 29.75%, 26.25rem);
+        --starci-core-pane-list-track: clamp(16.5rem, 22.3%, 22.5rem);
+        /* The reader's own long message leaves 24 of the thread free, so it is still seen whose it is. */
+        --grammar-bubble-measure-wide: calc(100% - 1.5rem);
     }
 
     /* The head of the white pane (its PaneHeader, a Heading that opens it, an empty state that is all it holds) is the open item's heading. */

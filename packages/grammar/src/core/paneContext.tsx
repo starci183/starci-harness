@@ -12,6 +12,9 @@ export type PaneContextValue = {
     readonly register: () => () => void
 }
 
+/** The areas a page is read in; every other one stands beside them. */
+export const READ_PANES: ReadonlySet<string> = new Set(["main", "room", "thread", "chat"])
+
 /** Internal to the frame tier: not exported from the public entries. */
 export const PaneContext = createContext<PaneContextValue | undefined>(undefined)
 

@@ -7635,45 +7635,20 @@
     }
 
     /*
-     * The composer row (0.52.0): the box, then the send action as its own commit Button the item gap (12px) after it, level with the
-     * box's bottom so it stays beside the last line as the box grows. From 48rem the Button shows the send glyph and its words; below it is
-     * the round icon button named by the same words.
+     * The composer's box: its commands stand in it, bare, 4 apart and level with the last line, the words between them. One line is a control and the
+     * box's own 6 round it. In a host that is a box itself (`ComposerScope`) it has no inset.
      */
-    .starci-core-textarea-anchor[data-grammar-composer-row="true"] {
+    .starci-core-textarea-box[data-grammar-composer-box] {
         display: flex;
         align-items: flex-end;
-        gap: var(--grammar-item-gap);
+        gap: var(--grammar-identity-gap);
     }
 
-    .starci-core-textarea-anchor[data-grammar-composer-row="true"] > .starci-core-textarea-box { flex: 1 1 auto; }
-
-    .starci-core-textarea-send { display: inline-flex; flex: none; }
-    .starci-core-textarea-send-wide,
-    .starci-core-textarea-send-compact { display: inline-flex; }
-    .starci-core-textarea-send-compact { display: none; }
-
-    @media (max-width: 47.99rem) {
-        .starci-core-textarea-send-wide { display: none; }
-        .starci-core-textarea-send-compact { display: inline-flex; }
-    }
-
-    /*
-     * The start action (0.52.0): one nested icon button inside the box at its bottom start, 4px from the edge, the text starting after it. The
-     * caret, the selection and the mention list read the textarea alone, so nothing else moves. Since 0.64.49 the button is the one control size
-     *, so a box that holds it is at least the button and 4 above and below it.
-     */
-    .starci-core-textarea-start {
-        position: absolute;
-        z-index: 1;
-        inset-block-end: 0.25rem;
-        inset-inline-start: 0.25rem;
-        display: inline-flex;
-    }
-
-    .starci-core-textarea-box[data-grammar-textarea-start="true"] > .starci-core-textarea-control {
-        min-block-size: calc(var(--starci-core-control-min-size) + 0.5rem);
-        padding-inline-start: calc(0.25rem + var(--starci-core-control-min-size) + var(--grammar-identity-gap));
-    }
+    .starci-core-textarea-box[data-grammar-composer-box="own"] { box-sizing: border-box; padding: calc(var(--starci-core-composer-inset) - var(--grammar-hairline)); }
+    .starci-core-textarea-box[data-grammar-composer-box] > .starci-core-textarea-control { flex: 1 1 0; inline-size: auto; }
+    .starci-core-textarea-box[data-grammar-composer-box="own"] > .starci-core-textarea-control { padding-inline: calc(var(--grammar-inset-card) - var(--starci-core-composer-inset)) var(--grammar-identity-gap); }
+    .starci-core-textarea-box[data-grammar-composer-box="own"] > .starci-core-icon-button + .starci-core-textarea-control { padding-inline-start: var(--grammar-identity-gap); }
+    .starci-core-textarea-end { display: flex; flex: none; align-items: flex-end; gap: var(--grammar-identity-gap); }
 
     /*
      * The eye of a secret (`Textarea kind="secret"`): the in-field action of an `Input`, in the box's top end corner, one control size square, so a finger has

@@ -68,6 +68,9 @@
         padding-inline: var(--grammar-button-icon-padding);
     }
 
+    /* The glyph of a thing named by a button is the row's 20. */
+    .starci-core-button[data-grammar-button-reference="true"] > :is(svg, .starci-core-icon):first-child { inline-size: 1.25rem !important; block-size: 1.25rem !important; }
+
     /* A toast: the card inset before the mark, the mark gap (12) between mark, words and close button, whose press area carries its own room on the other sides. */
     .starci-core-toast[data-component="Toast"] {
         gap: 0 var(--grammar-mark-gap);
