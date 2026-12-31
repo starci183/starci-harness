@@ -1,7 +1,7 @@
 // be-contracts-readonly.mts - what a class takes in is readonly: the injected members and constructor parameters, and the fields of a handled message.
 import type { Ask } from '../ask.mjs';
 import type { Judging, TreeRule } from '../rule.mjs';
-import type { At, Decorator, Member, Parameter } from '../skeleton.mjs';
+import { nameAtOf, type At, type Decorator, type Member, type Parameter } from '../skeleton.mjs';
 import { chainOf, classNamed, classesOfFiles, fromPackage, type PlacedClass } from './be-contracts-shared.mjs';
 
 const RULE = 'BE_READONLY_BOUNDARY';
@@ -37,10 +37,10 @@ const mustBeReadonly = (label: string): string => `${label} must be readonly; ex
 /** The injected members of one class; of a class Nest builds every constructor parameter is injected. */
 const judgeInjected = (ask: Ask, demand: Demand, { rel, item }: PlacedClass, isBuilt: boolean): void => {
   for (const member of item.members) {
-    if (member.form === 'property' && !member.readonly && isInjected(ask, rel, member)) demand(rel, member.at, mustBeReadonly(`Injected property ${member.name ?? '(computed)'}`));
+    if (member.form === 'property' && !member.readonly && isInjected(ask, rel, member)) demand(rel, nameAtOf(member), mustBeReadonly(`Injected property ${member.name ?? '(computed)'}`));
   }
   for (const parameter of constructorOf(item.members)) {
-    if ((isBuilt || isInjected(ask, rel, parameter)) && isMember(parameter) && !parameter.readonly) demand(rel, parameter.at, mustBeReadonly(`Injected dependency ${parameter.name ?? '(computed)'}`));
+    if ((isBuilt || isInjected(ask, rel, parameter)) && isMember(parameter) && !parameter.readonly) demand(rel, nameAtOf(parameter), mustBeReadonly(`Injected dependency ${parameter.name ?? '(computed)'}`));
   }
 };
 
@@ -48,11 +48,11 @@ const judgeInjected = (ask: Ask, demand: Demand, { rel, item }: PlacedClass, isB
 const judgeFields = (demand: Demand, { rel, item }: PlacedClass): void => {
   for (const member of item.members) {
     const name = member.name ?? '(computed)';
-    if (member.form === 'property' && !member.static && !member.readonly) demand(rel, member.at, mustBeReadonly(`Message field ${name}`));
-    if (member.form === 'setter') demand(rel, member.at, `Message field ${name} cannot expose a setter.`);
+    if (member.form === 'property' && !member.static && !member.readonly) demand(rel, nameAtOf(member), mustBeReadonly(`Message field ${name}`));
+    if (member.form === 'setter') demand(rel, nameAtOf(member), `Message field ${name} cannot expose a setter.`);
   }
   for (const parameter of constructorOf(item.members)) {
-    if (isMember(parameter) && !parameter.readonly) demand(rel, parameter.at, mustBeReadonly(`Message field ${parameter.name ?? '(computed)'}`));
+    if (isMember(parameter) && !parameter.readonly) demand(rel, nameAtOf(parameter), mustBeReadonly(`Message field ${parameter.name ?? '(computed)'}`));
   }
 };
 

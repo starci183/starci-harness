@@ -7,6 +7,7 @@ import type { Access, At, Class, Decorator, Entry, Member, Parameter, Value, Wri
 /** Reads the parts of one file. */
 export interface ValueReader {
   at(node: Node): At;
+  placed(node: Node): { at: At; nameAt?: At };
   written(node: TypeNode): Written;
   value(node: Expression): Value;
   parameters(list: readonly ParameterDeclaration[]): Parameter[];
@@ -154,8 +155,16 @@ export function valueReader(ts: TypeScriptApi, source: SourceFile, word: (text: 
     };
   };
 
+  /** Where a node starts, and where its name does when that is another place. */
+  const placed = (node: Node): { at: At; nameAt?: At } => {
+    const { name } = node as { readonly name?: Node };
+    const first = at(node);
+    const own = name ? at(name) : first;
+    return own === first ? { at: first } : { at: first, nameAt: own };
+  };
+
   const parameters = (list: readonly ParameterDeclaration[]): Parameter[] => list.map(item => ({
-    name: ts.isIdentifier(item.name) ? word(item.name.text) : null, at: at(item), ...(item.type ? { type: written(item.type) } : {}),
+    name: ts.isIdentifier(item.name) ? word(item.name.text) : null, ...placed(item), ...(item.type ? { type: written(item.type) } : {}),
     ...(item.questionToken ? { optional: true as const } : {}), ...(item.initializer ? { value: value(item.initializer) } : {}), ...decorators(item), ...marks(item),
   }));
 
@@ -178,7 +187,7 @@ export function valueReader(ts: TypeScriptApi, source: SourceFile, word: (text: 
     return found && gives ? { ...found, gives: value(gives) } : found;
   };
   const member = (node: Node): Member | null => {
-    const shared = { at: at(node), ...decorators(node), ...marks(node) };
+    const shared = { ...placed(node), ...decorators(node), ...marks(node) };
     if (ts.isPropertyDeclaration(node) || ts.isPropertySignature(node)) {
       const start = ts.isPropertyDeclaration(node) ? node.initializer : undefined;
       return { name: named(node.name), form: 'property', ...shared, ...(node.type ? { type: written(node.type) } : {}), ...(start ? { value: value(start) } : {}), ...(node.questionToken ? { optional: true as const } : {}) };
@@ -203,5 +212,5 @@ export function valueReader(ts: TypeScriptApi, source: SourceFile, word: (text: 
       ...signs, members: isModule ? node.members.flatMap(item => moduleMember(item) ?? []) : members(node.members) };
   };
 
-  return { at, written, value, parameters, members, class: classShape, types, path, named };
+  return { at, placed, written, value, parameters, members, class: classShape, types, path, named };
 }

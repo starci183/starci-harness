@@ -1,7 +1,7 @@
 // be-contracts-public.mts - what an owner entry exports takes and gives named contracts: judged by the types that are written, names and aliases followed.
 import { decoratorNamed, type Ask } from '../ask.mjs';
 import type { Judging, TreeRule } from '../rule.mjs';
-import type { At, Declaration, Member, Parameter, Value, Written } from '../skeleton.mjs';
+import { nameAtOf, type At, type Declaration, type Member, type Parameter, type Value, type Written } from '../skeleton.mjs';
 import { chainOf, classNamed, exportedHere, ofKind, stemOf, type PlacedClass } from './be-contracts-shared.mjs';
 
 const RULE = 'BE_PUBLIC_CONTRACT_FORM';
@@ -223,7 +223,7 @@ export const PUBLIC_CONTRACT_RULES: readonly TreeRule[] = [{
         if (found?.is !== 'declared' || !tree.files.has(found.file)) continue;
         const [first] = found.declarations;
         if (!first || isHelper(ask, found.file, first)) continue;
-        judgeCallables(judging, seen, callablesOf(judging, found.name, found.file, found.declarations), found.file, first.at);
+        judgeCallables(judging, seen, callablesOf(judging, found.name, found.file, found.declarations), found.file, nameAtOf(first));
       }
     }
     // What a use case is asked to `execute` is public whether or not an owner passes it on.
@@ -233,7 +233,7 @@ export const PUBLIC_CONTRACT_RULES: readonly TreeRule[] = [{
       for (const item of ofKind(skeleton.declarations, 'class')) {
         if (!exported.has(item.name)) continue;
         const execute = classCallables(judging, item.name, { rel, item: item.class }).filter(callable => callable.name === `${item.name}.execute`);
-        judgeCallables(judging, seen, execute.map(callable => ({ ...callable, name: 'execute' })), rel, item.at);
+        judgeCallables(judging, seen, execute.map(callable => ({ ...callable, name: 'execute' })), rel, nameAtOf(item));
       }
     }
   },

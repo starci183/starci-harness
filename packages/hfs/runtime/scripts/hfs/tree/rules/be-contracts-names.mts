@@ -2,7 +2,7 @@
 import { classesIn, type Ask } from '../ask.mjs';
 import type { Judging, TreeRule } from '../rule.mjs';
 import type { SideTree, TreeFile } from '../side-tree.mjs';
-import type { At, Class, Declaration, Decorator, Skeleton, Value, Written } from '../skeleton.mjs';
+import { nameAtOf, type At, type Class, type Declaration, type Decorator, type Skeleton, type Value, type Written } from '../skeleton.mjs';
 import { below, classesOfFiles, exportedHere, fromPackage, ofKind, stemOf } from './be-contracts-shared.mjs';
 
 const LAYOUT = 'BE_FEATURE_LAYOUT_INVALID';
@@ -95,7 +95,8 @@ const judgeClassNames = (judging: Judging, source: Source): void => {
   const exported = exportedHere(skeleton);
   const suffix = suffixOf(role);
   for (const declaration of ofKind(skeleton.declarations, 'class')) {
-    const { class: item, at } = declaration;
+    const { class: item } = declaration;
+    const at = nameAtOf(declaration);
     const kinds = (item.decorators ?? []).map(entry => fromPackage(ask, rel, entry.name, GRAPHQL, DTO_KINDS) ?? fromPackage(ask, rel, entry.name, 'typeorm', ENTITY_KINDS));
     if (kinds.some(kind => kind !== null && DTO_KINDS.has(kind)) && (!isFeature || folders[folders.indexOf('transport') + 1] !== 'graphql' || !folders.includes('transport'))) {
       judging.report(LAYOUT, rel, at, 'GraphQL DTO classes belong under a feature transport/graphql/ boundary.');
@@ -133,7 +134,7 @@ const judgeClassValues = (judging: Judging, { rel, skeleton, role }: Source): vo
 
 const judgeEnums = (judging: Judging, { rel, skeleton }: Source): void => {
   for (const item of ofKind(skeleton.declarations, 'enum')) {
-    if (!PASCAL.test(item.name)) judging.report(FORM, rel, item.at, 'Enums must be non-const declarations with PascalCase names.');
+    if (item.const || !PASCAL.test(item.name)) judging.report(FORM, rel, nameAtOf(item), 'Enums must be non-const declarations with PascalCase names.');
     for (const member of item.members) {
       if (!PASCAL.test(member.name) || typeof member.value !== 'string') judging.report(FORM, rel, member.at, 'Enum members must use PascalCase names with explicit static string values.');
     }
@@ -163,7 +164,7 @@ const judgeContracts = (judging: Judging, { rel, skeleton, role, isSpec }: Sourc
     if (item.is !== 'interface' && item.is !== 'type') continue;
     if (!exported.has(item.name) || item.name.endsWith(suffix) || isCompanion(item.name)) continue;
     if (item.is === 'type' && !isObject(judging.ask, rel, item.type)) continue;
-    judging.report(FORM, rel, item.at, `Public object contract ${item.name} in a ${role ?? ''} source file must end in ${suffix}.`);
+    judging.report(FORM, rel, nameAtOf(item), `Public object contract ${item.name} in a ${role ?? ''} source file must end in ${suffix}.`);
   }
 };
 
@@ -192,7 +193,7 @@ const judgeGraphql = (judging: Judging, rel: string, item: Class, isRooted: bool
   };
   field(item.decorators, item.name, item.at);
   for (const member of item.members) {
-    field(member.decorators, member.name, member.at);
+    field(member.decorators, member.name, nameAtOf(member));
     if (!isRooted) continue;
     for (const decorator of (member.parameters ?? []).flatMap(parameter => parameter.decorators ?? [])) {
       const [first] = decorator.args ?? [];

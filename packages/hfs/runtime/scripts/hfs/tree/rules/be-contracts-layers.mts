@@ -1,14 +1,16 @@
-// be-contracts-layers.mts - an app file composes and holds no business role; the application layer of a feature knows no transport, direct or through imports.
+// be-contracts-layers.mts - an app file is one its slot names, composes and holds no business role, and its environment file knows no feature; the application layer of a feature knows no transport, direct or through imports.
 import path from 'node:path';
-import { slotAdmitsFile } from '../../allows.mjs';
+import { allowsFile, slotAdmitsFile } from '../../allows.mjs';
 import { lastName } from '../ask.mjs';
+import { reachedFrom } from '../reach.mjs';
 import type { Judging, TreeRule } from '../rule.mjs';
 import type { Link } from '../leads.mjs';
 import type { SideTree, TreeFile } from '../side-tree.mjs';
-import { atOf, type At, type Binding, type Class, type Decorator, type Skeleton, type Use } from '../skeleton.mjs';
+import { atOf, nameAtOf, type At, type Binding, type Class, type Decorator, type Skeleton, type Use } from '../skeleton.mjs';
 import { below } from './be-contracts-shared.mjs';
 
 const ROLE = 'BE_APP_BUSINESS_ROLE';
+const COMPOSITION = 'BE_APP_COMPOSITION_ONLY';
 const IMPORTS = 'BE_APPLICATION_IMPORTS_TRANSPORT';
 const FRAMEWORK = 'BE_APPLICATION_TRANSPORT_FRAMEWORK';
 const ROLE_FILE = /(?:^|\.)(?:service|provider|providers|resolver|controller|handler|repository|entity|use-case|command|query|listener|consumer|processor)\.[cm]?[jt]sx?$/iu;
@@ -38,8 +40,8 @@ const roleIn = (skeleton: Skeleton): { at: At; detail: string } | null => {
     ?? item.members.map(member => marked(member.decorators) ?? marked((member.parameters ?? []).flatMap(parameter => parameter.decorators ?? []))).find(Boolean) ?? null;
   for (const item of skeleton.declarations) {
     let found: { at: At; detail: string } | null = null;
-    if (item.is === 'class') found = inClass(item.class, item.class.name, item.at);
-    else if (item.is === 'function') found = ROLE_NAME.test(item.name) ? { at: item.at, detail: item.name } : null;
+    if (item.is === 'class') found = inClass(item.class, item.class.name, nameAtOf(item));
+    else if (item.is === 'function') found = ROLE_NAME.test(item.name) ? { at: nameAtOf(item), detail: item.name } : null;
     else if (item.is === 'variable' && item.value?.is === 'class') found = inClass(item.value.class, null, item.value.at);
     if (found) return found;
   }
@@ -54,8 +56,18 @@ const judgeApp = (judging: Judging, { rel, skeleton }: TreeFile): void => {
     judging.report(ROLE, rel, role.at, `Application composition source contains measurable business/provider role ${role.detail}. Move that role under src/features or src/modules.`);
     return;
   }
-  if (slotAdmitsFile(judging.tree.config.hfs, rel) !== true && ROLE_FILE.test(path.posix.basename(rel))) {
-    judging.report(ROLE, rel, atOf(1, 1), `Application source ${inApp.slice(inApp.indexOf('src') + 1).join('/')} is not a file its app slot requires or allows (main.ts, app.module.ts, <app>.env.ts, <app>.options.ts, compose/<area>.ts).`);
+  if (slotAdmitsFile(judging.tree.config.hfs, rel) !== true) {
+    judging.report(ROLE_FILE.test(path.posix.basename(rel)) ? ROLE : COMPOSITION, rel, atOf(1, 1), `Application source ${inApp.slice(inApp.indexOf('src') + 1).join('/')} is not a file its app slot requires or allows (main.ts, app.module.ts, <app>.env.ts, <app>.options.ts, compose/<area>.ts).`);
+  }
+};
+
+/** The environment file of an app reaches no feature, by a type or through another file either. */
+const judgeEnvironment = ({ tree, ask, report }: Judging, rel: string): void => {
+  const verdict = below(rel, tree.config.backend.apps) === null ? null : allowsFile(tree.config.hfs, rel);
+  if (!verdict?.allowed || verdict.entry !== '<app>.env.ts') return;
+  for (const link of tree.from.get(rel) ?? []) {
+    if (![...reachedFrom(tree, [link.to])].some(file => ask.tierOf(file) === 'feature')) continue;
+    report(COMPOSITION, rel, link.at, 'The app environment file holds typed, fail-fast environment parsing only; it cannot depend on features, including through a type import or an internal barrel.');
   }
 };
 
@@ -143,24 +155,15 @@ const reexported = (tree: SideTree, first: Link): string | null => {
   return null;
 };
 
-const reachesTransport = (tree: SideTree, first: string): boolean => {
-  const queue = [first];
-  const seen = new Set<string>();
-  for (const file of queue) {
-    if (seen.has(file)) continue;
-    seen.add(file);
-    if (isIn(tree, file, 'transport')) return true;
-    queue.push(...(tree.from.get(file) ?? []).map(link => link.to));
-  }
-  return false;
-};
+const reachesTransport = (tree: SideTree, first: string): boolean => [...reachedFrom(tree, [first])].some(file => isIn(tree, file, 'transport'));
 
 export const LAYER_RULES: readonly TreeRule[] = [{
-  codes: [ROLE, IMPORTS, FRAMEWORK], sides: ['be'],
+  codes: [ROLE, COMPOSITION, IMPORTS, FRAMEWORK], sides: ['be'],
   judge(judging) {
     const { tree } = judging;
     for (const file of tree.files.values()) {
       judgeApp(judging, file);
+      judgeEnvironment(judging, file.rel);
       if (!isIn(tree, file.rel, 'application')) continue;
       judgeImports(judging, file);
       for (const link of tree.from.get(file.rel) ?? []) {

@@ -50,6 +50,8 @@ export interface Parameter {
   /** Null for a pattern. */
   readonly name: string | null;
   readonly at: At;
+  /** Where its name stands, when a decorator or a modifier comes first. */
+  readonly nameAt?: At;
   readonly type?: Written;
   readonly optional?: true;
   readonly value?: Value;
@@ -65,6 +67,8 @@ export interface Member {
   /** An identifier or a literal, `#name` for a private one, null for a computed name and for a signature without one. */
   readonly name: string | null;
   readonly at: At;
+  /** Where its name stands, when a decorator or a modifier comes first. */
+  readonly nameAt?: At;
   readonly form: 'method' | 'property' | 'getter' | 'setter' | 'constructor' | 'call' | 'construct' | 'index';
   /** Of a property its type, of the rest what it returns. */
   readonly type?: Written;
@@ -101,6 +105,8 @@ export type Declaration = {
   /** `default` for `export default` of a function or class without a name. */
   readonly name: string;
   readonly at: At;
+  /** Where its name stands, when a keyword or a decorator comes first. */
+  readonly nameAt?: At;
   /** It carries `export`, or `export default`. */
   readonly exported?: 'named' | 'default';
   readonly types?: readonly string[];
@@ -112,7 +118,7 @@ export type Declaration = {
   | { readonly is: 'interface'; readonly extends?: readonly Written[]; readonly members: readonly Member[] }
   | { readonly is: 'type'; readonly type: Written }
   /** Member and value, null when it is no literal. */
-  | { readonly is: 'enum'; readonly members: readonly { readonly name: string; readonly at: At; readonly value: string | number | null }[] }
+  | { readonly is: 'enum'; readonly const?: true; readonly members: readonly { readonly name: string; readonly at: At; readonly value: string | number | null }[] }
   | { readonly is: 'namespace' }
 );
 
@@ -171,10 +177,15 @@ export interface Skeleton {
   readonly lines: number;
 }
 
+/** Where the name of a declaration or a member stands. */
+export const nameAtOf = (item: { readonly at: At; readonly nameAt?: At }): At => item.nameAt ?? item.at;
+
 const SOURCE = /\.[cm]?[jt]sx?$/iu;
 const DECLARED = /\.d(?:\.[^./]+)?\.[cm]?ts$/iu;
 const TEST = /(?:\.(?:spec|test|stories)|-spec)\.[cm]?[jt]sx?$/iu;
 export const isTestName = (file: string): boolean => TEST.test(file);
+/** A spec of a provider's contract is judged by the fixtures it names. */
+export const isContractSpec = (file: string): boolean => file.endsWith('.contract-spec.ts');
 export const isSourceName = (file: string): boolean => SOURCE.test(file);
 export const isDeclarationName = (file: string): boolean => DECLARED.test(file);
 

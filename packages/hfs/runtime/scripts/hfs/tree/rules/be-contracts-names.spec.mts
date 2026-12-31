@@ -31,7 +31,7 @@ test('a feature keeps the roles of its two layers apart, and owns no schema', (t
     ...Array.from({ length: 3 }, () => `BE_FEATURE_LAYOUT_INVALID ${FEATURE}/transport/pay.query.ts:1`),
     `BE_FEATURE_LAYOUT_INVALID ${FEATURE}/migrations/1700000000-Init.ts:1`,
     // entity file, entity class, schema
-    `BE_FEATURE_LAYOUT_INVALID ${FEATURE}/application/pay.entity.ts:1`, `BE_FEATURE_LAYOUT_INVALID ${FEATURE}/application/pay.entity.ts:2`,
+    `BE_FEATURE_LAYOUT_INVALID ${FEATURE}/application/pay.entity.ts:1`, `BE_FEATURE_LAYOUT_INVALID ${FEATURE}/application/pay.entity.ts:3`,
     `BE_FEATURE_LAYOUT_INVALID ${FEATURE}/application/pay.entity.ts:4`,
   ].sort());
 });
@@ -48,7 +48,7 @@ test('a file name, a class, a class value, an enum and an object contract say th
   assert.deepEqual(lines(judged(t, SOURCE_NAME_RULES, { files: {
     [`${DIR}/Pay_Now.service.ts`]: 'export class PayNowService {}\n',
     [`${DIR}/pay.service.ts`]: 'export class Payer {}\nclass Inner {}\nexport const Alias = Inner;\nexport const Made = class {};\n',
-    [`${DIR}/state.ts`]: "export enum state { open = 'open', Shut = 2 }\n",
+    [`${DIR}/state.ts`]: "export const enum State { Open = 'open' }\nexport enum state { open = 'open', Shut = 2 }\n",
     [`${DIR}/pay.input.ts`]: 'export interface Payment {}\nexport type Refund = Partial<Payment> | null;\n',
   } })), [
     'Pay_Now.service.ts:1 Source basename Pay_Now.service must use kebab-case segments plus an explicit role suffix.',
@@ -57,9 +57,10 @@ test('a file name, a class, a class value, an enum and an object contract say th
     'pay.service.ts:1 Exported class Payer must end in Service for a service source file, or in the name of the port it implements.',
     'pay.service.ts:3 Exported class value Alias must end in Service for a service source file.',
     'pay.service.ts:4 Exported class value Made must end in Service for a service source file.',
-    'state.ts:1 Enum members must use PascalCase names with explicit static string values.',
-    'state.ts:1 Enum members must use PascalCase names with explicit static string values.',
     'state.ts:1 Enums must be non-const declarations with PascalCase names.',
+    'state.ts:2 Enum members must use PascalCase names with explicit static string values.',
+    'state.ts:2 Enum members must use PascalCase names with explicit static string values.',
+    'state.ts:2 Enums must be non-const declarations with PascalCase names.',
   ]);
 });
 
@@ -78,7 +79,7 @@ test('GraphQL fields are camelCase and their methods, arguments are `input`, and
     'pay.resolver.ts:3 GraphQL field name Order must be camelCase.',
     'pay.resolver.ts:3 GraphQL request arguments use the literal name input.',
     'pay.resolver.ts:4 GraphQL field name Pay must be camelCase.',
-    'pay.type.ts:2 GraphQL DTO classes belong under a feature transport/graphql/ boundary.',
+    'pay.type.ts:3 GraphQL DTO classes belong under a feature transport/graphql/ boundary.',
     'seed.resolver.ts:3 GraphQL field name Watch must be camelCase.',
   ]);
 });

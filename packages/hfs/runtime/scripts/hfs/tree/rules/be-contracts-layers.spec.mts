@@ -17,6 +17,17 @@ test('an app file holds no business role', (t) => {
   } })), ['BE_APP_BUSINESS_ROLE apps/core/src/a.ts:3', 'BE_APP_BUSINESS_ROLE apps/core/src/b.ts:1', 'BE_APP_BUSINESS_ROLE apps/core/src/c.ts:1', 'BE_APP_BUSINESS_ROLE apps/core/src/pay.service.ts:1']);
 });
 
+test('an app holds the files its slot names, and its environment file reaches no feature', (t) => {
+  assert.deepEqual(said(judged(t, LAYER_RULES, { files: {
+    'apps/core/src/main.ts': 'export {};\n',
+    'apps/core/src/thing.ts': 'export const x = 1;\n',
+    'apps/core/src/core.env.ts': "import type { Order } from '../../../src/modules/domain/orders';\nimport { clock } from '../../../src/modules/domain/clock';\n",
+    'src/modules/domain/orders/index.ts': "export type { Order } from '../../../features/api/orders/index';\n",
+    'src/modules/domain/clock/index.ts': 'export const clock = 1;\n',
+    'src/features/api/orders/index.ts': 'export interface Order { readonly id: string }\n',
+  } })), ['BE_APP_COMPOSITION_ONLY apps/core/src/core.env.ts:1', 'BE_APP_COMPOSITION_ONLY apps/core/src/thing.ts:1']);
+});
+
 test('the application layer imports no transport surface and no transport file', (t) => {
   const findings = judged(t, LAYER_RULES, { files: {
     [`${TRANSPORT}/pay.request.ts`]: 'export class PayRequest {}\n',
