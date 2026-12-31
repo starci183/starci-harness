@@ -87,8 +87,8 @@ export function isExceptionFile(file: string): boolean {
   return stem.split(/[._-]/).some((word) => EXCEPTION_WORDS.has(word)) || EXCEPTION_PAIRS.some((pair) => stem.includes(pair));
 }
 
-/** Where an app keeps data and words of its product: the samples of its gallery and the source of a side or a package. A name there speaks of the product, so the content is judged. */
-const PRODUCT_DATA = /^(?:fe\/gallery\/shared|(?:be|fe\/(?:apps|packages)\/[^/]+|packages\/[^/]+)\/src)\//;
+/** Where an app keeps data and words of its product: the samples of its gallery and the source of a side or a package. A name there speaks of the product, so the content is judged. A path is read from the repository root or, by a check of one side, from that side's folder. */
+const PRODUCT_DATA = /^(?:(?:fe\/)?gallery\/shared|(?:be\/|(?:fe\/)?(?:apps|packages)\/[^/]+\/)?src)\//;
 /** What an exception names, whatever its list is called: a source file, a finding code, a rule of a linter or an advisory. */
 const GATE_SUBJECTS = [
   /^(?:[\w@.()[\]*-]+\/)+[\w.*()[\]-]*(?:\*\*|\.(?:[cm]?[jt]sx?|css|sql|ya?ml))$/,

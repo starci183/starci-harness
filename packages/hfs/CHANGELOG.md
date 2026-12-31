@@ -11,7 +11,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Fixed: `HFS_SERVICE_PLACEMENT` leaves a manifest that starts nothing and is data: of a test fixture, or of a folder a root package lists in its `files`. App follow-up: none.
 - Fixed: `HFS_PLAINTEXT_SECRET` leaves the `secret` of `reach.hmacEquals`, which names a sealed field of the account. App follow-up: none.
 - Fixed: slot `fe.gallery-source` holds the modules `gallery.config.ts` names for an app: `words.ts`, `words-<app>.ts`, `providers.tsx`, `providers-<app>.tsx`. App follow-up: none.
-- Fixed: `HFS_BYPASS_MARKER` judges a file named after approvals or exceptions by its content where the product keeps data and words (`fe/gallery/shared/`, `src/`); anywhere else the name still says it. App follow-up: none.
+- Fixed: `HFS_BYPASS_MARKER` judges a file named after approvals or exceptions by its content where the product keeps data and words (`fe/gallery/shared/`, `src/`), read from the app or from a side; anywhere else the name still says it. App follow-up: none.
 - Fixed: `BE_FAILURE_CLASS_BY_TEXT` leaves `src/tests/`, where a test world raises a fault by its code. App follow-up: none.
 - Fixed: `FE_GRAPHQL_CONTRACT` reads a fragment an operation takes from another file by a relative import or re-export; it was reported as unresolved. App follow-up: none.
 - Fixed: `HFS_UNUSED_FILE` roots `apps/<app>/src/openapi.ts` of a `rest` app, which `app emit` reads. App follow-up: none.
