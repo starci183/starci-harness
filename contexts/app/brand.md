@@ -24,10 +24,10 @@ Only this road: no other image tool, site, API key or chat prompt. It needs the 
 
 A redrawn picture keeps its name and replaces the old file. `app draw --redraw` draws over a draft only: remove an approved picture and its prompt file first, on the owner's word. The storage job of the app's stack uploads with `Cache-Control: no-cache`.
 
-Pictures and video live in `statics/`, not beside code; code holds keys, never URLs. A supplied photo names its source and permission in the commit; a real person on it needs their permission.
+A supplied photo names its source and permission in the commit; a real person on it needs their permission.
 
 ## Shapes
 
-`shape.yaml` and `shape.json` lie beside the component, are written in English and change with it. `starci check shape-pick` checks them. No app has to keep a gallery. A screen is drawn first the way of [ui/screen](../ui/screen.md).
+`shape.yaml` and `shape.json` lie beside the component, are written in English and change with it. `starci check shape-pick` checks them. No app has to keep a gallery.
 
 A canvas drawing the new page made untrue is named in the report; removing it is asked.

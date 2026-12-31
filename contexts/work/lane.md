@@ -18,11 +18,10 @@ In an app, `starci` after the install is the worktree's own (`node_modules/.bin/
 
 ## While you work
 
-- Check only what you touched: its types, its lint, the specs that reach it. The gate runs the rest.
-- `starci app check` builds nothing, and judges everything anew but the unit tests: a spec runs again when something it loads changed.
+- Check only what you touched; the gate runs the rest. In the root: `starci app check --files <files> --gate types --gate oxlint`, and `starci npm exec --kind eslint -- prettier --write <files>` where `--check` passed before your edit. In the side: `starci npm exec -- eslint <files>`, and in `be/` `starci npm exec -- jest --selectProjects unit --findRelatedTests <files>`.
 - Commit only your own paths.
 - Where someone else's uncommitted work lies: no `stash`, `reset --hard`, `clean -f`, branch switch, or `checkout`/`restore` of a file with their lines. To move your edit out: `git diff --binary --output=<patch> HEAD -- <files>`, `git apply` it in a new lane, then `git apply --reverse` the same patch. A new file is copied.
-- The dev stack is shared. Without being given it you may start one thing on it: one api of your back end, for as long as you look at it, on a free port of its own: `starci lane lock stack -- node <built main.js of the api>`. No web server. Never apply your migration to the shared database, and never edit, install in or restart the dev checkout.
+- The dev stack is shared. Without being given it you may start one thing on it: one api of your back end, for as long as you look at it, on a free port of its own: `starci lane lock stack -- node <built main.js of the api>`. No web server. Never apply your migration to the shared database.
 - Never delete a worktree or `node_modules` by hand.
 
 ## Land it

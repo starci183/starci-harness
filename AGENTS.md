@@ -5,7 +5,7 @@
 1. **The work changes no code, data, server or design?** Do it as you would anywhere. The hard rules below still hold.
 2. **Read the page of your job, whole**, and the page of each other job you touch. What it does not say is yours.
 3. **Learn what the thing is about in its own repository, before its code**: `.starcistacks/concepts/README.md` and each concept your work touches, `.starcistacks/brand/brand.md` when people see it. Then `hfs.json` and the code.
-4. **Call the CLI where the page names it**; `--help` says the flags.
+4. **Call the CLI where the page names it**; `--help` says the flags, `starci app slot <path>` where a file lies. A verb with `--execute` is dry first: read its plan.
 5. **Report** what stands and where it runs, what you saw working, what nobody looked at, what you decided yourself, and what only the owner can choose.
 
 | You change | Read |
