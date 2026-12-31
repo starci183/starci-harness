@@ -1,2 +1,0 @@
-law: An app Dockerfile is multi-stage with `build` and `runtime` stages, installs with `npm ci`, and its runtime stage builds nothing and runs as `node`.
-codes: [HFS_DOCKER_STAGES]

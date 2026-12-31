@@ -1,2 +1,0 @@
-law: pgmq is the event bus and carries no job queue; every pgmq queue is an event-bus topic queue named by a literal constant, bound to its topic by a literal binding, and granted only to the application role.
-codes: [DB_PGMQ_DECLARED]

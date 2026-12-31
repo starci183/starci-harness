@@ -1,2 +1,0 @@
-law: The back end is a Nest monorepo of `be/apps/<app>` whose `nest-cli.json` projects are exactly the apps `hfs.json` declares, defaulting to an api app.
-codes: [HFS_MONO_NEST_PROJECTS]

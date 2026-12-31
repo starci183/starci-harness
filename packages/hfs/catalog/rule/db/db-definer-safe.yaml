@@ -1,5 +1,0 @@
-law: >-
-  A `SECURITY DEFINER` function pins `search_path`, restricts execution and quotes dynamic identifiers and literals with `format` using `%I` and `%L`.
-  `DB_STORAGE_POLICY` requires a literal bucket id, an explicit public flag (true only for an id ending in `_public`), file size and MIME type limits,
-  and a `storage.objects` policy for that bucket in the same migration.
-codes: [DB_DEFINER_SAFE, DB_STORAGE_POLICY]

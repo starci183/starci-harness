@@ -1,2 +1,0 @@
-law: "A back-end file is named in kebab-case with its role suffix (`ruleParams.be.suffixes`); a class ends in the suffix of its role, an enum is PascalCase with string values, a GraphQL field is camelCase and equals its method, an argument is `input`."
-codes: [BE_SOURCE_FORM]

@@ -1,2 +1,0 @@
-law: "A product repository holds no bypass marker: no inline disable, type-check ignore, coverage ignore, skipped test, swallowed failure or constant false condition on a check; a job of the managed ci.yml that the app's gate declaration idles is the render of that declaration, not a bypass."
-codes: [HFS_BYPASS_MARKER]

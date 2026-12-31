@@ -1,2 +1,0 @@
-law: "Server first: `\"use client\"` stands only at an interaction boundary (the `index.tsx` of a block or an overlay, a leaf, an error route, `providers.tsx`, hooks, redux), never on a route, page or layout; a module that imports a server API starts with `import \"server-only\"`."
-codes: [FE_CLIENT_BOUNDARY, FE_SERVER_ONLY_MARK]

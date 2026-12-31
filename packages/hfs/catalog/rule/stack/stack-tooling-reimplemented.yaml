@@ -1,2 +1,0 @@
-law: An app does not re-implement the canon Swarm deploy tooling in its own scripts or workflows.
-codes: [STACK_TOOLING_REIMPLEMENTED]

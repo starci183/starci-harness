@@ -1,2 +1,0 @@
-law: "A projection has only `recompute*` and `get*` as public methods and exports no entity from its index."
-codes: [BE_PROJECTION_SHAPE]

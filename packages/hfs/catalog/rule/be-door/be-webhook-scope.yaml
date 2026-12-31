@@ -1,2 +1,0 @@
-law: "Signed-webhook metadata stands only on a webhook door or a method its HTTP module declares in `webhookVerifiers`; a public webhook, callback or events route stands nowhere else."
-codes: [BE_WEBHOOK_SCOPE]

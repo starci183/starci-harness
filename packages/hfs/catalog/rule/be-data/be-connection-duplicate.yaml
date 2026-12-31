@@ -1,2 +1,0 @@
-law: One database is one name in hfs.json `databases` with one `InjectEntityManagerOf("<name>")` injector declared once in `platform/database/database.decorators.ts`, matching the declared databases one to one.
-codes: [BE_CONNECTION_DUPLICATE]

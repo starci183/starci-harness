@@ -1,2 +1,0 @@
-law: Every Swarm environment declares one ingress component with a digest-pinned supported ingress image and its hosts, never a second ingress; each public host declares its DNS owner and receipt, the environment its TLS owner and receipt, and every declared host is routed by the ingress (STACKS_INGRESS_INVALID).
-codes: [STACKS_INGRESS_INVALID]

@@ -1,2 +1,0 @@
-law: "An app has one hook, pre-push, and none at the commit. It invokes the bundled scripts/guards/release-push-gate.mjs policy for fast-forward main on dev, a clean secret scan of every commit the remote does not hold yet, on any ref, annotated v* tags and a dev that contains main (`branch-main-not-on-dev`), then the harness's check of the pushed refs, whose deps gate comes first (every committed @starci pin installable from npm, no local package copy ahead of npm). The hook itself runs no build, test, typecheck or lint."
-codes: [RIGHTS_PUSH_NOT_RELEASE]

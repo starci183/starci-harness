@@ -1,2 +1,0 @@
-law: Packages build to `dist` with explicit exports and no dead unit; an extra entry is a `"./<name>"` key whose targets are `./dist/entries/<name>.js` and `.d.ts`, built from an existing `src/entries/<name>.ts`.
-codes: [FE_PACKAGE_SHAPE]

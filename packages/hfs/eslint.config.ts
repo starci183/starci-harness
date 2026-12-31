@@ -4,7 +4,7 @@ import * as tsParser from '@typescript-eslint/parser';
 import { defineConfig } from 'eslint/config';
 
 /**
- * The runtime's own source and specs. A manifest, a rule catalog or a compose document is read as `any` (`Parsed`), so the rules that follow `any` through the code
+ * The runtime's own source and specs. A manifest, a code list or a compose document is read as `any` (`Parsed`), so the rules that follow `any` through the code
  * (no-unsafe-*, restrict-*) are not on; what is on finds a mistake whatever the type. Nothing is disabled inline.
  */
 export default defineConfig(

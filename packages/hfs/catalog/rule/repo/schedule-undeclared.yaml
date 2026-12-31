@@ -1,8 +1,0 @@
-law: >-
-  Recurring work of a deployed server component is declared. A queue scheduler written out literally where the queue pattern takes one (typed
-  `QueueSchedulerDefinition`, given to `addScheduler`, or in `schedulers`; `queue`, `job`, a literal `id`, and one of a literal positive `everyMs` or a
-  literal five-field `cron`) declares itself. Every other recurring source (any other scheduler or timer call, one that cannot be read, a pg_cron
-  schedule), a scheduled `replicated-job` and a component with a `schedule` matches a top-level `jobs` entry, and every entry names its `schedule` and an app CLI
-  command, which the scheduled job runs. The one-shot `storage-init` job of the statics provisions a bucket once per image with bounded retries and no
-  scheduler, schedule or cron labels. Every other replicated job must have a schedule. An app of kind `client-cli` runs on the member's own machine and is not judged.
-codes: [HFS_SCHEDULE_UNDECLARED]

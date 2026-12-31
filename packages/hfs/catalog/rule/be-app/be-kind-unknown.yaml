@@ -1,2 +1,0 @@
-law: Every folder of `be/src/features/` is a trigger kind of the slot manifest (api, webhooks, realtime, saga, reactors, jobs, cli, client-cli), and declaring a kind in use with its patterns is `be-kind-declaration`'s (BE_KIND_DECLARATION).
-codes: [BE_KIND_UNKNOWN]

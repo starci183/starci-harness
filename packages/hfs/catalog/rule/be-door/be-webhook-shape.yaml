@@ -1,2 +1,0 @@
-law: "A webhook file is one controller with exactly one `@Post` delivery and at most one `@Get` challenge, each `@Public({ reason: PublicReason.SignedWebhook })`, given only the signature service and domain services."
-codes: [BE_WEBHOOK_SHAPE]

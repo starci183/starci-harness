@@ -1,2 +1,0 @@
-law: Configs only call the factories; no local rules. A project's own lint rules come only through its ext/rules/eslint/ folder, declared in ext/manifest.json, which the canon factories load (`ext-invalid`).
-codes: [HFS_TOOL_CONFIG_LOCAL]

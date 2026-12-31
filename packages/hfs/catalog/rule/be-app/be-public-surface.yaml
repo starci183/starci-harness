@@ -1,2 +1,0 @@
-law: Every owner exposes one `index.ts` of named re-exports; cross-owner imports go through it, except the entity registry, reached by deep path only from the files its slot's `importedBy` names; same-owner imports stay relative, and no alias re-export exists.
-codes: [BE_PUBLIC_SURFACE, ARCH_OWNER_EXPORT_BYPASS, ARCH_OWNER_EXPORT_STAR, HFS_ALIAS_REEXPORT]

@@ -1,2 +1,0 @@
-law: A front-end workspace declares every package its files import in its own `package.json`, and the app root declares no workspace package.
-codes: [HFS_MONO_WORKSPACE_DEP]

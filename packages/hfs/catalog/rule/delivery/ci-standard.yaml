@@ -1,2 +1,0 @@
-law: "The managed ci.yml of an app holds the CI standard of packages/hfs/runtime/knowledge/hfs/ci-standard.yaml: its jobs and nothing beside them, the unit run in shards and its merge, the boot proof before the typecheck, full history with the lint base, the heap of every heavy step, a lint a side, caches a red run still warms, no provider that may be skipped, no world suite, a timeout on every job and every action pinned to a commit. What the app's stack declaration switches off is not asked for."
-codes: [CI_STANDARD]

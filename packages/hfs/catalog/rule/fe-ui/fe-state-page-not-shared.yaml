@@ -1,2 +1,0 @@
-law: "Every system state has ONE page: all the `not-found.tsx` of a front end render one shared page component, all the `error.tsx` and `global-error.tsx` one, all the offline pages one, and every route group of the app tree (any depth) carries its own `error.tsx` and `not-found.tsx`, so no group falls through to a different look. The page component is the file of the boundary's reachable source that draws the Grammar's page empty state."
-codes: [FE_STATE_PAGE_NOT_SHARED, FE_STATE_PAGE_GROUP_MISSING]

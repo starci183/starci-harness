@@ -1,2 +1,0 @@
-law: Errors live in the owning capability's `errors/` and extend `DomainError`.
-codes: [BE_ERROR_HOME]

@@ -1,2 +1,0 @@
-law: Every stored environment value parses as the type its `EnvSource` reader declares, verified without revealing values.
-codes: [ENV_VALUE_SHAPE]

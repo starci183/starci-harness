@@ -22,7 +22,7 @@ export const harnessRootOf = (cwd: string): string => {
 export const checkCatalogVerb = defineVerb({
     path: ["check", "catalog"],
     runtimeOnly: true,
-    summary: "judge the HFS catalog, the capability owners and the Grammar contract: every code a slot names and every path a law cites resolves, one code has one rule, one capability one owner (a gap exits 1)",
+    summary: "judge the HFS catalog, the capability owners and the Grammar contract: every code a slot names is a finding code of hfs, one capability has one owner (a gap exits 1)",
     effect: "read",
     judges: true,
     roles: EVERYONE,

@@ -1,2 +1,0 @@
-law: A catalog for every declared locale and none for another, same keys in every catalog, `pick` for clients.
-codes: [FE_I18N_CATALOG, FE_I18N_LOCALE_MISSING]

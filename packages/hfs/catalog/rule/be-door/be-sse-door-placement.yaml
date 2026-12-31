@@ -1,2 +1,0 @@
-law: An SSE door (an `@Sse(` method or a `text/event-stream` content type) of back-end source exists only under `be/src/features/realtime/<channel>/transport/sse/`.
-codes: [BE_SSE_DOOR_PLACEMENT]

@@ -1,2 +1,0 @@
-law: "A door lives in the transport slot of its feature and is given only the command and the query bus (a REST door the request's locale too); its input and output are typed classes, and no capability imports a feature."
-codes: [BE_TRANSPORT_SHAPE]

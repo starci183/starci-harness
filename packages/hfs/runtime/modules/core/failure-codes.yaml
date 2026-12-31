@@ -1904,7 +1904,7 @@ RIGHTS_PUSH_NOT_RELEASE:
   meaning_vi: "Hook pre-push đã chặn một lần đẩy main hoặc thẻ v* của runtime hoặc app: main không phải fast-forward hoặc vùng đẩy có ứng viên bí mật; thẻ v* không phải thẻ annotated."
   nextStep_vi: "Gỡ hoặc mã hóa ứng viên bí mật, fetch main rồi đẩy lại bằng starci app release push; thẻ thì tạo bằng git tag -a trên commit đã lên main."
 
-# --- HFS rule catalog (packages/hfs/catalog/rule): one code per rule, from `slot-undeclared` up ---
+# --- the molds of HFS ---
 
 STACKS_LOCAL_CONFIG_INVALID:
   title: "The dev environment declaration of an app (local block, runnable dev environment, base port layout) is not coherent"

@@ -1,2 +1,0 @@
-law: "Contexts couple only through events: no entity relation, foreign key or import crosses a context (the foreign key is judged in the SQL, `DB_CROSS_SCHEMA_REFERENCE`, `db-cross-schema-reference`)."
-codes: [BE_CONTEXT_COUPLING]

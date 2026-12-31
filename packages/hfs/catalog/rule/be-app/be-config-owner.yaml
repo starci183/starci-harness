@@ -1,2 +1,0 @@
-law: "The environment is imported only by the `EnvSource` of `platform/config`, an app's `main.ts` and `<app>.env.ts`, and the test world, and no second configuration package is; everything else receives typed options."
-codes: [BE_CONFIG_OWNER]

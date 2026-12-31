@@ -18,9 +18,12 @@
 //   fixture-misuse  code other than a package spec that imports the fixtures of this checker.
 // Every legitimate exception lives in knowledge/hfs/design-truths.yaml, each citing the rule it rests on (`cite: {rule: <rule>}`). The manifest,
 // the fixtures and the vendored copy are pinned by digest in knowledge/hfs/design-truths.pins.yaml: an edit is red until the same commit records its
-// new digest there, so it shows in review. The library is pure: the caller hands the tracked files, a reader, the canon's derivations and the pins.
+// new digest there, so it shows in review. The library reads nothing of the tree itself: the caller hands the tracked files, a reader, the canon's derivations and the pins.
 import { bypassFileKind, bypassesIn } from './bypass-markers.mjs';
-import { loadRuleCatalog, type RuleCatalog } from '../hfs/rule-catalog.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { skillRoot } from '../../engine/runtime-root.mjs';
+import { parseYamlCached } from './yaml-cached.mjs';
 import { LIST, configKindOf, configRecords, coreOf, exceptionEntries, holdsExceptions, isAnyDepth, isExceptionFile, maybeTsconfig } from './loosening-config.mjs';
 import type { ConfigKind, ListRecord, NumberRecord, SettingRecord } from './loosening-config.mjs';
 import { braceVariants, globExpression } from './glob.mjs';
@@ -73,9 +76,11 @@ const MANIFEST = 'knowledge/hfs/design-truths.yaml';
 const LISTS = new Set<string>(Object.values(LIST));
 const RELAXING: Readonly<Record<string, string>> = Object.freeze({ require_ci_to_pass: 'false', informational: 'true', passWithNoTests: 'true', requireCi: 'false', if_ci_failed: 'success', status: 'off', 'sonar.qualitygate.wait': 'false', 'yaml-alias': 'true' });
 
-/** What a citation names: an hfs rule (`bypass-marker`) or the file of a truth (contexts/code/be.md). */
-let catalog: RuleCatalog | undefined;
-const namesRule = (name: string): boolean => /^contexts(?:\/[a-z0-9][a-z0-9.-]*)+\.yaml$/.test(name) || (catalog ??= loadRuleCatalog()).rule(name) !== null;
+/** What a citation names: a finding code of hfs in kebab-case (`bypass-marker` is HFS_BYPASS_MARKER) or the file of a truth (contexts/code/be.md). */
+let worded: Set<string> | undefined;
+const isCode = (code: string): boolean => (worded ??= new Set(Object.keys(parseYamlCached(fs.readFileSync(path.join(skillRoot, 'modules/core/failure-codes.yaml'), 'utf8')) as Record<string, unknown>))).has(code);
+const codeOf = (name: string): string => name.toUpperCase().replaceAll('-', '_');
+const namesRule = (name: string): boolean => /^contexts(?:\/[a-z0-9][a-z0-9.-]*)+\.yaml$/.test(name) || [codeOf(name), `HFS_${codeOf(name)}`].some(isCode);
 /** True for the one citation form, `cite: {rule: <rule>}`, and nothing beside the rule. */
 const citesRule = (cite: TruthsDocument): boolean => cite !== null && typeof cite === 'object' && Object.keys(cite).length === 1 && typeof cite.rule === 'string' && namesRule(cite.rule);
 /** The file globs an allowance names: one string or a list of them. */

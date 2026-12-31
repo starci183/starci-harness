@@ -1,2 +1,0 @@
-law: Feature root is `index.ts`, module, `application/`, `transport/<protocol>/`; `application/` never imports `transport/` or a protocol framework.
-codes: [BE_FEATURE_SHAPE, BE_FEATURE_LAYOUT_INVALID, BE_APPLICATION_IMPORTS_TRANSPORT, BE_APPLICATION_TRANSPORT_FRAMEWORK]

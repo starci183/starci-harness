@@ -1,2 +1,0 @@
-law: The CI fast job composes every declared command boot entry even when ordinary wiring is off. NestFactory.createApplicationContext runs with the declared stub environment, no listener, no lifecycle hooks and no network. Local app checks do not boot commands.
-codes: [BE_BOOT_ENTRY_FAILED, BE_BOOT_ENTRY_UNJUDGED]

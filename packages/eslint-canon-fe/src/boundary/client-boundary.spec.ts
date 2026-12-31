@@ -39,7 +39,7 @@ test("contexts/code/fe.md: the front end holds no Server Action", () => {
   })
 })
 
-test("packages/hfs/catalog/rule/fe/fe-client-boundary.yaml: raw HTML only on a script", () => {
+test("raw HTML only on a script", () => {
   assert.doesNotThrow(() => {
   slots.run("no-dangerous-html", noDangerousHtml, {
     valid: [

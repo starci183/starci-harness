@@ -1,2 +1,0 @@
-law: Job processors and steps exist only in their job folder, a processor extending `FencedProcessor` and a step implementing `JobStep`.
-codes: [BE_JOB_SHAPE]

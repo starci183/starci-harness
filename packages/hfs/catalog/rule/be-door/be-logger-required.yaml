@@ -1,2 +1,0 @@
-law: "The `Logger` port of `platform/logging` is the only logger: nothing imports, extends or builds the framework's; an app whose environment declares `monitoring.logPush` carries the Loki transport (`winston-loki`) in `platform/logging`."
-codes: [BE_LOGGER_REQUIRED]

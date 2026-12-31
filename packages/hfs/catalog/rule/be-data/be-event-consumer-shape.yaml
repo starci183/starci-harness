@@ -1,2 +1,0 @@
-law: An `EventConsumer` is `transport/message/<event>.consumer.ts` named after its event and passes `delivery.eventId` on to the command it dispatches.
-codes: [BE_EVENT_CONSUMER_SHAPE]

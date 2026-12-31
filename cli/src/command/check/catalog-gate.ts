@@ -1,23 +1,20 @@
-import { existsSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
-import { slugOf } from "../../shared/contributing.js"
 import { Refusal } from "../../shared/errors.js"
-import { readHfsRules, readHfsSlots } from "../../shared/hfs-source.js"
+import { readHfsSlots } from "../../shared/hfs-source.js"
 import { capabilityGaps } from "./capability-owners.js"
 
 /** The finding code of each gap. */
 export const GAP_CODES = {
-    "slot-rule-unknown": "CATALOG_SLOT_RULE_UNKNOWN",
-    "law-path-unresolved": "CATALOG_LAW_PATH_UNRESOLVED",
-    "code-two-rules": "CATALOG_CODE_TWO_RULES",
+    "slot-code-unknown": "CATALOG_SLOT_CODE_UNKNOWN",
     "capability-reimplemented": "CATALOG_CAPABILITY_REIMPLEMENTED",
     "capability-known-stale": "CATALOG_CAPABILITY_KNOWN_STALE",
 } as const
 type GapKind = keyof typeof GAP_CODES
 
-/** One gap between a slot, a rule and the data they read. */
+/** One gap between a slot, a finding code and the data they read. */
 export interface Gap {
     readonly code: (typeof GAP_CODES)[GapKind]
     readonly kind: GapKind
@@ -25,22 +22,11 @@ export interface Gap {
     readonly detail: string
 }
 
-const rulesSchema = z.array(z.object({ id: z.string(), law: z.string(), codes: z.array(z.string()) }))
-type CatalogRule = z.infer<typeof rulesSchema>[number]
+const codesSchema = z.record(z.string(), z.unknown())
 
 const slotsSchema = z.object({ slots: z.array(z.object({ id: z.string(), rules: z.array(z.string()).optional() })) })
 
 const gap = (kind: GapKind, subject: string, detail: string): Gap => ({ code: GAP_CODES[kind], kind, subject, detail })
-
-/** The codes two rules name: a failure code belongs to one rule. */
-export const oneOwnerGaps = (rules: readonly Pick<CatalogRule, "id" | "codes">[]): Gap[] => {
-    const owners = new Map<string, string>()
-    return rules.flatMap((rule) => rule.codes.flatMap((code) => {
-        const owner = owners.get(code)
-        owners.set(code, owner ?? rule.id)
-        return owner === undefined ? [] : [gap("code-two-rules", code, `${code} is carried by ${owner} and ${rule.id}: a failure code belongs to one rule`)]
-    }))
-}
 
 const validated = <T>(file: string, raw: unknown, schema: z.ZodType<T>): T => {
     const result = schema.safeParse(raw)
@@ -50,50 +36,25 @@ const validated = <T>(file: string, raw: unknown, schema: z.ZodType<T>): T => {
 
 const codeMatcher = (code: string): RegExp => new RegExp(`^${code.split("*").map((part) => part.replace(/[.+?^${}()|[\]\\]/g, String.raw`\$&`)).join(".*")}$`)
 
-/** The rule codes slots name that no rule carries, each with the slots that name it. */
-const slotRuleGaps = (slots: z.infer<typeof slotsSchema>["slots"], rules: readonly CatalogRule[]): Gap[] => {
-    const carried = rules.flatMap((rule) => rule.codes)
+/** The codes slots name that have no words in the code list, each with the slots that name it. */
+export const slotCodeGaps = (slots: z.infer<typeof slotsSchema>["slots"], codes: readonly string[]): Gap[] => {
     const named = new Map<string, string[]>()
     for (const slot of slots)
         for (const code of slot.rules ?? []) {
             const matcher = codeMatcher(code)
-            if (!carried.some((one) => matcher.test(one))) named.set(code, [...(named.get(code) ?? []), slot.id])
+            if (!codes.some((one) => matcher.test(one))) named.set(code, [...(named.get(code) ?? []), slot.id])
         }
     return [...named].sort(([left], [right]) => Number(left > right) - Number(left < right)).map(([code, ids]) => {
         const by = ids.length === 1 ? `slot ${ids.join("")} names` : `slots ${ids.join(", ")} name`
-        return gap("slot-rule-unknown", code, `${by} ${code}, which no rule of the catalog carries: name a code that one carries, or add the rule`)
+        return gap("slot-code-unknown", code, `${by} ${code}, which modules/core/failure-codes.yaml of hfs does not hold: name a code it holds`)
     })
 }
 
-// A path a law cites: a page or a file of the harness, with an optional `#anchor`.
-const LAW_PATH = /\b((?:contexts|cli|packages|infra)\/[\w./-]*[\w/])(#[\w-]+)?/g
-
-/** Why a cited path does not resolve, or undefined when it does; an anchor names a top-level key of a yaml file or a heading of a page. */
-const unresolvedPath = (root: string, cited: string): string | undefined => {
-    const [path = "", anchor] = cited.split("#")
-    const file = join(root, path)
-    if (!existsSync(file)) return "does not exist"
-    if (anchor === undefined) return undefined
-    const text = readFileSync(file, "utf8").replaceAll("\r\n", "\n")
-    if (/\.ya?ml$/.test(path)) {
-        const doc: unknown = parse(text)
-        return typeof doc === "object" && doc !== null && anchor in doc ? undefined : `has no top-level key ${anchor}`
-    }
-    const headings = text.split("\n").flatMap((line) => /^#{1,6}\s(.*)$/.exec(line)?.[1] ?? [])
-    return headings.some((heading) => slugOf(heading) === anchor) ? undefined : `has no heading #${anchor}`
-}
-
-/**
- * The gate of `starci check catalog` over the harness at `root`: every code a slot names resolves to a rule, every path a law cites
- * resolves, one code has one rule and one capability one owner.
- */
+/** The gate of `starci check catalog` over the harness at `root`: every code a slot names is a finding code of hfs, and one capability has one owner. */
 export const judgeCatalog = (root: string): readonly Gap[] => {
-    const rules = validated("the rules of packages/hfs/catalog", readHfsRules(root), rulesSchema)
+    const file = "packages/hfs/runtime/modules/core/failure-codes.yaml"
+    const codes = validated(file, parse(readFileSync(join(root, file), "utf8")), codesSchema)
     const { slots } = validated("the slots of packages/hfs/catalog", readHfsSlots(root), slotsSchema)
-    const cited = rules.flatMap((rule) => [...new Set([...rule.law.matchAll(LAW_PATH)].map((match) => match[0]))].flatMap((path) => {
-        const why = unresolvedPath(root, path)
-        return why === undefined ? [] : [gap("law-path-unresolved", rule.id, `${rule.id}'s law cites ${path}, which ${why}`)]
-    }))
     const capabilities = capabilityGaps(root, join(root, "cli", "data", "capabilities.yaml")).map((found) => gap(found.kind, found.subject, found.detail))
-    return [...slotRuleGaps(slots, rules), ...cited, ...oneOwnerGaps(rules), ...capabilities]
+    return [...slotCodeGaps(slots, Object.keys(codes)), ...capabilities]
 }

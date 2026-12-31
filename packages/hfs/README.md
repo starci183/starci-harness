@@ -96,7 +96,7 @@ configs:
 
 ## The app standard
 
-An app has exactly one edition (`capability-wiring`): the same slot manifest, rule catalog, lint canons, grammar, security rules and Docker rules
+An app has exactly one edition (`capability-wiring`): the same slot manifest, lint canons, grammar, security rules and Docker rules
 apply to every app.
 
 `starci app scaffold <name>` creates the minimum single-api, single-Next-app product on its own PostgreSQL (`db/`,

@@ -1,2 +1,0 @@
-law: "In a multi-service product every api or worker app is a `role: service` component of the application stacks."
-codes: [HFS_SERVICE_STACK_DECLARATION]

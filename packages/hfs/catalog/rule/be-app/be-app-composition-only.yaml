@@ -1,2 +1,0 @@
-law: An app only composes, and it is proven by the e2e test world, never by a unit spec.
-codes: [BE_APP_COMPOSITION_ONLY, BE_APP_BUSINESS_ROLE]

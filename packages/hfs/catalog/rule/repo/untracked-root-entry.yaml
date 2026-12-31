@@ -1,2 +1,0 @@
-law: No untracked or ignored entry outside an `ignored` slot.
-codes: [HFS_UNTRACKED_ROOT_ENTRY, HFS_EMPTY_DIR, HFS_GHOST_TREE]

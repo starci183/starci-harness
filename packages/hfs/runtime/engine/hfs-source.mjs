@@ -1,5 +1,5 @@
-// hfs-source.mjs - the one reader of the catalog of packages/hfs/catalog: one yaml file a rule, a slot or a harness slot, put back
-// together as the three documents the loaders validate. Hand-written and tracked (like yaml.mjs): the CLI reads the folder of a
+// hfs-source.mjs - the one reader of the catalog of packages/hfs/catalog: one yaml file a slot or a harness slot, put back
+// together as the two documents the loaders validate. Hand-written and tracked (like yaml.mjs): the CLI reads the folder of a
 // harness checkout with it and the build of @starci/hfs bundles the folder with it. The caller passes its yaml parser.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -50,13 +50,6 @@ export function readSlotSource(hfsDir, parse) {
     ruleParams[profile] = headOf(hfsDir, `params/${profile}`, parse);
   }
   return { ...headOf(hfsDir, 'manifest', parse), ruleParams, slots: slotsOf(hfsDir, 'slot', parse) };
-}
-
-/** The rules of rule/ in the order of their ids: a file is a rule, its name the id and its folder the topic; it states the law and the codes that report it. */
-export function readRuleSource(hfsDir, parse) {
-  return filesOf(hfsDir, 'rule', parse)
-    .map(({ topic, name, doc }) => ({ id: name, topic, ...doc }))
-    .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
 
 /** The shape of the harness repository itself: harness-slot/. */

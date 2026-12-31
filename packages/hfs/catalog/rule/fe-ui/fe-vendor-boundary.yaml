@@ -1,2 +1,0 @@
-law: "The Grammar package is imported only through its public entries (beside them, a core-ext code entry or, in a style source, a core-ext stylesheet the installed Grammar exports), and its required, non-optional peers are exactly the selected peers."
-codes: [ARCH_GRAMMAR_CONTRACT_INVALID]

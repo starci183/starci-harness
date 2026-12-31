@@ -1,2 +1,0 @@
-law: "An app never imports another app: not a value, a type, a re-export or a dynamic import."
-codes: [FE_APP_ISOLATION]

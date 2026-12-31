@@ -1,2 +1,0 @@
-law: Every front-end image receives each required `NEXT_PUBLIC_*` value through a Dockerfile ARG default or the deploy build args of every environment.
-codes: [FE_PUBLIC_BUILD_ARG_MISSING]

@@ -1,2 +1,0 @@
-law: A front-end file is owned and named by a slot, and a directory-owning slot holds only the files its `allows` list names inside a folder of its own.
-codes: [FE_SLOT_FILE_ROLE]

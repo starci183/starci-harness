@@ -15,7 +15,6 @@
 # The reader of packages/hfs/catalog is hand-written like the yaml bundle; the JSON files are what the build bundles from catalog/.
 !runtime/engine/hfs-source.mjs
 !runtime/engine/hfs-source.d.mts
-/runtime/knowledge/hfs/rules.json
 /runtime/knowledge/hfs/slots.json
 /runtime/knowledge/hfs/framework-pinned.json
 /runtime/knowledge/hfs/fe-stack.yaml

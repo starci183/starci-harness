@@ -1,2 +1,0 @@
-law: A migration of a database declared in a schema other than `public` creates or alters nothing in schema `public` (the migrate role owns only the module schema and PostgreSQL 15+ gives no CREATE on public); it writes the module schema.
-codes: [DB_MIGRATION_PUBLIC_SCHEMA]

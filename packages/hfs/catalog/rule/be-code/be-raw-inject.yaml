@@ -1,2 +1,0 @@
-law: Every injected infrastructure dependency arrives through a zero-argument `Inject<Thing>()` over an exported `unique symbol` token; a constructor cycle is broken only with `LazyRef` / `@InjectLazy` of `@starci/nest-kit`, never with `ModuleRef`, a static, a module `let` or a forwarder.
-codes: [BE_RAW_INJECT]

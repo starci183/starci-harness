@@ -1,2 +1,0 @@
-law: In a multi-service product every stack component image is pinned by digest or exact version.
-codes: [HFS_IMAGE_UNPINNED]

@@ -1,2 +1,0 @@
-law: "A realtime door is given the `RealtimeHub` of `platform/realtime` and, in an SSE door, one stream read service; nothing that writes."
-codes: [BE_REALTIME_WRITES]

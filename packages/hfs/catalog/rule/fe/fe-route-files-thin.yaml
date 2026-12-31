@@ -1,2 +1,0 @@
-law: Route files mount one owner and follow the Next file conventions.
-codes: [FE_ROUTE_FILES_THIN, FE_PAGE_METADATA_MISSING, FE_ROUTE_CLIENT_BOUNDARY, FE_ROUTE_DEFAULT_EXPORT]

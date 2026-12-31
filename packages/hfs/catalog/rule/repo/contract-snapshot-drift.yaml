@@ -1,7 +1,0 @@
-law: >-
-  The be side commits its contract snapshot and it equals the emit. The fe side reads it in place (be/contracts/).
-  An app serving GraphQL needs its own schema.graphql. The source check follows the modules registered by that app,
-  including composition groups and nested modules, or an explicit GraphQL transport owned by the app. Importing a
-  utility or another transport from an entry that also exports GraphQL does not register GraphQL. An unreadable
-  composition cannot establish that a contract is absent. The full check emits and compares each app independently.
-codes: [HFS_CONTRACT_SNAPSHOT_DRIFT]

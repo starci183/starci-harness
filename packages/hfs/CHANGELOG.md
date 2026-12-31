@@ -8,10 +8,10 @@ Earlier release notes are in Git at `85624cbbe`.
 - Removed: `BE_PUBLIC_CONTRACT_FORM` (`no-inline-object-type` and `explicit-handler-return-type` of the back-end canon hold it), `HFS_DUPLICATE_CODE`, `HFS_DUPLICATE_SYMBOL`, `FE_CROSS_APP_DUPLICATE`, `HFS_FEATURE_FILE_BUDGET` and the number of names a public entry may export.
 - Changed: an import is told once: past another owner's entry is `ARCH_OWNER_EXPORT_BYPASS` everywhere (`FE_COMPONENT_DEEP_HOOK_IMPORT` is gone), and an import its tier refuses is not told of the entry too.
 - Changed: `HFS_DOC_NOT_ENGLISH` is one finding a document, with the number of its lines.
-- Changed: a catalog rule row is its `law` and its `codes`; a failure code no longer carries `causes_vi`, `owner` or `kind`; rows no code of hfs enforces are gone.
+- Removed: the rule rows of the catalog (`catalog/rule`, `knowledge/hfs/rules.json`, `HFS_RULES_INVALID`). A law stands once, in the check that holds it, with its words in `failure-codes.yaml`, which no longer carries `causes_vi`, `owner` or `kind`. A citation of `design-truths.yaml` names a finding code in kebab-case. App follow-up: none.
 - Removed: the catalog of the harness's own checkout, the prose files of the catalog, `items` of the CI standard, the unread fields of the pins, the Sonar gate, the Grammar families and the peer integrations.
 - Removed: helpers and exports nothing imports, among them the slice and dashboard verdicts of the Sonar gate.
-- Added: a spec holds three sets equal: the codes the code raises, `failure-codes.yaml` and the codes the rule rows name.
+- Added: a spec holds two sets equal: the codes the code raises and `failure-codes.yaml`.
 - Removed: the verbs `uiaudit` and `shape` with the code that wrote audit rounds, crops and review briefs, since `starci test ui-audit` and `starci test ui-review` are gone. The `audit` block of a `screen.yaml` and the `review` of a `shape.yaml` are still read and judged by their form. App follow-up: none.
 - Removed: `sides.be.receiptPorts` of `hfs.json` and the rule parameter `paramNames`; no rule read them. App follow-up: delete `receiptPorts` from `hfs.json`; a declaration that names it is refused as an unknown key.
 - Changed: the description of a finding in the Sonar report is its English title. App follow-up: none.

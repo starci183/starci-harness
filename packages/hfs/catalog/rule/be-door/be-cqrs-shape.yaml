@@ -1,2 +1,0 @@
-law: "A command or a query extends its base with its result type and carries one `readonly params`; a handler is given services and projections alone; there is no use-case class and no in-process event bus."
-codes: [BE_CQRS_SHAPE, BE_READONLY_BOUNDARY]

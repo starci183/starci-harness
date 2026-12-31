@@ -1,2 +1,0 @@
-law: "A composition group lives in `compose/<area>.ts` with its array or return type declared, and holds modules, providers, queues or schedules, or the typed catalogs of its area; never in `main.ts`, `<app>.env.ts` or `<app>.options.ts`."
-codes: [BE_COMPOSITION_UNTYPED]

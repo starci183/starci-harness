@@ -7,7 +7,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { checkRepo } from './check.mjs';
 import { proofLaneFindings } from './rules/proof-lane.mjs';
-import { loadRuleCatalog } from './rule-catalog.mjs';
 import { loadSlotManifest } from './slots.mjs';
 
 const SCENARIOS: Record<string, string[]> = {
@@ -159,11 +158,5 @@ test('BE_PATTERN_SPEC_MISSING: starci app check wires the proof lane', (t) => {
     const e2e = tree(t, { 'hfs.json': JSON.stringify(repo), 'be/src/tests/e2e/projection/proofs.e2e-spec.ts': spec(ids(['projection'])) });
     assert.equal(proofFindings(checkRepo({ ...e2e, declaration: repo, tree: false })).length, ids(['projection']).length);
   }
-});
-
-test('`be-pattern-spec-missing` owns both proof codes: BE_PATTERN_SPEC_MISSING and BE_PROOF_LANE_MISSING', () => {
-  const catalog = loadRuleCatalog();
-  assert.equal(catalog.byCode('BE_PROOF_LANE_MISSING')?.id, 'be-pattern-spec-missing');
-  assert.equal(catalog.byCode('BE_PATTERN_SPEC_MISSING')?.id, 'be-pattern-spec-missing');
 });
 

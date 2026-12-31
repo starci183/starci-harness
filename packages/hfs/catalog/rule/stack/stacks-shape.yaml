@@ -1,2 +1,0 @@
-law: "`.starcistacks` has the standard shape (`.starcistacks/<env>/<stack>/` with `<env>` one of dev, staging, prod and `<stack>` what runs, declared as `stacks:` and `environments.<env>/<stack>`; any other folder or key is refused): dependencies run in Docker in development and the app runs on hardened Swarm stacks in production, with recurring work app-owned."
-codes: [HFS_STACKS_SHAPE]

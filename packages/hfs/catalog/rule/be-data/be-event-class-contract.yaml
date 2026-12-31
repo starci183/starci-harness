@@ -1,2 +1,0 @@
-law: Every typed event class under `be/src/modules/events/<service>/` matches an entry of the vendored `events.json` contract by name and version, and every contract entry has its class.
-codes: [BE_EVENT_CLASS_CONTRACT]

@@ -1,2 +1,0 @@
-law: "The front end has no route handler but the health route."
-codes: [FE_ROUTE_HANDLER_FORBIDDEN]

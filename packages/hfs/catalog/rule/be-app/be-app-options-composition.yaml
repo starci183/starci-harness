@@ -1,2 +1,0 @@
-law: An app's `src/` holds the five app roles, `main.ts`, `<app>.env.ts`, `<app>.options.ts`, `compose/<area>.ts` and `app.module.ts`, each with its single responsibility.
-codes: [BE_APP_OPTIONS_COMPOSITION]

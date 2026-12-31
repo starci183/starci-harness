@@ -1,2 +1,0 @@
-law: "`@Global` stands nowhere and `isGlobal: true` only at app roots; a module imports only modules of its own owner; options are typed; a transport has one module, and each module its own module definition beside it."
-codes: [BE_MODULE_SHAPE]

@@ -1,2 +1,0 @@
-law: Each `hfs.json` connection is a bounded context owned by one api or worker app; an app composes only its own contexts, and the migrate and cli apps compose all.
-codes: [BE_CONTEXT_OWNER]

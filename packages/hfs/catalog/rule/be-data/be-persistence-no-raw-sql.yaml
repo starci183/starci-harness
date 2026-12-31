@@ -1,2 +1,0 @@
-law: "`sql`, `ident` and `*.sql.ts` files belong to the test world `src/tests/world` alone; elsewhere a table is reached through its entity and a database function through `callDbFunction`."
-codes: [BE_PERSISTENCE_NO_RAW_SQL]

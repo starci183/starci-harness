@@ -1,2 +1,0 @@
-law: Each dependency has one version in the workspace, root overrides included, and npm is the only package manager.
-codes: [HFS_DEP_VERSION_SKEW, HFS_PACKAGE_MANAGER_MIXED]

@@ -1,2 +1,0 @@
-law: The database is reached only through the shared EntityManager injected by `InjectEntityManagerOf("<database>")` of a database declared in hfs.json `databases`, and no repository, wrapper or other class hands out a connection object.
-codes: [BE_UNNAMED_DATA_ACCESS]

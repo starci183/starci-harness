@@ -1,5 +1,0 @@
-law: >-
-  The CI workflow selects the lint gate of the pinned CLI whenever lint is enabled.
-  Git hooks are checked separately in a checkout that sets `core.hooksPath`. A redirect away from Husky fails `HFS_HOOKS_PATH_REDIRECTED`,
-  and a hook directory without installed hooks fails `HFS_HOOKS_NOT_INSTALLED`.
-codes: [HFS_CI_LINT_GATE_MISSING, HFS_HOOKS_PATH_REDIRECTED, HFS_HOOKS_NOT_INSTALLED]

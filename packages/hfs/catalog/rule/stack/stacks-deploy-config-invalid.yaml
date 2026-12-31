@@ -1,2 +1,0 @@
-law: Every Swarm or k3s environment's deploy block, the app's images.registry block and its images.jobs (each job image with its Dockerfile folder, shadowing no app of a declared side) are coherent under the stack verbs' own normalization against the real tree.
-codes: [STACKS_DEPLOY_CONFIG_INVALID, STACKS_SEALED_MEMBER_PENDING, STACKS_IMAGES_REGISTRY_INVALID, STACKS_K3S_KIND_MISMATCH, STACKS_IMAGE_JOB_INVALID, STACKS_IMAGE_CHART_INVALID, STACKS_IMAGE_CHECK_INVALID]

@@ -1,2 +1,0 @@
-law: A feature never imports another feature. An import across two known trigger kinds is reported by BE_KIND_ISOLATION.
-codes: [BE_FEATURE_IMPORTS_FEATURE]

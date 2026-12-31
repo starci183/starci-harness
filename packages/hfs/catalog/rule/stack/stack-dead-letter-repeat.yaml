@@ -1,4 +1,0 @@
-law: >-
-  The local check reports a queue and job or an event consumer and event with more than one dead letter in the last 24 hours of the dev API log.
-  The dev checkout reports an error with the pair and the latest error message. A lane skips the shared log.
-codes: [STACK_DEAD_LETTER_REPEAT]

@@ -1,2 +1,0 @@
-law: The async contract between services is emitted into `be/contracts/<service>/events.json`, compensations name an existing event, and every consumed entry exists in the provider's snapshot at its version.
-codes: [HFS_EVENT_CONTRACT]

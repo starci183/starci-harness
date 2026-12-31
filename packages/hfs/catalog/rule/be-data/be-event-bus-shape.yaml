@@ -1,2 +1,0 @@
-law: On the event bus (pgmq, delivery at least once and unordered), every event payload type declares dedupeKey, the business key a consumer inbox claims as (consumer, dedupeKey), and a reactor subscribes with a *_TOPIC_QUEUE constant imported from platform/event-bus and literal options, so every subscription is static data.
-codes: [BE_EVENT_BUS_SHAPE]

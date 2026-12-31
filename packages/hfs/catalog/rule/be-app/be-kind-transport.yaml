@@ -1,2 +1,0 @@
-law: A feature's `transport/<protocol>/` folder holds a protocol its kind accepts, as the transport slots of the manifest declare (api graphql, http and message; realtime sse, websocket and graphql; webhooks http; jobs queue; reactors and saga message).
-codes: [BE_KIND_TRANSPORT]

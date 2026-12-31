@@ -1,2 +1,0 @@
-law: Entrypoints only in `be/apps/*/src`.
-codes: [BE_ENTRYPOINT_ONLY_IN_APPS]

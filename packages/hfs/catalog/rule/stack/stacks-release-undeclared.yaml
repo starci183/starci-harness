@@ -1,2 +1,0 @@
-law: Each Swarm environment declares an immutable images lock, release pointers, health assertions and backup with a restore proof for every stateful dependency.
-codes: [STACKS_RELEASE_UNDECLARED, BACKUP_UNDECLARED, BACKUP_PROOF_MISSING, STACKS_MODEL_UNAVAILABLE]

@@ -1,2 +1,0 @@
-law: "Every app has the folder `.starcistacks/tech-debt/`, with `.gitkeep` alone while it has no known debt; a known debt is one file, `<id>.yaml`, of the schema `starci/tech-debt`, and nothing else lies there; every path it names is tracked, `moved` ends at `review` and each move says why, and the version of the root `package.json` has not reached `review`. A debt that has reached it blocks every check, a landing too, and there are two ways out: mend it and delete the file, or move `review` to a later release with a `moved` entry and its why."
-codes: [HFS_TECH_DEBT]

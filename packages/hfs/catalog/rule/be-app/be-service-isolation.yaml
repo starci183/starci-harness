@@ -1,2 +1,0 @@
-law: A service app imports no file of a sibling service app; services meet only through the `be/src` libraries and the wire.
-codes: [BE_SERVICE_ISOLATION]

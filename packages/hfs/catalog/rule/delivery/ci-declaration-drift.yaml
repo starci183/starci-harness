@@ -1,2 +1,0 @@
-law: Every workflow secret and variable reference is declared in its matching CI class, and every non-optional declaration is consumed, except the names of a service whose gate the app's stack declaration switches off, which the render does not read.
-codes: [CI_DECLARATION_DRIFT]

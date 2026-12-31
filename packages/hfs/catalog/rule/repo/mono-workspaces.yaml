@@ -1,2 +1,0 @@
-law: Every app is an npm monorepo with the declared workspaces, an exact `packageManager`, the pinned turbo, one root lockfile for the workspace (a docs site outside it keeps its own, `docs-site-undeclared`) and the managed `turbo.json`.
-codes: [HFS_MONO_WORKSPACES]

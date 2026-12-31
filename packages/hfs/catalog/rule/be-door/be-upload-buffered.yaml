@@ -1,2 +1,0 @@
-law: Browser uploads go directly to storage through presigned requests of the ObjectStorage port, and no multipart upload handling exists in the back end.
-codes: [BE_UPLOAD_BUFFERED]

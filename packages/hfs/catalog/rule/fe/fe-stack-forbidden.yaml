@@ -1,2 +1,0 @@
-law: "A front end uses the one canonical library of each concern of packages/hfs/catalog/stack/fe.yaml: no front-end package.json (an app or a `fe/packages/*` package) depends on, and no source file under `fe/` imports, a package or scoped package family that the catalog lists under a concern's `forbids`; a missing concern is added to the catalog (with its pin in canon-pins.yaml), never installed beside it. Grammar owns DiceBear: apps use seed on Avatar, AvatarButton or AvatarGroup members and never declare or import @dicebear/*."
-codes: [FE_STACK_FORBIDDEN]

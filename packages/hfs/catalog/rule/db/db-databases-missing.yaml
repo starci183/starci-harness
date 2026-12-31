@@ -1,2 +1,0 @@
-law: An app's back end names every database it connects to in hfs.json `databases` (there is no default database); each declared database keeps its tracked migrations under `db/migrations/<name>/`, and every app that uses it declares its `<N>_DB_*` keys in its environments and their KEYS.md.
-codes: [DB_DATABASES_MISSING, DB_MIGRATIONS_LAYOUT, DB_MIGRATIONS_MISSING, DB_ENV_KEY_MISSING, DB_ENV_KEY_UNDOCUMENTED]

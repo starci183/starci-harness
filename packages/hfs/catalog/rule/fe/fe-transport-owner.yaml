@@ -1,2 +1,0 @@
-law: "A front end has one transport: one Apollo client and link chain, one axios instance and one stream reader in the client folder of `modules/api`; an operation runs through them, and only the hooks read an operation."
-codes: [FE_TRANSPORT_OWNER]

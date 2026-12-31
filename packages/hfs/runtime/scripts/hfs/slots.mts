@@ -2,7 +2,7 @@
 //   which slot owns path P           slotOf(P) / classifyPath(P)   (an unknown path reports its nearest slot)
 //   is import A -> B allowed         importAllowed(A, B)           (tier matrix, cross-owner entry, cross-app, layers)
 //   which files are required         requiredFiles(P) / requiredPaths()
-//   is this path tracked             isTracked(P) / trackingOf(P); the rule catalog (packages/hfs/catalog/rule) loads through loadRuleCatalog.
+//   is this path tracked             isTracked(P) / trackingOf(P).
 // Every check and lint rule of HFS reads packages/hfs/catalog/slot through this module; none keeps its own path
 // list. The installed runtime carries no npm dependency,
 // so the shapes of the manifest and of hfs.json are stated in code instead of loading ajv.

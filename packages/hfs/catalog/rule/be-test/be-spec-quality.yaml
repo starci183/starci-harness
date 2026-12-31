@@ -1,2 +1,0 @@
-law: "A spec imports no AI vendor's client, and an e2e spec none of the buses or actors behind the transport."
-codes: [BE_SPEC_QUALITY]

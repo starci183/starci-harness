@@ -1,2 +1,0 @@
-law: Every one-off back-end action lives in the one ops cli app `be/apps/cli` (the only app of kind `cli`) with its own image, required whenever the back end declares a connection or an ops command.
-codes: [BE_CLI_REQUIRED]

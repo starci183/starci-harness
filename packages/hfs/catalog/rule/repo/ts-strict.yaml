@@ -1,2 +1,0 @@
-law: "The tsconfig extends `@starci/tsconfig` and lowers no flag."
-codes: [HFS_TS_STRICT]

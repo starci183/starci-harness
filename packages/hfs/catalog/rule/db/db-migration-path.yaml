@@ -1,2 +1,0 @@
-law: An app's schema lives only in `db/` (`db/migrations/<ts14>_<kebab>.sql`, its archive, the managed `db/bootstrap.sql`, the grants files `db/grants/<name>.sql`; any other SQL under `db/` is refused); the tree holds no `supabase/` folder and no SQL outside `db/` but the `sql/` entries of its seed levels in `.starcistacks/` (`seeds-shape`).
-codes: [DB_MIGRATION_PATH]

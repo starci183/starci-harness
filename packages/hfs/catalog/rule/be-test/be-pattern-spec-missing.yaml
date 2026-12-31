@@ -1,2 +1,0 @@
-law: Every pattern a back end declares has an integration test titled `<pattern>/<scenario>` for each scenario of `ruleParams.be.patternScenarios`; a declared pattern with no scenario to name still needs an integration spec to exist.
-codes: [BE_PATTERN_SPEC_MISSING, BE_PROOF_LANE_MISSING]

@@ -1,2 +1,0 @@
-law: "A back-end spec lives only in one of the four test layers: a unit spec beside its unit-tested subject, or an integration, e2e or contract spec under `be/src/tests`. A nivoos package keeps its specs beside its cells and flows (HFS_NIVOOS_SPEC_MISSING)."
-codes: [BE_SPEC_PLACEMENT]

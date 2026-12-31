@@ -1,2 +1,0 @@
-law: Every docker-compose environment declares a coherent `local` block under the dev verbs' own normalization, and an app declares one such dev environment, so the dev stack has something to start.
-codes: [STACKS_LOCAL_CONFIG_INVALID]

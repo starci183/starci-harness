@@ -1,2 +1,0 @@
-law: A client cli (its app and its feature root) imports no domain, events, queues or projections module, nothing of the database capability or of a persistence folder, and no database library.
-codes: [BE_CLI_CLIENT_BOUNDARY]

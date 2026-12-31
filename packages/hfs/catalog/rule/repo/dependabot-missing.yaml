@@ -1,5 +1,0 @@
-law: >-
-  Dependabot schedules npm, GitHub Actions and Docker updates. Its npm policy groups minor and patch updates, groups security updates and leaves `@starci/*` pins to the harness.
-  `HFS_AUDIT_STEP_MISSING` requires a blocking production dependency audit in CI when enabled. The audit judges the exceptions of `.starcistacks/security/audit-exceptions.yaml`.
-  `HFS_SBOM_MISSING` requires both an SBOM and provenance in the release image workflow.
-codes: [HFS_DEPENDABOT_MISSING, HFS_AUDIT_STEP_MISSING, HFS_SBOM_MISSING, AUDIT_HIGH, AUDIT_EXCEPTION_INVALID, AUDIT_EXCEPTION_EXPIRED, AUDIT_EXCEPTION_TOO_LONG, AUDIT_EXCEPTION_FIX_AVAILABLE, AUDIT_EXCEPTION_UNUSED, AUDIT_EXCEPTION_ACTIVE, AUDIT_REPORT_UNREADABLE]

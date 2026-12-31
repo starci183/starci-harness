@@ -1,2 +1,0 @@
-law: The back-end coverage scope is derived once from the slot manifest (its coverage fields, logic roles and the logic files slots declare), and the jest, Sonar and Codecov configurations are its render.
-codes: [HFS_COVERAGE_SCOPE_DRIFT]

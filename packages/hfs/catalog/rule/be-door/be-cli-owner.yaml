@@ -1,2 +1,0 @@
-law: "`nest-commander` is imported only by the cli apps and their feature roots, and no back-end source parses command-line arguments itself."
-codes: [BE_CLI_OWNER]

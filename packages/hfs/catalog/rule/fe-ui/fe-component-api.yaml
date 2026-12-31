@@ -1,2 +1,0 @@
-law: "A component folder exports its connected component alone, keeps its class names in `classNames.ts`, and its pure `component.tsx` imports no hook, router, locale, API or world state."
-codes: [FE_COMPONENT_API, FE_COMPONENT_WORLD_OWNERSHIP, FE_PURE_REACHES_DATA, FE_PURE_WORLD_HOOK, FE_PURE_WORLD_IMPORT]

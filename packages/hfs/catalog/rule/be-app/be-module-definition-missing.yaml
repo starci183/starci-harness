@@ -1,2 +1,0 @@
-law: Every NestJS module has its module definition and options files and is imported only through `register`.
-codes: [BE_MODULE_DEFINITION_MISSING]

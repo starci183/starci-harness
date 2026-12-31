@@ -1,2 +1,0 @@
-law: A repository keeps no lint-suppression file, script or option; a finding is fixed in the code.
-codes: [HFS_LINT_SUPPRESSION_FILE]

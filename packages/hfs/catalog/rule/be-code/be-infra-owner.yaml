@@ -1,2 +1,0 @@
-law: Each raw infrastructure library (HTTP, cache, queue, scheduler, logger, date, config, events, model SDKs) is imported or referenced only by its one owning platform or integration capability, and the `HttpClient` port of `platform/http` is called only by an `integrations` capability.
-codes: [BE_INFRA_OWNER]

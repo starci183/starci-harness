@@ -1,2 +1,0 @@
-law: "An api app provides the throttler, the CSRF origin guard, the CredentialGuard and the AuthGuard as `APP_GUARD` in that order; a public door is `@Public({ reason: PublicReason.X })`; no `@UseGuards`, no guard injected into a guard, and a typed body."
-codes: [BE_DEFAULT_DENY]

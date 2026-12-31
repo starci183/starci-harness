@@ -1,2 +1,0 @@
-law: A feature never imports another trigger kind, even for a type. A domain service hands off the work through a job, a realtime publication or a declared event bus.
-codes: [BE_KIND_ISOLATION]

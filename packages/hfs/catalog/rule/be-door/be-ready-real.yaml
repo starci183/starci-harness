@@ -1,2 +1,0 @@
-law: Every back-end API serves distinct live and ready signals, readiness probes a required dependency with a bounded timeout, and the Docker HEALTHCHECK reaches the live route.
-codes: [BE_HEALTH_SIGNALS, HFS_DOCKER_HEALTHCHECK_FAKE]

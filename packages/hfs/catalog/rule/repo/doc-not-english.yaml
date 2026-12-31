@@ -1,2 +1,0 @@
-law: Every Markdown and YAML document under a side's docs, source and apps, and under the runtime's knowledge and docs, is English, except data in message-catalog or i18n-fixtures slots.
-codes: [HFS_DOC_NOT_ENGLISH]

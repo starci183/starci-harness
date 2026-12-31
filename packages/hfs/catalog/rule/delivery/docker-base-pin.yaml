@@ -1,2 +1,0 @@
-law: Every FROM of an app Dockerfile is a prior stage, the canon node base image or a digest-pinned image.
-codes: [HFS_DOCKER_BASE_PIN]

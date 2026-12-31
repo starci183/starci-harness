@@ -1,2 +1,0 @@
-law: Every front-end app and package is a private npm workspace with its declared name and exactly the standard scripts.
-codes: [HFS_MONO_FE_WORKSPACE]

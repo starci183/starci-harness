@@ -3,12 +3,11 @@ import { join } from "node:path"
 import { parse } from "yaml"
 import { runtimeRoot } from "./state/ledger.js"
 
-/** A rule or a slot as its file states it; each reader validates the fields it reads. */
+/** A slot as its file states it; each reader validates the fields it reads. */
 export type HfsDocument = Readonly<Record<string, unknown>>
 
 interface Assembler {
     readonly readSlotSource: (dir: string, parseYaml: (text: string) => unknown) => HfsDocument
-    readonly readRuleSource: (dir: string, parseYaml: (text: string) => unknown) => readonly HfsDocument[]
     readonly readHarnessSource: (dir: string, parseYaml: (text: string) => unknown) => HfsDocument
 }
 
@@ -22,9 +21,6 @@ export const catalogDir = (root: string): string => join(root, "packages", "hfs"
 
 /** The slot manifest of the harness at `root`: manifest/, params/ and slot/ of the catalog. */
 export const readHfsSlots = (root: string): HfsDocument => assembler().readSlotSource(catalogDir(root), readYaml)
-
-/** The rules of the harness at `root`: rule/ of the catalog. */
-export const readHfsRules = (root: string): readonly HfsDocument[] => assembler().readRuleSource(catalogDir(root), readYaml)
 
 /** The shape of the harness repository at `root`: harness-slot/ of the catalog. */
 export const readHarnessShape = (root: string): HfsDocument => assembler().readHarnessSource(catalogDir(root), readYaml)

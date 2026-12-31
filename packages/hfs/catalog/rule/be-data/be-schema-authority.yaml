@@ -1,2 +1,0 @@
-law: "A renderer that hfs.json `sides.be.ddlRenderers` lists imports no database client, and only the cli and the root packages import what it declares."
-codes: [BE_SCHEMA_AUTHORITY]

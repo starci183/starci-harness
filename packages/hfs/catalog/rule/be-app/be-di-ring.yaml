@@ -1,2 +1,0 @@
-law: No Nest provider of a back-end app reaches itself through its constructor, property, factory or `useExisting` injections (a `forwardRef` edge aside, which `be-raw-inject` refuses); the boot proof scans the real AppModule before it compiles and names every ring of two or more providers, since Nest refuses a ring of two and hangs at boot on a longer one.
-codes: [BE_DI_RING]

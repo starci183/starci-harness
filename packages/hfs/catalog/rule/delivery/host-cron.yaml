@@ -1,2 +1,0 @@
-law: Scheduled work belongs to the app's queue scheduler in a worker app or declared replicated jobs, never to a host crontab or a workflow schedule (the managed nightly proof of the images, image-verify.yml, aside), and deploy scripts only delegate to docker or the app CLI.
-codes: [HFS_HOST_CRON, HFS_DEPLOY_NO_LOGIC, HFS_DEPLOY_COMPOSE_ON_VPS, HFS_DEPLOY_SCHEDULER]
