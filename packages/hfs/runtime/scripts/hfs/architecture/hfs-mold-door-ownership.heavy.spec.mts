@@ -3,7 +3,7 @@
 // proves: BE_TEST_TOPOLOGY
 // proves: BE_DEFAULT_DENY
 import test from 'node:test';
-import { withTypeScriptProgramRun } from '../typescript-programs.mjs';
+import { withKeptCompilerLibraries } from '../typescript-programs.mjs';
 import { checkDoorOwnership } from './mold-door-ownership.mjs';
 import { cases, judgeRule, type Suite } from '../../../../test/helpers/mold-door-cases.mjs';
 
@@ -25,7 +25,7 @@ const SUITE: Suite = {
   apps: [{ name: 'api', kind: 'api' }, { name: 'cli', kind: 'cli' }],
 };
 
-// One program run for the cases of a rule, as a check opens one around its work: the compiler's library files are parsed once for all its fixtures.
+// The compiler's library files are parsed once for the fixtures of a rule; each fixture's program goes when its batch is judged.
 for (const rule of Object.keys(SUITE.codes)) {
-  test(`${SUITE.codes[rule]}: every case of the ${rule} mold`, (t) => withTypeScriptProgramRun(() => judgeRule(t, SUITE, CASES, rule)));
+  test(`${SUITE.codes[rule]}: every case of the ${rule} mold`, (t) => withKeptCompilerLibraries(() => judgeRule(t, SUITE, CASES, rule)));
 }

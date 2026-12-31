@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { withTypeScriptProgramRun } from '../typescript-programs.mjs';
+import { withKeptCompilerLibraries } from '../typescript-programs.mjs';
 import { archFixture, runArch } from '../../../../test/helpers/hfs-arch-fixture.mjs';
 
 interface Project {
@@ -25,8 +25,8 @@ test('the molds answer every case that rests on other files of an app', (t) => {
   const projects = JSON.parse(fs.readFileSync(new URL('../../../../test/helpers/fe-mold/fe-project.cases.json', import.meta.url), 'utf8')) as Project[];
   const wrong: string[] = [];
   for (const { sides: { apps, ...declaration }, path, files, cases } of projects) {
-    // One program run for the cases of an app: the compiler's library files are parsed once for all of them.
-    withTypeScriptProgramRun(() => {
+    // The compiler's library files are parsed once for the cases of an app; each case is still a check of its own.
+    withKeptCompilerLibraries(() => {
       for (const item of cases) {
         const root = archFixture(t, { profile: 'fe', files: { ...files, [path]: item.code }, apps, declaration });
         const report = runArch(root);
