@@ -308,7 +308,8 @@ void test("a lockfile's packages are asked about side by side, each version once
         await all
         return { integrity: "sha512-npm", source: undefined }
     })
-    assert.deepEqual(asked.toSorted(), names.map((name) => `@starci/${name}`))
+    assert.deepEqual(new Set(asked), new Set(names.map((name) => `@starci/${name}`)))
+    assert.equal(asked.length, names.length)
     assert.equal(lines.length, 12)
 })
 
