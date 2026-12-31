@@ -4,6 +4,10 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## Unreleased
 
+- Changed: the unit specs keep their records on the computer that ran them, outside git: one compressed file for each spec that passed, shared by the worktrees of a repository, deleted when no run used it for 14 days (`cache/spec-store.mts`). A record that is missing or does not read means the spec runs. CI reads and writes none: it runs every spec. No record of an older release is read. App follow-up: none; the first `app check` runs every spec once.
+- Changed: the first `app check` of an app deletes what older checks committed under `.starcistacks/cache/` (`test-coverage/`, `test/` and `check/` of the steps that keep nothing) and says so in one line; the reference data of Sonar and Codecov and the records of lint and hfs stay. App follow-up: commit the removal.
+- Changed: the Sonar and Codecov predictions read the coverage of the unit run they stand beside. Removed: the Codecov prediction of the `project` change, whose base was the committed records of the specs; Codecov itself still judges it. App follow-up: none.
+- Removed: `app coverage merge --records`, and the `test`, `format` and `secrets` shards of `cache-verify.yml`, whose families keep nothing in a commit. App follow-up: take the managed workflow `app check` shows.
 - Removed: `app check` builds nothing. The `build` gate with its flags and records and the wiring step are gone; CI and the dev stack build, and CI keeps the typecheck script, the boot proof, the boot entries and the entity drift. App follow-up: remove `--gate build` where a script names it.
 - Removed: the kept verdicts of the project checks, the nivoos packages, the distribution charts, the generated code, the built workspace packages and the Sonar scan: each runs on every run that asks for it, those that can side by side. The machine store of built packages is gone. App follow-up: none.
 - Removed: `reads` and `refs` of `checks` in `ext/manifest.json`, which only decided when a verdict was reused; an entry that has them is refused with one line. App follow-up: delete both keys from every entry.
