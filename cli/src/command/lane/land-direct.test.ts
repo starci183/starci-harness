@@ -10,7 +10,7 @@ import { stringify } from "yaml"
 import { captureTool } from "../../shared/exec.js"
 import { captureGitSync } from "../../shared/git.js"
 import { landPaths } from "../../shared/lane/lane-state.js"
-import { landLane } from "./land-direct.js"
+import { landLane, realLandDeps } from "./land-direct.js"
 import type { LandDeps } from "./land-direct.js"
 
 const gitIn = (cwd: string, ...args: string[]): string => {
@@ -227,4 +227,24 @@ void test("a lane whose lockfile installs from the local registry lands with [sk
         assert.match(message, /Landed-lane: feature [0-9a-f]{40}$/u)
         assert.equal(said.some((line) => line.startsWith("[skip ci]: package-lock.json of the landed tree")), skips)
     }
+})
+
+void test("a landing before its full check is refused without a page's shape.yaml, and lands once the record is there", async (t) => {
+    const { lane, dir, origin } = scratch(t)
+    const gated = gitIn(lane, "rev-parse", "origin/dev")
+    const page = join(lane, "fe", "apps", "web", "src", "features", "pages", "HomePage")
+    mkdirSync(page, { recursive: true })
+    writeFileSync(join(lane, "hfs.json"), JSON.stringify({ hfs: 3, kind: "app", project: "demo", sides: { fe: { grammar: "core", apps: [{ name: "web", kind: "next" }] } } }))
+    writeFileSync(join(page, "index.tsx"), "export const HomePage = () => null\n")
+    gitIn(lane, "add", ".")
+    gitIn(lane, "commit", "-q", "-m", "a page")
+    const given = { root: lane, lane: "feature", branch: "lane/feature", profile: "app", dir, gatedBase: gated, unchecked: true, say: () => undefined } as const
+    const deps: LandDeps = { ...fakeDeps([]), push: realLandDeps.push }
+    await assert.rejects(() => landLane(given, deps), /to dev failed[\s\S]*HFS_SLOT_REQUIRED_MISSING[\s\S]*fe\/apps\/web\/src\/features\/pages\/HomePage\/shape\.yaml/u)
+    assert.equal(gitIn(origin, "rev-parse", "dev"), gated, "nothing reached dev")
+    writeFileSync(join(page, "shape.yaml"), "")
+    gitIn(lane, "add", ".")
+    gitIn(lane, "commit", "-q", "-m", "its record")
+    const done = await landLane(given, deps)
+    assert.equal(gitIn(origin, "rev-parse", "dev"), done.sha)
 })
