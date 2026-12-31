@@ -60,7 +60,10 @@ export type ButtonLook =
     }
 
 type ButtonBase = {
-    /** The visible action label. It remains present while the action is pending. */
+    /**
+     * The visible action label, also the whole accessible name; it remains while the action is pending. A command repeated down rows cannot name its row here:
+     * it goes into the row's menu, or is an `IconButton` whose `label` names the thing.
+     */
     readonly children: string
     /** `md` (default) is the one control size; `lg` the landing hero step.. */
     readonly size?: ButtonSize

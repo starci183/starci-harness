@@ -99,7 +99,7 @@ export type DropdownMenuPlacement = "bottom start" | "bottom end" | "top start" 
 export type DropdownMenuProps = NoChildren & OverlayOpenState & {
     /**
      * A Common `Button`/`IconButton` (any React Aria pressable) that opens the menu. It also NAMES the
-     * menu (`aria-labelledby`, the WAI-ARIA menu-button pattern), so give an icon trigger its label.
+     * menu (`aria-labelledby`, the WAI-ARIA menu-button pattern), so give an icon trigger its label, naming the thing where rows repeat it.
      */
     readonly trigger: ReactNode
     readonly entries: readonly DropdownMenuEntry[]
