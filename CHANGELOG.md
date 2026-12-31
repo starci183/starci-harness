@@ -2,14 +2,22 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
-## Unreleased
+## 2.1.1 - 2027-01-01
 
-- Changed: `lane gate --land` refuses an app's commit that lacks the `shape.yaml` of a page, layout, overlay or block, also before its full check. App follow-up: write the missing shape.yaml (the push names them); a record beside a route moves to its page's folder.
+- Changed: one home for each fact. Several ways are one way, one thing is said and judged in one place, and a folder is a domain (CONTRIBUTING.md). About eighty finding codes and thirty lint rules that said a thing twice are gone; the changelogs of the packages name each.
+- Changed: `lane gate --land` refuses an app's commit that lacks the `shape.yaml` of a page, layout, overlay or block, also before its full check.
 - Changed: the pages name one way for each job; what a check holds, a plain fault and how to think left them. The CLI's README says how the CLI is written and no longer retells the code.
 - Removed: `starci check dna`, `starci test ui-audit`, `starci test ui-audit-close` and `starci test ui-review`. Nothing called them; the Storybook of the Grammar and the pictures of `starci test look` show the look.
 - Removed: flags nobody passes: `check --base` and `--level`; `lane remove --keep-branch`; `lane reap --temp-minutes` and `--temp-dir`; `lane prune-installs --idle-hours`; `lane ci-watch --minutes`; `lane hotfix --health-url` with `healthWaitSeconds`; `lane gate --skip-merge`; `lane batch --prefix`; `release promote --remote` and `release back-merge --remote`; `test look --settle`.
 - Removed: the exports of the CLI's source that nothing imported.
 - Removed: `enforce` and `exceptions` of a slot of the harness's own shape, with `SHAPE_TARGET`, `SHAPE_EXCEPTION_STALE` and `SHAPE_EXCEPTION_EXPIRED`: no slot used them. A forbidden or missing file is red.
+
+App follow-up, after that of 2.1.0:
+
+1. Delete `sides.be.receiptPorts` from `hfs.json`.
+2. Write the missing `shape.yaml` of each page, layout, overlay and block (a push names them); a record beside a route moves to its page's folder. `shape.json` stays optional.
+3. Delete the comments and config lines that name a lint rule the changelogs list as removed, and every comment that switches a check off.
+4. `starci app sync`, then `starci app check`.
 
 ## 2.1.0 - 2027-01-01
 

@@ -2,7 +2,7 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
-## Unreleased
+## 6.19.0 - 2027-01-01
 
 - Changed: `HFS_BYPASS_MARKER` reports every suppression comment of a TypeScript source too: Sonar, coverage and Prettier ones beside those of ESLint and TypeScript. App follow-up: fix the cause and delete the comment.
 - Changed: a path the shape refuses gets one line; only the findings about a secret, money, customer data or a server stay beside it. App follow-up: none.
@@ -43,10 +43,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Changed: in a leaf, branch, composite or frame a router, locale or data import is told once, by `FE_COMPONENT_WORLD_OWNERSHIP`; `FE_COMPONENT_API` leaves a deep import of another owner to `ARCH_OWNER_EXPORT_BYPASS`. App follow-up: none.
 - Changed: `ARCH_GRAMMAR_CONTRACT_INVALID` judges the installed Grammar only; what the app declares and imports is `FE_STACK_CORE_MISSING` and `FE_GLOBALS_IMPORTS_MISSING`. App follow-up: none.
 - Removed: the framework-pinned list and `ARCH_KNOWLEDGE_UNAVAILABLE`, which nothing raises. App follow-up: none.
-
-## 6.19.0 - 2027-01-01
-
-- Changed: the unit specs keep their records on the computer that ran them, outside git: one compressed file for each spec that passed, shared by the worktrees of a repository, deleted when no run used it for 14 days (`cache/spec-store.mts`). A record that is missing or does not read means the spec runs. CI reads and writes none: it runs every spec. No record of an older release is read. App follow-up: none; the first `app check` runs every spec once.
+- Changed: the unit specs keep their records on the computer that ran them, outside git: one compressed file for each spec that passed, shared by the worktrees of a repository, deleted when no run used it for 14 days (`check/spec-store.mts`). A record that is missing or does not read means the spec runs. CI reads and writes none: it runs every spec. No record of an older release is read. App follow-up: none; the first `app check` runs every spec once.
 - Removed: the committed check cache whole: `.starcistacks/cache/` with its records, baselines and fingerprint, the nightly `cache-verify.yml`, `app check --fresh-gate`, `--verdict`, `--compute-diff`, `--save-baseline` and `--cache-status`, their failure codes, and the lines of the managed pre-push hook, `.gitignore` and `.gitattributes` that served it. No gate but the unit specs keeps anything. `--fresh` runs every unit spec again, the release check with it too, and is refused beside a `--gate` that runs none.
   App follow-up: `git rm -rq --ignore-unmatch .starcistacks/cache .github/workflows/cache-verify.yml`, delete what is left of `.starcistacks/cache`, `starci app sync`, and commit. Until then `STACKS_UNDECLARED_ENVIRONMENT` and `HFS_DEPLOY_SCHEDULER` name the two. Take the removed flags out of scripts.
 - Added: `image-verify.yml` (slot `app.ci-image-verify`), the nightly proof of the images and of their pins, which stood in `cache-verify.yml`. App follow-up: `starci app sync` renders it.

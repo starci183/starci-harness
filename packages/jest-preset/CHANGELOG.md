@@ -2,12 +2,9 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
-## Unreleased
-
-- Removed: the sub-paths `./mock`, `./clock`, `./query-builder`, `./ids`, `./matchers`, `./cache`, `./lock`, `./event-bus`, `./queue`, `./inbox` and `./builders`; the doubles come from `@starci/jest-preset`. App follow-up: `git grep "@starci/jest-preset/"` and import from the root.
-
 ## 3.1.0 - 2027-01-01
 
+- Removed: the sub-paths `./mock`, `./clock`, `./query-builder`, `./ids`, `./matchers`, `./cache`, `./lock`, `./event-bus`, `./queue`, `./inbox` and `./builders`; the doubles come from `@starci/jest-preset`. App follow-up: `git grep "@starci/jest-preset/"` and import from the root.
 - Changed: the unit specs of one process load each library once and share one environment; the app's files are still loaded for every spec. What a spec leaves on the globals, `process.env`, the prototypes, the timers or a library is taken back. A spec that is green only in an environment of its own carries the warning `JEST_PRESET_SHARED_STATE`; `STARCI_SPEC_ALONE=1` gives every spec its own.
 - Changed: in the unit project an import of a barrel loads the file that defines the name, not the whole barrel. A spec that mocks a file of the app keeps the imports as written.
 - Added: `@starci/jest-preset/straight-imports`, which `@starci/hfs` reads for the key of a spec.

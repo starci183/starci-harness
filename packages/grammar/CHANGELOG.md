@@ -7,12 +7,9 @@ Earlier release notes are in Git at `85624cbbe`.
 - Look: nothing moved.
 - Changed: the line follows `@starci/eslint-grammar` 0.65, whose rules are in three parts (common, core, offset-pop) and hold the elements, classes and tokens that `@starci/eslint-canon-fe` held. The two are taken together.
   App follow-up: raise both in one change.
-## Unreleased
-
 - Removed: the lint rule `starci-grammar/no-graph-or-animation-library` of the package's own config; `check:libraries` reads the same imports and is the one check. App follow-up: none.
 - Changed: README and comments say each rule once: no list of what an app may set beside `GRAMMAR_THEME_CONTRACT`, no dead rule names; the Text role laws are read in the lint and the measured checks. App follow-up: none.
 - Removed: the law, role, token and threshold records of `contract/`, which no command reads any more; `contract/vendor/` stays, reduced to what `check:parity` reads.
-## Unreleased
 - The doc comments say when to take a part and what it is; version numbers, doubled lines and the tier before a name are gone from them. No code, style or look changed. App follow-up: none.
 
 ## 0.64.143 - Look, Core: Core is HeroUI. `core/theme.css` sets only the brand accent pair, the font and the Terminal tokens: every grey, status hue, shadow and field token is HeroUI's own, light and dark.

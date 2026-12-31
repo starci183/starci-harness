@@ -2,7 +2,7 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
-## Unreleased
+## 0.65.0 - 2027-01-01
 
 - Joined: `no-native-form-control`, `no-native-anchor`, `no-raw-media` into `no-raw-structural-element`; `control-height`, `navbar-control-size` into `one-control-size`; `no-raw-font` into `no-raw-type-size`; `no-fractional-step` into `no-arbitrary-value`; `no-app-inline-style`, `brand-theme-props` into `no-raw-brand-value`; `card-one-content` into `card-is-object`; `no-label-description` into `no-card-lead-description`; `page-tabs-in-header` into `tabs-in-well`; `fragment-has-reason` into `fragment-reason-form`; `slot-status-through-slotview` into `starci-fe/region-reads-through-slot`.
 - Changed: `no-raw-brand-value` judges a `style`, a hex and a colour function inside a `<Fragment>` too; `no-arbitrary-value` judges sizes only.
@@ -13,9 +13,6 @@ Earlier release notes are in Git at `85624cbbe`.
 - Changed: `no-raw-structural-element` judges an `<a>` like any raw tag, whatever its `href`, but an address that leaves the app; `no-raw-scroll` also reads class constants. App follow-up: write `Link`, and move an `overflow-*` class of a `classNames.ts` to a Grammar scroller.
 - Changed: the spacing scale and the type roles are read from the Grammar; `no-spacing-utility` now names the role of the step (`gap-4` is `row`, `gap-8` is `section`). App follow-up: none.
 - Changed: `why` holds the failure code alone. App follow-up: none.
-
-## 0.65.0 - 2027-01-01
-
 - Changed: three parts. `common` holds for every Grammar and forbids the raw elements a component stands for; `core` and `offset-pop` extend it and add their own. The entry an app imports is the same.
 - Added: the rules over elements, classes, tokens and looks that lay in `@starci/eslint-canon-fe`. App follow-up: name them `starci-grammar/<rule>` where a comment names one.
 

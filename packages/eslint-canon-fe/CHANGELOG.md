@@ -2,7 +2,7 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
-## Unreleased
+## 9.23.0 - 2027-01-01
 
 - Added: `use-intl-formatter` and `browser-global-owner`. App follow-up: `starci app check --gate lint` names what is written another way.
 - Joined: `no-emoji-in-source` and `no-vietnamese-in-source` are `no-non-ascii-source`; `no-copy-in-call` is in `no-hardcoded-copy`; `api-client-attaches-the-locale` in `locale-header-belongs-to-the-link`; `no-resting-branch-at-call-site` and `no-placeholder-object` in `no-placeholder-prop`; `no-data-status-prop` and `starci-grammar/slot-status-through-slotview` in `region-reads-through-slot`; `no-inline-parameter-type` in `no-inline-object-type`.
@@ -19,9 +19,6 @@ Earlier release notes are in Git at `85624cbbe`.
 - Changed: `no-inline-object-type` and `explicit-export-surface` leave the parameter of an exported component to `public-component-signature`, which no longer judges a `function` export (`prefer-arrow-export` does). App follow-up: none.
 - Changed: `no-non-ascii-source` leaves copy to `no-hardcoded-copy` and a typed mark to `starci-grammar/no-typed-arrow`. App follow-up: none.
 - Changed: `why` holds the failure code alone; the text of a finding is the rule's `messages`. App follow-up: none.
-
-## 9.23.0 - 2027-01-01
-
 - Changed: the canon judges front-end code as the back-end canon does, one file at a time and without types. Elements, classes, tokens and looks are judged by `@starci/eslint-grammar`.
 - Removed: the Sonar, unicorn and typescript-eslint rules, the rules that only named a plain fault, and those one file cannot show. App follow-up: delete the comments that switch one of them off, and name a moved rule `starci-grammar/<rule>`.
 
