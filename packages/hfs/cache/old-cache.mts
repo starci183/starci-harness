@@ -4,11 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { CACHE_DIR } from './types.mjs';
 
-/** The entries of the folder that stay, by their path under it. */
+/** The entries of the folder that stay, by name. */
 const STAYS: ReadonlySet<string> = new Set([
   'sonar-baseline', 'codecov-baseline',
-  // The lint and the structure check still write these, with the parts of the fingerprint beside them; each entry goes with the records it names.
-  'lint', 'check/hfs', 'fingerprint.jsonl',
+  // The lint still writes its records, with the parts of the fingerprint beside them.
+  'lint', 'fingerprint.jsonl',
 ]);
 
 /** The files under `folder`, counted for the line that says what is gone. */
@@ -20,19 +20,13 @@ function filesUnder(folder: string): number {
 /** Removes the old records of the app at `root` and answers how many files went; 0 for an app that has none, which is every run after the first. */
 export function removeOldCache(root: string): number {
   let removed = 0;
-  const visit = (rel: string): void => {
-    const folder = path.join(root, CACHE_DIR, rel);
-    if (fs.lstatSync(folder, { throwIfNoEntry: false })?.isDirectory() !== true) return;
-    for (const name of fs.readdirSync(folder)) {
-      const entry = rel === '' ? name : `${rel}/${name}`;
-      if (STAYS.has(entry)) continue;
-      if ([...STAYS].some((one) => one.startsWith(`${entry}/`))) { visit(entry); continue; }
-      const target = path.join(folder, name);
-      removed += filesUnder(target);
-      fs.rmSync(target, { recursive: true, force: true });
-    }
-    if (fs.readdirSync(folder).length === 0) fs.rmdirSync(folder);
-  };
-  visit('');
+  const folder = path.join(root, CACHE_DIR);
+  if (fs.lstatSync(folder, { throwIfNoEntry: false })?.isDirectory() !== true) return removed;
+  for (const name of fs.readdirSync(folder)) {
+    if (STAYS.has(name)) continue;
+    removed += filesUnder(path.join(folder, name));
+    fs.rmSync(path.join(folder, name), { recursive: true, force: true });
+  }
+  if (fs.readdirSync(folder).length === 0) fs.rmdirSync(folder);
   return removed;
 }

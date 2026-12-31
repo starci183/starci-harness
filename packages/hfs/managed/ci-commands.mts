@@ -316,8 +316,8 @@ function ciJobSettings(declaration: Declaration, source: CiSource | undefined, s
 }
 
 /**
- * The shards of the cache verify (cache-verify.yml), as the block list of the `args` of its matrix (the lines Prettier keeps for a list this long): one `starci app check --fresh` job per family the committed cache holds records of
- * (hfs and lint; every other family keeps none in a commit), the lint family once per side of the lint matrix of ci.yml. Each job recomputes its
+ * The shards of the cache verify (cache-verify.yml), as the block list of the `args` of its matrix (the lines Prettier keeps for a list this long): one `starci app check --fresh` job
+ * for the molds, which keep no record and hold the matrix when an app declares the lint off, and the lint family, the one that keeps records in a commit, once per side of the lint matrix of ci.yml. Each job recomputes its
  * family from scratch and fails when the committed records are not the ones it produced.
  */
 export function verifyShards(scopes: readonly string[], off: Partial<Record<ProfileGate, string>> = {}): string {
