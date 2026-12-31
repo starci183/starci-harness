@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 3.29.0 - 2027-01-01
+
+- Changed: the canon judges the patterns chosen for back-end code, one file at a time: no type program, no index over files. What names a folder, a class form or an import is the mold's (@starci/hfs 6.19.0).
+- Removed: the Sonar, unicorn and typescript-eslint rules, the rules that only named a plain fault, and those one file cannot show. App follow-up: delete the comments that switch one of them off; the check refuses a rule it does not know.
+
 ## 3.28.43 - 2026-12-31
 
 - Changed: the specs lie beside the rules they judge and share their fixtures; no rule changed. App follow-up: none.

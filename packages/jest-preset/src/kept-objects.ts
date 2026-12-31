@@ -14,12 +14,22 @@ type Collection = Map<unknown, unknown> | Set<unknown>
 /** A longer list is data, not something a spec mends. */
 const MOST_KEYS = 2000
 /** The getter TypeScript and other compilers write for a re-exported name: reading it gives the name and runs nothing else. */
-const BINDING_GETTER = /^(?:function\s*\w*\s*\(\)|\(\)\s*=>|get\s*\w*\s*\(\)|\w+\(\))\s*\{?\s*(?:return\s+)?[\w$]+(?:\.[\w$]+|\[[\w$]+\])*;?\s*\}?$/u
+const BINDING_GETTER = /^(?:function\s*\w*\s*\(\)|\(\)\s*=>|get\s*\w*\s*\(\)|\w+\(\))\s*\{?\s*(?:return\s+)?(?!this\b)[\w$]+(?:\.[\w$]+|\[[\w$]+\])*;?\s*\}?$/u
 
 const isObject = (value: unknown): value is object => (typeof value === "object" && value !== null) || typeof value === "function"
 const same = (left: PropertyDescriptor, right: PropertyDescriptor): boolean =>
   Object.is(left.value, right.value) && left.get === right.get && left.set === right.set && left.enumerable === right.enumerable && left.writable === right.writable && left.configurable === right.configurable
 const contentsOf = (collection: Collection): unknown[] => (types.isMap(collection) ? [...(collection as Map<unknown, unknown>).entries()].flat() : [...(collection as Set<unknown>)])
+
+/** What a property names without running code of the library: its value, or what a binding getter gives. */
+function named(object: object, key: PropertyKey, { value, get }: PropertyDescriptor): unknown {
+  if (get === undefined) return value
+  try {
+    return BINDING_GETTER.test(Function.prototype.toString.call(get)) ? Reflect.get(object, key) : undefined
+  } catch {
+    return undefined
+  }
+}
 
 /** Puts one property to `descriptor` (undefined takes it away); false when the object does not allow it. */
 function put(object: object, key: PropertyKey, descriptor: PropertyDescriptor | undefined): boolean {
@@ -63,7 +73,7 @@ export class KeptObjects {
     const properties = this.held.get(object)
     if (properties === undefined) return
     for (const [key, descriptor] of properties) {
-      const value: unknown = "value" in descriptor ? descriptor.value : descriptor.get !== undefined && BINDING_GETTER.test(Function.prototype.toString.call(descriptor.get)) ? Reflect.get(object, key) : undefined
+      const value = named(object, key, descriptor)
       if (!isObject(value)) continue
       if (key === "prototype" && typeof object === "function") this.holdDeep(value, 0, met)
       else if (depth > 0 && key !== "constructor") this.holdDeep(value, depth - 1, met)

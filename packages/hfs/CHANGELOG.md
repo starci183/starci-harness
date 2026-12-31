@@ -2,7 +2,7 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
-## Unreleased
+## 6.19.0 - 2027-01-01
 
 - Changed: the unit specs keep their records on the computer that ran them, outside git: one compressed file for each spec that passed, shared by the worktrees of a repository, deleted when no run used it for 14 days (`cache/spec-store.mts`). A record that is missing or does not read means the spec runs. CI reads and writes none: it runs every spec. No record of an older release is read. App follow-up: none; the first `app check` runs every spec once.
 - Changed: the first `app check` of an app deletes what older checks committed under `.starcistacks/cache/` (`test-coverage/`, `test/` and `check/` of the steps that keep nothing) and says so in one line; the reference data of Sonar and Codecov and the records of lint and hfs stay. App follow-up: commit the removal.

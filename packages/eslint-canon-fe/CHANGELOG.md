@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 9.23.0 - 2027-01-01
+
+- Changed: the canon judges front-end code as the back-end canon does, one file at a time and without types. Elements, classes, tokens and looks are judged by `@starci/eslint-grammar`.
+- Removed: the Sonar, unicorn and typescript-eslint rules, the rules that only named a plain fault, and those one file cannot show. App follow-up: delete the comments that switch one of them off, and name a moved rule `starci-grammar/<rule>`.
+
 ## 9.22.37 - 2026-12-31
 
 - Changed: packing builds the package and no longer runs its specs a second time; no rule changed. App follow-up: none.
