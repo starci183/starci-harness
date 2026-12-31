@@ -4,7 +4,8 @@ import { BellGlyph, noop } from './fixtures.js';
 
 /**
  * THE END OF A ROW. Under 30rem of list width the title and the description keep the row's width: a badge with words, and a `meta` longer than a time or a date, stand
- * under the words; a short `meta` and a count badge stay at the end.
+ * under the words; a short `meta` and a count badge stay at the end. In a wide list where only some rows have a "...", every row's last visible command ends where the
+ * head's does, and the "..." appears before it.
  */
 const meta: Meta = { title: 'Surfaces/Row ends', parameters: { layout: 'padded' } };
 export default meta;
@@ -26,5 +27,22 @@ export const NarrowFacts: Story = {
         <G.Section kind="list" ariaLabel="Open work" items={NARROW} empty={<G.EmptyNotice message="Nothing here." />} />
       </G.SurfaceCard>
     </div>
+  ),
+};
+
+const MENU = { label: 'More', entries: [{ id: 'remove', label: 'Remove', onAction: noop }] };
+
+const MIXED: readonly G.SectionRow[] = [
+  { id: 'a', title: 'Calendar', description: 'Used by one report', action: { label: 'Remove', press: noop }, menu: MENU, actionPlacement: 'end' },
+  { id: 'b', title: 'Mailbox', description: 'Used by one report', badges: [{ label: 'Reconnect', tone: 'warning' }], action: { label: 'Reconnect', press: noop }, menu: MENU, actionPlacement: 'end' },
+  { id: 'c', title: 'Drive, not connected', description: 'The assistant needs it', action: { label: 'Connect', press: noop }, actionPlacement: 'end' },
+];
+
+/** One right edge: the head's button and the last visible button of every row. Hover a row for its "...". */
+export const MixedMenus: Story = {
+  render: () => (
+    <G.SurfaceCard>
+      <G.Section kind="list" title="Connections" action={<G.Button variant="border">Add connection</G.Button>} items={MIXED} empty={<G.EmptyNotice message="Nothing here." />} />
+    </G.SurfaceCard>
   ),
 };

@@ -2958,11 +2958,12 @@
     }
 
     /*
-     * A list where some rows carry a "..." beside their command and some do not: the commands stand in one column, the menu's place kept at the end of a row without one.
+     * A list where some rows carry a "..." and some do not: the last visible command of every row ends where the head's does, so the "..." (shown under the pointer)
+     * stands before the command and a row without one keeps no place for it. A list whose rows all carry one keeps the "..." last.
      */
     @container starci-core-surface (min-width: 30.001rem) {
-        [data-grammar-list]:not([data-grammar-list-trail="aligned"]):has(> .starci-core-list-row[data-grammar-actions-multi="true"][data-grammar-row-menu="true"]) > .starci-core-list-row[data-grammar-row-commands]:not([data-grammar-row-menu="true"]) > .starci-core-list-row-actions {
-            margin-inline-end: calc(var(--starci-core-control-min-size) + var(--grammar-inline-gap));
+        [data-grammar-list]:not([data-grammar-list-trail="aligned"]):has(> .starci-core-list-row:not([data-grammar-row-menu="true"])) > .starci-core-list-row[data-grammar-row-menu="true"] > .starci-core-list-row-actions > :is(.starci-core-row-more, [data-grammar-skeleton-more]) {
+            order: -1;
         }
     }
 
