@@ -69,8 +69,8 @@ export const why: Record<string, WhyEntry> = {
   },
   "no-label-description": {
     code: "FE_NO_LABEL_DESCRIPTION",
-    en: "A `Section` or a labelled `SurfaceCard` in `<file>` has a `description` under its label.",
-    fix: "A label has no description under it. A section's line is its `caption`; a card's line is its `note`: both stand under the card or list, muted 12.",
+    en: "A labelled `SurfaceCard` in `<file>` has a `description` under its label.",
+    fix: "A card's label has no description under it: the line is the card's `note`, under it.",
   },
   "outline-icons-only": {
     code: "FE_OUTLINE_ICONS_ONLY",
