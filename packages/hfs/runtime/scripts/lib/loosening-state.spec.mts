@@ -129,6 +129,17 @@ test('exception files: one the manifest lists holds only the entries it allows, 
   assert.deepEqual(scan({ 'modules/kernel/approvals.yaml': 'approvals:\n  - one\n  - two\n' }, { truths: listed }).map((entry) => entry.kind), ['exception-file']);
 });
 
+test('exception files: in the product\'s own data and words the content says it, not the name', () => {
+  const words = JSON.stringify({ approvals: [{ title: 'Two people approve', reason: 'Above the limit', path: '/approvals' }] });
+  for (const file of ['fe/gallery/shared/parcel-approvals.json', 'fe/apps/web/src/modules/i18n/messages/en/exceptions.json', 'be/src/modules/domain/parcels/accepted.yaml'])
+    assert.deepEqual(scan({ [file]: file.endsWith('.json') ? words : 'accepted:\n  - small parcels\n' }), [], file);
+  const lists = [{ 'be/src/orders.service.ts': 2 }, ['HFS_SIZE_HARD_CAP'], [{ ruleId: 'no-console' }], [{ rule: 'starci-be/no-raw-sql' }], ['src/legacy/**'], [{ advisory: 'GHSA-aaaa-bbbb-cccc' }]];
+  for (const list of lists) assert.deepEqual(scan({ 'fe/gallery/shared/parcel-approvals.json': JSON.stringify(list) }).map((entry) => entry.kind), ['exception-file'], JSON.stringify(list));
+  assert.deepEqual(scan({ 'be/src/known-issues.txt': 'BE_ERROR_HOME src/a.ts\n' }).map((entry) => entry.kind), ['exception-file']);
+  assert.deepEqual(scan({ 'fe/gallery/shared/approvals.json': '{' }).map((entry) => entry.kind), ['exception-file'], 'what cannot be read is judged by its name');
+  for (const file of ['approvals.json', 'fe/approvals.json', 'be/approvals.json', 'scripts/approvals.json']) assert.deepEqual(scan({ [file]: words }).map((entry) => entry.kind), ['exception-file'], file);
+});
+
 test('the audit exceptions of contexts/work/lane.md are a design truth: the manifest allows up to ten entries', () => {
   const entry = '- advisory: GHSA-fc5q-39xc-vjpf\n  package: picomatch\n  via: ["@nestjs/graphql"]\n  reason: no fix yet\n  approvedBy: owner\n  approvedAt: 2026-11-18T09:00:00+07:00\n  expires: 2026-12-01T09:00:00+07:00\n';
   assert.deepEqual(scan({ '.starcistacks/security/audit-exceptions.yaml': entry.repeat(2) }), []);
