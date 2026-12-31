@@ -85,19 +85,6 @@
         --starci-core-control-face: transparent; --starci-core-field-face: var(--surface); --starci-core-control-line: var(--border);
         background: var(--surface) !important;
     }
-    /* @grammar-owner: Quote */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-quote:not([data-grammar-on-accent]):is([data-grammar-bubble-body="incoming"], [data-grammar-bubble-card="true"])[data-grammar-bubble-body][data-grammar-bubble-body] {
-        background: var(--surface) !important;
-    }
-    /* @grammar-owner: ReplyStrip */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-reply-strip:not([data-grammar-on-accent]):is([data-grammar-bubble-body="incoming"], [data-grammar-bubble-card="true"])[data-grammar-bubble-body][data-grammar-bubble-body] {
-        background: var(--surface) !important;
-    }
-
-    .grammar-common-root[data-grammar-family="core"] button.starci-core-reply-strip:not([data-grammar-on-accent]):is([data-grammar-bubble-body="incoming"], [data-grammar-bubble-card="true"])[data-grammar-bubble-body][data-grammar-bubble-body]:hover {
-        background: color-mix(in oklab, var(--surface), var(--foreground) 6%) !important;
-    }
-
     /* A loading line must still read on the soft fill. */
     /* @grammar-owner: Skeleton */
     .grammar-common-root[data-grammar-family="core"] .starci-core-skeleton[data-grammar-bubble-bone="incoming"][data-grammar-bubble-bone="incoming"][data-grammar-bubble-bone="incoming"] {
@@ -133,10 +120,23 @@
         background: var(--fill) !important;
     }
 
-    /* @grammar-owner: ReplyStrip */
-    /* The same soft fill; its tone bar stays. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-reply-strip:not([data-grammar-on-accent]) { background: var(--fill) !important; }
-    .grammar-common-root[data-grammar-family="core"] button.starci-core-reply-strip:not([data-grammar-on-accent]):hover { background: var(--fill-hover) !important; }
+    /* @grammar-owner: Quote, MarkdownArticle, RichNoteSurface, ReplyStrip */
+    /* Words of somebody else stand behind one thin line in the ink of their ground: no block, no mark, the body's own type and colour. A reply's line may carry its author's tone. */
+    .grammar-common-root[data-grammar-family="core"] :is(blockquote.starci-core-quote.starci-core-quote, .starci-core-markdown-article blockquote, .starci-rich-note-content blockquote:not([data-callout]), .starci-core-reply-strip) {
+        padding-block: 0 !important;
+        padding-inline: var(--grammar-inset) 0 !important;
+        border-inline-start: var(--grammar-ring-width) solid color-mix(in oklab, currentcolor 24%, transparent) !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        color: var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-reply-strip[data-tone="slot"]:not([data-grammar-on-accent]) { border-inline-start-color: var(--_reply-strip-edge) !important; }
+    .grammar-common-root[data-grammar-family="core"] button.starci-core-reply-strip:hover { background: color-mix(in oklab, currentcolor 6%, transparent) !important; }
+
+    /* @grammar-owner: Quote */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-quote-mark { display: none !important; }
+    .grammar-common-root[data-grammar-family="core"] blockquote.starci-core-quote > :not(.starci-core-quote-mark) { grid-column: 1 / -1 !important; }
+    .grammar-common-root[data-grammar-family="core"] blockquote.starci-core-quote.starci-core-quote .starci-core-quote-words { font-size: var(--grammar-text-md) !important; line-height: var(--grammar-leading-md) !important; }
 
     /* @grammar-owner: ListBox */
     /* A row has the item corner; the selected one is the neutral fill. */
