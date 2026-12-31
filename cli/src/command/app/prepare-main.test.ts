@@ -23,6 +23,10 @@ interface Shape {
     readonly held?: string
     /** What the release's red step printed. */
     readonly releaseSaid?: string
+    /** dev still owes its full check after the settlement. */
+    readonly stillOwed?: boolean
+    /** The commit the version's tag names once the full check settled. */
+    readonly tagAt?: string
 }
 
 const world = (shape: Shape) => {
@@ -34,9 +38,9 @@ const world = (shape: Shape) => {
         git: (_cwd, args) => {
             const ok = (out: string) => Promise.resolve({ ok: true, out, err: "" })
             if (args[0] === "rev-parse" && args[1] === "origin/dev") return ok(dev)
-            if (args[0] === "rev-parse" && args.includes("--verify")) return Promise.resolve({ ok: false, out: "", err: "" })
+            if (args[0] === "rev-parse" && args.includes("--verify")) return Promise.resolve({ ok: shape.tagAt !== undefined && dev !== DEV, out: dev === DEV ? "" : (shape.tagAt ?? ""), err: "" })
             if (args[0] === "show" && args[1]?.endsWith(":package.json") === true) return ok(JSON.stringify({ version: "0.0.44" }))
-            if (args[0] === "log") return ok(shape.owed === true && dev === DEV ? OWING : "")
+            if (args[0] === "log") return ok(shape.owed === true && (dev === DEV || shape.stillOwed === true) ? OWING : "")
             return ok("")
         },
         lock: (file) => !(shape.held !== undefined && file.includes(shape.held)),
@@ -116,6 +120,22 @@ void test("a second prepare-main of one app, or a release that is running, is re
     const releasing = world({ held: "_app-release-one.lock" })
     await assert.rejects(prepare(releasing.deps), (error: { code?: string }) => error.code === "APP_RELEASE_AUTO_BUSY")
     assert.deepEqual(releasing.records, [])
+})
+
+void test("a full check still owed after the settlement is refused, never a success with nothing released", async () => {
+    const { deps, log, records } = world({ owed: true, stillOwed: true })
+    await assert.rejects(prepare(deps), (error: { code?: string; exitCode?: number }) => error.code === "APP_RELEASE_AUTO_OWED" && error.exitCode !== 0)
+    assert.equal(log.some((line) => line.startsWith("release")), false)
+    assert.deepEqual(records, [])
+})
+
+void test("a version found released after the settlement is a success only when its tag names the settled commit", async () => {
+    const same = await prepare(world({ owed: true, tagAt: SETTLED }).deps)
+    assert.equal(same.state, "released-already")
+    assert.match(same.lines.join("\n"), /from the very commit prepared here \(e{9}\)/u)
+    const other = world({ owed: true, tagAt: OTHER })
+    await assert.rejects(prepare(other.deps), (error: { code?: string; message?: string }) => error.code === "APP_RELEASE_AUTO_TAKEN" && (error.message ?? "").includes(`from ${OTHER.slice(0, 9)}, not from ${SETTLED.slice(0, 9)}`))
+    assert.equal(other.log.some((line) => line.startsWith("release")), false)
 })
 
 void test("dry says the debt, how the CI stands and the release it would make, and does nothing", async () => {
