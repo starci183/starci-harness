@@ -2,7 +2,7 @@
 // file of both sides): one list of the rule modules of the app root, so scripts/hfs/check.mts runs them as one step.
 //   HFS_DEP_VERSION_SKEW (`dep-version-skew`, deps.mts), the monorepo shape
 //   (HFS_MONO_*, monorepo.mts), the one ops cli app and the client clis (BE_CLI_REQUIRED, BE_CLI_CLIENT, cli.mts),
-//   FE_GRAPHQL_CONTRACT (`fe-graphql-contract`, fe-contract-documents.mts), HFS_CI_LINT_GATE_MISSING (`ci-lint-gate-missing`, pipeline.mts),
+//   HFS_CI_LINT_GATE_MISSING (`ci-lint-gate-missing`, pipeline.mts),
 //   BE_TEST_TOPOLOGY (`be-test-topology`, test-topology.mts), the app front-end
 //   tree (FE_WIRE_GENERATED, FE_I18N_PLACEMENT, frontend-tree.mts), HFS_STACKS_SHAPE (`stacks-shape`, stacks.mts) and the root seed data
 //   (HFS_SEED_*: `seeds-shape`, seeds.mts), the nivoos packages a project declares (HFS_NIVOOS_*: `nivoos-package-missing`, nivoos.mts) its docs sites (HFS_DOCS_SITE_*: `docs-site-undeclared`, docs-sites.mts), its databases (DB_DATABASES_*, DB_ENV_KEY_*, `db-databases-missing`, databases.mts) and the COPY set of every image (HFS_IMAGE_INPUT_MISSING: `image-input-missing`, image-inputs.mts). A rule of one side runs only when the project declares that side, and a rule that joins the two (the fe wire
@@ -16,7 +16,6 @@ import { docsSitesFindings } from './docs-sites.mjs';
 import { databasesFindings } from './databases.mjs';
 import { crossDatabaseSqlFindings } from './database-cross-schema.mjs';
 import { eventClassContractFindings } from './event-bus.mjs';
-import { feContractFindings } from './fe-contract-documents.mjs';
 import { imageInputFindings } from './image-inputs.mjs';
 import { appFrontendFindings } from './frontend-tree.mjs';
 import { kindFindings } from './kinds.mjs';
@@ -28,9 +27,6 @@ import { serviceFindings } from './services.mjs';
 import { stacksFindings } from './stacks.mjs';
 import { testTopologyFindings } from './test-topology.mjs';
 import { testInfraPlacementFindings } from './test-infra-placement.mjs';
-import { databaseFunctionFindings } from './database-functions.mjs';
-import { workerStartFindings } from './worker-start.mjs';
-import { cliFailureFindings } from './cli-failure.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadTypescript } from '../../lib/package-at.mjs';
@@ -60,12 +56,8 @@ export function appRootFindings({ repoRoot, files, all, repo, resolver, harness,
     ...serviceFindings({ repoRoot, files: all, repo }),
     ...(be ? kindFindings({ files: all, repo, repoRoot }) : []),
     ...(be ? crossDatabaseSqlFindings({ repoRoot, files: all, declaration: repo, ts: loadTypescript(repoRoot, HERE) }) : []),
-    ...(be ? databaseFunctionFindings({ repoRoot, files: all, declaration: repo, ts: loadTypescript(repoRoot, HERE) }) : []),
-    ...(be ? cliFailureFindings({ repoRoot, files: all, repo, ts: loadTypescript(repoRoot, HERE) }) : []),
-    ...(be ? workerStartFindings({ repoRoot, files: all, repo, ts: loadTypescript(repoRoot, HERE) }) : []),
     // the specs of be/ are judged with their side
     ...(be ? testInfraPlacementFindings({ repoRoot, files }) : []),
-    ...(be && fe ? feContractFindings({ repoRoot, files: all }) : []),
     ...pipelineFindings({ repoRoot, files, harness }),
     ...testTopologyFindings({ repoRoot, files }),
     ...(fe ? appFrontendFindings({ repoRoot, files: all, repo, phase }) : []),

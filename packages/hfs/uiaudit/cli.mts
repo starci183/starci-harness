@@ -15,7 +15,7 @@ export const USAGE = 'usage: starci test ui-audit <area>/<screen> [--builder <ag
 /** The laws an auditor holds a screen to: where they live in the repository the harness serves. */
 const LAWS = [
   'contexts/app/brand.md (canvas first, the critique rounds) and contexts/ui/screen.md (what holds on every screen)', 'contexts/ui/words.md (business-first: the audience, the never-render list, the words map)',
-  'packages/grammar/contract/law/ of the harness (the DNA laws of every grammar, one file each, named by its id) and the Grammar of the app (hfs.json sides.fe.grammar)',
+  'the Grammar of the app (hfs.json sides.fe.grammar)',
   'the doc comment of each Grammar component on the screen (which component, rank, step and state; no component the Grammar lacks: say "cần Grammar")',
   'the owner rules: one look per element, no segmented control for a value pick, BottomNav only in the compact slot, the console illustration rule, Vietnamese words with one term per concept',
 ];

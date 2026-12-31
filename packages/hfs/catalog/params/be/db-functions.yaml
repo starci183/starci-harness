@@ -1,4 +1,3 @@
-ask: Which dbFunctions parameters do the be rules read?
 data:
   # The schema authority is the SQL migration tree (db/migrations/*.sql, forward-only), so a back end holds no TypeORM
   # migration or entity under be/ (`be-schema-authority`/`be-schema-owner` read schemaAuthority; be.persistence allows neither). The unit roles,

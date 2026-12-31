@@ -1,31 +1,19 @@
 // ts-ast.mts — the small reads the hfs checks share over TypeScript's own AST: a node's name or
 // literal text, a node's 1-based position, a named property's initializer text. `ts` is the caller's
 // already-resolved compiler (see package-at.mts loadTypescript); nothing here resolves a package.
-import type { Expression, Node, SourceFile, VariableDeclaration } from 'typescript';
+import type { Expression, Node, SourceFile } from 'typescript';
 
 /** The TypeScript compiler module a caller resolved (see package-at.mts loadTypescript). */
 export type TypeScript = typeof import('typescript');
 
-/** Whether the single-bit `flag` (a ts.NodeFlags member) is set in `flags`: the bit read as arithmetic, no bitwise operator in the condition. */
-export const hasFlag = (flags: number, flag: number): boolean => Math.floor(flags / flag) % 2 === 1;
-
 /** Whether any bit of `mask` (a ts flag or an OR of flags) is set in `flags` (absent flags read as none): an explicit comparison of the masked value. */
 export const hasAnyFlag = (flags: number | undefined, mask: number): boolean => ((flags ?? 0) & mask) !== 0;
-
-/** Whether the variable `declaration` belongs to a `const` list: the TypeScript node-flag test, an explicit comparison of the masked flags. */
-export const isConstVariable = (ts: TypeScript, declaration: VariableDeclaration): boolean => (ts.getCombinedNodeFlags(declaration.parent) & ts.NodeFlags.Const) !== 0;
 
 /** Text of a string-literal-like node or an enabled identifier/numeric name; null for other expressions. */
 export function nameText(ts: TypeScript, node: Node | undefined | null, { identifiers = true, numbers = false }: { identifiers?: boolean; numbers?: boolean } = {}): string | null {
   if (!node) return null;
   if (ts.isStringLiteralLike(node) || (identifiers && ts.isIdentifier(node)) || (numbers && ts.isNumericLiteral(node))) return node.text;
   return null;
-}
-
-/** A statically selected property name, including string-literal element access; null for computed selections. */
-export function accessName(ts: TypeScript, node: Node): string | null {
-  if (ts.isPropertyAccessExpression(node)) return node.name.text;
-  return ts.isElementAccessExpression(node) ? literalText(ts, node.argumentExpression) : null;
 }
 
 /** The text of a string-literal-like `node` (a string literal or a no-substitution template), or null. */

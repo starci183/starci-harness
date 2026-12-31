@@ -1,4 +1,3 @@
-ask: What does harness slot images.dockerfile hold?
 data:
   order: 320
   path: "images/<image>/{Dockerfile,README.md}"

@@ -1,9 +1,2 @@
-ask: What does CI_STANDARD require?
-answer: "The managed app CI, the example apps (the reference) and the runtime repository's own workflows follow the ONE CI standard of knowledge/hfs/ci-standard.yaml: the job shape fast/test/build(/sonar) with the unit run and the Codecov upload in test alone, full history with STARCI_BASE_REF written before the lint, NODE_OPTIONS --max-old-space-size=6144 on every heavy step, the Sonar lint per side, optional providers probed before they skip, a timeout on every job and every action pinned to a commit sha; the other items (candidate trigger, per-fe-app build env, prettier-stable renders, `workflow-context` contexts) are owned by the rules the standard names. Apps get the standard only through the managed templates. CI requires coverage and sharded unit tests only when their gates are enabled. The fast job always runs the CI boot proof before typecheck. Switching off wiring skips only ordinary modules. Every declared command root still runs."
-data:
-  code: "CI_STANDARD"
-  failureCodes: ["CI_STANDARD"]
-  enforcers:
-    - {kind: hfs, id: ci-standard, at: scripts/hfs/rules/ci-standard.mjs}
-    - {kind: runtime, id: ci-standard-runtime, at: scripts/hfs/runtime-rules/runtime-ci-standard.mjs}
-  covers: repo/ci-standard
+law: "The managed ci.yml of an app holds the CI standard of packages/hfs/runtime/knowledge/hfs/ci-standard.yaml: its jobs and nothing beside them, the unit run in shards and its merge, the boot proof before the typecheck, full history with the lint base, the heap of every heavy step, a lint a side, caches a red run still warms, no provider that may be skipped, no world suite, a timeout on every job and every action pinned to a commit. What the app's stack declaration switches off is not asked for."
+codes: [CI_STANDARD]

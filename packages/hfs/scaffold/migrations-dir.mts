@@ -21,6 +21,3 @@ export const migrationsDirOf = (repoRoot: string, requested?: string): string =>
 
 /** The entity list of that database in platform/database/entities.ts: `<NAME>_ENTITIES` (`core` gives `CORE_ENTITIES`). */
 export const entitiesListOf = (database: Pick<DatabaseScope, 'prefix'>): string => `${database.prefix}_ENTITIES`;
-
-/** The injection a service of that database takes: `InjectEntityManagerOf("core")`. */
-export const entityManagerInjectionOf = (database: Pick<DatabaseScope, 'name'>): string => `InjectEntityManagerOf("${database.name}")`;

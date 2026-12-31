@@ -1,6 +1,4 @@
-ask: Which tier may import which?
 data:
-  
   # ---------------------------------------------------------------------------------------------------------
   # Tiers and the dependency direction matrix (type-only imports count; no cycles anywhere)
   # mayImport lists the tiers a file of that tier may import. Importing inside the same owner is always allowed.

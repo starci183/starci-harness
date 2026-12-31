@@ -1,4 +1,3 @@
-ask: What does slot app.ci-k3s-deploy hold?
 data:
   order: 200
   profiles: [app]

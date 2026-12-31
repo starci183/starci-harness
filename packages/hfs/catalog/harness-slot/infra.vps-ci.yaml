@@ -1,4 +1,3 @@
-ask: What does harness slot infra.vps-ci hold?
 data:
   order: 470
   path: "infra/vps/ci/**"

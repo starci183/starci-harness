@@ -94,6 +94,3 @@ export const gitExecutable = (options: GitExecutableOptions | null = null): stri
   if (!options) cachedGit = found;
   return found;
 };
-
-/** The output ceiling of the whole-diff and `cat-file --batch` calls batch (a release diff is tens of megabytes). */
-export const BATCH_MAX_BUFFER = 1024 * 1024 * 1024;

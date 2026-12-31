@@ -1,4 +1,3 @@
-ask: What does harness slot infra.vps-services hold?
 data:
   order: 480
   path: "infra/vps/services/**"

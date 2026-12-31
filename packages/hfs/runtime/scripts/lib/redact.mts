@@ -161,9 +161,6 @@ export function redactText(text: string, options?: RedactOptions): string;
 export function redactText(text: unknown, options?: RedactOptions): unknown;
 export function redactText(text: unknown, options: RedactOptions = {}): unknown { return redactTracked(text, options).text; }
 
-/** The rules that still find a secret in `text` after redaction ran: [{rule, count}], never the matched text. */
-export function survivingSecrets(text: unknown, options: RedactOptions = {}): { rule: string; count: number }[] { return [...redactTracked(text, options).hits].map(([rule, count]) => ({ rule, count })); }
-
 /** A path that is a secret by being one (an env file, a key file, .secrets/): blanked, its rule named. */
 export function redactPath(p: string): string;
 export function redactPath(p: unknown): unknown;

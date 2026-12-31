@@ -1,4 +1,3 @@
-ask: Which duplicateBlock parameters do the common rules read?
 data:
   # `duplicate-code` HFS_DUPLICATE_CODE: the one threshold of duplicate code of both sides (hfs reads it here;
   # no other file states it): a token-normalised block of at least `lines` source lines and `tokens` tokens that appears twice.

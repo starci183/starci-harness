@@ -26,7 +26,6 @@ const SPECIFIERS: [string, string][] = [
   ['@starci/hfs/runtime/scripts/hfs/secret-document.mjs', 'runtime/scripts/hfs/secret-document.mjs'],
   ['@starci/hfs/runtime/scripts/hfs/secret-sops.mjs', 'runtime/scripts/hfs/secret-sops.mjs'],
   ['@starci/hfs/runtime/scripts/hfs/check.mjs', 'runtime/scripts/hfs/check.mjs'],
-  ['@starci/hfs/runtime/scripts/hfs/example-secrets.mjs', 'runtime/scripts/hfs/example-secrets.mjs'],
   ['@starci/hfs/runtime/scripts/guards/release-push-gate.mjs', 'runtime/scripts/guards/release-push-gate.mjs'],
   ['@starci/hfs/runtime/engine/yaml.mjs', 'runtime/engine/yaml.mjs'],
   ['@starci/hfs/runtime/knowledge/hfs/slots.json', 'runtime/knowledge/hfs/slots.json'],

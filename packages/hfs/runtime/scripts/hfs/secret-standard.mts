@@ -16,7 +16,7 @@ import type { SecretSops } from "./secret-sops.mjs";
 import { serviceMemberPath, serviceCredentialNames } from "./ci-declaration.mjs";
 import { repositoryName, identityQueryEnvironment } from "./repo-identity.mjs";
 import { list } from "../lib/list.mjs";
-import { declaredUnits, levelOf } from "../lib/stack-units.mjs";
+import { levelOf } from "../lib/stack-units.mjs";
 import { unitFolders } from "../lib/unit-folders.mjs";
 
 /** One entry of an environment's `secrets:` in application-stacks.yaml. */
@@ -304,40 +304,6 @@ function bindTooling(file: string, text: string, document: StacksDocument, repos
   if (JSON.stringify(parsed) !== JSON.stringify(expected)) return { bound: [], remedy };
   fs.writeFileSync(file, edited);
   return { bound: missing, remedy: "" };
-}
-
-/** One sealed tooling member `bindToolingMembers` judged: what it bound, the remedy when it could not, and the runtime entries an earlier `secret set` declared for it. */
-export interface ToolingMember { environment: string; member: string; service: string; outcome: ToolingOutcome; runtimeEntries: string[] }
-
-/**
- * The tooling members of the app (a sealed `.starcistacks/<env>/<stack>/secrets/<member>.enc.yaml` that a service of application-stacks.yaml owns): each is bound
- * to its service when `write` and the binding is missing in the shape the template renders. The runtime `secrets:` entries an earlier `secret set` declared for
- * the member are named, not removed: the owner deletes them (CI custody refuses the token while one stands).
- */
-export function bindToolingMembers(repoRoot: string, write: boolean): ToolingMember[] {
-  const file = path.join(repoRoot, ".starcistacks", "application-stacks.yaml");
-  if (!fs.existsSync(file)) return [];
-  const text = fs.readFileSync(file, "utf8");
-  const document: StacksDocument = parseYaml(text) ?? {}; // reason: parsed YAML boundary, read from disk
-  const repository = repositoryName(repoRoot, { env: identityQueryEnvironment(process.env, serviceCredentialNames(document)) });
-  const found: ToolingMember[] = [];
-  for (const environment of declaredUnits(document)) {
-    const directory = path.join(repoRoot, ".starcistacks", environment, "secrets");
-    if (!fs.existsSync(directory)) continue;
-    for (const name of fs.readdirSync(directory).filter((entry) => entry.endsWith(MEMBER_SUFFIX)).sort()) {
-      const member = name.slice(0, -MEMBER_SUFFIX.length);
-      const service = toolingServiceOf(document, member);
-      if (service === null) continue;
-      const keys = envelopeOf(fs.readFileSync(path.join(directory, name), "utf8")).keys;
-      const entries = Array.isArray(document.environments?.[environment]?.secrets) ? (document.environments?.[environment]?.secrets as SecretsEntry[]) : [];
-      const runtimeEntries = entries.filter((entry) => memberOfEntry(entry) === member).map((entry) => String(entry.name ?? entry.key ?? member));
-      const outcome = write
-        ? bindTooling(file, fs.readFileSync(file, "utf8"), parseYaml(fs.readFileSync(file, "utf8")) ?? {}, repository, environment, member, keys, service)
-        : { bound: [], remedy: (service.service.credentials ?? []).length ? "" : `services.${service.name} has no credential for ${member}` };
-      found.push({ environment, member, service: service.name, outcome, runtimeEntries });
-    }
-  }
-  return found;
 }
 
 /**

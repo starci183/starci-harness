@@ -1,4 +1,3 @@
-ask: What does slot app.browser-config hold?
 data:
   order: 300
   profiles: [app]

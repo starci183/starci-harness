@@ -9,29 +9,6 @@ export const parseJson = (text: string, fallback: any = null): any => {
   try { return JSON.parse(text); } catch { return fallback; }
 };
 
-/** `text` as JSON, or `fallback` when it does not parse OR parses to null/undefined. Rows written
- * as the literal 'null' read back as the fallback too, so a caller that wants an object gets one. */
-// reason: same parsed-JSON boundary as parseJson.
-export const parseJsonOr = (text: string, fallback: any = {}): any => parseJson(text) ?? fallback;
-
-/** A jobs/events row spread with `payload`: the row's payload_json parsed via parseJsonOr
- * (`fallback` defaults to {}). Pass fallback null to keep a raw parseJson result, nulls included. */
-// reason: same parsed-JSON boundary as parseJson.
-export const withPayload = <Row extends { payload_json: string }>(row: Row | null | undefined, fallback: any = {}): (Row & { payload: any }) | null | undefined => (row ? { ...row, payload: parseJsonOr(row.payload_json, fallback) } : row);
-
 /** `file` read and parsed as JSON, or `fallback` when the file is missing, unreadable or malformed. */
 // reason: same parsed-JSON boundary as parseJson.
 export const readJsonFile = (file: string, fallback: any = null): any => readParsedFile(file, JSON.parse, fallback);
-
-/** `stdout` as JSON: the trimmed text, else its first-{-to-last-} span; null when neither parses. */
-// reason: same parsed-JSON boundary as parseJson.
-export const jsonFromStdout = (stdout?: unknown): any => {
-  const text = String(stdout ?? '').trim();
-  if (!text) return null;
-  try { return JSON.parse(text); } catch { /* fall through */ }
-  const first = text.indexOf('{'), last = text.lastIndexOf('}');
-  if (first >= 0 && last > first) {
-    try { return JSON.parse(text.slice(first, last + 1)); } catch { /* not json */ }
-  }
-  return null;
-};

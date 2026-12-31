@@ -1,8 +1,2 @@
-ask: What does FE_ROUTE_FILES_THIN require?
-answer: Route files mount one owner and follow the Next file conventions.
-data:
-  code: "FE_ROUTE_FILES_THIN"
-  failureCodes: ["FE_ROUTE_FILES_THIN", "FE_NEXT_CONVENTIONS", "FE_PAGE_METADATA_MISSING", "FE_ROUTE_CLIENT_BOUNDARY", "FE_ROUTE_DEFAULT_EXPORT"]
-  enforcers:
-    - {kind: hfs, id: fe-route-files-thin, at: scripts/hfs/tree/rules/fe-owners.mjs}
-  covers: repo/fe-route-files-thin
+law: Route files mount one owner and follow the Next file conventions.
+codes: [FE_ROUTE_FILES_THIN, FE_PAGE_METADATA_MISSING, FE_ROUTE_CLIENT_BOUNDARY, FE_ROUTE_DEFAULT_EXPORT]

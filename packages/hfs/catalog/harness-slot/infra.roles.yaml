@@ -1,6 +1,4 @@
-ask: What does harness slot infra.roles hold?
 data:
-
   # --- machine rules: infra/
   order: 410
   path: infra/roles.yaml

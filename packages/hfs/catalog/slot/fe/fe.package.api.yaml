@@ -1,4 +1,3 @@
-ask: What does slot fe.package.api hold?
 data:
   order: 1970
   profiles: [fe]
@@ -9,5 +8,4 @@ data:
   owner: true
   requires: [package.json, src/index.ts, src/graphql/clients/index.ts, src/graphql/types.ts, tsconfig.json]
   tests: none
-  why: the one transport client and the one Outcome union shared by every app of the repository; no app keeps its own
   rules: [FE_TRANSPORT_OWNER, FE_PACKAGE_SHAPE]

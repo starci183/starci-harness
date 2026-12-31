@@ -52,13 +52,19 @@ const isBoundsImport = ({ tree, ask }: Judging, link: Link): boolean => {
   });
 };
 
+/** Why an import may not stand at all, whatever door it takes; null when it may. */
+export const refusalOf = (judging: Judging, link: Link): Refusal | null => {
+  const verdict = judging.tree.config.hfs.importAllowed(link.from, link.to) as Refusal;
+  if (verdict.allowed || !WORDS.has(verdict.reason ?? '')) return null;
+  return verdict.reason === 'tierDirection' && (isEntityListImport(judging.ask, link) || isBoundsImport(judging, link)) ? null : verdict;
+};
+
 const judgeLink = (judging: Judging, link: Link): void => {
   const { tree, report } = judging;
-  const verdict = tree.config.hfs.importAllowed(link.from, link.to) as Refusal;
-  const words = WORDS.get(verdict.reason ?? '');
-  if (verdict.allowed || !words) return;
+  const verdict = refusalOf(judging, link);
+  const words = WORDS.get(verdict?.reason ?? '');
+  if (!verdict || !words) return;
   const isTier = verdict.reason === 'tierDirection';
-  if (isTier && (isEntityListImport(judging.ask, link) || isBoundsImport(judging, link))) return;
   const isBackend = tree.profile === 'be';
   const isFeatures = isBackend && isTier && verdict.fromTier === 'feature' && verdict.toTier === 'feature';
   const fromKind = isFeatures ? triggerOf(judging, link.from) : null;

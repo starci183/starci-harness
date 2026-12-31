@@ -12,12 +12,11 @@
 // (scripts/checks/check-i18n-catalog.mjs). An English source with no entry is returned as is: a missing translation degrades
 // to English, never to a blank.
 import { byCodeUnit } from './list.mjs';
-import { escapeRegExp } from './regex.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { skillRoot } from '../../engine/runtime-root.mjs';
 import { parseYaml } from '../../engine/yaml.mjs';
-import { DEFAULT_OWNER_LANGUAGE, loadConfig } from '../../engine/config.mjs';
+import { DEFAULT_OWNER_LANGUAGE } from '../../engine/config.mjs';
 
 export const CATALOG_DIR = 'modules/i18n/messages';
 export const PLACEHOLDER = /\{([A-Za-z_]\w*)\}/g;
@@ -63,9 +62,6 @@ export const captureNames = (text: unknown, pattern: RegExp, { sort = false }: {
   return sort ? names.sort(byCodeUnit) : names;
 };
 
-/** The names of the placeholders of a message. */
-export const placeholdersOf = (text: unknown): string[] => captureNames(text, PLACEHOLDER, { sort: true });
-
 /** `text` with each `{name}` replaced by vars[name] (an unknown name is left as written). */
 export const fill = (text: unknown, vars: Record<string, unknown> = {}): string => String(text).replace(PLACEHOLDER, (whole, name: string) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
 
@@ -75,18 +71,6 @@ export function translate(en: string, vars: Record<string, unknown> = {}, { lang
   return fill(vi ?? en, vars);
 }
 
-/** The owner's language (config.yaml `language`); `fallback` when there is no readable config (DEFAULT_OWNER_LANGUAGE of engine/config.mts). */
-export function ownerLanguage(fallback: string = DEFAULT_OWNER_LANGUAGE): string {
-  try { return loadConfig()?.language ?? fallback; } catch { return fallback; }
-}
-
 /** A translator bound to one language: `tr(en, vars)`. */
 export const translator = (language: string = DEFAULT_OWNER_LANGUAGE, { root = skillRoot, scope = 'runtime' }: { root?: string; scope?: string } = {}): ((en: string, vars?: Record<string, unknown>) => string) =>
   (en, vars = {}) => translate(en, vars, { language, root, scope });
-
-/**
- * A pattern source matching `en` in the owner's language or in English: each language's rendering of the English source,
- * escaped, with the placeholder `slot` (a placeholder name of `en`) replaced by `slotPattern`. Never hardcodes a spelling.
- */
-export const translatedPattern = (en: string, slot: string, slotPattern: string, languages: readonly string[] = ['en', 'vi']): string =>
-  `(?:${languages.map((language) => escapeRegExp(translate(en, { [slot]: '@@' }, { language })).replace('@@', slotPattern)).join('|')})`;

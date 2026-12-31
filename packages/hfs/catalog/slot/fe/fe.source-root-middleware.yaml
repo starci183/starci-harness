@@ -1,4 +1,3 @@
-ask: What does slot fe.source-root-middleware hold?
 data:
   order: 1690
   profiles: [fe]
@@ -8,4 +7,3 @@ data:
   tier: none
   tests: none
   goesTo: "apps/<app>/src/proxy.ts: Next >= 16 reads proxy.ts and refuses middleware.ts"
-  rules: [FE_NEXT_CONVENTIONS]

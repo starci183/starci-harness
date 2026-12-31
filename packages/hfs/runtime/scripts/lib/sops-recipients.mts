@@ -184,11 +184,6 @@ export const memberProbe = (env: string): string => `.starcistacks/${env}/secret
 /** A unit no app declares: a rule that matches its member reaches every unit without a rule of its own. */
 export const UNDECLARED_PROBE_ENV = 'an-undeclared-environment/an-undeclared-stack';
 
-/** The sorted, de-duplicated copy of a recipient list, for comparing sets. */
-export const recipientSet = (values: readonly string[]): string[] => [...new Set(values)].sort();
-/** Whether two recipient lists hold the same set. */
-export const sameRecipients = (left: readonly string[], right: readonly string[]): boolean => recipientSet(left).join(',') === recipientSet(right).join(',');
-
 /** The app a repository is to the policy: its hfs.json `project`, or null. */
 export function policyAppOf(repoRoot: string): string | null {
   try {

@@ -370,11 +370,6 @@ export function loadProjectExt(appRoot: string, reserved: ReadonlySet<string> = 
   return result;
 }
 
-/** The package declarations of the app's manifest (`packages`), by app-relative folder; empty when the app has no sound extension. */
-export function declaredExtPackages(appRoot: string): Record<string, unknown> {
-  return loadProjectExt(appRoot).packages;
-}
-
 const PLUGIN = 'project-ext';
 /** One plugin object per rule set, so two blocks of one config hand ESLint the same plugin. */
 const plugins = new Map<string, { rules: Record<string, EslintRuleModule> }>();

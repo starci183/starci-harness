@@ -2,35 +2,13 @@
 // where it lives in a product repository's `.starcistacks`, the command that stores it, the sops format of its path, and
 // whether a committed file is a sops envelope with no plaintext value (the push secret scan's test). Reading one is
 // scripts/uat/test-secret.mjs; the sops binary is found by scripts/api/sops/lib.mts.
-import path from 'node:path';
 import { parseYaml } from '../../engine/yaml.mjs';
-import { isUnitId, UNIT_ID } from './stack-units.mjs';
 
-const NAME = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 /** One sops-encrypted leaf: `ENC[AES256_GCM,data:...,iv:...,tag:...,type:...]` (data may be empty). */
 const SOPS_VALUE = /^ENC\[AES256_GCM,data:[A-Za-z0-9+/=]*,iv:[A-Za-z0-9+/=]+,tag:[A-Za-z0-9+/=]+,type:[a-z]+\]$/;
 
-/** Where test credential `name` of the unit `stack` (`<env>/<stack>`, scripts/lib/stack-units.mts) lives in `repo`: {plain, enc, rel}. `rel` is the
- *  path the repo's `stack-secret.mjs set` takes. */
-export function testSecretPaths(name: string, { repo, stack }: { repo?: string; stack?: string } = {}): { plain: string; enc: string; rel: string } {
-  if (!NAME.test(String(name ?? ''))) throw new Error(`test secret name must match ${NAME} (got ${JSON.stringify(name)})`);
-  if (!isUnitId(stack)) throw new Error(`stack must be a unit id <env>/<stack> matching ${UNIT_ID} (got ${JSON.stringify(stack)})`);
-  if (!repo) throw new Error('test secret needs {repo}: the product repository whose .starcistacks holds it');
-  const rel = `${stack}/secrets/test/${name}`;
-  const plain = path.join(path.resolve(String(repo)), '.starcistacks', stack, 'secrets', 'test', name);
-  return { plain, enc: `${plain}.enc`, rel };
-}
-
 /** The command that stores a test credential, in the product repository's own tooling. */
 export const setCommand = (name = '<name>', stack = '<env>/<stack>'): string => `node scripts/stack-secret.mjs set ${stack}/secrets/test/${name}`;
-
-/** sops' format for a plaintext path, as the repository's stack-secret.mjs formatFor decides it. */
-export const sopsFormatFor = (file: string): 'dotenv' | 'json' | 'yaml' | 'binary' => {
-  if (file.endsWith('.env')) return 'dotenv';
-  if (file.endsWith('.json')) return 'json';
-  if (/\.(ya?ml|kubeconfig)$/.test(file)) return 'yaml';
-  return 'binary';
-};
 
 /** Every leaf outside the `sops` block is an ENC[...] value, null or the empty string (sops leaves both as they are: neither holds a value); the block itself carries a mac. */
 const allEncrypted = (node: unknown): boolean => {

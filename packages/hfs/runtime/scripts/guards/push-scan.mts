@@ -10,7 +10,7 @@ import { show as gitShow } from '../api/git/show.mjs';
 import { artifactHoldReason } from '../machine/artifact-hold.mjs';
 import { FORBIDDEN_FILES, secretHits, secretHitsInFile } from '../lib/secret-patterns.mjs';
 import { slash } from '../lib/path-key.mjs';
-import { isSopsEnvelope, setCommand } from '../lib/sops-envelope.mjs';
+import { isSopsEnvelope } from '../lib/sops-envelope.mjs';
 import { forEachFileLine } from '../lib/read-text.mjs';
 
 /** One finding of the scan: the file, line (null for a whole-file rule) and pattern name - never the value. */
@@ -153,10 +153,6 @@ export function scanCommits({ cwd, to, known }: { cwd: string; to: string; known
   } finally { safeRemove(dir, { hold: artifactHoldReason }); }
 }
 
-/** The one fix a refused plaintext test credential gets: the product
- *  repository's own .starcistacks + sops convention, or a value generated per run. */
-const TEST_SECRET_HINT = `move it to .starcistacks/<env>/<stack>/secrets/test/<name> and encrypt it with the repository's own command (${setCommand('<name>', '<env>/<stack>')}; commit only the .enc, read it with testSecret() from scripts/uat/test-secret.mjs) or generate it per run; never a plaintext literal`;
-export const scanHint = (findings: Array<{ pattern: string }> = []): string | null => (findings.some((f) => f.pattern === 'assigned-secret') ? TEST_SECRET_HINT : null);
 
 /** Scan the range `from..to` of `cwd`: {ok, findings, files}. The diff is written to a temp file and read
  *  in chunks, never held whole in a spawn buffer (a 64 MB overflow read as `scan failed: git diff failed`). */

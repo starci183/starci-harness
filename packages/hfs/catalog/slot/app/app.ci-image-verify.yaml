@@ -1,8 +1,6 @@
-ask: What does slot app.ci-image-verify hold?
 data:
   order: 210
   profiles: [app]
-  # The nightly proof of the images: schedule and workflow_dispatch; rendered from the managed templates.
   path: ".github/workflows/image-verify.yml"
   presence: required
   tracked: tracked

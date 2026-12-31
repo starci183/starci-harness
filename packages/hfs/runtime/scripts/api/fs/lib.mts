@@ -18,9 +18,3 @@ export function unlinkOnly(p: string): boolean {
   try { fs.unlinkSync(p); } catch { try { fs.rmdirSync(p); } catch { /* verified below */ } }
   try { fs.lstatSync(p); return false; } catch (error) { return errorCode(error) === 'ENOENT'; }
 }
-
-/** Construct an archive-reader refusal with its existing error code. */
-export const zipRefuse = (message: string, code = 'zip-corrupt'): Error & { code: string } => Object.assign(new Error(message), { code });
-
-/** Relative ZIP entry names exclude traversal, drive roots and control characters. */
-export const validZipName=(name: string): boolean=>Boolean(name)&&!name.startsWith('/')&&!/^[A-Za-z]:/.test(name)&&!/[\0\r\n\\]/.test(name)&&!name.split('/').includes('..');

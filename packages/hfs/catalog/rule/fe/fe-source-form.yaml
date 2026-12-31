@@ -1,17 +1,2 @@
-ask: What does FE_SOURCE_FORM require?
-answer: Front-end files sit in their tier folder with fixed names (a package's one other legal place is `src/entries/<name>.ts`, exactly the entries its `package.json` `exports` map declares as `"./<name>"`), export arrow functions named after the folder, carry English JSDoc and hold English-only text outside the i18n catalogs and what a spec quotes in a string, template or regular expression, its titles excepted.
-data:
-  code: "FE_SOURCE_FORM"
-  failureCodes: ["FE_SOURCE_FORM", "FE_SOURCE_LAYOUT_INVALID"]
-  enforcers:
-    - {kind: eslint-fe, id: require-export-jsdoc}
-    - {kind: eslint-fe, id: no-emoji-in-source}
-    - {kind: eslint-fe, id: no-vietnamese-in-source}
-    - {kind: eslint-fe, id: export-matches-folder}
-    - {kind: eslint-fe, id: no-runtime-namespace}
-    - {kind: eslint-fe, id: prefer-arrow-export}
-    - {kind: eslint-fe, id: handler-on-prefix}
-    - {kind: eslint-fe, id: no-direct-const-alias}
-    - {kind: hfs, id: fe-source-form, at: scripts/hfs/tree/rules/fe-layout.mjs}
-  covers: split/fe-source-form
-  split: ESLint judges what stands inside one file. hfs judges the place, the name and the imports of the files.
+law: Front-end files sit in their tier folder with fixed names (a package's one other legal place is `src/entries/<name>.ts`, exactly the entries its `package.json` `exports` map declares as `"./<name>"`), export arrow functions named after the folder, carry English JSDoc and hold English-only text outside the i18n catalogs and what a spec quotes in a string, template or regular expression, its titles excepted.
+codes: [FE_SOURCE_FORM, FE_SOURCE_LAYOUT_INVALID]

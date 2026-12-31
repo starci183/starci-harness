@@ -62,11 +62,6 @@ const slotSchema = z
 export type ShapeSlot = z.infer<typeof slotSchema>
 
 const manifestSchema = z.strictObject({
-    schema: z.literal("starci/harness-slots"),
-    version: z.string().regex(/^\d+\.\d+\.\d+$/),
-    kind: z.literal("runtime"),
-    presenceValues: z.array(z.enum(SHAPE_PRESENCE)),
-    enforceValues: z.array(z.enum(SHAPE_ENFORCEMENT)),
     slots: z.array(slotSchema).min(1),
 })
 

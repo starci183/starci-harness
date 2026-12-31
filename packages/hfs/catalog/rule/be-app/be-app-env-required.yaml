@@ -1,9 +1,2 @@
-ask: What does BE_APP_ENV_REQUIRED require?
-answer: Every back-end app owns a typed `<app>.env.ts` reader that `main.ts` delegates to, and `app.module.ts` only spreads the compose groups and binds app-wide guards and filters.
-data:
-  code: "BE_APP_ENV_REQUIRED"
-  failureCodes: ["BE_APP_ENV_REQUIRED", "BE_APP_MODULE_LIST_INLINE"]
-  enforcers:
-    - {kind: hfs, id: app-env-required, at: scripts/hfs/rules/app-env-required.mjs}
-    - {kind: hfs, id: app-env-reader, at: scripts/hfs/tree/rules/be-core-app.mjs}
-  covers: repo/be-app-env-required
+law: Every back-end app owns a typed `<app>.env.ts` reader that `main.ts` delegates to, and `app.module.ts` only spreads the compose groups and binds app-wide guards and filters.
+codes: [BE_APP_ENV_REQUIRED, BE_APP_MODULE_LIST_INLINE]

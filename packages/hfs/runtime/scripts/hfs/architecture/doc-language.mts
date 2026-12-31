@@ -40,9 +40,11 @@ export function checkDocLanguage({ config, graph }: { config: ArchitectureConfig
     let text: string;
     try { text = fs.readFileSync(path.join(config.root, ...file.split('/')), 'utf8'); } catch { continue; }
     files += 1;
-    for (const hit of documentLanguageHits(file, text)) {
-      violations.push({ ruleId: RULE, path: file, line: hit.line, column: hit.column,
-        message: `${file}:${hit.line} carries a Vietnamese letter. Documents are English (prose, patterns, examples and code fences); only YAML data in a message-catalog or i18n-fixtures slot may hold another language. Write the line in English.` });
+    const hits = documentLanguageHits(file, text);
+    const [first] = hits;
+    if (first) {
+      violations.push({ ruleId: RULE, path: file, line: first.line, column: first.column,
+        message: `${file} carries a Vietnamese letter on ${hits.length === 1 ? 'line' : `${hits.length} lines, the first`} ${first.line}. Documents are English (prose, patterns, examples and code fences); only YAML data in a message-catalog or i18n-fixtures slot may hold another language. Write the document in English.` });
     }
   }
   return { violations, coverage: { status: 'checked', files } };

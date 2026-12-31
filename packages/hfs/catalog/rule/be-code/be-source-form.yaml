@@ -1,17 +1,2 @@
-ask: What does BE_SOURCE_FORM require?
-answer: Back-end files use the role-suffix vocabulary `ruleParams.be.suffixes`, named exports with English JSDoc, English-only text outside catalogs, the i18n fixtures and what a spec quotes in a string, template or regular expression, its titles excepted (a string or template that decodes to a non-ASCII letter through a `\u`, `\u{...}` or `\x` escape counts as the letter itself; control, whitespace and zero-width escapes do not), named public contracts and no test doubles in production source.
-data:
-  code: "BE_SOURCE_FORM"
-  failureCodes: ["BE_SOURCE_FORM", "BE_PUBLIC_CONTRACT_FORM"]
-  enforcers:
-    - {kind: eslint-be, id: require-export-jsdoc}
-    - {kind: eslint-be, id: require-enum-member-jsdoc}
-    - {kind: eslint-be, id: no-non-ascii-source}
-    - {kind: eslint-be, id: no-inline-object-type}
-    - {kind: eslint-be, id: no-inline-param-type}
-    - {kind: eslint-be, id: no-default-export}
-    - {kind: hfs, id: source-suffix, at: scripts/hfs/check.mjs}
-    - {kind: hfs, id: be-source-form-be-contracts-names, at: scripts/hfs/tree/rules/be-contracts-names.mjs}
-    - {kind: hfs, id: be-source-form-be-contracts-public, at: scripts/hfs/tree/rules/be-contracts-public.mjs}
-  covers: split/be-source-form
-  split: ESLint checks local names and forms. HFS checks source suffixes across the tree. APP CHECK reports architecture findings in HFS. Standalone ESLint can show the same findings in the editor.
+law: "A back-end file is named in kebab-case with its role suffix (`ruleParams.be.suffixes`); a class ends in the suffix of its role, an enum is PascalCase with string values, a GraphQL field is camelCase and equals its method, an argument is `input`."
+codes: [BE_SOURCE_FORM]

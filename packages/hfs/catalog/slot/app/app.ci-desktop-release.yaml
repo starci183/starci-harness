@@ -1,4 +1,3 @@
-ask: What does slot app.ci-desktop-release hold?
 data:
   order: 550
   profiles: [app]

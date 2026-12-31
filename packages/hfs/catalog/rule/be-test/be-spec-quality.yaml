@@ -1,13 +1,2 @@
-ask: What does BE_SPEC_QUALITY require?
-answer: A service spec supplies the constructor dependencies of its subject. Specs prove behavior without source inspection, cast helpers, call-only assertions or skipped tests. An e2e flow exercises production transport and verifies persisted state.
-data:
-  code: "BE_SPEC_QUALITY"
-  failureCodes: ["BE_SPEC_QUALITY"]
-  enforcers:
-    - {kind: eslint-be, id: spec-no-source-read}
-    - {kind: eslint-be, id: no-wiring-in-flow-spec}
-    - {kind: eslint-be, id: no-call-only-spec}
-    - {kind: eslint-be, id: spec-no-skip}
-    - {kind: hfs, id: be-spec-quality, at: scripts/hfs/tree/rules/be-doors-imports.mjs}
-  covers: split/be-spec-quality
-  split: ESLint judges what stands inside one file. hfs judges the place, the name and the imports of the files.
+law: "A spec imports no AI vendor's client, and an e2e spec none of the buses or actors behind the transport."
+codes: [BE_SPEC_QUALITY]

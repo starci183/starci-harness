@@ -1,4 +1,3 @@
-ask: What does slot app.agent-output hold?
 data:
   order: 620
   profiles: [app]
@@ -8,4 +7,4 @@ data:
   tier: none
   tests: none
   goesTo: "agent scratchpad or the StarCi blob store (%LOCALAPPDATA%/StarCi/blobs), cited by {name, sha256}"
-  rules: [HFS_UNTRACKED_ROOT_ENTRY, HFS_AGENT_DATA_TRACKED]
+  rules: [HFS_UNTRACKED_ROOT_ENTRY]

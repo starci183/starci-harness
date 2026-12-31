@@ -1,7 +1,0 @@
-ask: What does HFS_AGENT_DATA_TRACKED require?
-answer: The Work in `.starcistacks/` holds product records only; agent and session data never lives there; review holds it.
-data:
-  code: "HFS_AGENT_DATA_TRACKED"
-  failureCodes: ["HFS_AGENT_DATA_TRACKED"]
-  enforcers: []
-  covers: review/agent-data-tracked

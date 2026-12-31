@@ -1,4 +1,3 @@
-ask: Which thinRoles parameters do the be rules read?
 data:
   # THE thin roles of the feature tier: a file `<name>.<role>.ts` of one of these roles inside a slot of tier
   # feature maps parameters and makes ONE delegating call into modules/ (a service, the command or query bus, the event bus, a queue producer): no

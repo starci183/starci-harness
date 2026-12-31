@@ -1,15 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { canonical, isInside } from './config.mjs';
+import { isInside } from './config.mjs';
 import { unpinnedManifestOr } from '../../lib/unpinned-manifest.mjs';
-import { exportTargetStrings, isUnshadowedCommonJsRequire, relativePath } from './typescript.mjs';
+import { exportTargetStrings, relativePath } from './typescript.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
-import { sameOrUnder } from '../../lib/path-key.mjs';
-import type { Node, SourceFile, TypeChecker } from 'typescript';
-import type { ArchitectureConfig, GrammarContext, TypeScriptApi } from './config.mjs';
+import type { ArchitectureConfig, GrammarContext } from './config.mjs';
 import type { ArchitectureViolation } from './hfs-graph.mjs';
 import type { TypeContext } from './type-context.mjs';
-import type { ImportEdge, WorkspaceRecord } from './typescript.mjs';
+import type { WorkspaceRecord } from './typescript.mjs';
 
 /** The slice of a grammar package's package.json this check reads. */
 interface GrammarManifest {
@@ -26,15 +24,6 @@ function coreExtStylesheet(packageName: string, specifier: string): boolean {
   return specifier.startsWith(prefix) && /^[a-z0-9][a-z0-9-]*\.css$/u.test(specifier.slice(prefix.length));
 }
 
-/**
- * A core-ext code entry of the grammar package: `<package>/core/ext/<name>` or one declared sub-entry of it
- * (`core/ext/markdown/react`); never a stylesheet, which a TSX file does not import (contexts/ui/screen.md).
- */
-function coreExtEntry(packageName: string, specifier: string): boolean {
-  const prefix = `${packageName}/core/ext/`;
-  return specifier.startsWith(prefix) && /^[a-z0-9][a-z0-9-]*(?:\/[a-z0-9][a-z0-9-]*)?$/u.test(specifier.slice(prefix.length));
-}
-
 /** The peers an install requires: every declared peer not marked `optional: true` in peerDependenciesMeta. */
 function requiredPeers(manifest: GrammarManifest | null | undefined): string[] {
   const meta = manifest?.peerDependenciesMeta ?? {};
@@ -42,12 +31,6 @@ function requiredPeers(manifest: GrammarManifest | null | undefined): string[] {
     const entry = meta[peer];
     return !(entry !== null && typeof entry === 'object' && (entry as { optional?: unknown }).optional === true);
   });
-}
-
-/** One string-literal module name a source file references. */
-interface LiteralModule {
-  node: Node;
-  specifier: string;
 }
 
 /** One consumer manifest of the grammar package with the install it resolves. */
@@ -59,50 +42,11 @@ interface GrammarConsumer {
   manifest: GrammarManifest;
 }
 
-/** Builds one finding at a node of a source file; supplied by the frontend checker. */
-type MakeViolation = (config: ArchitectureConfig, sourceFile: SourceFile, node: Node, ruleId: string, message: string, extra?: Record<string, unknown>) => ArchitectureViolation;
-
-/** What the per-source scan reads and updates. */
-interface GrammarScan {
-  config: ArchitectureConfig;
-  context: TypeContext;
-  grammar: GrammarContext;
-  consumers: GrammarConsumer[];
-  installs: GrammarConsumer[];
-  allowed: Set<string>;
-  violations: ArchitectureViolation[];
-  makeViolation: MakeViolation;
-}
-
 function grammarExport(manifest: GrammarManifest | null | undefined, packageName: string, specifier: string): boolean {
   const key = specifier === packageName ? '.' : `.${specifier.slice(packageName.length)}`;
   const value = manifest?.exports?.[key];
   const targets = exportTargetStrings(value);
   return targets.length > 0 && targets.every(target => target.startsWith('./') && !target.includes('\\') && !target.split('/').includes('..'));
-}
-
-function grammarExportTargets(manifest: GrammarManifest | null | undefined, packageRoot: string, packageName: string, specifier: string): string[] {
-  const key = specifier === packageName ? '.' : `.${specifier.slice(packageName.length)}`;
-  return exportTargetStrings(manifest?.exports?.[key]).filter(target => target.startsWith('./') && !target.includes('\\') && !target.split('/').includes('..'))
-    .map(target => canonical(path.resolve(packageRoot, target)));
-}
-
-function literalModules(ts: TypeScriptApi, sourceFile: SourceFile, checker: TypeChecker | null): LiteralModule[] {
-  const modules: LiteralModule[] = [];
-  const visit = (node: Node): void => {
-    if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteralLike(node.moduleSpecifier)) {
-      modules.push({ node: node.moduleSpecifier, specifier: node.moduleSpecifier.text });
-    } else if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference)
-      && node.moduleReference.expression && ts.isStringLiteralLike(node.moduleReference.expression)) {
-      modules.push({ node: node.moduleReference.expression, specifier: node.moduleReference.expression.text });
-    } else if (ts.isCallExpression(node) && node.arguments.length > 0 && node.arguments[0] !== undefined && ts.isStringLiteralLike(node.arguments[0])
-      && (node.expression.kind === ts.SyntaxKind.ImportKeyword || isUnshadowedCommonJsRequire(ts, checker, node.expression))) {
-      modules.push({ node: node.arguments[0], specifier: node.arguments[0].text });
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(sourceFile);
-  return modules;
 }
 
 function cssImports(content: string): { specifier: string; index: number }[] {
@@ -207,7 +151,7 @@ function familyStylesheetAllowed(grammar: GrammarContext, consumers: GrammarCons
   return judged.length > 0 && judged.every(install => grammarExport(install.packageManifest, grammar.package, specifier));
 }
 
-function addGrammarStyleProblems(config: ArchitectureConfig, grammar: GrammarContext, consumers: GrammarConsumer[], installs: GrammarConsumer[], problems: string[], styleBypasses: ArchitectureViolation[]): void {
+function addGrammarStyleProblems(config: ArchitectureConfig, grammar: GrammarContext, consumers: GrammarConsumer[], installs: GrammarConsumer[], problems: string[]): void {
   for (const source of grammar.styleSources) {
     const sourceFile = path.join(config.root, ...source.split('/'));
     const content = fs.readFileSync(sourceFile, 'utf8');
@@ -219,56 +163,13 @@ function addGrammarStyleProblems(config: ArchitectureConfig, grammar: GrammarCon
         || extStylesheetAllowed(grammar, consumers, installs, sourceFile, imported.specifier)
         || layersStylesheetAllowed(grammar, consumers, installs, sourceFile, imported.specifier)) continue;
       problems.push(`${source} imports Grammar style ${imported.specifier} outside the selected style entries, the family theme, the lock-layer order and the declared core-ext stylesheets`);
-      styleBypasses.push({ ruleId: 'ARCH_GRAMMAR_EXPORT_BYPASS', path: source,
-        line: content.slice(0, imported.index).split(/\r?\n/u).length, column: 1, package: grammar.package, specifier: imported.specifier,
-        message: `Style source must use a selected Grammar style entry (${styleContract(grammar)}), beside which only the lock-layer order (${grammar.package}/layers.css) and a core-ext stylesheet (${grammar.package}/core/ext/<name>.css) the installed Grammar exports may be imported; ${imported.specifier} is outside that contract.` });
     }
   }
-}
-
-/** The style entries a message names: the base sheets, then the optional family theme. */
-function styleContract(grammar: GrammarContext): string {
-  return [...grammar.styleEntries, ...grammar.themeEntries.map(entry => `${entry} (optional)`)].join(', ');
 }
 
 function grammarOwner(consumers: GrammarConsumer[], fileName: string): GrammarConsumer | null {
   return consumers.filter(consumer => isInside(consumer.root, fileName))
     .sort((a, b) => b.root.length - a.root.length)[0] ?? null;
-}
-
-function sourceEdges(context: TypeContext, sourceFile: SourceFile): Map<number, ImportEdge> {
-  return new Map((context.edges.get(path.resolve(sourceFile.fileName)) ?? []).map((edge): [number, ImportEdge] => [edge.node.getStart(sourceFile), edge]));
-}
-
-function grammarReferenceAllowed(reference: LiteralModule, sourceFile: SourceFile, owner: GrammarConsumer, edgesByStart: Map<number, ImportEdge>, grammar: GrammarContext, allowed: Set<string>): boolean {
-  // Beside the selected entries, a core-ext code entry the install this source resolves declares as a safe export.
-  // Beside them, the family's own code entry (`@starci/grammar/<family>`) where that install exports it.
-  const exported = grammarExport(owner.packageManifest, grammar.package, reference.specifier);
-  const extEntry = coreExtEntry(grammar.package, reference.specifier) && exported;
-  const familyEntry = grammar.entries.includes(reference.specifier) && exported;
-  if (!allowed.has(reference.specifier) && !extEntry && !familyEntry) return false;
-  const edge = edgesByStart.get(reference.node.getStart(sourceFile));
-  const expected = grammarExportTargets(owner.packageManifest, owner.packageRoot, grammar.package, reference.specifier);
-  return !edge || expected.includes(canonical(edge.to));
-}
-
-function reportGrammarReference(scan: GrammarScan, sourceFile: SourceFile, reference: LiteralModule, owner: GrammarConsumer, edgesByStart: Map<number, ImportEdge>): void {
-  const { config, grammar, allowed, violations, makeViolation } = scan;
-  if (!sameOrUnder(reference.specifier, grammar.package)) return;
-  if (grammarReferenceAllowed(reference, sourceFile, owner, edgesByStart, grammar, allowed)) return;
-  violations.push(makeViolation(config, sourceFile, reference.node, 'ARCH_GRAMMAR_EXPORT_BYPASS',
-    `Product source must import a selected Grammar code entry (${grammar.entries.join(', ')}), its style entries (${styleContract(grammar)}) or a core-ext entry (${grammar.package}/core/ext/<name>) the installed Grammar exports; ${reference.specifier} is outside that contract.`,
-    { specifier: reference.specifier, package: grammar.package }));
-}
-
-function inspectGrammarSource(scan: GrammarScan, sourceFile: SourceFile): void {
-  const { context, consumers, installs } = scan;
-  if (installs.some(install => isInside(install.packageRoot, sourceFile.fileName))) return;
-  const owner = grammarOwner(consumers, sourceFile.fileName);
-  if (!owner) return;
-  const edgesByStart = sourceEdges(context, sourceFile);
-  const references = literalModules(context.ts, sourceFile, context.checkerFor(sourceFile.fileName));
-  for (const reference of references) reportGrammarReference(scan, sourceFile, reference, owner, edgesByStart);
 }
 
 function addGrammarContractFinding(config: ArchitectureConfig, grammar: GrammarContext, manifestFile: string, problems: string[], violations: ArchitectureViolation[]): void {
@@ -283,7 +184,7 @@ function addGrammarContractFinding(config: ArchitectureConfig, grammar: GrammarC
   });
 }
 
-export function checkGrammar(config: ArchitectureConfig, context: TypeContext, makeViolation: MakeViolation): ArchitectureViolation[] {
+export function checkGrammar(config: ArchitectureConfig, context: Pick<TypeContext, 'workspaces'>): ArchitectureViolation[] {
   const grammar = config.frontend.grammar;
   if (!grammar) return [];
   const violations: ArchitectureViolation[] = [];
@@ -298,14 +199,9 @@ export function checkGrammar(config: ArchitectureConfig, context: TypeContext, m
   const packageRoot = grammarPackageRoot(installs, local, installRoot, grammar.package);
   const manifestFile = path.join(packageRoot, 'package.json');
   const contractProblems: string[] = [];
-  const styleBypasses: ArchitectureViolation[] = [];
   for (const install of installs) addInstallContractProblems(install, installs, grammar, config.root, contractProblems);
   addConsumerDependencyProblems(grammar, consumers, contractProblems);
-  addGrammarStyleProblems(config, grammar, consumers, installs, contractProblems, styleBypasses);
+  addGrammarStyleProblems(config, grammar, consumers, installs, contractProblems);
   addGrammarContractFinding(config, grammar, manifestFile, contractProblems, violations);
-  const allowed = new Set([grammar.entry, grammar.styleEntry]);
-  violations.push(...styleBypasses);
-  const scan: GrammarScan = { config, context, grammar, consumers, installs, allowed, violations, makeViolation };
-  for (const sourceFile of context.files) inspectGrammarSource(scan, sourceFile);
   return violations;
 }

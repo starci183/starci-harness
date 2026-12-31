@@ -22,7 +22,7 @@ export const harnessRootOf = (cwd: string): string => {
 export const checkCatalogVerb = defineVerb({
     path: ["check", "catalog"],
     runtimeOnly: true,
-    summary: "judge the HFS catalog, the capability owners and the Grammar contract: every slot's rule code and every enforcer of a rule resolve, one condition has one rule, one capability one owner (a gap exits 1)",
+    summary: "judge the HFS catalog, the capability owners and the Grammar contract: every code a slot names and every path a law cites resolves, one code has one rule, one capability one owner (a gap exits 1)",
     effect: "read",
     judges: true,
     roles: EVERYONE,
@@ -31,11 +31,10 @@ export const checkCatalogVerb = defineVerb({
     run: (context) => {
         const root = harnessRootOf(context.cwd)
         if (!existsSync(join(catalogDir(root), "slot"))) throw new Refusal("CATALOG_NOT_FOUND", `no packages/hfs/catalog/slot under ${root}`)
-        const gate = judgeCatalog(root)
-        const planned = gate.planned.length === 0 ? [] : [`planned enforcers only: ${gate.planned.map((rule) => `${rule.id} (${rule.enforcers.join(", ")})`).join("; ")}`]
-        const head = gate.red.length === 0 ? "green: the catalog has no gap" : `red: ${String(gate.red.length)} gap(s) of the catalog`
-        const mend = gate.red.length === 0 ? [] : ["how to mend a rule, its check and its message: CONTRIBUTING.md#a-rule-or-a-check"]
-        const lines = [head, ...gate.red.map((item) => `${item.code}: ${item.detail}`), ...mend, ...planned]
-        return Promise.resolve({ data: { verdict: gate.red.length === 0 ? "green" : "gap", gaps: gate.red, planned: gate.planned }, message: lines.join("\n"), exitCode: gate.red.length === 0 ? 0 : 1 })
+        const gaps = judgeCatalog(root)
+        const head = gaps.length === 0 ? "green: the catalog has no gap" : `red: ${String(gaps.length)} gap(s) of the catalog`
+        const mend = gaps.length === 0 ? [] : ["how to mend a rule, its check and its message: CONTRIBUTING.md#a-rule-or-a-check"]
+        const lines = [head, ...gaps.map((item) => `${item.code}: ${item.detail}`), ...mend]
+        return Promise.resolve({ data: { verdict: gaps.length === 0 ? "green" : "gap", gaps }, message: lines.join("\n"), exitCode: gaps.length === 0 ? 0 : 1 })
     },
 })

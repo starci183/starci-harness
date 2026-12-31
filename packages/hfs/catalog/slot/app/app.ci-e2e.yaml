@@ -1,4 +1,3 @@
-ask: What does slot app.ci-e2e hold?
 data:
   order: 160
   profiles: [app]

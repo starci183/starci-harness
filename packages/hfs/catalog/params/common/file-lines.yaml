@@ -1,3 +1,2 @@
-ask: Which fileLines parameters do the common rules read?
 data:
   fileLines: {soft: 2000, hardGrowth: true}

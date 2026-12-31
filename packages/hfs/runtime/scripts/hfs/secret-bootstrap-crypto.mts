@@ -51,13 +51,6 @@ function convertBits(
   return result;
 }
 
-function bech32Encode(prefix: string, bytes: Uint8Array): string {
-  const words = convertBits(bytes, 8, 5, true);
-  const checksum = checksumWords(prefix, [...words, 0, 0, 0, 0, 0, 0]) ^ 1;
-  const suffix: number[] = [];
-  for (let index = 0; index < 6; index += 1) suffix.push((checksum >>> (5 * (5 - index))) & 31);
-  return prefix + '1' + [...words, ...suffix].map((word) => ALPHABET[word]).join('');
-}
 
 function decodeRecipient(recipient: string): Buffer {
   if (typeof recipient !== 'string' || !recipient.startsWith('age1') || recipient.length !== 62) {
@@ -83,24 +76,6 @@ function privateKey(bytes: Uint8Array): KeyObject {
 
 function publicBytes(key: KeyObject): Buffer {
   return createPublicKey(key).export({ type: 'spki', format: 'der' }).subarray(-32);
-}
-
-/** A fresh app identity: the secret identity bytes and its public age recipient. */
-export interface AppIdentity {
-  identity: Buffer;
-  recipient: string;
-}
-
-/** Return a fresh app identity in memory. The caller owns custody and zeroing. */
-export function generateAppIdentity(): AppIdentity {
-  const seed = randomBytes(32);
-  try {
-    const recipient = bech32Encode('age', publicBytes(privateKey(seed)));
-    const identity = Buffer.from(bech32Encode('age-secret-key-', seed).toUpperCase());
-    return { identity, recipient };
-  } finally {
-    seed.fill(0);
-  }
 }
 
 function deriveKey(

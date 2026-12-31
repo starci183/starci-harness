@@ -1,11 +1,2 @@
-ask: What does BE_MODULE_SHAPE require?
-answer: "`@Global` nowhere and `isGlobal: true` only at app roots; no cross-owner module imports; typed options; one module per transport, each module with its own module definition beside it (`be-module-definition-missing`); every handler and provider registered exactly once, and a capability once in the composition a process loads: compositions the one boot of an app chooses between are counted apart."
-data:
-  code: "BE_MODULE_SHAPE"
-  failureCodes: ["BE_MODULE_SHAPE"]
-  enforcers:
-    - {kind: eslint-be, id: empty-options-type}
-    - {kind: hfs, id: be-module-shape-be-compose-modules, at: scripts/hfs/tree/rules/be-compose-modules.mjs}
-    - {kind: hfs, id: be-module-shape-be-core-module, at: scripts/hfs/tree/rules/be-core-module.mjs}
-  covers: split/be-module-shape
-  split: ESLint judges what stands inside one file. hfs judges the place, the name and the imports of the files.
+law: "`@Global` stands nowhere and `isGlobal: true` only at app roots; a module imports only modules of its own owner; options are typed; a transport has one module, and each module its own module definition beside it."
+codes: [BE_MODULE_SHAPE]

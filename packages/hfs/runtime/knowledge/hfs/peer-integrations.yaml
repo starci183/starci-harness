@@ -1,16 +1,8 @@
 schema: starci/hfs-peer-integrations
-purpose: >-
-  The runtime peers a driver integration needs and npm does not install for it: "if the app depends on every package of
-  `when` (at the named major, when one is named), it must declare `requires` in its dependencies". A missing peer is
-  invisible to the type checker and the unit specs and only fails when the api boots (a backend that does not declare
-  @as-integrations/express5 cannot boot its Apollo GraphQL api under Express 5, and nothing notices before e2e). The scaffolder reads this catalog to declare the peer in a new or extended app; no check judges it.
+# The runtime peers npm does not install for an integration: a scaffolded or extended app with every package of `when` declares `requires`.
 pairs:
   - id: nestjs-apollo-express5
     when:
       - {package: "@nestjs/apollo"}
       - {package: "@nestjs/platform-express", major: 11}
     requires: "@as-integrations/express5"
-    why: >-
-      @nestjs/platform-express 11 runs Express 5, and Apollo Server 5 serves an Express 5 app only through
-      @as-integrations/express5, which @nestjs/apollo loads at boot and does not depend on; without it the GraphQL api
-      does not start.

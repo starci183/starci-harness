@@ -30,8 +30,6 @@ import { logFile } from './local-state.mjs';
 export const PENDING_MIGRATIONS = 'STACK_PENDING_MIGRATIONS';
 export const DEAD_LETTER_REPEAT = 'STACK_DEAD_LETTER_REPEAT';
 export const BASE_PORT_OVERLAP = 'STACK_BASE_PORT_OVERLAP';
-/** The codes this module reports, for the failure-code catalog of `app check`. */
-export const LIVE_CODES = Object.freeze([BASE_PORT_OVERLAP, PENDING_MIGRATIONS, DEAD_LETTER_REPEAT]);
 
 /** The window the dead-letter check looks back over, and the most of the log it reads (the tail; a bigger log is judged by its last bytes). */
 export const DEAD_LETTER_WINDOW_MS = 24 * 60 * 60 * 1000;

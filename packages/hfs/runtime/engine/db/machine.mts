@@ -174,7 +174,6 @@ export const machineFileFor = (env: Env = process.env): string => {
 // ---------------------------------------------------------------------------------------------------------------------
 function need(ok: unknown, message: string, code = 'STARCI_MACHINE_DB'): asserts ok { refuseUnless(ok, message, code); }
 const hex = (bytes: number): string => crypto.randomBytes(bytes).toString('hex');
-export const newTraceId = (): string => hex(16);
 export const newSpanId = (): string => hex(8);
 const JSON_LIMIT = 65536;
 const toJson = (value: unknown): string | null => { if (value === undefined || value === null) { return null; } if (typeof value !== 'string') { return JSON.stringify(value); } JSON.parse(value); return value; };
@@ -1068,11 +1067,6 @@ const API = {
 
 /** Every typed function at module level too: fn(handle, ...args) — blob-gc and callers holding a handle. */
 export { putMachineBlob, meta, checkpoint, registerLedger, resolveLedger, listLedgers, setLedgerState, upsertRepository, forEachLedger, attachLedgers, startProcessRun, heartbeatProcessRun, endProcessRun, openProcessRuns, leaderOf, acquireLeader, renewLeader, releaseLeader, cursorOf, setCursor, cursors, enqueue, requeue, ensureSchedule, claimSchedule, finishSchedule, schedules, actionIntent, actionRunning, actionFinish, actionOf, actions, controllerModes, setControllerMode, openSlaEpisode, markSlaViolated, markSlaReported, clearSla, recordViolation, setService, recordProbe, services, acquireHostLock, renewHostLock, releaseHostLock, hostLock, claimResource, releaseClaim, throttleState, setThrottle, recordThrottleDecision, releaseThrottleDecision, recordHostSample, startGcRun, finishGcRun, recordGcItem, gcRuns, upsertLane, laneOf, lanes, enqueueLand, claimLandGate, finishLandTicket, landQueue, recordLandRun, recordLandOutcome, landRuns, recordPush, pushes, flushOutbox, removedWorktree, reserveWorktree, liveWorktrees, worktreeRow, worktreeRepos, dropWorktree, worktreeGcStop, setWorktreeGcStop, gcCursor, setGcCursor, upsertEnvServer, envServer, envServers, upsertUatSlot, releaseUatSlot, connectorOf, log, logs, recordMetrics };
-
-/** Best-effort machine log line from anywhere (never throws): opens, appends, closes. */
-export function machineLog(row: LogRow, { env = process.env }: { env?: Env } = {}): number {
-  try { return withMachine((m) => m.log(row), { env }); } catch { return 0; }
-}
 
 // ---------------------------------------------------------------------------------------------------------------------
 // CLI: starci runtime machine-db <init|status|ledgers|register|resolve> [--file <machine.sqlite>] [--json]

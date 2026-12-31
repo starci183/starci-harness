@@ -1,8 +1,0 @@
-ask: What does FE_NATIVE_FORM_CONTROL require?
-answer: Product tiers compose the selected Grammar renderers for form controls, images and structural elements and never reproduce them with raw HTML.
-data:
-  code: "FE_NATIVE_FORM_CONTROL"
-  failureCodes: ["FE_NATIVE_FORM_CONTROL", "FE_NATIVE_IMAGE"]
-  enforcers:
-    - {kind: eslint-grammar, id: no-raw-structural-element}
-  covers: code/fe-native-form-control

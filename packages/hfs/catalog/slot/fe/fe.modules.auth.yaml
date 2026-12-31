@@ -1,6 +1,4 @@
-ask: What does slot fe.modules.auth hold?
 data:
-
   order: 1930
   profiles: [fe]
   # The identity-provider client (fe-stack auth): the session, the access token the Apollo link attaches and the

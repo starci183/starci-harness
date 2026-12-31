@@ -1,4 +1,3 @@
-ask: What does harness slot root.example hold?
 data:
   order: 225
   path: "example/**"

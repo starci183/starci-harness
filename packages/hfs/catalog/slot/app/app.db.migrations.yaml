@@ -1,4 +1,3 @@
-ask: What does slot app.db.migrations hold?
 data:
   order: 660
   profiles: [app]

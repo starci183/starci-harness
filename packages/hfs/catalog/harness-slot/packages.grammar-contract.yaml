@@ -1,7 +1,6 @@
-ask: What does harness slot packages.grammar-contract hold?
 data:
   order: 595
-  path: "packages/grammar/contract/**/*.yaml"
+  path: "packages/grammar/contract/vendor/*.yaml"
   presence: required
-  holds: the contract of the Grammar as data (its laws, roles, tokens, vendor rows and thresholds)
+  holds: what each wrapper of the Grammar wraps of HeroUI and restyles on purpose, read by check:parity
   rule: CONTRIBUTING.md#the-grammar

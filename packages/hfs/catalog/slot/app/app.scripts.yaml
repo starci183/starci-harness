@@ -1,4 +1,3 @@
-ask: What does slot app.scripts hold?
 data:
   order: 450
   profiles: [app]
@@ -12,4 +11,4 @@ data:
   path: scripts/codegen.mts
   managedBy: codegen
   managedWhenSides: [fe] # the codegen generates the front end's wire types: rendered only for a project that declares fe
-  rules: [HFS_SCRIPT_ONE_OFF, BE_SPEC_PLACEMENT, HFS_REPO_LOCAL_CHECK] # one-off codemods and fix-* scripts are agent output, not tooling
+  rules: [BE_SPEC_PLACEMENT, HFS_REPO_LOCAL_CHECK] # one-off codemods and fix-* scripts are agent output, not tooling

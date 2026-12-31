@@ -5,11 +5,11 @@ import type { Parsed } from './manifest-shape.mjs';
 import { isPlainObject } from '../../engine/plain-object.mjs';
 import { paramNamesOk } from './param-names.mjs';
 import { kindParamProblems, scenarioProblem } from './declaration-slots.mjs';
-import { NAME, namedMapValid, PACKAGE_NAME, roleListProblems, SCHEMA_AUTHORITIES, unitRolesProblems } from './manifest-shape.mjs';
+import { NAME, namedMapValid, PACKAGE_NAME, roleListProblems, unitRolesProblems } from './manifest-shape.mjs';
 import { byCodeUnit, nonemptyUniqueList } from '../lib/list.mjs';
 
 const PROFILES = ['be', 'fe'];
-const BE_OWN = ['infraOwners', 'packageUse', 'eventBus', 'specDoubles', 'paramNames', 'suffixes', 'bannedSuffixes', 'contractShape', 'unitRoles', 'logicRoles', 'valueRoles', 'thinRoles', 'patternScenarios', 'kindPatterns', 'addKinds', 'backing'];
+const BE_OWN = ['infraOwners', 'packageUse', 'eventBus', 'specDoubles', 'paramNames', 'suffixes', 'bannedSuffixes', 'unitRoles', 'logicRoles', 'thinRoles', 'patternScenarios', 'kindPatterns', 'addKinds', 'backing'];
 const backingEntryOk = (entry: Parsed) => isPlainObject(entry) && Object.keys(entry).every((key: Parsed) => ['clients', 'images', 'patterns'].includes(key))
   && nonemptyUniqueList(entry.clients, (name: Parsed) => PACKAGE_NAME.test(String(name)))
   && Array.isArray(entry.patterns) && entry.patterns.every((name: Parsed) => NAME.test(String(name))) && new Set(entry.patterns).size === entry.patterns.length
@@ -42,7 +42,6 @@ const dbParamsOk = (db: Parsed) => db === undefined || (isPlainObject(db) && Obj
 function beSpecificProblems(be: Parsed, manifest: Parsed): string[] {
   const bad: string[] = [];
   bad.push(...scenarioProblem(be.patternScenarios), ...kindParamProblems(be, manifest.triggerKinds));
-  if (!isPlainObject(be.contractShape) || Object.keys(be.contractShape).length !== 1 || !/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(String(be.contractShape.helper))) bad.push('ruleParams.be.contractShape must be {helper: <identifier>}');
   const owners = be.infraOwners;
   const ownerId = /^(?:(?:platform|integrations)\/[a-z][a-z0-9-]*|slot:be\.[a-z][a-z0-9.-]*)$/;
   if (!isPlainObject(owners) || !Object.keys(owners).length || !Object.entries(owners).every(([key, list]) => key && Array.isArray(list) && list.every((o: Parsed) => ownerId.test(String(o))) && new Set(list).size === list.length)) bad.push('ruleParams.be.infraOwners must map a non-empty specifier to a list of unique platform/<capability>, integrations/<provider> or slot:<be slot id> owners ([] means nowhere)');
@@ -108,7 +107,7 @@ export function ruleParamsProblems(m: Parsed): string[] {
   else {
     // common holds the parameters both sides share; a side may restate one of them (a valid value) as an override, nothing else.
     if (!sideOk(rp.common, []) || !fileLinesOk(rp.common.fileLines) || !blockOk(rp.common.duplicateBlock)) bad.push('ruleParams.common needs fileLines {soft, hardGrowth} and duplicateBlock {lines >= 2, tokens >= 1}; optional functionLines and featureFiles must be positive integers');
-    if (!sideOk(rp.be, BE_OWN, ['schemaAuthority', 'dbFunctions', 'sqlPassThrough']) || (rp.be.schemaAuthority !== undefined && !SCHEMA_AUTHORITIES.includes(rp.be.schemaAuthority)) || !dbFunctionsOk(rp.be.dbFunctions, { bare: true }) || !sqlPassThroughOk(rp.be.sqlPassThrough)) bad.push('ruleParams.be needs infraOwners, eventBus, specDoubles, paramNames, suffixes, bannedSuffixes, contractShape {helper}, unitRoles, logicRoles, thinRoles, patternScenarios, kindPatterns, addKinds and backing (shared parameters live in ruleParams.common, a side may override them); optional: schemaAuthority (' + SCHEMA_AUTHORITIES.join(' | ') + '), dbFunctions ([{name, reason}]: a pg built-in bare, every other function schema.name), sqlPassThrough ([{file, reason}]: a file whose SQL text is not written by the app)'); else bad.push(...unitRolesProblems(rp.be), ...roleListProblems(rp.be));
+    if (!sideOk(rp.be, BE_OWN, ['dbFunctions', 'sqlPassThrough']) || !dbFunctionsOk(rp.be.dbFunctions, { bare: true }) || !sqlPassThroughOk(rp.be.sqlPassThrough)) bad.push('ruleParams.be needs infraOwners, eventBus, specDoubles, paramNames, suffixes, bannedSuffixes, contractShape {helper}, unitRoles, logicRoles, thinRoles, patternScenarios, kindPatterns, addKinds and backing (shared parameters live in ruleParams.common, a side may override them); optional: dbFunctions ([{name, reason}]: a pg built-in bare, every other function schema.name), sqlPassThrough ([{file, reason}]: a file whose SQL text is not written by the app)'); else bad.push(...unitRolesProblems(rp.be), ...roleListProblems(rp.be));
     bad.push(...beSpecificProblems(rp.be, m));
     if (rp.fe !== undefined && !sideOk(rp.fe, [])) bad.push('ruleParams.fe may only restate the shared parameters of ruleParams.common');
     if (!galleryParamsOk(rp.gallery)) bad.push('ruleParams.gallery needs dir, site, devScript, pages (below dir), ignoredShots (non-empty relative paths), portOffset (a whole number from 2 to 99) and vite (an exact version)');

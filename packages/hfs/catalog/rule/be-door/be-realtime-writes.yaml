@@ -1,8 +1,2 @@
-ask: What does BE_REALTIME_WRITES require?
-answer: A realtime door only reads and pushes; it injects the `RealtimeHub` of `platform/realtime` and, in an SSE door, at most one stream read service whose public methods only answer an `Observable` or a `Promise` of one, so that the reader's right is checked before the stream opens.
-data:
-  code: "BE_REALTIME_WRITES"
-  failureCodes: ["BE_REALTIME_WRITES"]
-  enforcers:
-    - {kind: hfs, id: be-realtime-writes, at: scripts/hfs/tree/rules/be-doors-classes.mjs}
-  covers: repo/be-realtime-writes
+law: "A realtime door is given the `RealtimeHub` of `platform/realtime` and, in an SSE door, one stream read service; nothing that writes."
+codes: [BE_REALTIME_WRITES]

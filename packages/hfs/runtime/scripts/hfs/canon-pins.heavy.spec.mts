@@ -34,7 +34,7 @@ const HARNESS = { version: '1.1.0-alpha.3' };
 test('the bundled pins carry no starci-harness row: the CLI is pinned by the CLI that runs this package', () => {
   assert.equal(Object.hasOwn(bundledPins(), HARNESS_PACKAGE), false);
   assert.equal(Object.hasOwn(canonPins(), HARNESS_PACKAGE), false);
-  assert.deepEqual(canonPins({ harness: HARNESS })[HARNESS_PACKAGE], { version: HARNESS.version, group: 'starci', install: 'registry', side: 'both' });
+  assert.deepEqual(canonPins({ harness: HARNESS })[HARNESS_PACKAGE], { version: HARNESS.version, side: 'both' });
 });
 
 test('every @starci pin names its folder in starci-harness at the version there', () => {
@@ -71,7 +71,7 @@ test('the canon packages carry no copy of the pins: they read them from the inst
 test('cli/data/pins.yaml names every @starci package at its bundled pin and pins no command line either', () => {
   const stack = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'cli', 'data', 'pins.yaml'), 'utf8')).pins;
   assert.equal(Object.hasOwn(stack, HARNESS_PACKAGE), false);
-  for (const [name, pin] of Object.entries(bundledPins()).filter(([, row]) => row.group === 'starci')) assert.deepEqual([stack[name]?.version, stack[name]?.range], [pin.version, pin.range], name);
+  for (const [name, pin] of Object.entries(bundledPins()).filter(([row]) => row.startsWith('@starci/'))) assert.deepEqual([stack[name]?.version, stack[name]?.range], [pin.version, pin.range], name);
 });
 
 test(`HFS_CANON_PIN_DRIFT@starci-harness is judged against the CLI that runs the check, never a bundled pin`, (t) => {

@@ -9,10 +9,6 @@ import { isPlainObject } from '../../engine/plain-object.mjs';
 
 /** The key of `sides` that declares the nivoos packages of a business repository. */
 export const NIVOOS_SIDE = 'nivoos';
-/** The slot of a declared nivoos package folder (`packages/<package>/`). */
-export const NIVOOS_PACKAGE_SLOT = 'app.nivoos-package';
-/** The lint profile the slot hands the canon: the SDK authoring profile of @starci/eslint-canon-be. */
-export const NIVOOS_LINT_PROFILE = 'nivoos';
 /** The entry of a package when its declaration names none: `src/<name>.package.ts`, the file `nivoos build` takes. */
 export const defaultEntry = (name: string): string => `src/${name}.package.ts`;
 /** The folder a package's seed document is built into when its declaration names none. */

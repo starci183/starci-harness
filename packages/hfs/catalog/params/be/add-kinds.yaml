@@ -1,4 +1,3 @@
-ask: Which addKinds parameters do the be rules read?
 data:
   # Adding a named part to an app: the pattern topic (knowledge/patterns/be/<topic>.yaml) whose files tree is generated, the path variable of the
   # instance, what it registers in hfs.json, the options it needs (--<option>), the other nouns generated with it under the same name (a job is

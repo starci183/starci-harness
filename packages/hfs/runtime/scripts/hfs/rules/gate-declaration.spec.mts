@@ -193,7 +193,7 @@ test('every reader of a managed CI file reads the declaration: the render of a d
   const text = renderTargets({ ...structuredClone(APP) }, PRESETS, { source }).find((target) => target.path === '.github/workflows/ci.yml')?.content ?? '';
   const offAll = readGateDeclarations(doc(off(...OPTIONAL_GATES))).off;
   const gateItems = new Set(['job-shape', 'boot-proof', 'test-sharding']);
-  const items = (gates: typeof offAll): string[] => ciStandardFindings({ doc: parseWorkflow(text), file: CI, scope: 'app-ci', off: gates }).map((finding: Doc) => finding.extra?.item ?? finding.item).filter((item: string) => gateItems.has(item));
+  const items = (gates: typeof offAll): string[] => ciStandardFindings({ doc: parseWorkflow(text), file: CI, off: gates }).map((finding: Doc) => finding.extra?.item ?? finding.item).filter((item: string) => gateItems.has(item));
   assert.deepEqual(items(offAll), [], `the CI standard reads the declaration`);
   assert.ok(items({}).length > 0, `the same file with nothing declared misses required steps`);
   assert.deepEqual(bypassesIn(CI, text, { idle: idleJobs(offAll) }), [], `the idled jobs are the render, not a bypass`);

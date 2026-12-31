@@ -169,7 +169,7 @@ test('CI_STANDARD holds the shape: a preflight is left out for its own pending u
   const shape = (change: (ci: Doc) => void): string => {
     const doc = ciOf(true);
     change(doc);
-    return ciStandardFindings({ doc, file: '.github/workflows/ci.yml', scope: 'app-ci' }).filter((finding: { item?: string }) => finding.item === 'job-shape').map((finding: { message: string }) => finding.message).join('\n');
+    return ciStandardFindings({ doc, file: '.github/workflows/ci.yml' }).filter((finding: { item?: string }) => finding.item === 'job-shape').map((finding: { message: string }) => finding.message).join('\n');
   };
   assert.equal(shape(() => {}), '');
   assert.match(shape((ci) => { ci.jobs['preflight-prod-app'].if = ci.jobs['preflight-staging-app'].if; }), /preflight-prod-app may be left out only while its own unit is pending/u);

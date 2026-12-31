@@ -1,6 +1,4 @@
-ask: What does slot repo.side-root-forbidden hold?
 data:
-
   # ----- side root (both sides): what a standalone repository root holds, less the app-root files ----------
   order: 780
   profiles: [be, fe]

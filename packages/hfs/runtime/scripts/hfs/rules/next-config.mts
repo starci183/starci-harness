@@ -1,5 +1,4 @@
-// next-config.mts - the config a Next app really builds with. Two Next apps cannot hold the same next.config.ts (FE_CROSS_APP_DUPLICATE: a copied file is
-// moved to a package and re-exported), so an app's file may only re-export the shared one. HFS_DOCKER_ENTRY judges the file the re-export leads to, through
+// next-config.mts - the config a Next app really builds with. An app's next.config.ts may only re-export the one a package holds. HFS_DOCKER_ENTRY judges the file the re-export leads to, through
 // any number of hops: a relative specifier, a workspace package (by its `exports`, a built target read back to its source) or an installed package.
 import { createRequire } from 'node:module';
 import path from 'node:path';

@@ -86,8 +86,3 @@ export function repositoryName(root: string, { env = process.env }: { env?: Node
   } catch { /* No readable package.json. */ }
   return path.basename(root);
 }
-
-/** The folder whose siblings are this repository's sibling repositories: the main checkout for a worktree, else root. */
-export function repositoryHome(root: string): string {
-  return identityOf(root).home ?? path.resolve(root);
-}

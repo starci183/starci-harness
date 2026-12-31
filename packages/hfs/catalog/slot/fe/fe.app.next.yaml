@@ -1,6 +1,4 @@
-ask: What does slot fe.app.next hold?
 data:
-
   # ----- FE: apps ----------------------------------------------------------------------------------------
   order: 1650
   profiles: [fe]
@@ -17,4 +15,4 @@ data:
   # group is the shape: pages, loading and error inside it; [...rest]/page.tsx (notFound()) and not-found.tsx outside it (frontend-tree.mts, `fe-error-boundary-missing`).
   requires: [package.json, next.config.ts, tsconfig.json, postcss.config.mjs, src/app/, src/modules/i18n/, "src/app/global-error.tsx", "src/app/[locale]/layout.tsx", "src/app/[locale]/error.tsx", "src/app/[locale]/not-found.tsx", "src/app/[locale]/loading.tsx"]
   tests: none
-  rules: [FE_APP_ISOLATION, FE_ERROR_BOUNDARY_MISSING, FE_NEXT_CONVENTIONS, HFS_MONO_FE_WORKSPACE, HFS_MONO_WORKSPACE_DEP]
+  rules: [FE_APP_ISOLATION, FE_ERROR_BOUNDARY_MISSING, HFS_MONO_FE_WORKSPACE, HFS_MONO_WORKSPACE_DEP]

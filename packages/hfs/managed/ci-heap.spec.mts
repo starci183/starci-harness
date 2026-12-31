@@ -28,22 +28,18 @@ test(`CI gives typecheck, lint and coverage the standard heap on each step`, () 
     .filter((step: Step) => standard.heap.steps.some((needle: string) => String(step.run ?? '').includes(needle)));
   assert.ok(heavy.length >= 3, 'typecheck, lint and coverage are checked');
   for (const step of heavy) assert.equal(step.env?.NODE_OPTIONS, nodeOptions, step.name);
-  assert.deepEqual(ciStandardFindings({ doc, file: target.path, scope: 'app-ci' }), []);
+  assert.deepEqual(ciStandardFindings({ doc, file: target.path }), []);
 });
 
-test('the bundled CI standard rejects missing and undersized typecheck heaps in apps and the runtime', () => {
-  const heapOnly = { ...standard, items: standard.items.filter((item: { id: string }) => item.id === 'heap-per-step') };
-  for (const scope of ['app-ci', 'runtime']) {
-    const findings = (stepEnv?: unknown, jobEnv?: unknown) => ciStandardFindings({ scope, standard: heapOnly, file: '.github/workflows/ci.yml',
+test('the bundled CI standard rejects missing and undersized typecheck heaps', () => {
+    const findings = (stepEnv?: unknown, jobEnv?: unknown) => ciStandardFindings({ file: '.github/workflows/ci.yml',
       doc: { jobs: { fast: { env: jobEnv, steps: [{ name: 'typecheck', run: 'npm run typecheck', env: stepEnv }] } } },
-    });
+    }).filter((finding) => finding.item === 'heap-per-step');
     for (const env of [undefined, {}, { NODE_OPTIONS: `--max-old-space-size=${standard.heap.minMiB - 1}` }]) {
       const result = findings(env);
-      assert.equal(result.length, 1, `${scope}: missing or low step heap is refused`);
-      assert.equal(result[0].item, 'heap-per-step');
+      assert.equal(result.length, 1, 'missing or low step heap is refused');
     }
     assert.equal(findings(undefined, { NODE_OPTIONS: nodeOptions }).length, 1, 'job-level heap does not replace step custody');
     assert.deepEqual(findings({ NODE_OPTIONS: nodeOptions }), []);
     assert.deepEqual(findings({ NODE_OPTIONS: `--max-old-space-size=${standard.heap.minMiB + 1}` }), []);
-  }
 });

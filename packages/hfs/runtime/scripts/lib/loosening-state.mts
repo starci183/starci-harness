@@ -32,9 +32,6 @@ import { coverageBar } from '../gates/sonar-gate.mjs';
 
 export { truthsDigest };
 
-/** The runtime-relative file of the pins of the manifest, its fixtures and the vendored copy. */
-export const TRUTHS_PINS_FILE = 'knowledge/hfs/design-truths.pins.yaml';
-
 /** The `pins` map of a parsed design-truths.pins.yaml: { runtime-relative path: sha256 }. */
 export const readTruthsPins = (doc: TruthsDocument): Record<string, string> => {
   const pins: Record<string, string> = {};

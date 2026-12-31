@@ -2,10 +2,10 @@
 import type { OwnerRecord } from '../../architecture/config.mjs';
 import { globExpression } from '../../../lib/glob.mjs';
 import { sameOrUnder } from '../../../lib/path-key.mjs';
-import type { Link } from '../leads.mjs';
 import { isRegistry, mayImportRegistry } from '../registry.mjs';
 import type { Judging, TreeRule } from '../rule.mjs';
 import { atOf } from '../skeleton.mjs';
+import { refusalOf } from './tiers.mjs';
 
 interface Owner extends OwnerRecord {
   /** The files its slot names as entries beside the first. */
@@ -21,19 +21,6 @@ const ownersOf = ({ tree, ask }: Judging): readonly Owner[] => tree.config.owner
   const entries = new Set([owner.entry, ...declared, ...tree.packageEntries(owner.root)]);
   return { ...owner, declared, isEntry: rel => entries.has(rel) || patterns.some(pattern => pattern.test(rel)) };
 }).sort((a, b) => b.root.length - a.root.length);
-
-/** Where an import comes into another owner past its entries, re-exports followed: the owner, the file and how many imports it took. */
-const bypassOf = ({ tree }: Judging, ownerOf: (rel: string) => Owner | null, link: Link): { readonly owner: Owner; readonly target: string; readonly steps: number } | null => {
-  const source = ownerOf(link.from);
-  const steps = new Map([[link.to, 1]]);
-  // The map grows while it is walked.
-  for (const [file, step] of steps) {
-    const owner = ownerOf(file);
-    if (owner && owner.id !== source?.id) return owner.isEntry(file) ? null : { owner, target: file, steps: step };
-    for (const next of tree.from.get(file) ?? []) if (next.reexport && !steps.has(next.to)) steps.set(next.to, step + 1);
-  }
-  return null;
-};
 
 const judgeEntries = ({ tree, report }: Judging, owners: readonly Owner[]): void => {
   for (const owner of owners) {
@@ -58,12 +45,14 @@ const judgeImports = (judging: Judging, owners: readonly Owner[]): void => {
     return owner;
   };
   for (const link of tree.links) {
-    const found = bypassOf(judging, ownerOf, link);
-    if (!found) continue;
+    const owner = ownerOf(link.to);
+    if (!owner || owner.id === ownerOf(link.from)?.id || owner.isEntry(link.to)) continue;
+    // An import that may not stand at all is said by its tier, not once more by the door it takes.
+    if (refusalOf(judging, link)) continue;
     // A builder of the test world arranges rows at the level of the schema, so it may take the entities of any capability.
-    if (ask.slotOf(link.from) === 'be.tests.fixtures.builders' && ask.slotOf(found.target) === 'be.persistence') continue;
-    if (found.steps === 1 && isRegistry(ask, found.target) && mayImportRegistry(ask, found.target, link.from)) continue;
-    report('ARCH_OWNER_EXPORT_BYPASS', link.from, link.at, `Cross-owner dependency must enter ${found.owner.id} through ${found.owner.entry}.`);
+    if (ask.slotOf(link.from) === 'be.tests.fixtures.builders' && ask.slotOf(link.to) === 'be.persistence') continue;
+    if (isRegistry(ask, link.to) && mayImportRegistry(ask, link.to, link.from)) continue;
+    report('ARCH_OWNER_EXPORT_BYPASS', link.from, link.at, `Cross-owner dependency must enter ${owner.id} through ${owner.entry}.`);
   }
 };
 

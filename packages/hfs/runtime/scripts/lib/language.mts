@@ -128,10 +128,9 @@ export function sourceLanguageHits(rel: string, text: string, ts?: TypeScript | 
 }
 
 /**
- * The Vietnamese fields of one failure-code entry: the operator text the owner mandated for the failure-code catalog
- * (scripts/checks/check-failure-codes.mjs types the entry with exactly these). causes_vi is the list companion of the three scalar fields.
+ * The Vietnamese fields of one entry of the failure-code catalog.
  */
-export const FAILURE_CODE_VIETNAMESE_FIELDS = Object.freeze(['title_vi', 'meaning_vi', 'nextStep_vi', 'causes_vi']);
+export const FAILURE_CODE_VIETNAMESE_FIELDS = Object.freeze(['title_vi', 'meaning_vi', 'nextStep_vi']);
 
 /**
  * The fields of a document that carry deliberate Vietnamese text, keyed by file: a declared field-level exception of that file's

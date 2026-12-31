@@ -1,4 +1,3 @@
-ask: What does slot app.dockerignore hold?
 data:
   order: 220
   profiles: [app]

@@ -12,10 +12,8 @@ import { COMPOSE_PATH_RULES } from './be-compose-paths.mjs';
 import { CONTRACT_GUARD_RULES } from './be-contracts-guard.mjs';
 import { LAYER_RULES } from './be-contracts-layers.mjs';
 import { SOURCE_NAME_RULES } from './be-contracts-names.mjs';
-import { PUBLIC_CONTRACT_RULES } from './be-contracts-public.mjs';
 import { READONLY_RULES } from './be-contracts-readonly.mjs';
 import { TEST_WORLD_RULES } from './be-contracts-world.mjs';
-import { COPY_RULES } from './copies.mjs';
 import { BE_CORE_APP_RULES } from './be-core-app.mjs';
 import { BE_CORE_CONNECTION_RULES } from './be-core-connection.mjs';
 import { BE_CORE_DATA_RULES } from './be-core-data.mjs';
@@ -46,8 +44,8 @@ import { SYMBOL_RULES } from './symbols.mjs';
 import { TIER_RULES } from './tiers.mjs';
 
 export const TREE_RULES: readonly TreeRule[] = [
-  DECLARED_MOLDS, ...STANDING_RULES, ...TIER_RULES, ...OWNER_RULES, ...SYMBOL_RULES, ...COPY_RULES, ...GUARD_RULES,
-  ...LAYER_RULES, ...SOURCE_NAME_RULES, ...PUBLIC_CONTRACT_RULES, ...READONLY_RULES, ...CONTRACT_GUARD_RULES, ...TEST_WORLD_RULES,
+  DECLARED_MOLDS, ...STANDING_RULES, ...TIER_RULES, ...OWNER_RULES, ...SYMBOL_RULES, ...GUARD_RULES,
+  ...LAYER_RULES, ...SOURCE_NAME_RULES, ...READONLY_RULES, ...CONTRACT_GUARD_RULES, ...TEST_WORLD_RULES,
   ...COMPOSE_CONTEXT_RULES, ...COMPOSE_CONNECTION_RULES, ...COMPOSE_MODULE_RULES, ...COMPOSE_APP_RULES, ...COMPOSE_ERROR_RULES, ...COMPOSE_JOB_RULES, ...COMPOSE_OWNER_RULES, ...COMPOSE_PATH_RULES,
   ...BE_CORE_APP_RULES, ...BE_CORE_CONNECTION_RULES, ...BE_CORE_DATA_RULES, ...BE_CORE_ENV_RULES, ...BE_CORE_INJECTION_RULES, ...BE_CORE_INJECTOR_RULES, ...BE_CORE_LAYERING_RULES, ...BE_CORE_MODULE_RULES, ...BE_CORE_OWNER_RULES, ...BE_CORE_SCHEMA_RULES,
   ...DOOR_CLASS_RULES, ...DOOR_DECORATOR_RULES, ...DOOR_IMPORT_RULES, ...DOOR_OWNER_RULES, ...DOOR_REST_RULES, ...DOOR_WEBHOOK_RULES,

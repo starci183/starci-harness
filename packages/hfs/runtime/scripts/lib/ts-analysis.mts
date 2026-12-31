@@ -1,4 +1,4 @@
-import type { Expression, Node, SourceFile, TypeChecker } from 'typescript';
+import type { Expression, Node, SourceFile } from 'typescript';
 import type { TypeScript } from './ts-ast.mjs';
 
 /** The wrappers of an expression a contract may look through. */
@@ -31,17 +31,4 @@ export function importsOf(ts: TypeScript, sourceFile: SourceFile, { moduleKey = 
     for (const binding of bindings.elements) imports.set(binding.name.text, { name: (binding.propertyName ?? binding.name).text, [moduleKey]: (statement.moduleSpecifier as import('typescript').StringLiteral).text });
   }
   return imports;
-}
-
-/** Catalog values unwrap parentheses, `as`, and `satisfies`, preserving assertions and non-null nodes. */
-export const unwrapCatalogExpression = <N extends Node | undefined>(ts: TypeScript, node: N): Node | N => unwrapExpression(ts, node, { typeAssertions: false, nonNullExpressions: false });
-
-/** Bind this file in isolation: the compiler resolves lexical names, but imports and library files are never loaded. */
-export function lexicalChecker(ts: TypeScript, source: SourceFile): TypeChecker {
-  const options = { noLib: true, noResolve: true, allowJs: true };
-  const host = ts.createCompilerHost(options);
-  host.getSourceFile = (file) => file === source.fileName ? source : undefined;
-  host.fileExists = () => false;
-  host.readFile = () => undefined;
-  return ts.createProgram([source.fileName], options, host).getTypeChecker();
 }

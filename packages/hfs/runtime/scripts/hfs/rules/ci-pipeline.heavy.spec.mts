@@ -8,8 +8,6 @@
 // proves: HFS_RELEASE_TAG_MISMATCH
 // proves: HFS_SBOM_MISSING
 // proves: HFS_SBOM_MISSING
-// proves: HFS_WORKFLOW_CONTEXT
-// proves: HFS_WORKFLOW_CONTEXT
 // The delivery pipeline the managed templates hold (contexts/work/release.md): ci.yml plans, checks, builds the images once, judges the
 // verdict and calls the reusable stack-deploy.yml for every environment with deploy.auto; images.yml and stack-deploy.yml are reusable workflows. Every rendered file
 // is judged by the same rules an app is, is prettier-stable and (when the machine has it) accepted by actionlint.
@@ -25,7 +23,6 @@ import { ciStandardFindings } from './ci-standard.mjs';
 import { deployWorkflowFindings } from './deploy-workflow.mjs';
 import { releaseProvenanceFindings } from './release-provenance.mjs';
 import { supplyChainFindings } from './supply-chain.mjs';
-import { workflowContextsFindings } from './workflow-contexts.mjs';
 import { parseWorkflow } from '../runtime-rules/workflow-source.mjs';
 import { renderTargets } from '../../../../managed/index.mjs';
 import { AGE_SHA256, AGE_VERSION } from '../../../../managed/stack-images.mjs';
@@ -339,8 +336,7 @@ test(`the rendered pipeline passes the rules that judge an app, and is prettier-
   assert.deepEqual(deployWorkflowFindings(ctx), []);
   assert.deepEqual(supplyChainFindings(ctx).filter((finding) => ['HFS_WORKFLOW_PIN', 'HFS_SBOM_MISSING', 'HFS_AUDIT_STEP_MISSING'].includes(finding.code)), []);
   assert.deepEqual(releaseProvenanceFindings({ repoRoot: root, files: ['package.json', ...files(workflows)], repo: { kind: 'app' }, isRoot: true }), []);
-  assert.deepEqual(workflowContextsFindings(ctx), []);
-  assert.deepEqual(ciStandardFindings({ doc: parseWorkflow(workflows['ci']!), file: '.github/workflows/ci.yml', scope: 'app-ci' }), []);
+  assert.deepEqual(ciStandardFindings({ doc: parseWorkflow(workflows['ci']!), file: '.github/workflows/ci.yml' }), []);
   for (const name of WORKFLOWS.filter((workflow) => workflows[workflow])) {
     const text = workflows[name]!;
     assert.doesNotMatch(text, /^\s*(?:pull_request_target|workflow_run|schedule)\s*:/mu, name);
@@ -379,7 +375,7 @@ test(`with Sonar disabled the verdict neither needs nor expects a sonar job`, ()
   assert.equal(ci.jobs.sonar, undefined);
   assert.deepEqual(ci.jobs.verdict.needs, ['plan', 'fast', 'lint', 'test', 'coverage', 'build', 'images']);
   assert.doesNotMatch(String(ci.jobs.verdict.steps[0].run), /expect sonar/u);
-  assert.deepEqual(ciStandardFindings({ doc: ci, file: '.github/workflows/ci.yml', scope: 'app-ci' }), []);
+  assert.deepEqual(ciStandardFindings({ doc: ci, file: '.github/workflows/ci.yml' }), []);
 });
 
 test(`ci.imageCache registry caches the layers in the registry, deploy.platforms adds QEMU for another architecture`, () => {

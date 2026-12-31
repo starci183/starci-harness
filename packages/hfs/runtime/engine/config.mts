@@ -11,7 +11,7 @@ import {validateRelease} from './release-config.mjs';
 import type {ReleaseBlock} from './release-config.mjs';
 import {validateResources} from './resources-config.mjs';
 import type {ResourcesBlock} from './resources-config.mjs';
-import { ENV_NAME, connectorSecret } from './secrets.mjs';
+import { ENV_NAME } from './secrets.mjs';
 export {readDotenv,connectorSecret} from './secrets.mjs';
 /** config.yaml `connectors.cloudflare`. */
 export interface CloudflareConfig {mode?: string; tunnel?: string | null; credentialsFile?: string | null; tokenEnv?: string; hostname?: string | null; access?: boolean}
@@ -52,14 +52,6 @@ export interface TelegramSettings {enabled: boolean; botTokenEnv: string; chatId
 export interface CloudflareState extends CloudflareSettings {tokenPresent: boolean; credentialsPresent: boolean; auth: 'credentials-file' | 'token' | null; publicBase: string | null}
 /** The normalized telegram connector. */
 export interface TelegramState extends TelegramSettings {chatId: string | null; botTokenPresent: boolean; configured: boolean}
-/** The normalized `connectors` block. */
-export interface ConnectorsConfig {repos: string[]; gateway: {port: number}; cloudflare: CloudflareState; telegram: TelegramState; warnings: string[]}
-export const CONNECTOR_DEFAULTS: Readonly<{repos: string[]; gateway: {port: number}; cloudflare: CloudflareSettings; telegram: TelegramSettings}>=Object.freeze({
-  repos:[],
-  gateway:{port:7070},
-  cloudflare:{mode:'off',tunnel:null,credentialsFile:null,tokenEnv:'CLOUDFLARE_TUNNEL_TOKEN',hostname:null,access:false},
-  telegram:{enabled:false,botTokenEnv:'TELEGRAM_BOT_TOKEN',chatId:null},
-});
 const HOSTNAME=/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
 const TUNNEL_REF=/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 const CHAT_ID=/^(?:-?\d{1,20}|@[A-Za-z]\w{4,31})$/;
@@ -112,37 +104,6 @@ function validateConnectors(connectors: unknown): void{
   if(connectors.cloudflare!==undefined)validateCloudflareConnector(connectors.cloudflare);
   if(connectors.telegram!==undefined)validateTelegramConnector(connectors.telegram);
 }
-/**
- * The normalized `connectors` block: defaults filled in, the secrets' PRESENCE (booleans, never values),
- * whether each connector is ready to run, and the owner-facing warnings the security posture earns.
- */
-const connectorWarnings=(cloudflare: CloudflareState,telegram: TelegramState): string[]=>{
-  const warnings: string[]=[];
-  if(cloudflare.mode==='quick')warnings.push('cloudflare.mode quick: the tunnel is public and unauthenticated. The hostname changes on every restart.');
-  if(cloudflare.mode==='named'&&!cloudflare.access)warnings.push(`cloudflare.access is false: ${cloudflare.hostname} is not fronted by Cloudflare Access, so the nonce URL is the only credential.`);
-  if(cloudflare.auth==='credentials-file'&&!cloudflare.credentialsPresent)warnings.push(`cloudflare.credentialsFile ${cloudflare.credentialsFile} does not exist.`);
-  if(cloudflare.auth==='token'&&!cloudflare.tokenPresent)warnings.push(`cloudflare.mode named: the tunnel token is not set — export ${cloudflare.tokenEnv} (or ${cloudflare.tokenEnv}_FILE).`);
-  if(telegram.enabled&&!telegram.botTokenPresent)warnings.push(`telegram.enabled: the bot token is not set — export ${telegram.botTokenEnv} (or ${telegram.botTokenEnv}_FILE).`);
-  return warnings;
-};
-export function connectorsConfig(config: OwnerConfig | null | undefined=loadConfig(),env: NodeJS.ProcessEnv=process.env,root: string=configRoot): ConnectorsConfig{
-  validateConfig(config);
-  const raw: ConnectorsBlock=plain(config?.connectors)?config.connectors:{},d=CONNECTOR_DEFAULTS;
-  const cloudflare: CloudflareState={...d.cloudflare,...raw.cloudflare,tokenPresent:false,credentialsPresent:false,auth:null,publicBase:null};
-  const telegram: TelegramState={...d.telegram,...raw.telegram,chatId:null,botTokenPresent:false,configured:false};
-  const chatId=raw.telegram?.chatId??d.telegram.chatId;
-  if(cloudflare.credentialsFile)cloudflare.credentialsFile=path.resolve(root,cloudflare.credentialsFile.replace(/^~(?=[\\/])/,env.USERPROFILE??env.HOME??'~'));
-  cloudflare.tokenPresent=connectorSecret(cloudflare.tokenEnv,env)!==null;
-  cloudflare.credentialsPresent=Boolean(cloudflare.credentialsFile&&fs.existsSync(cloudflare.credentialsFile));
-  const namedAuth=cloudflare.credentialsFile?'credentials-file':'token';
-  cloudflare.auth=cloudflare.mode==='named'?namedAuth:null;
-  cloudflare.publicBase=cloudflare.mode==='named'?`https://${cloudflare.hostname}`:null;
-  telegram.chatId=chatId===null?null:String(chatId);
-  telegram.botTokenPresent=connectorSecret(telegram.botTokenEnv,env)!==null;
-  telegram.configured=telegram.enabled===true&&telegram.chatId!==null&&telegram.botTokenPresent;
-  return {repos:[...(raw.repos??d.repos)],gateway:{...d.gateway,...raw.gateway},cloudflare,telegram,warnings:connectorWarnings(cloudflare,telegram)};
-}
-const SPEC_FAMILIES=Object.freeze(['unit','e2e'] as const);
 const ACTIVE_KEYS=new Set(['language','connectors','specs','roots','resources','sonar','release']);
 
 export function validateConfig(config: unknown): OwnerConfig {
@@ -200,8 +161,6 @@ export function inspectOwnerConfig(root: string=configRoot): InspectedConfig{
   try{return {file,config:validateConfig(parsed),error:null,invalid:null};}
   catch(error){return {file,config:parsed,error:null,invalid:(error as Error).message};}
 }
-export const SPEC_DEFAULTS=Object.freeze({unit:true,e2e:false});
-export function specsSettings(config?: {specs?: SpecsBlock | null} | null): {unit: boolean; e2e: boolean}{const specs: SpecsBlock=plain(config?.specs)?config.specs:{};return Object.fromEntries(SPEC_FAMILIES.map(key=>[key,typeof specs[key]==='boolean'?specs[key]:SPEC_DEFAULTS[key]])) as {unit: boolean; e2e: boolean};}
 export function loadConfig(root: string=configRoot): OwnerConfig{
   return readOwnerConfig(root)??readExample(root);
 }

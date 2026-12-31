@@ -1,8 +1,2 @@
-ask: What does BE_COMPOSITION_UNTYPED require?
-answer: App composition lives only in typed `compose/<area>.ts` groups identified by resolved types, never in `main.ts`, `<app>.env.ts` or `<app>.options.ts`; a group composes modules, providers, queues or schedules, or carries its area's typed catalogs (error-kind tables of `platform/errors`, message bundles of `platform/i18n`) that `compose/platform.ts` spreads into ErrorsModule and I18nModule.
-data:
-  code: "BE_COMPOSITION_UNTYPED"
-  failureCodes: ["BE_COMPOSITION_UNTYPED"]
-  enforcers:
-    - {kind: hfs, id: be-composition-untyped, at: scripts/hfs/tree/rules/be-core-app.mjs}
-  covers: repo/be-composition-untyped
+law: "A composition group lives in `compose/<area>.ts` with its array or return type declared, and holds modules, providers, queues or schedules, or the typed catalogs of its area; never in `main.ts`, `<app>.env.ts` or `<app>.options.ts`."
+codes: [BE_COMPOSITION_UNTYPED]

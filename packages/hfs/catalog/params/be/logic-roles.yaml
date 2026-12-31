@@ -1,4 +1,3 @@
-ask: Which logicRoles parameters do the be rules read?
 data:
   # `coverage-scope-drift` HFS_COVERAGE_SCOPE_DRIFT. THE roles that carry logic: a file `<name>.<role>.ts` of one of these roles
   # inside a slot whose `coverage` is required is measured at its coverage tier and the per-file floor (the three

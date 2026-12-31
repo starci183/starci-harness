@@ -1,9 +1,2 @@
-ask: What does BE_CONNECTION_DUPLICATE require?
-answer: One database is one name in hfs.json `databases` with one `InjectEntityManagerOf("<name>")` injector declared once in `platform/database/database.decorators.ts`, matching the declared databases one to one.
-data:
-  code: "BE_CONNECTION_DUPLICATE"
-  failureCodes: ["BE_CONNECTION_DUPLICATE"]
-  enforcers:
-    - {kind: hfs, id: be-connection-duplicate-be-compose-connections, at: scripts/hfs/tree/rules/be-compose-connections.mjs}
-    - {kind: hfs, id: be-connection-duplicate-be-core-connection, at: scripts/hfs/tree/rules/be-core-connection.mjs}
-  covers: repo/be-connection-duplicate
+law: One database is one name in hfs.json `databases` with one `InjectEntityManagerOf("<name>")` injector declared once in `platform/database/database.decorators.ts`, matching the declared databases one to one.
+codes: [BE_CONNECTION_DUPLICATE]

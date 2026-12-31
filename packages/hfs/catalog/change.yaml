@@ -1,8 +1,0 @@
-ask: Who may change a slot or a rule of the app shape?
-rows:
-  - { when: "a path, a presence, an import edge or a budget changes", then: "the owner, first: it is a major change" }
-  - { when: an optional slot or a rule is added, then: "you; a new rule needs `CONTRIBUTING.md#ask-the-owner-first`" }
-answer: "It changes in its one entry first. A rule is what a machine can decide; judgement is held by review. No baseline, allowlist or suppression exists for an
-  app."
-held: [review]
-see: [CONTRIBUTING.md#a-rule-or-a-check]

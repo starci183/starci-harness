@@ -1,4 +1,3 @@
-ask: What does slot app.packages hold?
 data:
   order: 480
   profiles: [app]
@@ -11,4 +10,3 @@ data:
   tier: none
   requires: [package.json, tsconfig.json, src/index.ts]
   tests: unit-beside
-  rules: []

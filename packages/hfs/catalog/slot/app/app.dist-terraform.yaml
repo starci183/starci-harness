@@ -1,4 +1,3 @@
-ask: What does slot app.dist-terraform hold?
 data:
   order: 250
   profiles: [app]

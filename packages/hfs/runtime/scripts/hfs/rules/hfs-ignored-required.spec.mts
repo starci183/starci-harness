@@ -6,12 +6,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { conceptConventionsFindings } from './concepts-conventions.mjs';
-import { docFreshFindings } from './doc-fresh.mjs';
 import { masterPlanFindings } from './master-plan.mjs';
 
 // proves: HFS_CONCEPT_CONVENTIONS_MISSING
 // proves: HFS_MASTER_PLAN_MISSING
-// proves: HFS_DOC_PATH_MISSING
 
 /** An app whose root .gitignore does not admit the Work files moved into .starcistacks. */
 function ignoredWork(t: TestContext): string {
@@ -45,13 +43,4 @@ test('HFS_MASTER_PLAN_MISSING: a Master Plan that is on disk and ignored is name
   const [finding] = masterPlanFindings({ repoRoot: ignoredWork(t), repo: { kind: 'app' }, isRoot: true, files: ['.gitignore'] });
   assert.equal(finding?.code, 'HFS_MASTER_PLAN_MISSING');
   says(finding?.message, '.starcistacks/master-plan.yaml');
-});
-
-test('HFS_DOC_PATH_MISSING: a cited file or folder that is on disk and ignored is named as ignored, an absent one stays missing', (t) => {
-  const repoRoot = ignoredWork(t);
-  fs.writeFileSync(path.join(repoRoot, 'README.md'), 'See `.starcistacks/master-plan.yaml`, `.starcistacks/concepts/` and `.starcistacks/gone.md`.\n');
-  const findings = docFreshFindings({ repoRoot, files: ['.gitignore', 'README.md'], repo: { profile: 'app' } });
-  says(findings[0]?.message, '.starcistacks/master-plan.yaml');
-  says(findings[1]?.message, '.starcistacks/concepts/README.md');
-  assert.match(findings[2]?.message ?? '', /cites a missing repository path \.starcistacks\/gone\.md/);
 });

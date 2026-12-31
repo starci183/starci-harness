@@ -24,10 +24,8 @@ test('the Grammar Fragment opens the class names rule', (t) => {
   assert.deepEqual(of(t, 'FE_COMPONENT_API', { [`${BLOCK}/index.tsx`]: "import { Fragment } from '@starci/grammar';\nimport { cn } from 'x';\n" }), []);
 });
 
-test('components enter data hooks through the barrel, and a pure half reaches no data and no world', (t) => {
+test('a pure half reaches no data and no world', (t) => {
   const world = { [`${S}/hooks/cart/useCart.ts`]: 'export const useCart = () => 1;\n', [`${S}/hooks/cart/index.ts`]: "export * from './useCart';\n", [`${S}/modules/api/a.ts`]: 'export const a = 1;\n' };
-  assert.deepEqual(of(t, 'FE_COMPONENT_DEEP_HOOK_IMPORT', { ...world, [`${BLOCK}/index.tsx`]: "import { useCart } from '../../../hooks/cart';\n" }), []);
-  assert.deepEqual(of(t, 'FE_COMPONENT_DEEP_HOOK_IMPORT', { ...world, [`${BLOCK}/index.tsx`]: "import { useCart } from '../../../hooks/cart/useCart';\n" }), [`FE_COMPONENT_DEEP_HOOK_IMPORT ${BLOCK}/index.tsx:1`]);
   assert.deepEqual(of(t, 'FE_PURE_REACHES_DATA', { ...world, [`${BLOCK}/component.tsx`]: "import type { a } from '../../../modules/api/a';\n" }), []);
   assert.deepEqual(of(t, 'FE_PURE_REACHES_DATA', { ...world, [`${BLOCK}/component.tsx`]: "import { a } from '../../../modules/api/a';\nimport { useCart } from '../../../hooks/cart';\n" }), [`FE_PURE_REACHES_DATA ${BLOCK}/component.tsx:1`, `FE_PURE_REACHES_DATA ${BLOCK}/component.tsx:2`]);
   const right = "import { useState } from 'react';\n";

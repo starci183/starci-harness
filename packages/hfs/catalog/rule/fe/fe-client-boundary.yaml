@@ -1,11 +1,2 @@
-ask: What does FE_CLIENT_BOUNDARY require?
-answer: Server first; `"use client"` only where allowed; a package's server-safe entry (`src/entries/<name>.ts`) may re-export a `"use client"` module (a legal boundary, not entered) but only its components and types, and reaches no module, without crossing such a boundary, that calls a hook or `createContext` or re-exports a hook.
-data:
-
-  code: "FE_CLIENT_BOUNDARY"
-  failureCodes: ["FE_CLIENT_BOUNDARY", "FE_ENTRY_REACHES_CLIENT", "FE_SERVER_ONLY_MARK", "FE_DANGEROUS_HTML"]
-  enforcers:
-    - {kind: eslint-fe, id: no-dangerous-html}
-    - {kind: hfs, id: fe-client-boundary, at: scripts/hfs/tree/rules/fe-client.mjs}
-  covers: split/fe-client-boundary
-  split: ESLint judges what stands inside one file. hfs judges the place, the name and the imports of the files.
+law: "Server first: `\"use client\"` stands only at an interaction boundary (the `index.tsx` of a block or an overlay, a leaf, an error route, `providers.tsx`, hooks, redux), never on a route, page or layout; a module that imports a server API starts with `import \"server-only\"`."
+codes: [FE_CLIENT_BOUNDARY, FE_SERVER_ONLY_MARK]

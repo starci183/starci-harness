@@ -1,9 +1,2 @@
-ask: What does BE_TRANSPORT_SHAPE require?
-answer: A transport handler maps its input, dispatches exactly one command or query through the injected bus and maps the result, with no other dependency, branch, loop or envelope.
-data:
-  code: "BE_TRANSPORT_SHAPE"
-  failureCodes: ["BE_TRANSPORT_SHAPE"]
-  enforcers:
-    - {kind: hfs, id: transport-injections, at: scripts/hfs/tree/rules/be-core-data.mjs}
-    - {kind: hfs, id: graphql-json-scalar, at: scripts/hfs/tree/rules/be-core-data.mjs}
-  covers: repo/be-transport-shape
+law: "A door lives in the transport slot of its feature and is given only the command and the query bus (a REST door the request's locale too); its input and output are typed classes, and no capability imports a feature."
+codes: [BE_TRANSPORT_SHAPE]

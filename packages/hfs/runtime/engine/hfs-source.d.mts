@@ -12,5 +12,5 @@ export interface HfsSlotSource extends HfsSourceDocument {
 }
 
 export declare function readSlotSource(hfsDir: string, parse: ParseYaml): HfsSlotSource & { readonly ruleParams: Record<string, Record<string, unknown>> };
-export declare function readRuleSource(hfsDir: string, parse: ParseYaml): HfsSourceDocument & { readonly rules: ReadonlyArray<Record<string, unknown>> };
+export declare function readRuleSource(hfsDir: string, parse: ParseYaml): ReadonlyArray<Record<string, unknown>>;
 export declare function readHarnessSource(hfsDir: string, parse: ParseYaml): HfsSlotSource;

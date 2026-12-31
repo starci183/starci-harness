@@ -1,4 +1,3 @@
-ask: Which suffixes parameters do the be rules read?
 data:
   # `be-source-form` BE_SOURCE_FORM: the closed role-suffix vocabulary of a source file name (<kebab-name>.<suffix>.ts; BE-CONVENTION 1.15)
   # and the suffixes that are never a role. index.ts, main.ts, app.module.ts and the migrations of be.persistence are the

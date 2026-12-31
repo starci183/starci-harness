@@ -3,7 +3,7 @@ import type { Parsed } from './manifest-shape.mjs';
 import { isPlainObject } from '../../engine/plain-object.mjs';
 import { byCodeUnit } from '../lib/list.mjs';
 import { ruleParamsProblems } from './rule-params-shape.mjs';
-import { APP_KIND, MANIFEST_KINDS, NAME, PRESENCE, RUNTIME_KIND, SEMVER, TESTS, TRACKED, manifestKind, runtimeShapeProblems, slotProblems, tierMapProblems } from './manifest-shape.mjs';
+import { NAME, SEMVER, slotProblems, tierMapProblems } from './manifest-shape.mjs';
 
 /** A side of an app: the folder of that name holds it. */
 export type Side = 'be' | 'fe';
@@ -15,13 +15,9 @@ export const SCOPES: string[] = [APP_SCOPE, ...PROFILES];
 
 /** Shape problems of a parsed manifest. */
 function checkCoreManifestFields(m: Parsed, bad: string[]) {
-  const allowed = new Set(['schema', 'kind', 'version', 'presenceValues', 'trackedValues', 'testValues', 'sides', 'appKinds', 'triggerKinds', 'tiers', 'ruleParams', 'crossOwner', 'crossApp', 'slots', 'naming']);
+  const allowed = new Set(['version', 'sides', 'appKinds', 'triggerKinds', 'tiers', 'ruleParams', 'crossOwner', 'slots']);
   for (const key of Object.keys(m)) if (!allowed.has(key)) bad.push(`unknown top-level key ${key}`);
-  if (m.schema !== 'starci/hfs-slots') bad.push('schema must be starci/hfs-slots');
   if (!SEMVER.test(String(m.version))) bad.push('version must be MAJOR.MINOR.PATCH');
-  if (JSON.stringify(m.presenceValues) !== JSON.stringify(PRESENCE)) bad.push(`presenceValues must be ${PRESENCE.join(', ')}`);
-  if (JSON.stringify(m.trackedValues) !== JSON.stringify(TRACKED)) bad.push(`trackedValues must be ${TRACKED.join(', ')}`);
-  if (JSON.stringify(m.testValues) !== JSON.stringify(TESTS)) bad.push(`testValues must be ${TESTS.join(', ')}`);
 }
 
 function checkSideShapes(m: Parsed, bad: string[]) {
@@ -69,15 +65,13 @@ function checkAppKindAndTierShapes(m: Parsed, bad: string[]) {
 function checkSlotShapes(m: Parsed, bad: string[]) {
   if (!Array.isArray(m.slots) || !m.slots.length) { bad.push('slots must be a non-empty list'); return false; }
   const logicRoles = Array.isArray(m.ruleParams?.be?.logicRoles) ? m.ruleParams.be.logicRoles : [];
-  m.slots.forEach((slot: Parsed, index: number) => bad.push(...slotProblems(slot, index, APP_KIND, { appScope: APP_SCOPE, scopes: SCOPES, logicRoles })));
+  m.slots.forEach((slot: Parsed, index: number) => bad.push(...slotProblems(slot, index, { appScope: APP_SCOPE, scopes: SCOPES, logicRoles })));
   return true;
 }
 
 export function manifestShapeProblems(m: Parsed): string[] {
   const bad: string[] = [];
   if (!isPlainObject(m)) return ['the manifest is not a map'];
-  if (!MANIFEST_KINDS.includes(manifestKind(m))) return [`kind must be one of ${MANIFEST_KINDS.join(', ')}`];
-  if (manifestKind(m) === RUNTIME_KIND) return runtimeShapeProblems(m);
   checkCoreManifestFields(m, bad);
   checkSideShapes(m, bad);
   checkTriggerKinds(m, bad);

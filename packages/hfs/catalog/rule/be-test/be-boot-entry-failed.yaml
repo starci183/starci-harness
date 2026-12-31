@@ -1,9 +1,2 @@
-ask: What does BE_BOOT_ENTRY_FAILED require?
-answer: The CI fast job composes every declared command boot entry even when ordinary wiring is off. NestFactory.createApplicationContext runs with the declared stub environment, no listener, no lifecycle hooks and no network. Local app checks do not boot commands.
-data:
-
-  code: "BE_BOOT_ENTRY_FAILED"
-  failureCodes: ["BE_BOOT_ENTRY_FAILED", "BE_BOOT_ENTRY_UNJUDGED"]
-  enforcers:
-    - {kind: hfs, id: boot-entry, at: scripts/hfs/app-boot.mjs}
-  covers: repo/be-boot-entry-failed
+law: The CI fast job composes every declared command boot entry even when ordinary wiring is off. NestFactory.createApplicationContext runs with the declared stub environment, no listener, no lifecycle hooks and no network. Local app checks do not boot commands.
+codes: [BE_BOOT_ENTRY_FAILED, BE_BOOT_ENTRY_UNJUDGED]

@@ -32,7 +32,6 @@ export interface ShapeExcepted {
 export interface ShapeReport {
     readonly root: string
     readonly manifest: string
-    readonly version: string
     readonly files: number
     readonly slots: number
     /** Files placed per slot id (a file excepted from a target slot counts under that slot). */
@@ -200,7 +199,6 @@ export const scanShape = (root: string, manifest: ShapeManifest, files: readonly
     return {
         root,
         manifest: SHAPE_MANIFEST,
-        version: manifest.version,
         files: files.length,
         slots: manifest.slots.length,
         placed,
@@ -221,7 +219,7 @@ export const describeShape = (report: ShapeReport): string[] => {
         else known.count += 1
     }
     return [
-        `shape: ${report.verdict}; ${String(report.files)} file(s) in ${String(report.slots)} slot(s) of ${report.manifest} ${report.version}, ${String(report.findings.length)} finding(s), ${String(report.excepted.length)} excepted, ${String(report.generated)} generated`,
+        `shape: ${report.verdict}; ${String(report.files)} file(s) in ${String(report.slots)} slot(s) of ${report.manifest}, ${String(report.findings.length)} finding(s), ${String(report.excepted.length)} excepted, ${String(report.generated)} generated`,
         ...report.findings.map((finding) => {
             const slot = finding.slot === null ? "" : " (" + finding.slot + ")"
             return `${finding.code} ${finding.path}${slot}: ${finding.detail}`

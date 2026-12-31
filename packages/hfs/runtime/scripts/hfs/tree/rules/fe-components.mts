@@ -59,7 +59,6 @@ const reaching = ({ tree }: Judging, first: Link, wanted: (rel: string) => boole
   return null;
 };
 
-const DEEP_HOOK = 'FE_COMPONENT_DEEP_HOOK_IMPORT';
 const PURE_DATA = 'FE_PURE_REACHES_DATA';
 const WORLD_HOOK = 'FE_PURE_WORLD_HOOK';
 const WORLD_IMPORT = 'FE_PURE_WORLD_IMPORT';
@@ -84,20 +83,16 @@ const judgePureModule = ({ report }: Judging, rel: string, uses: readonly Use[])
 };
 
 const componentWorld: TreeRule = {
-  codes: [DEEP_HOOK, PURE_DATA, WORLD_HOOK, WORLD_IMPORT], sides: ['fe'],
+  codes: [PURE_DATA, WORLD_HOOK, WORLD_IMPORT], sides: ['fe'],
   judge(judging) {
     const { tree, report } = judging;
     const { components, hooks, transport } = tree.config.frontend;
     for (const file of feTreeOf(tree).files.values()) {
-      if (under(components, file.rel) === null) continue;
-      const pure = path.posix.basename(file.rel).toLowerCase() === 'component.tsx';
+      if (under(components, file.rel) === null || path.posix.basename(file.rel).toLowerCase() !== 'component.tsx') continue;
       for (const link of tree.from.get(file.rel) ?? []) {
-        if (!link.runtime) continue;
-        const isBarrel = under(hooks, link.to) !== null && /^index\.[cm]?[jt]sx?$/iu.test(path.posix.basename(link.to));
-        if (!isBarrel && reaching(judging, link, rel => under(hooks, rel) !== null)) report(DEEP_HOOK, file.rel, link.at, 'Components must enter data hooks through the owning hooks barrel.');
-        if (pure && reaching(judging, link, rel => under(hooks, rel) !== null || under(transport, rel) !== null)) report(PURE_DATA, file.rel, link.at, 'Pure component.tsx cannot reach hooks or API transport through an alias, relative import, package, or barrel.');
+        if (link.runtime && reaching(judging, link, rel => under(hooks, rel) !== null || under(transport, rel) !== null)) report(PURE_DATA, file.rel, link.at, 'Pure component.tsx cannot reach hooks or API transport through an alias, relative import, package, or barrel.');
       }
-      if (pure) judgePureModule(judging, file.rel, file.skeleton.uses);
+      judgePureModule(judging, file.rel, file.skeleton.uses);
     }
   },
 };

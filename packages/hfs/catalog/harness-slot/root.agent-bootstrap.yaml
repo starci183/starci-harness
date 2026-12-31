@@ -1,4 +1,3 @@
-ask: What does harness slot root.agent-bootstrap hold?
 data:
   order: 190
   path: AGENTS.md

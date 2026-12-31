@@ -1,7 +1,7 @@
 // slot-semantic-problems.mts - semantic checks for the HFS slot manifest.
 import { triggerProblems } from './declaration-slots.mjs';
 import { presenceOf } from './slot-presence.mjs';
-import { manifestKind, RUNTIME_KIND, runtimeSemanticProblems, tierKindProblems } from './manifest-shape.mjs';
+import { tierKindProblems } from './manifest-shape.mjs';
 import { APP_SCOPE, isSide, PROFILES } from './slot-manifest-shape.mjs';
 import type { Slot, SlotManifest } from './manifest-shape.mjs';
 
@@ -145,7 +145,6 @@ export function manifestSemanticProblems(manifest: SlotManifest, helpers: Semant
   const bad: string[] = [];
   const claimed: Claimed = { ids: new Set(), patterns: new Map() };
   for (const slot of manifest.slots) checkSlotSemantics(slot, manifest, claimed, bad, helpers);
-  if (manifestKind(manifest) === RUNTIME_KIND) return [...bad, ...runtimeSemanticProblems(manifest)];
   checkSideReads(manifest, bad, helpers.braceVariants);
   checkProfileMaps(manifest, bad);
   return bad;

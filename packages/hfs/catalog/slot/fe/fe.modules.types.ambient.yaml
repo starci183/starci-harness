@@ -1,6 +1,4 @@
-ask: What does slot fe.modules.types.ambient hold?
 data:
-
   order: 1920
   parent: fe.modules.types
   profiles: [fe]
@@ -11,5 +9,4 @@ data:
   owner: true
   allows: ["*.d.ts"]
   tests: none
-  why: global ambient declarations loaded by the app compiler; this owner exposes no runtime API
-  rules: [FE_TYPE_ESCAPE, HFS_TS_STRICT]
+  rules: [HFS_TS_STRICT]

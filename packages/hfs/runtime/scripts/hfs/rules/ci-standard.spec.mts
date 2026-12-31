@@ -52,7 +52,7 @@ const compliant = (): Workflow => ({
 });
 const messagesOf = (findings: { item: string; message: string }[]) => findings.filter((finding) => finding.item === 'job-shape').map((finding) => finding.message).join('\n');
 const items = (findings: { item: string }[]) => findings.map((finding) => finding.item);
-const judge = (doc: Workflow, _edition?: string) => ciStandardFindings({ doc, file: FILE, scope: 'app-ci' });
+const judge = (doc: Workflow, _edition?: string) => ciStandardFindings({ doc, file: FILE });
 
 test(`a conforming managed ci.yml is clean`, () => {
   assert.deepEqual(judge(compliant()), []);
@@ -76,7 +76,7 @@ test(`the fast job of an app runs the boot proof before its typecheck without ru
 
 test('the CI boot step needs its own heap even when ordinary wiring is off', () => {
   const doc = compliant();
-  const check = () => items(ciStandardFindings({ doc, file: FILE, scope: 'app-ci', off: { wiring: 'only command roots' } }));
+  const check = () => items(ciStandardFindings({ doc, file: FILE, off: { wiring: 'only command roots' } }));
   doc.jobs.fast = job([checkout, { run: 'npx --no-install starci app ci boot' }]);
   assert.deepEqual(check(), ['heap-per-step']);
   doc.jobs.fast = job([checkout]);

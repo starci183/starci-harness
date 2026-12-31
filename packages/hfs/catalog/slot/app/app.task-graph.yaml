@@ -1,4 +1,3 @@
-ask: What does slot app.task-graph hold?
 data:
   order: 40
   profiles: [app]

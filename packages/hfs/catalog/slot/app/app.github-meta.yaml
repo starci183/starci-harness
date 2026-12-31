@@ -1,4 +1,3 @@
-ask: What does slot app.github-meta hold?
 data:
   order: 430
   profiles: [app]

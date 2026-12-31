@@ -1,4 +1,2 @@
-ask: Which schema and version is the slot manifest?
 data:
-  schema: starci/hfs-slots
   version: 3.48.0

@@ -1,8 +1,5 @@
-// manifest-shape.mts - the shape rules of an HFS slot manifest that both manifest kinds share, and the whole shape of a
-// manifest of kind runtime (knowledge/hfs/runtime-slots.yaml): the slot fields, the tier map and ruleParams.runtime.
-// scripts/hfs/slots.mts (loadSlotManifest) is the only reader; it adds the app kind's own rules
-// (sides, app kinds) and refuses a manifest whole on any problem (HFS_MANIFEST_INVALID). Pure: every function takes a
-// parsed manifest or slot and returns a list of problems.
+// manifest-shape.mts - the shape rules of the slots and the tier map of an HFS slot manifest. scripts/hfs/slots.mts (loadSlotManifest) is the only reader; a manifest with any problem is
+// refused whole (HFS_MANIFEST_INVALID). Pure: every function takes a parsed manifest or slot and returns a list of problems.
 import { isPlainObject } from '../../engine/plain-object.mjs';
 import { stringList, byCodeUnit } from '../lib/list.mjs';
 import { braceVariants } from '../lib/glob.mjs';
@@ -14,11 +11,11 @@ import type { SlotMold } from './tree/mold.mjs';
 export type Parsed = any;
 
 export type SlotPresence = 'required' | 'optional' | 'opt-in' | 'forbidden';
-export type SlotTracking = 'tracked' | 'ignored' | 'external' | 'generated';
+export type SlotTracking = 'tracked' | 'ignored' | 'external';
 export type SlotTests = 'unit-beside' | 'e2e' | 'none';
 export type SlotCoverage = 'required' | 'none';
 
-/** One slot of the manifest (packages/hfs/catalog/slot, or runtime-slots.yaml for kind runtime), as the loader validated it. */
+/** One slot of the manifest (packages/hfs/catalog/slot), as the loader validated it. */
 export interface Slot {
   id: string;
   profiles: string[];
@@ -58,7 +55,6 @@ export interface Slot {
   managedFilesWhen?: Record<string, string[]>;
   rules?: string[];
   goesTo?: string;
-  why?: string;
   perConnection?: string[];
   parent?: string;
   /** The presence of a both-sides slot on one side, where it differs from `presence`. */
@@ -74,7 +70,6 @@ export interface Slot {
   logic?: string[];
   /** What its files must hold and may not hold, file name by file name (tree/mold.mts). */
   molds?: readonly SlotMold[];
-  generatedBy?: string;
 }
 
 /** One tier of the direction matrix of a profile. */
@@ -165,7 +160,6 @@ export interface SlotManifest {
   ruleParams: ManifestRuleParams;
   slots: Slot[];
   crossOwner?: string;
-  crossApp?: string;
 }
 
 export const SEMVER = /^(\d+)\.(\d+)\.(\d+)$/;
@@ -179,8 +173,6 @@ const CONTEXT_ISOLATIONS = Object.freeze(["database", "schema"]);
 const CONTEXT_OWNER_KINDS = Object.freeze(["api", "worker", "server"]);
 /** The database engine a connection runs on. */
 const CONNECTION_PROVIDERS = Object.freeze(["postgres"]);
-/** What decides where schema changes live (ruleParams.<side>.schemaAuthority): the SQL migration tree db/migrations. */
-export const SCHEMA_AUTHORITIES = Object.freeze(["sql"]);
 /**
  * The shape problems of the `connections` of one side: a list of {name, envPrefix, owner, isolation}, the owner an api or worker app
  * of the same side (a connection is a bounded context and one service owns it), isolation `database` or `schema`.
@@ -198,22 +190,12 @@ export function connectionShapeProblems(list: Parsed, apps: Parsed): string[] {
   return list.filter((c: Parsed) => !owns(c)).map((c: Parsed) => `connections ${c.name} is owned by ${c.owner}, which is not a ${CONTEXT_OWNER_KINDS.join(' or ')} app declared in the same side`);
 }
 export const SLOT_ID = /^(app|repo|be|fe)\.[a-z0-9-]+(\.[a-z0-9-]+)*$/;
-const RUNTIME_SLOT_ID = /^runtime\.[a-z0-9-]+(\.[a-z0-9-]+)*$/;
 export const PRESENCE = ['required', 'optional', 'opt-in', 'forbidden'];
 export const TRACKED = ['tracked', 'ignored', 'external'];
-/** A runtime manifest adds `generated`: tracked, written only by the slot's generatedBy, judged by drift. */
-const RUNTIME_TRACKED = [...TRACKED, 'generated'];
 export const TESTS = ['unit-beside', 'e2e', 'none'];
-/** The coverage mode of a tracked slot of the be profile or of a runtime manifest (scripts/hfs/coverage-scope.mts derives the coverage consumers from it). */
+/** The coverage mode of a tracked slot of the be profile (scripts/hfs/coverage-scope.mts derives the coverage consumers from it). */
 export const COVERAGE = ['required', 'none'];
 export const APP_KIND = 'app';
-
-/**
- * The unit-tested roles of a back end whose spec is required (ruleParams.be.unitRoles of the slot manifest): [{ role, spec, slots?, exempt? }].
- * THE one list: every check that asks "is this file unit-tested, and where is its spec" asks it here. What the unit run MEASURES is
- * logicRoles over the coverage-required slots (coverage-scope.mts), not this list.
- */
-export const unitRolesOf = (manifest: SlotManifest): UnitRole[] => manifest.ruleParams.be.unitRoles;
 
 /** The roles that carry logic (ruleParams.be.logicRoles): measured at its coverage tier (contexts/code/test.md) inside a coverage-required slot. */
 export const logicRolesOf = (manifest: SlotManifest): string[] => manifest.ruleParams.be.logicRoles;
@@ -230,9 +212,6 @@ export const suffixOf = (file: string): string | null => /\.([a-z0-9-]+)\.ts$/.e
  * legitimate unit spec its slot admits (scripts/hfs/allows.mts, eslint-canon-be unit-test-colocated). No role name is added for it.
  */
 export const declaredLogicOf = (slot: Pick<Slot, 'logic'> | null | undefined): string[] => (Array.isArray(slot?.logic) ? slot.logic : []);
-
-/** The unit spec beside a declared logic file: `passport.tokens.ts` gives `passport.tokens.spec.ts`. */
-export const declaredLogicSpecOf = (file: string): string => file.replace(/\.ts$/, '.spec.ts');
 
 /**
  * Shape problems of a slot's `logic`: a non-empty list of unique `<name>.<part>.ts` files, each one the slot requires or allows by that
@@ -262,46 +241,27 @@ export function unitRolesProblems(be: Parsed): string[] {
   return [];
 }
 
-/** Shape problems of ruleParams.be.logicRoles, valueRoles and thinRoles: each a non-empty list of unique roles of the suffix vocabulary; every unit role is a logic role. */
+/** Shape problems of ruleParams.be.logicRoles and thinRoles: each a non-empty list of unique roles of the suffix vocabulary; every unit role is a logic role. */
 export function roleListProblems(be: Parsed): string[] {
   const bad = [];
-  for (const key of ['logicRoles', 'valueRoles', 'thinRoles']) {
+  for (const key of ['logicRoles', 'thinRoles']) {
     const list = be[key];
     if (!strList(list) || !list.length || new Set(list).size !== list.length || !list.every((role: Parsed) => NAME.test(role))) bad.push(`ruleParams.be.${key} must be a non-empty list of unique kebab-case roles`);
     else if (Array.isArray(be.suffixes) && list.some((role: Parsed) => !be.suffixes.includes(role))) bad.push(`ruleParams.be.${key} names a role that is not in ruleParams.be.suffixes`);
   }
-  if (strList(be.valueRoles) && strList(be.logicRoles) && be.valueRoles.some((role: Parsed) => !be.logicRoles.includes(role))) bad.push('every ruleParams.be.valueRoles role is a logic role (ruleParams.be.logicRoles)');
   if (strList(be.logicRoles) && Array.isArray(be.unitRoles) && be.unitRoles.some((r: Parsed) => r?.slots === undefined && !be.logicRoles.includes(r?.role))) bad.push('every ruleParams.be.unitRoles role that is not tied to a slot is a logic role (ruleParams.be.logicRoles)');
   return bad;
 }
-/** The kind of a manifest and of a declaration that describes the StarCi runtime repository; also its one profile. */
-export const RUNTIME_KIND = 'runtime';
-export const MANIFEST_KINDS = [APP_KIND, RUNTIME_KIND];
-/** The kind of a parsed manifest: `kind`, or app when absent (packages/hfs/catalog/slot carries none). */
-export const manifestKind = (m: Parsed): string => (isPlainObject(m) && m.kind !== undefined ? m.kind : APP_KIND);
 const strList = (v: Parsed) => stringList(v);
 
-const APP_SLOT_KEYS = ['id', 'profiles', 'path', 'presence', 'tracked', 'tier', 'tests', 'owner', 'appKind', 'exceptAppKinds', 'declaredBy', 'exceptDeclaredBy', 'lintProfile', 'minInstances', 'requiredWhen', 'requiredInstances', 'requires', 'pattern', 'trigger', 'allows', 'forbids', 'layers', 'kinds', 'roles', 'composedBy', 'budget', 'managedBy', 'rules', 'goesTo', 'why', 'perConnection', 'parent', 'sidePresence', 'provider', 'coverage', 'entries', 'outcomeHome', 'role', 'importedBy', 'rewrittenBy', 'logic', 'managedOnly', 'managedWhenSides', 'managedWhen', 'managedFilesWhen', 'molds'];
+const APP_SLOT_KEYS = new Set(['id', 'profiles', 'path', 'presence', 'tracked', 'tier', 'tests', 'owner', 'appKind', 'exceptAppKinds', 'declaredBy', 'exceptDeclaredBy', 'lintProfile', 'minInstances', 'requiredWhen', 'requiredInstances', 'requires', 'pattern', 'trigger', 'allows', 'forbids', 'layers', 'kinds', 'roles', 'composedBy', 'budget', 'managedBy', 'rules', 'goesTo', 'perConnection', 'parent', 'sidePresence', 'provider', 'coverage', 'entries', 'outcomeHome', 'role', 'importedBy', 'rewrittenBy', 'logic', 'managedOnly', 'managedWhenSides', 'managedWhen', 'managedFilesWhen', 'molds']);
 /** The roles a file slot may play that a rule reads (`role`): the entity registry of contexts/code/data.md (architecture/entity-registry.mts). */
 const SLOT_ROLES = ['entity-registry'];
-/** A runtime slot has no app kind, side composition, layer or managed template; it may name the generator of a generated copy. */
-const RUNTIME_SLOT_KEYS = ['id', 'profiles', 'path', 'presence', 'tracked', 'tier', 'tests', 'owner', 'minInstances', 'requires', 'allows', 'forbids', 'budget', 'rules', 'goesTo', 'why', 'generatedBy', 'parent', 'coverage'];
 
 const isPositiveInt = (v: Parsed) => Number.isInteger(v) && v >= 1;
 const instancesShapeOk = (v: Parsed) => isPlainObject(v) && Object.values(v).every((list: Parsed) => strList(list) && list.length);
 
-const generatedByInvalid = (generatedBy: Parsed) => typeof generatedBy !== 'string' || !generatedBy || generatedBy.startsWith('/') || generatedBy.includes('..');
-
 const profilesInvalid = (profiles: Parsed, appScope: Parsed, scopes: Parsed) => !Array.isArray(profiles) || !profiles.length || !profiles.every((p: Parsed) => scopes.includes(p)) || new Set(profiles).size !== profiles.length || (profiles.includes(appScope) && profiles.length !== 1);
-
-function runtimeIdentityProblems(slot: Parsed, at: string): string[] {
-  const bad = [];
-  if (!RUNTIME_SLOT_ID.test(String(slot.id))) bad.push(`${at}: id must look like runtime.<name>`);
-  if (JSON.stringify(slot.profiles) !== JSON.stringify([RUNTIME_KIND])) bad.push(`${at}: profiles must be [runtime]`);
-  if (slot.tracked === 'generated' && generatedByInvalid(slot.generatedBy)) bad.push(`${at}: a generated slot names its generator (generatedBy, a repository-relative path)`);
-  if (slot.generatedBy !== undefined && slot.tracked !== 'generated') bad.push(`${at}: generatedBy belongs to a generated slot`);
-  return bad;
-}
 
 function appIdentityProblems(slot: Parsed, at: string, appScope: string, scopes: string[]): string[] {
   const bad = [];
@@ -312,32 +272,31 @@ function appIdentityProblems(slot: Parsed, at: string, appScope: string, scopes:
   return bad;
 }
 
-/** Shape problems of one slot of a manifest of `kind` (app or runtime). */
-function slotIdentityProblems(slot: Parsed, runtime: boolean, slotKeys: Set<string>, at: string, appScope: string, scopes: string[]): string[] {
+function slotIdentityProblems(slot: Parsed, at: string, appScope: string, scopes: string[]): string[] {
   const bad = [];
-  for (const key of Object.keys(slot)) if (!slotKeys.has(key)) bad.push(`${at}: unknown field ${key}`);
-  bad.push(...(runtime ? runtimeIdentityProblems(slot, at) : appIdentityProblems(slot, at, appScope, scopes)));
+  for (const key of Object.keys(slot)) if (!APP_SLOT_KEYS.has(key)) bad.push(`${at}: unknown field ${key}`);
+  bad.push(...appIdentityProblems(slot, at, appScope, scopes));
   return bad;
 }
 
-function slotCoverageProblems(slot: Parsed, at: string, runtime: boolean): string[] {
+function slotCoverageProblems(slot: Parsed, at: string): string[] {
   const bad = [];
-  const measured = slot.tracked === 'tracked' && (runtime || (Array.isArray(slot.profiles) && slot.profiles.includes('be')));
-  if (measured && !COVERAGE.includes(slot.coverage)) bad.push(`${at}: coverage must be one of ${COVERAGE.join(', ')} (every tracked slot of ${runtime ? 'a runtime manifest' : 'the be profile'} declares it)`);
-  if (!measured && slot.coverage !== undefined) bad.push(`${at}: coverage belongs to a tracked slot of ${runtime ? 'a runtime manifest' : 'the be profile'} only`);
+  const measured = slot.tracked === 'tracked' && Array.isArray(slot.profiles) && slot.profiles.includes('be');
+  if (measured && !COVERAGE.includes(slot.coverage)) bad.push(`${at}: coverage must be one of ${COVERAGE.join(', ')} (every tracked slot of the be profile declares it)`);
+  if (!measured && slot.coverage !== undefined) bad.push(`${at}: coverage belongs to a tracked slot of the be profile only`);
   return bad;
 }
 
-function slotLocationProblems(slot: Parsed, at: string, runtime: boolean, tracked: string[]): string[] {
+function slotLocationProblems(slot: Parsed, at: string): string[] {
   const bad = [];
   if (typeof slot.path !== 'string' || !slot.path) bad.push(`${at}: path is required`);
   if (slot.parent !== undefined && !/^[a-z][a-z0-9-]*(\.[a-z0-9-]+)+$/.test(String(slot.parent))) bad.push(`${at}: parent must be a slot id`);
   if (!PRESENCE.includes(slot.presence)) bad.push(`${at}: presence must be one of ${PRESENCE.join(', ')}`);
-  if (!tracked.includes(slot.tracked)) bad.push(`${at}: tracked must be one of ${tracked.join(', ')}`);
+  if (!TRACKED.includes(slot.tracked)) bad.push(`${at}: tracked must be one of ${TRACKED.join(', ')}`);
   if (!NAME.test(String(slot.tier))) bad.push(`${at}: tier must be a tier name, none or inherit`);
   if (!TESTS.includes(slot.tests)) bad.push(`${at}: tests must be one of ${TESTS.join(', ')}`);
   if (slot.owner !== undefined && typeof slot.owner !== 'boolean') bad.push(`${at}: owner must be a boolean`);
-  bad.push(...slotCoverageProblems(slot, at, runtime));
+  bad.push(...slotCoverageProblems(slot, at));
   return bad;
 }
 
@@ -426,101 +385,15 @@ function slotPolicyProblems(slot: Parsed, at: string): string[] {
   return bad;
 }
 
-export function slotProblems(slot: Parsed, index: number, kind: string, { appScope = 'app', scopes = [], logicRoles = [] }: { appScope?: string; scopes?: string[]; logicRoles?: readonly unknown[] } = {}): string[] {
-  const runtime = kind === RUNTIME_KIND;
-  const slotKeys = new Set(runtime ? RUNTIME_SLOT_KEYS : APP_SLOT_KEYS);
-  const tracked = runtime ? RUNTIME_TRACKED : TRACKED;
+export function slotProblems(slot: Parsed, index: number, { appScope = 'app', scopes = [], logicRoles = [] }: { appScope?: string; scopes?: string[]; logicRoles?: readonly unknown[] } = {}): string[] {
   const at = isPlainObject(slot) && typeof slot.id === 'string' ? `slot ${slot.id}` : `slots[${index}]`;
   if (!isPlainObject(slot)) return [`${at} is not a map`];
-  const bad = slotIdentityProblems(slot, runtime, slotKeys, at, appScope, scopes);
-  bad.push(...slotLocationProblems(slot, at, runtime, tracked), ...slotPatternProblems(slot, at), ...slotListProblems(slot, at));
-  if (!runtime) bad.push(...slotAppOptionProblems(slot, at));
-  bad.push(...slotEntryProblems(slot, at), ...slotPolicyProblems(slot, at), ...moldProblems(slot, at));
-  if (!runtime) bad.push(...slotLogicProblems(slot, at, logicRoles));
+  const bad = slotIdentityProblems(slot, at, appScope, scopes);
+  bad.push(...slotLocationProblems(slot, at), ...slotPatternProblems(slot, at), ...slotListProblems(slot, at));
+  bad.push(...slotAppOptionProblems(slot, at), ...slotEntryProblems(slot, at), ...slotPolicyProblems(slot, at), ...moldProblems(slot, at), ...slotLogicProblems(slot, at, logicRoles));
   return bad;
 }
-
-/** The owners of an external call in a runtime manifest: an api system folder (`api/<system>`, `api/*` any system) or the DB tier. */
-const INFRA_OWNER = /^(?:api\/(?:\*|[a-z][a-z0-9-]*)|engine\/db)$/;
-const RUNTIME_PARAM_KEYS = new Set(['fileLines', 'sourceRoots', 'infraOwners', 'baseWriteMembers', 'baseEnvSeams', 'apiContracts', 'sourceName', 'oneOffNames', 'sharedBasenames', 'generated', 'heldSecrets', 'pinned', 'selfChecks']);
 const relPath = (v: Parsed) => typeof v === 'string' && v.length > 0 && !v.startsWith('/') && !v.includes('..') && !v.includes('\\');
-
-function runtimeHeaderProblems(m: Parsed): string[] {
-  const bad = [];
-  const allowed = new Set(['schema', 'kind', 'version', 'presenceValues', 'trackedValues', 'testValues', 'profiles', 'tiers', 'ruleParams', 'crossOwner', 'crossSystem', 'slots']);
-  for (const key of Object.keys(m)) if (!allowed.has(key)) bad.push(`unknown top-level key ${key}`);
-  if (m.schema !== 'starci/runtime-slots') bad.push('schema must be starci/runtime-slots');
-  if (!SEMVER.test(String(m.version))) bad.push('version must be MAJOR.MINOR.PATCH');
-  if (JSON.stringify(m.presenceValues) !== JSON.stringify(PRESENCE)) bad.push(`presenceValues must be ${PRESENCE.join(', ')}`);
-  if (JSON.stringify(m.trackedValues) !== JSON.stringify(RUNTIME_TRACKED)) bad.push(`trackedValues must be ${RUNTIME_TRACKED.join(', ')}`);
-  if (JSON.stringify(m.testValues) !== JSON.stringify(TESTS)) bad.push(`testValues must be ${TESTS.join(', ')}`);
-  if (JSON.stringify(m.profiles) !== JSON.stringify([RUNTIME_KIND])) bad.push('profiles must be [runtime]');
-  return bad;
-}
-
-function runtimeSectionsProblems(m: Parsed): string[] {
-  const bad = [];
-  for (const key of ['crossOwner', 'crossSystem']) if (m[key] !== undefined && typeof m[key] !== 'string') bad.push(`${key} must be text`);
-  if (!isPlainObject(m.tiers) || Object.keys(m.tiers).join() !== RUNTIME_KIND) bad.push('tiers must be a map with exactly runtime');
-  else bad.push(...tierMapProblems(RUNTIME_KIND, m.tiers.runtime));
-  const rp = m.ruleParams;
-  if (!isPlainObject(rp) || Object.keys(rp).join() !== RUNTIME_KIND || !isPlainObject(rp.runtime)) bad.push('ruleParams must be a map with exactly runtime');
-  else bad.push(...runtimeParamProblems(rp.runtime));
-  if (!Array.isArray(m.slots) || !m.slots.length) bad.push('slots must be a non-empty list');
-  else m.slots.forEach((slot: Parsed, index: number) => bad.push(...slotProblems(slot, index, RUNTIME_KIND)));
-  return bad;
-}
-
-/** Shape problems of a parsed manifest of kind runtime (knowledge/hfs/runtime-slots.yaml). */
-export function runtimeShapeProblems(m: Parsed): string[] {
-  return [...runtimeHeaderProblems(m), ...runtimeSectionsProblems(m)];
-}
-
-/** Shape problems of ruleParams.runtime. */
-function runtimeParamKeyProblems(rp: Parsed): string[] {
-  const bad = [];
-  for (const key of Object.keys(rp)) if (!RUNTIME_PARAM_KEYS.has(key)) bad.push(`ruleParams.runtime.${key} is not a runtime parameter`);
-  for (const key of RUNTIME_PARAM_KEYS) if (!(key in rp)) bad.push(`ruleParams.runtime.${key} is missing`);
-  return bad;
-}
-
-function runtimeParamFoundationProblems(rp: Parsed): string[] {
-  const bad = [];
-  const fl = rp.fileLines;
-  if (!(isPlainObject(fl) && Number.isInteger(fl.soft) && fl.soft >= 1 && typeof fl.hardGrowth === 'boolean' && Object.keys(fl).length === 2)) bad.push('ruleParams.runtime.fileLines must be {soft, hardGrowth}');
-  const owners = rp.infraOwners;
-  const ownerMap = (v: Parsed) => isPlainObject(v) && Object.entries(v).every(([key, list]) => key && Array.isArray(list) && list.every((o) => INFRA_OWNER.test(String(o))) && new Set(list).size === list.length);
-  if (!isPlainObject(owners) || Object.keys(owners).sort(byCodeUnit).join() !== 'globals,modules,programs' || !['globals', 'modules', 'programs'].every((k: Parsed) => ownerMap(owners[k]))) bad.push('ruleParams.runtime.infraOwners must be {modules, globals, programs}, each mapping a name to unique owners api/<system>, api/* or engine/db ([] means nowhere)');
-  return bad;
-}
-
-function runtimeParamListProblems(rp: Parsed): string[] {
-  const bad = [];
-  for (const key of ['sourceRoots', 'baseWriteMembers', 'oneOffNames', 'sharedBasenames']) if (!(strList(rp[key]) && rp[key].length && new Set(rp[key]).size === rp[key].length)) bad.push(`ruleParams.runtime.${key} must be a non-empty list of unique strings`);
-  if (!(Array.isArray(rp.baseEnvSeams) && rp.baseEnvSeams.every(relPath))) bad.push('ruleParams.runtime.baseEnvSeams must be a list of repository-relative paths');
-  if (!(isPlainObject(rp.apiContracts) && Object.entries(rp.apiContracts).every(([system, file]) => NAME.test(system) && relPath(file)))) bad.push('ruleParams.runtime.apiContracts must map an api system to its calls contract path');
-  return bad;
-}
-
-function runtimeParamArtifactProblems(rp: Parsed): string[] {
-  const bad = [];
-  let sourceNameOk = typeof rp.sourceName === 'string';
-  try { if (sourceNameOk) new RegExp(rp.sourceName); } catch { sourceNameOk = false; }
-  if (!sourceNameOk) bad.push('ruleParams.runtime.sourceName must be a regular expression');
-  if (!(Array.isArray(rp.generated) && rp.generated.length && rp.generated.every((g: Parsed) => isPlainObject(g) && relPath(g.root) && relPath(g.generatedBy) && Object.keys(g).length === 2))) bad.push('ruleParams.runtime.generated must be a non-empty list of {root, generatedBy}');
-  if (!(Array.isArray(rp.pinned) && rp.pinned.length && rp.pinned.every((p: Parsed) => isPlainObject(p) && relPath(p.path) && typeof p.why === 'string' && p.why && Object.keys(p).length === 2))) bad.push('ruleParams.runtime.pinned must be a non-empty list of {path, why}');
-  if (!(Array.isArray(rp.selfChecks) && rp.selfChecks.length && rp.selfChecks.every((c: Parsed) => isPlainObject(c) && NAME.test(String(c.id)) && relPath(c.run) && (c.args === undefined || strList(c.args)) && Object.keys(c).every((k: Parsed) => ['id', 'run', 'args'].includes(k))))) bad.push('ruleParams.runtime.selfChecks must be a non-empty list of {id, run, args?}');
-  return bad;
-}
-
-function runtimeParamProblems(rp: Parsed): string[] {
-  return [
-    ...runtimeParamKeyProblems(rp),
-    ...runtimeParamFoundationProblems(rp),
-    ...runtimeParamListProblems(rp),
-    ...runtimeParamArtifactProblems(rp),
-  ];
-}
 
 const folderKindsValid = (list: Parsed) => strList(list) && list.length > 0 && new Set(list).size === list.length && list.every((kind: Parsed) => NAME.test(kind));
 const kindPairValid = (pair: Parsed) => isPlainObject(pair) && Object.keys(pair).sort(byCodeUnit).join() === 'from,to'
@@ -532,7 +405,7 @@ const kindRestrictionValid = (kinds: Parsed) => namedMapValid(kinds, kindPairVal
 /** A place of `mayImportSlots`: a slot id, alone or with one role of that slot (`fe.hooks#server`). */
 const slotPlaceValid = (place: Parsed) => {
   const [id = '', role, ...rest] = String(place).split('#');
-  return rest.length === 0 && (SLOT_ID.test(id) || RUNTIME_SLOT_ID.test(id)) && (role === undefined || NAME.test(role));
+  return rest.length === 0 && SLOT_ID.test(id) && (role === undefined || NAME.test(role));
 };
 const slotPlacesValid = (list: Parsed) => strList(list) && list.length > 0 && new Set(list).size === list.length && list.every(slotPlaceValid);
 const slotRestrictionPairValid = (pair: Parsed) => isPlainObject(pair) && Object.keys(pair).length > 0
@@ -590,16 +463,6 @@ export function tierKindProblems(manifest: SlotManifest, profile: string): strin
       if (!def.mayImport.includes(target)) bad.push(`${at} restricts a tier that mayImport does not allow`);
       bad.push(...tierFolderKindProblems(manifest, profile, tier, kinds.from, `${at}.from`), ...tierFolderKindProblems(manifest, profile, target, kinds.to, `${at}.to`));
     }
-  }
-  return bad;
-}
-
-/** The semantic rules of a runtime manifest beyond the slot rules both kinds share: tier names and their imports. */
-export function runtimeSemanticProblems(m: Parsed): string[] {
-  const bad = tierKindProblems(m, RUNTIME_KIND);
-  const tiers: Record<string, TierDef> = m.tiers.runtime;
-  for (const [tier, def] of Object.entries(tiers)) {
-    for (const target of def.mayImport) if (!(target in tiers)) bad.push(`tiers.runtime.${tier}.mayImport names ${target}, which is not a runtime tier`);
   }
   return bad;
 }

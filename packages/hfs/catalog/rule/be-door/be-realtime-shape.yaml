@@ -1,8 +1,2 @@
-ask: What does BE_REALTIME_SHAPE require?
-answer: A realtime file is the one door its role names (gateway, subscription or SSE controller), and all three doors are served from the api process.
-data:
-  code: "BE_REALTIME_SHAPE"
-  failureCodes: ["BE_REALTIME_SHAPE"]
-  enforcers:
-    - {kind: hfs, id: be-realtime-shape, at: scripts/hfs/tree/rules/be-doors-classes.mjs}
-  covers: repo/be-realtime-shape
+law: A realtime file is the one door its role names (gateway, subscription or SSE controller), and all three doors are served from the api process.
+codes: [BE_REALTIME_SHAPE]

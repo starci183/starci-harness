@@ -1,8 +1,2 @@
-ask: What does BE_CLI_COMMAND_SHAPE require?
-answer: A nest-commander command is declared only in the feature root of its cli app (`src/features/cli/` of the ops cli, `src/features/client-cli/<app>/` of a client cli), one per file in its group or `subs/` folder, each sub-command with its unit spec beside it, and no two command classes of one feature root share a class name.
-data:
-  code: "BE_CLI_COMMAND_SHAPE"
-  failureCodes: ["BE_CLI_COMMAND_SHAPE"]
-  enforcers:
-    - {kind: hfs, id: be-cli-command-shape, at: scripts/hfs/tree/rules/be-doors-classes.mjs}
-  covers: repo/be-cli-command-shape
+law: A nest-commander command is declared only in the feature root of its cli app (`src/features/cli/` of the ops cli, `src/features/client-cli/<app>/` of a client cli), one per file in its group or `subs/` folder, each sub-command with its unit spec beside it, and no two command classes of one feature root share a class name.
+codes: [BE_CLI_COMMAND_SHAPE]

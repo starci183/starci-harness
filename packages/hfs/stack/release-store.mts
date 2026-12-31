@@ -77,12 +77,6 @@ const checkedAttempt = (attempt: unknown): string => {
  */
 export const lockAcquireScript = (base: string, token: string, trigger: string, ttl: number = LOCK_TTL_SECONDS): string => inlineCommand('lock-acquire', [base, checkedToken(token), checkedTrigger(trigger), String(Math.trunc(ttl))]);
 
-/** The remote command that marks the lock alive when `token` owns it: prints `held` or `lost`. */
-export const lockRefreshScript = (base: string, token: string): string => inlineCommand('lock-refresh', [base, checkedToken(token)]);
-
-/** The remote command that removes the lock when `token` owns it: prints `released` or `lost`. */
-export const lockReleaseScript = (base: string, token: string): string => inlineCommand('lock-release', [base, checkedToken(token)]);
-
 const BASE = /^\/[A-Za-z0-9._/-]+$/u;
 const FILES = ['stack.yaml', 'release.json'];
 

@@ -1,6 +1,4 @@
-ask: What does slot be.domain hold?
 data:
-
   # ----- BE: modules (three tiers, closed set) -----------------------------------------------------------
   order: 1290
   profiles: [be]

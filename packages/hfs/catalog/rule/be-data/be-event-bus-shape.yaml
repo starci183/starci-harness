@@ -1,11 +1,2 @@
-ask: What does BE_EVENT_BUS_SHAPE require?
-answer: On the event bus (pgmq, delivery at least once and unordered), every event payload type declares dedupeKey, the business key a consumer inbox claims as (consumer, dedupeKey), and a reactor subscribes with a *_TOPIC_QUEUE constant imported from platform/event-bus and literal options, so every subscription is static data.
-data:
-
-  code: "BE_EVENT_BUS_SHAPE"
-  failureCodes: ["BE_EVENT_BUS_SHAPE"]
-  enforcers:
-    - {kind: eslint-be, id: event-subscription-static}
-    - {kind: hfs, id: be-event-bus-shape, at: scripts/hfs/tree/rules/be-doors-owners.mjs}
-  covers: split/be-event-bus-shape
-  split: ESLint judges what stands inside one file. hfs judges the place, the name and the imports of the files.
+law: On the event bus (pgmq, delivery at least once and unordered), every event payload type declares dedupeKey, the business key a consumer inbox claims as (consumer, dedupeKey), and a reactor subscribes with a *_TOPIC_QUEUE constant imported from platform/event-bus and literal options, so every subscription is static data.
+codes: [BE_EVENT_BUS_SHAPE]

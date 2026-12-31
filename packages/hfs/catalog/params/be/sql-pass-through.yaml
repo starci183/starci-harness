@@ -1,4 +1,3 @@
-ask: Which sqlPassThrough parameters do the be rules read?
 data:
   # `be-persistence-no-raw-sql`: the only `.query(` outside platform/database's composer and the test world is the pass-through of a file listed here
   # (or in hfs.json sides.be.sqlPassThrough), whose SQL text is not the app's own. Paths are relative to the side folder.

@@ -1,4 +1,3 @@
-ask: What does slot repo.generated hold?
 data:
   order: 900
   profiles: [be, fe]
@@ -7,4 +6,3 @@ data:
   tracked: ignored
   tier: none
   tests: none
-  why: produced by `npm run codegen` (prebuild and pretypecheck); never committed

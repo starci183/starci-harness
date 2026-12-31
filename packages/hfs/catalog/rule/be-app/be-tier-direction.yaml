@@ -1,9 +1,2 @@
-ask: What does BE_TIER_DIRECTION require?
-answer: "Imports follow the tier direction matrix: no shared package imports an app, only page and layout owners import overlays, no other cross-owner feature edge exists, and the one platform-to-domain edge is the entity registry (be.platform.database.entities) importing a capability's `<c>Entities` alone from its `index.ts`. A component library's tiers (`tiers.grammar`: leaf, branch, composite, frame) import nothing above themselves, and its `data-tier` stamp is its folder."
-data:
-  code: "BE_TIER_DIRECTION"
-  failureCodes: ["BE_TIER_DIRECTION", "FE_TIER_DIRECTION", "FE_GRAMMAR_TIER_DIRECTION", "FE_GRAMMAR_TIER_STAMP"]
-  enforcers:
-    - {kind: hfs, id: be-tier-direction-tiers, at: scripts/hfs/tree/rules/tiers.mjs}
-    - {kind: hfs, id: be-tier-direction-fe-layout, at: scripts/hfs/tree/rules/fe-layout.mjs}
-  covers: repo/be-tier-direction
+law: "Imports follow the tier direction matrix: no shared package imports an app, only page and layout owners import overlays, no other cross-owner feature edge exists, and the one platform-to-domain edge is the entity registry (be.platform.database.entities) importing a capability's `<c>Entities` alone from its `index.ts`. A component library's tiers (`tiers.grammar`: leaf, branch, composite, frame) import nothing above themselves, and its `data-tier` stamp is its folder."
+codes: [BE_TIER_DIRECTION, FE_TIER_DIRECTION, FE_GRAMMAR_TIER_DIRECTION, FE_GRAMMAR_TIER_STAMP]

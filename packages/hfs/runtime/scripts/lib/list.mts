@@ -10,9 +10,6 @@ export const asList = <T = unknown,>(v: unknown): T[] => {
   return [v as T];
 };
 
-/** The object entries of `v` (a non-array reads as []). */
-export const objectList = <T extends object = Record<string, unknown>>(v: unknown): T[] => (Array.isArray(v) ? v : []).filter((item): item is T => item && typeof item === 'object');
-
 /** Every entry of `v` a non-empty string (`blank: false` also rejects all-whitespace entries). */
 export const stringList = (v: unknown, { blank = true }: { blank?: boolean } = {}): v is string[] =>
   Array.isArray(v) && v.every((s) => typeof s === 'string' && s.length > 0 && (blank || s.trim().length > 0));

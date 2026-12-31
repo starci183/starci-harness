@@ -72,7 +72,7 @@ test('the local-only finding set is the one list of failure-codes.yaml', () => {
   assert.equal(checkEnvOf('staging'), undefined);
 });
 
-const pins = { '@starci/grammar': { version: '0.25.1', group: 'starci', side: 'fe', source: 'x' } } as unknown as Parameters<typeof pinFindings>[0]['pins'];
+const pins = { '@starci/grammar': { version: '0.25.1', side: 'fe', source: 'x' } } as unknown as Parameters<typeof pinFindings>[0]['pins'];
 
 /** The findings of a package.json pinning grammar at `spec`, whose lockfile locked grammar at `locked` when given. */
 function pinned(t: { after(fn: () => void): void }, spec: string, locked?: { version: string; resolved: string }): ReturnType<typeof pinFindings> {

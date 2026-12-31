@@ -1,4 +1,3 @@
-ask: Which patternScenarios parameters do the be rules read?
 data:
   # BE_PATTERN_SPEC_MISSING: a declared pattern (hfs.json sides.be.patterns) is proven on the test world. Each id below needs a test titled
   # "<pattern>/<id>: ..." in an integration spec (be/src/tests/integration/**/*.integration-spec.ts); a title in an e2e spec does not count.

@@ -234,16 +234,6 @@ export function historyVersions(ctx: VerbContext, target: DbTarget, ledger: stri
 /** The schemas the platform owns in an app database (the bootstrap's `auth`, `storage`, `extensions` and the migration ledgers): never an app's own tables. */
 export const PLATFORM_SCHEMAS: readonly string[] = ['auth', 'storage', 'extensions', LEDGER_SCHEMA];
 
-/** The count of the tables an app's own schemas hold (every schema but the platform's, `pg_*` and `information_schema`). */
-export const APP_TABLES_SQL = `select count(*)::int as count from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
-  where c.relkind in ('r', 'p') and n.nspname !~ '^pg_' and n.nspname <> 'information_schema' and n.nspname <> all (array[${PLATFORM_SCHEMAS.map((schema) => `'${schema}'`).join(', ')}])`;
-
-/** How many tables the app's schemas hold in `target`. */
-export function appTableCount(ctx: VerbContext, target: DbTarget): number {
-  const [row] = queryRows(ctx, target, APP_TABLES_SQL, { withhold: true });
-  return Number(row?.count ?? 0);
-}
-
 /** The tables that exist in one schema of `target`: what decides whether a database's own schema already holds a schema a migrate would replay over. */
 export function schemaTableCount(ctx: VerbContext, target: DbTarget, schema: string): number {
   const [row] = queryRows(ctx, target, `select count(*)::int as count from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace where c.relkind in ('r', 'p') and n.nspname = ${literal(schema)}`, { withhold: true });

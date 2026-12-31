@@ -1,4 +1,3 @@
-ask: What does slot app.db.bootstrap hold?
 data:
   order: 770
   profiles: [app]

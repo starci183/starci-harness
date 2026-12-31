@@ -61,7 +61,7 @@ export const checkVerb = defineVerb({
         const light = ciLightGates(readFileSync(join(root, CI_WORKFLOW), "utf8"))
         const gate = await runHarnessGate(root, plan, scriptsOf, light, runStep, context.progress, recordPlan, [ESM_DIST])
         const ran = gate.steps.filter((step) => step.ok !== "skipped").length
-        // A Grammar component changed without its story or its contract and context (CONTRIBUTING.md#the-grammar): a notice for the review, never red.
+        // A Grammar component changed without its story (CONTRIBUTING.md#the-grammar): a notice for the review, never red.
         const notices = grammarProofNoticesIn(root, await changedSinceFork(root))
         const line = `gate ${gate.verdict}: ${String(ran)} step(s) ran, ${String(gate.steps.length - ran)} skipped behind a red build or light gate`
         const lines = [...gate.summary, line, ...gate.findings.flatMap((finding) => findingLines(finding)), ...notices.map((notice) => `notice ${notice}`)]

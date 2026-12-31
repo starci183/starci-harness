@@ -1,6 +1,4 @@
-ask: What does harness slot images.readme hold?
 data:
-
   # --- StarCi service images, each built in its own starci183 repository
   order: 300
   path: images/README.md

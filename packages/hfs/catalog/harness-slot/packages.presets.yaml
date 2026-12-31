@@ -1,4 +1,3 @@
-ask: What does harness slot packages.presets hold?
 data:
   order: 670
   path: ["packages/tsconfig/*.json", "packages/tsconfig/config.spec.ts"]
