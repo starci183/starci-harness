@@ -9,7 +9,6 @@ import { declaredClasses, fileRule, isOwner, isPackage, slotName, spelled, writt
 const CQRS = '@nestjs/cqrs';
 const CLIENT_CLI_SLOTS = ['be.app.client-cli', 'be.client-cli'];
 const CLI_OWNER_SLOTS = ['be.app.cli', 'be.cli', ...CLIENT_CLI_SLOTS];
-const OUTSIDE_WORLD = ['be.tests.fixtures', 'be.tests.integration', 'be.tests.e2e', 'be.tests.contract'];
 const CAPABILITY_TIERS = ['domain', 'platform', 'integrations'];
 const SERVER_TIERS = ['domain', 'events', 'queues', 'projections'];
 const DATABASE_LIBRARIES = ['typeorm', '@nestjs/typeorm', 'pg'];
@@ -22,7 +21,6 @@ const NEST_UPLOADS: Readonly<Record<string, readonly string[]>> = {
   '@nestjs/common': ['UploadedFile', 'UploadedFiles'],
   '@nestjs/platform-express': ['MulterModule', 'FileInterceptor', 'FilesInterceptor', 'AnyFilesInterceptor', 'FileFieldsInterceptor'],
 };
-const INFRA_MESSAGE = 'This test imports infrastructure (testcontainers, typeorm\'s DataSource). It belongs to `src/tests/world`.';
 
 const under = (value: string, names: readonly string[]): boolean => names.some(name => value === name || value.startsWith(`${name}/`));
 
@@ -135,21 +133,6 @@ const judgeClientCli = (place: Place, use: Use): void => {
   if (what !== null) report(`\`${use.specifier}\` is ${what}. A client cli calls the server through an integration client.`);
 };
 
-/** A test outside the world starts no infrastructure and imports no cli. */
-const judgeTestInfra = (place: Place, use: Use): void => {
-  const { judging, file, slot } = place;
-  if (!OUTSIDE_WORLD.includes(slot ?? '') || use.form !== 'import') return;
-  const report = (at: At, message: string): void => { judging.report('BE_TEST_TOPOLOGY', file.rel, at, message); };
-  if (/^(?:testcontainers|@testcontainers\/[a-z0-9-]+)$/u.test(use.specifier) || (use.specifier === 'typeorm' && (use.names ?? []).some(item => item.name === 'DataSource'))) {
-    report(use.from, INFRA_MESSAGE);
-    return;
-  }
-  for (const binding of use.names ?? []) {
-    const target = judging.ask.origin(file.rel, binding.as)?.file ?? judging.tree.lead(file.rel, use.specifier);
-    if (target !== null && ['be.app.cli', 'be.cli'].includes(judging.ask.slotOf(target) ?? '')) report(binding.at, 'This test imports the cli. The schema is prepared once by `src/tests/world/global-setup.ts`.');
-  }
-};
-
 /** A flow takes no actor out of a handler, consumer or job file: it enters through the transport. */
 const judgeActorImport = (place: Place, use: Use): void => {
   const { judging, file, isE2e } = place;
@@ -162,7 +145,7 @@ const judgeActorImport = (place: Place, use: Use): void => {
 };
 
 const IMPORT_CODES = ['BE_AUTH_JWT_OWN_JWKS', 'BE_LOGGER_REQUIRED', 'BE_SPEC_QUALITY', 'BE_CLI_OWNER', 'BE_AI_GATEWAY_CLIENT', 'BE_UPLOAD_BUFFERED', 'BE_CQRS_SHAPE',
-  'BE_TRANSPORT_SHAPE', 'BE_CLI_CLIENT_BOUNDARY', 'BE_TEST_TOPOLOGY'];
+  'BE_TRANSPORT_SHAPE', 'BE_CLI_CLIENT_BOUNDARY'];
 
 const importRule: TreeRule = {
   codes: IMPORT_CODES, sides: ['be'],
@@ -174,7 +157,6 @@ const importRule: TreeRule = {
         judgeUploadsAndBus(place, use);
         judgeCapability(place, use);
         judgeClientCli(place, use);
-        judgeTestInfra(place, use);
         judgeActorImport(place, use);
       }
     }

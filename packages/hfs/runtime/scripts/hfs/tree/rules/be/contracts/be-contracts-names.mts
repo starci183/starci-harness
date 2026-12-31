@@ -1,14 +1,11 @@
-// be-contracts-names.mts - the names and places of back-end source: a file says its role, what it declares says it too, and a feature keeps its two layers apart.
-import { classesIn, type Ask } from '../../../ask.mjs';
+// be-contracts-names.mts - the names and places of back-end source: a file says its role, what it declares says it too.
+import type { Ask } from '../../../ask.mjs';
 import type { Judging, TreeRule } from '../../../rule.mjs';
 import type { SideTree, TreeFile } from '../../../side-tree.mjs';
 import { nameAtOf, type At, type Class, type Declaration, type Decorator, type Skeleton, type Value, type Written } from '../../../skeleton.mjs';
 import { below, classesOfFiles, exportedHere, fromPackage, ofKind, stemOf } from './be-contracts-shared.mjs';
 
-const LAYOUT = 'BE_FEATURE_LAYOUT_INVALID';
 const FORM = 'BE_SOURCE_FORM';
-const APPLICATION_ROLES: ReadonlySet<string> = new Set(['command', 'contracts', 'handler', 'query']);
-const TRANSPORT_ROLES: ReadonlySet<string> = new Set(['args', 'cli', 'consumer', 'controller', 'gateway', 'input', 'processor', 'request', 'resolver', 'response', 'type']);
 /** The class-bearing roles: a class is named after its file and ends in the role. */
 const CLASS_SUFFIX: ReadonlyMap<string, string> = new Map([
   ['args', 'Args'], ['cli', 'Cli'], ['client', 'Client'], ['command', 'Command'], ['consumer', 'Consumer'],
@@ -32,8 +29,6 @@ const ENTITY_KINDS: ReadonlySet<string> = new Set(['Entity', 'ViewEntity']);
 const ARGS: ReadonlySet<string> = new Set(['Args']);
 const PASCAL = /^[A-Z][A-Za-z0-9]*$/u;
 const CAMEL = /^[a-z][A-Za-z0-9]*$/u;
-const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*$/u;
-const MIGRATION = /^\d{10,}-[A-Z][A-Za-z0-9]*$/u;
 
 /** A file under one of the backend roots, with what its path says. */
 interface Source {
@@ -65,23 +60,6 @@ const sourceOf = ({ config }: SideTree, { rel, skeleton }: TreeFile): Source | n
   return { rel, skeleton, isFeature: inFeature !== null, folders: inside.split('/').slice(0, -1).map(part => part.toLowerCase()), base, role: roleOf(base, skeleton), isSpec: base !== stem };
 };
 
-const judgeLayers = (judging: Judging, { rel, skeleton, folders, base, role, isSpec }: Source): void => {
-  const say = (message: string): void => { judging.report(LAYOUT, rel, skeleton.start, message); };
-  const transport = folders.indexOf('transport');
-  const isApplication = folders.includes('application');
-  const isTransport = transport >= 0;
-  if (isApplication && isTransport) say('A feature source cannot belong to both application and transport layers.');
-  if (role !== null && APPLICATION_ROLES.has(role) && !isApplication) say(`${role} source belongs under the feature application/ layer.`);
-  if (role !== null && TRANSPORT_ROLES.has(role) && !isTransport) say(`${role} source belongs under the feature transport/<protocol>/ layer.`);
-  if (isApplication && role !== null && TRANSPORT_ROLES.has(role)) say(`Transport role ${role} cannot live in application/.`);
-  if (isTransport && role !== null && APPLICATION_ROLES.has(role)) say(`Application role ${role} cannot live in transport/.`);
-  if (isTransport && transport >= folders.length - 1) say('Feature transport source must name a protocol below transport/.');
-  if (!isSpec && (MIGRATION.test(base) || folders.includes('migrations'))) {
-    say('The schema changes by SQL files alone; write this migration as db/migrations/<connection>/<stamp>_<name>.sql and delete the file.');
-  }
-  if (role === 'entity') say('Entity source cannot be owned by a feature; place schema under the declared persistence module.');
-};
-
 /** The names of the ports a class implements. */
 const portsOf = (ask: Ask, rel: string, item: Class): readonly string[] => (item.implements ?? []).flatMap(type => ask.origins(rel, type))
   .filter(origin => origin.file !== null && origin.declarations.some(entry => entry.is === 'interface' || entry.is === 'type') && PORT_ROLES.has(stemOf(origin.file).split('.').at(-1) ?? ''))
@@ -99,9 +77,8 @@ const judgeClassNames = (judging: Judging, source: Source): void => {
     const at = nameAtOf(declaration);
     const kinds = (item.decorators ?? []).map(entry => fromPackage(ask, rel, entry.name, GRAPHQL, DTO_KINDS) ?? fromPackage(ask, rel, entry.name, 'typeorm', ENTITY_KINDS));
     if (kinds.some(kind => kind !== null && DTO_KINDS.has(kind)) && (!isFeature || folders[folders.indexOf('transport') + 1] !== 'graphql' || !folders.includes('transport'))) {
-      judging.report(LAYOUT, rel, at, 'GraphQL DTO classes belong under a feature transport/graphql/ boundary.');
+      judging.report('BE_TRANSPORT_SHAPE', rel, at, 'GraphQL DTO classes belong under a feature transport/graphql/ boundary.');
     }
-    if (isFeature && kinds.some(kind => kind !== null && ENTITY_KINDS.has(kind))) judging.report(LAYOUT, rel, at, 'TypeORM entities cannot be owned by a feature; place them under the declared persistence module.');
     if (!exported.has(declaration.name) || item.name === null || suffix === null || item.name.endsWith(suffix)) continue;
     if (portsOf(ask, rel, item).some(port => item.name?.endsWith(port))) continue;
     judging.report(FORM, rel, at, `Exported class ${item.name} must end in ${suffix} for a ${role ?? ''} source file, or in the name of the port it implements.`);
@@ -203,44 +180,13 @@ const judgeGraphql = (judging: Judging, rel: string, item: Class, isRooted: bool
   }
 };
 
-/** Every value written outside a body, the ones inside it included. */
-const valuesIn = (value: Value): readonly Value[] => {
-  let inner: readonly Value[] = [];
-  if (value.is === 'call' || value.is === 'new') inner = [value.of, ...value.args];
-  else if (value.is === 'object') inner = [...value.entries.map(entry => entry.value), ...value.spreads ?? []];
-  else if (value.is === 'array') inner = value.items;
-  else if (value.is === 'spread' || value.is === 'await' || value.is === 'member') inner = [value.of];
-  return [value, ...inner.flatMap(valuesIn)];
-};
-
-const judgeSchemas = (judging: Judging, { rel, skeleton }: Source): void => {
-  const written = [
-    ...ofKind(skeleton.declarations, 'variable').flatMap(item => (item.value ? [item.value] : [])),
-    ...classesIn(skeleton).flatMap(item => item.members.flatMap(member => (member.value ? [member.value] : []))),
-    ...(skeleton.gives ? [skeleton.gives] : []),
-  ];
-  for (const value of new Set(written.flatMap(valuesIn))) {
-    if (value.is !== 'new' || value.of.is !== 'name') continue;
-    if (fromPackage(judging.ask, rel, value.of.name, 'typeorm', new Set(['EntitySchema'])) !== null) {
-      judging.report(LAYOUT, rel, value.of.at, 'TypeORM EntitySchema cannot be owned by a feature; place schema under its declared persistence module.');
-    }
-  }
-};
-
 export const SOURCE_NAME_RULES: readonly TreeRule[] = [{
-  codes: [LAYOUT, FORM], sides: ['be'],
+  codes: ['BE_TRANSPORT_SHAPE', FORM], sides: ['be'],
   judge(judging) {
     const { tree, ask } = judging;
     for (const file of tree.files.values()) {
       const source = sourceOf(tree, file);
       if (!source) continue;
-      if (!MIGRATION.test(source.base) && !KEBAB.test(source.base)) {
-        judging.report(FORM, source.rel, source.skeleton.start, `Source basename ${source.base} must use kebab-case segments plus an explicit role suffix.`);
-      }
-      if (source.isFeature) {
-        judgeLayers(judging, source);
-        judgeSchemas(judging, source);
-      }
       judgeClassNames(judging, source);
       judgeClassValues(judging, source);
       judgeEnums(judging, source);

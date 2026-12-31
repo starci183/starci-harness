@@ -98,7 +98,6 @@ import { readmeManifestOf, untrackedSecretFindings } from '../rules/secret/secre
 import { pathFindings } from '../slot/path-findings.mjs';
 import { checkAppRoot, checkRepoPresentation, trackedTreeView } from "../architecture/hfs.mjs"
 import { scenarioFindings } from "../rules/test/scenario-index.mjs"
-import { testTopologyFindings } from '../rules/test/test-topology.mjs';
 import { testInfraPlacementFindings } from '../rules/test/test-infra-placement.mjs';
 import { feNoTestsFindings } from '../rules/test/fe-no-tests.mjs';
 import { editionFindings } from '../rules/app/edition.mjs';
@@ -119,7 +118,7 @@ export const CHECK_CODES = Object.freeze([
   'HFS_SLOT_REQUIRED_MISSING', 'HFS_MIN_INSTANCES', 'HFS_CANON_PIN_DRIFT', 'BE_SOURCE_FORM',
   'HFS_MANAGED_FILE_DRIFT', 'HFS_TOOL_CONFIG_LOCAL', 'HFS_RULE_OFF_WITHOUT_REPLACEMENT', 'HFS_TS_STRICT',
   'HFS_PLAINTEXT_SECRET', 'HFS_STACKS_SHAPE', 'HFS_BRANCH_PROFILE_INVALID', 'HFS_GATE_DECLARATION_INVALID', 'HFS_CUTOVER_DECLARATION_INVALID', 'HFS_CUTOVER_EXPIRED', 'LINT_RATCHET_RAISED', 'LINT_NEW_CODE_FINDING', 'COVERAGE_NEW_CODE_BELOW', 'HFS_DEV_BRANCH_MISSING', 'STACK_PENDING_MIGRATIONS', 'STACK_DEAD_LETTER_REPEAT', 'STACK_BASE_PORT_OVERLAP', 'HFS_SEEDS_SHAPE', 'HFS_CI_LINT_GATE_MISSING', 'HFS_DEP_VERSION_SKEW', 'HFS_CONTRACT_SNAPSHOT_DRIFT', 'HFS_MCP_TOOLS_SNAPSHOT', 'HFS_MCP_TOOLS_SNAPSHOT_MISSING',
-  'BE_TEST_TOPOLOGY', 'BE_SPEC_PLACEMENT', 'BE_KIND_UNKNOWN', 'BE_KIND_TRANSPORT', 'BE_SSE_DOOR_PLACEMENT', 'HFS_REPO_LOCAL_CHECK', 'HFS_PROJECT_CHECK_FAILED', 'HFS_STEP_FAILED', 'HFS_DIST_TOOL_MISSING', 'HFS_DIST_CHECK_FAILED', 'HFS_DIST_DEPS_FAILED', 'HFS_DIST_DRIFT', 'HFS_LINT_SUPPRESSION_FILE', 'HFS_BYPASS_MARKER', 'FE_NO_TESTS', 'HFS_MONO_WORKSPACES', 'HFS_MONO_FE_WORKSPACE', 'HFS_MONO_NEST_PROJECTS', 'HFS_MONO_WORKSPACE_DEP', 'BE_CLI_REQUIRED', 'BE_CLI_COMMAND_SHAPE', 'FE_WIRE_GENERATED', 'FE_I18N_PLACEMENT', 'FE_I18N_CATALOG', 'FE_I18N_LOCALE_MISSING', 'HFS_SERVICE_PLACEMENT', 'HFS_IMAGE_UNPINNED', 'HFS_SERVICE_STACK_DECLARATION', 'HFS_EVENT_CONTRACT', 'BE_EVENT_CLASS_CONTRACT', 'BE_PATTERN_SPEC_MISSING', 'BE_CONTRACT_BREAKING', 'BE_KIND_DECLARATION', 'BE_KIND_EMPTY', 'HFS_DOCKER_BUILD_CONTEXT', 'HFS_DOCKER_STAGES', 'HFS_DOCKER_ENTRY', 'HFS_DOCKER_BASE_PIN', 'HFS_DOCKER_SECRETS', 'HFS_IMAGE_INPUT_MISSING',
+  'BE_TEST_TOPOLOGY', 'BE_SPEC_PLACEMENT', 'BE_KIND_UNKNOWN', 'BE_KIND_TRANSPORT', 'BE_SPEC_INDEX_MISSING', 'BE_TEST_INFRA', 'HFS_REPO_LOCAL_CHECK', 'HFS_PROJECT_CHECK_FAILED', 'HFS_STEP_FAILED', 'HFS_DIST_TOOL_MISSING', 'HFS_DIST_CHECK_FAILED', 'HFS_DIST_DEPS_FAILED', 'HFS_DIST_DRIFT', 'HFS_LINT_SUPPRESSION_FILE', 'HFS_BYPASS_MARKER', 'FE_NO_TESTS', 'HFS_MONO_WORKSPACES', 'HFS_MONO_FE_WORKSPACE', 'HFS_MONO_NEST_PROJECTS', 'HFS_MONO_WORKSPACE_DEP', 'BE_CLI_REQUIRED', 'BE_CLI_COMMAND_SHAPE', 'FE_WIRE_GENERATED', 'FE_I18N_PLACEMENT', 'FE_I18N_CATALOG', 'FE_I18N_LOCALE_MISSING', 'HFS_SERVICE_PLACEMENT', 'HFS_IMAGE_UNPINNED', 'HFS_SERVICE_STACK_DECLARATION', 'HFS_EVENT_CONTRACT', 'BE_EVENT_CLASS_CONTRACT', 'BE_PATTERN_SPEC_MISSING', 'BE_CONTRACT_BREAKING', 'BE_KIND_DECLARATION', 'BE_KIND_EMPTY', 'HFS_DOCKER_BUILD_CONTEXT', 'HFS_DOCKER_STAGES', 'HFS_DOCKER_ENTRY', 'HFS_DOCKER_BASE_PIN', 'HFS_DOCKER_SECRETS', 'HFS_IMAGE_INPUT_MISSING',
   'FE_STACK_FORBIDDEN', 'HFS_BACKING_UNDECLARED', 'HFS_BACKING_UNUSED', 'HFS_SECRET_CUSTODY',
   'DB_MIGRATION_SHAPE', 'DB_RLS_REQUIRED', 'DB_DYNAMIC_DDL', 'DB_POLICY_SHAPE', 'DB_DEFINER_SAFE', 'DB_STORAGE_POLICY', 'DB_MIGRATION_PATH', 'DB_MIGRATION_PUBLIC_SCHEMA', 'DB_CROSS_SCHEMA_REFERENCE', 'BE_CROSS_DATABASE_SQL',
   'HFS_DOCKER_HEALTHCHECK_FAKE', 'DB_APP_ROLE', 'DB_FORCE_RLS_DEFAULT', 'DB_PRIMARY_KEY_SHAPE', 'DB_FOREIGN_KEY_NAME', 'DB_FOREIGN_KEY_INDEX', 'BE_FAILURE_CLASS_BY_TEXT', 'HFS_CONCEPT_CONVENTIONS_MISSING', 'HFS_CONCEPT_UNCATALOGUED',
@@ -242,9 +241,12 @@ function appendRequiredPathFindings(findings: CheckFinding[], resolver: CheckRes
 function minimumInstanceFindings(resolver: CheckResolver, required: RequiredPaths, instances: SlotInstance[]): CheckFinding[] {
   const findings: CheckFinding[] = [];
   for (const { slot, min, appKind, side } of required.minimums) {
-    if (appKind !== undefined || side) continue;     // an app-kind minimum is checked by requiredPaths (one path set per declared app)
-    const count = instances.filter((instance) => instance.slot === slot).length;
-    if (count < min) findings.push({ code: 'HFS_MIN_INSTANCES', level: 'error', path: (resolver.slot(slot) as CheckSlot).path, slot, min, count, message: `${slot} needs at least ${min} instance${min === 1 ? '' : 's'} (${(resolver.slot(slot) as CheckSlot).path}), found ${count}` });
+    if (side) continue;
+    // A server app that speaks http or graphql is an api app, as far as a minimum counts.
+    const count = appKind === undefined ? instances.filter((instance) => instance.slot === slot).length
+      : resolver.repo.apps.filter((app) => app.kind === appKind || (appKind === 'api' && app.kind === 'server' && app.transports?.some((transport) => transport === 'http' || transport === 'graphql'))).length;
+    const where = appKind === undefined ? (resolver.slot(slot) as CheckSlot).path : `an app of kind ${appKind} declared in hfs.json`;
+    if (count < min) findings.push({ code: 'HFS_MIN_INSTANCES', level: 'error', path: appKind === undefined ? (resolver.slot(slot) as CheckSlot).path : HFS_DECLARATION_FILE, slot, min, count, message: `${slot} needs at least ${min} instance${min === 1 ? '' : 's'} (${where}), found ${count}` });
   }
   return findings;
 }
@@ -369,7 +371,7 @@ function contentRuleFindings({ repoRoot, repo, resolver, files, all, scoped, pin
       ...checkAppRoot({ root: repoRoot, resolver, tree: trackedTreeView(all) }).violations.map((item) => ({ code: item.ruleId, level: 'error', path: item.path, line: item.line, column: item.column, source: 'machine', message: `${item.path}: ${item.message}` })),
     );
   } else if (repo.profile === 'be') {
-    findings.push(...contractFindings({ repoRoot, files, repo, resolver }), ...mcpToolsSnapshotFindings({ repoRoot, files, repo }), ...testTopologyFindings({ repoRoot, files }), ...testInfraPlacementFindings({ repoRoot, files }), ...failureClassFindings({ repoRoot, files: files.filter((file) => inScope(file)) }));
+    findings.push(...contractFindings({ repoRoot, files, repo, resolver }), ...mcpToolsSnapshotFindings({ repoRoot, files, repo }), ...scenarioFindings(repoRoot, files), ...testInfraPlacementFindings({ repoRoot, files }), ...failureClassFindings({ repoRoot, files: files.filter((file) => inScope(file)) }));
   } else {
     findings.push(...frontendFindings({ repoRoot, files, repo }), ...localeCatalogFindings({ repoRoot, files, repo }), ...feNoTestsFindings({ repoRoot, files: files.filter((file) => inScope(file)) }));
   }

@@ -9,6 +9,8 @@ interface Placed {
   readonly code: string;
   readonly path?: string | undefined;
   readonly slot?: unknown;
+  /** Of BE_KIND_DECLARATION: the kind hfs.json does not declare. */
+  readonly kind?: unknown;
 }
 
 const GENERAL = ['HFS_SLOT_UNDECLARED', 'HFS_FORBIDDEN_PRESENT'];
@@ -71,7 +73,11 @@ export function onePerPlace<T extends Placed>(findings: readonly T[]): T[] {
     for (const other of silences) held.add(other);
     spoken.set(bare(path), held);
   }
-  const named = findings.filter((finding) => KEPT.has(finding.code) || finding.path === undefined || spoken.get(bare(finding.path))?.has(finding.code) !== true);
+  // a kind hfs.json does not declare is said once, on hfs.json: not again as a slot that is off for each of its files
+  const undeclared = findings.filter(({ code, kind }) => code === 'BE_KIND_DECLARATION' && typeof kind === 'string').map(({ kind }) => `features/${String(kind)}/`);
+  const named = findings.filter((finding) => KEPT.has(finding.code) || finding.path === undefined
+    || (spoken.get(bare(finding.path))?.has(finding.code) !== true
+      && !(finding.code === 'HFS_SLOT_NOT_ENABLED' && undeclared.some((folder) => finding.path?.includes(folder)))));
 
   // the place line of each refused path: the first of PLACE that speaks of it
   const files = new Map<string, T>();
@@ -89,6 +95,6 @@ export function onePerPlace<T extends Placed>(findings: readonly T[]): T[] {
     const folder = above(finding.path).map((path) => folders.get(path)).find(Boolean);
     const refusal = folder ?? own;
     // the refusal itself stays, and so does a second line of the same code at another place of the file
-    return refusal === undefined || refusal === finding || (folder === undefined && refusal.code === finding.code);
+    return refusal === undefined || refusal === finding || (folder === undefined && refusal.code === finding.code && finding.code !== 'BE_SPEC_PLACEMENT');
   });
 }

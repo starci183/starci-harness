@@ -8,7 +8,7 @@ import { atOf } from '../skeleton.mjs';
 
 export const STANDING_RULES: readonly TreeRule[] = [
   { codes: HFS_RULE_IDS, sides: ['be', 'fe'], judge(judging) { adopt(judging, checkHfs(judging.tree.config).violations); } },
-  { codes: REQUIRED_FILE_RULE_IDS, sides: ['be', 'fe'], judge(judging) { adopt(judging, checkRequiredFiles({ config: judging.tree.config }).violations); } },
+  { codes: REQUIRED_FILE_RULE_IDS, sides: ['fe'], judge(judging) { adopt(judging, checkRequiredFiles({ config: judging.tree.config }).violations); } },
   { codes: DOC_LANGUAGE_RULE_IDS, sides: ['be', 'fe'], judge(judging) { adopt(judging, checkDocLanguage({ config: judging.tree.config, graph: { resolver: judging.tree.config.hfs } }).violations); } },
   {
     codes: ['HFS_ARCH_CONFIG_UNREAD'], sides: ['be', 'fe'],

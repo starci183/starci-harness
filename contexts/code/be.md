@@ -4,7 +4,7 @@ Work that runs later or crosses services: [jobs](jobs.md). Tables: [data](data.m
 
 ## In this order
 
-1. `starci app add <api|webhook|queue|job|cli> <name>` lays down and registers a new part (`api`, `webhook` and `cli` also take `--service <Class>=<module>`). The first of its kind is also declared in `hfs.json` (`sides.be.kinds` and `patterns`).
+1. `starci app add <api|webhook|queue|job|cli> <name>` lays down and registers a new part (`api`, `webhook` and `cli` also take `--service <Class>=<module>`).
 2. The rule lives in its domain service.
 3. Check the files you touched as [work/lane](../work/lane.md) says.
 4. To see it run before it lands: `starci npm run build:be --kind build`, then your own api as [work/lane](../work/lane.md) says.

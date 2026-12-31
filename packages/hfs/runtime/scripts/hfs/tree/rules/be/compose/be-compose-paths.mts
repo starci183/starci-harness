@@ -1,5 +1,5 @@
 // be-compose-paths.mts - two checks that judge paths alone: what a feature root holds (BE_FEATURE_SHAPE) and where a unit spec
-// stands (BE_TEST_TOPOLOGY).
+// stands (BE_SPEC_PLACEMENT, BE_UNIT_SPEC_MISSING).
 import fs from 'node:fs';
 import path from 'node:path';
 import { allowsFile, type AllowsResult } from '../../../../slot/allows.mjs';
@@ -9,6 +9,18 @@ import type { Judging, TreeRule } from '../../../rule.mjs';
 import { packageFilesOf } from '../../../package-files.mjs';
 import { atOf } from '../../../skeleton.mjs';
 import { isRecord, paramOf } from './be-compose-shared.mjs';
+
+/** The layer of a feature each role belongs to. */
+const LAYER_OF: Readonly<Record<string, string>> = {
+  command: 'application/', query: 'application/', handler: 'application/', contracts: 'application/', controller: 'transport/http/', request: 'transport/http/', response: 'transport/http/',
+  resolver: 'transport/graphql/', args: 'transport/graphql/', input: 'transport/graphql/', type: 'transport/graphql/', consumer: 'transport/message/', gateway: 'transport/websocket/',
+};
+
+/** The sentence that says where the role of a refused file goes, if its name has one. */
+const goesTo = (file: string): string => {
+  const role = /\.([a-z-]+)(?:\.spec)?\.ts$/u.exec(path.posix.basename(file))?.[1] ?? '';
+  return Object.hasOwn(LAYER_OF, role) ? ` A ${role} belongs in ${LAYER_OF[role]}.` : '';
+};
 
 /** The message for one feature file the slot answer refuses, or null when it sits where a slot allows it. */
 const featureFinding = (file: string, owner: { root: string; slot: string }, verdict: AllowsResult): string | null => {
@@ -36,13 +48,12 @@ const FEATURE_SHAPE: TreeRule = {
       if (!owner || hfs.slot(owner.slot)?.tier !== 'feature' || liesBesideInstances(hfs, file, owner.slot, owner.root)) continue;
       const verdict = allowsFile(hfs, file);
       const message = verdict ? featureFinding(file, owner, verdict) : null;
-      if (message !== null) report('BE_FEATURE_SHAPE', file, atOf(1, 1), message);
+      if (message !== null) report('BE_FEATURE_SHAPE', file, atOf(1, 1), `${message}${goesTo(file)}`);
     }
   },
 };
 
 /** Kinds of test file the convention bans. */
-const BANNED = /(?:\.test|\.int-spec|\.harness-spec)\.[cm]?[jt]sx?$/u;
 /** The slots whose `*.spec.ts` files are not unit specs: the other test kinds and world infrastructure. */
 const OTHER_KINDS: ReadonlySet<string> = new Set(['be.tests.e2e', 'be.tests.integration', 'be.tests.contract', 'be.tests.world', 'be.tests.world.kit']);
 /** The slots of the feature kinds whose door carries its own unit spec beside it. */
@@ -112,10 +123,12 @@ const doorOf = ({ ask }: Judging, rel: string): string | null => {
 
 const isFile = (file: string): boolean => fs.statSync(file, { throwIfNoEntry: false })?.isFile() === true;
 
-const specFinding = (judging: Judging, rel: string): string | null => {
+interface SpecFinding { readonly code: 'BE_SPEC_PLACEMENT' | 'BE_UNIT_SPEC_MISSING'; readonly message: string }
+const misplaced = (message: string): SpecFinding => ({ code: 'BE_SPEC_PLACEMENT', message });
+
+const specFinding = (judging: Judging, rel: string): SpecFinding | null => {
   const { tree, ask } = judging;
   const name = path.posix.basename(rel);
-  if (BANNED.test(name)) return `\`${name}\` is a banned kind of test file. A test is a \`<name>.service.spec.ts\` unit beside its service, or a \`*.e2e-spec.ts\`, \`*.integration-spec.ts\` or \`*.contract-spec.ts\` under its \`src/tests/\` folder; there is no \`.test.ts\`, \`.int-spec.ts\` or \`.harness-spec.ts\`.`;
   // A root workspace package keeps a spec beside any source file (slot app.packages): the service-role pairing is the module folders'.
   if (rel.startsWith('../') || ask.tierOf(rel) === 'package') return null;
   const beside = (file: string): boolean => isFile(path.join(tree.config.root, ...path.posix.dirname(rel).split('/'), file));
@@ -123,30 +136,32 @@ const specFinding = (judging: Judging, rel: string): string | null => {
   const found = tree.config.hfs.classifyPath(rel);
   if (/\.spec\.[cm]?ts$/u.test(name) && !OTHER_KINDS.has(found.slot ?? '') && !OTHER_KINDS.has(found.nearest?.slot ?? '')) {
     const door = doorOf(judging, rel);
-    if (door !== null) return beside(door) ? null : orphan;
+    if (door !== null) return beside(door) ? null : misplaced(orphan);
     const role = roleOfSpec(judging, rel);
-    if (!role) return `\`${name}\` is a unit spec of something that carries no unit-tested logic here. A unit spec sits beside a \`<name>.<role>.ts\` of a spec-required role (a service, a cli command of \`src/features/cli\`) or of a logic role (\`ruleParams.be.logicRoles\`: policy, client, guard, mapper, ...) inside the logic of \`src/modules/**\`, or a logic file its slot declares (\`logic\`), where every file owes its coverage bar per file; a feature file (handler, resolver, controller, consumer, processor, step, ...) is thin and is proven by the integration and e2e flows, and an entity, module or composition is declaration. Delete this spec and move any business rule it checks into a service, policy or mapper of \`src/modules/**\`.`;
+    if (!role) return misplaced(`\`${name}\` is a unit spec of something that carries no unit-tested logic here. A unit spec sits beside a \`<name>.<role>.ts\` of a spec-required role (a service, a cli command of \`src/features/cli\`) or of a logic role (\`ruleParams.be.logicRoles\`: policy, client, guard, mapper, ...) inside the logic of \`src/modules/**\`, or a logic file its slot declares (\`logic\`), where every file owes its coverage bar per file; a feature file (handler, resolver, controller, consumer, processor, step, ...) is thin and is proven by the integration and e2e flows, and an entity, module or composition is declaration. Delete this spec and move any business rule it checks into a service, policy or mapper of \`src/modules/**\`.`);
     // A size split `<name>.<role>.<facet>.spec.ts` stands beside its main spec and the subject they test.
     const main = role.split === true ? mainSpecOf(name) : name;
     const subject = main === null ? null : `${main.slice(0, -`.${role.spec}.ts`.length)}.${role.role}.ts`;
-    return subject !== null && main !== null && beside(subject) && (role.split !== true || beside(main)) ? null : orphan;
+    return subject !== null && main !== null && beside(subject) && (role.split !== true || beside(main)) ? null : misplaced(orphan);
   }
   const role = roleOfSubject(judging, rel);
   if (!role) return null;
   const spec = `${name.slice(0, -`.${role.role}.ts`.length)}.${role.spec}.ts`;
-  return beside(spec) ? null : `This unit-tested subject has no spec. Add \`${spec}\` beside it: it builds the subject with \`Test.createTestingModule\`, provides only its constructor dependencies as typed doubles and asserts results or state.`;
+  return beside(spec) ? null : { code: 'BE_UNIT_SPEC_MISSING', message: `This unit-tested subject has no spec. Add \`${spec}\` beside it: it builds the subject with \`Test.createTestingModule\`, provides only its constructor dependencies as typed doubles and asserts results or state.` };
 };
 
 const UNIT_TEST_COLOCATED: TreeRule = {
-  codes: ['BE_TEST_TOPOLOGY'], sides: ['be'],
+  codes: ['BE_SPEC_PLACEMENT', 'BE_UNIT_SPEC_MISSING'], sides: ['be'],
   judge(judging) {
     const { root } = judging.tree.config;
     const files = [...new Set([...treeOf(root).files, ...newFilesOf(root), ...packageFilesOf(judging.tree.config).map(file => file.rel)])].sort(byCodeUnit);
     for (const rel of files) {
       // A file the index still holds but the disk lost has nothing to judge.
       if (!/\.[cm]?[jt]sx?$/u.test(rel) || /\.d\.[cm]?ts$/u.test(rel) || !isFile(path.join(root, ...rel.split('/')))) continue;
-      const message = specFinding(judging, rel);
-      if (message !== null) judging.report('BE_TEST_TOPOLOGY', rel, atOf(1, 1), message);
+      // a file under a banned name is spec-placement's line
+      if (/(?:\.test|\.int-spec|\.harness-spec)\.[cm]?[jt]sx?$/u.test(rel)) continue;
+      const found = specFinding(judging, rel);
+      if (found !== null) judging.report(found.code, rel, atOf(1, 1), found.message);
     }
   },
 };

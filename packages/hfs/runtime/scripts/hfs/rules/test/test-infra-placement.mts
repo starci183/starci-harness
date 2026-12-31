@@ -1,12 +1,10 @@
 // test-infra-placement.mts - what no eslint run can promise, because an app may lint nothing on its dev branch: the test law of contexts/code/test.md and
 // contexts/code/test.md read straight from the tracked tree, as TypeScript syntax trees (never by matching names in text).
-//   1. BE_TEST_TOPOLOGY (`be-test-topology`): test infrastructure lives only in `src/tests/world/` (@starci/test-world). A file under `src/tests/` outside
-//      the world that imports `@nestjs/testing`, an app's `AppModule` / `app.module`, `NestFactory`, a container or docker client
-//      (`testcontainers`, `@testcontainers/*`, `dockerode`, `docker-modem`), or calls `createTestingModule` or `.listen(` is a homemade world.
-//   2. BE_TEST_TOPOLOGY (`be-test-topology`, `tests-no-override`): `overrideProvider`, `overrideGuard`, `overrideModule`, `overrideInterceptor`,
-//      `overrideFilter` or `overridePipe` is called nowhere under `src/tests/` and in no integration, e2e or contract spec; a unit spec's
-//      doubles are judged by `be-spec-quality` (`unit-spec-providers`).
-//   3. BE_SPEC_WORLD_MISSING (`be-test-topology`): every `*.integration-spec.ts` and `*.e2e-spec.ts` imports `useTestWorld` from the repository's own
+//   1. BE_TEST_INFRA (`be-test-topology`): test infrastructure lives only in `src/tests/world/` (@starci/test-world). A file under `src/tests/` outside
+//      the world that imports `@nestjs/testing`, an app's `AppModule` / `app.module`, `NestFactory`, the cli, typeorm's `DataSource` or a container or
+//      docker client (`testcontainers`, `@testcontainers/*`, `dockerode`, `docker-modem`) is a homemade world. The calls of such a world
+//      (`override*`, `createTestingModule`, `listen`) are the lint canon's (`tests-no-override`, `no-wiring-in-flow-spec`).
+//   2. BE_SPEC_WORLD_MISSING (`be-test-topology`): every `*.integration-spec.ts` and `*.e2e-spec.ts` imports `useTestWorld` from the repository's own
 //      `src/tests/world/use-test-world` (the specifier resolved through the side's tsconfig, never a name match) and calls it.
 // An app carries integration specs (`{ modules }`) and e2e specs (`{ apps }`) through the same world entry.
 import path from 'node:path';
@@ -15,16 +13,15 @@ import { judgeOf, typescriptFor } from '../be/integration-specs.mjs';
 import { byCodeUnit } from '../../../lib/list.mjs';
 import type { Finding, Parsed, Ts } from '../rule-types.mjs';
 
-const TOPOLOGY = 'BE_TEST_TOPOLOGY';
+const TOPOLOGY = 'BE_TEST_INFRA';
 const WORLD_MISSING = 'BE_SPEC_WORLD_MISSING';
 
 const TESTS_FILE = /^((?:[^/]+\/)*?)src\/tests\/(.+\.m?tsx?)$/;
 const WORLD_SPEC = /\.(?:integration|e2e)-spec\.ts$/;
-const NON_UNIT_SPEC = /\.(?:integration|e2e|contract)-spec\.ts$/;
 const SPEC_FILE = /^((?:[^/]+\/)*?)src\/.+\.(?:integration|e2e|contract)-spec\.ts$/;
 const INFRA_PACKAGES = /^(?:@nestjs\/testing|testcontainers|@testcontainers\/.+|dockerode|docker-modem)$/;
 const APP_MODULE_SOURCE = /(?:^|\/)app\.module(?:\.[cm]?[jt]s)?$/;
-const OVERRIDES = new Set(['overrideProvider', 'overrideModule', 'overrideGuard', 'overrideInterceptor', 'overrideFilter', 'overridePipe']);
+const CLI_SOURCE = /(?:^|\/)(?:apps|features)\/cli(?:\/|$)/;
 const WORLD_ENTRY = /(?:^|\/)world\/use-test-world(?:\.[cm]?[jt]s)?$/;
 
 /** The `src/tests/<rest>` split of a tracked path: the side prefix and the rest, else null. */
@@ -63,40 +60,20 @@ function importedNames(ts: Ts, sourceFile: Parsed): Array<{ source: string; impo
   return out;
 }
 
-/** The infrastructure findings of one file outside the world (`BE_TEST_TOPOLOGY`). */
+/** The infrastructure findings of one file outside the world (`BE_TEST_INFRA`). */
 function infraFindings(ts: Ts, sourceFile: Parsed, file: string): Finding[] {
   const hits: Finding[] = [];
   const say = (node: Parsed, what: string) => hits.push(at(ts, sourceFile, node, TOPOLOGY, file, `${what}: test infrastructure lives only in src/tests/world/ (@starci/test-world); a spec boots its subject through \`useTestWorld(...)\` from src/tests/world/use-test-world and this file holds data or builders only`));
   for (const { source, node } of specifiersOf(ts, sourceFile)) {
     if (INFRA_PACKAGES.test(source)) say(node, `imports ${source}`);
     else if (APP_MODULE_SOURCE.test(source)) say(node, `imports an app module (${source})`);
+    else if (CLI_SOURCE.test(source)) say(node, `imports the cli (${source}); the schema is prepared once by src/tests/world/global-setup.ts`);
   }
   for (const { source, imported, node } of importedNames(ts, sourceFile)) {
     if (imported === 'NestFactory' && source === '@nestjs/core') say(node, 'imports NestFactory');
     else if (imported === 'AppModule' && !APP_MODULE_SOURCE.test(source)) say(node, `imports AppModule from ${source}`);
+    else if (imported === 'DataSource' && source === 'typeorm') say(node, 'imports the DataSource of typeorm');
   }
-  const visit = (node: Parsed): void => {
-    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
-      const name = node.expression.name.text;
-      if (name === 'createTestingModule') say(node, 'calls createTestingModule');
-      else if (name === 'listen') say(node, 'calls .listen(');
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(sourceFile);
-  return hits;
-}
-
-/** The `override*` findings of one file (`BE_TEST_TOPOLOGY`, tests-no-override). */
-function overrideFindings(ts: Ts, sourceFile: Parsed, file: string): Finding[] {
-  const hits: Finding[] = [];
-  const visit = (node: Parsed): void => {
-    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && OVERRIDES.has(node.expression.name.text)) {
-      hits.push(at(ts, sourceFile, node, TOPOLOGY, file, `${node.expression.name.text}(...) replaces a provider in a test; nothing under src/tests and no integration, e2e or contract spec overrides a provider, guard or module: a service of the stack runs real and an external SaaS is a network fake of the world (world.fake.<provider>)`));
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(sourceFile);
   return hits;
 }
 
@@ -137,7 +114,6 @@ export function testInfraPlacementFindings({ repoRoot, files }: { repoRoot: stri
     const sourceFile = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, kind);
     const inWorld = parts !== null && parts.rest.startsWith('world/');
     if (parts !== null && !inWorld) findings.push(...infraFindings(ts, sourceFile, file));
-    if (parts !== null || NON_UNIT_SPEC.test(file)) findings.push(...overrideFindings(ts, sourceFile, file));
     if (WORLD_SPEC.test(file) && !usesWorldEntry(ts, sourceFile, file, side, (from, source) => judges.get(side)!.resolve(from, source))) {
       findings.push(found(WORLD_MISSING, file, `${file}: an integration or e2e spec gets its world from \`useTestWorld(...)\` imported from ${side}src/tests/world/use-test-world and calls it; a world assembled in the spec or in a fixture (a boot helper, a bootWorld, Test.createTestingModule) is refused`));
     }

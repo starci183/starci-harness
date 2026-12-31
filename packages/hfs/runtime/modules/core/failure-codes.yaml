@@ -310,12 +310,6 @@ BE_FEATURE_IMPORTS_FEATURE:
   meaning_vi: "Một feature import feature khác. Khi cả hai đã biết loại kích hoạt và khác loại, mã lỗi là BE_KIND_ISOLATION."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra và mục của luật trong tiêu chuẩn HFS; nợ cũ cần quyết định thiết kế nên không thêm ngoại lệ, chỉ tách hoặc chuyển về đúng chủ."
 
-BE_FEATURE_LAYOUT_INVALID:
-  title: "Feature folder layout invalid"
-  title_vi: "Bố cục thư mục feature sai"
-  meaning_vi: "Tệp của feature đặt sai thư mục application hoặc transport so với vai trò của nó."
-  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra."
-
 BE_FEATURE_SHAPE:
   title: "Feature root is `index.ts`, module, `application/`, `transport/<protocol>/`"
   title_vi: "Feature sai hình dạng"
@@ -369,12 +363,6 @@ BE_KIND_TRANSPORT:
   title_vi: "Thư mục transport của feature không thuộc giao thức mà loại này nhận"
   meaning_vi: "Một thư mục `transport/<giao thức>/` của feature chứa giao thức mà loại feature đó không nhận (ví dụ `sse` trong feature api, `http` trong job)."
   nextStep_vi: "Chuyển cửa vào loại có transport đó (SSE vào một kênh `realtime`) hoặc đổi sang transport mà loại nhận."
-
-BE_SSE_DOOR_PLACEMENT:
-  title: "An SSE door lives only in a realtime channel sse transport"
-  title_vi: "Cửa SSE nằm ngoài transport sse của kênh realtime"
-  meaning_vi: "Một tệp nguồn back end mở luồng server-sent events (`@Sse(` hoặc content type `text/event-stream`) bên ngoài `be/src/features/realtime/<kênh>/transport/sse/`."
-  nextStep_vi: "Chuyển luồng vào một kênh realtime; tệp của kênh viết bằng tay, theo `contexts/code/be.md`."
 
 BE_KIND_ISOLATION:
   title: "No feature kind imports another kind"
@@ -1057,12 +1045,6 @@ HFS_APP_GALLERY_REGION_LOST:
   meaning_vi: "screen.yaml (schema 2) hoặc shape.yaml đã đổi so với nhánh gốc và không còn nhắc tới một vùng hay một phần mà bản gốc ở cùng đường dẫn có: không mục nào mang id đó, cũng không mục nào ghi id đó trong was."
   nextStep_vi: "Giữ id, ghi id cũ vào was của mục thay nó, hoặc giữ mục với place: omitted và why; thao tác của nó ghi vào mục đang giữ."
 
-HFS_APP_LAYOUT_INVALID:
-  title: "App directory layout invalid"
-  title_vi: "Bố cục thư mục ứng dụng chưa đúng"
-  meaning_vi: "Mục dưới apps/ không phải thư mục, hoặc thiếu các tệp mà slot của loại ứng dụng đó yêu cầu (requires; ví dụ ứng dụng migrate không cần app.module.ts)."
-  nextStep_vi: "Sửa bố cục ứng dụng theo HFS rồi kiểm tra lại."
-
 HFS_APP_WORKFLOW_TRIGGER:
   title: "App workflow trigger outside `deploy-workflow`"
   title_vi: "Workflow ứng dụng có sự kiện khởi chạy không hợp lệ"
@@ -1485,12 +1467,6 @@ HFS_MIN_INSTANCES:
   meaning_vi: "Một ô đòi có ít nhất một số thực thể (ví dụ ít nhất một tính năng trong src/features) nhưng kho có ít hơn."
   nextStep_vi: "Chuyển mã nghiệp vụ vào thực thể đúng mẫu của ô hoặc tạo thực thể còn thiếu. Sửa theo thông báo của bộ kiểm tra."
 
-HFS_MODULE_TIER_INVALID:
-  title: "Module tier name is not allowed"
-  title_vi: "Tên tầng module không hợp lệ"
-  meaning_vi: "Trong src/modules có thư mục tầng không thuộc domain, platform hoặc integrations."
-  nextStep_vi: "Chuyển module về một trong ba tầng hợp lệ."
-
 HFS_MONO_FE_WORKSPACE:
   title: "An fe workspace manifest breaks the workspace shape"
   title_vi: "Manifest của một workspace fe sai hình dạng"
@@ -1562,18 +1538,6 @@ HFS_REQUIRED_FILE_MISSING:
   title_vi: "Thiếu tệp, thư mục hoặc số lượng tối thiểu bắt buộc theo bảng kê"
   meaning_vi: "Bảng kê HFS đòi một tệp hoặc thư mục phải có trong mỗi phần của kho (gói dùng chung, module frontend, api, i18n, tuyến, layout...), hoặc đòi kho có ít nhất một ứng dụng hay tính năng thuộc loại bắt buộc. Mục đó không tồn tại; khi là số lượng tối thiểu thì báo tại hfs.json. Thiếu nó thì phần liên quan chưa hoạt động đầy đủ hoặc kho chưa phải một sản phẩm hoàn chỉnh."
   nextStep_vi: "Tạo tệp còn thiếu đúng chỗ bảng kê chỉ định; nếu cấu trúc hiện có là chủ ý thì đó là việc sửa bảng kê, do người bảo trì HFS làm, không phải kho tự đổi."
-
-HFS_ROOT_ENTRY_FORBIDDEN:
-  title: "Root entry not on HFS allowlist"
-  title_vi: "Mục ở thư mục gốc không được phép"
-  meaning_vi: "Ở thư mục gốc của repo có một tệp hoặc thư mục không nằm trong các gốc mà slot của repo khai báo (ví dụ contracts/ cho ảnh chụp hợp đồng)."
-  nextStep_vi: "Bộ kiểm kiến trúc từ chối; dời nó vào thư mục sở hữu rồi chạy lại kiểm tra."
-
-HFS_ROOT_ENTRY_MISSING:
-  title: "Required root entry is missing"
-  title_vi: "Thiếu mục bắt buộc ở thư mục gốc"
-  meaning_vi: "Repo thiếu một tệp hoặc thư mục mà cấu trúc chuẩn bắt buộc phải có ở gốc, hoặc README.md không đọc được."
-  nextStep_vi: "Bộ kiểm kiến trúc từ chối; tạo mục còn thiếu rồi chạy lại kiểm tra."
 
 HFS_ROOT_MARKDOWN_FORBIDDEN:
   title: "Markdown file at repository root"
@@ -1688,12 +1652,6 @@ HFS_SONAR_CONFIG:
   title_vi: "Cấu hình Sonar lệch"
   meaning_vi: "Cấu hình Sonar lệch: `<detail>`. Sonar phải đọc đúng cấu hình sinh ra và nhập báo cáo độ phủ lcov của be, chỉ tính phần logic của be/src/modules (phạm vi suy ra từ slot manifest)."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
-
-HFS_SRC_LAYOUT_INVALID:
-  title: "Backend src holds unexpected folders"
-  title_vi: "Thư mục src của backend có mục lạ"
-  meaning_vi: "Trong src của repo backend có thư mục nằm ngoài ba nơi cho phép là features, modules và tests, hoặc trong src/tests có thư mục ngoài các slot be.tests.* (world, fixtures, integration, e2e, contract)."
-  nextStep_vi: "Bộ kiểm kiến trúc từ chối; dời thư mục đó về nơi sở hữu nó rồi chạy lại."
 
 HFS_STACKS_IN_SIDE:
   title: "Stack declarations under a side (be/ or fe/) instead of the app root"
@@ -2924,3 +2882,33 @@ HFS_IMAGE_INPUT_MISSING:
   title_vi: "Dockerfile của image không copy một tệp mà bước build của nó đọc"
   meaning_vi: "Bộ kiểm tra suy ra từ repo những gì bước build của image cần (workspace được build cùng các workspace nó phụ thuộc, tệp mà script npm, turbo, tsc hay node đọc, import của mã nguồn đã copy, tsconfig được extends, hfs.json và statics/brand) và thấy một tệp trong số đó không có trong tập COPY của Dockerfile."
   nextStep_vi: "Thêm đúng dòng COPY mà thông báo của bộ kiểm tra nêu (một thư mục workspace, một tệp cấu hình hoặc tệp script); nếu tệp bị .dockerignore loại ra thì bỏ nó khỏi .dockerignore. Không copy cả thư mục cha cho nhanh: tệp nào bước build không đọc thì không vào image và không vào source key."
+
+BE_MODULE_COMPOSITION:
+  title: "A capability module is registered once app-wide, a sub-module has one importer and a feature has one module per transport"
+  title_vi: "Ghép module sai"
+  meaning_vi: "Ghép module sai: `<detail>`."
+  nextStep_vi: "Đăng ký module năng lực một lần ở gốc app với isGlobal, giữ sub-module một nơi import và một module cho mỗi transport."
+
+BE_DOOR_UNTYPED:
+  title: "No free-form JSON at a door: an input or output is a typed class"
+  title_vi: "Cửa nhận JSON tự do"
+  meaning_vi: "Cửa nhận hoặc trả JSON không kiểu: `<detail>`."
+  nextStep_vi: "Viết một lớp input hoặc output có kiểu."
+
+BE_TEST_INFRA:
+  title: "Test infrastructure lives only in src/tests/world/"
+  title_vi: "Hạ tầng test nằm ngoài world"
+  meaning_vi: "Test tự dựng hạ tầng: `<detail>`."
+  nextStep_vi: "Chuyển phần dựng vào src/tests/world/ và lấy world bằng useTestWorld."
+
+BE_UNIT_SPEC_MISSING:
+  title: "A unit-tested subject has its spec beside it"
+  title_vi: "Thiếu unit spec"
+  meaning_vi: "Chủ thể phải có unit spec nhưng chưa có: `<detail>`."
+  nextStep_vi: "Viết <tên>.<vai>.spec.ts ngay cạnh tệp đó."
+
+BE_SPEC_INDEX_MISSING:
+  title: "A group of flow specs has its index.yaml"
+  title_vi: "Thiếu index.yaml của nhóm spec"
+  meaning_vi: "Nhóm spec thiếu hoặc sai index.yaml: `<detail>`."
+  nextStep_vi: "Thêm hoặc sửa index.yaml cạnh các spec, mỗi spec một mục."

@@ -118,12 +118,17 @@ const contextsOf = (judging: Judging, { registered }: Registrations) => {
 
 const inFolder = (rel: string, folder: string): boolean => rel.split('/').slice(0, -1).includes(folder);
 
-const judgeFolders = ({ tree, ask, report }: Judging): void => {
+/** Whether the file declares an `@Entity`, whose own line says where it lives. */
+const declaresEntity = (judging: Judging, rel: string): boolean => judging.tree.files.get(rel)?.skeleton.declarations
+  .some(item => item.is === 'class' && decoratorFrom(judging, rel, item.class.decorators, 'Entity', 'typeorm')) === true;
+
+const judgeFolders = (judging: Judging): void => {
+  const { tree, ask, report } = judging;
   for (const rel of [...treeOf(tree.config.root).files].sort(byCodeUnit)) {
     const { slot, status } = ask.classify(rel);
     if (status === 'no-slot' || !slot?.startsWith('be.')) continue;
     if (inFolder(rel, MIGRATIONS)) report('BE_SCHEMA_OWNER', rel, atOf(1, 1), `${rel} sits in a migrations/ folder of the back end, but the schema changes by SQL files alone: ${SQL_MIGRATION}`);
-    else if (slot !== PERSISTENCE && inFolder(rel, ENTITIES)) report('BE_SCHEMA_OWNER', rel, atOf(1, 1), `${rel} sits in an entities/ folder outside the persistence of a capability; entities live only in src/modules/{domain,platform}/<capability>/persistence/entities/ of the capability that owns the table.`);
+    else if (slot !== PERSISTENCE && inFolder(rel, ENTITIES) && !declaresEntity(judging, rel)) report('BE_SCHEMA_OWNER', rel, atOf(1, 1), `${rel} sits in an entities/ folder outside the persistence of a capability; entities live only in src/modules/{domain,platform}/<capability>/persistence/entities/ of the capability that owns the table.`);
   }
 };
 
@@ -222,10 +227,23 @@ const judgeEngineOwned = (judging: Judging, tables: ReadonlyMap<string, { table:
   }
 };
 
+/** An `EntitySchema` is an entity written as a value; a feature owns none. */
+const judgeSchemaValues = ({ tree, ask, report }: Judging): void => {
+  for (const { rel, tier, skeleton } of tree.files.values()) {
+    if (tier !== 'feature') continue;
+    walkFile(skeleton, (value) => {
+      if (value.is !== 'new' || value.of.is !== 'name') return;
+      const found = ask.origin(rel, value.of.name);
+      if (found?.name === 'EntitySchema' && found.module === 'typeorm') report('BE_SCHEMA_OWNER', rel, value.of.at, 'TypeORM `EntitySchema` cannot be owned by a feature; place the schema under its persistence capability.');
+    });
+  }
+};
+
 const SCHEMA_OWNER: TreeRule = {
   codes: ['BE_SCHEMA_OWNER'], sides: ['be'],
   judge(judging) {
     judgeFolders(judging);
+    judgeSchemaValues(judging);
     const { found, tables } = judgeDeclarations(judging);
     judgeSites(judging, registrationsOf(judging));
     const listed = found.size > 0 ? listedNames(judging) : new Set<string>();

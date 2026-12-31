@@ -1,5 +1,5 @@
 // be-compose-modules.mts - the module graph: an app registers a capability app-wide, a sub-module has one importer
-// (BE_MODULE_SHAPE register-once), a feature has one module per transport (BE_MODULE_SHAPE module-per-transport), and every module
+// (BE_MODULE_COMPOSITION register-once), a feature has one module per transport (BE_MODULE_COMPOSITION module-per-transport), and every module
 // is built from a definition and imported through `register` (BE_MODULE_DEFINITION_MISSING).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +14,7 @@ import type { TreeFile } from '../../../side-tree.mjs';
 import { atOf, type At, type Class, type Value } from '../../../skeleton.mjs';
 import { compositionOf, declaredAt, entryNamed, groupBy, isComposeGroup, isFrom, isModuleClass, rootsOf, walkFile, walkValue } from './be-compose-shared.mjs';
 
-const SHAPE = 'BE_MODULE_SHAPE';
+const SHAPE = 'BE_MODULE_COMPOSITION';
 const CAPABILITY_TIERS: ReadonlySet<string> = new Set(['domain', 'platform', 'integrations']);
 
 interface Module { readonly name: string; readonly file: TreeFile; readonly at: At; readonly item: Class }
@@ -94,11 +94,13 @@ const judgeImporters = (judging: Judging, references: readonly Reference[], inAp
     const { target } = first;
     // One that the app root registers is no sub-module: importing it is the finding of another owner's module.
     if (inApps.has(key)) continue;
-    const importers = new Set(list.map(item => item.importer));
     const owner = target.file.owner?.root;
-    const isFeatureCase = target.file.tier === 'feature' && owner !== undefined && list.every(item => item.importerOwner === owner);
+    // Importing a module of another owner is be-core-module's line (BE_MODULE_SHAPE); here only the importers of its own owner count.
+    const own = list.filter(item => target.file.tier === 'feature' || item.importerOwner === (owner ?? null));
+    const importers = new Set(own.map(item => item.importer));
+    const isFeatureCase = target.file.tier === 'feature' && owner !== undefined && own.every(item => item.importerOwner === owner);
     if (importers.size <= 1 || isFeatureCase) continue;
-    for (const item of list.filter(entry => entry.importer !== first.importer)) judging.report(SHAPE, item.rel, item.at, `${target.name} is imported by ${importers.size} modules; a sub-module has exactly one importer, its parent. Another capability's module is consumed through its Inject*() decorators, never imported.`);
+    for (const item of own.filter(entry => entry.importer !== own[0]?.importer)) judging.report(SHAPE, item.rel, item.at, `${target.name} is imported by ${importers.size} modules; a sub-module has exactly one importer, its parent. Another capability's module is consumed through its Inject*() decorators, never imported.`);
   }
 };
 
@@ -260,10 +262,10 @@ const judgeDefinition = (judging: Judging, file: TreeFile): void => {
   if (isModuleFile) {
     const folder = path.dirname(path.join(judging.tree.config.root, ...rel.split('/')));
     const type = optionsTypeOf(name);
-    if (!fs.existsSync(path.join(folder, `${name}.module-definition.ts`))) say(atOf(1, 1), `\`${name}.module.ts\` has no sibling \`${name}.module-definition.ts\`. Every module builds its base class: \`export const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN, OPTIONS_TYPE } = new ConfigurableModuleBuilder<${type}>().setClassMethodName("register").build()\`.`);
-    if (!fs.existsSync(path.join(folder, `${name}.options.ts`))) say(atOf(1, 1), `\`${name}.module.ts\` has no sibling \`${name}.options.ts\`. Declare \`export type ${type} = EmptyOptions\` there (\`import type { EmptyOptions } from @starci/common\`, with a one-line doc saying the module takes no options yet), or its real options.`);
+    const lacks = [`${name}.module-definition.ts`, `${name}.options.ts`].filter(sibling => !fs.existsSync(path.join(folder, sibling)));
+    if (lacks.length > 0) say(atOf(1, 1), `\`${name}.module.ts\` has no sibling ${lacks.map(sibling => `\`${sibling}\``).join(' and ')}. Every module builds its base class in the definition (\`export const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN, OPTIONS_TYPE } = new ConfigurableModuleBuilder<${type}>().setClassMethodName("register").build()\`), and declares \`export type ${type} = EmptyOptions\` (from @starci/common) or its real options in the options file.`);
     const definition = skeleton.uses.filter(use => use.form === 'import' && use.specifier === `./${name}.module-definition`).flatMap(use => use.names ?? []);
-    for (const declaration of skeleton.declarations) {
+    for (const declaration of lacks.length > 0 ? [] : skeleton.declarations) {
       const item = declaration.is === 'class' ? declaration.class : declaration.is === 'variable' && declaration.value?.is === 'class' ? declaration.value.class : null;
       if (!item || !isModuleByName(item)) continue;
       const extended = item.extends?.value.is === 'name' ? item.extends.value.name : null;
@@ -272,12 +274,14 @@ const judgeDefinition = (judging: Judging, file: TreeFile): void => {
       say(declaration.at, `\`${label}\` must be \`@Module({...}) export class ${label} extends ConfigurableModuleClass {}\` with \`ConfigurableModuleClass\` imported from \`./${name}.module-definition\`.`);
     }
   }
+  // In an app root a bare class is the registration's line, and a module of another owner is the foreign-module line.
+  if (isAppRoot(file)) return;
   walkFile(skeleton, (value) => {
     const imports = entryNamed(value, 'imports')?.value;
     for (const entry of imports?.is === 'array' ? imports.items : []) {
       if (entry.is !== 'name' || entry.name.includes('.')) continue;
       const origin = declaredAt(judging, rel, entry);
-      if (origin?.file && origin.declarations.some(item => item.is === 'class' && isModuleByName(item.class))) say(entry.at, `\`${lastName(entry.name)}\` is imported as a bare class. Every module is registered through its definition: write \`${entry.name}.register({...})\` (\`{}\` when it takes no options).`);
+      if (origin?.file && judging.ask.ownerOf(origin.file) === judging.ask.ownerOf(rel) && origin.declarations.some(item => item.is === 'class' && isModuleByName(item.class))) say(entry.at, `\`${lastName(entry.name)}\` is imported as a bare class. Every module is registered through its definition: write \`${entry.name}.register({...})\` (\`{}\` when it takes no options).`);
     }
   });
 };

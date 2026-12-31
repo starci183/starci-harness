@@ -6,9 +6,8 @@ The machinery is in `@starci/jobs`, `@starci/bus` and `@starci/steps` (a command
 
 ## In this order
 
-1. In `hfs.json`: `redis` in `sides.be.backing` for jobs, and each pattern used in `sides.be.patterns`.
-2. `starci app add <job|queue|saga|reactor|job-progress> <name>`.
-3. The package's migrations become migrations of the app, in the change that adds or raises it, applied before the new code starts.
+1. `starci app add <job|queue|saga|reactor|job-progress> <name>`.
+2. The package's migrations become migrations of the app, in the change that adds or raises it, applied before the new code starts.
 
 ## Choosing
 

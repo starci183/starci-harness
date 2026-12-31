@@ -124,6 +124,33 @@ function pathStatusFinding(file: string, resolver: Resolver): PathFinding | null
   return null;
 }
 
+/**
+ * One line for each folder no slot knows, not one for each of its files: the folder is the first segment past what the nearest slot
+ * matched, and only when none of its files has an owner. A file whose own name is the unmatched segment keeps its own line.
+ */
+function byUnknownFolder(findings: PathFinding[], files: string[], resolver: Resolver): PathFinding[] {
+  const folderOf = ({ code, path: file, nearest }: PathFinding): string | null => {
+    if (code !== 'HFS_SLOT_UNDECLARED') return null;
+    const matched = (nearest as { matchedPrefix?: string } | null | undefined)?.matchedPrefix ?? '';
+    const parts = file.split('/');
+    const depth = matched ? matched.split('/').length + 1 : 1;
+    return depth < parts.length ? parts.slice(0, depth).join('/') : null;
+  };
+  const isUnknown = (folder: string): boolean => files.every((file) => !file.startsWith(`${folder}/`) || resolver.classifyPath(file).status === 'no-slot');
+  const known = new Map<string, boolean>();
+  const said = new Set<string>();
+  return findings.flatMap((finding) => {
+    const folder = folderOf(finding);
+    if (folder === null) return [finding];
+    let unknown = known.get(folder);
+    if (unknown === undefined) known.set(folder, unknown = isUnknown(folder));
+    if (!unknown) return [finding];
+    if (said.has(folder)) return [];
+    said.add(folder);
+    return [{ ...finding, path: `${folder}/`, message: `${folder} matches no slot; its files move to their owner` }];
+  });
+}
+
 /** The findings of the slot manifest over `files` (repository-relative tracked paths) of a repository of `profile`. */
 export function pathFindings({ files, resolver, profile }: { files: string[]; resolver: Resolver; profile: string }): PathFinding[] {
   const findings: PathFinding[] = [];
@@ -137,5 +164,5 @@ export function pathFindings({ files, resolver, profile }: { files: string[]; re
   // The app root (scripts/, CI, hooks) holds no test layer: a spec there is the same finding as a spec of an operational script.
   else if (profile === APP_SCOPE) findings.push(...specPlacementFindings({ files, resolver }));
   // The lint canon's project graph serves these findings on a TypeScript file; the origin keeps them apart from the machine's.
-  return findings.map((finding) => ({ ...finding, origin: 'repo' }));
+  return byUnknownFolder(findings, files, resolver).map((finding) => ({ ...finding, origin: 'repo' }));
 }

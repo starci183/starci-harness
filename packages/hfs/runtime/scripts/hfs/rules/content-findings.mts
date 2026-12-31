@@ -7,7 +7,6 @@ import { databaseQueuesFindings } from './database/database-queues.mjs';
 import { databaseConfigFindings } from './database/database-config.mjs';
 import { releaseProvenanceFindings } from './ci/release-provenance.mjs';
 import { feStackAllowlistFindings } from './fe/fe-stack.mjs';
-import { appEnvRequiredFindings } from './be/app-env-required.mjs';
 import { ageKeyCustodyFindings } from './secret/secrets.mjs';
 import { canonCopyDriftFindings } from './ci/canon-copy-drift.mjs';
 import { secretCustodyOnlyFindings } from './secret/secret-custody-only.mjs';
@@ -118,7 +117,6 @@ export const FINDERS = [
   databaseConfigFindings,
   releaseProvenanceFindings,
   feStackAllowlistFindings,
-  appEnvRequiredFindings,
   ageKeyCustodyFindings,
   canonCopyDriftFindings,
   secretCustodyOnlyFindings,
