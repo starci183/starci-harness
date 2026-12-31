@@ -3,8 +3,6 @@
  *
  *   - `spec-module-definition-only-providers`: the testing module is told by its `providers` alone: no `imports`, no `override*` call.
  *   - `spec-no-module-mock`: a collaborator is provided through its injection token, never by mocking its module (`jest.mock` and its kin).
- *   - `spec-exact-values`: ids and clocks come from the doubles of the kit (`fakeIds()`, `FakeClock`), so no `expect.any(String)`,
- *     `expect.any(Number)` or `expect.any(Date)`.
  *
  * The role of a spec is told by its slot, a name by the import that binds it.
  */
@@ -122,47 +120,14 @@ export const specNoModuleMock: RuleModule = {
     },
 }
 
-/** The global constructors whose `expect.any(...)` accepts every value of a kind, so asserts nothing exact. */
-const LOOSE_KINDS = new Set(["String", "Number", "Date"])
-
-/** A unit spec asserts the exact id and the exact date, never "some string" or "some date". */
-export const specExactValues: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "A logic-role unit spec never asserts `expect.any(String)`, `expect.any(Number)` or `expect.any(Date)`: ids and clocks come from `fakeIds()` and `FakeClock`, so the exact value is asserted." },
-        schema: [],
-        messages: {
-            loose: "[BE_SPEC_FORM_ALL_ROLES] `expect.any({{kind}})` accepts every {{what}}, so the assertion proves nothing about the value the subject generated. The subject takes its ids and its clock from tokens and the spec provides the kit's deterministic doubles: `{ provide: ID_GENERATOR, useValue: fakeIds() }` and `{ provide: CLOCK, useValue: new FakeClock(...) }` from `@starci/jest-preset`. Assert the exact value ({{exact}}).",
-        },
-    },
-    create(context) {
-        if (!isFormSpecFile(hfsOf(context), context.filename)) return {}
-        return {
-            CallExpression(node) {
-                const callee = node.callee
-                if (callee.type !== "MemberExpression" || callee.computed || callee.property.type !== "Identifier" || callee.property.name !== "any") return
-                if (!isAmbientOrImported(context, callee.object, "expect", "@jest/globals")) return
-                const kind = node.arguments[0]
-                if (kind?.type !== "Identifier" || !LOOSE_KINDS.has(kind.name) || !isAmbientOrImported(context, kind, kind.name, null)) return
-                const whatOf: Readonly<Record<string, string>> = { String: "string", Number: "number", Date: "date" }
-                const what = whatOf[kind.name]
-                const exact = kind.name === "Date" ? "the clock's date, for example `clock.now()` of the `FakeClock` the spec provides" : "the id the `fakeIds()` double hands out"
-                context.report({ node, messageId: "loose", data: { kind: kind.name, what, exact } })
-            },
-        }
-    },
-}
-
 /** The rules this law contributes to the plugin. */
 export const rules = {
     "spec-module-definition-only-providers": specModuleDefinitionOnlyProviders,
     "spec-no-module-mock": specNoModuleMock,
-    "spec-exact-values": specExactValues,
 } satisfies Rules
 
 /** Every rule of this law ships at `error`. */
 export const recommended: Recommended = {
     "starci-be/spec-module-definition-only-providers": "error",
     "starci-be/spec-no-module-mock": "error",
-    "starci-be/spec-exact-values": "error",
 }

@@ -17,9 +17,11 @@ const LOOKALIKE = at("src/modules/platform/idsworks/ids.service.ts")
 
 const declaration = { ...appDeclaration("be", BE_DECLARATION) }
   const tester = ruleTester({ hfs: hfsFromDeclaration(declaration, PLAIN_ROOT) })
-  test(`accepts owned and injected ids and rejects ambient id sources outside platform/ids, in specs and the test world too`, () => {
+  test(`accepts owned and injected ids and rejects ambient id sources outside platform/ids, in unit specs too`, () => {
       tester.run("no-ambient-id", noAmbientId, {
           valid: [
+              // src/tests makes rows for a running app from outside
+              { filename: at("src/tests/integration/order/talk.integration-spec.ts"), code: "import { randomUUID } from 'node:crypto'\nexport const run = randomUUID()" },
               // the one owner that mints ids, asked of the slot view
               { filename: IDS, code: "import { randomUUID } from 'node:crypto'\nexport const next = () => randomUUID()" },
               { filename: IDS_SPEC, code: "import { randomUUID } from 'crypto'\nexport const sample = randomUUID()" },
@@ -34,7 +36,6 @@ const declaration = { ...appDeclaration("be", BE_DECLARATION) }
           ],
           invalid: [
               // the test world is not exempt: it asks the injected Ids port
-              { filename: at("src/tests/world/kit/names.ts"), code: "import { randomUUID } from 'node:crypto'\nexport const run = randomUUID()", errors: [{ messageId: "id" }] },
               { filename: SERVICE, code: "import { randomUUID } from 'node:crypto'\nexport const id = randomUUID()", errors: [{ messageId: "id" }] },
               { filename: SERVICE, code: "import { randomUUID as newId } from 'crypto'\nexport const id = newId()", errors: [{ messageId: "id" }] },
               { filename: SERVICE, code: "import * as nodeCrypto from 'node:crypto'\nexport const id = nodeCrypto.randomUUID()", errors: [{ messageId: "id" }] },

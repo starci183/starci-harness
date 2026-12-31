@@ -29,7 +29,7 @@ import { recommended as propsRecommended, rules as propsRules } from "./ui/props
 import { recommended as servedLocaleRecommended, rules as servedLocaleRules } from "./i18n/served-locale.ts"
 import { recommended as shapeSlotRecommended, rules as shapeSlotRules } from "./ui/shape-slot.ts"
 import { recommended as drawingRecommended, rules as drawingRules } from "./ui/drawing.ts"
-import { recommended as sizeBudgetRecommended, rules as sizeBudgetRules } from "./code/size-and-state-budget.ts"
+import { recommended as liveTimeRecommended, rules as liveTimeRules } from "./code/live-time.ts"
 import { recommended as splitRecommended, rules as splitRules } from "./boundary/the-split.ts"
 import { recommended as transportRecommended, rules as transportRules } from "./data/transport.ts"
 import { recommended as translationRecommended, rules as translationRules } from "./i18n/translation.ts"
@@ -38,7 +38,6 @@ import type { ESLint, Linter } from "eslint"
 import { buildFeConfig, scopeToPackages, type CanonPlugin } from "./lib/config.ts"
 import type { Rule, Rules } from "./lib/rule.ts"
 import { why } from "./lib/why.ts"
-import { recommended as functionBudgetRecommended, rules as functionBudgetRules } from "./code/function-budget.ts"
 
 /** One law's rules and the level it asks for each; the views are replaced when a later law takes a rule over. */
 interface Contribution {
@@ -73,12 +72,11 @@ const CONTRIBUTIONS: Contribution[] = [
   { law: "served-locale", rules: servedLocaleRules, recommended: servedLocaleRecommended },
   { law: "shape-slot", rules: shapeSlotRules, recommended: shapeSlotRecommended },
   { law: "drawing", rules: drawingRules, recommended: drawingRecommended },
-  { law: "size-and-state-budget", rules: sizeBudgetRules, recommended: sizeBudgetRecommended },
+  { law: "live-time", rules: liveTimeRules, recommended: liveTimeRecommended },
   { law: "the-split", rules: splitRules, recommended: splitRecommended },
   { law: "translation", rules: translationRules, recommended: translationRecommended },
   { law: "transport", rules: transportRules, recommended: transportRecommended },
   { law: "type-safety", rules: typeSafetyRules, recommended: typeSafetyRecommended },
-  { law: "function-budget", rules: functionBudgetRules, recommended: functionBudgetRecommended },
 ]
 
 /** Every gathered law. */

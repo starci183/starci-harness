@@ -20,24 +20,19 @@ import { extEslintConfigs } from "@starci/hfs/runtime/scripts/lib/project-ext.mj
 import { buildBeConfig, buildBePackagesConfig } from "./lib/config.ts"
 import { recommended as authPassportRecommended, rules as authPassportRules } from "./auth/auth-passport.ts"
 import { recommended as ambientIdRecommended, rules as ambientIdRules } from "./code/ambient-id.ts"
-import { recommended as appCompositionRecommended, rules as appCompositionRules } from "./architecture/app-composition.ts"
 import { recommended as buildersRecommended, rules as buildersRules } from "./testing/builders.ts"
 import { recommended as commentsRecommended, rules as commentsRules } from "./code/comments.ts"
 import { recommended as noRawSqlRecommended, rules as noRawSqlRules } from "./data/no-raw-sql.ts"
-import { recommended as querySafetyRecommended, rules as querySafetyRules } from "./data/query-safety.ts"
 import { recommended as dataAccessRecommended, rules as dataAccessRules } from "./data/data-access.ts"
 import { recommended as defaultDenyRecommended, rules as defaultDenyRules } from "./auth/default-deny.ts"
 import { recommended as e2eFlowRecommended, rules as e2eFlowRules } from "./testing/e2e-flow.ts"
-import { recommended as boundarySchemaRecommended, rules as boundarySchemaRules } from "./api/boundary-schema.ts"
 import { recommended as namingRecommended, rules as namingRules } from "./code/naming.ts"
 import { recommended as cliRecommended, rules as cliRules } from "./code/cli.ts"
 import { recommended as emptyOptionsRecommended, rules as emptyOptionsRules } from "./architecture/empty-options.ts"
 import { recommended as specNoSkipRecommended, rules as specNoSkipRules } from "./testing/spec-no-skip.ts"
-import { recommended as specQualityRecommended, rules as specQualityRules } from "./testing/spec-quality.ts"
 import { recommended as explicitSurfaceRecommended, rules as explicitSurfaceRules } from "./code/explicit-surface.ts"
 import { recommended as suppressionRecommended, rules as suppressionRules } from "./code/suppression.ts"
 import { recommended as temporalRecommended, rules as temporalRules } from "./code/temporal.ts"
-import { recommended as testingRecommended, rules as testingRules } from "./testing/testing.ts"
 import { recommended as testWorldRecommended, rules as testWorldRules } from "./testing/test-world.ts"
 import { recommended as typeSafetyRecommended, rules as typeSafetyRules } from "./code/type-safety.ts"
 import { recommended as unitSpecRecommended, rules as unitSpecRules } from "./testing/unit-spec.ts"
@@ -51,7 +46,6 @@ import type { TSESLint } from "@typescript-eslint/utils"
 import type { CanonPlugin } from "./lib/config.ts"
 import type { HfsView } from "./lib/hfs.ts"
 import type { Recommended, RuleEntry, RuleModule, Rules } from "./lib/rule.ts"
-import { recommended as functionBudgetRecommended, rules as functionBudgetRules } from "./code/function-budget.ts"
 import { recommended as edgeHardeningRecommended, rules as edgeHardeningRules } from "./api/edge-hardening.ts"
 
 /** One law's contribution: its name, its rules and the levels it asks for. */
@@ -71,29 +65,23 @@ interface RuleDeclaration {
 const CONTRIBUTIONS: Contribution[] = [
     { law: "auth-passport", rules: authPassportRules, recommended: authPassportRecommended },
     { law: "ambient-id", rules: ambientIdRules, recommended: ambientIdRecommended },
-    { law: "app-composition", rules: appCompositionRules, recommended: appCompositionRecommended },
     { law: "builders", rules: buildersRules, recommended: buildersRecommended },
     { law: "cli", rules: cliRules, recommended: cliRecommended },
     { law: "comments", rules: commentsRules, recommended: commentsRecommended },
     { law: "no-raw-sql", rules: noRawSqlRules, recommended: noRawSqlRecommended },
-    { law: "query-safety", rules: querySafetyRules, recommended: querySafetyRecommended },
     { law: "data-access", rules: dataAccessRules, recommended: dataAccessRecommended },
     { law: "default-deny", rules: defaultDenyRules, recommended: defaultDenyRecommended },
     { law: "e2e-flow", rules: e2eFlowRules, recommended: e2eFlowRecommended },
-    { law: "boundary-schema", rules: boundarySchemaRules, recommended: boundarySchemaRecommended },
     { law: "naming", rules: namingRules, recommended: namingRecommended },
     { law: "empty-options", rules: emptyOptionsRules, recommended: emptyOptionsRecommended },
     { law: "spec-no-skip", rules: specNoSkipRules, recommended: specNoSkipRecommended },
-    { law: "spec-quality", rules: specQualityRules, recommended: specQualityRecommended },
     { law: "explicit-surface", rules: explicitSurfaceRules, recommended: explicitSurfaceRecommended },
     { law: "suppression", rules: suppressionRules, recommended: suppressionRecommended },
     { law: "temporal", rules: temporalRules, recommended: temporalRecommended },
-    { law: "testing", rules: testingRules, recommended: testingRecommended },
     { law: "test-world", rules: testWorldRules, recommended: testWorldRecommended },
     { law: "type-safety", rules: typeSafetyRules, recommended: typeSafetyRecommended },
     { law: "unit-spec", rules: unitSpecRules, recommended: unitSpecRecommended },
     { law: "feature-logic-role", rules: featureLogicRoleRules, recommended: featureLogicRoleRecommended },
-    { law: "function-budget", rules: functionBudgetRules, recommended: functionBudgetRecommended },
     { law: "edge-hardening", rules: edgeHardeningRules, recommended: edgeHardeningRecommended },
     { law: "error-handling", rules: errorHandlingRules, recommended: errorHandlingRecommended },
     { law: "logging", rules: loggingRules, recommended: loggingRecommended },

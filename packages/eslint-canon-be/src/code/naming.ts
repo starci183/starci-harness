@@ -8,7 +8,7 @@
  */
 
 import type { TSESTree } from "@typescript-eslint/utils"
-import { hfsOf, inTestWorld } from "../lib/hfs.ts"
+import { hfsOf, isUnderTests } from "../lib/hfs.ts"
 import { isNivoosEntry, nivoosAuthored } from "../lib/nivoos-profile.ts"
 import { normalizePath } from "../lib/path.ts"
 import type { Context, Recommended, RuleModule, Rules } from "../lib/rule.ts"
@@ -68,7 +68,7 @@ export const preferArrowExport: RuleModule = {
 }
 
 /** A file kind that may default-export: a Jest global setup, whose API is a default function. */
-const isGlobalSetup = (context: Context) => inTestWorld(hfsOf(context), context.filename) && /\/global-(?:setup|teardown)\.ts$/.test(normalizePath(context.filename))
+const isGlobalSetup = (context: Context) => isUnderTests(hfsOf(context), context.filename) && /\/global-(?:setup|teardown)\.ts$/.test(normalizePath(context.filename))
 
 /** The other file kind that may default-export: the entry of a declared nivoos package (`src/<name>.package.ts`), which the SDK loads by its default export (lib/nivoos-profile.ts). */
 const isNivoosPackageEntry = (context: Context) => nivoosAuthored(context) && isNivoosEntry(context.filename)

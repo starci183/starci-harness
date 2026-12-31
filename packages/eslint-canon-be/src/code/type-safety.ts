@@ -6,7 +6,9 @@ import type { Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
  * `no-inline-object-type`: an object type has a name, in every position (a parameter, a return type, a field, a variable, a type argument), so a
  * second place can take it. The other right way, a type written where it is used, is not ours.
  *
- * WHAT IT LETS THROUGH: an empty `{}`; a type of a vendor inside `declare module` or a `.d.ts` file; and the literal that a type alias names, which
+ * It is said once, of the outermost type.
+ *
+ * WHAT IT LETS THROUGH: an empty `{}`; the filter of `Extract` and `Exclude`; a type of a vendor inside `declare module` or a `.d.ts` file; and the literal that a type alias names, which
  * is the form asked for.
  */
 
@@ -48,6 +50,20 @@ const isTopLevelTypeAliasShape = (literal: TSESTree.TSTypeLiteral): boolean => {
       }
     }
     return false
+  }
+  return false
+}
+
+/** The `{ kind: "a" }` of `Extract<Union, { kind: "a" }>`: it picks a member of a union and describes no value. */
+const isFilterOfUnion = (literal: TSESTree.TSTypeLiteral): boolean => {
+  const owner = literal.parent.type === "TSTypeParameterInstantiation" ? literal.parent.parent : null
+  return owner?.type === "TSTypeReference" && owner.typeName.type === "Identifier" && ["Extract", "Exclude"].includes(owner.typeName.name) && owner.typeArguments?.params[1] === literal
+}
+
+/** Whether a type around this one is reported already: naming the outer one names what is in it. */
+const isInsideReported = (literal: TSESTree.TSTypeLiteral): boolean => {
+  for (let node: Node | undefined = literal.parent; node; node = node.parent) {
+    if (node.type === "TSTypeLiteral" && !isTopLevelTypeAliasShape(node)) return true
   }
   return false
 }
@@ -120,7 +136,7 @@ export const noInlineObjectType: RuleModule = {
       TSTypeLiteral(literal) {
         if (isEmptyTypeLiteral(literal)) return
         if (isAmbientContext(context.filename, literal)) return
-        if (isTopLevelTypeAliasShape(literal)) return
+        if (isTopLevelTypeAliasShape(literal) || isFilterOfUnion(literal) || isInsideReported(literal)) return
         context.report({
           node: literal,
           messageId: "inlineObjectType",

@@ -1,6 +1,6 @@
 /**
- * Twin tests for the explicit exported surface (`explicit-export-surface`): an exported declaration states its type, and the rule reports exactly the files the lint result
- * cache counts as open. The cases are the table the cache holds (packages/hfs/test/fixtures/explicit-surface-cases.json).
+ * Twin tests for the explicit exported surface (`explicit-export-surface`): an exported declaration states its type, once for each
+ * declaration. The cases are packages/hfs/test/fixtures/explicit-surface-cases.json.
  */
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
@@ -55,11 +55,11 @@ const lint = (code: string, filename: string): readonly Linter.LintMessage[] =>
     )
 
 for (const fixture of cases) {
-    test(`\`explicit-export-surface\` agrees with the cache classifier: ${fixture.name}`, () => {
+    test(`\`explicit-export-surface\` places what the classifier finds: ${fixture.name}`, () => {
         const classified = declarationSurface(ts, "src/case.tsx", fixture.code)
         assert.ok(classified, "the compiler has transpileDeclaration")
         const messages = lint(fixture.code, "src/case.tsx")
-        assert.equal(messages.length > 0, classified.problems.length > 0, "a file is reported exactly when the cache counts it open")
+        assert.equal(messages.length > 0, classified.problems.length > 0, "a file is reported exactly when the classifier finds something")
         assert.equal(messages.length > 0, fixture.open)
         assert.equal(messages.length, classified.problems.length, "one report per problem")
         for (const [at, problem] of classified.problems.entries()) {

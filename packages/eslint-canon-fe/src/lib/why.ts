@@ -11,7 +11,7 @@
  * `fix` strings are the keys of `modules/i18n/messages/canon.yaml`, so `translator('vi')(entry.en)` and
  * `translator('vi')(entry.fix)` hand back the Vietnamese of the same sentence.
  *
- * Every rule that carries a catalogue id (`inline-suppression`, `ts-strict`, `fe-env-owner`, `fe-transport-owner`, `fe-wire-generated`, `fe-error-boundary-missing`, `fe-route-files-thin`, `fe-client-boundary`, `fe-hooks-are-hooks`, `fe-owner-reachable`, `fe-i18n-literal`, `fe-i18n-placement`, `fe-i18n-catalog`, `fe-style-token-only`, `fe-native-form-control`, `fe-size-and-state-budget`, the fe-stack catalog) has an entry;
+ * Every rule that carries a catalogue id (`inline-suppression`, `ts-strict`, `fe-env-owner`, `fe-transport-owner`, `fe-wire-generated`, `fe-error-boundary-missing`, `fe-route-files-thin`, `fe-client-boundary`, `fe-hooks-are-hooks`, `fe-owner-reachable`, `fe-i18n-literal`, `fe-i18n-placement`, `fe-i18n-catalog`, `fe-style-token-only`, `fe-native-form-control`, the fe-stack catalog) has an entry;
  * the twin test refuses a rule of those laws with no entry and an entry for a rule that does not exist.
  */
 
@@ -53,16 +53,6 @@ export const why = {
     code: "FE_I18N_LITERAL",
     en: "The text `\"<text>\"` in `<file>:<line>` does not go through `t()`.",
     fix: "Move the sentence into `modules/i18n/messages/<locale>.json` and read it with `t(\"key\")`; no exceptions.",
-  },
-  "component-line-budget": {
-    code: "FE_SIZE_AND_STATE_BUDGET",
-    en: "`<file>` is `<n>` lines long, over the 300-line budget of a component.",
-    fix: "Split the drawing part from the data part and each area into its own unit.",
-  },
-  "unit-hook-budget": {
-    code: "FE_SIZE_AND_STATE_BUDGET",
-    en: "`<unit>` has `<n>` data hooks / `<m>` useState, over the budget of 6.",
-    fix: "Fold state that changes together into a reducer or a dedicated hook; split each data area into its own connection block.",
   },
   "no-inline-lint-config": {
     code: "HFS_INLINE_SUPPRESSION",

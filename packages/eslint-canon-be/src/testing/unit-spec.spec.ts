@@ -8,7 +8,7 @@ import test from "node:test"
 import { BE_DECLARATION, PLAIN_ROOT, at, plainTester } from "../../fixtures/tester.ts"
 import { appDeclaration } from "../../fixtures/app.ts"
 import { hfsFromDeclaration } from "../lib/hfs.ts"
-import { rules, specExactValues, specModuleDefinitionOnlyProviders, specNoModuleMock } from "./unit-spec.ts"
+import { rules, specModuleDefinitionOnlyProviders, specNoModuleMock } from "./unit-spec.ts"
 
 const tester = plainTester()
 const SPEC = at("src/modules/domain/order/order.service.spec.ts")
@@ -64,33 +64,6 @@ test("spec-no-module-mock: a unit spec replaces no module, its own or a library'
     }) })
 })
 
-test("spec-exact-values: a unit spec asserts the exact id and the exact date, never expect.any(String|Number|Date)", () => {
-    const kit = 'import { FakeClock, fakeIds } from "@starci/jest-preset"\n'
-    assert.doesNotThrow(() => { tester.run("spec-exact-values", specExactValues, {
-        valid: [
-            // the exact id from fakeIds and the exact date from FakeClock
-            { filename: SPEC, code: `${kit}const ids = fakeIds("order")\nconst clock = new FakeClock("2026-01-01T00:00:00Z")\nexpect({ id: ids.next(), at: clock.now() }).toEqual({ id: "order-1", at: new Date("2026-01-01T00:00:00Z") })` },
-            // other asymmetric matchers are not a "some value of a kind"
-            { filename: SPEC, code: "expect({ a: 1 }).toEqual({ a: expect.anything() })\nexpect([1]).toEqual(expect.arrayContaining([1]))" },
-            // a locally declared `expect` or `Date` is not the jest global or the global constructor
-            { filename: SPEC, code: "const expect = { any: (kind: unknown) => kind }\nexpect.any(String)" },
-            { filename: SPEC, code: "class Date {}\nexpect({}).toEqual({ at: expect.any(Date) })" },
-            // feature handlers and e2e specs retain their separate rules
-            { filename: HANDLER_SPEC, code: "expect({}).toEqual({ id: expect.any(String) })" },
-            { filename: E2E, code: "expect({}).toEqual({ id: expect.any(String) })" },
-        ],
-        invalid: [
-            { filename: SPEC, code: "expect(saved).toEqual({ id: expect.any(String) })", errors: [{ messageId: "loose" }] },
-            { filename: SPEC, code: "expect(saved).toEqual({ total: expect.any(Number) })", errors: [{ messageId: "loose" }] },
-            { filename: SPEC, code: "expect(saved).toEqual({ createdAt: expect.any(Date) })", errors: [{ messageId: "loose" }] },
-            // through the @jest/globals import
-            { filename: SPEC, code: 'import { expect } from "@jest/globals"\nexpect(saved).toEqual({ id: expect.any(String) })', errors: [{ messageId: "loose" }] },
-            // nested in a matcher
-            { filename: SPEC, code: "expect(rows).toEqual([expect.objectContaining({ id: expect.any(String) })])", errors: [{ messageId: "loose" }] },
-        ],
-    }) })
-})
-
 const LOGIC_SPECS = [
     { role: "policy", path: "src/modules/domain/order/order.policy.spec.ts", stem: "order.policy" },
     { role: "mapper", path: "src/modules/domain/order/order.mapper.spec.ts", stem: "order.mapper" },
@@ -118,10 +91,6 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, PLAI
                   { filename, settings, code: `import { jest } from "@jest/globals"\njest.mock("./${stem}")`, errors: [{ messageId: "moduleMock" }] },
                   { filename, settings, code: 'import { jest } from "@jest/globals"\njest.doMock("openai")', errors: [{ messageId: "moduleMock" }] },
               ],
-          }) })
-          assert.doesNotThrow(() => { tester.run("spec-exact-values", specExactValues, {
-              valid: [{ filename, settings, code: 'expect(saved).toEqual({ id: "order-1" })' }],
-              invalid: [{ filename, settings, code: "expect(saved).toEqual({ id: expect.any(String) })", errors: [{ messageId: "loose" }] }],
           }) })
       })
   }

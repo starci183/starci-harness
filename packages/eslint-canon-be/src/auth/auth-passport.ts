@@ -1,14 +1,10 @@
 /**
- * The rules of the app identity (catalog `be-auth-jwt-own-jwks` `BE_AUTH_JWT_OWN_JWKS`, `be-auth-refresh-cookie` `BE_AUTH_REFRESH_COOKIE`; contexts/code/be.md
- * and contexts/code/be.md). Which owner may import the identity and S3 libraries at all is the infrastructure table of the slot
- * manifest (`ruleParams.be.infraOwners`, judged by `infra-import-owner`: `be-auth-passport-owner` `BE_AUTH_PASSPORT_OWNER`, `be-storage-owner` `BE_STORAGE_OWNER`): the
- * identity libraries belong to `@starci/auth` and to no app file, and `@starci/auth` itself only to `integrations/passport`.
- *
- *   - `refresh-token-cookie-only`: a refresh token never travels in a body. No object literal, class property or type member is
- *     named `refreshToken` or `refresh_token`, and no `.cookie()`/`.clearCookie()` call names a refresh cookie: `@starci/auth` sets,
- *     rotates and clears it. Its attributes and rotation with reuse detection are the package's own specs.
+ * `refresh-token-cookie-only`: the refresh token of our own session lives in the cookie that `@starci/auth` sets, rotates and clears. The other right way,
+ * a token in the body of an answer that the client keeps, is not ours. So no file of a feature names a field for it, and no app file writes its cookie.
+ * The refresh token of a provider an app signs in to is another thing: it is no field of our API, and lies outside the features.
  */
 import { keyName, staticText } from "../lib/ast.ts"
+import { hfsOf } from "../lib/hfs.ts"
 import type { Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
 const REFRESH_NAME = /^refresh_?token$/i
 const REFRESH_COOKIE = /refresh/i
@@ -17,7 +13,7 @@ const REFRESH_COOKIE = /refresh/i
 export const refreshTokenCookieOnly: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "A refresh token never appears as a body field, and no app file sets or clears the refresh cookie: `@starci/auth` does." },
+        docs: { description: "No field of a feature carries a refresh token, and no app file sets or clears the refresh cookie: `@starci/auth` does." },
         schema: [],
         messages: {
             field: "`{{name}}` carries a refresh token in a body. The refresh token lives only in the httpOnly, Secure cookie that `@starci/auth` sets, rotates and clears.",
@@ -25,8 +21,9 @@ export const refreshTokenCookieOnly: RuleModule = {
         },
     },
     create(context) {
+        const isOfApi = hfsOf(context).tierOf(context.filename) === "feature"
         const field = (node: Node, key: Node, computed: boolean) => {
-            const name = computed ? null : keyName(key)
+            const name = computed || !isOfApi ? null : keyName(key)
             if (name !== null && REFRESH_NAME.test(name)) context.report({ node, messageId: "field", data: { name } })
         }
         return {

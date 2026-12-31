@@ -1,11 +1,8 @@
 /**
- * The explicit exported surface (HFS `explicit-export-surface`, `HFS_EXPLICIT_EXPORT_SURFACE`): an exported declaration states its type, in the file that exports it.
+ * `explicit-export-surface`: an exported declaration states its type. The other right way, an inferred one, is not ours. A component that returns only
+ * JSX is not reported, nor a class that extends the result of a call: the call types its members.
  *
- * A return type, variable type or parameter type left to inference is a surface importers read from the body and from the files the body uses, so
- * the result cache of `starci app check --gate lint` lints every importer again whenever the file changes (contexts/work/lane.md). The rule
- * reports each export the isolated declaration emit (`ts.transpileDeclaration`) cannot write without inference, where it is written, and says
- * what to annotate. A component that returns only JSX has the type the JSX namespace gives it and is not reported. It is the very classifier the
- * cache reads (`declarationSurface` of the bundled runtime), so the rule reports exactly the files the cache counts as open.
+ * It asks the isolated declaration emit of TypeScript, on this file alone (`declarationSurface` of @starci/hfs).
  */
 import ts from "typescript"
 import { explicitSurfaceRule } from "@starci/hfs/runtime/scripts/hfs/explicit-surface-rule.mjs"

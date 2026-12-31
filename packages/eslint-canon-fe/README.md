@@ -35,7 +35,7 @@ way to write it. The list of the rules is `Object.keys(rules)`.
 | Folder of `src/` | What it holds |
 | --- | --- |
 | `boundary/` | client and server, environment, Next.js conventions, drawing apart from reading |
-| `code/` | the form of any source file and its budgets |
+| `code/` | the form of any source file |
 | `data/` | transport, reads and loading |
 | `i18n/` | translated copy and the served locale |
 | `ui/` | the form of a component: props, slots, states |

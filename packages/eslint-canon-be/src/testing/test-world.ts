@@ -4,14 +4,19 @@
  */
 import { hfsOf } from "../lib/hfs.ts"
 import { nameOrValue } from "../lib/ast.ts"
-import type { Recommended, RuleModule, Rules } from "../lib/rule.ts"
+import { variableOf } from "../lib/names.ts"
+import type { Context, Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
 
 /** Every test slot under `src/tests/`. */
 const UNDER_TESTS = new Set<string | null>(["be.tests.fixtures", "be.tests.integration", "be.tests.e2e", "be.tests.contract", "be.tests.world"])
 
 const OVERRIDES = new Set(["overrideProvider", "overrideModule", "overrideGuard", "overrideInterceptor", "overrideFilter", "overridePipe"])
 
-/** Refuses `.override*(`, a provider object with `useValue`, and `jest.mock(` below `src/tests`. */
+/** Whether the token is declared in this file, so that nothing of the app stands behind it. */
+const isOwnToken = (context: Context, token: Node): boolean =>
+    token.type === "Identifier" && (variableOf(context, token)?.defs ?? []).some((definition) => definition.type !== "ImportBinding")
+
+/** Refuses `.override*(`, a provider object with `useValue` for a token of the app, and `jest.mock(` below `src/tests`. */
 export const testsNoOverride: RuleModule = {
     meta: {
         type: "problem",
@@ -33,7 +38,8 @@ export const testsNoOverride: RuleModule = {
             Property(node) {
                 const key = node.key.type === "Identifier" ? node.key.name : "value" in node.key ? node.key.value : undefined
                 if (key !== "useValue" || node.parent.type !== "ObjectExpression") return
-                if (node.parent.properties.some((p) => p.type === "Property" && nameOrValue(p.key) === "provide")) context.report({ node, messageId: "override", data: { what: "useValue" } })
+                const provide = node.parent.properties.find((property) => property.type === "Property" && nameOrValue(property.key) === "provide")
+                if (provide?.type === "Property" && !isOwnToken(context, provide.value)) context.report({ node, messageId: "override", data: { what: "useValue" } })
             },
         }
     },

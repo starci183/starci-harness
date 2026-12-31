@@ -33,6 +33,8 @@ test("every rule this law declares is exported under its published name", () => 
 test("contexts/code/be.md: every inline object type takes a named type, not only the destructured parameter", () => {
   assert.doesNotThrow(() => { tester.run("no-inline-object-type", noInlineObjectType, {
     valid: [
+      // a filter picks a member of a union and describes no value
+      'const picked = (event: Extract<Event, { kind: "a" }>) => event',
       // position 1, parameter: already named
       "export const grantXp = (input: GrantXpParams) => null",
       // position 2, property signature: already named
@@ -66,6 +68,8 @@ test("contexts/code/be.md: every inline object type takes a named type, not only
       }`,
     ],
     invalid: [
+      // said once, of the outermost type
+      { code: "const read = (row: { at: { from: string; to: string } }) => row", errors: [{ messageId: "inlineObjectType" }] },
       // a spec gets the same law: there is no test-lane exemption
       { filename: SPEC, code: "const mock = (input: { a: string }): { ok: boolean } => ({ ok: true })", errors: [{ messageId: "inlineObjectType" }, { messageId: "inlineObjectType" }] },
       { filename: TESTS, code: "const x: { a: number } = { a: 1 }", errors: [{ messageId: "inlineObjectType" }] },

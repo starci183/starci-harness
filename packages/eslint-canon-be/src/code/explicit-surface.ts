@@ -1,6 +1,6 @@
 /**
- * `explicit-export-surface`: an exported declaration states its type, a method's return type included. The other right way, an inferred one, is not ours:
- * a change of a body then changes what every importer sees, and says so nowhere. A component that returns only JSX is not reported.
+ * `explicit-export-surface`: an exported declaration states its type, a method's return type included. The other right way, an inferred one, is not ours.
+ * A class that extends the result of a call is not reported: the call types its members, and nobody can write those types.
  *
  * It asks the isolated declaration emit of TypeScript, on this file alone (`declarationSurface` of @starci/hfs).
  */
