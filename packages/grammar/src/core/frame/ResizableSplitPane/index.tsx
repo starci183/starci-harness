@@ -10,6 +10,7 @@ import {
     type PointerEvent,
     type ReactNode,
 } from "react"
+import { Stand, useStanding } from "../../standingContext.js"
 
 type SplitCustomProperties = CSSProperties & {
     readonly "--_split-leading"?: string
@@ -179,6 +180,8 @@ export const ResizableSplitPane = ({
         trailing === undefined ? 0 : clampWidth(trailing.defaultWidth ?? trailing.minWidth, trailing.minWidth, trailing.maxWidth),
     )
     const [isDragging, setIsDragging] = useState(false)
+    // The primary region is painted white unless the split itself stands in a pane or a card (the stylesheet says the same).
+    const { isInPane, isOnHost } = useStanding()
 
     const leadingWidth = leading === undefined ? undefined : clampWidth(leading.width ?? ownLeading, leading.minWidth, leading.maxWidth)
     const trailingWidth = trailing === undefined ? undefined : clampWidth(trailing.width ?? ownTrailing, trailing.minWidth, trailing.maxWidth)
@@ -234,7 +237,7 @@ export const ResizableSplitPane = ({
                 </div>
             )}
             <div className="starci-core-split-region" data-grammar-split-region="primary">
-                {children}
+                <Stand isOnWhitePane={isInPane !== true && isOnHost !== true}>{children}</Stand>
             </div>
             {trailing === undefined ? null : (
                 <div className="starci-core-split-region" data-grammar-split-region="trailing">

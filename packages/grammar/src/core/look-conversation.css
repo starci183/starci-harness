@@ -117,7 +117,7 @@
     }
 
     /* @grammar-owner: Textarea */
-    /* The composer is a soft field with no outline; the focus ring and the invalid edge stay. */
+    /* The composer is a field like any other: the fill and the hairline inside its edge; the focus ring and the invalid edge stay. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-textarea:not([data-grammar-in-composer]) .starci-core-textarea-control[data-grammar-composer="true"] {
         background-color: var(--fill) !important;
     }
@@ -131,7 +131,7 @@
     }
 
     .grammar-common-root[data-grammar-family="core"] .starci-core-textarea:not([data-grammar-in-composer]) .starci-core-textarea-control[data-grammar-composer="true"]:not(:focus, [data-focused="true"], [data-focus-visible="true"], [aria-invalid="true"]) {
-        box-shadow: none !important;
+        box-shadow: var(--field-shadow) !important;
     }
 
     /* @grammar-owner: ReplyStrip */
@@ -151,6 +151,11 @@
     }
 
     /* @grammar-owner: ListRow */
+    /* @grammar-owner: ListRow, ListBox, Sidebar */
+    /* The second line of a current or pointed-at row takes more ink, so it reads at 4.5:1 and over on the grey ground too. */
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-list-row:is([data-grammar-row-pressable="true"]:hover, [data-grammar-current="true"]):not([data-grammar-diff], [data-grammar-board-card]), .starci-core-sidebar-item:is([data-selected="true"], [data-grammar-current="true"], :hover, [data-hovered="true"]), .starci-core-list-box-item:is(:hover, [data-hovered="true"], [data-pressed="true"])) { --muted: var(--_muted-on-quiet); }
+
+    /* @grammar-owner: ListRow */
     .grammar-common-root[data-grammar-family="core"] .starci-core-list-row[data-grammar-current="true"]:not([data-grammar-diff], [data-grammar-board-card]) { --_row-fill: var(--starci-core-sidebar-selected, var(--quiet)); background: var(--starci-core-sidebar-selected, var(--quiet)) !important; }
     /* A pressable row of a pane list (a conversation) hovers as a list item. */
     /* In every list host (card, pane, page) a filled row (hover, current) has the item corner, like a rail item, and no divider touches it: neither its own line nor the next row's. The other dividers stay straight. */
@@ -158,7 +163,7 @@
     /* A hovered or current row is filled about as dark as the empty track: it publishes a darker track for the bars standing on it. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:is([data-grammar-row-pressable="true"]:hover, [data-grammar-current="true"]) { --_ground-bar-track: color-mix(in oklab, var(--foreground) 14%, var(--surface-secondary)); }
     .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:is([data-grammar-row-pressable="true"]:hover, [data-grammar-current="true"]) + .starci-core-list-row:not([data-grammar-diff], [data-grammar-board-card]) { --_row-rule: transparent; border-top-color: transparent !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-list-row[data-grammar-in-pane][data-grammar-row-pressable="true"]:not(.starci-core-surface *, [data-grammar-diff]):hover { --_row-fill: var(--default); background: var(--default) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-list-row[data-grammar-in-pane][data-grammar-row-pressable="true"]:not(.starci-core-surface *, [data-grammar-diff]):hover { --_row-fill: var(--quiet); background: var(--quiet) !important; }
 
     /* @grammar-owner: ChatFrame */
     /* No line under the head or over the composer: the messages fade out at both edges of the thread (HeroUI's chat), the scrollbar kept clear of the fade. */
@@ -177,7 +182,7 @@
         background: var(--surface) !important;
     }
 
-    /* A decision is no reply: its foot is a band of its own from edge to edge, and its quiet buttons are white on it (`data-grammar-on-fill`). */
+    /* A decision is no reply: its foot is a band of its own from edge to edge, and its quiet buttons are the quiet fill on it. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-chat-frame-footer[data-grammar-chat-decision="true"] {
         padding-block-start: var(--grammar-row-gap) !important;
         background: var(--default) !important;

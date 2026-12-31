@@ -6312,6 +6312,17 @@
         block-size: var(--grammar-avatar-sm-size);
     }
 
+    .starci-core-avatar[data-grammar-avatar-size="xs"] {
+        --avatar-size: var(--grammar-avatar-xs-size);
+        inline-size: var(--grammar-avatar-xs-size);
+        block-size: var(--grammar-avatar-xs-size);
+    }
+
+    /* At 16 a glyph takes a larger share of the circle than at 24 and over, or it is a speck. */
+    .starci-core-avatar[data-grammar-avatar-size="xs"] {
+        --_avatar-mark-size: 0.625rem;
+    }
+
     .starci-core-avatar[data-grammar-avatar-size="lg"] {
         --avatar-size: var(--grammar-avatar-lg-size);
         inline-size: var(--grammar-avatar-lg-size);

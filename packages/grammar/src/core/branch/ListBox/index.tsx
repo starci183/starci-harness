@@ -2,6 +2,7 @@
 
 import { AgentName } from "../../leaf/AgentName/index.js"
 import { Description as HeroDescription, Header as HeroHeader, Label as HeroLabel, ListBox as HeroListBox, Separator as HeroSeparator, type Selection } from "@heroui/react"
+import { Stand } from "../../standingContext.js"
 import { selectionTick } from "../../selectionTick.js"
 import type { ComponentPropsWithRef, ReactNode } from "react"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
@@ -168,7 +169,7 @@ export const ListBox = ({
     const renderLabel = (item: ListBoxRow) => (
         <HeroLabel data-grammar-item-label="true">
             {item.labelLeading === undefined ? null : (
-                <><span aria-hidden="true" data-grammar-list-leading="label">{item.labelLeading}</span>{" "}</>
+                <><span aria-hidden="true" data-grammar-list-leading="label"><Stand isRowLead>{item.labelLeading}</Stand></span>{" "}</>
             )}
             <AgentName isAgent={item.isAgent === true} {...(item.agentLabel === undefined ? {} : { agentLabel: item.agentLabel })} name={item.label} />
         </HeroLabel>
@@ -190,7 +191,7 @@ export const ListBox = ({
             {...(item.isDisabled === undefined ? {} : { isDisabled: item.isDisabled })}
         >
             <>
-            {item.leading === undefined ? null : <span aria-hidden="true" data-grammar-list-leading="true">{item.leading}</span>}
+            {item.leading === undefined ? null : <span aria-hidden="true" data-grammar-list-leading="true"><Stand isRowLead>{item.leading}</Stand></span>}
             {item.description === undefined && item.footer === undefined && item.meta === undefined ? renderLabel(item) : (
                 <div data-grammar-list-copy="true">
                     {item.meta === undefined ? renderLabel(item) : (

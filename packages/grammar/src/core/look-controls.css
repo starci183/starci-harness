@@ -166,27 +166,12 @@
         --_avatar-letters-size: var(--grammar-text-lg) !important;
     }
 
-    /* @grammar-owner: Button, IconButton, Checkbox, RadioGroup, Switch */
+    /* @grammar-owner: Switch */
     /*
-     * CONTROLS ON A GREY GROUND: a soft bubble, a card inside a white surface, an inset. The grey fill of a quiet button, of an unchosen mark and of a switch that is off is the
-     * ground's own grey there, so they lost their shape: the button and the mark are white, the track is mixed from the ink.
+     * CONTROLS ON A GREY GROUND (a soft bubble, a second card, an inset). A quiet button, a field and an unchosen mark take the same `--quiet`, `--fill` and
+     * `--field-edge` there as anywhere: nothing on a grey box is white. Only the track of a switch that is off is the ground's own grey there, so it is mixed from the ink.
      */
-    /* @grammar-owner: Button, IconButton */
-    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-button[data-grammar-variant="border"], .starci-core-icon-button[data-variant="border"])[data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill]:not([data-grammar-button-ground], [data-grammar-host-ground]) {
-        background: var(--surface) !important;
-    }
-
-    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-button[data-grammar-variant="border"], .starci-core-icon-button[data-variant="border"])[data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill]:not([data-grammar-button-ground], [data-grammar-host-ground]):is(:hover, [data-hovered="true"], :active, [data-pressed="true"]):not(:disabled, [aria-disabled="true"], [data-disabled="true"]) {
-        background: color-mix(in oklab, var(--surface), var(--foreground) 6%) !important;
-    }
-    /* @grammar-owner: Button, IconButton, Checkbox, RadioGroup, Switch */
-
-    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-message-bubble:is([data-grammar-bubble-side="outgoing"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body, :is(.starci-core-surface, .starci-core-dialog, .starci-core-drawer:not([data-grammar-drawer-chat]), .starci-core-popover) .starci-core-surface:not([data-grammar-surface-highlight], [data-grammar-surface-ground], [data-grammar-surface-featured]), .starci-core-inset:not(.starci-core-message-bubble-body *)) :is([data-grammar-choice-control="checkbox"], [data-grammar-choice-control="radio"]):not(.starci-core-message-bubble-body .starci-core-inset *) {
-        --field-background: var(--surface) !important;
-        --field-hover: color-mix(in oklab, var(--surface), var(--foreground) 6%) !important;
-    }
-
-    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-message-bubble:is([data-grammar-bubble-side="outgoing"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body, :is(.starci-core-surface, .starci-core-dialog, .starci-core-drawer:not([data-grammar-drawer-chat]), .starci-core-popover) .starci-core-surface:not([data-grammar-surface-highlight], [data-grammar-surface-ground], [data-grammar-surface-featured]), .starci-core-inset:not(.starci-core-message-bubble-body *)) [data-component="Switch"]:not([data-selected="true"]) [data-grammar-switch-track]:not(.starci-core-message-bubble-body .starci-core-inset *) {
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-message-bubble:is([data-grammar-bubble-side="outgoing"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body, :is(.starci-core-surface, .starci-core-dialog, .starci-core-drawer:not([data-grammar-drawer-chat]), .starci-core-popover, :where(.starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not(:has(.starci-core-pane-grid), [data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"]), .starci-core-split-pane:not(.starci-core-pane *, .starci-core-surface *) > .starci-core-split-region[data-grammar-split-region="primary"]:not(:has(.starci-core-pane-grid)), .starci-core-vault-center)) .starci-core-surface:not([data-grammar-surface-highlight], [data-grammar-surface-ground], [data-grammar-surface-featured]), .starci-core-inset:not(.starci-core-message-bubble-body *)) [data-component="Switch"]:not([data-selected="true"]) [data-grammar-switch-track]:not(.starci-core-message-bubble-body .starci-core-inset *) {
         background: var(--starci-core-switch-track-off, color-mix(in oklab, var(--default), var(--foreground) 12%)) !important;
     }
 

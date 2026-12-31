@@ -160,7 +160,7 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
     const headingLevel = props.headingLevel ?? DEFAULT_SURFACE_HEADING_LEVEL
     const measure: SurfaceCardMeasure = props.measure ?? "content"
     const featured = useIsFeaturedSurface()
-    const { isOnHost, isInOverlay } = useStanding()
+    const { isOnHost, isOnWhitePane, isInOverlay } = useStanding()
     const isFeatured = !isTile && featured
     const wholeAction = isTile ? props.wholeAction : body?.wholeAction
     const actions = body?.actions
@@ -193,8 +193,8 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
         : rawFace
 
     const inBentoFeatured = useBentoContext()?.isFeatured === true
-    // A second card on a white host, with no ground of its own, is a grey fill for what stands in it.
-    const isFill = isOnHost === true && props.isHighlight !== true && tileGround === undefined && !isFeatured
+    // A card on a white host (a card, a dialog, the white pane), with no ground of its own, is a grey fill for what stands in it.
+    const isFill = (isOnHost === true || isOnWhitePane === true) && props.isHighlight !== true && tileGround === undefined && !isFeatured
     const surface = (
         <Card.Content
             aria-label={labelled === undefined && !isTile ? accessibleName : undefined}
@@ -216,7 +216,7 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             data-grammar-surface-split={spotlightMedia === undefined ? undefined : "true"}
             data-grammar-surface-bleed={props.kind === "tile" && props.poster?.bleed === true ? "true" : undefined}
         >
-            <Stand isOnHost isRaised {...(isFill ? { isOnFill: true } : {})}>
+            <Stand isOnHost isOnWhitePane={false} isRaised {...(isFill ? { isOnFill: true } : {})}>
             {spotlightMedia === undefined || failure !== undefined ? null : (
                 <div className="starci-core-surface-media" data-grammar-surface-media="true">
                     <LoadingScope isLoading={isLoading}>{spotlightMedia}</LoadingScope>

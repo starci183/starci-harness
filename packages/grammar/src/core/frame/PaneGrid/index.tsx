@@ -189,6 +189,9 @@ export type PaneProps = PaneAreaProps & (PaneChatProps & { readonly scroll?: nev
 
 const isDevelopment = process.env.NODE_ENV !== "production"
 
+/** The areas whose pane is a surface of its own; every other pane stands on the page ground. */
+const SURFACE_AREAS: ReadonlySet<string> = new Set(["main", "room", "thread", "chat"])
+
 /** A pane's section registry: PaneSection and a nested PaneGrid register on mount; a content pane with none is reported in development. */
 const usePaneRegistry = (area: string, inset: PaneInset, checks: boolean): PaneContextValue => {
     const count = useRef(0)
@@ -277,7 +280,9 @@ export const Pane = (props: PaneProps) => {
             </div>
         </>
     )
-    const content = <PaneContext.Provider value={pane}><Stand isInPane>{footed}</Stand></PaneContext.Provider>
+    // The pane the stylesheet paints white says so, so a card or a notice in it lies flat. A declared well of cards stays on the ground.
+    const isOnWhitePane = SURFACE_AREAS.has(area) && contentKind !== "cards"
+    const content = <PaneContext.Provider value={pane}><Stand isInPane isOnWhitePane={isOnWhitePane}>{footed}</Stand></PaneContext.Provider>
     const shared = {
         className: "starci-core-pane",
         "data-component": "Pane",
@@ -499,8 +504,6 @@ const useHeadRowMode = () => {
 const STACKED_UNDER_PX = 768
 /** The grid's own width from which the `wide` arrangement holds (70rem of 16px); under it a multi-row arrangement grows with its content. */
 const WIDE_FROM_PX = 1120
-/** The areas whose pane is a surface of its own; every other pane stands on the page ground. */
-const SURFACE_AREAS: ReadonlySet<string> = new Set(["main", "room", "thread", "chat"])
 
 const areaOf = (pane: Element) => pane.getAttribute("data-grammar-pane-area") ?? ""
 
@@ -665,7 +668,9 @@ export const PaneGrid = (props: PaneGridProps) => {
         : pane
 
     const pageChrome = usePageChrome()
+    // A grid inside a pane starts again from the ground: each of its panes says what it stands on.
     return (
+        <Stand isOnWhitePane={false}>
         <section
             {...sectionProps}
             ref={gridRef}
@@ -697,6 +702,7 @@ export const PaneGrid = (props: PaneGridProps) => {
                 </PaneOpenerContext.Provider>
             </PaneModelsContext.Provider>
         </section>
+        </Stand>
     )
 }
 

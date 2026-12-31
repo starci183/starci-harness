@@ -12,6 +12,8 @@
         --field-edge: color-mix(in oklab, var(--foreground) var(--_field-edge-share), transparent);
         --quiet: color-mix(in oklab, var(--foreground) var(--_quiet-share), transparent);
         --quiet-hover: color-mix(in oklab, var(--foreground) calc(var(--_quiet-share) + 4%), transparent);
+        /* The muted words of a row that wears `--quiet`: `--muted` alone is under 4.5:1 on that fill over the grey ground. */
+        --_muted-on-quiet: color-mix(in oklab, var(--muted), var(--foreground) 16%);
         --field-background: var(--fill);
         --field-hover: var(--fill-hover);
         --field-focus: var(--fill);

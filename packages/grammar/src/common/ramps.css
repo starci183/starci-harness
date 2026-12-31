@@ -416,7 +416,8 @@
         --starci-core-workspace-floating-z: 40;
         --starci-core-geomap-height: 24rem;
         --avatar-size: var(--grammar-avatar-md-size);
-        /* The two round-mark sizes: md 40px (the common size, on a phone too: a mark is no control), sm 24px (the icon size). No 32px round mark exists. */
+        /* The round-mark sizes: md 40px (the common size, on a phone too: a mark is no control), sm 24px (the icon size), xs 16px (a logo or a glyph mark alone, never a person). No 32px round mark exists. */
+        --grammar-avatar-xs-size: 1rem;
         --grammar-avatar-md-size: 2.5rem;
         --grammar-avatar-sm-size: 1.5rem;
         /* The edited identity and 56px launcher (`Avatar size="lg"`): 56px (`3.5rem`). */

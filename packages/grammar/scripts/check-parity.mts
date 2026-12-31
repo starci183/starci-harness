@@ -82,6 +82,58 @@ const grammars = [
     { ...OFFSET_POP_DNA, dnaFile: "offset-pop/dna.ts" },
 ]
 
+/*
+ * DNA EQUALS THEME: `theme.css` is the truth. Every colour the family's theme sets, its four grounds and (Core) its surface shadow are compared,
+ * light and dark, with what `dna.ts` publishes. A token the dark block does not restate keeps its light value.
+ */
+const themeTokens = (file: string, selector: RegExp): Map<string, string> => {
+    const css = readFileSync(join(srcRoot, file), "utf8").replace(/\/\*[\s\S]*?\*\//gu, "")
+    const body = selector.exec(css)?.[1] ?? ""
+    return new Map([...body.matchAll(/(--[\w-]+):\s*([^;]+);/gu)].map((match) => [match[1] ?? "", (match[2] ?? "").trim()]))
+}
+const COLOR_TOKENS: Readonly<Record<string, string>> = {
+    canvas: "--background", surface: "--surface", surfaceSecondary: "--surface-secondary", surfaceTertiary: "--surface-tertiary", foreground: "--foreground",
+    muted: "--muted", border: "--border", separator: "--separator", success: "--success", successForeground: "--success-foreground",
+    warning: "--warning", warningForeground: "--warning-foreground", danger: "--danger", dangerForeground: "--danger-foreground",
+}
+const drift: string[] = []
+type Modes = Readonly<Record<"light" | "dark", Readonly<Record<string, string>>>>
+for (const [family, dna] of [["core", STARCI_CORE_DNA], ["offset-pop", OFFSET_POP_DNA]] as const) {
+    const published = dna as unknown as { readonly color: Modes; readonly grounds: Modes; readonly elevation: { readonly surface: string; readonly surfaceDark: string } }
+    const light = themeTokens(`${family}/theme.css`, /:root,\s*\.light,\s*\[data-theme="light"\]\s*\{([^}]*)\}/u)
+    const dark = new Map([...light, ...themeTokens(`${family}/theme.css`, /\.dark,\s*\[data-theme="dark"\]\s*\{([^}]*)\}/u)])
+    for (const [mode, tokens] of [["light", light], ["dark", dark]] as const) {
+        const read = (token: string): string => {
+            const value = tokens.get(token) ?? ""
+            const alias = /^var\((--[\w-]+)\)$/u.exec(value)?.[1]
+            return alias === undefined ? value : read(alias)
+        }
+        const same = (name: string, actual: string | undefined, expected: string): void => {
+            if (expected !== "" && actual !== expected) drift.push(`${family}/dna.ts ${name} (${mode}) is ${String(actual)}, theme.css says ${expected}`)
+        }
+        for (const [key, token] of Object.entries(COLOR_TOKENS)) if (tokens.has(token)) same(`color.${key}`, published.color[mode][key], read(token))
+        same("grounds.ground", published.grounds[mode]["ground"], read("--background"))
+        same("grounds.sheet", published.grounds[mode]["sheet"], read("--surface"))
+        same("grounds.field", published.grounds[mode]["field"], read("--field-background") === "var(--fill)" ? read("--fill") : read("--field-background"))
+        same("grounds.quiet", published.grounds[mode]["quiet"], family === "core" ? published.grounds[mode]["quiet"] ?? "" : read("--default"))
+        if (family === "core") same("elevation.surface", mode === "light" ? published.elevation.surface : published.elevation.surfaceDark, read("--surface-shadow"))
+    }
+}
+/* Core's quiet fill and field edge are shares of the ink that look-fields.css sets, light then dark. */
+const fields = readFileSync(join(srcRoot, "core/look-fields.css"), "utf8")
+for (const [key, share] of [["quiet", "--_quiet-share"], ["fieldEdge", "--_field-edge-share"]] as const) {
+    const values = [...fields.matchAll(new RegExp(`${share}:\\s*([\\d.]+%);`, "gu"))].map((match) => match[1])
+    const grounds = (STARCI_CORE_DNA as unknown as { readonly grounds: Modes }).grounds
+    for (const [index, mode] of (["light", "dark"] as const).entries()) {
+        const expected = `color-mix(in oklab, var(--foreground) ${String(values[index])}, transparent)`
+        if (grounds[mode][key] !== expected) drift.push(`core/dna.ts grounds.${key} (${mode}) is ${String(grounds[mode][key])}, look-fields.css draws ${expected}`)
+    }
+}
+if (drift.length > 0) {
+    console.error(`DNA drifted from the theme:\n${drift.map((line) => `  ${line}`).join("\n")}`)
+    process.exit(1)
+}
+
 const findings = parityFindings({ references, wrappers, sources, styles, grammars })
 
 if (findings.length > 0) {

@@ -2412,6 +2412,12 @@
         justify-content: center;
     }
 
+    /* A small logo leads with its own box: the words start the row gap after the mark, not after an empty 40. */
+    .starci-core-list-box-item > [data-grammar-list-leading="true"]:has(> .starci-core-avatar[data-grammar-avatar-size="xs"]) {
+        inline-size: auto;
+        block-size: auto;
+    }
+
     [data-grammar-list-trailing] {
         margin-inline-start: auto;
     }

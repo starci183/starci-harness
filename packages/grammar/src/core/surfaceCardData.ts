@@ -75,7 +75,7 @@ export type ItemMenu = {
 export type ItemLeading =
     /** A maker's own logo from the Grammar's registry (`BrandMark`), on the neutral 40 tile. */
     | { readonly logo: LogoSource; readonly size?: never; readonly avatar?: never; readonly icon?: never; readonly position?: never; readonly state?: never; readonly activity?: never; readonly step?: never; readonly image?: never }
-    | { readonly avatar: AvatarData; readonly size?: "sm" | "md"; readonly icon?: never; readonly position?: never; readonly step?: never; readonly image?: never }
+    | { readonly avatar: AvatarData; readonly size?: "xs" | "sm" | "md"; readonly icon?: never; readonly position?: never; readonly step?: never; readonly image?: never }
     | {
         readonly icon: IconSource
         /** The tile's soft pair (`IconTile tone`): a built-in or declared tone, or the app's own pair (`ToneSlot`), so an agent in a row wears its own colour. Neutral when omitted. */

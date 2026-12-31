@@ -20,12 +20,13 @@ import { useStanding } from "../../standingContext.js"
 /**
  * The round-mark sizes:
  * `md` 40px, the common size (a header, a detail view, a list lead, the control height of a bar), and `sm` 24px, the icon size (inline beside text, in a table cell or
- * a chip, the agents on an account row, a fact of a page head). `lg` 56px (0.64.28) is the identity being EDITED alone: the picture beside a "name and picture"
+ * a chip, the agents on an account row, a fact of a page head). `xs` 16px is a MARK only, a `kind="logo"` or a glyph `mark`: it says which maker, beside the
+ * words that lead, and it is what a logo given no size draws when it leads a row of a list or a list box. A person or an agent is never under 24 (`xs` draws `sm`). `lg` 56px (0.64.28) is the identity being EDITED alone: the picture beside a "name and picture"
  * setting, never a list, a group or a head. No 32 exists.
  */
-export type AvatarSize = "sm" | "md" | "lg"
-/** The sizes an `AvatarGroup` takes: a group is never the edited identity, so it has no `lg`. */
-export type AvatarGroupSize = Exclude<AvatarSize, "lg">
+export type AvatarSize = "xs" | "sm" | "md" | "lg"
+/** The sizes an `AvatarGroup` takes: a group is never the edited identity, so it has no `lg`, and its members are people, so no `xs`. */
+export type AvatarGroupSize = Exclude<AvatarSize, "lg" | "xs">
 /**
  * `person` and `agent` are people; `logo` is a brand or channel logo image (Google, Facebook, Zalo…, the app's `src`): the FULL image in the avatar's size
  * box (`object-fit: contain`), no circle clip, plate, border or ring; with no image it falls back to the initials on the round plate. A logo row is an `AvatarGroup` of them, and a
@@ -48,7 +49,7 @@ export type AvatarStatus = {
 }
 
 /** The vendor size each step stands on; the sheet draws `sm` at 24px (`--grammar-avatar-sm-size`), `md` at 40px (`--grammar-avatar-md-size`) and `lg` at 56px (`--grammar-avatar-lg-size`). */
-export const vendorAvatarSize = (size: AvatarSize): "sm" | "md" | "lg" => size
+export const vendorAvatarSize = (size: AvatarSize): "sm" | "md" | "lg" => size === "xs" ? "sm" : size
 
 export type AvatarProps = NoChildren & {
     /** Free-text person or entity name; agents follow the same initials rule. */
@@ -67,7 +68,7 @@ export type AvatarProps = NoChildren & {
     readonly mark?: AvatarMark
     /** Replaces the initials while an uploaded `src` loads or fails. */
     readonly fallback?: ReactNode
-    /** `md` 40px (default), `sm` 24px or `lg` 56px (the identity being edited); see `AvatarSize`. */
+    /** `md` 40px (default), `sm` 24px, `lg` 56px (the identity being edited) or `xs` 16px (a logo or a glyph mark; the default of a logo leading a row); see `AvatarSize`. */
     readonly size?: AvatarSize
     /** Circle by default; square keeps an uploaded brand mark un-clipped and contained. */
     readonly shape?: AvatarShape
@@ -267,11 +268,16 @@ export const AvatarChannelBadge = ({ channel, label }: { readonly channel: Avata
     )
 }
 
-const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size = "md", shape = "circle", isDecorative = false, isCurrent = false, tone = "default", channel, channelLabel, status, onPress, isDisabled, isLoading = false, hasPlate = false }: AvatarProps) => {
+const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size: givenSize, shape = "circle", isDecorative = false, isCurrent = false, tone = "default", channel, channelLabel, status, onPress, isDisabled, isLoading = false, hasPlate = false }: AvatarProps) => {
     const statusId = useId()
     const avatarClassName = "starci-core-avatar"
     const group = useAvatarGroupContext()
-    const raisedAttr = useStanding().isRaised === true ? { "data-grammar-on-raised": "true" } : {}
+    const { isRaised, isRowLead } = useStanding()
+    const raisedAttr = isRaised === true ? { "data-grammar-on-raised": "true" } : {}
+    // A logo leading a row is the small mark unless the call names a size; `xs` holds no person and no badge, so those take `sm`.
+    const asked = givenSize ?? (kind === "logo" && isRowLead === true ? "xs" : "md")
+    const isMarkOnly = (kind === "logo" || mark !== undefined) && channel === undefined && status === undefined && onPress === undefined
+    const size: AvatarSize = asked === "xs" && !isMarkOnly ? "sm" : asked
     const { plate, style } = avatarToneProps(tone)
     if (isLoading) return (
         <span aria-hidden="true" className={"starci-core-avatar starci-core-avatar-skeleton"}
@@ -279,7 +285,7 @@ const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size = 
             data-grammar-avatar-shape={shape} data-grammar-current="false" data-grammar-skeleton="true"
             {...(group === undefined ? {} : { "data-grammar-in-avatar-group": group.layout })}
             {...(group?.layout === "grid" ? { "data-grammar-cluster-slot": group.slot } : {})} {...raisedAttr}>
-            <Skeleton shape="circle" size={size === "lg" ? "md" : size} />
+            {size === "xs" ? <Skeleton shape="box" width="var(--grammar-avatar-xs-size)" height="var(--grammar-avatar-xs-size)" radius="full" /> : <Skeleton shape="circle" size={size === "lg" ? "md" : size} />}
         </span>
     )
     const isInteractive = onPress !== undefined

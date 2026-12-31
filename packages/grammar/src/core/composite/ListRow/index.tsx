@@ -91,7 +91,8 @@ export type ListRowProps = NoChildren & {
 
 const Leading = ({ leading }: { readonly leading: ItemLeading }) => {
     if ("logo" in leading) return <IconTile artwork={<BrandMark name={leading.logo} />} />
-    if (leading.avatar !== undefined) return <Avatar {...leading.avatar} size={leading.size ?? "md"} isDecorative />
+    // A logo with no size is the small mark in a row (`Avatar` reads the row lead); every other avatar is the 40 round mark.
+    if (leading.avatar !== undefined) return <Stand isRowLead><Avatar {...leading.avatar} {...(leading.size === undefined ? {} : { size: leading.size })} isDecorative /></Stand>
     // A number is always the round 20 item tile, a pressable row included; 40 is for an icon (contexts/grammar/rule/size/tile.size).
     if (leading.step !== undefined) return <IconTile step={leading.step} tone={leading.tone ?? "neutral"} size="item" />
     if ("image" in leading && leading.image !== undefined) {
@@ -248,10 +249,10 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 {...(chevronOnly ? { "data-grammar-chevron-only": "true" } : {})}
             >
                 {hasLeading || row.diff !== undefined ? (
-                    <span className="starci-core-list-row-leading" {...(row.leading?.step === undefined ? {} : { "data-grammar-leading-step": "true" })} data-grammar-leading-size={row.leading !== undefined && "state" in row.leading && row.leading.state !== undefined ? "md" : row.leading !== undefined && "size" in row.leading ? row.leading.size ?? "md" : "md"}>
+                    <span className="starci-core-list-row-leading" {...(row.leading?.step === undefined ? {} : { "data-grammar-leading-step": "true" })} data-grammar-leading-size={row.leading !== undefined && "state" in row.leading && row.leading.state !== undefined ? "md" : row.leading !== undefined && "size" in row.leading ? row.leading.size ?? (row.leading.avatar?.kind === "logo" ? "xs" : "md") : "md"}>
                         {/* A diff row loads with the same gutter column (0.37.29): the mark's box is kept, its glyph not shown, so the loading row is the loaded row's box. */}
                         {row.diff === undefined ? null : <span className="starci-core-list-row-diff" data-grammar-diff-mark={row.diff} aria-hidden="true">{DIFF_GLYPHS[row.diff]}</span>}
-                        {!hasLeading ? null : row.leading?.step !== undefined ? <Skeleton shape="box" width="var(--grammar-tile-item-size)" height="var(--grammar-tile-item-size)" radius="full" /> : row.leading?.icon === undefined && !(row.leading !== undefined && "logo" in row.leading) ? <Skeleton shape="circle" size="md" /> : <span className="starci-core-list-row-skeleton-tile"><Skeleton shape="box" width="100%" height="100%" radius="full" /></span>}
+                        {!hasLeading ? null : row.leading?.step !== undefined ? <Skeleton shape="box" width="var(--grammar-tile-item-size)" height="var(--grammar-tile-item-size)" radius="full" /> : row.leading?.icon === undefined && !(row.leading !== undefined && "logo" in row.leading) ? row.leading?.avatar?.kind === "logo" && row.leading.size === undefined ? <Skeleton shape="box" width="var(--grammar-avatar-xs-size)" height="var(--grammar-avatar-xs-size)" radius="full" /> : <Skeleton shape="circle" size="md" /> : <span className="starci-core-list-row-skeleton-tile"><Skeleton shape="box" width="100%" height="100%" radius="full" /></span>}
                     </span>
                 ) : null}
                 <span className="starci-core-list-row-copy">

@@ -192,30 +192,32 @@ export const VaultFrame = ({
                 </>
             ) : null}
             <div className="starci-core-vault-center">
-                <div className="starci-core-vault-head">
-                    {left === undefined && (ribbon === undefined || !phone) ? null : (
-                        <IconButton
-                            variant="link"
-                            source={HeroSplitPane}
-                            label={leftLabel}
-                            isActive={phone ? sheet === "left" : shown.left}
-                            aria-expanded={phone ? sheet === "left" : shown.left}
-                            onPress={() => toggle("left")}
-                        />
-                    )}
-                    <div className="starci-core-vault-head-main">{centerHead}</div>
-                    {right === undefined ? null : (
-                        <IconButton
-                            variant="link"
-                            source={HeroSplitPaneEnd}
-                            label={rightLabel}
-                            isActive={phone ? sheet === "right" : shown.right}
-                            aria-expanded={phone ? sheet === "right" : shown.right}
-                            onPress={() => toggle("right")}
-                        />
-                    )}
-                </div>
-                <main className="starci-core-vault-main">{center}</main>
+                <Stand isOnWhitePane>
+                    <div className="starci-core-vault-head">
+                        {left === undefined && (ribbon === undefined || !phone) ? null : (
+                            <IconButton
+                                variant="link"
+                                source={HeroSplitPane}
+                                label={leftLabel}
+                                isActive={phone ? sheet === "left" : shown.left}
+                                aria-expanded={phone ? sheet === "left" : shown.left}
+                                onPress={() => toggle("left")}
+                            />
+                        )}
+                        <div className="starci-core-vault-head-main">{centerHead}</div>
+                        {right === undefined ? null : (
+                            <IconButton
+                                variant="link"
+                                source={HeroSplitPaneEnd}
+                                label={rightLabel}
+                                isActive={phone ? sheet === "right" : shown.right}
+                                aria-expanded={phone ? sheet === "right" : shown.right}
+                                onPress={() => toggle("right")}
+                            />
+                        )}
+                    </div>
+    <main className="starci-core-vault-main">{center}</main>
+                </Stand>
             </div>
             {!phone && shown.right ? (
                 <>

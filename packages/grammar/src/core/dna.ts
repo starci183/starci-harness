@@ -5,11 +5,13 @@
  * outside the package; consumers use these values to render the same StarCi
  * family without rebuilding its palette, geometry or motion from memory.
  *
- * Every colour pair the family's CSS combines clears WCAG AA in light and dark, measured
- * through the resolved scope, HeroUI's vendor variables included. `accent` is the
- * brand FILL (white text on it, and the focus ring); `accentText` is the ink on an accent-soft
- * ground, themed per scheme. `accentSoft` is the selected/soft tint that `accentText` and
- * `muted` both stay AA on.
+ * `theme.css` is the truth: every colour here that the theme sets, and the surface shadow, is the value of `theme.css` in that mode
+ * (`check:parity` compares them). `info` and `infoForeground` are Grammar's own pair (`common/tones-info.css`); `accentText` and `accentSoft` are the
+ * soft pair's ink and ground, which the theme leaves to the tones. `accent` is the brand FILL (white text on it, and the focus ring).
+ *
+ * `grounds` names the four grounds a thing can stand on: `ground` (the desk), `sheet` (raised off it), `field` (sunken, with the hairline `fieldEdge`
+ * inside its edge: it takes words) and `quiet` (sunken deeper, no edge: pressed, or current). `field`, `fieldEdge` and `quiet` are ink over whatever
+ * they stand on, so they are written as the mix the stylesheet draws.
  */
 import { COMMON_SPACING_SCALE } from "../common/spacing.js"
 export const STARCI_CORE_DNA = Object.freeze({
@@ -59,20 +61,19 @@ export const STARCI_CORE_DNA = Object.freeze({
         accentForeground: "oklch(100% 0 0)",
         focus: "#7248ff",
         light: Object.freeze({
-            /** Full white (0.64.18): the canvas is the surface. */
-            canvas: "oklch(100% 0.0008 354.13)",
-            surface: "oklch(100% 0.0008 354.13)",
-            surfaceSecondary: "oklch(95.24% 0.0012 354.13)",
-            surfaceTertiary: "oklch(93.73% 0.0012 354.13)",
-            foreground: "oklch(21.03% 0.0015 354.13)",
-            muted: "oklch(52% 0.003 354.13)",
-            border: "oklch(90% 0.0015 354.13)",
-            separator: "oklch(92% 0.0015 354.13)",
-            success: "oklch(62.8% 0.1941 162.85)",
-            successForeground: "oklch(21.03% 0.0059 162.85)",
-            warning: "oklch(67% 0.159 84.37)",
-            warningForeground: "oklch(21.03% 0.0059 84.37)",
-            danger: "oklch(55% 0.2 37.78)",
+            canvas: "oklch(97.02% 0 0)",
+            surface: "oklch(100% 0 0)",
+            surfaceSecondary: "oklch(95.24% 0.0013 286.37)",
+            surfaceTertiary: "oklch(93.73% 0.0013 286.37)",
+            foreground: "oklch(21.03% 0.0059 285.89)",
+            muted: "oklch(52% 0.0138 285.94)",
+            border: "oklch(90% 0.004 286.32)",
+            separator: "oklch(92% 0.004 286.32)",
+            success: "oklch(73.29% 0.1935 150.81)",
+            successForeground: "oklch(21.03% 0.0059 285.89)",
+            warning: "oklch(78.19% 0.1585 72.33)",
+            warningForeground: "oklch(21.03% 0.0059 285.89)",
+            danger: "oklch(65.32% 0.2328 25.74)",
             dangerForeground: "oklch(99.11% 0 0)",
             /** Grammar's own built-in info pair (common/tones-info.css, 0.55.0): HeroUI ships none. */
             info: "oklch(54% 0.18 255)",
@@ -81,24 +82,40 @@ export const STARCI_CORE_DNA = Object.freeze({
             accentSoft: "oklch(95.5% 0.03 287)",
         }),
         dark: Object.freeze({
-            canvas: "oklch(21.03% 0.003 354.13)",
-            surface: "oklch(21.03% 0.003 354.13)",
-            surfaceSecondary: "oklch(25.7% 0.0023 354.13)",
-            surfaceTertiary: "oklch(27.21% 0.0023 354.13)",
-            foreground: "oklch(99.11% 0.0015 354.13)",
-            muted: "oklch(70.5% 0.003 354.13)",
-            border: "oklch(28% 0.0015 354.13)",
-            separator: "oklch(25% 0.0015 354.13)",
-            success: "oklch(73.29% 0.1941 162.85)",
-            successForeground: "oklch(21.03% 0.0059 162.85)",
-            warning: "oklch(82.03% 0.1392 88.38)",
-            warningForeground: "oklch(21.03% 0.0059 88.38)",
-            danger: "oklch(70% 0.17 36.67)",
-            dangerForeground: "oklch(21.03% 0.0059 36.67)",
+            canvas: "oklch(12% 0.005 285.823)",
+            surface: "oklch(21.03% 0.0059 285.89)",
+            surfaceSecondary: "oklch(25.7% 0.0037 286.14)",
+            surfaceTertiary: "oklch(27.21% 0.0024 247.91)",
+            foreground: "oklch(99.11% 0 0)",
+            muted: "oklch(70.5% 0.015 286.067)",
+            border: "oklch(28% 0.006 286.033)",
+            separator: "oklch(25% 0.006 286.033)",
+            success: "oklch(73.29% 0.1935 150.81)",
+            successForeground: "oklch(21.03% 0.0059 285.89)",
+            warning: "oklch(82.03% 0.1388 76.34)",
+            warningForeground: "oklch(21.03% 0.0059 285.89)",
+            danger: "oklch(57% 0.1967 24.63)",
+            dangerForeground: "oklch(99.11% 0 0)",
             info: "oklch(72% 0.15 250)",
             infoForeground: "oklch(21.03% 0.0059 250)",
             accentText: "#a48bff",
             accentSoft: "oklch(30% 0.07 287)",
+        }),
+    }),
+    grounds: Object.freeze({
+        light: Object.freeze({
+            ground: "oklch(97.02% 0 0)",
+            sheet: "oklch(100% 0 0)",
+            field: "color-mix(in oklab, var(--foreground) 4.5%, transparent)",
+            fieldEdge: "color-mix(in oklab, var(--foreground) 12%, transparent)",
+            quiet: "color-mix(in oklab, var(--foreground) 8%, transparent)",
+        }),
+        dark: Object.freeze({
+            ground: "oklch(12% 0.005 285.823)",
+            sheet: "oklch(21.03% 0.0059 285.89)",
+            field: "color-mix(in oklab, var(--foreground) 9%, transparent)",
+            fieldEdge: "color-mix(in oklab, var(--foreground) 14%, transparent)",
+            quiet: "color-mix(in oklab, var(--foreground) 12%, transparent)",
         }),
     }),
     geometry: Object.freeze({
@@ -113,10 +130,11 @@ export const STARCI_CORE_DNA = Object.freeze({
         pageInset: "clamp(1rem, 3vw, 2rem)",
     }),
     elevation: Object.freeze({
-        surface: "0 8px 28px oklch(21.03% 0.0059 354.13 / 0.07)",
+        surface: "0 0 0 1px oklch(0% 0 0 / 0.04), 0 1px 2px 0 oklch(0% 0 0 / 0.04)",
+        surfaceDark: "0 0 0 1px oklch(100% 0 0 / 0.14), 0 1px 2px 0 oklch(0% 0 0 / 0.4)",
         surfaceLayers: Object.freeze({
             top: "shadow without border",
-            nested: "border without shadow",
+            nested: "soft fill without shadow or border",
         }),
     }),
     motion: Object.freeze({
