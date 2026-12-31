@@ -140,7 +140,7 @@ describe("a refused secret blacklists the key until the secret changes", () => {
     test("the record keeps a fingerprint of the refused secret, never the secret", async () => {
         const records = new Map<string, unknown>()
         const store: StateStore = {
-            get: (key) => toHealthRecord(records.get(key)),
+            get: (key) => (records.has(key) ? toHealthRecord(records.get(key)) : undefined),
             set: (key, value) => {
                 records.set(key, value)
             },
@@ -238,10 +238,11 @@ describe("the blacklist survives a restart in a durable state store", () => {
         store.delete("abc")
         assert.equal(store.get("abc"), undefined)
         store.close()
-        assert.equal(parseHealthRecord("not json"), undefined)
+        assert.throws(() => parseHealthRecord("not json"), /is not JSON/)
         assert.equal(parseHealthRecord(null), undefined)
-        assert.equal(toHealthRecord([1]), undefined)
-        assert.deepEqual(toHealthRecord({ breaker: "open", disabledReason: "nonsense", failures: "x" }), { ...EMPTY_RECORD, breaker: "open" })
+        assert.throws(() => toHealthRecord([1]), /is not an object/)
+        assert.throws(() => toHealthRecord({ ...EMPTY_RECORD, disabledReason: "nonsense", failures: "x" }, "k"), /at k has no valid failures, disabledReason/)
+        assert.deepEqual(toHealthRecord({ ...EMPTY_RECORD, breaker: "open" }), { ...EMPTY_RECORD, breaker: "open" })
     })
 
     test("the Redis adapter keeps records as JSON and leases with SET NX PX", async () => {
@@ -280,26 +281,18 @@ describe("the blacklist survives a restart in a durable state store", () => {
         assert.equal(await store.get("ai-router:key:openai/k1"), undefined)
     })
 
-    test("a record an older version stored, without the new fields, reads as enabled", async () => {
-        const legacy = { breaker: "closed", failures: 0, openUntil: 0, cooldownMs: 0, disabledUntil: 0, disabledReason: null, remainingRequests: null, requestsResetAt: 0, remainingTokens: null, tokensResetAt: 0, cooldownUntil: 0 }
-        const records = new Map<string, unknown>([["ai-router:key:openai/k1", legacy]])
+    test("a stored record that lacks a field fails the call and is not read as empty", async () => {
+        const { spendDayCost: _, ...partial } = EMPTY_RECORD
         const store: StateStore = {
-            get: (key) => {
-                const value = records.get(key)
-                return value === undefined ? undefined : { ...EMPTY_RECORD, ...toHealthRecord(value) }
-            },
-            set: (key, value) => {
-                records.set(key, value)
-            },
-            delete: (key) => {
-                records.delete(key)
-            },
+            get: (key) => (key === "ai-router:key:openai/k1" ? (partial as typeof EMPTY_RECORD) : undefined),
+            set: () => undefined,
+            delete: () => undefined,
             keys: () => [],
             lease: () => true,
             release: () => undefined,
         }
         const { config } = pool([kinded("openai", ["k1"])], { store })
-        assert.equal((await createRouter(config).chat(ask())).routing.key, "k1")
+        await assert.rejects(createRouter(config).chat(ask()), /ai-router:key:openai\/k1 has no valid spendDayCost/)
     })
 })
 

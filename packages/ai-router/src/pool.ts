@@ -225,9 +225,8 @@ export class PoolState {
     }
 
     async #read(id: string): Promise<HealthRecord> {
-        // A record an older version or another adapter wrote is read field by field, its missing fields empty.
         const stored = await this.#store.get(id)
-        return stored === undefined ? EMPTY_RECORD : (toHealthRecord(stored) ?? EMPTY_RECORD)
+        return stored === undefined ? EMPTY_RECORD : toHealthRecord(stored, id)
     }
 
     /**

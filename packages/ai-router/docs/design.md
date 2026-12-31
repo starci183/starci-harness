@@ -472,21 +472,21 @@ const pool = poolFromEnv({
 ## The local provider
 
 `kind: "local"` is an endpoint on the owner's own hardware (Ollama, vLLM, the llama.cpp server). It reuses the `openai`
-protocol, `openAiWire` and the classifier of `openai-compatible`; a mechanism was added only where the 0.9.0 code, read
-at the lines below, cannot express the behaviour with an existing kind. Line numbers are 0.9.0's.
+protocol, `openAiWire` and the classifier of `openai-compatible`; it has a mechanism of its own only where an existing
+kind cannot express the behaviour.
 
-| behaviour | why `openai-compatible` cannot | what 0.10.0 adds |
-|---|---|---|
-| a key that may be absent | `open` turns an unset key into an `auth` failure with `missingKey` (`router.ts:356-357`), which blacklists the key until a secret appears (`pool.ts:577`); `validateConfig` refuses a provider with no keys (`config.ts:173`); `poolFromEnv` drops a provider with no key in env (`env.ts:107`) | `keysOf` (`config.ts`): a `ref` key becomes an env key, and a `local` provider with no key gets one that resolves to nothing; `open` skips the check for `local`, sends no `Authorization`; `providersFromEnv` keeps a `local` provider whose base URL is set |
-| the first-token wait | one number, `policy.timeoutMs`, starts every attempt and restarts at every chunk (`router.ts:470`, `526`, `541`, `547`); a model loading into VRAM exceeds 60 s while the silence between chunks should stay short | `firstTokenTimeoutMs` (provider, preset default 120000): the first arm of an attempt and the arms before the first token use `max(timeoutMs, firstTokenTimeoutMs)`; later arms use `timeoutMs` |
-| the call deadline | `deadlineMs` defaults to 120000 for every call (`config.ts:299`), shorter than a cold load plus a long answer | 300000 when every provider the call can reach is local (`LOCAL_DEADLINE_MS`) |
-| cost 0 | `costOf` is `undefined` for a model without a price (`pool.ts:125`), so a local call reports no cost | `local` usage counts at 0 (`pool.ts`, in `succeeded`), a declared price still wins |
-| a missing model | a missing model is a 404, which every kind classifies `invalid_request` with a bad request (`classify.ts:134`) | class `model_not_found`: a `local` 404 with a JSON error body, not retryable (`errors.ts:30`'s set does not list it) |
-| the embeddings path | `openAiWire.embeddings` has one path and `open` one `fetch` (`wire/wire.ts:54`, `router.ts:370`) | `localWire.embeddingsFallback`: on a 404 from `/v1/embeddings`, `POST /api/embed` at the server root, its answer adapted by `embeddingsResponse` |
-| a vector cut to a size | the dimension filter keeps only models declared at the asked length (`pool.ts:217`) and the answer is checked against the declaration (`router.ts:654`) | `truncate: "mrl"`: the lane is kept for any asked size, the vector is cut and renormalized (`src/vectors.ts`) |
-| isolation | `validatePolicy` knows names, not kinds (`config.ts:100`) | `isolationProblem` at load (defaults and profiles) and at each call (`resolvePolicy`) |
+| behaviour | what the `local` kind does |
+|---|---|
+| a key that may be absent | `keysOf` (`config.ts`): a `ref` key becomes an env key, and a `local` provider with no key gets one that resolves to nothing; `open` skips the check for `local`, sends no `Authorization`; `providersFromEnv` keeps a `local` provider whose base URL is set |
+| the first-token wait | `firstTokenTimeoutMs` (provider, preset default 120000): the first arm of an attempt and the arms before the first token use `max(timeoutMs, firstTokenTimeoutMs)`; later arms use `timeoutMs` |
+| the call deadline | 300000 when every provider the call can reach is local (`LOCAL_DEADLINE_MS`) |
+| cost 0 | `local` usage counts at 0 (`pool.ts`, in `succeeded`), a declared price still wins |
+| a missing model | class `model_not_found`: a `local` 404 with a JSON error body, not retryable (`errors.ts:30`'s set does not list it) |
+| the embeddings path | `localWire.embeddingsFallback`: on a 404 from `/v1/embeddings`, `POST /api/embed` at the server root, its answer adapted by `embeddingsResponse` |
+| a vector cut to a size | `truncate: "mrl"`: the lane is kept for any asked size, the vector is cut and renormalized (`src/vectors.ts`) |
+| isolation | `isolationProblem` at load (defaults and profiles) and at each call (`resolvePolicy`) |
 
-What an existing mechanism already does, so nothing was added: an unreachable endpoint is a `fetch` rejection that
+What an existing mechanism does, so the kind adds nothing for it: an unreachable endpoint is a `fetch` rejection that
 `AttemptScope.classify` turns into a `network` failure (`router.ts:148`), which is retryable when the connection was refused, feeds the key's and
 the provider's breaker (`pool.ts:580`) and backs off like a `transient` one. That is the class a caller falls back on; a new
 `unavailable` class would repeat it. Health and model discovery are not an attempt, so `probeLocal` (`src/local.ts`) is a
