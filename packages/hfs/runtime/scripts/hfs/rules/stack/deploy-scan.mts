@@ -39,7 +39,9 @@ const SLEEP_LOOP_HEAD = new RegExp(String.raw`\b(?:${SLEEP_LOOP_HEAD_PARTS.map((
 const SLEEP_LOOP_BREAK = /[^\S\n]*[;\n]/y;
 const SLEEP_LOOP_SLEEP = /\bsleep\s+/gi;
 const SLEEP_LOOP_REACH = 4000;
-/** An endless-loop head, a statement break, then a `sleep` within SLEEP_LOOP_REACH characters: searched in steps so no regex backtracks across the pair. */
+/** A literal pause of a few seconds brings a process back or waits for one; a schedule pauses longer. */
+const SHORT_PAUSE = /(?:0|[1-9])?(?:\.\d+)?s?(?=[\s;&|)]|$)/y;
+/** An endless-loop head, a statement break, then a `sleep` longer than SHORT_PAUSE within SLEEP_LOOP_REACH characters: searched in steps so no regex backtracks across the pair. */
 const SLEEP_LOOP = {
   test(text: string) {
     for (const head of text.matchAll(SLEEP_LOOP_HEAD)) {
@@ -47,7 +49,9 @@ const SLEEP_LOOP = {
       if (!SLEEP_LOOP_BREAK.test(text)) continue;
       SLEEP_LOOP_SLEEP.lastIndex = SLEEP_LOOP_BREAK.lastIndex;
       const sleep = SLEEP_LOOP_SLEEP.exec(text);
-      if (sleep && sleep.index - SLEEP_LOOP_BREAK.lastIndex <= SLEEP_LOOP_REACH) return true;
+      if (!sleep || sleep.index - SLEEP_LOOP_BREAK.lastIndex > SLEEP_LOOP_REACH) continue;
+      SHORT_PAUSE.lastIndex = sleep.index + sleep[0].length;
+      if (!SHORT_PAUSE.test(text)) return true;
     }
     return false;
   },

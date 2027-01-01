@@ -198,3 +198,9 @@ test(`HFS_DEPLOY_SCHEDULER@a loop bounded by a literal list of delays is no sche
     assert.equal(only(scan(t, { '.github/workflows/images.yml': workflow(endless) }), 'HFS_DEPLOY_SCHEDULER').length, 1, endless);
   }
 });
+
+test('HFS_DEPLOY_SCHEDULER@a loop that pauses a few seconds brings a process back and is no schedule', (t) => {
+  const restart = (pause: string): string => `while :; do\n  /usr/sbin/sshd -D\n  sleep ${pause}\ndone\n`;
+  for (const pause of ['3', '5s', '0.1']) assert.deepEqual(only(scan(t, { 'deploy/entrypoint.sh': restart(pause) }), 'HFS_DEPLOY_SCHEDULER'), [], pause);
+  for (const pause of ['10', '3m', '"$PERIOD"', '1h']) assert.equal(only(scan(t, { 'deploy/entrypoint.sh': restart(pause) }), 'HFS_DEPLOY_SCHEDULER').length, 1, pause);
+});
