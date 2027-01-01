@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { SVGProps } from 'react';
+import { HeroDocumentText, HeroSignalSlash } from '../core/leaf/Icon/heroicons.js';
 import * as G from '../common/index.js';
-import { BellGlyph, noop } from './fixtures.js';
+import { BellGlyph, UserGlyph, noop } from './fixtures.js';
 
 /**
  * THE POPOVER WIDTH. A `Popover` is 26rem wide, or the viewport less 2rem, so a panel of rows (a leading mark, the
@@ -10,13 +12,19 @@ const meta: Meta = { title: 'Overlays/Popover width (0.45.1)', parameters: { gra
 export default meta;
 type Story = StoryObj;
 
+const DocumentGlyph = (props: SVGProps<SVGSVGElement>) => HeroDocumentText({ width: '1em', height: '1em', ...props });
+const SignalGlyph = (props: SVGProps<SVGSVGElement>) => HeroSignalSlash({ width: '1em', height: '1em', ...props });
+
 const NOTICES: readonly G.ListRowData[] = [
-  { id: 'n1', title: 'Sales assistant waits for you to approve a quote of 8,640,000 VND for Thu Trang', description: 'Open the card in Office, 2 h 58 min left', leading: { icon: BellGlyph }, meta: { text: '3 min' }, action: { label: 'Approve', press: noop }, actionPlacement: 'end', edgeTone: 'warning' },
-  { id: 'n2', title: 'Zalo OA lost its connection', description: 'Open Connections, 5 retries failed', leading: { icon: BellGlyph }, meta: { text: '09:12' }, action: { label: 'Reconnect', press: noop }, actionPlacement: 'end', edgeTone: 'danger' },
-  { id: 'n3', title: 'Overdue: call back Mai Phuong', description: 'Minh Tran is responsible, 1 day late', leading: { icon: BellGlyph }, meta: { text: 'Yesterday' } },
+  { id: 'n1', title: 'Approve a quote of 8,640,000 VND', description: 'Waits for you, 2 h 58 min left', leading: { icon: DocumentGlyph, tone: 'warning' }, emphasis: 'unread', unreadLabel: 'Unread', meta: { text: '3 min' }, onPress: noop },
+  { id: 'n2', title: 'The chat channel lost its connection', description: 'Broken, 5 retries failed', leading: { icon: SignalGlyph, tone: 'danger' }, emphasis: 'unread', unreadLabel: 'Unread', meta: { text: '09:12' }, onPress: noop },
+  { id: 'n3', title: 'Call a customer back', description: '1 day late', leading: { icon: UserGlyph }, meta: { text: 'Yesterday' }, onPress: noop },
 ];
 
-/** A notification panel: rows with a mark, copy and an action. It opens 26rem wide (the viewport less 2rem at 390), never as a column of single words. */
+/**
+ * A notification panel. Each row wears the icon of its kind on a round tile; a row that waits for the reader takes the warning tone, a broken one the danger tone, and the
+ * line under the title says it in words. An unread row has the dot. It opens 26rem wide (the viewport less 2rem at 390).
+ */
 export const Panel: Story = {
   render: () => (
     <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: '1rem' }}>

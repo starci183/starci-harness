@@ -9,7 +9,7 @@ import { Skeleton, SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { ErrorView, LOADING_ROWS, type ErrorData } from "../../loadingState.js"
 import { useIsLoading } from "../../regionScope.js"
 import { PaneHostContext } from "../../paneContext.js"
-import type { RowEdgeTone, RowGroundTone } from "../../surfaceCardData.js"
+import type { RowGroundTone } from "../../surfaceCardData.js"
 import type { NoChildren } from "../../tier.js"
 import { Stand } from "../../standingContext.js"
 
@@ -72,11 +72,9 @@ export type DataTableRow = {
     readonly id: string
     /** A destination: the whole row becomes a link target, so a click or Enter on the row navigates through the app's router. */
     readonly href?: string
-    /** The tone of the row's 2px leading edge: a row that waits for the reader or leads the table. A selected row keeps it. */
-    readonly edgeTone?: RowEdgeTone
     /**
      * The tone of the row's ground: the row is painted with that tone's soft pair (`x-soft` behind, `x-soft-foreground` on the words), full width, for a row whose status the
-     * whole row should answer (an overdue invoice, a failed run). It stands beside `edgeTone` (the 2px bar) and the two may be set together; a selected row draws the selection fill over it.
+     * whole row should answer (an overdue invoice, a failed run). A selected row draws the selection fill over it.
      * The row's badge or cell still says the status in words: the colour is never the only cue.
      */
     readonly groundTone?: RowGroundTone
@@ -639,7 +637,6 @@ export const DataTable = <Row extends DataTableRow>({
                                 {...(openIds.includes(row.id) ? { "data-grammar-table-row-open": "true" } : {})}
                                 {...(row.href === undefined ? {} : { href: row.href })}
                                 data-grammar-table-row-link={row.href === undefined ? "false" : "true"}
-                                {...(row.edgeTone === undefined ? {} : { "data-edge-tone": row.edgeTone })}
                                 {...(row.groundTone === undefined ? {} : { "data-ground-tone": row.groundTone })}
                                 data-grammar-table-row-pressable={row.href !== undefined || onRowAction !== undefined ? "true" : "false"}
                                 data-grammar-selected={selectionMode !== "none" && isRowSelected(row.id) ? "true" : "false"}
@@ -815,7 +812,6 @@ export const DataTable = <Row extends DataTableRow>({
                 data-grammar-table-row-pressable={onRowAction !== undefined || row.href !== undefined || selecting ? "true" : "false"}
                 data-grammar-table-row-link={row.href === undefined ? "false" : "true"}
                 {...(selectableList ? { "data-grammar-table-row-selectable": "true" } : {})}
-                {...(row.edgeTone === undefined ? {} : { "data-edge-tone": row.edgeTone })}
                 {...(row.groundTone === undefined ? {} : { "data-ground-tone": row.groundTone })}
                 {...(onRowAction === undefined ? {} : { onClick: () => onRowAction(row.id), ...pressKeys })}
                 {...selectionHandlers(row)}
@@ -900,7 +896,6 @@ export const DataTable = <Row extends DataTableRow>({
                 data-grammar-table-row-pressable={onRowAction !== undefined || row.href !== undefined || selecting ? "true" : "false"}
                 data-grammar-table-row-link={row.href === undefined ? "false" : "true"}
                 {...(selectableList ? { "data-grammar-table-row-selectable": "true" } : {})}
-                {...(row.edgeTone === undefined ? {} : { "data-edge-tone": row.edgeTone })}
                 {...(row.groundTone === undefined ? {} : { "data-ground-tone": row.groundTone })}
                 {...(onRowAction === undefined ? {} : { onClick: () => onRowAction(row.id), ...pressKeys })}
                 {...selectionHandlers(row)}

@@ -56,7 +56,7 @@ export const RowMarks: Story = {
   render: () => (
     <G.Section kind="list" ariaLabel="Bài học" empty={null} items={[
       { id: 'if', title: 'Câu lệnh if', description: 'Đã xong', state: 'affirmative', href: '#if' },
-      { id: 'for', title: 'Vòng lặp for', description: 'Đang học', edgeTone: 'accent', href: '#for' },
+      { id: 'for', title: 'Vòng lặp for', description: 'Đang học', isCurrent: true, href: '#for' },
       { id: 'while', title: 'Vòng lặp while', description: 'Mở khi xong bài 3', state: 'unavailable' },
     ]} />
   ),

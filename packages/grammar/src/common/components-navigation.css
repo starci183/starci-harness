@@ -1469,11 +1469,9 @@
         width: var(--starci-core-control-min-size);
     }
 
-    /* A row `edgeTone` draws the same 2px bar on its start edge in its tone; a selected row, below, takes the neutral fill and keeps this bar. */
-
     /*
      * THE ROW GROUND TONE. A row `groundTone` paints the whole row with its tone's soft pair, the words in the pair's foreground, for a row whose status the whole row answers.
-     * It sits beside `edgeTone` (the 2px bar, above) and under the selected row's fill (below, which comes later and wins). A pressable row darkens it a step on hover instead of
+     * It sits under the selected row's fill (below, which comes later and wins). A pressable row darkens it a step on hover instead of
      * swapping it for the neutral hover fill.
      */
     .starci-core-data-table-row, .starci-core-data-table-list-row { --_row-ground: transparent; --_row-ground-ink: var(--foreground); }
@@ -3519,12 +3517,6 @@
     .starci-core-data-table .starci-core-data-table-column[data-grammar-table-align="end"] .starci-core-data-table-sort {
         justify-content: flex-end !important;
     }
-    .starci-core-data-table-row[data-edge-tone] > :first-child {
-        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--_row-edge-color) !important;
-    }
-    .starci-core-data-table-list-row[data-edge-tone] {
-        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--_row-edge-color) !important;
-    }
     .starci-core-data-table-row[data-ground-tone], .starci-core-data-table-list-row[data-ground-tone] {
         background: var(--_row-ground) !important;
         color: var(--_row-ground-ink) !important;
@@ -3667,9 +3659,6 @@
         border: var(--grammar-seam-width) solid var(--border) !important;
         border-radius: var(--grammar-radius-surface) !important;
         background: var(--surface) !important;
-    }
-    .starci-core-data-table-card[data-edge-tone] {
-        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--_row-edge-color) !important;
     }
     .starci-core-data-table-card[data-ground-tone] {
         background: var(--starci-core-row-ground) !important;

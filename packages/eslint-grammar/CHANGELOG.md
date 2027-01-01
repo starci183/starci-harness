@@ -4,7 +4,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 0.66.0 - 2027-01-01
 
-- `gap-proximity`: a `Stack` with two fields or more and a gap wider than `row` is an error, in a Dialog too: the fields of a form stand 16 apart. `Form`, `Fieldset` and `Grid kind="form"` are row; a `Form` or a `Stack` that holds `Fieldset`s or `Section`s spaces groups and may be section. App follow-up: write `gap="row"`.
+- `gap-proximity`: a `Stack` with two fields or more and a gap wider than `row` is an error, in a Dialog too: the fields of a form stand 16 apart. `Form`, `Fieldset` and `Grid kind="form"` are row; a `Form` or a `Stack` that holds `Fieldset`s or `Section`s spaces groups and may be section. App follow-up: write `gap="row"`. A `Section` of `items` with no head is one block and may stand in a row stack.
 - Inside a `<Fragment>` a `style` that holds only `--name` keys is taken: a measured place goes to the sheet as custom properties.
 - A prop `style` whose type is a union of words is a variant of the component, no look. App follow-up: none.
 

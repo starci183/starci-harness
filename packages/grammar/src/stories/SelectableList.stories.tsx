@@ -11,7 +11,7 @@ type Invoice = G.DataTableRow & { readonly customer: string; readonly status: st
 
 const INVOICES: ReadonlyArray<Invoice> = [
   { id: 'i1', customer: 'Hoa Moc Spa', status: 'Paid', due: '02/11', amount: 4_900_000, paid: 4_900_000 },
-  { id: 'i2', customer: 'Thu Trang Studio', status: 'Overdue', due: '03/11', amount: 8_640_000, paid: 0, groundTone: 'danger', edgeTone: 'danger' },
+  { id: 'i2', customer: 'Thu Trang Studio', status: 'Overdue', due: '03/11', amount: 8_640_000, paid: 0, groundTone: 'danger' },
   { id: 'i3', customer: 'Minh Tran', status: 'Part paid', due: '04/11', amount: 3_200_000, paid: 1_000_000, groundTone: 'warning' },
   { id: 'i4', customer: 'Quoc Bao', status: 'Paid', due: '05/11', amount: 2_100_000, paid: 2_100_000, groundTone: 'success' },
   { id: 'i5', customer: 'Mai Phuong', status: 'Draft', due: '06/11', amount: 7_800_000, paid: 0, groundTone: 'accent' },

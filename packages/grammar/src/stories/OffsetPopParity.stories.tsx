@@ -111,7 +111,7 @@ const Leaderboard = () => (
     title="Bảng xếp hạng tuần" // Weekly leaderboard
     items={[
       { id: 'p1', title: 'Lan', leading: { position: 1 }, value: '2.310 XP' },
-      { id: 'p2', title: 'Minh An (bạn)', leading: { position: 2 }, value: '1.240 XP', edgeTone: 'accent' }, // Minh An (you)
+      { id: 'p2', title: 'Minh An (bạn)', leading: { position: 2 }, value: '1.240 XP', isCurrent: true }, // Minh An (you)
       { id: 'p3', title: 'Quân', leading: { position: 3 }, value: '1.105 XP' },
     ]}
     empty={<G.EmptyNotice message="Chưa ai ghi điểm tuần này" />} // Nobody has scored this week

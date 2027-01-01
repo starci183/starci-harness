@@ -127,14 +127,8 @@ export type RowDrag = {
     readonly isOrigin?: boolean
 }
 
-/**
- * The tone of a row's leading edge: a 2px bar on the row's start edge in the theme's token of that tone (`accent`, `success`, `warning`, `danger`), the same bar a selected
- * table row draws. It marks a row that waits for the reader or leads a list (a pending approval, the most recent item), never a status word: the row's badge or meta carries the words.
- */
-export type RowEdgeTone = "accent" | "info" | "success" | "warning" | "danger"
-
-/** The tone of a table row's ground: the row takes the soft pair of the theme's token of that tone. The same four tones as the edge; see `DataTableRow.groundTone`. */
-export type RowGroundTone = RowEdgeTone
+/** The tone of a table row's ground: the row takes the soft pair of the theme's token of that tone; see `DataTableRow.groundTone`. */
+export type RowGroundTone = "accent" | "info" | "success" | "warning" | "danger"
 
 /** One row of a list. A destination links its text title; its sibling commands remain separate targets. */
 export type ListRowData = {
@@ -159,6 +153,7 @@ export type ListRowData = {
     readonly description?: ReactNode
     /** The lines a string description takes before it is cut, as on a `ListBox`: 1, 2, 3, or `wrap` for every line (a review's findings). Default two, three on a phone. */
     readonly descriptionLines?: ItemDescriptionLines
+    /** What leads the row. A row that waits for the reader or is broken says so here, by the tone of its tile (`warning`, `danger`), and in the words of its `description` or badge. */
     readonly leading?: ItemLeading
     /** At most two: the operational state, then one exception. */
     readonly badges?: readonly [BadgeData] | readonly [BadgeData, BadgeData]
@@ -166,10 +161,6 @@ export type ListRowData = {
     readonly isCurrent?: boolean
     /** How the row itself is doing. The row paints its state mark and tone; nothing else changes. */
     readonly state?: PresentationState
-    /** In a collection that reports outcomes: the direction of what this row reports (its leading edge). `edgeTone` draws the same edge for any other reason and wins when both are set. */
-    readonly verdict?: "success" | "danger"
-    /** The tone of the row's 2px leading edge, for a row that waits for the reader or leads the list; see `RowEdgeTone`. */
-    readonly edgeTone?: RowEdgeTone
     /**
      * `unread`: the row has not been read. Its title takes the strong weight and an accent dot follows it, the one look of an unread row (the same fact as a
      * `ListBox` item's `emphasis: "unread"`). The dot is decorative: `unreadLabel` is the word a screen reader reads before the title.

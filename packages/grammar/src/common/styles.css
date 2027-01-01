@@ -1984,53 +1984,6 @@
         list-style: none;
     }
 
-    /*
-     * THE VERDICT EDGE IS SHIPPED.
-     *
-     * A row that reports an outcome draws it as a 2px edge on the row's leading side. It is an INSET SHADOW, not a border and not a
-     * padded rule, so the row's content never moves. The row is addressed by `data-verdict`, which a `ListRow` emits from its
-     * `verdict` field.
-     *
-     * The offset is physical because `box-shadow` has no logical form; under `dir="rtl"` the edge
-     * stays on the left. No shipped object mirrors yet, so this is consistent rather than a new gap.
-     */
-    .starci-core-static-row {
-        --_verdict-edge: none;
-        --_row-edge-color: transparent;
-    }
-
-    .starci-core-static-row[data-verdict="success"] {
-        --_verdict-edge: inset 2px 0 0 0 var(--success);
-    }
-
-    .starci-core-static-row[data-verdict="danger"] {
-        --_verdict-edge: inset 2px 0 0 0 var(--danger);
-    }
-
-    /*
-     * The edge is painted from that one property, including under hover.
-     *
-     * An outcome that disappeared while the pointer rests on its row would be a worse row than one that never drew it.
-     */
-    /* @grammar-owner: StaticList */
-
-    /*
-     * THE ROW EDGE TONE. A row `edgeTone` draws the same 2px leading edge as the verdict, in the theme token of its tone (accent, success,
-     * warning, danger): an inset shadow, so the row's content never moves, painted under hover too. It wins over `verdict` when both are set.
-     * `DataTable` rows read `--_row-edge-color` the same way (see components-navigation.css).
-     */
-    [data-edge-tone="accent"] { --_row-edge-color: var(--accent); }
-
-    [data-edge-tone="success"] { --_row-edge-color: var(--success); }
-    [data-edge-tone="info"] { --_row-edge-color: var(--info); }
-    [data-edge-tone="warning"] { --_row-edge-color: var(--warning); }
-    [data-edge-tone="danger"] { --_row-edge-color: var(--danger); }
-    .starci-core-static-row[data-verdict="success"]:not([data-edge-tone]) { --_row-edge-color: var(--success); }
-    .starci-core-static-row[data-verdict="danger"]:not([data-edge-tone]) { --_row-edge-color: var(--danger); }
-
-    /* In a flush list the edge stands where the words begin, so what leads the row keeps the list's inline gap from it. */
-    .starci-core-list-row[data-edge-tone] > :is(.starci-core-list-row-leading, .starci-core-list-row-copy:first-child) { margin-inline-start: var(--_row-fill-reach); }
-
     /* The note of a card is a small muted line under the card, the full width of the card. */
     /* @grammar-owner: SurfaceCard */
     .starci-core-surface-note {
@@ -8605,14 +8558,6 @@
     }
     /* @grammar-owner: StaticList */
 
-    .starci-core-static-row[data-verdict="success"],
-    .starci-core-static-row[data-verdict="danger"]{
-        box-shadow: var(--_verdict-edge, none) !important;
-    }
-
-    .starci-core-static-row[data-edge-tone]{
-        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--_row-edge-color) !important;
-    }
     /* @grammar-owner: SurfaceCard */
 
     .starci-core-surface-note{
@@ -8823,8 +8768,7 @@
      * in a flush list. It is the same ground painted outside the box (no blur, no elevation), so the words stay on the title's edge and nothing moves.
      */
     .starci-core-list-row:is([data-grammar-row-pressable="true"]:hover, [data-grammar-current="true"]):not([data-grammar-diff], [data-grammar-board-card]){
-        /* The row's edge tone is part of the same shadow, or the hover would wipe it. */
-        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--_row-edge-color, transparent), calc(-1 * var(--_row-fill-reach)) 0 0 var(--_row-fill), var(--_row-fill-reach) 0 0 var(--_row-fill) !important;
+        box-shadow: calc(-1 * var(--_row-fill-reach)) 0 0 var(--_row-fill), var(--_row-fill-reach) 0 0 var(--_row-fill) !important;
     }
 
     /* An unavailable command fades, the reason it is unavailable does not: its description stays the muted ink at full strength. */

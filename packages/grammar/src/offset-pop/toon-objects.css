@@ -496,13 +496,13 @@
         border-radius: var(--offset-pop-pill-radius);
         pointer-events: none;
     }
-    /* Current (an accent edge) wears a small ticket, unavailable a dashed lock ring; both only where the row has no leading of its own. */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row:is([data-edge-tone="accent"], [data-grammar-state="unavailable"])[data-grammar-leading="false"] {
+    /* Current wears a small ticket, unavailable a dashed lock ring; both only where the row has no leading of its own. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row:is([data-grammar-current="true"], [data-grammar-state="unavailable"])[data-grammar-leading="false"] {
         --offset-pop-mark-lane: calc(2.5rem + var(--grammar-mark-gap));
         position: relative;
         padding-inline-start: var(--offset-pop-mark-lane);
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row:is([data-edge-tone="accent"], [data-grammar-state="unavailable"])[data-grammar-leading="false"]::before {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row:is([data-grammar-current="true"], [data-grammar-state="unavailable"])[data-grammar-leading="false"]::before {
         content: "";
         position: absolute;
         inset-inline-start: 0;
@@ -511,7 +511,7 @@
         transform: translateY(-50%);
     }
     /* @grammar-owner: ListRow */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-edge-tone="accent"][data-grammar-leading="false"]::before {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-current="true"][data-grammar-leading="false"]::before {
         height: 1.5rem;
         border: var(--offset-pop-outline-width) solid var(--border);
         border-radius: var(--offset-pop-radius-xs);
@@ -627,7 +627,7 @@
         height: 2.5rem !important;
     }
     /* @grammar-owner: ListRow */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-component="ListRow"][data-grammar-row]:is([data-grammar-state="affirmative"], [data-grammar-state="unavailable"], [data-edge-tone="accent"][data-grammar-leading="false"]) {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-component="ListRow"][data-grammar-row]:is([data-grammar-state="affirmative"], [data-grammar-state="unavailable"], [data-grammar-current="true"][data-grammar-leading="false"]) {
         box-shadow: none !important;
     }
 

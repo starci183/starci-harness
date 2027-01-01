@@ -8,6 +8,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Look, both families: 14px text stands on a 20 line everywhere (`--grammar-type-body-line`, the description of an overlay or a page header, a Popover, a toast, a caption of a picture). It was 20, 21 or 22. Long reading keeps its own lines.
 - Look, both families: the fields of a `Form`, a `Fieldset`, a `SchemaForm` and a `Grid kind="form"` stand 16 apart, no longer 32. The groups of a form (`Fieldset`, `Section`) stand 32 apart.
   App follow-up: a `Stack` that holds fields takes `gap="row"`; `gap-proximity` of `@starci/eslint-grammar` 0.66 names each place.
+- Removed: the coloured bar at the start of a row: `edgeTone` and `verdict` of a list row, `edgeTone` of a `DataTable` row, and the type `RowEdgeTone`. App follow-up: the tone goes on the row's round tile (`leading: { icon, tone }`) and its words say what it means; an accent edge on the item being read is `isCurrent`.
 - Removed: `gap` of `Grid kind="form"` and the type `FormGridGap`. App follow-up: delete the prop.
 - The package's own sheets name every distance: a padding, margin or gap reads a token, and the gap tokens hold the numbers of `spacing.ts` (`starci-grammar/spacing-scale`). Look: nothing moved by it.
 - Look, both families: a selected row of a `DataTable`, in the table, the phone list and the cards, takes the neutral fill of a current item and no longer the accent; its tick keeps the accent.

@@ -17,7 +17,7 @@ export const ListPage = () => (
       empty={null}
       items={[
         { id: 'hello', title: 'Làm quen', description: 'Xong cả 5 bài', state: 'affirmative', href: '/chu-de/lam-quen' },
-        { id: 'pho', title: 'Đi ăn phở', description: 'Đang ở bài 3 trên 6', edgeTone: 'accent', href: '/' },
+        { id: 'pho', title: 'Đi ăn phở', description: 'Đang ở bài 3 trên 6', isCurrent: true, href: '/' },
         { id: 'market', title: 'Đi chợ', description: 'Mở khi xong Đi ăn phở', state: 'unavailable' },
         { id: 'way', title: 'Hỏi đường', description: 'Mở khi xong Đi chợ', state: 'unavailable' },
         { id: 'bus', title: 'Đi xe buýt', description: 'Mở khi xong Hỏi đường', state: 'unavailable' },

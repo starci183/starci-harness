@@ -330,8 +330,6 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 {...(under === undefined ? {} : { "data-grammar-trail-under": under })}
                 {...(row.value == null ? {} : { "data-grammar-value": "true" })}
                 {...(chevronOnly ? { "data-grammar-chevron-only": "true" } : {})}
-                {...(row.verdict === undefined ? {} : { "data-verdict": row.verdict })}
-                {...(row.edgeTone === undefined ? {} : { "data-edge-tone": row.edgeTone })}
                 {...(row.emphasis === undefined ? {} : { "data-grammar-emphasis": row.emphasis })}
                 {...(row.diff === undefined ? {} : { "data-grammar-diff": row.diff })}
                 {...(row.onPress === undefined && row.href === undefined ? {} : { "data-grammar-row-pressable": "true" })}

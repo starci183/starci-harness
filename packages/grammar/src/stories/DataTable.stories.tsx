@@ -20,8 +20,8 @@ const COLUMNS: ReadonlyArray<G.DataTableColumn<OrderRow>> = [
 
 const ROWS: ReadonlyArray<OrderRow> = [
   { id: 'ord-1', code: 'ORD-1042', customer: 'Công ty TNHH Minh Phát', status: 'done', statusLabel: 'Delivered', total: '12,450,000 VND', href: '#ord-1042' },
-  { id: 'ord-2', code: 'ORD-1043', customer: 'Nguyễn Thị Lan Anh', status: 'running', statusLabel: 'Shipping', total: '3,200,000 VND', edgeTone: 'info' },
-  { id: 'ord-3', code: 'ORD-1044', customer: 'Cửa hàng Hòa Bình', status: 'waiting', statusLabel: 'Awaiting approval', total: '8,900,000 VND', edgeTone: 'warning' },
+  { id: 'ord-2', code: 'ORD-1043', customer: 'Nguyễn Thị Lan Anh', status: 'running', statusLabel: 'Shipping', total: '3,200,000 VND' },
+  { id: 'ord-3', code: 'ORD-1044', customer: 'Cửa hàng Hòa Bình', status: 'waiting', statusLabel: 'Awaiting approval', total: '8,900,000 VND' },
   { id: 'ord-4', code: 'ORD-1045', customer: 'Trần Quốc Bảo', status: 'error', statusLabel: 'Payment failed', total: '1,850,000 VND', groundTone: 'danger' },
 ];
 
@@ -153,7 +153,7 @@ type Invoice = G.DataTableRow & { readonly customer: string; readonly status: st
 
 const INVOICES: ReadonlyArray<Invoice> = [
   { id: 'i1', customer: 'Hoa Moc Spa', status: 'Paid', due: '02/11', amount: 4_900_000, paid: 4_900_000 },
-  { id: 'i2', customer: 'Thu Trang Studio', status: 'Overdue', due: '03/11', amount: 8_640_000, paid: 0, groundTone: 'danger', edgeTone: 'danger' },
+  { id: 'i2', customer: 'Thu Trang Studio', status: 'Overdue', due: '03/11', amount: 8_640_000, paid: 0, groundTone: 'danger' },
   { id: 'i3', customer: 'Minh Tran', status: 'Part paid', due: '04/11', amount: 3_200_000, paid: 1_000_000, groundTone: 'warning' },
   { id: 'i4', customer: 'Quoc Bao', status: 'Paid', due: '05/11', amount: 2_100_000, paid: 2_100_000, groundTone: 'success' },
   { id: 'i5', customer: 'Mai Phuong', status: 'Draft', due: '06/11', amount: 7_800_000, paid: 0, groundTone: 'accent' },
@@ -217,7 +217,7 @@ export const TotalsStates: Story = {
 };
 
 /**
- * A row `groundTone` is the whole row in its tone's soft pair, beside the `edgeTone` bar (the overdue row draws both). The status stays a word in its cell. A plain row stays
+ * A row `groundTone` is the whole row in its tone's soft pair. The status stays a word in its cell. A plain row stays
  * unpainted. At 390 the phone list rows draw the same ground.
  */
 export const RowGround: Story = {

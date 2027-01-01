@@ -37,7 +37,6 @@ const WORKFLOW_ROWS: ReadonlyArray<WorkflowRow> = [
     agent: 'Kiểm tra khung giờ trống của kỹ thuật viên, gửi xác nhận lịch và nhắc hẹn trước 2 tiếng.',
     human: 'Duyệt ngoại lệ khi khách yêu cầu đổi phòng riêng hoặc ưu đãi ngoài bảng giá chuẩn.',
     sla: '2 phút',
-    edgeTone: 'info',
   },
   {
     id: 'refund',

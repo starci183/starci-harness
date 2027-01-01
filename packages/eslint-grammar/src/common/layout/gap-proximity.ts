@@ -31,6 +31,7 @@ import { leavesFragments } from "../../lib/leaves-fragments.ts"
  *   its own role and region is the top of the scale, so there is nothing to step down to.
  * - `Grid kind="pair"`, `"sections"` or `"featured"` directly in a `PaneSection gap="section"`: its portions are sections of the pane that
  *   stand side by side, so they stand as far apart as the pane's other sections, and a PaneSection takes no wider gap.
+ * - A `Section` of `items` with no head (`ariaLabel` alone): one list, with no distance of its own.
  * - The props of a Grid (`main`, `rail`, `featured`...) are not children.
  *
  * Region is the top of the scale: any other region child in a region parent is still reported (the app steps it down).
@@ -79,6 +80,15 @@ interface Role {
 
 const isRole = (value: string | null): value is RoleName => value !== null && (ROLES as readonly string[]).includes(value)
 
+/** The parts of a `Section` that stand over its items. */
+const SECTION_HEAD = ["title", "caption", "fact", "count", "filter", "actions", "action"]
+
+/** True for a `Section` of `items` with nothing over them: it has no head to stand 16 from, so it is one block. */
+const isBareList = (opening: TSESTree.JSXOpeningElement): boolean =>
+  attributeOf(opening, "items") !== undefined &&
+  opening.attributes.every((each) => each.type === "JSXAttribute") &&
+  SECTION_HEAD.every((head) => attributeOf(opening, head) === undefined)
+
 /** The role of a layout element, or null when it is not a layout element or states no literal role. */
 const roleOf = (context: Context, element: TSESTree.JSXElement): Role | null => {
   const opening = element.openingElement
@@ -93,7 +103,7 @@ const roleOf = (context: Context, element: TSESTree.JSXElement): Role | null => 
     const gap = stringProp(opening, "gap")
     return isRole(gap) ? { name, role: gap } : null
   }
-  if (name === "Section") return { name, role: "row" }
+  if (name === "Section") return isBareList(opening) ? null : { name, role: "row" }
   if (name === "Grid") {
     const kind = stringProp(opening, "kind")
     const role = kind === null ? undefined : GRID_ROLES[kind]

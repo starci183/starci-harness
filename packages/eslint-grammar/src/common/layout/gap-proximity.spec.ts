@@ -61,6 +61,8 @@ test("GAP-PROXIMITY: a child stands at least one step closer than its parent", (
       { filename: BLOCK, code: code("<Form><Stack gap=\"row\"><Input label=\"Name\" /><Text>Hi</Text></Stack></Form>") },
       { filename: BLOCK, code: code("<Fieldset><Grid kind=\"form\" /></Fieldset>") },
       { filename: BLOCK, code: code("<Dialog title=\"Edit\"><Stack gap=\"row\"><Input label=\"Name\" /><Grid kind=\"form\" /></Stack></Dialog>") },
+      // a list with no head is one block
+      { filename: BLOCK, code: code("<Stack gap=\"row\"><Text>Hi</Text><Section kind=\"list\" ariaLabel=\"Steps\" items={items} empty={null} /></Stack>") },
       // fields beside a section are groups
       { filename: BLOCK, code: code("<Stack gap=\"section\"><RadioGroup label=\"Plan\" /><RadioGroup label=\"Term\" /><Section /></Stack>") },
       // the fields of a dialog stand a row apart; one field spaces nothing

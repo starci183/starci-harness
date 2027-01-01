@@ -106,7 +106,7 @@ export type { ErrorCode } from "../core/ErrorCodeLine.js"
 export type { ErrorData, ErrorReason } from "../core/loadingState.js"
 export { SurfaceCard, type SurfaceCardHighlightTone, type SurfaceCardProps, type SurfaceCardTone } from "../core/frame/SurfaceCard/index.js"
 export type {
-    AvatarData, BadgeData, CardHead, Figure, FigureAction, FigureDelta, FigureFlag, ImageData, ItemAction, ItemLeading, ItemMenu, ListRowData, RowDrag, RowEdgeTone, RowGroundTone, TileData, TileMark, TilePoster, WholeCardAction,
+    AvatarData, BadgeData, CardHead, Figure, FigureAction, FigureDelta, FigureFlag, ImageData, ItemAction, ItemLeading, ItemMenu, ListRowData, RowDrag, RowGroundTone, TileData, TileMark, TilePoster, WholeCardAction,
 } from "../core/surfaceCardData.js"
 export type { AccentCorner } from "../core/accentCorner.js"
 export { MarkdownTableFrame, type CodeLineRange, type MarkdownTableFrameProps } from "../core/frame/MarkdownArticle/index.js"

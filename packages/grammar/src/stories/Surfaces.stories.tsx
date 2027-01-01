@@ -140,11 +140,11 @@ export const SectionList: Story = {
       <State label="Rows with states, a fact and a caption" direction="column">
         <G.Section kind="list" title="Checks" fact="4 items" caption="Updated just now." items={checkRows} empty={<G.EmptyNotice message="Nothing to check." />} />
       </State>
-      <State label="Verdict collection (a row reports a direction)" direction="column">
+      <State label="A row reports its outcome in its state" direction="column">
         <G.Section
           kind="list"
           title="Movement"
-          items={[{ id: 'up', title: 'Ada', verdict: 'success' }, { id: 'down', title: 'Grace', verdict: 'danger' }]}
+          items={[{ id: 'up', title: 'Ada', state: 'affirmative' }, { id: 'down', title: 'Grace', state: 'negative' }]}
           empty={<G.EmptyNotice message="No movement." />}
         />
       </State>
