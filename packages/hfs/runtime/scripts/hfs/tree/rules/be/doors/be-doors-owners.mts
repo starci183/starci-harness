@@ -3,7 +3,7 @@
 import path from 'node:path';
 import { calledName, type Ask } from '../../../ask.mjs';
 import type { TreeRule } from '../../../rule.mjs';
-import { FILE_AT, declaredClasses, fileRule, isPackage, slotName, writtenValues, type FileJudging } from './be-doors-shared.mjs';
+import { FILE_AT, declaredClasses, fileRule, isPackage, isSpec, slotName, writtenValues, type FileJudging } from './be-doors-shared.mjs';
 import type { At, Class, Declaration, Member, Value, Written } from '../../../skeleton.mjs';
 
 const COMMON = '@starci/common';
@@ -11,7 +11,7 @@ const PROJECTION_SLOT = 'be.projections';
 const SCHEMA_TIERS = ['domain', 'platform', 'integrations'];
 const ZOD = /^zod(?:\/|$)/u;
 const MIXED = ['class-validator', 'class-transformer', '@nestjs/graphql'];
-const SCHEMA_FILE = /\.schema(?:\.spec)?\.ts$/u;
+const SCHEMA_FILE = /\.schema\.ts$/u;
 const SIBLING_SCHEMA = /^\.{1,2}\/(?:.*\/)?[^/]+\.schema(?:\.[cm]?[jt]s)?$/u;
 
 /** The capability of the `errors/<capability>.error.ts` home the file is, or null. */
@@ -94,7 +94,7 @@ const errorFamily = fileRule('BE_ERROR_HOME', (judging) => {
   }
 });
 
-/** Where zod may be named, and what may share that file. */
+/** Where zod may be named, and what may share that file. A spec declares no boundary: it names zod to hand it to its subject, or to read a schema back. */
 const schemaPlace = fileRule('BE_SCHEMA_PLACE', ({ file, ask, say }) => {
   const slot = slotName(file);
   const tier = ask.tierOf(file.rel);
@@ -112,7 +112,7 @@ const schemaPlace = fileRule('BE_SCHEMA_PLACE', ({ file, ask, say }) => {
     else if (!isSchema) say(use.at, '`zod` is imported outside a schema file. Declare the schema in `<name>.schema.ts` beside its reader.');
     else if (!SCHEMA_TIERS.includes(tier ?? '')) say(use.at, `\`zod\` is imported in a ${tier ?? 'non-owner'} file. Schemas belong to the owners of boundary data.`);
   }
-});
+}, file => !isSpec(file.rel));
 
 /** The name a chain of calls and members starts at. */
 const rootOf = (value: Value): string | null => {
@@ -120,8 +120,57 @@ const rootOf = (value: Value): string | null => {
   if (value.is === 'call' || value.is === 'member') return rootOf(value.of);
   return null;
 };
-const isLiteral = (value: Value): boolean => value.is === 'literal' && value.value !== null;
 const SYNTAX: Readonly<Record<string, string>> = { function: 'FunctionDeclaration', class: 'ClassDeclaration', enum: 'EnumDeclaration', namespace: 'ModuleDeclaration' };
+/** A type of zod that is a schema, and not what a parse or an inference gives. */
+const SCHEMA_TYPE = /^Zod(?!.*(?:Error|Issue|Parse))/u;
+/** A call that reads data and gives no schema. */
+const PARSING = /^(?:safe)?parse(?:Async)?$|^(?:safe)?(?:en|de)code(?:Async)?$/iu;
+const HOLDS = 'a schema file declares zod chains, tables of them, arrow functions whose written result is a `z.ZodType`, the constants its own schemas read, and types';
+
+/** Whether a chain reads data on its way. */
+const isParsed = (value: Value): boolean => {
+  if (value.is === 'member') return isParsed(value.of);
+  if (value.is !== 'call') return false;
+  const { of } = value;
+  return PARSING.test(of.is === 'name' ? of.name.split('.').at(-1) ?? '' : of.is === 'member' ? of.name : '') || isParsed(of);
+};
+
+/** What a name or a value of a schema file is: a schema or a table of them, an arrow that makes one, or a constant its schemas read. */
+type Part = 'schema' | 'maker' | 'constant';
+
+/** Reads the parts of one schema file; null for a value that is none. */
+const partsOf = (zod: ReadonlySet<string>, declared: ReadonlyMap<string, Part>) => {
+  const named = (name: string | null): Part | null => (name === null ? null : zod.has(name) ? 'schema' : declared.get(name) ?? null);
+  /** A chain of calls on zod, a schema or a table of them, or the call of a maker. */
+  const isChain = (value: Value, parameters: ReadonlySet<string>): boolean => {
+    const root = rootOf(value);
+    return !isParsed(value) && root !== null && (parameters.has(root) || ['schema', 'maker'].includes(named(root) ?? ''));
+  };
+  /** Known gap: of a body only the value its last `return` gives is read, not the statements before it. */
+  const isMaker = (value: Value & { readonly is: 'function' }): boolean => {
+    const { result, gives, parameters } = value;
+    const [root, ...rest] = result?.is === 'name' ? result.name.split('.') : [];
+    const isSchemaType = root !== undefined && zod.has(root) && SCHEMA_TYPE.test(rest.at(-1) ?? root);
+    return isSchemaType && gives !== undefined && isChain(gives, new Set(parameters.flatMap(item => item.name ?? [])));
+  };
+  const partOf = (value: Value): Part | null => {
+    switch (value.is) {
+      case 'literal': return 'constant';
+      case 'other': return value.syntax === 'RegularExpressionLiteral' ? 'constant' : null;
+      case 'name': return named(rootOf(value));
+      case 'call': case 'member': return isChain(value, new Set()) ? 'schema' : null;
+      case 'function': return isMaker(value) ? 'maker' : null;
+      case 'spread': return partOf(value.of);
+      case 'array': case 'object': {
+        const parts = (value.is === 'array' ? value.items : [...value.entries.map(entry => entry.value), ...value.spreads ?? []]).map(partOf);
+        if (parts.includes(null)) return null;
+        return parts.some(part => part !== 'constant') ? 'schema' : 'constant';
+      }
+      default: return null;
+    }
+  };
+  return partOf;
+};
 
 /** The reasons a schema file holds more than zod values and types, as far as its declarations say. */
 const schemaValues = fileRule('BE_SCHEMA_PLACE', ({ file, say }) => {
@@ -130,14 +179,17 @@ const schemaValues = fileRule('BE_SCHEMA_PLACE', ({ file, say }) => {
   const zod = imported(ZOD);
   const report = (problem: string): void => { say(FILE_AT, `This schema file holds logic: ${problem}.`); };
   if (zod.size === 0) { report('it imports no zod, so it is not a boundary schema'); return; }
-  const declared = imported(SIBLING_SCHEMA);
+  const declared = new Map<string, Part>([...imported(SIBLING_SCHEMA)].map(name => [name, 'schema']));
+  const partOf = partsOf(zod, declared);
+  const listed = new Set(lists.map(item => item.name));
   for (const item of declarations) {
     if (item.is === 'type' || item.is === 'interface') continue;
     if (item.is !== 'variable') { report(`a ${String(SYNTAX[item.is])} is logic, not a schema value`); continue; }
-    if (item.value && isLiteral(item.value) && item.of === undefined) { declared.add(item.name); continue; }
-    const root = item.value ? rootOf(item.value) : null;
-    if (item.of !== undefined || root === null || !(zod.has(root) || declared.has(root))) report(`${item.name} is not a zod schema (a schema file declares only zod chains and types)`);
-    else declared.add(item.name);
+    const part = item.value && item.of === undefined ? partOf(item.value) : null;
+    if (part === null) { report(`${item.name} is not a zod schema (${HOLDS})`); continue; }
+    declared.set(item.name, part);
+    // A single literal, such as a limit, may be told to others; a pattern or a list of values may not.
+    if (part === 'constant' && item.value?.is !== 'literal' && (item.exported !== undefined || listed.has(item.name))) report(`${item.name} is a constant other files read; declare it with its readers, or keep it unexported for the schemas of this file`);
   }
   if (gives || lists.some(item => item.as === 'default')) report('a ExportAssignment is logic, not a schema value');
 }, file => file.rel.endsWith('.schema.ts'));

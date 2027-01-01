@@ -43,6 +43,36 @@ test('a schema and where zod is named', (t) => {
   ].sort());
 });
 
+test('the parts of a schema file: tables, makers and the constants its own schemas read', (t) => {
+  const file = `${orders}/a.schema.ts`;
+  const head = "import { z } from 'zod';\nimport { b } from './b.schema';\n";
+  const parts = [
+    'const KEY = /^[a-z]+$/u;', "const KINDS: readonly Kind[] = ['run', 'end'];",
+    'const keySchema = z.string().regex(KEY);', 'const shape = { key: keySchema, at: z.int() };',
+    'const MEMBERS = { run: { required: { keySchema }, optional: { b, ...shape } }, end: { required: {} } } as const satisfies Members;',
+    'const named = (words: string): z.ZodType => keySchema.describe(words);',
+    'const stepOf = (kind: Kind): z.ZodType<Step> => {\n  const shape = { kind: z.literal(kind), ...MEMBERS[kind].required };\n  return z.strictObject(shape);\n};',
+    'const maybe = (one: z.ZodString): z.ZodOptional<z.ZodString> => one.optional();',
+    'export const stepSchema = z.union(KINDS.map(stepOf)).or(MEMBERS.run.optional.b);', "export const titleSchema = named('The title.');", 'export const MAX = 3;',
+  ];
+  assert.deepEqual(said(judged(t, DOOR_OWNER_RULES, { files: { [file]: `${head}${parts.join('\n')}\n` } })), []);
+  const refused = [
+    'export const KEY = /^[a-z]+$/u;', "const KINDS = ['run'];\nexport { KINDS };",
+    'const count = (kind: Kind): number => KINDS.length;', 'const open = (words: string) => z.string().describe(words);',
+    'const read = (raw: string): z.infer<typeof b> => b.parse(raw);', 'const failed = (raw: string): z.ZodError => b.safeParse(raw).error;',
+    'const stop = (): z.ZodType => {\n  throw new Error();\n};', 'const env = z.object({}).parse(process.env);', 'const port = b.parse(process.env).port;',
+    "const KINDS = ['run'];\nconst UPPER = KINDS.map(upper);", 'const table = { b, now: Date.now() };', 'const home = process.env.HOME;', 'function made(): z.ZodType { return z.string(); }',
+  ];
+  const files = Object.fromEntries(refused.map((line, at) => [`${orders}/r${String(at)}.schema.ts`, `${head}${line}\n`]));
+  assert.deepEqual(said(judged(t, DOOR_OWNER_RULES, { files })), Object.keys(files).map(rel => `BE_SCHEMA_PLACE ${rel}:1`).sort());
+});
+
+test('a spec names zod and is no schema', (t) => {
+  const spec = "import { z } from 'zod';\nconst given = z.object({});\n";
+  assert.deepEqual(said(judged(t, DOOR_OWNER_RULES, { files: { [`${orders}/a.service.spec.ts`]: spec, [`${orders}/a.schema.spec.ts`]: spec } })), []);
+  assert.deepEqual(said(judged(t, DOOR_OWNER_RULES, { files: { [`${orders}/a.service.ts`]: spec } })), [`BE_SCHEMA_PLACE ${orders}/a.service.ts:1`]);
+});
+
 test('a projection, a consumer and the payload of its event', (t) => {
   const projection = 'src/modules/projections/totals';
   const consumers = 'src/features/api/orders/transport/message';
