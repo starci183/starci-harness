@@ -115,6 +115,38 @@ test("GAP-PROXIMITY: a child stands at least one step closer than its parent", (
   })
 })
 
+test("cards, the ends of a row and a titled body are read by what their gap parts", () => {
+  plainTester().run("gap-proximity", gapProximity, {
+    valid: [
+      // the card gap is 16 or wider
+      { filename: BLOCK, code: code("<Grid kind=\"cards\"><Stack gap=\"inline\" /></Grid>") },
+      { filename: BLOCK, code: code("<Grid kind=\"cards\" gap=\"card\"><Stack gap=\"inline\" /></Grid>") },
+      { filename: BLOCK, code: code("<Grid kind=\"cards\" gap={gap}><Stack gap=\"row\" /></Grid>") },
+      { filename: BLOCK, code: code("<Section><Grid kind=\"cards\" /></Section>") },
+      { filename: BLOCK, code: code("<Stack gap=\"inline\"><Text>A</Text><Text>B</Text><Grid kind=\"cards\" /></Stack>") },
+      // the free room parts the two ends
+      { filename: BLOCK, code: code("<Cluster gap=\"inline\" justify=\"between\"><Button>Back</Button><Cluster gap=\"inline\" /></Cluster>") },
+      // a title and its body
+      { filename: BLOCK, code: code("<Stack gap=\"inline\"><Text role=\"label.item\">Steps</Text><Stack gap=\"section\" /></Stack>") },
+      { filename: BLOCK, code: code("<Stack gap=\"inline\"><G.Heading level={3}>Steps</G.Heading><Grid kind=\"form\" /></Stack>") },
+    ],
+    invalid: [
+      { filename: BLOCK, code: code("<Grid kind=\"cards\"><Stack gap=\"row\" /></Grid>"), errors: [wide] },
+      { filename: BLOCK, code: code("<Grid kind=\"cards\" gap=\"inline\"><Stack gap=\"inline\" /></Grid>"), errors: [wide] },
+      { filename: BLOCK, code: code("<Stack gap=\"inline\"><Grid kind=\"cards\" gap=\"inline\" /></Stack>"), errors: [wide] },
+      // a row that does not part its ends
+      { filename: BLOCK, code: code("<Cluster gap=\"inline\"><Cluster gap=\"inline\" /></Cluster>"), errors: [wide] },
+      // a row of the same step under a stack's own is no title row
+      { filename: BLOCK, code: code("<Stack gap=\"inline\"><Cluster gap=\"inline\" /><Text>A</Text></Stack>"), errors: [wide] },
+      // no title, a plain text, a body of the title's own step, more than one body
+      { filename: BLOCK, code: code("<Stack gap=\"inline\"><Text>A</Text><Stack gap=\"section\" /></Stack>"), errors: [wide] },
+      { filename: BLOCK, code: code("<Stack gap=\"inline\"><Text role=\"label.item\">A</Text><Stack gap=\"inline\" /></Stack>"), errors: [wide] },
+      { filename: BLOCK, code: code("<Stack gap=\"inline\"><Text role=\"label.item\">A</Text><Stack gap=\"row\" /><Text>B</Text></Stack>"), errors: [wide] },
+      { filename: BLOCK, code: code("<Stack gap=\"row\"><Text role=\"label.item\">A</Text><Stack gap=\"section\" /></Stack>"), errors: [wide] },
+    ],
+  })
+})
+
 test("side-by-side sections of a pane stand at the pane's own section gap, and nothing else does", () => {
   plainTester().run("gap-proximity", gapProximity, {
     valid: ["pair", "sections", "featured"].map((kind) => ({ filename: BLOCK, code: code(`<PaneSection gap="section"><Grid kind="${kind}" /></PaneSection>`) })),

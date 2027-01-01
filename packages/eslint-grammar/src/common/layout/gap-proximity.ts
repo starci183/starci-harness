@@ -15,8 +15,8 @@ import { leavesFragments } from "../../lib/leaves-fragments.ts"
  * WHAT IT READS. A Grammar layout element (imported from `@starci/grammar`) nested DIRECTLY in another: through plain
  * fragments, `{cond ? <x/> : null}`, `{cond && <x/>}` and `{items.map(() => <x/>)}`, never through another element.
  * Roles: `Stack` and `Cluster` are their `gap` literal (a non-literal gap has no role and is skipped); `PaneSection` is
- * its `gap`, default `inline`; `Section` is `row` (its head, filter and body stand 16 apart); `Grid` by kind (`cards`,
- * `week`, `week-summary` inline; `sections`, `pair`, `featured` section; `form` row; `main-rail` region); `Form` and
+ * its `gap`, default `inline`; `Section` is `row` (its head, filter and body stand 16 apart); `Grid` by kind (`cards` row, for
+ * the card gap is 16 or wider, and inline with `gap="inline"`; `week`, `week-summary` inline; `sections`, `pair`, `featured` section; `form` row; `main-rail` region); `Form` and
  * `Fieldset` are row (their fields stand 16 apart), and a `Form` that holds a `Fieldset` or a `Section` is section (its groups stand 32 apart).
  *
  * WHAT IT LEAVES ALONE.
@@ -31,6 +31,10 @@ import { leavesFragments } from "../../lib/leaves-fragments.ts"
  *   its own role and region is the top of the scale, so there is nothing to step down to.
  * - `Grid kind="pair"`, `"sections"` or `"featured"` directly in a `PaneSection gap="section"`: its portions are sections of the pane that
  *   stand side by side, so they stand as far apart as the pane's other sections, and a PaneSection takes no wider gap.
+ * - What stands in a `Cluster justify="between"`: its two ends are parted by the free room, and its gap is only the least of it.
+ * - The body of a titled `Stack gap="inline"`: a `Heading` or a label `Text`, then one row or section layout. The 8 is title to body,
+ *   not a gap between siblings, so the fields (16) or the groups (32) of the body read as one thing under their title.
+ * - A `Grid kind="cards"` with the card gap in another layout: each of its cards is a surface with an edge of its own.
  * - A `Section` of `items` with no head (`ariaLabel` alone): one list, with no distance of its own.
  * - The props of a Grid (`main`, `rail`, `featured`...) are not children.
  *
@@ -60,7 +64,7 @@ const FIELD_CHILDREN: ReadonlySet<string> = new Set([...FORM_CONTROLS, "Field"])
 const FORM_GROUPS: ReadonlySet<string> = new Set(["Fieldset", "Section"])
 
 const GRID_ROLES: Readonly<Record<string, RoleName>> = {
-  cards: "inline", week: "inline", "week-summary": "inline", sections: "section", pair: "section", featured: "section", form: "row", "main-rail": "region",
+  cards: "row", week: "inline", "week-summary": "inline", sections: "section", pair: "section", featured: "section", form: "row", "main-rail": "region",
 }
 
 /** The values the `gap` prop of a component takes in the Grammar's types; one that is not here fixes its own role. */
@@ -106,6 +110,11 @@ const roleOf = (context: Context, element: TSESTree.JSXElement): Role | null => 
   if (name === "Section") return isBareList(opening) ? null : { name, role: "row" }
   if (name === "Grid") {
     const kind = stringProp(opening, "kind")
+    if (kind === "cards" && attributeOf(opening, "gap") !== undefined) {
+      const gap = stringProp(opening, "gap")
+      if (gap === "inline") return { name: 'Grid kind="cards"', role: "inline" }
+      if (gap !== "card") return null
+    }
     const role = kind === null ? undefined : GRID_ROLES[kind]
     return role === undefined || kind === null ? null : { name: `${name} kind="${kind}"`, role }
   }
@@ -176,6 +185,14 @@ const fieldsOf = (context: Context, stack: TSESTree.JSXElement): number =>
 const fits = (child: Role, parent: Role): boolean =>
   ROLES.indexOf(child.role) < ROLES.indexOf(parent.role) || (parent.name === "PaneSection" && parent.role === "section" && SECTION_GRIDS.has(child.name))
 
+/** True for a `Stack gap="inline"` of a title and one body: its gap is title to body. */
+const isTitled = (context: Context, stack: TSESTree.JSXElement): boolean => {
+  const [title, body, ...more] = renderedChildren(stack.children)
+  if (title?.type !== "JSXElement" || body === undefined || more.length > 0) return false
+  const name = grammarName(context, title.openingElement)
+  return name === "Heading" || (name === "Text" && (stringProp(title.openingElement, "role") ?? "").startsWith("label"))
+}
+
 /** What the author can write: the widest gap of the child that fits, the narrowest of the parent that does, or neither. */
 const adviceFor = (child: Role, parent: Role): string => {
   const own = (GAPS[child.name] ?? []).filter((role) => fits({ ...child, role }, parent)).at(-1)
@@ -221,6 +238,12 @@ export const gapProximity: Rule.RuleModule = defineRule({
         // A row stack or a form grid in a Form, a Fieldset or a row stack of fields repeats the form's own step: the fields and what follows them stand 16 apart.
         const spacesFields = containerName === "Form" || containerName === "Fieldset" || (containerName === "Stack" && fieldsOf(context, container) > 0)
         if (child.role === "row" && parent.role === "row" && spacesFields && child.name !== "Section" && child.name !== "Fieldset") return
+        // The two ends of a row are parted by the free room, not by the gap.
+        if (containerName === "Cluster" && stringProp(container.openingElement, "justify") === "between") return
+        // Cards are surfaces: each has its own edge, so their gap is not read against the one around the grid.
+        if (child.name === 'Grid kind="cards"' && child.role === "row") return
+        // A title stands 8 over its body, and the parts of the body keep their own 16 or 32.
+        if (containerName === "Stack" && parent.role === "inline" && (child.role === "row" || child.role === "section") && isTitled(context, container)) return
         // A form on a page is a Section and a Form: the Section's gap is head to body, the Form's is field to field.
         if (containerName === "Section" && (child.name === "Form" || child.name === "Fieldset")) return
         context.report({
