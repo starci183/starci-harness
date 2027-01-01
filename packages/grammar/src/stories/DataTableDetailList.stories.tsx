@@ -31,3 +31,23 @@ export const OpenRowWithList: Story = {
     />
   ),
 };
+
+const WIDE = ['Người giao', 'Máy chạy', 'Bắt đầu', 'Xong lúc', 'Nhánh', 'Lần thử', 'Bộ nhớ', 'Ghi chú'];
+/** A table wider than its region: the open row's detail keeps the width of the region and stays in view while the columns scroll. The chosen row takes the neutral fill. */
+export const OpenRowInWideTable: Story = {
+  render: () => (
+    <div style={{ inlineSize: 720 }}>
+      <G.DataTable
+        label="Việc của trại Tấn Dũng"
+        phone="list"
+        emptyContent="Chưa có việc"
+        selectionMode="single"
+        selectedIds={["b"]}
+        columns={[{ id: 'name', label: 'Việc', isRowHeader: true }, { id: 'state', label: 'Trạng thái' }, ...WIDE.map((label) => ({ id: label, label }))]}
+        rows={lanes}
+        renderCell={(row, columnId) => (columnId === 'name' ? row.name : columnId === 'state' ? row.state : `${columnId} 14:24`)}
+        renderDetail={(row) => row.id === 'a' ? <G.Section kind="list" title="Các bước" items={steps} empty={null} /> : null}
+      />
+    </div>
+  ),
+};

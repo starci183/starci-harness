@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.65.2 - 2027-01-01
+
+- Look, both families: a selected row of a `DataTable`, in the table, the phone list and the cards, takes the neutral fill of a current item and no longer the accent; its tick keeps the accent.
+- Look, both families: the detail of an open row in a table wider than its region takes the width of the region and stays in view while the columns scroll. App follow-up: none.
+
 ## 0.65.1 - 2027-01-01
 
 - Look, both families: in a step graph on a wide screen the columns of a fork grow, together, until the name and the line of each card stand on one line beside what ends its row, up to the width of a step on the main road (`stepRowWidth`; the boxes give `oneLine`). A phone keeps the stacked cards.

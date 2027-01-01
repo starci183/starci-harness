@@ -42,7 +42,7 @@ const PINS: readonly { readonly selector: string; readonly holds: readonly strin
     { selector: ".starci-core-data-table", holds: ["border: 0", "border-radius: 0", "background: transparent", "box-shadow: none"] },
     { selector: ".starci-core-data-table .table__column", holds: ["border-block-end: var(--grammar-seam-width) solid var(--border)"] },
     { selector: ".starci-core-data-table .table__row .table__cell", holds: ["border-block-end: var(--grammar-seam-width) solid var(--separator)"] },
-    { selector: '.starci-core-data-table-row[data-grammar-selected="true"]', holds: ["background: var(--accent-soft)"] },
+    { selector: '.starci-core-data-table-row[data-grammar-selected="true"]', holds: ["background: var(--default)"] },
     /* THE FLAT FIGURES: no tile, no ground, no outer border; the figures touch and draw inner hairlines only. */
     { selector: '.starci-core-description-list[data-grammar-description-layout="stat-strip"]', holds: ["gap: 0", "border: 0", "background: transparent"] },
     { selector: '.starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair', holds: ["border: 0", "background: transparent"] },

@@ -1354,6 +1354,7 @@
     }
 
     .starci-core-data-table-scroll {
+        container: starci-core-data-table-scroll / inline-size;
         max-width: 100%;
         overflow-x: auto;
         overscroll-behavior-inline: contain;
@@ -1433,10 +1434,17 @@
 
     /* A group heading row: one cell across the table, 12 / 600 muted over a `--border` line, no fill; its label at the start and its fact at the end. */
 
-    /* AN OPEN ROW'S DETAIL: a row of its own across every column, no line between the record and what it opened to. Its content is a page's, so its words wrap. */
+    /* AN OPEN ROW'S DETAIL: a row of its own across every column, no line between the record and what it opened to. Its content is a page's, so its words wrap.
+     * In a table wider than its region it takes the width of the region and stays in view while the columns scroll under it. */
     .starci-core-data-table-detail {
         min-width: 0;
         max-width: 100%;
+    }
+
+    .starci-core-data-table-detail-cell > .starci-core-data-table-detail {
+        position: sticky;
+        inset-inline-start: var(--grammar-inset);
+        width: min(100%, calc(100cqi - 2 * var(--grammar-inset)));
     }
 
     .starci-core-data-table :is(.starci-core-data-table-list-row, .starci-core-data-table-card) > .starci-core-data-table-detail {
@@ -1461,7 +1469,7 @@
         width: var(--starci-core-control-min-size);
     }
 
-    /* A row `edgeTone` draws the same 2px bar on its start edge in its tone; a selected row, below, takes the accent soft fill and keeps this bar. */
+    /* A row `edgeTone` draws the same 2px bar on its start edge in its tone; a selected row, below, takes the neutral fill and keeps this bar. */
 
     /*
      * THE ROW GROUND TONE. A row `groundTone` paints the whole row with its tone's soft pair, the words in the pair's foreground, for a row whose status the whole row answers.
@@ -1476,7 +1484,7 @@
     .starci-core-data-table-row[data-ground-tone="danger"], .starci-core-data-table-list-row[data-ground-tone="danger"] { --_row-ground: var(--danger-soft); --_row-ground-ink: var(--danger-soft-foreground); --starci-core-soft-ink: var(--danger-soft-foreground); }
 
     /*
-     * A selected row is the accent soft pair: the `--accent-soft` fill and `--accent-soft-foreground` words in every cell, no bar on any edge. A pressable row under the pointer
+     * A selected row takes the neutral fill of a current item (`--default`, words in `--default-foreground`) in every cell, never the accent, and no bar on any edge. A pressable row under the pointer
      * keeps the selected fill; an unselected one takes the neutral hover fill (`--surface-secondary`), the words unchanged.
      */
 
@@ -3529,16 +3537,16 @@
         }
     }
     .starci-core-data-table-row[data-grammar-selected="true"] {
-        background: var(--accent-soft) !important;
-        color: var(--accent-soft-foreground) !important;
+        background: var(--default) !important;
+        color: var(--default-foreground) !important;
     }
     .starci-core-data-table-row[data-grammar-selected="true"] .starci-core-data-table-cell {
-        background: var(--accent-soft) !important;
-        color: var(--accent-soft-foreground) !important;
+        background: var(--default) !important;
+        color: var(--default-foreground) !important;
     }
     .starci-core-data-table-list-row[data-grammar-selected="true"] {
-        background: var(--accent-soft) !important;
-        color: var(--accent-soft-foreground) !important;
+        background: var(--default) !important;
+        color: var(--default-foreground) !important;
     }
     .starci-core-data-table-placeholder {
         color: var(--muted) !important;
@@ -3668,8 +3676,8 @@
         color: var(--starci-core-row-ground-ink) !important;
     }
     .starci-core-data-table-card[data-grammar-selected="true"] {
-        background: var(--accent-soft) !important;
-        color: var(--accent-soft-foreground) !important;
+        background: var(--default) !important;
+        color: var(--default-foreground) !important;
     }
     .starci-core-data-table-card[data-grammar-selected="true"] .starci-core-data-table-list-mark {
         border-color: var(--accent) !important;

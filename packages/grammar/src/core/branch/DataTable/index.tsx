@@ -72,7 +72,7 @@ export type DataTableRow = {
     readonly id: string
     /** A destination: the whole row becomes a link target, so a click or Enter on the row navigates through the app's router. */
     readonly href?: string
-    /** The tone of the row's 2px leading edge: a row that waits for the reader or leads the table. A selected row draws the accent bar instead. */
+    /** The tone of the row's 2px leading edge: a row that waits for the reader or leads the table. A selected row keeps it. */
     readonly edgeTone?: RowEdgeTone
     /**
      * The tone of the row's ground: the row is painted with that tone's soft pair (`x-soft` behind, `x-soft-foreground` on the words), full width, for a row whose status the
