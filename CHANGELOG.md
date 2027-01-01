@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 2.1.1 - 2027-01-01
 
+- Changed: the CLI requires @starci/hfs@6.19.0, @starci/seed@0.4.0, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).
+
 - Removed: the gallery of screens (the root `gallery/` of an app): `starci test shoot` takes only the command after `--` (`--screens`, `--member`, `--widths`, `--local-web`, `--out` are gone) and `starci test look` and `test uat` read `fe/gallery/look.json` alone.
 - Removed: every old form beside the new one in the harness: dotenv sealed members, `starci app stack ingress` and `deploy.ingress` (the old-edge takeover), the earlier spellings of extensions and package slots, the inbox backfill files, `AppOverride` of `@starci/test-world`, the `pick` notice of `check shape-pick`.
 - Changed: one home for each fact. Several ways are one way, one thing is said and judged in one place, and a folder is a domain (CONTRIBUTING.md). About eighty finding codes and thirty lint rules that said a thing twice are gone; the changelogs of the packages name each.
