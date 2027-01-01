@@ -56,6 +56,16 @@ test("local HFS forces unchanged tracked files, expands the source owner and wri
     assert.match(USAGE, /--files/u)
 })
 
+test("a named file brings the shape record beside it, and no other record", async t => {
+    const named = "fe/apps/web/src/components/composites/Named", other = "fe/apps/web/src/components/composites/Other"
+    const files = { ...FILES, [named + "/index.tsx"]: "export const Named = () => null\n", [named + "/shape.yaml"]: "shapes: 1\n", [other + "/index.tsx"]: "export const Other = () => null\n", [other + "/shape.yaml"]: "shapes: 1\n" }
+    const cwd = appRepo(t, files)
+    for (const file of [named + "/index.tsx", named + "/shape.yaml"]) {
+        const found = checkSelectedStructure(cwd, "hfs", [file], Object.keys(files), () => {}).findings.filter(item => item.code === "HFS_APP_GALLERY_SHAPE_INVALID")
+        assert.deepEqual(found.map(item => item.path), [named + "/shape.yaml"], file)
+    }
+})
+
 test("the secrets gate over two named files never reads a third file", async t => {
     const selected = ["be/src/notes.ts", "be/src/other.ts"]
     const files = { ...FILES, "be/src/unrelated.ts": "export const unrelated = 1", "fe/src/unrelated.ts": "", "be/tsconfig.json": "broken" }

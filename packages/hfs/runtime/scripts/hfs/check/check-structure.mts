@@ -105,6 +105,8 @@ import { feNoTestsFindings } from '../rules/test/fe-no-tests.mjs';
 import { editionFindings } from '../rules/app/edition.mjs';
 import { feStackFindings } from '../rules/fe/fe-stack.mjs';
 import { CONTENT_CODES, contentFindings } from '../rules/content-findings.mjs';
+import { galleryParams } from '../gallery/gallery.mjs';
+import { shapeFindings } from '../rules/gallery/gallery-shapes.mjs';
 import { trackedStacksGateFindings } from '../stack/stacks-gate.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import { pinFindings, pinnedManifests } from './pin-findings.mjs';
@@ -322,7 +324,7 @@ export function checkSelectedStructure(repoRoot: string, gate: "hfs" | "secrets"
             for (const item of found) findings.push({ ...item, side, path: onSide(side, item.path), message: message(item.message ?? item.code) })
         } else findings.push(...found)
     }
-    if (gate === "hfs") explain("Checks the slots, required owner files, declared inputs and molds of the named files. Rules of the whole repository are not judged.")
+    if (gate === "hfs") explain("Checks the slots, required owner files, declared inputs and molds of the named files, and the shape record beside them. Rules of the whole repository are not judged.")
     if (app.profile !== APP_SCOPE) {
         inspect(root, files, tracked)
         if (gate === "hfs") findings.push(...moldFindings(judgedSide(judgeSide, { repositoryRoot: repoRoot, paths: files }), null, repoRoot))
@@ -348,6 +350,11 @@ export function checkSelectedStructure(repoRoot: string, gate: "hfs" | "secrets"
             if (!selected.length) continue
             inspect(root.sides![side], selected, local(tracked), side)
             if (gate === "hfs") findings.push(...moldFindings(judgedSide(judgeSide, { repositoryRoot: sideRoot, paths: selected }), side, sideRoot))
+        }
+        // A record says what the files beside it draw, so it is judged when any file of its folder is named.
+        if (gate === "hfs" && files.some(file => file.startsWith("fe/"))) {
+            const beside = (record: string): boolean => files.some(file => file.startsWith(path.posix.dirname(record) + "/"))
+            findings.push(...shapeFindings(repoRoot, galleryParams(root.manifest)).filter(item => beside(item.path)))
         }
     }
     return { findings: onePerPlace(findings), checked: files.length, expanded: [...expanded] }
