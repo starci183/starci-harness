@@ -1,6 +1,6 @@
 {
   "name": "@starci/hfs",
-  "version": "6.19.6",
+  "version": "6.20.0",
   "description": "The StarCi app command implementation for scaffolding, linting, checking and synchronizing one product repository.",
   "type": "module",
   "license": "MIT",
@@ -23,10 +23,6 @@
     "./tool-cache": {
       "types": "./check/run-log.d.mts",
       "default": "./check/run-log.mjs"
-    },
-    "./install-record": {
-      "types": "./check/install-record.d.mts",
-      "default": "./check/install-record.mjs"
     },
     "./form-bounds": {
       "types": "./emit/form-bounds.d.mts",

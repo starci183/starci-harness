@@ -116,7 +116,7 @@ pins:
     side: be
     source: packages/steps/package.json
   '@starci/hfs':
-    version: 6.19.6
+    version: 6.20.0
     side: both
     source: packages/hfs/package.json
   # --- tooling

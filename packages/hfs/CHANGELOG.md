@@ -2,6 +2,15 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.20.0 - 2027-01-01
+
+- Changed: `starci app check` keeps nothing of a run. The `test` gate runs every unit spec each time, as the other gates judge everything each time: it runs the app's Jest once in the form of a CI shard, merges the coverage report with `@starci/jest-preset/merge` into `be/coverage/lcov.info` and judges that. The lines, functions and branches are the same as before; the hit counts are now Jest's own. The records of the unit specs, their store, their keys and the counts of reused specs are gone. A red exit of Jest that no spec explains is an error.
+- Removed: `--fresh` of `starci app check` and `starci app check --release`: every run is one. App follow-up: old: `starci app check --fresh` in a package.json script, a hook or a workflow; new: `starci app check`; edit: delete the flag, which is refused as `unknown flag --fresh`.
+- Removed: `heavyMemoryMiB` of `.starcistacks/application-stacks.yaml`, the memory figures of the check's commands. The memory a deployed service reserves and is limited to stays as it is. App follow-up: old: a block `heavyMemoryMiB:` in that file; new: none; edit: delete the block, which the `hfs` gate refuses as `$.heavyMemoryMiB: unknown key`.
+- Changed: a command handed to starci-harness says what it is, where it runs, its environment, its time budget, its output limit and its workers, and no longer a cache mode, a folder to measure or whether it may be stopped to be measured. `managed/format` and the rules pass take their threads from the cores alone, at most four and two. App follow-up: none.
+- Changed: the fast checks of an urgent release run each time; a green row an earlier run of the release check left for the commit is not taken. The rows of one release run that `app check` already judged still take its verdict. App follow-up: none.
+- Removed: the export `@starci/hfs/install-record`, which nothing outside the package reads. App follow-up: none.
+
 ## 6.19.6 - 2027-01-01
 
 - Changed: `BE_SCHEMA_PLACE` tells the parts of a schema file from logic: a table of zod schemas, an arrow function whose written result is a `z.ZodType` and a constant the file's own schemas read are parts of the declaration. What reads the world, parses, throws or computes a value for others stays refused, and a chain that parses, which passed for a schema, is refused now. App follow-up: old: `export const readOrder = order.safeParse(input)` in `<name>.schema.ts`; new: the schema alone there; edit: move the parse to the reader that imports the schema.
