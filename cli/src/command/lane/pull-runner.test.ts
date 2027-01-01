@@ -104,7 +104,7 @@ void test("a second runner while one holds the lock syncs nothing; a mark with a
 })
 
 void test("only a dev server of the checkout that its stack does not record is stray; a checkout's settings are its devSync.repos entry", () => {
-    const row = (pid: number, commandLine: string): HostProcess => ({ pid, ppid: 1, name: "node.exe", workingSetMb: 100, commandLine, cpuMs: null, startedMs: null, cwd: null })
+    const row = (pid: number, commandLine: string): HostProcess => ({ pid, ppid: 1, name: "node.exe", commandLine, cpuMs: null, startedMs: null, cwd: null })
     const table = [
         row(10, String.raw`node D:\Repositories\app\node_modules\next\dist\bin\next dev -p 3500`),
         row(11, String.raw`node D:\Repositories\app\node_modules\next\dist\bin\next start -p 3500`),
@@ -202,7 +202,7 @@ void test("the watchdog judges only the window with stack processes stopped: a l
         watch.onStack("running")
         return "synced"
     }, () => clock, 20 * 60_000, 5)
-    assert.equal(quietBeforeStop, "synced", "an hour in the heavy queue with the stack serving is no stall")
+    assert.equal(quietBeforeStop, "synced", "an hour of silence with the stack serving is no stall")
     await assert.rejects(
         watchedSync((watch) => {
             watch.onStack("stopped")

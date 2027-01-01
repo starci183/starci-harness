@@ -1,6 +1,6 @@
 import { parse } from "yaml"
 import { z } from "zod"
-import type { PlannedStep } from "../heavy/index.js"
+import type { PlannedStep } from "../process/index.js"
 import { Refusal } from "../errors.js"
 import { inOrder } from "../sequential.js"
 import type { Affected, Waits } from "./affected.js"
@@ -192,8 +192,8 @@ export const failureMessage = (step: GateStep, output: string): string => {
 const isPreparation = (step: GateStep): boolean => step.kind === "install" || step.kind === "build"
 
 /**
- * How many installs and builds of one gate are started at once: an install mostly waits for the registry, and a CI runner has four cores. What runs of them is still the
- * pool's to say (cli/src/shared/heavy/pool.ts).
+ * How many installs and builds of one gate are started at once: an install mostly waits for the registry, and a CI runner has four cores. An
+ * install that is only linked from the cache starts no process, so the door alone would not bound them.
  */
 export const PREPARED_AT_ONCE = 4
 
@@ -236,7 +236,7 @@ class GateRun {
     /** The folders whose install and build are under way or done. */
     readonly #preparing = new Map<string, Promise<void>>()
     readonly #slot = limited(PREPARED_AT_ONCE)
-    /** The typechecks under way: each reads what its folder and the packages of its build order built before it, and writes nothing, so they run together (cli/src/shared/heavy/pool.ts bounds them). */
+    /** The typechecks under way: each reads what its folder and the packages of its build order built before it, and writes nothing, so they run together (cli/src/shared/process/turns.ts bounds them). */
     readonly #pending: Promise<void>[] = []
 
     constructor(root: string, plan: Pick<Affected, "packages" | "cliBuild">, steps: readonly GateStep[], scriptsOf: (dir: string) => Readonly<Record<string, string>>, run: StepRunner, say: (line: string) => void) {

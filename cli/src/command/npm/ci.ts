@@ -6,8 +6,8 @@ import { landIntoForRepo } from "../../shared/config/machines.js"
 import { assertNotRemoving } from "../../shared/worktree/remove-lock.js"
 import { EXIT_TIMEOUT } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
-import { TIMED_OUT } from "../../shared/heavy/index.js"
-import type { RunResult } from "../../shared/heavy/index.js"
+import { TIMED_OUT } from "../../shared/process/index.js"
+import type { RunResult } from "../../shared/process/index.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { installRoot, recoverAside, setAside } from "./detach.js"
 import { sweepTrash } from "../../shared/packages/install-trash.js"
@@ -80,7 +80,7 @@ export const npmCiVerb = defineVerb({
             installWorktree({ root, holder: ports.lane ?? basename(root), slots: lanesRoot(undefined), wait: undefined, ref: `origin/${landIntoForRepo(root)}`, force: false, scripts: !flags["ignore-scripts"], devSyncCheckout: devSyncCheckoutOf(root), say: ports.say, npm }),
         )
         // A hit of the cache runs no `npm ci`; its last command, if any, is a lifecycle script of the package.
-        const result = done.result ?? { id: null, state: "passed" as const, exitCode: 0, stdout: "", stderr: "", peakMb: null, startedAt: null, endedAt: null }
+        const result = done.result ?? { id: null, state: "passed" as const, exitCode: 0, stdout: "", stderr: "", startedAt: null, endedAt: null }
         const outcome = outcomeOf(context, "npm ci", "install", result)
         return { ...outcome, data: { ...outcome.data, source: done.source } }
     },

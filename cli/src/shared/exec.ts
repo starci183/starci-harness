@@ -38,9 +38,9 @@ export interface RunOptions {
     readonly env?: Readonly<Record<string, string>>
     /** The whole environment instead of this process's: a host service must not inherit the agent session that started it. */
     readonly baseEnv?: NodeJS.ProcessEnv
-    /** The OS priority the child runs at once started (os.constants.priority; shared/heavy lowers its commands). */
+    /** The OS priority the child runs at once started (os.constants.priority; shared/process lowers its commands). */
     readonly priority?: number
-    /** Told the child's pid once it started (the heavy-command semaphore records it). */
+    /** Told the child's pid once it started (the row of a run records it). */
     readonly onSpawn?: (pid: number) => void
     /** Shut down a single owned helper (no descendants) on cancellation. */
     readonly helperSignal?: AbortSignal
@@ -205,7 +205,7 @@ const execute = (tool: string, args: readonly string[], cwd: string, options: Ru
         const cancelHelper = (): void => {
             if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL")
         }
-        // An interruption ends the tree of every child alive then. One started later is the work's own cleaning up; a heavy one is refused (shared/heavy/pool.ts).
+        // An interruption ends the tree of every child alive then. One started later is the work's own cleaning up; a run is refused (shared/process).
         const interrupted = interruption()
         const onInterrupt = (): void => {
             killTree(child)

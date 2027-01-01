@@ -54,7 +54,7 @@ const JANITOR_DOCKER = new Set(["info", "image ls", "image rm", "volume ls", "vo
 
 /**
  * The argv of a docker call the sweep may make, returned unchanged; any other call (`docker build`, `docker run`, `docker image build`,
- * `docker builder build`, compose) throws, so the janitor never spawns a heavy command outside the governor (`starci check heavy-sites`).
+ * `docker builder build`, compose) throws, so the janitor starts no work outside the one door (`starci check spawn-sites`).
  */
 export const janitorDockerArgs = (args: readonly string[]): readonly string[] => {
     const call = args[0] === "info" ? "info" : args.slice(0, 2).join(" ")

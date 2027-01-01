@@ -8,7 +8,7 @@ import type { TestContext } from "node:test"
 /** A program that stays running: what a dev server's native addon is to an install, a file Windows lets be renamed and never deleted. */
 const PROGRAM = process.platform === "win32" ? { from: join(process.env.SystemRoot ?? "C:\\Windows", "System32", "PING.EXE"), args: ["-n", "900", "127.0.0.1"] } : { from: "/bin/sleep", args: ["900"] }
 
-/** How the spec starts the program: the start stays in the spec, for only a spec may start one past the door for heavy work. */
+/** How the spec starts the program: the start stays in the spec, for only a spec may start one past the door for processes. */
 type Start = (program: string, args: readonly string[]) => ChildProcess
 
 /** An app whose node_modules holds a running program, ended after the test. */

@@ -1,7 +1,7 @@
 import { Refusal } from "../errors.js"
 import type { ToolRun } from "../exec.js"
 import { captureGitSync } from "../git.js"
-import { asToolRun, run as runHeavy } from "../heavy/index.js"
+import { asToolRun, run as runProcess } from "../process/index.js"
 import { isOutOfMemory } from "./lane-state.js"
 import { cacheLaneInstall, followsBase, sharedInstall } from "../packages/shared-install.js"
 import { installLock, withLock } from "../state/locks.js"
@@ -10,8 +10,8 @@ import { healWorktreeHooks } from "../worktree/worktree.js"
 
 /**
  * The install of a worktree of an app before it is checked or pushed (contexts/work/lane.md): under the
- * lock of its folder, its node_modules by hard links from the repository's install cache when its lockfiles equal a reference install, else `npm ci` under the heavy
- * governor, whose result fills the cache for the next worktree when the lockfiles follow `ref`. `lane gate` and `lane promote` install through it.
+ * lock of its folder, its node_modules by hard links from the repository's install cache when its lockfiles equal a reference install, else `npm ci`,
+ * whose result fills the cache for the next worktree when the lockfiles follow `ref`. `lane gate` and `lane promote` install through it.
  */
 
 /** Where a worktree's node_modules came from. */
@@ -32,7 +32,7 @@ export interface InstallWorktree {
     /** The app's lane pull checkout, a fill source of the cache (never a link source). */
     readonly devSyncCheckout: string | undefined
     readonly say: (line: string) => void
-    /** Runs one npm command of the install in `root` (default: under the heavy governor); `starci npm ci` hands its own, whose output and exit code reach the caller. */
+    /** Runs one npm command of the install in `root` (default: through the one door); `starci npm ci` hands its own, whose output and exit code reach the caller. */
     readonly npm?: ((args: readonly string[], label: string, spawned: (pid: number) => void) => Promise<ToolRun>) | undefined
 }
 
@@ -49,7 +49,7 @@ export const devSyncCheckoutOf = (root: string): string | undefined => {
 /** Installs `root`; refuses LANE_GATE_INSTALL with the tail of a failed `npm ci`. */
 export const installWorktree = async (given: InstallWorktree): Promise<InstallSource> => {
     const { root, holder, slots, wait, say } = given
-    const npm = given.npm ?? ((args, label, spawned) => runHeavy({ kind: "install", label, cwd: root, argv: ["npm", ...args], onSpawn: spawned }).then(asToolRun))
+    const npm = given.npm ?? ((args, label, spawned) => runProcess({ kind: "install", label, cwd: root, argv: ["npm", ...args], onSpawn: spawned }).then(asToolRun))
     const source = await withLock(slots, installLock(root), { lane: holder, waitSeconds: wait, say }, async (held) => {
         const runScript = async (script: string): Promise<boolean> => (await npm(["run", script, "--ignore-scripts", "--silent"], `${holder}: npm run ${script}`, held.spawned)).exitCode === 0
         const own = given.force || given.scripts === false

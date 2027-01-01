@@ -9,7 +9,7 @@ import { historySchema } from "./history.js"
  * of its own beside it, which starts empty: no store is ever brought from one shape to another, and two CLIs of different ages work side by side, each in its book.
  */
 
-/** The host store: the pool, the runs, the locks, the registry of repositories and what the bridge keeps. */
+/** The host store: the runs, the locks, the registry of repositories and what the bridge keeps. */
 export const HOST_SCHEMA = `
 CREATE TABLE IF NOT EXISTS core_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS ledgers (

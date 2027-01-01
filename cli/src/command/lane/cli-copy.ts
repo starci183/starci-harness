@@ -2,7 +2,7 @@ import { existsSync, lstatSync, readlinkSync, renameSync, rmdirSync, symlinkSync
 import { join, resolve } from "node:path"
 import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
-import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
+import { asToolRun, run as runProcess } from "../../shared/process/index.js"
 import { installPackage } from "../../shared/packages/packages.js"
 import { worktreeGit } from "../../shared/worktree/worktree-turn.js"
 
@@ -92,7 +92,7 @@ export interface CliCopyPorts {
 export const realCliCopyPorts: CliCopyPorts = {
     git: (cwd, args) => (args[0] === "worktree" ? worktreeGit(cwd, args.slice(1)) : captureTool("git", [...args], cwd)),
     install: (folder) => installPackage({ name: "starci-harness", folder }),
-    build: async (cwd, label) => asToolRun(await runHeavy({ kind: "build", label, cwd, argv: ["npm", "run", "build"] })),
+    build: async (cwd, label) => asToolRun(await runProcess({ kind: "build", label, cwd, argv: ["npm", "run", "build"] })),
     built: (copy) => existsSync(join(copy, "cli", "dist", "main.js")),
     exists: existsSync,
     repoint,

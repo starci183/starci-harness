@@ -2,23 +2,21 @@ import { spawn } from "node:child_process"
 import type { ChildProcessByStdio } from "node:child_process"
 import type { Readable, Writable } from "node:stream"
 import { join } from "node:path"
-import { captureToolSync } from "./exec.js"
 
 /**
- * The one reader of a Windows host in this CLI process. Node cannot ask Windows for another process's memory, parent or start, nor for the free commit, so a
+ * The one reader of a Windows host in this CLI process. Node cannot ask Windows for another process's parent, start or processor time, so a
  * helper does: one PowerShell for the whole life of the process, started at the first question, answering each over its pipes and ending when they close.
  *
  * It asks the kernel for its process table in one call (NtQuerySystemInformation, 24 ms for 800 processes, 2026-12-24). WMI took 634 ms for the same rows, most
  * of it in a service of its own, and twenty commands that each asked it four times a second took 13 of the 28 cores of a host. Nothing here asks WMI.
  *
- * A sampler of a CLI is no part of the work it measures: it holds a named event, and no reader lists a process that does.
+ * A helper of a CLI is no part of the work it reads: it holds a named event, and no reader lists a process that does.
  */
 
 /** One process as the table has it. */
 export interface TableRow {
     readonly pid: number
     readonly ppid: number
-    readonly workingSetMb: number
     /** When it started, epoch ms; null for a process without a start (the idle process). */
     readonly startedMs: number | null
     /** The processor time it has used so far, in ms. */
@@ -32,17 +30,10 @@ export interface ListedRow extends TableRow {
     readonly cwd: string | null
 }
 
-/** What the host may still commit and the page file it has allocated, in MiB. */
-export interface CommitReading {
-    readonly freeMb: number
-    readonly pageFileMb: number
-}
-
 /** One reading of the host. */
 export interface HostReading {
     /** When it was asked for: a process that started later may be missing from it. */
     readonly askedMs: number
-    readonly commit: CommitReading
     readonly rows: readonly TableRow[]
 }
 
@@ -54,8 +45,6 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 public static class StarciHost {
-    [StructLayout(LayoutKind.Sequential)] struct Memory { public int length, load; public ulong phys, freePhys, commit, freeCommit, virt, freeVirt, ext; }
-    [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx(ref Memory m);
     [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(int access, bool inherit, int pid);
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
     [DllImport("kernel32.dll")] static extern bool ReadProcessMemory(IntPtr h, IntPtr at, byte[] to, IntPtr size, out IntPtr read);
@@ -63,11 +52,6 @@ public static class StarciHost {
     [DllImport("ntdll.dll")] static extern int NtQueryInformationProcess(IntPtr h, int what, IntPtr to, int size, out int needs);
     [DllImport("ntdll.dll")] static extern int NtQuerySystemInformation(int what, IntPtr to, int size, out int needs);
     static int room = 1 << 21;
-    public static string Commit() {
-        var m = new Memory(); m.length = Marshal.SizeOf(typeof(Memory));
-        if (!GlobalMemoryStatusEx(ref m)) return "";
-        return (m.freeCommit >> 20) + "," + (m.commit > m.phys ? (m.commit - m.phys) >> 20 : 0);
-    }
     static bool Sampler(int pid, string name) {
         EventWaitHandle mark;
         if (name != "powershell.exe" || !EventWaitHandle.TryOpenExisting("StarCi-Rss-" + pid, out mark)) return false;
@@ -117,7 +101,7 @@ public static class StarciHost {
                 int next = Marshal.ReadInt32(q), pid = (int)Marshal.ReadInt64(q, 80), size = (ushort)Marshal.ReadInt16(q, 56);
                 string name = size == 0 ? "" : Marshal.PtrToStringUni(Marshal.ReadIntPtr(q, 64), size / 2);
                 if (!Sampler(pid, name)) {
-                    o.Append('|').Append(pid).Append(',').Append(Marshal.ReadInt64(q, 88)).Append(',').Append(Marshal.ReadInt64(q, 144)).Append(',').Append(Marshal.ReadInt64(q, 32)).Append(',').Append(Marshal.ReadInt64(q, 40) + Marshal.ReadInt64(q, 48));
+                    o.Append('|').Append(pid).Append(',').Append(Marshal.ReadInt64(q, 88)).Append(',').Append(Marshal.ReadInt64(q, 32)).Append(',').Append(Marshal.ReadInt64(q, 40) + Marshal.ReadInt64(q, 48));
                     if (full) o.Append(',').Append(Text(name)).Append(',').Append(Text(Command(pid))).Append(',').Append(folders ? Text(Folder(pid)) : "-");
                 }
                 if (next == 0) break;
@@ -131,7 +115,7 @@ public static class StarciHost {
         var asked = new StreamReader(Console.OpenStandardInput());
         var told = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false), 65536);
         for (string line; (line = asked.ReadLine()) != null; ) {
-            told.Write(Commit()); told.Write(Table(line != "table", line == "folders")); told.Write('\\n'); told.Flush();
+            told.Write(Table(line != "table", line == "folders")); told.Write('\\n'); told.Flush();
         }
         GC.KeepAlive(mark);
     }
@@ -234,34 +218,27 @@ export const helperOn = (start: StartHelper = startShell, { answerMs = ANSWER_MS
 const FILETIME_EPOCH_MS = 11_644_473_600_000
 const HUNDRED_NS = 10_000
 
-const commitOf = (text: string): CommitReading | undefined => {
-    const [free, page] = text.split(",").map(Number)
-    return Number.isSafeInteger(free) && Number.isSafeInteger(page) && Number(free) > 0 ? { freeMb: Number(free), pageFileMb: Number(page) } : undefined
-}
-
 const rowOf = (fields: readonly string[]): TableRow => {
-    const created = Number(fields[3])
-    return { pid: Number(fields[0]), ppid: Number(fields[1]), workingSetMb: Number(fields[2]) / 1_048_576, startedMs: created === 0 ? null : Math.floor(created / HUNDRED_NS - FILETIME_EPOCH_MS), cpuMs: Number(fields[4]) / HUNDRED_NS }
+    const created = Number(fields[2])
+    return { pid: Number(fields[0]), ppid: Number(fields[1]), startedMs: created === 0 ? null : Math.floor(created / HUNDRED_NS - FILETIME_EPOCH_MS), cpuMs: Number(fields[3]) / HUNDRED_NS }
 }
 
 const textOf = (field: string | undefined): string | null => (field === undefined || field === "-" ? null : Buffer.from(field, "base64").toString("utf8"))
 
 /** A `table` answer as a reading; undefined when it holds none. Pure. */
 export const readingOf = (line: string, askedMs: number): HostReading | undefined => {
-    const [head = "", ...rows] = line.split("|")
-    const commit = commitOf(head)
-    return commit === undefined || rows.length === 0 ? undefined : { askedMs, commit, rows: rows.map((row) => rowOf(row.split(","))) }
+    const [, ...rows] = line.split("|")
+    return rows.length === 0 ? undefined : { askedMs, rows: rows.map((row) => rowOf(row.split(","))) }
 }
 
 /** A `list` or `folders` answer as rows. Pure. */
 export const listedOf = (line: string): ListedRow[] =>
     line.split("|").slice(1).map((row) => {
         const fields = row.split(",")
-        return { ...rowOf(fields), name: textOf(fields[5]) ?? "", commandLine: textOf(fields[6]), cwd: textOf(fields[7]) }
+        return { ...rowOf(fields), name: textOf(fields[4]) ?? "", commandLine: textOf(fields[5]), cwd: textOf(fields[6]) }
     })
 
 let helper: Ask | undefined
-let last: HostReading | undefined
 let coming: Promise<HostReading | undefined> | undefined
 
 /** Asks the one helper of this process, started with the first question. */
@@ -270,23 +247,13 @@ const ask: Ask = (question) => {
     return helper(question)
 }
 
-/** Whether this process has asked its helper: from then on nothing else is started to read the host. */
-export const helperAsked = (): boolean => helper !== undefined
-
-/** The last reading of this process, whatever its age. */
-export const lastReading = (): HostReading | undefined => last
-
 /** Takes a reading now. Those who ask while one is on its way get that one. */
 export const readHost = (): Promise<HostReading | undefined> => {
     coming ??= (async () => {
         try {
             const askedMs = Date.now()
             const line = await ask("table")
-            const reading = line === undefined ? undefined : readingOf(line, askedMs)
-            if (reading !== undefined) {
-                last = reading
-            }
-            return reading
+            return line === undefined ? undefined : readingOf(line, askedMs)
         } finally {
             coming = undefined
         }
@@ -299,6 +266,3 @@ export const listHost = async (folders: boolean): Promise<ListedRow[] | undefine
     const line = await ask(folders ? "folders" : "list")
     return line === undefined ? undefined : listedOf(line)
 }
-
-/** The free commit for a caller that cannot wait: a start of its own, so only for a process that has not asked its helper. */
-export const commitNow = (): CommitReading | undefined => commitOf(captureToolSync(shell(), argsOf("[Console]::Out.Write([StarciHost]::Commit())"), process.cwd(), 15_000).stdout)

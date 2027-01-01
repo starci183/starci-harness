@@ -15,8 +15,7 @@ import type { LockRow } from "./lock-store.js"
 
 /**
  * The locks of a host: what two commands must not do at once. One install per folder, one gate per lane, one user of the shared stack. A lock excludes, it never
- * counts: twelve gates of twelve lanes hold twelve locks and run together, and how many heavy commands run is the pool's to say, by memory alone
- * (shared/heavy/pool.ts). One landing per repository is the dev push's lock file (landing/lane-state.ts).
+ * counts: twelve gates of twelve lanes hold twelve locks and run together. One landing per repository is the dev push's lock file (landing/lane-state.ts).
  *
  * A lock lives exactly as long as the process that holds it: it goes when the work ends, fails or is signalled, and every take drops those whose process is proven
  * gone (its pid is not alive, runs a process started at another time, or is of another boot). No age ever takes one away, and `starci lane kill <id>` is the last
@@ -237,8 +236,8 @@ export const withLock = async <T>(root: string, id: string, options: LockOptions
 /** Drops every lock held for a lane whose work is over (it landed, or its worktree is removed), and returns their ids. */
 export const releaseLaneLocks = (lane: string, by: string): string[] => withCore(lockRows).filter((row) => row.lane === lane && dropLock(row, "released", by, "the lane is done")).map((row) => row.id)
 
-/** What `starci lane kill` found or did, of a lock or of a row of the pool. */
-export interface LockKill {
+/** What `starci lane kill` found or did, of a lock or of a run. */
+export interface RowKill {
     readonly id: string
     readonly label: string
     readonly pid: number
@@ -255,7 +254,7 @@ export interface LockKill {
  * Ends the process tree of the holder of the lock `id` and drops the lock; undefined when nothing holds it. Refused LANE_KILL_REUSED when its pid runs another
  * process now, and LANE_KILL_UNPROVEN when its start cannot be matched. Dry unless `execute`; `probe` and `kill` are seams.
  */
-export const killLock = (id: string, given: { readonly execute: boolean; readonly by: string; readonly probe: HostProbe; readonly kill?: ((pid: number) => boolean) | undefined }): LockKill | undefined => {
+export const killLock = (id: string, given: { readonly execute: boolean; readonly by: string; readonly probe: HostProbe; readonly kill?: ((pid: number) => boolean) | undefined }): RowKill | undefined => {
     const row = heldLocks(given.probe).find((one) => one.id === id)
     if (row === undefined) return undefined
     const { state, evidence, proven } = row.judged

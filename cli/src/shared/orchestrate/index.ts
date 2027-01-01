@@ -1,6 +1,6 @@
 import { Refusal } from "../errors.js"
-import { coordinate, recordPlan } from "../heavy/index.js"
-import type { Coordination, PlannedStep } from "../heavy/index.js"
+import { coordinate, recordPlan } from "../process/index.js"
+import type { Coordination, PlannedStep } from "../process/index.js"
 import { INTERRUPTED, interruptible, wasInterrupted } from "../interrupt.js"
 import { planOf } from "./plan.js"
 import type { Planned } from "./plan.js"
@@ -12,8 +12,8 @@ export type { CallCommand, Called, CommandStep, JudgeStep, More, Orchestration, 
 /**
  * A command is either a tool, which does one thing, or an orchestrator, which names steps and their order and does none of the work: it starts no process, writes
  * no file and holds no copy of a tool's logic. `orchestrate` is how an orchestrator runs its steps: each is a CLI command, called through the registry in this
- * process, or a judge that decides what runs next. Steps that wait for nothing start together; how many heavy children then run is the pool's to decide
- * (shared/heavy). A step that did not pass stops nothing but the steps that `needs` it.
+ * process, or a judge that decides what runs next. Steps that wait for nothing start together; how many children then run is the door's to decide
+ * (shared/process/turns.ts). A step that did not pass stops nothing but the steps that `needs` it.
  */
 
 /** The seams: the row of the orchestrator, its log and the clock. The live ones, or a spec's. */
@@ -34,7 +34,7 @@ type Ended = Pick<StepResult, "id" | "state">
 type Outcome = Pick<StepResult, "state" | "runId" | "output" | "reason">
 
 /** Worst first: what a step of a judge makes of the judge. */
-const TAINTS = ["lost", "stopped", "measured"] as const
+const TAINTS = ["lost", "stopped"] as const
 
 /** What an error says of the step that threw it. */
 const thrown = (error: unknown): Outcome => {
@@ -95,14 +95,13 @@ const runPlan = async (host: OrchestrateHost, call: CallCommand, plan: readonly 
     const results = new Map<string, Promise<StepResult>>()
     const runOne = async (one: Planned): Promise<StepResult> => {
         const { step } = one
-        const { id, priority } = step
+        const { id } = step
         const [needed] = await Promise.all([Promise.all((step.needs ?? []).map(resultOf)), Promise.all((step.after ?? []).map(resultOf))])
         const missing = needed.find((other) => other.state !== "passed")
         if (missing !== undefined) return { id, state: "skipped", output: undefined, startedAt: null, endedAt: null, reason: `${missing.id} was ${missing.state}` }
         if (wasInterrupted()) return { id, state: "stopped", output: undefined, startedAt: null, endedAt: iso(), reason: INTERRUPTED }
         const startedAt = iso()
-        const more = async (steps: readonly Step[]): Promise<readonly StepResult[]> =>
-            runPlan(host, call, planOf(steps.map((each) => (each.priority === undefined ? { ...each, priority } : each)), call))
+        const more = async (steps: readonly Step[]): Promise<readonly StepResult[]> => runPlan(host, call, planOf(steps, call))
         const outcome = await ("run" in one ? one.run().catch(thrown) : judged(one.judge, more))
         return { id, ...outcome, startedAt, endedAt: iso() }
     }
@@ -131,7 +130,7 @@ export const orchestrateOn = async (host: OrchestrateHost, steps: readonly Step[
 }
 
 /**
- * Runs `steps` under one row of the ledger (mode `coordinator`), the parent of every run they start, and gives their results in the order they were named, whatever
+ * Runs `steps` under one row of the ledger, the parent of every run they start, and gives their results in the order they were named, whatever
  * order they ended in. It throws only for a plan that is wrong, before anything started, and for an interruption, once every child has ended: a step that failed
  * is a result.
  */

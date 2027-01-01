@@ -1,4 +1,4 @@
-import { coordinate } from "../../shared/heavy/index.js"
+import { coordinate } from "../../shared/process/index.js"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { basename, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"

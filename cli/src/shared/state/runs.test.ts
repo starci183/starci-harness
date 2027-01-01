@@ -81,7 +81,7 @@ void test("a reap drops finished records, stamps a new orphan, and stops an orph
 /** A process as the host has it: pid, parent and start (epoch ms). */
 type Row = readonly [pid: number, ppid: number, startedMs: number]
 
-const listed = (rows: readonly Row[]): HostProcess[] => rows.map(([pid, ppid, startedMs]) => ({ pid, ppid, startedMs, name: "node.exe", workingSetMb: 1, commandLine: "", cpuMs: 0, cwd: null }))
+const listed = (rows: readonly Row[]): HostProcess[] => rows.map(([pid, ppid, startedMs]) => ({ pid, ppid, startedMs, name: "node.exe", commandLine: "", cpuMs: 0, cwd: null }))
 
 void test("a run is recorded from a host reading as from the listing, and listed when the reading lacks this process", async (t) => {
     const root = mkdtempSync(join(tmpdir(), "starci-runs-"))

@@ -110,7 +110,7 @@ void test("uncommitted work keeps the worktree; the line names it", async (t) =>
 
 void test("a worktree held only by a process of the moment leaves a marker, and the sweep removes it once the process is gone", async (t) => {
     const w = world(t)
-    const working = [{ pid: 4242, ppid: 1, name: "bash.exe", workingSetMb: 0, cpuMs: 0, startedMs: 0, cwd: w.tree, commandLine: "bash" }]
+    const working = [{ pid: 4242, ppid: 1, name: "bash.exe", cpuMs: 0, startedMs: 0, cwd: w.tree, commandLine: "bash" }]
     const result = await cleanupLanded(landed(w), deps(w.root, { live: () => quiet(w.root, working) }))
     assert.equal(result.removed, false)
     assert.match(result.line, /^kept: pid 4242 bash\.exe works there; marked for the next lane remove or janitor run$/)
@@ -127,7 +127,7 @@ void test("a branch that moved past the landed sha and a process working inside:
     git(w.tree, "commit", "-q", "-m", "follow-up")
     const moved = await cleanupLanded(landed(w), deps(w.root))
     assert.match(moved.line, /^kept: its branch has 1 commit\(s\) after the landed sha/)
-    const working = [{ pid: 4242, ppid: 1, name: "node.exe", workingSetMb: 0, cpuMs: 0, startedMs: 0, cwd: join(w.tree, "web"), commandLine: "node dev.js" }]
+    const working = [{ pid: 4242, ppid: 1, name: "node.exe", cpuMs: 0, startedMs: 0, cwd: join(w.tree, "web"), commandLine: "node dev.js" }]
     const busy = await cleanupLanded({ ...landed(w), laneSha: git(w.tree, "rev-parse", "HEAD") }, deps(w.root, { live: () => quiet(w.root, working) }))
     assert.match(busy.line, /^kept: pid 4242 node\.exe works there/)
     assert.ok(existsSync(w.tree))
@@ -211,7 +211,7 @@ void test("the codes of a busy host are read from the error or its message", () 
 
 /** Leaves the marker of lane x: its landing found a shell standing in the worktree. */
 const markX = async (w: World): Promise<void> => {
-    const shell = [{ pid: 4242, ppid: 1, name: "bash.exe", workingSetMb: 0, cpuMs: 0, startedMs: 0, cwd: w.tree, commandLine: "bash" }]
+    const shell = [{ pid: 4242, ppid: 1, name: "bash.exe", cpuMs: 0, startedMs: 0, cwd: w.tree, commandLine: "bash" }]
     await cleanupLanded(landed(w), deps(w.root, { live: () => quiet(w.root, shell) }))
     assert.deepEqual(readMarkers(w.root).map((marker) => marker.lane), ["x"])
 }
@@ -248,7 +248,7 @@ void test("the next landing keeps a marked worktree with commits after its landi
 void test("a shell of the caller standing in another lane's worktree keeps it, though it is an ancestor the caller's own cleanup spares", async (t) => {
     const w = world(t)
     await markX(w)
-    const shell = [{ pid: 77, ppid: 1, name: "bash.exe", workingSetMb: 0, cpuMs: 0, startedMs: 0, cwd: w.tree, commandLine: "bash" }]
+    const shell = [{ pid: 77, ppid: 1, name: "bash.exe", cpuMs: 0, startedMs: 0, cwd: w.tree, commandLine: "bash" }]
     const spared = deps(w.root, { live: async () => ({ ...(await quiet(w.root, shell)), spared: new Set([process.pid, 77]) }) })
     assert.match(String((await sweepEarlierLandings({ root: join(w.root, "app-y"), dir: w.root }, spared))[0]?.reason), /^pid 77 bash\.exe works there/)
     assert.ok(existsSync(w.tree))

@@ -166,15 +166,15 @@ jobs:
               check shape
           # catalog: the rules and slots of packages/hfs/catalog, the capability owners and the Grammar contract. pins: the CLI's @starci
           # requirements and lockfile at cli/data/pins.yaml. publish-shape: no file, link or workspace specifier in a publishable package's
-          # dependencies or peerDependencies, no private sibling. heavy-sites: every heavy command through run() of
-          # cli/src/shared/heavy/index.ts. anchor: the pages of contexts/, their length, links and commands.
-          - gate: catalog, CLI pins, publish shape, heavy spawn sites, contexts anchor
+          # dependencies or peerDependencies, no private sibling. spawn-sites: every process that does work through run() of
+          # cli/src/shared/process/index.ts. anchor: the pages of contexts/, their length, links and commands.
+          - gate: catalog, CLI pins, publish shape, spawn sites, contexts anchor
             scope: harness
             run: |
               check catalog
               check pins
               check publish-shape
-              check heavy-sites
+              check spawn-sites
               contexts anchor
     # publish.yml reads the `repo` gates by this name's prefix.
     name: gate (${{ matrix.scope }}) ${{ matrix.gate }}

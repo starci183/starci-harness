@@ -1,6 +1,6 @@
 import { tail } from "./packages.js"
 import type { ToolRun } from "../exec.js"
-import { asToolRun, run as runHeavy } from "../heavy/index.js"
+import { asToolRun, run as runProcess } from "../process/index.js"
 
 /**
  * The scripts that prepare an installed app tree before anything checks or runs it, in order: its `codegen`, then `build:modules`, the
@@ -17,16 +17,16 @@ export interface PrepareFailure {
     readonly output: string
 }
 
-/** One npm script run at a root; the real one is booked in the pool as a build. */
+/** One npm script run at a root; the real one is a build. */
 export type ScriptRunner = (root: string, script: string, label: string) => Promise<ToolRun>
 
-/** `npm run <script> --silent --if-present` at `root` through the one door for heavy work (shared/heavy). */
+/** `npm run <script> --silent --if-present` at `root` through the one door for processes (shared/process). */
 export const runPrepareScript: ScriptRunner = async (root, script, label) =>
-    asToolRun(await runHeavy({ kind: "build", label: `${label}: npm run ${script}`, cwd: root, argv: ["npm", "run", script, "--silent", "--if-present"], restartable: false }))
+    asToolRun(await runProcess({ kind: "build", label: `${label}: npm run ${script}`, cwd: root, argv: ["npm", "run", script, "--silent", "--if-present"] }))
 
 /**
  * Runs `scripts` in order at `root` and stops at the first that fails. Returns the scripts that ran green, the failure (undefined when all
- * passed) and every run's output for the caller's log. `label` names the caller in the governor's queue.
+ * passed) and every run's output for the caller's log. `label` names the caller in the row of each run.
  */
 export const prepareTree = async (root: string, label: string, scripts: readonly string[] = PREPARE_SCRIPTS, run: ScriptRunner = runPrepareScript): Promise<{ readonly ran: readonly string[]; readonly failure?: PrepareFailure; readonly log: readonly string[] }> => {
     const ran: string[] = []

@@ -1,4 +1,4 @@
-import type { RunResult } from "./heavy/index.js"
+import type { RunResult } from "./process/index.js"
 import type { CallCommand, StepFacts } from "./orchestrate/index.js"
 
 /** The tree the command runs against: an app, the runtime itself, or no StarCi tree. */
@@ -49,7 +49,7 @@ export interface VerbContext {
     readonly progress: (line: string) => void
     /** Calls another command of this CLI in this process: what an orchestrator hands to `orchestrate` (shared/orchestrate). */
     readonly call: CallCommand
-    /** What the orchestrator that called this command knows of it; undefined when a person typed it. A command that runs one heavy child hands it on. */
+    /** What the orchestrator that called this command knows of it; undefined when a person typed it. A command that is one run hands it on. */
     readonly step?: StepFacts | undefined
 }
 
@@ -58,7 +58,7 @@ export interface VerbResult<T> {
     readonly data: T
     readonly message: string
     readonly exitCode?: number
-    /** The run of a command that is one heavy command: how an orchestrator tells `measured`, `stopped` and `lost` from a failure. */
+    /** The run of a command that is one run: how an orchestrator tells `stopped` and `lost` from a failure. */
     readonly run?: { readonly id: string | null; readonly state: RunResult["state"]; readonly reason?: string | undefined } | undefined
 }
 

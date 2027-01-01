@@ -2,7 +2,7 @@ import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { captureGit, mainCheckout, gitOutcome as gitOut, mergeOrAbort } from "../../shared/git.js"
 import { Refusal } from "../../shared/errors.js"
-import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
+import { asToolRun, run as runProcess } from "../../shared/process/index.js"
 import { intoLockScope, landPaths, releaseLockFile, squashMessage, takeDevLock, writeStatus } from "../../shared/lane/lane-state.js"
 import { MIGRATIONS_FOLDER, appCli, lockScope } from "../../shared/lane/land-profile.js"
 import type { LandProfileName } from "../../shared/lane/land-profile.js"
@@ -20,8 +20,8 @@ import { OWED_TRAILER, owedAt, settledTrailer } from "../../shared/lane/owed-che
 /**
  * `lane gate --push --land`: the lane lands on dev itself, right after its own green gate, or before it when both switches say so (contexts/work/lane.md). Under the repository's dev lock (the one a
  * hotfix and `release back-merge` take too, so no two push dev at once) it fetches and merges the newest
- * origin/dev into the lane; when dev moved since the gate's merge, it runs the fast re-check (the app's codegen and typecheck, the harness CLI's typecheck)
- * under the heavy governor, never the whole gate again, and none for a landing before its full check; it squashes the lane into ONE commit on dev (its message: the lane, its branch and
+ * origin/dev into the lane; when dev moved since the gate's merge, it runs the fast re-check (the app's codegen and typecheck, the harness CLI's typecheck),
+ * never the whole gate again, and none for a landing before its full check; it squashes the lane into ONE commit on dev (its message: the lane, its branch and
  * sha, its Landed-lane trailer) and pushes dev, never forced. A conflict stops with the files for the lane's agent to resolve. After the push: on the harness
  * the dev line is published (`starci npm publish-dev`) when the landing changed a published package, and the dev checkouts are marked for their debounced sync
  * (command/lane/pull-runner.ts), the app's own, or after a harness publish every app's.
@@ -78,12 +78,12 @@ export const APP_RECHECK_ARGS: readonly string[] = ["app", "check", "--gate", "t
 /**
  * The fast re-check after dev moved: an app's `starci app check --gate types` (the one owner of checking, contexts/work/lane.md),
  * or the harness's version comparison against the moved branch (assertLaneVersions, which refuses by itself: a lane that landed meanwhile may have taken
- * this lane's number) and the CLI's typecheck under the heavy governor.
+ * this lane's number) and the CLI's typecheck.
  */
 export const realRecheck = async (root: string, profile: LandProfileName, lane: string, base: string): Promise<string | undefined> => {
     if (profile === "harness") {
         await assertLaneVersions({ root, profile, onto: base })
-        const run = asToolRun(await runHeavy({ kind: "tsc", label: `lane gate --land ${lane}: cli typecheck`, cwd: root, argv: ["npm", "run", "typecheck", "--prefix", "cli"] }))
+        const run = asToolRun(await runProcess({ kind: "tsc", label: `lane gate --land ${lane}: cli typecheck`, cwd: root, argv: ["npm", "run", "typecheck", "--prefix", "cli"] }))
         return run.exitCode === 0 ? undefined : `npm run typecheck (cli) exited ${String(run.exitCode)}: ${tail(run)}`
     }
     const run = await captureTool(process.execPath, [appCli(root), ...APP_RECHECK_ARGS], root)

@@ -63,6 +63,9 @@ export const checkoutOfSync = (cwd: string): Checkout | undefined => {
     return checkouts.get(folder) ?? checkoutFrom(folder, captureGitSync(CHECKOUT, folder))
 }
 
+/** The root of the checkout holding `cwd` (the app an app check judges); `cwd` itself outside a git checkout. */
+export const appRootOf = (cwd: string): string => checkoutOfSync(cwd)?.top ?? cwd
+
 const LISTING = ["worktree", "list", "--porcelain"] as const
 
 /** Asks what a check asks of its checkout at once, ahead of those who cannot await: nothing waits for one git to end before the next starts. */

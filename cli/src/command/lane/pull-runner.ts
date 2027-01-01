@@ -253,8 +253,8 @@ export const LANE_PULL_STALLED = "LANE_PULL_STALLED"
 
 /**
  * Runs one sync under the watchdog: while the sync holds stack processes stopped, a look every `everyMs` that finds no line said for `stallMs` ends the
- * wait with LANE_PULL_STALLED, naming the last line (the step that stalled). Outside that window nothing is judged: a sync may wait in the heavy queue as
- * long as the host is busy while the stack keeps serving.
+ * wait with LANE_PULL_STALLED, naming the last line (the step that stalled). Outside that window nothing is judged: a sync may take its
+ * time while the stack keeps serving.
  */
 export const watchedSync = async <T>(run: (watch: SyncWatch) => Promise<T>, now: () => number, stallMs: number, everyMs: number): Promise<T> => {
     let last = now()

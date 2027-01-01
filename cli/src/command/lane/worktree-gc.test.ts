@@ -189,7 +189,7 @@ void test("an external process working in a selected checkout blocks removal wit
 })
 
 void test("unknown-cwd arguments that name the target are ambiguous, while the collector and its ancestors are protected", () => {
-    const process = (pid: number, ppid: number, commandLine: string): HostProcess => ({ pid, ppid, name: "fixture", commandLine, cwd: null, workingSetMb: 1, cpuMs: 0, startedMs: 1 })
+    const process = (pid: number, ppid: number, commandLine: string): HostProcess => ({ pid, ppid, name: "fixture", commandLine, cwd: null, cpuMs: 0, startedMs: 1 })
     const target = join(tmpdir(), "selected-worktree")
     assert.equal(processBlockReason(target, [process(10, 9, target), process(9, 1, target)], 10), undefined)
     assert.match(processBlockReason(target, [process(11, 1, target)], 10) ?? "", /holder pid 11/)

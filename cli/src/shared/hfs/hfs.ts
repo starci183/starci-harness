@@ -1,13 +1,9 @@
-import { allocation, parentKey } from "../allocation.js"
-import { spawnSync } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
-import { availableParallelism } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { Refusal } from "../errors.js"
-import { hfsLimitsEnv } from "../heavy/child.js"
-import { heavyRules } from "../heavy/host.js"
-import { appRootOf, formatPlan, MEMORY_PLAN_ENV, MEMORY_REEXEC_ENV, measureScope, needsReexec, planMemory } from "../heavy/memory-plan.js"
-import { run as runHeavy, TIMED_OUT, type RunResult, type State } from "../heavy/index.js"
+import { appRootOf } from "../git.js"
+import { HFS_BUDGETS } from "../process/limits.js"
+import { run as runProcess, TIMED_OUT, type RunResult, type State } from "../process/index.js"
 import { orchestrate } from "../orchestrate/index.js"
 import type { Orchestrate } from "@starci/hfs/runtime/scripts/api/node/plan.mjs"
 import type { HeavyCommandRun } from "@starci/hfs"
@@ -92,14 +88,13 @@ const parsed = (text: string): unknown => {
     }
 }
 
-/** A run of the one door as @starci/hfs reads a child: the spawn's shape, how the run ended, when it ran (epoch ms) and what it took. */
+/** A run of the one door as @starci/hfs reads a child: the spawn's shape, how the run ended, when it ran (epoch ms) and its workers. */
 interface ChildResult {
     readonly status: number | null
     readonly signal: null
     readonly stdout: string
     readonly stderr: string
     readonly error?: NodeJS.ErrnoException
-    readonly peakMb?: number
     readonly state: State
     readonly startedAt?: number
     readonly endedAt: number
@@ -115,7 +110,6 @@ export const childResult = (ran: RunResult): ChildResult => ({
     state: ran.reason === TIMED_OUT ? "failed" : ran.state,
     endedAt: Date.parse(ran.endedAt),
     ...(ran.startedAt === null ? {} : { startedAt: Date.parse(ran.startedAt) }),
-    ...(ran.peakMb === null ? {} : { peakMb: ran.peakMb }),
     ...(ran.workers === undefined ? {} : { workers: ran.workers }),
     ...(ran.state !== "passed" && ran.exitCode === null
         ? { error: ran.reason === TIMED_OUT ? Object.assign(new Error("child deadline reached"), { code: "ETIMEDOUT" }) : Object.assign(new Error(ran.reason ?? "the run did not complete"), { code: "CLI_TOOL_INCOMPLETE" }) }
@@ -128,31 +122,12 @@ export const childResult = (ran: RunResult): ChildResult => ({
  */
 const planOrchestrator = (context: VerbContext, verb: HfsVerb): Orchestrate => (steps) => orchestrate(steps, { call: context.call, label: `app ${verb}`, cwd: context.cwd, kind: "check" })
 
-/** Size the real app check before admission. A launcher waiting for its heap-sized replacement holds no check reservation. */
-export const prepareAppCheck = (cwd: string, argv: readonly string[], write: (text: string) => void): { parentMb: number } | { exitCode: number } => {
-    const rules = heavyRules()
-    const plan = planMemory(measureScope(appRootOf(cwd)), rules)
-    if (!needsReexec(plan)) {
-        process.env[MEMORY_PLAN_ENV] = JSON.stringify(plan)
-        if (argv.includes("--explain")) write(formatPlan(plan, rules, availableParallelism()).join("\n") + "\n")
-        return { parentMb: plan.parentMb }
-    }
-    const kept = (process.env.NODE_OPTIONS ?? "").replaceAll(/--max-old-space-size=\d+/g, "").trim()
-    const flags = process.execArgv.filter((flag) => !flag.startsWith("--max-old-space-size"))
-    const run = spawnSync(process.execPath, [`--max-old-space-size=${String(plan.parentMb)}`, ...flags, ...process.argv.slice(1)], {
-        stdio: "inherit",
-        env: { ...process.env, [parentKey]: allocation.getStore() ?? process.env[parentKey], [MEMORY_REEXEC_ENV]: String(process.pid), NODE_OPTIONS: kept },
-    })
-    return { exitCode: run.status ?? 1 }
-}
-
 /**
- * The runner of the dev verbs' heavy commands (`starci app stack up`: `npm ci`, a compose build or up) and of the
+ * The runner of the dev verbs' commands (`starci app stack up`: `npm ci`, a compose build or up) and of the
  * rows `starci app check --release` still runs itself: one run of the one door per command, without a shell. A `build` @starci/hfs asks for is an app's own build
- * (`appBuild`, the heaviest), never the package build the CLI's own `build` kind is. These are the app's commands: what a stop part way leaves the harness cannot
- * vouch for, so none is smoked.
+ * (`appBuild`), never the package build the CLI's own `build` kind is.
  */
-export const hfsCommandRunner = (door = runHeavy): HeavyCommandRun => async (request: Parameters<HeavyCommandRun>[0]) =>
+export const hfsCommandRunner = (door = runProcess): HeavyCommandRun => async (request: Parameters<HeavyCommandRun>[0]) =>
     childResult(
         await door({
             kind: request.kind === "build" ? "appBuild" : request.kind,
@@ -162,15 +137,14 @@ export const hfsCommandRunner = (door = runHeavy): HeavyCommandRun => async (req
             baseEnv: request.env,
             env: { NODE_OPTIONS: request.env.NODE_OPTIONS ?? process.env.NODE_OPTIONS ?? "" },
             workerFlags: "script",
-            restartable: false,
         }),
     )
 
-/** Sets on this process what @starci/hfs reads from its environment: the limits of .config/heavy.yaml and what a branch profile may lower (cli/data/loosening.yaml). */
+/** Sets on this process what @starci/hfs reads from its environment: its time budgets (shared/process/limits.ts) and what a branch profile may lower (cli/data/loosening.yaml). */
 export const applyHfsEnv = (): void => {
     // Only the exception lists vary by checkout. Neither list is handed to HFS.
     const policy = loadPolicy()
-    Object.assign(process.env, hfsLimitsEnv(heavyRules()), {
+    Object.assign(process.env, HFS_BUDGETS, {
         STARCI_PROFILE_BRANCHES: policy.loosening.branchProfiles.branches.join(","),
         STARCI_PROFILE_GATES: policy.loosening.branchProfiles.gates.join(","),
         STARCI_OPTIONAL_GATES: policy.loosening.optionalGates.gates.join(","),
@@ -183,9 +157,7 @@ export const applyHfsEnv = (): void => {
  * `--json` to a verb that `printsJson` and carries what it printed in the one envelope on stdout. The CLI passes its own version as `harness`: it is the starci-harness an app is judged and scaffolded at,
  * never a pin bundled in @starci/hfs. The exit code is @starci/hfs's (0 clean, 1 findings or red, 2 refusal or usage, 3 an unarmed mutation).
  * `stdin`, when given, replaces the process stdin of a verb that reads one (`app secret set`): what it returns stays in memory
- * and reaches @starci/hfs alone. `extra` adds the role of HfsHarness. The limits of .config/heavy.yaml @starci/hfs reads from its
- * environment (`hfsLimitsEnv`: the ESLint heap, the boot proof's budget) and the branch profile policy are set on this process
- * first, so the children it spawns inherit them.
+ * and reaches @starci/hfs alone. `extra` adds the role of HfsHarness. What @starci/hfs reads from its environment (`applyHfsEnv`) is set on this process first, so the children it spawns inherit it.
  */
 export const runHfs = async (context: VerbContext, verb: HfsVerb, argv: readonly string[], printsJson: boolean, stdin?: () => string, extra: HfsHarness = {}): Promise<VerbResult<HfsRunData>> => {
     const full = context.json && printsJson ? [...argv, "--json"] : [...argv]

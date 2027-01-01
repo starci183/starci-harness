@@ -105,7 +105,7 @@ void test("an executed plan builds the prerequisites, publishes edited copies (n
     try {
         const settings = join(folder, ".config", "settings.yaml")
         mkdirSync(join(folder, ".config"), { recursive: true })
-        writeFileSync(settings, stringify({ schema: "starci/machines", host: { diskFloorMb: 17000 }, machines: { "box-1": { roles: ["monitor"] } }, ciWatch: { minutes: 30 }, devSync: { afterLand: true, checkout: "D:/apps/nivo", local: ["@starci/hfs@6.17.9-dev.1"] } }))
+        writeFileSync(settings, stringify({ schema: "starci/machines", host: { diskWarnMb: 17000 }, machines: { "box-1": { roles: ["monitor"] } }, ciWatch: { minutes: 30 }, devSync: { afterLand: true, checkout: "D:/apps/nivo", local: ["@starci/hfs@6.17.9-dev.1"] } }))
         const committed = `${JSON.stringify({ name: "@starci/gallery", version: "0.1.20", dependencies: { "@starci/grammar": "0.55.0" } }, null, 2)}\n`
         const files = { record: join(folder, "dev-publish.json"), counter: join(folder, "dev-counter.json"), settings }
         const plan = await planDevPublish({ nodes: NODES, changed: new Set(["@starci/grammar"]), order: ORDER, overlay: loadDevSettings(settings).devSync.local, asked: asked(new Set(["@starci/grammar@0.55.0", "@starci/gallery@0.1.20"])) })
@@ -137,12 +137,12 @@ void test("an executed plan builds the prerequisites, publishes edited copies (n
         assert.match(committed, /"@starci\/grammar": "0.55.0"/, "the committed manifest is never rewritten")
         assert.deepEqual(readCounter(files.counter), { "@starci/grammar@0.55.1": 1, "@starci/gallery@0.1.21": 1 })
         assert.equal(readDevRecord(files.record)?.sha, "f".repeat(40))
-        const written = parse(readFileSync(settings, "utf8")) as { schema: string; host: { diskFloorMb: number }; machines: Record<string, { roles: string[] }>; ciWatch: { minutes: number }; devSync: { local: string[]; afterLand: boolean; checkout: string } }
+        const written = parse(readFileSync(settings, "utf8")) as { schema: string; host: { diskWarnMb: number }; machines: Record<string, { roles: string[] }>; ciWatch: { minutes: number }; devSync: { local: string[]; afterLand: boolean; checkout: string } }
         assert.equal(written.schema, "starci/machines")
         assert.deepEqual(written.devSync.local, ["@starci/gallery@0.1.21-dev.1", "@starci/grammar@0.55.1-dev.1", "@starci/hfs@6.17.9-dev.1"])
         assert.equal(written.devSync.afterLand, true, "every other setting is kept")
         assert.equal(written.devSync.checkout, "D:/apps/nivo")
-        assert.deepEqual(written.host, { diskFloorMb: 17000 })
+        assert.deepEqual(written.host, { diskWarnMb: 17000 })
         assert.deepEqual(written.machines["box-1"]?.roles, ["monitor"])
         assert.equal(written.ciWatch.minutes, 30)
         const again = await planDevPublish({ nodes: NODES, changed: new Set(["@starci/grammar"]), order: ORDER, overlay: loadDevSettings(settings).devSync.local, asked: { ...asked(new Set(["@starci/grammar@0.55.0", "@starci/gallery@0.1.20"])), counted: (name, next) => readCounter(files.counter)[`${name}@${next}`] ?? 0 } })

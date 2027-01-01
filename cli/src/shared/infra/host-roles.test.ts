@@ -275,11 +275,11 @@ void test("a lane resolves its main checkout's private configuration beside the 
 void test("a write to one key keeps every other setting", (t) => {
     const dir = withState(t)
     const file = join(dir, ".config", "settings.yaml")
-    const original = "# machine settings\nschema: starci/machines\nhost: {diskFloorMb: 17000}\nmachines:\n  box-1: {roles: [monitor]}\n"
+    const original = "# machine settings\nschema: starci/machines\nhost: {diskWarnMb: 17000}\nmachines:\n  box-1: {roles: [monitor]}\n"
     mkdirSync(dirname(file))
     writeFileSync(file, original)
     const current = readMachines()
-    assert.equal(current.doc.host?.diskFloorMb, 17000)
+    assert.equal(current.doc.host?.diskWarnMb, 17000)
     assert.deepEqual(current.doc.machines["box-1"]?.roles, ["monitor"])
     editSettings(current.file, ["host"], { diskWarnMb: 27000 })
     assert.equal(readMachines().doc.host?.diskWarnMb, 27000)
@@ -290,7 +290,7 @@ void test("a write to one key keeps every other setting", (t) => {
 void test("settings are confined to the private folder and the exact machine schema", (t) => {
     const dir = withState(t)
     const other = join(dir, "settings.yaml")
-    writeFileSync(other, "schema: starci/machines\nhost: {diskFloorMb: 20000}\n")
+    writeFileSync(other, "schema: starci/machines\nhost: {diskWarnMb: 20000}\n")
     assert.equal(readMachines().exists, false)
     const { file, doc } = readMachines()
     assert.equal(doc.schema, "starci/machines")

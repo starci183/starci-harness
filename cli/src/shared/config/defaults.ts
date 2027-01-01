@@ -1,8 +1,5 @@
-import { heavyDefaults } from "../heavy/rules.js"
-
 /** Built into the CLI. A private file can override any subset of its fields. */
 export const resourceDefaults = {
-    "heavy.yaml": heavyDefaults,
     "lanes.yaml": {
         "schema": "starci/lanes",
         "root": null,

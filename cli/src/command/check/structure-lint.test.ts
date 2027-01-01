@@ -49,7 +49,7 @@ void test("CONTRIBUTING.md: a group never names another group's file, whatever c
 })
 
 void test("CONTRIBUTING.md: a command imports shared/, its own files and packages", async () => {
-    assert.deepEqual(await lint("command/docker/build.ts", ['import { run } from "../../shared/heavy/index.js"', 'import { words } from "./words.js"', 'import { parse } from "yaml"', 'const text = "../npm is a folder"', 'await import("@starci/hfs")'].join("\n")), [])
+    assert.deepEqual(await lint("command/docker/build.ts", ['import { run } from "../../shared/process/index.js"', 'import { words } from "./words.js"', 'import { parse } from "yaml"', 'const text = "../npm is a folder"', 'await import("@starci/hfs")'].join("\n")), [])
 })
 
 void test("CONTRIBUTING.md: a command takes the registry from its context; a spec may read it", async () => {
@@ -64,8 +64,8 @@ void test("CONTRIBUTING.md: shared/ never imports command/, the registry or main
         ['await import("../registry.js")', "registry"],
         ['import "../main.js"', "main"],
     ] as const) await one("shared/exec.ts", text, new RegExp(`^CONTRIBUTING.md: shared/ never imports ${other} .*move the shared part into shared/`))
-    await one("shared/heavy/index.ts", 'import { gateLines } from "../../command/lane/gate.js"', /^CONTRIBUTING\.md: shared\/ never imports command/)
-    assert.deepEqual(await lint("shared/heavy/index.ts", 'import { runTool } from "../exec.js"\nimport { open } from "./ledger.js"'), [])
+    await one("shared/process/index.ts", 'import { gateLines } from "../../command/lane/gate.js"', /^CONTRIBUTING\.md: shared\/ never imports command/)
+    assert.deepEqual(await lint("shared/process/index.ts", 'import { runTool } from "../exec.js"\nimport { open } from "./ledger.js"'), [])
 })
 
 const orchestrator = (head: string, judge = "() => Promise.resolve(true)"): string => `import { defineVerb } from "../../shared/verb.js"
@@ -96,7 +96,7 @@ void test("CONTRIBUTING.md: every way to start a process or to write is caught, 
         ['import { DatabaseSync } from "node:sqlite"', "takes DatabaseSync from node:sqlite"],
         ['import { captureTool } from "../../shared/exec.js"', "takes captureTool from ../../shared/exec.js"],
         ['import { captureGit } from "../../shared/git.js"', "takes captureGit from ../../shared/git.js"],
-        ['import { run } from "../../shared/heavy/index.js"', "takes run from ../../shared/heavy/index.js"],
+        ['import { run } from "../../shared/process/index.js"', "takes run from ../../shared/process/index.js"],
         ['export { runNpm } from "../../shared/exec.js"', "takes runNpm from ../../shared/exec.js"],
         ['const cp = process.getBuiltinModule("node:child_process")', "loads node:child_process"],
         ['const cp = require("child_process")', "loads child_process"],
@@ -128,7 +128,7 @@ void test("CONTRIBUTING.md: a helper of the same folder that does the work is ca
 
 void test("CONTRIBUTING.md: a tool may spawn and write; a command that calls steps must say it is an orchestrator", async () => {
     const tool = (head: string): string => `import { defineVerb } from "../../shared/verb.js"\n${head}\nexport const buildVerb = defineVerb({ path: ["docker", "build"], run: async () => Promise.resolve() })\n`
-    assert.deepEqual(await lint("command/docker/build.ts", tool('import { writeFileSync } from "node:fs"\nimport { run } from "../../shared/heavy/index.js"')), [])
+    assert.deepEqual(await lint("command/docker/build.ts", tool('import { writeFileSync } from "node:fs"\nimport { run } from "../../shared/process/index.js"')), [])
     await one("command/docker/build.ts", tool('import { orchestrate } from "../../shared/orchestrate/index.js"'), /^CONTRIBUTING\.md: this command calls steps through shared\/orchestrate, so it is an orchestrator\. Say so in its definition: orchestrator: true/)
 })
 

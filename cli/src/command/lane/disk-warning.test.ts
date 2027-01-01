@@ -22,11 +22,10 @@ const world = (t: { after: (fn: () => void) => void }, over: Partial<DiskWarning
     }
     const deps: DiskWarningDeps = {
         freeMb: () => 30_000,
-        heavy: () => ({ diskFloorMb: 15_360, diskWarnMb: 51_200 }),
-        settings: () => ({ source: "none" }),
+        warnMb: () => 51_200,
         trees: () => Object.entries(paths).map(([lane, path]) => ({ path, lane, branch: `lane/${lane}` })),
         landed: () => ["a", "b", "c", "mine"].map((lane) => ({ lane, laneSha: "" })),
-        live: () => Promise.resolve({ root: dir, rules, processes: [{ pid: 4242, ppid: 1, name: "bash.exe", workingSetMb: 0, cpuMs: 0, startedMs: 0, cwd: join(dir, "h-b"), commandLine: "bash" }], spared: new Set<number>() }),
+        live: () => Promise.resolve({ root: dir, rules, processes: [{ pid: 4242, ppid: 1, name: "bash.exe", cpuMs: 0, startedMs: 0, cwd: join(dir, "h-b"), commandLine: "bash" }], spared: new Set<number>() }),
         rules: () => rules,
         ...over,
     }
@@ -36,7 +35,7 @@ const world = (t: { after: (fn: () => void) => void }, over: Partial<DiskWarning
 void test("under the early threshold the gate warns and lists the landed worktrees that can go, not the one in use, not unlanded, not its own", async (t) => {
     const w = world(t)
     const lines = await diskWarningLines(w.dir, "mine", w.deps)
-    assert.match(lines[0] ?? "", /^WARNING: 29\.3 GB free on the drive of .+ under the early warning of 50 GB \(diskWarnMb of \.config\/heavy\.yaml\); under 15 GB nothing heavy starts/)
+    assert.match(lines[0] ?? "", /^WARNING: 29\.3 GB free on the drive of .+ under the early warning of 50 GB \(host\.diskWarnMb of \.config\/settings\.yaml\)\.$/)
     assert.match(lines[1] ?? "", /^ {2}2 landed lane worktree\(s\) can be removed .*this gate removes none/)
     const listed = lines.filter((line) => line.startsWith("    "))
     assert.deepEqual(listed, [`    a: ${join(w.dir, "h-a")}`, `    c: ${join(w.dir, "h-c")}`])
@@ -50,14 +49,11 @@ void test("with room, or an unreadable drive, there is no warning and nothing is
     assert.deepEqual(await diskWarningLines(blind.dir, "mine", blind.deps), [])
 })
 
-void test("the threshold is configurable, host over liveness, and never under the heavy floor", async (t) => {
-    const lowHost = world(t, { freeMb: () => 20_000, settings: () => ({ diskWarnMb: 10_000, source: "x" }) })
-    // 10 GB is under the 15 GB floor: the floor is the threshold, and 20 GB free is above it.
-    assert.deepEqual(await diskWarningLines(lowHost.dir, "mine", lowHost.deps), [])
-    const host = world(t, { freeMb: () => 70_000, settings: () => ({ diskWarnMb: 81_920, source: "x" }) })
-    assert.match((await diskWarningLines(host.dir, "mine", host.deps))[0] ?? "", /under the early warning of 80 GB \(host\.diskWarnMb\)/)
-    const liveness = world(t, { freeMb: () => 70_000, heavy: () => ({ diskFloorMb: 15_360, diskWarnMb: 71_680 }) })
-    assert.match((await diskWarningLines(liveness.dir, "mine", liveness.deps))[0] ?? "", /under the early warning of 70 GB/)
+void test("the host says its own threshold", async (t) => {
+    const low = world(t, { freeMb: () => 20_000, warnMb: () => 10_000 })
+    assert.deepEqual(await diskWarningLines(low.dir, "mine", low.deps), [])
+    const high = world(t, { freeMb: () => 70_000, warnMb: () => 81_920 })
+    assert.match((await diskWarningLines(high.dir, "mine", high.deps))[0] ?? "", /under the early warning of 80 GB/)
 })
 
 void test("a drive with no landed worktree left says so; nothing is deleted by the warning", async (t) => {

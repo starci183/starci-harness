@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { recordPlan } from "../../shared/heavy/index.js"
+import { recordPlan } from "../../shared/process/index.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureGit, refExists, repositoryRoot } from "../../shared/git.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"

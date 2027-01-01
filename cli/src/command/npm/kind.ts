@@ -1,6 +1,6 @@
 import { Refusal, UsageError, EXIT_USAGE, asRefusal } from "../../shared/errors.js"
-import { RUN_KINDS, SMOKE_KINDS } from "../../shared/heavy/index.js"
-import type { Kind } from "../../shared/heavy/index.js"
+import { RUN_KINDS } from "../../shared/process/index.js"
+import type { Kind } from "../../shared/process/index.js"
 
 const isKind = (value: string): value is Kind => (RUN_KINDS as readonly string[]).includes(value)
 
@@ -18,7 +18,7 @@ const kindList = (): string => RUN_KINDS.map((kind) => `${kind} (${MEANS[kind]})
 
 /**
  * The kind a command runs as: the one it states, else the one --kind names. A --kind that contradicts what the command states is refused, since the kind decides
- * the limits and whether it may be smoked; only a `build` may be named the heavier `appBuild`, which the word `build` alone cannot tell apart.
+ * its time budget and its workers; only a `build` may be named the heavier `appBuild`, which the word `build` alone cannot tell apart.
  */
 export const resolveKind = (certain: Kind | undefined, flag: string | undefined, words: string): Kind => {
     if (flag !== undefined && !isKind(flag)) throw new UsageError(`--kind takes one of ${kindList()}, not "${flag}"`)
@@ -38,10 +38,4 @@ export const kindFault = (certain: Kind | undefined, flag: unknown, words: strin
     } catch (error: unknown) {
         return asRefusal(error).message
     }
-}
-
-/** Refuses --smoke for a kind whose stop part way leaves work behind it. */
-export const assertSmokeable = (kind: Kind, words: string): void => {
-    if ((SMOKE_KINDS as readonly Kind[]).includes(kind)) return
-    throw new Refusal("RUN_SMOKE_KIND", `"${words}" is ${kind}, which is never smoked: stopping it part way leaves work behind it. --smoke takes ${SMOKE_KINDS.join(", ")}`, EXIT_USAGE)
 }

@@ -29,7 +29,7 @@ const caught = (file: string, slot: string, code: string, text: RegExp): void =>
 
 void test("CONTRIBUTING.md: cli/src holds command/, shared/, main.ts and registry.ts", () => {
     for (const file of ["cli/src/helpers.ts", "cli/src/lib/text.ts", "cli/src/commands/npm/ci.ts"]) caught(file, "never.cli-elsewhere", "SHAPE_FORBIDDEN", /a command goes to command\/<group>\/ and what several groups use to shared\/ .*CONTRIBUTING\.md/)
-    for (const file of ["cli/src/main.ts", "cli/src/registry.ts", "cli/src/shared/exec.ts", "cli/src/shared/heavy/index.ts"]) assert.equal(findingOf(file), undefined, file)
+    for (const file of ["cli/src/main.ts", "cli/src/registry.ts", "cli/src/shared/exec.ts", "cli/src/shared/process/index.ts"]) assert.equal(findingOf(file), undefined, file)
 })
 
 void test("CONTRIBUTING.md: a folder of command/ is one of the groups, one level deep", () => {

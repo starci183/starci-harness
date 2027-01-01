@@ -2,6 +2,14 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.2.0 - 2027-01-01
+
+- Removed: nothing allots memory to commands any more. No command is measured, estimated, booked, smoked or held back for memory or disk: a command starts when it is asked for. Gone with it: `--smoke` and exit 4, the end `measured`, `HEAVY_DEFERRED`, `RUN_SMOKE_KIND`, `RUN_WORKLOAD_OUTSIDE`, `DOCKER_OUTSIDE_POOL`, `.config/heavy.yaml` (one that is left is not read), `host.diskFloorMb`, and whether a run had a cache.
+- Changed: what stays of it is one door (`cli/src/shared/process`): the process tree, the output, the row in `runs`, the end of a command that neither works nor prints. Half of the cores, at most four, is how many children of one command and how many workers of one test run go side by side; a node program has a heap of 12 GB unless `NODE_OPTIONS` names another (cli/README.md, "Runs").
+- Changed: `starci check heavy-sites` is `starci check spawn-sites`, `starci lane kill` takes the id of a run as its first line shows it, and `starci docker down` is a run like the others.
+- Fixed: Ctrl+C ends the whole process tree of a single `starci npm` or `starci docker` command, not only that of an orchestrator.
+- App follow-up: take `heavyMemoryMiB` out of `.starcistacks/application-stacks.yaml`, and `--smoke` and `check heavy-sites` out of scripts and workflows. A host takes `host.diskFloorMb` out of `.config/settings.yaml` before it updates, since an unknown key there is refused, and may delete `.config/heavy.yaml`.
+
 ## 2.1.7 - 2027-01-01
 
 - Changed: the CLI requires @starci/hfs@6.19.6, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).

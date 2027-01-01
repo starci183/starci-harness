@@ -1,7 +1,6 @@
-import { captureGitSync } from "../../shared/git.js"
+import { appRootOf, captureGitSync } from "../../shared/git.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import type { FlagSpec, VerbContext, VerbResult } from "../../shared/verb.js"
-import { appRootOf } from "../../shared/heavy/memory-plan.js"
 import { assertLaneFastForward } from "../../shared/lane/lane-fast-forward.js"
 import { assertWorktreeHooks } from "../../shared/worktree/worktree.js"
 

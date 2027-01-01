@@ -568,7 +568,7 @@ void test("the stack's processes are read from the pinned CLI's status envelope,
     assert.equal(parseStackStatus(JSON.stringify({ schema: "starci/refusal", ok: false, code: "STACK_USAGE", message: "no env" })), "STACK_USAGE: no env")
     assert.equal(parseStackStatus("not json"), "it printed no json (not json)")
     const at = Date.parse("2026-11-21T08:00:00.000Z")
-    const row = (pid: number, ppid: number, startedMs: number | null): Parameters<typeof stopTargets>[1][number] => ({ pid, ppid, name: "node.exe", workingSetMb: 1, commandLine: "node", cpuMs: null, startedMs, cwd: null })
+    const row = (pid: number, ppid: number, startedMs: number | null): Parameters<typeof stopTargets>[1][number] => ({ pid, ppid, name: "node.exe", commandLine: "node", cpuMs: null, startedMs, cwd: null })
     const table = [row(7, 1, at + 500), row(8, 7, at + 2_000), row(9, 8, at + 3_000), row(10, 7, at - 3_600_000), row(20, 1, at + 9_999_999)]
     const targets = stopTargets({ web: { pid: 7, startedAt: "2026-11-21T08:00:00.000Z" }, api: { pid: 20, startedAt: "2026-11-21T08:00:00.000Z" }, gone: { pid: 30, startedAt: "2026-11-21T08:00:00.000Z" } }, table)
     assert.deepEqual(targets.running, ["web"], "a reused pid (20) and a gone one (30) are not the stack's")

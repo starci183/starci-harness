@@ -11,7 +11,7 @@ import { HOST_FILE, HOST_SCHEMA, PROJECT_FILE, PROJECT_SCHEMA, dropUnusedStores 
 
 /**
  * How long an open of a ledger waits on another process's write lock before SQLite answers "database is locked": every
- * coordinator, worker verb and governor shares these files, and a host at full CPU stretches each write past seconds.
+ * command of the host shares these files, and a host at full CPU stretches each write past seconds.
  */
 export const LEDGER_BUSY_MS = 30_000
 export const LOCAL_ROOT_ENV = "STARCI_LOCAL_ROOT"
@@ -32,7 +32,7 @@ export const runtimeRoot = (): string => runtimeRootOf(packageRoot)
 
 /**
  * What to say before `<root>/.runtime` is used: undefined when `root` is a harness checkout, the folder already exists, or the pointer of the host leads to its store (`pointed`):
- * the queue, the locks and the figures are then the ones every CLI of the host shares, and only what this copy may throw away is new.
+ * the runs and the locks are then the ones every CLI of the host shares, and only what this copy may throw away is new.
  */
 export const newStateNotice = (root: string, pointed: string | undefined): string | undefined => {
     const folder = join(root, ".runtime")

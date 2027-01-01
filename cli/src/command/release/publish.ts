@@ -76,7 +76,7 @@ const publishRow = async (pkg: WorkspacePackage, row: PlanRow, root: string, tar
         const prebuilt = tarballs === undefined ? undefined : join(tarballs, tarballName(row.package, row.version))
         // A tarball CI packed after the package's tests is published as it is (stamped, not rebuilt); a package no test job packed is packed here.
         const tarball = prebuilt !== undefined && existsSync(prebuilt) ? await stampArchive({ pkg, root, archive: prebuilt, scratch, name, gitHead }) : await packStamped({ pkg, root, scratch, name, gitHead })
-        if (row.dir === CLI_DIR) await assertCliLoads({ tarball, name: row.package, dir: pkg.dir, registry: NPMJS_FLAGS })
+        if (row.dir === CLI_DIR) await assertCliLoads({ tarball, name: row.package, registry: NPMJS_FLAGS })
         const run = await captureNpm(["publish", tarball, "--tag", row.distTag, ...provenance, ...NPMJS_FLAGS], scratch)
         if (run.exitCode !== 0) return { failure: `${row.package}@${row.version}: ${(run.stderr || run.stdout).split("\n").slice(-3).join(" ")}` }
         return { said: npmSaid(run), output: `${run.stdout}\n${run.stderr}`.trim() }

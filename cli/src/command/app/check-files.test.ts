@@ -7,7 +7,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test, { type TestContext } from "node:test"
 import { fileURLToPath } from "node:url"
-import { ownStore } from "../../shared/heavy/virtual-host-fixture.js"
+import { ownStore } from "../../shared/process/door-fixture.js"
 
 // A pool of its own: in the one of the check that runs this spec, no step would get its turn before the command stops waiting for it.
 const store = ownStore("starci-check-files-")
@@ -51,7 +51,7 @@ const fixture = (t: TestContext): { root: string; change: () => void; starci: (.
     git("checkout", "-q", "-b", "lane")
     const change = () => { write(root, A, "export const a = async (): Promise<number> => 1\n") }
     const env = process.env
-    const own = (name: string) => name.startsWith("GIT_") || name.startsWith("GITHUB_") || ["CI", "STARCI_HEAVY_PARENTS", "NODE_TEST_CONTEXT"].includes(name)
+    const own = (name: string) => name.startsWith("GIT_") || name.startsWith("GITHUB_") || ["CI", "STARCI_RUN_PARENTS", "NODE_TEST_CONTEXT"].includes(name)
     const clean = Object.fromEntries(Object.entries(env).filter(([name]) => !own(name)))
     const starci = (...args: string[]) => new Promise<{ exit: number; output: string }>(resolve => {
         execFile(process.execPath, [main, ...args], { cwd: root, env: clean, maxBuffer: 1 << 26, timeout: 300_000 },

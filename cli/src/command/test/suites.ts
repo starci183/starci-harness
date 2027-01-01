@@ -1,7 +1,7 @@
 import { globSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { heavyCommand } from "./run-checks.js"
+import { suiteCommand } from "./run-checks.js"
 import { Refusal } from "../../shared/errors.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { evidenceTail } from "../../shared/output.js"
@@ -130,7 +130,7 @@ const worldVerb = (kind: WorldKind) =>
             const reportFile = join(folder, "report.json")
             try {
                 const { argv, env } = worldRun(kind, { spec: flags.spec, workers }, reportFile)
-                const run = await heavyCommand(argv, root, { env, compilesFirst: true })
+                const run = await suiteCommand(argv, root, { env })
                 let text = ""
                 try {
                     text = readFileSync(reportFile, "utf8")

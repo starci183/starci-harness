@@ -3,14 +3,10 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
-import { fileURLToPath } from "node:url"
-import { parse } from "yaml"
 import { setSetting } from "./config-settings.js"
-import { readHeavyRules } from "../../shared/config/runtime-config.js"
 import { loadLaneRules } from "../../shared/config/lanes.js"
 import { locateInfra } from "../../shared/config/infra.js"
 import { loadTelegram } from "../../shared/integration/telegram.js"
-import { heavyDefaults } from "../../shared/heavy/rules.js"
 
 void test("config reads shipped settings, writes sparse private overrides and rejects invalid changes atomically", () => {
     const root = mkdtempSync(join(tmpdir(), "private-settings-"))
@@ -18,34 +14,26 @@ void test("config reads shipped settings, writes sparse private overrides and re
     process.env.STARCI_LOCAL_ROOT = root
     try {
         const tree = dirname(locateInfra())
-        const initial = readHeavyRules()
-        assert.equal(initial.ramLimitMb, undefined, "the machine's own RAM, whatever its size")
-        assert.equal(initial.pageLimitMb, 0)
-        assert.deepEqual(initial.smoke, { minFreeMb: 8192, maxSeconds: 180, margin: 1.5, kinds: ["tsc", "eslint", "test", "build"] })
-        assert.equal(initial.workload.eslint?.perFileMb, 0.75)
-        assert.equal(loadLaneRules().reap?.graceMinutes, 10)
+        const initial = loadLaneRules()
+        assert.deepEqual([initial.reap?.graceMinutes, initial.janitor?.idleHours], [10, 6])
         assert.ok(!existsSync(join(root, ".config")))
-        const written = setSetting("heavy.pageLimitMb", 2, tree)
+        const written = setSetting("lanes.janitor.idleHours", 2, tree)
         assert.ok(written.file.startsWith(root))
-        assert.equal(readFileSync(written.file, "utf8").trim(), "pageLimitMb: 2")
-        assert.throws(() => setSetting("heavy.pageLimitMb", -1, tree), /refused/u)
-        assert.equal(readHeavyRules().pageLimitMb, 2)
-        setSetting("heavy.smoke.maxSeconds", 60, tree)
-        assert.deepEqual(readHeavyRules().smoke, { ...initial.smoke, maxSeconds: 60 }, "a private field keeps the rest of its block")
-        assert.throws(() => setSetting("heavy.smoke.kinds", ["install"], tree), /refused/u, "a stopped install leaves work behind")
-        // A file written by hand with a key no setting has.
+        assert.equal(readFileSync(written.file, "utf8").trim(), "janitor:\n  idleHours: 2")
+        assert.throws(() => setSetting("lanes.janitor.idleHours", -1, tree), /refused/u)
+        assert.deepEqual(loadLaneRules().janitor, { ...initial.janitor, idleHours: 2 }, "a private field keeps the rest of its block")
+        assert.throws(() => setSetting("lanes.janitor.nowhere", 1, tree))
+        assert.throws(() => setSetting("heavy.pageLimitMb", 1, tree), /names no settings file/u)
+        // A file written by hand with a key no setting has; one that is no settings file is not read at all.
+        writeFileSync(join(root, ".config", "heavy.yaml"), "pageLimitMb: 2")
+        assert.equal(loadLaneRules().janitor?.idleHours, 2)
         writeFileSync(written.file, "unknownKey: 2")
-        assert.throws(() => readHeavyRules(), /heavy\.yaml/u)
+        assert.throws(() => loadLaneRules(), /unknownKey/u)
     } finally {
         if (saved === undefined) delete process.env.STARCI_LOCAL_ROOT
         else process.env.STARCI_LOCAL_ROOT = saved
         rmSync(root, { recursive: true, force: true })
     }
-})
-
-void test("the tracked example of heavy.yaml says every default, and nothing else", () => {
-    const example = fileURLToPath(new URL("../../../../.config.example/heavy.yaml", import.meta.url))
-    assert.deepEqual(parse(readFileSync(example, "utf8")), heavyDefaults)
 })
 
 void test("a setting of a file of the tree or of telegram.yaml goes to the file that owns it", () => {

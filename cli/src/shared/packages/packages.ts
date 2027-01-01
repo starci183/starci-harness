@@ -9,7 +9,7 @@ import { Refusal } from "../errors.js"
 import { captureTool } from "../exec.js"
 import type { ToolRun } from "../exec.js"
 import { redactSecrets } from "../secrets.js"
-import { asToolRun, run as runHeavy } from "../heavy/index.js"
+import { asToolRun, run as runProcess } from "../process/index.js"
 import { installHazard } from "./install-guard.js"
 import { captureGit, git, nulPaths } from "../git.js"
 import { isHarnessCheckout } from "../harness-checkout.js"
@@ -158,7 +158,7 @@ export const installStale = (folder: string): boolean => {
 }
 
 /**
- * Asserts that node_modules is private, before an install queues and again when it starts, since the wait may be long: neither a link
+ * Asserts that node_modules is private, before an install waits for its turn and again when it starts: neither a link
  * (DEPS_INSTALL_LINKED) nor a real folder another worktree links to (DEPS_INSTALL_SHARED), the install guard's two hazards (shared/packages/install-guard.ts).
  */
 const assertUnlinkedInstall = (folder: string): void => {
@@ -384,7 +384,7 @@ const siblingSteps = async (root: string): Promise<readonly SiblingStep[]> => {
 }
 
 /** The door the npm runs of an install go through; a spec hands in its own. */
-type Door = typeof runHeavy
+type Door = typeof runProcess
 
 const npmStep = async (door: Door, kind: "install" | "build", label: string, cwd: string, args: readonly string[]): Promise<void> => {
     const run = asToolRun(await door({ kind, label, cwd, argv: ["npm", ...args] }))
@@ -423,7 +423,7 @@ const installOnTree = async (pkg: Pick<LocalPackage, "name" | "folder">, door: D
  * Installs a package folder's private dependencies when they are missing or stale, its `file:` copies included (`npm ci`, else `npm install`), and records the
  * digest of the copies it installed; refuses DEPS_INSTALL_LINKED before reinstalling a linked install. `areBuilt`: the siblings the CLI is installed on are built already.
  */
-export const installPackage = async (pkg: Pick<LocalPackage, "name" | "folder">, door: Door = runHeavy, areBuilt = false): Promise<void> => {
+export const installPackage = async (pkg: Pick<LocalPackage, "name" | "folder">, door: Door = runProcess, areBuilt = false): Promise<void> => {
     if (siblingsAhead(pkg.folder).length > 0) {
         await installOnTree(pkg, door, areBuilt)
         return
@@ -438,17 +438,17 @@ export const installPackage = async (pkg: Pick<LocalPackage, "name" | "folder">,
 }
 
 /** Builds a package, installing missing or stale private dependencies; refuses DEPS_INSTALL_LINKED before reinstalling a linked install. */
-export const buildPackage = async (pkg: LocalPackage, door: Door = runHeavy): Promise<void> => {
+export const buildPackage = async (pkg: LocalPackage, door: Door = runProcess): Promise<void> => {
     if (!pkg.builds) return
     await installPackage(pkg, door)
     const build = asToolRun(await door({ kind: "build", label: `npm run build ${pkg.name}`, cwd: pkg.folder, argv: ["npm", "run", "build"] }))
     if (build.exitCode !== 0) throw new Refusal("DEPS_BUILD_FAILED", `npm run build in ${pkg.folder} failed:\n${tail(build.stdout, build.stderr)}`)
 }
 
-/** An npm run in the app root under the heavy governor, refusing DEPS_INSTALL_FAILED with how it ended and why (`npmFailure`) when npm fails. */
+/** An npm run in the app root, refusing DEPS_INSTALL_FAILED with how it ended and why (`npmFailure`) when npm fails. */
 export const appNpm = async (root: string, args: readonly string[], label: string): Promise<void> => {
     assertUnlinkedInstall(root)
-    const run = asToolRun(await runHeavy({ kind: "install", label, cwd: root, argv: ["npm", ...args], onStart: () => { assertUnlinkedInstall(root) } }))
+    const run = asToolRun(await runProcess({ kind: "install", label, cwd: root, argv: ["npm", ...args], onStart: () => { assertUnlinkedInstall(root) } }))
     if (run.exitCode !== 0) throw new Refusal("DEPS_INSTALL_FAILED", npmFailure(label, root, run))
 }
 
@@ -479,7 +479,7 @@ const readIfThere = (file: string): string | undefined => {
 
 /**
  * The refusal text of a failed npm run. Its first line says how it ended and why, since a status or a runner log keeps only that line: the exit code, a kill
- * past its time budget (timeoutMinutes of .config/heavy.yaml), the first line of its output that names a cause, or that it printed nothing (killed from
+ * past its time budget (an install that neither works nor prints), the first line of its output that names a cause, or that it printed nothing (killed from
  * outside, out of memory). Then the tail of its output and of npm's debug log when its output names one. Every value a secret rule recognises is redacted.
  */
 export const npmFailure = (label: string, root: string, run: Pick<ToolRun, "exitCode" | "stdout" | "stderr" | "timedOut">, read: (file: string) => string | undefined = readIfThere): string => {
@@ -487,7 +487,7 @@ export const npmFailure = (label: string, root: string, run: Pick<ToolRun, "exit
     const shown = tail(run.stdout, run.stderr).trim()
     const cause = output.split(/\r?\n/u).map((line) => line.trim()).find((line) => NPM_CAUSE.test(line))
     const why = run.timedOut
-        ? "killed past its time budget (timeoutMinutes of .config/heavy.yaml), its process tree ended"
+        ? "killed past its time budget, without working or printing anything; its process tree ended"
         : (cause ?? (shown === "" ? "npm printed nothing (ended from outside, or out of memory)" : (shown.split("\n").at(-1) ?? "")))
     const log = npmLogTail(output, read)
     const lines = [`${label} in ${root} exited ${String(run.exitCode)}: ${why.slice(0, 300)}`, ...(shown === "" ? [] : [shown]), ...(log === undefined ? [] : [`npm's log ${log.file}:`, ...log.lines])]

@@ -1,5 +1,5 @@
 import { Refusal } from "../../shared/errors.js"
-import { recordPlan } from "../../shared/heavy/index.js"
+import { recordPlan } from "../../shared/process/index.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { assertPosixSh } from "../../shared/posix-sh.js"

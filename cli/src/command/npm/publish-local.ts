@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { inOrder } from "../../shared/sequential.js"
-import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
+import { asToolRun, run as runProcess } from "../../shared/process/index.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureNpm } from "../../shared/exec.js"
 import { branchBase, changedFiles, currentBranch, git, nulPaths, repositoryRoot, resolveSha } from "../../shared/git.js"
@@ -257,10 +257,10 @@ export const publishOne = async (given: Publishing, io: PublishIo = realPublishI
             const dataPinned = repinned(row.dataPinned ?? new Map<string, string>(), moved)
             // The copy pins its siblings as the batch publishes them (publish-pins.ts): an exact pin moves; in a harness copy a range too.
             const local = await io.pack({ pkg, root, scratch, name: `${version}.tgz`, gitHead, edit: (text) => pinnedManifest(text, harness ? version : undefined, pins, harness), entries: pinDataEdit(() => dataPinned, harness) })
-            if (row.dir === CLI_DIR) await io.loads({ tarball: local, name: row.package, dir: pkg.dir, registry: registryFlags(port) })
+            if (row.dir === CLI_DIR) await io.loads({ tarball: local, name: row.package, registry: registryFlags(port) })
             if (!harness && (await io.listed(row.package, port, scratch)).includes(version)) await io.unpublish(row.package, version, npmrc, scratch, port)
             try {
-                await io.publish({ tarball: local, dir: pkg.dir, name: row.package, version, port, npmrc, scratch })
+                await io.publish({ tarball: local, name: row.package, version, port, npmrc, scratch })
                 return version
             } catch (error) {
                 const release = row.release
@@ -296,7 +296,7 @@ export const provenanceLine = (name: string, version: string, from: Provenance):
 const buildAppPackage = async (root: string, pkg: WorkspacePackage): Promise<void> => {
     if (pkg.scripts.build === undefined) return
     if (!existsSync(join(root, "node_modules"))) throw new Refusal("PUBLISH_LOCAL_NOT_INSTALLED", `${root} has no node_modules: run npm ci at the app root before publishing ${pkg.name}`)
-    const build = asToolRun(await runHeavy({ kind: "build", label: `npm run build ${pkg.name}`, cwd: pkg.dir, argv: ["npm", "run", "build"] }))
+    const build = asToolRun(await runProcess({ kind: "build", label: `npm run build ${pkg.name}`, cwd: pkg.dir, argv: ["npm", "run", "build"] }))
     if (build.exitCode !== 0) throw stepFailed(`npm run build in ${pkg.dir}`, build)
 }
 

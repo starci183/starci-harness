@@ -2,8 +2,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
-import { asToolRun, run as runHeavy, TIMED_OUT } from "../heavy/index.js"
-import type { RunRequest, RunResult } from "../heavy/index.js"
+import { asToolRun, run as runProcess, TIMED_OUT } from "../process/index.js"
+import type { RunRequest, RunResult } from "../process/index.js"
 import { Refusal } from "../errors.js"
 import { captureTool } from "../exec.js"
 import { tail } from "./packages.js"
@@ -33,14 +33,14 @@ const NOT_SERVED = /\bE404\b|\bETARGET\b/u
 const SERVED_TRIES = 10
 const SERVED_WAIT_MS = 30_000
 
-/** What the install asks of the world: the door for heavy work, a line of the log and a wait. The specs replace it. */
+/** What the install asks of the world: the door for processes, a line of the log and a wait. The specs replace it. */
 export interface LoadsIo {
     readonly run: (request: RunRequest) => Promise<RunResult>
     readonly say: (line: string) => void
     readonly wait: (ms: number) => Promise<void>
 }
 
-const realLoadsIo: LoadsIo = { run: runHeavy, say: (line) => { process.stderr.write(`${line}\n`) }, wait: (ms) => sleep(ms) }
+const realLoadsIo: LoadsIo = { run: runProcess, say: (line) => { process.stderr.write(`${line}\n`) }, wait: (ms) => sleep(ms) }
 
 /** A folder that holds only the manifest npm installs into. */
 const emptyProject = (folder: string): void => {
@@ -54,19 +54,19 @@ const emptyProject = (folder: string): void => {
  * pins there, and has to start (`starci explain` loads every verb) and to load what it imports late. A CLI whose siblings on that registry lack what it imports is
  * refused CLI_PACK_BROKEN, so nobody can install one. The sibling goes first, then the CLI with the pin of it.
  *
- * npm may finish its work and never exit, and the queue ends it for not working. The folder is this function's own, so an install ended for that reason
+ * npm may finish its work and never exit, and its time budget ends it for not working. The folder is this function's own, so an install ended for that reason
  * (the run's `TIMED_OUT`, which `asToolRun` keeps only as a flag) is started once more in the emptied folder; a second one is refused. A sibling published
  * moments ago may not be served yet: the install is tried again every half minute, five minutes at most. Any other failure is refused at once.
  */
-export const assertCliLoads = async (given: { readonly tarball: string; readonly name: string; readonly dir: string; readonly registry: readonly string[] }, io: LoadsIo = realLoadsIo): Promise<void> => {
-    const { tarball, name, dir, registry } = given
+export const assertCliLoads = async (given: { readonly tarball: string; readonly name: string; readonly registry: readonly string[] }, io: LoadsIo = realLoadsIo): Promise<void> => {
+    const { tarball, name, registry } = given
     const folder = mkdtempSync(join(tmpdir(), "starci-pack-loads-"))
     const refused = (what: string, run: { readonly stdout: string; readonly stderr: string }): Refusal =>
         new Refusal(CLI_PACK_BROKEN, `the packed ${name} is not published: ${what} (publish the package it needs first, in the same run or before it, so that the CLI is packed with its pin):\n${tail(run.stdout, run.stderr)}`)
     try {
         const install = (): Promise<RunResult> => {
             emptyProject(folder)
-            return io.run({ kind: "install", label: `install the packed ${name}`, cwd: folder, workloadDir: dir, argv: ["npm", "install", tarball, "--no-save", "--no-audit", "--no-fund", "--prefer-online", ...registry], restartable: false })
+            return io.run({ kind: "install", label: `install the packed ${name}`, cwd: folder, argv: ["npm", "install", tarball, "--no-save", "--no-audit", "--no-fund", "--prefer-online", ...registry] })
         }
         let ran = await install()
         if (ran.reason === TIMED_OUT) {

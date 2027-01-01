@@ -100,7 +100,7 @@ const RUNNERS: readonly (readonly [RegExp, ReadonlySet<string>])[] = [
     // The named readers of git: a plan needs the branch and the changed files. The runners that take any arguments are a tool's.
     [/^shared\/git\.[jt]s$/, new Set(["branchBase", "changedFiles", "currentBranch", "gitCommonDir", "isAncestor", "mainCheckout", "nulPaths", "refExists", "repositoryRoot", "resolveSha", "samePath", "trackedChanges"])],
     [/^shared\/relay\.[jt]s$/, new Set()],
-    [/^shared\/heavy(?:\/|$)/, new Set()],
+    [/^shared\/process(?:\/|$)/, new Set()],
 ]
 
 const NONE: ReadonlySet<string> = new Set()

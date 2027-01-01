@@ -19,7 +19,7 @@ export const laneLockVerb = defineVerb({
     schema: "starci/lane-lock",
     flags: {
         name: { kind: "string", summary: `the lock: ${LOCKS.join(", ")}`, required: true, positional: true },
-        command: { kind: "rest", summary: "the command and its arguments, after -- (a heavy one among them also books its memory in the pool)", required: true },
+        command: { kind: "rest", summary: "the command and its arguments, after --", required: true },
         lane: { kind: "string", summary: "the lane that holds it (default: STARCI_LANE, else the branch lane/<lane>)" },
         wait: { kind: "string", summary: "seconds to wait for the lock before LOCK_BUSY (default: until it is free)" },
         out: { kind: "string", summary: "also write the command's whole output to this file" },

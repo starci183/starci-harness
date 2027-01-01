@@ -44,7 +44,7 @@ void test("an app that declares core, app, landing and gallery restarts those, b
 })
 
 void test("a stray is a dev server or a declared port's listener of the checkout that is neither recorded, a recorded process's child, nor an edge", () => {
-    const row = (pid: number, ppid: number, commandLine: string): HostProcess => ({ pid, ppid, name: "node.exe", workingSetMb: 100, commandLine, cpuMs: null, startedMs: null, cwd: null })
+    const row = (pid: number, ppid: number, commandLine: string): HostProcess => ({ pid, ppid, name: "node.exe", commandLine, cpuMs: null, startedMs: null, cwd: null })
     const table = [
         row(20, 1, String.raw`cmd /c npm run start --prefix D:\next\devstack\fe\apps\app`),
         row(21, 20, String.raw`node D:\next\devstack\node_modules\next\dist\bin\next start -p 3200`),

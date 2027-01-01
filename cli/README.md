@@ -19,7 +19,7 @@ src/
   command/<word>.ts       a command of one word: explain, version
   command/<group>/        the commands of one group, directly in it: app, check, contexts, docker, host, lane, npm, release, test, vps
   shared/*.ts             what every command stands on: verb, errors, output, tree, exec, git, role, secrets, workspace
-  shared/<module>/        what several groups need, one folder per subject: heavy, orchestrate, state, config, infra, services, packages, release, ...
+  shared/<module>/        what several groups need, one folder per subject: process, orchestrate, state, config, infra, services, packages, release, ...
 ```
 
 ## The verb standard
@@ -37,8 +37,7 @@ What a command may do and call is [CONTRIBUTING.md](../CONTRIBUTING.md); this se
   |---|---|
   | do it for real | `--execute`. Every effect is dry by default: a generator's write and a remote write (`app ci secret set`, `app ci var set`, `app secret recipients --add/--remove`) included. A generator's dry run reports drift and exits 1 on it, so no verb has a `--check` mode. A verb that only runs the command it names (`npm ci`, `npm install`, `npm run`, `npm exec`, `docker *`, `lane lock`) runs it at once |
   | machine output | `--json`; `--format` only where a second, non-JSON format exists |
-  | only measure a command's memory | `--smoke`: it exits 4 and is never a pass |
-  | what a heavy command is | `--kind <kind>`, only where the command does not say it |
+  | what kind of work a command is | `--kind <kind>`, only where the command does not say it |
   | seconds to wait | `--timeout <s>`. Every duration is in seconds; `--wait <s>` is only a block-until loop, `--retry <s>` a retry interval |
   | an exact commit | `--sha <sha>`; `--base <ref>` is a comparison base, `--ref <name>` a ref name |
   | a unit `<env>/<stack>` of `.starcistacks` (environment dev, staging or prod; a bare environment when it holds one stack) | `--env <env>/<stack>`, required by every effect verb |
@@ -68,7 +67,7 @@ What a command may do and call is [CONTRIBUTING.md](../CONTRIBUTING.md); this se
   runtime's own; the runtime and a folder outside any StarCi tree see every verb.
 - **Output.** With `--json` every verb prints one envelope, `{schema, ok, data}`, or
   `{schema: "starci/refusal", ok: false, code, message}`. Exit 0 is done, 1 is refused, red or drift (nothing moved),
-  2 is bad usage (an unknown verb or flag included), 3 an effect not armed (a database mutation without its approval), 4 a `--smoke` that measured and judged nothing. `npm` and `docker`
+  2 is bad usage (an unknown verb or flag included), 3 an effect not armed (a database mutation without its approval). `npm` and `docker`
   exit with the child's own code, 124 past `--timeout`, and print the child's output as it comes: their own summary line goes to stderr. A
   refusal is thrown as `Refusal(code, message)`.
 - **The app commands.** `shared/hfs/hfs.ts` runs the `starci app` verbs that `@starci/hfs` implements in-process in the
@@ -86,24 +85,22 @@ What a command may do and call is [CONTRIBUTING.md](../CONTRIBUTING.md); this se
 - **Host processes** run without a shell (`shared/exec.ts`; npm through the running Node), so no quoting breaks on
   Windows; git goes through `shared/git.ts`.
 
-## Heavy-command governor
+## Runs
 
-Every heavy command of the CLI (a compiler, a linter, a test run, a build, an install, a container) goes through `run` of `cli/src/shared/heavy/index.ts` and no other door; `starci check heavy-sites`
-is red for a spawn that goes around it.
+Every process of the CLI that does work (a compiler, a linter, a test run, a build, an install, a container) is started by `run` of `cli/src/shared/process/index.ts` and by no other door;
+`starci check spawn-sites` is red for a start that goes around it. Nothing measures, books or waits for memory: a command starts when it is asked for.
 
-- **The only ceiling is memory.** No number holds a command back: not how many run, not their kind, not the cores. Forty commands of 1 GB start together with 48 GB free.
-- **The figure** a command books is what it was measured to take before, else what its family took, else the cap of its kind. An app may declare one in `heavyMemoryMiB` of
-  `.starcistacks/application-stacks.yaml`, which a measured one replaces. A failed run teaches nothing.
-- **The first run** of a command nothing speaks for is measured: it starts at once, and is stopped and run again at a booking when it goes on too long. Work a stop would leave half done is measured whole.
-- **The queue** is fair between root runs, not between commands: a check with thirty children takes no more than the single command beside it. There is no limit to the wait; only a proven
-  deadlock is refused, `HEAVY_DEFERRED`.
-- **A server** books what it takes now, not what it was admitted with.
-- **A verb that only calls other runs** has a row in `runs`, books nothing and never waits.
-- **A run ends** when it neither works nor prints for its whole budget, however slow the host is. Only `passed` is green: `measured`, `stopped` and `lost` are not.
+- **A row** of `runs` says who started it, in which folder and lane, under which run (`parent_id`) and what it came to; its output is in the log the row names. `starci lane kill <id>` ends
+  its process tree. Only `passed` is green. `stopped` is one that was interrupted, killed by its id or out of time; `lost` is one whose processes are both proven gone.
+- **Side by side** run half of the cores, at most four and at least one: that many children of one command, the first asked for first, and that many workers of one test run. Two commands know
+  nothing of each other. A verb that only calls other runs has a row and takes no turn.
+- **A run out of time** neither worked (processor time of its tree) nor printed for its whole budget, however slow the host is: 15 minutes for an install, 10 for a compiler or a linter, and for
+  any other kind only what `--timeout` says.
+- **The heap** of a node program is 12 GB, unless its caller or the environment names another in `NODE_OPTIONS`.
 
-The settings are one file, [heavy.yaml](../.config.example/heavy.yaml), where each key says what it does; `.config/heavy.yaml` overrides the defaults by key.
+These are constants of `shared/process/limits.ts`, not settings.
 
-One store per schema: a CLI whose schema differs opens a store of its own, with its own queue and locks, so one lane uses one copy of the CLI at a time.
+One store per schema: a CLI whose schema differs opens a store of its own, with its own runs and locks, so one lane uses one copy of the CLI at a time.
 
 ## Orchestrators
 
@@ -122,17 +119,17 @@ const results = await orchestrate(
 ```
 
 - **A step is a CLI command** as a person would type it. It is called through the registry in the same process (`cli/src/shared/orchestrate/call.ts`), so it costs no second start of the CLI; the
-  heavy child it starts is a process of its own, through `run`. What the command line does not say (`STEP_FACTS`: the label its figure is kept under, `env`, `timeoutMs`, `workers` and so on) reaches the
-  command as `context.step`, and a command that is one heavy child hands it on and answers with `run` beside its data.
+  child it starts is a process of its own, through `run`. What the command line does not say (`STEP_FACTS`: the label of its row, `env`, `timeoutMs`, `workers` and so on) reaches the
+  command as `context.step`, and a command that is one child hands it on and answers with `run` beside its data.
 - **`after` waits, `needs` demands.** `after` holds a step until those steps ended, whatever they came to, so a red lint does not hide what the build finds. `needs` holds it until they
-  passed; otherwise it is `skipped`. All others start at once: the pool decides how many heavy children run. A step that failed stops nothing else.
+  passed; otherwise it is `skipped`. All others start at once: the door decides how many children run side by side. A step that failed stops nothing else.
 - **A judge** (`judge: (more) => ...`) is a step that decides from what others came to. It starts no process and writes no source; what must run it hands to `more`, as often as it needs. A step it
-  asked for that `failed` fails it, unless it answers `{ ok: true }` itself, as one does that ran the work another way. One that was only `measured`, `stopped` or `lost`
+  asked for that `failed` fails it, unless it answers `{ ok: true }` itself, as one does that ran the work another way. One that was `stopped` or `lost`
   makes it that, whatever it answers.
 - **The results** come in the order the steps were named, and a step that failed is a result, not an error. A plan with an unknown command, a wrong argument, an unknown id or a cycle is refused
   before anything starts, `ORCHESTRATE_PLAN_WRONG`, with everything wrong in it named; a wrong plan given to `more` fails its judge.
 - **One row of `runs`**, a coordinator, is the parent of all it starts. So a verb that orchestrates is not in `profileOf` (`cli/src/shared/orchestrate/call.ts`), or it has two.
-- **Ctrl+C** ends the tree of every child, takes what waits out of the queue, ends each row as `stopped` with the reason `interrupted`, and refuses `RUN_INTERRUPTED`, exit 130. A
+- **Ctrl+C**, here as in a single run, ends the tree of every child, starts nothing that waits for its turn, ends each row as `stopped` with the reason `interrupted`, and refuses `RUN_INTERRUPTED`, exit 130. A
   second one exits at once.
 
 ## Locks
@@ -151,7 +148,7 @@ One landing per repository at a time is the dev push's own lock file (`<lanes>/_
 A row goes the moment its work ends, fails or is signalled. One whose process was killed outright is dropped by the next take, on evidence only: its pid is not alive, runs a process
 started at another time, or is of another boot. No age ever takes a lock away.
 
-A command that waits, for a lock or for memory, names the id of each row it waits for. `starci lane kill <id>` is the last resort: it ends the process tree of that one row and drops it.
+A command that waits for a lock names its id. `starci lane kill <id>` is the last resort: it ends the process tree of its holder and drops the row.
 
 ## npm and docker
 

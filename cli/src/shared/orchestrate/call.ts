@@ -1,9 +1,8 @@
 import { resolve } from "node:path"
 import { readCommandLine } from "../command-line.js"
 import { UsageError } from "../errors.js"
-import { coordinate } from "../heavy/index.js"
-import type { CoordinatorKind } from "../heavy/index.js"
-import { heavyRules } from "../heavy/host.js"
+import { coordinate } from "../process/index.js"
+import type { CoordinatorKind } from "../process/index.js"
 import { STEP_FACTS } from "./index.js"
 import type { CallCommand, Called, CommandStep, StepFacts } from "./index.js"
 import { locateTree } from "../tree.js"
@@ -19,17 +18,17 @@ export const profileOf = (verb: AnyVerb): CoordinatorKind | undefined => {
     if (key === "lane batch") return "batch"
     if (["lane gate", "app push", "check"].includes(key)) return "gate"
     if (["lane hotfix", "lane promote"].includes(key)) return "land"
-    // `app check` books what its own process holds, and its plan (shared/orchestrate) hangs from that row.
+    // The plan of `app check` (shared/orchestrate) hangs from the row it has here.
     if (verb.path[0] === "check" || key === "app check") return "check"
     if (["test", "release"].includes(verb.path[0]) || ["npm install-local", "npm publish-local", "npm publish-dev", "app coverage", "app audit", "app stack", "app release", "app auto-release", "lane lock"].includes(key)) return "task"
     if (verb.effect === "read" || ["host", "config", "vps"].includes(verb.path[0])) return undefined
-    // Each of these is one command, which judges its words and then queues for itself (shared/heavy), so a refused one opens no row.
+    // Each of these is one command, which judges its words and then has a row of its own (shared/process), so a refused one opens no row.
     if (["npm ci", "npm install", "npm run", "npm exec", "app emit"].includes(key) || verb.path[0] === "docker") return undefined
     if (["lane hooks", "lane kill", "lane remove", "lane prune-installs", "lane ci-watch"].includes(key)) return undefined
     return "task"
 }
 
-/** What a verb's answer means for the step that called it: the state of its run when it was one heavy command, else its exit code. */
+/** What a verb's answer means for the step that called it: the state of its run when it was one run, else its exit code. */
 const calledOf = ({ data, exitCode = 0, run }: VerbResult<unknown>): Called => {
     if (run !== undefined && run.state !== "queued" && run.state !== "running" && !(run.state === "passed" && exitCode !== 0))
         return { state: run.state, runId: run.id ?? undefined, output: data, reason: run.reason }
@@ -59,9 +58,7 @@ export const callerOf = (from: { readonly cwd: string; readonly verbs: readonly 
             }
             const perform = (): Promise<VerbResult<unknown>> => verb.run(context, flags)
             const profile = profileOf(verb)
-            // What `app check` judges runs in children, which book themselves; its own process is booked here as it is when typed (main.ts).
-            const ownMb = step.command === "app check" ? heavyRules().checkMb : undefined
-            return calledOf(await (profile === undefined ? perform() : coordinate({ kind: profile, label: step.command, cwd, ownMb }, perform)))
+            return calledOf(await (profile === undefined ? perform() : coordinate({ kind: profile, label: step.command, cwd }, perform)))
         }
     }
     return call

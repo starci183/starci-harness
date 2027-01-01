@@ -5,11 +5,9 @@
 # in cli/src/shared/config/machines.ts; every value below is a placeholder.
 schema: starci/machines
 
-# This host as a machine: the free space a heavy command's drive keeps, and under which `lane gate` warns, in MB.
+# This host as a machine: the free space of the drive under which `lane gate` warns, in MB (default 51200).
 host:
-  diskFloorMb: 15360
   diskWarnMb: 30720
-  # The limits of heavy work live in .config/heavy.yaml.
 
 # The servers this host reaches (the synthesized `local` is never listed). Add one with
 # `starci vps add <name> --host <addr> --user <user> --roles <r1,r2>`; a role is one of infra/roles.yaml `roles`.

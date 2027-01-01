@@ -1,15 +1,13 @@
-import { runsTable } from "../heavy/ledger.js"
-import { heavyTables } from "../heavy/tables.js"
+import { runsTable } from "../process/ledger.js"
 
 /** How many of its newest rows each history table keeps. */
-const KEEPS = { host_events: 50_000, slot_events: 10_000, heavy_history: 10_000, runs: 10_000 } as const
+const KEEPS = { host_events: 50_000, slot_events: 10_000, runs: 10_000 } as const
 
 // An unfinished run is never history: it is neither counted nor removed.
 const FINISHED = "runs WHERE state NOT IN ('queued', 'running')"
 
-/** The statement that drops what a table holds past `kept` rows. The rows are only counted when holes from replaced profiles could matter. */
+/** The statement that drops what a table holds past `kept` rows. */
 const excessOf = (table: string, kept: string): string => {
-    if (table === "heavy_history") return `DELETE FROM heavy_history WHERE rowid = (SELECT min(rowid) FROM heavy_history) AND (SELECT count(*) FROM heavy_history) > ${kept};`
     if (table === "runs") return `DELETE FROM runs WHERE rowid IN (SELECT rowid FROM ${FINISHED} ORDER BY rowid LIMIT max(0, (SELECT count(*) FROM ${FINISHED}) - ${kept}));`
     return `DELETE FROM ${table} WHERE id <= NEW.id - ${kept};`
 }
@@ -24,4 +22,4 @@ export const retentionTriggers = (keeps: Readonly<Record<keyof typeof KEEPS, num
         BEGIN ${excessOf(table, kept)} END;`]
     }))
 
-export const historySchema = Object.values(heavyTables).map((statement) => `${statement};\n`).join("") + runsTable + Object.values(retentionTriggers()).join("\n")
+export const historySchema = runsTable + Object.values(retentionTriggers()).join("\n")

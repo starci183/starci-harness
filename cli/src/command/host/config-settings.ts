@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
 import { configDir } from "../../shared/config/machines.js"
-import { candidateConfig, readHeavyRules, runtimeConfig } from "../../shared/config/runtime-config.js"
+import { candidateConfig, runtimeConfig } from "../../shared/config/runtime-config.js"
 import { existsSync, mkdirSync, cpSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
@@ -21,7 +21,6 @@ import { loadHotfixRules } from "../../shared/config/hotfix-rules.js"
  * A file of the tree lies where TREE_FILES says; the others are a tracked default under a private override in .config/.
  */
 const SETTINGS: Readonly<Record<string, (dir: string) => unknown>> = {
-    heavy: () => readHeavyRules(),
     host: (dir) => loadHost(dir),
     uat: (dir) => loadUat(dir),
     telegram: () => loadTelegram(),
@@ -59,7 +58,7 @@ const keyOf = (file: string, path: readonly Segment[]): string =>
 
 const KEY_TOKEN = /\.([A-Za-z_][\w-]*)|\[(\d+)\]|\[("(?:[^"\\]|\\.)*")\]/y
 
-/** Splits `heavy.workload.eslint.perFileMb` into its file and path; a key that is not of that shape is CONFIG_KEY_UNKNOWN. */
+/** Splits `lanes.janitor.idleHours` into its file and path; a key that is not of that shape is CONFIG_KEY_UNKNOWN. */
 const parseKey = (key: string): { readonly file: string; readonly path: readonly Segment[] } => {
     const file = /^[a-z]+/.exec(key)?.[0] ?? ""
     if (!Object.hasOwn(SETTINGS, file)) throw new Refusal("CONFIG_KEY_UNKNOWN", `${key} names no settings file (files: ${SETTINGS_FILES.join(", ")})`)
@@ -67,7 +66,7 @@ const parseKey = (key: string): { readonly file: string; readonly path: readonly
     KEY_TOKEN.lastIndex = file.length
     while (KEY_TOKEN.lastIndex < key.length) {
         const token = KEY_TOKEN.exec(key)
-        if (token === null) throw new Refusal("CONFIG_KEY_UNKNOWN", `${key} is no key: write it as <file>.<key>[<index>]... (e.g. heavy.workload.eslint.perFileMb)`)
+        if (token === null) throw new Refusal("CONFIG_KEY_UNKNOWN", `${key} is no key: write it as <file>.<key>[<index>]... (e.g. lanes.janitor.idleHours)`)
         const [, name, index, quoted] = token
         path.push(name ?? (index === undefined ? (JSON.parse(quoted ?? "\"\"") as string) : Number(index)))
     }
@@ -75,7 +74,7 @@ const parseKey = (key: string): { readonly file: string; readonly path: readonly
     return { file, path }
 }
 
-const privateFiles = new Map(["lanes", "heavy", "telegram"].map((file) => [file, `${file}.yaml`] as const))
+const privateFiles = new Map(["lanes", "telegram"].map((file) => [file, `${file}.yaml`] as const))
 
 /** Each file of the tree: its folder below the root, and its path in that folder. */
 const TREE_FILES: Readonly<Record<string, readonly [folder: string, path: string]>> = {

@@ -9,8 +9,7 @@ import { Refusal, UsageError } from "../../shared/errors.js"
 import { declaredUnits, resolveUnit, unitSlug } from "../../shared/stack-units.js"
 import { git, mainCheckout } from "../../shared/git.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
-import { coordinate } from "../../shared/heavy/index.js"
-import { heavyRules } from "../../shared/heavy/host.js"
+import { coordinate } from "../../shared/process/index.js"
 import { lanesRoot } from "../../shared/config/lanes.js"
 import { registerRun } from "../../shared/state/runs.js"
 import { projectOf, registeredRoots } from "../../shared/infra/alerts.js"
@@ -347,13 +346,13 @@ const shoot = async (page: Page, shot: LookShot, file: string): Promise<Pick<Loo
 
 /**
  * `starci test look --env dev --paths /chat,/leads`: look at the RUNNING dev stack with real data (contexts/app/brand.md). It never
- * starts a server: it checks the declared web and api answer, books the memory of its browser in the pool, signs in as the app's seed owner through the
+ * starts a server: it checks the declared web and api answer, signs in as the app's seed owner through the
  * app's api (the password read from the app's secret custody, never printed), opens every route at every width in the installed Chrome
  * with that session, full-page, and writes the PNGs plus `index.json` (route, width, time, the dev sha) into `reports/look/` or `--out` (contexts/app/docs.md).
  */
 export const testLookVerb = defineVerb({
     path: ["test", "look"],
-    summary: "look at the running dev stack with real data (contexts/app/brand.md): sign in as the app's seed owner (fe/gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, whose memory is booked in the pool, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
+    summary: "look at the running dev stack with real data (contexts/app/brand.md): sign in as the app's seed owner (fe/gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
     effect: "local-write",
     roles: EVERYONE,
     schema: "starci/test-look",
@@ -381,7 +380,7 @@ export const testLookVerb = defineVerb({
         const devSha = await devShaOf(root)
         const chromium = await loadChromium(root)
         const recorded = await registerRun(lanesRoot(flags.dir), `test look ${env}`, root)
-        const shots = await coordinate({ kind: "task", label: "test look browser", cwd: root, lane: await laneIfAny(context.cwd), ownMb: heavyRules().caps.uat.capMb, tree: true }, async () => {
+        const shots = await coordinate({ kind: "task", label: "test look browser", cwd: root, lane: await laneIfAny(context.cwd) }, async () => {
             const browser = await chromium.launch({ channel: "chrome", headless: true })
             const results: LookIndexShot[] = []
             try {

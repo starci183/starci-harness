@@ -2,7 +2,7 @@ import { chmodSync, cpSync, existsSync, readFileSync, readdirSync, statSync } fr
 import { isAbsolute, join, relative, resolve } from "node:path"
 import { Refusal } from "../errors.js"
 import { captureTool } from "../exec.js"
-import { run as runHeavy } from "../heavy/index.js"
+import { run as runProcess } from "../process/index.js"
 import { captureGit, checkoutOf, mainCheckout } from "../git.js"
 
 /**
@@ -92,7 +92,7 @@ const skippedHooks = (folder: string): string[] => {
  * Gives a fresh worktree the hooks its product declares, ready to run. A generated, gitignored hooks folder
  * (`core.hooksPath=.husky/_`) is not in a new `git worktree add`, so the product's commit gate would silently never run there.
  * A product that declares husky gets it installed even when `core.hooksPath` was never set: by husky of the main checkout, which needs
- * no `node_modules` in the worktree and no place in the memory queue; else by the product's own installer (its `prepare` script);
+ * no `node_modules` in the worktree; else by the product's own installer (its `prepare` script);
  * failing both the folder is copied from the main checkout (real files, never a junction or a symlink). A hook either way gets
  * the execute bit git needs to run it (a hook written by a script that set no mode is otherwise skipped). Returns the hooks folder,
  * or undefined when the repository declares none. Whether it now exists and runs is judged by assertWorktreeHooks, so a failed
@@ -104,7 +104,7 @@ export const materialiseHooks = async (root: string, worktree: string): Promise<
     const folder = join(worktree, hooks)
     const hooksPathSet = async (): Promise<boolean> => (await declaredHooksPath(worktree)) !== undefined
     if ((!existsSync(folder) || !(await hooksPathSet())) && declaresHusky(worktree)) await installHuskyFromMain(root, worktree)
-    if (!existsSync(folder) && declaresPrepare(worktree)) await runHeavy({ kind: "build", label: "npm run prepare", cwd: worktree, argv: ["npm", "run", "--silent", "prepare"], timeoutMs: 120_000, restartable: false }).catch(() => undefined)
+    if (!existsSync(folder) && declaresPrepare(worktree)) await runProcess({ kind: "build", label: "npm run prepare", cwd: worktree, argv: ["npm", "run", "--silent", "prepare"], timeoutMs: 120_000 }).catch(() => undefined)
     if (!existsSync(folder)) {
         const source = join(await mainCheckout(root), hooks)
         if (existsSync(source)) cpSync(source, folder, { recursive: true, dereference: true })

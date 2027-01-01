@@ -4,7 +4,7 @@ import { captureTool, captureToolSync } from "./exec.js"
 import { listHost } from "./host-reader.js"
 
 /**
- * The host's process table, read without a shell: each process's pid, parent, image name, working set, command line, the CPU
+ * The host's process table, read without a shell: each process's pid, parent, image name, command line, the CPU
  * time it used, when it started and, when asked, its working folder. Read by the
  * reap that ends what holds a harness worktree (command/lane/worktree-reap.ts). A read only, never a kill. On Windows the one helper of this process answers
  * (shared/host-reader.ts), elsewhere `ps`.
@@ -15,7 +15,6 @@ export interface HostProcess {
     readonly pid: number
     readonly ppid: number
     readonly name: string
-    readonly workingSetMb: number
     readonly commandLine: string
     /** The CPU time it has used so far (user and kernel, over all its threads) in ms, when the table carries it (Windows). */
     readonly cpuMs: number | null
@@ -27,7 +26,7 @@ export interface HostProcess {
 
 const listWindows = async (withCwd: boolean): Promise<HostProcess[] | string> => {
     const rows = await listHost(withCwd)
-    return rows?.map((row) => ({ ...row, workingSetMb: Math.round(row.workingSetMb), commandLine: row.commandLine ?? "", cwd: row.cwd === "" ? null : row.cwd })) ?? "the helper that reads the process table of Windows gave no answer"
+    return rows?.map((row) => ({ ...row, commandLine: row.commandLine ?? "", cwd: row.cwd === "" ? null : row.cwd })) ?? "the helper that reads the process table of Windows gave no answer"
 }
 
 /** A `ps` elapsed time ("[dd-][hh:]mm:ss[.cc]") in ms; null when it does not parse. */
@@ -58,20 +57,20 @@ const procCwd = (pid: number): string | null => {
 }
 
 const listPosix = async (withCwd: boolean): Promise<HostProcess[] | string> => {
-    const run = await captureTool("ps", ["-eo", "pid=,ppid=,rss=,etime=,comm=,args="], process.cwd(), { timeoutMs: 30_000 }).catch((error: unknown) => (error instanceof Error ? error.message : String(error)))
+    const run = await captureTool("ps", ["-eo", "pid=,ppid=,etime=,comm=,args="], process.cwd(), { timeoutMs: 30_000 }).catch((error: unknown) => (error instanceof Error ? error.message : String(error)))
     if (typeof run === "string") return `ps: ${run}`
     if (run.exitCode !== 0) return `ps exited ${String(run.exitCode)}`
     const proc = existsSync("/proc/self/cwd")
     const cwds = withCwd && !proc ? await lsofCwds() : new Map<number, string>()
     const at = Date.now()
     return run.stdout.split("\n").flatMap((line) => {
-        const match = /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\S+)(?:\s+(\S.*)|\s*)$/.exec(line)
+        const match = /^\s*(\d+)\s+(\d+)\s+(\S+)\s+(\S+)(?:\s+(\S.*)|\s*)$/.exec(line)
         if (match === null) return []
         const pid = Number(match[1])
-        const elapsed = psTimeMs(match[4] ?? "")
+        const elapsed = psTimeMs(match[3] ?? "")
         let cwd: string | null = null
         if (withCwd) cwd = proc ? procCwd(pid) : (cwds.get(pid) ?? null)
-        return [{ pid, ppid: Number(match[2]), name: match[5] ?? "", workingSetMb: Math.round(Number(match[3]) / 1024), commandLine: match[6] ?? "", cpuMs: null, startedMs: elapsed === null ? null : at - elapsed, cwd }]
+        return [{ pid, ppid: Number(match[2]), name: match[4] ?? "", commandLine: match[5] ?? "", cpuMs: null, startedMs: elapsed === null ? null : at - elapsed, cwd }]
     })
 }
 

@@ -83,7 +83,7 @@ void test("a live worktree is skipped: a lock of its lane, a process working ins
     const lane = laneTrees(root)[0]
     assert.ok(lane !== undefined)
     assert.deepEqual(liveReasons(lane, quiet(root)), [], "nothing holds it")
-    const shell: HostProcess = { pid: 4242, ppid: 1, name: "bash.exe", workingSetMb: 10, commandLine: "bash", cpuMs: null, startedMs: null, cwd: join(tree, "web") }
+    const shell: HostProcess = { pid: 4242, ppid: 1, name: "bash.exe", commandLine: "bash", cpuMs: null, startedMs: null, cwd: join(tree, "web") }
     assert.match(liveReasons(lane, quiet(root, [shell])).join(";"), /pid 4242 bash\.exe works there/u)
     const server: HostProcess = { ...shell, pid: 4243, name: "node.exe", cwd: null, commandLine: `node ${join(tree, "node_modules", "next", "dist", "bin", "next")} start` }
     assert.match(liveReasons(lane, quiet(root, [server])).join(";"), /pid 4243 node\.exe works there/u, "a command line inside it counts too")

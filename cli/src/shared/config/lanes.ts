@@ -9,7 +9,7 @@ import { runtimeConfig } from "./runtime-config.js"
 
 /**
  * `.config/lanes.yaml`: the folder lane worktrees live in, how long a run whose caller is gone is left alone, and what the janitor deletes; and the lock files that
- * are no row of the host store (the dev push's). What excludes two commands of a host is in locks.ts, and how many run is the pool's to say (shared/heavy/pool.ts).
+ * are no row of the host store (the dev push's). What excludes two commands of a host is in locks.ts.
  */
 
 const lanesSchema = z.strictObject({

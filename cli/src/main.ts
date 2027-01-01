@@ -2,13 +2,10 @@
 import { callerOf, ownsCwd, profileOf } from "./shared/orchestrate/call.js"
 import { forwardedOf, quietProgram, register, splitGlobals, usageOf } from "./shared/command-line.js"
 import type { CommandLine } from "./shared/command-line.js"
-import { coordinate } from "./shared/heavy/index.js"
-import { syncBudgets } from "./shared/heavy/figure.js"
-import { connectHeavy, heavyRules, lookAtHost } from "./shared/heavy/host.js"
-import type { Kind } from "./shared/heavy/types.js"
-import { readHeavyRules } from "./shared/config/runtime-config.js"
+import { coordinate } from "./shared/process/index.js"
+import type { Kind } from "./shared/process/index.js"
+import { connectRuns } from "./shared/process/host.js"
 import { assertNotRemoving } from "./shared/worktree/remove-lock.js"
-import { prepareAppCheck } from "./shared/hfs/hfs.js"
 import { resolve } from "node:path"
 import { CommanderError } from "commander"
 import type { Command } from "commander"
@@ -26,27 +23,21 @@ import type { CallCommand } from "./shared/orchestrate/index.js"
 /** The commands a lane's work starts with: each says in one line when the commits of its checkout are not judged. */
 const HOOKS_REMINDED = new Set(["npm run", "npm exec", "lane lock", "app check", "lane gate"])
 
-/** Hook checks and file diagnostics have separate memory histories and do not publish the app's budgets. */
+/** The name of a verb's row: a check of named files and the one a hook runs are told apart from the whole check. */
 const coordinatorLabel = (key: string, args: readonly string[]): string => {
     if (key === "app check" && args.some((arg) => arg === "--files" || arg.startsWith("--files="))) return "app check --files"
     const hook = key === "app check" ? ["--profile", "--staged", "--ratchet"].find((flag) => args.includes(flag)) : undefined
     return hook === undefined ? key : `${key} ${hook}`
 }
-/** Whether an `app check` judges the editable tree of a developer: only that one writes learned budgets into the app's own declarations. */
-const editableCheck = (args: readonly string[]): boolean => !args.some((arg, i) => ["--staged", "--release", "--push-refs", "--explain", "--dry-run"].includes(arg.split("=")[0] ?? "") || (arg === "--env" && args[i + 1] !== "local") || (arg.startsWith("--env=") && arg !== "--env=local"))
 
 const modeOf = (options: CommandLine["options"]): OutputMode => (options.json === true ? "json" : "human")
 
 /** The kinds that write node_modules, its links or a build into the worktree they run in. */
 const WRITES: ReadonlySet<Kind> = new Set<Kind>(["install", "build", "appBuild"])
 
-/** Hands the one door for heavy work what shared/ may not import: this host's rules, and the guard of a worktree `lane remove` is unlinking (shared/worktree/remove-lock.ts). */
-const connectHeavyWork = (silent: boolean): void => {
-    connectHeavy({
-        rules: () => readHeavyRules(),
-        guard: (kind, cwd) => { if (WRITES.has(kind)) assertNotRemoving(cwd) },
-        silent: () => silent,
-    })
+/** Refuses a command that writes into a worktree `lane remove` is unlinking (shared/worktree/remove-lock.ts). */
+const guard = (kind: Kind, cwd: string): void => {
+    if (WRITES.has(kind)) assertNotRemoving(cwd)
 }
 
 /** Runs one verb with its flag values: builds its context, calls the handler, prints the envelope and sets the exit code. */
@@ -60,30 +51,19 @@ const run = async ({ verb, options, flags }: CommandLine, verbs: readonly AnyVer
         const progress = (line: string): void => {
             if (mode === "human") process.stdout.write(`${line}\n`)
         }
-        connectHeavyWork(mode === "json")
+        // The one door for the processes that do work takes from here what shared/ may not import.
+        connectRuns({ guard, silent: mode === "json" })
         const call: CallCommand = registry === undefined ? callerOf({ cwd, verbs }) : (step) => async () => callerOf({ cwd, verbs: (await registry())(location.tree) })(step)()
         const context: VerbContext = { cwd, tree: location.tree, treeRoot: location.root, verbs, json: mode === "json", progress, call }
         const profile = process.argv.includes("--help") || process.argv.includes("-h") ? undefined : profileOf(verb)
         const key = verb.path.join(" ")
         const label = coordinatorLabel(key, process.argv)
-        const diagnostic = profile === "check" && label === "app check --files"
-        // Admission reads the host: the reading is started here, while hooks and the memory plan are prepared. The governor still awaits or refreshes it.
-        if (diagnostic) void lookAtHost().catch(() => undefined)
-        const primed = diagnostic ? primeCheckout(cwd).catch(() => undefined) : undefined
+        const primed = profile === "check" && label === "app check --files" ? primeCheckout(cwd).catch(() => undefined) : undefined
         const reminder = HOOKS_REMINDED.has(key) ? await hooksReminder(cwd) : undefined
         if (reminder !== undefined) process.stderr.write(`${reminder}\n`)
-        const check = profile === "check" && key === "app check" && label !== "app check --profile" ? prepareAppCheck(cwd, process.argv, (text) => { if (mode === "human") process.stdout.write(text) }) : undefined
-        if (check && "exitCode" in check) {
-            process.exitCode = check.exitCode
-            return
-        }
         await primed
-        // What earlier runs measured is written before this one reads the tree: written after it, the declaration this run judged would be another one and its records would not hold.
-        if (profile !== undefined && label === "app check" && editableCheck(process.argv)) syncBudgets(cwd, heavyRules().safetyFactor)
         const perform = (): ReturnType<AnyVerb["run"]> => verb.run(context, flags)
-        // What `app check` judges runs in children, which book themselves; this is its own process, until a measured figure says it needs none.
-        const ownMb = key === "app check" ? Math.max(heavyRules().checkMb, check?.parentMb ?? 0) : undefined
-        const result = await (profile ? coordinate({ kind: profile, label, cwd, ownMb }, perform) : perform())
+        const result = await (profile ? coordinate({ kind: profile, label, cwd }, perform) : perform())
         printResult(mode, verb.schema, result)
         if (result.exitCode !== undefined) process.exitCode = result.exitCode
     } catch (error: unknown) {

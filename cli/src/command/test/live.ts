@@ -1,6 +1,6 @@
 import { relative } from "node:path"
 import { runsJest } from "./coverage-scope.js"
-import { heavyCommand, prepareSuite } from "./run-checks.js"
+import { suiteCommand, prepareSuite } from "./run-checks.js"
 import { Refusal } from "../../shared/errors.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { evidenceTail } from "../../shared/output.js"
@@ -30,7 +30,7 @@ interface LiveData {
  * `starci test live <spec...>`: a worker's run of a live-provider suite, made exactly as the harness's command check makes it
  * (command/test/run-checks.ts `prepareSuite`): the suite command (`--run`, default `npm run test:e2e`) runs the named spec files by
  * path, and when they hold a `useSandbox` spec the keys its world declares are read from the app's custody and handed to that one
- * child process, under a heavy-command slot, with every value scrubbed from its output. The worker never sees a value. Refuses
+ * child process, with every value scrubbed from its output. The worker never sees a value. Refuses
  * CUSTODY_KEY_MISSING (a declared key no sealed member holds, or holds empty), CUSTODY_UNREADABLE and CUSTODY_KEYS_UNRESOLVED
  * before anything runs; after it, VERIFY_INFRA when the run reports a key custody holds as not declared and CUSTODY_KEY_MISSING
  * when it reports keys custody holds none of; red (exit 1) when the
@@ -54,7 +54,7 @@ export const testLiveVerb = defineVerb({
         const named = [...command, ...(command.includes("--") ? [] : ["--"]), ...flags.spec]
         const prepared = await prepareSuite(named, { root, cwd: context.cwd }, [], {})
         if ("problem" in prepared) throw new Refusal("TEST_LIVE_NO_SPEC", prepared.problem)
-        const run = await heavyCommand(prepared.argv, context.cwd, prepared.given)
+        const run = await suiteCommand(prepared.argv, context.cwd, prepared.given)
         const verdict = run.exitCode === 0 ? "passed" : "failed"
         const output = redactSecrets(evidenceTail(run.stdout, run.stderr))
         const keys = Object.keys(prepared.given.custody?.env ?? {}).sort((left, right) => left.localeCompare(right))

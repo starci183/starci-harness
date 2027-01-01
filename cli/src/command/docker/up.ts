@@ -1,13 +1,13 @@
 import { laneIfAny } from "../../shared/lane/holder.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { handedOn, outcomeOf } from "../../shared/outcome.js"
-import { dockerUp, dockerPorts } from "./docker.js"
+import { dockerRun } from "./docker.js"
 import { readWords } from "./words.js"
 
 /** `starci docker up`: `docker compose up` and nothing more. */
 export const dockerUpVerb = defineVerb({
     path: ["docker", "up"],
-    summary: "start the services of a compose file, always detached, under the machine's memory pool; it never renews a volume",
+    summary: "start the services of a compose file, always detached; it never renews a volume",
     effect: "local-write",
     roles: EVERYONE,
     schema: "starci/docker-up",
@@ -17,7 +17,7 @@ export const dockerUpVerb = defineVerb({
     },
     run: async (context, flags) => {
         const words = readWords("up", flags.args)
-        const result = await dockerUp(words, { cwd: context.cwd, lane: await laneIfAny(context.cwd), ...handedOn(context, flags.timeout) }, dockerPorts)
+        const result = await dockerRun("docker compose up", words, { cwd: context.cwd, lane: await laneIfAny(context.cwd), ...handedOn(context, flags.timeout) })
         return outcomeOf(context, "docker compose up", "appBuild", result)
     },
 })

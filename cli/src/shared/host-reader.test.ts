@@ -8,7 +8,7 @@ import { join } from "node:path"
 import type { Readable, Writable } from "node:stream"
 import test from "node:test"
 import { fileURLToPath, pathToFileURL } from "node:url"
-import { helperOn, listedOf, readingOf, readHost, lastReading } from "./host-reader.js"
+import { helperOn, listedOf, readingOf, readHost } from "./host-reader.js"
 import { listProcesses } from "./process-table.js"
 import { selfStartMs } from "./process-start.js"
 
@@ -89,27 +89,23 @@ void test("a helper that dies, or owes an answer for too long, is replaced by on
     assert.equal(starts, 2)
 })
 
-void test("an answer is read by its fields, and one without a table or a commit is none", () => {
+void test("an answer is read by its fields, and one without a table is none", () => {
     const text = (value: string): string => Buffer.from(value).toString("base64")
     const created = (1_798_000_000_000 + 11_644_473_600_000) * 10_000
-    assert.deepEqual(readingOf(`2048,1024|0,0,8192,0,0|7,4,3145728,${String(created)},20000`, 5), {
+    assert.deepEqual(readingOf(`|0,0,0,0|7,4,${String(created)},20000`, 5), {
         askedMs: 5,
-        commit: { freeMb: 2048, pageFileMb: 1024 },
-        rows: [{ pid: 0, ppid: 0, workingSetMb: 0.0078125, startedMs: null, cpuMs: 0 }, { pid: 7, ppid: 4, workingSetMb: 3, startedMs: 1_798_000_000_000, cpuMs: 2 }],
+        rows: [{ pid: 0, ppid: 0, startedMs: null, cpuMs: 0 }, { pid: 7, ppid: 4, startedMs: 1_798_000_000_000, cpuMs: 2 }],
     })
-    assert.equal(readingOf("2048,1024", 5), undefined)
-    assert.equal(readingOf("|7,4,1,1,0", 5), undefined)
-    assert.deepEqual(listedOf(`2048,1024|7,4,1048576,0,20000,${text("node.exe")},${text("node a, b | c")},-`), [{ pid: 7, ppid: 4, workingSetMb: 1, startedMs: null, cpuMs: 2, name: "node.exe", commandLine: "node a, b | c", cwd: null }])
+    assert.equal(readingOf("", 5), undefined)
+    assert.deepEqual(listedOf(`|7,4,0,20000,${text("node.exe")},${text("node a, b | c")},-`), [{ pid: 7, ppid: 4, startedMs: null, cpuMs: 2, name: "node.exe", commandLine: "node a, b | c", cwd: null }])
 })
 
-void test("the table of the host has this process as it is: its parent, start, memory, command line and folder", onWindows, async () => {
+void test("the table of the host has this process as it is: its parent, start, processor time, command line and folder", onWindows, async () => {
     const reading = await readHost()
-    assert.ok(reading !== undefined && reading.commit.freeMb > 0)
-    assert.equal(lastReading(), reading)
-    const own = reading.rows.find((row) => row.pid === process.pid)
+    const own = reading?.rows.find((row) => row.pid === process.pid)
     assert.equal(own?.ppid, process.ppid)
     assert.ok(Math.abs((own.startedMs ?? 0) - selfStartMs()) < 2000)
-    assert.ok(own.workingSetMb > 10)
+    assert.ok(own.cpuMs > 0)
     const listed = await listProcesses(true)
     if (typeof listed === "string") assert.fail(listed)
     const self = listed.find((item) => item.pid === process.pid)
@@ -119,9 +115,9 @@ void test("the table of the host has this process as it is: its parent, start, m
     assert.ok(!listed.some((item) => item.ppid === process.pid && item.name === "powershell.exe"), "the helper is no part of what it reads")
 })
 
-void test("commands that wait, run and are measured start one PowerShell for the whole life of their CLI process", onWindows, () => {
+void test("runs that are watched for work start one PowerShell for the whole life of their CLI process", onWindows, () => {
     const folder = mkdtempSync(join(tmpdir(), "starts-"))
-    const heavy = (file: string): string => JSON.stringify(pathToFileURL(fileURLToPath(new URL(`./heavy/${file}`, import.meta.url))).href)
+    const door = JSON.stringify(pathToFileURL(fileURLToPath(new URL("./process/index.js", import.meta.url))).href)
     try {
         writeFileSync(join(folder, "many.mjs"), `
 import cp from "node:child_process"
@@ -135,56 +131,15 @@ for (const name of ["spawn", "spawnSync"]) {
     }
 }
 syncBuiltinESMExports()
-const { run } = await import(${heavy("index.js")})
-const { connectHeavy, heavyRules } = await import(${heavy("host.js")})
-const rules = { ...heavyRules(), sampleSeconds: 1, pollSeconds: 0.2, commitFloorMb: 0, diskFloorMb: 0, commitRampSeconds: 0 }
-connectHeavy({ rules: () => rules, silent: () => true })
-// Each lives through several readings: on a busy host one reading takes longer than the second between two.
-const one = (at) => run({ kind: "eslint", label: "sleeper " + at, cwd: process.cwd(), argv: [process.execPath, "-e", "setTimeout(() => {}, 8000)"] })
-const ended = await Promise.all(Array.from({ length: 20 }, (_, at) => one(at)))
-console.log(JSON.stringify({ shells, passed: ended.filter((each) => each.state === "passed").length, measured: ended.filter((each) => each.peakMb !== null).length }))
+const { run } = await import(${door})
+// Each is looked at twice and more: the first look comes after a quarter of the budget.
+const one = (at) => run({ kind: "eslint", label: "sleeper " + at, cwd: process.cwd(), timeoutMs: 20_000, argv: [process.execPath, "-e", "setTimeout(() => {}, 11000)"] })
+const ended = await Promise.all(Array.from({ length: 4 }, (_, at) => one(at)))
+console.log(JSON.stringify({ shells, passed: ended.filter((each) => each.state === "passed").length }))
 `)
         const ran = spawnSync(process.execPath, [join(folder, "many.mjs")], { cwd: folder, encoding: "utf8", env: { ...process.env, STARCI_LOCAL_ROOT: folder, CI: "" } })
         assert.equal(ran.status, 0, ran.stderr)
-        assert.deepEqual(JSON.parse(ran.stdout.trim().split("\n").at(-1) ?? ""), { shells: 1, passed: 20, measured: 20 })
-    } finally {
-        rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
-    }
-})
-
-void test("while the PowerShell of a process is late, the free commit is the one last read and no other is started", onWindows, () => {
-    const folder = mkdtempSync(join(tmpdir(), "late-"))
-    const host = JSON.stringify(pathToFileURL(fileURLToPath(new URL("./heavy/host.js", import.meta.url))).href)
-    try {
-        writeFileSync(join(folder, "late.mjs"), `
-import cp from "node:child_process"
-import { syncBuiltinESMExports } from "node:module"
-let shells = 0
-const { spawn } = cp
-// The first question is answered at once, the second never.
-const slow = "let n=0;require('node:readline').createInterface({input:process.stdin}).on('line',()=>{if(++n===1)console.log('2048,1024|7,4,1048576,1,0')})"
-cp.spawn = (tool, args, options) => {
-    if (!/powershell/iu.test(String(tool))) return spawn(tool, args, options)
-    shells += 1
-    return spawn(process.execPath, ["-e", slow], options)
-}
-cp.spawnSync = () => {
-    shells += 1
-    return { status: 1, stdout: "", stderr: "" }
-}
-syncBuiltinESMExports()
-const { connectHeavy, freeCommitMb, heavyRules, lookAtHost } = await import(${host})
-const rules = { ...heavyRules(), sampleSeconds: 0.1 }
-connectHeavy({ rules: () => rules, silent: () => true })
-await lookAtHost()
-await new Promise((resolve) => setTimeout(resolve, 1000))
-void lookAtHost()
-console.log(JSON.stringify({ free: [freeCommitMb(), freeCommitMb()], shells }))
-process.exit(0)
-`)
-        const ran = spawnSync(process.execPath, [join(folder, "late.mjs")], { cwd: folder, encoding: "utf8", env: { ...process.env, STARCI_LOCAL_ROOT: folder, CI: "" } })
-        assert.equal(ran.status, 0, ran.stderr)
-        assert.deepEqual(JSON.parse(ran.stdout.trim().split("\n").at(-1) ?? ""), { free: [2048, 2048], shells: 1 })
+        assert.deepEqual(JSON.parse(ran.stdout.trim().split("\n").at(-1) ?? ""), { shells: 1, passed: 4 })
     } finally {
         rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
     }

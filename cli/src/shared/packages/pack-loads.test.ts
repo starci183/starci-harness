@@ -5,9 +5,9 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { captureNpm } from "../exec.js"
-import { TIMED_OUT, run as runHeavy } from "../heavy/index.js"
-import type { RunRequest, RunResult } from "../heavy/index.js"
-import { ownStore } from "../heavy/virtual-host-fixture.js"
+import { TIMED_OUT, run as runProcess } from "../process/index.js"
+import type { RunRequest, RunResult } from "../process/index.js"
+import { ownStore } from "../process/door-fixture.js"
 import { assertCliLoads } from "./pack-loads.js"
 
 const store = ownStore("starci-pack-loads-store-")
@@ -30,7 +30,7 @@ const sibling = (version: string, files: Readonly<Record<string, string>>): Prom
     packed(`sibling-${version}`, { "package.json": JSON.stringify({ name: "@starci/spec-sibling", version, type: "module", exports: { "./*": "./*" } }), ...files })
 const cli = (version: string, needs: string, files: Readonly<Record<string, string>>): Promise<string> =>
     packed(`cli-${version}`, { "package.json": JSON.stringify({ name: "spec-cli", version, type: "module", dependencies: { "@starci/spec-sibling": `file:${needs.replaceAll("\\", "/")}` } }), ...files })
-const loads = (tarball: string): Promise<void> => assertCliLoads({ tarball, name: "spec-cli", dir: root, registry: ["--offline"] })
+const loads = (tarball: string): Promise<void> => assertCliLoads({ tarball, name: "spec-cli", registry: ["--offline"] })
 
 void test("a CLI whose pinned sibling has all it imports may be published; one whose sibling lacks a module is refused, whether it is loaded at the start or late", async () => {
     const whole = await sibling("2.0.0", { "plan.mjs": "export const plan = 1\n", "late.mjs": "export const late = 1\n" })
@@ -43,18 +43,18 @@ void test("a CLI whose pinned sibling has all it imports may be published; one w
     await assert.rejects(loads(await cli("1.0.3", old, late("plan.mjs"))), /imports modules the packages it pins do not have[\s\S]*spec-sibling\/plan\.mjs/u)
 })
 
-/** An install the queue ended for not working: npm placed something in the folder and never exited (the release gate of 063ce5c290). */
+/** An install that was ended for not working: npm placed something in the folder and never exited (the release gate of 063ce5c290). */
 const hung = (request: RunRequest): RunResult => {
     mkdirSync(join(request.cwd, "node_modules"), { recursive: true })
     writeFileSync(join(request.cwd, "node_modules", "half-done"), "")
     const at = new Date().toISOString()
-    return { id: "hung", state: "stopped", exitCode: null, peakMb: null, reason: TIMED_OUT, queuedAt: at, startedAt: at, endedAt: at, workers: undefined, stdout: "added 2 packages in 200ms\n", stderr: "ended after 120s without working" }
+    return { id: "hung", state: "stopped", exitCode: null, reason: TIMED_OUT, queuedAt: at, startedAt: at, endedAt: at, workers: undefined, stdout: "added 2 packages in 200ms\n", stderr: "ended after 120s without working" }
 }
 
 void test("an install ended for not working is started once more in an emptied folder; one whose sibling npm does not serve yet is tried again; a second hang and any other failure are refused", async () => {
     const whole = await sibling("3.0.0", { "plan.mjs": "export const plan = 1\n" })
     const tarball = await cli("2.0.0", whole, { "dist/main.js": "console.log('starts')\n" })
-    const given = { tarball, name: "spec-cli", dir: root, registry: ["--offline"] }
+    const given = { tarball, name: "spec-cli", registry: ["--offline"] }
     const told = async (answer: (request: RunRequest, start: number) => Promise<RunResult>): Promise<{ readonly starts: () => number; readonly said: string[]; readonly waited: number[]; readonly done: Promise<void> }> => {
         let starts = 0
         const said: string[] = []
@@ -68,7 +68,7 @@ void test("an install ended for not working is started once more in an emptied f
         if (start === 1) return Promise.resolve(hung(request))
         assert.equal(existsSync(join(request.cwd, "node_modules")), false, "what the hung install left is removed")
         assert.equal(existsSync(join(request.cwd, "package.json")), true)
-        return runHeavy(request)
+        return runProcess(request)
     })
     await once.done
     assert.equal(once.starts(), 2)
@@ -85,7 +85,7 @@ void test("an install ended for not working is started once more in an emptied f
     assert.equal(failing.said.length, 0)
 
     const unserved = (request: RunRequest): RunResult => ({ ...hung(request), state: "failed", exitCode: 1, reason: "exit 1", stderr: "npm error code E404" })
-    const late = await told((request, start) => start < 3 ? Promise.resolve(unserved(request)) : runHeavy(request))
+    const late = await told((request, start) => start < 3 ? Promise.resolve(unserved(request)) : runProcess(request))
     await late.done
     assert.equal(late.starts(), 3)
     assert.deepEqual(late.waited, [30_000, 30_000])

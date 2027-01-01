@@ -1,4 +1,4 @@
-// `starci npm run` and `starci npm exec`: the kind a command states, what may be stopped to be measured, and arguments that reach the program as they were given.
+// `starci npm run` and `starci npm exec`: the kind a command states, and arguments that reach the program as they were given.
 import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -6,9 +6,9 @@ import { join } from "node:path"
 import test from "node:test"
 import type { TestContext } from "node:test"
 import { Refusal } from "../../shared/errors.js"
-import { RUN_KINDS, runOn } from "../../shared/heavy/index.js"
-import type { RunRequest, RunResult } from "../../shared/heavy/index.js"
-import { doorOn, ownStore, steadyMachine } from "../../shared/heavy/virtual-host-fixture.js"
+import { RUN_KINDS, runOn } from "../../shared/process/index.js"
+import type { RunRequest, RunResult } from "../../shared/process/index.js"
+import { doorOn, ownStore } from "../../shared/process/door-fixture.js"
 import { timeoutMsOf } from "../../shared/outcome.js"
 import { resolveKind } from "./kind.js"
 import { scriptKind, toolKind } from "../../shared/packages/script-kind.js"
@@ -19,10 +19,10 @@ import { npmRun, npmRunVerb } from "./run.js"
 const store = ownStore("starci-npm-door-")
 test.after(store.remove)
 
-/** The real door, on a store and a host of the spec's own, that keeps what it was asked. */
+/** The real door, on a store of the spec's own, that keeps what it was asked. */
 const door = (): { readonly asked: RunRequest[]; readonly run: (request: RunRequest) => Promise<RunResult> } => {
     const asked: RunRequest[] = []
-    const host = doorOn(steadyMachine())
+    const host = doorOn()
     return { asked, run: (request) => { asked.push(request); return runOn(host, request) } }
 }
 
@@ -73,30 +73,6 @@ void test("a script runs by name with its arguments after --, labelled without t
     for (const flag of ["soon", "0", "1.5"]) assert.throws(() => timeoutMsOf(flag), refusal("CLI_USAGE"), flag)
 })
 
-void test("only a command that says its own kind and writes no source may be stopped part way to measure it", (t) => {
-    const root = app(t, { build: "tsc -b", lint: "eslint . --fix", typecheck: "npm run gen && tsc", gen: "prisma generate", test: "jest", pretest: "npm run codegen", codegen: "x", other: "node x.js" })
-    const restartable = (script: string, args: readonly string[] = [], kind?: string): boolean | undefined => scriptRequest({ cwd: root, kind }, script, args).restartable
-    assert.equal(restartable("build"), true)
-    assert.equal(restartable("build", ["--fix"]), false, "the caller's own arguments count")
-    assert.equal(restartable("lint"), false, "the script fixes files")
-    assert.equal(restartable("typecheck"), false, "a script it calls generates sources")
-    assert.equal(restartable("test"), false, "what npm runs before it generates sources")
-    assert.equal(restartable("other", [], "test"), false, "its kind is only the caller's word")
-    assert.equal(execRequest({ cwd: root }, ["eslint", "."]).restartable, true)
-    assert.equal(execRequest({ cwd: root }, ["eslint", "--fix", "."]).restartable, false)
-    assert.equal(execRequest({ cwd: root }, ["jest", "-u"]).restartable, false)
-    assert.equal(execRequest({ cwd: root, kind: "eslint" }, ["prettier", "."]).restartable, false)
-})
-
-void test("an explicit --smoke is the caller's word that the command may be stopped, for a kind that can be", (t) => {
-    const root = app(t, { lint: "eslint . --fix", other: "node x.js" })
-    for (const asked of [scriptRequest({ cwd: root, smoke: true }, "lint", []), scriptRequest({ cwd: root, kind: "build", smoke: true }, "other", [])]) {
-        assert.equal(asked.smokeOnly, true)
-        assert.equal(asked.restartable, true)
-    }
-    for (const kind of ["appBuild", "install", "uat"]) assert.throws(() => scriptRequest({ cwd: root, kind, smoke: true }, "other", []), refusal("RUN_SMOKE_KIND"), kind)
-})
-
 void test("exec runs only what the install holds, and never installs", (t) => {
     const root = app(t, {})
     assert.deepEqual(execRequest({ cwd: root }, ["eslint", ".", "--", "a.ts"]).argv, ["npx", "--no-install", "--", "eslint", ".", "--", "a.ts"])
@@ -133,16 +109,6 @@ void test("an argument reaches the program through the real npm as it was given,
     assert.throws(() => scriptRequest({ cwd: root }, "test", ["a\nb"]), refusal("NPM_ARGUMENT_NEWLINE"))
 })
 
-void test("the folder to measure lies in the command's own", (t) => {
-    const root = app(t, {})
-    const of = (workloadDir: string): string | undefined => execRequest({ cwd: root, workloadDir }, ["tsc", "-p", "be/tsconfig.json"]).workloadDir
-    assert.equal(of("be"), join(root, "be"))
-    assert.equal(of(join(root, "be")), join(root, "be"))
-    assert.equal(of("."), root)
-    assert.equal(of("..be"), join(root, "..be"), "a name that only starts with two dots")
-    for (const outside of ["..", "../../other", join(root, "..", "other"), `${root}-2`]) assert.throws(() => of(outside), refusal("RUN_WORKLOAD_OUTSIDE"), outside)
-})
-
 void test("npmExec runs node <file> on this Node with no npx between, with the caller's own bounds, and returns the output without printing it", async (t) => {
     const root = app(t, {})
     const file = join(root, "job.cjs")
@@ -150,7 +116,7 @@ void test("npmExec runs node <file> on this Node with no npx between, with the c
     const { asked, run } = door()
     const printed = t.mock.method(process.stdout, "write")
     const told = t.mock.method(process.stderr, "write")
-    const result = await npmExec({ cwd: root, kind: "eslint", command: ["node", file, "line\nbreak"], env: { JOB: "7" }, timeoutMs: 5000, maxOutputBytes: 1000, restartable: true }, run)
+    const result = await npmExec({ cwd: root, kind: "eslint", command: ["node", file, "line\nbreak"], env: { JOB: "7" }, timeoutMs: 5000, maxOutputBytes: 1000 }, run)
     // The test runner reports through the same stream, so only the job's own words count.
     const shown = [...printed.mock.calls, ...told.mock.calls].map((call) => typeof call.arguments[0] === "string" ? call.arguments[0] : Buffer.from(call.arguments[0]).toString("utf8")).join("")
     printed.mock.restore()
@@ -163,15 +129,12 @@ void test("npmExec runs node <file> on this Node with no npx between, with the c
     assert.equal(result.label, "npm exec node job.cjs")
     const [request] = asked
     assert.deepEqual(request?.argv, ["node", file, "line\nbreak"])
-    assert.deepEqual([request.timeoutMs, request.maxOutputBytes, request.restartable, request.onOutput], [5000, 1000, true, undefined])
+    assert.deepEqual([request.timeoutMs, request.maxOutputBytes, request.onOutput], [5000, 1000, undefined])
 })
 
-void test("a node command needs its kind, is not stopped to be measured unless the caller says so, and cannot hide an install", (t) => {
+void test("a node command needs its kind and cannot hide an install", (t) => {
     const root = app(t, {})
     assert.throws(() => execRequest({ cwd: root }, ["node", "job.mjs"]), refusal("RUN_KIND_REQUIRED"))
-    assert.equal(execRequest({ cwd: root, kind: "tsc" }, ["node", "job.mjs"]).restartable, false)
-    assert.equal(execRequest({ cwd: root }, ["eslint", "."]).restartable, true)
-    assert.equal(execRequest({ cwd: root, restartable: false }, ["eslint", "."]).restartable, false, "the caller knows more than the words say")
     assert.throws(() => execRequest({ cwd: root, kind: "install" }, ["node", "C:/node/node_modules/npm/bin/npm-cli.js", "ci"]), refusal("NPM_EXEC_INSTALL"))
     for (const command of [["node"], ["node", "-e", "1"]]) assert.throws(() => execRequest({ cwd: root, kind: "tsc" }, command), refusal("CLI_USAGE"))
 })

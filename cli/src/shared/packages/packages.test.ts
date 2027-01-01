@@ -6,9 +6,9 @@ import { basename, dirname, join } from "node:path"
 import test from "node:test"
 import type { ToolRun } from "../exec.js"
 import { captureGitSync } from "../git.js"
-import { runOn } from "../heavy/index.js"
-import type { DoorHost } from "../heavy/index.js"
-import { doorOn, ownStore, steadyMachine } from "../heavy/virtual-host-fixture.js"
+import { runOn } from "../process/index.js"
+import type { DoorHost } from "../process/index.js"
+import { doorOn, ownStore } from "../process/door-fixture.js"
 import { buildPackage, copiesStale, fileCopies, installPackage, installStale, isManifest, npmFailure, siblingsAhead, tail } from "./packages.js"
 
 void test("the root and workspace package.json files are manifests", () => {
@@ -100,7 +100,7 @@ void test("the output of a failed npm run leads with the lines that name a cause
 
 void test("a failed npm run says on its first line how it ended and why: its exit code, a kill past its budget, its first cause, or that it printed nothing", () => {
     const killed = npmFailure("lane pull: npm ci", "D:/app", { exitCode: 124, stdout: "", stderr: "timed out after 900s; the process tree was killed", timedOut: true })
-    assert.match(killed.split("\n")[0] ?? "", /^lane pull: npm ci in D:\/app exited 124: killed past its time budget \(timeoutMinutes of \.config\/heavy\.yaml/u)
+    assert.match(killed.split("\n")[0] ?? "", /^lane pull: npm ci in D:\/app exited 124: killed past its time budget/u)
     const silent = npmFailure("lane pull: npm ci", "D:/app", { exitCode: 3_221_225_477, stdout: "", stderr: "", timedOut: false })
     assert.equal(silent, "lane pull: npm ci in D:/app exited 3221225477: npm printed nothing (ended from outside, or out of memory)")
     const full = npmFailure("lane pull: npm ci", "D:/app", { exitCode: 228, stdout: "", stderr: "npm error code ENOSPC\nnpm error syscall write\nnpm error A complete log of this run can be found in: C:/npm/_logs/debug-0.log", timedOut: false }, (file) => (file === "C:/npm/_logs/debug-0.log" ? "1 verbose cli\n2 error code ENOSPC\n3 error errno -28\n" : undefined))
@@ -172,7 +172,7 @@ void test("a CLI whose lockfile names an older package than the tree holds is in
         assert.deepEqual(siblingsAhead(join(root, "cli")), ["@starci/hfs"])
         assert.deepEqual(siblingsAhead(join(root, "packages", "gallery")), [], "the CLI alone follows a release later")
         const ran: string[] = []
-        const host = doorOn(steadyMachine(), npmOf(ran))
+        const host = doorOn({ capture: npmOf(ran) })
         const build = (): Promise<void> => buildPackage({ name: "starci-harness", folder: join(root, "cli"), version: "1.0.29", builds: true }, (request) => runOn(host, request))
         await build()
         assert.deepEqual(ran, [

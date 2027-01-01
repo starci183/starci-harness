@@ -7,8 +7,7 @@ import { parse, stringify } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../errors.js"
 import { captureTool, headline } from "../exec.js"
-import { asToolRun, run as runHeavy } from "../heavy/index.js"
-import { heavyRules } from "../heavy/host.js"
+import { asToolRun, run as runProcess } from "../process/index.js"
 import type { ToolRun } from "../exec.js"
 import { locateLaneData } from "../config/policy.js"
 import { dataFile } from "../data-file.js"
@@ -109,7 +108,7 @@ export const prepareImage = async (config: UatConfig, image: string, cwd: string
         writeFileSync(join(context, "Dockerfile"), dockerfile)
         copyFileSync(preambleFile(), join(context, "preamble.mjs"))
         const labels = ["--label", "starci.uat=1", "--label", `starci.uat.base=${image}`, "--label", `starci.uat.playwright=${version}`]
-        const build = asToolRun(await runHeavy({ kind: "uat", label: "docker build (uat image)", cwd, argv: [dockerBin(), "build", "--tag", runImage, ...labels, context], timeoutMs: config.prepareTimeoutMs }))
+        const build = asToolRun(await runProcess({ kind: "uat", label: "docker build (uat image)", cwd, argv: [dockerBin(), "build", "--tag", runImage, ...labels, context], timeoutMs: config.prepareTimeoutMs }))
         if (build.exitCode !== 0) {
             const failure = headline(build.stderr) || "exit " + String(build.exitCode)
             const why = build.timedOut ? "timed out after " + String(config.prepareTimeoutMs) + " ms" : failure
@@ -177,13 +176,8 @@ export interface UatRunSpec {
     readonly args: readonly string[]
 }
 
-/** The line in which the container's preamble tells the peak of its own cgroup. */
-const PEAK_LINE = /^starci-uat-peak (\d+)\r?(?:\n|$)/mu
-
-const containerPeak = (stderr: string): number | null => {
-    const mb = Number(PEAK_LINE.exec(stderr)?.[1])
-    return Number.isSafeInteger(mb) && mb > 0 ? mb : null
-}
+/** The most a container may use: a browser that leaks ends in it and not on the host. */
+const CONTAINER_MEMORY = "4096m"
 
 /** The prefix of the variables the harness itself sets in the container; a script's --env may not name one. */
 export const RESERVED_ENV_PREFIX = "STARCI_UAT_"
@@ -215,9 +209,8 @@ export const runContainer = async (spec: UatRunSpec, cwd: string): Promise<UatRu
         "starci.uat=1",
         "--shm-size",
         spec.shmSize,
-        // The container's memory cap is the uat kind's of the heavy-command rules (.config/heavy.yaml caps).
         "--memory",
-        `${String(heavyRules().caps.uat.capMb)}m`,
+        CONTAINER_MEMORY,
         ...host,
         ...user,
         "--mount",
@@ -236,15 +229,12 @@ export const runContainer = async (spec: UatRunSpec, cwd: string): Promise<UatRu
     ]
     const started = Date.now()
     let run: ToolRun
-    let told = ""
     try {
-        const ran = await runHeavy({
+        const ran = await runProcess({
             kind: "uat", label: "playwright (test uat)", cwd, argv: [dockerBin(), ...args], timeoutMs: spec.timeoutMs,
             env: spec.opened, privateOutput: spec.env.length > 0,
-            onOutput: (chunk, stream) => { if (stream === "stderr") told += chunk.toString() },
-            containerPeakMb: () => Promise.resolve(containerPeak(told)),
         })
-        run = { ...asToolRun(ran), stdout: spec.clean(ran.stdout), stderr: spec.clean(ran.stderr.replace(PEAK_LINE, "")) }
+        run = { ...asToolRun(ran), stdout: spec.clean(ran.stdout), stderr: spec.clean(ran.stderr) }
     } finally {
         // Killing the client leaves the container running; a finished --rm container is already gone and this answers "no such container".
         await captureTool(dockerBin(), ["rm", "--force", "--volumes", container], cwd, { timeoutMs: 60_000 })

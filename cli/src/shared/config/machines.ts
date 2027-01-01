@@ -42,12 +42,10 @@ const machineSchema = z.strictObject({
 
 /**
  * The settings of this host as a machine (contexts/machine/computer.md): the one place every CLI copy on the machine (the harness checkout,
- * its lane worktrees, a CLI installed in an app's node_modules) reads them from, fresh at each use (shared/config/host-settings.ts).
+ * its lane worktrees, a CLI installed in an app's node_modules) reads them from, fresh at each use.
  */
 const hostSettingsSchema = z.strictObject({
-    // The free space a heavy command's drive keeps, in MB; over .config/heavy.yaml diskFloorMb, which is only the default of a host that sets none.
-    diskFloorMb: z.number().int().nonnegative().optional(),
-    // The free space under which `lane gate` warns early and lists the landed worktrees that can be removed (command/lane/disk-warning.ts); over diskWarnMb of .config/heavy.yaml.
+    // The free space under which `lane gate` warns early and lists the landed worktrees that can be removed (command/lane/disk-warning.ts, which has the default).
     diskWarnMb: z.number().int().nonnegative().optional(),
 })
 

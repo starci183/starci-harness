@@ -1,8 +1,8 @@
-import type { CoordinatorKind, EndState, RunRequest } from "../heavy/index.js"
+import type { CoordinatorKind, EndState, RunRequest } from "../process/index.js"
 
 /** What an orchestrator (index.ts) names, and what it gets back. */
 
-/** When a step may start, and its rank. */
+/** When a step may start. */
 interface StepOrder {
     /** Unique among the steps given together. */
     readonly id: string
@@ -10,12 +10,10 @@ interface StepOrder {
     readonly after?: readonly string[] | undefined
     /** Starts once these steps passed; when one of them ended in any other state, this step is `skipped`. */
     readonly needs?: readonly string[] | undefined
-    /** Its rank among the waiting runs of the same root run, higher first. The steps a judge asks for take the judge's own unless they name one. */
-    readonly priority?: number | undefined
 }
 
-/** The facts of a heavy command its command line does not say and an orchestrator knows; each means what it means to `run` (`RunRequest`). */
-export const STEP_FACTS = ["kind", "label", "env", "baseEnv", "timeoutMs", "maxOutputBytes", "restartable", "priority", "cacheMode", "workers", "workloadDir"] as const satisfies readonly (keyof RunRequest)[]
+/** The facts of a command its command line does not say and an orchestrator knows; each means what it means to `run` (`RunRequest`). */
+export const STEP_FACTS = ["kind", "label", "env", "baseEnv", "timeoutMs", "maxOutputBytes", "workers"] as const satisfies readonly (keyof RunRequest)[]
 
 /** What the called command reads as `context.step`: only the facts the step names, so spreading it over a request of the command's own replaces no other field. */
 export type StepFacts = Partial<Pick<RunRequest, (typeof STEP_FACTS)[number]>>
@@ -50,14 +48,14 @@ export interface StepResult {
     readonly id: string
     /**
      * A judge is never better than the worst of what it asked for. A step of its own that `failed` fails it, unless it answers `ok: true` itself: that is how it says
-     * it ran the work another way. One that was only `measured`, `stopped` or `lost` makes it that, whatever it answers.
+     * it ran the work another way. One that was `stopped` or `lost` makes it that, whatever it answers.
      */
     readonly state: EndState | "skipped"
-    /** The row in `runs` of the command, when it has one; the row holds its wait in the queue. */
+    /** The row in `runs` of the command, when it has one; the row holds its wait for a turn. */
     readonly runId?: string | undefined
     /** What the command answered (the `data` of its --json envelope), or the judge. */
     readonly output: unknown
-    /** When the step was called, its wait in the queue included; null for one that was skipped. */
+    /** When the step was called, its wait for a turn included; null for one that was skipped. */
     readonly startedAt: string | null
     readonly endedAt: string | null
     /** Why it did not pass, in one clause. */

@@ -7,12 +7,11 @@ import test from "node:test"
 import { corePath, openCore } from "./ledger.js"
 import { HOST_FILE } from "./schema.js"
 import { retentionTriggers } from "./history.js"
-import { ledgerOn } from "../heavy/ledger.js"
-import { heavySlots } from "../heavy/pool.js"
+import { ledgerOn } from "../process/ledger.js"
 import { bootMs, selfStartMs } from "../process-start.js"
 import { withCore } from "./store.js"
 
-void test("registry, locks and heavy accounting share one core database", (t) => {
+void test("registry, locks and runs share one core database", (t) => {
     const dir = mkdtempSync(join(tmpdir(), "core-store-"))
     const saved = process.env.STARCI_LOCAL_ROOT
     process.env.STARCI_LOCAL_ROOT = dir
@@ -24,12 +23,11 @@ void test("registry, locks and heavy accounting share one core database", (t) =>
     withCore((db) => {
         db.prepare("INSERT INTO host_events (at, kind, subject, data_json) VALUES ('2026', 'probe', 'lock', '{}')").run()
     })
-    assert.deepEqual(heavySlots(), [])
     const db = openCore()
     try {
         assert.equal(db.prepare("SELECT subject FROM host_events WHERE kind = 'probe'").get()?.subject, "lock")
         const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((row) => row.name)
-        for (const table of ["runs", "lane_locks", "heavy_slots", "ledgers", "telegram_channel"]) assert.ok(tables.includes(table))
+        for (const table of ["runs", "lane_locks", "ledgers", "telegram_channel"]) assert.ok(tables.includes(table))
         for (const table of ["seats", "tickets", "workflows", "tasks", "supervisor_workers"]) assert.ok(!tables.includes(table))
     } finally {
         db.close()
@@ -45,21 +43,17 @@ const keeping = (file: string, keeps: NonNullable<Parameters<typeof retentionTri
     return db
 }
 
-void test("each history table drops its oldest rows as new ones are written, and no active row", (t) => {
+void test("each history table drops its oldest rows as new ones are written", (t) => {
     const dir = mkdtempSync(join(tmpdir(), "retention-"))
     const file = join(dir, "store.sqlite")
     t.after(() => { rmSync(dir, { recursive: true, force: true }) })
-    const memory = "INSERT OR REPLACE INTO heavy_history (project, job, peaks, mb, heap, family) VALUES ('p', ?, '[10,20,30,40,50]', 36, 0, 'f')"
-    const event = "INSERT INTO host_events (at,kind,subject,data_json) VALUES ('now','heavy-memory',?, '{}')"
+    const event = "INSERT INTO host_events (at,kind,subject,data_json) VALUES ('now','probe',?, '{}')"
     const lock = "INSERT INTO slot_events (at,action,slot,by,evidence) VALUES ('now','taken',?,'pid','proof')"
-    const writer = keeping(file, { host_events: 2, slot_events: 1, heavy_history: 2, runs: 5 })
+    const writer = keeping(file, { host_events: 2, slot_events: 1, runs: 5 })
     try {
-        writer.exec("INSERT INTO heavy_slots (id, pid, pid_start, kind, label, cwd, state, at, root_id, priority, weight, page_mb) VALUES ('live', 1, 'then', 'tsc', 'live', '.', 'running', 'now', 'live', 0, 1, 0)")
-        for (const key of ["a", "b", "c", "b", "d"]) for (const sql of [memory, event, lock]) writer.prepare(sql).run(key)
+        for (const key of ["a", "b", "c", "b", "d"]) for (const sql of [event, lock]) writer.prepare(sql).run(key)
         assert.deepEqual(writer.prepare("SELECT subject FROM host_events ORDER BY id").all().map((x) => x.subject), ["b", "d"])
         assert.deepEqual(writer.prepare("SELECT slot FROM slot_events").all().map((x) => x.slot), ["d"])
-        assert.deepEqual(writer.prepare("SELECT job FROM heavy_history ORDER BY rowid").all().map((x) => x.job), ["b", "d"])
-        assert.equal(writer.prepare("SELECT id FROM heavy_slots").get()?.id, "live")
     } finally {
         writer.close()
     }
@@ -68,8 +62,8 @@ void test("each history table drops its oldest rows as new ones are written, and
 /** A row of `runs` written as a CLI process would, in the state given. */
 const addRun = (db: DatabaseSync, id: string, state: "queued" | "running" | "failed"): void => {
     db.prepare(
-        `INSERT INTO runs (id, project, cwd, kind, label, mode, state, pid, pid_start, boot, reserved_mb, log_path, queued_at, ended_at)
-         VALUES (?, 'p', 'D:/x', 'tsc', 'tsc', 'real', ?, 1, 'start', 'boot', 1, 'log', 'now', ?)`,
+        `INSERT INTO runs (id, project, cwd, kind, label, state, pid, pid_start, boot, log_path, queued_at, ended_at)
+         VALUES (?, 'p', 'D:/x', 'tsc', 'tsc', ?, 1, 'start', 'boot', 'log', 'now', ?)`,
     ).run(id, state, state === "failed" ? "now" : null)
 }
 const runIds = (db: DatabaseSync): unknown[] => db.prepare("SELECT id FROM runs ORDER BY rowid").all().map((row) => row.id)
@@ -77,7 +71,7 @@ const runIds = (db: DatabaseSync): unknown[] => db.prepare("SELECT id FROM runs 
 void test("retention keeps the newest finished runs and every unfinished one, however old", (t) => {
     const dir = mkdtempSync(join(tmpdir(), "retention-runs-"))
     const file = join(dir, "store.sqlite")
-    const db = keeping(file, { host_events: 2, slot_events: 2, heavy_history: 2, runs: 2 })
+    const db = keeping(file, { host_events: 2, slot_events: 2, runs: 2 })
     t.after(() => {
         db.close()
         rmSync(dir, { recursive: true, force: true })
@@ -100,7 +94,7 @@ void test("a run and a lock record the same boot, and a real sweep keeps a run t
     // The holder is the process that runs this spec, asked about as a stranger: by the OS's own answer for its start.
     const holder = { pid: process.pid, startedAt: new Date(selfStartMs()).toISOString(), bootedAt: new Date(bootMs()).toISOString() }
     const ledger = (self: typeof holder) => ledgerOn({ transact: (work) => withCore(work, file), runtimeDir: dir, projectOf: () => "p", self: () => self, bootMs, parentPid: 0 })
-    const id = ledger(holder).open({ kind: "tsc", label: "tsc", cwd: dir }, null, "real")
+    const id = ledger(holder).open({ kind: "tsc", label: "tsc", cwd: dir })
     assert.equal(ledger({ ...holder, pid: 0 }).sweep(), 0)
     const row = withCore((db) => db.prepare("SELECT state, boot FROM runs WHERE id = ?").get(id), file)
     assert.equal(row?.state, "queued")

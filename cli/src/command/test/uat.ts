@@ -232,8 +232,7 @@ const describeRun = (data: UatRunData, timeoutMs: number): string[] => {
 
 /**
  * Gives the checkout the walk serves the app from what a wave gives the checkout it judges (command/test/workspace-deps.ts
- * prepareWorkspace: the install, then its workspace dependencies, each under the heavy
- * governor), before any container runs; an install or a dependency that cannot be given refuses UAT_APP_SETUP_FAILED, the walk's
+ * prepareWorkspace: the install, then its workspace dependencies), before any container runs; an install or a dependency that cannot be given refuses UAT_APP_SETUP_FAILED, the walk's
  * environment failing, never a finding of the screens.
  */
 const prepareApp = async (root: string, timeoutMs: number, progress: (line: string) => void): Promise<readonly StepResult[]> => {

@@ -5,7 +5,7 @@ import { setTimeout as sleep } from "node:timers/promises"
 import { npmVersion, pidAlive } from "../exec.js"
 import type { RunOptions, ToolRun } from "../exec.js"
 import { evidenceTail } from "../output.js"
-import { asToolRun, run as runHeavy } from "../heavy/index.js"
+import { asToolRun, run as runProcess } from "../process/index.js"
 import { installCachePath } from "../state/ledger.js"
 import { assertNotRemoving } from "../worktree/remove-lock.js"
 
@@ -181,7 +181,7 @@ const fromCache = (dir: string, entry: string): void => {
 
 /**
  * The install of a clean checkout's lockfile folder `dir`, shared through the cache keyed by installKey: a hit links
- * the cached node_modules into the checkout without running npm; a miss runs `npm ci`, booked in the pool, and caches its
+ * the cached node_modules into the checkout without running npm; a miss runs `npm ci` and caches its
  * result for the next checkout. A cache entry that cannot be read falls back to `npm ci`.
  */
 export const cachedInstall = async (dir: string, options: RunOptions): Promise<CachedInstall> => {
@@ -274,7 +274,7 @@ const fromEntry = async (dir: string, entry: string, key: string, options: RunOp
 }
 
 const freshInstall = async (dir: string, entry: string, key: string, options: RunOptions): Promise<CachedInstall> => {
-    const run = asToolRun(await runHeavy({ ...options, kind: "install", label: "npm ci", cwd: dir, argv: ["npm", "ci", "--no-audit", "--no-fund"] }))
+    const run = asToolRun(await runProcess({ ...options, kind: "install", label: "npm ci", cwd: dir, argv: ["npm", "ci", "--no-audit", "--no-fund"] }))
     const alone = unshareable(dir)
     if (alone !== undefined) return { run, key, reused: false, note: `npm ci ran, not cached: ${alone}` }
     if (run.exitCode !== 0 || existsSync(entry)) return { run, key, reused: false, note: `npm ci ran (install cache ${key})` }

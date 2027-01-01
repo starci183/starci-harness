@@ -3,7 +3,7 @@
 declare module "@starci/hfs" {
     import type { Orchestrate } from "@starci/hfs/runtime/scripts/api/node/plan.mjs"
 
-    /** One heavy command of a dev verb: it goes through the one door (shared/heavy), without a shell, and its outcome comes back as the spawn seam's result with how the run ended. */
+    /** One command of a dev verb: it goes through the one door (shared/process), without a shell, and its outcome comes back as the spawn seam's result with how the run ended. */
     export type HeavyCommandRun = (request: { readonly kind: "install" | "build" | "test"; readonly label: string; readonly cwd: string; readonly argv: readonly string[]; readonly env: NodeJS.ProcessEnv }) => Promise<{ readonly status: number | null; readonly stdout: string; readonly stderr: string; readonly error?: Error }>
 
     /** What `main` reads, writes to and where it runs; the rest of its seams are test doubles the CLI never passes. */
@@ -19,7 +19,7 @@ declare module "@starci/hfs" {
         readonly stderr: (text: string) => void
         /** Runs the plan of a verb that has children: steps that are commands of this CLI, and judges (shared/orchestrate). */
         readonly orchestrate?: Orchestrate | undefined
-        /** The dev verbs of `starci app stack` (up, prepare): the governed runner of their heavy commands (`npm ci`, a compose build or up). */
+        /** The dev verbs of `starci app stack` (up, prepare): the runner of their commands (`npm ci`, a compose build or up). */
         readonly stackIo?: { readonly heavy?: HeavyCommandRun | undefined } | undefined
     }
 

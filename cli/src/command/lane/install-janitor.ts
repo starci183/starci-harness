@@ -1,7 +1,7 @@
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync } from "node:fs"
 import { basename, isAbsolute, join, relative, resolve } from "node:path"
 import { captureGitSync } from "../../shared/git.js"
-import { freeDiskMb } from "../../shared/heavy/host.js"
+import { freeDiskMb } from "../../shared/free-disk.js"
 import { listProcesses } from "../../shared/process-table.js"
 import type { HostProcess } from "../../shared/process-table.js"
 import { releaseRemoveLock, removeLockOf, takeRemoveLock } from "../../shared/worktree/remove-lock.js"

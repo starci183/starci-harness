@@ -8,9 +8,10 @@ import { pathToFileURL } from "node:url"
 import { setFlagsFromString } from "node:v8"
 import { runInNewContext } from "node:vm"
 import { UsageError } from "../errors.js"
-import { coordinateOn, recordPlan, runOn } from "../heavy/index.js"
-import type { Coordination } from "../heavy/index.js"
-import { doorOn, ownStore, steadyMachine, virtualHost } from "../heavy/virtual-host-fixture.js"
+import { recordPlan, runOn } from "../process/index.js"
+import { coordinateOn } from "../process/coordinate.js"
+import type { Coordination } from "../process/index.js"
+import { doorOn, ownStore } from "../process/door-fixture.js"
 import { withCore } from "../state/store.js"
 import { orchestrateOn } from "./index.js"
 import type { CallCommand, Called, CommandStep, JudgeStep, Step, StepResult } from "./index.js"
@@ -24,12 +25,38 @@ type Fake = Partial<Called> & { readonly seconds?: number; readonly throws?: Err
 const step = (id: string, order: Partial<CommandStep> = {}): CommandStep => ({ id, command: id, args: [], ...order })
 const judge = (id: string, decide: JudgeStep["judge"], order: Partial<JudgeStep> = {}): JudgeStep => ({ id, judge: decide, ...order })
 
+/** A clock that moves only when everything on it sleeps, so an hour is over in a moment and always in the same order. */
+const clock = (): { readonly nowMs: () => number; readonly seconds: () => number; readonly sleep: (seconds: number) => Promise<void> } => {
+    const from = Date.parse("2026-12-24T00:00:00.000Z")
+    let now = from
+    let ticking = false
+    const sleeping: { readonly at: number; readonly wake: () => void }[] = []
+    const tick = async (): Promise<void> => {
+        ticking = true
+        while (sleeping.length > 0) {
+            for (let turn = 0; turn < 3; turn += 1) await new Promise((next) => { setImmediate(next) })
+            sleeping.sort((a, b) => a.at - b.at)
+            const first = sleeping.shift()
+            now = first?.at ?? now
+            first?.wake()
+        }
+        ticking = false
+    }
+    return {
+        nowMs: () => now,
+        seconds: () => (now - from) / 1000,
+        sleep: (seconds) => new Promise((wake) => {
+            sleeping.push({ at: now + seconds * 1000, wake })
+            if (!ticking) void tick()
+        }),
+    }
+}
+
 const fixture = (fakes: Readonly<Record<string, Fake>>) => {
-    const host = virtualHost()
+    const time = clock()
     const called: string[] = []
     const rows: Coordination[] = []
     const codes: number[] = []
-    const priorities = new Map<string, number | undefined>()
     let running = 0
     let most = 0
     const call: CallCommand = (one) => {
@@ -37,10 +64,9 @@ const fixture = (fakes: Readonly<Record<string, Fake>>) => {
         if (fake === undefined) throw new UsageError(`${one.command} is no command of this CLI`)
         return async () => {
             called.push(one.id)
-            priorities.set(one.id, one.priority)
             running += 1
             most = Math.max(most, running)
-            await host.sleep(fake.seconds ?? 1)
+            await time.sleep(fake.seconds ?? 1)
             running -= 1
             if (fake.throws !== undefined) throw fake.throws
             return { state: fake.state ?? "passed", output: fake.output ?? one.id, runId: fake.runId, reason: fake.reason }
@@ -49,7 +75,7 @@ const fixture = (fakes: Readonly<Record<string, Fake>>) => {
     const orchestrate = (steps: readonly Step[]): Promise<readonly StepResult[]> =>
         orchestrateOn(
             {
-                nowMs: host.machine.nowMs,
+                nowMs: time.nowMs,
                 planned: () => undefined,
                 coordinate: async (asked, work) => {
                     rows.push(asked)
@@ -61,7 +87,7 @@ const fixture = (fakes: Readonly<Record<string, Fake>>) => {
             steps,
             { call, label: "spec check", cwd: store.dir, kind: "check" },
         )
-    return { orchestrate, called, rows, codes, priorities, seconds: host.seconds, most: () => most }
+    return { orchestrate, called, rows, codes, seconds: time.seconds, most: () => most }
 }
 
 const statesOf = (results: readonly StepResult[]): string[] => results.map((each) => `${each.id} ${each.state}`)
@@ -98,8 +124,8 @@ void test("a red lint does not hide what a later step finds, when that one only 
     assert.deepEqual([statesOf(results), results[1]?.output], [["lint failed", "build failed"], "TS2322"])
 })
 
-void test("a step that ends measured, stopped or lost never counts as passed", async () => {
-    for (const state of ["measured", "stopped", "lost"] as const) {
+void test("a step that ends stopped or lost never counts as passed", async () => {
+    for (const state of ["stopped", "lost"] as const) {
         const { orchestrate, codes, called } = fixture({ build: { state, runId: "0123456789abcdef" }, unit: {}, note: {} })
         const results = await orchestrate([step("build"), step("unit", { needs: ["build"] }), step("note", { after: ["build"] })])
         assert.deepEqual([statesOf(results), results[0]?.runId, codes, called], [[`build ${state}`, "unit skipped", "note passed"], "0123456789abcdef", [1], ["build", "note"]])
@@ -130,42 +156,41 @@ void test("a plan with anything wrong is refused with all of it named, before a 
 })
 
 void test("a judge asks for steps twice, the second time from what the first came to", async () => {
-    const { orchestrate, called, rows, priorities } = fixture({ whole: { state: "failed", reason: "heap" }, half: {}, plan: {}, report: {} })
+    const { orchestrate, called, rows } = fixture({ whole: { state: "failed", reason: "heap" }, half: {}, plan: {}, report: {} })
     const results = await orchestrate([
         step("plan"),
         judge("lint", async (more) => {
             const [first] = await more([step("whole")])
             if (first?.reason !== "heap") return { ok: true }
-            const halves = await more([step("half-1", { command: "half" }), step("half-2", { command: "half", priority: 9 })])
+            const halves = await more([step("half-1", { command: "half" }), step("half-2", { command: "half" })])
             return { ok: halves.every((each) => each.state === "passed"), ran: halves.length }
-        }, { needs: ["plan"], priority: 3 }),
+        }, { needs: ["plan"] }),
         step("report", { needs: ["lint"] }),
     ])
     assert.deepEqual(called, ["plan", "whole", "half-1", "half-2", "report"])
     // The whole failed and the halves passed: what a judge splits for.
     assert.deepEqual([statesOf(results), results[1]?.output], [["plan passed", "lint passed", "report passed"], { ok: true, ran: 2 }])
-    assert.deepEqual([priorities.get("whole"), priorities.get("half-1"), priorities.get("half-2"), priorities.get("report")], [3, 3, 9, undefined])
     assert.equal(rows.length, 1, "what a judge asks for hangs from the same row")
 })
 
 void test("a judge is never better than the worst of its own steps, however deep they are", async () => {
-    const { orchestrate } = fixture({ fine: {}, smoked: { state: "measured" }, killed: { state: "stopped" }, gone: { state: "lost" }, red: { state: "failed" }, after: {} })
+    const { orchestrate } = fixture({ fine: {}, killed: { state: "stopped" }, gone: { state: "lost" }, red: { state: "failed" }, after: {} })
     const over = (...names: readonly string[]): JudgeStep["judge"] => async (more) => {
         await more(names.map((name) => step(name)))
         return { ok: true }
     }
     const results = await orchestrate([
-        judge("a", over("fine", "smoked")), judge("b", over("smoked", "killed")), judge("c", over("killed", "gone", "smoked")), judge("d", over("fine", "red")),
-        judge("e", async (more) => more([judge("inner", over("smoked"))])),
-        judge("f", async (more) => { await more([step("smoked")]); return { ok: false } }),
+        judge("a", over("fine", "killed")), judge("b", over("killed", "red")), judge("c", over("killed", "gone")), judge("d", over("fine", "red")),
+        judge("e", async (more) => more([judge("inner", over("killed"))])),
+        judge("f", async (more) => { await more([step("killed")]); return { ok: false } }),
         step("after", { needs: ["a"] }),
     ])
-    assert.deepEqual(statesOf(results), ["a measured", "b stopped", "c lost", "d passed", "e measured", "f failed", "after skipped"], "d answers ok: true for its failed step")
-    assert.equal(results[0]?.reason, "smoked was measured")
+    assert.deepEqual(statesOf(results), ["a stopped", "b stopped", "c lost", "d passed", "e stopped", "f failed", "after skipped"], "d answers ok: true for its failed step")
+    assert.equal(results[0]?.reason, "killed was stopped")
 })
 
 void test("a judge that says nothing of a step that failed is failed itself; only its own ok: true says the work was done another way", async () => {
-    const { orchestrate, codes } = fixture({ red: { state: "failed" }, fine: {}, smoked: { state: "measured" }, next: {} })
+    const { orchestrate, codes } = fixture({ red: { state: "failed" }, fine: {}, killed: { state: "stopped" }, next: {} })
     const over = (answer: unknown, ...names: readonly string[]): JudgeStep["judge"] => async (more) => {
         await more(names.map((name) => step(name)))
         return answer
@@ -173,10 +198,10 @@ void test("a judge that says nothing of a step that failed is failed itself; onl
     const results = await orchestrate([
         judge("silent", over(undefined, "fine", "red")), judge("talks", over({ findings: 2 }, "red")), judge("zero", over({ exitCode: 0 }, "red")), judge("vouches", over({ ok: true }, "red")),
         judge("nothing", () => Promise.resolve(undefined)), judge("green", over(undefined, "fine")),
-        judge("both", over(undefined, "smoked", "red")), judge("smoked too", over({ ok: true }, "smoked", "red")),
+        judge("both", over(undefined, "killed", "red")), judge("killed too", over({ ok: true }, "killed", "red")),
         step("next", { needs: ["silent"] }),
     ])
-    assert.deepEqual(statesOf(results), ["silent failed", "talks failed", "zero failed", "vouches passed", "nothing passed", "green passed", "both failed", "smoked too measured", "next skipped"])
+    assert.deepEqual(statesOf(results), ["silent failed", "talks failed", "zero failed", "vouches passed", "nothing passed", "green passed", "both failed", "killed too stopped", "next skipped"])
     assert.deepEqual([results[0]?.reason, results[0]?.output, codes], ["red failed", undefined, [1]])
 })
 
@@ -236,11 +261,10 @@ void test("a cycle or an unknown command inside more is refused before any of it
     assert.deepEqual(called, [])
 })
 
-const machine = steadyMachine()
-const door = doorOn(machine)
-const live = { nowMs: Date.now, planned: recordPlan, coordinate: <T>(asked: Coordination, work: () => Promise<T>): Promise<T> => coordinateOn(door, asked, work) }
+const door = doorOn()
+const live = { nowMs: Date.now, planned: recordPlan, coordinate: <T>(asked: Coordination, work: () => Promise<T>): Promise<T> => coordinateOn(door.ledger, asked, work) }
 const rowsOf = (label: string): Record<string, unknown>[] => withCore((db) => db.prepare("SELECT * FROM runs WHERE label = ? ORDER BY rowid").all(label))
-const callHeavy: CallCommand = (one) => async () => {
+const callRun: CallCommand = (one) => async () => {
     const ran = await runOn(door, { kind: "install", label: one.id, cwd: store.dir, argv: [process.execPath, "-e", one.args.join(" ")] })
     return { state: ran.state === "queued" || ran.state === "running" ? "lost" : ran.state, runId: ran.id, output: ran.stdout, reason: ran.reason }
 }
@@ -251,7 +275,7 @@ void test("one coordinator row is the parent of every run, those of a judge too,
             const results = await orchestrateOn(live, [{ id: "deep child", command: "node", args: ["console.log('deep')"] }], { call: inner, label: "inner check", cwd: store.dir, kind: "check" })
             return { state: results[0]?.state === "passed" ? "passed" : "failed", output: results }
         }
-        : callHeavy(one)
+        : callRun(one)
     const results = await orchestrateOn(live, [
         { id: "plain child", command: "node", args: ["console.log('plain')"] },
         judge("j", async (more) => { await more([{ id: "judged child", command: "node", args: ["process.exit(3)"] }]); return { ok: true } }),
@@ -260,8 +284,8 @@ void test("one coordinator row is the parent of every run, those of a judge too,
     assert.deepEqual([statesOf(results), results[0]?.output], [["plain child passed", "j passed", "n passed"], "plain"])
     const [outer] = rowsOf("outer gate")
     const [nested] = rowsOf("inner check")
-    assert.deepEqual([outer?.mode, outer?.kind, outer?.state, outer?.parent_id, outer?.reserved_mb], ["coordinator", "gate", "passed", null, 0])
-    assert.deepEqual([nested?.mode, nested?.parent_id], ["coordinator", outer?.id])
+    assert.deepEqual([outer?.kind, outer?.state, outer?.parent_id, outer?.child_pid], ["gate", "passed", null, null])
+    assert.equal(nested?.parent_id, outer?.id)
     assert.deepEqual(["plain child", "judged child", "deep child"].map((label) => rowsOf(label).map((row) => [row.parent_id, row.state])), [[[outer?.id, "passed"]], [[outer?.id, "failed"]], [[nested?.id, "passed"]]])
     assert.equal(rowsOf("plain child")[0]?.id, results[0]?.runId)
     const plansOf = (row: Record<string, unknown> | undefined): unknown[] =>
@@ -275,12 +299,14 @@ void test("one coordinator row is the parent of every run, those of a judge too,
 
 void test("Ctrl+C ends every child, starts nothing more and leaves no row running", () => {
     const at = (file: string): string => JSON.stringify(pathToFileURL(join(import.meta.dirname, file)).href)
-    // A run that never ends by itself, with a child of its own; one the pool has no room for beside it, and one that waits for the first.
+    // A run that never ends by itself, with a child of its own; one that waits for its turn beside it, and one that waits for the first.
     const script = `
-        import { coordinateOn, runOn } from ${at("../heavy/index.js")}
-        import { doorOn, steadyMachine } from ${at("../heavy/virtual-host-fixture.js")}
+        import { runOn } from ${at("../process/index.js")}
+        import { coordinateOn } from ${at("../process/coordinate.js")}
+        import { turnsOf } from ${at("../process/turns.js")}
+        import { doorOn } from ${at("../process/door-fixture.js")}
         import { orchestrateOn } from ${at("index.js")}
-        const door = doorOn(steadyMachine({}, { totalMb: 4096 }))
+        const door = doorOn({ takeTurn: turnsOf(1) })
         const cwd = ${JSON.stringify(store.dir)}
         const pids = []
         const tree = "const c = require('node:child_process').spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)']); console.log(c.pid); setInterval(() => {}, 1000)"
@@ -289,7 +315,7 @@ void test("Ctrl+C ends every child, starts nothing more and leaves no row runnin
             const ran = await runOn(door, { kind: "install", label: one.id, cwd, argv: [process.execPath, "-e", tree], onOutput: seen, onSpawn: (pid) => pids.unshift(pid) })
             return { state: ran.state, runId: ran.id, output: null, reason: ran.reason }
         }
-        const host = { nowMs: Date.now, planned: () => undefined, coordinate: (asked, work) => coordinateOn(door, asked, work) }
+        const host = { nowMs: Date.now, planned: () => undefined, coordinate: (asked, work) => coordinateOn(door.ledger, asked, work) }
         const steps = [{ id: "held", command: "x", args: [] }, { id: "queued", command: "x", args: [] }, { id: "waiting", command: "x", args: [], after: ["held"] }]
         const gone = (pid) => { try { process.kill(pid, 0); return false } catch { return true } }
         try {

@@ -36,7 +36,7 @@ import { checkShapePickVerb } from "./command/check/shape-pick.js"
 import { checkPublishShapeVerb } from "./command/check/publish-shape.js"
 import { checkEsmDistVerb } from "./command/check/esm-dist.js"
 import { checkJobVerb } from "./command/check/job.js"
-import { checkHeavySitesVerb } from "./command/check/heavy-sites.js"
+import { checkSpawnSitesVerb } from "./command/check/spawn-sites.js"
 import { laneGcVerb } from "./command/lane/gc.js"
 import { testUatVerb } from "./command/test/uat.js"
 import { testLiveVerb } from "./command/test/live.js"
@@ -134,7 +134,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     checkShapePickVerb,
     checkPublishShapeVerb,
     checkEsmDistVerb,
-    checkHeavySitesVerb,
+    checkSpawnSitesVerb,
     laneGcVerb,
     testUatVerb,
     testLiveVerb,

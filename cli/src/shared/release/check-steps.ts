@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { asToolRun, run as runHeavy } from "../heavy/index.js"
+import { asToolRun, run as runProcess } from "../process/index.js"
 import { captureTool } from "../exec.js"
 import { installPackage, tail } from "../packages/packages.js"
 import { specFiles, splitTest } from "./test-script.js"
@@ -46,7 +46,7 @@ export const cliSpecsAtOnce = (env: NodeJS.ProcessEnv = process.env): number => 
 
 const npmStep = async (root: string, dir: string, kind: "tsc" | "eslint" | "test" | "build", script: string, argv: readonly string[] = ["npm", "run", script]): Promise<StepRun> => {
     const folder = join(root, dir)
-    const run = asToolRun(await runHeavy({ kind, label: npmLabel(script, dir), cwd: folder, argv }))
+    const run = asToolRun(await runProcess({ kind, label: npmLabel(script, dir), cwd: folder, argv }))
     // A test run and a typecheck hand back their whole output: the names of the failed tests and the first errors sit anywhere in it, and failureMessage keeps what says why.
     return { ok: run.exitCode === 0, output: kind === "test" || kind === "tsc" ? [run.stdout, run.stderr].join("\n") : tail(run.stdout, run.stderr) }
 }
@@ -70,7 +70,7 @@ export const tsSpecifierDeclarations = (folder: string): string[] => {
     return hits
 }
 
-/** The real steps: npm in the folder under the heavy-command governor; the CLI's tests over its build, as CI's harness job runs them. */
+/** The real steps: npm in the folder; the CLI's tests over its build, as CI's harness job runs them. */
 export const runStep: StepRunner = async (root, step, { scripts, part } = {}) => {
     const folder = join(root, step.dir)
     try {
@@ -87,7 +87,7 @@ export const runStep: StepRunner = async (root, step, { scripts, part } = {}) =>
         }
         if (step.kind === "lint") return await npmStep(root, step.dir, "eslint", "lint")
         if (step.kind === "test" && step.dir === CLI_DIR) {
-            const run = asToolRun(await runHeavy({ kind: "test", label: CLI_TESTS, cwd: folder, argv: [process.execPath, "--import", "../.github/scripts/spec-temp.mts", "--test", `--test-concurrency=${String(cliSpecsAtOnce())}`, "dist/**/*.test.js"] }))
+            const run = asToolRun(await runProcess({ kind: "test", label: CLI_TESTS, cwd: folder, argv: [process.execPath, "--import", "../.github/scripts/spec-temp.mts", "--test", `--test-concurrency=${String(cliSpecsAtOnce())}`, "dist/**/*.test.js"] }))
             return { ok: run.exitCode === 0, output: tail(run.stdout, run.stderr) }
         }
         if (step.kind === "test") {

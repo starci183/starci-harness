@@ -1,5 +1,5 @@
 # Where the lanes of this host lie and what is cleaned up after them, by example: .config/lanes.yaml overrides these defaults by key. Read by
-# cli/src/shared/config/lanes.ts. It limits nothing: how many commands run is said by memory alone (heavy.yaml), and the locks (cli/README.md "Locks") have no settings.
+# cli/src/shared/config/lanes.ts. How many commands run side by side (cli/README.md "Runs") and the locks ("Locks") have no settings.
 # root: the lanes folder (land status, the dev lock, run records); null is `<shared harness state>/lanes`. STARCI_LANES_DIR and a verb's --dir override it,
 #   and the lane verbs (`lane gate`, `lane status`) fall back to it when neither is given.
 # reap.graceMinutes: a run the harness started for a caller records its launchers in `<root>/_runs/`; once a launcher

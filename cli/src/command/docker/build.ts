@@ -1,13 +1,13 @@
 import { laneIfAny } from "../../shared/lane/holder.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { handedOn, outcomeOf } from "../../shared/outcome.js"
-import { dockerBuild, dockerPorts } from "./docker.js"
+import { dockerRun } from "./docker.js"
 import { readWords } from "./words.js"
 
 /** `starci docker build`: `docker build` and nothing more. */
 export const dockerBuildVerb = defineVerb({
     path: ["docker", "build"],
-    summary: "build one image from a Dockerfile under the machine's memory pool; it never publishes the image",
+    summary: "build one image from a Dockerfile; it never publishes the image",
     effect: "local-write",
     roles: EVERYONE,
     schema: "starci/docker-build",
@@ -17,7 +17,7 @@ export const dockerBuildVerb = defineVerb({
     },
     run: async (context, flags) => {
         const words = readWords("build", flags.args)
-        const result = await dockerBuild(words, { cwd: context.cwd, lane: await laneIfAny(context.cwd), ...handedOn(context, flags.timeout) }, dockerPorts)
+        const result = await dockerRun("docker build", words, { cwd: context.cwd, lane: await laneIfAny(context.cwd), ...handedOn(context, flags.timeout) })
         return outcomeOf(context, "docker build", "appBuild", result)
     },
 })

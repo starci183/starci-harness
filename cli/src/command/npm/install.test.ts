@@ -6,7 +6,7 @@ import { join } from "node:path"
 import test from "node:test"
 import type { TestContext } from "node:test"
 import { Refusal } from "../../shared/errors.js"
-import type { RunRequest, RunResult } from "../../shared/heavy/index.js"
+import type { RunRequest, RunResult } from "../../shared/process/index.js"
 import { cleanInstall } from "./ci.js"
 import { installRoot, setAside } from "./detach.js"
 import { installPackages } from "./install.js"
@@ -54,7 +54,7 @@ const npm = (options: { readonly exitCode?: number; readonly spec?: string } = {
             if (request.argv[1] === "install") writeFileSync(join(request.cwd, "package.json"), JSON.stringify(manifest))
             const exitCode = options.exitCode ?? 0
             const at = "2026-12-24T00:00:00.000Z"
-            return Promise.resolve<RunResult>({ id: "r1", state: exitCode === 0 ? "passed" : "failed", exitCode, stdout: "npm out", stderr: "npm err", peakMb: 10, queuedAt: at, startedAt: at, endedAt: at, ...(exitCode === 0 ? {} : { reason: `exit ${String(exitCode)}` }) })
+            return Promise.resolve<RunResult>({ id: "r1", state: exitCode === 0 ? "passed" : "failed", exitCode, stdout: "npm out", stderr: "npm err", queuedAt: at, startedAt: at, endedAt: at, ...(exitCode === 0 ? {} : { reason: `exit ${String(exitCode)}` }) })
         },
     }
     return { ports, asked, locks }

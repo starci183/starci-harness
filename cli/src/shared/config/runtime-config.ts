@@ -6,10 +6,6 @@ import { Refusal } from "../errors.js"
 import { resourceDefaults } from "./defaults.js"
 import { exampleFile } from "./infra.js"
 import { configDir } from "./machines.js"
-import { readHostSettings } from "./host-settings.js"
-import type { HostSettings } from "./host-settings.js"
-import { parseHeavyRules } from "../heavy/rules.js"
-import type { HeavyRules } from "../heavy/rules.js"
 
 /** A candidate overlay is visible only to its validation call, including nested readers. */
 export const candidateConfig = new AsyncLocalStorage<{ readonly name: string; readonly data: Record<string, unknown> }>()
@@ -35,7 +31,7 @@ const overlay = (defaults: Settings, local: Settings): Settings => {
 
 /** Read one optional override. No checkout templates or private files are required. */
 export const runtimeConfig = (name: string, local?: string): Settings => {
-    // telegram.yaml has its defaults in its tracked example; the resource files have theirs in defaults.ts, which their examples repeat.
+    // telegram.yaml has its defaults in its tracked example; lanes.yaml has its own in defaults.ts, which its example repeats.
     const fromExample = name === "telegram.yaml"
     if (!fromExample && !Object.hasOwn(resourceDefaults, name)) throw new Refusal("CONFIG_KEY_UNKNOWN", name)
     const defaults: Settings = fromExample ? read(exampleFile(name)) : structuredClone(resourceDefaults[name as keyof typeof resourceDefaults])
@@ -55,14 +51,4 @@ export const runtimeConfig = (name: string, local?: string): Settings => {
     } catch (error) {
         throw new Refusal("INFRA_INVALID", `${file}: ${String(error)}`)
     }
-}
-
-/**
- * The rules of heavy work as they stand now: `.config/heavy.yaml` over the shipped defaults, with the disk marks of settings.yaml `host`, the one machine-level
- * place every CLI copy reads, over both. Read fresh at each call, so what the owner changes reaches a command already in the queue.
- */
-export const readHeavyRules = (settings: () => Pick<HostSettings, "diskFloorMb" | "diskWarnMb" | "source"> = readHostSettings): HeavyRules => {
-    const rules = parseHeavyRules(runtimeConfig("heavy.yaml"))
-    const { diskFloorMb, diskWarnMb, source } = settings()
-    return { ...rules, diskWarnMb: diskWarnMb ?? rules.diskWarnMb, ...(diskFloorMb === undefined ? {} : { diskFloorMb, diskFloorSource: `host.diskFloorMb (${source})` }) }
 }

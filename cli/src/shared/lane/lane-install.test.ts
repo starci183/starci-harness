@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { ownStore } from "../heavy/virtual-host-fixture.js"
+import { ownStore } from "../process/door-fixture.js"
 import { captureGitSync } from "../git.js"
 import { installWorktree } from "./lane-install.js"
 

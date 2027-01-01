@@ -6,7 +6,7 @@ import type { AddressInfo } from "node:net"
 import { join } from "node:path"
 import test from "node:test"
 import { captureNpm } from "../exec.js"
-import { ownStore } from "../heavy/virtual-host-fixture.js"
+import { ownStore } from "../process/door-fixture.js"
 import { runStep } from "./check-steps.js"
 
 void test("a split test can install into an empty cache unless the caller requested offline", async (t) => {

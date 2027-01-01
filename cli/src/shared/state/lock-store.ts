@@ -3,9 +3,9 @@ import type { SlotEvent } from "./slot-events.js"
 import { withCore } from "./store.js"
 
 /**
- * The locks held on this host (locks.ts), in the host store beside the pool: `lane_locks`, one row per lock, whose id is its name. A row names the ONE process it
+ * The locks held on this host (locks.ts), in the host store beside the runs: `lane_locks`, one row per lock, whose id is its name. A row names the ONE process it
  * lives as long as (`pid`, with its OS start, so that a pid the OS gave to another process is told apart), the command it is held for and, once spawned, the child
- * that does the work. Whatever happens to a row is logged in `slot_events`, beside the events of the pool's rows.
+ * that does the work. Whatever happens to a row is logged in `slot_events`, beside the kills of runs.
  */
 /** One lock that is held. */
 export interface LockRow {
@@ -54,7 +54,7 @@ export const recordLockChild = (id: string, pid: number, child: number): void =>
     withCore((db) => db.prepare("UPDATE lane_locks SET child_pid = ?, child_start = ? WHERE id = ? AND pid = ?").run(child, new Date().toISOString(), id, pid))
 }
 
-/** The newest `limit` events of the locks and of the pool's rows, newest last. */
+/** The newest `limit` events of the locks and of the killed runs, newest last. */
 export const recentEvents = (limit: number): (SlotEvent & { readonly at: string })[] =>
     withCore((db) =>
         db

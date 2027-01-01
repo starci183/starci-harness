@@ -47,8 +47,8 @@ void test("the core.sqlite of another CLI copy stays byte for byte beside the ne
     const store = openCore(join(dir, HOST_FILE))
     try {
         const tables = store.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((row) => String(row.name))
-        for (const table of ["runs", "heavy_slots", "lane_locks"]) assert.equal(store.prepare(`SELECT count(*) AS n FROM ${table}`).get()?.n, 0, table)
-        assert.ok(!tables.includes("lane_slots"))
+        for (const table of ["runs", "lane_locks"]) assert.equal(store.prepare(`SELECT count(*) AS n FROM ${table}`).get()?.n, 0, table)
+        for (const table of ["lane_slots", "heavy_slots"]) assert.ok(!tables.includes(table), table)
         assert.deepEqual(dropUnusedStores(dir, HOST_FILE), [])
         for (const [name, bytes] of before) assert.deepEqual(readFileSync(join(dir, name)), bytes, name)
     } finally {

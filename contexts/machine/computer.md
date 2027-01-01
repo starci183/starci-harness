@@ -1,8 +1,8 @@
 # This computer
 
-What runs, waits or holds a lock: tables `runs`, `heavy_slots`, `lane_locks` of the newest `.runtime/host-*.sqlite`, read-only.
+What runs or holds a lock: tables `runs`, `lane_locks` of the newest `.runtime/host-*.sqlite`, read-only.
 
-Installs, builds, tests, lint, types (`starci npm ci|install|run|exec`) and containers (`starci docker build|up|down -- <args>`) go through `starci`, which books their memory; a bare `npx tsc` or `docker` books nothing. A waiting command is left to wait.
+Installs, builds, tests, lint, types (`starci npm ci|install|run|exec`) and containers (`starci docker build|up|down -- <args>`) go through `starci`, which records each run, ends one that hangs, and ends its whole tree on Ctrl+C or `lane kill`; a bare `npx tsc` or `docker` has none of that. A command that waits for a lock is left to wait.
 
 ## Services
 
@@ -32,7 +32,7 @@ starci lane remove <worktree> --execute   # a landed lane of your own
 
 ## Memory and processes
 
-- A run nobody owns holds memory or a lock: `starci lane reap`, then `--execute`. Last resort: `starci lane kill <id>`, then `--execute`, and only what is yours.
+- A run nobody owns holds memory or a lock: `starci lane reap`, then `--execute`. Last resort: `starci lane kill <id>` of a run or a lock, then `--execute`, and only what is yours.
 - End a process only by a pid you recorded, never by a name like `node`.
 - Memory reported short while RAM is free is WSL: `starci vps up local --execute` writes the setting, and it holds after the owner's next `wsl --shutdown`.
 - A process that must outlive your session is started through the system (`schtasks`), with its output in a log.

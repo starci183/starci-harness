@@ -384,8 +384,8 @@ const publishDevCopy = async (root: string, pkg: WorkspacePackage, row: DevRow, 
     const scratch = mkdtempSync(join(tmpdir(), "starci-publish-dev-"))
     try {
         const tarball = await packStamped({ pkg, root, scratch, name: `${row.version}.tgz`, edit, entries })
-        if (row.dir === CLI_DIR) await assertCliLoads({ tarball, name: row.package, dir: pkg.dir, registry: registryFlags(PORT) })
-        await publishLocalTarball({ tarball, dir: pkg.dir, name: row.package, version: row.version, port: PORT, npmrc, scratch })
+        if (row.dir === CLI_DIR) await assertCliLoads({ tarball, name: row.package, registry: registryFlags(PORT) })
+        await publishLocalTarball({ tarball, name: row.package, version: row.version, port: PORT, npmrc, scratch })
     } finally {
         rmSync(scratch, { recursive: true, force: true })
     }
