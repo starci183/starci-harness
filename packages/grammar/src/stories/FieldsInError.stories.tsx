@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Checkbox, CheckboxGroup, ComboBox, DateField, DatePicker, DateRangePicker, Field, FileDropzone, Input, NumberField, OtpInput, RadioGroup, SearchField, Select, Stack, Textarea, TimeField } from '../core/index.js';
+import { HeroPaperClip } from '../core/leaf/Icon/heroicons.js';
+import { Checkbox, CheckboxGroup, ComboBox, DateField, DatePicker, DateRangePicker, Field, FileDropzone, Input, NumberField, OtpInput, RadioGroup, SearchField, Select, Stack, SurfaceCard, Textarea, TimeField } from '../core/index.js';
 
 const meta: Meta = { title: 'Forms/Fields in error' };
 export default meta;
@@ -31,6 +32,28 @@ export const EveryKind: StoryObj = {
       <Checkbox label="Đã giao đủ" defaultSelected {...bad} />
       <CheckboxGroup label="Buổi" options={CHOICES} {...bad} />
       <RadioGroup label="Giờ giao" appearance="plain" options={CHOICES} {...bad} />
+    </Stack>
+  ),
+};
+
+const noop = (): void => undefined;
+const LONG = 'Nước ao đục từ hôm qua, tôm nổi đầu lúc sáng sớm. Đã chạy thêm quạt và giảm nửa lượng thức ăn, nhờ kỹ thuật ghé xem giúp trong hôm nay.';
+
+const Commands = ({ id }: { readonly id: string }) => (
+  <Stack gap="row">
+    <Textarea label="Kể thêm cho trại" description="Càng rõ càng dễ giúp." maxLength={400} defaultValue={LONG} startAction={{ source: HeroPaperClip, label: 'Đính kèm', onPress: noop }} {...bad} />
+    <Textarea label="Ghi chú" description="Một hai câu." maxLength={200} {...bad} />
+    <SearchField label="Tìm đơn" defaultValue="DH" clearLabel="Xoá" {...bad} />
+    <Input id={id} name={id} label="Đường dẫn" defaultValue="x" isCopyable copyLabel="Sao chép" copiedLabel="Đã chép" {...bad} />
+  </Stack>
+);
+
+/** One line round each field, on the grey and on white: a text area with commands in its box, a field that grows, a search, a field with a copy button joined to it. */
+export const OneEdge: StoryObj = {
+  render: () => (
+    <Stack gap="section" measure="form">
+      <Commands id="tren-xam" />
+      <SurfaceCard label="Trên nền trắng"><Commands id="tren-trang" /></SurfaceCard>
     </Stack>
   ),
 };

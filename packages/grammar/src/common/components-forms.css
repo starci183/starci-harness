@@ -1371,7 +1371,7 @@
         box-shadow: none !important;
     }
     /* A frame that is a group draws the line itself; the input inside it draws none. */
-    .grammar-common-root:not([data-grammar-family="offset-pop"]):not(#_) :is([data-invalid="true"], [data-grammar-invalid="true"]) .combo-box__input-group > .input {
+    .grammar-common-root:not(#_) :is([data-invalid="true"], [data-grammar-invalid="true"]) .combo-box__input-group > .input {
         outline: none !important;
         box-shadow: none !important;
     }
@@ -1441,6 +1441,14 @@
     }
     .starci-core-textarea:is([data-invalid="true"], [data-grammar-invalid="true"]) .starci-core-textarea-box[data-grammar-composer-box="own"] {
         outline: var(--grammar-hairline) solid var(--danger) !important;
+        box-shadow: none !important;
+    }
+    .starci-core-textarea:is([data-invalid="true"], [data-grammar-invalid="true"]) .starci-core-textarea-box[data-grammar-composer-box="own"]:has(> .starci-core-textarea-control:focus) {
+        outline-width: var(--grammar-ring-width) !important;
+    }
+    /* The box draws the line of an error; the words inside it draw none. As heavy as the line every other field wears (A FIELD IN ERROR HAS ONE EDGE). */
+    .grammar-common-root:not(#_) :is([data-invalid="true"], [data-grammar-invalid="true"]) .starci-core-textarea-box[data-grammar-composer-box] > .starci-core-textarea-control.textarea {
+        outline: none !important;
         box-shadow: none !important;
     }
     .starci-core-textarea[data-grammar-in-composer] .starci-core-textarea-control {
