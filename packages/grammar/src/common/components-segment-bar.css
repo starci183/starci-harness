@@ -39,8 +39,8 @@
 }
 @layer starci-grammar-lock {
     .starci-core-segment-row {
-        font-size: var(--grammar-text-sm) !important;
-        line-height: var(--grammar-leading-sm) !important;
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-md) !important;
     }
     .starci-core-segment-label { color: var(--foreground) !important;
     }

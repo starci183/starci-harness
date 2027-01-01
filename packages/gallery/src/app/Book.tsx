@@ -1,7 +1,6 @@
 // The book of shapes (contexts/app/brand.md): a menu that is the filter, the wall of the place chosen, and one thing with its shapes drawn live and its notes. Every place, thing
 // and shape has its own address: `#/shapes/<kind>s/<Name>/<shape>`.
 import {
-    ArrowsRightLeftIcon,
     CheckCircleIcon,
     ChevronDoubleLeftIcon,
     ChevronDoubleRightIcon,
@@ -13,7 +12,6 @@ import {
     ExclamationTriangleIcon,
     EyeIcon,
     MagnifyingGlassIcon,
-    PhotoIcon,
     RectangleStackIcon,
     Squares2X2Icon,
     UserIcon,
@@ -29,14 +27,14 @@ import type { Place } from "../book.ts"
 import { fill, labelsFor } from "../labels.ts"
 import type { Labels } from "../labels.ts"
 import type { ShapeKind, ShapeStatus, ShapeWidth as Width } from "../shape.ts"
-import { BookFlows, BookWall } from "./BookWall.tsx"
+import { BookWall } from "./BookWall.tsx"
 import { ShapeNotes, ShapeTiles, ShapeView, Steps } from "./BookThing.tsx"
 import { cap } from "./cap.ts"
 import { data } from "./data.ts"
 import { PHONE_QUERY, useMedia } from "./media.ts"
 import { STATUS_TONE, statusWords } from "./words.ts"
 
-const { model, shapes, showsReviews } = data
+const { shapes, showsReviews } = data
 const labels: Labels = labelsFor(data.locale)
 const counts = countsOf(shapes)
 const START = defaultPlace(shapes)
@@ -56,16 +54,10 @@ const statusItems: readonly SidebarItem[] = showsReviews
       }))
     : []
 const areaItems: readonly SidebarItem[] = counts.areas.map((area) => item({ type: "area", area }, cap(area), RectangleStackIcon))
-// the flow map and the screens keep their place when the app has them; a gallery with screens too draws them in their own view
-const otherItems: readonly SidebarItem[] = [
-    ...(model.flows.length === 0 ? [] : [{ id: "flows", label: labels.flows, source: ArrowsRightLeftIcon, href: model.counts.total === 0 ? hrefOf("flows") : "#/flows" }]),
-    ...(model.counts.total === 0 ? [] : [{ id: "screens", label: labels.screens, source: PhotoIcon, href: "#/" }]),
-]
 const groups: readonly SidebarGroup[] = [
     { id: "kinds", items: kindItems },
     { id: "review", label: labels.bookReview, items: statusItems },
     { id: "areas", label: labels.bookAreas, items: areaItems },
-    { id: "also", label: labels.bookAlso, items: otherItems },
 ].filter((group) => group.items.length > 0)
 
 /** The bar of a phone: the first three kinds and what still has faults, the rest behind "more". */
@@ -103,7 +95,7 @@ const storedCollapsed = (): boolean => {
 const placeTitle = (place: Place): string => {
     if (place.type === "kind") return labels.shapeKinds[place.kind]
     if (place.type === "status") return labels.shapeStatuses[place.status]
-    return place.type === "area" ? cap(place.area) : labels.flows
+    return cap(place.area)
 }
 
 /** The line under the name of a place: how many things and how many shapes it holds. */
@@ -223,10 +215,10 @@ export function Book({ address }: { readonly address: string }): ReactElement {
             {...compact}
             primary={
                 shown === null ? (
-                    <Page key={`${addressOf(place)}:${String(isFound)}`} chrome="panes" headerCollapse="narrow" header={{ title, ...(isFound || place.type === "flows" ? {} : { description: placeFacts(place, found.flatMap((group) => group.things)) }) }}>
+                    <Page key={`${addressOf(place)}:${String(isFound)}`} chrome="panes" headerCollapse="narrow" header={{ title, ...(isFound ? {} : { description: placeFacts(place, found.flatMap((group) => group.things)) }) }}>
                         <PaneGrid label={title} areas={{ base: ["main"] }} columns={{ base: ["fill"] }}>
                             <Pane area="main" content="full" scroll label={title}>
-                                {place.type === "flows" && !isFound ? <BookFlows flows={model.flows} things={shapes} labels={labels} onOpen={open} /> : <BookWall groups={found} labels={labels} onOpen={open} onReset={() => { reset(); if (!isFound) go("") }} />}
+                                <BookWall groups={found} labels={labels} onOpen={open} onReset={() => { reset(); if (!isFound) go("") }} />
                             </Pane>
                         </PaneGrid>
                     </Page>

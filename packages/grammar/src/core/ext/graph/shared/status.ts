@@ -1,4 +1,4 @@
-import type { FlowKind, FlowKindTones, FlowStatus, FlowStatusInput, GraphEdgeKind, GraphEdgeVariant, GraphTone } from "../types.js"
+import type { FlowKind, FlowKindTones, FlowStatus, GraphEdgeKind, GraphEdgeVariant, GraphTone } from "../types.js"
 import type { BadgeTone, MarkState } from "../../../index.js"
 
 /** Each status draws in one Grammar tone: the node border, the status mark and the edge that leaves it. */
@@ -11,45 +11,13 @@ export const STATUS_TONE: Readonly<Record<FlowStatus, GraphTone>> = {
     todo: "default",
 }
 
-const ALIASES: Readonly<Record<FlowStatusInput, FlowStatus>> = {
-    done: "done",
-    running: "running",
-    wait: "wait",
-    error: "error",
-    skipped: "skipped",
-    todo: "todo",
-    waiting: "wait",
-    failed: "error",
-    idle: "todo",
-}
-
-/** The status of a node: its own word (or an older alias of it), `todo` when it has none. */
-export const normalizeStatus = (status: FlowStatusInput | undefined): FlowStatus => (status === undefined ? "todo" : ALIASES[status])
+/** The status of a node: its own, `todo` when it has none. */
+export const normalizeStatus = (status: FlowStatus | undefined): FlowStatus => status ?? "todo"
 
 export const statusTone = (status: FlowStatus): GraphTone => STATUS_TONE[status]
 
-/** The six kinds a step can be; `trigger`, `execute` and `output` are the older names of `event`, `action` and `end`. */
-export type StepKind = "event" | "action" | "condition" | "switch" | "ask" | "wait" | "parallel" | "call" | "end"
-
-const KIND_ALIASES: Readonly<Record<FlowKind, StepKind>> = {
-    event: "event",
-    action: "action",
-    condition: "condition",
-    switch: "switch",
-    ask: "ask",
-    wait: "wait",
-    parallel: "parallel",
-    call: "call",
-    end: "end",
-    trigger: "event",
-    execute: "action",
-    output: "end",
-}
-
-export const normalizeKind = (kind: FlowKind | undefined): StepKind | undefined => (kind === undefined ? undefined : KIND_ALIASES[kind])
-
 /** The tone of each kind's icon tile unless the app says otherwise (`kindTones`). */
-export const KIND_TONES: Readonly<Record<StepKind, GraphTone>> = {
+export const KIND_TONES: Readonly<Record<FlowKind, GraphTone>> = {
     event: "accent",
     action: "success",
     condition: "warning",
@@ -65,7 +33,7 @@ export const KIND_TONES: Readonly<Record<StepKind, GraphTone>> = {
 export const tileTone = (tone: GraphTone | undefined, status: FlowStatus): GraphTone => tone ?? statusTone(status)
 
 /** The tone of a step kind in the legend: the app's `kindTones`, else the default of the kind. */
-export const kindTone = (kind: FlowKind, kindTones?: FlowKindTones): GraphTone => kindTones?.[kind] ?? KIND_TONES[KIND_ALIASES[kind]]
+export const kindTone = (kind: FlowKind, kindTones?: FlowKindTones): GraphTone => kindTones?.[kind] ?? KIND_TONES[kind]
 
 /** The class of a node in a status; the stylesheet draws the border, the mark and the dash from it. */
 export const nodeClassName = (status: FlowStatus): string => `starci-graph-node starci-graph-node--${status}`
@@ -99,7 +67,7 @@ export const nodeAriaLabel = (label: string, statusWord: string): string => `${l
  * and warns about it in development. A pair is reported once, as `[upstream, downstream]`.
  */
 export const findConcurrentRunning = (
-    nodes: readonly { readonly id: string; readonly status?: FlowStatusInput | undefined }[],
+    nodes: readonly { readonly id: string; readonly status?: FlowStatus | undefined }[],
     edges: readonly { readonly source: string; readonly target: string; readonly variant?: GraphEdgeVariant | undefined }[],
 ): readonly (readonly [string, string])[] => {
     const running = new Set(nodes.filter((node) => normalizeStatus(node.status) === "running").map((node) => node.id))
@@ -123,7 +91,7 @@ export const findConcurrentRunning = (
 /**
  * The step the first view is centred on, on every screen (when the app names no `focusId`): the running one, else a failed one, else a waiting one, else the first one not done (in the order given), else the first.
  */
-export const focusStep = (nodes: readonly { readonly id: string; readonly status?: FlowStatusInput | undefined }[]): string | undefined => {
+export const focusStep = (nodes: readonly { readonly id: string; readonly status?: FlowStatus | undefined }[]): string | undefined => {
     const at = (status: FlowStatus): string | undefined => nodes.find((node) => normalizeStatus(node.status) === status)?.id
     return at("running") ?? at("error") ?? at("wait") ?? nodes.find((node) => !["done", "skipped"].includes(normalizeStatus(node.status)))?.id ?? nodes[0]?.id
 }

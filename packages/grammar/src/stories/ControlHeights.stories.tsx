@@ -31,7 +31,7 @@ const ControlRow = () => {
             <G.SearchField label="Search" isLabelHidden placeholder="Search" clearLabel="Clear search" />
             <G.Select label="Plan" isLabelHidden options={planOptions} defaultValue="starter" />
             <G.Tabs label="Filter" items={tabItems} selectedKey={tab} onSelect={setTab} panelId={(key) => `control-heights-${key}`} labelVisibility="always" />
-            <G.Switch label="Dark mode" isLabelHidden size="control" thumbIcon={SettingsGlyph} selectedThumbIcon={StarGlyph} />
+            <G.Switch label="Dark mode" isLabelHidden thumbIcon={SettingsGlyph} selectedThumbIcon={StarGlyph} />
             <G.Avatar name="Alex Morgan" size="md" onPress={() => undefined} />
             <G.Button variant="primary" startContent={<SearchGlyph />}>Send</G.Button>
         </div>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { HeroFunnel } from '../../heroicons.js';
-import { Avatar, Button, Cluster, DescriptionList, IconButton, Page, PageToolbar, Pane, PaneGrid, PaneHeader, PaneSection, SearchField, Section, Text, type SectionRow } from '../../../common/index.js';
+import { Avatar, Button, Cluster, DescriptionList, IconButton, Page, PageToolbar, Pane, PaneGrid, PaneHeader, PaneSection, SearchField, Section, Text, type ListRowData } from '../../../common/index.js';
 
 const noop = (): void => undefined;
 
@@ -20,7 +20,7 @@ const people = [
 export const PeoplePage = () => {
   const [open, setOpen] = useState('ha');
   const [view, setView] = useState('all');
-  const rowOf = (person: (typeof people)[number]): SectionRow => ({
+  const rowOf = (person: (typeof people)[number]): ListRowData => ({
     id: person.id,
     title: person.name,
     description: person.last,

@@ -1071,7 +1071,7 @@
         }
 
         /*
-         * SEARCH AND THE FILTER ON ONE ROW. On a phone the search no longer takes a whole line: it grows into the room the row leaves (a floor
+         * SEARCH AND THE FILTER ON ONE ROW. On a phone the search takes no line of its own: it grows into the room the row leaves (a floor
          * of 8rem keeps a few words readable) and the folded filter button ("Lọc" and its count, a border Button) and the view's commands
          * stand after it on the SAME row. Only when the end is wider than the row less that floor does it wrap under the search, at the start.
          * Tabs on the row keep a line of their own above the search, so the strip is never squeezed beside it.
@@ -4314,7 +4314,7 @@
 
     /*
      * The sections of a pane stack with the row gap between them (gap owns sibling distance). Proximity: a band stands 16 from
-     * the next band, so a band's own children default to the inline step (8; `PaneSection gap`, was `row` before 0.27). A band
+     * the next band, so a band's own children default to the inline step (8; `PaneSection gap`). A band
      * alone in its pane (a head band, a lone scroll band) has no sibling, so `gap="row"` or `"section"` stays open to it.
      */
     /*
@@ -5387,7 +5387,7 @@
     /* What the stage comes to, right under its name. */
     .starci-core-board-column-fact { margin: 0; padding-inline: var(--grammar-inline-gap); }
     .starci-core-board-column-head + .starci-core-board-column-fact { margin-block-start: calc(-1 * var(--grammar-item-gap)); }
-    /* Proximity: the column spaces its head and its cards by 12, so the cards, peers inside it, stand 8 apart (12 before 0.27).
+    /* Proximity: the column spaces its head and its cards by 12, so the cards, peers inside it, stand 8 apart.
        The columns stand the card gap apart. */
     .starci-core-board-cards { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); margin: 0; padding: 0; list-style: none; container: starci-core-surface / inline-size; }
     /* Board card (BoardCardContext, Law 7): ListRow owns its own card face (surface ground, item corner, 1px `--border` edge, card padding, no shadow) when inside a Board column or BoardCardGhost. */
@@ -5802,7 +5802,7 @@
      *
      * Proximity: Stack and Cluster take no default, `gap` is required, so the app names the relation and the lint rule
      * `gap-proximity` refuses a Stack or Cluster whose role is not below its parent's. Grid kinds own their gaps: cards and
-     * week 8, week-summary 8 (was 24 before 0.27: the day summaries are peer cards inside a Section's 12, like a cards
+     * week 8, week-summary 8 (the day summaries are peer cards inside a Section's 12, like a cards
      * grid), sections, pair and featured 24 (independent regions in the page body's 32, each child a Section of 12),
      * main-rail 32 (the ceiling).
      */
@@ -5878,7 +5878,7 @@
     .starci-core-cluster[data-grammar-justify="between"] { justify-content: space-between; }
 
     /* A heading over a grid of cards sits 16 above it, further than the cards are from each other: every Section's own
-       gap since 0.27, so no override is left here. */
+       gap gives it, so no override is needed here. */
     .starci-core-grid {
         --_grid-gap: var(--grammar-card-gap);
         --_grid-min: 16rem;
@@ -6279,11 +6279,10 @@
     /* --- Icon button: a HeroUI `Button` worn as a circle. --- */
     /*
      * One control height (`--starci-core-control-min-size`) is the default of every
-     * control, wherever it stands. `md` and `control` are the same square circle in both
+     * control, wherever it stands. `md` is one square circle in both
      * axes (the vendor's md:h-9 desktop step is overridden, and a square needs both axes or it collapses into an oval); `lg` (3rem) is the landing hero step, never smaller.
      */
-    .starci-core-icon-button[data-size="md"],
-    .starci-core-icon-button[data-size="control"] {
+    .starci-core-icon-button[data-size="md"] {
         inline-size: var(--starci-core-control-min-size) !important;
         min-inline-size: var(--starci-core-control-min-size) !important;
         max-inline-size: var(--starci-core-control-min-size) !important;
@@ -6341,8 +6340,7 @@
 
     /* A button label is ONE line: only a fill, fill-narrow or wrap button, whose width is its container's, may break its label. */
 
-    .starci-core-button[data-size="md"]:not([data-width="fill"], [data-width="wrap"]),
-    .starci-core-button[data-size="control"]:not([data-width="fill"], [data-width="wrap"]) {
+    .starci-core-button[data-size="md"]:not([data-width="fill"], [data-width="wrap"]) {
         block-size: var(--starci-core-control-min-size) !important;
         min-block-size: var(--starci-core-control-min-size) !important;
     }
@@ -6357,7 +6355,7 @@
      * line, and only a label that wraps grows it. The vendor drops md to 36px from its md breakpoint (`md:h-9`), so a
      * fill Button left to the vendor was 36px on a desktop form; the floor is the step, the height follows the label.
      */
-    .starci-core-button:is([data-width="fill"], [data-width="wrap"]):is([data-size="md"], [data-size="control"]) {
+    .starci-core-button:is([data-width="fill"], [data-width="wrap"])[data-size="md"] {
         block-size: auto !important;
         min-block-size: var(--starci-core-control-min-size) !important;
         padding-block: 0.5rem;
@@ -7104,7 +7102,7 @@
             max-width: 100% !important;
         }
 
-        .starci-core-button[data-width="fill-narrow"]:is([data-size="md"], [data-size="control"]) {
+        .starci-core-button[data-width="fill-narrow"][data-size="md"] {
             block-size: auto !important;
             min-block-size: var(--starci-core-control-min-size) !important;
             padding-block: 0.5rem;
@@ -7928,7 +7926,7 @@
         box-shadow: none !important;
         outline: none !important;
         font-weight: var(--grammar-weight-semibold) !important;
-        font-size: var(--grammar-text-sm) !important;
+        font-size: var(--grammar-text-md) !important;
     }
 
     /* 9. Footer (color and border-block-start already locked) */
@@ -8256,7 +8254,7 @@
 
     .starci-core-media-caption{
         color: var(--muted) !important;
-        font-size: var(--grammar-text-sm) !important;
+        font-size: var(--grammar-text-md) !important;
         line-height: var(--grammar-leading-normal) !important;
         overflow-wrap: anywhere !important;
     }
@@ -8376,7 +8374,7 @@
 
     .starci-core-page-header-description{
         color: var(--muted) !important;
-        font-size: var(--grammar-text-sm) !important;
+        font-size: var(--grammar-text-md) !important;
         line-height: var(--grammar-leading-normal) !important;
         overflow-wrap: anywhere !important;
     }
@@ -8384,9 +8382,9 @@
 
     .starci-core-page-toolbar-lead{
         color: var(--foreground) !important;
-        font-size: var(--grammar-text-sm) !important;
+        font-size: var(--grammar-text-md) !important;
         font-weight: var(--grammar-weight-medium) !important;
-        line-height: var(--grammar-leading-sm) !important;
+        line-height: var(--grammar-leading-md) !important;
         white-space: nowrap !important;
     }
 
@@ -8632,8 +8630,8 @@
     }
 
     .starci-core-tabs .tabs__tab{
-        font-size: var(--grammar-text-sm) !important;
-        line-height: var(--grammar-leading-sm) !important;
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-md) !important;
     }
 
     .starci-core-tabs-frame[data-grammar-tabs-line="own"]{
@@ -8669,7 +8667,7 @@
     }
     /* @grammar-owner: ProportionBar */
 
-    .starci-core-proportion-item{ font-size: var(--grammar-text-sm) !important; line-height: var(--grammar-leading-sm) !important;
+    .starci-core-proportion-item{ font-size: var(--grammar-text-md) !important; line-height: var(--grammar-leading-md) !important;
     }
 
     .starci-core-proportion-dot{ border-radius: var(--grammar-radius-round) !important; background: var(--accent) !important;
@@ -8712,7 +8710,7 @@
     }
     /* @grammar-owner: Tabs */
 
-    .starci-core-tabs-more{ color: var(--muted) !important; font-size: var(--grammar-text-sm) !important;
+    .starci-core-tabs-more{ color: var(--muted) !important; font-size: var(--grammar-text-md) !important;
     }
 
     .starci-core-tabs-more[data-grammar-tabs-more-selected="true"]{ color: var(--accent) !important; font-weight: var(--grammar-weight-medium) !important;
@@ -8877,8 +8875,8 @@
 
     .starci-core-list-row-description{
         color: var(--muted) !important;
-        font-size: var(--grammar-text-sm) !important;
-        line-height: var(--grammar-leading-sm) !important;
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-md) !important;
     }
 
     .starci-core-list-row-description[data-grammar-description-rich="true"]{
@@ -8949,8 +8947,8 @@
 
     .starci-core-tile-status{
         color: var(--muted) !important;
-        font-size: var(--grammar-text-sm) !important;
-        line-height: var(--grammar-leading-sm) !important;
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-md) !important;
     }
 
     .starci-core-tile-status-label{ text-overflow: ellipsis !important; white-space: nowrap !important;
@@ -8961,7 +8959,7 @@
         white-space: nowrap !important;
     }
 
-    .starci-core-tile-byline{ color: var(--muted) !important; font-size: var(--grammar-text-sm) !important; line-height: var(--grammar-leading-sm) !important; overflow-wrap: anywhere !important;
+    .starci-core-tile-byline{ color: var(--muted) !important; font-size: var(--grammar-text-md) !important; line-height: var(--grammar-leading-md) !important; overflow-wrap: anywhere !important;
     }
 
     .starci-core-tile-figure{ color: var(--foreground) !important; font-size: var(--grammar-text-md) !important; font-weight: var(--grammar-weight-semibold) !important; line-height: var(--grammar-leading-md) !important; text-overflow: ellipsis !important; white-space: nowrap !important;
@@ -9563,7 +9561,7 @@
 
     .starci-core-board-column-fact{
         color: var(--muted) !important;
-        font-size: var(--grammar-text-sm) !important;
+        font-size: var(--grammar-text-md) !important;
         font-weight: var(--grammar-weight-regular) !important;
         line-height: var(--grammar-leading-md) !important;
         font-variant-numeric: tabular-nums !important;
@@ -9658,7 +9656,7 @@
         text-align: center !important;
     }
 
-    .starci-core-board-slot-title{ color: var(--accent) !important; font-size: var(--grammar-text-sm) !important; font-weight: var(--grammar-weight-medium) !important; line-height: var(--grammar-leading-sm) !important;
+    .starci-core-board-slot-title{ color: var(--accent) !important; font-size: var(--grammar-text-md) !important; font-weight: var(--grammar-weight-medium) !important; line-height: var(--grammar-leading-md) !important;
     }
 
     .starci-core-board-slot-detail{ color: var(--muted) !important; font-size: var(--grammar-text-xs) !important; line-height: var(--grammar-leading-xs) !important;
@@ -9677,8 +9675,8 @@
         border-radius: var(--grammar-radius-surface) !important;
         background: var(--surface) !important;
         color: var(--muted) !important;
-        font-size: var(--grammar-text-sm) !important;
-        line-height: var(--grammar-leading-sm) !important;
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-md) !important;
         text-align: center !important;
     }
 
@@ -10038,12 +10036,6 @@
 
     .starci-core-avatar[data-grammar-in-avatar-group="grid"] > *{
         border-radius: inherit !important;
-    }
-    /* @grammar-owner: TextAction */
-
-    .starci-core-text-action[data-size="control"]{
-        font-size: var(--grammar-text-md) !important;
-        line-height: var(--grammar-leading-md) !important;
     }
     /* @grammar-owner: IconButton */
 
@@ -10528,9 +10520,6 @@
     .starci-core-text-action[data-size="xs"]{ font-size: var(--grammar-text-xs) !important; line-height: var(--grammar-leading-xs) !important;
     }
 
-    .starci-core-text-action[data-size="sm"]{ font-size: var(--grammar-text-md) !important; line-height: var(--grammar-leading-md) !important;
-    }
-
     .starci-core-text-action[data-size="md"]{ font-size: var(--grammar-text-md) !important; line-height: var(--grammar-leading-md) !important;
     }
 
@@ -10846,7 +10835,7 @@
         border-radius: var(--grammar-radius-pill) !important;
         background: var(--_badge-ground) !important;
         color: var(--_badge-ink) !important;
-        font-size: var(--grammar-text-2xs) !important;
+        font-size: var(--grammar-text-xs) !important;
         font-weight: var(--grammar-weight-semibold) !important;
         font-variant-numeric: tabular-nums !important;
         line-height: var(--grammar-leading-none) !important;
@@ -10902,7 +10891,7 @@
 
     .starci-core-terminal-log{
         font-family: var(--font-mono) !important;
-        font-size: var(--grammar-text-sm) !important;
+        font-size: var(--grammar-text-md) !important;
         line-height: var(--grammar-leading-md) !important;
     }
 

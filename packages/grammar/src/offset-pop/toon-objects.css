@@ -196,7 +196,7 @@
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-sticker-glyph {
         position: relative;
-        font-size: var(--grammar-text-sm);
+        font-size: var(--grammar-text-md);
         font-weight: var(--offset-pop-weight-heavy);
     }
     /* Widths of a stroke are SVG user units of the 60 by 60 sticker, so they grow with it. */

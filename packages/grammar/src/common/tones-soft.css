@@ -16,7 +16,7 @@
  * Tailwind's `bg-<tone>-soft` / `text-<tone>-soft-foreground`), plus Grammar's `info` pair and the `--grammar-dot-<tone>` stops. They are
  * the Grammar's law, so they are declared `!important` in the first Grammar layer: an important declaration of an earlier layer
  * outranks every later layer and unlayered CSS, so an app's theme that still writes a soft pair (a translucent mix, a hand-picked
- * plate) no longer decides the look; the app keeps its tones, and the soft pair follows them. An app that needs a different plate
+ * plate) does not decide the look; the app keeps its tones, and the soft pair follows them. An app that needs a different plate
  * for one part declares its own tone (`customToneProps`, `--grammar-tone-soft`), which this file never touches.
  */
 @layer starci-grammar-theme {

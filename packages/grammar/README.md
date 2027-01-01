@@ -69,8 +69,8 @@ export const ProductSurface = () => (
 Core is HeroUI as it comes: an app on Core sets the accent (in `theme.css`, or `<BrandTheme accent>` for a tenant's colour).
 The app also loads the Inter file behind `--font-sans`; without it the system face stands in.
 
-`STARCI_CORE_DNA` exposes the immutable design values. `STARCI_CORE_SPACING_SCALE` exposes the
-4px spacing steps. `STARCI_CORE_TOKEN_NAMES` lists the CSS variables, and
+`STARCI_CORE_DNA` exposes the immutable design values. `COMMON_SPACING_SCALE` of
+`@starci/grammar/common` holds the 4px spacing steps. `STARCI_CORE_TOKEN_NAMES` lists the CSS variables, and
 `STARCI_CORE_TOKEN_DEFAULTS` / `STARCI_CORE_DARK_TOKEN_DEFAULTS` hold their exact packaged values.
 
 ### Offset Pop

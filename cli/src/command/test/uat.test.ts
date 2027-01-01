@@ -15,11 +15,11 @@ const [KEY = ""] = ACCOUNT
 
 const appWith = (unit: string): string => {
     const root = mkdtempSync(join(tmpdir(), "starci-uat-"))
-    mkdirSync(join(root, "gallery"))
+    mkdirSync(join(root, "fe", "gallery"), { recursive: true })
     mkdirSync(join(root, ".starcistacks", unit, "secrets"), { recursive: true })
     writeFileSync(join(root, ".starcistacks", unit, "secrets", "seed.enc.yaml"), "sealed: true\n")
     const signIn = { path: "/auth/login", email: "owner@seed.example.test", password: { member: "seed", key: KEY } }
-    writeFileSync(join(root, "gallery", "look.json"), JSON.stringify({ schema: "starci/app-look", envs: { [unit]: { web: "http://localhost:3000", api: "http://localhost:3001", signIn } } }))
+    writeFileSync(join(root, "fe", "gallery", "look.json"), JSON.stringify({ schema: "starci/app-look", envs: { [unit]: { web: "http://localhost:3000", api: "http://localhost:3001", signIn } } }))
     return root
 }
 

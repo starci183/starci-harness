@@ -20,11 +20,6 @@ import { openPassword } from "./account.js"
 
 /** The app's own declaration of how its running stack is looked at (contexts/app/brand.md), in the folder of its gallery. */
 export const LOOK_CONFIG = "fe/gallery/look.json"
-/** The same file of an app whose gallery still keeps screens (contexts/app/brand.md). */
-const SCREEN_LOOK_CONFIG = "gallery/look.json"
-
-/** The declaration the app at `root` holds, app-relative: the one of fe/gallery, else the one of a gallery of screens. */
-export const lookFileOf = (root: string): string => [LOOK_CONFIG, SCREEN_LOOK_CONFIG].find((file) => existsSync(join(root, file))) ?? LOOK_CONFIG
 
 /** The widths of a look by default: the two of every gallery shot (contexts/app/brand.md). */
 export const DEFAULT_WIDTHS: readonly number[] = [1440, 390]
@@ -237,7 +232,7 @@ const appRoot = (cwd: string, app: string | undefined): string => {
     return registered
 }
 
-/** The playwright-core the look drives: PLAYWRIGHT_CORE_DIR, else the app's own, else the gallery tools folder the app gallery shoots with. */
+/** The playwright-core the look drives: PLAYWRIGHT_CORE_DIR, else the app's own, else the one the app's gallery installs. */
 const loadChromium = async (root: string): Promise<{ launch: (options: object) => Promise<Browser> }> => {
     const candidates: string[] = []
     const fromEnv = process.env.PLAYWRIGHT_CORE_DIR
@@ -375,7 +370,7 @@ export const testLookVerb = defineVerb({
         const say = context.progress
         const root = appRoot(context.cwd, flags.app)
         const env = unitOf(root, flags.env ?? "dev")
-        const configFile = join(root, lookFileOf(root))
+        const configFile = join(root, LOOK_CONFIG)
         const settings = lookEnvOf(existsSync(configFile) ? readFileSync(configFile, "utf8") : null, env)
         const workspace = flags.workspace === "none" ? undefined : (flags.workspace ?? settings.workspace?.default)
         const plan = lookPlan(settings, listValues(flags.paths), widthsOf(flags.widths), workspace)

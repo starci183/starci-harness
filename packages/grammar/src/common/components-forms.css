@@ -201,13 +201,13 @@
         .starci-core-field-skeleton[data-row="check"],
         .starci-core-field-skeleton-choice { grid-template-rows: minmax(var(--starci-core-control-min-size), auto); }
         /* As the ready options: the sentence stands under the words, and the first words under the group's name, inside the room for the finger. */
-        [data-component="CheckboxGroup"]:not([data-grammar-family="offset-pop"] *) .starci-core-field-skeleton-choice { --_choice-room: calc((var(--starci-core-control-min-size) - var(--grammar-leading-sm)) / 2); }
+        [data-component="CheckboxGroup"]:not([data-grammar-family="offset-pop"] *) .starci-core-field-skeleton-choice { --_choice-room: calc((var(--starci-core-control-min-size) - var(--grammar-leading-md)) / 2); }
         [data-component="CheckboxGroup"]:not([data-grammar-family="offset-pop"] *) .starci-core-field-skeleton-choice > .starci-core-field-skeleton-description { margin-block-start: calc(-1 * var(--_choice-room)); }
         [data-component="CheckboxGroup"]:not([data-grammar-family="offset-pop"] *) .starci-core-field-skeleton-choice:first-child { margin-block-start: calc(-1 * var(--_choice-room)); }
     }
 
     /* The bones stand on the ready label's line and step, so the field is the same height before and after. */
-    .starci-core-field-skeleton-label { font-size: var(--grammar-text-sm); line-height: var(--grammar-leading-sm); }
+    .starci-core-field-skeleton-label { font-size: var(--grammar-text-md); line-height: var(--grammar-leading-md); }
     .starci-core-field-skeleton-description { font-size: var(--grammar-text-xs); line-height: var(--grammar-leading-xs); }
     .starci-core-field-skeleton > .starci-core-field-skeleton-label { margin-block-end: var(--grammar-inline-gap); }
 
@@ -243,7 +243,7 @@
     }
     .starci-core-field-skeleton:has(> [data-kind="choices"]) > .starci-core-field-skeleton-description { margin-block-end: var(--grammar-inline-gap); }
 
-    .starci-core-field-skeleton-choice { font-size: var(--grammar-text-sm); line-height: var(--grammar-leading-sm); }
+    .starci-core-field-skeleton-choice { font-size: var(--grammar-text-md); line-height: var(--grammar-leading-md); }
 
     .starci-core-field-skeleton-bone {
         flex: none;
@@ -272,7 +272,7 @@
         overflow: hidden;
         /* The trigger's side padding and its chevron. */
         padding-inline: 0.75rem 2rem;
-        font-size: var(--grammar-text-sm);
+        font-size: var(--grammar-text-md);
         white-space: nowrap;
     }
     /* A text area's box: its lines at the type of a field (16 on 24 under 40rem, else 14 on 20), its padding and its edge, never lower than a control. */
@@ -282,7 +282,7 @@
         line-height: var(--grammar-leading-lg);
     }
     @media (min-width: 40rem) {
-        .starci-core-field-skeleton-bone[data-part="area"] { font-size: var(--grammar-text-sm); line-height: var(--grammar-leading-sm); }
+        .starci-core-field-skeleton-bone[data-part="area"] { font-size: var(--grammar-text-md); line-height: var(--grammar-leading-md); }
     }
     .starci-core-field-skeleton-bone[data-part="composer"] { inline-size: 100%; block-size: calc(var(--starci-core-control-min-size) + 2 * var(--starci-core-composer-inset)); }
     /* The bar stands in the middle of the line its thumb needs. */
@@ -680,8 +680,8 @@
 
     /*
      * A DISABLED BUTTON IS NEUTRAL, whatever its variant, Button and IconButton alike. The vendor only dims a disabled button to
-     * `--disabled-opacity`, so a disabled primary read as a pink accent wash and a disabled destructive as a pale red: a colour that still says "act".
-     * Disabled now draws HeroUI's disabled pair at full opacity: a neutral fill (the foreground at 6% over the surface) and neutral words (the foreground
+     * `--disabled-opacity`, so a disabled primary would read as a pink accent wash and a disabled destructive as a pale red: a colour that still says "act".
+     * Disabled draws HeroUI's disabled pair at full opacity: a neutral fill (the foreground at 6% over the surface) and neutral words (the foreground
      * at 40%), with no hover or press change. A `border` button keeps its white ground (its outline keeps its neutral edge). A pending or loading button is not disabled here: it keeps its look under its spinner or skeleton. `disabledReason`
      * is untouched: its trigger wraps the control.
      */
@@ -807,7 +807,7 @@
     /*
      * --- Switch size "control" ---
      * HeroUI's `lg` switch scaled to the shared control height so a theme switch lines up with the IconButtons and the avatar of a
-     * bar. Keyed on the stamps the component emits (`data-grammar-switch-size`, `data-grammar-switch-thumb`), never on vendor class names.
+     * bar. Keyed on the stamps the component emits (`data-grammar-switch-kind`, `data-grammar-switch-thumb`), never on vendor class names.
      * The geometry is `!important` because consumers import this sheet on either side of `@heroui/styles`, so layer rank cannot decide
      * against the vendor `.switch--*` size rules. The on position is a margin (as HeroUI's own thumb), the percentage resolving against
      * the track: 100% - thumb - inset.
@@ -819,7 +819,7 @@
         --_switch-inset: var(--grammar-switch-compact-inset);
     }
 
-    [data-component="Switch"][data-grammar-switch-size="control"] {
+    [data-component="Switch"][data-grammar-switch-kind="toggle"] {
         --_switch-height: var(--starci-core-control-min-size);
         --_switch-width: 4.5rem;
         --_switch-thumb: calc(var(--_switch-height) - 0.5rem);
@@ -879,12 +879,12 @@
 
     /* A switch is a capsule on every theme: the track and the thumb are pills, whatever radius the app sets for its controls. */
 
-    [data-component="Switch"][data-grammar-switch-size="control"] [data-grammar-switch-track] {
+    [data-component="Switch"][data-grammar-switch-kind="toggle"] [data-grammar-switch-track] {
         inline-size: var(--_switch-width) !important;
         block-size: var(--_switch-height) !important;
     }
 
-    [data-component="Switch"][data-grammar-switch-size="control"] [data-grammar-switch-thumb] {
+    [data-component="Switch"][data-grammar-switch-kind="toggle"] [data-grammar-switch-thumb] {
         inline-size: var(--_switch-thumb) !important;
         block-size: var(--_switch-thumb) !important;
         flex-shrink: 0;
@@ -904,7 +904,7 @@
      * Keyed on the component's stamps; `!important` for the same reason as the size rules above.
      */
 
-    [data-component="Switch"][data-grammar-switch-size="control"][data-selected="true"] [data-grammar-switch-thumb] {
+    [data-component="Switch"][data-grammar-switch-kind="toggle"][data-selected="true"] [data-grammar-switch-thumb] {
         margin-inline-start: calc(var(--_switch-width) - var(--_switch-thumb) - var(--grammar-identity-gap)) !important;
     }
 
@@ -920,10 +920,6 @@
         justify-content: center;
     }
 
-    [data-component="Switch"][data-grammar-switch-size="md"] .starci-core-switch-icon {
-        inline-size: 1rem;
-        block-size: 1rem;
-    }
 
     /* The thumb's glyph fills the thumb's own box: a control part, not a text icon. */
     .starci-core-switch-icon > .starci-core-icon[data-usage] {
@@ -1138,7 +1134,7 @@
          * many lines they take, and the group's name and the option's own sentence stand in it. Offset Pop's stamp is that tall by itself.
          */
         :is([data-component="CheckboxGroup"], [data-component="Checkbox"], [data-grammar-radio-appearance="plain"]):not([data-grammar-family="offset-pop"] *) {
-            --_choice-room: calc((var(--starci-core-control-min-size) - var(--grammar-leading-sm)) / 2);
+            --_choice-room: calc((var(--starci-core-control-min-size) - var(--grammar-leading-md)) / 2);
         }
         :is([data-component="CheckboxGroup"], [data-component="Checkbox"], [data-grammar-radio-appearance="plain"]):not([data-grammar-family="offset-pop"] *) .starci-core-choice-content { padding-block: var(--_choice-room); }
         /* Where the rows are a press tall, the words of two rows stand two rooms apart, or one under a described row; the label stands as far from the first words. */
@@ -1284,7 +1280,7 @@
 
         /* A file's facts and its source stand under the room of its name. */
         .starci-core-media-grid-open:not(:last-child) {
-            margin-block-end: calc((var(--starci-core-control-min-size) - var(--grammar-leading-sm)) / 2 - var(--grammar-identity-gap));
+            margin-block-end: calc((var(--starci-core-control-min-size) - var(--grammar-leading-md)) / 2 - var(--grammar-identity-gap));
         }
 
         /* The colours to pick stand apart by the room of each. */

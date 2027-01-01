@@ -28,12 +28,12 @@ export function isLocalEnvironment(repoRoot: string, env: string): boolean {
   } catch { return false; }
 }
 
-/** The rows of the gallery (setup `gallery-install`, process and ready row `gallery`/`gallery-live`): the screenshot gallery is a side tool, so `stack up` reports its failure and keeps the api and web running. */
+/** The rows of the gallery (setup `gallery-install`, process and ready row `gallery`/`gallery-live`): the gallery is a side tool, so `stack up` reports its failure and keeps the api and web running. */
 export const isAdvisoryRow = (name: string): boolean => name === 'gallery' || name.startsWith('gallery-');
 
 /**
- * The screenshot gallery as a native process of the environment (`app-gallery-invalid`, contexts/app/brand.md): an app that declares `local.basePort` and carries
- * `fe/gallery/package.json` (or `gallery/package.json`, a gallery of screens) gets the gallery dev server on base + `ruleParams.gallery.portOffset` next to its web and api processes, with its one-time
+ * The gallery as a native process of the environment (`app-gallery-invalid`, contexts/app/brand.md): an app that declares `local.basePort` and carries
+ * `fe/gallery/package.json` gets the gallery dev server on base + `ruleParams.gallery.portOffset` next to its web and api processes, with its one-time
  * install, a readiness row and an origin, so `stack up` starts it, `stack down` ends it and `stack status` lists it. A process the app declares
  * itself under the name `gallery` (or a port or setup of that name) is kept untouched.
  */
@@ -42,8 +42,8 @@ export function withGallery(config: LocalBlock, repoRoot: string): LocalBlock {
   const port = galleryPort(config.basePort, params);
   const taken = config.processes.some((run) => run.name === 'gallery') || Object.hasOwn(config.ports, 'gallery') || Object.values(config.ports).includes(port ?? -1)
     || config.setup.some((run) => run.name === 'gallery-install') || config.seed.some((run) => run.name === 'gallery-install');
-  const dir = [params.site, params.dir].find((folder) => fs.existsSync(path.join(repoRoot, folder, 'package.json')));
-  if (port === null || taken || dir === undefined) return config;
+  const dir = params.site;
+  if (port === null || taken || !fs.existsSync(path.join(repoRoot, dir, 'package.json'))) return config;
   const url = 'http://127.0.0.1:${port.gallery}/'; // the gallery binds the IPv4 loopback, the address the tunnel route reaches
   const command = { heavy: 'none' as const, skipIfExists: null, env: {}, files: [], after: 'migrate' as const };
   return {
@@ -72,6 +72,6 @@ export function loadLocalConfig({ repoRoot, env }: { repoRoot: string; env: stri
   const envDir = path.join(repoRoot, STACKS_DIR, env);
   const composeFiles = ((environment.composeFiles as string[] | undefined) ?? []).map((file) => path.join(envDir, file));
   const served = withGallery(config, repoRoot);
-  if (served.tunnel?.routes.some((route) => route.name === GALLERY_ROUTE) && !Object.hasOwn(served.ports, GALLERY_ROUTE)) throw refusal('STACK_LOCAL_TUNNEL_GALLERY', `environments.${env}.local.tunnel routes ${GALLERY_ROUTE}, but the app serves no gallery (no fe/gallery/package.json or gallery/package.json, or a taken ${GALLERY_ROUTE} port name): for a gallery, write fe/gallery/gallery.config.ts and then the files \`starci app check\` shows; otherwise drop the route`);
+  if (served.tunnel?.routes.some((route) => route.name === GALLERY_ROUTE) && !Object.hasOwn(served.ports, GALLERY_ROUTE)) throw refusal('STACK_LOCAL_TUNNEL_GALLERY', `environments.${env}.local.tunnel routes ${GALLERY_ROUTE}, but the app serves no gallery (no fe/gallery/package.json, or a taken ${GALLERY_ROUTE} port name): for a gallery, write fe/gallery/gallery.config.ts and then the files \`starci app check\` shows; otherwise drop the route`);
   return { ...served, devRegistry: devRegistryHost(declaration?.images?.devRegistry), env, appProject, repoRoot, envDir, composeFiles, secretsDir: path.join(envDir, 'secrets') };
 }

@@ -373,8 +373,8 @@
     /* HeroUI breadcrumbs: 14 / 20 medium muted, current in link ink, 12 separator, gap 6 and 4. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-breadcrumbs-list,
     .grammar-common-root[data-grammar-family="core"] .starci-core-breadcrumbs-list :is(.starci-core-breadcrumb, .starci-core-breadcrumb-label, a, span) {
-        font-size: var(--grammar-text-sm) !important;
-        line-height: var(--grammar-leading-sm) !important;
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-md) !important;
         font-weight: var(--grammar-weight-medium) !important;
     }
     .grammar-common-root[data-grammar-family="core"] .starci-core-breadcrumbs-list {

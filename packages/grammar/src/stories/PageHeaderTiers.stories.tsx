@@ -24,7 +24,7 @@ const Scroller = ({ children, width }: { readonly children: ReactNode; readonly 
   <div style={{ height: 560, width: width ?? '100%', overflow: 'auto', border: '1px dashed var(--border)' }}>{children}</div>
 );
 
-const THREADS: readonly G.SectionRow[] = Array.from({ length: 24 }, (_, index) => ({
+const THREADS: readonly G.ListRowData[] = Array.from({ length: 24 }, (_, index) => ({
   id: `thread-${index}`,
   title: `Đơn hàng #${1040 + index}`,
   description: index % 3 === 0 ? 'Chờ duyệt · Người phụ trách: Thu Trang' : index % 3 === 1 ? 'Đang chạy · Agent' : 'Xong · Chưa giao',

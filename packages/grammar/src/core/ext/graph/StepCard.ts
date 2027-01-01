@@ -44,8 +44,6 @@ export interface StepCardRow {
  * Where a run is at a step: the run states of the subject tile (`TileActivity`, looks in `TILE_ACTIVITY_LOOK`): `running` the info soft pair, still (the
  * status chip's glyph is the one that turns), `needsYou` warning (still), `ask` pink, `pending`, `expired` (dimmed), `stopped` and `idle` neutral, `done` success, `error` danger.
  */
-export type StepCardActivity = TileActivity
-
 /**
  * One command of a step card in the editor ("Edit", "Delete"): a ghost icon button at the card's foot. Its press never presses the card or drags the
  * canvas. The words are the app's and become the button's accessible name.
@@ -64,7 +62,7 @@ export interface StepCardProps extends StepSetupSlots, StepTriggerSlots, StepGiv
      * Where the run is at this step (colour is run STATE only). Given, the card's tile takes the state's soft pair
      * (`IconTile activity`; a running tile is still); left out (a definition graph, or a step the run has not reached), the tile is neutral like every other card's.
      */
-    readonly activity?: StepCardActivity
+    readonly activity?: TileActivity
     /**
      * The width the layout gave the card (`layoutSteps` picks it: wide on a straight run, narrow in a branch). The words wrap at it, so the frame and the
      * card agree. Left out, a straight run's (`STEP_CARD.width`).

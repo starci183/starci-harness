@@ -231,7 +231,7 @@
         gap: var(--grammar-inline-gap);
         min-block-size: var(--grammar-touch-size);
         min-inline-size: 0;
-        font-size: var(--grammar-text-sm);
+        font-size: var(--grammar-text-md);
         color: var(--muted);
     }
 
@@ -304,7 +304,7 @@
     }
 
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray-title {
-        font-size: var(--grammar-text-sm);
+        font-size: var(--grammar-text-md);
         font-weight: var(--grammar-weight-extrabold);
         color: var(--foreground);
     }

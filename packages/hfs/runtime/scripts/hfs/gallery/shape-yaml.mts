@@ -4,13 +4,31 @@
 // parts a new version lost. What a review found never refuses anything.
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { parseYaml } from '../../../engine/yaml.mjs';
-import { isoInstant, MAX_OPEN } from './screen-yaml.mjs';
 import { dataFormProblems, formProblems, withLine } from './shape-form.mjs';
 
 export const SHAPE_FILE = 'shape.yaml';
 export const DATA_FILE = 'shape.json';
 export const SHAPE_KINDS = Object.freeze(['block', 'page', 'layout', 'overlay'] as const);
 export type ShapeKind = (typeof SHAPE_KINDS)[number];
+
+/** The most `open` parts one shape of a thing holds, unless it states a `workspace` (the budget of an open page). */
+export const MAX_OPEN = 4;
+/**
+ * An exact instant with its zone: ISO `2026-11-21T03:20:37.425Z`, or the form another tool writes back (PyYAML loads an unquoted timestamp as a datetime and dumps it as
+ * `2026-11-21 03:20:37.425000+00:00`: a space for the T, microseconds, an offset for Z). A time with no zone names no instant and is refused.
+ */
+const INSTANT = /^(?<date>\d{4}-\d{2}-\d{2})[T ](?<time>\d{2}:\d{2}(?::\d{2}(?:\.(?<fraction>\d+))?)?)(?<zone>Z|[+-]\d{2}:\d{2})$/u;
+
+/** The ISO `…T…Z` form of a timestamp INSTANT reads, or null when it is no instant with its zone. Digits below the millisecond are dropped. */
+export function isoInstant(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const groups = INSTANT.exec(value)?.groups;
+  if (groups === undefined) return null;
+  const fraction = groups['fraction'];
+  const time = fraction === undefined ? groups['time'] ?? '' : (groups['time'] ?? '').replace(/\.\d+$/u, `.${fraction.slice(0, 3).padEnd(3, '0')}`);
+  const date = new Date(`${groups['date'] ?? ''}T${time}${groups['zone'] ?? ''}`);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
 
 const NO_SHAPE = /(?:^|-)(?:loading|skeleton|error|failed|offline|not-found)$/u;
 const text = (value: unknown): value is string => typeof value === 'string' && value.trim() !== '';
@@ -49,14 +67,7 @@ export function shapeAddresses(doc: Readonly<Record<string, unknown>>): string[]
   return shapeThings(doc, 'block').flatMap(({ view, value }) => Object.keys(mapOf(value['shapes'])).map((shape) => (view === null ? shape : `${view}/${shape}`)));
 }
 
-/** The addresses a record says its pages are seen at, each once: `at` of the record, of a view and of a single shape. */
-export function pageAddressesOf(doc: Readonly<Record<string, unknown>>, folder: ShapeKind): string[] {
-  const pages = shapeThings(doc, folder).filter(({ kind }) => kind === 'page');
-  const said = pages.flatMap(({ value }) => [value['at'], ...Object.values(mapOf(value['shapes'])).map((shape) => mapOf(shape)['at'])]);
-  return [...new Set(said.filter(text))];
-}
-
-/** What draws a part; a part that is omitted or moved to another page is not drawn here. An old `pick` field is read by nothing. */
+/** What draws a part; a part that is omitted or moved to another page is not drawn here. */
 function componentProblems(at: string, part: Record<string, unknown>): string[] {
   if (part['place'] === 'omitted' || part['place'] === 'page') return [];
   if (Array.isArray(part['component'])) return [`${at}.component is a list: write one name, the piece that carries its decision (contexts/app/brand.md)`];

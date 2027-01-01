@@ -23,7 +23,7 @@ type RelativeTimeBaseProps = {
     /** Stable server/first-hydration and invalid-timestamp copy. Defaults to the canonical ISO timestamp when valid. */
     readonly fallback?: string
     readonly id?: string
-    readonly size?: "xs" | "sm" | "md"
+    readonly size?: "xs" | "sm"
     readonly tone?: TextTone
 }
 

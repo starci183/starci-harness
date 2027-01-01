@@ -16,14 +16,14 @@ const sheets = ["styles.css", "components-navigation.css", "components-forms.css
 /** Each pin: the exact selector of one rule and the declarations it must hold. */
 const PINS: readonly { readonly selector: string; readonly holds: readonly string[] }[] = [
     { selector: ":is(.starci-core-disclosure-indicator, .starci-core-generic-accordion-indicator)", holds: ["rotate: none !important"] },
-    { selector: ".starci-core-tabs .tabs__tab", holds: ["font-size: var(--grammar-text-sm) !important", "line-height: var(--grammar-leading-sm) !important"] },
+    { selector: ".starci-core-tabs .tabs__tab", holds: ["font-size: var(--grammar-text-md) !important", "line-height: var(--grammar-leading-md) !important"] },
     { selector: ".starci-core-text", holds: ["font-size: var(--grammar-text-md)", "font-weight: var(--grammar-weight-regular)"] },
     { selector: '.starci-core-text[data-strong="true"]', holds: ["font-weight: var(--grammar-weight-medium)"] },
     { selector: ".starci-core-section-title", holds: ["font-size: var(--grammar-text-xl)", "font-weight: var(--grammar-weight-medium)"] },
     { selector: ":is(h2, h3, h4, h5, h6).starci-core-section-title", holds: ["font-size: var(--grammar-type-title-section-size)", "font-weight: var(--grammar-type-title-section-weight)", "line-height: var(--grammar-type-title-section-line)"] },
     { selector: ".starci-core-label", holds: ["font-size: var(--grammar-type-title-section-size)", "font-weight: var(--grammar-type-title-section-weight)"] },
     { selector: ".starci-core-list-row-name", holds: ["font-size: var(--grammar-type-label-item-size)", "font-weight: var(--grammar-type-label-item-weight)", "line-height: var(--grammar-type-label-item-line)"] },
-    { selector: ".starci-core-list-row-description", holds: ["font-size: var(--grammar-text-sm)"] },
+    { selector: ".starci-core-list-row-description", holds: ["font-size: var(--grammar-text-md)"] },
     { selector: ".starci-core-list-row-meta", holds: ["font-size: var(--grammar-type-caption-size)", "line-height: var(--grammar-type-caption-line)"] },
     { selector: ".starci-core-data-table .starci-core-data-table-column", holds: ["font-size: var(--grammar-type-label-field-size)", "font-weight: var(--grammar-type-label-field-weight)", "color: var(--muted)"] },
     { selector: ".starci-core-field-label", holds: ["font-size: var(--grammar-type-body-size)", "font-weight: var(--grammar-type-body-weight)", "color: var(--foreground)"] },
@@ -61,7 +61,7 @@ const bodiesOf = (selector: string): string[] => {
 const problems: string[] = []
 const ramps = readFileSync(resolve(common, "ramps.css"), "utf8")
 const all = sheets.map(({ text }) => text).join("\n")
-if (!/--grammar-text-sm:\s*0\.875rem;/.test(ramps)) problems.push("ramps.css: --grammar-text-sm must be 0.875rem (no 13 anywhere)")
+if (!/--grammar-text-md:\s*0\.875rem;/.test(ramps)) problems.push("ramps.css: --grammar-text-md must be 0.875rem (no 13 anywhere)")
 /* 13 is the label.field role alone; no other rule or token is 13. */
 if (/0\.8125rem/.test(all + ramps.replace("--grammar-type-label-field-size: 0.8125rem;", ""))) problems.push("a 13px size (0.8125rem) outside the label.field role")
 /* THE TYPE ROLES: ten roles, three tokens each, one public class each reading them; weights 400 and 500 only. */

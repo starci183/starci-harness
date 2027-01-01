@@ -11,14 +11,14 @@ const meta: Meta = { title: 'Surfaces/One look for a list (0.43.0)', parameters:
 export default meta;
 type Story = StoryObj;
 
-const ROWS: readonly G.SectionRow[] = [
+const ROWS: readonly G.ListRowData[] = [
   { id: 'a', title: 'Request lifecycle', description: 'System Design, module 1', meta: { text: '12 min' }, onPress: noop },
   { id: 'b', title: 'Caching layers', description: 'System Design, module 2', badges: [{ label: 'New', tone: 'accent' }], onPress: noop },
   { id: 'c', title: 'Message queues', description: 'System Design, module 3', meta: { text: 'Overdue 1 day', tone: 'danger' }, onPress: noop },
   { id: 'd', title: 'Rate limiting', description: 'System Design, module 4' },
 ];
 
-const FACTS: readonly G.SectionRow[] = [
+const FACTS: readonly G.ListRowData[] = [
   { id: 'owner', title: 'Owner', value: 'Maria Garcia' },
   { id: 'plan', title: 'Plan', value: 'Team, billed monthly' },
   { id: 'seats', title: 'Seats', value: '8 of 10' },

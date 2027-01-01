@@ -618,7 +618,7 @@
         box-shadow: none !important;
         color: var(--foreground) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-size="control"]:not([data-grammar-row] *) [data-grammar-switch-track] {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-kind="toggle"]:not([data-grammar-row] *) [data-grammar-switch-track] {
         position: relative !important;
         overflow: visible !important;
         block-size: 3.25rem !important;
@@ -627,7 +627,7 @@
         outline: 0 !important;
         background: transparent !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-size="control"]:not([data-grammar-row] *) [data-grammar-switch-track]::before {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-kind="toggle"]:not([data-grammar-row] *) [data-grammar-switch-track]::before {
         content: "" !important;
         position: absolute !important;
         inset-block-end: 0 !important;
@@ -638,7 +638,7 @@
         background: var(--accent-soft) !important;
         z-index: 1 !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-size="control"]:not([data-grammar-row] *) [data-grammar-switch-track]::after {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-kind="toggle"]:not([data-grammar-row] *) [data-grammar-switch-track]::after {
         content: "" !important;
         position: absolute !important;
         inset-block-end: 0.5rem !important;
@@ -651,14 +651,14 @@
         rotate: -38deg !important;
         transition: rotate var(--offset-pop-act) var(--offset-pop-ease-pop) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-size="control"][data-selected="true"]:not([data-grammar-row] *) [data-grammar-switch-track]::after,
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-size="control"]:not([data-selected="true"], [data-grammar-row] *):dir(rtl) [data-grammar-switch-track]::after {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-kind="toggle"][data-selected="true"]:not([data-grammar-row] *) [data-grammar-switch-track]::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-kind="toggle"]:not([data-selected="true"], [data-grammar-row] *):dir(rtl) [data-grammar-switch-track]::after {
         rotate: 38deg !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-size="control"][data-selected="true"]:not([data-grammar-row] *):dir(rtl) [data-grammar-switch-track]::after {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-kind="toggle"][data-selected="true"]:not([data-grammar-row] *):dir(rtl) [data-grammar-switch-track]::after {
         rotate: -38deg !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-size="control"]:not([data-grammar-row] *) [data-grammar-switch-thumb] {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-kind="toggle"]:not([data-grammar-row] *) [data-grammar-switch-thumb] {
         position: absolute !important;
         z-index: 2 !important;
         display: flex !important;
@@ -671,21 +671,21 @@
         block-size: 1.5rem !important;
         transition: inset-inline-start var(--offset-pop-act) var(--offset-pop-ease-pop) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-size="control"][data-selected="true"]:not([data-grammar-row] *) [data-grammar-switch-thumb] {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-kind="toggle"][data-selected="true"]:not([data-grammar-row] *) [data-grammar-switch-thumb] {
         inset-inline-start: calc(50% + 0.3125rem) !important;
         margin: 0 !important;
         background: var(--accent) !important;
         color: var(--accent-foreground) !important;
     }
     /* the mark on the knob says the state with no colour: a ring when off, a tick when on */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-size="control"][data-grammar-switch-icons="none"]:not([data-grammar-row] *) [data-grammar-switch-thumb]::after {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-kind="toggle"][data-grammar-switch-icons="none"]:not([data-grammar-row] *) [data-grammar-switch-thumb]::after {
         content: "" !important;
         inline-size: 0.5rem !important;
         block-size: 0.5rem !important;
         border: var(--offset-pop-line) solid var(--foreground) !important;
         border-radius: var(--grammar-radius-pill) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-size="control"][data-grammar-switch-icons="none"][data-selected="true"]:not([data-grammar-row] *) [data-grammar-switch-thumb]::after {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-kind="toggle"][data-grammar-switch-icons="none"][data-selected="true"]:not([data-grammar-row] *) [data-grammar-switch-thumb]::after {
         inline-size: 0.875rem !important;
         block-size: 0.875rem !important;
         border: 0 !important;

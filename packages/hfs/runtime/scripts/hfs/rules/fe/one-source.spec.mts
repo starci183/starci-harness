@@ -182,7 +182,7 @@ test('FE_BRAND_CANVAS_TOKENS_STALE: tokens.css is the brand file under a stamp; 
   assert.deepEqual(canvasBrandFindings({ repoRoot: current.root, repo: APP_ROOT, isRoot: true, all: current.files }), []);
   const crlf = repoOf({ [BRAND_PATH]: BRAND, '.starcistacks/canvas/tokens.css': renderCanvasTokens(BRAND_PATH, BRAND).replaceAll('\n', '\r\n') });
   assert.deepEqual(canvasBrandFindings({ repoRoot: crlf.root, repo: APP_ROOT, isRoot: true, all: crlf.files }), []);
-  const absent = repoOf({ [BRAND_PATH]: BRAND, '.starcistacks/canvas/design.json': '{}\n' });
+  const absent = repoOf({ [BRAND_PATH]: BRAND, '.starcistacks/canvas/canvas.css': '.board{}\n' });
   assert.deepEqual(canvasBrandFindings({ repoRoot: absent.root, repo: APP_ROOT, isRoot: true, all: absent.files }).map((f) => f.code), ['FE_BRAND_CANVAS_TOKENS_STALE']);
   const edited = repoOf({ [BRAND_PATH]: BRAND, '.starcistacks/canvas/tokens.css': `${renderCanvasTokens(BRAND_PATH, BRAND)}:root{--bg:#fff}\n` });
   assert.deepEqual(canvasBrandFindings({ repoRoot: edited.root, repo: APP_ROOT, isRoot: true, all: edited.files }).map((f) => f.code), ['FE_BRAND_CANVAS_TOKENS_STALE']);

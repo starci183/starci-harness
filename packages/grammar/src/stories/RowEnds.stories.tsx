@@ -11,7 +11,7 @@ const meta: Meta = { title: 'Surfaces/Row ends', parameters: { layout: 'padded' 
 export default meta;
 type Story = StoryObj;
 
-const NARROW: readonly G.SectionRow[] = [
+const NARROW: readonly G.ListRowData[] = [
   { id: 'a', title: 'Review the quarterly report', description: 'Two figures differ from the ledger', leading: { icon: BellGlyph }, meta: { text: 'Updated 08:10 yesterday' }, badges: [{ label: '2 need review', tone: 'warning' }], onPress: noop },
   { id: 'b', title: 'Publish the release notes', description: 'On every tag, or 08:00 every day', leading: { icon: BellGlyph }, meta: { text: 'Updated 10:36 yesterday' }, onPress: noop },
   { id: 'c', title: 'Maria Garcia', description: 'Weekly summary, waiting for the second reviewer', leading: { avatar: { name: 'Maria Garcia' } }, meta: { text: '08:57' }, badges: [{ label: 'Waiting for a reviewer', tone: 'neutral' }], onPress: noop },
@@ -32,7 +32,7 @@ export const NarrowFacts: Story = {
 
 const MENU = { label: 'More', entries: [{ id: 'remove', label: 'Remove', onAction: noop }] };
 
-const MIXED: readonly G.SectionRow[] = [
+const MIXED: readonly G.ListRowData[] = [
   { id: 'a', title: 'Calendar', description: 'Used by one report', action: { label: 'Remove', press: noop }, menu: MENU, actionPlacement: 'end' },
   { id: 'b', title: 'Mailbox', description: 'Used by one report', badges: [{ label: 'Reconnect', tone: 'warning' }], action: { label: 'Reconnect', press: noop }, menu: MENU, actionPlacement: 'end' },
   { id: 'c', title: 'Drive, not connected', description: 'The assistant needs it', action: { label: 'Connect', press: noop }, actionPlacement: 'end' },

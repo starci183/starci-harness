@@ -103,7 +103,6 @@ const ImageInner = ({
 }: ImageProps) => {
     const urlOf = useMediaUrl()
     const framedGround = useFramedGround()
-    const effectivePlate = framedGround === "mascot" ? "none" : plate
     const source = (staticsKey === undefined ? { src: src ?? "" } : { staticsKey }) as MediaSourceRef
     // An empty address names no picture: it is shown as failed, never a shimmer that waits for a request no browser makes.
     const resolved = urlOf(source)
@@ -144,7 +143,7 @@ const ImageInner = ({
             data-grammar-image-ratio={ratio}
             data-grammar-image-fit={fit}
             data-grammar-image-state={state}
-            data-grammar-image-plate={effectivePlate}
+            data-grammar-image-plate={plate}
             {...(framedGround === null ? {} : { "data-grammar-in-framed-ground": framedGround })}
             data-grammar-image-load={effectiveLoading}
             data-grammar-image-source={isDataUri ? "data" : "url"}

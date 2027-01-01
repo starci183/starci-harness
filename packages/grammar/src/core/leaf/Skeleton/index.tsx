@@ -9,14 +9,14 @@ import { useStanding } from "../../standingContext.js"
 
 /**
  * `text` lines of copy, `rect` media of an aspect, `circle` a round mark (an avatar). The box shapes take the exact box of what they stand for (`isLoading ? <Skeleton /> : <Real />`, HeroUI's Skeleton as shipped, sized only by width, height and radius):
- * `box` any box (`width`, `height`, `radius`), `field` a field, `button` a Button (`md` the one control size; the deprecated `sm` is the same), `switch` a Switch track (`kind` compact 32x18 /
+ * `box` any box (`width`, `height`, `radius`), `field` a field, `button` a Button at the one control size, `switch` a Switch track (`kind` compact 32x18 /
  * toggle 72 wide and the control size tall). Every shape is the same fill and shimmer, with no border or ring.
  */
 export type SkeletonShape = "text" | "rect" | "circle" | "box" | "field" | "button" | "switch"
 /** A box shape's corner: `none` square, `md` the control radius, `full` a pill or a circle. */
 export type SkeletonRadius = "none" | "md" | "full"
 export type SkeletonRatio = "square" | "landscape" | "wide"
-export type SkeletonSize = "sm" | "md" | "lg"
+export type SkeletonSize = "sm" | "md"
 
 export type SkeletonProps = NoChildren & {
     readonly shape?: SkeletonShape
@@ -24,7 +24,7 @@ export type SkeletonProps = NoChildren & {
     readonly lines?: number
     /** `rect` only: the aspect the resolved media or surface will take. */
     readonly ratio?: SkeletonRatio
-    /** `circle`: a round mark (an avatar), `md` 40 (default) or `sm` 24. `button`: the Button size it stands for, `md` the one control size (default); the deprecated `sm` is the same. */
+    /** `circle` only: the round mark, `md` 40 (default) or `sm` 24. */
     readonly size?: SkeletonSize
     /** `box`, `field`, `button`: the width, a CSS length (`8rem`, `60%`). `box` and `field` default to the full width, `button` to 6rem. */
     readonly width?: string
@@ -69,7 +69,6 @@ export const Skeleton = ({ shape = "text", lines = 1, ratio = "landscape", size 
                 data-component="Skeleton"
                 data-shape={shape}
                 {...(shape === "box" ? { "data-radius": radius ?? "md" } : {})}
-                {...(shape === "button" ? { "data-size": size === "sm" ? "sm" : "md" } : {})}
                 {...(shape === "switch" ? { "data-kind": kind } : {})}
                 aria-hidden="true"
                 className="starci-core-skeleton"

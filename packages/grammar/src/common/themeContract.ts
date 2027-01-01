@@ -227,27 +227,6 @@ export const GRAMMAR_THEME_CONTRACT: readonly GrammarThemeToken[] = [
         darkDefault: "oklch(21.03% 0.0059 250)",
         means: "Readable ink on --info fills.",
     },
-    {
-        name: "--informative",
-        kind: "meaning",
-        lightDefault: "var(--info)",
-        darkDefault: "var(--info)",
-        means: "Informative notice alias resolving to --info.",
-    },
-    {
-        name: "--informative-soft",
-        kind: "meaning",
-        lightDefault: "var(--info-soft)",
-        darkDefault: "var(--info-soft)",
-        means: "Soft informative surface resolving to derived --info-soft.",
-    },
-    {
-        name: "--informative-soft-foreground",
-        kind: "meaning",
-        lightDefault: "var(--info-soft-foreground)",
-        darkDefault: "var(--info-soft-foreground)",
-        means: "Ink on soft informative surfaces resolving to derived --info-soft-foreground.",
-    },
 
     // Fields
     {

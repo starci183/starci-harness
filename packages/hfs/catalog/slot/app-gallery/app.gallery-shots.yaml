@@ -1,8 +1,0 @@
-data:
-  order: 330
-  profiles: [app]
-  path: "gallery/pages/**/*.png"
-  presence: optional
-  tracked: ignored
-  tier: none
-  tests: none

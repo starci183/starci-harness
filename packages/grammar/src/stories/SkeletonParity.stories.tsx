@@ -113,8 +113,8 @@ const typography = (): ReadonlyArray<Pair> => [
     })),
     {
         id: "text-action-control",
-        ready: <G.TextAction appearance="inline" size="control" onPress={noop}>Open report</G.TextAction>,
-        loading: <G.TextAction appearance="inline" size="control" onPress={noop} isLoading>Open report</G.TextAction>,
+        ready: <G.TextAction appearance="inline" onPress={noop}>Open report</G.TextAction>,
+        loading: <G.TextAction appearance="inline" onPress={noop} isLoading>Open report</G.TextAction>,
     },
 ]
 
@@ -446,10 +446,10 @@ const forms = (): ReadonlyArray<Pair> => [
         ready: <G.Field label="Account id" description="Shown on invoices." control={(control) => <input {...control} style={{ boxSizing: "border-box", width: "100%", height: "2.5rem" }} />} />,
         loading: <G.Field label="Account id" description="Shown on invoices." isLoading control={(control) => <input {...control} />} />,
     },
-    ...(["md", "lg", "control"] as const).map((size) => ({
-        id: `switch-${size}`,
-        ready: <G.Switch description="Short description." label="Dark mode" size={size} />,
-        loading: <G.Switch description="Short description." label="Dark mode" size={size} isLoading />,
+    ...(["toggle", "compact"] as const).map((kind) => ({
+        id: `switch-${kind}`,
+        ready: <G.Switch description="Short description." label="Dark mode" kind={kind} />,
+        loading: <G.Switch description="Short description." label="Dark mode" kind={kind} isLoading />,
     })),
     {
         id: "checkbox",

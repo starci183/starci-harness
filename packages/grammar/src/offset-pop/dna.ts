@@ -36,7 +36,6 @@
  * and soft tint, the blush secondary surface in light and the plum one in dark) mirror Core's
  * keys of the same names.
  */
-import { COMMON_SPACING_SCALE } from "../common/spacing.js"
 export const OFFSET_POP_DNA = Object.freeze({
     id: "offset-pop",
     version: 1,
@@ -164,12 +163,6 @@ export const OFFSET_POP_DNA = Object.freeze({
         critical: "#e84a5f",
     }),
 } as const)
-
-/** The family spacing scale is Common's (common/spacing.ts): the family does not re-space. */
-export const OFFSET_POP_SPACING_SCALE = COMMON_SPACING_SCALE
-
-export type OffsetPopSpacingStep = keyof typeof OFFSET_POP_SPACING_SCALE
-export type OffsetPopSpacingValue = (typeof OFFSET_POP_SPACING_SCALE)[OffsetPopSpacingStep]
 
 /**
  * Sticky-band geometry published under an Offset Pop root.

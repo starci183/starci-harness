@@ -23,11 +23,8 @@ export * from "./parts-conversation.js"
 export {
     OFFSET_POP_BAND_TOKEN_NAMES,
     OFFSET_POP_DNA,
-    OFFSET_POP_SPACING_SCALE,
     type OffsetPopBandTokenName,
     type OffsetPopDna,
-    type OffsetPopSpacingStep,
-    type OffsetPopSpacingValue,
 } from "./dna.js"
 
 

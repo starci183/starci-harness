@@ -3,7 +3,7 @@
 import { createElement as h, type ReactElement, type ReactNode } from "react"
 import { Text, type IconSource } from "../../../index.js"
 import type { LayoutPort } from "../layout.js"
-import type { StepCardActivity } from "../StepCard.js"
+import type { TileActivity } from "../../../index.js"
 import { STEP_CARD_GLYPHS } from "../stepCardLook.js"
 import type { StepGiven } from "./given.js"
 import type { StepEditTag, StepEditTagLabels } from "./slots.js"
@@ -39,7 +39,7 @@ export interface StepShapeProps extends StepSetupSlots, StepTriggerSlots, StepGi
     /** The wait's glyph over the default clock. */
     readonly icon?: IconSource
     /** Where the run is at a wait: its tile takes the state's soft pair, as a card's does. */
-    readonly activity?: StepCardActivity
+    readonly activity?: TileActivity
     /** The run's state at this step: on the top edge (a diamond's top vertex), and the outline in its tone. Left out, a plain outline. */
     readonly status?: StepRunStatus
     /** The editor's edit tags: ONE shown, by priority `problem`, `changed`, `new`, in the same top slot as `status` (rule 7; `status` wins). */

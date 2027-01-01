@@ -122,8 +122,8 @@
     }
     .starci-core-figure-frame-caption {
         color: var(--muted) !important;
-        font-size: var(--grammar-text-sm) !important;
-        line-height: var(--grammar-leading-sm) !important;
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-md) !important;
     }
     .starci-core-figure-frame-label {
         font-weight: var(--grammar-weight-semibold) !important;
@@ -137,15 +137,15 @@
     }
     .starci-core-changelog-entry-date {
         color: var(--muted) !important;
-        font-size: var(--grammar-text-sm) !important;
-        line-height: var(--grammar-leading-sm) !important;
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-md) !important;
         font-variant-numeric: tabular-nums !important;
     }
     .starci-core-changelog-entry-version {
         color: var(--muted) !important;
         font-family: var(--font-mono) !important;
-        font-size: var(--grammar-text-sm) !important;
-        line-height: var(--grammar-leading-sm) !important;
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-md) !important;
         font-variant-numeric: tabular-nums !important;
     }
     .starci-core-changelog-entry-items {

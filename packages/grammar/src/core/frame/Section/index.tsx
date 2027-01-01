@@ -19,8 +19,6 @@ import { Stand } from "../../standingContext.js"
 
 export type { SectionConnection, SectionConnectionEnd, SectionHeadingLevel, SectionHeadProps } from "./head.js"
 
-/** One row of a list section: the `ListRowData` a Board item has too, drawn by the same `ListRow`. */
-export type SectionRow = ListRowData
 
 /**
  * Full-width page section role (A19-17, Q10=B): states the content role of a top-level page section, never a colour,
@@ -67,7 +65,7 @@ type ListSection = {
      * as wide as its widest row, so the list reads as columns and never ragged; aligned lists that stand together in one column share those widths. Below 30rem of the list's width the rows keep the phone layout.
      */
     readonly trail?: "aligned"
-    readonly items: readonly SectionRow[]
+    readonly items: readonly ListRowData[]
     /** What a list with no row says: one line and its action. */
     readonly empty: ReactNode
     /**
@@ -149,7 +147,7 @@ export type SectionProps = SectionStatus & SectionCaption & SectionRoleHost & (
  * `rows` row is a label over a line, a `keyValue` row a key and its value, a `settings` row a label, its hint and the control at the end, a `suggestions`
  * row one line. A block that knows more (a leading mark, a meta) passes its same-shape placeholder rows as `items`.
  */
-const placeholderRow = (layout: ListSection["layout"], index: number): SectionRow => {
+const placeholderRow = (layout: ListSection["layout"], index: number): ListRowData => {
     const id = `loading-${String(index)}`
     if (layout === "keyValue") return { id, title: " ", value: " " }
     if (layout === "settings") return { id, title: " ", description: " ", control: <span /> }
@@ -212,7 +210,7 @@ const ListBody = ({ list, isLoading, error }: { readonly list: ListSection; read
  *
  * A named part of a page: a real `<section>` landmark with no surface, border or padding, headed by its own title.
  * The title is the heading and the landmark's name, so there is no free heading to place and no label to repeat.
- * Its head, its filter and its body are blocks under one heading: one row step apart (the section step before 0.27),
+ * Its head, its filter and its body are blocks under one heading: one row step apart,
  * one step closer than the region step a section keeps from its siblings (the proximity law).
  *
  * `kind="region"` (the default) holds `children`, with an optional flat `filter` row that narrows all of them (a catalog of several lists under one

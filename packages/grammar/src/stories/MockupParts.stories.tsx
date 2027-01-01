@@ -400,7 +400,7 @@ export const AppTones: Story = {
                     <G.IconTile source={PlusGlyph} tone="info" ariaLabel="Info" />
                 </G.Cluster>
             </State>
-            <State label="Progress, Alert tone info, Alert informative (the accent pair: no --informative alias here)" direction="column">
+            <State label="Progress, Alert tone info, Alert informative (the accent pair)" direction="column">
                 <G.Progress label="Indexing" value={60} tone="info" />
                 <G.Alert tone="info" title="A declared tone" description="Painted from the app's four tokens." />
                 <G.Alert tone="informative" title="Informative is the accent unless the app overrides it" />

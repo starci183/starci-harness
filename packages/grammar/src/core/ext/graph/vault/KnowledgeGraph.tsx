@@ -305,7 +305,7 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
         let live = true
         const read = (): void => {
             if (!live || anchor.current === null) return
-            const pixels = lengthPx(anchor.current, "--grammar-text-sm")
+            const pixels = lengthPx(anchor.current, "--grammar-text-md")
             if (pixels > 0) setFont([String(pixels), "px ", getComputedStyle(anchor.current).fontFamily].join(""))
         }
         const fonts = (document as Partial<Pick<Document, "fonts">>).fonts

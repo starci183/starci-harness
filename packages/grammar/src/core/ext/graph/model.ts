@@ -1,6 +1,6 @@
 import { FLOW_NODE_HEIGHT, NODE_WIDTH, type Insets, type LayoutPort, type LinkEnds, type PortSide, type SizedNode } from "./layout.js"
 import { STYLE_RANK } from "./shared/overlap.js"
-import { edgeStyleOf, normalizeKind, normalizeStatus, type EdgeStyle } from "./shared/status.js"
+import { edgeStyleOf, normalizeStatus, type EdgeStyle } from "./shared/status.js"
 import type { FlowNode, FlowPort, FlowShape, FlowStatus, GraphDirection, GraphEdge, GraphEdgeKind } from "./types.js"
 import { stepCardHeight, stepRowHeight } from "./stepCardSize.js"
 
@@ -125,10 +125,10 @@ const isBranch = (node: FlowNode): boolean => node.kind === "condition" || node.
 export const shapeOf = (node: FlowNode, layout: FlowLayoutMode, outputs = node.outputs?.length ?? 0): FlowShape => {
     if (node.container !== undefined) return "card"
     // Every end step is the end dot, in every layout, a card's end too: never a pill or a card that says "end".
-    if (node.shape === "end" || normalizeKind(node.kind) === "end" || node.card?.kind === "end") return "end"
+    if (node.shape === "end" || node.kind === "end" || node.card?.kind === "end") return "end"
     if (node.card !== undefined) return "card"
     if (node.shape !== undefined || layout !== "spine") return node.shape ?? "card"
-    const kind = normalizeKind(node.kind)
+    const kind = node.kind
     if (kind === "condition") return outputs >= 3 ? "hexagon" : "diamond"
     if (kind === "switch") return "hexagon"
     if (kind === "wait") return "pill"

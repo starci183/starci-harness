@@ -144,9 +144,9 @@
         border-radius: var(--grammar-radius-surface) !important;
         background: var(--_knowledge-graph-ground) !important;
         color: var(--_knowledge-graph-ink) !important;
-        font-size: var(--grammar-text-sm) !important;
+        font-size: var(--grammar-text-md) !important;
         font-weight: var(--grammar-weight-regular) !important;
-        line-height: var(--grammar-leading-sm) !important;
+        line-height: var(--grammar-leading-md) !important;
         outline: none !important;
     }
     .starci-knowledge-graph-node:is([data-kind="record"], [data-kind="file"]) {

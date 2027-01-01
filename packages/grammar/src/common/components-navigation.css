@@ -762,8 +762,7 @@
 
     /* ---------- Footer ---------- */
     /*
-     * Proximity (0.27): footer > main > directory > group step down region 32, section 24, row 12, inline 8. Before, the footer
-     * stood its main and legal rows closer than the main spaced its brand and directory.
+     * Proximity: footer > main > directory > group step down region 32, section 24, row 12, inline 8.
      */
     /* @grammar-owner: Footer */
     .starci-core-footer {
@@ -3208,7 +3207,7 @@
     }
     .starci-core-step-meta {
         color: var(--muted) !important;
-        font-size: var(--grammar-text-sm) !important;
+        font-size: var(--grammar-text-md) !important;
         font-variant-numeric: tabular-nums !important;
         line-height: var(--grammar-leading-md) !important;
     }
@@ -3220,7 +3219,7 @@
     }
     .starci-core-step-description {
         color: var(--muted) !important;
-        font-size: var(--grammar-text-sm) !important;
+        font-size: var(--grammar-text-md) !important;
     }
     .starci-core-stepper[data-grammar-stepper-orientation="horizontal"][data-grammar-stepper-names="current"] .starci-core-step:not([data-grammar-current="true"]) .starci-core-step-copy { white-space: nowrap !important; }
     @media (max-width: 30rem) {
@@ -3273,7 +3272,7 @@
     }
     .starci-core-footer-legal {
         color: var(--muted) !important;
-        font-size: var(--grammar-text-sm) !important;
+        font-size: var(--grammar-text-md) !important;
     }
     /* @grammar-owner: Avatar */
     .starci-core-avatar-letters {
@@ -3718,7 +3717,7 @@
     }
     .starci-core-data-table-secondary {
         color: var(--muted) !important;
-        font-size: var(--grammar-text-sm) !important;
+        font-size: var(--grammar-text-md) !important;
         font-weight: var(--grammar-weight-regular) !important;
         white-space: normal !important;
     }
@@ -3757,7 +3756,7 @@
         overflow-wrap: anywhere !important;
     }
     .starci-core-description-list[data-grammar-description-density="compact"] :is(.starci-core-description-term, .starci-core-description-value) {
-        font-size: var(--grammar-text-sm) !important;
+        font-size: var(--grammar-text-md) !important;
         line-height: var(--grammar-leading-md) !important;
     }
     .starci-core-description-lead {
@@ -3826,7 +3825,7 @@
         line-height: var(--grammar-leading-xs) !important;
         overflow-wrap: anywhere !important;
     }
-    .starci-core-description-trend { font-size: var(--grammar-text-2xs) !important;
+    .starci-core-description-trend { font-size: var(--grammar-text-xs) !important;
     }
     .starci-core-description-meta[data-grammar-trend-tone="success"] { color: var(--success) !important;
     }
@@ -3904,9 +3903,9 @@
     }
     .starci-core-disclosure[data-grammar-disclosure-kind="quiet"] .starci-core-disclosure-trigger {
         color: var(--muted) !important;
-        font-size: var(--grammar-text-sm) !important;
+        font-size: var(--grammar-text-md) !important;
         font-weight: var(--grammar-weight-regular) !important;
-        line-height: var(--grammar-leading-sm) !important;
+        line-height: var(--grammar-leading-md) !important;
     }
     /* @grammar-owner: Image */
     .starci-core-image {

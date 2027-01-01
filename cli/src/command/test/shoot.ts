@@ -1,6 +1,4 @@
-import { existsSync } from "node:fs"
 import { createConnection } from "node:net"
-import { join } from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
 import { Refusal } from "../../shared/errors.js"
 import { repositoryRoot } from "../../shared/git.js"
@@ -50,75 +48,33 @@ const waitFor = async (test: () => Promise<boolean>, seconds: number): Promise<b
     }
 }
 
-/** Resolves `@starci/gallery/shooter-cli` from `gallery/node_modules` or repo `node_modules`. */
-export const resolveShooterCli = (root: string): string | null => {
-    const candidates = [
-        join(root, "gallery", "node_modules", "@starci", "gallery", "dist", "shooter", "cli.js"),
-        join(root, "node_modules", "@starci", "gallery", "dist", "shooter", "cli.js"),
-    ]
-    for (const candidate of candidates) {
-        if (existsSync(candidate)) return candidate
-    }
-    return null
-}
-
 export interface ShootArgvOptions {
     readonly command: readonly string[]
     readonly port?: number | undefined
-    readonly screens?: string | undefined
-    readonly member?: string | undefined
-    readonly widths?: string | undefined
-    readonly localWeb?: string | undefined
-    readonly out?: string | undefined
 }
 
-/** Builds the capture command argv: explicit `-- <command...>` when provided, else `@starci/gallery/shooter-cli` when `gallery/shoot.json` exists. */
-export const buildShootArgv = (root: string, options: ShootArgvOptions): readonly string[] => {
+/** The capture command argv, `-- <command...>` with `{port}` and `{url}` filled in; refused when none is passed. */
+export const buildShootArgv = (options: ShootArgvOptions): readonly string[] => {
     const fill = (text: string): string =>
         options.port === undefined ? text : text.replaceAll("{port}", String(options.port)).replaceAll("{url}", `http://localhost:${String(options.port)}`)
-    if (options.command.length > 0) return options.command.map(fill)
-    if (!existsSync(join(root, "gallery", "shoot.json"))) {
-        throw new Refusal(
-            "TEST_SHOOT_NO_COMMAND",
-            "no capture command passed after -- and no gallery/shoot.json found: pass -- <capture command...> or declare gallery/shoot.json",
-        )
-    }
-    const cliPath = resolveShooterCli(root)
-    if (cliPath === null) {
-        throw new Refusal(
-            "TEST_SHOOT_NO_CLI",
-            "gallery/shoot.json exists, but @starci/gallery/shooter-cli was not found in gallery/node_modules or node_modules (install @starci/gallery >= 0.1.30)",
-        )
-    }
-    const argv: string[] = [process.execPath, cliPath]
-    if (options.screens !== undefined) argv.push("--screens", options.screens)
-    if (options.member !== undefined) argv.push("--member", options.member)
-    if (options.widths !== undefined) argv.push("--widths", options.widths)
-    if (options.localWeb !== undefined) argv.push("--local-web", options.localWeb)
-    if (options.out !== undefined) argv.push("--json", options.out)
-    return argv
+    if (options.command.length === 0) throw new Refusal("TEST_SHOOT_NO_COMMAND", "no capture command passed after --: pass -- <capture command...>")
+    return options.command.map(fill)
 }
 
 /**
- * `starci test shoot [-- <capture command...>]`: shoot the gallery at 1440 and 390 against the app's ONE running
+ * `starci test shoot -- <capture command...>`: shoot the app at 1440 and 390 against the app's ONE running
  * web server, the shared dev stack's (contexts/app/stack.md): a lane never starts a web or api server of its own to shoot or look.
- * When `gallery/shoot.json` exists and no `-- <command...>` is passed, runs `@starci/gallery/shooter-cli` automatically with optional `--screens`,
- * `--member`, `--widths`, `--local-web`, and `--out` flags forwarded. Otherwise runs the app's own capture command with `{port}` and `{url}` filled in.
+ * It runs the app's own capture command with `{port}` and `{url}` filled in.
  * That command may instead draw a draft module (the shooter's `--draft`), which needs no running stack.
  */
 export const testShootVerb = defineVerb({
     path: ["test", "shoot"],
-    summary: "shoot the gallery against the app's one running web server, the shared dev stack's: wait for --ready-url, refuse when nothing listens on --port (a lane never starts its own web or api server), run the app's capture command ({port}, {url} filled in) or @starci/gallery/shooter-cli when gallery/shoot.json exists; a command may also draw a draft module, with no running stack; a shoot whose caller died is stopped by the reaper",
+    summary: "shoot the app against the app's one running web server, the shared dev stack's: wait for --ready-url, refuse when nothing listens on --port (a lane never starts its own web or api server), run the capture command passed after -- ({port}, {url} filled in); it may also draw a draft module, with no running stack; a shoot whose caller died is stopped by the reaper",
     effect: "local-write",
     roles: EVERYONE,
     schema: "starci/test-shoot",
     flags: {
-        command: { kind: "rest", summary: "the app's capture command and its arguments, after -- ({port} and {url} are replaced); optional when gallery/shoot.json exists" },
-        screens: { kind: "string", summary: "comma-separated screen ids or areas forwarded to @starci/gallery/shooter-cli (--screens)" },
-        member: { kind: "string", summary: "seeded member seat forwarded to @starci/gallery/shooter-cli (--member)" },
-        widths: { kind: "string", summary: "comma-separated widths forwarded to @starci/gallery/shooter-cli (--widths)" },
-        "local-web": { kind: "string", summary: "local web origin forwarded to @starci/gallery/shooter-cli (--local-web)" },
-        out: { kind: "string", summary: "JSON report file path forwarded to @starci/gallery/shooter-cli (--json)" },
+        command: { kind: "rest", summary: "the capture command and its arguments, after -- ({port} and {url} are replaced)" },
         port: { kind: "string", summary: "the port the shared dev stack's web server listens on ({port}; {url} is http://localhost:<port>)" },
         "ready-url": { kind: "string", summary: "a URL that must answer 200 before anything is shot (the api the screens read)" },
         timeout: { kind: "string", summary: "seconds --ready-url has to answer (default 180)" },
@@ -129,15 +85,7 @@ export const testShootVerb = defineVerb({
         const root = await repositoryRoot(context.cwd)
         const port = positiveInt("port", flags.port)
         const timeout = positiveInt("timeout", flags.timeout) ?? SERVE_TIMEOUT_S
-        const capture = buildShootArgv(root, {
-            command: flags.command,
-            port,
-            screens: flags.screens,
-            member: flags.member,
-            widths: flags.widths,
-            localWeb: flags["local-web"],
-            out: flags.out,
-        })
+        const capture = buildShootArgv({ command: flags.command, port })
         if (flags["ready-url"] !== undefined) {
             say(`waiting for ${flags["ready-url"]}`)
             if (!(await waitFor(() => answers(flags["ready-url"] ?? ""), timeout))) throw new Refusal("TEST_SHOOT_NOT_READY", `${flags["ready-url"]} did not answer 200 within ${String(timeout)} s: the shoot needs the shared dev stack up and never starts it`)

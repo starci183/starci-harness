@@ -188,7 +188,7 @@ const secondary = {
 /**
  * ONE PRIMARY ACTION, THE REST IN `secondary`. A head keeps the single-Button rule (`actions`: the primary `Button` and icon buttons).
  * Further text commands go to `secondary`: `border` Buttons while the head is 36rem or wider, one "..." icon button with the same commands in its menu below
- * it (the head's own width, so a side pane folds them on a desktop too). At 375 three commands no longer pass the phone's edge.
+ * it (the head's own width, so a side pane folds them on a desktop too). At 375 three commands stay inside the phone's edge.
  */
 export const SecondaryActions: Story = {
     name: "Primary action and secondary menu",
@@ -259,8 +259,7 @@ const narrowPrimaryHead = (
 /**
  * THE PRIMARY ACTION DROPS BELOW THE TITLE ROW. Below 36rem of the head's own width the one primary `Button` of `actions` takes a line of its
  * own under the title row, start-aligned; the back control, the mark, the title with its description and the "..." menu keep the first row, and the
- * title and the description are one line each, ended in an ellipsis. Before, the title and the description were squeezed into a narrow column between
- * the back control, the mark, the menu and a long Button.
+ * title and the description are one line each, ended in an ellipsis.
  */
 export const NarrowPrimaryPhone375: Story = {
     name: "Narrow head: primary below the title row (375)",

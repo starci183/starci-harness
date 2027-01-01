@@ -6,12 +6,12 @@ import postcss from "postcss"
 /**
  * Contract check (app-added tones): no Core or Common rule reads a tone token that is not HeroUI's. A tone x has
  * four tokens, `--x`, `--x-foreground`, `--x-soft`, `--x-soft-foreground`; Core and Common may read them for HeroUI's tones (accent,
- * default, success, warning, danger) and Grammar's own built-in `info` (common/tones-info.css) and for the one optional app alias `--informative*`. Any other tone name (for instance `--info`) is an
+ * default, success, warning, danger) and Grammar's own built-in `info` (common/tones-info.css). Any other tone name (for instance `--info`) is an
  * app's to declare: it reaches the Grammar only through `customToneProps`, as `--grammar-tone*`. Offset Pop and the other families are free
  * to choose their own palette and are not scanned.
  */
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "src")
-const BUILT_IN = new Set(["accent", "default", "info", "success", "warning", "danger", "informative", "surface", "background", "overlay", "field", "segment", "scrollbar", "grammar", "starci", "terminal"])
+const BUILT_IN = new Set(["accent", "default", "info", "success", "warning", "danger", "surface", "background", "overlay", "field", "segment", "scrollbar", "grammar", "starci", "terminal"])
 const SUFFIXED = /var\(\s*--([a-z]+)-(?:soft-foreground|soft-hover|soft|foreground)\b/g
 const walk = (dir: string): string[] =>
     readdirSync(dir).flatMap((name) => {
@@ -122,7 +122,7 @@ const check = (): void => {
         console.error(problems.join("\n"))
         process.exit(1)
     }
-    console.log(`tone tokens: ${checked} modules, no Core or Common rule reads a tone token outside HeroUI's palette and --informative*, and every tone reads the token of its ground`)
+    console.log(`tone tokens: ${checked} modules, no Core or Common rule reads a tone token outside HeroUI's palette, and every tone reads the token of its ground`)
 }
 
 check()

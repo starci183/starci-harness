@@ -12,7 +12,7 @@ import { defineVerb } from "../../shared/verb.js"
 import { openPassword } from "./account.js"
 import type { OpenMember, SealedPassword } from "./account.js"
 import { scrubbed } from "./custody.js"
-import { devShaOf, lookEnvOf, lookFileOf, lookStamp, unitOf } from "./look.js"
+import { LOOK_CONFIG, devShaOf, lookEnvOf, lookStamp, unitOf } from "./look.js"
 import { prepareWorkspace } from "./workspace-deps.js"
 import type { StepResult } from "./workspace-deps.js"
 
@@ -74,7 +74,7 @@ const namesOf = (value: string | undefined, account: readonly string[]): string[
 
 /** Where the app seals the password of its seeded account in `unit`; undefined when it declares none there. */
 const sealedOf = (root: string, unit: string): SealedPassword | undefined => {
-    const file = join(root, lookFileOf(root))
+    const file = join(root, LOOK_CONFIG)
     try {
         return lookEnvOf(existsSync(file) ? readFileSync(file, "utf8") : null, unit).signIn.password
     } catch (error: unknown) {
@@ -94,7 +94,7 @@ const formsOf = (value: string): string[] =>
 export const handedOf = async (root: string, unit: () => string, account: readonly string[], names: readonly string[], open?: OpenMember): Promise<Handed> => {
     const opened: Record<string, string> = {}
     let missing = names.filter((name) => process.env[name] === undefined)
-    if (missing.some((name) => account.includes(name)) && existsSync(join(root, lookFileOf(root)))) {
+    if (missing.some((name) => account.includes(name)) && existsSync(join(root, LOOK_CONFIG))) {
         const sealed = sealedOf(root, unit())
         if (sealed !== undefined && account.includes(sealed.key) && missing.includes(sealed.key)) {
             opened[sealed.key] = await openPassword(root, unit(), sealed, open)
@@ -103,7 +103,7 @@ export const handedOf = async (root: string, unit: () => string, account: readon
     }
     if (missing.length > 0) {
         const [is, them] = missing.length === 1 ? ["is", "it"] : ["are", "them"]
-        throw new Refusal("UAT_ENV_MISSING", `the walk needs ${missing.join(", ")}, which ${is} not set in this process's environment and ${is} not the password ${lookFileOf(root)} seals for a dev unit; set ${them} in the shell that runs starci`)
+        throw new Refusal("UAT_ENV_MISSING", `the walk needs ${missing.join(", ")}, which ${is} not set in this process's environment and ${is} not the password ${LOOK_CONFIG} seals for a dev unit; set ${them} in the shell that runs starci`)
     }
     const values = names.map((name) => opened[name] ?? process.env[name] ?? "")
     const forms = values.flatMap(formsOf).sort((left, right) => right.length - left.length)

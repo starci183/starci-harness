@@ -1,6 +1,7 @@
 import type { AriaLabelConfig } from "@xyflow/react"
 import type { ComponentType, ReactNode } from "react"
-import type { StepCardActivity, StepCardKind, StepCardRow } from "./StepCard.js"
+import type { TileActivity } from "../../index.js"
+import type { StepCardKind, StepCardRow } from "./StepCard.js"
 import type { StepGiven } from "./steps/given.js"
 import type { StepSetupSlots } from "./steps/state.js"
 
@@ -10,9 +11,6 @@ import type { StepSetupSlots } from "./steps/state.js"
  */
 export const FLOW_STATUSES = ["done", "running", "wait", "error", "skipped", "todo"] as const
 export type FlowStatus = (typeof FLOW_STATUSES)[number]
-
-/** The older run words are accepted and mean: `waiting` = `wait`; `failed` = `error`; `idle` = `todo`. */
-export type FlowStatusInput = FlowStatus | "waiting" | "failed" | "idle"
 
 /** The Grammar tone a node, a tile or a legend swatch draws in (the tone tokens of the theme). */
 export type GraphTone = "default" | "accent" | "info" | "success" | "warning" | "danger" | "muted"
@@ -32,9 +30,9 @@ export type GraphPositions = Readonly<Record<string, GraphPosition>>
 /**
  * What a step is, which sets the tone of its icon tile and, in the spine layout, its shape: an `event` happens, an `action` does a step, a `condition`
  * forks the work through its output ports (an if, or a `switch` of three or more cases), an `ask` needs a person, a `wait` waits, a `parallel` step forks
- * branches that run at once, a `call` runs another workflow and an `end` closes a path. `trigger`, `execute` and `output` read as `event`, `action` and `end`.
+ * branches that run at once, a `call` runs another workflow and an `end` closes a path.
  */
-export type FlowKind = "event" | "action" | "condition" | "switch" | "ask" | "wait" | "parallel" | "call" | "end" | "trigger" | "execute" | "output"
+export type FlowKind = "event" | "action" | "condition" | "switch" | "ask" | "wait" | "parallel" | "call" | "end"
 
 /**
  * The outline of a node. `card` a rounded rectangle (an action, the default); `diamond` a decision (an if: its label inside, yes out of the bottom vertex,
@@ -98,7 +96,7 @@ export interface FlowWait {
 export interface FlowStepCard extends StepSetupSlots, StepGiven {
     readonly kind: StepCardKind
     /** Where the run is at this step: the tile takes the state's soft pair (`StepCardProps.activity`); left out, neutral. */
-    readonly activity?: StepCardActivity
+    readonly activity?: TileActivity
     readonly subtitle?: string
     /** How many automatic triggers point at this step: above 0, said at the end of its row (`StepCardProps.triggers`). */
     readonly triggers?: number
@@ -115,7 +113,7 @@ export interface FlowNode extends StepGiven {
     /** The glyph in the round 40px tile at the node's left: the node's own subject, passed in by the app (a hand-off node shows the icon of the flow it hands over to). Left out, the tile holds a neutral default glyph, never a state's. */
     readonly icon?: ReactNode
     /** Where the run is at this node; `todo` when left out. */
-    readonly status?: FlowStatusInput
+    readonly status?: FlowStatus
     /** What the step is: names its swatch in the legend (see `kindTones`) and makes a `condition` a branch. The tile's plate is the state's tone, not the kind's. */
     readonly kind?: FlowKind
     /** The tone of the round tile's plate, over the state's. */

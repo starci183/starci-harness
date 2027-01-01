@@ -25,7 +25,7 @@ const Everything = () => {
         title="List rows"
         items={[
           { id: 'l1', title: 'Platform', control: <G.Tabs appearance="primary" label="Mode" selectedKey={mode} onSelect={setMode} items={MODES} /> },
-          { id: 'l2', title: 'On', control: <G.Switch label="On" size="md" isLabelHidden isSelected={on} onSelectedChange={setOn} /> },
+          { id: 'l2', title: 'On', control: <G.Switch label="On" kind="compact" isLabelHidden isSelected={on} onSelectedChange={setOn} /> },
           { id: 'l3', title: 'Filter', control: <G.Select label="Filter" isLabelHidden options={OPTIONS} value={pick} onValueChange={setPick} /> },
           { id: 'l4', title: 'Settings', action: { label: 'Open', press: noop } },
         ]}
@@ -62,7 +62,7 @@ const CentredRows = () => {
         title="List rows"
         items={[
           { id: 'l1', title: 'Message customers over Chat', description: 'Chat', control: <G.Tabs appearance="primary" label="Mode" selectedKey={send} onSelect={setSend} items={PERMISSION_MODES} /> },
-          { id: 'l2', title: 'Notify team', control: <G.Switch label="Notify team" size="md" isLabelHidden isSelected={on} onSelectedChange={setOn} /> },
+          { id: 'l2', title: 'Notify team', control: <G.Switch label="Notify team" kind="compact" isLabelHidden isSelected={on} onSelectedChange={setOn} /> },
         ]}
         empty={<G.EmptyNotice message="Empty" />}
       />

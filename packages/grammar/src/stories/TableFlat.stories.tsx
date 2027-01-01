@@ -105,13 +105,13 @@ export const SectionHeadInfoButton: Story = {
   ),
 };
 
-const people: ReadonlyArray<G.SectionRow> = [
+const people: ReadonlyArray<G.ListRowData> = [
   { id: '1', title: 'Needs your approval', description: '3 orders waiting' },
   { id: '2', title: 'Running', description: '5 workflows' },
   { id: '3', title: 'Done', description: '12 workflows this week' },
 ];
 
-const workflowRows: ReadonlyArray<G.SectionRow> = [
+const workflowRows: ReadonlyArray<G.ListRowData> = [
   { id: 'w1', title: 'Send a quote', description: 'Email' },
   { id: 'w2', title: 'Appointment reminder', description: 'Daily 08:00' },
   { id: 'w3', title: 'Balance check', description: 'Friday' },
@@ -196,7 +196,7 @@ const SwitchRow = ({ initial }: { readonly initial: boolean }) => {
   const [on, setOn] = useState(initial);
   return (
     <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
-      <G.Switch label="Dark mode" isLabelHidden size="control" isSelected={on} onSelectedChange={setOn} />
+      <G.Switch label="Dark mode" isLabelHidden isSelected={on} onSelectedChange={setOn} />
       <G.Switch description="A short description." label="Follow the diagram" isSelected={on} onSelectedChange={setOn} />
     </div>
   );

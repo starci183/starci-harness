@@ -111,17 +111,15 @@ test("the selected-family flat config attaches every rule at error and rejects a
   assert.throws(() => grammarConfig(refused({ hfs: { ...hfs, grammar: "heritage" } })), /does not serve/)
 })
 
-test("sides.fe.grammar core, the canonical id, loads the core family config without a deprecation note", (t) => {
-  const warn = t.mock.method(process, "emitWarning", () => {})
+test("sides.fe.grammar core, the canonical id, loads the core family config", () => {
   const hfs = fixtureHfs({ ...FE_DECLARATION, grammar: "core" })
   const block = only(grammarConfig({ hfs }))
   assert.equal(block.plugins?.["starci-grammar"], plugin)
   for (const name of Object.keys(rules)) assert.equal(block.rules?.[`starci-grammar/${name}`], "error")
-  assert.equal(warn.mock.callCount(), 0)
 })
 
-test("only core and offset-pop are families; any other id, starci and starci-core included, is refused", () => {
-  for (const other of ["starci", "starci-core"]) {
+test("only core and offset-pop are families; any other id is refused", () => {
+  for (const other of ["starci", "aurora"]) {
     assert.throws(() => grammarConfig(refused({ hfs: fixtureHfs({ ...FE_DECLARATION, grammar: other }) })), /does not serve the selected Grammar/)
   }
 })

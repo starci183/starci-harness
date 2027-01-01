@@ -125,7 +125,7 @@ export const SegmentOff: Story = {
   ),
 };
 
-const ROWS: readonly G.SectionRow[] = [{ id: 'a', title: 'Giữ sách', description: 'Kệ 3', onPress: noop }, { id: 'b', title: 'Gia hạn', description: 'Kệ 4' }];
+const ROWS: readonly G.ListRowData[] = [{ id: 'a', title: 'Giữ sách', description: 'Kệ 3', onPress: noop }, { id: 'b', title: 'Gia hạn', description: 'Kệ 4' }];
 
 /** A row in a drawer is the row of a pane: its name has the same weight. */
 export const RowsInDrawer: Story = {
@@ -200,7 +200,7 @@ export const SampleOfPage: Story = {
   ),
 };
 
-const MANY: readonly G.SectionRow[] = Array.from({ length: 40 }, (_, index) => ({ id: `m${String(index)}`, title: `Phiếu mượn ${String(2041 + index)}`, onPress: noop }));
+const MANY: readonly G.ListRowData[] = Array.from({ length: 40 }, (_, index) => ({ id: `m${String(index)}`, title: `Phiếu mượn ${String(2041 + index)}`, onPress: noop }));
 
 /** A list and a board that keep their place: scroll them, draw the story again, and they stand where they were. */
 export const PlaceKept: Story = {

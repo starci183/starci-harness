@@ -33,7 +33,7 @@ What each one does, its API and its limits are in its own README.
 | [`@starci/grammar`](grammar/README.md) | the Grammar a front end is drawn in: the Common contract and the families `core` and `offset-pop` |
 | [`@starci/eslint-grammar`](eslint-grammar/README.md) | the Grammar lint, one package for every family |
 | [`@starci/hfs`](hfs/README.md) | the implementation behind `starci app`: scaffold, check, stack, db |
-| [`@starci/gallery`](gallery/README.md) | the screenshot gallery of an app, with the canvas frames beside the real shots |
+| [`@starci/gallery`](gallery/README.md) | the book of an app's shapes, drawn from its code, and the pictures of a draft |
 | [`@starci/heroicons`](heroicons/README.md) | the icons `@heroicons/react` lacks, in its style |
 | [`@starci/next-data`](next-data/README.md) | data helpers of a front end over SWR |
 | [`@starci/next-i18n`](next-i18n/README.md) | the next-intl stack of a front end |

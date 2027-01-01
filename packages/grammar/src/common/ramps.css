@@ -8,11 +8,9 @@
 @layer starci-grammar-common {
     .grammar-common-root {
         /* TYPE. Sizes in rem, named by step; the leading beside a size is the rem step of the same name or a ratio. */
-        /* No text under 12 (the mobile standard): the 2xs step is the 12 floor, kept as a name for the parts that read it. */
-        --grammar-text-2xs: 0.75rem;
+        /* No text under 12 (the mobile standard): the xs step is the floor. */
         --grammar-text-xs: 0.75rem;
-        /* THE FINAL TYPE SCALE: no 13 anywhere. `sm` is retired into the UI step (14) and kept as a name. */
-        --grammar-text-sm: 0.875rem;
+        /* THE FINAL TYPE SCALE: no 13 anywhere; the UI step is 14. */
         --grammar-text-md: 0.875rem;
         --grammar-text-lg: 1rem;
         --grammar-text-xl: 1.125rem;
@@ -30,7 +28,6 @@
         /* Inline code and counts follow the size of the text around them. */
         --grammar-text-relative: 0.875em;
         --grammar-leading-xs: 1rem;
-        --grammar-leading-sm: 1.25rem;
         --grammar-leading-md: 1.25rem;
         --grammar-leading-lg: 1.5rem;
         --grammar-leading-xl: 1.75rem;
@@ -323,8 +320,7 @@
         --grammar-switch-compact-inset: calc(var(--grammar-hairline) * 2);
         /* The toggle Switch track: 72 wide at the control height (the Switch's `control` size). */
         --grammar-switch-toggle-width: 4.5rem;
-        /* The Skeleton box shapes: the small Button's height (the one control size), a button's default width, a bare box's default height. */
-        --grammar-skeleton-button-sm-height: var(--starci-core-control-min-size);
+        /* The Skeleton box shapes: a button's default width, a bare box's default height. */
         --grammar-skeleton-button-width: 6rem;
         --grammar-skeleton-box-height: 1rem;
         /* The loading field's shapes: a label or description line by its length, a text area, a slider track, a drop zone, a check box, a pill, a mark. */
@@ -456,7 +452,7 @@
          */
         --grammar-icon-text: 1em;
         --grammar-icon-control: 1rem;
-        /* The glyph of an icon-only button (IconButton md): 20, the one control glyph with no words beside it; the deprecated `sm` draws as `md`. */
+        /* The glyph of an icon-only button (IconButton md): 20, the one control glyph with no words beside it. */
         --grammar-icon-alone: 1.25rem;
         --grammar-icon-row: 1.25rem;
         --grammar-icon-head: 1.5rem;
