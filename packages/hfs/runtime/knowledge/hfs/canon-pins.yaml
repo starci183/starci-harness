@@ -20,7 +20,7 @@ pins:
     source: packages/next-data/package.json
   '@starci/grammar':
     version: 0.68.1
-    range: '~0.68.0'
+    range: '~0.68.1'
     side: fe
     source: packages/grammar/package.json
   '@starci/next-i18n':
