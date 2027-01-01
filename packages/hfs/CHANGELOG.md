@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 6.19.6 - 2027-01-01
 
+- Changed: `BE_TRANSPORT_SHAPE` takes a GraphQL type that two or more features use, straight or through another type or a mapper of the folder, in `be/src/modules/platform/graphql/<name>.type.ts`; one of a single feature or of none stays refused there. App follow-up: move a type the finding names to the feature it names, or delete it.
+- Fixed: a stand-in door of a spec is no door: `BE_TRANSPORT_SHAPE` and `BE_DEFAULT_DENY` leave the decorators of specs alone. App follow-up: none.
 - Added: `HFS_LOCKFILE_STALE`: the `hfs` gate refuses a tracked `package-lock.json`, the root one or a nested one, whose own entries state other ranges than the `package.json` files they stand for, which `npm ci` refuses only at install. App follow-up: old: a lock left behind its manifest; new: a lock that states its ranges; edit: `npm install --package-lock-only` in the folder the finding names, and commit the lock.
 - Fixed: `HFS_DEP_VERSION_SKEW` reads a root lock of any size; above 1 MB it looked for no nested copy and said nothing.
 

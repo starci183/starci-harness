@@ -4,6 +4,8 @@ import type { Judging, TreeRule } from '../../../rule.mjs';
 import type { SideTree, TreeFile } from '../../../side-tree.mjs';
 import { nameAtOf, type At, type Class, type Declaration, type Decorator, type Skeleton, type Value, type Written } from '../../../skeleton.mjs';
 import { below, classesOfFiles, exportedHere, fromPackage, ofKind, stemOf } from './be-contracts-shared.mjs';
+import { isSpec as isSpecFile } from '../doors/be-doors-shared.mjs';
+import { sharedTypeUsers, type SharedUsers } from './be-contracts-graphql.mjs';
 
 const FORM = 'BE_SOURCE_FORM';
 /** The class-bearing roles: a class is named after its file and ends in the role. */
@@ -67,18 +69,29 @@ const portsOf = (ask: Ask, rel: string, item: Class): readonly string[] => (item
 
 const suffixOf = (role: string | null): string | null => (role === null || NON_CLASS_ROLES.has(role) ? null : CLASS_SUFFIX.get(role) ?? null);
 
-const judgeClassNames = (judging: Judging, source: Source): void => {
+/** What is wrong with the place of a GraphQL class, or null: a feature's `transport/graphql/`, else the shared folder for two or more features. */
+const misplaced = (users: SharedUsers, { rel, isFeature, folders }: Source, name: string): string | null => {
+  if (isSpecFile(rel) || (isFeature && folders.includes('transport') && folders[folders.indexOf('transport') + 1] === 'graphql')) return null;
+  if (!users.isShared(rel)) return 'GraphQL DTO classes belong under a feature transport/graphql/ boundary; one of two or more features stands in modules/platform/graphql/<name>.type.ts.';
+  const features = users.of(rel, name);
+  if (features.length > 1) return null;
+  const [only] = features;
+  return only === undefined
+    ? `GraphQL type ${name} is used by no feature: modules/platform/graphql/ holds only what two or more features use. Delete it, or declare it under the transport/graphql/ of the feature that gives it.`
+    : `GraphQL type ${name} is used by one feature, ${only}: it belongs under ${only}/transport/graphql/. modules/platform/graphql/ holds only what two or more features use.`;
+};
+
+const judgeClassNames = (judging: Judging, source: Source, users: SharedUsers): void => {
   const { ask } = judging;
-  const { rel, skeleton, isFeature, folders, role } = source;
+  const { rel, skeleton, role } = source;
   const exported = exportedHere(skeleton);
   const suffix = suffixOf(role);
   for (const declaration of ofKind(skeleton.declarations, 'class')) {
     const { class: item } = declaration;
     const at = nameAtOf(declaration);
     const kinds = (item.decorators ?? []).map(entry => fromPackage(ask, rel, entry.name, GRAPHQL, DTO_KINDS) ?? fromPackage(ask, rel, entry.name, 'typeorm', ENTITY_KINDS));
-    if (kinds.some(kind => kind !== null && DTO_KINDS.has(kind)) && (!isFeature || folders[folders.indexOf('transport') + 1] !== 'graphql' || !folders.includes('transport'))) {
-      judging.report('BE_TRANSPORT_SHAPE', rel, at, 'GraphQL DTO classes belong under a feature transport/graphql/ boundary.');
-    }
+    const wrong = kinds.some(kind => kind !== null && DTO_KINDS.has(kind)) ? misplaced(users, source, declaration.name) : null;
+    if (wrong !== null) judging.report('BE_TRANSPORT_SHAPE', rel, at, wrong);
     if (!exported.has(declaration.name) || item.name === null || suffix === null || item.name.endsWith(suffix)) continue;
     if (portsOf(ask, rel, item).some(port => item.name?.endsWith(port))) continue;
     judging.report(FORM, rel, at, `Exported class ${item.name} must end in ${suffix} for a ${role ?? ''} source file, or in the name of the port it implements.`);
@@ -184,10 +197,11 @@ export const SOURCE_NAME_RULES: readonly TreeRule[] = [{
   codes: ['BE_TRANSPORT_SHAPE', FORM], sides: ['be'],
   judge(judging) {
     const { tree, ask } = judging;
+    const users = sharedTypeUsers(tree, ask);
     for (const file of tree.files.values()) {
       const source = sourceOf(tree, file);
       if (!source) continue;
-      judgeClassNames(judging, source);
+      judgeClassNames(judging, source, users);
       judgeClassValues(judging, source);
       judgeEnums(judging, source);
       judgeContracts(judging, source);

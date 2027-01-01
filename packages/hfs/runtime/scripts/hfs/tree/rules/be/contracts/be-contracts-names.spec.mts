@@ -68,7 +68,47 @@ test('GraphQL fields are camelCase and their methods, arguments are `input`, and
     'pay.resolver.ts:3 GraphQL field name Order must be camelCase.',
     'pay.resolver.ts:3 GraphQL request arguments use the literal name input.',
     'pay.resolver.ts:4 GraphQL field name Pay must be camelCase.',
-    'pay.type.ts:3 GraphQL DTO classes belong under a feature transport/graphql/ boundary.',
+    'pay.type.ts:3 GraphQL DTO classes belong under a feature transport/graphql/ boundary; one of two or more features stands in modules/platform/graphql/<name>.type.ts.',
     'seed.resolver.ts:3 GraphQL field name Watch must be camelCase.',
+  ]);
+});
+
+const SHARED = 'src/modules/platform/graphql';
+const OTHER = 'src/features/api/refunds';
+const typeOf = (name: string, fields = '', head = ''): string => `import { ObjectType } from '@nestjs/graphql';\n${head}@ObjectType()\nexport class ${name} {${fields}}\n`;
+const barrel = (...names: readonly string[]): string => names.map(name => `export * from './${name}';\n`).join('');
+const imports = (name: string): string => `import { ${name} } from '@modules/platform/graphql';\nexport const used = ${name};\n`;
+const transport = (findings: ReturnType<typeof judged>): string[] => lines(findings.filter(item => item.ruleId === 'BE_TRANSPORT_SHAPE'));
+
+test('a GraphQL type of two features stands in platform/graphql, straight, through a shared type or through a mapper', (t) => {
+  assert.deepEqual(transport(judged(t, SOURCE_NAME_RULES, { files: {
+    [`${SHARED}/index.ts`]: barrel('money.type', 'line.type', 'note.type', 'link.type', 'views.mapper'),
+    [`${SHARED}/money.type.ts`]: typeOf('MoneyType'),
+    // LineType is only a part of AnswerType, in the same file; NoteType only a part of it from another file.
+    [`${SHARED}/line.type.ts`]: typeOf('LineType', '', '') + "import { NoteType } from './note.type';\n@ObjectType()\nexport class AnswerType { line!: LineType; note!: NoteType | null }\n",
+    [`${SHARED}/note.type.ts`]: typeOf('NoteType'),
+    [`${SHARED}/link.type.ts`]: typeOf('LinkType'),
+    [`${SHARED}/views.mapper.ts`]: "import { LinkType } from './link.type';\nexport const toLink = (): LinkType => new LinkType();\n",
+    [`${FEATURE}/transport/graphql/pay.type.ts`]: imports('MoneyType'),
+    [`${OTHER}/transport/graphql/refund.type.ts`]: imports('MoneyType'),
+    [`${FEATURE}/transport/graphql/answer.type.ts`]: imports('AnswerType'),
+    [`${OTHER}/transport/graphql/answer.type.ts`]: imports('AnswerType'),
+    [`${FEATURE}/transport/graphql/pay.mapper.ts`]: imports('toLink'),
+    [`${OTHER}/transport/graphql/refund.mapper.ts`]: imports('toLink'),
+  } })), []);
+});
+
+test('a shared GraphQL type of one feature, of none or in another file is refused', (t) => {
+  assert.deepEqual(transport(judged(t, SOURCE_NAME_RULES, { files: {
+    [`${SHARED}/index.ts`]: barrel('money.type', 'idle.type'),
+    [`${SHARED}/money.type.ts`]: typeOf('MoneyType'),
+    [`${SHARED}/idle.type.ts`]: typeOf('IdleType'),
+    [`${SHARED}/money.input.ts`]: typeOf('MoneyInput'),
+    [`${FEATURE}/transport/graphql/pay.type.ts`]: imports('MoneyType'),
+    [`${FEATURE}/transport/graphql/pay.resolver.ts`]: imports('MoneyType'),
+  } })), [
+    `idle.type.ts:3 GraphQL type IdleType is used by no feature: modules/platform/graphql/ holds only what two or more features use. Delete it, or declare it under the transport/graphql/ of the feature that gives it.`,
+    'money.input.ts:3 GraphQL DTO classes belong under a feature transport/graphql/ boundary; one of two or more features stands in modules/platform/graphql/<name>.type.ts.',
+    `money.type.ts:3 GraphQL type MoneyType is used by one feature, ${FEATURE}: it belongs under ${FEATURE}/transport/graphql/. modules/platform/graphql/ holds only what two or more features use.`,
   ]);
 });

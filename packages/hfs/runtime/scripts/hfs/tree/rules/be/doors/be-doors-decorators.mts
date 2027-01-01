@@ -22,16 +22,19 @@ const COMMENTS = /\/\*[\s\S]*?\*\/|(?<![:'"`\\])\/\/[^\n]*/gu;
 const doorLives = fileRule('BE_TRANSPORT_SHAPE', ({ tree, ask, file, say }) => {
   const slot = slotName(file) ?? '';
   const stream = `an SSE door is the one \`@Sse\` method of \`<channel>.controller.ts\` under \`features/realtime/<channel>/transport/sse/\`; this file is in slot \`${slot || 'none'}\`.`;
+  // A spec's stand-in door proves a guard or an interceptor: it is no door of the app.
+  if (isSpec(file.rel)) return;
   for (const decorator of decoratorsIn(file.skeleton)) {
     if (!CONTROLLER_SLOTS.includes(slot) && isDecoratorOf(ask, file.rel, decorator, '@nestjs/common', 'Controller')) say(decorator.at, `A \`@Controller\` belongs in the \`transport/http\` slot of a feature (or the webhook or sse door slot of its kind); this file is in slot \`${slot || 'none'}\`.`);
     if (slot !== SSE_SLOT && isDecoratorOf(ask, file.rel, decorator, '@nestjs/common', 'Sse')) say(decorator.at, `\`@Sse\` opens a server-sent event stream; ${stream}`);
   }
-  if (slot === SSE_SLOT || isSpec(file.rel) || !file.rel.startsWith('src/') || file.rel.startsWith('src/tests/')) return;
+  if (slot === SSE_SLOT || !file.rel.startsWith('src/') || file.rel.startsWith('src/tests/')) return;
   const text = fileText(path.join(tree.config.root, ...file.rel.split('/')));
   if (STREAM_TEXT.test(text.replace(COMMENTS, ' '))) say(FILE_AT, `This file writes a \`text/event-stream\` answer; ${stream}`);
 });
 
 const noUseGuards = fileRule('BE_DEFAULT_DENY', ({ ask, file, say }) => {
+  if (isSpec(file.rel)) return;
   for (const decorator of decoratorsIn(file.skeleton)) {
     if (lastName(decorator.name) === 'UseGuards' || ask.origin(file.rel, decorator.name)?.name === 'UseGuards') say(decorator.at, '`@UseGuards(...)` picks a guard per door, so a door can forget it. Authentication and authorization are the global `APP_GUARD` chain.');
   }
@@ -39,7 +42,7 @@ const noUseGuards = fileRule('BE_DEFAULT_DENY', ({ ask, file, say }) => {
 
 const transportInjections = fileRule('BE_TRANSPORT_SHAPE', ({ ask, file, say }) => {
   const slot = slotName(file) ?? '';
-  if (!slot.startsWith('be.transport.')) return;
+  if (!slot.startsWith('be.transport.') || isSpec(file.rel)) return;
   const isAllowed = (type: Written | undefined): boolean => ask.origins(file.rel, type).some(origin =>
     (origin.module === '@nestjs/cqrs' && (origin.name === 'CommandBus' || origin.name === 'QueryBus'))
     || (origin.name === 'RequestLocale' && slot === 'be.transport.http' && origin.file !== null && isOwner(ask, origin.file, 'platform', 'i18n')));
@@ -53,7 +56,7 @@ const transportInjections = fileRule('BE_TRANSPORT_SHAPE', ({ ask, file, say }) 
 
 /** `@Public` names a member of the `PublicReason` enum of `domain/identity`. Options or a reason the tree cannot follow are not judged. */
 const publicReason = fileRule('BE_DEFAULT_DENY', ({ tree, ask, file, say }) => {
-  if (file.rel.endsWith('.d.ts')) return;
+  if (file.rel.endsWith('.d.ts') || isSpec(file.rel)) return;
   for (const decorator of decoratorsIn(file.skeleton)) {
     const isPublic = lastName(decorator.name) === 'Public' || ask.origin(file.rel, decorator.name)?.name === 'Public';
     if (!isPublic) continue;

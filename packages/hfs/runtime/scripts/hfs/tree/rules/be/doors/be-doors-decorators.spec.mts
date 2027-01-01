@@ -51,3 +51,13 @@ test('a server-sent event stream is opened only by the sse door of a realtime ch
     'src/features/api/orders/transport/http/client.ts': "export const headers = { Accept: 'text/event-stream' };\n",
   } })), []);
 });
+
+test('a stand-in door of a spec is no door of the app; the same code in a source file is refused', (t) => {
+  const standIn = "import { Controller, Sse, UseGuards } from '@nestjs/common';\nimport { Public } from '@modules/domain/identity';\n@Controller() export class C {\n  constructor(readonly service: Service) {}\n  @Sse() @Public() @UseGuards(Some) s() {}\n}\n";
+  const specs = ['src/modules/domain/orders/a.interceptor.spec.ts', 'src/modules/domain/orders/a.guard.int-spec.ts', 'src/tests/e2e/a.e2e-spec.ts', `${http}/a.controller.spec.ts`];
+  assert.deepEqual(said(judged(t, DOOR_DECORATOR_RULES, { files: { ...identity, ...Object.fromEntries(specs.map((file) => [file, standIn])) } })), []);
+  const source = 'src/modules/domain/orders/a.interceptor.ts';
+  assert.deepEqual(said(judged(t, DOOR_DECORATOR_RULES, { files: { ...identity, [source]: standIn } })), [
+    `BE_DEFAULT_DENY ${source}:5`, `BE_DEFAULT_DENY ${source}:5`, `BE_TRANSPORT_SHAPE ${source}:3`, `BE_TRANSPORT_SHAPE ${source}:5`,
+  ]);
+});

@@ -496,7 +496,7 @@ BE_TIER_DIRECTION:
 BE_TRANSPORT_SHAPE:
   title: "Transport does more than map and dispatch"
   title_vi: "Tầng giao tiếp làm nhiều hơn chuyển lệnh"
-  meaning_vi: "Mỗi resolver, controller, gateway, consumer, job hoặc lệnh CLI chỉ ánh xạ đầu vào, gửi đúng một command hoặc query qua bus được tiêm và ánh xạ kết quả. Bộ kiểm tra thấy transport tiêm thứ khác ngoài InjectCommandBus/InjectQueryBus (và InjectRequestLocale cho REST), tiêm EntityManager, bọc phản hồi trong envelope, dùng GraphQLJSON hoặc cửa REST không có lý do."
+  meaning_vi: "Mỗi resolver, controller, gateway, consumer, job hoặc lệnh CLI chỉ ánh xạ đầu vào, gửi đúng một command hoặc query qua bus được tiêm và ánh xạ kết quả. Bộ kiểm tra thấy transport tiêm thứ khác ngoài InjectCommandBus/InjectQueryBus (và InjectRequestLocale cho REST), tiêm EntityManager, bọc phản hồi trong envelope, dùng GraphQLJSON hoặc cửa REST không có lý do, hoặc một class GraphQL nằm ngoài transport/graphql/ của tính năng. Kiểu GraphQL mà hai tính năng trở lên cùng dùng thì nằm ở modules/platform/graphql/<name>.type.ts, và chỉ ở đó; kiểu chỉ một tính năng dùng, hoặc không ai dùng, không được ở đó."
   nextStep_vi: "Đưa logic vào handler của tính năng, để transport chỉ gọi commandBus.execute(new XCommand({ request, principal })) và trả kiểu kết quả; xóa envelope và thay GraphQLJSON bằng input có kiểu. Sửa theo thông báo của bộ kiểm tra và mục của luật trong BE-CONVENTION; không thêm ngoại lệ, không tắt luật."
 
 BE_UNIT_SPEC_NOT_STAGED:
