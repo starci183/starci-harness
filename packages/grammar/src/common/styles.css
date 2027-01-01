@@ -1374,13 +1374,7 @@
      */
     /* @grammar-owner: HorizontalScrollRegion, MarkdownArticle, WorkspaceShell */
 
-    /* The strip of a code pads its cells for their focus ring; that room is not the field's, so the field is as tall as an Input. */
-    .starci-core-otp-control {
-        display: flow-root;
-        min-width: 0;
-    }
-
-    .starci-core-otp-control > .starci-horizontal-scroll-frame { margin-block: calc(var(--grammar-identity-gap) * -1); }
+    .starci-core-otp-control { min-width: 0; }
 
     /* A cell of a code is a field: the one control height. */
     .starci-core-otp-field .input-otp__slot { block-size: var(--starci-core-field-min-height); }

@@ -17,6 +17,10 @@ Earlier release notes are in Git at `85624cbbe`.
 - Look: an `EmptyNotice` stands in the middle of its region, with its icon or as a line (`mark="none"`). The line stood at the start edge. App follow-up: drop a wrapper that centred a line.
 - Added: `EntryHead identity` takes two marks, `{ marks: [<Mark />, <img ... />], name: "Northstar and Cedar Thread" }` (the type `EntryHeadPair`): each 56, the second 8 over the first, read out as one image by its `name`. One mark stays 40 and decorative. App follow-up: two logos the app laid over each other above an `EntryHead` go into `identity`.
 
+## 0.67.1 - 2027-01-01
+
+- Fixed: the six cells of an `OtpInput` never scroll, so no arrow stands over the first and the last one: in a row that centres it they stood there all the time. In a column under 268 (a dialog on a 320 screen) the cells narrow together, and its loading shape does too. App follow-up: drop a fixed width put round the field to keep the arrows away.
+
 ## 0.67.0 - 2027-01-01
 
 - Fixed, Core: the views (`Tabs`) under the name of a side pane have no line under them where nothing follows them in their `PaneSection`, and what stands below keeps 16 from them. Their height is the one they have with a list after them. App follow-up: drop a `Stack` that wraps the `PaneHeader` and the `Tabs` only to keep that line away.
