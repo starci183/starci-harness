@@ -88,7 +88,7 @@ export const sampleSource = (read: () => Promise<Rows | undefined>): SampleSourc
         const early = EARLY_MS.filter((ms) => ms < intervalMs).map((ms) => setTimeout(take, ms).unref())
         timer ??= setInterval(take, intervalMs).unref()
         return () => {
-            early.forEach(clearTimeout)
+            for (const timeout of early) clearTimeout(timeout)
             observers.delete(observe)
             if (observers.size > 0) return
             clearInterval(timer)
