@@ -460,8 +460,8 @@ export function environmentRecipients(
   const own = read >= 0 && rules[read]?.path_regex && [...declaredUnits(stackDocOf(repoRoot)).filter((other) => other !== environment), 'undeclared/unit'].every((other) => firstRuleFor([rules[read]] as CreationRule[], memberProbe(other)) < 0) ? read : -1;
   if (own >= 0) rules[own] = { ...rules[own], path_regex: regex, age: next.join(",") };
   else {
-    const appWide = rules.findIndex((rule) => !rule?.path_regex || rule.path_regex === PATH_RULE);
-    rules.splice(appWide < 0 ? rules.length : appWide, 0, { path_regex: regex, age: next.join(",") });
+    // before the rule sops reads for the unit now, so the new rule is the one it reads
+    rules.splice(read < 0 ? rules.length : read, 0, { path_regex: regex, age: next.join(",") });
   }
   if (!execute) {
     stdout(`dry run: would set the ${environment} recipients of .sops.yaml to ${next.join(", ")} (now ${current.join(", ") || "none"}); add --execute\n`);
