@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 9.23.3 - 2027-01-01
+
+- Fixed: `use-intl-formatter` leaves a package at the root of an app alone. It has no `next-intl` and writes with the locale and the zone it is handed. App follow-up: none.
+
 ## 9.23.2 - 2027-01-01
 
 - The line follows `@starci/eslint-grammar` 0.66. App follow-up: raise both in one change.

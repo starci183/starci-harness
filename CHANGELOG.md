@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.1.5 - 2027-01-01
+
+- Fixed: a command of two lines in a sentence or a timeline no longer lies over the line under it (@starci/grammar 0.66.2).
+- Fixed: a package at the root of an app may write numbers and dates with `Intl` (@starci/eslint-canon-fe 9.23.3), and a package build that fails says why (@starci/hfs 6.19.4).
+
 ## 2.1.4 - 2027-01-01
 
 - Changed: the CLI requires @starci/hfs@6.19.3, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).

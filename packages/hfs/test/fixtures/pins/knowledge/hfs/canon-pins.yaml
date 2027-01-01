@@ -15,8 +15,8 @@ pins:
     version: 0.2.5
     side: fe
   '@starci/grammar':
-    version: 0.66.1
-    range: '~0.66.1'
+    version: 0.66.2
+    range: '~0.66.2'
     side: fe
   '@starci/next-i18n':
     version: 0.1.5
@@ -26,8 +26,8 @@ pins:
     range: '~3.29.1'
     side: be
   '@starci/eslint-canon-fe':
-    version: 9.23.2
-    range: '~9.23.2'
+    version: 9.23.3
+    range: '~9.23.3'
     side: fe
   '@starci/eslint-grammar':
     version: 0.66.0
@@ -88,7 +88,7 @@ pins:
     version: 1.0.0
     side: be
   '@starci/hfs':
-    version: 6.19.3
+    version: 6.19.4
     side: both
   typescript:
     version: 5.9.3

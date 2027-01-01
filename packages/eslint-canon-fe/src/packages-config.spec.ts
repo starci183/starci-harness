@@ -138,3 +138,11 @@ test("a .tsx file of a package outside every declared front-end slot (src/panels
     assert.match(plain.map((message) => message.message).join(", "), /No matching configuration/, "a .ts file there is the back-end canon's")
   } finally { app.cleanup() }
 })
+
+test("a root package has no next-intl: it writes a value with the locale and the zone it is handed (`use-intl-formatter`)", () => {
+  const text = "/** The money of a session. */\nexport const moneyOf = (locale: string): string => Intl.NumberFormat(locale).format(1)\n"
+  const app = appWith({ "src/views/money.ts": text })
+  try {
+    assert.deepEqual(lint(app.root, app.hfs, "packages/sdk/src/views/money.ts", text).map((message) => message.ruleId), [])
+  } finally { app.cleanup() }
+})

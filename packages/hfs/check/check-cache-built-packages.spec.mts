@@ -127,6 +127,13 @@ test('two packages that need each other are built in the order of their folders'
   assert.equal(order.length, 2);
 });
 
+test('a build that fails is told by its own last lines, not by those npm closes with', async () => {
+  const { root, tracked } = app();
+  const answer = { status: 1, stdout: '> @app/i18n@0.0.0 build\n> tsc\n\nsrc/index.ts(3,1): error TS2304: Cannot find name', stderr: 'npm error command failed\nnpm error path /app/fe/packages/i18n' };
+  const result = await buildPackages({ repoRoot: root, built: builtPackagesOf(root, tracked), env: {}, run: () => Promise.resolve(answer as Awaited<ReturnType<CommandRun>>) });
+  assert.match(result.failed[0]?.message ?? '', /failed \(exit 1\): src\/index\.ts\(3,1\): error TS2304: Cannot find name$/u);
+});
+
 const CLEAN: ProgramVerdict = { files: 1, findings: [] };
 
 /** The types step after the `prepare` step, as the plan of the check runs them, and what each of the two found. */

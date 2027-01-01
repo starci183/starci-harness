@@ -4,12 +4,13 @@
  * it takes the locale and the zone of the machine, so the server and the browser write two texts.
  *
  * WHAT IT LETS THROUGH: `Intl.DateTimeFormat().resolvedOptions()`, which asks the browser for its zone and writes nothing; the other `Intl` tools
- * (`Collator`, `Segmenter`); an `Intl` through an alias; specs.
+ * (`Collator`, `Segmenter`); an `Intl` through an alias; specs; a package at the root of the repository (slot `app.packages`), which has no `next-intl` and is
+ * handed the locale and the zone by who calls it.
  */
 import type { TSESTree } from "@typescript-eslint/utils"
 import { isGlobalName, memberName } from "@starci/eslint-grammar/lib/names.mjs"
 import { defineRule, type Recommended, type Rules } from "../lib/rule.ts"
-import { isProductSource } from "../lib/scope.ts"
+import { inSlot, isProductSource } from "../lib/scope.ts"
 
 const FORMATTERS: ReadonlySet<string | null> = new Set(["DateTimeFormat", "NumberFormat", "RelativeTimeFormat", "ListFormat", "DurationFormat"])
 const TO_LOCALE: ReadonlySet<string | null> = new Set(["toLocaleString", "toLocaleDateString", "toLocaleTimeString"])
@@ -32,7 +33,7 @@ export const useIntlFormatter = defineRule({
     },
   },
   create(context) {
-    if (!isProductSource(context) || SPEC.test(context.filename)) return {}
+    if (!isProductSource(context) || inSlot(context, "app.packages") || SPEC.test(context.filename)) return {}
     return {
       MemberExpression(node: TSESTree.MemberExpression) {
         const name = memberName(node)

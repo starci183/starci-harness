@@ -135,7 +135,15 @@ export interface PackageBuildResult {
   readonly failed: readonly { readonly pkg: BuiltPackage; readonly message: string }[];
 }
 
-const tailOf = (text: string): string => text.split('\n').map((line) => line.trim()).filter(Boolean).slice(-5).join(' | ').slice(0, 600);
+/** npm closes a failed script with lines of its own, which say where it ran and not why. */
+const NPM_CLOSING = /^npm (?:error|ERR!|warn|notice)/u;
+
+/** The last lines a build printed: those of the build itself, and npm's only when there is nothing else. */
+const tailOf = (text: string): string => {
+  const lines = text.split('\n').map((line) => line.trim()).filter(Boolean);
+  const own = lines.filter((line) => !NPM_CLOSING.test(line) && !line.startsWith('> '));
+  return (own.length > 0 ? own : lines).slice(-5).join(' | ').slice(0, 600);
+};
 
 /**
  * Builds every built package by `npm run build` in its own folder, as steps of the check's plan: each once the packages it needs are built, side by side with the
