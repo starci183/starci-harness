@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 2.1.2 - 2027-01-01
 
+- Changed: the CLI requires @starci/hfs@6.19.1, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).
+
 - Fixed: what raising the first apps to 2.1.1 showed: @starci/hfs 6.19.1 (boot proofs of command line apps, two false findings, the tsconfig files of the back end) and @starci/grammar 0.65.1 (the types of a tile, the columns of a fork); their changelogs name each. Raise both with the CLI.
 - Fixed: the trial install of a release waits for a sibling package npm does not serve yet.
 
