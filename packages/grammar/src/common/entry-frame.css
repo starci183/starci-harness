@@ -89,28 +89,32 @@
     }
 
     /*
-     * Under a head the task stands in the middle of the window: the top and the foot share what is left in equal parts, whatever each holds, and never get
-     * smaller than what they hold, so a form taller than the window starts under the tools and the page scrolls.
+     * The form and its footer are one block in the middle of the window: the room over it and the room under it are equal, whatever the top
+     * bar holds, and the top never gets smaller than the bar, so a block taller than the window starts under the tools and the page scrolls.
      */
-    .starci-core-entry-frame[data-grammar-entry-layout="centred"] .starci-core-entry-task:has(.starci-core-entry-head) {
+    .starci-core-entry-frame[data-grammar-entry-layout="centred"] .starci-core-entry-task {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: minmax(min-content, 1fr) auto minmax(min-content, 1fr);
+        grid-template-rows: minmax(min-content, 1fr) auto auto minmax(0, 1fr);
     }
 
-    .starci-core-entry-task:has(.starci-core-entry-head) > .starci-core-entry-bar {
-        align-self: start;
+    .starci-core-entry-frame[data-grammar-entry-layout="centred"] .starci-core-entry-task > .starci-core-entry-bar {
+        grid-row: 1;
+        align-items: flex-start;
+        padding-block-end: var(--grammar-row-gap);
     }
 
-    .starci-core-entry-task:has(.starci-core-entry-head) > .starci-core-entry-center {
-        padding-block: var(--grammar-inset-open);
+    .starci-core-entry-frame[data-grammar-entry-layout="centred"] .starci-core-entry-task > .starci-core-entry-center {
+        grid-row: 2;
+        padding-block: 0;
     }
 
-    .starci-core-entry-task:has(.starci-core-entry-head) > .starci-core-entry-footer {
-        align-self: end;
+    .starci-core-entry-frame[data-grammar-entry-layout="centred"] .starci-core-entry-task > .starci-core-entry-footer {
+        grid-row: 3;
+        margin-block-start: var(--grammar-section-gap);
     }
 
-    /* The head of an entry: the mark, the title, one muted line. 16 under the mark and 8 under the title. */
+    /* The head of an entry: the mark, the title, one muted line. 16 under the mark and 4 under the title. */
     .starci-core-entry-head {
         --_gap-after: 0rem;
 
@@ -118,7 +122,7 @@
         min-inline-size: 0;
         flex-direction: column;
         align-items: center;
-        gap: var(--grammar-inline-gap);
+        gap: var(--grammar-identity-gap);
         margin-block-end: calc(var(--grammar-section-gap) - var(--_gap-after));
         text-align: center;
     }
@@ -146,7 +150,7 @@
         block-size: var(--grammar-entry-mark-size);
         align-items: center;
         justify-content: center;
-        margin-block-end: var(--grammar-inline-gap);
+        margin-block-end: calc(var(--grammar-row-gap) - var(--grammar-identity-gap));
     }
 
     .starci-core-entry-head-mark > :is(img, svg) {
@@ -156,7 +160,7 @@
         object-fit: contain;
     }
 
-    /* The mark of a workspace in letters: the same 48, with the corner of a field. */
+    /* The mark of a workspace in letters: the same 40, with the corner of a field. */
     .starci-core-entry-head-mark > .starci-core-avatar[data-grammar-avatar-size] {
         --avatar-size: var(--grammar-entry-mark-size);
         --grammar-radius-chip: var(--grammar-radius-field);
@@ -169,6 +173,13 @@
         display: flex;
         min-inline-size: 0;
         align-items: center;
+    }
+
+    /* On a phone a link is a touch tall; a row of links under the form lends the column none of that, so its words stand 16 under the form and 32 over the footer. */
+    @media (pointer: coarse), (max-width: 40rem) {
+        .starci-core-entry-frame[data-grammar-entry-layout="centred"] .starci-core-entry-form > .starci-core-cluster:has(> .starci-core-link[data-grammar-link-content="text"]) {
+            margin-block: calc((var(--grammar-leading-md) - var(--grammar-touch-size)) / 2);
+        }
     }
 
     @media (min-width: 64rem) {

@@ -12,7 +12,7 @@ const stickers: readonly Sticker[] = [
 ];
 
 export const FinishPage = () => (
-  <EntryFrame layout="centred" label="Xong bài" tools={null} footer={null}>
+  <EntryFrame layout="centred" label="Xong bài" footer={null}>
     <FinishScreen
       title="Phở tới rồi!"
       ticket={{ kicker: 'Bài 3', title: 'Gọi một bát phở', meta: 'Đúng 7 trên 8 câu' }}

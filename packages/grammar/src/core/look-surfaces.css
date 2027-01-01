@@ -3,28 +3,26 @@
     /* Every declaration is important: this layer is earlier than Common's, so a normal one would lose. */
 
     /*
-     * THE GROUND UNDER A CONTROL. A `border` button and a field follow it. On white they are outlined: a clear face and one line of the border. On the grey they are raised: the white face and the thin line of the field's shadow.
+     * THE GROUND UNDER A CONTROL. A `border` button and a field follow it. On white they are outlined: a clear face and one line of the border. On the grey they are raised: a white face and the same line.
      * A host names its ground in one word: `--starci-core-on-white` empty is white, `initial` is grey, and the nearest host wins. The two looks are written here once, in inherited properties the controls paint from
-     * (look-controls.css, look-fields.css); every class that names a ground stands in this list, for the look is worked out there. A bordered icon button keeps its own face: a grey circle on the grey.
+     * (look-controls.css, look-fields.css); every class that names a ground stands in this list, for the look is worked out there. A line that only white needs (between rows, round an Alert) is `--starci-core-ground-line`.
      */
     /* @grammar-owner: SurfaceCard, Pane, Alert, EmptyNotice, ListBox, FileTree, DataTable, Section, Accordion, ChatFrame, MessageBubble, CardKeyboard, Inset, SplitPane, ProductFrame, SchemaForm */
     .grammar-common-root[data-grammar-family="core"],
     .grammar-common-root[data-grammar-family="core"] :where(.starci-core-surface, .starci-core-dialog, .starci-core-drawer, .starci-core-popover, .starci-core-toast, [data-grammar-overlay-surface]:not([data-grammar-overlay-surface="lightbox"]), .popover, .dropdown__popover, .select__popover, .combo-box__popover, .date-picker__popover, .date-range-picker__popover, .starci-core-mention-list, .starci-core-caret-menu, .starci-core-selection-toolbar, .starci-core-list-row[data-grammar-board-card], .starci-core-data-table-card, .starci-core-product-frame, .starci-core-wizard, .starci-core-dropzone-zone, .starci-core-dropzone-list, .starci-core-code-block, .starci-core-figure-frame-content, .starci-core-empty-notice:not([data-grammar-empty-frame="none"], [data-grammar-error-layout]), .starci-core-pane, .starci-core-alert > *, .starci-core-empty-notice > *, .starci-core-list-box, .starci-core-list-box > [role="group"], .starci-core-file-tree, .starci-core-data-table-list, .starci-core-section-list, .starci-core-generic-accordion, .starci-core-chat-frame, .starci-core-chat-frame-footer, .starci-core-message-bubble-body, .starci-core-card-keyboard, .starci-core-inset, .starci-core-split-region, .starci-core-vault-center, .starci-core-product-frame-bar, .starci-core-schema-decision) {
         --_white-face: var(--starci-core-on-white) transparent;
         --_white-line: var(--starci-core-on-white) var(--border);
-        --_white-raise: var(--starci-core-on-white) 0 0 transparent;
         --starci-core-control-face: var(--_white-face, var(--surface));
         --starci-core-field-face: var(--_white-face, var(--surface));
-        --starci-core-control-line: var(--_white-line, transparent);
-        --starci-core-control-raise: var(--_white-raise, var(--field-shadow));
-        --starci-core-icon-face: var(--_white-face, var(--starci-core-icon-grey));
+        --starci-core-control-line: var(--border);
+        --starci-core-ground-line: var(--_white-line, transparent);
     }
-    .grammar-common-root[data-grammar-family="core"] { --starci-core-on-white: initial; --starci-core-icon-grey: var(--default); }
+    .grammar-common-root[data-grammar-family="core"] { --starci-core-on-white: initial; }
     /* @grammar-owner: SurfaceCard, Dialog, AlertDialog, Drawer, Popover, DropdownMenu, Toast, Select, ComboBox, DatePicker, DateRangePicker, MentionInput, RichTextEditor, ListRow, DataTable, ProductFrame, Wizard, Dropzone, CodeBlock, FigureFrame, EmptyNotice */
     .grammar-common-root[data-grammar-family="core"] :where(.starci-core-surface, .starci-core-dialog, .starci-core-drawer, .starci-core-popover, .starci-core-toast, [data-grammar-overlay-surface]:not([data-grammar-overlay-surface="lightbox"]), .popover, .dropdown__popover, .select__popover, .combo-box__popover, .date-picker__popover, .date-range-picker__popover, .starci-core-mention-list, .starci-core-caret-menu, .starci-core-selection-toolbar, .starci-core-list-row[data-grammar-board-card], .starci-core-data-table-card, .starci-core-product-frame, .starci-core-wizard, .starci-core-dropzone-zone, .starci-core-dropzone-list, .starci-core-code-block, .starci-core-figure-frame-content, .starci-core-empty-notice:not([data-grammar-empty-frame="none"], [data-grammar-error-layout])) { --starci-core-on-white: ; }
-    /* A grey fill inside white is the grey ground: what stands on it is raised, and a bordered icon button is one ink step darker than it. */
+    /* A grey fill inside white is the grey ground: what stands on it is raised. */
     /* @grammar-owner: Inset, SchemaForm */
-    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-inset, .starci-core-schema-decision) { --starci-core-on-white: initial; --starci-core-icon-grey: color-mix(in oklab, var(--default), var(--foreground) 6%); }
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-inset, .starci-core-schema-decision) { --starci-core-on-white: initial; }
     /* @grammar-owner: ProductFrame */
     .grammar-common-root[data-grammar-family="core"] .starci-core-product-frame-bar { --starci-core-on-white: initial; }
 
@@ -81,7 +79,7 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-surface[data-grammar-surface-kind="spotlight"]:not([data-grammar-surface-highlight], [data-grammar-surface-ground], :has([data-grammar-whole-action]:is(:hover, :focus-visible, :active)), [data-grammar-overlay-surface] *) { background-color: var(--surface) !important; }
     /* On a white host (card or overlay) there is no second shadow: the soft secondary fill marks the card instead. */
     .grammar-common-root[data-grammar-family="core"] :is(.starci-core-surface, .starci-core-dialog, .starci-core-drawer:not([data-grammar-drawer-chat]), .starci-core-popover) .starci-core-surface:not([data-grammar-surface-featured]) { box-shadow: none !important; }
-    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-surface, .starci-core-dialog, .starci-core-drawer:not([data-grammar-drawer-chat]), .starci-core-popover) .starci-core-surface:not([data-grammar-surface-highlight], [data-grammar-surface-ground]) { --starci-core-on-white: initial; --starci-core-icon-grey: color-mix(in oklab, var(--default), var(--foreground) 6%); background-color: var(--surface-secondary) !important; }
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-surface, .starci-core-dialog, .starci-core-drawer:not([data-grammar-drawer-chat]), .starci-core-popover) .starci-core-surface:not([data-grammar-surface-highlight], [data-grammar-surface-ground]) { --starci-core-on-white: initial; background-color: var(--surface-secondary) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-surface[data-grammar-in-overlay][data-grammar-in-overlay]:not([data-grammar-surface-highlight], [data-grammar-surface-ground]):has([data-grammar-whole-action]:is(:hover, :focus-visible)) { background-color: var(--default) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-surface[data-grammar-in-overlay][data-grammar-in-overlay]:not([data-grammar-surface-highlight], [data-grammar-surface-ground]):has([data-grammar-whole-action]:active) { background-color: color-mix(in oklab, var(--default) 92%, var(--foreground)) !important; }
 
@@ -225,7 +223,7 @@
     /* Core's alert is one white sheet, HeroUI's own. The ground it stands on draws its edge: one thin line on white, none on grey, where the change of ground is the edge. The tone is only in the mark, drawn as `IconTile` `size="row"`: its plate, its glyph, its tone pair. In a list card, a fold, a table or a board card it is a row of that card and has no box. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert {
         gap: var(--grammar-inline-gap) var(--grammar-item-gap) !important; padding: var(--grammar-inset) !important; --_alert-muted: var(--muted);
-        background: var(--surface) !important; box-shadow: inset 0 0 0 var(--grammar-hairline) var(--starci-core-control-line) !important;
+        background: var(--surface) !important; box-shadow: inset 0 0 0 var(--grammar-hairline) var(--starci-core-ground-line) !important;
     }
     /* @grammar-owner: Alert, SurfaceCard, ListRow, Section */
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert:is(:is(.starci-core-data-table, .starci-core-data-table-list, .starci-core-data-table-card, .starci-core-list-row[data-grammar-board-card], :is(.starci-core-section-list:has(:is(a, button, input, select, textarea, [role="switch"], [tabindex="0"], [data-grammar-skeleton="true"])), .starci-core-generic-accordion):not(:is(.starci-core-pane:where(:not([data-grammar-pane-ground="page"])), .starci-core-pane-section:where(:not([data-grammar-pane-ground="page"] *)), .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *)) *):not([data-grammar-overlay-surface] *) { background: transparent !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
@@ -261,7 +259,7 @@
     /* A failed read in a band of a pane is the alert's sheet: white, its edge drawn by the ground, the tone only in its mark. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-empty-notice[data-grammar-error-layout="band"] {
         align-items: center !important; gap: var(--grammar-inline-gap) var(--grammar-inset) !important; padding: var(--grammar-inset) !important;
-        background: var(--surface) !important; color: var(--foreground) !important; box-shadow: inset 0 0 0 var(--grammar-hairline) var(--starci-core-control-line) !important;
+        background: var(--surface) !important; color: var(--foreground) !important; box-shadow: inset 0 0 0 var(--grammar-hairline) var(--starci-core-ground-line) !important;
     }
     .grammar-common-root[data-grammar-family="core"] .starci-core-empty-notice[data-grammar-error-layout="band"] > .starci-core-notice-copy { gap: 0 !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-empty-notice[data-grammar-error-layout="band"] > * { --starci-core-on-white: ; }

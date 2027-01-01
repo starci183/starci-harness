@@ -18,7 +18,7 @@
     }
 
     .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="outgoing"]:not([data-grammar-bubble-content="card"]) .starci-core-message-bubble-body {
-        --starci-core-control-face: color-mix(in oklab, var(--default), var(--foreground) 6%); --starci-core-field-face: var(--fill); --starci-core-control-line: transparent; --starci-core-control-raise: 0 0 transparent; --starci-core-icon-face: color-mix(in oklab, var(--default), var(--foreground) 6%);
+        --starci-core-control-face: color-mix(in oklab, var(--default), var(--foreground) 6%); --starci-core-field-face: var(--fill); --starci-core-control-line: transparent; --starci-core-ground-line: transparent;
         padding: var(--grammar-inset-nested) var(--grammar-inset-card) !important;
         background: var(--default) !important;
         color: var(--foreground) !important;
@@ -117,9 +117,9 @@
     }
 
     /* @grammar-owner: Textarea */
-    /* The composer is one soft field with no outline; the focus ring and the invalid edge stay. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-textarea-box[data-grammar-composer-box="own"] {
-        --starci-core-control-face: var(--surface); --starci-core-control-raise: 0 0 transparent; --starci-core-icon-face: var(--surface);
+    /* A composer (what is written is sent, or it stands in a chat) is one soft field with no outline; the focus ring and the invalid edge stay. On a form the box is a field (look-fields.css). */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-textarea-box[data-grammar-composer-box="own"][data-grammar-composer-of="chat"] {
+        --starci-core-control-face: var(--surface);
         border-color: transparent !important;
         border-radius: var(--grammar-radius-item) !important;
         background: var(--fill) !important;
@@ -158,9 +158,9 @@
 
     /* @grammar-owner: ListRow */
     /* A pressable row of a pane list (a conversation) hovers as a list item. */
-    /* On the white a line stands between rows that each carry their own command or control; on the grey none, as no control has one there. It leads the eye from the words to the button at the far end. A row that is itself what one presses, also with an icon button at its end, or is only read, has none. */
+    /* On the white a line stands between rows that each carry their own command or control; on the grey none, where the rows lie bare. It leads the eye from the words to the button at the far end. A row that is itself what one presses, also with an icon button at its end, or is only read, has none. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:not([data-grammar-diff], [data-grammar-diff-skeleton], [data-grammar-board-card]) { --_row-rule: transparent; border-top-color: transparent !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:is([data-grammar-actions="true"]:not([data-grammar-menu-only], [data-grammar-chevron-only], [data-grammar-row-pressable="true"]:not(:has(> .starci-core-list-row-actions .starci-core-button))), :has(> .starci-core-list-row-detail .starci-core-button)):not([data-grammar-diff], [data-grammar-diff-skeleton], [data-grammar-board-card], [data-grammar-list-layout="suggestions"] *) { --_row-rule: color-mix(in oklab, var(--starci-core-control-line) 80%, transparent); border-top-color: var(--_row-rule) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:is([data-grammar-actions="true"]:not([data-grammar-menu-only], [data-grammar-chevron-only], [data-grammar-row-pressable="true"]:not(:has(> .starci-core-list-row-actions .starci-core-button))), :has(> .starci-core-list-row-detail .starci-core-button)):not([data-grammar-diff], [data-grammar-diff-skeleton], [data-grammar-board-card], [data-grammar-list-layout="suggestions"] *) { --_row-rule: color-mix(in oklab, var(--starci-core-ground-line) 80%, transparent); border-top-color: var(--_row-rule) !important; }
     /* A filled row (hover, current) has the item corner, like a rail item, and no line touches it: neither its own nor the next row's. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:is([data-grammar-row-pressable="true"]:hover, [data-grammar-current="true"]):not([data-grammar-diff], [data-grammar-board-card]) { --_row-rule: transparent; border-radius: var(--grammar-radius-item) !important; border-top-color: transparent !important; }
     /* A hovered or current row is filled about as dark as the empty track: it publishes a darker track for the bars standing on it. */
@@ -186,9 +186,9 @@
         background: var(--surface) !important;
     }
 
-    /* A decision is no reply: its foot is a band of its own from edge to edge, and its quiet buttons are a step darker than it. */
+    /* A decision is no reply: its foot is a band of its own from edge to edge, and its quiet buttons are raised on it. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-chat-frame-footer[data-grammar-chat-decision="true"] {
-        --starci-core-on-white: initial; --starci-core-icon-grey: color-mix(in oklab, var(--default), var(--foreground) 6%);
+        --starci-core-on-white: initial;
         padding-block-start: var(--grammar-row-gap) !important;
         background: var(--default) !important;
     }

@@ -254,6 +254,9 @@
     }
     /* On a phone the finish fills its screen, so its buttons stand under the thumb. */
     @media (max-width: 30rem) {
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-task:has(> .starci-core-entry-center > .starci-core-entry-form > .starci-offset-pop-finish) {
+            display: flex;
+        }
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-center:has(> .starci-core-entry-form > .starci-offset-pop-finish) {
             padding-block-end: 0;
         }

@@ -10,8 +10,8 @@
  * `accentText` and `accentSoft` are the soft pair's ink and ground, which the tones own. `accent` is the brand FILL (and the focus ring).
  *
  * `grounds` names what a control stands on. On `ground` (the desk) and on a grey fill inside a sheet a field and a `border` button are raised: the white of `sheet`
- * with the thin shadow of a field. On `sheet` (white, raised off the desk) they are outlined: clear, with one line, `line` (`--border`). `quiet` (`--default`) is the
- * grey of a bordered icon button on the desk. `fieldEdge` is HeroUI's field border, which is none. `field` (`--fill`) is ink over whatever it stands on, so it is
+ * with one line, `line` (`--border`). On `sheet` (white, raised off the desk) they are outlined: clear, with the same line. `quiet` (`--default`) is the
+ * grey fill of what is chosen or in use. `fieldEdge` is HeroUI's field border, which is none. `field` (`--fill`) is ink over whatever it stands on, so it is
  * written as the mix HeroUI draws.
  */
 export const STARCI_CORE_DNA = Object.freeze({

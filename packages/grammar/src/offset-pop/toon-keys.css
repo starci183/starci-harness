@@ -1375,6 +1375,18 @@
      * At the foot of a job (EntryFrame) the button stands on the answers' two edges: a foot is as wide as the form, and a CheckBar grows by its own
      * inset on both sides and down to the edge of the screen.
      */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-task:has(> .starci-core-entry-footer > .starci-core-stack) {
+        display: flex !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-task:has(> .starci-core-entry-footer > .starci-core-stack) > .starci-core-entry-center {
+        padding-block: var(--grammar-inset-open) var(--grammar-inset-wide) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-task:has(> .starci-core-entry-footer > .starci-core-stack) > .starci-core-entry-bar {
+        padding-block-end: 0 !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-footer:has(> .starci-core-stack) {
+        margin-block-start: 0 !important;
+    }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-footer > .starci-core-stack {
         max-inline-size: var(--grammar-entry-form-measure) !important;
     }

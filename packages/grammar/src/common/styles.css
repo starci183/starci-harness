@@ -860,6 +860,19 @@
         margin-block-end: var(--grammar-inline-gap);
     }
 
+    /* The names of the languages (`LanguageChoice`): words 16 apart. A name keeps its whole press height and lends the row none of it, so the row is as tall as its words. */
+    .starci-core-language-choice {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--grammar-row-gap);
+    }
+
+    .starci-core-language-choice-name {
+        display: inline-flex;
+        margin-block: calc((var(--grammar-leading-md) - var(--starci-core-control-min-size)) / 2);
+    }
+
     /* The places a link can be sent to (`ShareTargets`): equal cells that share the width, each cell the whole press target, its mark over its name. */
     .starci-core-share-targets {
         display: grid;
@@ -10486,6 +10499,21 @@
     .starci-core-text-action[data-appearance="muted"]{
         color: var(--muted) !important;
         font-weight: var(--grammar-weight-medium) !important;
+    }
+
+    /* A name in a `LanguageChoice`: the one in use is the ink at 500, the others regular. */
+    .starci-core-language-choice-name > .starci-core-text-action[data-current="false"]{
+        font-weight: var(--grammar-weight-regular) !important;
+    }
+
+    .starci-core-language-choice-name > .starci-core-text-action[data-current="true"]{
+        color: var(--foreground) !important;
+        cursor: default !important;
+        text-decoration-line: none !important;
+    }
+
+    .starci-core-language-choice-name > .starci-core-text-action[data-current="true"]:focus-visible{
+        text-decoration-line: underline !important;
     }
 
     .starci-core-text-action[data-appearance="destructive"]{

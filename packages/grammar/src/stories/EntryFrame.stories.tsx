@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import * as G from '../common/index.js';
 import { placeholderImage } from './fixtures.js';
 
@@ -50,13 +51,15 @@ const PROVIDERS = [
 ] as const;
 
 const Mark = () => <G.Avatar name="Cedar Thread" shape="rounded" tone="strong" isDecorative />;
-const Language = () => <G.Link href="#language">Language and region</G.Link>;
-const Legal = () => (
-  <G.NavLandmark label="Legal information" layout="bar">
-    <G.Link href="#privacy">Privacy</G.Link>
-    <G.Link href="#terms">Terms</G.Link>
-  </G.NavLandmark>
-);
+const LANGUAGES = [
+  { id: 'vi', label: 'Tiếng Việt' },
+  { id: 'en', label: 'English' },
+] as const;
+
+const Languages = () => {
+  const [language, setLanguage] = useState('en');
+  return <G.LanguageChoice label="Language" options={LANGUAGES} selectedId={language} onChoose={setLanguage} />;
+};
 
 const SignInForm = ({ isInvalid = false }: { readonly isInvalid?: boolean }) => (
   <G.Form label="Sign in with email" onSubmit={noop}>
@@ -78,7 +81,7 @@ const OtherWays = () => (
 /** A sign-in: the head, the form, the other ways in, the links, straight on the ground. The form column spaces them. */
 export const Centred: Story = {
   render: () => (
-    <G.EntryFrame layout="centred" label="Sign in" tools={<Language />} footer={<Legal />}>
+    <G.EntryFrame layout="centred" label="Sign in" footer={<Languages />}>
       <G.EntryHead identity={<Mark />} title="Sign in" description="Cedar Thread" />
       <SignInForm />
       <G.SocialSignIn providers={PROVIDERS} dividerLabel="or" pendingLabel="Leaving for Google…" onChoose={noop} />
@@ -90,7 +93,7 @@ export const Centred: Story = {
 /** One way in only: no divider, and the whole stands in the middle of the window. */
 export const CentredOneProvider: Story = {
   render: () => (
-    <G.EntryFrame layout="centred" label="Sign in" tools={<Language />} footer={null}>
+    <G.EntryFrame layout="centred" label="Sign in" footer={null}>
       <G.EntryHead identity={<Mark />} title="Sign in" description="Cedar Thread" />
       <G.SocialSignIn providers={PROVIDERS.slice(0, 1)} pendingLabel="Leaving for Google…" onChoose={noop} />
     </G.EntryFrame>
@@ -100,7 +103,7 @@ export const CentredOneProvider: Story = {
 /** It failed: the notice stands between the head and the form, and the field says what is wrong with it. */
 export const CentredFailed: Story = {
   render: () => (
-    <G.EntryFrame layout="centred" label="Sign in" tools={<Language />} footer={<Legal />}>
+    <G.EntryFrame layout="centred" label="Sign in" footer={<Languages />}>
       <G.EntryHead identity={<Mark />} title="Sign in" description="Cedar Thread" />
       <G.Alert tone="negative" title="You are not in yet" description="This Google account does not belong to company.com. Choose the company's account." />
       <SignInForm isInvalid />
@@ -113,7 +116,7 @@ export const CentredFailed: Story = {
 /** The workspace is not read yet: the head holds its height. */
 export const CentredLoadingHead: Story = {
   render: () => (
-    <G.EntryFrame layout="centred" label="Sign in" tools={<Language />} footer={<Legal />}>
+    <G.EntryFrame layout="centred" label="Sign in" footer={<Languages />}>
       <G.EntryHead identity={<Mark />} title="Sign in" description="Cedar Thread" isLoading />
       <SignInForm />
     </G.EntryFrame>
@@ -137,10 +140,41 @@ export const HeadInAFormAndAStack: Story = {
   ),
 };
 
+/** Settings at the top and the legal links under the form: the block stays in the middle of the window. */
+export const CentredWithTools: Story = {
+  render: () => (
+    <G.EntryFrame
+      layout="centred"
+      label="Sign in"
+      tools={<G.Link href="#help">Help</G.Link>}
+      footer={<G.NavLandmark label="Legal information" layout="bar"><G.Link href="#privacy">Privacy</G.Link><G.Link href="#terms">Terms</G.Link></G.NavLandmark>}
+    >
+      <G.EntryHead identity={<Mark />} title="Sign in" />
+      <SignInForm />
+    </G.EntryFrame>
+  ),
+};
+
+/** A card with no head of its own: the footer names the app 32 under it, and the two stand in the middle as one block. */
+export const CentredConsent: Story = {
+  render: () => (
+    <G.EntryFrame layout="centred" label="Allow access" footer={<G.Text tone="muted">Cedar Thread</G.Text>}>
+      <G.SurfaceCard ariaLabel="Allow access">
+        <G.Stack gap="row">
+          <G.Heading level={1} scale="title">Allow access?</G.Heading>
+          <G.Text tone="muted">The assistant wants to read the orders of this workspace.</G.Text>
+          <G.Button variant="primary" width="fill">Allow</G.Button>
+          <G.Button variant="border" width="fill">Cancel</G.Button>
+        </G.Stack>
+      </G.SurfaceCard>
+    </G.EntryFrame>
+  ),
+};
+
 /** A task kept on a card: the card under the head, 424 wide, and edge to edge on a phone. */
 export const CentredCard: Story = {
   render: () => (
-    <G.EntryFrame layout="centred" label="Accept the invitation" tools={<Language />} footer={<Legal />}>
+    <G.EntryFrame layout="centred" label="Accept the invitation" footer={<Languages />}>
       <G.EntryHead identity={<Mark />} title="Join Cedar Thread" description="Alex Morgan invited you" />
       <G.SurfaceCard ariaLabel="Your account">
         <SignInForm />

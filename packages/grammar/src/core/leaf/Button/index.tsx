@@ -16,7 +16,7 @@ import { useStanding } from "../../standingContext.js"
  * A Button is exactly one of:
  *
  *   - `primary`: solid, the ONE main action of a card or region (the CTA; at most one per region, law `DNA-COMMON-ONE-PRIMARY-PER-REGION`);
- *   - `border`: every secondary action, outlined on white and raised (white with a thin edge) on the grey (the default; a retry, a cancel, a row action, a head action);
+ *   - `border`: every secondary action, one thin line on the ground's look: clear on white, white on the grey (the default; a retry, a cancel, a row action, a head action);
  *   - `danger`: a destructive action (delete, disconnect, stop for good);
  *   - `link`: paints nothing in any state (no background, border, shadow or hover tint): its content is clear at rest and dims to 0.6 on hover and press,
  *     the cursor is a pointer, keyboard focus keeps the focus ring, selected (`isActive`) is the accent ink, disabled is 0.3. ONLY for a button in a TIGHT

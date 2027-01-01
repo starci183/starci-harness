@@ -1,6 +1,6 @@
 import {
     Badge, Button, CalendarDay, Code, MessageActions, MessageBubble, MessageStatus, PaneGrid, Pane, PaneSection, ChatFrame, PaneHeader, Hero, PageToolbar, Inset, PrimaryRailLayout, ResizableSplitPane, Board, ScheduleGrid, ProportionBar, Divider, Sublabel, EmptyNotice, Fragment, GrammarRoot,
-    EntryFrame, EntryHead, GlossaryTerm, Heading, HorizontalScrollRegion, Icon, IconButton, IconTile, Input,
+    EntryFrame, EntryHead, LanguageChoice, GlossaryTerm, Heading, HorizontalScrollRegion, Icon, IconButton, IconTile, Input,
     Markdown, MarkdownTableFrame, MediaGrid, MediaRow, BentoGrid, BentoCell, TierScale,
     NavLandmark, OtpInput, Page, PinnedActionBar, PressableField,
     Progress, Quote, Clause, FigureFrame, ChangelogEntry, RelativeTime, ReplyStrip, ChoiceCard, CheckList, Section, ShareTargets, Sidebar, StateMark, StatusDot,
@@ -28,7 +28,7 @@ export const COMMON_GRAMMAR_COMPONENTS = Object.freeze({
     IntervalChart, FunnelChart, Legend, SegmentBar,
     SchemaForm, ApprovalCard, ConflictCard, ProductFrame, SpecimenCard, PlaceholderSlot, StepSequence, Wizard,
     Badge, Button, CalendarDay, Code, MessageActions, MessageBubble, MessageStatus, PaneGrid, Pane, PaneSection, ChatFrame, PaneHeader, Hero, PageToolbar, Inset, PrimaryRailLayout, ResizableSplitPane, Board, ScheduleGrid, ProportionBar, Divider, Sublabel, EmptyNotice, Fragment, GrammarRoot,
-    EntryFrame, EntryHead, GlossaryTerm, Heading, HorizontalScrollRegion, Icon, IconButton, IconTile, Input,
+    EntryFrame, EntryHead, LanguageChoice, GlossaryTerm, Heading, HorizontalScrollRegion, Icon, IconButton, IconTile, Input,
     Markdown, MarkdownTableFrame, MediaGrid, MediaRow, BentoGrid, BentoCell, TierScale,
     NavLandmark, OtpInput, Page, PinnedActionBar, PressableField,
     Progress, Quote, Clause, FigureFrame, ChangelogEntry, RelativeTime, ReplyStrip, ChoiceCard, CheckList, Section, ShareTargets, Sidebar, StateMark, StatusDot,

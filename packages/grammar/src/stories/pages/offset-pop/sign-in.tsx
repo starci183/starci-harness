@@ -6,7 +6,6 @@ export const SignInPage = () => (
   <EntryFrame
     layout="centred"
     label="Đăng nhập"
-    tools={null}
     footer={<Link href="/dieu-khoan">Điều khoản</Link>}
   >
     <EntryHead title="Bát phở đầu tiên bằng tiếng Anh" description="Ba chặng, chừng mười phút" />

@@ -5,6 +5,7 @@ import { useInComposer } from "../../composerContext.js"
 import { TextArea as HeroTextArea, TextField as HeroTextField } from "@heroui/react"
 import { useEffect, useId, useMemo, useState, type ClipboardEvent, type CSSProperties, type KeyboardEvent, type ReactNode } from "react"
 import { GroundScope } from "../../groundContext.js"
+import { useSurfaceHost } from "../../surfaceContext.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import type { GlyphName } from "../../leaf/Icon/glyphs.js"
 import type { IconSource } from "../../leaf/Icon/index.js"
@@ -139,7 +140,7 @@ type TextTextareaProps = TextareaBaseProps & FieldControlProps & {
      * never empties it unsent.
      */
     readonly send?: TextareaSend
-    /** One action inside the box at its start (attach, emoji). The text starts after it; the mention list is unaffected. */
+    /** One action inside the box at its start (attach, emoji). The text starts after it; the mention list is unaffected. On a form, with no `send`, the box looks like every other field. */
     readonly startAction?: TextareaStartAction
     /** The composer's other commands, inside the box before its send: `IconButton`s (attach, voice, a "more" menu's trigger). They stand bare, 4 apart, level with the last line. */
     readonly endActions?: ReactNode
@@ -353,6 +354,9 @@ const TextareaControl = ({
 
     const activeId = isOpen ? `${listId}-${suggestions[active]?.id ?? ""}` : undefined
     const inComposer = useInComposer()
+    // What is sent, or stands in a chat, is a message and wears the composer's look; commands on a form leave the box a field.
+    const isInChat = useSurfaceHost() === "chat"
+    const isOfChat = isInChat || send !== undefined || onSubmitShortcut !== undefined
 
     return (
         <HeroTextField
@@ -380,7 +384,7 @@ const TextareaControl = ({
         >
             <FieldLabel isHidden={field.isLabelHidden} isRequired={field.isRequired}>{field.label}</FieldLabel>
             <div className="starci-core-textarea-anchor">
-                <div className="starci-core-textarea-box" {...(isComposer ? { "data-grammar-composer-box": inComposer ? "hosted" : "own" } : {})}>
+                <div className="starci-core-textarea-box" {...(isComposer ? { "data-grammar-composer-box": inComposer ? "hosted" : "own" } : {})} {...(isComposer && isOfChat ? { "data-grammar-composer-of": "chat" } : {})}>
                     {startAction === undefined ? null : (
                         <GroundScope value={{ kind: "band" }}>
                             <IconButton

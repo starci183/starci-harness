@@ -1,16 +1,17 @@
 import { useState } from 'react';
-import { Avatar, Button, Cluster, EntryFrame, EntryHead, Form, Input, Link, NavLandmark, SocialSignIn, Stack } from '../../../common/index.js';
+import { Avatar, Button, Cluster, EntryFrame, EntryHead, Form, Input, LanguageChoice, Link, SocialSignIn, Stack } from '../../../common/index.js';
 
 const noop = (): void => undefined;
+const LANGUAGES = [{ id: 'vi', label: 'Tiếng Việt' }, { id: 'en', label: 'English' }] as const;
 
 export const SignInPage = () => {
   const [provider, setProvider] = useState<string | undefined>(undefined);
+  const [language, setLanguage] = useState('vi');
   return (
     <EntryFrame
       layout="centred"
       label="Đăng nhập"
-      tools={<Link href="/en/sign-in">English</Link>}
-      footer={<NavLandmark label="Hỗ trợ" layout="bar"><Link href="/help">Trợ giúp</Link><Link href="/privacy">Quyền riêng tư</Link><Link href="/terms">Điều khoản</Link></NavLandmark>}
+      footer={<LanguageChoice label="Ngôn ngữ" options={LANGUAGES} selectedId={language} onChoose={setLanguage} />}
     >
       <EntryHead identity={<Avatar name="Mở Cửa" shape="rounded" tone="solid" isDecorative />} title="Đăng nhập" description="Mở Cửa" />
       <Form label="Đăng nhập bằng email" onSubmit={noop}>

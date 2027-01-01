@@ -31,6 +31,7 @@ export const REGION_LOADING_EXEMPT: Readonly<Record<string, string>> = {
     "composite/CardKeyboard": "drawn only by a loaded MessageBubble card face; its keys are Buttons, which read the region",
     "composite/ReplyStrip": "drawn only in a loaded MessageBubble body; a loading bubble draws its skeleton in its place",
     "composite/ChoiceCard": "drawn only in a loaded MessageBubble body; a loading bubble draws its skeleton in its place",
+    "composite/LanguageChoice": "static chrome: the app knows the names of its languages before any read",
     "composite/SocialSignIn": "draws nothing itself: every Button it holds reads the region",
     "composite/Footer": "app chrome",
     "composite/Sidebar": "app chrome",

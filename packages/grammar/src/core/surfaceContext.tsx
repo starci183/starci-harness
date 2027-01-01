@@ -14,14 +14,14 @@ import { StandingReset } from "./standingContext.js"
  * - `chrome` is a bar or a rail; it paints no surface a card could collide with.
  * - `chat` is a chat frame (`Pane content="chat"`).
  *
- * A field reads no host here: its face follows the ground in CSS (`core/look-surfaces.css`, `core/look-fields.css`).
+ * A field takes no face from here: that follows the ground in CSS (`core/look-surfaces.css`, `core/look-fields.css`). A `Textarea` with commands in its box asks only whether it stands in a chat.
  */
 export type SurfaceHost = "card" | "pane" | "overlay" | "chrome" | "chat"
 
 const SurfaceHostContext = createContext<SurfaceHost | null>(null)
 
 /**
- * Supplies the surface host (card, pane, overlay, chrome, chat) to every child, including portalled overlay content; a field never reads it.
+ * Supplies the surface host (card, pane, overlay, chrome, chat) to every child, including portalled overlay content.
  * A surface paints its own ground, so it also resets the band ink (`BandInkScope`): copy on a card that stands on a dark band is the card's ink again.
  * An overlay resets the host ground too: React context follows a portal, so an overlay opened from a bar or a head would otherwise draw its own buttons as that band's.
  */
