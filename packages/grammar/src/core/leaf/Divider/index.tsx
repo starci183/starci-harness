@@ -1,6 +1,7 @@
 "use client"
 
 import { Separator } from "@heroui/react"
+import { useBetweenSignInWays } from "../../hostContexts.js"
 import { useRefuseInCardActions } from "../../zoneContext.js"
 import { Text } from "../Text/index.js"
 import type { NoChildren } from "../../tier.js"
@@ -42,6 +43,7 @@ export type DividerProps = NoChildren & (LabelledDivider | UnlabelledDivider)
  */
 export const Divider = (props: DividerProps) => {
     useRefuseInCardActions("Divider")
+    const isBetweenWays = useBetweenSignInWays()
     if (props.label === undefined) {
         const semantics = props.semantics ?? "separator"
         const orientation = props.orientation ?? "horizontal"
@@ -66,7 +68,7 @@ export const Divider = (props: DividerProps) => {
             className="starci-core-divider"
         >
             <Separator aria-label={props.label} className="starci-core-divider-rule" />
-            <span aria-hidden="true"><Text as="span" role="caption" tone="muted">{props.label}</Text></span>
+            <span aria-hidden="true"><Text as="span" role={isBetweenWays ? "body" : "caption"} tone="muted">{props.label}</Text></span>
             <Separator aria-hidden="true" className="starci-core-divider-rule" />
         </div>
     )

@@ -14,6 +14,11 @@ export const ChatThreadContext = createContext<boolean>(false)
 
 export const useInChatThread = (): boolean => useContext(ChatThreadContext)
 
+/** Provided by SocialSignIn so the word of its Divider ("or") is a line of the form, in the body size, and not the caption of a date in a thread. */
+export const SignInWaysContext = createContext<boolean>(false)
+
+export const useBetweenSignInWays = (): boolean => useContext(SignInWaysContext)
+
 /** Provided by a host with a mark of its own for art that does not load (EmptyNotice): an Illustration calls it when its file failed. */
 export const IllustrationFailureContext = createContext<(() => void) | null>(null)
 

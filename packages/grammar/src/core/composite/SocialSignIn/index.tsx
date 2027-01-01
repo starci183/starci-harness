@@ -2,6 +2,7 @@
 
 import { Button } from "../../leaf/Button/index.js"
 import { Divider } from "../../leaf/Divider/index.js"
+import { SignInWaysContext } from "../../hostContexts.js"
 import type { BrandMarkName } from "../../leaf/BrandMark/index.js"
 import type { NoChildren } from "../../tier.js"
 
@@ -35,7 +36,7 @@ const isBrand = (id: string): id is BrandMarkName => id === "google" || id === "
  */
 export const SocialSignIn = ({ providers, dividerLabel, pendingId, pendingLabel, isDisabled = false, onChoose }: SocialSignInProps) => (
     <div className="starci-core-social-sign-in" data-component="SocialSignIn" data-tier="composite">
-        {dividerLabel === undefined ? null : <Divider label={dividerLabel} />}
+        {dividerLabel === undefined ? null : <SignInWaysContext.Provider value={true}><Divider label={dividerLabel} /></SignInWaysContext.Provider>}
         {providers.map((provider) => {
             const isPending = pendingId === provider.id
             return (

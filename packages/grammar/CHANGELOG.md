@@ -15,7 +15,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Changed: `tools` of `EntryFrame layout="centred"` is optional: left out, there is no top bar and no room for one. App follow-up: delete `tools={null}`.
 - Added: `LanguageChoice` (`label`, `options`, `selectedId`, `onChoose`), the names of the languages as words in a row, for the `footer` of a centred `EntryFrame`. App follow-up: a language switch in `tools` or built by hand becomes `footer={<LanguageChoice ... />}`.
 - Look, Core: a centred entry with no card in it stands straight on the grey, 360 wide. With a `SurfaceCard` it stays 424. App follow-up: in a sign-in and a sign-up, drop the `SurfaceCard` in the `EntryFrame`.
-- Changed: `SocialSignIn` stands under the form: the divider first, then the buttons, 8 apart. `dividerLabel` is optional. App follow-up: move `<SocialSignIn>` from above the `Form` to under it; where no form stands above it, delete `dividerLabel`.
+- Changed: `SocialSignIn` stands under the form: the divider first, its word in the body size (14), then the buttons, 8 apart. `dividerLabel` is optional. App follow-up: move `<SocialSignIn>` from above the `Form` to under it; where no form stands above it, delete `dividerLabel`.
 - Rule: a picture on a failure stands only on the two pages Next.js itself falls back to, an address nothing answers (`not-found.tsx`, in the app's frame or without it) and the whole app gone (`global-error.tsx`). A record that is gone from a page that is there, the ordinary 404, is `EmptyNotice isError reason="missing"`, and one page that failed in its frame `scope="page" isError`: an icon. Look: nothing moved. App follow-up: search for `systemPage` and for a plain `EmptyNotice` that says something is gone, and give each its case.
 
 ## 0.66.3 - 2027-01-01

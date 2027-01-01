@@ -3,7 +3,7 @@ import { useState } from 'react';
 import * as G from '../common/index.js';
 import { placeholderImage } from './fixtures.js';
 
-const meta: Meta = { title: 'Frames/EntryFrame', parameters: { layout: 'fullscreen' } };
+const meta: Meta = { title: 'Frames/EntryFrame', parameters: { layout: 'fullscreen', grammar: { bleed: true } } };
 export default meta;
 type Story = StoryObj;
 
@@ -125,7 +125,7 @@ export const CentredLoadingHead: Story = {
 
 /** The head keeps its 32 as the first child of a `Form` and of a `Stack` too: the two columns of fields start at the same height. */
 export const HeadInAFormAndAStack: Story = {
-  parameters: { layout: 'padded' },
+  parameters: { layout: 'padded', grammar: { bleed: false } },
   render: () => (
     <G.Grid kind="cards">
       <G.Form label="In a form" onSubmit={noop}>
