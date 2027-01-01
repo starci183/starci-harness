@@ -7,6 +7,7 @@ import {
 } from "../runtime/scripts/hfs/slot/slots.mjs";
 import { appSource, imageFiles, render, TEMPLATES_DIR } from "../managed/index.mjs";
 import { ScaffoldError, pascalOf } from "./service.mjs";
+import { bundledPins } from "../runtime/scripts/hfs/check/canon-pins.mjs";
 import { PARTIAL_VARIABLES, coreFeApps, jsonText, packageJsonText } from "./app.mjs";
 
 /** The shared fe app core (modules/api, auth, toast, redux, the providers, the hooks). */
@@ -97,6 +98,10 @@ function planWorkspaceManifests(root: string, repo: AppRepo, feApps: readonly Fe
     );
   const workspacePackage = JSON.parse(fs.readFileSync(firstPackage, "utf8"));
   workspacePackage.name = `@${repo.project}/${name}`;
+  // The skeleton starts the monitor, which the copied manifest of an app that has none yet does not name.
+  const monitor = bundledPins()["@starci/monitor"]?.version;
+  if (!monitor) throw new ScaffoldError("HFS_SCAFFOLD_PIN_MISSING", "@starci/monitor has no canon pin in knowledge/hfs/canon-pins.yaml");
+  workspacePackage.dependencies = Object.fromEntries(Object.entries<string>({ "@starci/monitor": monitor, ...workspacePackage.dependencies }).sort(([a], [b]) => a.localeCompare(b)));
   const appTemplates = path.join(TEMPLATES_DIR, "fe", "app");
   return [
     {

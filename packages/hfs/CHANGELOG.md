@@ -2,6 +2,13 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.21.0 - 2027-01-01
+
+- Added: the law `app-unmonitored` (`HFS_MONITOR_MISSING`, a warning). Every program of `be/apps` registers `MonitorModule` of `@starci/monitor`, a Next app starts it in `src/instrumentation.ts` and `src/instrumentation-client.ts`, and a prod unit on Docker Swarm names each part of the monitoring centre: numbers (Prometheus), logs (Loki), traces (Tempo), errors (`GLITCHTIP_DSN`), the measurers of its PostgreSQL, Redis, MinIO and Qdrant, the probe from outside and who is told. On Kubernetes a values file of the unit sets `monitoring.enabled: true`. App follow-up: register what is missing, or name the program in `unmonitored`.
+- Added: `unmonitored` of `application-stacks.yaml`: a program that cannot be watched, with its reason (`personal-machine`, `child-process`, `foreign-code`) and, where there is one, the program that measures it. App follow-up: none.
+- Added: the measurer of a Redis takes a password: `exporters: [{kind: redis, service, password: {member, key}}]`; it now has a health check. App follow-up: none.
+- Changed: a new app, and a program added to one, starts monitored; each part stays off without its setting. App follow-up: none.
+
 ## 6.20.3 - 2027-01-01
 
 - Fixed: `starci app check --gate hfs --files` judges the `shape.yaml` and `shape.json` beside a named file. A wrong record passed there and was first refused by the check of the whole repository. App follow-up: none.

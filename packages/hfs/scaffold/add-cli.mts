@@ -22,17 +22,21 @@ const managedScripts = (repo: ResolvedApp, source: AppSourceFacts): Record<strin
   return fragment === "" ? {} : JSON.parse(`{${fragment}}`);
 };
 
-const CLI_OPTIONS = `import type { DatabaseConnectionOptions } from "@modules/platform/database"
+const CLI_OPTIONS = `import type { MonitorConfig } from "@starci/monitor"
+import type { DatabaseConnectionOptions } from "@modules/platform/database"
 
-/** Everything the cli needs: the least-privilege PostgreSQL connections. */
+/** Everything the cli needs: the least-privilege PostgreSQL connections and what it is monitored with. */
 export interface CliAppOptions {
     /** The connections the built-in migrate and seed groups operate on, one per declared database. */
     readonly connections: ReadonlyArray<DatabaseConnectionOptions>
+    /** Who this program is to its monitor, and which parts of it run. */
+    readonly monitor: MonitorConfig
 }
 
 /** Uses the parsed connection without adding entities or TypeORM migrations. */
-export const createCliAppOptions = (connection: DatabaseConnectionOptions): CliAppOptions => ({
+export const createCliAppOptions = (connection: DatabaseConnectionOptions, monitor: MonitorConfig): CliAppOptions => ({
     connections: [connection],
+    monitor,
 })
 `;
 
@@ -186,6 +190,7 @@ function enableCliDatabase(root: string): void {
   enableRunnerTokens(root);
   enableMigrationFailure(root);
   registerPackageExports({ root, generator: "cli" });
+  registerPackageExports({ root, generator: "monitor" });
 }
 
 /** The injection tokens of the runners' process and seed root, declared beside the capability's other tokens (`be-raw-inject`). */
@@ -285,7 +290,7 @@ export function ensureCliApp({ root, manifest, pins = bundledPins() }: { root: s
     ["be/apps/cli/src/compose/integrations.ts", read("be/skeleton/apps/cli/src/compose/integrations.ts")],
     ["be/apps/cli/src/compose/cli.ts", read("be/skeleton/apps/cli/src/compose/cli.ts")],
     ["be/src/tests/fixtures/builders/cli.builder.ts", read("be/skeleton/src/tests/fixtures/builders/cli.builder.ts")],
-    ["be/apps/cli/src/cli.env.ts", read("be/skeleton/apps/cli/src/cli.env.ts")],
+    ["be/apps/cli/src/cli.env.ts", read("be/skeleton/apps/cli/src/cli.env.ts").replaceAll("{{project}}", declaration.project)],
     ["be/apps/cli/src/cli.options.ts", CLI_OPTIONS],
     [
       "be/src/features/cli/index.ts",
@@ -413,8 +418,8 @@ export function ensureCliApp({ root, manifest, pins = bundledPins() }: { root: s
   if (!fs.existsSync(packageFile))
     throw new ScaffoldError("HFS_ADD_NOT_AN_APP", "add cli needs the app root package.json");
   const packageManifest = JSON.parse(fs.readFileSync(packageFile, "utf8"));
-  // The cli brings the migration runner, which runs its command through @starci/execa.
-  for (const name of ["@starci/execa", "nest-commander"]) {
+  // The cli brings the migration runner, which runs its command through @starci/execa, and is monitored as every program is.
+  for (const name of ["@starci/execa", "@starci/monitor", "nest-commander"]) {
     const pin = pins[name]?.version;
     if (typeof pin !== "string" || pin === "")
       throw new ScaffoldError("HFS_ADD_CANON_PIN_MISSING", `add cli needs the ${name} canon pin`);

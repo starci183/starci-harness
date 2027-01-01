@@ -1,7 +1,8 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import type { HostProcess } from "../../shared/process-table.js"
-import { describeLoad, loadsOf, programOf } from "./load.js"
+import type { VerbContext } from "../../shared/verb.js"
+import { describeLoad, hostLoadVerb, loadsOf, programOf } from "./load.js"
 
 const MB = 1_048_576
 const row = (pid: number, ppid: number, cpuMs: number, more: Partial<HostProcess> = {}): HostProcess => ({ pid, ppid, name: "node.exe", commandLine: "node x.js", cpuMs, startedMs: 1000 + pid, cwd: "D:/lanes/one/be", memoryBytes: 100 * MB, ...more })
@@ -45,4 +46,13 @@ void test("the processor at rest is no load, and a process whose folder is not t
 void test("the first line says the processor, the memory and the disk, each other one command and its run", () => {
     const text = describeLoad({ busyPercent: 97, cores: 28, freeMemoryMb: 2048, memoryMb: 65536, freeDiskMb: 102400, loads: [{ worktree: "D:/lanes/one", command: "eslint .", run: "abcdef12-0", processes: 30, cores: 24.5, memoryMb: 10240 }] })
     assert.equal(text, "processor 97% of 28 cores, memory 2.0 GB free of 64.0 GB, disk 100.0 GB free\n 24.5 cores  10.0 GB   30 processes  D:/lanes/one  eslint .  (run abcdef12)")
+})
+
+void test("on this computer it sees the process that asks, with its memory, and a processor and a memory that can be", async () => {
+    const { data } = await hostLoadVerb.run({ cwd: process.cwd(), progress: () => undefined } as unknown as VerbContext, {})
+    assert.ok(data.busyPercent >= 0 && data.busyPercent <= 100, String(data.busyPercent))
+    assert.ok(data.freeMemoryMb > 0 && data.freeMemoryMb < data.memoryMb)
+    const mine = data.loads.filter(({ worktree, memoryMb }) => worktree !== null && memoryMb > 10)
+    assert.ok(mine.some(({ command }) => command.startsWith("node")), JSON.stringify(data.loads.slice(0, 5)))
+    assert.ok(data.loads.some(({ cores }) => cores > 0))
 })

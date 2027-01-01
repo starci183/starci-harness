@@ -45,6 +45,7 @@ test('an app gains a Next workspace, registered in hfs.json', (t) => {
   const declaration = JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8'));
   assert.ok(declaration.sides.fe.apps.some((app: { name: string; kind: string }) => app.name === 'admin' && app.kind === 'next'));
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'fe', 'apps', 'admin', 'package.json'), 'utf8')).name, '@demo/admin');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'fe', 'apps', 'admin', 'package.json'), 'utf8')).dependencies['@starci/monitor'], specPins()['@starci/monitor']!.version);
 });
 
 test('add app refuses a bad name, a folder that is no app, a declared name, an existing folder and an app with no Next source', (t) => {

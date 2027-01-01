@@ -60,6 +60,10 @@ const REGISTRATIONS: Readonly<Record<string, readonly Registration[]>> = Object.
       names: ["InjectEntityManagerOf"],
     },
   ],
+  // A program that registers the monitor hands it the correlation id of the running work.
+  monitor: [
+    { file: "be/src/modules/platform/logging/index.ts", source: "./correlation.policy", names: ["currentCorrelationId"] },
+  ],
   // platform/jobs hands @starci/jobs the app's logger and correlation, and the worker and the cli name the connection of the job tables by its token.
   queue: [
     { file: "be/src/modules/platform/database/index.ts", source: "./database.decorators", names: ["entityManagerToken"] },

@@ -10,6 +10,7 @@ export interface WiringProof {
 /** Public fixture options and the database double for compiling the real CLI AppModule without network access. */
 export const buildWiringProof = (): WiringProof => ({
     options: {
+        monitor: { app: "fixture", env: "test", version: "unversioned", commit: "unknown" },
         connections: [
             {
                 name: "core",

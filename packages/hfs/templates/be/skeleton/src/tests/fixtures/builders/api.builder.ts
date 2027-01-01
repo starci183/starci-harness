@@ -14,6 +14,7 @@ export interface WiringProof {
 export const buildWiringProof = (): WiringProof => ({
     options: {
         server: { port: 3000 },
+        monitor: { app: "fixture", env: "test", version: "unversioned", commit: "unknown" },
         httpSecurity: {
             allowedOrigins: ["https://fixture.example"],
             rateLimit: { windowMs: 60000, defaultLimit: 100, strictLimit: 10 },

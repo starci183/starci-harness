@@ -189,9 +189,20 @@ test('add job stands on @starci/jobs without a schedule of its own, and the queu
 
 test('add worker scaffolds the worker app and is idempotent on repeat', (t) => {
   const root = fixture(t);
+  const hfs = JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8'));
+  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ ...hfs, project: 'demo' }));
+  fs.writeFileSync(path.join(root, 'package.json'), `${JSON.stringify({ name: 'demo', private: true, dependencies: {} }, null, 2)}\n`);
+  const logging = path.join(root, 'be', 'src', 'modules', 'platform', 'logging');
+  fs.mkdirSync(logging, { recursive: true });
+  fs.writeFileSync(path.join(logging, 'index.ts'), 'export { LOGGER } from "./logging.decorators"\n');
   const first = addKind({ repoRoot: root, pins: specPins(), noun: 'worker', name: 'worker' });
   assert.ok(first.created.includes('be/apps/worker/src/main.ts'));
   assert.ok(first.created.includes('be/apps/worker/Dockerfile'));
+  // The worker is monitored from its first day: the registration, the package at its pin and the correlation id it takes.
+  assert.match(fs.readFileSync(path.join(root, 'be/apps/worker/src/compose/platform.ts'), 'utf8'), /MonitorModule\.register\(\{ isGlobal: true, \.\.\.options\.monitor, correlationId: currentCorrelationId, logger: LOGGER \}\)/);
+  assert.match(fs.readFileSync(path.join(root, 'be/apps/worker/src/worker.env.ts'), 'utf8'), /parseMonitorConfig\(env, \{ app: "demo" \}\)/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).dependencies['@starci/monitor'], specPins()['@starci/monitor']!.version);
+  assert.match(fs.readFileSync(path.join(logging, 'index.ts'), 'utf8'), /export \{ currentCorrelationId \} from "\.\/correlation\.policy"/);
   const second = addKind({ repoRoot: root, pins: specPins(), noun: 'worker', name: 'worker' });
   assert.deepEqual(second.created, []);
 });

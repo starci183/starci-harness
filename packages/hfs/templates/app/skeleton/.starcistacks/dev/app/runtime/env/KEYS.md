@@ -24,4 +24,6 @@ Names only. Dev values are generated once by the owner-armed `starci app secret 
 | `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_GRAPHQL_URL` | Front-end site, auth doors and GraphQL transport |
 | `NEXT_PUBLIC_STATICS_URL` | Front-end public base of the repo-owned statics: `http://localhost:<storage port>/<bucket>/statics` (`contexts/app/brand.md`) |
 | `STATICS_BUCKET`, `STATICS_PREFIX`, `STATICS_PUBLIC` | The dev `storage-init` service: the bucket, the prefix it mirrors `statics/` into, and whether that prefix alone is publicly readable (`download` or `none`) |
+| `APP_ENV`, `APP_BUILD_VERSION`, `APP_COMMIT`, `METRICS_PORT`, `GLITCHTIP_DSN`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_TRACES_SAMPLER_ARG`, `OTEL_SERVICE_NAME` | Monitoring of every back-end program (`@starci/monitor`); all optional, each part is off without its setting. `GLITCHTIP_DSN` is a secret |
+| `NEXT_PUBLIC_APP_ENV`, `NEXT_PUBLIC_APP_BUILD_VERSION`, `NEXT_PUBLIC_APP_COMMIT`, `NEXT_PUBLIC_GLITCHTIP_DSN` | Front-end monitoring (`@starci/monitor`); all optional, no error is sent without the tracker address |
 | `DATABASE_URL` | `starci app db` verbs; the stack verb composes it in memory for the migration |

@@ -23,7 +23,7 @@ export const PROBE_SLOTS = 10;
  */
 export const EXPORTER_KINDS = {
   postgres: { sidecar: true, port: 5432, metricsPort: 9187, image: 'prometheuscommunity/postgres-exporter:v0.20.1@sha256:ac5ec343104fae0e2d84a27bb8d69b38430a11910c5382cad85d478d2bab713e' },
-  redis: { sidecar: true, port: 6379, metricsPort: 9121, image: 'oliver006/redis_exporter:v1.96.0@sha256:3d57b9eb142a62ffc600063606a41cd471cd53d81bed10be5b56b3a8918f2c26' },
+  redis: { sidecar: true, port: 6379, metricsPort: 9121, image: 'oliver006/redis_exporter:v1.96.0-alpine@sha256:eb537c034777c1925754575676716246ab380e762b8b9aa761634fb6a23a6957' },
   minio: { sidecar: false, port: 9000, path: '/minio/v2/metrics/cluster', environment: { MINIO_PROMETHEUS_AUTH_TYPE: 'public' } },
   qdrant: { sidecar: false, port: 6333, path: '/metrics' },
   'kafka-connect': { sidecar: false, port: 9404, path: '/metrics' },
@@ -33,7 +33,7 @@ export type ExporterKind = keyof typeof EXPORTER_KINDS;
 
 /** One stack service the shared Prometheus scrapes: the port it serves metrics on inside the stack and the path. */
 export interface MetricsTarget { service: string; port: number; path: string; environment?: Record<string, string> }
-/** An exporter sidecar the render adds: its name, kind, the service it reads, and the sealed key of its password (postgres). */
+/** An exporter sidecar the render adds: its name, kind, the service it reads, and the sealed key of its password (a Redis may have none). */
 export interface ExporterSidecar { name: string; kind: 'postgres' | 'redis'; target: string; port: number; database: string; user: string; password: { member: string; key: string } | null }
 /** The normalised opt-in. */
 export interface MonitoringOptIn {
@@ -124,7 +124,6 @@ export function monitoringOf(environment: Parsed, context: { services: Set<strin
     const password = entry?.password === undefined ? null : { member: String(entry.password?.member ?? ''), key: String(entry.password?.key ?? '') };
     if (password !== null && (!members.has(password.member) || !/^[A-Z][A-Z0-9_]*$/u.test(password.key))) problems.push(`exporters (${kind}) of ${service}: password names the sealed member ${password.member} and a KEY of it; the member is not sealed or the key is no key name`);
     if (kind === 'postgres' && password === null) problems.push(`exporters (postgres) of ${service} needs password: {member, key}, the sealed password of its read-only monitoring role`);
-    if (kind === 'redis' && password !== null) problems.push(`exporters (redis) of ${service}: a password is not supported yet; scrape a Redis that its private network alone guards`);
     sidecars.push({ name: `${service}-${kind}-exporter`, kind: kind === "postgres" ? "postgres" : "redis", target: service, port: Number(port), database: String(entry?.database ?? 'postgres'), user: String(entry?.user ?? 'postgres'), password });
   }
   for (const sidecar of sidecars) if (services.has(sidecar.name)) problems.push(`the exporter ${sidecar.name} has the name of a stack service`);
@@ -221,11 +220,16 @@ export function sidecarService(sidecar: ExporterSidecar, monitoring: MonitoringO
   const environment = sidecar.kind === 'postgres'
     ? { DATA_SOURCE_URI: `${sidecar.target}:${String(sidecar.port)}/${sidecar.database}?sslmode=disable`, DATA_SOURCE_USER: sidecar.user, ...(sidecar.password === null ? {} : { DATA_SOURCE_PASS_FILE: `/run/secrets/${sidecar.password.key}` }) }
     : { REDIS_ADDR: `redis://${sidecar.target}:${String(sidecar.port)}` };
+  // The exporter of Redis takes its password from the environment alone, so a shell reads the secret first. In a stack file `$$` is one `$`.
+  const entrypoint = sidecar.kind === 'redis' && sidecar.password !== null
+    ? { entrypoint: ['/bin/sh', '-ec', `REDIS_PASSWORD="$$(cat /run/secrets/${sidecar.password.key})"; export REDIS_PASSWORD; exec /redis_exporter`] }
+    : {};
   return {
     image: spec.image,
+    ...entrypoint,
     environment,
     networks: [...new Set([...networks, monitoring.network])],
-    ...(sidecar.kind === 'postgres' ? { healthcheck: { test: ['CMD', 'wget', '-q', '-O', '/dev/null', `http://127.0.0.1:${String(spec.metricsPort)}/metrics`], interval: '30s', timeout: '5s', retries: 3, start_period: '20s' } } : {}),
+    healthcheck: { test: ['CMD', 'wget', '-q', '-O', '/dev/null', `http://127.0.0.1:${String(spec.metricsPort)}/metrics`], interval: '30s', timeout: '5s', retries: 3, start_period: '20s' },
     deploy: {
       replicas: 1,
       placement: { constraints },

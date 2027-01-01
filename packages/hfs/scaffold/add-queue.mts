@@ -470,7 +470,7 @@ export function planQueue({ repoRoot, repo, noun, patterns, now, pins }: { repoR
       }
       for (const patch of patches) fs.writeFileSync(patch.file, patch.text);
       retain?.();
-      const workerFiles = needsWorker ? ensureWorkerApp({ root: repoRoot }) : [];
+      const workerFiles = needsWorker ? ensureWorkerApp({ root: repoRoot, pins }) : [];
       const exported = ['queue', ...(patterns.includes('fenced-job') ? ['jobs'] : [])].flatMap((generator) => registerPackageExports({ root: repoRoot, generator }));
       const sealed = sealRedisMembers(repoRoot, stack.environments);
       const changed = patches.map((patch) => path.relative(repoRoot, patch.file).split(path.sep).join('/'));

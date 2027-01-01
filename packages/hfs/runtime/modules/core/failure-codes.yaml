@@ -2813,6 +2813,12 @@ BE_EVENT_IN_PROCESS:
   title_vi: "Bus sự kiện trong tiến trình"
   meaning_vi: "Mã dùng cơ chế sự kiện trong tiến trình (EventBus của @nestjs/cqrs, EventEmitter, Subject), nên sự kiện mất khi tiến trình dừng."
   nextStep_vi: "Phát sự kiện bằng eventBus.publish(event, tx) của platform/event-bus trong cùng transaction."
+HFS_MONITOR_MISSING:
+  title: "Nothing watches a program, a Next app or a prod unit"
+  title_vi: "Một chương trình, app Next hoặc đơn vị prod chưa được giám sát"
+  meaning_vi: "Lỗi ở đó xảy ra mà không ai biết (`app-unmonitored`): chương trình trong be/apps không đăng ký MonitorModule của @starci/monitor, app Next thiếu instrumentation.ts hoặc instrumentation-client.ts, đơn vị prod để trống một phần của trung tâm giám sát (số đo cho Prometheus, log cho Loki, vết cho Tempo, khóa GLITCHTIP_DSN, bộ đo database và kho, lượt gọi thử từ ngoài, người nhận cảnh báo), hoặc mục `unmonitored` của application-stacks.yaml nói không đúng."
+  nextStep_vi: "Làm theo thông báo. Chương trình không thể giám sát từ bên trong thì ghi vào `unmonitored` với lý do personal-machine, child-process hoặc foreign-code; hai lý do sau nêu chương trình đo thay ở `measuredBy`."
+
 BE_LOG_PUSH_MISSING:
   title: "Declared log push sends nothing"
   title_vi: "Khai đẩy log nhưng không gì được gửi"

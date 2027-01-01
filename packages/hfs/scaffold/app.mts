@@ -214,7 +214,7 @@ const STARTER_SIDES = Object.freeze({
 const STARTER_DEPENDENCIES = Object.freeze({
   dependencies: {
     '@apollo/server': null, '@nestjs/apollo': null, '@nestjs/common': null, '@nestjs/core': null, '@nestjs/cqrs': null, '@nestjs/graphql': null,
-    '@nestjs/platform-express': null, '@nestjs/typeorm': null, '@starci/auth': null, '@starci/common': null, '@starci/mail': null, '@starci/nest-kit': null, '@starci/object-storage': null, '@starci/seed': null,
+    '@nestjs/platform-express': null, '@nestjs/typeorm': null, '@starci/auth': null, '@starci/common': null, '@starci/mail': null, '@starci/monitor': null, '@starci/nest-kit': null, '@starci/object-storage': null, '@starci/seed': null,
     'class-transformer': null, 'class-validator': null, graphql: null, pg: null,
     'reflect-metadata': null, rxjs: null, tslib: null, typeorm: null, undici: null, winston: null, 'winston-loki': null, zod: null,
   },
@@ -232,7 +232,7 @@ const STARTER_DEPENDENCIES = Object.freeze({
  * Every FE workspace has the UI base. The product template adds a sign-in client, viewer cache and locale routing.
  */
 const FE_APP_DEPENDENCIES = Object.freeze({
-  '@heroui/react': null, '@heroui/styles': null, '@starci/grammar': null, '@xyflow/react': null, 'react-aria-components': null,
+  '@heroui/react': null, '@heroui/styles': null, '@starci/grammar': null, '@starci/monitor': null, '@xyflow/react': null, 'react-aria-components': null,
   next: null, react: null, 'react-dom': null,
 });
 

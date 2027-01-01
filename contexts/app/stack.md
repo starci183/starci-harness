@@ -49,3 +49,5 @@ starci app stack down --env <dev unit> --execute
 ## Shared services and monitoring
 
 A unit opts in with `services.embeddings` or `monitoring`; it runs no Prometheus or Grafana of its own. The server side is [machine/server](../machine/server.md).
+
+Every program registers `MonitorModule` of `@starci/monitor`, and a prod unit fills each part of `monitoring`: `metrics`, `logs` or `logPush`, `traces`, `exporters` of its backing, `probes`, `alerts.telegram`, and the sealed key `GLITCHTIP_DSN`. A program that cannot be watched stands in `unmonitored` of `application-stacks.yaml` with its reason (`HFS_MONITOR_MISSING`).

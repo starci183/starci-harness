@@ -32,6 +32,7 @@
 //   HFS_CONCEPT_CONVENTIONS_MISSING (`concept-conventions-missing`, rules/concepts-conventions.mts) the app root has no conventions concept or its catalog does not link it
 //   HFS_CONCEPT_UNCATALOGUED      (`concept-conventions-missing`, rules/concepts-conventions.mts) a concept no catalog row links, or a row whose concept is not tracked
 //   BE_LOGGER_REQUIRED            (`be-logger-required`, rules/log-push.mts) an environment declares monitoring.logPush but be/src/modules/platform/logging imports no winston-loki
+//   HFS_MONITOR_MISSING           (`app-unmonitored`, rules/app/monitored.mts) a warning: a program, a Next app or a prod unit nothing watches
 //   FE_STACK_FORBIDDEN            (rules/fe-stack.mts) a front-end manifest (the fe side's, or the app root's minus the back end's own libraries)
 //                                 declares a package knowledge/hfs/fe-stack.yaml forbids
 //   HFS_SECRET_CUSTODY       (`secret-custody`, rules/secret-custody.mts) secret material or a forbidden custody path, beside the one `plaintext-secret` scan
@@ -87,6 +88,7 @@ import { appRootFindings } from '../rules/app/app-root.mjs';
 import { conceptConventionsFindings } from '../rules/app/concepts-conventions.mjs';
 import { TECH_DEBT_DIR } from '../rules/app/tech-debt.mjs';
 import { logPushFindings } from '../rules/be/log-push.mjs';
+import { monitoredFindings } from '../rules/app/monitored.mjs';
 import { failureClassFindings } from '../rules/be/failure-class.mjs';
 import { frontendFindings } from '../rules/fe/frontend-tree.mjs';
 import { localeCatalogFindings } from '../rules/fe/i18n-locales.mjs';
@@ -383,6 +385,7 @@ function contentRuleFindings({ repoRoot, repo, resolver, files, all, scoped, pin
       ...appRootFindings({ repoRoot, files, all, repo, resolver, harness, phase }),
       ...conceptConventionsFindings({ repoRoot, files: files.filter((file) => inScope(file) || file.startsWith('.starcistacks/concepts/')) }),
       ...logPushFindings({ repoRoot, all }),
+      ...monitoredFindings({ repoRoot, all }),
       ...checkAppRoot({ root: repoRoot, resolver, tree: trackedTreeView(all) }).violations.map((item) => ({ code: item.ruleId, level: 'error', path: item.path, line: item.line, column: item.column, source: 'machine', message: `${item.path}: ${item.message}` })),
     );
   } else if (repo.profile === 'be') {

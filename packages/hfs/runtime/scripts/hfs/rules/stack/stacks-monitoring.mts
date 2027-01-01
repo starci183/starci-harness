@@ -33,7 +33,6 @@ export function monitoringIssues({ environment, spec, model, doc }: { environmen
     if (!SIDECAR_KINDS.has(kind)) { scrape(`exporters (${kind})`, service); continue; }
     if (!has(service)) issues.push(bad(`exporters (${kind}) names the service ${service || '(none)'}, which the rendered model does not hold`));
     if (kind === 'postgres' && entry?.password === undefined) issues.push(bad(`exporters (postgres) of ${service} needs password: {member, key}, the sealed password of its read-only monitoring role`));
-    if (kind === 'redis' && entry?.password !== undefined) issues.push(bad(`exporters (redis) of ${service}: a password is not supported yet`));
   }
   if (Array.isArray(block.probes)) {
     if (block.probes.length > 10) issues.push(bad(`probes holds ${block.probes.length} URLs; at most 10`));

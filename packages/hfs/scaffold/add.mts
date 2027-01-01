@@ -125,7 +125,7 @@ export function addKind({ repoRoot, noun, name, options = {}, now = Date.now, pi
     return { ...result, registered: { patterns: [], kinds: [] } };
   }
   if (noun === 'worker') {
-    return { created: ensureWorkerApp({ root: repoRoot }), registered: { patterns: [], kinds: [] } };
+    return { created: ensureWorkerApp({ root: repoRoot, pins }), registered: { patterns: [], kinds: [] } };
   }
   if (noun === 'job-progress') return addJobProgress(repoRoot);
   const feOwner = FE_OWNERS[noun];

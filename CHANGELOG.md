@@ -2,6 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.2.4 - 2027-01-01
+
+- Added: a session that sends out work reads `contexts/work/coordinate.md`: how it splits the work, looks after the computer and cleans up what it started.
+- Added: `starci host load` names what holds the processor and the memory of this computer now, each process tree with its command, its folder and its age. It stops nothing.
+- Added: `HFS_MONITOR_MISSING` (`@starci/hfs` 6.21.0), a warning for a program, a Next app or a prod unit that nothing watches. App follow-up: in its changelog.
+
 ## 2.2.3 - 2027-01-01
 
 - Changed: `@starci/grammar` 0.68.0: `OtpInput` keeps the contract of every other field and takes a pasted code with spaces, a bar of a chart has one look, `EntryHead` draws two marks as one, a read-only `Select` is a field, an `EmptyNotice` stands in the middle. App follow-up: in its changelog.

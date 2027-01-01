@@ -18,7 +18,8 @@ import { createCliAppOptions } from "./cli.options"
 const bootstrap = async (): Promise<void> => {
     const logger = createJsonLogger(new SystemClockService(), new SystemIds(), { info: "stderr" })
     drainOutputAtExit(logger)
-    await CommandFactory.run(AppModule.register(createCliAppOptions(readCliEnv(EnvSource.fromProcess()))), {
+    const env = readCliEnv(EnvSource.fromProcess())
+    await CommandFactory.run(AppModule.register(createCliAppOptions(env.database, env.monitor)), {
         logger: createNestLogger(logger),
         errorHandler: (error: Error) => {
             logger.error(LoggingLogEvent.StartupFailed, error, { service: "cli" })

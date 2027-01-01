@@ -273,6 +273,20 @@ properties:
           properties:
             path: {type: string, pattern: '^charts/[a-z0-9][a-z0-9-]*$'}
             repository: {type: string, pattern: '^oci://'}
+  unmonitored:
+    description: >-
+      The programs of be/apps nothing can watch from inside, so that they register no MonitorModule of @starci/monitor (HFS_MONITOR_MISSING): per program why, and for a
+      child process and for an isolated process that runs foreign code the program that measures it instead, which registers the module itself.
+    type: object
+    minProperties: 1
+    propertyNames: {pattern: '^[a-z][a-z0-9-]*$'}
+    additionalProperties:
+      type: object
+      additionalProperties: false
+      required: [why]
+      properties:
+        why: {enum: [personal-machine, child-process, foreign-code]}
+        measuredBy: {type: string, pattern: '^[a-z][a-z0-9-]*$'}
   gates:
     description: >-
       Quality gates this app does not run, on every branch and in every runner (starci app check in both envs, the managed pre-push hook, the release gate and the rendered
@@ -960,7 +974,8 @@ $defs:
           exporters:
             description: >-
               One entry per backing service to measure. postgres and redis run an exporter sidecar beside the service (postgres reads the
-              sealed password of a read-only monitoring role, `password: {member, key}`; service defaults to the backing postgres component);
+              sealed password of a read-only monitoring role, `password: {member, key}`; service defaults to the backing postgres component;
+              redis its own sealed password the same way, when it has one);
               minio, qdrant, kafka-connect (the JMX exporter agent in its image) and ingress (Caddy's or Traefik's own metrics) are scraped on the
               service itself, at their default port and path unless given.
             type: array

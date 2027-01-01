@@ -1,4 +1,5 @@
 import type { DynamicModule } from "@nestjs/common"
+import { MonitorModule } from "@starci/monitor"
 import { IDENTITY_ERROR_KINDS, IDENTITY_MESSAGES } from "@modules/domain/identity"
 import { PASSPORT_ERROR_KINDS } from "@modules/integrations/passport"
 import { ClockModule } from "@modules/platform/clock"
@@ -11,7 +12,7 @@ import { HTTP_SECURITY_ERROR_KINDS, HTTP_SECURITY_MESSAGES, HttpSecurityModule }
 import { I18nModule } from "@modules/platform/i18n"
 import { IdsModule } from "@modules/platform/ids"
 import { HTTP_ERROR_KINDS, HTTP_MESSAGES, HttpModule } from "@modules/platform/http"
-import { LoggingModule } from "@modules/platform/logging"
+import { currentCorrelationId, LOGGER, LoggingModule } from "@modules/platform/logging"
 import { RetryModule } from "@modules/platform/retry"
 import type { ApiOptions } from "../api.options"
 
@@ -25,6 +26,7 @@ export const platformModules = (options: ApiOptions): Array<DynamicModule> => [
     RetryModule.register({ isGlobal: true }),
     IdsModule.register({ isGlobal: true }),
     LoggingModule.register({ isGlobal: true, ...options.logging }),
+    MonitorModule.register({ isGlobal: true, ...options.monitor, correlationId: currentCorrelationId, logger: LOGGER }),
     HttpModule.register({ isGlobal: true, ...options.http }),
     I18nModule.register({
         isGlobal: true,

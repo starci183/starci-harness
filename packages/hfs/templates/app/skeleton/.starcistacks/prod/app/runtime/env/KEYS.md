@@ -32,6 +32,8 @@ This inventory declares names, consumers and mounted file paths. `starci app sec
 | `MAIL_FROM`, `MAIL_FROM_NAME` | API sender address and name of the confirmation and reset mails |
 | `MAIL_DEFAULT_LANGUAGE`, `MAIL_CONFIRM_TTL_SECONDS`, `MAIL_RESET_TTL_SECONDS` | API mail language (`vi` or `en`) and link lifetimes; optional |
 | `MAIL_USER`, `MAIL_PASSWORD` | API mail server login; optional, the password sealed, its member granted to the api; reads `MAIL_PASSWORD_FILE` at `/run/secrets/MAIL_PASSWORD` |
+| `APP_ENV`, `APP_BUILD_VERSION`, `APP_COMMIT`, `METRICS_PORT`, `GLITCHTIP_DSN`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_TRACES_SAMPLER_ARG`, `OTEL_SERVICE_NAME` | Monitoring of every back-end program (`@starci/monitor`); all optional, each part is off without its setting. `GLITCHTIP_DSN` is a secret |
+| `NEXT_PUBLIC_APP_ENV`, `NEXT_PUBLIC_APP_BUILD_VERSION`, `NEXT_PUBLIC_APP_COMMIT`, `NEXT_PUBLIC_GLITCHTIP_DSN` | Front-end monitoring (`@starci/monitor`); all optional, no error is sent without the tracker address |
 | `DATABASE_URL` | `starci app db migrate` connects as the database's migrator (`core_migrator`), which runs every migration under `SET ROLE core_owner`; the superuser only bootstraps the roles and backs up, and migrate refuses it (`DB_MIGRATE_ROLE`). `starci app db dump` and `contract:emit` read it from the operator's environment |
 | `NEXT_PUBLIC_SITE_URL` | Front-end site URL |
 | `NEXT_PUBLIC_API_URL` | Front-end auth doors of the API |
