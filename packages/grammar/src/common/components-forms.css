@@ -275,9 +275,9 @@
         font-size: var(--grammar-text-md);
         white-space: nowrap;
     }
-    /* A text area's box: its lines at the type of a field (16 on 24 under 40rem, else 14 on 20), its padding and its edge, never lower than a control. */
+    /* A text area's box: one line is a control, and each line more adds itself, at the type of a field (16 on 24 under 40rem, else 14 on 20). */
     .starci-core-field-skeleton-bone[data-part="area"] {
-        block-size: max(var(--starci-core-control-min-size), calc(var(--starci-core-skeleton-rows) * 1lh + 1rem + 2 * var(--starci-core-skeleton-edge)));
+        block-size: calc(var(--starci-core-control-min-size) + (var(--starci-core-skeleton-rows) - 1) * 1lh);
         font-size: var(--grammar-text-lg);
         line-height: var(--grammar-leading-lg);
     }
