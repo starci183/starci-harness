@@ -23,7 +23,7 @@ App follow-up, after that of 2.1.0:
 3. Delete the comments and config lines that name a lint rule the changelogs list as removed, and every comment that switches a check off.
 4. Delete the root `gallery/` folder, `.starcistacks/canvas/design.json` and every `pick` key of a `shape.yaml`; the pages are drawn from their `shape.yaml` in `fe/gallery/`, whose `look.json` the look reads.
 5. Move each `.enc` sealed member to `.enc.yaml` (with the CLI you run today), delete `deploy.ingress`, and move extension files and package slots to `ext/rules/` and `ext/manifest.json`.
-6. `starci app sync`, then `starci app check`.
+6. `starci app check`, then make each managed file what it says.
 
 ## 2.1.0 - 2027-01-01
 
@@ -39,7 +39,7 @@ App follow-up, after that of 2.1.0:
 
 App follow-up, in this order, at the app's root:
 
-1. Take the packages of this release and declare `oxlint`, `oxlint-tsgolint` and `@typescript/native` in the devDependencies of the app's root at the versions of `canon-pins.yaml`, then `starci app sync`: the workflows and the check step for Oxlint are rendered again.
+1. Take the packages of this release and declare `oxlint`, `oxlint-tsgolint` and `@typescript/native` in the devDependencies of the app's root at the versions of `canon-pins.yaml`: `starci app check` then says which workflow and which managed file to write again.
 2. `git rm -rq --ignore-unmatch .starcistacks/cache .github/workflows/cache-verify.yml`, delete what is left of `.starcistacks/cache`, and commit. The `hfs` gate refuses both paths until they are gone. `image-verify.yml` takes over the nightly proof of the images.
 3. Delete `reads` and `refs` from the `checks` of `ext/manifest.json`, and `--gate build` where a script names it. Delete `fe/i18n-dynamic-keys.yaml` and `be/i18n-dynamic-keys.yaml`, and `repo.i18n-dynamic-keys` from `optionalSlots` of `hfs.json`: a declaration that names it is refused.
 4. Comments that switch off a rule that is gone are refused; delete them.

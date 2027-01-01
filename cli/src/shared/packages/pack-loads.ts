@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { setTimeout as sleep } from "node:timers/promises"
 import { asToolRun, run as runHeavy, TIMED_OUT } from "../heavy/index.js"
 import type { RunRequest, RunResult } from "../heavy/index.js"
 import { Refusal } from "../errors.js"
@@ -27,13 +28,19 @@ for (const name of late) {
 }
 `
 
-/** What the install asks of the world: the door for heavy work, and a line of the log. The specs replace it. */
+/** What npm says of a version it does not serve. npm takes a publication minutes before every copy of the registry shows it. */
+const NOT_SERVED = /\bE404\b|\bETARGET\b/u
+const SERVED_TRIES = 10
+const SERVED_WAIT_MS = 30_000
+
+/** What the install asks of the world: the door for heavy work, a line of the log and a wait. The specs replace it. */
 export interface LoadsIo {
     readonly run: (request: RunRequest) => Promise<RunResult>
     readonly say: (line: string) => void
+    readonly wait: (ms: number) => Promise<void>
 }
 
-const realLoadsIo: LoadsIo = { run: runHeavy, say: (line) => { process.stderr.write(`${line}\n`) } }
+const realLoadsIo: LoadsIo = { run: runHeavy, say: (line) => { process.stderr.write(`${line}\n`) }, wait: (ms) => sleep(ms) }
 
 /** A folder that holds only the manifest npm installs into. */
 const emptyProject = (folder: string): void => {
@@ -48,7 +55,8 @@ const emptyProject = (folder: string): void => {
  * refused CLI_PACK_BROKEN, so nobody can install one. The sibling goes first, then the CLI with the pin of it.
  *
  * npm may finish its work and never exit, and the queue ends it for not working. The folder is this function's own, so an install ended for that reason
- * (the run's `TIMED_OUT`, which `asToolRun` keeps only as a flag) is started once more in the emptied folder; a second one, and any other failure, is refused.
+ * (the run's `TIMED_OUT`, which `asToolRun` keeps only as a flag) is started once more in the emptied folder; a second one is refused. A sibling published
+ * moments ago may not be served yet: the install is tried again every half minute, five minutes at most. Any other failure is refused at once.
  */
 export const assertCliLoads = async (given: { readonly tarball: string; readonly name: string; readonly dir: string; readonly registry: readonly string[] }, io: LoadsIo = realLoadsIo): Promise<void> => {
     const { tarball, name, dir, registry } = given
@@ -63,6 +71,11 @@ export const assertCliLoads = async (given: { readonly tarball: string; readonly
         let ran = await install()
         if (ran.reason === TIMED_OUT) {
             io.say(`the install of the packed ${name} was ended for not working (${TIMED_OUT}): starting it once more in an emptied folder`)
+            ran = await install()
+        }
+        for (let tried = 1; tried < SERVED_TRIES && ran.exitCode !== 0 && NOT_SERVED.test(`${ran.stdout}\n${ran.stderr}`); tried += 1) {
+            io.say(`the registry does not serve every package ${name} pins yet: trying the install again in ${String(SERVED_WAIT_MS / 1000)} s`)
+            await io.wait(SERVED_WAIT_MS)
             ran = await install()
         }
         const installed = asToolRun(ran)

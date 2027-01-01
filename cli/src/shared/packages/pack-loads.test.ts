@@ -51,16 +51,17 @@ const hung = (request: RunRequest): RunResult => {
     return { id: "hung", state: "stopped", exitCode: null, peakMb: null, reason: TIMED_OUT, queuedAt: at, startedAt: at, endedAt: at, workers: undefined, stdout: "added 2 packages in 200ms\n", stderr: "ended after 120s without working" }
 }
 
-void test("an install ended for not working is started once more in an emptied folder; a second hang and any other failure are refused", async () => {
+void test("an install ended for not working is started once more in an emptied folder; one whose sibling npm does not serve yet is tried again; a second hang and any other failure are refused", async () => {
     const whole = await sibling("3.0.0", { "plan.mjs": "export const plan = 1\n" })
     const tarball = await cli("2.0.0", whole, { "dist/main.js": "console.log('starts')\n" })
     const given = { tarball, name: "spec-cli", dir: root, registry: ["--offline"] }
-    const told = async (answer: (request: RunRequest, start: number) => Promise<RunResult>): Promise<{ readonly starts: () => number; readonly said: string[]; readonly done: Promise<void> }> => {
+    const told = async (answer: (request: RunRequest, start: number) => Promise<RunResult>): Promise<{ readonly starts: () => number; readonly said: string[]; readonly waited: number[]; readonly done: Promise<void> }> => {
         let starts = 0
         const said: string[] = []
-        const done = assertCliLoads(given, { run: (request) => answer(request, (starts += 1)), say: (line) => { said.push(line) } })
+        const waited: number[] = []
+        const done = assertCliLoads(given, { run: (request) => answer(request, (starts += 1)), say: (line) => { said.push(line) }, wait: (ms) => { waited.push(ms); return Promise.resolve() } })
         await done.catch(() => undefined)
-        return { starts: () => starts, said, done }
+        return { starts: () => starts, said, waited, done }
     }
 
     const once = await told((request, start) => {
@@ -78,8 +79,18 @@ void test("an install ended for not working is started once more in an emptied f
     await assert.rejects(twice.done, (error: unknown) => error instanceof Error && (error as { code?: string }).code === "CLI_PACK_BROKEN" && /ended twice for not working \(timeout\)[\s\S]*without working/u.test(error.message))
     assert.equal(twice.starts(), 2)
 
-    const failing = await told((request) => Promise.resolve({ ...hung(request), state: "failed", exitCode: 1, reason: "exit 1", stderr: "npm error E404" }))
-    await assert.rejects(failing.done, /does not install with the packages it pins[\s\S]*E404/u)
+    const failing = await told((request) => Promise.resolve({ ...hung(request), state: "failed", exitCode: 1, reason: "exit 1", stderr: "npm error code ERESOLVE" }))
+    await assert.rejects(failing.done, /does not install with the packages it pins[\s\S]*ERESOLVE/u)
     assert.equal(failing.starts(), 1)
     assert.equal(failing.said.length, 0)
+
+    const unserved = (request: RunRequest): RunResult => ({ ...hung(request), state: "failed", exitCode: 1, reason: "exit 1", stderr: "npm error code E404" })
+    const late = await told((request, start) => start < 3 ? Promise.resolve(unserved(request)) : runHeavy(request))
+    await late.done
+    assert.equal(late.starts(), 3)
+    assert.deepEqual(late.waited, [30_000, 30_000])
+
+    const never = await told((request) => Promise.resolve(unserved(request)))
+    await assert.rejects(never.done, /does not install with the packages it pins[\s\S]*E404/u)
+    assert.equal(never.starts(), 10)
 })
