@@ -28,8 +28,8 @@ function toolCacheHome(env: NodeJS.ProcessEnv = process.env): string {
   return env['STARCI_CACHE_HOME'] ?? (process.platform === 'win32' ? path.join(env['LOCALAPPDATA'] ?? path.join(os.homedir(), 'AppData', 'Local'), 'StarCi', 'cache') : path.join(env['XDG_CACHE_HOME'] ?? path.join(os.homedir(), '.cache'), 'starci'));
 }
 
-/** The folder of the untracked tool cache for the app at `root`. */
-function toolCacheDir(root: string, env: NodeJS.ProcessEnv = process.env): string {
+/** The folder of the untracked tool cache for the app at `root`. Public: the CLI keeps its install record there (`@starci/hfs/tool-cache`). */
+export function toolCacheDir(root: string, env: NodeJS.ProcessEnv = process.env): string {
   let real = path.resolve(root);
   try { real = fs.realpathSync(real); } catch { /* the given path names the app */ }
   const id = `${path.basename(real)}-${createHash('sha256').update(real).digest('hex').slice(0, 12)}`;

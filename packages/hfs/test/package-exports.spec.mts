@@ -39,6 +39,12 @@ test('every public specifier resolves through the exports map', () => {
   }
 });
 
+// The one name of this specifier has no reader inside the package: without this line it looks unused here.
+test('the tool cache names its folder for the CLI', async () => {
+  const names: Record<string, unknown> = await import('@starci/hfs/tool-cache');
+  assert.equal(typeof names['toolCacheDir'], 'function');
+});
+
 // Normal pack lifecycles rebuild HFS's collocated .mjs files and bundle the catalog. Build a private copy of both so workers in other spec processes never
 // import a file while prepack is rewriting it, and the pack walk never meets another spec's temporary fixture directory.
 function packDryRun(t: TestContext): string {
