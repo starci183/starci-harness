@@ -29,6 +29,7 @@ import { allChildren } from '../runtime/scripts/api/node/run-node.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check/check.mjs';
 import type { CommandRun } from './steps.mjs';
 import { isUnitId } from '../runtime/scripts/lib/stack-units.mjs';
+import { HARNESS_KEYS } from '../runtime/scripts/hfs/rules/secret/env-plain.mjs';
 
 /**
  * Where kubeconform reads the Kubernetes schemas: its own default, at one commit of the schema repository instead of its moving branch. Raising the commit is a change of this
@@ -187,14 +188,14 @@ export function declaredImages(stacks: string): Set<string> {
   return images;
 }
 
-/** The drift of one rendered chart (`label` names the render when a chart has several): each env var name and each image outside the declarations (a `NAME_FILE` is the file form of a declared NAME). */
+/** The drift of one rendered chart (`label` names the render when a chart has several): each env var name and each image outside the declarations (a `NAME_FILE` is the file form of a declared NAME; the harness's own names need no declaration). */
 export function driftOf({ chart, label = chart, rendered, stacks, keys }: { chart: string; label?: string; rendered: string; stacks: string; keys: string }): CheckFinding[] {
   const use = renderedUse(rendered);
   const names = declaredNames(stacks, keys);
   const images = declaredImages(stacks);
   const findings: CheckFinding[] = [];
   for (const name of [...use.env].sort()) {
-    if (names.has(name) || (name.endsWith('_FILE') && names.has(name.slice(0, -5)))) continue;
+    if (HARNESS_KEYS.test(name) || names.has(name) || (name.endsWith('_FILE') && names.has(name.slice(0, -5)))) continue;
     findings.push({ code: DIST_DRIFT, level: 'error', path: chart, message: `${label} renders the env var ${name}, which neither ${APPLICATION_STACKS} nor the key roster of one of its environments (${ROSTERS}) declares: map the chart to the declared names, or declare it there first (\`dist-check-failed\`, contexts/work/release.md)` });
   }
   if (images.size > 0) for (const image of [...use.images].sort()) {

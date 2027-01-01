@@ -11,6 +11,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Changed: the fast checks of an urgent release run each time; a green row an earlier run of the release check left for the commit is not taken. The rows of one release run that `app check` already judged still take its verdict. App follow-up: none.
 - Removed: the export `@starci/hfs/install-record`, which nothing outside the package reads. App follow-up: none.
 - Fixed: `starci app db migrate --execute` and `db post-cutover` apply every pending file through one start of psql, where each file cost one: seconds each when the client is a throwaway container. Each file keeps a transaction and a connection of its own with its row in the ledger; the first red file ends the run, the ones before it stay applied and recorded, and the message names the file, its line and how many came before it. App follow-up: none.
+- Fixed: `HFS_DIST_DRIFT` takes the harness's own variables in a rendered chart (`STARCI_…`, as `STARCI_LOCAL_ROOT` of a job that runs its image, and `CI`) as declared, from the one list `ENV_PLAIN_UNREAD` already leaves alone. App follow-up: none.
 
 ## 6.19.6 - 2027-01-01
 

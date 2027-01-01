@@ -19,12 +19,15 @@ import type { Finding, Parsed, Ts } from '../rule-types.mjs';
 
 export const ENV_PLAIN_UNREAD = 'ENV_PLAIN_UNREAD';
 
+/** The keys the harness CLI itself reads, in a job of the app that runs it: no app declares one. */
+export const HARNESS_KEYS = /^(?:STARCI_\w+|CI)$/u;
+
 /** The keys something other than the app's code reads, by who does. A name joins only with its reader. */
 const RUNTIME_KEYS: readonly RegExp[] = [
   /^(?:NODE_\w+|UV_THREADPOOL_SIZE|SSL_CERT_(?:FILE|DIR)|(?:HTTPS?|NO|ALL)_PROXY|(?:NO|FORCE)_COLOR)$/iu, // Node.js
   /^(?:HOME|PATH|TMPDIR|TMP|TEMP|USER|SHELL|HOSTNAME|TZ|LANG|LANGUAGE|LC_\w+)$/u, // the operating system and its libraries
   /^NPM_CONFIG_\w+$/iu, // npm and npx
-  /^(?:STARCI_\w+|CI)$/u, // the harness CLI in a job of the app
+  HARNESS_KEYS,
   /^PG[A-Z]+$/u, // libpq and the pg driver
   /^(?:AWS|OTEL|GRPC)_\w+$/u, // the AWS SDK, OpenTelemetry and gRPC
 ];

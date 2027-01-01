@@ -12,6 +12,7 @@ import { declaresDependencies, dependencyFailureOf, DIST_CHECK_FAILED, DIST_DEPS
 import type { CommandRun } from './steps.mjs';
 import { createSlotResolver, loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slot/slots.mjs';
 import { mkdtemp } from '../test/helpers/tmpdir.mjs';
+import { LOCAL_ROOT_ENV } from '../runtime/engine/runtime-root.mjs';
 
 const manifest = loadSlotManifest();
 const declaration = { hfs: manifest.major, kind: 'app', project: 'demo', sides: { be: { apps: [{ name: 'api', kind: 'api', contract: 'rest' }], kinds: ['api'] } } };
@@ -141,6 +142,12 @@ test('the drift: env var names and images of a rendered chart must be declared b
   assert.deepEqual(findings.map((finding) => finding.code), [DIST_DRIFT, DIST_DRIFT]);
   assert.match(findings[0]?.message ?? '', /LISTEN_PORT/u);
   assert.match(findings[1]?.message ?? '', /proxy/u);
+});
+
+test("the harness's own variables in a job that runs its image are no drift; any other undeclared name is", () => {
+  const own = (name: string) => driftOf({ chart: 'charts/x', rendered: RENDERED.replace('PORT', name), stacks: STACKS, keys: KEYS });
+  assert.deepEqual(own(LOCAL_ROOT_ENV), []);
+  assert.deepEqual(own(`APP_${LOCAL_ROOT_ENV}`).map((finding) => finding.code), [DIST_DRIFT]);
 });
 
 test('the drift reaches the step: a rendered chart with an undeclared name is a red finding beside a green lint', async (t) => {
