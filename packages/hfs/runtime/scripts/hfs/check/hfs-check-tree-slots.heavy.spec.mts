@@ -61,7 +61,7 @@ test('a file that lies beside the instances of a folder slot is judged for its p
   const stray = 'be/src/features/api/orders-homes.spec.ts';
   const result = checkRepo({ pins: specPins(), repoRoot: repoOf(APP, (dir) => put(dir, stray)) });
   assert.deepEqual(only(result, SLOT_REQUIRED_MISSING), []);
-  assert.deepEqual(only(result, 'BE_KIND_EMPTY').map((f) => f.path), [stray]);
+  assert.deepEqual(result.findings.filter((f) => f.path === stray).map((f) => f.code), ['BE_SPEC_PLACEMENT'], 'one line for the stray spec');
 });
 
 test(`valid: every required file and instance tracked leaves ${SLOT_REQUIRED_MISSING} and ${MIN_INSTANCES} silent`, () => {

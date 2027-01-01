@@ -40,13 +40,16 @@ const withStack = (components: string) => (dir: string) => put(dir, '.starcistac
 // ------------------------------------------------------------------------------------------------ `service-placement` HFS_SERVICE_PLACEMENT
 
 test('HFS_SERVICE_PLACEMENT: a Dockerfile or a package.json of a folder outside be/apps/<service> is a second service root', () => {
-  const findings = only(APP, (dir) => {
+  const result = checkRepo({ pins: specPins(), repoRoot: repoOf(APP, (dir) => {
     put(dir, 'services/billing/Dockerfile', 'FROM node\n');
     put(dir, 'be/billing/package.json', '{}\n');
     put(dir, 'Dockerfile', 'FROM node\n');
-  }, 'HFS_SERVICE_PLACEMENT');
-  assert.deepEqual(pathsOf(findings), ['Dockerfile', 'be/billing/package.json', 'services/billing/Dockerfile']);
+  }) });
+  const findings = result.findings.filter((f) => f.code === 'HFS_SERVICE_PLACEMENT');
+  assert.deepEqual(pathsOf(findings), ['Dockerfile']);
   assert.match(findings[0]!.message!, /be\/apps\/<service>\//);
+  // a folder no slot owns is refused once, whole: the manifests in it get no second line
+  assert.deepEqual(pathsOf(result.findings.filter((f) => /^(?:be\/billing|services)\b/u.test(String(f.path)))), ['be/billing/', 'services/']);
 });
 
 test('HFS_SERVICE_PLACEMENT: the Dockerfile of a be app, of a front-end app, the root package.json and the package.json of an fe workspace pass', () => {
@@ -74,8 +77,9 @@ test('HFS_SERVICE_PLACEMENT: the package.json of a documentation site hfs.json d
     put(dir, 'docs/other/package.json', '{}\n');
     put(dir, 'docs/dev/server/package.json', '{}\n');
   }, 'HFS_SERVICE_PLACEMENT');
-  assert.deepEqual(pathsOf(findings), ['docs/dev/server/package.json', 'docs/other/package.json']);
-  assert.deepEqual(pathsOf(only(APP, (dir) => put(dir, 'docs/dev/package.json', '{}\n'), 'HFS_SERVICE_PLACEMENT')), ['docs/dev/package.json'], 'without the declaration the site manifest is a service root');
+  assert.deepEqual(pathsOf(findings), ['docs/dev/server/package.json']);
+  assert.deepEqual(pathsOf(only(declared, (dir) => put(dir, 'docs/other/package.json', '{}\n'), 'HFS_DOCS_SITE_UNDECLARED')), ['docs/other/package.json']);
+  assert.deepEqual(pathsOf(only(APP, (dir) => put(dir, 'docs/dev/package.json', '{}\n'), 'HFS_DOCS_SITE_UNDECLARED')), ['docs/dev/package.json'], 'without the declaration the site manifest is refused as an undeclared site');
 });
 
 test('HFS_SERVICE_PLACEMENT: an agent workbench (packages/<pkg>/workbench/<app>/package.json) with exact versions outside the workspaces is no service root; any other nested manifest still is', () => {
