@@ -104,6 +104,18 @@ void test("exec runs only what the install holds, and never installs", (t) => {
     for (const command of [["npm", "ci"], ["npm", "install", "x"], ["pnpm", "add", "x"], ["yarn"]]) assert.throws(() => execRequest({ cwd: root, kind: "install" }, command), refusal("NPM_EXEC_INSTALL"), command.join(" "))
 })
 
+void test("node takes its own options before the file it runs, and a program as text never", async (t) => {
+    const root = app(t, {})
+    writeFileSync(join(root, "say.mjs"), "console.log(JSON.stringify(process.execArgv), process.argv[2])\n")
+    const asked = execRequest({ cwd: root, kind: "tsc" }, ["node", "--liftoff-only", "--heap-growing-percent=40", join(root, "say.mjs"), "job"])
+    assert.equal(asked.label, "npm exec node say.mjs")
+    const ran = await door().run(asked)
+    assert.equal(ran.exitCode, 0, ran.stderr)
+    assert.equal(ran.stdout.split("\n").at(-1), '["--liftoff-only","--heap-growing-percent=40"] job')
+    for (const command of [["node"], ["node", "--liftoff-only"], ["node", "-e", "1"], ["node", "-pe", "1"], ["node", "--eval=1", "x.js"]]) assert.throws(() => execRequest({ cwd: root, kind: "tsc" }, command), refusal("CLI_USAGE"), command.join(" "))
+    assert.throws(() => execRequest({ cwd: root, kind: "install" }, ["node", "--liftoff-only", "/n/npm-cli.js", "ci"]), refusal("NPM_EXEC_INSTALL"))
+})
+
 void test("an argument reaches the program through the real npm as it was given, whatever a shell would make of it", async (t) => {
     const root = app(t, { show: "node show.cjs", test: "node show.cjs" })
     writeFileSync(join(root, "show.cjs"), "console.log(JSON.stringify(process.argv.slice(2)))\n")

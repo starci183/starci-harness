@@ -98,19 +98,29 @@ export const scriptRequest = (call: NpmCall, script: string, args: readonly stri
     return request(call, `npm run ${script}`, scriptKind(script), ["npm", "run", script, ...(args.length === 0 ? [] : ["--", ...args])], `${scriptText(scripts, script)}\n${args.join(" ")}`)
 }
 
+/** Where `node <options> <file>` names its file, after the options V8 and Node read; -1 when it names none, or is told a program as text. */
+const fileAt = (command: readonly string[]): number => {
+    const at = command.findIndex((word, index) => index > 0 && !word.startsWith("-"))
+    return command.slice(1, Math.max(at, 1)).some((word) => /^(?:-[a-z]*[ep]|--(?:eval|print)(?:=.*)?)$/u.test(word)) ? -1 : at
+}
+
 /** The command as the package manager it is, when `node` is only what starts npm's own script. */
-const unwrapped = (command: readonly string[]): readonly string[] => (command[0] === "node" && /(?:^|[\\/])np[mx]-cli\.js$/u.test(command[1] ?? "") ? ["npm", ...command.slice(2)] : command)
+const unwrapped = (command: readonly string[]): readonly string[] => {
+    const at = command[0] === "node" ? fileAt(command) : -1
+    return at !== -1 && /(?:^|[\\/])np[mx]-cli\.js$/u.test(command[at] ?? "") ? ["npm", ...command.slice(at + 1)] : command
+}
 
 /**
- * A program as a request: `node <file>` on this Node itself, any other by `npx --no-install`, so it is one the install already holds and never one fetched to run. A
+ * A program as a request: `node <file>` on this Node itself, with the options that stand before the file, any other by `npx --no-install`, so it is one the install already holds and never one fetched to run. A
  * package manager's install is refused, since only `npm ci` and `npm install` keep another checkout's packages safe.
  */
 export const execRequest = (call: NpmCall, command: readonly string[]): RunRequest => {
-    const [tool, file] = command
+    const [tool] = command
+    const file = command[fileAt(command)]
     if (tool === undefined || tool.startsWith("-")) throw new UsageError("name the program after --: starci npm exec -- eslint .")
-    if (tool === "node" && toolKind(command) === undefined && (file === undefined || file.startsWith("-"))) throw new UsageError("name the file node runs, or its test runner: starci npm exec --kind <kind> -- node <file>, starci npm exec -- node --test <files>")
+    if (tool === "node" && toolKind(command) === undefined && file === undefined) throw new UsageError("name the file node runs, or its test runner: starci npm exec --kind <kind> -- node <file>, starci npm exec -- node --test <files>")
     if (installTarget(unwrapped(command), call.cwd) !== undefined) throw new Refusal("NPM_EXEC_INSTALL", `${command.slice(0, 2).join(" ")} changes node_modules: run starci npm ci or starci npm install <package>`)
-    const ran = file?.startsWith("-") === true ? "--test" : basename(file ?? "")
+    const ran = file === undefined || command.indexOf("--test") > 0 && command.indexOf("--test") < command.indexOf(file) ? "--test" : basename(file)
     return request(call, tool === "node" ? `npm exec node ${ran}` : `npm exec ${tool}`, toolKind(command), tool === "node" ? command : ["npx", "--no-install", "--", ...command], command.join(" "))
 }
 

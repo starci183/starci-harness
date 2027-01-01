@@ -131,6 +131,21 @@ void test("the built CLI refuses --files before release and production checks", 
     }
 })
 
+void test("the structure gate of the installed @starci/hfs reaches its verdict through the built CLI, its own child process included", (t) => {
+    const cwd = mkdtempSync(join(tmpdir(), "check-real-"))
+    t.after(() => { rmSync(cwd, { recursive: true, force: true, maxRetries: 5 }) })
+    writeFileSync(join(cwd, "hfs.json"), "{}\n")
+    writeFileSync(join(cwd, "package.json"), '{ "name": "real", "private": true }\n')
+    for (const args of [["init", "-q"], ["add", "-A"]]) assert.equal(spawnSync("git", args, { cwd }).status, 0)
+    const main = fileURLToPath(new URL("../../main.js", import.meta.url))
+    const env = { ...process.env, STARCI_LOCAL_ROOT: join(cwd, "state"), NODE_TEST_CONTEXT: undefined, STARCI_ROLE: undefined }
+    const reply = spawnSync(process.execPath, [main, "app", "check", "--gate=hfs", "--json"], { cwd, env, encoding: "utf8" })
+    const report = JSON.parse(reply.stdout) as { readonly data: { readonly output: { readonly findings: readonly { readonly code: string; readonly message: string }[] } } }
+    const { findings } = report.data.output
+    assert.deepEqual(findings.filter((finding) => finding.code === "HFS_STEP_FAILED"), [], "a step that gives no verdict")
+    assert.ok(findings.some((finding) => finding.code === "HFS_DECLARATION_INVALID"), "the rules judged the empty declaration")
+})
+
 void test("a push of dev, a lane branch, main and a run with no push all hand @starci/hfs the same arguments", async () => {
     const forwarded: (readonly string[])[] = []
     for (const args of [push("refs/heads/dev"), push("refs/heads/lane/x"), push("refs/heads/main"), ["--env", "prod"]]) {
