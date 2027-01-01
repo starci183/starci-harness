@@ -360,22 +360,19 @@ export type TilePoster = {
 )
 
 /** A tile names itself by a mark, by a poster, or by its name alone: a table of a floor plan, a product with no picture yet. */
-type TileIdentity =
-    | { readonly mark: TileMark; readonly poster?: undefined }
-    | { readonly poster: TilePoster; readonly mark?: TileMark }
-    | { readonly mark?: undefined; readonly poster?: undefined }
+type TileIdentity = { readonly mark?: TileMark; readonly poster?: TilePoster }
 
 /**
- * One stronger plain value at the START of the action row (a price, a count): bold text, no chip, truncating on one line; the `action`
- * and the `menu` stay at the end of the same row. A tile with a `figure` has no single `badge` (the foot holds one or the other).
+ * `figure` is one stronger plain value at the START of the action row (a price, a count): bold text, no chip, truncating on one line; the `action`
+ * and the `menu` stay at the end of the same row. A tile with a `figure` has no single `badge`: the foot holds one or the other.
  */
-type TileFigure =
-    | { readonly figure?: undefined }
-    | { readonly figure: string; readonly badge?: undefined }
-
-type TileBadges =
-    | { readonly badge?: BadgeData; readonly badges?: undefined }
-    | { readonly badge?: undefined; readonly badges: readonly [BadgeData] | readonly [BadgeData, BadgeData] | readonly [BadgeData, BadgeData, BadgeData] }
+type TileFoot =
+    | { readonly badge?: BadgeData; readonly badges?: undefined; readonly figure?: undefined }
+    | {
+          readonly badge?: undefined
+          readonly badges?: readonly [BadgeData] | readonly [BadgeData, BadgeData] | readonly [BadgeData, BadgeData, BadgeData]
+          readonly figure?: string
+      }
 
 /** The tile owns its identity, media, supporting facts, one visible action and any overflow commands. */
 export type TileData = {
@@ -394,7 +391,7 @@ export type TileData = {
      * truncating. It is not a command and not a chip: a tile with a `wholeAction` stays one link. The tile draws no foot when the status is all it has to say.
      */
     readonly status?: { readonly label: string; readonly tone?: BadgeTone }
-} & TileIdentity & TileBadges & TileFigure & (
+} & TileIdentity & TileFoot & (
     /** A whole-card action may carry the `menu` (the card's ⋯): the trigger stands above the whole-card link and never follows it; `action` stays exclusive. */
     | { readonly wholeAction: WholeCardAction; readonly action?: undefined; readonly menu?: ItemMenu }
     | { readonly action?: ItemAction; readonly menu?: ItemMenu; readonly wholeAction?: undefined }
