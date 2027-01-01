@@ -212,16 +212,14 @@ const layLeaf = <L>(shape: Shape<L>, own: Rect & { readonly id: string }, on: Ro
     const words = leaf.words
     let beside: Block<L>
     if (isIf && isWide(shape) && node !== undefined) {
-        // Level with the diamond's right vertex. An end whose road has words hangs just under it instead: its box is wider than its dot, and the words would lie in it.
+        // Level with the diamond's right vertex.
         const box = node.box(STEP_CARD.width)
         const run = Math.max(40, (words?.width ?? 0) + 24)
         const left = isJump ? half + run : Math.max(half + 8, half + run + ring - box.width / 2)
-        const isHung = !isJump && words !== undefined
-        const top = isHung ? height / 2 + words.height / 2 + GAP.column / 2 : height / 2 - (isJump ? box.height / 2 : ring)
-        const end = isJump ? left : left + box.width / 2 - (isHung ? 0 : ring)
+        const top = height / 2 - (isJump ? box.height / 2 : ring)
+        const end = isJump ? left : left + box.width / 2 - ring
         const rect = { id: leaf.target, l: left, r: left + box.width, t: top, b: top + box.height }
-        const points = [{ x: half, y: height / 2 }, { x: end, y: height / 2 }, ...(isHung ? [{ x: end, y: top }] : [])]
-        beside = withWires({ nodes: [rect], wires: [], solid: [rect], open: [] }, [{ road: leaf, points, ...wordsAt(words, (half + end - (isHung ? ring : 0)) / 2, height / 2) }])
+        beside = withWires({ nodes: [rect], wires: [], solid: [rect], open: [] }, [{ road: leaf, points: [{ x: half, y: height / 2 }, { x: end, y: height / 2 }], ...wordsAt(words, (half + end) / 2, height / 2) }])
     } else {
         // Hung under the source's right half, or under a diamond's right vertex, inside the room across.
         const room = isWide(shape) ? Number.POSITIVE_INFINITY : shape.across / 2
