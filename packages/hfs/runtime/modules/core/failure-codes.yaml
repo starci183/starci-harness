@@ -939,53 +939,16 @@ HFS_APPS_REQUIRED:
   meaning_vi: "Kho HFS phải là monorepo apps/<app>/ và có ít nhất một ứng dụng nhưng chưa có."
   nextStep_vi: "Tạo apps/<app> theo bố cục HFS."
 
-HFS_APP_GALLERY_FRONT_MATTER:
-  title: "A gallery explain.md declares its title, route and area"
-  title_vi: "explain.md của gallery thiếu title, route hoặc area"
-  meaning_vi: "Front matter của explain.md thiếu title, route hoặc area, hoặc area khác với thư mục khu chứa trang. Đây là cảnh báo: gallery vẫn hiển thị trang bằng tên thư mục."
-  nextStep_vi: "Thêm title, route và area (đúng tên thư mục khu) vào front matter của explain.md."
-
-HFS_APP_GALLERY_SCREEN_FILE:
-  title: "A gallery screen folder holds only the allowed files"
-  title_vi: "Thư mục màn hình trong gallery có tệp không được phép"
-  meaning_vi: "Thư mục màn hình có tệp không được phép, chứa cả screen.yaml và explain.md hoặc có tệp nằm ngoài thư mục màn hình."
-  nextStep_vi: "Kiểm tra danh sách tệp trong contexts/app/brand.md. Giữ một hồ sơ duy nhất và đặt ảnh trạng thái đúng tên đã khai báo."
-
-HFS_APP_GALLERY_LINKS:
-  title: "Gallery links and flows name existing screens"
-  title_vi: "links.json hoặc flows.json của gallery trỏ tới màn hình không tồn tại"
-  meaning_vi: "links.json của một màn hình (hoặc gallery/flows.json) không phải JSON đúng dạng, hoặc có `to` (hay mã màn hình trong luồng) không là một thư mục gallery/pages/<khu>/<màn hình>/."
-  nextStep_vi: "Sửa `to` thành <khu>/<màn hình> của một thư mục có thật, hoặc tạo màn hình đích, hoặc bỏ liên kết."
-
-HFS_APP_GALLERY_DESIGN_MANIFEST:
-  title: "The design manifest of the gallery is readable and well formed"
-  title_vi: ".starcistacks/canvas/design.json không đọc được hoặc sai dạng"
-  meaning_vi: ".starcistacks/canvas/design.json (sổ theo dõi bản vẽ thiết kế trước khi code) không phải JSON, hoặc không đúng dạng { \"areas\": [...], \"pages\": { \"<khu>/<màn hình>\": { status, approvedAt, board, shots } } }: mã màn hình sai, khu không có trong areas, status lạ, thiếu approvedAt khi đã duyệt, thiếu link board, hoặc sha ảnh không phải sha256."
-  nextStep_vi: "Sửa .starcistacks/canvas/design.json theo dạng trong contexts/app/brand.md: mỗi trang có status (drafted, approved, built, matches), board (link https), approvedAt ISO từ approved trở đi, shots 1440 và 390 là sha256 từ built trở đi."
-
-HFS_APP_GALLERY_ROUTE_AMBIGUOUS:
-  title: "A screen's route is served by two apps and the screen names none"
-  title_vi: "Route của màn hình do hai app cùng phục vụ mà màn hình không nêu app"
-  meaning_vi: "Hai app front end (fe/apps/<a> và fe/apps/<b>) đều có page.tsx cho cùng một route (ví dụ `/`), và screen.yaml của màn hình (hoặc một section của board) trỏ vào route đó mà không có trường `app`; harness không đoán app nào."
-  nextStep_vi: "Thêm `app: <tên app>` vào screen.yaml của màn hình (hoặc vào section của board) cho đúng app mà màn hình vẽ."
-  localOnly: true
-
 HFS_APP_GALLERY_SHAPE_INVALID:
   title: "A record of shapes has its form and names what exists"
   title_vi: "shape.yaml hoặc shape.json cạnh component sai dạng, có hai shape trùng nhau, hoặc trỏ tới thứ không tồn tại"
   meaning_vi: "Mỗi thư mục component trong fe có nhiều nhất một shape.yaml và một shape.json cạnh code. Dạng của shape.yaml nằm ở modules/schemas/gallery-shape.schema.yaml: title, area, purpose, at, parts (mỗi phần khai một lần; trang ghi thêm place và why), shapes (mỗi mục có title và has là các phần tạo nên nó), views khi thư mục vẽ thêm thứ khác, review; không ghi schema, source, app hay kind trùng với thư mục. shape.json có khóa shared (không bắt buộc) và đúng một khóa cho mỗi shape (<shape> hoặc <view>/<shape>); dữ liệu dùng chung nằm ở fe/gallery/shared/. Hai shape có cùng phần là một shape. Đang tải và đọc lỗi không phải shape."
   nextStep_vi: "Sửa đúng dòng mà finding nêu (contexts/app/brand.md): gộp các shape cùng parts và ghi trường hợp vào covers, bỏ mục loading/error, cho mỗi shape một khóa trong shape.json."
 
-HFS_APP_GALLERY_SCREEN_INVALID:
-  title: "A screen.yaml is not the schema of contexts/app/brand.md"
-  title_vi: "screen.yaml của màn hình sai khuôn (thiếu khóa bắt buộc, sai id, ảnh, section hoặc considered)"
-  meaning_vi: "screen.yaml của màn hình sai khuôn (thiếu khóa bắt buộc, sai id, ảnh, section hoặc considered)."
-  nextStep_vi: "Mở tệp, sửa theo danh sách lỗi của finding."
-
 HFS_APP_GALLERY_REGION_LOST:
-  title: "A changed record drops a region or a part without saying where it went"
-  title_vi: "Bản đã đổi bỏ mất một vùng hoặc một phần mà không nói nó đi đâu"
-  meaning_vi: "screen.yaml (schema 2) hoặc shape.yaml đã đổi so với nhánh gốc và không còn nhắc tới một vùng hay một phần mà bản gốc ở cùng đường dẫn có: không mục nào mang id đó, cũng không mục nào ghi id đó trong was."
+  title: "A changed shape record drops a part without saying where it went"
+  title_vi: "shape.yaml đã đổi bỏ mất một phần mà không nói nó đi đâu"
+  meaning_vi: "shape.yaml đã đổi so với nhánh gốc và không còn nhắc tới một phần mà bản gốc ở cùng đường dẫn có: không mục nào mang id đó, cũng không mục nào ghi id đó trong was."
   nextStep_vi: "Giữ id, ghi id cũ vào was của mục thay nó, hoặc giữ mục với place: omitted và why; thao tác của nó ghi vào mục đang giữ."
 
 HFS_APP_WORKFLOW_TRIGGER:
@@ -2450,7 +2413,7 @@ STACK_LOCAL_TUNNEL_DNS:
 STACK_LOCAL_TUNNEL_GALLERY:
   title: "stack up refused: the declared gallery route has no gallery to reach"
   title_vi: "stack up bị từ chối: route gallery đã khai báo không có gallery để trỏ tới"
-  meaning_vi: "local.tunnel.routes có route tên gallery nhưng app không phục vụ gallery (không có fe/gallery/package.json hay gallery/package.json, hoặc tên cổng gallery đã bị chiếm), nên không có cổng loopback để rule ingress trỏ tới."
+  meaning_vi: "local.tunnel.routes có route tên gallery nhưng app không phục vụ gallery (không có fe/gallery/package.json, hoặc tên cổng gallery đã bị chiếm), nên không có cổng loopback để rule ingress trỏ tới."
   nextStep_vi: "Muốn có gallery thì viết fe/gallery/gallery.config.ts (contexts/app/brand.md), chạy `starci app check` và viết tệp nó in ra (cần local.basePort); không muốn thì bỏ route gallery khỏi khai báo. Rồi chạy lại."
 
 HFS_SECRET_TARGET_MISSING:

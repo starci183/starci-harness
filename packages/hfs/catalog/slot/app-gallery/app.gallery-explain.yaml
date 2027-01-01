@@ -1,9 +1,0 @@
-data:
-  order: 340
-  profiles: [app]
-  path: "gallery/pages/**/{screen.yaml,explain.md,links.json}"
-  presence: optional
-  tracked: tracked
-  tier: none
-  tests: none
-  rules: [HFS_APP_GALLERY_SCREEN_INVALID, HFS_APP_GALLERY_FRONT_MATTER, HFS_APP_GALLERY_SCREEN_FILE, HFS_APP_GALLERY_LINKS]

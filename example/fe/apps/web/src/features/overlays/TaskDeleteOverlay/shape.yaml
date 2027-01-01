@@ -8,7 +8,6 @@ parts:
     shows: Task title and the consequence of deleting it
     actions: [Cancel, Delete]
     component: AlertDialog
-    pick: "dialog-drawer.choose.role:confirm"
     why: Deletion cannot be undone and the reader must explicitly confirm it.
 shapes:
   confirm:

@@ -7,7 +7,6 @@ parts:
     title: The name of the reader and the sign-out button
     actions: [Sign out]
     component: Button
-    pick: "button.choose.role:text"
 shapes:
   signed-in:
     title: Signed in

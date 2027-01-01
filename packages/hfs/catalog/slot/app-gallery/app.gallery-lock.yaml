@@ -1,8 +1,0 @@
-data:
-  order: 320
-  profiles: [app]
-  path: gallery/package-lock.json
-  presence: optional
-  tracked: tracked
-  tier: none
-  tests: none

@@ -6,7 +6,6 @@ parts:
   guide:
     title: The guide in a dialog
     component: Dialog
-    pick: "dialog-drawer.choose.role:short"
 shapes:
   open:
     title: Open
