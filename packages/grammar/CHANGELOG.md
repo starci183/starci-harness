@@ -17,6 +17,11 @@ Earlier release notes are in Git at `85624cbbe`.
 - Look: an `EmptyNotice` stands in the middle of its region, with its icon or as a line (`mark="none"`). The line stood at the start edge. App follow-up: drop a wrapper that centred a line.
 - Added: `EntryHead identity` takes two marks, `{ marks: [<Mark />, <img ... />], name: "Northstar and Cedar Thread" }` (the type `EntryHeadPair`): each 56, the second 8 over the first, read out as one image by its `name`. One mark stays 40 and decorative. App follow-up: two logos the app laid over each other above an `EntryHead` go into `identity`.
 
+## 0.67.1 - 2027-01-01
+
+- Look: the two controls that page a strip of `Tabs` or a `HorizontalScrollRegion` are bare carets of 16, with no edge and no fill, each in a gutter of 28 beside the content. They were bordered circles of 40, and in a region they lay over the content. The press area stays 40, and 44 by touch. App follow-up: drop a style that took the edge or the fill off them, and a test that finds them as an `IconButton`.
+- Fixed: the six cells of an `OtpInput` never scroll, so no arrow stands over the first and the last one: in a row that centres it they stood there all the time. In a column under 268 (a dialog on a 320 screen) the cells narrow together, and its loading shape does too. App follow-up: drop a fixed width put round the field to keep the arrows away.
+
 ## 0.67.0 - 2027-01-01
 
 - Fixed, Core: the views (`Tabs`) under the name of a side pane have no line under them where nothing follows them in their `PaneSection`, and what stands below keeps 16 from them. Their height is the one they have with a list after them. App follow-up: drop a `Stack` that wraps the `PaneHeader` and the `Tabs` only to keep that line away.

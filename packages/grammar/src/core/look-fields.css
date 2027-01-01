@@ -33,13 +33,6 @@
         }
     }
 
-    /* @grammar-owner: OtpInput */
-    /* The strip of a code scrolls, so it cuts what lies outside it: it keeps room for the line and the ring of its first and last cell. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-otp-field .starci-core-horizontal-scroll-region {
-        margin-inline: calc(var(--grammar-ring-width) * -1) !important;
-        padding-inline: var(--grammar-ring-width) !important;
-    }
-
     /* @grammar-owner: Input, Textarea, Select, ComboBox, SearchField, NumberField, DatePicker, OtpInput, CopyField, ColorPicker, PressableField */
     /* Hover is one ink step on whichever face the field wears. */
     @media (hover: hover) {

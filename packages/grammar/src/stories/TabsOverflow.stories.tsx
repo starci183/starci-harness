@@ -155,6 +155,61 @@ export const FirstTabAtTheStart: Story = {
   },
 };
 
+const caretsOf = (frame: Element) => (['prev', 'next'] as const).flatMap((side) => {
+  const caret = frame.querySelector<HTMLElement>(`:scope > .starci-horizontal-scroll-${side} > button`);
+  return caret === null || caret.offsetWidth === 0 ? [] : [{ side, caret }];
+});
+
+/**
+ * The two carets of a strip and of a region, each paged on once to its middle: a bare glyph of 16 in a gutter of 28, pressed over the one control size, and no word of a tab
+ * lies under that press.
+ */
+export const BareCarets: Story = {
+  render: () => (
+    <Matrix maxWidth={320}>
+      <State label="Tabs" direction="column"><Strip variant="secondary" /></State>
+      <State label="Region" direction="column">
+        <G.HorizontalScrollRegion aria-label="Prompts" overflow="needed" isFocusable={false}>
+          <div style={{ display: 'flex', gap: '0.5rem' }}>{prompts.map((prompt) => <G.Button key={prompt} variant="border">{prompt}</G.Button>)}</div>
+        </G.HorizontalScrollRegion>
+      </State>
+    </Matrix>
+  ),
+  play: async ({ canvasElement }) => {
+    const all = await waitFor(() => {
+      const found = [...canvasElement.querySelectorAll<HTMLElement>('.starci-horizontal-scroll-frame')];
+      if (found.length !== 2 || found.some((frame) => caretsOf(frame).length !== 1)) throw new Error('Each strip opens at its start, with the next caret alone');
+      return found;
+    });
+    for (const frame of all) {
+      const scroller = frame.firstElementChild as HTMLElement;
+      for (const { caret } of caretsOf(frame)) await userEvent.click(caret);
+      await waitFor(() => expect(caretsOf(frame).map(({ side }) => side)).toEqual(['prev', 'next']));
+      // The page scrolls smoothly: measured once it stands.
+      let last = Number.NaN;
+      await waitFor(async () => { const was = last; last = scroller.scrollLeft; await frames(12); await expect([was, scroller.scrollLeft]).toEqual([last, last]); });
+      const box = frame.getBoundingClientRect();
+      const strip = scroller.getBoundingClientRect();
+      await expect([Math.round(strip.left - box.left), Math.round(box.right - strip.right)]).toEqual([28, 28]);
+      for (const { side, caret } of caretsOf(frame)) {
+        const look = getComputedStyle(caret);
+        const at = caret.getBoundingClientRect();
+        await expect([at.width, at.height, look.borderTopWidth, look.backgroundColor, look.boxShadow]).toEqual([16, 16, '0px', 'rgba(0, 0, 0, 0)', 'none']);
+        const area = getComputedStyle(caret, '::after');
+        await expect(Math.min(Number.parseFloat(area.width), Number.parseFloat(area.height))).toBeGreaterThanOrEqual(40);
+        const far = side === 'prev' ? box.left + 38 : box.right - 38;
+        await expect(caret.contains(document.elementFromPoint(far, at.top + 8))).toBe(true);
+      }
+      for (const words of frame.querySelectorAll<HTMLElement>("[role='tab']:not([data-grammar-tab-cut]) [data-grammar-tab-id]")) {
+        const at = words.getBoundingClientRect();
+        const middle = at.left + at.width / 2;
+        // The edge fades over 16: a word whose middle stands clear of it is the tab's to press.
+        if (middle > strip.left + 16 && middle < strip.right - 16) await expect(words.closest("[role='tab']")?.contains(document.elementFromPoint(middle, at.top + at.height / 2))).toBe(true);
+      }
+    }
+  },
+};
+
 /** A right-to-left strip opens on its first tab at the very start too: no "previous" control stands with nothing before it. */
 export const FirstTabAtTheStartRtl: Story = {
   render: () => <div dir="rtl" style={{ inlineSize: 320 }}><Strip variant="primary" /></div>,

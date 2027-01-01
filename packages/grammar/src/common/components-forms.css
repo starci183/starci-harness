@@ -322,7 +322,11 @@
     [data-component="Rating"] > .starci-core-field-skeleton-control { gap: var(--grammar-identity-gap); }
     [data-component="Rating"] .starci-core-field-skeleton-bone[data-part="mark"] { margin: calc((var(--starci-core-control-min-size) - var(--grammar-skeleton-mark-size)) / 2); }
 
+    /* As the cells it stands for: one row, which gives way in a narrow column. */
+    [data-component="OtpInput"] > .starci-core-field-skeleton-control { flex-wrap: nowrap; }
     [data-component="OtpInput"] .starci-core-field-skeleton-bone[data-part="mark"] {
+        min-inline-size: 0;
+        flex: 0 1 auto;
         inline-size: 2.375rem;
         block-size: var(--starci-core-control-min-size);
     }
