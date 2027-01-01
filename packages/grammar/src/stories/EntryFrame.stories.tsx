@@ -90,6 +90,23 @@ export const Centred: Story = {
   ),
 };
 
+/** A control with a line is as tall as one without, and a link stands level with the words beside it. */
+export const LevelWithItsNeighbour: Story = {
+  parameters: { layout: 'padded', grammar: { bleed: false } },
+  render: () => (
+    <G.Stack gap="section">
+      <G.Grid kind="cards">
+        <G.Button variant="primary" width="fill">Sign in</G.Button>
+        <G.Button variant="border" width="fill" startBrand="google">Continue with Google</G.Button>
+      </G.Grid>
+      <G.Cluster gap="inline">
+        <G.Text>No account yet?</G.Text>
+        <G.Link href="#sign-up">Sign up</G.Link>
+      </G.Cluster>
+    </G.Stack>
+  ),
+};
+
 /** One way in only: no divider, and the whole stands in the middle of the window. */
 export const CentredOneProvider: Story = {
   render: () => (

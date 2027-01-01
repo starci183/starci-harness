@@ -441,7 +441,6 @@
 
     /* a loading field is its ready shape, dashed: the bone draws the line, so the box that holds it draws none */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-field-skeleton[data-component] > [data-grammar-field-control="true"]:has(> .starci-core-field-skeleton-bone) {
-        --starci-core-skeleton-edge: var(--offset-pop-line);
         border: 0 !important;
         background: transparent !important;
         box-shadow: none !important;

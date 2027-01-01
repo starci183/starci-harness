@@ -6330,13 +6330,13 @@
     .starci-core-button:is([data-width="fill"], [data-width="wrap"])[data-size="md"] {
         block-size: auto !important;
         min-block-size: var(--starci-core-control-min-size) !important;
-        padding-block: var(--grammar-inset-nested);
+        padding-block: var(--_button-room);
     }
 
     .starci-core-button:is([data-width="fill"], [data-width="wrap"])[data-size="lg"] {
         block-size: auto !important;
         min-block-size: 3rem !important;
-        padding-block: var(--grammar-inset-nested);
+        padding-block: var(--_button-room);
     }
 
     /*
@@ -6986,6 +6986,13 @@
         --_button-tone-ink: var(--accent-foreground);
         --_button-band: var(--accent);
         --_button-band-ink: var(--accent-foreground);
+        /* Above and below the label of a button whose height follows it. */
+        --_button-room: var(--grammar-inset-nested);
+    }
+
+    /* A button with a line is as tall as one without: the line is taken out of its room, so a logo or an arrow (24) still makes 40. */
+    .starci-core-button:is([data-grammar-variant="border"], [data-grammar-in-key]) {
+        --_button-room: calc(var(--grammar-inset-nested) - var(--grammar-hairline));
     }
 
     /*
@@ -7077,14 +7084,14 @@
         .starci-core-button[data-width="fill-narrow"][data-size="md"] {
             block-size: auto !important;
             min-block-size: var(--starci-core-control-min-size) !important;
-            padding-block: var(--grammar-inset-nested);
+            padding-block: var(--_button-room);
         }
 
 
         .starci-core-button[data-width="fill-narrow"][data-size="lg"] {
             block-size: auto !important;
             min-block-size: 3rem !important;
-            padding-block: var(--grammar-inset-nested);
+            padding-block: var(--_button-room);
         }
 
         .starci-core-tooltip-disabled-trigger:has(> [data-component="Button"][data-width="fill-narrow"]) {
