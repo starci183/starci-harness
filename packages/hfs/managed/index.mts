@@ -686,6 +686,8 @@ function packagesLintTargets(app: ResolvedApp, source: AppSourceFacts | undefine
   return [{ path: PACKAGES_LINT_FILE, scope: APP_SCOPE, mode: 'file', content, hash: hashOf(content) }];
 }
 
+const hasPackageFixtures = (files: readonly string[]): boolean => files.some(file => file.startsWith('src/tests/fixtures/e2e/packages/'));
+
 export function variables(app: ResolvedApp, scope: string, presets: Presets | null | undefined, sonarKey: string | null | undefined, manifest: SlotManifest = loadSlotManifest(), source: Pick<AppSourceFacts, 'files' | 'read'> & Partial<AppSourceFacts> = { files: [], read: () => '' }, pins?: CanonPins): Record<string, string> {
   const stack = source.stack ?? { images: [], passEnv: [] };
   const fe = app.sides.fe;
@@ -722,6 +724,9 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     // The boot-check modules hfs.json declares (sides.be.apps[].boot.module, relative to be/) other than the default app module: test-only wiring that imports
     // fixtures, so the production build (be/tsconfig.build.json) never takes one as a root.
     bootExcludes: withBe ? bootCheckModules(app.sides.be as { apps?: readonly { name: string; boot?: unknown }[] }).map(file => `, ${JSON.stringify(file)}`).join('') : '',
+    // The fixture packages of the author SDK (slot be.tests.fixtures.nivoos-package) are programs of their own, each with its tsconfig: neither program of the back end takes them.
+    packageFixtures: hasPackageFixtures(source.files) ? ', "src/tests/fixtures/e2e/packages"' : '',
+    testsPackageFixtures: hasPackageFixtures(source.files) ? '"fixtures/e2e/packages"' : '',
     readmeBadges: source.badges ?? '',
     project: app.project,
     appBinary: APP_BINARY,
