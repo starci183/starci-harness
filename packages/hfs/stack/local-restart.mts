@@ -83,7 +83,7 @@ export async function restartLocal(ctx: StackContext, local: LocalConfig, { exec
   const custody = openCustody(ctx, local);
   const lines: string[] = [];
   // The readiness budget of each process starts when that process is started, never before its build: a build waits in the heavy-command queue
-  // as long as the host is busy (the governor says it waits), and that wait must not eat the time the started process has to answer.
+  // as long as the host is busy (the harness says it waits), and that wait must not eat the time the started process has to answer.
   const budgetMs = timeoutSeconds * 1000;
   const startedAt = new Map<string, number>();
   // One build per command, folder and slot in a restart: the api and its MCP doors share `npm run build:be` from `be`.

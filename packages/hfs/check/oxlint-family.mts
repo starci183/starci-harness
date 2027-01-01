@@ -1,13 +1,13 @@
 // oxlint-family.mts - the `oxlint` step of `app check` (contexts/work/lane.md): the rules any TypeScript project wants, by the app's own oxlint under the one configuration this
 // package carries (oxlint/oxlintrc.json); no app has a configuration of its own. The rules that need types run in tsgolint, which oxlint starts itself, on TypeScript 7.
-// Each side of the app is one child of the CLI's pool, all asked for at once; the root packages are a side of their own. Every run judges every file and keeps nothing.
+// Each side of the app is one child, all asked for at once; the root packages are a side of their own. Every run judges every file and keeps nothing.
 // A comment that switches a rule off is refused where every other one is (runtime/scripts/lib/bypass-markers.mts): oxlint has no flag that ignores them.
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { CheckFinding } from '../runtime/scripts/hfs/check/check.mjs';
 import { allChildren, completedNode, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
-import { sortFindings } from './canonical.mjs';
+import { sortFindings } from './finding-order.mjs';
 import type { CheckSession, FamilyReport, Finding } from './types.mjs';
 
 /** The configuration of every app. */
@@ -78,12 +78,12 @@ export function oxlintBin(appRoot: string): string {
   }
 }
 
-/** The scopes of the app at `appRoot` in children of the CLI's pool, by the oxlint at `bin`; the app's own by default. */
+/** The scopes of the app at `appRoot` in children of the check, by the oxlint at `bin`; the app's own by default. */
 export function createOxlintRun({ appRoot, execute, bin }: { appRoot: string; execute?: HeavyNodeRun | undefined; bin?: string | undefined }): OxlintRun {
   return async ({ side, targets }) => {
     const label = `app check oxlint ${side}`;
     const result = completedNode(await runHeavyNode(execute, {
-      kind: 'tsc', cacheMode: 'no-cache', label, cwd: appRoot, workloadDir: path.join(appRoot, side), maxBuffer: 256 * 1024 * 1024,
+      kind: 'tsc', label, cwd: appRoot, maxBuffer: 256 * 1024 * 1024,
       args: [bin ?? oxlintBin(appRoot), '--config', OXLINT_CONFIG, '--disable-nested-config', '--type-aware', '--format', 'json', ...targets],
     }), label);
     const verdict = result.status === 0 || result.status === 1 ? verdictOf(result.stdout, appRoot) : undefined;
@@ -107,12 +107,12 @@ export async function runOxlintFamily({ session, scopes, run }: { readonly sessi
     const verdicts = await allChildren(scopes.map((scope) => async () => {
       const verdict = await run(scope);
       ended += 1;
-      progress.tick(ended, 0, ended);
+      progress.tick(ended);
       return verdict;
     }));
     const findings = findingsOf(verdicts);
     const checked = verdicts.reduce((sum, verdict) => sum + verdict.files, 0);
-    const report: FamilyReport = { family: 'oxlint', reason: 'every file, every run', checked, reused: 0, findings: findings.length };
+    const report: FamilyReport = { family: 'oxlint', reason: 'every file, every run', checked, findings: findings.length };
     session.report(report);
     return { checked, findings, report };
   } finally {

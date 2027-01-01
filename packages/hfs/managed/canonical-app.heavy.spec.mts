@@ -60,7 +60,7 @@ test('check --staged is the guard of the staged files alone', async (t) => {
   const blocked = await run(['check', '--staged'], { cwd: root });
   assert.equal(blocked.code, 1);
   assert.match(blocked.out, /\.env/);
-  for (const flag of [['--json'], ['--fresh'], ['--gate', 'wiring'], ['--gate', 'hfs'], ['--shard', '1/2'], ['--coverage-from', 'x.lcov']]) {
+  for (const flag of [['--json'], ['--gate', 'wiring'], ['--gate', 'hfs'], ['--shard', '1/2'], ['--coverage-from', 'x.lcov']]) {
     const refused = await run(['check', '--staged', ...flag], { cwd: root });
     assert.equal(refused.code, 2, flag.join(' '));
     assert.match(refused.err, /^starci app: starci app check --staged is the guard of the staged files alone and takes no /, flag.join(' '));

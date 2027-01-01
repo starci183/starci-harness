@@ -1,8 +1,9 @@
 {
-  "check/check-cache-sonar-scan.heavy.spec.mts": 2,
-  "check/check-cache-test-family.heavy.spec.mts": 19,
-  "check/check-cache-oxlint.heavy.spec.mts": 6,
-  "check/check-cache-types.heavy.spec.mts": 10,
+  "check/sonar-scan-family.heavy.spec.mts": 2,
+  "check/test-family.heavy.spec.mts": 19,
+  "check/related-specs.heavy.spec.mts": 15,
+  "check/oxlint-family.heavy.spec.mts": 6,
+  "check/types-family.heavy.spec.mts": 10,
   "check/check-files.heavy.spec.mts": 11,
   "check/check-generated-first.heavy.spec.mts": 11,
   "check/check-hfs-codegen-first.heavy.spec.mts": 32,

@@ -123,17 +123,3 @@ test('the managed CI runs on every push of dev and main, and asks the audit and 
   assert.match(text, /"\$OUTSIDE" == true/u);
   assert.ok(ci.jobs.fast.steps.some((step: { name?: string }) => step.name === 'production dependency audit'));
 });
-
-// Each worktree must validate its own installation before reusing results.
-test('@starci/hfs/install-record says whose install a run read: a node_modules that is a link to another tree is named, the tree own install is not', async (t) => {
-  const { installDifference, installElsewhere } = await import('@starci/hfs/install-record');
-  const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-one-level-install-')));
-  t.after(() => fs.rmSync(base, { recursive: true, force: true }));
-  for (const dir of ['own/node_modules', 'linked', 'other/node_modules']) fs.mkdirSync(path.join(base, dir), { recursive: true });
-  fs.symlinkSync(path.join(base, 'other', 'node_modules'), path.join(base, 'linked', 'node_modules'), 'junction');
-  assert.equal(installElsewhere(path.join(base, 'own')), null);
-  assert.match(installElsewhere(path.join(base, 'linked')) ?? '', /node_modules is a link to/u);
-  fs.writeFileSync(path.join(base, 'own', 'package-lock.json'), JSON.stringify({ packages: { 'node_modules/demo': { version: '1.0.1' } } }));
-  fs.writeFileSync(path.join(base, 'own', 'node_modules', '.package-lock.json'), JSON.stringify({ packages: { 'node_modules/demo': { version: '1.0.0' } } }));
-  assert.match(installDifference(path.join(base, 'own')) ?? '', /installed at 1\.0\.0, the lock file names 1\.0\.1/u);
-});

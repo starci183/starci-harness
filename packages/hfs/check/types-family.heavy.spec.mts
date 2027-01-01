@@ -54,7 +54,7 @@ test('every program is judged on every run: an error is found, stays while it st
   fs.writeFileSync(path.join(at.root, 'be/src/a.ts'), "export const a = 'x';\n");
   assert.deepEqual((await check()).findings, []);
   assert.deepEqual([...new Set(at.asked.map((request) => request.kind))], ['tsc']);
-  assert.ok(at.asked.some((request) => request.label === 'app check types fe/packages/ui' && request.workloadDir === path.join(at.root, 'fe/packages/ui')), 'every program has a memory record of its own in the pool');
+  assert.ok(at.asked.some((request) => request.label === 'app check types fe/packages/ui'), 'every program is a child of its own');
   assert.deepEqual(fs.readdirSync(at.root).sort(), ['be', 'fe', 'package.json'], 'no build info and no record is left');
 });
 

@@ -75,9 +75,10 @@ test('the shared parser refuses a flag of another verb and a value flag that wou
     [['add', 'spec', 'be/x.service.ts', '--inject', 'A=b'], 'starci app add spec takes no --inject; only add service does'],
     [['add', 'service', 'be/x', 'y', '--form'], 'starci app add service takes no --form'],
     [['check', '--staged', '--json'], 'starci app check --staged is the guard of the staged files alone and takes no --json'],
-    [['check', '--staged', '--fresh', '--gate', 'hfs'], 'starci app check --staged is the guard of the staged files alone and takes no --fresh, --gate'],
+    [['check', '--staged', '--shard', '1/2', '--gate', 'hfs'], 'starci app check --staged is the guard of the staged files alone and takes no --shard, --gate'],
     [['check', '--bogus'], 'unknown flag --bogus'],
     [['check', '--fast'], 'unknown flag --fast'],
+    [['check', '--fresh'], 'unknown flag --fresh'],
     [['check', '--coverage-from', '--json'], '--coverage-from needs a value'],
     [['add', 'job', 'x', '--event', '--from', 'y'], '--event needs a value'],
     [['check', '--coverage-from', 'a', '--coverage-from=b'], '--coverage-from may be given only once'],
@@ -142,7 +143,7 @@ test('the usage is generated from the parser tables: every flag every verb parse
   expect('ci local', flagsOfSpec(LOCAL_FLAGS));
   for (const [verb, names] of [['baseline', BASELINE_OPTIONS], ['restamp', RESTAMP_OPTIONS]] as Array<[string, readonly string[]]>) expect(`db ${verb}`, names.map((name: string) => `--${name}`));
   for (const [verb, spec] of Object.entries(db)) expect(`db ${verb}`, flagsOfSpec(spec));
-  expect('check', ['--gate', '--side', '--fix', '--out', '--coverage-from', '--shard', '--json', '--fresh', '--staged']);
+  expect('check', ['--gate', '--side', '--fix', '--out', '--coverage-from', '--shard', '--json', '--staged']);
   // The canonical spellings are on the usage lines.
   for (const line of ['starci app slot <path> [--json]', 'starci test world <up|down|status>', 'starci app add service <dir> <name> [--inject <binding>]...', 'starci app add spec <file>.service.ts', 'starci app add image',
     'starci app check [--staged]']) assert.ok(out.includes(line), line);

@@ -1,4 +1,4 @@
-// What a request of a family becomes in the plan of `app check` (check/steps.mts): one CLI command with the facts its words do not say, and what the CLI answers read back as the
+// What a request of a family becomes in the plan of `app check` (check/steps.mts): one CLI command with what its words do not say, and what the CLI answers read back as the
 // child it ran.
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -12,15 +12,15 @@ const cwd = path.resolve('app');
 const env = { PATH: 'p' };
 
 test('a node child is `npm exec -- node <file>` of its kind, with its environment, limits and label beside it', () => {
-  const step = nodeStep({ kind: 'eslint', label: 'app check lint be 1/2', cwd, args: ['list.cjs', 'job.json'], env: { ...env, NODE_OPTIONS: '--require "x.cjs"' }, cacheMode: 'cache', workers: 2, workloadDir: 'be', timeoutMs: 5000, maxBuffer: 1024, restartable: false });
+  const step = nodeStep({ kind: 'eslint', label: 'app check lint be 1/2', cwd, args: ['list.cjs', 'job.json'], env: { ...env, NODE_OPTIONS: '--require "x.cjs"' }, workers: 2, timeoutMs: 5000, maxBuffer: 1024 });
   assert.deepEqual([step.command, step.args, step.cwd], ['npm exec', ['--kind', 'eslint', '--', 'node', 'list.cjs', 'job.json'], cwd]);
-  assert.deepEqual([step.id, step.label, step.cacheMode, step.workers, step.workloadDir, step.timeoutMs, step.maxOutputBytes, step.restartable], ['app check lint be 1/2', 'app check lint be 1/2', 'cache', 2, 'be', 5000, 1024, false]);
+  assert.deepEqual([step.id, step.label, step.workers, step.timeoutMs, step.maxOutputBytes], ['app check lint be 1/2', 'app check lint be 1/2', 2, 5000, 1024]);
   assert.deepEqual(step.env, { NODE_OPTIONS: '--require "x.cjs"' });
   assert.deepEqual(nodeStep({ kind: 'tsc', label: 'tsc', cwd, args: ['tsc.js'], env, maxBuffer: 1 }).env, { NODE_OPTIONS: '' }, 'an environment that names none gets none of this process');
 });
 
-test('a command is the CLI command of its name where there is one, and is never stopped to be measured', () => {
-  const words = (argv: readonly string[], kind: 'build' | 'install' = 'build'): string => { const step = commandStep({ kind, label: 'x', cwd, argv, env }); assert.equal(step.restartable, false); return [step.command, ...step.args].join(' '); };
+test('a command is the CLI command of its name where there is one', () => {
+  const words = (argv: readonly string[], kind: 'build' | 'install' = 'build'): string => { const step = commandStep({ kind, label: 'x', cwd, argv, env }); return [step.command, ...step.args].join(' '); };
   assert.equal(words(['npm', 'run', 'codegen']), 'npm run codegen --kind appBuild');
   assert.equal(words(['npm', 'run', 'build', '--force']), 'npm run build --kind appBuild -- --force');
   assert.equal(words(['npm', 'ci'], 'install'), 'npm ci');
@@ -38,10 +38,9 @@ test('a command npm does not hold runs through the worker with its output and it
 });
 
 test('the answer of a command is read as the child it ran', () => {
-  const ran = childOf({ id: 'x', state: 'failed', reason: 'exit 1', output: { exitCode: 1, stdout: 'out', stderr: 'err', peakMb: 321, workers: 6, startedAt: '2026-01-01T00:01:00.000Z', endedAt: '2026-01-01T00:02:00.000Z' } });
-  assert.deepEqual(ran, { status: 1, signal: null, stdout: 'out', stderr: 'err', error: undefined, peakMb: 321, workers: 6, startedAt: Date.parse('2026-01-01T00:01:00.000Z'), endedAt: Date.parse('2026-01-01T00:02:00.000Z'), state: 'failed' });
-  const none = { exitCode: null, stdout: '', stderr: '', peakMb: null, workers: null, startedAt: null, endedAt: null };
-  assert.equal(childOf({ id: 'x', state: 'measured', output: none }).state, 'measured');
+  const ran = childOf({ id: 'x', state: 'failed', reason: 'exit 1', output: { exitCode: 1, stdout: 'out', stderr: 'err', workers: 6, startedAt: '2026-01-01T00:01:00.000Z', endedAt: '2026-01-01T00:02:00.000Z' } });
+  assert.deepEqual(ran, { status: 1, signal: null, stdout: 'out', stderr: 'err', error: undefined, workers: 6, startedAt: Date.parse('2026-01-01T00:01:00.000Z'), endedAt: Date.parse('2026-01-01T00:02:00.000Z'), state: 'failed' });
+  const none = { exitCode: null, stdout: '', stderr: '', workers: null, startedAt: null, endedAt: null };
   assert.equal(childOf({ id: 'x', state: 'failed', reason: 'overflow', output: none }).error?.code, 'CLI_TOOL_INCOMPLETE');
   const late = childOf({ id: 'x', state: 'stopped', reason: 'timeout', output: none });
   assert.deepEqual([late.error?.code, late.state], ['ETIMEDOUT', 'failed'], 'a deadline is the verdict of whoever set it, not an interrupted run');
@@ -50,7 +49,6 @@ test('the answer of a command is read as the child it ran', () => {
 
 test('a step the CLI refused has no child: it throws with the code of the refusal', () => {
   const codeOf = (reason: string): unknown => { try { childOf({ id: 'x', state: 'failed', reason, output: undefined }); return 'no throw'; } catch (error) { return (error as { code?: unknown }).code; } };
-  assert.equal(codeOf('HEAVY_DEFERRED: it can never start'), 'HEAVY_DEFERRED');
   assert.equal(codeOf('NPM_NO_LOCKFILE: no lockfile'), 'NPM_NO_LOCKFILE');
   assert.equal(codeOf('spawn failed'), 'CLI_TOOL_INCOMPLETE');
 });
@@ -62,5 +60,5 @@ test('a verb whose children need no order hands them over as one judge, and its 
   assert.deepEqual(seen.map((step) => step.id), ['emit api']);
   const broken = new Error('broken');
   await assert.rejects(asOneStep(nativeOrchestrate, 'emit', async () => { throw broken; }), (error) => error === broken);
-  await assert.rejects(asOneStep(undefined, 'emit', async () => 1), { code: 'HFS_NODE_GOVERNOR_MISSING' });
+  await assert.rejects(asOneStep(undefined, 'emit', async () => 1), { code: 'HFS_NODE_RUNNER_MISSING' });
 });

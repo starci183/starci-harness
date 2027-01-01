@@ -1,6 +1,6 @@
 // urgent.mts - `starci app release push --urgent --reason "<text>"`, the sanctioned urgent path (an urgent
-// deploy needs no CI). It runs only the fast local checks (typecheck and the build), or
-// reuses a green row the gate already recorded for HEAD with the same command and an unchanged log; tags HEAD (annotated) and pushes the default
+// deploy needs no CI). It runs only the fast local checks (typecheck and the build),
+// each time; tags HEAD (annotated) and pushes the default
 // branch and the tag in ONE atomic push through the repository's hook (never --no-verify, `git push --dry-run --atomic` first); then writes the
 // URGENT record <git common dir>/starci-release/<HEAD>.urgent.json naming who (the caller's role), why (the reason), each check with its verdict and the
 // commit. The candidate CI is not waited for. The full gate runs later on the same tag (`app check --release --backfill <tag>`, gate.mts), and the deploy
@@ -13,7 +13,7 @@ import { assertUnmoved, git, inspect, offRows, releaseDir, runGate, summaryOf } 
 import type { Gate, GateRow, ReleaseConfig } from './gate.mjs';
 import type { VerbContext, VerbResult } from './index.mjs';
 import { assertNames, branchRefs, probe, tagRefs } from './push.mjs';
-import { URGENT_RULING, URGENT_SCHEMA, greenRow, parseUrgentTrailers, recordRow, urgentTrailerBlock, writeUrgent } from './records.mjs';
+import { URGENT_RULING, URGENT_SCHEMA, parseUrgentTrailers, urgentTrailerBlock, writeUrgent } from './records.mjs';
 
 /**
  * The fast local checks of an urgent release, by gate name, in the order they run: what can break production, the types and the build.
@@ -31,7 +31,7 @@ function reasonOf(value: unknown): string {
 }
 
 /** The urgent checks this app declares, from its release gates, in URGENT_CHECKS order. */
-/** An urgent check: a gate to run (or reuse), with an optional note. */
+/** An urgent check: a gate to run, with an optional note. */
 interface UrgentCheck { name: string; gate: Gate | null; note: string | null }
 
 function urgentGates(config: ReleaseConfig, off: ReadonlyMap<string, string>): UrgentCheck[] {
@@ -41,33 +41,26 @@ function urgentGates(config: ReleaseConfig, off: ReadonlyMap<string, string>): U
   return declared.map((gate) => ({ name: gate.name, gate, note: null }));
 }
 
-/** Runs (or reuses) each check in order and stops at the first red one. Returns the rows of the record. */
-async function runChecks(ctx: VerbContext, checks: readonly UrgentCheck[], { common, head, dir, platform }: { common: string; head: string; dir: string; platform: string }): Promise<GateRow[]> {
+/** Runs each check in order and stops at the first red one. Returns the rows of the record. */
+async function runChecks(ctx: VerbContext, checks: readonly UrgentCheck[], { dir, platform }: { dir: string; platform: string }): Promise<GateRow[]> {
   fs.mkdirSync(dir, { recursive: true });
   const rows: GateRow[] = [];
   for (const check of checks) {
     if (!check.gate) {
-      rows.push({ name: check.name, command: null, pass: true, reused: false, detail: check.note as string, log: null, logSha256: null });
-      continue;
-    }
-    const command: string = check.gate.command.join(' ');
-    const reused = greenRow(common, head, check.name, command);
-    if (reused) {
-      rows.push({ ...reused, reused: true, ...(check.note ? { note: check.note } : {}) });
+      rows.push({ name: check.name, command: null, pass: true, detail: check.note as string, log: null, logSha256: null });
       continue;
     }
     const row = await runGate(ctx, check.gate, { dir, platform, credentialNames: [] });
-    recordRow(common, head, row);
-    rows.push({ ...row, reused: false, ...(check.note ? { note: check.note } : {}) });
+    rows.push({ ...row, ...(check.note ? { note: check.note } : {}) });
     if (!row.pass) break;
   }
   return rows;
 }
 
-const checkLine = (row: GateRow): string => (row.command === null ? `SKIP ${row.name} (${row.detail})` : `${row.reused ? 'REUSED ' : ''}${summaryOf(row)}`);
+const checkLine = (row: GateRow): string => (row.command === null ? `SKIP ${row.name} (${row.detail})` : summaryOf(row));
 
 function planOf(checks: readonly UrgentCheck[]): string[] {
-  return ['urgent checks (each must pass; a green row recorded for HEAD with the same command and log is reused):',
+  return ['urgent checks (each must pass):',
     ...checks.map((check) => `  ${check.name.padEnd(10)} ${check.gate ? check.gate.command.join(' ') : '(nothing to run)'}${check.note ? `  [${check.note}]` : ''}`)];
 }
 
@@ -114,7 +107,7 @@ export async function releaseUrgentPush(ctx: VerbContext, config: ReleaseConfig,
   out.push(`plan           git tag -a ${chosen.tag}${chosen.state === 'on-head' ? ' (already on HEAD)' : ''}, then git push --atomic ${remote} ${refs.join(' ') || '(nothing)'}; no candidate CI`);
   if (red.length > 0) return { ok: false, lines: [...out, ...red.map((item) => `RED: ${item}`), 'nothing run, nothing pushed.'], data: { ...data, red } };
   if (options.execute !== true) return { ok: true, lines: [...out, 'dry run: no check run, nothing tagged or pushed. ready; re-run with --execute.'], data };
-  const rows = await runChecks(ctx, checks, { common, head, dir, platform: options.platform ?? process.platform });
+  const rows = await runChecks(ctx, checks, { dir, platform: options.platform ?? process.platform });
   data.checks = rows;
   out.push(...rows.map(checkLine));
   const failed = rows.find((row) => !row.pass);

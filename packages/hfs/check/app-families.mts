@@ -3,20 +3,14 @@
 // this module is where the real ones are chosen. Integration, e2e and contract run separately on request, with optional file selection.
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
-import { allChildren, completedNode, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
-import { planClause } from '../runtime/scripts/api/node/memory-plan.mjs';
+import { allChildren, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { skillRoot } from '../runtime/engine/runtime-root.mjs';
 import { coverageScopeOf, coverageTargetOf } from '../runtime/scripts/gates/sonar-gate.mjs';
 import { propertiesOf } from './sonar-scan-family.mjs';
 import { coverageFrom } from '../runtime/scripts/hfs/ci/coverage-from.mjs';
 import { readWhy, type CheckFinding } from '../runtime/scripts/hfs/check/check.mjs';
 import { withWhy } from '../runtime/scripts/hfs/check/check-results.mjs';
-import { createJestEnvironment, installedSpecMerge, runTestFamily, shardArgs, type TestFamilyResult } from './test-family.mjs';
-import { createSpecStore, specStoreFolder, type SpecStore } from './spec-store.mjs';
-import { inCi } from './distribution-checks.mjs';
-import { foreignPackage, installElsewhere } from './install-record.mjs';
-import { toolCacheDir } from './run-log.mjs';
+import { runTestFamily, type TestFamilyResult } from './test-family.mjs';
 import { builtPackagesOf, programsDependingOn, workspacesReadBy } from './built-packages.mjs';
 import type { Prepared } from './prepare.mjs';
 import { createProgramRun, distinctFindings, runTypesFamily, type ProgramRun, type TypesFamilyResult, type TypesProgram } from './types-family.mjs';
@@ -100,42 +94,23 @@ export async function checkTypesOfFiles({ repoRoot, tracked, files, execute, run
   return { findings: distinctFindings(verdicts).map(typesFinding), expanded: reached.map((program) => program.tsconfig).filter((file) => !files.includes(file)), checked: reached.length };
 }
 
-/** The kept records of the app's unit specs, or why this run neither reads nor writes any: CI, and an install whose code the lockfile does not name. */
-export function specStoreOf(repoRoot: string, env: NodeJS.ProcessEnv): SpecStore | string {
-  if (inCi(env)) return 'CI runs every spec';
-  const foreign = installElsewhere(repoRoot) ?? foreignPackage(repoRoot);
-  return foreign === null ? createSpecStore(specStoreFolder(repoRoot, env)) : `nothing is kept: ${foreign}`;
-}
-
-/** `--test`: the unit specs of the back end through the app's own Jest, those a kept record answers for left out; the merged total is judged by `@starci/hfs` (the coverage proof). */
-export async function runTestForApp(session: CheckSession, { repoRoot, tracked, execute, env, fresh }: { repoRoot: string; tracked: readonly string[]; execute?: HeavyNodeRun | undefined; env: NodeJS.ProcessEnv; fresh: boolean }): Promise<{ result: TestFamilyResult | null; findings: CheckFinding[] }> {
-  if (!tracked.includes('be/package.json') && !tracked.some((file) => file.startsWith('be/'))) return { result: null, findings: [] };
-  const jest = await createJestEnvironment({ appRoot: repoRoot, side: 'be', execute });
+/** `--test`: every unit spec of the app through its own Jest; the coverage of the run is judged by `@starci/hfs` (the coverage proof). */
+export async function runTestForApp(session: CheckSession, { repoRoot, tracked, execute }: { repoRoot: string; tracked: readonly string[]; execute?: HeavyNodeRun | undefined }): Promise<{ result: TestFamilyResult | null; findings: CheckFinding[] }> {
+  if (!tracked.some((file) => file.startsWith('be/'))) return { result: null, findings: [] };
   let judged: CheckFinding[] = [];
   const result = await runTestFamily({
-    session, jest, side: 'be', merge: installedSpecMerge(repoRoot), store: specStoreOf(repoRoot, env), fresh,
-    mergeNote: inCi(env) ? undefined : path.join(toolCacheDir(repoRoot, env), 'merged-coverage.json'),
+    session, execute, expected: tracked.filter((file) => /^(?:be|packages)\/.+\.spec\.ts$/u.test(file)).length,
     judge: (lcovPath) => {
       const report = coverageFrom({ repoRoot, lcov: fs.readFileSync(lcovPath, 'utf8'), files: [...tracked] }) as { ok: boolean; findings: CheckFinding[] };
       judged = report.findings.length === 0 ? [] : withWhy(report.findings, readWhy(skillRoot, [...new Set(report.findings.map((found) => found.code))])) as CheckFinding[];
-      return { ok: report.ok, findings: report.findings.map((found) => ({ code: found.code, message: String(found.message ?? '') })) };
+      return report;
     },
   });
   const findings: CheckFinding[] = [...judged];
-  for (const spec of result.failed) findings.push({ code: 'JEST_SPEC_FAILED', level: 'error', engine: 'jest', path: spec, message: result.changed.includes(spec) ? `${spec}: closure changed during the run (merge or codegen mid-run); run the check again` : `${spec} failed or reported no coverage; run npm test for its output` });
+  for (const spec of result.failed) findings.push({ code: 'JEST_SPEC_FAILED', level: 'error', engine: 'jest', path: spec, message: `${spec} failed; run npm test for its output` });
   // The runner's death is one failure of the run, not one per spec it never reached.
-  if (result.died !== undefined) findings.push({ code: 'JEST_RUNNER_DIED', level: 'error', engine: 'jest', path: 'be/', message: `jest died before ${String(result.died.unreported)} of its specs reported (${result.died.line}); ${planClause() || "a heap limit is the heavy governor's testRun caps (ops/liveness.yaml)"}, so this is the runner, not those specs` });
+  if (result.died !== undefined) findings.push({ code: 'JEST_RUNNER_DIED', level: 'error', engine: 'jest', path: 'be/', message: `jest died before all of its specs reported (${result.died}), so this is the runner's failure and not a spec's; run the check again` });
   return { result, findings };
-}
-
-/** `--gate test --shard i/n`: one shard of the full unit run in the shape the shard merge reads; nothing is recorded. */
-export async function runTestShard(repoRoot: string, index: number, total: number, execute?: HeavyNodeRun): Promise<number> {
-  const shard = shardArgs(index, total);
-  const jestBin = createRequire(path.join(repoRoot, 'be', 'package.json')).resolve('jest/bin/jest');
-  const run = completedNode(await runHeavyNode(execute, { kind: 'test', label: `app check test jest shard ${index}/${total}`, args: [jestBin, ...shard.args], cwd: path.join(repoRoot, 'be'), env: { ...process.env, ...shard.env }, maxBuffer: 256 * 1024 * 1024 }), 'jest shard');
-  process.stdout.write(run.stdout);
-  process.stderr.write(run.stderr);
-  return run.status ?? 1;
 }
 
 /** New code: the lines the work tree changed since the merge-base of HEAD with main (`origin/main`, else `main`), else since HEAD itself. */

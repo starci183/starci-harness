@@ -31,12 +31,10 @@ export interface ThreadJob {
 /** What a thread says of a part: what it judged, or the error the rules threw. */
 type Said = { readonly part: number } & (Judged | { readonly error: { readonly message: string; readonly code?: string | undefined } });
 
-/** A thread holds its own compiler and the tree of its side. */
-const THREAD_MB = 400;
 /** One for the molds of each side. The molds of the larger side take as long as the rest does on the other thread and this one, so a third would hold memory and end nothing sooner. */
 const MOST_THREADS = 2;
 /** One core stays for the process itself, which judges the root. */
-export const rulesThreads = (parts: number, cores: number = os.availableParallelism(), freeMb: number = os.freemem() / 2 ** 20): number => Math.max(0, Math.min(parts, MOST_THREADS, cores - 1, Math.floor(freeMb / THREAD_MB) - 1));
+export const rulesThreads = (parts: number, cores: number = os.availableParallelism()): number => Math.max(0, Math.min(MOST_THREADS, cores - 1, parts));
 
 /** The molds first, which take longest, and the managed files last; none for an app without a side, whose pass is not split. */
 export const partsOf = (sides: readonly Side[]): Part[] => (sides.length === 0 ? [] : [...(['molds', 'scope'] as const).flatMap((is) => sides.map((side) => ({ is, side }))), { is: 'managed' }]);

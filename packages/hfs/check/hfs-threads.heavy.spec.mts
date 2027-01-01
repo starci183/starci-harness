@@ -51,13 +51,11 @@ test('a part that could not be judged ends the pass: nothing is answered for it'
   await assert.rejects(apart());
 });
 
-test('the pass is split only where there are sides, and by what the computer has left', () => {
+test('the pass is split only where there are sides, and by the cores', () => {
   assert.deepEqual(partsOf([]), []);
   assert.deepEqual(partsOf(['be', 'fe']).map((part) => (part.is === 'managed' ? part.is : `${part.is} ${part.side}`)), ['molds be', 'molds fe', 'scope be', 'scope fe', 'managed']);
-  assert.equal(rulesThreads(5, 16, 16_000), 2);
-  assert.equal(rulesThreads(0, 16, 16_000), 0);
-  assert.equal(rulesThreads(5, 2, 16_000), 1);
-  assert.equal(rulesThreads(5, 1, 16_000), 0);
-  assert.equal(rulesThreads(5, 16, 900), 1);
-  assert.equal(rulesThreads(5, 16, 300), 0);
+  assert.equal(rulesThreads(5, 16), 2);
+  assert.equal(rulesThreads(0, 16), 0);
+  assert.equal(rulesThreads(5, 2), 1);
+  assert.equal(rulesThreads(5, 1), 0);
 });

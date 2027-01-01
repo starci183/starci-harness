@@ -7,11 +7,9 @@
 // adds to the whole check): every measured logic file is in the merged lcov at its coverage tier and the per-file floor. The managed CI's coverage job runs it after the merge,
 // so the job re-runs none of the rules the fast and lint jobs already judged. Exit 0 proved, 1 refused (the report lists every finding), 2 bad usage.
 import path from 'node:path';
-import { createRequire } from 'node:module';
+import { installedMerge, type MergeCoverage } from './merge.mjs';
 import { coverageFrom, formatCoverageReport } from '../runtime/scripts/hfs/ci/coverage-from.mjs';
 
-/** The preset's merge: shard coverage maps in, one lcov out. */
-type MergeCoverage = (args: { inputs: string[]; outDir: string }) => { reports: number; files: number };
 /** The coverage proof (runtime/scripts/hfs/ci/coverage-from.mts). */
 type Prove = (args: { repoRoot: string; coverageFrom: string }) => { ok: boolean };
 
@@ -41,13 +39,6 @@ function parse(argv: readonly string[]): CoverageOptions {
   if (!opts.out || opts.inputs.length === 0) throw new Error(USAGE);
   if (path.basename(opts.out) !== 'lcov.info') throw new Error(`--out names the lcov.info the coverage proof reads; ${USAGE}`);
   return opts;
-}
-
-/** The app's installed preset merge (resolved from the app root, like the presets the managed templates render from). */
-function installedMerge(cwd: string): MergeCoverage {
-  try { return createRequire(path.join(cwd, 'package.json'))('@starci/jest-preset/merge').mergeCoverage as MergeCoverage; } catch (error) {
-    throw new Error(`@starci/jest-preset/merge is not installed under ${cwd} (${(error as { code?: string; message: string }).code ?? (error as Error).message}); install the canon @starci/jest-preset`, { cause: error });
-  }
 }
 
 /** The coverage proof of the app at `cwd` over the lcov `report`: exit 0 proved, 1 refused, 2 when the proof cannot run. */

@@ -6,8 +6,7 @@ data:
     - .config.example/secret.env.example
     - .config.example/settings.example.yaml
     - .config.example/lanes.yaml
-    - .config.example/heavy.yaml
     - .config.example/telegram.yaml
     - .config.example/vps/server.example.yaml
-  holds: what goes where in the private, git-ignored .config/, namely the keys of the host's .config/secret.env, each empty with what it is and where to get it, a placeholder settings.yaml, the default limits of heavy work, where the lanes lie with what is cleaned up after them, the Telegram channel and an example server file
+  holds: what goes where in the private, git-ignored .config/, namely the keys of the host's .config/secret.env, each empty with what it is and where to get it, a placeholder settings.yaml, where the lanes lie with what is cleaned up after them, the Telegram channel and an example server file
   rule: cli/data/security.yaml secretKeys; contexts/machine/computer.md

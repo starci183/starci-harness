@@ -11,7 +11,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
-import { allChildren, completedNode, isDeferred, isMeasured, isNodeExecutionRefusal, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
+import { allChildren, completedNode, isNodeExecutionRefusal, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { appRelativeMessages, declaredAppSides, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slot/slots.mjs';
 import { STYLE_GLOB } from '../managed/index.mjs';
 import { eslintBudgetMinutes } from '../managed/ci-commands.mjs';
@@ -83,9 +83,9 @@ export async function runLinter({ linter, cwd, files, texts, fix = false, part }
     const job = folder === null ? '' : path.join(folder, 'job.json');
     if (folder !== null) fs.writeFileSync(job, JSON.stringify(texts === undefined ? { files, fix } : { texts }));
     run = completedNode(await runHeavyNode(execute, {
-      kind: 'eslint', cacheMode: 'no-cache', label: `app check lint ${linter} ${path.basename(cwd)}${part === undefined ? '' : ` ${part}`}`, cwd, maxBuffer: ANSWER_BYTES,
+      kind: 'eslint', label: `app check lint ${linter} ${path.basename(cwd)}${part === undefined ? '' : ` ${part}`}`, cwd, maxBuffer: ANSWER_BYTES,
       args: isEslint ? [LIST_RUNNER, job] : [bin, ...files, '--formatter', 'json', ...(fix ? ['--fix'] : [])],
-      ...(fix ? { restartable: false } : {}), ...(budget === null ? {} : { timeoutMs: budget * 60_000 }),
+      ...(budget === null ? {} : { timeoutMs: budget * 60_000 }),
     }), what);
   } finally { if (folder !== null) fs.rmSync(folder, { recursive: true, force: true }); }
   let results: unknown;
@@ -274,9 +274,6 @@ function checkedResults(results: readonly Dynamic[], files: readonly string[], c
   return { results: sound, errors };
 }
 
-/** A refusal of the host's queue, after which no child would be admitted, and a child that was only measured: the step has no verdict. */
-const endsRun = (error: unknown): boolean => isDeferred(error) || isMeasured(error);
-
 /** ESLint over one scope: the files it selects of `named`, or all of them, in several children. A child that reached no verdict is an error of this scope; the others are judged. */
 async function lintScope({ repoRoot, side, named, run, fix }: { repoRoot: string; side: string; named: readonly string[] | null; run: LinterRunner; fix: boolean }): Promise<{ results: EslintResult[]; errors: string[] }> {
   if (named?.length === 0) return { results: [], errors: [] };
@@ -289,7 +286,6 @@ async function lintScope({ repoRoot, side, named, run, fix }: { repoRoot: string
       const { results = [], error } = await run({ linter: 'eslint', cwd, files: part, fix, ...(parts.length > 1 ? { part: `part ${String(at + 1)} of ${String(parts.length)}` } : {}) });
       return error === undefined ? checkedResults(results, part, cwd) : { results: [], errors: [error] };
     } catch (error) {
-      if (endsRun(error)) throw error;
       return { results: [], errors: [`eslint ${isNodeExecutionRefusal(error) ? 'did not complete' : 'could not start'} in ${side}/: ${firstLine(error)}`] };
     }
   }));
@@ -309,10 +305,7 @@ async function lintStyles({ repoRoot, named, run, fix }: { repoRoot: string; nam
   if ((named ?? fs.globSync(STYLE_GLOB, { cwd })).length === 0) return { results: [], errors: [] };
   let answer: LinterRun;
   try { answer = await run({ linter: 'stylelint', cwd, files: named ?? [STYLE_GLOB], fix }); }
-  catch (error) {
-    if (endsRun(error)) throw error;
-    answer = { error: `stylelint did not complete in ${STYLE_SIDE}/: ${firstLine(error)}` };
-  }
+  catch (error) { answer = { error: `stylelint did not complete in ${STYLE_SIDE}/: ${firstLine(error)}` }; }
   const { results = [], error } = answer;
   if (error !== undefined) return { results: [], errors: [error] };
   const answered = new Set(results.map((result) => fileKey(String(result?.source))));

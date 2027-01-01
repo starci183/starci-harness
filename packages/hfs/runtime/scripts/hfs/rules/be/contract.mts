@@ -349,7 +349,7 @@ export function contractEmitFindings(input: ContractEmitInput) {
   } finally { program.return({ findings: [], apps: [] }); }
 }
 
-/** Awaits actual governed compiler children before the existing drift proof can be recorded. */
+/** The same judgement with the compiler children awaited. */
 export async function contractEmitFindingsAsync(input: ContractEmitInput) {
   const program = contractProgram(input);
   let step = program.next();

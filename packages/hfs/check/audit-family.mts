@@ -11,7 +11,6 @@ import { loadTypescript } from '../runtime/scripts/lib/package-at.mjs';
 import { ENTITY_LIST } from '../db/entity-list.mjs';
 import type TypeScript from 'typescript';
 import type { CheckFinding } from '../runtime/scripts/hfs/check/check.mjs';
-import { childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
 import type { CommandRun } from './steps.mjs';
 import type { CheckSession, FamilyReport } from './types.mjs';
 
@@ -33,7 +32,7 @@ interface WorkflowStep { readonly name?: unknown; readonly run?: unknown; readon
 
 /**
  * The audit steps of the workflow text. A step whose command reads a GitHub expression (`${{ ... }}`) is CI's alone; an environment value that reads one is
- * dropped, and so is NODE_OPTIONS (the memory plan sizes the heap locally).
+ * dropped, and so is NODE_OPTIONS (the heap a runner of CI is given).
  */
 export function auditStepsOf(workflow: string): AuditStep[] {
   let parsed: unknown;
@@ -82,10 +81,10 @@ function compilerOptions(ts: typeof TypeScript, file: string): TypeScript.Compil
  */
 function entityFiles(session: CheckSession): ReadonlySet<string> {
   const root = session.root;
-  if (session.index.hashOf(ENTITY_LIST) === undefined) return new Set();
+  if (!session.tree.holds(ENTITY_LIST)) return new Set();
   const beRoot = path.join(root, 'be');
   const ts = loadTypescript(beRoot, root, path.dirname(fileURLToPath(import.meta.url)));
-  if (ts === null) return new Set(session.index.paths.filter((file) => file.startsWith('be/')));
+  if (ts === null) return new Set(session.tree.paths.filter((file) => file.startsWith('be/')));
   const options = compilerOptions(ts, path.join(beRoot, 'tsconfig.json'));
   const seen = new Set<string>();
   const queue = [ENTITY_LIST.slice('be/'.length)];
@@ -111,7 +110,7 @@ function entityFiles(session: CheckSession): ReadonlySet<string> {
  * nothing here compared them, and the command that does. Null when the app keeps no entity list or the change touches none of it.
  */
 export function driftNotJudged(session: CheckSession, changed: readonly string[]): CheckFinding | null {
-  if (session.index.hashOf(ENTITY_LIST) === undefined || changed.length === 0) return null;
+  if (!session.tree.holds(ENTITY_LIST) || changed.length === 0) return null;
   const db = changed.filter((file) => isDbInput(file) || SQL_SOURCE.test(file));
   const sources = changed.filter((file) => file.startsWith('be/') && file.endsWith('.ts'));
   const reached = sources.length === 0 ? new Set<string>() : entityFiles(session);
@@ -128,20 +127,17 @@ export async function runAuditFamily(session: CheckSession, { repoRoot, env, run
 }): Promise<{ findings: CheckFinding[]; report: FamilyReport }> {
   const findings: CheckFinding[] = [];
   const progress = session.progress.step('audit', 'dependency audit', steps.length);
-  const children = childrenInTurn();
   for (const [index, step] of steps.entries()) {
-    const result = await children.of(() => run({ kind: 'install', label: `app check audit ${AUDIT.name}`, cwd: repoRoot, argv: shellArgv(step.run, process.platform, env), env: { ...env, ...step.env } }));
-    if (result === undefined) continue;
+    const result = await run({ kind: 'install', label: `app check audit ${AUDIT.name}`, cwd: repoRoot, argv: shellArgv(step.run, process.platform, env), env: { ...env, ...step.env } });
     if (result.status !== 0 || result.error !== undefined) {
       const why = result.error === undefined ? `exit ${String(result.status)}` : result.error.message;
       findings.push({ code: 'CI_PARITY_STEP_FAILED', level: 'error', engine: 'audit', path: CI_WORKFLOW, message: `${CI_WORKFLOW} ${AUDIT.job} / ${AUDIT.name} (${step.run}) failed locally as it would in CI (${why}): ${tailOf(`${result.stdout}\n${result.stderr}`)}` });
     }
-    progress.tick(index + 1, 0, index + 1);
+    progress.tick(index + 1);
   }
   progress.end();
-  const reason = steps.length === 0 ? `${CI_WORKFLOW} has no audit step` : `${String(steps.length)} step(s) of ${CI_WORKFLOW}, never cached`;
-  const report: FamilyReport = { family: 'audit', reason, checked: steps.length, reused: 0, findings: findings.length };
+  const reason = steps.length === 0 ? `${CI_WORKFLOW} has no audit step` : `${String(steps.length)} step(s) of ${CI_WORKFLOW}`;
+  const report: FamilyReport = { family: 'audit', reason, checked: steps.length, findings: findings.length };
   session.report(report);
-  children.end();
   return { findings, report };
 }

@@ -43,14 +43,12 @@ export function loadPrettier(repoRoot: string): Prettier {
 export const FORMAT_BATCH = 64;
 /** A list up to this long is judged in this process: starting a child would cost more than it saves. */
 export const FORMAT_HERE_FILES = 256;
-/** The most threads the child splits a list over: more gain little and take memory other steps need. */
+/** The most threads the child splits a list over: more gain little. */
 export const FORMAT_MAX_THREADS = 4;
-/** The memory a thread of the check is planned at, in MB (about 1 GB measured over four). */
-export const FORMAT_THREAD_MB = 256;
 
-/** The threads for `files` files on a machine of `cores` with `freeMb` free: one core stays for the parent, and no thread for fewer files than a short list. */
-export const formatThreads = (files: number, cores: number = os.availableParallelism(), freeMb: number = os.freemem() / 1048576): number =>
-  Math.max(1, Math.min(FORMAT_MAX_THREADS, cores - 1, Math.ceil(files / FORMAT_HERE_FILES), Math.floor(freeMb / FORMAT_THREAD_MB)));
+/** The threads for `files` files on a machine of `cores`: one core stays for the parent, and no thread for fewer files than a short list. */
+export const formatThreads = (files: number, cores: number = os.availableParallelism()): number =>
+  Math.max(1, Math.min(FORMAT_MAX_THREADS, cores - 1, Math.ceil(files / FORMAT_HERE_FILES)));
 
 /** The formattable files of `files`: lockfiles are written by npm and never formatted. */
 export const formattable = (files: readonly string[]): string[] => files.filter((f) => !LOCKFILES.has(path.posix.basename(f)));
@@ -125,7 +123,7 @@ async function inChild(execute: HeavyNodeRun | undefined, repoRoot: string, file
     const job = path.join(folder, 'job.json');
     const answer = path.join(folder, 'answer.json');
     fs.writeFileSync(job, JSON.stringify({ repoRoot, files, answer, threads: formatThreads(files.length) } satisfies FormatJob));
-    answeredNode(await runHeavyNode(execute, { kind: 'eslint', cacheMode: 'no-cache', label, args: [WORKER, job], cwd: repoRoot, maxBuffer: 1024 * 1024 }), label, 'eslint');
+    answeredNode(await runHeavyNode(execute, { kind: 'eslint', label, args: [WORKER, job], cwd: repoRoot, maxBuffer: 1024 * 1024 }), label);
     const judged = JSON.parse(fs.readFileSync(answer, 'utf8')) as FormatAnswer;
     if ('findings' in judged) return judged.findings;
     throw judged.code === 'HFS_FORMAT_TOOL_MISSING' ? new ManagedError('HFS_FORMAT_TOOL_MISSING', judged.error) : new Error(judged.error);

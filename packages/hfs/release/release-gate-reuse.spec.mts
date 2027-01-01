@@ -1,7 +1,6 @@
-// Spec: the release gate reuses what `app check` already judged and governs what it still runs. The `app-check` row is `app check --env prod` (whole run,
-// governed step by step); the rows it covers (format, lint, test + coverage) run nothing and take its verdict
+// Spec: the release gate reuses what `app check` already judged and hands what it still runs to the harness. The `app-check` row is `app check --env prod` (the whole run); the rows it covers (format, lint, test + coverage) run nothing and take its verdict
 // for the same sha, the L4 record says from which run; a red `app-check` stops the gate; Sonar on the main project, the audit and the tag stay real; every row that still
-// runs a heavy command goes through the governor (`ctx.heavy`), never as a raw child. (contexts/work/release.md)
+// runs a heavy command goes through the runner of the harness (`ctx.heavy`), never as a raw child. (contexts/work/release.md)
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,7 +25,7 @@ interface Call { command: string; args: string[]; env?: NodeJS.ProcessEnv | unde
 interface Heavy { kind: string; label: string; cwd: string; argv: string[]; env: NodeJS.ProcessEnv }
 interface Row { name: string; pass: boolean; reused?: boolean; log: string; logSha256: string; seconds: number; command: string; reusedFrom?: { gate: string; head: string; log: string; logSha256: string } }
 
-/** A checkout whose git answers like a clean one at HEAD, with doubles for the spawn and the governor: every command a row runs lands in `plain` or `governed`. */
+/** A checkout whose git answers like a clean one at HEAD, with doubles for the spawn and the runner of the harness: every command a row runs lands in `plain` or `governed`. */
 function world(t: TestContext, options: { appCheck?: { status: number; stdout: string }; driftFails?: boolean; failedScript?: string } = {}) {
   const root = fs.mkdtempSync(path.join(tempRoot(), 'hfs-release-reuse-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -87,7 +86,7 @@ test('a green app-check row is the verdict of every row it covers: they run no c
   assert.deepEqual(config.gates.map((gate) => gate.name), ['app-check', 'audit', 'format-check', 'typecheck', 'build-be', 'lint', 'build-fe', 'test', 'db-drift']);
   const result = await releaseGate(ctx(), config, { execute: true, platform: 'linux' });
   assert.equal(result.ok, true, result.lines!.join('\n'));
-  // The drift verb governs its own steps. The release governor runs typecheck and both builds.
+  // The drift verb hands over its own steps. The runner of the harness runs typecheck and both builds.
   assert.deepEqual(children(plain), ['npx starci app check --env prod', AUDIT, DRIFT]);
   assert.deepEqual(governed.map((call) => [call.kind, call.argv.join(' ')]), DIRECT_CALLS);
   const record = recordOf(result);
@@ -121,21 +120,12 @@ test('the printed plan says which rows reuse the app-check verdict and which run
   assert.equal(result.ok, true);
   const text = result.lines!.join('\n');
   for (const name of COVERED_ROWS) assert.match(text, new RegExp(`^  ${name.padEnd(17)} .*\\[reuses the app-check verdict, runs no command`, 'mu'), name);
-  assert.match(text, /^ {2}app-check\s+npx starci app check --env prod {2}\[runs: app check governs each of its own steps\]/mu);
+  assert.match(text, /^ {2}app-check\s+npx starci app check --env prod {2}\[runs: app check hands over each of its own steps\]/mu);
   for (const name of WORLD_ROWS) assert.doesNotMatch(text, new RegExp(`^  ${name} `, 'mu'), `${name} is no default row (\`e2e-in-automatic-gate\`)`);
   assert.match(text, /^ {2}db-drift\s+npx starci app db drift {2}\[runs as a plain child/mu);
-  for (const name of ['typecheck', 'build-be', 'build-fe']) assert.match(text, new RegExp('^  ' + name + ' .*\\[runs, governed', 'mu'));
+  for (const name of ['typecheck', 'build-be', 'build-fe']) assert.match(text, new RegExp('^  ' + name + ' .*\\[runs through the harness', 'mu'));
   assert.deepEqual(result.data!.reuses, COVERED_ROWS);
   assert.deepEqual([children(plain), governed], [[], []], 'a dry run runs nothing');
-});
-
-test('--fresh runs the app-check row as --fresh and the covered rows still reuse it', async (t) => {
-  const { ctx, plain, governed } = world(t);
-  const result = await releaseGate(ctx(), configOf(), { execute: true, fresh: true, platform: 'linux' });
-  assert.equal(result.ok, true, result.lines!.join('\n'));
-  assert.deepEqual(children(plain), ['npx starci app check --env prod --fresh', AUDIT, DRIFT]);
-  assert.deepEqual(governed.map((call) => [call.kind, call.argv.join(' ')]), DIRECT_CALLS);
-  assert.equal(recordOf(result).gates.filter((row) => row.reused).length, COVERED_ROWS.length);
 });
 
 test('a red app-check row stops the gate: no covered row runs or is reused, no world layer, no record, no tag', async (t) => {
@@ -158,7 +148,7 @@ test('a release still checks types, builds both sides and checks drift when buil
   const { ctx, root, plain, governed } = world(t);
   disableBuild(root);
   const direct = ['typecheck', 'build-be', 'build-fe', 'db-drift'];
-  const result = await releaseGate(ctx(), configOf(), { execute: true, fresh: true, platform: 'linux' });
+  const result = await releaseGate(ctx(), configOf(), { execute: true, platform: 'linux' });
   assert.equal(result.ok, true, result.lines!.join('\n'));
   assert.deepEqual(result.data!.reuses, COVERED_ROWS);
   const rows = recordOf(result).gates;
@@ -191,7 +181,7 @@ test('a green app check cannot substitute for a failed release typecheck or buil
   }
 });
 
-test('a row an app declares of its own under a covered name still runs, through the governor when it is heavy', async (t) => {
+test('a row an app declares of its own under a covered name still runs, through the harness when it is heavy', async (t) => {
   const { ctx, plain, governed } = world(t);
   const config = configOf({ gates: [
     { name: 'app-check', command: ['npx', 'starci', 'app', 'check', '--env', 'prod'] },
@@ -206,13 +196,13 @@ test('a row an app declares of its own under a covered name still runs, through 
   assert.equal(children(plain).some((line) => line.includes('jest') || line.includes('test:smoke')), false, 'a heavy row is never a raw child');
 });
 
-test('a row that runs a heavy command is admitted by the governor with its kind, its label and the whole environment, and a starci verb or an audit is no heavy child', async (t) => {
+test('a row that runs a heavy command is handed to the harness with its kind, its label and the whole environment, and a starci verb or an audit is no heavy child', async (t) => {
   const { ctx, plain, governed } = world(t);
   const declared = configOf({ gates: [{ name: 'app-check', command: ['npx', 'starci', 'app', 'check', '--env', 'prod'] }, { name: 'smoke', command: ['npm', 'run', 'test:smoke'] }] });
   const result = await releaseGate(ctx({ env: { KEEP_PUBLIC: 'kept' } }), declared, { execute: true, platform: 'linux' });
   assert.equal(result.ok, true);
   assert.deepEqual(governed.map((call) => [call.kind, call.label, call.argv.join(' ')]), [['test', 'release gate smoke', 'npm run test:smoke']]);
-  for (const call of governed) assert.equal(call.env.KEEP_PUBLIC, 'kept', 'the governor gets the environment the row would have run in');
+  for (const call of governed) assert.equal(call.env.KEEP_PUBLIC, 'kept', 'the harness gets the environment the row would have run in');
   assert.equal(plain.some((call) => call.command === 'npm'), false);
   const gate = (name: string, command: string[]): Gate => ({ name, command, summary: null, env: {} });
   assert.equal(heavyKindOf(gate('app-check', ['npx', 'starci', 'app', 'check', '--env', 'prod'])), null);
@@ -224,7 +214,7 @@ test('a row that runs a heavy command is admitted by the governor with its kind,
   assert.equal(heavyKindOf(gate('sonar', ['npx', '--yes', '@sonar/scan@4.3.0'])), 'build');
 });
 
-test('without a governor (the package on its own) a heavy row is a plain child', async (t) => {
+test('without a runner (the package on its own) a heavy row is a plain child', async (t) => {
   const { ctx, plain } = world(t);
   const config = configOf({ gates: [{ name: 'test-smoke', command: ['npm', 'run', 'test:smoke'] }] });
   const result = await releaseGate(ctx({ heavy: undefined }), config, { execute: true, platform: 'linux' });

@@ -1,7 +1,7 @@
 // distribution-checks.mts - the distribution step of `starci app check` (`dist-check-failed`, contexts/work/release.md):
 // an app may carry a self-hosted distribution at its root, `charts/<chart>/` (Helm 3), `deploy/k3s/*.sh` (the install script) and `terraform/` (a root module is any folder
 // that tracks .tf files). It runs inside the `checks` step, beside the project checks (check/project-checks.mts), wherever the hfs gate runs, and only when the app tracks one of them:
-//   chart       `helm lint <chart>` and `helm template <chart> | kubeconform -strict` (the render goes to a temp file, since the governed port has no stdin), once per
+//   chart       `helm lint <chart>` and `helm template <chart> | kubeconform -strict` (the render goes to a temp file, since the command port has no stdin), once per
 //               values file directly in `charts/<chart>/ci/` (chart-testing's convention) and once per k3s unit of the declaration that installs the chart, with the
 //               value files of its `deploy.k3s.values` in their order, as the deploy installs it; with neither, once with its defaults. A chart whose Chart.yaml
 //               declares dependencies is judged in a temporary copy of the tracked charts/ tree (so a `file://../<x>` sibling resolves and the working tree is
@@ -25,7 +25,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
-import { allChildren, childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
+import { allChildren } from '../runtime/scripts/api/node/run-node.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check/check.mjs';
 import type { CommandRun } from './steps.mjs';
 import { isUnitId } from '../runtime/scripts/lib/stack-units.mjs';
@@ -204,7 +204,7 @@ export function driftOf({ chart, label = chart, rendered, stacks, keys }: { char
   return findings;
 }
 
-/** The ports the family needs: the governed run, the host's PATH and the files the drift reads. */
+/** The ports the family needs: the command run, the host's PATH and the files the drift reads. */
 export interface DistributionPorts {
   readonly repoRoot: string; readonly tracked: readonly string[]; readonly run: CommandRun; readonly env: NodeJS.ProcessEnv; readonly which?: (tool: string, env: NodeJS.ProcessEnv) => string | null; readonly platform?: NodeJS.Platform;
 }
@@ -222,7 +222,6 @@ export async function runDistributionChecks(ports: DistributionPorts): Promise<{
   const stacks = read(APPLICATION_STACKS);
   const keys = rosterFiles(stacks).map(read).join('\n');
 
-  const children = childrenInTurn();
   /** What one kind of the distribution reports, folded in one order whatever order the kinds ended in. */
   interface Part { readonly findings: CheckFinding[]; readonly lines: string[]; readonly missing: { readonly tool: DistTool; readonly finding: CheckFinding }[] }
 
@@ -235,8 +234,7 @@ export async function runDistributionChecks(ports: DistributionPorts): Promise<{
   };
   /** One tool command: green on exit 0, HFS_DIST_CHECK_FAILED with the exit and the last lines otherwise; the result, for a caller that reads stdout. */
   const exec = async (part: Part, label: string, cwd: string, argv: readonly string[], file: string, kind: 'build' | 'install' = 'build') => {
-    const result = await children.of(() => run({ kind, label: `app check distribution ${label}`, cwd, argv, env }));
-    if (result === undefined) return { green: false, stdout: '' };
+    const result = await run({ kind, label: `app check distribution ${label}`, cwd, argv, env });
     const exit = result.error === undefined ? `exit ${String(result.status)}` : result.error.message;
     const green = result.status === 0 && result.error === undefined;
     if (green) part.lines.push(`  distribution ${label}: green`);
@@ -262,8 +260,7 @@ export async function runDistributionChecks(ports: DistributionPorts): Promise<{
     }
     const folder = path.join(copy, chart);
     const label = `helm dependency build ${chart}`;
-    const result = await children.of(() => run({ kind: 'install', label: `app check distribution ${label}`, cwd: folder, argv: ['helm', 'dependency', 'build', '.'], env }));
-    if (result === undefined) return null;
+    const result = await run({ kind: 'install', label: `app check distribution ${label}`, cwd: folder, argv: ['helm', 'dependency', 'build', '.'], env });
     if (result.status === 0 && result.error === undefined) { part.lines.push(`  distribution ${label}: green`); return folder; }
     const exit = result.error === undefined ? `exit ${String(result.status)}` : result.error.message;
     const output = tailOf(`${result.stdout}\n${result.stderr}`);
@@ -335,7 +332,6 @@ export async function runDistributionChecks(ports: DistributionPorts): Promise<{
     await judge(part);
     return part;
   }));
-  children.end();
   for (const part of parts) {
     // A missing tool is reported once, where it is first needed.
     for (const { tool, finding } of part.missing) if (!reported.has(tool)) { reported.add(tool); findings.push(finding); }

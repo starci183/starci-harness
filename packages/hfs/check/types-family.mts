@@ -1,11 +1,11 @@
 // types-family.mts - the `types` step of `app check` (contexts/work/lane.md): every program of the app through the native compiler (TypeScript 7), each in a child of its
-// own (types-worker.mts), all asked for at once; the CLI's pool decides how many run together. Every run judges every program and keeps nothing.
+// own (types-worker.mts), all asked for at once; the CLI decides how many run together. Every run judges every program and keeps nothing.
 // The app installs the native compiler beside TypeScript 5.9 as `@typescript/native` (an alias of `typescript`): ESLint's parser, hfs and Jest read code through 5.9.
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { allChildren, completedNode, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
-import { sortFindings } from './canonical.mjs';
+import { sortFindings } from './finding-order.mjs';
 import type { CheckSession, FamilyReport, Finding } from './types.mjs';
 import type { ProgramVerdict } from './types-worker.mjs';
 
@@ -48,13 +48,13 @@ function verdictOf(stdout: string): ProgramVerdict | undefined {
   } catch { return undefined; }
 }
 
-/** The programs of the app at `appRoot` in children of the CLI's pool. `compiler` is the module they load; the app's own by default. */
+/** The programs of the app at `appRoot` in children of the check. `compiler` is the module they load; the app's own by default. */
 export function createProgramRun({ appRoot, execute, compiler }: { appRoot: string; execute?: HeavyNodeRun | undefined; compiler?: string | undefined }): ProgramRun {
   return async (program) => {
     const label = `app check types ${program.name}`;
     const result = completedNode(await runHeavyNode(execute, {
-      kind: 'tsc', cacheMode: 'no-cache', label, args: [WORKER, compiler ?? nativeCompiler(appRoot), program.tsconfig],
-      cwd: appRoot, workloadDir: path.resolve(appRoot, path.posix.dirname(program.tsconfig)), maxBuffer: 256 * 1024 * 1024,
+      kind: 'tsc', label, args: [WORKER, compiler ?? nativeCompiler(appRoot), program.tsconfig],
+      cwd: appRoot, maxBuffer: 256 * 1024 * 1024,
     }), label);
     const verdict = result.status === 0 ? verdictOf(result.stdout) : undefined;
     if (verdict === undefined) throw new Error(`TypeScript gave no verdict for ${program.tsconfig} (exit ${String(result.status)}): ${result.stderr.trim().split('\n').slice(-3).join(' | ')}`);
@@ -77,11 +77,11 @@ export async function runTypesFamily({ session, programs, blocked, run }: { read
     const verdicts = await allChildren(judged.map((program) => async () => {
       const verdict = await run(program);
       ended += 1;
-      progress.tick(ended, 0, ended);
+      progress.tick(ended);
       return verdict;
     }));
     const findings = distinctFindings(verdicts);
-    const report: FamilyReport = { family: 'types', reason: 'every program, every run', checked: judged.length, reused: 0, findings: findings.length };
+    const report: FamilyReport = { family: 'types', reason: 'every program, every run', checked: judged.length, findings: findings.length };
     session.report(report);
     return { ran: judged.map((program) => program.name), findings, report };
   } finally {

@@ -1,7 +1,7 @@
 // index.mts - `starci app check --release` (the release check), `starci app release push` and the plumbing the release and database verbs share: the
 // context built from the app's IO, strict flag parsing, the optional `release:` / `database:` blocks of .starcistacks/application-stacks.yaml, text and
 // --json output and the exit-code mapping.
-//   starci app check --release [--execute] [--fresh] [--sha <ref>] [--tag-prefix <prefix>] [--backfill <tag>] [--json]
+//   starci app check --release [--execute] [--sha <ref>] [--tag-prefix <prefix>] [--backfill <tag>] [--json]
 //   starci app release push [--execute] [--remote <name>] [--urgent --reason <text>] [--json]
 // `harness` of the app IO ({ version, role, openTicket }) is what the starci CLI hands in: the caller's role an urgent record names and the ticket
 // queue a red back-fill files into.
@@ -127,10 +127,10 @@ interface ReleaseAction { spec: FlagSpec; run: (ctx: VerbContext, flags: VerbFla
 
 /** The release check, `starci app check --release`. */
 const CHECK: ReleaseAction = {
-  // The release check always runs every row; `--fresh` runs every unit spec again, whatever this computer kept of it.
-  spec: { boolean: ['--execute', '--json', '--fresh'], value: ['--sha', '--tag-prefix', '--backfill'] },
+  // The release check always runs every row.
+  spec: { boolean: ['--execute', '--json'], value: ['--sha', '--tag-prefix', '--backfill'] },
   run: (ctx, flags, harness) => releaseGate(ctx, loadReleaseConfig(ctx.cwd), {
-    execute: flags.execute === true, source: flags.sha, tagPrefix: flags['tag-prefix'], backfill: flags.backfill, openTicket: harness?.openTicket, fresh: flags.fresh === true,
+    execute: flags.execute === true, source: flags.sha, tagPrefix: flags['tag-prefix'], backfill: flags.backfill, openTicket: harness?.openTicket,
   }),
 };
 

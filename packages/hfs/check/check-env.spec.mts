@@ -1,5 +1,4 @@
-// Spec: `app check --env local|prod` and the source key of a harness package (contexts/work/lane.md).
-//  - a harness or tool package is keyed by the source digest its manifest carries, so the local-registry build and the npm build of one source yield identical keys, and a source change yields different ones;
+// Spec: `app check --env local|prod` (contexts/work/lane.md).
 //  - the findings only a local-registry loop causes are listed once, by failure-codes.yaml (`localOnly`): `local` reports them, `prod` blocks them, and a code error is red in both;
 //  - the managed hook, the CI templates and the release gate judge as prod.
 import { test } from 'node:test';
@@ -7,60 +6,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { SOURCE_FIELD } from './lockfile.mjs';
-import { keyWithReads, readsContext } from './package-closure.mjs';
-import { hashText } from './hash.mjs';
 import { APP_CHECK_COMMAND } from '../release/gate.mjs';
 import { ciWorkflowCommands } from '../managed/ci-commands.mjs';
 import { pinFindings } from '../runtime/scripts/hfs/check/pin-findings.mjs';
 import { CHECK_ENVS, checkEnvOf, judgedForEnv, localOnlyCodes, localReported, localVerdictLine, type EnvFinding } from '../runtime/scripts/hfs/check/check-env.mjs';
-
-type Build = { readonly version: string; readonly source?: string; readonly registry: 'npm' | 'local' };
-
-const lockEntry = (name: string, build: Build): object => ({
-  version: build.version,
-  integrity: `sha512-${hashText(`${name}@${build.version}`)}`,
-  resolved: build.registry === 'npm' ? `https://registry.npmjs.org/${name}/-/x-${build.version}.tgz` : `http://127.0.0.1:4873/${name}/-/x-${build.version}.tgz`,
-});
-
-/** An app with the given packages installed: each in its `node_modules` with the manifest the build packed, and in the lockfile. */
-function app(t: { after(fn: () => void): void }, builds: Record<string, Build>): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-env-source-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const packages: Record<string, object> = { '': { name: 'demo' } };
-  for (const [name, build] of Object.entries(builds)) {
-    const dir = path.join(root, 'node_modules', ...name.split('/'));
-    fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name, version: build.version, ...(build.source === undefined ? {} : { [SOURCE_FIELD]: build.source }) }));
-    packages[`node_modules/${name}`] = lockEntry(name, build);
-  }
-  fs.writeFileSync(path.join(root, 'package-lock.json'), JSON.stringify({ lockfileVersion: 3, packages }));
-  return root;
-}
-
-const SOURCE = 'a'.repeat(64);
-const NPM = (source: string | null = SOURCE): Record<string, Build> => ({
-  '@starci/hfs': { version: '6.2.2', registry: 'npm', ...(source === null ? {} : { source }) },
-  '@starci/eslint-canon-be': { version: '3.19.4', registry: 'npm', ...(source === null ? {} : { source: `${source}b` }) },
-  '@starci/jest-preset': { version: '2.8.0', registry: 'npm', ...(source === null ? {} : { source: `${source}c` }) },
-});
-const LOCAL = (source: string | null = SOURCE): Record<string, Build> => Object.fromEntries(Object.entries(NPM(source)).map(([name, build]) => [name, { ...build, version: `${build.version}-local.3`, registry: 'local' as const }]));
-
-test('the local-registry build and the npm build of one source yield identical keys', (t) => {
-  const npm = app(t, NPM());
-  const local = app(t, LOCAL());
-  const reads = { packages: ['node_modules/@starci/eslint-canon-be', 'node_modules/@starci/jest-preset'], files: [] };
-  assert.equal(keyWithReads('base', reads, readsContext(local, () => undefined)), keyWithReads('base', reads, readsContext(npm, () => undefined)));
-});
-
-test('a source change yields different keys in either build', (t) => {
-  const before = app(t, LOCAL(SOURCE));
-  const after = app(t, LOCAL('c'.repeat(64)));
-  const reads = { packages: ['node_modules/@starci/jest-preset'], files: [] };
-  assert.notEqual(keyWithReads('base', reads, readsContext(before, () => undefined)), keyWithReads('base', reads, readsContext(after, () => undefined)));
-  const npmAfter = app(t, NPM('c'.repeat(64)));
-  assert.notEqual(keyWithReads('base', reads, readsContext(before, () => undefined)), keyWithReads('base', reads, readsContext(npmAfter, () => undefined)));
-});
 
 const EXPECTED_LOCAL_ONLY = ['FE_I18N_LOCALE_MISSING', 'HFS_BRAND_PROMPT_INVALID', 'HFS_CANON_PIN_DRIFT', 'HFS_CONCEPT_UNCATALOGUED', 'HFS_MCP_TOOLS_SNAPSHOT_MISSING', 'HFS_SOPS_CATCH_ALL', 'HFS_SOPS_MEMBER_RECIPIENTS', 'HFS_SOPS_RECIPIENTS', 'HFS_SOPS_RECIPIENT_UNDECLARED'];
 

@@ -5,9 +5,6 @@
 export const FAMILIES = ['hfs', 'format', 'secrets', 'types', 'oxlint', 'lint', 'test', 'sonar', 'audit'] as const;
 export type FamilyId = (typeof FAMILIES)[number];
 
-/** Plain JSON, the only thing a kept record carries: no undefined, no functions, no dates. */
-export type JsonValue = null | boolean | number | string | readonly JsonValue[] | { readonly [key: string]: JsonValue };
-
 /** One finding of a step. Messages carry app-relative posix paths only. */
 export interface Finding {
   readonly path: string;
@@ -17,27 +14,25 @@ export interface Finding {
   readonly message: string;
 }
 
-/** What one family reports on its own line: `<family>: <reason>; checked n, reused n; findings n`. */
+/** What one family reports on its own line: `<family>: <reason>; checked n; findings n`. */
 export interface FamilyReport {
   readonly family: FamilyId;
-  /** What it judged and against what, in words. */
+  /** What it judged, in words. */
   readonly reason: string;
   readonly checked: number;
-  /** Only the unit specs reuse anything: the results this computer keeps of them (spec-store.mts). */
-  readonly reused: number;
   readonly findings: number;
 }
 
-/** The tracked files of the app and their normalised content hashes. */
-export interface ContentIndex {
+/** The tracked files of the app. */
+export interface TrackedTree {
   readonly paths: readonly string[];
-  /** The hash of `path` now, or undefined when the work tree no longer holds it. */
-  hashOf(path: string): string | undefined;
+  /** Whether the work tree held `path` when the run began: a tracked file may be deleted there. */
+  holds(path: string): boolean;
 }
 
 /** A running step's progress: `tick` as files complete. */
 export interface StepProgress {
-  tick(done: number, reused: number, checked: number): void;
+  tick(done: number): void;
   end(): void;
 }
 
@@ -49,7 +44,7 @@ export interface ProgressSink {
 /** What the families of one run share: the tree they judge, where their progress goes and what they reported. */
 export interface CheckSession {
   readonly root: string;
-  readonly index: ContentIndex;
+  readonly tree: TrackedTree;
   readonly progress: ProgressSink;
   readonly reports: readonly FamilyReport[];
   report(report: FamilyReport): void;

@@ -22,12 +22,12 @@ function fixture(t: TestContext): string {
 /** Stops at the real dispatch boundary: parser tests neither run nor predict a quality gate. */
 async function probe(t: TestContext, argv: string[]) {
   const root = fixture(t);
-  const calls: { selected: FamilyId[]; fresh: boolean }[] = [];
+  const calls: FamilyId[][] = [];
   let err = '';
   const code = await main(['check', ...argv], {
     orchestrate: nativeOrchestrate, cwd: root, env: { STARCI_CACHE_HOME: path.join(root, 'tool-cache') }, stdout: () => {}, stderr: (text) => { err += text; },
-    checkApp: ({ selected, fresh }: { selected: Set<FamilyId>; fresh: boolean }) => {
-      calls.push({ selected: [...selected], fresh });
+    checkApp: ({ selected }: { selected: Set<FamilyId> }) => {
+      calls.push([...selected]);
       throw new Error(PROBE);
     },
   });
@@ -42,27 +42,24 @@ test('the public gate choices keep application builds and boot out of local chec
   // A whole run starts lint beside the app pass (check/schedule.mts), and this fixture declares no app: each of the two steps that threw is named.
   assert.match(result.err, new RegExp(PROBE));
   assert.match(result.err, /the lint step reached no verdict: .*HFS_DECLARATION_INVALID/u);
-  assert.deepEqual(result.calls, [{ selected: PLAIN, fresh: false }], 'a run with no selector is whole: every family that asks nobody outside');
+  assert.deepEqual(result.calls, [PLAIN], 'a run with no selector is whole: every family that asks nobody outside');
   const lines = USAGE.split('\n').filter((line) => line.startsWith('starci app check '));
   assert.ok(lines.some((line) => line.includes('[--gate <hfs|format|secrets|types|oxlint|lint|test|sonar|audit|codecov>]...')));
-  assert.ok(lines.some((line) => line.includes('[--fresh]')));
   for (const old of [...FAMILIES.map((gate) => `--${gate}`), '--full']) assert.ok(lines.every((line) => !line.includes(`[${old}]`)), old);
 });
 
 test('gate values accept separate and inline forms and deduplicate the existing combined quality family', async (t) => {
   const result = await probe(t, ['--gate', 'codecov', '--gate=hfs', '--gate', 'codecov', '--gate=sonar']);
   const comma = await probe(t, ['--gate=hfs,lint', '--gate', 'lint']);
-  assert.deepEqual(comma.calls, [{ selected: ['hfs', 'lint'], fresh: false }]);
+  assert.deepEqual(comma.calls, [['hfs', 'lint']]);
   assert.match(result.err, new RegExp(PROBE));
-  assert.deepEqual(result.calls, [{ selected: ['sonar', 'hfs', 'test', 'lint'], fresh: false }]);
-  assert.deepEqual((await probe(t, ['--gate', 'sonar', '--fresh'])).calls, [{ selected: ['sonar', 'test', 'lint'], fresh: true }]);
-  assert.match((await probe(t, ['--gate', 'codecov', '--fresh'])).err, /--fresh runs the unit specs again/u, 'a prediction runs no unit spec');
+  assert.deepEqual(result.calls, [['sonar', 'hfs', 'test', 'lint']]);
 });
 
 test('missing, empty, unknown and retired selectors refuse before a check', async (t) => {
   const invalid = [
     ['--gate'], ['--gate='], ['--gate', '--json'], ['--gate', ''], ['--gate', ' '],
-    ['--gate', 'bogus'], ['--gate=bogus', '--files=README.md'], ['--gate=hfs,'], ['--gate=,lint'], ['--gate=hfs,,lint'], ['--gate=hfs,bogus'], ['--no-cache'], ['--no-cache=false'], ['--fresh=false'], ['--fresh', '--gate', 'hfs'], ['--fresh-gate', 'test'], ['--verdict', 'v.json'], ['--cache-status'], ['--compute-diff'], ['--save-baseline'],
+    ['--gate', 'bogus'], ['--gate=bogus', '--files=README.md'], ['--gate=hfs,'], ['--gate=,lint'], ['--gate=hfs,,lint'], ['--gate=hfs,bogus'], ['--no-cache'], ['--no-cache=false'], ['--fresh'], ['--fresh', '--gate', 'test'], ['--fresh-gate', 'test'], ['--verdict', 'v.json'], ['--cache-status'], ['--compute-diff'], ['--save-baseline'],
     ...[...FAMILIES.map((gate) => `--${gate}`), '--codecov', '--full'].map((flag) => [flag]),
   ];
   for (const argv of invalid) {
@@ -73,8 +70,8 @@ test('missing, empty, unknown and retired selectors refuse before a check', asyn
   }
 });
 
-test('staged checks cannot combine gate selection, fresh or whole-check modifiers', async (t) => {
-  for (const argv of [['--gate', 'hfs'], ['--fresh'], ['--json'], ['--shard', '1/2'], ['--coverage-from', 'report.lcov']]) {
+test('staged checks cannot combine gate selection or whole-check modifiers', async (t) => {
+  for (const argv of [['--gate', 'hfs'], ['--json'], ['--shard', '1/2'], ['--coverage-from', 'report.lcov']]) {
     const result = await probe(t, ['--staged', ...argv]);
     assert.equal(result.code, 2);
     assert.match(result.err, /guard of the staged files alone/);
@@ -123,19 +120,14 @@ test('a canonical test-only shard dispatches the unchanged full-unit arguments w
 
 test('coverage-from alone judges no gate while explicit gates remain selected beside it', async (t) => {
   const alone = await probe(t, ['--coverage-from', 'merged.lcov']);
-  assert.deepEqual(alone.calls, [{ selected: [], fresh: false }]);
+  assert.deepEqual(alone.calls, [[]]);
   const selected = await probe(t, ['--coverage-from', 'merged.lcov', '--gate', 'format']);
-  assert.deepEqual(selected.calls, [{ selected: ['format'], fresh: false }]);
+  assert.deepEqual(selected.calls, [['format']]);
 });
 
-test('--fresh runs every unit spec again: on a whole run or beside --gate test, with a side', async (t) => {
-  const everything = await probe(t, ['--fresh']);
-  assert.deepEqual(everything.calls, [{ selected: PLAIN, fresh: true }]);
-  const scoped = await probe(t, ['--fresh', '--gate', 'test', '--side', 'be']);
-  assert.deepEqual(scoped.calls, [{ selected: ['test'], fresh: true }]);
-  const usage = USAGE.split('\n');
-  assert.ok(usage.some((line) => line.startsWith('starci app check ') && line.includes('[--fresh]')));
-  assert.ok(usage.every((line) => !line.includes('--no-cache')), 'no --no-cache anywhere in the usage');
+test('a flag that is gone is named as one this command does not know, and the usage does not offer it', async (t) => {
+  assert.match((await probe(t, ['--gate', 'test', '--fresh'])).err, /^starci app: unknown flag --fresh\n/u);
+  for (const gone of ['--fresh', '--no-cache']) assert.ok(!USAGE.includes(gone), gone);
 });
 
 test('--env names what the run is judged fit for: local (the default) or prod, both reach the same check; anything else, and --env with a staged check, is refused', async (t) => {

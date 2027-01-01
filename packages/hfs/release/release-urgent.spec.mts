@@ -21,7 +21,7 @@ const git = (cwd: string, ...args: string[]): string => {
 };
 
 /** One recorded check row of an URGENT record (read from disk as JSON). */
-interface CheckRow { name: string; pass: boolean; reused?: boolean }
+interface CheckRow { name: string; pass: boolean }
 
 const GATES = (red: string[] = []) => ['typecheck', 'build-be', 'app-check', 'lint', 'test'].map((name) => ({ name, command: ['node', red.includes(name) ? 'fail.mjs' : 'ok.mjs'] }));
 
@@ -117,12 +117,12 @@ test('a red fast check refuses the urgent release: nothing tagged, nothing pushe
   assert.equal(spawnSync('git', ['rev-parse', '--verify', '--quiet', 'refs/heads/main'], { cwd: remote }).status, 1);
 });
 
-test('a green row the gate recorded for HEAD is reused, not run again', async (t) => {
+test('the fast checks run although the full gate of the same commit had them green', async (t) => {
   const { ctx, config, root } = app(t, ['test']);
   await releaseGate(ctx, config, { execute: true, platform: process.platform });
   const result = await releaseUrgentPush(ctx, config, { execute: true, reason: 'gate red on test only' });
   assert.equal(result.ok, true, result.lines!.join('\n'));
-  assert.ok(readUrgent(common(root), git(root, 'rev-parse', 'HEAD')).checks.every((row: CheckRow) => row.reused === true));
+  for (const row of readUrgent(common(root), git(root, 'rev-parse', 'HEAD')).checks) assert.ok(fs.statSync(row.log).isFile(), `${row.name} has a log of its own`);
 });
 
 test('back-fill green promotes the urgent record to L4 with no new tag and no push', async (t) => {

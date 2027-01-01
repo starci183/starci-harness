@@ -3,7 +3,7 @@
 // The canon pre-push hook lets main and v* tags through only for a HEAD with that tag and that record. Nothing is pushed here (see push.mts).
 // The gate list comes from the optional `release:` block of .starcistacks/application-stacks.yaml, else from the app's managed package scripts.
 // Commands are argument arrays (never shell strings) run through ctx.spawn; a git tool call always goes through the same seam.
-// A row `app check` already judges takes the verdict of the green `app-check` row of the run (coveredBy); a row that still runs a heavy command goes through the governor (ctx.heavy).
+// A row `app check` already judges takes the verdict of the green `app-check` row of the run (coveredBy); a row that still runs a heavy command goes through the runner of the harness (ctx.heavy).
 import { runsManualGate } from '../runtime/scripts/hfs/architecture/automatic-gates.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -16,7 +16,7 @@ import { openHfs } from '../runtime/scripts/hfs/slot/slots.mjs';
 import { firstLine, lines, tool } from '../stack/context.mjs';
 import { failure, refusal } from '../stack/errors.mjs';
 import { produceLintReports } from './lint-report.mjs';
-import { URGENT_RULING, l4Path, readUrgent, recordRow, writeUrgent } from './records.mjs';
+import { URGENT_RULING, l4Path, readUrgent, writeUrgent } from './records.mjs';
 import { sonarQualityGate } from './sonar-quality-gate.mjs';
 import type { SpawnResult, VerbContext, VerbResult } from './index.mjs';
 import type { HeavyRequest } from '../stack/context.mjs';
@@ -51,7 +51,7 @@ export interface ChosenTag { tag: string; state: 'on-head' | 'taken' | 'free' }
 /** The facts known before a gate runs. */
 export interface Facts { head: string; chosen: ChosenTag; red: string[]; out: string[] }
 /** The options of one gate run. */
-export interface RunOptions { dir: string; platform: string; credentialNames: string[]; preface?: string; fresh?: boolean }
+export interface RunOptions { dir: string; platform: string; credentialNames: string[]; preface?: string }
 
 export const RELEASE_CODE = 'RELEASE_CONFIG_INVALID';
 const SONAR_UNREACHABLE = 'SONAR_UNREACHABLE';
@@ -71,14 +71,12 @@ const WRAPPED = new Set(['npm', 'npx']);
 // Every row the managed CI runs, so a release that does not wait for its candidate CI (release.requireCi false) still ran them all locally:
 // fast (audit, format, typecheck), lint, test + coverage (the managed `test` script is the per-file floor), build, the database lint, and Sonar.
 /**
- * The whole check of the app, a row of every release check; `app check --release --fresh` runs it as `starci app check --env prod --fresh`, every unit spec again.
+ * The whole check of the app, a row of every release check.
  * The reuse is real (`coveredBy`): a row `app check` already judges runs no child and takes the verdict of the `app-check` row of the same run, on the same sha.
  */
 export const APP_CHECK_COMMAND: readonly string[] = ['npx', 'starci', 'app', 'check', '--env', 'prod'];
 const isAppCheck = (command: readonly string[]): boolean => command.length === APP_CHECK_COMMAND.length && command.every((word, index) => word === APP_CHECK_COMMAND[index]);
 
-/** The command a gate row runs: in a fresh run the `app check --env prod` row gains `--fresh`; every other row is unchanged. */
-export const rowCommand = (command: readonly string[], fresh: boolean): readonly string[] => (fresh && isAppCheck(command) ? [...command, '--fresh'] : command);
 const SCRIPT_GATES = ['format:check', 'typecheck', 'build:be', 'lint', 'build:fe', 'test'];
 // The world layers (integration, e2e and contract: `test:integration`, `test:e2e`, `test:contract`) are no default row of the gate: they run only when someone asks for
 // them (`npm run test:e2e`), never from a hook, a workflow, a lane or this gate (`e2e-in-automatic-gate`). This includes custom release rows.
@@ -108,7 +106,7 @@ export function coveredBy(gate: Gate): { family: string } | null {
   return sameCommand(gate.command, ['npm', 'run', covered.script]) ? { family: covered.family } : null;
 }
 
-/** The kind of heavy slot a row's command asks the governor for, or null for a row that is no heavy child: `starci` verbs govern their own steps, `npm audit` is a registry call. */
+/** The kind a row's command has for the runner of the CLI, or null for a row that is a plain child: `starci` verbs hand over their own steps, `npm audit` is a registry call. */
 export function heavyKindOf(gate: Gate): HeavyRequest['kind'] | null {
   const [first, second, third] = gate.command;
   if (first === 'starci' || (first === 'npx' && second === 'starci')) return null;
@@ -408,9 +406,8 @@ export const withoutCredentials = (values: Record<string, string | undefined> | 
 };
 
 /**
- * Runs a row's command. A heavy command (`heavyKindOf`) goes through the runner the CLI hands in (`ctx.heavy`: the one pool of the host, the heap caps of its
- * kind in NODE_OPTIONS and, for a test run, its workers and their heap), and one that was only measured is no row's verdict (`judgedRun`); an orchestrator (`starci` verbs govern their own steps)
- * and a registry call run as plain children. Without a governor (@starci/hfs run on its own, a spec) every row is a plain child.
+ * Runs a row's command. A heavy command (`heavyKindOf`) goes through the runner the CLI hands in (`ctx.heavy`: it gives a test run its workers), and one that was
+ * stopped or lost is no row's verdict (`judgedRun`); an orchestrator (`starci` verbs hand over their own steps) and a registry call run as plain children. Without a runner (@starci/hfs run on its own, a spec) every row is a plain child.
  */
 async function execute(ctx: VerbContext, gate: Gate, argv: { command: string; args: string[] }, env: NodeJS.ProcessEnv): Promise<SpawnResult> {
   const kind = ctx.heavy ? heavyKindOf(gate) : null;
@@ -419,10 +416,10 @@ async function execute(ctx: VerbContext, gate: Gate, argv: { command: string; ar
   return judgedRun(await ctx.heavy({ kind, label, cwd: ctx.cwd, argv: [argv.command, ...argv.args], env }), label);
 }
 
-export async function runGate(ctx: VerbContext, gate: Gate, { dir, platform, credentialNames, preface = '', fresh = false }: RunOptions): Promise<GateRow> {
+export async function runGate(ctx: VerbContext, gate: Gate, { dir, platform, credentialNames, preface = '' }: RunOptions): Promise<GateRow> {
   const log = path.join(dir, `${gate.name}.log`);
   const started = ctx.now();
-  const [command, args] = launch([...rowCommand(gate.command, fresh)], platform);
+  const [command, args] = launch([...gate.command], platform);
   // The native scanner alone consumes Sonar credentials; ordinary gates cannot inherit or reintroduce them.
   const env = { ...ctx.env, ...(gate.provider ? gate.env : withoutCredentials(gate.env, credentialNames)) };
   const run = await execute(ctx, gate, { command, args }, env);
@@ -487,10 +484,10 @@ export function inspect(ctx: VerbContext, config: ReleaseConfig, options: { sour
 function dispositionOf(gate: Gate, appCheck: Gate | undefined): string {
   const covered = appCheck && appCheck !== gate ? coveredBy(gate) : null;
   if (covered) return `reuses the ${appCheck?.name} verdict, runs no command: ${covered.family}`;
-  if (appCheck === gate) return 'runs: app check governs each of its own steps';
+  if (appCheck === gate) return 'runs: app check hands over each of its own steps';
   const kind = heavyKindOf(gate);
   if (kind === null) return 'runs as a plain child: it is no heavy command';
-  return `runs, governed (heavy slot, kind ${kind}: heap caps${kind === 'test' ? ', worker sizing' : ''})`;
+  return `runs through the harness (kind ${kind})`;
 }
 
 function planLines(config: ReleaseConfig, facts: Facts, dir: string, recordPath: string): string[] {
@@ -552,7 +549,6 @@ function writeRecord(ctx: VerbContext, { head, tag, results, recordPath, require
 /**
  * The row a covered gate takes from the green `app-check` row before it in the same run (same sha: the run is one clean HEAD, `assertUnmoved` judges it
  * stays): it runs nothing and carries that row's log, so the L4 record says which verdict it stands on. Otherwise the gate runs directly.
- * The row is not entered in the head's rows (`recordRow`): that file keeps rows that ran their own command, which an urgent push may reuse.
  */
 function reuseRow(gate: Gate, results: readonly GateRow[], head: string): GateRow | null {
   const covered = coveredBy(gate);
@@ -567,16 +563,14 @@ function reuseRow(gate: Gate, results: readonly GateRow[], head: string): GateRo
  * Gates run sequentially because each failure prevents subsequent commands and record creation. A teardown row (`teardownOf`) is the exception: it runs
  * whenever the row it tears down ran, red or green, so a red row never leaves a started service behind; its own verdict counts like any row's.
  */
-async function runAll(ctx: VerbContext, config: ReleaseConfig, options: RunOptions & { common: string; head: string }): Promise<GateRow[]> {
+async function runAll(ctx: VerbContext, config: ReleaseConfig, options: RunOptions & { head: string }): Promise<GateRow[]> {
   fs.mkdirSync(options.dir, { recursive: true });
   return config.gates.reduce<Promise<GateRow[]>>(async (pending, gate) => {
     const results = await pending;
     if (results.some((result) => !result.pass) && !(gate.teardownOf && results.some((result) => result.name === gate.teardownOf))) return results;
     const reused = reuseRow(gate, results, options.head);
     if (reused) return [...results, reused];
-    const result = await runAvailableGate(ctx, gate, options);
-    recordRow(options.common, options.head, result);
-    return [...results, result];
+    return [...results, await runAvailableGate(ctx, gate, options)];
   }, Promise.resolve([]));
 }
 
@@ -622,7 +616,6 @@ function backfillRed(ctx: VerbContext, { common, urgent, failed, openTicket }: {
  */
 export async function releaseGate(ctx: VerbContext, config: ReleaseConfig, options: {
   execute?: boolean; source?: string | boolean | undefined; tagPrefix?: string | boolean | undefined; platform?: string; backfill?: string | boolean | undefined; openTicket?: unknown;
-  fresh?: boolean;
 } = {}): Promise<VerbResult> {
   // The gates the app declares off (contexts/work/lane.md) are not rows of this release, each named in the plan and in the L4 record; the build rows stay.
   const off = offRows(ctx.cwd, ctx.env as NodeJS.ProcessEnv);
@@ -646,7 +639,7 @@ export async function releaseGate(ctx: VerbContext, config: ReleaseConfig, optio
   if (urgent?.backfill?.state === 'promoted') return { ok: true, lines: [...plan, `back-fill already promoted ${urgent.tag} to ${urgent.backfill.l4}. Nothing to do.`], data: { ...base, red: [], executed: false, promoted: true } };
   if (facts.red.length > 0) return { ok: false, lines: [...plan, ...facts.red.map((item) => `RED: ${item}`), 'nothing was run.'], data: { ...base, red: facts.red, executed: false } };
   if (options.execute !== true) return { ok: true, lines: [...plan, '', 'dry run: no gate was run, nothing written. preconditions OK.'], data: { ...base, red: [], executed: false } };
-  const results = await runAll(ctx, config, { dir, common, head: facts.head, platform: options.platform ?? process.platform, credentialNames, fresh: options.fresh === true });
+  const results = await runAll(ctx, config, { dir, head: facts.head, platform: options.platform ?? process.platform, credentialNames });
   const report = results.map(reportLine);
   const failed = results.filter((result) => !result.pass);
   if (failed.length > 0 && urgent) {

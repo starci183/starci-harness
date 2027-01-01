@@ -89,7 +89,7 @@ async function judgeInChild({ execute, repoRoot, harness, presets, tracked, hfs 
   try {
     const answer = path.join(folder, 'answer.json'), job = path.join(folder, 'job.json'), label = 'app check hfs rules';
     fs.writeFileSync(job, JSON.stringify({ answer, input: { repoRoot, harness, presets, tracked, hfs } } satisfies RulesJob));
-    const ran = completedNode(await runHeavyNode(execute, { kind: 'tsc', cacheMode: 'no-cache', label, args: [...MEMORY, WORKER, job], cwd: repoRoot, maxBuffer: 64 * 1024 * 1024 }), label);
+    const ran = completedNode(await runHeavyNode(execute, { kind: 'tsc', label, args: [...MEMORY, WORKER, job], cwd: repoRoot, maxBuffer: 64 * 1024 * 1024 }), label);
     if (ran.status !== 0) throw Object.assign(new Error(`${label} did not complete (exit ${String(ran.status)}): ${ran.stderr.trim().split('\n').slice(-5).join(' | ')}`), { code: 'HFS_NODE_INCOMPLETE' });
     const judged = JSON.parse(fs.readFileSync(answer, 'utf8')) as RulesAnswer;
     if ('error' in judged) throw Object.assign(new Error(judged.error.message), judged.error.code === undefined ? {} : { code: judged.error.code });
@@ -115,19 +115,19 @@ async function judgeContracts({ execute, repoRoot, tracked = trackedFiles(repoRo
 
 /** The structure pass: the rules and the contract emit, each in children of its own, and what they found in one result. */
 export async function structurePass(session: CheckSession, input: PassInput): Promise<PassResult> {
-  const files = input.tracked?.length ?? session.index.paths.length;
+  const files = input.tracked?.length ?? session.tree.paths.length;
   const step = session.progress.step('hfs', 'structure', files);
   // The children say nothing until they have ended; the tick keeps the running line of the step alive.
-  const alive = setInterval(() => step.tick(0, 0, 0), 5_000);
+  const alive = setInterval(() => step.tick(0), 5_000);
   try {
     const [judged, { contracts, findings: emitted }] = await Promise.all([judgeInChild(input), judgeContracts(input)]);
     const said = withWhy(emitted, readWhy(skillRoot, [...new Set(emitted.map((finding) => finding.code))])) as CheckFinding[];
     const findings = [...judged.findings, ...said].filter((finding) => (input.hfs ? input.unmade !== 'generated code' || finding.code !== WIRE_GENERATED : SECRET_CODES.has(finding.code)));
     const counts = summarize(findings);
-    const report = (family: FamilyId, own: readonly CheckFinding[]): void => session.report({ family, reason: 'every file is judged, nothing is kept', checked: files, reused: 0, findings: own.length });
+    const report = (family: FamilyId, own: readonly CheckFinding[]): void => session.report({ family, reason: 'every file, every run', checked: files, findings: own.length });
     if (input.hfs) report('hfs', findings.filter((finding) => !SECRET_CODES.has(finding.code)));
     if (input.secrets) report('secrets', findings.filter((finding) => SECRET_CODES.has(finding.code)));
-    step.tick(files, 0, files);
+    step.tick(files);
     return { result: { ...judged, findings, counts, ok: counts.error === 0, ...(contracts === null ? {} : { contracts }) }, skipped: contracts?.status === 'skipped' ? ['contract-emit'] : [] };
   } finally {
     clearInterval(alive);

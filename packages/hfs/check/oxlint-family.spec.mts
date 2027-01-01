@@ -71,7 +71,7 @@ test('the step judges every side on every run, reports what it judged and keeps 
   for (let time = 1; time <= 2; time += 1) {
     const judged = await runOxlintForApp(session, { repoRoot: ROOT, tracked: TRACKED, run });
     assert.equal(asked.length, 3 * time);
-    assert.deepEqual([judged.checked, judged.report.checked, judged.report.reused], [6, 6, 0]);
+    assert.deepEqual([judged.checked, judged.report.checked], [6, 6]);
     assert.deepEqual(judged.findings[0], { code: 'typescript/no-floating-promises', level: 'error', engine: 'oxlint', path: 'be/src/a.ts', line: 3, column: 5, message: 'be/src/a.ts:3: Promises must be awaited' });
   }
 });

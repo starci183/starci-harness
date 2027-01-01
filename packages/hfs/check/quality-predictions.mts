@@ -226,7 +226,7 @@ export function runQualityFamily({ session, sources, changed, coverage, clones, 
     ...(measured === undefined ? {} : { measured }),
     ...(analysed === undefined ? {} : { analysed }),
   });
-  const report: FamilyReport = { family: 'sonar', reason: 'predicted from the merged coverage', checked: predictions.length, reused: 0, findings: 0 };
+  const report: FamilyReport = { family: 'sonar', reason: 'predicted from the merged coverage', checked: predictions.length, findings: 0 };
   session.report(report);
   return { predictions, lines: formatPredictions(predictions), report };
 }

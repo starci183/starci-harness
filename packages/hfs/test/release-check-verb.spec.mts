@@ -18,7 +18,7 @@ async function app(t: TestContext, argv: string[]): Promise<{ code: number; out:
 }
 
 test('app check --release runs the release check', async (t) => {
-  const run = await app(t, ['check', '--release', '--fresh']);
+  const run = await app(t, ['check', '--release', '--execute']);
   assert.match(run.err, /^starci app check --release: RELEASE_PACKAGE_UNREADABLE: package\.json is not readable JSON/mu);
 });
 
@@ -31,6 +31,5 @@ test('app check --release refuses a check flag that is no release flag', async (
   assert.match(refused.err, /unknown flag --gate/u);
   const full = await app(t, ['check', '--release', '--full']);
   assert.match(full.err, /unknown flag --full/u, 'the release check always runs every row');
-  const line = USAGE.split('\n').find((text) => text.startsWith('starci app check --release '));
-  assert.ok(line?.includes('[--fresh]'), line);
+  for (const gone of ['--full', '--fresh']) assert.ok(!USAGE.includes(`[${gone}]`), gone);
 });

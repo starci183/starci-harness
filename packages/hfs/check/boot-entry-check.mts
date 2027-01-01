@@ -4,7 +4,7 @@
 // declared composed (the incident: wiring off, a provider injecting a token its module did not import, the stack seed down for forty minutes).
 import fs from 'node:fs';
 import path from 'node:path';
-import { allChildren, childrenInTurn, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
+import { allChildren, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { appBootAsync, bootEntries, type BootEntry, type BootRepo, type BootResult } from '../runtime/scripts/hfs/app/app-boot.mjs';
 import type { WiringFinding } from '../runtime/scripts/hfs/app/app-wiring.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check/check.mjs';
@@ -26,13 +26,10 @@ const finding = (item: WiringFinding): CheckFinding => ({ code: item.code, level
 export async function runBootEntryChecks({ repoRoot, execute, boot }: { repoRoot: string; execute?: HeavyNodeRun | undefined; boot?: ((repo: BootRepo) => Promise<BootResult> | BootResult) | undefined }): Promise<{ findings: CheckFinding[]; lines: string[] }> {
   const repo = declarationOf(repoRoot);
   if (repo === undefined) return { findings: [], lines: [] };
-  const children = childrenInTurn();
   // Each boot has its own process. Let the CLI allocate slots, then report in declaration order.
-  const results = await allChildren(bootEntries(repo).map((entry) => () => children.of(async () => {
+  const results = await allChildren(bootEntries(repo).map((entry) => async () => {
     const one = onlyOf(repo, entry);
     return boot === undefined ? appBootAsync({ repoRoot, repo: one, execute }) : boot(one);
-  })));
-  children.end();
-  const judged = results.filter((result) => result !== undefined);
-  return { findings: judged.flatMap((result) => result.findings.map(finding)), lines: judged.flatMap((result) => result.states.map(({ app, state }) => `  boot entry ${app}: ${state}`)) };
+  }));
+  return { findings: results.flatMap((result) => result.findings.map(finding)), lines: results.flatMap((result) => result.states.map(({ app, state }) => `  boot entry ${app}: ${state}`)) };
 }

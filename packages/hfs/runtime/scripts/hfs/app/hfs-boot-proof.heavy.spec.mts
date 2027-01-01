@@ -328,5 +328,5 @@ test('the admitted boot path shares the synchronous proof result and preserves i
 
 test('the admitted boot path refuses a missing governor only when a real app needs a child', async t => {
   const context = fixture(t, { [APP_MODULE]: passingModule });
-  await assert.rejects(appWiringAsync(context), /HFS_NODE_GOVERNOR_MISSING/u);
+  await assert.rejects(appWiringAsync(context), /HFS_NODE_RUNNER_MISSING/u);
 });

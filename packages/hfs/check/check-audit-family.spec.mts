@@ -33,7 +33,7 @@ jobs:
 `;
 
 test('the audit step is the workflow\'s own; the builds, the typecheck and the database step are CI\'s', () => {
-  assert.deepEqual(auditStepsOf(WORKFLOW), [{ run: 'npx --no-install starci app audit --omit-dev --level=high', env: { AUDIT_REGISTRY: 'https://registry.example.invalid' } }], 'the memory plan sizes the heap, and a secret CI injects is not invented');
+  assert.deepEqual(auditStepsOf(WORKFLOW), [{ run: 'npx --no-install starci app audit --omit-dev --level=high', env: { AUDIT_REGISTRY: 'https://registry.example.invalid' } }], 'the heap of a CI runner, and a secret CI injects is not invented');
   assert.deepEqual(auditStepsOf(WORKFLOW.replace('--level=high', '--level=${{ vars.LEVEL }}')), [], 'a step that reads an expression is CI\'s alone');
   assert.deepEqual(auditStepsOf('not: [yaml'), []);
 });
@@ -53,7 +53,7 @@ test('an audit that fails is CI_PARITY_STEP_FAILED naming the job, the step and 
   assert.deepEqual(calls, [{ kind: 'install', env: { PATH: 'x', AUDIT_REGISTRY: 'https://registry.example.invalid' } }]);
   assert.deepEqual(red.findings.map((finding) => [finding.code, finding.level]), [['CI_PARITY_STEP_FAILED', 'error']]);
   assert.match(String(red.findings[0]?.message), /fast \/ production dependency audit .*exit 1.*AUDIT_HIGH: left-pad \| raise it/u);
-  assert.deepEqual([red.report.family, red.report.checked, red.report.reused, red.report.findings], ['audit', 1, 0, 1]);
+  assert.deepEqual([red.report.family, red.report.checked, red.report.findings], ['audit', 1, 1]);
   answer = { status: 0, stdout: '', stderr: '' };
   assert.deepEqual((await once()).findings, []);
   assert.equal(calls.length, 2);

@@ -58,9 +58,9 @@ export interface PipeResult {
   stderr: string;
 }
 
-/** One heavy command the dev verbs and the release gate run (`npm ci`, a compose build or up, a release row's npm script or scanner): admitted by the harness's heavy-command governor when it hands one in; a `test` kind is sized by it with its workers and their heap. */
+/** One heavy command the dev verbs and the release gate run (`npm ci`, a compose build or up, a release row's npm script or scanner): started by the harness CLI when it hands a runner in, which gives a `test` kind its workers. */
 export interface HeavyRequest { kind: 'install' | 'build' | 'test'; label: string; cwd: string; argv: string[]; env: NodeJS.ProcessEnv }
-/** The governed runner: waits for a slot of the host-wide semaphore, runs the argv without a shell and returns its result. */
+/** The runner of the harness CLI: runs the argv without a shell and returns its result. */
 export type HeavyRun = (request: HeavyRequest) => Promise<RunResult & HeavyRunFacts>;
 
 /** The secret seam: decrypts the app's sops files. */
@@ -157,7 +157,7 @@ export interface StackContext {
   readonly fetch: typeof fetch;
   readonly pipe: (source: PipeEnd, sink: PipeEnd) => Promise<PipeResult>;
   readonly sops: Sops;
-  /** The governed runner of heavy commands (the harness CLI hands it in); absent, a dev verb runs them directly. */
+  /** The runner of heavy commands (the harness CLI hands it in); absent, a dev verb runs them directly. */
   readonly heavy?: HeavyRun | undefined;
   /** The command-owned SSH connection, set by the Docker transport (docker-transport.mts). */
   readonly stackSsh?: SshConnection | undefined;

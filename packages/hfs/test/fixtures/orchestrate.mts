@@ -9,7 +9,7 @@ const iso = (at: number | undefined): string | null => (at === undefined ? null 
 /** What the CLI answers for a child: the `data` of the command's envelope beside the state of its run. */
 export const outcomeStep = (id: string, ran: HeavyNodeResult): StepResult => ({
   id, state: ran.state ?? (ran.status === 0 ? 'passed' : 'failed'), ...(ran.error === undefined ? {} : { reason: ran.error.code === 'ETIMEDOUT' ? 'timeout' : ran.error.message }),
-  output: { exitCode: ran.status, stdout: ran.stdout, stderr: ran.stderr, peakMb: ran.peakMb ?? null, workers: ran.workers ?? null, startedAt: iso(ran.startedAt), endedAt: iso(ran.endedAt) },
+  output: { exitCode: ran.status, stdout: ran.stdout, stderr: ran.stderr, workers: ran.workers ?? null, startedAt: iso(ran.startedAt), endedAt: iso(ran.endedAt) },
 });
 
 /** Runs a command step natively: only `npm exec -- node <file>` has a native form here. */

@@ -19,14 +19,13 @@ function tree(files: Record<string, string>): string {
   return root;
 }
 
-test('a list is cut in order, and takes as many threads as its size, the cores and the free memory allow', () => {
+test('a list is cut in order, and takes as many threads as its size and the cores allow', () => {
   assert.deepEqual(batches([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]]);
   assert.equal(batches(Array.from({ length: 200 }, (_, i) => i)).length, Math.ceil(200 / FORMAT_BATCH));
-  assert.equal(formatThreads(3000, 28, 16_000), FORMAT_MAX_THREADS);
-  assert.equal(formatThreads(300, 28, 16_000), 2);
-  assert.equal(formatThreads(3000, 2, 16_000), 1);
-  assert.equal(formatThreads(3000, 28, 600), 2);
-  assert.equal(formatThreads(3000, 1, 0), 1);
+  assert.equal(formatThreads(3000, 28), FORMAT_MAX_THREADS);
+  assert.equal(formatThreads(300, 28), 2);
+  assert.equal(formatThreads(3000, 2), 1);
+  assert.equal(formatThreads(3000, 1), 1);
 });
 
 test('a long list is judged in children of the pool with the repository\'s own prettier, a short one here, and both agree', async (t) => {

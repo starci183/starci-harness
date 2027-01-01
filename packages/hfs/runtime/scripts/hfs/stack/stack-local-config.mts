@@ -49,7 +49,7 @@ export interface LocalTunnelRoute { name: string; host: string; port: string }
 /** The locally managed named tunnel of the environment and the hostnames it publishes (contexts/app/stack.md); `stack up --execute` routes them. */
 export interface LocalTunnel { name: string; routes: LocalTunnelRoute[] }
 /**
- * The built mode of a native process (`processes[].serve`): `build` once (the governor's build class) and then `argv`, the built artifact
+ * The built mode of a native process (`processes[].serve`): `build` once (a `build` command of the harness) and then `argv`, the built artifact
  * served (next start, node dist/...), each from its own `cwd` (default: the process's). A process that declares it runs this way on `stack up`
  * and `stack restart`; its own `argv` (next dev, ts-node-dev, a watcher) runs only with `--watch`, the explicit opt-in for live coding.
  */
@@ -182,7 +182,7 @@ function command(c: Collector, at: string, value: unknown, allowed: readonly str
   const argv = strings(c, `${at}.argv`, entry.argv);
   if (argv.length === 0) c.problem(`${at}.argv`, 'must hold the command and its arguments (an argv list, never a shell line)');
   const heavy = entry.heavy ?? 'none';
-  if (!['install', 'build', 'none'].includes(String(heavy))) c.problem(`${at}.heavy`, 'must be install, build or none (the heavy-command governor class of the command)');
+  if (!['install', 'build', 'none'].includes(String(heavy))) c.problem(`${at}.heavy`, 'must be install, build or none (the kind of the command for the harness)');
   let env: Record<string, string> = {};
   if (entry.env !== undefined) {
     if (!plain(entry.env)) c.problem(`${at}.env`, 'must be a mapping of non-secret values');

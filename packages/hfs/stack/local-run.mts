@@ -208,7 +208,7 @@ export const buildCommand = (run: LocalProcess, mode: ProcessMode, slot?: ServeS
   return { name: `${run.name}-build`, argv: build.argv, cwd: build.cwd ?? run.cwd, heavy: 'build', skipIfExists: null, env: slot === undefined ? run.env : { ...run.env, [SERVE_SLOT_ENV]: slot }, files: [], after: 'migrate' };
 };
 
-/** Runs one setup or seed command to its end, through the governor when its class is heavy. A non-zero exit is a failure naming the command and its first error line. */
+/** Runs one setup or seed command to its end, through the runner of the harness when its class is heavy. A non-zero exit is a failure naming the command and its first error line. */
 export async function runCommand(ctx: StackContext, local: LocalConfig, run: LocalCommand, env: NodeJS.ProcessEnv): Promise<void> {
   const cwd = path.join(local.repoRoot, run.cwd);
   const [command, args] = launcher(ctx, run.argv.map((part) => expand(ctx, local, part)));

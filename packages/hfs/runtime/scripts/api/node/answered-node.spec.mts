@@ -5,7 +5,7 @@ import { answeredNode, type HeavyNodeResult } from './run-node.mjs';
 
 const ran = (status: number | null, stderr = '', signal: NodeJS.Signals | null = null): HeavyNodeResult => ({ status, signal, stdout: '', stderr });
 const message = (result: HeavyNodeResult): string => {
-  try { answeredNode(result, 'app check format', 'eslint'); } catch (error) {
+  try { answeredNode(result, 'app check format'); } catch (error) {
     assert.equal((error as { code?: string }).code, 'HFS_NODE_INCOMPLETE');
     return (error as Error).message;
   }
@@ -14,12 +14,12 @@ const message = (result: HeavyNodeResult): string => {
 
 test('exit 0 is the answer', () => {
   const result = ran(0);
-  assert.equal(answeredNode(result, 'x', 'eslint'), result);
+  assert.equal(answeredNode(result, 'x'), result);
 });
 
-test('a full heap, of the process or of a thread, is named by the cap and its setting, without the native stack', () => {
-  const native = 'FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory\n 1: 00007FF node::Abort\nstarci: heap cap 2048 MB reached; free RAM was 900 MB at admission';
-  assert.equal(message(ran(134, native)), 'app check format did not complete: it ran out of its JavaScript heap of 2048 MB, so nothing was judged. The cap is caps.eslint.capMb of .config/heavy.yaml in the harness: raise it there');
+test('a full heap, of the process or of a thread, is named by its size and the setting that raises it, without the native stack', () => {
+  const native = 'FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory\n 1: 00007FF node::Abort\nstarci: heap cap 2048 MB reached; NODE_OPTIONS=--max-old-space-size=<MiB> sets another';
+  assert.equal(message(ran(134, native)), 'app check format did not complete: it ran out of its JavaScript heap of 2048 MB, so nothing was judged. NODE_OPTIONS=--max-old-space-size=<MiB> sets another');
   assert.match(message(ran(1, 'Error [ERR_WORKER_OUT_OF_MEMORY]: Worker terminated due to reaching memory limit: JS heap out of memory')), /ran out of its JavaScript heap, so nothing was judged/u);
 });
 

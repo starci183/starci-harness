@@ -1,4 +1,4 @@
-// git.mts - the few git questions the cache asks, through the runtime's one git owner (runtime/scripts/api/git/lib.mts).
+// git.mts - the git questions of the check, through the runtime's one git owner (runtime/scripts/api/git/lib.mts).
 import { runGit } from '../runtime/scripts/api/git/lib.mjs';
 
 export interface GitAnswer {

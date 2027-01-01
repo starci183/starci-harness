@@ -6,7 +6,6 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { planInForce, type PlanInForce } from '../runtime/scripts/api/node/memory-plan.mjs';
 import type { FamilyReport } from './types.mjs';
 
 export const RUN_LOG_LIMIT = 100;
@@ -22,17 +21,15 @@ export interface RunEntry {
   readonly seconds: number;
   readonly exit: number;
   readonly families: readonly TimedFamily[];
-  /** The memory plan in force, when the CLI gave one. */
-  readonly memoryPlan?: PlanInForce | undefined;
 }
 
-/** The folder of this computer that holds the tool caches of every app. */
-export function toolCacheHome(env: NodeJS.ProcessEnv = process.env): string {
+/** The folder of this computer that holds what the tools keep of every app. */
+function toolCacheHome(env: NodeJS.ProcessEnv = process.env): string {
   return env['STARCI_CACHE_HOME'] ?? (process.platform === 'win32' ? path.join(env['LOCALAPPDATA'] ?? path.join(os.homedir(), 'AppData', 'Local'), 'StarCi', 'cache') : path.join(env['XDG_CACHE_HOME'] ?? path.join(os.homedir(), '.cache'), 'starci'));
 }
 
 /** The folder of the untracked tool cache for the app at `root`. */
-export function toolCacheDir(root: string, env: NodeJS.ProcessEnv = process.env): string {
+function toolCacheDir(root: string, env: NodeJS.ProcessEnv = process.env): string {
   let real = path.resolve(root);
   try { real = fs.realpathSync(real); } catch { /* the given path names the app */ }
   const id = `${path.basename(real)}-${createHash('sha256').update(real).digest('hex').slice(0, 12)}`;
@@ -40,10 +37,7 @@ export function toolCacheDir(root: string, env: NodeJS.ProcessEnv = process.env)
 }
 
 /** Writes `last-run.json` and appends to `runs.jsonl`, keeping the last 100 runs. A disk error is no failure of the run. */
-export function writeRunLog(root: string, given: RunEntry, env: NodeJS.ProcessEnv = process.env): void {
-  // The memory plan the run ran under (memory-plan.mjs), kept with it so a slow or killed run is read against what it was given.
-  const plan = planInForce(env);
-  const entry: RunEntry = plan === undefined ? given : { ...given, memoryPlan: plan };
+export function writeRunLog(root: string, entry: RunEntry, env: NodeJS.ProcessEnv = process.env): void {
   try {
     const dir = toolCacheDir(root, env);
     fs.mkdirSync(dir, { recursive: true });

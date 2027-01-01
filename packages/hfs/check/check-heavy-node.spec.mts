@@ -3,35 +3,24 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { childrenInTurn, completedNode, runHeavyNode } from '../runtime/scripts/api/node/run-node.mjs';
+import { completedNode, runHeavyNode } from '../runtime/scripts/api/node/run-node.mjs';
 import { contractEmitFindings, contractEmitFindingsAsync } from '../runtime/scripts/hfs/rules/be/contract.mjs';
 import { emitContractsAsync } from '../emit/contracts.mjs';
 import { main } from '../src/main.mjs';
 
-test('missing child admission refuses at a live execution request, while nonheavy help remains usable', async () => {
+test('a missing runner refuses at a live execution request, while nonheavy help remains usable', async () => {
   const request = { kind: 'tsc' as const, label: 'tsc', args: ['tsc'], cwd: process.cwd(), maxBuffer: 1024 };
-  await assert.rejects(runHeavyNode(undefined, request), /HFS_NODE_GOVERNOR_MISSING/u);
+  await assert.rejects(runHeavyNode(undefined, request), /HFS_NODE_RUNNER_MISSING/u);
   assert.equal(await main(['--help'], { stdout: () => undefined, stderr: () => undefined }), 0);
   assert.throws(() => completedNode({ status: null, signal: null, stdout: 'partial diagnostic', stderr: '', error: Object.assign(new Error('deadline'), { code: 'ETIMEDOUT' }) }, 'tsc'), /did not complete/u);
 });
 
-test('a child is judged by the state of its run: measured is neither a pass nor a fail, stopped and lost are incomplete', async () => {
+test('a child is judged by the state of its run: stopped and lost are incomplete', async () => {
   const request = { kind: 'tsc' as const, label: 'tsc be', args: ['tsc'], cwd: process.cwd(), maxBuffer: 1024 };
-  const ran = (state: 'passed' | 'failed' | 'measured' | 'stopped' | 'lost', status: number | null) => runHeavyNode(async () => ({ status, signal: null, stdout: '', stderr: '', state }), request);
+  const ran = (state: 'passed' | 'failed' | 'stopped' | 'lost', status: number | null) => runHeavyNode(async () => ({ status, signal: null, stdout: '', stderr: '', state }), request);
   assert.equal((await ran('passed', 0)).status, 0);
   assert.equal((await ran('failed', 2)).status, 2, 'a red exit is a judgement');
-  for (const status of [0, 1, null]) await assert.rejects(ran('measured', status), { code: 'HEAVY_MEASURED' }, 'whatever it exited with');
   for (const state of ['stopped', 'lost'] as const) await assert.rejects(ran(state, null), { code: 'HFS_NODE_INCOMPLETE' });
-});
-
-test('in turn, a child that was only measured lets the next one run and refuses the list at its end; any other error ends the list at once', async () => {
-  const measured = Object.assign(new Error('measured'), { code: 'HEAVY_MEASURED' });
-  const children = childrenInTurn();
-  assert.equal(await children.of(async () => { throw measured; }), undefined);
-  assert.equal(await children.of(async () => 'judged'), 'judged');
-  assert.throws(() => { children.end(); }, (error) => error === measured);
-  await assert.rejects(childrenInTurn().of(async () => { throw new Error('broken'); }), /broken/u);
-  childrenInTurn().end();
 });
 
 /** Gives each app an operation table, whose content no spec here reads. */
@@ -54,22 +43,17 @@ test('an app without an operation table starts no worker for it, and a worker th
   assert.deepEqual([emitted.written, emitted.skipped], [[], ['api']]);
 });
 
-test('a contract worker that was only measured writes no snapshot, and the workers after it still run', async t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'contract-measured-'));
+test('a contract worker that did not complete ends the emit and writes no snapshot', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'contract-stopped-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  withTables(root, 'one', 'two');
-  const asked: string[] = [];
-  await assert.rejects(emitContractsAsync({ repoRoot: root, declaration: { apps: [{ name: 'one', kind: 'api' }, { name: 'two', kind: 'api' }] }, execute: async request => {
-    const name = `${String(request.args[2])} ${path.basename(request.args[0] ?? '')}`;
-    asked.push(name);
-    return { status: 0, signal: null, stderr: '', stdout: name.endsWith('schema-worker.mjs') ? 'type Query { ping: String }' : '{"openapi":"3.1.0"}', state: name === 'one schema-worker.mjs' ? 'measured' : 'passed' };
-  } }), { code: 'HEAVY_MEASURED' });
-  assert.deepEqual(asked, ['one schema-worker.mjs', 'one operations-worker.mjs', 'two schema-worker.mjs', 'two operations-worker.mjs']);
-  assert.equal(fs.existsSync(path.join(root, 'contracts/one/schema.graphql')), false);
+  withTables(root, 'one');
+  await assert.rejects(emitContractsAsync({ repoRoot: root, declaration: { apps: [{ name: 'one', kind: 'api' }] }, execute: async () =>
+    ({ status: 0, signal: null, stderr: '', stdout: 'type Query { ping: String }', state: 'stopped' }) }), { code: 'HFS_NODE_INCOMPLETE' });
+  assert.equal(fs.existsSync(path.join(root, 'contracts')), false);
 });
 
-test('cold contract compilation admits each native worker and the async snapshot proof preserves the synchronous judgement', async t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'contract-admission-'));
+test('contract compilation runs one native worker for each contract and the async snapshot proof preserves the synchronous judgement', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'contract-workers-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   withTables(root, 'api');
   const requests: string[] = [];

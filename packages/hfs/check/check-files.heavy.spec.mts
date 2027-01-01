@@ -117,7 +117,7 @@ test("a tracked path that now leads outside the root through a linked directory 
 test("file debugging requires an explicit gate and cannot supply another operation or official evidence", async t => {
     const cwd = appRepo(t)
     for (const args of [[], ["--gate=wrong"], ...[
-        "--fresh", "--out=report", "--fix", "--side=be", "--profile",
+        "--out=report", "--fix", "--side=be", "--profile",
         "--staged", "--ratchet", "--env=prod", "--shard=1/1", "--coverage-from=coverage", "--release"
     ].map(flag => ["--gate=hfs", flag])]) {
         const result = await check(cwd, [...args, "--files=README.md"])

@@ -1,6 +1,6 @@
 import fs from "node:fs"
-import path from "node:path"
-import { createJestEnvironment, installedSpecMerge, snapshotOf } from "../check/test-family.mjs"
+import { indexSpecs, snapshotOf } from "../check/related-specs.mjs"
+import { runUnitSpecs, writeLcov } from "../check/test-family.mjs"
 import type { CommandRun } from "../check/steps.mjs"
 import type { HeavyNodeRun } from "../runtime/scripts/api/node/run-node.mjs"
 import type { CheckFinding } from "../runtime/scripts/hfs/check/check.mjs"
@@ -29,17 +29,10 @@ function unjudged(input: Request, reason: string): Report {
     return { findings: [], expanded: [], checked: 0 }
 }
 
-async function tests(input: Request, scratch: string, discover: typeof createJestEnvironment): Promise<Report> {
+async function tests(input: Request, scratch: string, index: typeof indexSpecs): Promise<Report> {
     const { repoRoot, files, tracked, execute, explain, coverageDirectory } = input
     if (!tracked.some(file => file.startsWith("be/"))) return unjudged(input, "This app has no back-end unit project.")
-    let singleWorker = false
-    const jest = await discover({
-        appRoot: repoRoot, side: "be", diagnosticsOnly: true,
-        execute: request => {
-            const args = request.args.map(arg => arg === "--coverage" && !coverageDirectory ? "--coverage=false" : arg)
-            return execute({ ...request, ...(singleWorker ? { workers: 1 } : {}), args: coverageDirectory ? [...args, "--coverageDirectory", path.join(scratch, "coverage")] : args })
-        }
-    })
+    const jest = await index(repoRoot)
     const requested = new Set(files)
     const shared = files.some(file => /^(?:be\/)?(?:package(?:-lock)?\.json|jest\.config\.[^/]+|tsconfig(?:\.[^/]+)?\.json)$/u.test(file))
     const direct = new Set(jest.specs.filter(spec => requested.has(spec) || requested.has(snapshotOf(spec))))
@@ -51,32 +44,18 @@ async function tests(input: Request, scratch: string, discover: typeof createJes
     const selected = jest.specs.filter(spec => shared || direct.has(spec) || jest.closureOf(spec).some(file => requested.has(file)))
     if (!selected.length) return unjudged(input, "No unit spec or Jest dependency matches the selected files.")
     explain(shared ? "Shared configuration affects every unit spec." : `Jest runs named or colocated specs and every spec that loads a named file (${selected.length} of ${jest.specs.length}).`)
-    const dir = path.join(scratch, "reports")
-    fs.mkdirSync(dir)
-    singleWorker = selected.length <= 2
-    const result = await jest.run(selected, dir)
-    const reports = jest.readCoverage(dir)
-    const bySpec = new Map(reports.map(report => [path.posix.join("be", report.spec), report.passed]))
-    const findings: CheckFinding[] = []
-    for (const spec of selected) {
-        const report = bySpec.get(spec)
-        if (report !== true) findings.push({ code: "JEST_SPEC_FAILED", level: "error", engine: "jest", path: spec,
-            message: report !== undefined ? `${spec} failed.` : `${spec} did not report a result.` })
-    }
-    if (result.status !== 0 && !findings.length) throw new Error(`Jest exited with status ${result.status} after reporting its unit specs.`)
-    if (coverageDirectory && findings.length === 0) {
-        const root = path.join(repoRoot, "be")
-        installedSpecMerge(repoRoot)((function* () { for (const report of reports) yield report.sources })(),
-            { outDir: coverageDirectory, reportRoot: root, recordRoot: root })
-    }
+    const run = await runUnitSpecs({ appRoot: repoRoot, execute, scratch, only: selected, coverage: coverageDirectory !== undefined, workers: selected.length <= 2 ? 1 : undefined })
+    const findings = selected.filter(spec => run.specs.get(spec) !== true).map((spec): CheckFinding => ({ code: "JEST_SPEC_FAILED", level: "error", engine: "jest", path: spec,
+        message: run.specs.has(spec) ? `${spec} failed.` : `${spec} did not report a result${run.died === undefined ? "" : ` (${run.died})`}.` }))
+    if (coverageDirectory && findings.length === 0) writeLcov({ appRoot: repoRoot, coverage: run.coverage, outDir: coverageDirectory })
     return { findings, expanded: selected.filter(spec => !requested.has(spec)), checked: selected.length }
 }
 
 /** Runs the named unit specs through the app's own unit project with disposable coverage. */
-export async function checkProgramFiles(input: Request, discover = createJestEnvironment): Promise<Report> {
+export async function checkProgramFiles(input: Request, index = indexSpecs): Promise<Report> {
     const scratch = makeTempDir("check-program-files-", { env: input.env })
     try {
-        return await tests(input, scratch, discover)
+        return await tests(input, scratch, index)
     } finally {
         fs.rmSync(scratch, { recursive: true, force: true })
     }

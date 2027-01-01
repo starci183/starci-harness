@@ -8,13 +8,9 @@ interface StepFacts {
   /** The environment of the child: `baseEnv` is the whole of it, `env` lies over it. */
   readonly baseEnv?: NodeJS.ProcessEnv | undefined;
   readonly env?: Readonly<Record<string, string>> | undefined;
-  readonly cacheMode?: 'cache' | 'no-cache' | undefined;
   readonly workers?: number | undefined;
-  /** The folder whose source sizes the run, when it is not the one it runs in. */
-  readonly workloadDir?: string | undefined;
   readonly timeoutMs?: number | undefined;
   readonly maxOutputBytes?: number | undefined;
-  readonly restartable?: boolean | undefined;
 }
 
 interface StepOrder {

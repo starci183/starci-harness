@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { workspaceOutputs } from '../runtime/scripts/lib/workspace-outputs.mjs';
 import { runsManualGate } from '../runtime/scripts/hfs/architecture/automatic-gates.mjs';
-import { allChildren, childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
+import { allChildren } from '../runtime/scripts/api/node/run-node.mjs';
 import type { CommandRun } from './steps.mjs';
 import type { TypesProgram } from './types-family.mjs';
 
@@ -147,18 +147,16 @@ const tailOf = (text: string): string => {
 
 /**
  * Builds every built package by `npm run build` in its own folder, as steps of the check's plan: each once the packages it needs are built, side by side with the
- * others (the CLI's pool admits them by memory). One whose dependency failed is not run (its failure would be the dependency's). `built` holds dependencies first.
+ * others (the CLI decides how many). One whose dependency failed is not run (its failure would be the dependency's). `built` holds dependencies first.
  */
 export async function buildPackages({ repoRoot, built, env, run }: { readonly repoRoot: string; readonly built: readonly BuiltPackage[]; readonly env: NodeJS.ProcessEnv; readonly run: CommandRun }): Promise<PackageBuildResult> {
   const rawScripts = readJson(repoRoot, 'package.json')?.['scripts'];
   const scripts = rawScripts && typeof rawScripts === 'object' ? rawScripts as Json : {};
-  const children = childrenInTurn();
-  /** Null when the package was built, a message when it failed, undefined when it was not run or only measured. */
+  /** Null when the package was built, a message when it failed, undefined when it was not run. */
   const buildOne = async (pkg: BuiltPackage): Promise<string | null | undefined> => {
     if (pkg.buildable && runsManualGate(['npm', '--prefix', pkg.dir, 'run', 'build'], scripts, repoRoot)) return `HFS_E2E_IN_AUTOMATIC_GATE: ${pkg.dir}/package.json must keep manual suites out of workspace preparation. Check build, prebuild, postbuild and their script targets.`;
     if (!pkg.buildable) return `${pkg.dir}/package.json exports a build output (${pkg.outputs.join(', ')}) but has no \`build\` script, so nothing can produce it`;
-    const result = await children.of(() => run({ kind: 'build', label: `app check types build ${pkg.name}`, cwd: path.join(repoRoot, pkg.dir), argv: ['npm', 'run', 'build'], env }));
-    if (result === undefined) return undefined;
+    const result = await run({ kind: 'build', label: `app check types build ${pkg.name}`, cwd: path.join(repoRoot, pkg.dir), argv: ['npm', 'run', 'build'], env });
     if (result.status !== 0 || result.error !== undefined) return `\`npm run build\` of ${pkg.name} failed (exit ${String(result.status)}): ${result.error?.message ?? tailOf(`${result.stdout}\n${result.stderr}`)}`;
     const missing = pkg.outputs.filter((output) => !fs.existsSync(path.join(repoRoot, output)));
     return missing.length === 0 ? null : `\`npm run build\` of ${pkg.name} left ${missing.join(', ')} missing`;
@@ -170,7 +168,6 @@ export async function buildPackages({ repoRoot, built, env, run }: { readonly re
     answers.set(pkg.name, Promise.all(needs).then((made) => (made.every((answer) => answer === null) ? buildOne(pkg) : undefined)));
   }
   const ended = await allChildren(built.map((pkg) => () => answers.get(pkg.name) as Promise<string | null | undefined>));
-  children.end();
   return {
     built: built.filter((_, at) => ended[at] === null).map((pkg) => pkg.name),
     failed: built.flatMap((pkg, at) => { const message = ended[at]; return typeof message === 'string' ? [{ pkg, message }] : []; }),

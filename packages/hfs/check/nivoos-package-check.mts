@@ -1,5 +1,5 @@
 // nivoos-package-check.mts - the check of the nivoos packages in `starci app check` (`nivoos-package-missing`, contexts/app/stack.md): for each package
-// hfs.json `sides.nivoos.packages` declares, `nivoos build <entry> --check --out <out>` run from the package folder with this Node, through the heavy governor
+// hfs.json `sides.nivoos.packages` declares, `nivoos build <entry> --check --out <out>` run from the package folder with this Node, as a step of the check's plan
 // (a `build` child of the step's parity port). The nivoos CLI type-checks the entry under the package's own tsconfig, loads it, builds the seed document in memory and
 // fails when the committed seed document or secrets template differs from that fresh build. It runs inside the `checks` step, beside the project checks
 // (check/project-checks.mts), wherever the hfs gate runs, and every package is judged on every run. The check includes the version guard (a cell, graph or agent whose content changed under
@@ -11,7 +11,7 @@
 // which of the two to raise, never that the seed differs.
 import fs from 'node:fs';
 import path from 'node:path';
-import { allChildren, childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
+import { allChildren } from '../runtime/scripts/api/node/run-node.mjs';
 import { nivoosPackagesOf, type NivoosPackage } from '../runtime/scripts/hfs/slot/nivoos-side.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check/check.mjs';
 import type { CommandRun } from './steps.mjs';
@@ -173,9 +173,6 @@ async function judgePackage({ repoRoot, run, env, entry }: { readonly repoRoot: 
 
 /** Runs the check of every declared nivoos package side by side (each writes in its own workbench alone): its findings and one line per package, `nivoos build --check <name>: green|red (exit n)`, in declaration order. */
 export async function runNivoosPackageChecks({ repoRoot, run, env }: { repoRoot: string; run: CommandRun; env: NodeJS.ProcessEnv }): Promise<{ findings: CheckFinding[]; lines: string[] }> {
-  const children = childrenInTurn();
-  const answers = await allChildren(declaredNivoosPackages(repoRoot).map((entry) => () => children.of(() => judgePackage({ repoRoot, run, env, entry }))));
-  children.end();
-  const judged = answers.filter((answer) => answer !== undefined);
-  return { findings: judged.flatMap((answer) => [...answer.findings]), lines: judged.map((answer) => answer.line) };
+  const answers = await allChildren(declaredNivoosPackages(repoRoot).map((entry) => () => judgePackage({ repoRoot, run, env, entry })));
+  return { findings: answers.flatMap((answer) => [...answer.findings]), lines: answers.map((answer) => answer.line) };
 }

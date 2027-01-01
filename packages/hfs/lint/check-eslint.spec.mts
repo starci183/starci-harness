@@ -192,15 +192,15 @@ test('a step that threw is one error finding of its family beside what the other
   assert.equal((lint.report.eslint.errors as string[]).length, 2, 'one a side');
 });
 
-test('a refusal of the queue prints its code and message alone; only a usage error is followed by the usage', async context => {
+test('a step without a verdict prints its name and why; only a usage error is followed by the usage', async context => {
   const app = fixture(context);
   const failed = async (checkApp: () => unknown) => {
     let stderr = '';
     const exit = await main(['check', '--gate', 'lint'], { orchestrate: nativeOrchestrate, cwd: app.root, checkApp, runLinter: transport(app, []), stdout: () => undefined, stderr: (text) => { stderr += text; } });
     return { exit, stderr };
   };
-  const refused = await failed(() => { throw Object.assign(new Error('HEAVY_DEFERRED: the host has no room'), { code: 'HEAVY_DEFERRED' }); });
-  assert.deepEqual(refused, { exit: 2, stderr: 'starci app: HEAVY_DEFERRED: the host has no room\n' });
+  const refused = await failed(() => { throw Object.assign(new Error('NPM_NO_LOCKFILE: no lockfile'), { code: 'NPM_NO_LOCKFILE' }); });
+  assert.deepEqual(refused, { exit: 1, stderr: 'HFS_STEP_FAILED: the hfs step reached no verdict: NPM_NO_LOCKFILE: no lockfile\n' });
   let stderr = '';
   assert.equal(await main(['check', '--nope'], { orchestrate: nativeOrchestrate, cwd: app.root, stdout: () => undefined, stderr: (text) => { stderr += text; } }), 2);
   assert.match(stderr, /^starci app: unknown flag --nope\nstarci app scaffold /);
@@ -236,8 +236,8 @@ test('error-only lint gate (--max-warnings=0, no warn budget): any ESLint warnin
 });
 
 
-for (const code of ['CLI_TOOL_INCOMPLETE', 'HFS_NODE_GOVERNOR_MISSING', 'HEAVY_DEFERRED']) {
-  test(`app check tells ${code} of a lint child once the sibling child has settled: the queue's refusal ends the run, any other is a tool error of the lint`, async context => {
+for (const code of ['CLI_TOOL_INCOMPLETE', 'HFS_NODE_RUNNER_MISSING']) {
+  test(`app check tells ${code} of a lint child once the sibling child has settled, as a tool error of the lint`, async context => {
     const app = fixture(context);
     const refusal = Object.assign(new Error('execution reached no verdict'), { code });
     const base = transport(app, []);
@@ -254,11 +254,6 @@ for (const code of ['CLI_TOOL_INCOMPLETE', 'HFS_NODE_GOVERNOR_MISSING', 'HEAVY_D
       stdout: text => { stdout += text; }, stderr: () => undefined,
     });
     assert.equal(siblingSettled, true);
-    if (code === 'HEAVY_DEFERRED') {
-      assert.equal(exit, 2);
-      assert.equal(stdout, '', 'a run the queue refused has no report');
-      return;
-    }
     assert.equal(exit, 2);
     const report = JSON.parse(stdout) as Report;
     assert.equal(report.ok, false);

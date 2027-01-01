@@ -8,7 +8,7 @@
 // parser the stub env does not satisfy) is BE_BOOT_ENTRY_UNJUDGED naming it: an entry nobody judged is no proof.
 import fs from 'node:fs';
 import path from 'node:path';
-import { childrenInTurn, runHeavyNode, type HeavyNodeRun } from '../../api/node/run-node.mjs';
+import { runHeavyNode, type HeavyNodeRun } from '../../api/node/run-node.mjs';
 import { fileURLToPath } from 'node:url';
 import { isMain } from '../../lib/is-main.mjs';
 import { maskValues } from '../../lib/error-tail.mjs';
@@ -104,7 +104,7 @@ function findingOf(entry: BootEntry, prefix: string, answer: WorkerAnswer | null
   return [finding(entry, prefix, BOOT_ENTRY_UNJUDGED, 'error', 'boot failed outside the wiring', `${where}: the boot entry of the ${entry.app} app failed before its wiring was judged (${answer.name ?? 'Error'}: ${message}); stub what it reads in hfs.json sides.be.apps[].boot.env, or fix the import`)];
 }
 
-/** Runs every declared boot entry in its own child (the heavy governor admits each) and answers the findings. */
+/** Runs every declared boot entry in its own child and answers the findings. */
 export async function appBootAsync({ repoRoot, repo, execute, timeout }: { repoRoot: string; repo: BootRepo; execute?: HeavyNodeRun | undefined; timeout?: number }): Promise<BootResult> {
   const entries = bootEntries(repo);
   if (entries.length === 0) return { ok: true, status: 'skipped', findings: [], apps: [], states: [] };
@@ -115,7 +115,6 @@ export async function appBootAsync({ repoRoot, repo, execute, timeout }: { repoR
   const states: BootResult['states'] = [];
   /** Records the state of `entry` from the findings its run added. */
   const settle = (entry: BootEntry, added: readonly WiringFinding[]): void => { states.push({ app: entry.app, state: added.length === 0 ? 'green' : added.some((item) => item.code === BOOT_ENTRY_FAILED) ? 'red' : 'not judged' }); };
-  const children = childrenInTurn();
   for (const entry of entries) {
     if (!fs.existsSync(path.join(beRoot, entry.module))) {
       findings.push(finding(entry, prefix, BOOT_ENTRY_FAILED, 'error', 'boot module is missing', `${prefix}${entry.module}: the boot entry of the ${entry.app} app names a module file the app does not hold; restore it or fix hfs.json sides.be.apps[].boot.module`));
@@ -127,22 +126,19 @@ export async function appBootAsync({ repoRoot, repo, execute, timeout }: { repoR
     const args = [WORKER, '--worker', JSON.stringify({ repoRoot: beRoot, kind: entry.kind, module: entry.module, export: entry.export, factory: entry.factory, timeout: limit } satisfies WorkerInput)];
     const env = { NODE_ENV: 'test', ...entry.env };
     const run = async () => runHeavyNode(execute, { kind: 'test', label: 'ci boot entry', workers: 1, args, cwd: beRoot, env, timeoutMs: budget, maxBuffer: WORKER_OUTPUT_BYTES });
-    let result = await children.of(run);
-    if (result === undefined) continue;
-    if (result?.error?.code === 'ETIMEDOUT') result = await children.of(run);
-    if (result === undefined) continue;
-    if (result?.error?.code === 'ETIMEDOUT') {
+    let result = await run();
+    if (result.error?.code === 'ETIMEDOUT') result = await run();
+    if (result.error?.code === 'ETIMEDOUT') {
       findings.push(finding(entry, prefix, BOOT_PROOF_TIMEOUT, 'warning', 'proof worker timed out', `${prefix}${entry.module}: the boot entry check reached no verdict: its worker ran out of its ${Math.round(budget / 1000)} s budget twice (the host is loaded); rerun starci app ci boot when the host is quieter`));
       settle(entry, findings.slice(-1));
       continue;
     }
-    const said = answerOf(result?.stdout) as WorkerAnswer | null | undefined;
+    const said = answerOf(result.stdout) as WorkerAnswer | null | undefined;
     const answer = typeof said?.ok === 'boolean' ? said : null;
-    const added = findingOf(entry, prefix, answer, result?.status === 0);
+    const added = findingOf(entry, prefix, answer, result.status === 0);
     findings.push(...added);
     settle(entry, added);
   }
-  children.end();
   return { ok: findings.every((item) => item.level !== 'error'), status: 'checked', apps: entries.map((entry) => entry.app), findings, states };
 }
 

@@ -16,7 +16,6 @@ import { pipelineFindings } from '../rules/ci/pipeline.mjs';
 import { meetsPin } from '../../lib/pin-range.mjs';
 import { init } from '../../api/git/init.mjs';
 import { bundledPresets } from '../../../../managed/index.mjs';
-import { OWN_PACKAGE } from '../../../../check/rule-digest.mjs';
 import { addKind } from '../../../../scaffold/add.mjs';
 import { scaffoldApp } from '../../../../scaffold/app.mjs';
 import type { CanonPins } from './canon-pins.mjs';
@@ -141,9 +140,4 @@ test('the numbers of the canon reach the manifests of an app and nothing else of
   }
   assert.deepEqual(canon.findings.filter((finding) => finding.code === 'HFS_CANON_PIN_DRIFT'), []);
   assert.deepEqual(canon.findings, spec.findings);
-});
-
-test('the name the rule digests give this package is the one of its manifest', () => {
-  assert.equal(path.join(OWN_PACKAGE.folder, 'package.json'), path.join(REPOSITORY, 'packages', 'hfs', 'package.json'));
-  assert.equal(JSON.parse(fs.readFileSync(path.join(OWN_PACKAGE.folder, 'package.json'), 'utf8')).name, OWN_PACKAGE.name);
 });

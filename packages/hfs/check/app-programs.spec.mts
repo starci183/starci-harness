@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { programsOf, typecheckTsconfigs } from './app-families.mjs';
 import { familyLine } from './report.mjs';
 
-test('a family prints one line: why it ran, what it checked and reused, and what it found', () => {
-  assert.equal(familyLine({ family: 'format', reason: 'every file', checked: 2, reused: 9, findings: 1 }), 'format: every file; checked 2, reused 9; findings 1');
+test('a family prints one line: why it ran, what it checked and what it found', () => {
+  assert.equal(familyLine({ family: 'format', reason: 'every file', checked: 2, findings: 1 }), 'format: every file; checked 2; findings 1');
 });
 
 test('tsc programs are the back end, each front-end workspace and each root workspace package', () => {

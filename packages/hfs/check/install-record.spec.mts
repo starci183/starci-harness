@@ -1,10 +1,10 @@
-// An install behind its lock file judges nothing (check/install-record.mts): a verdict stored then would stand after `npm ci`.
+// An install behind its lock file judges nothing (check/install-record.mts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { installDifference, installElsewhere, installRemedy } from './install-record.mjs';
+import { installDifference, installRemedy } from './install-record.mjs';
 
 type Places = Record<string, object>;
 
@@ -80,19 +80,4 @@ test('the message names the first packages with both versions, and never sends n
 
 test('the same content from another registry is no difference', (t) => {
   assert.equal(installDifference(app(t, { 'node_modules/left': { ...left, resolved: 'https://registry.npmjs.org/left.tgz' } }, { 'node_modules/left': { ...left, resolved: 'http://127.0.0.1:4873/left.tgz' } })), null);
-});
-
-test('an install is another tree\'s when node_modules or a workspace link leads out of the app', (t) => {
-  const link = { 'node_modules/ui': { link: true, resolved: 'packages/ui' } };
-  const own = app(t, link, link);
-  fs.mkdirSync(path.join(own, 'packages', 'ui'), { recursive: true });
-  fs.symlinkSync(path.join(own, 'packages', 'ui'), path.join(own, 'node_modules', 'ui'), 'junction');
-  assert.equal(installElsewhere(own), null);
-  const borrowed = app(t, link);
-  fs.symlinkSync(path.join(own, 'node_modules'), path.join(borrowed, 'node_modules'), 'junction');
-  assert.match(installElsewhere(borrowed) ?? '', /^node_modules is a link to /u);
-  const crossed = app(t, link, link);
-  fs.mkdirSync(path.join(crossed, 'packages', 'ui'), { recursive: true });
-  fs.symlinkSync(path.join(own, 'packages', 'ui'), path.join(crossed, 'node_modules', 'ui'), 'junction');
-  assert.match(installElsewhere(crossed) ?? '', /^node_modules\/ui leads to .*, not to packages\/ui of this app$/u);
 });

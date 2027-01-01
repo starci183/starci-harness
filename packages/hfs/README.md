@@ -17,7 +17,7 @@ starci app add overlay <name> --kind modal|drawer [--form] [--app <fe app>] [--c
 starci app add service <dir> <name> [--inject <binding>...] [--cwd <dir>]
 starci app add spec <file>.service.ts [--cwd <dir>]
 starci app add image [--cwd <dir>]
-starci app check [--cwd <dir>] [--json] [--gate <hfs|format|secrets|types|oxlint|lint|test|sonar|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--fresh] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
+starci app check [--cwd <dir>] [--json] [--gate <hfs|format|secrets|types|oxlint|lint|test|sonar|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
 starci app check --staged [--cwd <dir>]
 starci app check --ratchet [--cwd <dir>]
 starci app check --profile [--gate <gate>] [--json] [--cwd <dir>]
@@ -262,7 +262,7 @@ Its own checks (`scripts/hfs/check/check.mts`, `scripts/hfs/rules/`; the rendere
 | `HFS_MASTER_PLAN_INVALID` | error | `.starcistacks/master-plan.yaml` is not YAML or breaks `starci/master-plan` (the nine layers business, tech, patterns, ui, data, testing, security, observability, domains in order, each with `decisions[]`, `reason`, `rules[]` of `{ id, kind, text, enforcedBy? }` (kind `always` or `never`) and an optional `roadmap[]`), repeats a rule id, or names in `enforcedBy` an hfs rule the catalog does not hold (`master-plan-invalid`, `contexts/app/docs.md`) |
 | `HFS_MASTER_PLAN_MISSING` | warning | the app root tracks no `.starcistacks/master-plan.yaml` yet; `starci app scaffold` writes the skeleton (`master-plan-invalid`) |
 | `HFS_CUTOVER_DECLARATION_INVALID` | error | an `environments.<env>/<stack>.cutover` block of `.starcistacks/application-stacks.yaml` that is not `{ state: pending, reason, until: <YYYY-MM-DD>, keep?: [<member> or <member>/<KEY>] }`; an unsound block tolerates nothing and still refuses every deploy (`cutover-expired`, `check-cutover`) |
-| `HFS_CUTOVER_EXPIRED` | error | a pending cutover whose `until` has passed; judged on every run outside the cache, and an expired declaration tolerates nothing (`cutover-expired`) |
+| `HFS_CUTOVER_EXPIRED` | error | a pending cutover whose `until` has passed; judged on every run, and an expired declaration tolerates nothing (`cutover-expired`) |
 | `STACKS_SEALED_MEMBER_MISSING` | error (report-only for a unit pending its cutover) | a sealed member the declaration names (`secrets[].where`, a `deploy.secrets` member) that the unit has not sealed, or a declared key its member does not hold yet (`cutover-expired`) |
 | `HFS_SOPS_RECIPIENTS` | warning until `enforce` of the recipient policy is true, then error (report-only in `--env local`) | the `.sops.yaml` rule sops uses for a unit does not name exactly its set from the recipient policy (`knowledge/hfs/sops-recipients.yaml`, owned by the harness `packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml`): dev the harness recipient alone, a deployed unit its server key plus the server's backup and never the harness key; a stranger is named as the harness key, another server's key or an app-only identity (`sops-recipients`, `contexts/app/secret.md`) |
 | `HFS_SOPS_RECIPIENT_UNDECLARED` | as HFS_SOPS_RECIPIENTS | a deployed unit's set cannot be resolved: no `deploy.remote.serverRecipient`, a server the policy does not declare, or a server backup not minted yet (`sops-recipients`) |
@@ -314,20 +314,20 @@ file. No verdict and no skeleton is kept from one run to the next, and what a mo
 id (`BE_TIER_DIRECTION`, `ARCH_OWNER_EXPORT_BYPASS`, ...). A repository without `typescript` installed fails with `ARCH_TYPESCRIPT_MISSING`; the check never passes because it could not run.
 
 A plain `starci app check` judges local source quality and isolated unit tests. It generates the code and builds the workspace libraries
-that the checks read, on every run, and checks merged coverage. Every gate judges anew.
-Only the unit specs keep anything: their records lie on this computer, outside git (`check/spec-store.mts`, one compressed file for each spec that passed, shared by the worktrees of a repository): a spec whose
-sources, packages, Jest settings and read files are what they were is not run again and gives its coverage from the record. A record that is missing or does not read means the spec runs, one that no
-run used for 14 days is deleted, and CI keeps and reads none: it runs every spec.
+that the checks read, on every run, and checks merged coverage. Every gate judges anew and keeps nothing for the next run.
+The `test` gate runs every unit spec through the app's own Jest, in the one form a shard of CI runs it: the run writes `coverage-final.json`, the merge of
+`@starci/jest-preset` makes the lcov (`be/coverage/lcov.info`), and the thresholds are judged on that. With `--shard i/n` a job of CI runs its part and writes the same
+report; `starci app coverage merge` joins the shards and `starci app check --coverage-from` judges the total.
 The managed CI runs `starci app ci boot`, compiles the deployable applications and checks migrations against a scratch database.
 Integration, e2e and contract tests run only on explicit local request, including when the release declares custom rows.
-`--fresh` runs every unit spec again. Repeat `--gate <name>` to run those gates alone (a job selector of the managed CI): `hfs`,
+Repeat `--gate <name>` to run those gates alone (a job selector of the managed CI): `hfs`,
 `format`, `secrets`, `types`, `lint`, `test`, `sonar`, `codecov` and `audit`. `sonar` and `codecov` dispatch to the same combined prediction family
 and execute it once. Predictions remain diagnostics. CI and an explicit `--gate sonar` also request a server scan (`check/sonar-scan-family.mts`, `ci-parity-sonar-scan-failed`: the app's
 `sonar-project.properties`, the token from its sealed secrets, the quality gate the server holds for the project, as a `local/<user>` branch or the derived project
 `<projectKey>-local`; a scanner failure or red gate is an error, a missing token, server or permission the warning `CI_PARITY_SONAR_SKIPPED`); Codecov uploads keep their
-existing ownership and verdicts. `app check --staged` remains the separate guard of the staged files, the commit hook of a data repository. Each family prints one line: what it judged, how many it checked and reused, and its findings. Progress goes to stderr (`--quiet` silences it). The release is `app check --release`; with `--fresh` its `app-check` row runs every unit spec again.
-The release reuses the same-commit results for format, lint and test. Type checks, builds and entity drift run independently. A red `app-check` row stops the gate, and what is left (the world layers, an app's own rows, Sonar on the main project, the record and the tag) runs, a heavy command
-through the governor the CLI hands in (`stackIo.heavy`, kind `test` or `build`) and never as a raw child.
+existing ownership and verdicts. `app check --staged` remains the separate guard of the staged files, the commit hook of a data repository. Each family prints one line: what it judged, how many it checked, and its findings. Progress goes to stderr (`--quiet` silences it). The release is `app check --release`.
+Its format, lint and test rows take the verdict of the `app-check` row of the same run. Type checks, builds and entity drift run independently. A red `app-check` row stops the gate, and what is left (the world layers, an app's own rows, Sonar on the main project, the record and the tag) runs, a heavy command
+through the runner the CLI hands in (`stackIo.heavy`, kind `test` or `build`) and never as a raw child.
 
 Every run is under the branch profile of the branch it judges (`branches` of `.starcistacks/application-stacks.yaml`): on a profile branch such as `dev` a gate set to `report` runs and records but its findings are marked
 report-only and never count, a gate set to `off` does not run, and each prints one notice. A key may be a branch pattern such as `ui/*` (a literal first segment, `*` any characters but `/`, never `release/`), which covers the feature branches merging into `dev`; a branch takes its own entry, else every matching pattern at the stricter mode per gate, and a pattern that matches the default branch is refused. Only `lint`, `sonar` and `codecov` may be lowered, never

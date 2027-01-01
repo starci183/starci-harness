@@ -54,15 +54,15 @@ export async function runStructureStep(input: AppRunInput, parts: AppPassParts):
   parts.pass = await structurePass(input.session, { repoRoot, harness, presets, tracked, execute, hfs: selected.has('hfs'), secrets: selected.has('secrets'), unmade: unmadeOf(input.prepared) });
 }
 
-/** The format step: Prettier over every formattable tracked file the tree holds, each run; no verdict is kept. */
+/** The format step: Prettier over every formattable tracked file the tree holds, each run. */
 export async function runFormatStep(input: AppRunInput, parts: AppPassParts): Promise<void> {
   const { session, prettier, execute } = input;
-  const files = formattable(input.only ?? input.tracked).filter((file) => session.index.hashOf(file) !== undefined);
+  const files = formattable(input.only ?? input.tracked).filter((file) => session.tree.holds(file));
   const step = session.progress.step('format', 'prettier', files.length);
-  const findings = await formatFindings({ repoRoot: session.root, files, prettier, execute, onProgress: (done) => step.tick(done, 0, done) });
+  const findings = await formatFindings({ repoRoot: session.root, files, prettier, execute, onProgress: (done) => step.tick(done) });
   step.end();
   parts.format = findings;
-  session.report({ family: 'format', reason: 'every file is judged, nothing is kept', checked: files.length, reused: 0, findings: findings.length });
+  session.report({ family: 'format', reason: 'every file, every run', checked: files.length, findings: findings.length });
 }
 
 /** Merges what the app pass steps answered into one result, in family order whatever order they ended in. */
