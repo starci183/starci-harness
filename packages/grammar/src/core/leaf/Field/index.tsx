@@ -124,11 +124,12 @@ const INVALID_NOW = Object.freeze({
 /**
  * HeroUI's FieldError for a control that is not a react-aria field (a custom group, a dropzone, a fieldset): the same vendor part and
  * styling as `FieldErrorText`, mounted on an always-invalid context because its caller only renders it while the control is invalid.
- * `id` is the id the control's `aria-describedby` references.
+ * `id` is the id the control's `aria-describedby` references. `isSpoken`: read out as it appears, for a field that is checked by itself while the cursor still stands in it;
+ * an error that a press of the form's button brings is read with the field the focus goes to.
  */
-export const StaticFieldError = ({ id, children }: { readonly id: string, readonly children?: ReactNode }) => (
+export const StaticFieldError = ({ id, isSpoken, children }: { readonly id: string, readonly isSpoken?: boolean, readonly children?: ReactNode }) => (
     <FieldErrorContext.Provider value={INVALID_NOW}>
-        <HeroFieldError id={id} className="starci-core-field-error" data-grammar-field-error="true">{children}</HeroFieldError>
+        <HeroFieldError id={id} className="starci-core-field-error" data-grammar-field-error="true" {...(isSpoken === true ? { role: "alert" } : {})}>{children}</HeroFieldError>
     </FieldErrorContext.Provider>
 )
 

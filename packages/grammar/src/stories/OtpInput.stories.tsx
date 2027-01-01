@@ -121,6 +121,7 @@ export const InTheMiddle: Story = {
   play: async ({ canvasElement }) => {
     const middles = [...canvasElement.querySelectorAll<HTMLElement>('.input-otp__group')].map((group) => { const box = group.getBoundingClientRect(); return Math.round(box.left + box.width / 2); });
     await expect(new Set(middles).size).toBe(1);
+    await expect(canvasElement.querySelector('[role="alert"]')?.textContent).toContain('This code is wrong');
   },
 };
 

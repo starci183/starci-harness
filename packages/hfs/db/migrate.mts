@@ -16,6 +16,7 @@ import path from 'node:path';
 import { isPlainObject as plain } from '../runtime/engine/plain-object.mjs';
 import { byCodeUnit } from '../runtime/engine/by-code-unit.mjs';
 import { BOOTSTRAP_FILE } from '../runtime/scripts/hfs/rules/database/database-constants.mjs';
+import { migrationStamp } from '../runtime/scripts/hfs/rules/database/database-migrations.mjs';
 import { StackError, approvalMissing, failure, refusal } from '../stack/errors.mjs';
 import { readDeclaration, runVerb } from '../release/index.mjs';
 import { DbVerbError } from '../runtime/scripts/hfs/database/db-errors.mjs';
@@ -203,6 +204,8 @@ function checkedFiles(root: string, decl: DatabaseDecl): { files: string[]; base
   const files = sqlNames(path.join(root, decl.migrationsDir), 'the migrations directory');
   const bad = files.filter((file) => !MIGRATION.test(file));
   if (bad.length > 0) throw refusal('DB_MIGRATION_NAME', `migration files must be <14-digit stamp>_<name>.sql (got ${bad[0]})`);
+  const unreal = files.find((file) => migrationStamp(stampOf(file)) === null);
+  if (unreal !== undefined) throw refusal('DB_MIGRATION_NAME', `the stamp of ${unreal} is no UTC time; \`starci app db new\` stamps a migration`);
   if (new Set(files.map(stampOf)).size !== files.length) throw refusal('DB_STAMP_DUPLICATE', 'two migrations share one stamp');
   const baselineFile = decl.baseline === null ? undefined : files.find((file) => file.endsWith(`_${decl.baseline}.sql`));
   const standardFile = decl.standard === null ? undefined : files.find((file) => file.endsWith(`_${decl.standard}.sql`));

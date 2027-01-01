@@ -97,7 +97,7 @@ const OtpInputControl = ({
                 </InputOTP>
             </div>
             {descriptionId === undefined ? null : <FieldDescription id={descriptionId}>{description}</FieldDescription>}
-            {errorId === undefined ? null : <StaticFieldError id={errorId}>{errorMessage}</StaticFieldError>}
+            {errorId === undefined ? null : <StaticFieldError id={errorId} isSpoken>{errorMessage}</StaticFieldError>}
         </div>
     )
 }

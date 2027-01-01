@@ -46,6 +46,14 @@ function world(t: TestContext, history: string[] = [], files: Record<string, str
 
 const migrate = (w: ReturnType<typeof world>, phase: MigrationPhase, execute: boolean) => migrateDatabase(w.ctx, loadDatabase(w.root), { execute, phase });
 
+test('a stamp that is no UTC time is refused before anything is asked of the database', async (t) => {
+  for (const name of ['20261101236000_orders.sql', '20261301000000_orders.sql', '20260230000000_orders.sql']) {
+    const w = world(t, [], { [name]: 'select 1;\n' });
+    await assert.rejects(migrate(w, 'all', false), (error: unknown) => error instanceof Error && 'code' in error && error.code === 'DB_MIGRATION_NAME' && error.message.includes(name), name);
+    assert.deepEqual(w.applied, [], name);
+  }
+});
+
 test('a contract migration is recognised by its name, and only by it', () => {
   assert.equal(isContractMigration('20261103000000_orders_contract_drop-legacy.sql'), true);
   assert.equal(isContractMigration('20261103000000_contract_drop-legacy.sql'), true);

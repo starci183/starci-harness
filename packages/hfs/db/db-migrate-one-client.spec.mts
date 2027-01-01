@@ -14,7 +14,7 @@ import { mkdtemp } from '../test/helpers/tmpdir.mjs';
 import { playScript, scriptOf } from '../test/helpers/psql-script-double.mjs';
 
 const MANY = 80;
-const nameAt = (index: number): string => `202611010000${String(index).padStart(2, '0')}_step-${String(index)}.sql`;
+const nameAt = (index: number): string => `2026110100${String(Math.floor(index / 60)).padStart(2, '0')}${String(index % 60).padStart(2, '0')}_step-${String(index)}.sql`;
 
 /** An app of 80 migrations and a client that keeps a ledger in memory. `host` false: this computer has no psql, so each start is a `docker run`. */
 function world(t: TestContext, { host = true, red }: { host?: boolean; red?: number } = {}) {
