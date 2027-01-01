@@ -29,14 +29,14 @@ function judge(t: TestContext, files: Record<string, string>) {
 }
 
 test(`${code}: refuses an empty tracked env file and a fake sealed envelope`, t => {
-  const violations = judge(t, { '.env': '', '.starcistacks/dev/secrets/app.enc.yaml': 'not an encrypted envelope' });
-  assert.deepEqual(violations.map(item => item.path as string).sort((left: string, right: string) => left.localeCompare(right)), ['.env', '.starcistacks/dev/secrets/app.enc.yaml']);
+  const violations = judge(t, { '.env': '', '.starcistacks/dev/app/secrets/app.enc.yaml': 'not an encrypted envelope' });
+  assert.deepEqual(violations.map(item => item.path as string).sort((left: string, right: string) => left.localeCompare(right)), ['.env', '.starcistacks/dev/app/secrets/app.enc.yaml']);
   assert.ok(violations.every(item => item.level === 'error'));
   assert.ok(violations.some(item => item.pattern === 'sops-not-envelope'));
 });
 
 test(`${code}: accepts an actual envelope shape and public configuration`, t => {
-  assert.deepEqual(judge(t, { '.starcistacks/dev/secrets/app.enc.yaml': envelope, 'be/src/modules/config/public.config.ts': "export const url = 'https://fixture.invalid';" }), []);
+  assert.deepEqual(judge(t, { '.starcistacks/dev/app/secrets/app.enc.yaml': envelope, 'be/src/modules/config/public.config.ts': "export const url = 'https://fixture.invalid';" }), []);
 });
 
 {
