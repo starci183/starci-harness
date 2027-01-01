@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.2.1 - 2027-01-01
+
+- Changed: `@starci/grammar` 0.67.1: the controls that page a strip of tabs or a scroll region are two bare carets, and the cells of an `OtpInput` never scroll. App follow-up: in its changelog.
+
 ## 2.2.0 - 2027-01-01
 
 - Changed: the CLI requires @starci/hfs@6.20.0, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).

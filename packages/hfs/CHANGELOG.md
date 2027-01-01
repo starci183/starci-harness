@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.20.1 - 2027-01-01
+
+- Changed: the pins of `@starci/grammar` 0.67.1 and `@starci/gallery` 0.2.7. App follow-up: none.
+
 ## 6.20.0 - 2027-01-01
 
 - Changed: `starci app check` keeps nothing of a run. The `test` gate runs every unit spec each time, as the other gates judge everything each time: it runs the app's Jest once in the form of a CI shard, merges the coverage report with `@starci/jest-preset/merge` into `be/coverage/lcov.info` and judges that. The lines, functions and branches are the same as before; the hit counts are now Jest's own. The records of the unit specs, their store, their keys and the counts of reused specs are gone. A red exit of Jest that no spec explains is an error.
