@@ -12,6 +12,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Fixed: an address no route answers is drawn as the `not-found` of `src/app`; so is a file address the `matcher` of the app's `proxy.ts` leaves out, which went to the catch-all of `[locale]`. A file above `[locale]` is drawn without the app's providers and may bring its own `<html>`. App follow-up: none.
 - Fixed: a shape whose folder name another app uses too has its short name in the frames of its app (`shape.html?s=NotFoundPage__console`) and in `#/sheet?things=`; it answered "no shape named". App follow-up: none.
 - Fixed: Vite's parts are bundled again when the app's lockfile changes, or a `@starci` package linked from outside the repository is built again at the same version; Vite itself saw only the gallery's own install. App follow-up: none.
+- Changed: it is built and checked on `@starci/grammar` 0.67.0. App follow-up: none.
 
 ## 0.2.5 - 2027-01-01
 
