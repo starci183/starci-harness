@@ -1,4 +1,4 @@
-// Add app deployment conformance to the delivery/quality service gate without changing legacy runtime custody rules.
+// Add app deployment conformance to the delivery/quality service gate without changing the runtime custody rules.
 import fs from 'node:fs';
 import path from 'node:path';
 import { walkFiles } from '../../lib/walk.mjs';

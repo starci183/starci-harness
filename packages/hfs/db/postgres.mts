@@ -170,7 +170,7 @@ const ERROR_CONTINUATION = /^(?:DETAIL|HINT|LINE \d+|CONTEXT|QUERY|STATEMENT|LOC
 
 /**
  * What a failed PostgreSQL client says, as one line: every `ERROR:` (or FATAL) line with the DETAIL, HINT and LINE lines that follow it, NOTICE and
- * WARNING lines dropped (a harmless `NOTICE: schema ... already exists, skipping` comes first and used to hide the real error). A stderr with no error
+ * WARNING lines dropped (a harmless `NOTICE: schema ... already exists, skipping` comes first and is not the error). A stderr with no error
  * line (the tool died before PostgreSQL answered) falls back to its first line that is not a NOTICE or WARNING, else its first line.
  */
 export function pgErrorSummary(stderr: string | undefined | null): string {

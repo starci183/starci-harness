@@ -46,9 +46,9 @@ test('the override and the derived names are checked: valid, distinct, never a c
   assert.deepEqual(databasesShapeProblems({ shop: { schema: 'public', apps: ['api'] }, billing: { schema: 'billing', apps: ['api'] } }, BE_APPS, true), []);
 });
 
-test('db.appRole moved: hfs.json refuses it and names databases.<name>.roles', () => {
+test('db.appRole is an unknown key of db', () => {
   const problems = declarationShapeProblems({ hfs: 3, kind: 'app', project: 'shop', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [] } }, db: { appRole: 'shop_be' }, databases: { shop: { schema: 'public', apps: ['api'] } } }, []);
-  assert.ok(problems.some((problem) => problem.includes('db.appRole moved') && problem.includes('databases.<name>.roles')), problems.join('\n'));
+  assert.ok(problems.some((problem) => problem === 'db has unknown key appRole'), problems.join('\n'));
 });
 
 test('the platform roles the rules and the bootstrap read are the roles db/bootstrap.sql creates', () => {

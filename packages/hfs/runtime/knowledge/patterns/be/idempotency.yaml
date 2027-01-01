@@ -67,24 +67,6 @@ files:
   - path: src/modules/platform/inbox/persistence/inbox.rows.ts
     slot: be.persistence
     template: idempotency/platform/inbox/persistence/inbox.rows.ts.tpl
-  - path: src/modules/platform/inbox/client-outcome-backfill.client.ts
-    slot: be.platform
-    template: idempotency/platform/inbox/client-outcome-backfill.client.ts.tpl
-  - path: src/modules/platform/inbox/client-outcome-backfill.client.spec.ts
-    slot: be.platform
-    template: idempotency/platform/inbox/client-outcome-backfill.client.spec.ts.tpl
-  - path: src/modules/platform/inbox/delivery-claim-backfill.client.ts
-    slot: be.platform
-    template: idempotency/platform/inbox/delivery-claim-backfill.client.ts.tpl
-  - path: src/modules/platform/inbox/delivery-claim-backfill.client.spec.ts
-    slot: be.platform
-    template: idempotency/platform/inbox/delivery-claim-backfill.client.spec.ts.tpl
-  - path: src/modules/platform/inbox/delivery-claim-release.client.ts
-    slot: be.platform
-    template: idempotency/platform/inbox/delivery-claim-release.client.ts.tpl
-  - path: src/modules/platform/inbox/delivery-claim-release.client.spec.ts
-    slot: be.platform
-    template: idempotency/platform/inbox/delivery-claim-release.client.spec.ts.tpl
   - path: src/modules/platform/inbox/persistence/entities/inbox-claim.entity.ts
     slot: be.persistence
     template: idempotency/platform/inbox/persistence/entities/inbox-claim.entity.ts.tpl

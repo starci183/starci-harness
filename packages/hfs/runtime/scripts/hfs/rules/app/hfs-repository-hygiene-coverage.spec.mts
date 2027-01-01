@@ -44,18 +44,18 @@ test(`invalid repository-local checks and lint plugins are refused`, (t) => {
   ]);
 });
 
-test(`a check under any name that says so is refused outside ext/checks, and an undeclared file of ext/checks is refused`, (t) => {
+test(`a check under any name that says so is refused outside ext/rules/project, and an undeclared file of it is refused`, (t) => {
   const context = repository(t, {
-    'ext/manifest.json': JSON.stringify({ schema: 'starci/project-ext', api: 1, checks: [{ id: 'tool-names', run: 'ext/checks/tool-names.mts', why: 'no retired tool id' }] }),
+    'ext/manifest.json': JSON.stringify({ schema: 'starci/project-ext', api: 1, checks: [{ id: 'tool-names', run: 'ext/rules/project/tool-names.mts', why: 'no retired tool id' }] }),
     'scripts/tool-names-check.mjs': 'export {};\n',
     'scripts/flow_check.cjs': 'module.exports = {};\n',
     'scripts/ids.check.mjs': 'export {};\n',
     'scripts/checks-all.sh': 'exit 0\n',
     'tools/seed-checker.ts': 'export {};\n',
     'scripts/integration/schema-check.mjs': 'export {};\n',
-    'ext/checks/orphan.mts': 'export {};\n',
-    'ext/checks/tool-names.mts': 'export {};\n',
-    'package.json': JSON.stringify({ scripts: { 'tool-names:check': 'node ext/checks/tool-names.mts', 'ids:check': 'node ./scripts/ids.check.mjs --all', 'orphan': 'node ext/checks/orphan.mts' } }),
+    'ext/rules/project/orphan.mts': 'export {};\n',
+    'ext/rules/project/tool-names.mts': 'export {};\n',
+    'package.json': JSON.stringify({ scripts: { 'tool-names:check': 'node ext/rules/project/tool-names.mts', 'ids:check': 'node ./scripts/ids.check.mjs --all', 'orphan': 'node ext/rules/project/orphan.mts' } }),
   });
   assert.deepEqual(repoLocalCheckFindings(context).map((finding) => [finding.code, finding.path]), [
     ['HFS_REPO_LOCAL_CHECK', 'scripts/tool-names-check.mjs'],
@@ -64,13 +64,13 @@ test(`a check under any name that says so is refused outside ext/checks, and an 
     ['HFS_REPO_LOCAL_CHECK', 'scripts/checks-all.sh'],
     ['HFS_REPO_LOCAL_CHECK', 'tools/seed-checker.ts'],
     ['HFS_REPO_LOCAL_CHECK', 'scripts/integration/schema-check.mjs'],
-    ['HFS_REPO_LOCAL_CHECK', 'ext/checks/orphan.mts'],
+    ['HFS_REPO_LOCAL_CHECK', 'ext/rules/project/orphan.mts'],
     ['HFS_REPO_LOCAL_CHECK', 'package.json'],
     ['HFS_REPO_LOCAL_CHECK', 'package.json'],
   ]);
   const messages = repoLocalCheckFindings(context).map((finding) => String(finding.message));
   assert.match(messages[0] ?? '', /a project check is a file of ext\/rules\/project\/ that ext\/manifest\.json checks declares/u);
-  assert.match(messages[6] ?? '', /ext\/checks\/orphan\.mts is a project program but ext\/manifest\.json checks does not declare it/u);
+  assert.match(messages[6] ?? '', /ext\/rules\/project\/orphan\.mts is a project program but ext\/manifest\.json checks does not declare it/u);
   assert.match(messages[7] ?? '', /script ids:check runs a repository-local check/u);
   assert.match(messages[8] ?? '', /script orphan runs a repository-local check/u);
 });
@@ -88,13 +88,13 @@ test('`repo-local-check` distinguishes program paths from HFS rules and flags a 
 
 test(`a declared project check, the script that runs it and names that only start with check are lawful`, (t) => {
   const context = repository(t, {
-    'ext/manifest.json': JSON.stringify({ schema: 'starci/project-ext', api: 1, checks: [{ id: 'tool-names', run: 'ext/checks/tool-names.mts', why: 'no retired tool id' }] }),
-    'ext/checks/tool-names.mts': 'export {};\n',
+    'ext/manifest.json': JSON.stringify({ schema: 'starci/project-ext', api: 1, checks: [{ id: 'tool-names', run: 'ext/rules/project/tool-names.mts', why: 'no retired tool id' }] }),
+    'ext/rules/project/tool-names.mts': 'export {};\n',
     'scripts/checkout.mjs': 'export {};\n',
     'scripts/checkpoint-sync.mjs': 'export {};\n',
     'tools/check-box.md': '# notes\n',
     'fe/src/check-box.tsx': 'export {};\n',
-    'package.json': JSON.stringify({ scripts: { 'tool-names:check': 'node ext/checks/tool-names.mts', checkout: 'node scripts/checkout.mjs' } }),
+    'package.json': JSON.stringify({ scripts: { 'tool-names:check': 'node ext/rules/project/tool-names.mts', checkout: 'node scripts/checkout.mjs' } }),
   });
   assert.deepEqual(repoLocalCheckFindings(context), []);
 });

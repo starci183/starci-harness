@@ -32,8 +32,3 @@ WHERE claims.source = expired.source AND claims.event_id = expired.event_id
 RETURNING claims.event_id
 )
 SELECT count(*)::int AS deleted_count FROM deleted`
-
-/** Imports an already completed legacy operation without replacing a key another migration has already transferred. */
-export const BACKFILL_CLIENT_OUTCOME: SqlText = sql`INSERT INTO inbox (source, event_id, request_fingerprint, claimed_at, outcome)
-VALUES ($1, $2, $3, $4, $5::jsonb)
-ON CONFLICT (source, event_id) DO NOTHING`

@@ -301,7 +301,7 @@ function readInitializationConfig(configFile: string): SopsConfig {
   return config;
 }
 
-function legacyInitializationRecipient(
+function unselectedInitializationRecipient(
   repoRoot: string,
   env: NodeJS.ProcessEnv,
   platform: NodeJS.Platform | undefined,
@@ -363,7 +363,7 @@ function initializationRecipient(
 ): string {
   const selectedEnv = ageIdentityEnv(repoRoot, env, tools);
   if (!Object.keys(selectedEnv).some((name) => /^SOPS_AGE_KEY$/i.test(name)))
-    return legacyInitializationRecipient(repoRoot, env, platform, tool);
+    return unselectedInitializationRecipient(repoRoot, env, platform, tool);
   const result = selectedAgeRecipient({
     env: selectedEnv,
     cwd: repoRoot,

@@ -17,7 +17,7 @@ import { declaredLogicOf, logicRolesOf, type Slot, type SlotManifest } from '../
 import { byCodeUnit } from '../../lib/list.mjs';
 import { trimTrailingSlashes } from '../slot/trailing-slashes.mjs';
 import { nivoosPackagesOf } from '../slot/nivoos-side.mjs';
-import { PACKAGE_ALWAYS_UNMEASURED, PACKAGE_SLOTS_FILE, judgePackageSlots, readPackageSlots, unmeasuredGlobs, type PackageSlots } from '../slot/package-slots.mjs';
+import { PACKAGE_ALWAYS_UNMEASURED, judgePackageSlots, unmeasuredGlobs, type PackageSlots } from '../slot/package-slots.mjs';
 import { PROJECT_EXT_MANIFEST } from '../../lib/project-ext.mjs';
 
 /** The slot and manifest shapes the coverage derivation reads (manifest-shape.mts). */
@@ -301,7 +301,7 @@ export const packageComponents = (folders: readonly string[]): CoverageComponent
 
 /**
  * The slots of each package the project declares soundly, read through `read` (app-relative text or null); null for the rest. The declaration is the
- * project's extension manifest (`packages["<folder>"]`), else the package's own slots.yaml while that read path lasts.
+ * project's extension manifest (`packages["<folder>"]`).
  */
 export function declaredPackageSlots(read: (file: string) => string | null): (folder: string) => PackageSlots | null {
   let packages: Record<string, unknown> | null | undefined;
@@ -317,13 +317,8 @@ export function declaredPackageSlots(read: (file: string) => string | null): (fo
   };
   return (folder) => {
     const inManifest = declared();
-    let manifest: PackageSlots;
-    if (inManifest !== null && Object.hasOwn(inManifest, folder)) manifest = judgePackageSlots(inManifest[folder]);
-    else {
-      const text = read(`${folder}/${PACKAGE_SLOTS_FILE}`);
-      if (text === null) return null;
-      manifest = readPackageSlots(text);
-    }
+    if (inManifest === null || !Object.hasOwn(inManifest, folder)) return null;
+    const manifest = judgePackageSlots(inManifest[folder]);
     return manifest.problems.length > 0 ? null : manifest;
   };
 }

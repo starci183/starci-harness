@@ -1,5 +1,5 @@
 // The one level of `starci app check` (contexts/work/lane.md): a lane's gate, a push of dev or main, the release and CI run the same whole check.
-// `--level` is refused; the two gates that ask an outside service (`audit`, the Sonar server) run on a person's computer only when `--gate` names them and
+// The two gates that ask an outside service (`audit`, the Sonar server) run on a person's computer only when `--gate` names them and
 // in CI on every push of dev and main; `git commit` keeps its staged guard, which is no level of the check.
 import { nativeOrchestrate } from '../test/fixtures/orchestrate.mts';
 import test from 'node:test';
@@ -35,11 +35,11 @@ async function probe(t: TestContext, argv: string[], env: NodeJS.ProcessEnv = {}
   return { code, err, calls };
 }
 
-test('--level is refused in every spelling, with a line that says what to run', async (t) => {
+test('--level is an unknown flag in every spelling', async (t) => {
   for (const argv of [['--level', 'dev'], ['--level', 'full'], ['--level=dev'], ['--level'], ['--staged', '--level', 'dev']]) {
     const refused = await probe(t, argv);
     assert.equal(refused.code, 2, argv.join(' '));
-    assert.match(refused.err, /--level is gone: app check has one level\. Run `starci app check`.*--gate <gate>/u, argv.join(' '));
+    assert.match(refused.err, /unknown flag --level/u, argv.join(' '));
     assert.deepEqual(refused.calls, []);
   }
 });

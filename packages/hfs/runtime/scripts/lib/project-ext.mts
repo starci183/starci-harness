@@ -79,24 +79,20 @@ const TARGET_SEGMENT = /^[A-Za-z0-9_-]+$/u;
 const RULE_KEYS = new Set(['id', 'code', 'severity', 'doc', 'appliesTo', 'hfs', 'lint']);
 /** A project check's id (kebab-case) and its file: a project program (`project-check-failed`). */
 const CHECK_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
-/** The program namespace is disjoint from HFS rule modules, including during the API 1 migration. */
+/** The program namespace is disjoint from HFS rule modules. */
 export const PROJECT_CHECKS_DIR = `${PROJECT_EXT_DIR}/${PROJECT_EXT_FOLDERS.check}/`;
 /** The program roots used by the declaration and the repository hygiene check. */
-export const isProjectProgram = (file: string): boolean => file.startsWith(PROJECT_CHECKS_DIR) || file.startsWith('ext/hfs/project/') || file.startsWith('ext/checks/');
-const checkRun = (id: string, file: string): boolean => file === `${PROJECT_CHECKS_DIR}${id}.mts` || file === `ext/hfs/project/${id}.mts` || /^ext\/checks\/[a-z0-9][a-z0-9._-]*\.mts$/u.test(file);
+export const isProjectProgram = (file: string): boolean => file.startsWith(PROJECT_CHECKS_DIR);
+const checkRun = (id: string, file: string): boolean => file === `${PROJECT_CHECKS_DIR}${id}.mts`;
 const ID = /^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$/u;
 const CODE = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$/u;
 const MODULE_FILE = /^[a-z][a-z0-9-]*(?:\/[a-z][a-z0-9-]*)*\.mts$/u;
 type RuleEngine = 'hfs' | 'lint';
 
-/** Resolve explicit ext-relative engine paths before considering API 1 paths relative to the engine's old folder. */
+/** The app-relative module a rule's `hfs` or `lint` names: a file of the engine's own folder of ext/, or null. */
 function ruleFile(engine: RuleEngine, file: unknown): string | null {
   if (typeof file !== 'string' || !MODULE_FILE.test(file)) return null;
-  const folder = PROJECT_EXT_FOLDERS[engine];
-  if (file.startsWith(`${folder}/`)) return `${PROJECT_EXT_DIR}/${file}`;
-  // The original HFS spelling rules/<name>.mts lives under ext/hfs/. Never reinterpret an explicit engine as a legacy path.
-  if (/^rules\/[^/]+\//u.test(file)) return null;
-  return `${PROJECT_EXT_DIR}/${engine}/${file}`;
+  return file.startsWith(`${PROJECT_EXT_FOLDERS[engine]}/`) ? `${PROJECT_EXT_DIR}/${file}` : null;
 }
 
 const plain = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -211,7 +207,6 @@ function judgeRule(appRoot: string, entry: unknown, at: number): { rule?: ExtRul
   const moduleOf = (engine: RuleEngine, file: unknown, what: string): unknown => {
     const relative = ruleFile(engine, file);
     if (relative === null) { problems.push(`${label}: ${what} must name a .mts file of ${PROJECT_EXT_DIR}/${PROJECT_EXT_FOLDERS[engine]}/ in kebab-case (${String(file)})`); return undefined; }
-    if (isProjectProgram(relative)) { problems.push(`${label}: ${relative} is a project program, declare it in checks`); return undefined; }
     const absolute = path.join(appRoot, relative);
     if (!fs.existsSync(absolute)) { problems.push(`${label}: ${relative} is declared and is not there`); return undefined; }
     const canonical = path.relative(fs.realpathSync(appRoot), fs.realpathSync(absolute)).split(path.sep).join('/');
@@ -240,15 +235,12 @@ function judgeRule(appRoot: string, entry: unknown, at: number): { rule?: ExtRul
 }
 
 /** What a check declared while its verdict was kept: a key that says nothing now. */
-const RETIRED_CHECK_KEYS = ['reads', 'refs'];
 
 /** The problems of the manifest's `checks` list, and the checks when it is sound: each { id, run, why }, ids and files unique. */
 export function judgeChecks(declared: unknown): { checks: ExtCheck[]; problems: string[] } {
   if (declared === undefined) return { checks: [], problems: [] };
   const shape = 'checks is a list of { id, run, why }: a unique kebab-case id, run a unique ext/rules/project/<id>.mts file and what the check guards, nothing else';
   if (!Array.isArray(declared) || declared.length === 0) return { checks: [], problems: [shape] };
-  const retired = declared.filter((entry) => plain(entry) && RETIRED_CHECK_KEYS.some((key) => key in entry)).length;
-  if (retired > 0) return { checks: [], problems: [`${String(retired)} of the checks declare reads or refs: no verdict of a project check is kept, every check runs on every run. Delete both keys from every entry of checks`] };
   const problems: string[] = [];
   const checks: ExtCheck[] = [];
   for (const [at, entry] of declared.entries()) {

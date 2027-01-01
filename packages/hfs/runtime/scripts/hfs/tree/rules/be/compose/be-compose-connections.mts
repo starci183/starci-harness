@@ -22,7 +22,6 @@ const TOKEN = 'entityManagerToken';
 const MANAGER_CALLS: ReadonlySet<string> = new Set(['getEntityManagerToken', 'InjectEntityManager']);
 const SOURCE_CALLS: ReadonlySet<string> = new Set(['getDataSourceToken', 'InjectDataSource']);
 const ENV_KEY = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$/u;
-const RETIRED_FILE = /^(.+)\.(connection|decorators|config)\.ts$/u;
 /** The slots that may hold a raw manager or DataSource besides the database capability. */
 const RUNNER_SLOTS: ReadonlySet<string> = new Set(['be.app.cli', 'be.cli', 'be.tests.fixtures']);
 
@@ -53,14 +52,6 @@ const judgeConfigFile = ({ tree, report }: Judging, databases: Databases): void 
     report(RULE, CONFIG_FILE, value.at, `${CONFIG_FILE} reads ${key}; its environment keys all start with the prefix of a declared database (${prefixes.map(prefix => `${prefix}_`).join(', ') || 'none declared'}), so a key of another prefix would point a database at another one.`);
     return true;
   });
-};
-
-const judgeRetiredFiles = ({ tree, report }: Judging): void => {
-  for (const rel of tree.files.keys()) {
-    const match = path.posix.dirname(rel) === DATABASE_DIR ? RETIRED_FILE.exec(path.posix.basename(rel)) : null;
-    const name = match?.[1];
-    if (match && name !== undefined && name !== 'database') report(RULE, rel, null, `${rel} is a per-database file (${name}.${match[2] ?? ''}.ts); a database is named in hfs.json \`databases\` and reached through the one InjectEntityManagerOf("${name}") of database.decorators.ts, configured by database.config.ts. Delete the file.`);
-  }
 };
 
 /** A call of a file, written as a value or as a decorator. */
@@ -251,7 +242,6 @@ export const COMPOSE_CONNECTION_RULES: readonly TreeRule[] = [{
       judgeInjectorFile(judging);
       judgeConfigFile(judging, databases);
     }
-    judgeRetiredFiles(judging);
     for (const file of judging.tree.files.values()) {
       judgeCalls(judging, file, databases);
       judgeInjectors(judging, file, file.rel === DECORATORS_FILE);

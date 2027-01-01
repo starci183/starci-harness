@@ -8,7 +8,6 @@ import path from "node:path";
 import { app, run, privateAbsent } from "../../../../test/helpers/hfs-secret-fixture.mjs";
 import { parseYaml } from "../../../engine/yaml.mjs";
 import { envelopeOf } from "./secret-document.mjs";
-import { memberFile } from "../../lib/sealed-member.mjs";
 import type { SecretSops } from "./secret-sops.mjs";
 
 const OWNER = `age1${"q".repeat(58)}`;

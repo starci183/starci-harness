@@ -119,7 +119,7 @@ function fieldBounds(type: InputTypeLike, field: InputFieldLike): Record<string,
 
 /**
  * GraphQL Code Generator plugin: derives typed form limits from the emitted input-field directives.
- * Generate beside the wire types and import through the API owner. Legacy or unsupported metadata refuses generation;
+ * Generate beside the wire types and import through the API owner. Unsupported metadata refuses generation;
  * forms apply all carried limits from their translated zod refinements without importing backend code.
  */
 export function inputBoundsPlugin(schema: GraphqlSchemaLike): string {

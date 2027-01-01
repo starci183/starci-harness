@@ -21,7 +21,7 @@ const STACKS_SHAPE = 'HFS_STACKS_SHAPE';
 export const BRANCH_PROFILE_INVALID = 'HFS_BRANCH_PROFILE_INVALID';
 export const GATE_DECLARATION_INVALID = 'HFS_GATE_DECLARATION_INVALID';
 const STACKS_SLOT = 'app.starcistacks';
-/** The Work folders whose own slot lists what they hold: a file outside it is agent data or a retired record. */
+/** The Work folders whose own slot lists what they hold: a file outside it is agent data or a stray record. */
 const WORK_SLOTS: ReadonlyMap<string, string> = new Map([['concepts', 'app.starcistacks.concepts'], ['writing', 'app.starcistacks.writing'], ['uat', 'app.starcistacks.uat']]);
 /** The folder of the known debts: every file of it is judged by its own rule (rules/tech-debt.mts, `tech-debt`). */
 const DEBT_FOLDER = 'tech-debt';

@@ -144,8 +144,8 @@ function dbJobConstrained(job: Parsed, guarded: Parsed) {
   return constrained;
 }
 
-// The database deploy workflow is retired in an app: its migrations are the migrate phase of the stack deploy (starci app stack deploy, tag-gated by
-// stack-deploy.yml). An app that keeps its own db-deploy.yml, and an app that has not synced yet, are still judged here.
+// An app's migrations are the migrate phase of the stack deploy (starci app stack deploy, tag-gated by stack-deploy.yml); a workflow of its own that
+// deploys a database is judged here.
 function dbFindings(file: string, workflow: Parsed) {
   const jobs = Object.entries<Parsed>(workflow.jobs ?? {});
   if (!jobs.length) return [found(HFS_DB_DEPLOY_UNGUARDED, file, `${file} has no verifiable database deploy job; require a release tag before migration (an app's migrations are the migrate phase of the stack deploy: run \`starci app check\` to retire this file)`)];

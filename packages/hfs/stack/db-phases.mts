@@ -2,7 +2,7 @@
 // (docs: contexts/code/data.md). One module owns the steps, so the urgent path and the
 // automatic path run the same backup verification, test decrypt, migrate preview and first start, under the same codes:
 //   STACK_DEPLOY_BACKUP_FAILED, STACK_DEPLOY_BACKUP_UNVERIFIED, STACK_DEPLOY_BACKUP_DECRYPT_UNAVAILABLE, STACK_DEPLOY_BACKUP_DECRYPT_FAILED,
-//   STACK_DEPLOY_MIGRATE_PREVIEW_RED, STACK_DEPLOY_MIGRATE_FAILED (urgent: formerly STACK_URGENT_BACKUP_*, _DECRYPT_*, _MIGRATE_*).
+//   STACK_DEPLOY_MIGRATE_PREVIEW_RED, STACK_DEPLOY_MIGRATE_FAILED.
 // The automatic path of a deploy (an app that declares the `database:` block of application-stacks.yaml):
 //   before the stack deploy   db-preview   migrate preview of every pending migration; red refuses (STACK_DEPLOY_MIGRATE_PREVIEW_RED)
 //                             backup       ONLY when something is pending (always under the urgent floor, alwaysBackup): a fresh age-encrypted dump on

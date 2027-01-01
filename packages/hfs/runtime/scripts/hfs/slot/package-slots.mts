@@ -10,19 +10,15 @@
 //         "lint": "fe",                                        (optional) the canon that judges it: be (the default) or fe
 //         "coverage": { "none": "front-end views, proven by the front end's own gates (contexts/code/test.md)" } },
 //       { "id": "barrel", "path": "src/index.ts" } ] } }
-// A package has no manifest of its own: the project declares it. `packages/<name>/slots.yaml` (`schema: starci/package-slots`, the same keys in
-// YAML) is still read for a package the project's manifest does not declare.
+// A package has no manifest of its own: the project declares it.
 // hfs enforces the slots as it enforces the be and fe slots: an instance lacking a required file, a file an instance does not allow and a file of no
 // slot are findings, and a declaration it cannot read is one too. Coverage follows the slots: every file of a package is measured at its coverage tier (contexts/code/test.md) in
 // the back end's unit run (contexts/code/test.md), but its barrels and type files and the slots that opt out with `coverage: { none: <reason> }`, a reason
 // required. A package no declaration names is measured whole but its barrels and type files (PACKAGE_ALWAYS_UNMEASURED).
 // The canon that lints a file follows the slots too (packageLintScopes): the first slot that holds a file decides, as it decides the file's place;
 // a file of no slot, and every file of a package the project does not declare, is the back end's. The harness knows no folder name of a package.
-import { parseYaml } from '../../../engine/yaml.mjs';
 import { globExpression } from '../../lib/glob.mjs';
 
-export const PACKAGE_SLOTS_SCHEMA = 'starci/package-slots';
-export const PACKAGE_SLOTS_FILE = 'slots.yaml';
 export const PACKAGE_SLOTS_INVALID = 'HFS_PACKAGE_SLOTS_INVALID';
 export const PACKAGE_SLOT_MISSING = 'HFS_PACKAGE_SLOT_MISSING';
 export const PACKAGE_SLOT_DISALLOWED = 'HFS_PACKAGE_SLOT_DISALLOWED';
@@ -40,15 +36,6 @@ const SLOT_KEYS = new Set(['id', 'path', 'requires', 'allows', 'coverage', 'lint
 const PLACEHOLDER = /<([a-z][a-z0-9-]*)>/gu;
 const isFolderSlot = (slot: Pick<PackageSlot, 'path'>): boolean => slot.path.endsWith('/') && !slot.path.includes('*');
 const strings = (value: unknown): string[] | null => (Array.isArray(value) && value.every((item) => typeof item === 'string' && item.trim() !== '') ? (value as string[]) : null);
-
-/** The slots.yaml text of a package (the read path that goes with the next minor), read and judged. */
-export function readPackageSlots(text: string): PackageSlots {
-  let doc: unknown;
-  try { doc = parseYaml(text); } catch (error) { return { slots: [], closed: true, problems: [`is not YAML (${String((error as Error | undefined)?.message ?? error).split('\n')[0]})`] }; }
-  if (!plain(doc) || doc['schema'] !== PACKAGE_SLOTS_SCHEMA) return { slots: [], closed: true, problems: [`is not a ${PACKAGE_SLOTS_SCHEMA} manifest`] };
-  const declared = Object.fromEntries(Object.entries(doc).filter(([key]) => key !== 'schema'));
-  return judgePackageSlots(declared);
-}
 
 /** One package's declaration (`{ closed?, slots }`, as the project's manifest holds it under `packages`), judged. */
 export function judgePackageSlots(doc: unknown): PackageSlots {
@@ -132,7 +119,7 @@ export function frontEndGlobs(manifest: PackageSlots): string[] {
 }
 
 /** The findings of one package (`folder`, app-relative) under its declaration at `at` (the file that holds it), over the package's tracked files (package-relative). */
-export function packageSlotProblems(folder: string, manifest: PackageSlots, files: readonly string[], at = `${folder}/${PACKAGE_SLOTS_FILE}`): { code: string; path: string; message: string }[] {
+export function packageSlotProblems(folder: string, manifest: PackageSlots, files: readonly string[], at = folder): { code: string; path: string; message: string }[] {
   if (manifest.problems.length > 0) return manifest.problems.map((problem) => ({ code: PACKAGE_SLOTS_INVALID, path: at, message: `${at} ${problem} (\`package-slot-unplaced\`, contexts/work/lane.md)` }));
   const out: { code: string; path: string; message: string }[] = [];
   const compiled = manifest.slots.map((slot) => ({ slot, expression: slotExpression(slot) }));

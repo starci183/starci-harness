@@ -21,13 +21,11 @@ test('one injector and its keys are silent, and so is a name that cannot be foll
   }), []);
 });
 
-test('the injector file, the config keys and the per-database files', (t) => {
+test('the injector file, and the config keys', (t) => {
   assert.deepEqual(judge(t, {
     [`${DIR}/database.decorators.ts`]: 'export const InjectEntityManagerOf = 1;\n',
     [`${DIR}/database.config.ts`]: "export const KEYS = ['OTHER_DB_URL', process.env.PG_DB_URL];\nexport const read = () => 'SOME_KEY';\n",
-    [`${DIR}/audit.config.ts`]: 'export const x = 1;\n',
   }), [
-    `BE_CONNECTION_DUPLICATE ${DIR}/audit.config.ts`,
     `BE_CONNECTION_DUPLICATE ${DIR}/database.config.ts:1`,
     `BE_CONNECTION_DUPLICATE ${DIR}/database.config.ts:1`,
     `BE_CONNECTION_DUPLICATE ${DIR}/database.decorators.ts`,

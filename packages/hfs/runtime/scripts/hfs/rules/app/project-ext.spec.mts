@@ -16,10 +16,10 @@ import { declarationShapeProblems } from '../../slot/declaration-shape.mjs';
 import { mkdtemp } from '../../../../../test/helpers/tmpdir.mjs';
 
 type Rule = Record<string, unknown>;
-const SHAPE: Rule = { id: 'ACME-SHAPE-1', code: 'ACME_SHAPE_INCOMPLETE', severity: 'error', doc: 'ext/docs/ACME-SHAPE-1.md', appliesTo: ['packages/ui/src/**'], hfs: 'shape.mts' };
-const PROP: Rule = { id: 'ACME-PROP-1', code: 'ACME_PROP_ESCAPE', severity: 'warning', doc: 'https://example.invalid/acme-prop-1', appliesTo: ['fe/src/**/*.tsx', 'packages/ui/src/**/*.tsx'], lint: { tool: 'eslint', file: 'no-children-prop.mts' } };
-const OTHER: Rule = { id: 'ACME-SHAPE-2', code: 'ACME_SHAPE_OTHER', severity: 'warning', doc: 'ext/docs/ACME-SHAPE-1.md', appliesTo: ['be/src/**'], hfs: 'other.mts' };
-const GENERATED = { id: 'generated', run: 'ext/checks/generate.mts', why: 'the generated list matches its source' };
+const SHAPE: Rule = { id: 'ACME-SHAPE-1', code: 'ACME_SHAPE_INCOMPLETE', severity: 'error', doc: 'ext/docs/ACME-SHAPE-1.md', appliesTo: ['packages/ui/src/**'], hfs: 'rules/hfs/shape.mts' };
+const PROP: Rule = { id: 'ACME-PROP-1', code: 'ACME_PROP_ESCAPE', severity: 'warning', doc: 'https://example.invalid/acme-prop-1', appliesTo: ['fe/src/**/*.tsx', 'packages/ui/src/**/*.tsx'], lint: { tool: 'eslint', file: 'rules/eslint/no-children-prop.mts' } };
+const OTHER: Rule = { id: 'ACME-SHAPE-2', code: 'ACME_SHAPE_OTHER', severity: 'warning', doc: 'ext/docs/ACME-SHAPE-1.md', appliesTo: ['be/src/**'], hfs: 'rules/hfs/other.mts' };
+const GENERATED = { id: 'generated', run: 'ext/rules/project/generated.mts', why: 'the generated list matches its source' };
 const SOUND = [SHAPE, PROP, OTHER];
 
 /** An app at a temp root with the extension `manifest` (an object, or raw text), its three modules, its doc and two package files. */
@@ -30,10 +30,10 @@ function app(t: TestContext, { rules = SOUND, checks = [GENERATED], manifest, fi
   write('hfs.json', JSON.stringify({ hfs: 3, kind: 'app', project: 'acme', sides: { be: { apps: [] }, fe: { apps: [] } } }));
   const declared = manifest === undefined ? { schema: 'starci/project-ext', api: PROJECT_EXT_API, rules, ...(checks === undefined ? {} : { checks }) } : manifest;
   write('ext/manifest.json', typeof declared === 'string' ? declared : JSON.stringify(declared));
-  write('ext/hfs/shape.mts', "export default (context) => context.files.filter((file) => file.endsWith('.ts') && !(context.read(file) ?? '').includes('schema')).map((file) => ({ path: file, line: 1, message: file + ' has no schema' }));\n");
-  write('ext/hfs/other.mts', 'export default () => [];\n');
-  write('ext/lint/no-children-prop.mts', "export default { meta: { type: 'problem' }, create: () => ({}) };\n");
-  write('ext/checks/generate.mts', "process.stdout.write('compared\\n');\n");
+  write('ext/rules/hfs/shape.mts', "export default (context) => context.files.filter((file) => file.endsWith('.ts') && !(context.read(file) ?? '').includes('schema')).map((file) => ({ path: file, line: 1, message: file + ' has no schema' }));\n");
+  write('ext/rules/hfs/other.mts', 'export default () => [];\n');
+  write('ext/rules/eslint/no-children-prop.mts', "export default { meta: { type: 'problem' }, create: () => ({}) };\n");
+  write('ext/rules/project/generated.mts', "process.stdout.write('compared\\n');\n");
   write('ext/docs/ACME-SHAPE-1.md', '# ACME-SHAPE-1\n');
   write('packages/ui/src/card.ts', 'export const card = 1;\n');
   write('packages/ui/src/list.ts', 'export const schema = 1;\n');
@@ -66,49 +66,14 @@ test('a sound extension lends its rules: the machine rule judges the tracked fil
   assert.deepEqual(projectExtCheckFindings({ repoRoot: root, files: tracked, repo: repoOf(), isRoot: false }), []);
 });
 
-test('API 1 resolves rule modules from ext and project programs from the app root, keeping the ESLint rule name', (t) => {
-  const run = 'ext/rules/project/verify.mts';
+test('a rule names a module of its own engine folder, and no project program is imported by a lint or machine run', (t) => {
+  const run = 'ext/rules/project/shape.mts';
   const root = app(t, {
-    rules: [
-      { ...SHAPE, hfs: 'rules/hfs/shape.mts' },
-      { ...PROP, lint: { tool: 'eslint', file: 'rules/eslint/no-children-prop.mts' } },
-      OTHER,
-    ],
-    checks: [{ id: 'verify', run, why: 'verify links' }],
-    files: {
-      'ext/hfs/shape.mts': null, 'ext/lint/no-children-prop.mts': null, 'ext/checks/generate.mts': null,
-      'ext/rules/hfs/shape.mts': "export default () => [{ path: 'ext/manifest.json', message: 'check' }];",
-      'ext/rules/eslint/no-children-prop.mts': 'export default { create: () => ({}) };',
-      [run]: "import fs from 'node:fs'; fs.writeFileSync(new URL('ran', import.meta.url), 'yes');",
-    },
-  });
-  assert.deepEqual(problems(root), []);
-  assert.equal(loadProjectExt(root).checks[0]?.run, run);
-  assert.deepEqual(extEslintConfigs(root, 'packages')[0]?.rules, { 'project-ext/no-children-prop': 'warn' });
-  assert.deepEqual(projectExtFindings({ repoRoot: root, files: tracked, reserved: reservedCodes(), read: read(root) }).map((item) => item.code), ['ACME_SHAPE_INCOMPLETE']);
-  for (const rule of [
-    { ...SHAPE, hfs: 'rules/project/verify.mts' },
-    { ...SHAPE, hfs: 'rules/eslint/no-children-prop.mts' },
-    { ...PROP, lint: { tool: 'eslint', file: 'rules/project/verify.mts' } },
-    { ...PROP, lint: { tool: 'eslint', file: 'rules/hfs/shape.mts' } },
-  ]) {
-    fs.writeFileSync(path.join(root, 'ext/manifest.json'), JSON.stringify({ schema: 'starci/project-ext', api: 1, rules: [rule] }));
-    const errors = problems(root).join(' ');
-    assert.match(errors, /must name a .mts file/u);
-    assert.match(errors, /ext\/rules\/hfs\/shape\.mts is declared by no rule/u);
-    assert.match(errors, /ext\/rules\/eslint\/no-children-prop\.mts is declared by no rule/u);
-  }
-  assert.equal(fs.existsSync(path.join(root, 'ext/rules/project/ran')), false);
-});
-
-test('API 1 keeps project programs out of HFS and ESLint imports, even when misdeclared as rules', (t) => {
-  const run = 'ext/hfs/project/shape.mts';
-  const root = app(t, {
-    rules: [...SOUND, { ...OTHER, id: 'APP-EMPTY', code: 'APP_EMPTY', hfs: 'rules/empty.mts', appliesTo: ['data/**'] }],
+    rules: [...SOUND, { ...OTHER, id: 'APP-EMPTY', code: 'APP_EMPTY', hfs: 'rules/hfs/empty.mts', appliesTo: ['data/**'] }],
     checks: [GENERATED, { id: 'shape', run, why: 'shape' }],
     files: {
       [run]: "import fs from 'node:fs'; fs.writeFileSync(new URL('ran', import.meta.url), 'yes');",
-      'ext/hfs/rules/empty.mts': "export default ({ files }) => files.length ? [] : [{ path: 'ext/manifest.json', message: 'missing data' }];",
+      'ext/rules/hfs/empty.mts': "export default ({ files }) => files.length ? [] : [{ path: 'ext/manifest.json', message: 'missing data' }];",
     },
   });
   assert.deepEqual(problems(root), []);
@@ -116,11 +81,17 @@ test('API 1 keeps project programs out of HFS and ESLint imports, even when misd
   const find = (files: string[]) => projectExtFindings({ repoRoot: root, files, reserved: reservedCodes(), read: read(root) });
   assert.deepEqual(find(['data/one.json']), []);
   assert.deepEqual(find([]).map((finding) => finding.code), ['APP_EMPTY']);
-  fs.writeFileSync(path.join(root, 'ext/manifest.json'), JSON.stringify({ schema: 'starci/project-ext', api: 1, rules: [{ ...SHAPE, hfs: 'project/shape.mts' }] }));
-  assert.match(problems(root).join(' '), /is a project program/u);
-  assert.equal(fs.existsSync(path.join(root, 'ext/hfs/project/ran')), false);
-  assert.match(problems(root).join(' '), /rules\/empty\.mts is declared by no rule/u);
-  assert.match(problems(root).join(' '), /lint\/no-children-prop\.mts is declared by no rule/u);
+  for (const rule of [
+    { ...SHAPE, hfs: 'rules/project/shape.mts' },
+    { ...SHAPE, hfs: 'rules/eslint/no-children-prop.mts' },
+    { ...SHAPE, hfs: 'shape.mts' },
+    { ...PROP, lint: { tool: 'eslint', file: 'rules/project/shape.mts' } },
+    { ...PROP, lint: { tool: 'eslint', file: 'rules/hfs/shape.mts' } },
+  ]) {
+    fs.writeFileSync(path.join(root, 'ext/manifest.json'), JSON.stringify({ schema: 'starci/project-ext', api: 1, rules: [rule] }));
+    assert.match(problems(root).join(' '), /must name a .mts file/u);
+  }
+  assert.equal(fs.existsSync(path.join(root, 'ext/rules/project/ran')), false);
 });
 
 test('an app without an ext/ folder has no extension and no finding', (t) => {
@@ -164,8 +135,8 @@ test(`${PROJECT_EXT_INVALID}: an extension only adds; a rule that turns off, ove
   refused([{ ...SHAPE, appliesTo: ['../other/**'] }], /is not an app-relative path glob/u);
   refused([{ ...SHAPE, lint: PROP['lint'] }], /exactly one engine/u);
   refused([{ ...SHAPE, hfs: undefined }], /exactly one engine/u);
-  refused([{ ...PROP, lint: { tool: 'stylelint', file: 'no-children-prop.mts' } }], /lint\.tool must be eslint/u);
-  refused([{ ...SHAPE, hfs: undefined, check: { command: ['node', 'ext/checks/generate.mts'] } }], /rule 0 has check: an extension only adds rules/u);
+  refused([{ ...PROP, lint: { tool: 'stylelint', file: 'rules/eslint/no-children-prop.mts' } }], /lint\.tool must be eslint/u);
+  refused([{ ...SHAPE, hfs: undefined, check: { command: ['node', 'ext/rules/project/generated.mts'] } }], /rule 0 has check: an extension only adds rules/u);
   refused([SHAPE], /has disable: an extension holds only schema, api, rules, checks, packages, secretTargets/u, { manifest: { schema: 'starci/project-ext', api: PROJECT_EXT_API, rules: [SHAPE], disable: ['be-tier-direction'] } });
   refused([], /is not a starci\/project-ext manifest/u, { manifest: { schema: 'starci/rule-pack', api: PROJECT_EXT_API, rules: [SHAPE] } });
   refused([], /cannot be read as JSON/u, { manifest: '{ not json' });
@@ -178,17 +149,17 @@ test(`${PROJECT_EXT_INVALID}: a declared rule or check that cannot be found is r
     assert.ok(problems(root).some((message) => expected.test(message)), `${String(expected)} not in ${JSON.stringify(problems(root))}`);
     assert.deepEqual(projectExtCheckFindings({ repoRoot: root, files: tracked, repo: repoOf(), isRoot: true }).map((finding) => finding.code).filter((code) => code !== PROJECT_EXT_INVALID), []);
   };
-  missing('ext/hfs/shape.mts', /ACME-SHAPE-1: ext\/hfs\/shape\.mts is declared and is not there/u);
-  missing('ext/lint/no-children-prop.mts', /ACME-PROP-1: ext\/lint\/no-children-prop\.mts is declared and is not there/u);
-  missing('ext/checks/generate.mts', /check generated: ext\/checks\/generate\.mts is declared and is not there/u);
+  missing('ext/rules/hfs/shape.mts', /ACME-SHAPE-1: ext\/rules\/hfs\/shape\.mts is declared and is not there/u);
+  missing('ext/rules/eslint/no-children-prop.mts', /ACME-PROP-1: ext\/rules\/eslint\/no-children-prop\.mts is declared and is not there/u);
+  missing('ext/rules/project/generated.mts', /check generated: ext\/rules\/project\/generated\.mts is declared and is not there/u);
   missing('ext/manifest.json', /cannot be read as JSON/u);
-  const stray = app(t, { files: { 'ext/hfs/forgotten.mts': 'export default () => [];\n' } });
-  assert.ok(problems(stray).some((message) => /ext\/hfs\/forgotten\.mts is declared by no rule of the manifest/u.test(message)));
-  const broken = app(t, { files: { 'ext/hfs/shape.mts': 'export default 1;\n' } });
+  const stray = app(t, { files: { 'ext/rules/hfs/forgotten.mts': 'export default () => [];\n' } });
+  assert.ok(problems(stray).some((message) => /ext\/rules\/hfs\/forgotten\.mts is declared by no rule of the manifest/u.test(message)));
+  const broken = app(t, { files: { 'ext/rules/hfs/shape.mts': 'export default 1;\n' } });
   assert.ok(problems(broken).some((message) => /must export by default a function \(context\) => findings/u.test(message)));
-  const throwing = app(t, { files: { 'ext/hfs/shape.mts': "export default () => { throw new Error('boom'); };\n" } });
+  const throwing = app(t, { files: { 'ext/rules/hfs/shape.mts': "export default () => { throw new Error('boom'); };\n" } });
   assert.deepEqual(projectExtFindings({ repoRoot: throwing, files: tracked, reserved: reservedCodes(), read: read(throwing) }).map((finding) => [finding.code, /ACME-SHAPE-1 threw \(boom\)/u.test(finding.message)]), [[PROJECT_EXT_INVALID, true]]);
-  const pathless = app(t, { files: { 'ext/hfs/shape.mts': "export default () => [{ message: 'no path' }];\n" } });
+  const pathless = app(t, { files: { 'ext/rules/hfs/shape.mts': "export default () => [{ message: 'no path' }];\n" } });
   assert.deepEqual(projectExtFindings({ repoRoot: pathless, files: tracked, reserved: reservedCodes(), read: read(pathless) }).map((finding) => finding.code), [PROJECT_EXT_INVALID]);
 });
 

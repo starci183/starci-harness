@@ -20,12 +20,6 @@ export interface DeliveryClaim {
     readonly eventId: string
 }
 
-/** A delivery receipt transferred from a capability's legacy dedupe store by its data migration. */
-export interface DeliveryClaimBackfill extends DeliveryClaim {
-    /** The instant the original receiver claimed the event. */
-    readonly claimedAt: Date
-}
-
 /** The domain work whose JSON result commits with the client receipt. */
 export type ClientOperationEffect<T> = () => Promise<T>
 

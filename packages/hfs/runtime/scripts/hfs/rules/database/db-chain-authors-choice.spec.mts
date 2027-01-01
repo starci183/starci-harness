@@ -121,12 +121,12 @@ test('schema SQL outside db/migrations/<database>/ is refused, db/pending/ inclu
   assert.deepEqual(layout([ORDERS]), []);
 });
 
-test('a declaration that still carries a removed key is told to delete it', () => {
+test('a key db does not have is an unknown key', () => {
   const problems = (db: Record<string, unknown>) => declarationShapeProblems({ hfs: 3, kind: 'app', project: 'demo', db, sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }], grammar: 'core' } } }, ['be', 'fe']).filter((problem) => problem.startsWith('db'));
   assert.deepEqual(problems({}), []);
-  for (const key of ['destructiveRulings', 'baselineReset']) {
+  for (const key of ['reset']) {
     const found = problems({ [key]: [] });
     assert.equal(found.length, 1, key);
-    assert.match(String(found[0]), new RegExp(`^db\\.${key} is gone: .*delete the key$`, 'u'));
+    assert.match(String(found[0]), new RegExp(`^db has unknown key ${key}$`, 'u'));
   }
 });

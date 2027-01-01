@@ -354,7 +354,6 @@ function parse(verb: string, argv: readonly string[]): Opts {
     const [flag, inline] = arg.split(/=(.*)/s) as [string, string | undefined];
     const key = flag.slice(2);
     // `--level` named two levels of the check; there is one, so it is refused by name in every spelling, never ignored.
-    if (verb === 'check' && flag === '--level') throw new UsageError('--level is gone: app check has one level. Run `starci app check` for the whole check, or `starci app check --gate <gate>` for one part.');
     if (boolean.includes(flag) && inline === undefined) opts[key] = true;
     else if (value.includes(flag) || list.includes(flag)) {
       const given: string | undefined = inline ?? args.next().value;

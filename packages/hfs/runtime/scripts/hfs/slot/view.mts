@@ -139,7 +139,6 @@ export const readPackageContract = (repoRoot: string, packageDir: string): Packa
   const declared = manifest?.starci;
   if (declared === undefined) return {};
   if (typeof declared !== 'object' || declared === null) throw new Error(`${packageDir}/package.json: "starci" is an object ({ outcome, runtime })`);
-  if ('errorBase' in declared) throw new Error(`${packageDir}/package.json: "starci.errorBase" is gone: derive the package errors from DomainError of @starci/common and delete the key`);
   const contract: Record<string, PackageDeclaredType> = {};
   for (const key of CONTRACT_KEYS) {
     const entry: unknown = (declared as Record<string, unknown>)[key];
