@@ -2,6 +2,13 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.68.2 - 2027-01-02
+
+- Added: an option of a `Select` or a `ComboBox` takes `avatar: { src, seed, kind }`: the picture of the person it names, or the initials of its label (`{}`), in the list and in the control once chosen. An option of a `ComboBox` takes `logo` and `icon` too. App follow-up: none.
+- Added: `ComboBox filter="none"`, for options that are the answer to the typed text already (a server searched by phone): every one is listed. It dropped those whose label does not hold the typed text. App follow-up: give a list searched by a server `filter="none"`, and take words out of a label that stood there only to keep the option in the list.
+- Fixed: the `emptyState` of a `ComboBox` shows while typing. An empty list closed before anybody read it. App follow-up: the line "nothing found" or "searching" that an app keeps in `description` goes into `emptyState`.
+- Fixed: a screen reader reads the error of an `OtpInput` out as it appears, while the cursor is still in the cells. App follow-up: none.
+
 ## 0.68.1 - 2027-01-02
 
 - Look: the two marks of `EntryHead identity` lap over each other: each 36 in a square of 56, the first at the top left, the second at the bottom right and in front, parted by an edge of 3 in the colour of the page. They stood side by side, each 56 on a white plate. App follow-up: a pair of logos the app lapped itself goes into `identity`.

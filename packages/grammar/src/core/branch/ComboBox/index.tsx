@@ -20,12 +20,12 @@ import {
     type FieldControlProps,
     type FieldSizeProps,
 } from "../../leaf/Field/index.js"
-import { ListOptions, type ListOption } from "../Select/index.js"
+import { ListOptions, OptionMark, type SelectOption } from "../Select/index.js"
 import type { NoChildren } from "../../tier.js"
 
 export type ComboBoxProps = NoChildren & FieldControlProps & FieldSizeProps & {
     readonly id?: string
-    readonly options: ReadonlyArray<ListOption>
+    readonly options: ReadonlyArray<SelectOption>
     readonly placeholder?: string
     /** Selected option id. */
     readonly value?: string | null
@@ -37,7 +37,15 @@ export type ComboBoxProps = NoChildren & FieldControlProps & FieldSizeProps & {
     readonly onInputChange?: (value: string) => void
     /** Keeps typed text that matches no option as the field value (autocomplete / free entry). */
     readonly allowsCustomValue?: boolean
-    /** Shown inside the open list when nothing matches. The copy is the app's. */
+    /**
+     * `label` (default): only the options whose label holds the typed text are listed. `none`: the options are the answer to the typed text already
+     * (a server searched by phone), so every one is listed.
+     */
+    readonly filter?: "label" | "none"
+    /**
+     * The line in the open list while it holds no option; without it an empty list closes. The copy is the app's: that nothing matches, or, while
+     * `isPending`, that the search is on.
+     */
     readonly emptyState?: ReactNode
     /** Options are being fetched for the typed text. */
     readonly isPending?: boolean
@@ -58,6 +66,10 @@ export type ComboBoxProps = NoChildren & FieldControlProps & FieldSizeProps & {
  * paint Common leaves as it is. No shipped sheet paints them; the Grammar name lets a consumer or
  * family select those parts without reaching for vendor class names.
  */
+
+/** The option drawn at the start of the input: the chosen one, as long as its label is what stands there. */
+const markedOption = (options: ReadonlyArray<SelectOption>, key: string | null, text: string | undefined): SelectOption | undefined =>
+    options.find((option) => option.id === key && option.label === text && (option.avatar ?? option.icon ?? option.logo) !== undefined)
 
 /**
  * Skeleton parity: `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
@@ -84,6 +96,7 @@ const ComboBoxControl = ({
     defaultInputValue,
     onInputChange,
     allowsCustomValue = false,
+    filter = "label",
     emptyState,
     isPending = false,
     menuTrigger = "input",
@@ -95,6 +108,7 @@ const ComboBoxControl = ({
     /** The full text of the field: the one-line input ellipsizes, so it keeps the text as its title. */
     const shownKey = value === undefined ? chosen : value
     const fullText = inputValue ?? typed ?? options.find((option) => option.id === shownKey)?.label
+    const marked = markedOption(options, shownKey, fullText)
     return (
         <HeroComboBox
             data-tier="branch"
@@ -105,6 +119,8 @@ const ComboBoxControl = ({
             isReadOnly={field.isReadOnly === true}
             allowsCustomValue={allowsCustomValue}
             menuTrigger={menuTrigger}
+            allowsEmptyCollection={emptyState != null}
+            {...(filter === "none" ? { defaultFilter: () => true } : {})}
             {...(value === undefined ? defaultValue === undefined ? {} : { defaultValue } : { value })}
             {...(inputValue === undefined ? defaultInputValue === undefined ? {} : { defaultInputValue } : { inputValue })}
             onInputChange={(text: string) => {
@@ -120,6 +136,7 @@ const ComboBoxControl = ({
             {anchor}
             <FieldLabel isHidden={field.isLabelHidden} isRequired={field.isRequired}>{field.label}</FieldLabel>
             <HeroComboBox.InputGroup className="starci-core-combo-box-group" data-grammar-field-control="true">
+                {marked === undefined ? null : <OptionMark option={marked} />}
                 <HeroInput
                     {...(id === undefined ? {} : { id })}
                     {...(placeholder === undefined ? {} : { placeholder })}

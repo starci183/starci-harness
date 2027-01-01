@@ -586,6 +586,24 @@
         inset-inline-end: 0;
     }
 
+    /* The mark of the chosen option stands over the input's start padding, where a Select's stands in its trigger. */
+    .starci-core-combo-box-group > .starci-core-option-logo {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: var(--grammar-inset);
+        z-index: 1;
+        align-items: center;
+        margin-inline-end: 0;
+        pointer-events: none;
+    }
+
+    .starci-core-combo-box-group:has(> .starci-core-option-logo) { --_mark-size: var(--grammar-tile-item-size); }
+    .starci-core-combo-box-group:has(> .starci-core-option-logo > .starci-core-avatar) { --_mark-size: var(--grammar-avatar-sm-size); }
+
+    .starci-core-combo-box-group > .starci-core-option-logo + .starci-core-combo-box-input {
+        padding-inline-start: calc(var(--grammar-inset) + var(--_mark-size) + var(--grammar-inline-gap));
+    }
+
     .starci-core-date-input {
         min-width: 0;
         flex: 1;

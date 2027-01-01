@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import bcrypt from "bcryptjs"
 import { describe, it } from "node:test"
 import { AUTH_ERROR_CODES, AUTH_ERROR_KINDS, AUTH_DOORS, AUTH_PREFIX } from "../contracts/index.ts"
 import { AuthPasswords } from "./passwords.ts"
@@ -81,6 +82,17 @@ describe("AuthPasswords", () => {
         assert.equal(await passwords.verify("correct horse", hash), true)
         assert.equal(await passwords.verify("wrong", hash), false)
         assert.equal(await passwords.verify("anything", ""), false)
+    })
+
+    it("compares a missing account at the cost of the app's own hashes, whatever it is", async (t) => {
+        const compare = t.mock.method(bcrypt, "compare")
+        for (const bcryptCost of [4, 5, 10]) {
+            const passwords = new AuthPasswords({ bcryptCost })
+            await passwords.verify("anything", "")
+            const decoy = String(compare.mock.calls.at(-1)?.arguments[1])
+            assert.equal(bcrypt.getRounds(decoy), bcryptCost)
+            assert.equal(decoy.length, (await passwords.hash("x")).length)
+        }
     })
 
     it("verifies a hash another bcrypt implementation wrote", async () => {

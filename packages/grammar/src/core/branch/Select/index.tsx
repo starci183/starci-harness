@@ -26,6 +26,7 @@ import {
     type FieldControlProps,
     type FieldSizeProps,
 } from "../../leaf/Field/index.js"
+import { Avatar, type AvatarProps } from "../../leaf/Avatar/index.js"
 import { BrandMark, type LogoSource } from "../../leaf/BrandMark/index.js"
 import { Icon, type IconSource } from "../../leaf/Icon/index.js"
 import { inlineGlyph } from "../../leaf/Icon/inline.js"
@@ -41,7 +42,7 @@ export type ListOption = {
     readonly isDisabled?: boolean
 }
 
-/** One choice of a `Select`: a `ListOption` that may carry the mark of what it names, a logo of the Grammar or a drawing of the app's (a bank). */
+/** One choice of a `Select` or a `ComboBox`: a `ListOption` that may carry the mark of what it names, a logo of the Grammar, a drawing of the app's (a bank) or the avatar of a person. */
 export type SelectOption = ListOption & ({
     /**
      * The logo of what the option names, by a core logo's name (`claude`) or another logo's constant (`redisLogo`): the plain mark before the label, in the list and in the trigger once chosen.
@@ -49,10 +50,17 @@ export type SelectOption = ListOption & ({
      */
     readonly logo?: LogoSource
     readonly icon?: never
+    readonly avatar?: never
 } | {
     /** A mark the app draws, for what the Grammar has no logo of; same place, same size, as decorative. */
     readonly icon: IconSource
     readonly logo?: never
+    readonly avatar?: never
+} | {
+    /** The person or the agent the option names: a picture, or the initials of `label` when there is none (`{}`). Same place, as decorative. */
+    readonly avatar: Pick<AvatarProps, "src" | "seed" | "kind">
+    readonly logo?: never
+    readonly icon?: never
 })
 
 export type SelectProps = NoChildren & FieldControlProps & FieldSizeProps & {
@@ -139,10 +147,18 @@ const loadingWords = ({ prefix, options, value, defaultValue, placeholder, label
     return prefix === undefined ? chosen : `${prefix} ${chosen}`
 }
 
-/** The mark of an option, before its label: in the list, in the trigger once chosen, and beside a value that is only read. */
-const OptionMark = ({ option }: { readonly option: SelectOption }) => option.logo === undefined && option.icon === undefined ? null : (
-    <span className="starci-core-option-logo" aria-hidden="true">{option.icon === undefined ? <BrandMark name={option.logo as LogoSource} /> : <Icon source={option.icon} usage="control" />}</span>
-)
+/** What is drawn for an option: its avatar, its glyph or its logo. */
+const optionDrawing = (option: SelectOption): ReactNode => {
+    if (option.avatar !== undefined) return <Avatar {...option.avatar} name={option.label} size="sm" isDecorative />
+    if (option.icon !== undefined) return <Icon source={option.icon} usage="control" />
+    return option.logo === undefined ? null : <BrandMark name={option.logo} />
+}
+
+/** The mark of an option, before its label: in the list, in the control once chosen, and beside a value that is only read. */
+export const OptionMark = ({ option }: { readonly option: SelectOption }) => {
+    const drawing = optionDrawing(option)
+    return drawing === null ? null : <span className="starci-core-option-logo" aria-hidden="true">{drawing}</span>
+}
 
 /** What stands before the value in the trigger: the glyph, then the muted words. */
 const TriggerLead = ({ icon, prefix }: { readonly icon: IconSource | undefined; readonly prefix: string | undefined }) => (

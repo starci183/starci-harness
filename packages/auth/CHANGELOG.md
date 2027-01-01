@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.11.2 - 2027-01-02
+
+- Fixed: a sign-in with an address that has no account takes as long as one with a wrong password at every `bcryptCost`. It was compared at cost 10 always, so an app with another cost told by its answer time which addresses have an account.
+  App follow-up: none at cost 10. After a change of `bcryptCost`, a password keeps the cost it was written with until the person sets a new one.
+
 ## 0.11.1 - 2027-01-01
 
 - Fixed, in `createAuthClient`: while a sign-out waited, or a refresh was answered 429, every request that needed a token asked the door again at once, so a rate limit never let go. After a 429 or a 503 the client now leaves that door alone for the `Retry-After` it named (5 minutes at most). Without one, and after any other 5xx or a lost or cut connection, it pauses: `retryBaseMs` first, doubled each time up to 8 seconds. Meanwhile `renew()` and `accessToken()` send nothing and answer as for an unreachable server; nobody is signed out. A grant, a refusal or an ended sign-out ends the wait, and the browser's `online` event ends a pause.

@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.20.7 - 2027-01-02
+
+- Changed: `starci app db migrate` refuses with `DB_MIGRATION_NAME` a migration whose stamp is no UTC time (a minute 60, a month 13), before it asks the database anything. Only the structure check said so. App follow-up: none; `starci app db new` stamps a migration.
+- Changed: the pins of `@starci/grammar` (0.68.2) and `@starci/auth` (0.11.2). App follow-up: none.
+
 ## 6.20.6 - 2027-01-02
 
 - Changed: the pin of `@starci/grammar` is 0.68.1. App follow-up: none.
