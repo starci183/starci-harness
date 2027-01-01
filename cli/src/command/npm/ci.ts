@@ -42,7 +42,6 @@ export const cleanInstall = async (given: { readonly root: string; readonly lane
         const old = setAside(root, ownModules(root))
         let last: RunResult | null = null
         const npm: NpmRunner = async (args) => {
-            // The label keys the measured figure, so it names the command alone and never the lane.
             last = await ports.run({ ...asked, kind: "install", label: args[0] === "ci" ? "npm ci" : `npm run ${String(args[1])}`, cwd: root, argv: ["npm", ...args] })
             return { exitCode: last.exitCode ?? EXIT_TIMEOUT, stdout: last.stdout, stderr: last.stderr, timedOut: last.reason === TIMED_OUT }
         }

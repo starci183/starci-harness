@@ -50,6 +50,12 @@ void test("a step's deadline and output limit reach the child; the command's own
     assert.deepEqual([loud.run?.state, loud.run?.reason], ["failed", "output over 1000 bytes"])
 })
 
+void test("a step hears what its command prints while it runs", async () => {
+    const heard: string[] = []
+    const done = await called("console.error('one'); console.log('two')", { kind: "tsc", onOutput: (chunk, stream) => void heard.push(`${stream}: ${String(chunk).trim()}`) })
+    assert.deepEqual([done.exitCode, heard.sort((a, b) => a.localeCompare(b))], [0, ["stderr: one", "stdout: two"]])
+})
+
 void test("the name, workers and whole environment a step gives reach the run, and its times come back", async () => {
     const facts: StepFacts = { kind: "test", label: "check tests", workers: 1, baseEnv: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, ONLY: "this" } }
     process.env.STARCI_STEP_SPEC = "of the caller"

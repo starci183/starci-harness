@@ -118,7 +118,7 @@ export async function structurePass(session: CheckSession, input: PassInput): Pr
   const files = input.tracked?.length ?? session.tree.paths.length;
   const step = session.progress.step('hfs', 'structure', files);
   // The children say nothing until they have ended; the tick keeps the running line of the step alive.
-  const alive = setInterval(() => step.tick(0), 5_000);
+  const alive = setInterval(() => step.tick(), 5_000);
   try {
     const [judged, { contracts, findings: emitted }] = await Promise.all([judgeInChild(input), judgeContracts(input)]);
     const said = withWhy(emitted, readWhy(skillRoot, [...new Set(emitted.map((finding) => finding.code))])) as CheckFinding[];
@@ -127,7 +127,6 @@ export async function structurePass(session: CheckSession, input: PassInput): Pr
     const report = (family: FamilyId, own: readonly CheckFinding[]): void => session.report({ family, reason: 'every file, every run', checked: files, findings: own.length });
     if (input.hfs) report('hfs', findings.filter((finding) => !SECRET_CODES.has(finding.code)));
     if (input.secrets) report('secrets', findings.filter((finding) => SECRET_CODES.has(finding.code)));
-    step.tick(files);
     return { result: { ...judged, findings, counts, ok: counts.error === 0, ...(contracts === null ? {} : { contracts }) }, skipped: contracts?.status === 'skipped' ? ['contract-emit'] : [] };
   } finally {
     clearInterval(alive);

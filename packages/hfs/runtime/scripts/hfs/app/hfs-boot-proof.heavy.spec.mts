@@ -321,12 +321,12 @@ test('the admitted boot path shares the synchronous proof result and preserves i
   assert.deepEqual(report, appWiring({ ...context, run: () => ({ status: 0, stdout: JSON.stringify({ ok: true }) }) }));
   assert.equal(attempts.length, 2);
   assert.ok(attempts.every(attempt => attempt.kind === 'test' && attempt.timeout === workerBudget(15000)));
-  assert.ok(attempts.every(attempt => Object.keys(attempt.env ?? {}).every(key => ['TEMP', 'TMP', 'TMPDIR'].includes(key))), 'the boot environment stays isolated before the governor adds its own limits');
+  assert.ok(attempts.every(attempt => Object.keys(attempt.env ?? {}).every(key => ['TEMP', 'TMP', 'TMPDIR'].includes(key))), 'the boot environment stays isolated before the CLI adds its own limits');
   const timed = await appWiringAsync({ ...context, execute: async () => TIMED_OUT });
   assert.deepEqual(timed.findings.map(finding => [finding.code, finding.level]), [[BOOT_PROOF_TIMEOUT, 'warning']]);
 });
 
-test('the admitted boot path refuses a missing governor only when a real app needs a child', async t => {
+test('the boot path refuses a missing runner only when a real app needs a child', async t => {
   const context = fixture(t, { [APP_MODULE]: passingModule });
   await assert.rejects(appWiringAsync(context), /HFS_NODE_RUNNER_MISSING/u);
 });

@@ -120,9 +120,9 @@ test('stack up: a gallery that does not answer is reported by name and listed, w
   await assert.rejects(waitReady(ctx([other.name]), local, 2, []), (error: { code?: string; message?: string }) => error.code === 'STACK_LOCAL_READY' && (error.message ?? '').includes(other.name));
 });
 
-test('stack up: the readiness window opens when the wait starts, so time up spent before it (a heavy-slot queue, the migrate) never shortens it', async (t) => {
+test('stack up: the readiness window opens when the wait starts, so time up spent before it (compose, the migrate) never shortens it', async (t) => {
   const local = loadLocalConfig({ repoRoot: sampleApp(t), env: 'dev/app' });
-  // A lane pull on a busy host: compose up queued for a heavy slot and the migrate ran past the 180 s timeout before the api was spawned;
+  // A lane pull on a busy host: compose up and the migrate ran past the 180 s timeout before the api was spawned;
   // the api then needed about 40 s to boot and up refused STACK_LOCAL_READY on its first probe though the api was healthy.
   const upStarted = 0;
   let clock = upStarted + 200_000;

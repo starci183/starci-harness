@@ -32,7 +32,7 @@ export const orchestrateWith = (command: (step: CommandStep) => Promise<StepResu
       seen.push(step);
       try {
         if (step.judge === undefined) return await command(step);
-        const output = await step.judge((more) => Promise.all(more.map(async (one) => { seen.push(one); return command({ ...one, priority: one.priority ?? step.priority }); })));
+        const output = await step.judge((more) => Promise.all(more.map(async (one) => { seen.push(one); return command(one); })));
         return { id: step.id, state: (output as { ok?: unknown } | undefined)?.ok === false ? 'failed' : 'passed', output };
       } catch (error) {
         return { id: step.id, state: 'failed', output: undefined, reason: (error as Error).message };

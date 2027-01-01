@@ -17,11 +17,13 @@ exports.mergeCoverage = ({ inputs, outDir }) => {
 `);
 }
 
-export interface Said { readonly specs?: Readonly<Record<string, { status: string; message?: string }>>; readonly status?: number | null; readonly stderr?: string; readonly report?: false; readonly coverage?: false }
+/** What a run answers; `prints` is what its stderr says while it runs, chunk by chunk. */
+export interface Said { readonly specs?: Readonly<Record<string, { status: string; message?: string }>>; readonly status?: number | null; readonly stderr?: string; readonly report?: false; readonly coverage?: false; readonly prints?: readonly string[] | undefined }
 /** A Jest that answers `said`, keeping what it was asked. */
 export function jestSaying(root: string, said: Said, asked: HeavyNodeRequest[] = []): HeavyNodeRun {
   return async (request) => {
     asked.push(request);
+    for (const chunk of said.prints ?? []) request.onOutput?.(Buffer.from(chunk), 'stderr');
     const after = (flag: string): string => request.args[request.args.indexOf(flag) + 1] as string;
     const results = Object.entries(said.specs ?? {});
     fs.mkdirSync(path.dirname(after('--outputFile')), { recursive: true });

@@ -4,7 +4,7 @@ import type { CheckSession, FamilyId, FamilyReport, ProgressSink, StepProgress }
 /** One progress event the fake saw. */
 export type ProgressEvent =
   | { readonly kind: 'start'; readonly family: FamilyId; readonly name: string; readonly total: number }
-  | { readonly kind: 'tick'; readonly family: FamilyId; readonly name: string; readonly done: number }
+  | { readonly kind: 'tick'; readonly family: FamilyId; readonly name: string; readonly done: number | undefined }
   | { readonly kind: 'end'; readonly family: FamilyId; readonly name: string };
 
 export interface FakeSessionOptions {

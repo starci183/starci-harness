@@ -671,14 +671,14 @@ test('restart rebuilds and restarts only the named processes, waits for their he
   assert.match(sick.out.join(''), /FAIL {2}ready api[\s\S]*api is not healthy 2 s after its start; read its log with: starci app stack logs --env dev\/app --service api/u);
 });
 
-test('a restart counts the readiness wait of a process from its start: a build queued for a heavy-command slot past the budget is no failed restart', async (t) => {
+test('a restart counts the readiness wait of a process from its start: a build that takes longer than the budget is no failed restart', async (t) => {
   const root = app(t, { block: SERVED });
   const up = host(root);
   assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], up), 0, up.err.join(''));
   const started = up.calls.find((call) => call.background);
   const recorded = started ? [started.command, ...started.args].join(' ') : '';
   const queued = host(root);
-  // the governed build waits 10 s in the heavy queue (longer than the 3 s budget) before it runs; the fake clock moves by the same sleep as every wait
+  // the build takes 10 s, longer than the 3 s budget; the fake clock moves by the same sleep as every wait
   queued.io = { ...queued.io, heavy: async () => { for (let second = 0; second < 10; second += 1) await queued.io.sleep(); return { status: 0, stdout: '', stderr: '' }; } } as typeof queued.io;
   // the started api answers 503 while it warms up, then 200
   let probes = 0;

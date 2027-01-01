@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { createFakeSession } from './fake-session.mjs';
 import { runTestFamily, runTestShard, writeLcov, type JudgeCoverage } from './test-family.mjs';
 import { nativeTestNode } from '../test/fixtures/heavy-node.mts';
+import { nodeApart } from '../test/fixtures/node-apart.mts';
 import { jestApp, jestAppMissing } from '../test/helpers/jest-app.mts';
 
 const SPECS = ['be/src/modules/domain/alpha/alpha.service.spec.ts', 'be/src/modules/domain/beta/beta.service.spec.ts', 'be/src/modules/domain/gamma/gamma.service.spec.ts', 'packages/sdk/src/pick.spec.ts'];
@@ -33,8 +34,10 @@ test('every spec runs on every run, and its coverage equals a plain run and the 
   const app = jestApp(t);
   const judged: string[] = [];
   const judge: JudgeCoverage = (lcov) => { judged.push(lcov); return { ok: true, findings: [] }; };
-  const run = async () => runTestFamily({ session: createFakeSession({ root: app }), execute: nativeTestNode, judge, expected: SPECS.length });
-  const first = await run();
+  const run = async (session = createFakeSession({ root: app })) => runTestFamily({ session, execute: nodeApart, judge, expected: SPECS.length });
+  const session = createFakeSession({ root: app }), first = await run(session);
+  const counts = session.events.flatMap((event) => (event.kind === 'tick' && event.done !== undefined ? [event.done] : []));
+  assert.ok(counts.length > 1 && counts.at(-1) === SPECS.length && counts.every((done, at) => done > (counts[at - 1] ?? 0)), `each finished spec is counted as Jest says it: ${counts.join(' ')}`);
   assert.deepEqual([first.ok, first.failed, first.died, first.report.checked], [true, [], undefined, SPECS.length]);
   const lcov = first.lcov as string;
   assert.deepEqual([path.relative(app, lcov).split(path.sep).join('/'), judged], ['be/coverage/lcov.info', [lcov]]);

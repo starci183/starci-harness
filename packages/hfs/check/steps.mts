@@ -29,7 +29,7 @@ export function nodeStep(request: HeavyNodeRequest): CommandStep {
   return {
     id: request.label, label: request.label, command: 'npm exec', args: ['--kind', request.kind, '--', 'node', ...request.args], cwd: request.cwd,
     baseEnv: request.env, env: { NODE_OPTIONS: (request.env ?? process.env)['NODE_OPTIONS'] ?? '' },
-    workers: request.workers, timeoutMs: request.timeoutMs, maxOutputBytes: request.maxBuffer,
+    workers: request.workers, timeoutMs: request.timeoutMs, maxOutputBytes: request.maxBuffer, onOutput: request.onOutput,
   };
 }
 

@@ -40,6 +40,16 @@ test('a run hands Jest the whole unit project in the form of a shard, and judges
   assert.equal(process.cwd() === path.join(root, 'be'), false);
 });
 
+test('the progress counts the spec files Jest says it finished, each once, and has no count while nothing was heard', async (t) => {
+  const root = app(t), both = { [ONE]: passed, [TWO]: failed };
+  const ticks = async (prints?: readonly string[]): Promise<unknown[]> => {
+    const { session } = await family(root, jestSaying(root, { specs: both, prints }));
+    return session.events.flatMap((event) => (event.kind === 'tick' ? [event.done] : []));
+  };
+  assert.deepEqual(await ticks(['\u001b[0m\u001b[7m\u001b[32m PASS \u001b[39m\u001b[27m unit src/one.spec.ts (5.1 s)\nFAIL un', 'it src/two.spec.ts\n  PASS is a word of a test\n', 'Summary of all failing tests\nFAIL unit src/two.spec.ts (12 ms)\n']), [1, 2]);
+  assert.deepEqual(await ticks(), [], 'a CLI that hands no output on');
+});
+
 test('the findings of the coverage make the family red', async (t) => {
   const root = app(t);
   const { result } = await family(root, jestSaying(root, { specs: { [ONE]: passed } }), () => ({ ok: false, findings: ['below'] }));

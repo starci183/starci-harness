@@ -1,6 +1,6 @@
 // plan.mts - the contract of a plan between @starci/hfs and the CLI that runs it (contexts/work/lane.md): the steps a verb hands over and what comes
 // back. The CLI's orchestrator takes these shapes as they are; the adapters of the families are in check/steps.mts.
-import type { HeavyState } from './run-node.mjs';
+import type { HeavyState, OnOutput } from './run-node.mjs';
 
 /** What the check knows of a command that its words do not say. */
 interface StepFacts {
@@ -11,13 +11,13 @@ interface StepFacts {
   readonly workers?: number | undefined;
   readonly timeoutMs?: number | undefined;
   readonly maxOutputBytes?: number | undefined;
+  readonly onOutput?: OnOutput | undefined;
 }
 
 interface StepOrder {
   readonly id: string;
   /** The steps that must have ended, whatever they came to. */
   readonly after?: readonly string[] | undefined;
-  readonly priority?: number | undefined;
 }
 
 /** A step that is one CLI command, with its arguments as a person would type them. */

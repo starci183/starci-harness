@@ -1,19 +1,13 @@
 // codegen.mts - the app's code generation that type programs read (contexts/work/lane.md, the `prepare` step). The convention is the one
 // every app command already uses (`npm run codegen`, as the dev and build scripts and the CI build steps run it): a root `package.json` script named `codegen`. Its outputs are
 // untracked (a gitignored `__generated__` folder), so a fresh tree has none and tsc would report every import of them. The `prepare` step runs it before any program is read (prepare.mts), on every
-// run that reads one: nothing is kept of a generation. A program's key holds the hash of each generated file under its folder (generatedInputs), so a change in the inputs that
-// changes the output re-keys the programs that read it.
+// run that reads one: nothing is kept of a generation.
 import fs from 'node:fs';
 import path from 'node:path';
-import { git } from './git.mjs';
 import type { CommandRun } from './steps.mjs';
-import type { CheckSession } from './types.mjs';
 
 /** The failure code of a code generation that fails. */
 export const TYPES_CODEGEN_FAILED = 'TYPES_CODEGEN_FAILED';
-
-/** Where generated code lands: a gitignored folder named `__generated__` (the convention of the GraphQL and OpenAPI generators). */
-const GENERATED = ':(glob)**/__generated__/**';
 
 /** The root script `codegen` of the app, if it declares one. */
 export function codegenScript(root: string): string | undefined {
@@ -26,25 +20,6 @@ export function codegenScript(root: string): string | undefined {
 }
 
 export const inRepository = (folder: string): boolean => fs.existsSync(path.join(folder, '.git')) || (path.dirname(folder) !== folder && inRepository(path.dirname(folder)));
-
-/** The untracked generated files of the work tree, app-relative posix, sorted. */
-export function generatedFiles(root: string): string[] {
-  const out = git(root, ['ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--', GENERATED]).stdout;
-  return out.split('\0').filter((file) => file !== '' && !file.includes('node_modules/')).sort();
-}
-
-const generatedOf = new WeakMap<CheckSession, readonly string[]>();
-/** The generated files of a run, asked once (git walks the whole install for them): for the steps after `prepare`, which alone writes any. */
-export function generatedFilesOf(session: CheckSession, root: string): readonly string[] {
-  let files = generatedOf.get(session);
-  if (files === undefined) generatedOf.set(session, files = generatedFiles(root));
-  return files;
-}
-
-/** The generated files a program reads, as untracked inputs of its key (hashed by content): those under `prefix`. */
-export function generatedInputs(root: string, prefix: string): string[] {
-  return generatedFiles(root).filter((file) => file.startsWith(prefix));
-}
 
 export interface CodegenResult {
   readonly state: 'none' | 'ran' | 'failed';

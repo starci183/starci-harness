@@ -450,8 +450,8 @@ function refuseTakenRange(ctx: StackContext, local: LocalConfig, deps: LocalDeps
 /**
  * Waits for each readiness row. The first failing row of the api, the web or a service stops `up` with STACK_LOCAL_READY; a failing gallery row (isAdvisoryRow)
  * is listed in `advisory` and the wait goes on, so the rest of the stack is reported and stays running while `up` still exits non-zero.
- * The window is `timeoutSeconds` from this call, made once the processes are started: the time `up` spent before (a heavy-slot queue for
- * compose, the migrate, the seeds) never shortens it, as in local-restart.
+ * The window is `timeoutSeconds` from this call, made once the processes are started: the time `up` spent before (compose, the
+ * migrate, the seeds) never shortens it, as in local-restart.
  */
 export async function waitReady(ctx: StackContext, local: LocalConfig, timeoutSeconds: number, advisory: string[]): Promise<string[]> {
   const deadline = ctx.now() + timeoutSeconds * 1000;
@@ -497,7 +497,7 @@ export async function upLocal(ctx: StackContext, declared: LocalConfig, { execut
   lines.push(...await runSetup(ctx, local, custody, advisory));
   makeDataDirectories(ctx, local);
   const values = composeValues(local, custody);
-  // Each wait gets its own --timeout window, opened once what it waits for has started (as local-restart does): the heavy-slot queue of a
+  // Each wait gets its own --timeout window, opened once what it waits for has started (as local-restart does): a slow
   // compose up never eats a service's window, nor the migrate and the seeds the processes' readiness window (waitReady opens its own).
   const bring = async (names: string[]): Promise<void> => {
     if (names.length === 0) return;

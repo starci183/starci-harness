@@ -12,7 +12,9 @@ const cwd = path.resolve('app');
 const env = { PATH: 'p' };
 
 test('a node child is `npm exec -- node <file>` of its kind, with its environment, limits and label beside it', () => {
-  const step = nodeStep({ kind: 'eslint', label: 'app check lint be 1/2', cwd, args: ['list.cjs', 'job.json'], env: { ...env, NODE_OPTIONS: '--require "x.cjs"' }, workers: 2, timeoutMs: 5000, maxBuffer: 1024 });
+  const onOutput = (): void => undefined;
+  const step = nodeStep({ kind: 'eslint', label: 'app check lint be 1/2', cwd, args: ['list.cjs', 'job.json'], env: { ...env, NODE_OPTIONS: '--require "x.cjs"' }, workers: 2, timeoutMs: 5000, maxBuffer: 1024, onOutput });
+  assert.equal(step.onOutput, onOutput);
   assert.deepEqual([step.command, step.args, step.cwd], ['npm exec', ['--kind', 'eslint', '--', 'node', 'list.cjs', 'job.json'], cwd]);
   assert.deepEqual([step.id, step.label, step.workers, step.timeoutMs, step.maxOutputBytes], ['app check lint be 1/2', 'app check lint be 1/2', 2, 5000, 1024]);
   assert.deepEqual(step.env, { NODE_OPTIONS: '--require "x.cjs"' });

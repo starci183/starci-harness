@@ -30,9 +30,9 @@ export interface TrackedTree {
   holds(path: string): boolean;
 }
 
-/** A running step's progress: `tick` as files complete. */
+/** A running step's progress: `tick` with the count as files complete, and without one from a step that only knows it is still at work. */
 export interface StepProgress {
-  tick(done: number): void;
+  tick(done?: number): void;
   end(): void;
 }
 

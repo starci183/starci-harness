@@ -7,10 +7,11 @@ import { outcomeStep } from './orchestrate.mts';
 /** `node <args>` of a request, answered as the blocking transport answers it. */
 export const nodeApart: HeavyNodeRun = (request) => new Promise((resolve) => {
   const options = { cwd: request.cwd, env: request.env ?? process.env, maxBuffer: request.maxBuffer, encoding: 'utf8' as const, windowsHide: true, ...(request.timeoutMs === undefined ? {} : { timeout: request.timeoutMs }) };
-  execFile(process.execPath, [...request.args], options, (error, stdout, stderr) => {
+  const child = execFile(process.execPath, [...request.args], options, (error, stdout, stderr) => {
     const status = error === null ? 0 : typeof error.code === 'number' ? error.code : null;
     resolve({ status, signal: error?.signal ?? null, stdout, stderr, ...(error !== null && typeof error.code !== 'number' ? { error: error as NodeJS.ErrnoException } : {}) });
   });
+  for (const stream of ['stdout', 'stderr'] as const) child[stream]?.on('data', (text: string) => request.onOutput?.(Buffer.from(text), stream));
 });
 
 /** A command step run natively as `nativeCommand` (orchestrate.mts) runs it, without blocking: only `npm exec -- node <file>` has a native form. */

@@ -1,8 +1,9 @@
 // progress.mts - the run's progress on stderr (never stdout, which keeps the diagnosis). A step prints a line when it starts and when it
 // ends, and a running step one every 10 seconds of work or 10 percent of its files:
 //   [12:04:31 +3m07s 41%] lint fe 312/1840 (17%)
+//   [12:04:41 +3m17s 41%] hfs structure running, 1m20s
 // The clock, the time since the run began, the percentage across the run (each step weighted by its file count), the family and its step, and its
-// files done of its total. Steps that wait for nothing run together (schedule.mts); every line names its family.
+// files done of its total; a step that has counted nothing says only how long it has been running. Steps that wait for nothing run together (schedule.mts); every line names its family.
 // On a terminal a running line updates in place while it is the only open step; with several open, and anywhere else (CI, a redirected
 // run), only whole lines are written, never a carriage return or a spinner. `--quiet` is the silent sink.
 import type { FamilyId, ProgressSink, StepProgress } from './types.mjs';
@@ -70,20 +71,20 @@ export function createProgress(options: ProgressOptions): ProgressSink {
     step(family: FamilyId, name: string, total: number): StepProgress {
       registered += total;
       steps += 1;
-      let done = 0;
+      let done: number | undefined;
       const stepStart = now();
       let lastAt = stepStart;
       let lastTenth = 0;
-      const body = (): string => `${family} ${name} ${done}/${total} (${percent(done, total)}%)`;
+      const body = (): string => `${family} ${name} ${done === undefined ? `running, ${elapsedText(now() - stepStart)}` : `${done}/${total} (${percent(done, total)}%)`}`;
       emit(`${prefix(0)} ${family} ${name} start, ${total} files`, false);
       return {
-        tick(newDone: number): void {
-          done = newDone;
-          const tenth = Math.floor(percent(done, total) / 10);
+        tick(newDone?: number): void {
+          done = newDone ?? done;
+          const tenth = done === undefined ? 0 : Math.floor(percent(done, total) / 10);
           if (now() - lastAt < every && tenth <= lastTenth) return;
           lastAt = now();
           lastTenth = tenth;
-          emit(`${prefix(done)} ${body()}`, true);
+          emit(`${prefix(done ?? 0)} ${body()}`, true);
         },
         end(): void {
           finished += total;

@@ -5,9 +5,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { stripVTControlCharacters } from 'node:util';
 import { installedMerge, type MergeCoverage } from '../coverage/merge.mjs';
 import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
-import { completedNode, HEAP_EXHAUSTED, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
+import { completedNode, HEAP_EXHAUSTED, runHeavyNode, type HeavyNodeRun, type OnOutput } from '../runtime/scripts/api/node/run-node.mjs';
 import type { CheckSession, FamilyReport } from './types.mjs';
 
 /** The Jest root of every app: its back end, whose config also names the specs of the root packages. */
@@ -73,14 +74,31 @@ function commandLines(only: readonly string[] | undefined): readonly (readonly s
   return lines;
 }
 
-/** Runs the unit specs of the app at `appRoot`, all of them or `only` the named ones (app-relative), measured unless `coverage` is false. What it writes goes into `scratch`. */
-export async function runUnitSpecs({ appRoot, execute, scratch, only, coverage = true, workers }: { appRoot: string; execute?: HeavyNodeRun | undefined; scratch: string; only?: readonly string[] | undefined; coverage?: boolean; workers?: number | undefined }): Promise<UnitRun> {
+/** Counts the spec files Jest says it has finished, one `PASS` or `FAIL` line each on stderr; its closing summary names the failed ones a second time. */
+function countingSpecs(onCount: (done: number) => void): OnOutput {
+  const finished = new Set<string>();
+  let rest = '';
+  return (chunk, stream) => {
+    if (stream !== 'stderr') return;
+    const lines = (rest + chunk.toString('latin1')).split('\n');
+    rest = lines.pop() ?? '';
+    const before = finished.size;
+    for (const line of lines) {
+      const spec = /^ ?(?:PASS|FAIL) +(.+?)(?: \([^()]*\))?\s*$/u.exec(stripVTControlCharacters(line))?.[1];
+      if (spec !== undefined) finished.add(spec);
+    }
+    if (finished.size > before) onCount(finished.size);
+  };
+}
+
+/** Runs the unit specs of the app at `appRoot`, all of them or `only` the named ones (app-relative), measured unless `coverage` is false. What it writes goes into `scratch`; `onOutput` hears it as it runs. */
+export async function runUnitSpecs({ appRoot, execute, scratch, only, coverage = true, workers, onOutput }: { appRoot: string; execute?: HeavyNodeRun | undefined; scratch: string; only?: readonly string[] | undefined; coverage?: boolean; workers?: number | undefined; onOutput?: OnOutput | undefined }): Promise<UnitRun> {
   const specs = new Map<string, boolean>(), reports: string[] = [];
   let died: string | undefined, output = '';
   for (const [at, paths] of commandLines(only).entries()) {
     const folder = path.join(scratch, String(at)), report = path.join(folder, 'report.json'), measured = path.join(folder, 'coverage-final.json');
     const args = [jestBin(appRoot), ...PROJECT, '--json', '--outputFile', report, ...(coverage ? ['--coverage', '--coverageDirectory', folder] : ['--coverage=false']), ...(paths.length === 0 ? ['--passWithNoTests'] : ['--runTestsByPath', ...paths])];
-    const ran = completedNode(await runHeavyNode(execute, { kind: 'test', label: 'app check test jest unit', args, cwd: path.join(appRoot, JEST_ROOT), env: { ...process.env, ...SHARD_FORM }, workers, maxBuffer: OUTPUT_BYTES }), 'jest');
+    const ran = completedNode(await runHeavyNode(execute, { kind: 'test', label: 'app check test jest unit', args, cwd: path.join(appRoot, JEST_ROOT), env: { ...process.env, ...SHARD_FORM }, workers, maxBuffer: OUTPUT_BYTES, onOutput }), 'jest');
     const said = `${ran.stdout}${ran.stderr}`;
     const verdicts = verdictsOf({ appRoot, report, output: said, status: ran.status });
     for (const [spec, passed] of verdicts.specs) specs.set(spec, passed);
@@ -123,13 +141,13 @@ export async function runTestFamily({ session, execute, judge, expected }: { rea
   const { root } = session;
   const outDir = path.join(root, JEST_ROOT, 'coverage');
   const progress = session.progress.step('test', 'unit specs', expected);
-  // Jest says nothing until it has ended; the tick keeps the running line of the step alive.
-  const alive = setInterval(() => progress.tick(0), 5_000);
+  // The tick keeps the running line of the step alive between two finished specs.
+  const alive = setInterval(() => progress.tick(), 5_000);
   const scratch = makeTempDir('app-unit-');
   try {
     // A report of an earlier run is never read as this one's.
     for (const name of ['coverage-final.json', 'lcov.info']) fs.rmSync(path.join(outDir, name), { force: true });
-    const { specs, died, coverage, output } = await runUnitSpecs({ appRoot: root, execute, scratch });
+    const { specs, died, coverage, output } = await runUnitSpecs({ appRoot: root, execute, scratch, onOutput: countingSpecs((done) => progress.tick(done)) });
     const failed = [...specs].flatMap(([spec, passed]) => (passed ? [] : [spec])).sort();
     const lcov = coverage.length === 0 ? undefined : writeLcov({ appRoot: root, coverage, outDir });
     // A failed spec leaves its sources short in the total, so the coverage is judged only when every spec passed.

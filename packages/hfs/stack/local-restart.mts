@@ -5,7 +5,7 @@
 // started on the built artifact (its `serve.argv`; its own watcher argv only with --watch). A web behind its edge starts beside the running copy
 // on a new backend port, the edge switches to it once its page passed, and only then is the old copy ended, so the tunnel never gets the
 // updating page for a rebuild; any other process is ended (only when it is the one this environment started) just before its start. Each is then
-// waited for, its --timeout counted from its own start (a build queued for a heavy-command slot uses none of it): its health probe on the loopback, and, when the dev tunnel routes its port, the same path over the tunnel's public hostname, which
+// waited for, its --timeout counted from its own start (its build uses none of it): its health probe on the loopback, and, when the dev tunnel routes its port, the same path over the tunnel's public hostname, which
 // is advisory (a WARN, never a failure). `starci lane pull` runs it after a dev checkout moved.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -82,8 +82,8 @@ export async function restartLocal(ctx: StackContext, local: LocalConfig, { exec
   }
   const custody = openCustody(ctx, local);
   const lines: string[] = [];
-  // The readiness budget of each process starts when that process is started, never before its build: a build waits in the heavy-command queue
-  // as long as the host is busy (the harness says it waits), and that wait must not eat the time the started process has to answer.
+  // The readiness budget of each process starts when that process is started, never before its build: however long
+  // the build takes, the started process has its whole time to answer.
   const budgetMs = timeoutSeconds * 1000;
   const startedAt = new Map<string, number>();
   // One build per command, folder and slot in a restart: the api and its MCP doors share `npm run build:be` from `be`.

@@ -36,7 +36,7 @@ const OPTIONS = Symbol('options');
 
 const childEnv = (env: NodeJS.ProcessEnv | undefined): NodeJS.ProcessEnv => ({ ...env, ...(process.env.SystemRoot === undefined ? {} : { SystemRoot: process.env.SystemRoot }) });
 
-/** The real child, unmetered: the heavy governor is the CLI's, the child itself is what the spec runs. It does not block, so compositions run side by side. */
+/** The real child, started by the spec itself and not by the CLI. It does not block, so compositions run side by side. */
 const execute: HeavyNodeRun = (request) => nodeApart({ ...request, env: childEnv(request.env) });
 
 function fixture(t: TestContext, files: Record<string, string>, boot: unknown = { env: { DATABASE_URL: `postgres://app:${SECRET}@db/x` } }) {

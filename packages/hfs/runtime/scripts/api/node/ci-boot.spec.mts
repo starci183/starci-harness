@@ -38,7 +38,7 @@ async function run(cwd: string, wiringOk: boolean, entry: 'green' | 'red' | 'unj
   return { status, output, calls };
 }
 
-test('ci boot reports regular wiring failures and still checks the declared root through the governor', async (t) => {
+test('ci boot reports regular wiring failures and still checks the declared root through the CLI', async (t) => {
   const { status, output, calls } = await run(app(t), false, 'green');
   assert.equal(status, 1);
   assert.match(output, /BE_APP_BOOT_PROOF_MISSING/u);

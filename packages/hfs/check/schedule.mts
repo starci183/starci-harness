@@ -1,8 +1,8 @@
-// schedule.mts - the plan of `starci app check` (contexts/work/lane.md): the steps of the run, what each waits for and its priority, declared once below.
+// schedule.mts - the plan of `starci app check` (contexts/work/lane.md): the steps of the run and what each waits for, declared once below.
 // `app check` is an orchestrator: it hands this plan to the CLI (steps.mts), which starts every step as soon as the steps it is `after` have ended, whatever they came to, so a
 // red family never stops another and one run reports every finding. Each step is a judge: it reads and decides, and every child it needs (a tsc program, an oxlint or ESLint child, the jest
-// run, a project check) is a CLI command it asks for, all it needs at once, but for the typed ESLint children of one side, each asked for when the one before has ended. How many children run together, and what a waiting row of another check may take first,
-// is the CLI's to decide; the priority only orders the children of this run. What the steps found is folded in the order of this list, whatever order they ended in.
+// run, a project check) is a CLI command it asks for, all it needs at once, but for the typed ESLint children of one side, each asked for when the one before has ended. How many children run together
+// is the CLI's to decide. What the steps found is folded in the order of this list, whatever order they ended in.
 import { judgedRun, type HeavyNodeRun, type HeavyRunFacts } from '../runtime/scripts/api/node/run-node.mjs';
 import type { JudgeStep, More, Orchestrate } from '../runtime/scripts/api/node/plan.mjs';
 import { commandRunOf, nodeRunOf, type CommandRun } from './steps.mjs';
@@ -10,19 +10,17 @@ import { commandRunOf, nodeRunOf, type CommandRun } from './steps.mjs';
 /** A step of the run: a family, a part of one, or a part of the run that reads the results of others. */
 export type StepId = 'prepare' | 'test' | 'types' | 'oxlint' | 'lint' | 'hfs' | 'format' | 'checks' | 'audit' | 'coverage' | 'sonar' | 'ratchet' | 'sonar-scan';
 
-/** One step: what must have ended before it starts, and the place of its children among those that wait. */
+/** One step and what must have ended before it starts. */
 export interface StepSpec {
   readonly id: StepId;
   readonly after: readonly StepId[];
-  /** Of the children this run has waiting, those of the step with the highest priority are admitted first: the unit run, then lint, the structure, tsc and oxlint, the rest. */
-  readonly priority: number;
 }
 
 /** What reads the sources, the generated code and the built packages: a step that writes any of them in place comes after all of these. */
 const READERS = ['test', 'types', 'oxlint', 'lint', 'hfs', 'ratchet'] as const;
 
 /**
- * The steps of `app check` with what each waits for and its priority. A step waits only for what it reads or would disturb:
+ * The steps of `app check` with what each waits for. A step waits only for what it reads or would disturb:
  *   - prepare writes the generated code and the built packages that every reader of the sources sees: before all of them, and none of them writes any.
  *   - coverage (CI's coverage step) and sonar (the predictions) read the coverage the test family merged: after test.
  *   - ratchet reads the lint records of this run: after lint.
@@ -30,19 +28,19 @@ const READERS = ['test', 'types', 'oxlint', 'lint', 'hfs', 'ratchet'] as const;
  *   - sonar-scan uploads the findings and the lint report of every step but the ratchet and runs only when they are green: after all of them.
  */
 export const CHECK_GRAPH: readonly StepSpec[] = [
-  { id: 'prepare', after: [], priority: 100 },
-  { id: 'test', after: ['prepare'], priority: 90 },
-  { id: 'types', after: ['prepare'], priority: 60 },
-  { id: 'oxlint', after: ['prepare'], priority: 60 },
-  { id: 'lint', after: ['prepare'], priority: 80 },
-  { id: 'hfs', after: ['prepare'], priority: 70 },
-  { id: 'format', after: [], priority: 40 },
-  { id: 'checks', after: ['prepare', ...READERS], priority: 33 },
-  { id: 'audit', after: [], priority: 30 },
-  { id: 'coverage', after: ['test'], priority: 25 },
-  { id: 'sonar', after: ['test'], priority: 20 },
-  { id: 'ratchet', after: ['prepare', 'lint'], priority: 15 },
-  { id: 'sonar-scan', after: ['prepare', 'test', 'types', 'oxlint', 'lint', 'hfs', 'format', 'checks', 'audit', 'coverage', 'sonar'], priority: 10 },
+  { id: 'prepare', after: [] },
+  { id: 'test', after: ['prepare'] },
+  { id: 'types', after: ['prepare'] },
+  { id: 'oxlint', after: ['prepare'] },
+  { id: 'lint', after: ['prepare'] },
+  { id: 'hfs', after: ['prepare'] },
+  { id: 'format', after: [] },
+  { id: 'checks', after: ['prepare', ...READERS] },
+  { id: 'audit', after: [] },
+  { id: 'coverage', after: ['test'] },
+  { id: 'sonar', after: ['test'] },
+  { id: 'ratchet', after: ['prepare', 'lint'] },
+  { id: 'sonar-scan', after: ['prepare', 'test', 'types', 'oxlint', 'lint', 'hfs', 'format', 'checks', 'audit', 'coverage', 'sonar'] },
 ];
 
 /** The steps that read what `prepare` makes: it runs wherever one of them does. */
@@ -176,7 +174,7 @@ export function checkPlan(input: PlanInput): { readonly steps: readonly JudgeSte
         throw error;
       }
     };
-    return { id: spec.id, after, priority: spec.priority, judge };
+    return { id: spec.id, after, judge };
   });
   return { steps, ended };
 }

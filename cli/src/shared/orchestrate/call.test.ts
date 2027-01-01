@@ -75,14 +75,16 @@ void test("each fact a step names reaches the request of the run its command sta
         },
     }
     const callRun = callerOf({ cwd: store.dir, verbs: [runs] })
+    const heard: string[] = []
     const facts: Required<StepFacts> = {
-        kind: "test", label: "lint be part 2", env: { ADDED: "added" }, baseEnv: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, KEPT: "kept" }, timeoutMs: 30_000, maxOutputBytes: 1000, workers: 1,
+        kind: "test", label: "lint be part 2", env: { ADDED: "added" }, baseEnv: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, KEPT: "kept" }, timeoutMs: 30_000, maxOutputBytes: 1000, workers: 1, onOutput: (chunk) => void heard.push(String(chunk)),
     }
     assert.deepEqual(Object.keys(facts).sort((a, b) => a.localeCompare(b)), [...STEP_FACTS].sort((a, b) => a.localeCompare(b)))
     const { state, output, runId } = await callRun(step("npm exec", [], facts))()
     assert.deepEqual(asked[0], { ...own, ...facts })
     const { stdout, workers } = output as RunResult
     assert.deepEqual([state, stdout.trim(), workers], ["passed", "kept added undefined", 1])
+    assert.equal(heard.join("").trim(), "kept added undefined")
     const row = withCore((db) => db.prepare("SELECT label, kind FROM runs WHERE id = ?").get(runId ?? ""))
     assert.deepEqual([row?.label, row?.kind], ["lint be part 2", "test"])
     await callRun(step("npm exec", [], { label: "alone" }))()

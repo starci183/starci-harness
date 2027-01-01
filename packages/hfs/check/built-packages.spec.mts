@@ -10,7 +10,7 @@ import { e2eInAutomaticGate } from '../runtime/scripts/hfs/architecture/automati
 import { runTypesForApp } from './app-families.mjs';
 import { prepareFindings, prepareInputs } from './prepare.mjs';
 import { buildPackages, builtPackagesOf, workspacesReadBy, TYPES_PACKAGE_BUILD_FAILED } from './built-packages.mjs';
-import { generatedInputs, TYPES_CODEGEN_FAILED } from './codegen.mjs';
+import { TYPES_CODEGEN_FAILED } from './codegen.mjs';
 import { createFakeSession } from './fake-session.mjs';
 import type { CommandRun } from './steps.mjs';
 import type { CheckSession } from './types.mjs';
@@ -229,7 +229,6 @@ test('the prepare step runs the app codegen before the first tsc, on every run',
   calls.length = 0;
   await step();
   assert.equal(calls.filter((call) => call === 'codegen').length, 1, 'the same tree generates again');
-  assert.ok(generatedInputs(root, 'fe/apps/web/').includes('fe/apps/web/src/__generated__/graphql.ts'));
 });
 
 test('a failed codegen is one coded failure and no program runs', async () => {

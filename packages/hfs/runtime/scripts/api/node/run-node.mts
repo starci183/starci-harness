@@ -5,6 +5,9 @@ import { nodeSpawn } from './lib.mjs';
 import { assertMutationFence } from '../../lib/mutation-fence.mjs';
 import { withTempEnv } from '../../../engine/temp-root.mjs';
 
+/** Told of each chunk a child prints, as it prints it. A CLI before 2.2.1 never calls it. */
+export type OnOutput = (chunk: Buffer, stream: 'stdout' | 'stderr') => void;
+
 /** A concrete Node child the CLI starts, in the turns it gives the children of a run. */
 export interface HeavyNodeRequest {
   readonly kind: 'tsc' | 'eslint' | 'test';
@@ -18,6 +21,7 @@ export interface HeavyNodeRequest {
   readonly workers?: number | undefined;
   /** The most output the child may print, in bytes: past it the run fails, never cut silently. */
   readonly maxBuffer: number;
+  readonly onOutput?: OnOutput | undefined;
 }
 
 /** How a run of the CLI's ledger ended. */

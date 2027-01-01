@@ -77,8 +77,8 @@ const shippable = (pkg: WorkspacePackage): boolean => !pkg.private && (pkg.relat
 
 /**
  * Judges a version against what npm serves of it: a version npm does not serve is free, one it serves with the same source digest is the
- * same content, and any other is refused PUBLISH_LOCAL_VERSION_TAKEN, since one version never names two contents (an app pins a version, and
- * its unit specs are keyed on the digest).
+ * same content, and any other is refused PUBLISH_LOCAL_VERSION_TAKEN, since one version never names two contents: an app
+ * pins a version.
  */
 export const judgeVersion = (name: string, version: string, digest: string, served: NpmCopy | undefined): NpmState => {
     if (served === undefined) return "unserved"

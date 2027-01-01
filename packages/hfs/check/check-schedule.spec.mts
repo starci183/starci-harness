@@ -37,23 +37,22 @@ function fakeClock(): FakeClock {
   };
 }
 
-interface Ran { readonly label: string; readonly start: number; end: number; readonly priority: number | undefined }
+interface Ran { readonly label: string; readonly start: number; end: number }
 
-/** A pool that runs `slots` children at once, the waiting ones by the priority of their step, each for `durations[label]` of fake time (1000 without one). */
+/** A pool that runs `slots` children at once, the waiting ones in the order they were asked for, each for `durations[label]` of fake time (1000 without one). */
 function fakePool(clock: FakeClock, slots: number, durations: Readonly<Record<string, number>>) {
   const ran: Ran[] = [];
   const started: PlanStep[] = [];
-  const waiting: { priority: number; go: () => void }[] = [];
+  const waiting: (() => void)[] = [];
   let running = 0;
   const serve = (): void => {
-    waiting.sort((a, b) => b.priority - a.priority);
-    while (running < slots && waiting.length > 0) { running += 1; waiting.shift()?.go(); }
+    while (running < slots && waiting.length > 0) { running += 1; waiting.shift()?.(); }
   };
   const orchestrate = orchestrateWith(async (step) => {
     const label = step.id;
     // The turns are dealt once everything asked for at this moment waits.
-    await new Promise<void>((resolve) => { waiting.push({ priority: step.priority ?? 0, go: resolve }); setImmediate(serve); });
-    const entry: Ran = { label, start: clock.now(), end: -1, priority: step.priority };
+    await new Promise<void>((resolve) => { waiting.push(resolve); setImmediate(serve); });
+    const entry: Ran = { label, start: clock.now(), end: -1 };
     ran.push(entry);
     await clock.sleep(durations[label] ?? 1000);
     entry.end = clock.now();
@@ -105,13 +104,6 @@ void test('steps that wait for nothing run together, and the runs come back in g
   assert.deepEqual(runs.map((run) => run.id), ['prepare', 'test', 'types', 'lint', 'hfs', 'checks']);
   const at = Object.fromEntries(pool.ran.map((entry) => [entry.label, [entry.start, entry.end]]));
   assert.deepEqual(at, { prepare: [0, 1000], test: [1000, 61_000], types: [1000, 6_000], lint: [1000, 21_000], hfs: [1000, 31_000], checks: [61_000, 65_000] });
-});
-
-void test('the children of the more important step start first when one runs at a time', async () => {
-  const clock = fakeClock();
-  const pool = fakePool(clock, 1, {});
-  await clock.drive(runPlan(pool.orchestrate, { bodies: bodiesOf({ format: nothing, types: child('types'), hfs: child('hfs'), lint: child('lint'), test: child('test') }), clock }));
-  assert.deepEqual(pool.ran.map((entry) => entry.label), ['test', 'lint', 'hfs', 'types']);
 });
 
 void test('a step that is not selected is no step of the plan, and none waits for it', () => {
