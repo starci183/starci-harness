@@ -28,7 +28,6 @@ export const NameKeepsItsRoom: Story = {
       actions={
         <G.Cluster gap="inline" wrap={false} justify="end">
           <div><G.IconButton glyph="search" label="Search" variant="border" onPress={noop} /></div>
-          <span hidden data-grammar-overlay-anchor="CommandPalette" />
           <G.DropdownMenu placement="bottom end" entries={PAGE_ACTIONS} trigger={<G.IconButton glyph="more" label="Page commands" variant="border" />} />
           <G.IconButton source={BellGlyph} label="Notifications" variant="border" badge={2} badgeLabel="2 unread" onPress={noop} />
           <G.DropdownMenu placement="bottom end" entries={PAGE_ACTIONS} trigger={<G.Avatar size="md" name="Nguyễn An" seed="an" onPress={noop} />} />
@@ -39,7 +38,7 @@ export const NameKeepsItsRoom: Story = {
   play: async ({ canvasElement }) => {
     const name = [...canvasElement.querySelectorAll<HTMLElement>('.starci-core-top-bar-brand [data-grammar-button-label]')][0];
     await expect(name?.textContent).toBe('Hoa Mộc Spa');
-    // one step between any two commands, whatever hidden anchor stands between them: they stand box against box
+    // one step between any two commands: they stand box against box
     const boxes = [...canvasElement.querySelectorAll('.starci-core-top-bar-actions .starci-core-icon-button')].map((button) => button.getBoundingClientRect());
     const steps = boxes.slice(1).map((box, index) => Math.round(box.left - (boxes[index]?.right ?? 0)));
     await expect(new Set(steps).size).toBe(1);

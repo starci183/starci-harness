@@ -25,15 +25,17 @@ export const resolveOverlayContainer = (anchor: Element | null): Element | null 
  *
  * The container is `null` until the anchor has mounted, so an overlay never renders into the body
  * for one frame before moving into its scope (`defaultOpen` included). Server markup contains only
- * the hidden anchor.
+ * the hidden anchor. Once the container is known the anchor has done its work and leaves the page, before the
+ * first paint: a closed overlay leaves nothing behind that a neighbour or a `:last-child` rule would count.
  */
 export const useOverlayContainer = (component: string) => {
     const anchorRef = useRef<HTMLSpanElement>(null)
     const [container, setContainer] = useState<Element | null>(null)
     useLayoutEffect(() => {
-        setContainer(resolveOverlayContainer(anchorRef.current))
+        // Shown again after a Suspense or an Activity hid it, the effect runs with the anchor already gone: the container stands.
+        if (anchorRef.current !== null) setContainer(resolveOverlayContainer(anchorRef.current))
     }, [])
-    const anchor = <span ref={anchorRef} hidden data-grammar-overlay-anchor={component} />
+    const anchor = container === null ? <span ref={anchorRef} hidden data-grammar-overlay-anchor={component} /> : null
     return { anchor, container } as const
 }
 

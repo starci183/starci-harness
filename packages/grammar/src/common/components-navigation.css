@@ -616,11 +616,9 @@
         /*
          * An icon command draws no ground here, so two of them in a row stand box against box and the workspace name keeps the room: the second takes the step
          * back. What draws its own shape (a text button, a filled icon button, a switch, an avatar) keeps the step on both sides.
-         * The hidden anchor a menu, a popover or a palette leaves after its trigger is no neighbour.
          */
         .starci-core-top-bar-actions .starci-core-cluster { gap: var(--grammar-inline-gap) !important; }
-        :is(.starci-core-top-bar-actions, .starci-core-top-bar-actions .starci-core-cluster) > :is(.starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"], .starci-core-top-bar-custom, :has(> .starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"]:only-child)) + :is(.starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"], .starci-core-top-bar-custom, :has(> .starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"]:only-child)),
-        :is(.starci-core-top-bar-actions, .starci-core-top-bar-actions .starci-core-cluster) > :is(.starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"], .starci-core-top-bar-custom, :has(> .starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"]:only-child)) + [data-grammar-overlay-anchor] + :is(.starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"], .starci-core-top-bar-custom, :has(> .starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"]:only-child)) {
+        :is(.starci-core-top-bar-actions, .starci-core-top-bar-actions .starci-core-cluster) > :is(.starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"], .starci-core-top-bar-custom, :has(> .starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"]:only-child)) + :is(.starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"], .starci-core-top-bar-custom, :has(> .starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"]:only-child)) {
             margin-inline-start: calc(-1 * var(--grammar-inline-gap));
         }
     }

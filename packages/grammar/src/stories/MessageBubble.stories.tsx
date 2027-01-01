@@ -96,3 +96,14 @@ export const FooterKeepsTheWidth: Story = {
     );
   },
 };
+
+/** A thing named in a message keeps its button at the end of the row. A warning or a failure gives a reason: where the words have no room beside it, the button stands under them. */
+export const CardAndNoticeInAMessage: Story = {
+  globals: { grammarFamily: 'core', grammarTheme: 'light' },
+  render: () => (
+    <G.Stack gap="row">
+      <G.MessageBubble side="incoming" author="Sales" body={<G.Alert kind="callout" title="Báo giá chị Thu Trang" description="8.640.000 đ, còn 2 giờ" action={{ label: 'Xem', onAction: () => undefined }} />} />
+      <G.MessageBubble side="incoming" author="Sales" body={<G.Alert kind="callout" tone="cautionary" title="Em chưa trả lời được vì lượt dùng AI của tháng này đã hết, anh chị tăng hạn mức rồi gửi lại giúp em." action={{ label: 'Gửi lại', onAction: () => undefined }} />} />
+    </G.Stack>
+  ),
+};
