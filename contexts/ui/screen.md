@@ -6,6 +6,7 @@ You compose it from the Grammar. How it is arranged, what is large and what beco
 
 - **True.** No icon on each item of a list.
 - **In sight.** An error, a cost, what cannot be undone, what is required and what waits on the reader are never behind a press or cut short.
+- **An illustration for a failure stands on two pages only, those Next.js falls back to**: an address nothing answers (`not-found.tsx`) and the whole app gone (`global-error.tsx`). A 404 about something on a page that is there, and one page that failed in its frame, wear an icon.
 
 ## Where it goes flat though every check passes
 

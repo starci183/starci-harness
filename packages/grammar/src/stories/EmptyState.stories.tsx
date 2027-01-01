@@ -7,8 +7,8 @@ import { BellGlyph, BookGlyph, HomeGlyph, Matrix, State, UserGlyph, familyScope,
 /**
  * The one empty state: a centred stack of media, title, description and actions (one primary, at most one secondary). The media follows the
  * scope of the state: an in-page state (`scope="region"`, the default) wears an icon on a soft brand-tone circle; a page-level state
- * (`scope="page"`: first visit, empty page, paywall) an icon too. Only the 404, and the 500 that took the app's whole frame, wear a decorative
- * illustration, 160px at 1440 and 120px below 48rem.
+ * (`scope="page"`: first visit, empty page, paywall, a record that is gone) an icon too. Only the two pages Next.js falls back to, an address nothing answers and
+ * the whole app gone, wear a decorative illustration, 160px at 1440 and 120px below 48rem.
  */
 const meta: Meta = { title: 'Media/Empty state', parameters: { layout: 'padded' } };
 export default meta;
@@ -142,19 +142,19 @@ const CENTRED_PLACES: ReadonlyArray<G.BottomNavItem> = [
 const CENTRED_GROUPS: ReadonlyArray<G.SidebarGroup> = [{ id: 'main', items: CENTRED_PLACES.map(({ id, label, source }) => ({ id, label, source })) }];
 
 /** The app shell a page-level state stands in: the top bar, the sidebar (wide) or the bottom navigation (phone), one viewport tall. */
-const CentredShell = ({ globals, page }: { readonly globals: Readonly<Record<string, unknown>>; readonly page: G.WorkspaceShellProps['primary'] }) => (
+const CentredShell = ({ globals, page, selected = 'leads' }: { readonly globals: Readonly<Record<string, unknown>>; readonly page: G.WorkspaceShellProps['primary']; readonly selected?: string | null }) => (
   <G.GrammarRoot {...familyScope(globals)}>
     <G.StaticsProvider baseUrl="/media">
       <G.WorkspaceShell
         viewport="fixed"
         header={<G.TopBar position="static" brand={<G.IdentityLockup title="Studio" subtitle="Owner" />} actions={<G.Avatar name="Alex Morgan" size="md" onPress={() => undefined} />} />}
-        navigation={<G.Sidebar label="Workspace" groups={CENTRED_GROUPS} selectedKey="leads" />}
+        navigation={<G.Sidebar label="Workspace" groups={CENTRED_GROUPS} {...(selected === null ? {} : { selectedKey: selected })} />}
         navigationLabel="Workspace navigation"
         navigationTrack="intrinsic"
         navigationVisibility="wide"
         primaryLabel="Leads"
         primary={page}
-        compactNavigation={<G.BottomNav items={CENTRED_PLACES} selectedKey="leads" onAction={noop} />}
+        compactNavigation={<G.BottomNav items={CENTRED_PLACES} {...(selected === null ? {} : { selectedKey: selected })} onAction={noop} />}
         compactNavigationLabel="Workspace places"
       />
     </G.StaticsProvider>
@@ -188,6 +188,46 @@ export const PageEmptyStateCentred: Story = {
       )}
     />
   ),
+};
+
+/** An address nothing answers, in the app's frame: Next.js falls back to `not-found.tsx`, so it wears the picture. No place of the menu is current. */
+export const AddressNotFoundInsideFrame: Story = {
+  name: 'Address not found inside the app frame',
+  parameters: { layout: 'fullscreen', grammar: { bleed: true } },
+  render: (_, { globals }) => (
+    <CentredShell
+      globals={globals}
+      selected={null}
+      page={(
+        <G.Page>
+          <G.EmptyNotice scope="page" message="There is no page here" description="The address is wrong, or the page has moved." media={{ systemPage: 'not-found', illustration: { staticsKey: 'art-square.svg' } }} actionLabel="Back to the home page" actionHref="/" />
+        </G.Page>
+      )}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('[data-grammar-system-page="not-found"]')).not.toBeNull();
+  },
+};
+
+/** The ordinary 404: the page is there, the lead it was asked for is not. The icon of the reason and the way back to the list, never the picture. */
+export const RecordMissingInsideFrame: Story = {
+  name: 'Record missing inside the app frame',
+  parameters: { layout: 'fullscreen', grammar: { bleed: true } },
+  render: (_, { globals }) => (
+    <CentredShell
+      globals={globals}
+      page={(
+        <G.Page>
+          <G.EmptyNotice scope="page" isError reason="missing" message="This lead is no longer here" description="It was deleted, or the link is old." secondary={{ label: 'Back to the leads', href: '#leads' }} />
+        </G.Page>
+      )}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('[data-grammar-error-reason="missing"]')).not.toBeNull();
+    await expect(canvasElement.querySelector('[data-grammar-notice-art]')).toBeNull();
+  },
 };
 
 /** One page that failed while the frame round it still stands (a route's error boundary): the icon of the reason, retry and the way home, never the picture of a system page. */

@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## Unreleased
+
+- Rule: a picture on a failure stands only on the two pages Next.js itself falls back to, an address nothing answers (`not-found.tsx`, in the app's frame or without it) and the whole app gone (`global-error.tsx`). A record that is gone from a page that is there, the ordinary 404, is `EmptyNotice isError reason="missing"`, and one page that failed in its frame `scope="page" isError`: an icon. Look: nothing moved. App follow-up: search for `systemPage` and for a plain `EmptyNotice` that says something is gone, and give each its case.
+
 ## 0.66.3 - 2027-01-01
 
 - Look, both families: words of somebody else stand in a quiet box (the secondary ground, the item corner, the nested inset) with no line at their start: a `Quote`, a quote in a `Markdown` article, a quote and a callout in a `RichNoteSurface`. A callout keeps its tone in its title. Removed with the line: the CSS value `--starci-core-quote-edge`. App follow-up: none.

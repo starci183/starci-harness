@@ -11,7 +11,7 @@ type NotFoundNoticeProps = {
     readonly staticsBaseUrl?: string
 }
 
-/** A missing page (404): the one page-level empty state, an illustration, the words and one way back to the front door. */
+/** An address nothing answers (404), drawn by `not-found.tsx` only: the picture, the words and one way back. A record gone from a page that is there is `isError reason="missing"`. */
 export const NotFoundNotice = (props: NotFoundNoticeProps) => (
     <StaticsProvider baseUrl={props.staticsBaseUrl ?? "/statics"}>
         <EmptyNotice
