@@ -2,6 +2,21 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.68.0 - 2027-01-01
+
+- Added: `OtpInput` keeps the contract of every other field: `value` (the app holds the code, and `""` empties the cells), `errorMessage` and `description` under the cells, `isRequired`, `isLabelHidden`, `span` and `autoFocus`. Its label stands 8 over the cells and its help 4 under them, so in a `Grid kind="form"` it is level with the `Input` beside it. App follow-up: an error written in a `Text` under the cells becomes `errorMessage`; a `key` that changes only to empty the code becomes `value`; a script that puts the cursor in the first cell becomes `autoFocus`.
+- Fixed: a code pasted as a message writes it ("123 456", "123-456", a space before it) fills the six cells of an `OtpInput`. It filled none. App follow-up: none.
+- Breaking: `OtpInput` takes no `labelledBy` and no `describedBy`. App follow-up: the heading that named it becomes `label`, with `isLabelHidden` where the heading stays in view; the text that described it becomes `description` or `errorMessage`.
+- Fixed: while a `ProportionBar` loads, its dots are grey and its legend holds the size of its own words, the row of `rest` too. App follow-up: give it the parts and the `rest` it will have while it loads, where they are known.
+- Look: a bar of a `BarChart` has one look, whether another bar is marked or none is: the `tone`, or one grey with `quiet`. A marked bar (`highlight`, `highlightLast`) is the ink, or `highlightTone`. The bars beside a marked one were pale, and a `quiet` chart with no mark was near black. `barFills` and `barMarkFills` give the same colours, `CHART_QUIET_INK` is the ink, and `CHART_QUIET_BAR` is the new grey. App follow-up: a legend drawn by the app for a `quiet` chart takes `CHART_QUIET_BAR` for the bars that are not marked; drop a `highlight` passed only to keep the bars pale.
+- Fixed: the name of a limit (`capacity`) on a `BarChart` or an `AreaChart` stands over the drawing, at its end, with a few dashes of its line. It lay on the bars. App follow-up: none.
+- Look, on a phone: in a `PageHeader` with one button, the description stands 4 under the title, beside the button. It was pushed down by the height of the button. A title too long for one line beside the button still takes the whole width, with the button after the facts. App follow-up: none.
+- Fixed, on a phone: a disabled button with its `disabledReason` is as wide as the button beside it when the foot of a `Dialog` or a `Drawer` holds them in a `Cluster` or a `Stack`. Under the fields of a `Fieldset`, on a touch screen, the two stand level. App follow-up: none.
+- Look: a `Select isReadOnly` looks and reads like a read-only `Input`: in Core its value with no box and no arrow, in Offset Pop the dashed box. It is a read-only text field to a screen reader, it takes the focus, and the form still sends its option. A read-only `Input` of Core has no white fill behind its words any more. App follow-up: a `Select` swapped for an `Input` or a text where it may only be read goes back to `Select isReadOnly`; a test that finds it as a button finds it as a text field.
+- Look: in a `Grid kind="form"` a field left alone on its row fills the row: the last of three, one before a `span="full"`, the only one. App follow-up: delete `span="full"` on a last field that had it only to close the hole.
+- Look: an `EmptyNotice` stands in the middle of its region, with its icon or as a line (`mark="none"`). The line stood at the start edge. App follow-up: drop a wrapper that centred a line.
+- Added: `EntryHead identity` takes two marks, `{ marks: [<Mark />, <img ... />], name: "Northstar and Cedar Thread" }` (the type `EntryHeadPair`): each 56, the second 8 over the first, read out as one image by its `name`. One mark stays 40 and decorative. App follow-up: two logos the app laid over each other above an `EntryHead` go into `identity`.
+
 ## 0.67.0 - 2027-01-01
 
 - Fixed, Core: the views (`Tabs`) under the name of a side pane have no line under them where nothing follows them in their `PaneSection`, and what stands below keeps 16 from them. Their height is the one they have with a list after them. App follow-up: drop a `Stack` that wraps the `PaneHeader` and the `Tabs` only to keep that line away.
