@@ -8,8 +8,8 @@ import type { Parsed, Repo } from '../rule-types.mjs';
 const WORKFLOW = /(?:^|\/)\.github\/workflows\/[^/]+\.ya?ml$/;
 const DEPLOY = /(?:^|\/)deploy\//;
 const SCRIPT = /(?:^|\/)scripts\//;
-// The Work beside the stacks (concepts, writing, the journeys, the Master Plan) is prose no machine runs, so it may name what it forbids.
-const STACK_SOURCE = /^\.starcistacks\/(?!concepts\/|uat\/|writing\/|master-plan\.yaml$)/;
+// The Work beside the stacks (concepts, writing, the journeys, the drawn pages, the brand, the debt, the Master Plan) is read by people and run by no machine, so it may name what it forbids.
+const STACK_SOURCE = /^\.starcistacks\/(?!brand\/|canvas\/|concepts\/|tech-debt\/|uat\/|writing\/|master-plan\.yaml$)/;
 const COMPOSE = /(?:^|\/)(?:docker-)?compose(?:[.-][^/]*)?\.ya?ml$/;
 const DOCKERFILE = /(?:^|\/)Dockerfile(?:\.[^/]*)?$/;
 const CREDENTIAL_FILE_PARTS = [/(?:^|\/)secrets?\.env(?:\.[^/]*)?/, /(?:^|\/)\.env(?:\.[^/]*)?/, /(?:^|\/)secrets\//, /\.enc(?:\.yaml)?$/];

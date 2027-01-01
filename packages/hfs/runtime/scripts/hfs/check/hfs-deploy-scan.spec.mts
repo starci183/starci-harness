@@ -65,6 +65,7 @@ test(`HFS_HOST_CRON@app schedulers, one-shot cli jobs and comments pass`, (t) =>
     'scripts/fields.sh': '0 0 ? * MON docker version\n',
     'be/src/modules/platform/queues/scheduler.ts': 'cron.schedule("tick", "* * * * *", "select pgmq.send(...)");\n',
     '.starcistacks/production/infra/swarm/stack.yml': 'services:\n  once:\n    command: node be/dist/apps/cli/src/main.js tick\n    deploy:\n      mode: replicated-job\n',
+    '.starcistacks/canvas/pages/booking.html': '<b>Answered yesterday at 9:41</b>\n',
   }), 'HFS_HOST_CRON'), []);
 });
 
