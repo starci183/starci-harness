@@ -26,11 +26,11 @@ h2{font-size:14px;line-height:20px;display:flex;align-items:center;gap:8px}.g{fl
 .wt .x{grid-area:3/2;text-align:left;margin-top:8px}.wt .x .wa{margin:0}.wt .o{display:block;grid-area:3/3;margin-top:8px}}
 
 a{color:inherit;text-decoration:none}
-/* A control follows its ground: grey on the grey, white with one line on the white. */
-body{--face:#ebebec;--field:#ebebeb;--line:transparent}
-.pane,form,.draft,.need,.card{--face:transparent;--field:#fff;--line:#dedee0}
-.bx,.cmd,.alert{--face:#e6e6e8;--field:#e9e9eb;--line:transparent}
-.run{--face:#dcdcdf;--field:#e0e0e2;--line:transparent}
+/* A control follows its ground: a white face with one line on the grey, the line alone on the white. */
+body{--face:#fff;--field:#fff;--line:#dedee0}
+.pane,form,.draft,.need,.card{--face:transparent;--field:transparent;--line:#dedee0}
+.bx,.cmd,.run{--face:#fff;--field:#fff;--line:#dedee0}
+.alert{--face:#e6e6e8;--field:#e9e9eb;--line:transparent}
 .btn:not(.pri):not(.dg):not(.main),.ib,.ico.add,.icons>span,.qs>a{background:var(--face)!important;box-shadow:inset 0 0 0 1px var(--line)!important}
 .top .f,.in:not(.x),.sel,.inp,.top .search,.search,a.find{background:var(--field)!important;box-shadow:inset 0 0 0 1px var(--line)!important}
 .in.x{background:var(--field)!important}

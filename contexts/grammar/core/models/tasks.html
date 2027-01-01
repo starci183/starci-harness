@@ -60,11 +60,11 @@ code{font-size:12px;line-height:20px}.pane h2+ul{margin-top:0}.ph h1{overflow-wr
 .lgx{display:flex!important;flex-direction:column}.lgx .pane{order:0;margin:0;overflow:visible}.lgx .list{display:flex;order:1;padding:12px 4px 24px}.lgx .list .sr{margin:8px 12px 4px}.lgx .hid,.lgx .list li:nth-child(n+7){display:none}.job{display:block;margin-top:28px}.job h2 .seg{width:auto;margin:0 0 0 auto}.job h2 .seg a{padding:0 16px}.job>div+div{margin-top:28px}.lgx .ph{flex-wrap:wrap}.lgx .ph .g{flex:1 1 240px}.lgx .ph .btn{margin-left:52px}
 .set .ph{flex-wrap:wrap}.set .ph .seg{margin:4px 0 0}.set .md{display:none}.sel{display:flex;margin-top:12px}.sel svg{margin-left:auto}.fl li{grid-template-columns:112px minmax(0,1fr)}.ac small{max-width:210px}.set .hk .btn{padding:0 14px}}
 a{color:inherit;text-decoration:none}
-/* A control follows its ground: grey on the grey, white with one line on the white. */
-body{--face:#ebebec;--field:#ebebeb;--line:transparent}
-.pane,form,.draft,.need,.card{--face:transparent;--field:#fff;--line:#dedee0}
-.bx,.cmd,.alert{--face:#e6e6e8;--field:#e9e9eb;--line:transparent}
-.run{--face:#dcdcdf;--field:#e0e0e2;--line:transparent}
+/* A control follows its ground: a white face with one line on the grey, the line alone on the white. */
+body{--face:#fff;--field:#fff;--line:#dedee0}
+.pane,form,.draft,.need,.card{--face:transparent;--field:transparent;--line:#dedee0}
+.bx,.cmd,.run{--face:#fff;--field:#fff;--line:#dedee0}
+.alert{--face:#e6e6e8;--field:#e9e9eb;--line:transparent}
 .btn:not(.pri):not(.dg):not(.main),.ib,.ico.add,.icons>span,.qs>a{background:var(--face)!important;box-shadow:inset 0 0 0 1px var(--line)!important}
 .top .f,.in:not(.x),.sel,.inp,.top .search,.search,a.find{background:var(--field)!important;box-shadow:inset 0 0 0 1px var(--line)!important}
 .in.x{background:var(--field)!important}
