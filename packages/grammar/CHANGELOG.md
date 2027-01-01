@@ -2,9 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
-## 0.66.4 - 2027-01-01
+## 0.67.0 - 2027-01-01
 
 - Fixed, Core: the views (`Tabs`) under the name of a side pane have no line under them where nothing follows them in their `PaneSection`, and what stands below keeps 16 from them. Their height is the one they have with a list after them. App follow-up: drop a `Stack` that wraps the `PaneHeader` and the `Tabs` only to keep that line away.
+
+- Look, Core: a field (`Input`, `Textarea`, `Select`, `SearchField` and the rest) and a `Button variant="border"` follow the ground they stand on, everywhere. On white (a card, the white pane, a dialog, a drawer, a popover) they are outlined: clear, with one line. On the grey (the page, a pane or a rail beside the white one, an `Inset`, a card inside a card) they are raised: white with the thin shadow of a field. They were a grey fill there. A bordered icon button, the composer, the segmented views and a control in an `Alert` or a message keep their look. The heights are the same. App follow-up: none.
+- Fixed, Core: a `Select appearance="pill"` or `"compact"` wears the same edge as every other field; the first cell of an `OtpInput` shows its whole line; in forced colours every field shows its edge. App follow-up: none.
 
 ## 0.66.3 - 2027-01-01
 

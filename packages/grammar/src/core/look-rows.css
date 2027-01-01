@@ -233,7 +233,7 @@
 @layer starci-grammar-core {
     /* @grammar-owner: CodeBlock */
     .grammar-common-root[data-grammar-family="core"] .starci-core-code-block {
-        --starci-core-control-face: color-mix(in oklab, var(--default), var(--foreground) 3%); --starci-core-control-line: transparent;
+        --starci-core-control-face: color-mix(in oklab, var(--default), var(--foreground) 3%); --starci-core-control-line: transparent; --starci-core-icon-face: color-mix(in oklab, var(--default), var(--foreground) 3%);
         --grammar-code-block-head-height: calc(var(--starci-core-control-min-size) + 2 * var(--grammar-inline-gap));
     }
     /* Set in a theme of its own it brings that theme's ground. */

@@ -5,11 +5,11 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-pressable-field-shortcut { border: 0 !important; background: transparent !important; }
     /* @grammar-owner: Input, Textarea, Select, ComboBox, SearchField, NumberField, DatePicker, OtpInput, CopyField, ColorPicker, PressableField */
     /*
-     * A field follows its ground (look-surfaces.css): the grey fill on the grey, white with one thin line on white. HeroUI draws a field's edge in its composed
+     * A field follows its ground (look-surfaces.css): clear with one thin line on white, raised on the grey: white with the field's shadow. HeroUI draws a field's edge in its composed
      * box-shadow, so the line goes in `--tw-shadow` and the focus and invalid rings stay. The composer keeps its own look.
      */
     .grammar-common-root[data-grammar-family="core"] :is(.input, .input-group, .textarea, .number-field__group, .search-field__group, .date-input-group, .input-otp__slot, .select__trigger, .color-input-group, .starci-core-pressable-field):not([data-grammar-composer], [data-grammar-in-composer] *, [data-grammar-schema-state="writing"] *, textarea:read-only:not(:disabled)) {
-        --tw-shadow: 0 0 0 var(--grammar-hairline) var(--starci-core-control-line) !important;
+        --tw-shadow: 0 0 0 var(--grammar-hairline) var(--starci-core-control-line), var(--starci-core-control-raise) !important;
         --input-autofill-base: var(--surface);
         --input-bg: var(--starci-core-field-face) !important;
         --input-bg-hover: var(--starci-core-field-face) !important;
@@ -21,9 +21,26 @@
         background-color: var(--starci-core-field-face) !important;
     }
     .grammar-common-root[data-grammar-family="core"] .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea):not(:focus-visible) {
-        box-shadow: 0 0 0 var(--grammar-hairline) var(--starci-core-control-line) !important;
+        box-shadow: 0 0 0 var(--grammar-hairline) var(--starci-core-control-line), var(--starci-core-control-raise) !important;
     }
 
+    /* Forced colours drop every shadow, so there the edge of a field is a system outline. A focused one has the outline of its focus. */
+    @media (forced-colors: active) {
+        /* @grammar-owner: Input, Textarea, Select, ComboBox, SearchField, NumberField, DatePicker, OtpInput, CopyField, ColorPicker, PressableField */
+        .grammar-common-root[data-grammar-family="core"] :is(.input, .input-group, .textarea, .number-field__group, .search-field__group, .date-input-group, .input-otp__slot, .select__trigger, .color-input-group, .starci-core-pressable-field):not([data-grammar-composer], [data-grammar-in-composer] *, :focus-within, [data-active="true"]) {
+            outline: var(--grammar-hairline) solid ButtonBorder !important;
+            outline-offset: calc(var(--grammar-hairline) * -1) !important;
+        }
+    }
+
+    /* @grammar-owner: OtpInput */
+    /* The strip of a code scrolls, so it cuts what lies outside it: it keeps room for the line and the ring of its first and last cell. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-otp-field .starci-core-horizontal-scroll-region {
+        margin-inline: calc(var(--grammar-ring-width) * -1) !important;
+        padding-inline: var(--grammar-ring-width) !important;
+    }
+
+    /* @grammar-owner: Input, Textarea, Select, ComboBox, SearchField, NumberField, DatePicker, OtpInput, CopyField, ColorPicker, PressableField */
     /* Hover is one ink step on whichever face the field wears. */
     @media (hover: hover) {
         /* @grammar-owner: Input, Textarea, Select, ComboBox, SearchField, NumberField, DatePicker, OtpInput, CopyField, ColorPicker, PressableField */
@@ -54,6 +71,10 @@
     }
 
     /* @grammar-owner: Select */
+    /* A pill or compact trigger wears the edge of its ground like every field; Common's lock takes the shadow off it. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-select:not([data-invalid="true"], [data-grammar-invalid="true"], [data-grammar-in-composer] *):is([data-grammar-select-appearance="pill"], [data-grammar-select-appearance="compact"]) .starci-core-select-trigger:not(:focus-visible, [data-focus-visible="true"]) {
+        box-shadow: 0 0 0 var(--grammar-hairline) var(--starci-core-control-line), var(--starci-core-control-raise) !important;
+    }
     /* A pill or compact filter trigger is the same field frame as the rest; its offset focus ring is restated because the shadow is locked. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-select:not([data-invalid="true"], [data-grammar-invalid="true"]):is([data-grammar-select-appearance="pill"], [data-grammar-select-appearance="compact"]) .starci-core-select-trigger:is(:focus-visible, [data-focus-visible="true"]) {
         box-shadow: 0 0 0 var(--grammar-ring-width) var(--background), 0 0 0 calc(var(--grammar-ring-width) * 2) var(--focus) !important;

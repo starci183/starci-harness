@@ -16,7 +16,7 @@ import { useStanding } from "../../standingContext.js"
  * A Button is exactly one of:
  *
  *   - `primary`: solid, the ONE main action of a card or region (the CTA; at most one per region, law `DNA-COMMON-ONE-PRIMARY-PER-REGION`);
- *   - `border`: an outline, every secondary action (the default; a retry, a cancel, a row action, a head action);
+ *   - `border`: every secondary action, outlined on white and raised (white with a thin edge) on the grey (the default; a retry, a cancel, a row action, a head action);
  *   - `danger`: a destructive action (delete, disconnect, stop for good);
  *   - `link`: paints nothing in any state (no background, border, shadow or hover tint): its content is clear at rest and dims to 0.6 on hover and press,
  *     the cursor is a pointer, keyboard focus keeps the focus ring, selected (`isActive`) is the accent ink, disabled is 0.3. ONLY for a button in a TIGHT
@@ -54,7 +54,7 @@ export type ButtonLook =
         readonly tone?: ButtonTone
     }
     | {
-        /** `border` (default): an outline, any secondary action. `danger`: the press destroys or cannot be undone, and is confirmed first. `link`: paints nothing, only in a tight spot (a repeated row action, a narrow head, inside a control). A computed look takes this branch, untoned. */
+        /** `border` (default): any secondary action. `danger`: the press destroys or cannot be undone, and is confirmed first. `link`: paints nothing, only in a tight spot (a repeated row action, a narrow head, inside a control). A computed look takes this branch, untoned. */
         readonly variant?: ButtonVariant
         readonly tone?: never
     }

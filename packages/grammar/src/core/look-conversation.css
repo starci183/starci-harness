@@ -18,7 +18,7 @@
     }
 
     .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="outgoing"]:not([data-grammar-bubble-content="card"]) .starci-core-message-bubble-body {
-        --starci-core-control-face: color-mix(in oklab, var(--default), var(--foreground) 6%); --starci-core-field-face: var(--fill); --starci-core-control-line: transparent;
+        --starci-core-control-face: color-mix(in oklab, var(--default), var(--foreground) 6%); --starci-core-field-face: var(--fill); --starci-core-control-line: transparent; --starci-core-control-raise: 0 0 transparent; --starci-core-icon-face: color-mix(in oklab, var(--default), var(--foreground) 6%);
         padding: var(--grammar-inset-nested) var(--grammar-inset-card) !important;
         background: var(--default) !important;
         color: var(--foreground) !important;
@@ -60,13 +60,13 @@
 
     /* A card in the conversation is a card like any other: white, one thin line, its answers bordered buttons standing inside it. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-content="card"] .starci-core-message-bubble-body {
-        --starci-core-control-face: transparent; --starci-core-field-face: var(--surface); --starci-core-control-line: var(--border);
+        --starci-core-on-white: ;
         --_card-face-inset: calc(var(--spacing) * 3) !important;
     }
 
     .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-content="card"] .starci-core-message-bubble-body :is(h3, h4) { font-weight: var(--grammar-type-label-item-weight) !important; }
     /* @grammar-owner: CardKeyboard */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-card-keyboard[data-grammar-in-bubble][data-grammar-bubble-card="true"] { --starci-core-control-face: transparent; --starci-core-field-face: var(--surface); --starci-core-control-line: var(--border); }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-card-keyboard[data-grammar-in-bubble][data-grammar-bubble-card="true"] { --starci-core-on-white: ; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-card-keyboard[data-grammar-in-bubble][data-grammar-bubble-card="true"]:is([data-grammar-keyboard-kind="rows"], [data-grammar-keyboard-kind="list"]) { gap: var(--grammar-inline-gap) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-card-keyboard[data-grammar-in-bubble][data-grammar-bubble-card="true"][data-grammar-keyboard-placement="inside"]:is([data-grammar-keyboard-kind="rows"], [data-grammar-keyboard-kind="list"]) {
         margin: var(--_card-face-inset) 0 0 !important;
@@ -93,7 +93,7 @@
     }
     /* @grammar-owner: Inset */
     .grammar-common-root[data-grammar-family="core"] .starci-core-inset:is([data-grammar-bubble-body="incoming"], [data-grammar-bubble-card="true"])[data-grammar-bubble-body][data-grammar-bubble-body][data-grammar-bubble-body] {
-        --starci-core-control-face: transparent; --starci-core-field-face: var(--surface); --starci-core-control-line: var(--border);
+        --starci-core-on-white: ;
         background: var(--surface) !important;
     }
     /* A loading line must still read on the soft fill. */
@@ -119,7 +119,7 @@
     /* @grammar-owner: Textarea */
     /* The composer is one soft field with no outline; the focus ring and the invalid edge stay. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-textarea-box[data-grammar-composer-box="own"] {
-        --starci-core-control-face: var(--surface);
+        --starci-core-control-face: var(--surface); --starci-core-control-raise: 0 0 transparent; --starci-core-icon-face: var(--surface);
         border-color: transparent !important;
         border-radius: var(--grammar-radius-item) !important;
         background: var(--fill) !important;
@@ -182,13 +182,13 @@
     /* The frame takes the ground of its host; standing alone it is the raised surface itself. */
     .grammar-common-root[data-grammar-family="core"] :is(.starci-core-chat-frame, .starci-core-chat-frame-header, .starci-core-chat-frame-thread, .starci-core-chat-frame-footer) { background: transparent !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-chat-frame:not(.starci-core-pane *, [data-grammar-overlay-surface] *, .starci-core-surface *, .starci-core-split-pane *, .starci-core-vault-frame *) {
-        --starci-core-control-face: transparent; --starci-core-field-face: var(--surface); --starci-core-control-line: var(--border);
+        --starci-core-on-white: ;
         background: var(--surface) !important;
     }
 
     /* A decision is no reply: its foot is a band of its own from edge to edge, and its quiet buttons are a step darker than it. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-chat-frame-footer[data-grammar-chat-decision="true"] {
-        --starci-core-control-face: color-mix(in oklab, var(--default), var(--foreground) 6%); --starci-core-field-face: var(--fill); --starci-core-control-line: transparent;
+        --starci-core-on-white: initial; --starci-core-icon-grey: color-mix(in oklab, var(--default), var(--foreground) 6%);
         padding-block-start: var(--grammar-row-gap) !important;
         background: var(--default) !important;
     }
@@ -215,14 +215,14 @@
     /* The main pane is the white surface; every other pane, its head and its foot, stands on the ground. A declared well of cards stays on the ground. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-pane {
         --_look-ground: var(--background);
-        --starci-core-control-face: var(--default); --starci-core-field-face: var(--fill); --starci-core-control-line: transparent;
+        --starci-core-on-white: initial;
 
         background-color: var(--_look-ground) !important;
     }
 
     .grammar-common-root[data-grammar-family="core"] .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not(:has(.starci-core-pane-grid), [data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"]) {
         --_look-ground: var(--surface);
-        --starci-core-control-face: transparent; --starci-core-field-face: var(--surface); --starci-core-control-line: var(--border);
+        --starci-core-on-white: ;
     }
     /* @grammar-owner: PaneSection */
 
@@ -374,7 +374,7 @@
     /* @grammar-owner: ResizableSplitPane */
     /* The primary region is the raised surface; the resize line shows only when pointed at, dragged or focused. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-split-pane:not(.starci-core-pane *, .starci-core-surface *) > .starci-core-split-region[data-grammar-split-region="primary"]:not(:has(.starci-core-pane-grid)) {
-        --starci-core-control-face: transparent; --starci-core-field-face: var(--surface); --starci-core-control-line: var(--border);
+        --starci-core-on-white: ;
         background: var(--surface) !important;
     }
 
@@ -392,7 +392,7 @@
 
     /* @grammar-owner: VaultFrame */
     /* The editor column is the raised surface; the ribbon, the side panes and the status stand on the ground with no dividers. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-vault-center { --starci-core-control-face: transparent; --starci-core-field-face: var(--surface); --starci-core-control-line: var(--border); background: var(--surface) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-vault-center { --starci-core-on-white: ; background: var(--surface) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-vault-frame > .starci-core-vault-ribbon .starci-core-ribbon { background: transparent !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-vault-frame[data-phone="false"] > .starci-core-vault-center {
         margin: var(--grammar-inline-gap) !important;
