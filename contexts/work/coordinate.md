@@ -12,7 +12,7 @@ For whoever starts agents, and for an agent whose command is slow. The page of t
 ## Processor and memory: look before you wait
 
 ```sh
-starci host load            # processor and memory by worktree and command, the heaviest first, with the run that owns each
+starci host load            # red: out of processor or memory; who has it, by worktree and command, the heaviest first, with the run that owns each
 ```
 
 | You see | Do |
@@ -21,7 +21,7 @@ starci host load            # processor and memory by worktree and command, the 
 | a run of another session | write to that session what you saw and what waits for it; never end it yourself |
 | a run nobody owns | `starci lane reap`, read the plan, then `--execute` |
 | one command with a process for each core | run it for the changed files only (`--files`) |
-| the processor idle and the run still | it waits for a lock: `lane_locks` names the holder |
+| green, and the run stands still | it waits for a lock: `lane_locks` names the holder |
 | the disk full | the section Disk of [machine/computer](../machine/computer.md) |
 
 Say what you found in one line to the owner: which command, whose, how much. Never "the machine is slow".

@@ -32,7 +32,7 @@ starci lane remove <worktree> --execute   # a landed lane of your own
 
 ## Memory and processes
 
-Slow, and you do not know why: `starci host load`, then [work/coordinate](../work/coordinate.md#it-is-slow-look-before-you-wait).
+Slow, and you do not know why: `starci host load`, then [work/coordinate](../work/coordinate.md#processor-and-memory-look-before-you-wait).
 
 - A run nobody owns holds memory or a lock: `starci lane reap`, then `--execute`. Last resort: `starci lane kill <id>` of a run or a lock, then `--execute`, and only what is yours.
 - End a process only by a pid you recorded, never by a name like `node`.

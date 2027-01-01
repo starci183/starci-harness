@@ -5,4 +5,5 @@ import { monitorConfig } from "@/modules/config"
 export const register = (): void => startNextMonitor(monitorConfig())
 
 /** Sends what a page, a route or an action failed with on the server. */
-export const onRequestError: typeof reportRequestError = (cause, request, route) => reportRequestError(cause, request, route)
+export const onRequestError: typeof reportRequestError = (cause, request, route) =>
+    reportRequestError(cause, request, route)

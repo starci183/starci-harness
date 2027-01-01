@@ -3,7 +3,7 @@ import test from "node:test"
 import { listProcesses } from "../../shared/process-table.js"
 import type { HostProcess } from "../../shared/process-table.js"
 import type { VerbContext } from "../../shared/verb.js"
-import { describeLoad, hostLoadVerb, loadsOf, programOf } from "./load.js"
+import { describeLoad, hostLoadVerb, loadsOf, programOf, shortOf } from "./load.js"
 
 const MB = 1_048_576
 const row = (pid: number, ppid: number, cpuMs: number, more: Partial<HostProcess> = {}): HostProcess => ({ pid, ppid, name: "node.exe", commandLine: "node x.js", cpuMs, startedMs: 1000 + pid, cwd: "D:/lanes/one/be", memoryBytes: 100 * MB, ...more })
@@ -45,9 +45,26 @@ void test("the processor at rest is no load, and a process whose folder is not t
     assert.deepEqual(loads.map(({ worktree, processes }) => ({ worktree, processes })), [{ worktree: null, processes: 1 }])
 })
 
-void test("the first line says the processor, the memory and the disk, each other one command and its run", () => {
-    const text = describeLoad({ busyPercent: 97, cores: 28, freeMemoryMb: 2048, memoryMb: 65536, freeDiskMb: 102400, loads: [{ worktree: "D:/lanes/one", command: "eslint .", run: "abcdef12-0", processes: 30, cores: 24.5, memoryMb: 10240 }] })
-    assert.equal(text, "processor 97% of 28 cores, memory 2.0 GB free of 64.0 GB, disk 100.0 GB free\n 24.5 cores  10.0 GB   30 processes  D:/lanes/one  eslint .  (run abcdef12)")
+void test("the first line says the processor, the memory and the disk, then each worktree with its heaviest commands, the heaviest first", () => {
+    const one = { worktree: "D:/lanes/one", command: "eslint .", run: "abcdef12-0", processes: 30, cores: 14.5, memoryMb: 10240 }
+    const loads = [{ ...one, worktree: null, command: "postgres", run: null, cores: 15 }, one, { ...one, command: "node jest", run: null, processes: 1, cores: 3, memoryMb: 1024 }]
+    const text = describeLoad({ busyPercent: 97, cores: 40, freeMemoryMb: 2048, memoryMb: 65536, freeDiskMb: 102400, short: ["processor", "memory"], loads })
+    assert.deepEqual(text.split("\n"), [
+        "processor 97% of 40 cores, memory 2.0 GB free of 64.0 GB, disk 100.0 GB free",
+        " 17.5 cores  11.0 GB   31 processes  D:/lanes/one",
+        "     14.5 cores  10.0 GB   30 processes  eslint .  (run abcdef12)",
+        "      3.0 cores   1.0 GB    1 processes  node jest",
+        " 15.0 cores  10.0 GB   30 processes  outside a repository",
+        "     15.0 cores  10.0 GB   30 processes  postgres",
+        "  6.3 cores by processes that ended meanwhile: many short commands one after another",
+        "red: this computer has no processor and no memory left; the first lines say who has it",
+    ])
+})
+
+void test("it is red when the processor or the memory is gone, and green else", () => {
+    assert.deepEqual(shortOf({ busyPercent: 95, freeMemoryMb: 30_000, memoryMb: 64_000 }), ["processor"])
+    assert.deepEqual(shortOf({ busyPercent: 20, freeMemoryMb: 3_000, memoryMb: 64_000 }), ["memory"])
+    assert.deepEqual(shortOf({ busyPercent: 94, freeMemoryMb: 3_200, memoryMb: 64_000 }), [])
 })
 
 void test("on this computer it sees the process that asks, with its memory, and a processor and a memory that can be", async () => {
@@ -55,7 +72,8 @@ void test("on this computer it sees the process that asks, with its memory, and 
     assert.ok(data.busyPercent >= 0 && data.busyPercent <= 100, String(data.busyPercent))
     assert.ok(data.freeMemoryMb > 0 && data.freeMemoryMb < data.memoryMb)
     const mine = data.loads.filter(({ worktree, memoryMb }) => worktree !== null && memoryMb > 10)
-    assert.ok(mine.some(({ command }) => command.startsWith("node")), JSON.stringify(data.loads.slice(0, 5)))
+    // Under a run of the harness the line stands under the label of that run, else under its program.
+    assert.ok(mine.some(({ command, run }) => run !== null || command.startsWith("node")), JSON.stringify(data.loads.slice(0, 5)))
     const table = await listProcesses(false)
     assert.ok(typeof table !== "string" && (table.find(({ pid }) => pid === process.pid)?.cpuMs ?? 0) > 0)
 })
