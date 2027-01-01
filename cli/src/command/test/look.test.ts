@@ -1,9 +1,6 @@
 // starci test look (contexts/app/brand.md): the declaration it reads, the shots it plans, the cookies it hands the browser and the index it writes.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
-import { dirname, join } from "node:path"
 import { testLookVerb, lookEnvOf, lookIndex, lookPlan, lookStamp, sessionCookies, shotFile, signedOut, widthsOf } from "./look.js"
 
 const declared = {
