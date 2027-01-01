@@ -69,6 +69,12 @@ export function groupsIn(things: readonly LoadedShapes[], place: Place, query: s
     })
 }
 
+/** The things a name of the sheet means: the one of that name, else every one whose folder is called so (two apps may each have one). */
+export function thingsNamed(things: readonly LoadedShapes[], name: string): readonly LoadedShapes[] {
+    const exact = things.filter((thing) => thing.name === name)
+    return exact.length > 0 ? exact : things.filter((thing) => thing.name.endsWith(`.${name}`))
+}
+
 /** The list "previous" and "next" of one thing walk: the place it was opened from, else its kind. */
 export function walkOf(things: readonly LoadedShapes[], place: Place, id: string): readonly LoadedShapes[] {
     const listed = groupsIn(things, place, "").flatMap((group) => group.things)

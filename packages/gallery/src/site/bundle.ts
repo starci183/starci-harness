@@ -13,6 +13,8 @@ import { pagesRoot } from "./routes.ts"
 import { writeStubs } from "./stubs.ts"
 
 const APP_MODULE = "virtual:starci-gallery/app"
+/** In place of a stylesheet every frame already has. */
+const SHEET_MODULE = "\0starci-gallery:sheet"
 const here = path.dirname(fileURLToPath(import.meta.url)).replaceAll("\\", "/")
 /** This package's own folder, wherever it is installed. */
 const PACKAGE = `${path.resolve(here, "..", "..").replaceAll("\\", "/")}/`
@@ -39,12 +41,17 @@ export interface Frames {
 
 function appModule(project: Project, files: AppFiles, config: GalleryConfig, drawn: () => Drawn): Plugin {
     const root = pagesRoot(files.dir)
-    const map = (names: ReadonlySet<string>): string => `{${[...names].sort().map((name) => `${JSON.stringify(name)}: () => import(${JSON.stringify(`${root}/${name}`)})`).join(",\n")}}`
+    const map = (names: ReadonlySet<string>): string => `{${[...names].sort().map((name) => `${JSON.stringify(name)}: () => import(${JSON.stringify(path.posix.normalize(`${root}/${name}`))})`).join(",\n")}}`
     return {
         name: "starci-gallery:app",
         enforce: "pre",
         async resolveId(source, importer, options) {
             if (source === APP_MODULE) return `\0${APP_MODULE}`
+            // a file that brings its own document imports the app's stylesheet, as its root layout does
+            if (importer !== undefined && source.endsWith(".css")) {
+                const sheet = path.resolve(path.dirname(importer), source).replaceAll("\\", "/")
+                if (sheet === files.css || files.sheets.includes(sheet)) return SHEET_MODULE
+            }
             if (importer === undefined || /^[./\0]|^[A-Za-z]:|^virtual:/u.test(source)) return null
             // what the package or a stand-in imports resolves from the app, and the shared libraries resolve from it wherever they are imported
             const from = importer.replaceAll("\\", "/")
@@ -53,6 +60,7 @@ function appModule(project: Project, files: AppFiles, config: GalleryConfig, dra
             return this.resolve(source, `${files.dir}/package.json`, { ...options, skipSelf: true })
         },
         load(id) {
+            if (id === SHEET_MODULE) return "export {}"
             if (id !== `\0${APP_MODULE}`) return null
             const providers = files.providers === null ? `import { createElement } from "react"\nimport { NextIntlClientProvider } from "next-intl"\nexport const Providers = (props) => createElement(NextIntlClientProvider, props)` : `export { Providers } from ${JSON.stringify(files.providers)}`
             const { pages, layouts } = drawn()

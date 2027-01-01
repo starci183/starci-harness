@@ -1,6 +1,7 @@
 // The sheet (`#/sheet?things=<name>,...`): all shapes of the named things on one page, 390 beside 1440, for one look at them together.
 import { Cluster, EmptyNotice, Page, PaneGrid, Pane, PaneSection, Section, Stack, Text } from "@starci/grammar/core"
 import type { ReactElement } from "react"
+import { thingsNamed } from "../book.ts"
 import { fill, labelsFor } from "../labels.ts"
 import type { Labels } from "../labels.ts"
 import type { LoadedShapes } from "../shape.ts"
@@ -34,7 +35,7 @@ function Laid({ thing }: { readonly thing: LoadedShapes }): ReactElement {
 }
 
 export function Sheet({ names }: { readonly names: readonly string[] }): ReactElement {
-    const things = names.flatMap((name) => data.shapes.filter((thing) => thing.name === name))
+    const things = names.flatMap((name) => thingsNamed(data.shapes, name))
     return (
         <Page chrome="panes" header={{ title: labels.bookSheet }}>
             <PaneGrid label={labels.bookSheet} areas={{ base: ["main"] }} columns={{ base: ["fill"] }}>

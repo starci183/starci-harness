@@ -1,21 +1,29 @@
 // Which files of an app answer an address: the app router's folders under `src/app/[locale]` (route groups cross, `[name]` takes a segment, `[...name]` all that are left). The layout of the locale
-// segment itself is the document, not the frame of a page, and is left out.
+// segment itself is the document, not the frame of a page, and is left out. Files above that segment are named with `../`.
 import fs from "node:fs"
 import path from "node:path"
+import { leavesAlone } from "./proxy.ts"
 
 /** The values of an address: a `[...name]` holds several. */
 export type RouteParams = Readonly<Record<string, string | readonly string[]>>
 
-/** The nearest `not-found` of a page, in the layouts of its own folder and above. */
+/** The nearest `not-found` of a page, in the layouts and the error files of its own folder and above. */
 export interface Missing {
     readonly page: string
     readonly layouts: readonly string[]
+    readonly errors: readonly string[]
+    /** It stands above the providers of the app, and brings what it needs itself. */
+    readonly isBare: boolean
 }
 
 export interface AppRoute {
-    /** Paths from the pages' root, with `/`. */
-    readonly page: string
+    /** Paths from the pages' root, with `/`. Null when no page answers the address: `missing` is drawn. */
+    readonly page: string | null
     readonly layouts: readonly string[]
+    /** The `error` files of the page's folder and above. */
+    readonly errors: readonly string[]
+    /** What stands in for everything, the providers too, when no file of `errors` catches: the `error` above the locale, then `global-error`. */
+    readonly outer: readonly string[]
     /** What stands in for the page when it calls `notFound()`. */
     readonly missing: Missing | null
     readonly params: RouteParams
@@ -44,17 +52,43 @@ const folders = (dir: string): string[] =>
 
 const folderOf = (file: string): string => file.split("/").slice(0, -1).join("/")
 
-function missingOf(root: string, page: string, layouts: readonly string[]): Missing | null {
-    for (let at = folderOf(page); ; at = folderOf(at)) {
-        const file = fileIn(at === "" ? root : `${root}/${at}`, "not-found")
-        if (file !== null) return { page: at === "" ? file : `${at}/${file}`, layouts: layouts.filter((layout) => `${at}/`.startsWith(`${folderOf(layout)}/`)) }
-        if (at === "") return null
+/** The files of that name in a folder and above it, up to the pages' root, the nearest first. */
+function over(root: string, folder: string, name: string): string[] {
+    const found: string[] = []
+    for (let at = folder; ; at = folderOf(at)) {
+        const file = fileIn(at === "" ? root : `${root}/${at}`, name)
+        if (file !== null) found.push(at === "" ? file : `${at}/${file}`)
+        if (at === "") return found
     }
 }
 
-/** The route of an address, or null when no page of the app answers it. */
+const hasLocale = (root: string): boolean => root.endsWith("/[locale]")
+
+/** A file of `src/app` itself, where the pages start in `[locale]` below it. */
+function aboveLocale(root: string, name: string): string[] {
+    const file = hasLocale(root) ? fileIn(folderOf(root), name) : null
+    return file === null ? [] : [`../${file}`]
+}
+
+/** The `not-found` of the app's root: what Next draws for an address no route answers. */
+function rootMissing(root: string): Missing | null {
+    const [above] = aboveLocale(root, "not-found")
+    // the providers stand in the locale's layout, unless the app keeps them beside the root one
+    if (above !== undefined) return { page: above, layouts: [], errors: [], isBare: fileIn(root, "providers") !== null || fileIn(folderOf(root), "providers") === null }
+    const own = hasLocale(root) ? null : fileIn(root, "not-found")
+    return own === null ? null : { page: own, layouts: [], errors: over(root, "", "error"), isBare: false }
+}
+
+function missingOf(root: string, page: string, layouts: readonly string[]): Missing | null {
+    const [file] = over(root, folderOf(page), "not-found")
+    if (file === undefined) return rootMissing(root)
+    return { page: file, layouts: layouts.filter((layout) => `${folderOf(file)}/`.startsWith(`${folderOf(layout)}/`)), errors: over(root, folderOf(file), "error"), isBare: false }
+}
+
+/** The route of an address, or null when neither a page nor a root `not-found` of the app answers it. */
 export function routeOf(root: string, address: string): AppRoute | null {
     const url = new URL(address, "http://gallery.invalid")
+    const place = { outer: [...aboveLocale(root, "error"), ...(hasLocale(root) ? aboveLocale(root, "global-error") : over(root, "", "global-error"))], pathname: url.pathname, search: url.search }
     interface Found {
         readonly page: string
         readonly layouts: readonly string[]
@@ -83,6 +117,10 @@ export function routeOf(root: string, address: string): AppRoute | null {
         }
         return null
     }
-    const found = walk("", url.pathname.split("/").filter(Boolean), { layouts: [], params: {}, segments: [] })
-    return found === null ? null : { ...found, missing: missingOf(root, found.page, found.layouts), pathname: url.pathname, search: url.search }
+    // an address the proxy leaves alone gets no locale, so what it names is taken for one and refused
+    const isLeft = hasLocale(root) && leavesAlone(path.dirname(path.dirname(folderOf(root))), url.pathname)
+    const found = isLeft ? null : walk("", url.pathname.split("/").filter(Boolean), { layouts: [], params: {}, segments: [] })
+    if (found !== null) return { ...found, ...place, errors: over(root, folderOf(found.page), "error"), missing: missingOf(root, found.page, found.layouts) }
+    const missing = rootMissing(root)
+    return missing === null ? null : { page: null, layouts: [], errors: [], params: {}, segments: [], missing, ...place }
 }

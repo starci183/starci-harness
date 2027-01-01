@@ -68,9 +68,10 @@ function onGround(block: Element): void {
 /** The first component of that name on the tree React shows now. A node's own pointer may be the tree before the last draw, which lacks what
  * arrived since, so the walk starts at the root. */
 function fiberNamed(component: string): Fiber | null {
-    const mount = document.querySelector("#root")
-    const key = mount === null ? undefined : Object.keys(mount).find((one) => one.startsWith("__reactContainer"))
-    if (mount === null || key === undefined) return null
+    // a page that brings its own document is drawn on the body, and the usual place is gone
+    const mount = document.querySelector("#root") ?? document.body
+    const key = Object.keys(mount).find((one) => one.startsWith("__reactContainer"))
+    if (key === undefined) return null
     const made = (mount as unknown as Record<string, { readonly stateNode: { readonly current: Fiber } }>)[key]
     const waiting: Fiber[] = made === undefined ? [] : [made.stateNode.current]
     for (let at = waiting.pop(); at !== undefined; at = waiting.pop()) {

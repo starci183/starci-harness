@@ -65,10 +65,13 @@ test("the things of a tree: views are shapes of the thing, a shared name carries
     write("node_modules/x/shape.yaml", RECORD)
     const read = readRecords(root)
     assert.equal(read.problems.length, 1)
-    const { things } = readThings(read.records, "web")
+    const { things } = readThings(read.records, "web", ["admin", "web"])
     assert.deepEqual(things.map((thing) => [thing.doc.id, thing.doc.app]), [["blocks/apps.admin.src.components.blocks.Order", "admin"], ["blocks/apps.web.src.components.blocks.Order", "web"]])
     const order = things[1]
     assert.ok(order)
+    assert.deepEqual(things.map((thing) => thing.doc.shapes[0]?.file), ["Order__a", "Order__waiting"], "a frame belongs to its app, where the name is one alone")
+    const alone = readThings(read.records, "web", ["web"]).things.map((thing) => thing.doc.shapes[0]?.file)
+    assert.deepEqual(alone, ["apps.admin.src.components.blocks.Order__a", "apps.web.src.components.blocks.Order__waiting"], "one app draws both")
     assert.deepEqual(order.doc.shapes.map((shape) => [shape.id, shape.title, shape.widths, shape.parts]), [
         ["waiting", "Chờ chuyển khoản", ["1440", "390"], ["mã QR", "nút Huỷ đơn"]],
         ["closed", "Đã đóng", ["390"], ["mã QR"]],

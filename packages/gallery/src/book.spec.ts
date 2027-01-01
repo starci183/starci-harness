@@ -1,7 +1,7 @@
 // The book of shapes: what an address means, what a place of the menu holds and what the menu counts.
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { addressOf, bottomPlaces, countsOf, defaultPlace, groupsIn, readAddress, sentences, settledOf, walkOf } from "./book.ts"
+import { addressOf, bottomPlaces, countsOf, defaultPlace, groupsIn, readAddress, sentences, settledOf, thingsNamed, walkOf } from "./book.ts"
 import type { LoadedShapes } from "./shape.ts"
 
 const thing = (id: string, more: Partial<LoadedShapes> = {}): LoadedShapes => {
@@ -70,4 +70,10 @@ test("the closed findings are those no longer open", () => {
 test("words put together end each sentence once", () => {
     assert.equal(sentences(["Open room", "It is drawn.", null, "", "rule.yaml"]), "Open room. It is drawn. rule.yaml")
     assert.equal(sentences(["Why?", "a"]), "Why? a")
+})
+
+test("a name of the sheet means the thing of that name, else each one whose folder is called so", () => {
+    const things = [thing("pages/apps.web.src.features.pages.Gone"), thing("pages/apps.site.src.features.pages.Gone"), thing("pages/Home")]
+    assert.deepEqual(["Gone", "Home", "one"].map((name) => thingsNamed(things, name).length), [2, 1, 0])
+    assert.equal(thingsNamed([...things, thing("blocks/Gone")], "Gone").length, 1)
 })

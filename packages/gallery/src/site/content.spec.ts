@@ -128,3 +128,26 @@ test("the media of the repository and the sheets of the root layout reach the fr
     assert.equal(definesOf(["process.env.NEXT_PUBLIC_STATICS_URL"], config)["process.env.NEXT_PUBLIC_STATICS_URL"], '"/statics"')
     fs.rmSync(root, { recursive: true, force: true })
 })
+
+test("the frames of an app hold its error files, and a name two apps use stays short in each", () => {
+    const record = "title: x\nat: /no-such\nshapes: { root: {} }\n"
+    const root = tree({
+        "package.json": "{}",
+        "fe/apps/web/src/app/[locale]/page.tsx": "",
+        "fe/apps/web/src/app/[locale]/error.tsx": "",
+        "fe/apps/web/src/app/not-found.tsx": "",
+        "fe/apps/web/src/app/global-error.tsx": "",
+        "fe/apps/site/src/app/page.tsx": "",
+        "fe/apps/web/src/features/pages/NotFoundPage/shape.yaml": record,
+        "fe/apps/site/src/features/pages/NotFoundPage/shape.yaml": record,
+        "fe/apps/web/src/features/layouts/Shell/shape.yaml": record,
+    })
+    const content = contentOf(projectOf(path.join(root, "fe", "gallery")), { title: "Demo", locale: "vi" })
+    const web = content.apps.get("web")
+    const job = web?.jobs.get("NotFoundPage__root")
+    assert.deepEqual([job?.page, job?.missing?.page, job?.missing?.isBare, job?.outer], [null, "../not-found.tsx", true, ["../global-error.tsx"]])
+    assert.deepEqual([...(web?.pages ?? [])].sort(), ["../global-error.tsx", "../not-found.tsx"])
+    assert.equal(web?.broken.get("Shell__root"), "no page of the app answers /no-such", "a layout needs a page under it")
+    assert.equal(content.apps.get("site")?.broken.get("NotFoundPage__root"), "no page of the app answers /no-such")
+    fs.rmSync(root, { recursive: true, force: true })
+})

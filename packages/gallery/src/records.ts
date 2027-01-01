@@ -128,10 +128,14 @@ const fileOf = (address: string): string => address.replaceAll(/[^\w.-]+/gu, "__
 /** The app a folder is drawn in: its own, else (a shared package) the first of `apps` that is asked for. */
 const appOf = (folder: string, fallback: string): string => /^apps\/([^/]+)\//u.exec(folder)?.[1] ?? fallback
 
-/** The things of the records, each with its shapes. `fallbackApp` draws what stands in no app. */
-export function readThings(found: readonly RecordFiles[], fallbackApp: string): { readonly things: readonly Thing[]; readonly problems: readonly string[] } {
+/** The things of the records, each with its shapes. `fallbackApp` draws what stands in none of `apps`. */
+export function readThings(found: readonly RecordFiles[], fallbackApp: string, apps: readonly string[]): { readonly things: readonly Thing[]; readonly problems: readonly string[] } {
     const named = new Map<string, number>()
-    for (const one of found) named.set(path.posix.basename(one.folder), (named.get(path.posix.basename(one.folder)) ?? 0) + 1)
+    const inApp = (folder: string): string => {
+        const app = appOf(folder, fallbackApp)
+        return `${apps.includes(app) ? app : fallbackApp}/${path.posix.basename(folder)}`
+    }
+    for (const { folder } of found) for (const key of [path.posix.basename(folder), inApp(folder)]) named.set(key, (named.get(key) ?? 0) + 1)
     const things: Thing[] = []
     const problems: string[] = []
     for (const one of found) {
@@ -139,7 +143,10 @@ export function readThings(found: readonly RecordFiles[], fallbackApp: string): 
         const doc = isRecord(one.doc) ? one.doc : {}
         const data = isRecord(one.data) ? one.data : {}
         const base = path.posix.basename(folder)
-        const name = named.get(base) === 1 ? base : folder.replaceAll("/", ".")
+        const whole = folder.replaceAll("/", ".")
+        const name = named.get(base) === 1 ? base : whole
+        // the frames of an app are its own, so a name another app uses too stays short there
+        const frameName = named.get(inApp(folder)) === 1 ? base : whole
         const top = KINDS.find((kind) => kind === doc.kind) ?? kindOfFolder(folder)
         const shapes: Shape[] = []
         const layout: ShapePart[] = []
@@ -168,7 +175,7 @@ export function readThings(found: readonly RecordFiles[], fallbackApp: string): 
                     parts: list(shape.has).map((part) => text(parts.get(part)?.title) ?? part),
                     covers: list(shape.covers),
                     widths: widths.length === 0 ? SHOT_SIZES : widths,
-                    file: fileOf(`${name}#${id}`),
+                    file: fileOf(`${frameName}#${id}`),
                     broken: null,
                 })
                 draws[id] = {

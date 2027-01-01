@@ -24,11 +24,15 @@ export interface Job {
     readonly component: string
     readonly select: string | null
     readonly route: { readonly pathname: string; readonly search: string; readonly params: Readonly<Record<string, string | readonly string[]>>; readonly segments: readonly string[] }
-    /** Null when the frame draws a layout: the place of the page is striped. */
+    /** Null when the frame draws a layout, the place of the page is striped; and when no page answers the address, `missing` is drawn. */
     readonly page: string | null
     readonly layouts: readonly string[]
-    /** Drawn in place of the page when it calls `notFound()`, in its own layouts. */
-    readonly missing: { readonly page: string; readonly layouts: readonly string[] } | null
+    /** The `error` files drawn in place of what throws under them. */
+    readonly errors: readonly string[]
+    /** Drawn in place of everything, the providers too, when no file of `errors` catches: the first, and the next when that one throws. */
+    readonly outer: readonly string[]
+    /** Drawn in place of the page when it calls `notFound()`, in its own layouts; a bare one without the app's providers. */
+    readonly missing: { readonly page: string; readonly layouts: readonly string[]; readonly errors: readonly string[]; readonly isBare: boolean } | null
     readonly now: string | null
     readonly guest: boolean
     /** What the browser remembers when the app starts; words as they are, any other value as JSON. */

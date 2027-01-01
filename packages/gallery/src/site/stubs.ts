@@ -15,7 +15,7 @@ export const useParams = () => (params ??= at().params)
 export const useSelectedLayoutSegment = () => at().segments[0] ?? null
 export const useSelectedLayoutSegments = () => at().segments
 export const useServerInsertedHTML = nothing
-export const redirect = (to) => { throw new Error("gallery: redirect to " + JSON.stringify(to)) }
+export const redirect = (to) => { throw Object.assign(new Error("gallery: redirect to " + JSON.stringify(to)), { digest: "NEXT_REDIRECT;replace;/;307;" }) }
 export const permanentRedirect = redirect
 export const notFound = () => { throw Object.assign(new Error("the page calls notFound() and no not-found stands over it"), { digest: "NEXT_HTTP_ERROR_FALLBACK;404" }) }
 export const RedirectType = { push: "push", replace: "replace" }

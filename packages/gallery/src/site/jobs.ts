@@ -62,7 +62,7 @@ function jobOf(shape: Shape, draw: ShapeDraw, context: JobContext): Job {
     const mock = isRecord(sample.mock) ? sample.mock : {}
     const address = addressOf(draw, sample, workspaceOf(mock, context.answers))
     const route = routeOf(pagesRoot(context.app), address)
-    if (route === null) throw new Error(`no page of the app answers ${address}`)
+    if (route === null || (route.page === null && draw.kind === "layout")) throw new Error(`no page of the app answers ${address}`)
     return {
         id: shape.file,
         kind: draw.kind,
@@ -71,6 +71,8 @@ function jobOf(shape: Shape, draw: ShapeDraw, context: JobContext): Job {
         route: { pathname: route.pathname, search: route.search, params: route.params, segments: route.segments },
         page: draw.kind === "layout" ? null : route.page,
         layouts: route.layouts,
+        errors: route.errors,
+        outer: route.outer,
         missing: draw.kind === "layout" ? null : route.missing,
         now: typeof sample.now === "string" ? sample.now : null,
         guest: sample.guest === true,
@@ -101,8 +103,7 @@ export function jobsOf(things: readonly Thing[], context: JobContext): Jobs {
             try {
                 const job = jobOf(shape, draw, context)
                 jobs.set(shape.file, job)
-                if (job.page !== null) pages.add(job.page)
-                if (job.missing !== null) pages.add(job.missing.page)
+                for (const page of [job.page, job.missing?.page ?? null, ...job.errors, ...job.outer, ...(job.missing?.errors ?? [])]) if (page !== null) pages.add(page)
                 for (const layout of job.layouts) layouts.add(layout)
                 return shape
             } catch (error) {

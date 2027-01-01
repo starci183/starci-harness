@@ -33,6 +33,11 @@ export default defineGallery({ title: "Shop", locale: "vi", timeZone: "Europe/Pa
 silent; no request leaves the frame. `storage` (`{ "<key>": <value> }`) is what the browser remembers when the app starts; a frame reads no other's memory, and an
 action never reloads the page. A path key is `/<path>` or `<METHOD> /<path>`, a regular expression over the whole path.
 
+**What a page that is not there or fails is drawn as.** As in Next: `notFound()` gives the nearest `not-found`, an address no route answers the one of `src/app`, and code that throws
+the nearest `error` file above it, then `global-error`. To draw a failed page, give the shape an answer its page cannot read. What was thrown is a warning on the shape; with no error file
+above it the frame says it instead. `global-error` and a `not-found` above `[locale]` are drawn without the app's providers. A file address (`/gone.svg`) that the `matcher` of `proxy.ts` leaves
+out gets no locale, so `[locale]` does not answer it.
+
 **What a shape holds.** A page is what the page itself draws; a layout is the window with a striped place for its page; a block is itself with a small margin; an
 overlay is itself alone.
 

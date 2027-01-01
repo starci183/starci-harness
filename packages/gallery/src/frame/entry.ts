@@ -4,6 +4,7 @@ import { blockBox, groundOf, maskPage, masksPage, overlayBox, PLACE_STYLE, withM
 import { install } from "./door.ts"
 import type { Door } from "./door.ts"
 import type { Box, FrameMessage, Job } from "./job.ts"
+import { boundaryOf, errorProps, isNotFound, isSignal, nestOf, reasonOf, servedError } from "./crash.ts"
 import { calm, memoryOf } from "./quiet.ts"
 import { act, find, isVisible, sleep, until } from "./runner.ts"
 import { spaced } from "./selector.ts"
@@ -26,8 +27,16 @@ const tell = (message: FrameMessage): void => {
     if (framed) window.parent.postMessage(message, location.origin)
 }
 
+/** What the app's code threw, in its order. */
+const thrown: string[] = []
+/** Whether a `not-found` is drawn in place of the page. */
+const stood = { isMissing: false }
+
 function fail(id: string, error: unknown): void {
-    const why = (error instanceof Error ? error.message : String(error)).slice(0, 300)
+    const said = error instanceof Error ? error.message : String(error)
+    // a part that is not there may be missing because the page is
+    const cause = thrown[0] !== undefined && !said.includes(thrown[0]) ? ` (the code threw: ${thrown[0]})` : stood.isMissing ? " (its address is a missing page)" : ""
+    const why = `${said}${cause}`.slice(0, 300)
     window.reportError(new Error(`shape ${id}: ${why}`, { cause: error }))
     const note = document.createElement("div")
     note.style.cssText = "font:15px/1.5 sans-serif;color:#8a1c1c;background:#fdeeee;padding:16px;margin:8px;border-radius:8px"
@@ -82,9 +91,6 @@ async function fit(still: ReturnType<typeof stillOf>): Promise<void> {
     }
 }
 
-/** What the stub of `next/navigation` throws for `notFound()`, by the mark Next gives it. */
-const isNotFound = (error: unknown): boolean => error instanceof Error && "digest" in error && error.digest === "NEXT_HTTP_ERROR_FALLBACK;404"
-
 async function read<T>(real: typeof fetch, url: string): Promise<T> {
     const answer = await real(url)
     const said: unknown = await answer.json().catch(() => null)
@@ -108,13 +114,34 @@ async function draw(id: string): Promise<void> {
     history.replaceState(null, "", `${job.route.pathname}${job.route.search}${job.route.search === "" ? "?" : "&"}shape=${encodeURIComponent(id)}`)
     const [React, { createRoot }] = await Promise.all([import("react"), import("react-dom/client")])
 
+    type Component = (props: Readonly<Record<string, unknown>>) => ReactNode
+    const Thrown = ({ error }: { readonly error: unknown }): never => {
+        throw error
+    }
+    /** What a component of the server gives. One that throws leaves the throw in its place, for the nearest error file. */
+    const called = async (component: Component, props: Readonly<Record<string, unknown>>): Promise<ReactNode> => {
+        let made: ReactNode
+        try {
+            made = component(props)
+        } catch (error) {
+            if (isSignal(error)) throw error
+            // a component of the browser needs React round it: its hooks run there, and what it throws is thrown there
+            return React.createElement(component, props)
+        }
+        try {
+            return await made
+        } catch (error) {
+            if (isSignal(error)) throw error
+            return React.createElement(Thrown, { error: servedError(error) })
+        }
+    }
     // a server component is async: awaited here, before React sees the tree
     const settle = async (node: ReactNode): Promise<ReactNode> => {
         if (Array.isArray(node)) return Promise.all((node as ReactNode[]).map(settle))
         if (!React.isValidElement(node)) return node
         const element = node as ReactElement<Record<string, unknown>>
         const type = element.type as unknown
-        if (typeof type === "function" && type.constructor.name === "AsyncFunction") return settle(await (type as (props: unknown) => Promise<ReactNode>)(element.props))
+        if (typeof type === "function" && type.constructor.name === "AsyncFunction") return settle(await called(type as Component, element.props))
         const props: Record<string, unknown> = {}
         let changed = false
         for (const [key, value] of Object.entries(element.props)) {
@@ -126,48 +153,118 @@ async function draw(id: string): Promise<void> {
         const { children, ...rest } = props
         return React.createElement(element.type, { ...rest, key: element.key }, ...(children === undefined ? [] : [children as ReactNode]))
     }
-    const moduleOf = async (files: typeof app.pages, file: string): Promise<(props: Readonly<Record<string, unknown>>) => ReactNode> => {
+    const moduleOf = async (files: typeof app.pages, file: string): Promise<Component> => {
         const load = files[file]
         if (load === undefined) throw new Error(`the build holds no ${file}`)
         return (await load()).default
     }
     const params = Promise.resolve(job.route.params)
     const searchParams = Promise.resolve(Object.fromEntries(new URLSearchParams(job.route.search)))
-    const inLayouts = async (page: ReactNode, layouts: readonly string[]): Promise<ReactNode> => {
+    /** What was thrown where an error file is drawn instead. */
+    const crashes: string[] = []
+    const onCrash = (error: unknown): void => {
+        crashes.push(reasonOf(error))
+    }
+    const Boundary = boundaryOf(React)
+    /** An error file, loaded when something throws: most frames never need it. */
+    const errorFile = (file: string) =>
+        React.lazy(async () => {
+            door.pending += 1
+            try {
+                return { default: await moduleOf(app.pages, file) }
+            } finally {
+                door.pending -= 1
+            }
+        })
+    const nested = async (page: ReactNode, layouts: readonly string[], errors: readonly string[]): Promise<ReactNode> => {
         let element = page
-        for (const layout of [...layouts].reverse()) element = await (await moduleOf(app.layouts, layout))({ params, children: await settle(element) })
+        for (const { file, isError } of nestOf(layouts, errors)) {
+            element = isError ? React.createElement(Boundary, { file: errorFile(file), onCrash }, element) : await called(await moduleOf(app.layouts, file), { params, children: await settle(element) })
+        }
         return settle(element)
     }
-    const pageOf = async (file: string): Promise<ReactNode> => settle(await (await moduleOf(app.pages, file))({ params, searchParams }))
-    let isMissing = false
-    const whole = async (): Promise<ReactNode> => {
-        if (job.page === null) return inLayouts(React.createElement("div", { "data-gallery-slot": "", style: PLACE_STYLE }), job.layouts)
+    const pageOf = async (file: string): Promise<ReactNode> => settle(await called(await moduleOf(app.pages, file), { params, searchParams }))
+    interface Drawing {
+        readonly element: ReactNode
+        /** It stands above the app's providers and may bring its own document. */
+        readonly isBare: boolean
+    }
+    const missing = async (instead: NonNullable<Job["missing"]>): Promise<Drawing> => {
+        stood.isMissing = true
+        return { element: await nested(await pageOf(instead.page), instead.layouts, instead.errors), isBare: instead.isBare }
+    }
+    const whole = async (): Promise<Drawing> => {
+        if (job.kind === "layout") return { element: await nested(React.createElement("div", { "data-gallery-slot": "", style: PLACE_STYLE }), job.layouts, job.errors), isBare: false }
         try {
-            return await inLayouts(await pageOf(job.page), job.layouts)
+            if (job.page !== null) return { element: await nested(await pageOf(job.page), job.layouts, job.errors), isBare: false }
         } catch (error) {
             if (job.missing === null || !isNotFound(error)) throw error
-            isMissing = true
-            return inLayouts(await pageOf(job.missing.page), job.missing.layouts)
         }
+        if (job.missing === null) throw new Error("no page and no not-found answers the address")
+        return missing(job.missing)
     }
-    const element = await whole()
+    const first = await whole()
 
-    const thrown: string[] = []
-    let isFatal = false
+    let fatal: string | null = null
     const say = (error: unknown): void => {
-        thrown.push(String(error instanceof Error ? error.message : error).slice(0, 200))
+        thrown.push(reasonOf(error).slice(0, 200))
     }
     const mount = document.querySelector("#root")
     if (mount === null) throw new Error("the frame has no root")
-    createRoot(mount, {
-        onUncaughtError: (error) => {
-            isFatal = true
-            say(error)
-        },
-        onCaughtError: say,
-    }).render(React.createElement(app.Providers, { locale: app.locale, messages: app.messages, timeZone: app.timeZone, children: element }))
+    let outer = [...job.outer]
+    let leave = (): void => undefined
+    const show = ({ element, isBare }: Drawing): void => {
+        let isLeft = false
+        // the body, not a place in it: React hears the presses of a document the page brings itself
+        if (isBare) mount.remove()
+        else if (!mount.isConnected) document.body.append(mount)
+        const root = createRoot(isBare ? document.body : mount, {
+            onCaughtError: say,
+            onUncaughtError: (error) => {
+                say(error)
+                if (isLeft) return
+                isLeft = true
+                door.pending += 1
+                // React is done with the root before it is let go
+                setTimeout(() => {
+                    root.unmount()
+                    instead(error)
+                        .catch((broken: unknown) => {
+                            fatal = reasonOf(broken)
+                        })
+                        .finally(() => {
+                            door.pending -= 1
+                        })
+                })
+            },
+        })
+        root.render(isBare ? element : React.createElement(app.Providers, { locale: app.locale, messages: app.messages, timeZone: app.timeZone, children: element }))
+        leave = () => {
+            root.unmount()
+        }
+    }
+    /** Nothing of the tree caught it: the missing page, else the next error file above the providers. */
+    const instead = async (error: unknown): Promise<void> => {
+        if (isNotFound(error) && job.missing !== null && !stood.isMissing) {
+            show(await missing(job.missing))
+            return
+        }
+        const file = isSignal(error) ? undefined : outer.shift()
+        if (file === undefined) {
+            fatal = `the code threw${isSignal(error) || job.errors.length + job.outer.length > 0 ? "" : " and no error file stands over it"}: ${thrown[0] ?? ""}`
+            return
+        }
+        onCrash(error)
+        const again = (): void => {
+            leave()
+            outer = [...job.outer]
+            show(first)
+        }
+        show({ element: React.createElement(await moduleOf(app.pages, file), errorProps(error, again)), isBare: true })
+    }
+    show(first)
     const sound = (): void => {
-        if (isFatal) throw new Error(`the code threw: ${thrown[0] ?? ""}`)
+        if (fatal !== null) throw new Error(fatal)
     }
     await frame()
     await document.fonts.ready
@@ -193,7 +290,8 @@ async function draw(id: string): Promise<void> {
     const box = boxOf(job, door)
     const text = spaced(document.body.innerText)
     if (text.length < 8) throw new Error("the shape drew no words")
-    const warn = warnings(text, door, isMissing)
+    const warn = warnings(text, door, stood.isMissing || crashes.length > 0)
+    if (crashes[0] !== undefined) warn.push(`the code threw and its error file is drawn: ${crashes[0].slice(0, 200)}`)
     const ground = groundOf(box, job.kind === "overlay")
     window.__shape = { ok: true, box, warn, text }
     tell({ t: "shape", phase: "done", ok: true, box, ground, warn, ms: performance.now() - started })
@@ -230,13 +328,13 @@ function boxOf(job: Job, door: Door, isMeasureOnly = false): Box {
 }
 
 /** What is drawn but should be looked at: a skeleton left, the words of an error, a read nothing answers. */
-function warnings(text: string, door: Door, isMissing: boolean): string[] {
+function warnings(text: string, door: Door, isExpected: boolean): string[] {
     const warn: string[] = []
     const skeletons = [...document.querySelectorAll('[class*="skeleton"]')].filter((one) => one.getBoundingClientRect().height > 0 && one.checkVisibility({ visibilityProperty: true })).length
     if (skeletons > 0) warn.push(`skeleton (${String(skeletons)})`)
     const shown = /Không tìm thấy [^.]{0,40}|Đã (?:xảy ra|có) lỗi[^.]{0,40}|Không (?:tải|đọc|mở) được[^.]{0,40}|Chưa (?:tải|đọc) được[^.]{0,40}|Something went wrong[^.]{0,40}|Could not (?:load|read|open)[^.]{0,40}|gallery: no answer[^.]{0,60}/iu.exec(text)
-    // a missing page says just that
-    if (shown !== null && !isMissing) warn.push(`error words on screen: ${shown[0]}`)
+    // a missing page and an error file say just that
+    if (shown !== null && !isExpected) warn.push(`error words on screen: ${shown[0]}`)
     if (door.unanswered.size > 0) warn.push(`no answer: ${[...door.unanswered].join(", ")}`)
     return warn
 }

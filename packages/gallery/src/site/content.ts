@@ -52,7 +52,7 @@ export function publicNames(project: Project): ReadonlyMap<string, string> {
 export function contentOf(project: Project, config: GalleryConfig): Content {
     const fallback = fallbackApp(project)
     const read = readRecords(project.fe)
-    const made = readThings(read.records, fallback)
+    const made = readThings(read.records, fallback, project.apps)
     const shared = sharedOf(project.fe)
     const answers = answersFile(`${project.fe}/gallery/shared/answers.json`, shared)
     const contract = contractOf(project)
