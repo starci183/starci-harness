@@ -139,6 +139,8 @@ export const readPackageContract = (repoRoot: string, packageDir: string): Packa
   const declared = manifest?.starci;
   if (declared === undefined) return {};
   if (typeof declared !== 'object' || declared === null) throw new Error(`${packageDir}/package.json: "starci" is an object ({ outcome, runtime })`);
+  const unknown = Object.keys(declared).filter((key) => !(CONTRACT_KEYS as readonly string[]).includes(key));
+  if (unknown.length > 0) throw new Error(`${packageDir}/package.json: "starci" has the unknown key ${unknown.join(', ')}: it holds ${CONTRACT_KEYS.join(' and ')}, nothing else`);
   const contract: Record<string, PackageDeclaredType> = {};
   for (const key of CONTRACT_KEYS) {
     const entry: unknown = (declared as Record<string, unknown>)[key];
