@@ -23,11 +23,13 @@ export interface TableRow {
     readonly cpuMs: number
 }
 
-/** One process with what only a question of its own tells: its name, its command line and its working folder; null where this user may not ask. */
+/** One process with its name, its memory, and what only a question of its own tells: its command line and its working folder; null where this user may not ask. */
 export interface ListedRow extends TableRow {
     readonly name: string
     readonly commandLine: string | null
     readonly cwd: string | null
+    /** The memory that is its own and no other process shares, in bytes. */
+    readonly memoryBytes: number
 }
 
 /** One reading of the host. */
@@ -102,7 +104,7 @@ public static class StarciHost {
                 string name = size == 0 ? "" : Marshal.PtrToStringUni(Marshal.ReadIntPtr(q, 64), size / 2);
                 if (!Sampler(pid, name)) {
                     o.Append('|').Append(pid).Append(',').Append(Marshal.ReadInt64(q, 88)).Append(',').Append(Marshal.ReadInt64(q, 32)).Append(',').Append(Marshal.ReadInt64(q, 40) + Marshal.ReadInt64(q, 48));
-                    if (full) o.Append(',').Append(Text(name)).Append(',').Append(Text(Command(pid))).Append(',').Append(folders ? Text(Folder(pid)) : "-");
+                    if (full) o.Append(',').Append(Text(name)).Append(',').Append(Text(Command(pid))).Append(',').Append(folders ? Text(Folder(pid)) : "-").Append(',').Append(Marshal.ReadInt64(q, 8));
                 }
                 if (next == 0) break;
                 q = new IntPtr(q.ToInt64() + next);
@@ -235,7 +237,7 @@ export const readingOf = (line: string, askedMs: number): HostReading | undefine
 export const listedOf = (line: string): ListedRow[] =>
     line.split("|").slice(1).map((row) => {
         const fields = row.split(",")
-        return { ...rowOf(fields), name: textOf(fields[4]) ?? "", commandLine: textOf(fields[5]), cwd: textOf(fields[6]) }
+        return { ...rowOf(fields), name: textOf(fields[4]) ?? "", commandLine: textOf(fields[5]), cwd: textOf(fields[6]), memoryBytes: Number(fields[7]) }
     })
 
 let helper: Ask | undefined

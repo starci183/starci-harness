@@ -49,6 +49,7 @@ import { hostUpVerb } from "./command/host/up.js"
 import { hostDownVerb } from "./command/host/down.js"
 import { hostInstallVerb } from "./command/host/install.js"
 import { hostDoctorVerb } from "./command/host/doctor.js"
+import { hostLoadVerb } from "./command/host/load.js"
 import { hostUninstallVerb } from "./command/host/uninstall.js"
 import { hostExecVerb } from "./command/host/exec.js"
 import { vpsDoctorVerb } from "./command/vps/doctor.js"
@@ -148,6 +149,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     hostDownVerb,
     hostInstallVerb,
     hostDoctorVerb,
+    hostLoadVerb,
     hostUninstallVerb,
     hostBackupVerb,
     hostExecVerb,

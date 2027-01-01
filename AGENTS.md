@@ -21,6 +21,7 @@
 | a concept, a README | [app/docs](contexts/app/docs.md) |
 | a brand, a picture, a shape | [app/brand](contexts/app/brand.md) |
 | any file of a repository: worktree, landing, hotfix | [work/lane](contexts/work/lane.md) |
+| nothing yet: you start agents, or the computer is slow | [work/coordinate](contexts/work/coordinate.md) |
 | a library, a new version of the harness or a package | [work/package](contexts/work/package.md) |
 | a release, a deploy, a rollback, a red pipeline | [work/release](contexts/work/release.md) |
 | this computer | [machine/computer](contexts/machine/computer.md) |
@@ -32,7 +33,7 @@
 - **Secrets.** Never open, print, commit or echo a file or a value that holds one. The CLI loads what a command needs.
 - **The owner's yes, for the exact thing shown**: a server that serves customers, restoring or losing data, publishing to npm from a computer, a message or a post, an exception of a rule. The deploy a green tag starts by itself needs none; every `--execute` you type on a customer server does.
 - **Never** force a push, skip a hook or a test, or widen an allowlist. The one exception is the coordinator's [hotfix](contexts/work/lane.md#hotfix).
-- **Yours alone.** Others work on this computer: change, stop, stash or delete only what you started. An agent you start gets the paths of its pages, never their words, and no more rights than you have.
+- **Yours alone.** Others work on this computer: change, stop, stash or delete only what you started. Clean up what you started at the end of each task ([how](contexts/work/coordinate.md#clean-up-after-yourself)). An agent you start gets the paths of its pages, never their words, and no more rights than you have.
 - **No versions side by side.** What replaces a thing takes its name, and the old one goes. Only an app that goes to its next major may hold a second form of something. A vendor's own names stay as the vendor writes them.
 - **A question to the owner** is one short question, with a picture when it is about looks. The request goes against a page: ask whether the page changes for all.
 

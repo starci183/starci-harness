@@ -97,7 +97,7 @@ void test("an answer is read by its fields, and one without a table is none", ()
         rows: [{ pid: 0, ppid: 0, startedMs: null, cpuMs: 0 }, { pid: 7, ppid: 4, startedMs: 1_798_000_000_000, cpuMs: 2 }],
     })
     assert.equal(readingOf("", 5), undefined)
-    assert.deepEqual(listedOf(`|7,4,0,20000,${text("node.exe")},${text("node a, b | c")},-`), [{ pid: 7, ppid: 4, startedMs: null, cpuMs: 2, name: "node.exe", commandLine: "node a, b | c", cwd: null }])
+    assert.deepEqual(listedOf(`|7,4,0,20000,${text("node.exe")},${text("node a, b | c")},-,4096`), [{ pid: 7, ppid: 4, startedMs: null, cpuMs: 2, name: "node.exe", commandLine: "node a, b | c", cwd: null, memoryBytes: 4096 }])
 })
 
 void test("the table of the host has this process as it is: its parent, start, processor time, command line and folder", onWindows, async () => {

@@ -1,0 +1,48 @@
+import assert from "node:assert/strict"
+import test from "node:test"
+import type { HostProcess } from "../../shared/process-table.js"
+import { describeLoad, loadsOf, programOf } from "./load.js"
+
+const MB = 1_048_576
+const row = (pid: number, ppid: number, cpuMs: number, more: Partial<HostProcess> = {}): HostProcess => ({ pid, ppid, name: "node.exe", commandLine: "node x.js", cpuMs, startedMs: 1000 + pid, cwd: "D:/lanes/one/be", memoryBytes: 100 * MB, ...more })
+const worktreeOf = (cwd: string): string | null => /^D:\/lanes\/[^/]+/u.exec(cwd)?.[0] ?? null
+
+void test("a program is the package of its script, else the script, else its own name", () => {
+    assert.equal(programOf({ name: "node.exe", commandLine: String.raw`"C:\node\node.exe" --max-old-space-size=4096 D:\a\node_modules\eslint\bin\eslint.js .` }), "node eslint")
+    assert.equal(programOf({ name: "node", commandLine: "node /a/node_modules/@scope/tool/cli.mjs" }), "node @scope/tool")
+    assert.equal(programOf({ name: "node", commandLine: "/usr/bin/node /srv/app/dist/main.js --port 1" }), "node dist/main.js")
+    assert.equal(programOf({ name: "node.exe", commandLine: "" }), "node")
+    assert.equal(programOf({ name: "postgres.exe", commandLine: "" }), "postgres")
+})
+
+void test("the processes of one run are one line, the heaviest first, and a process with no run stands under its program", () => {
+    const before = [row(10, 1, 0), row(11, 10, 1000), row(12, 10, 0), row(20, 1, 500, { name: "esbuild.exe", cwd: "D:/lanes/two" })]
+    const after = [row(10, 1, 0), row(11, 10, 3000), row(12, 10, 1000), row(13, 11, 1000), row(20, 1, 1000, { name: "esbuild.exe", cwd: "D:/lanes/two" })]
+    const runs = [{ id: "abcdef12-0", label: "eslint .", processes: [{ pid: 10, startedMs: 1010 }] }]
+    assert.deepEqual(loadsOf(before, after, { elapsedMs: 1000, runs, worktreeOf }), [
+        { worktree: "D:/lanes/one", command: "eslint .", run: "abcdef12-0", processes: 4, cores: 4, memoryMb: 400 },
+        { worktree: "D:/lanes/two", command: "esbuild", run: null, processes: 1, cores: 0.5, memoryMb: 100 },
+    ])
+})
+
+void test("a run inside another is told by itself", () => {
+    const rows = [row(10, 1, 0), row(11, 10, 0)]
+    const runs = [{ id: "outer", label: "app check", processes: [{ pid: 10, startedMs: 1010 }] }, { id: "inner", label: "jest", processes: [{ pid: 11, startedMs: 1011 }] }]
+    assert.deepEqual(loadsOf(rows, rows, { elapsedMs: 1000, runs, worktreeOf }).map(({ run }) => run), ["outer", "inner"])
+})
+
+void test("a pid used again is no process of the run, and its earlier time is not taken off", () => {
+    const again = row(10, 1, 200, { startedMs: 90_000 })
+    const [only] = loadsOf([row(10, 1, 9000)], [again], { elapsedMs: 1000, runs: [{ id: "old", label: "eslint .", processes: [{ pid: 10, startedMs: 1010 }] }], worktreeOf })
+    assert.deepEqual({ run: only?.run, cores: only?.cores }, { run: null, cores: 0.2 })
+})
+
+void test("the processor at rest is no load, and a process whose folder is not told stands outside a repository", () => {
+    const loads = loadsOf([], [row(0, 0, 9000, { name: "" }), row(5, 1, 0, { cwd: null })], { elapsedMs: 1000, runs: [], worktreeOf })
+    assert.deepEqual(loads.map(({ worktree, processes }) => ({ worktree, processes })), [{ worktree: null, processes: 1 }])
+})
+
+void test("the first line says the processor, the memory and the disk, each other one command and its run", () => {
+    const text = describeLoad({ busyPercent: 97, cores: 28, freeMemoryMb: 2048, memoryMb: 65536, freeDiskMb: 102400, loads: [{ worktree: "D:/lanes/one", command: "eslint .", run: "abcdef12-0", processes: 30, cores: 24.5, memoryMb: 10240 }] })
+    assert.equal(text, "processor 97% of 28 cores, memory 2.0 GB free of 64.0 GB, disk 100.0 GB free\n 24.5 cores  10.0 GB   30 processes  D:/lanes/one  eslint .  (run abcdef12)")
+})

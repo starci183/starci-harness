@@ -16,8 +16,10 @@ export interface HostProcess {
     readonly ppid: number
     readonly name: string
     readonly commandLine: string
-    /** The CPU time it has used so far (user and kernel, over all its threads) in ms, when the table carries it (Windows). */
+    /** The CPU time it has used so far (user and kernel, over all its threads) in ms; null when the host does not say. */
     readonly cpuMs: number | null
+    /** The memory it holds in bytes: its own on Windows, the resident set elsewhere. Absent when the host does not say. */
+    readonly memoryBytes?: number
     /** When it started, epoch ms; null when the host does not say. Tells a live process from a later one that reuses its pid. */
     readonly startedMs: number | null
     /** Its current working folder, read only when asked (`withCwd`); null when the host does not let it be read. */
@@ -57,20 +59,20 @@ const procCwd = (pid: number): string | null => {
 }
 
 const listPosix = async (withCwd: boolean): Promise<HostProcess[] | string> => {
-    const run = await captureTool("ps", ["-eo", "pid=,ppid=,etime=,comm=,args="], process.cwd(), { timeoutMs: 30_000 }).catch((error: unknown) => (error instanceof Error ? error.message : String(error)))
+    const run = await captureTool("ps", ["-eo", "pid=,ppid=,etime=,time=,rss=,comm=,args="], process.cwd(), { timeoutMs: 30_000 }).catch((error: unknown) => (error instanceof Error ? error.message : String(error)))
     if (typeof run === "string") return `ps: ${run}`
     if (run.exitCode !== 0) return `ps exited ${String(run.exitCode)}`
     const proc = existsSync("/proc/self/cwd")
     const cwds = withCwd && !proc ? await lsofCwds() : new Map<number, string>()
     const at = Date.now()
     return run.stdout.split("\n").flatMap((line) => {
-        const match = /^\s*(\d+)\s+(\d+)\s+(\S+)\s+(\S+)(?:\s+(\S.*)|\s*)$/.exec(line)
+        const match = /^\s*(\d+)\s+(\d+)\s+(\S+)\s+(\S+)\s+(\d+)\s+(\S+)(?:\s+(\S.*)|\s*)$/.exec(line)
         if (match === null) return []
         const pid = Number(match[1])
         const elapsed = psTimeMs(match[3] ?? "")
         let cwd: string | null = null
         if (withCwd) cwd = proc ? procCwd(pid) : (cwds.get(pid) ?? null)
-        return [{ pid, ppid: Number(match[2]), name: match[4] ?? "", commandLine: match[5] ?? "", cpuMs: null, startedMs: elapsed === null ? null : at - elapsed, cwd }]
+        return [{ pid, ppid: Number(match[2]), name: match[6] ?? "", commandLine: match[7] ?? "", cpuMs: psTimeMs(match[4] ?? ""), memoryBytes: Number(match[5]) * 1024, startedMs: elapsed === null ? null : at - elapsed, cwd }]
     })
 }
 
