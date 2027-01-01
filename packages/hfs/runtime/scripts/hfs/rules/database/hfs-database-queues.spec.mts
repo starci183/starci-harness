@@ -72,6 +72,7 @@ const pgmqFailures: [string, Contents][] = [
   ['a queue constant recreated after its drop', { [QUEUE]: CONSTANT, [MIGRATION]: `${CREATE}\n${DROP}`, [NEXT]: CREATE }],
   ['dynamic queue constant', { [QUEUE]: "export const RECEIPTS_QUEUE = queueName();" }],
   ['dynamic pgmq.create name', { [MIGRATION]: "select pgmq.create(current_setting('queue.name'));" }],
+  ['pgmq.create in application SQL with an escape in its name', { 'be/src/modules/platform/queue/persistence/queue.sql.ts': "export const createQueue = 'x'; void db.query(\"select pg\\u006dq.create('receipts')\");" }],
   ['pgmq.create in application SQL', { 'be/src/modules/platform/queue/persistence/queue.sql.ts': "export const createQueue = sql`select pgmq.create('receipts')`;" }],
   ['pgmq.create in a seed', { 'db/migrations/20261014120000_seed.sql': 'select 1;', '.starcistacks/seeds/sql/queues.sql': CREATE }],
   ['deferred SQL function queue creation', { [MIGRATION]: "create function private.install_queue() returns void language sql as $$select pgmq.create('receipts')$$;" }],

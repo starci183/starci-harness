@@ -57,6 +57,7 @@ const SPEC_TESTS: [RegExp, string][] = [
 const TEST_KEYS = new Set(['skip', 'only', 'todo', 'failing']);
 
 const CHILD = '(?:execSync|spawnSync|execFileSync)';
+const NAMES_CHILD = new RegExp(CHILD);
 /** Exit codes that a script resets or a helper swallows (scripts, hooks and tools; never specs). */
 const EXIT_PATTERNS: [RegExp, string][] = [
   [new RegExp(String.raw`\btry\s*\{[^{}]*\b${CHILD}\b[^{}]*\}\s*catch\s*(?:\(\s*\w*\s*\))?\s*\{\s*\}`), 'a child failure swallowed by an empty catch'],
@@ -112,6 +113,8 @@ const SWALLOW: Labelled[] = [
 ];
 /** The failures a script hands a shell in a string: the commands only, never a flag a message names. */
 const COMMAND_SWALLOW = SWALLOW.filter(([, label]) => /or-true|semicolon-true|set \+|trap exit|HUSKY|git commit -n|Path redirected/.test(label));
+/** What every pattern of COMMAND_SWALLOW needs in the text it reads, or what a query taken out of it could join: a string with none of it is no command that swallows. */
+const MAY_SWALLOW = /\|\||;|\$\(|`|\b(?:set|trap|commit)\b|HUSKY|hooksPath/;
 const GIT_VERBS = new Set(['commit', 'push', 'merge', 'rebase', 'cherry-pick', 'am', 'revert']);
 /** A git command line carrying the flag: after the flag only more flags, operators or quoted and variable words follow, never prose. */
 const GIT_COMMAND = /^\s*git\s(?:\S+\s)*?--no-verify(?:\s+(?:-\S*|[&|;>"'$]\S*))*\s*$/;
@@ -137,12 +140,19 @@ export function bypassFileKind(file: string, text = ''): BypassFileKind | null {
   if (DOCKERFILE.test(file)) return 'dockerfile';
   if (MANIFEST_FILE.test(file)) return 'manifest';
   if (CODE_FILE.test(file)) return 'code';
-  return !NAMED_SCRIPT.test(file.slice(file.lastIndexOf('/') + 1)) && SHEBANG.test(text) ? 'shell' : null;
+  return isUnnamed(file) && SHEBANG.test(text) ? 'shell' : null;
 }
+
+/** A file whose name has no extension: only its text can tell that it is a script. */
+const isUnnamed = (file: string): boolean => !NAMED_SCRIPT.test(file.slice(file.lastIndexOf('/') + 1));
+/** Whether a file can hold a marker at all, by its name: no other need be read. */
+export const mayHoldMarkers = (file: string): boolean => isUnnamed(file) || bypassFileKind(file) !== null;
 
 /** The text of a shell line without the read-only git queries in its `$(...)` and backticks: `|| true` inside one is a query, not a bypass. */
 const QUERY = String.raw`git\s+(?:tag|rev-parse|config|ls-files|describe|log|show|status|branch|remote|diff|symbolic-ref|rev-list)\b[^()\`]*`;
-const withoutSubstitutions = (line: string): string => line.replace(new RegExp(String.raw`\$\(\s*${QUERY}\)`, 'g'), '').replace(new RegExp(String.raw`\`\s*${QUERY}\``, 'g'), '');
+const DOLLAR_QUERY = new RegExp(String.raw`\$\(\s*${QUERY}\)`, 'g');
+const BACKTICK_QUERY = new RegExp(String.raw`\`\s*${QUERY}\``, 'g');
+const withoutSubstitutions = (line: string): string => (line.includes('$(') || line.includes('`') ? line.replace(DOLLAR_QUERY, '').replace(BACKTICK_QUERY, '') : line);
 
 const labelsOf = (pairs: readonly Labelled[], text: string): string[] => pairs.filter(([pattern]) => pattern.test(text)).map(([, label]) => label);
 
@@ -287,33 +297,41 @@ function exitHandler(piece: LexString, code: string): boolean {
 
 function stringHits(strings: readonly LexString[], code: string): BypassHit[] {
   const hits: BypassHit[] = [];
+  const namesHusky = code.includes('HUSKY');
   for (const piece of strings) {
-    piece.text.split('\n').forEach((content, offset) => {
-      for (const label of labelsOf(COMMAND_SWALLOW, withoutSubstitutions(content))) hits.push({ line: piece.line + offset, label, text: content.trim() });
-    });
-    if (skipsHooks(piece, code, strings)) hits.push({ line: piece.line, label: '--no-verify', text: piece.text.trim() });
-    if (/\bHUSKY\b/.test(code.slice(Math.max(0, piece.at - 12), piece.at)) && /^["']?0$/.test(piece.text.trim())) hits.push({ line: piece.line, label: join('HUSKY', '=0'), text: piece.text });
+    if (MAY_SWALLOW.test(piece.text)) {
+      piece.text.split('\n').forEach((content, offset) => {
+        for (const label of labelsOf(COMMAND_SWALLOW, withoutSubstitutions(content))) hits.push({ line: piece.line + offset, label, text: content.trim() });
+      });
+    }
+    if (piece.text.includes('--no-verify') && skipsHooks(piece, code, strings)) hits.push({ line: piece.line, label: '--no-verify', text: piece.text.trim() });
+    if (namesHusky && /\bHUSKY\b/.test(code.slice(Math.max(0, piece.at - 12), piece.at)) && /^["']?0$/.test(piece.text.trim())) hits.push({ line: piece.line, label: join('HUSKY', '=0'), text: piece.text });
   }
   return hits;
 }
 
 /** The exit patterns of a script, matched over the whole code (a try block and the call that follows it span lines). */
-function exitHits(code: string, sourceLines: readonly string[]): BypassHit[] {
+function exitHits(code: string, sourceLines: () => readonly string[]): BypassHit[] {
+  if (!NAMES_CHILD.test(code)) return [];
   return EXIT_PATTERNS.flatMap(([pattern, label]) => [...code.matchAll(new RegExp(pattern.source, 'g'))].map((match): BypassHit => {
     const line = splitLines(code.slice(0, match.index)).length;
-    return { line, label, text: (sourceLines[line - 1] ?? '').trim() };
+    return { line, label, text: (sourceLines()[line - 1] ?? '').trim() };
   }));
 }
 
 function codeHits(file: string, text: string): BypassHit[] {
   const { code, comments, strings } = lexSource(text, langOf(file));
-  const sourceLines = splitLines(text);
+  let lines: string[] | undefined;
+  const sourceLines = (): string[] => (lines ??= splitLines(text));
   const spec = TEST_FILE.test(file);
   const hits = commentHits(comments);
-  const tests = spec ? [...ANYWHERE_TESTS, ...SPEC_TESTS] : ANYWHERE_TESTS.slice(0, 2);
-  splitLines(code).forEach((content, index) => {
-    for (const label of labelsOf(tests, content)) hits.push({ line: index + 1, label, text: (sourceLines[index] ?? '').trim(), via: 'test' });
-  });
+  // No pattern is anchored to the ends of a line, so one that matches nowhere in the whole code matches no line of it.
+  const tests = (spec ? [...ANYWHERE_TESTS, ...SPEC_TESTS] : ANYWHERE_TESTS.slice(0, 2)).filter(([pattern]) => pattern.test(code));
+  if (tests.length > 0) {
+    splitLines(code).forEach((content, index) => {
+      for (const label of labelsOf(tests, content)) hits.push({ line: index + 1, label, text: (sourceLines()[index] ?? '').trim(), via: 'test' });
+    });
+  }
   if (!spec) hits.push(...exitHits(code, sourceLines));
   for (const piece of strings) {
     if (spec && indexedMarker(piece, code)) hits.push({ line: piece.line, label: 'a skipped or focused test', text: piece.text, via: 'test' });

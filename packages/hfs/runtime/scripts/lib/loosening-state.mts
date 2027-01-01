@@ -249,8 +249,8 @@ const FIXTURE_IMPORT = /fixtures\/loosening\//;
 const PACKAGE_SPEC = /^packages\/hfs\/(?:[\w-]+\/)+[\w.-]+\.spec\.mjs$/;
 
 /** The findings of one file. */
-function fileFindings(file: string, text: string, truths: TruthsRead, canon: Canon, withLists: boolean): LooseningFinding[] {
-  const found = bypassesIn(file, text).map((hit) => finding('bypass', file, hit.line, hit.label));
+function fileFindings(file: string, text: string, truths: TruthsRead, canon: Canon, withLists: boolean, withMarkers: boolean): LooseningFinding[] {
+  const found = withMarkers ? bypassesIn(file, text).map((hit) => finding('bypass', file, hit.line, hit.label)) : [];
   const kind = configKindOf(file, text);
   if (kind) found.push(...configFindings(file, kind, text, truths, canon, withLists));
   if (isExceptionFile(file) && holdsExceptions(file, text)) found.push(...exceptionFileFindings(file, text, truths));
@@ -279,14 +279,16 @@ function pinFindings(truths: TruthsRead, pins: Readonly<Record<string, string>>,
  *   truths  the manifest document (readTruths shapes it);
  *   canon   { derive(file, list) -> { by, items } | null }: what the canon derives for a list of a file, allowed only when the manifest names `by`;
  *   lists   false leaves the ignore and exclude lists out (the app gate: an app's rendered files are held to their render by the managed-file drift);
+ *   markers false leaves the bypass markers out (the app gate: it asks for them itself, with the jobs the gate declaration idles);
  *   pins    { path: sha256 } of knowledge/hfs/design-truths.pins.yaml (readTruthsPins); undefined skips the pin check (the app gate).
  */
-export function stateFindings({ files, read, truths: doc, canon = {}, lists = true, pins }: {
+export function stateFindings({ files, read, truths: doc, canon = {}, lists = true, markers = true, pins }: {
   files: Iterable<string>;
   read: (file: string) => string | null | undefined;
   truths: TruthsDocument;
   canon?: Canon;
   lists?: boolean;
+  markers?: boolean;
   pins?: Readonly<Record<string, string>> | undefined;
 }): LooseningFinding[] {
   const truths = readTruths(doc);
@@ -295,7 +297,7 @@ export function stateFindings({ files, read, truths: doc, canon = {}, lists = tr
   for (const file of files) {
     if (!inScope(file, truths) || !isJudged(file, truths)) continue;
     const text = read(file);
-    if (typeof text === 'string') found.push(...fileFindings(file, text, truths, canon, lists));
+    if (typeof text === 'string') found.push(...fileFindings(file, text, truths, canon, lists, markers));
   }
   return found.sort((a, b) => byCodeUnit(a.id, b.id) || a.line - b.line);
 }

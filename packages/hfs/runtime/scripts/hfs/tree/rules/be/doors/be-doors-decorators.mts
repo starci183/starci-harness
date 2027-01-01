@@ -1,7 +1,7 @@
 // be-doors-decorators.mts - what the decorators and written types of a door say: where a controller stands, no guard per door, what a transport class is
 // given, the reason of a public door, and no free-form JSON.
-import fs from 'node:fs';
 import path from 'node:path';
+import { fileText } from '../../../../../lib/tree-texts.mjs';
 import type { TreeRule } from '../../../rule.mjs';
 import type { Written } from '../../../skeleton.mjs';
 import {
@@ -27,7 +27,7 @@ const doorLives = fileRule('BE_TRANSPORT_SHAPE', ({ tree, ask, file, say }) => {
     if (slot !== SSE_SLOT && isDecoratorOf(ask, file.rel, decorator, '@nestjs/common', 'Sse')) say(decorator.at, `\`@Sse\` opens a server-sent event stream; ${stream}`);
   }
   if (slot === SSE_SLOT || isSpec(file.rel) || !file.rel.startsWith('src/') || file.rel.startsWith('src/tests/')) return;
-  const text = fs.readFileSync(path.join(tree.config.root, ...file.rel.split('/')), 'utf8');
+  const text = fileText(path.join(tree.config.root, ...file.rel.split('/')));
   if (STREAM_TEXT.test(text.replace(COMMENTS, ' '))) say(FILE_AT, `This file writes a \`text/event-stream\` answer; ${stream}`);
 });
 

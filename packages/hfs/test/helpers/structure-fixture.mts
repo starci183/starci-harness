@@ -57,7 +57,7 @@ export function appRepo(t: TestContext, files: Readonly<Record<string, string>> 
 
 /** The transport of a structure pass in a spec: the rules run in their real child, whatever else the pass starts is answered by `other` (an empty emit). */
 const passNode = (other: HeavyNodeRun = async () => ({ status: 0, signal: null, stdout: '', stderr: '' })): HeavyNodeRun => async (request) => {
-  if (!/hfs-worker\.mjs$/u.test(request.args[0] ?? '')) return other(request);
+  if (!request.args.some((arg) => arg.endsWith('hfs-worker.mjs'))) return other(request);
   const run = runNode(request.args, { cwd: request.cwd, env: request.env ?? process.env, maxBuffer: request.maxBuffer });
   return { status: run.status, signal: run.signal, stdout: run.stdout, stderr: run.stderr, error: run.error };
 };

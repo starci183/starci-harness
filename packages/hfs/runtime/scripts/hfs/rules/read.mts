@@ -1,6 +1,7 @@
 // read.mts - what the tree checks of hfs-check.mjs share: one bounded text read and the shape of a finding.
 import fs from 'node:fs';
 import path from 'node:path';
+import { heldText } from '../../lib/tree-texts.mjs';
 import type { Finding, Parsed } from './rule-types.mjs';
 
 /** Files above this size are not read by a tree check (a tracked binary or a generated dump is no source of these laws). */
@@ -23,7 +24,8 @@ export const readBudgetOf = (rel: string): number => (isMigrationSql(rel) ? MAX_
 /** The text of `rel` under `repoRoot`, or null when it is absent, unreadable, over its budget (`readBudgetOf`) or binary. */
 export function readText(repoRoot: string, rel: string): string | null {
   try {
-    const target = path.join(repoRoot, rel);
+    const target = path.join(repoRoot, rel), held = heldText(target);
+    if (held !== undefined) return held;
     if (fs.statSync(target).size > readBudgetOf(rel)) return null;
     const text = fs.readFileSync(target, 'utf8');
     return text.includes('\0') ? null : text;

@@ -32,7 +32,16 @@ function gitFiles(root: string): string[] | null {
 }
 
 /** The files git does not track yet and does not ignore; none where there is no git (the tree is then the whole disk). */
-export function newFilesOf(root: string): string[] {
+export function newFilesOf(root: string): readonly string[] {
+  let files = runTrees?.fresh.get(root);
+  if (files === undefined) {
+    files = askNewFiles(root);
+    runTrees?.fresh.set(root, files);
+  }
+  return files;
+}
+
+function askNewFiles(root: string): string[] {
   try {
     return (gitOutputOf(lsFiles(['--others', '--exclude-standard', '-z', '--', '.'], { cwd: root, maxBuffer: 256 * 1024 * 1024 })) as string).split('\0').filter(Boolean);
   } catch (error) {
@@ -57,12 +66,12 @@ function diskFiles(root: string, relative = ''): string[] {
   return out;
 }
 
-let runTrees: Map<string, RepositoryTree> | null = null;
+let runTrees: { readonly trees: Map<string, RepositoryTree>; readonly fresh: Map<string, readonly string[]> } | null = null;
 
-/** Runs `run` with one tree read per root: every checker of one machine run shares the repository listing instead of spawning git again. */
+/** Runs `run` with one listing per root, of the tree and of the files git does not track yet: every checker of one machine run shares the repository listing instead of spawning git again. */
 export function withTreeCache<T>(run: () => T): T {
   const outer = runTrees;
-  runTrees = outer ?? new Map();
+  runTrees = outer ?? { trees: new Map(), fresh: new Map() };
   try {
     return run();
   } finally {
@@ -84,10 +93,10 @@ function readTree(root: string): RepositoryTree {
 /** The repository tree as file and directory sets over posix relatives. */
 export function treeOf(root: string): RepositoryTree {
   if (!runTrees) return readTree(root);
-  let tree = runTrees.get(root);
+  let tree = runTrees.trees.get(root);
   if (!tree) {
     tree = readTree(root);
-    runTrees.set(root, tree);
+    runTrees.trees.set(root, tree);
   }
   return tree;
 }

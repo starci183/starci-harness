@@ -17,7 +17,7 @@
 import fs from 'node:fs';
 import { parseYaml } from '../../../../engine/yaml.mjs';
 import { found, readText } from '../read.mjs';
-import { bypassesIn, bypassFileKind, MANAGED_CI } from '../../../lib/bypass-markers.mjs';
+import { bypassesIn, mayHoldMarkers, MANAGED_CI } from '../../../lib/bypass-markers.mjs';
 import { declaredGatesOff, idleJobs } from '../../../lib/stack-declaration.mjs';
 import { findingLine, stateFindings } from '../../../lib/loosening-state.mjs';
 import type { Parsed } from '../rule-types.mjs';
@@ -49,23 +49,21 @@ export const productBypassHits = (file: string, text: string, idle: ReadonlySet<
 };
 
 const designTruths = () => parseYaml(fs.readFileSync(TRUTHS_FILE, 'utf8'));
-// JSON has a named extension: a shebang cannot turn it into a shell script. A hook or manifest can still be JSON.
-const markerReadsText = (file: string): boolean => !file.endsWith('.json') || bypassFileKind(file) !== null;
 
 const markerFindings = ({ repoRoot, files }: { repoRoot: string; files: string[] }) => {
   // The jobs of the managed ci.yml the gate declaration idles are its render (contexts/work/lane.md), not a bypass.
   // Read only when the managed ci.yml is judged: its per-file record depends on the declaration (perFileRules deps), every other file on itself alone.
   const idle = files.includes(MANAGED_CI) ? idleJobs(declaredGatesOff(repoRoot)) : new Set<string>();
   return files.flatMap((file: string) => {
-    if (!markerReadsText(file)) return [];
+    if (!mayHoldMarkers(file)) return [];
     const text = readText(repoRoot, file);
     return text === null ? [] : productBypassHits(file, text, idle).map((hit: Parsed) => found(HFS_BYPASS_MARKER, file, bypassMessage(file, hit), { line: hit.line }));
   });
 };
 
 /** The relaxed gate configuration of `files`: the library's findings other than the markers and the lists. */
-const configFindings = ({ repoRoot, files }: { repoRoot: string; files: string[] }) => stateFindings({ files, read: (file: string) => readText(repoRoot, file), truths: designTruths(), lists: false })
-  .filter((entry: Parsed) => entry.kind !== 'bypass' && entry.kind !== 'truths' && !ownedElsewhere(entry))
+const configFindings = ({ repoRoot, files }: { repoRoot: string; files: string[] }) => stateFindings({ files, read: (file: string) => readText(repoRoot, file), truths: designTruths(), lists: false, markers: false })
+  .filter((entry: Parsed) => entry.kind !== 'truths' && !ownedElsewhere(entry))
   .map((entry: Parsed) => found(HFS_BYPASS_MARKER, entry.file, `${entry.file}:${entry.line} relaxes a gate (${findingLine(entry)}); a check is satisfied, never relaxed: restore the canon value`, { line: entry.line }));
 
 /** The findings of `bypass-marker` over the tracked paths `files` of the repository at `repoRoot`. */

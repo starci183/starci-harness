@@ -19,6 +19,9 @@ export interface Scope {
   appKind: Map<string, string>;
   /** The names a declaration lists, by list (`nivoos`: sides.nivoos.packages), which a slot with `declaredBy` or `exceptDeclaredBy` reads. */
   declared: Map<string, ReadonlySet<string>>;
+  /** What the scope answered for a path: nothing in it changes once it is built, and the rules ask the same paths over and over. */
+  places: Map<string, ClassifiedPath>;
+  owners: Map<string, OwnerUnit | null>;
 }
 
 /** A path two slots own with equal specificity (a manifest gap). */
@@ -108,7 +111,12 @@ function roleOf(slot: Slot, bindings: Bindings, p: string): string | null {
  * (two slots of equal specificity; a manifest gap) | no-slot (code HFS_SLOT_UNDECLARED, with the nearest slot).
  */
 export function classifyIn(scope: Scope, input: string): ClassifiedPath {
-  const p = cleanSlotPath(input);
+  let known = scope.places.get(input);
+  if (known === undefined) scope.places.set(input, known = Object.freeze(placeOf(scope, cleanSlotPath(input))));
+  return known;
+}
+
+function placeOf(scope: Scope, p: string): ClassifiedPath {
   const { hit, ambiguous } = bestMatch(matchVariants(scope, p));
   if (ambiguous.length) return { path: p, status: 'ambiguous', candidates: ambiguous };
   if (!hit) return { path: p, status: 'no-slot', code: 'HFS_SLOT_UNDECLARED', nearest: nearestSlot(scope.variants, p) };
@@ -121,9 +129,12 @@ export function classifyIn(scope: Scope, input: string): ClassifiedPath {
 
 /** The owner unit of `p`: the most specific owner slot instance containing it (a slot's own root when it owns nothing). */
 export function ownerIn(scope: Scope, input: string): OwnerUnit | null {
-  const p = cleanSlotPath(input);
-  const { hit } = bestMatch(matchVariants(scope, p, (s) => s.owner === true));
-  return hit ? { slot: hit.slot.id, root: hit.root, bindings: hit.bindings } : null;
+  let known = scope.owners.get(input);
+  if (known === undefined) {
+    const { hit } = bestMatch(matchVariants(scope, cleanSlotPath(input), (s) => s.owner === true));
+    scope.owners.set(input, known = hit ? Object.freeze({ slot: hit.slot.id, root: hit.root, bindings: hit.bindings }) : null);
+  }
+  return known;
 }
 
 /** The tier of `p` in the direction matrix: its slot's tier, the owner's for an inheriting slot, none for an untiered one; null when no slot owns it. */

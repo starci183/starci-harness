@@ -455,6 +455,17 @@ test('HFS_SCHEDULE_UNDECLARED: pg_cron migrations and app SQL match declared job
   });
 });
 
+test('HFS_SCHEDULE_UNDECLARED: the SQL of a source is read however its string spells the name', () => {
+  const sources = [
+    "await db.query(\"SELECT cr\\u006fn.schedule('report', '0 3 * * *', 'select 1')\");",
+    "await db.query(\"SELECT cr\\\non.schedule('report', '0 3 * * *', 'select 1')\");",
+  ];
+  for (const text of sources) withFixture((value: Fixture) => {
+    writeTracked(value, 'be/src/modules/jobs/register.ts', text);
+    assert.equal(scheduleIssues(value).length, 1, text);
+  });
+});
+
 test('HFS_SCHEDULE_UNDECLARED: later migrations replace and remove named pg_cron jobs', () => {
   withFixture((value: Fixture) => {
     writeTracked(value, 'db/migrations/202610150001_report.sql', "SELECT cron.schedule('report', '0 4 * * *', 'select 1');");

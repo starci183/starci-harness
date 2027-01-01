@@ -23,6 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { isPlainObject as plain } from '../../../../engine/plain-object.mjs';
 import { isSopsEnvelope } from '../../../lib/sops-envelope.mjs';
+import { heldText } from '../../../lib/tree-texts.mjs';
 import { found } from '../read.mjs';
 import type { Finding, Parsed, Repo } from '../rule-types.mjs';
 
@@ -124,7 +125,7 @@ export function dataDependencyFindings(file: string, text: string | null): Findi
 function jsonTextOf(repoRoot: string, file: string): string | null {
   try {
     const target = path.join(repoRoot, file);
-    return fs.statSync(target).size > MAX_JSON_BYTES ? null : fs.readFileSync(target, 'utf8');
+    return heldText(target) ?? (fs.statSync(target).size > MAX_JSON_BYTES ? null : fs.readFileSync(target, 'utf8'));
   } catch {
     return null;
   }

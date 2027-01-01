@@ -20,7 +20,7 @@ import { appRepo, FILES, GENERATED } from '../test/helpers/structure-fixture.mjs
 const WITH_CODEGEN: Record<string, string> = { ...FILES, 'package.json': `${JSON.stringify({ name: 'demo', scripts: { codegen: 'node codegen.mjs' } })}\n` };
 
 /** The rules run in their real child without blocking, so the tests below run side by side; the pass starts nothing else that is under test. */
-const rules: HeavyNodeRun = async (request) => (/hfs-worker\.mjs$/u.test(request.args[0] ?? '') ? nodeApart(request) : { status: 0, signal: null, stdout: '', stderr: '' });
+const rules: HeavyNodeRun = async (request) => (request.args.some((arg) => arg.endsWith('hfs-worker.mjs')) ? nodeApart(request) : { status: 0, signal: null, stdout: '', stderr: '' });
 
 /** One structure step over `root`; the command port writes the generated file (or fails) and logs when it ran relative to the pass. */
 async function step(root: string, home: string, options: { fail?: boolean } = {}): Promise<{ calls: string[]; before: boolean[]; parts: AppPassParts }> {

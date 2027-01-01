@@ -107,6 +107,11 @@ test('the key follows what COPY reads and nothing else: an unread file, an ignor
   assert.notEqual((await keyOf(root)).out, first.out, 'the Dockerfile is an input');
 });
 
+test('a folder that COPY names is what lies below it, and no neighbour whose name begins alike', (t) => {
+  const root = repo(t, { ...SOURCES, Dockerfile: `FROM ${BASE}\nCOPY lib ./lib\nCOPY lib.ts tools/ ./\n`, 'lib/b.ts': 'b\n', 'lib/a/c.ts': 'c\n', 'lib-old/a.ts': 'a\n', 'lib.ts': 'l\n', 'lib.tsx': 'x\n', lib0: '0\n', 'tools/t.mjs': 't\n', 'tools.md': 'm\n' });
+  assert.deepEqual(Object.keys(imageInputs({ root, dockerfile: 'Dockerfile', ids: blobIds(root) }).files).sort(), ['.dockerignore', 'Dockerfile', 'lib.ts', 'lib/a/c.ts', 'lib/b.ts', 'tools/t.mjs']);
+});
+
 test('a release cut moves no image key: the root manifest and its lockfile are keyed without their release number, and every other change of them still moves it', async (t) => {
   // What a release cut changes in the app root: `version` of package.json, of package-lock.json and of its packages[""] (a config-only release changes nothing else the image reads).
   const manifest = (version: string, extra: Record<string, unknown> = {}): string => `${JSON.stringify({ name: 'app', version, private: true, dependencies: { left: '1.0.0' }, ...extra }, null, 2)}\n`;

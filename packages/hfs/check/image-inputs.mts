@@ -158,8 +158,25 @@ export function isIgnored(rules: readonly IgnoreRule[], file: string): boolean {
 
 const normal = (value: string): string => path.posix.normalize(value.replaceAll('\\', '/'));
 
+/** Where in the sorted `files` the first one stands that is not before `name`. */
+const firstFrom = (files: readonly string[], name: string): number => {
+  let low = 0, high = files.length;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if ((files[middle] as string) < name) low = middle + 1; else high = middle;
+  }
+  return low;
+};
+/** Where the files that begin with `start` stand in the sorted `files`: from, and up to. */
+const rangeOf = (files: readonly string[], start: string): [number, number] => {
+  const from = firstFrom(files, start);
+  let to = from;
+  while (to < files.length && (files[to] as string).startsWith(start)) to += 1;
+  return [from, to];
+};
+
 /**
- * The context files a COPY/ADD source names: `.` or a folder is every file below it, a glob its matches (and what is below a matching folder), a plain path that file.
+ * The context files a COPY/ADD source names, of the sorted `contextFiles`: `.` or a folder is every file below it, a glob its matches (and what is below a matching folder), a plain path that file.
  * Returns the matched paths, repository-relative (`contextDir` prefixed).
  */
 function sourceFiles(source: string, contextDir: string, contextFiles: readonly string[]): string[] {
@@ -169,9 +186,12 @@ function sourceFiles(source: string, contextDir: string, contextFiles: readonly 
   const folder = rel.replace(/\/+$/u, '');
   const wanted = /[*?[]/u.test(folder) ? globToRegExp(folder) : undefined;
   const prefix = contextDir === '.' ? '' : `${contextDir}/`;
+  if (wanted === undefined) {
+    const own = `${prefix}${folder}`, below = `${own}/`, files = contextFiles.slice(...rangeOf(contextFiles, below));
+    return contextFiles[firstFrom(contextFiles, own)] === own ? [own, ...files] : files;
+  }
   return contextFiles.filter((file) => {
     const inside = file.slice(prefix.length);
-    if (wanted === undefined) return inside === folder || inside.startsWith(`${folder}/`);
     // A glob matches the file, or a folder above it.
     for (let at = inside.length; at > 0; at = inside.lastIndexOf('/', at - 1)) if (wanted.test(inside.slice(0, at))) return true;
     return false;

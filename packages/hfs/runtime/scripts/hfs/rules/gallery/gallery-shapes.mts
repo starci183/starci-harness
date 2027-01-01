@@ -111,7 +111,7 @@ export function shapeFindings(repoRoot: string, params: GalleryParams) {
   const written: string[] = [];
   for (const { folder, file, kind, doc, planned } of shapeRecords(repoRoot, params)) {
     const source = readText(repoRoot, file);
-    const problems = source === null ? [`is missing: ${DATA_FILE} is the data of the record beside it`] : recordTextProblems(source, kind, world, planned);
+    const problems = source === null ? [`is missing: ${DATA_FILE} is the data of the record beside it`] : recordTextProblems(source, kind, world, planned, doc);
     if (problems.length > 0) findings.push(invalid(file, problems));
     const data = readText(repoRoot, `${folder}/${DATA_FILE}`);
     const lacks = data === null || doc === null ? [] : dataProblems(data, doc, world);

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { byCodeUnit } from '../../lib/list.mjs';
+import { fileText } from '../../lib/tree-texts.mjs';
 import type { ArchitectureViolation } from './hfs-graph.mjs';
 
 /** One tier of the matrix: the tiers it may import. */
@@ -41,7 +42,7 @@ interface Edge { to: string; line: number; specifier: string }
 function edgesOf(root: string, files: ReadonlySet<string>, cache: Map<string, { text: string; edges: Edge[] }>, file: string) {
   const cached = cache.get(file);
   if (cached) return cached;
-  const text = fs.readFileSync(path.join(root, ...file.split('/')), 'utf8');
+  const text = fileText(path.join(root, ...file.split('/')));
   const edges: Edge[] = [];
   for (const match of text.matchAll(IMPORT)) {
     const specifier = match[1] ?? match[2] ?? match[3] ?? '';

@@ -1,5 +1,4 @@
 // side-tree.mts - the tree of an app, built in memory at each run: every source file read once, its skeleton kept, the skeletons joined by their imports.
-import fs from 'node:fs';
 import path from 'node:path';
 import { isInside, slash } from '../architecture/config.mjs';
 import type { ArchitectureConfig, TypeScriptApi } from '../architecture/config.mjs';
@@ -14,8 +13,8 @@ import type { Link, SideReading } from './leads.mjs';
 import { joinNames } from './names.mjs';
 import type { Names } from './names.mjs';
 import { packageFilesOf, sideOf } from './package-files.mjs';
-import { skeletonReader } from './read-skeleton.mjs';
 import type { Skeleton } from './skeleton.mjs';
+import { currentReading, SourceReading } from './source-reading.mjs';
 
 /** A file of a side with the place the slot manifest gives it, by its path from the root of the side. */
 export interface TreeFile {
@@ -56,8 +55,8 @@ export interface SideTree {
 
 interface TreeReader {
   side(config: ArchitectureConfig): SideTree;
-  /** How many files were read, and the characters of their text. */
-  readonly read: { readonly files: number; readonly characters: number };
+  /** How many files were read. */
+  readonly read: { readonly files: number };
 }
 
 /** The `paths` of the projects of a side: an alias that two of them spell differently goes by the first. */
@@ -123,21 +122,23 @@ const joinSide = (config: ArchitectureConfig, reading: SideReading, skeletonOf: 
 /** Reads the sides of one app; a file two projects or both sides reach is read once. */
 export function treeReader(ts: TypeScriptApi): TreeReader {
   const disk = readDisk(ts);
-  const readSkeleton = skeletonReader(ts);
+  const reading = currentReading() ?? new SourceReading();
   const skeletons = new Map<string, Skeleton>();
-  const read = { files: 0, characters: 0 };
-  const skeletonOf = (absolute: string): Skeleton => {
+  const read = { files: 0 };
+  const skeletonOf = (absolute: string, isLast = false): Skeleton => {
     let known = skeletons.get(absolute);
     if (!known) {
-      const text = fs.readFileSync(absolute, 'utf8');
       read.files += 1;
-      read.characters += text.length;
-      skeletons.set(absolute, known = readSkeleton(absolute, text));
+      skeletons.set(absolute, known = reading.skeletonOf(ts, absolute, isLast));
     }
     return known;
   };
   return {
     read,
-    side: config => joinSide(config, readSide({ ts, config, disk, skeletonOf }), skeletonOf),
+    side: (config) => {
+      // The molds of the other side ask for the packages of the app and never for a file of this side.
+      const ofSide = (absolute: string): Skeleton => skeletonOf(absolute, isInside(config.root, absolute));
+      return joinSide(config, readSide({ ts, config, disk, skeletonOf: ofSide }), ofSide);
+    },
   };
 }

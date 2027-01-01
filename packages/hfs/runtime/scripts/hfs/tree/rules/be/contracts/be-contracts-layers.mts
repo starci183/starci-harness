@@ -1,6 +1,6 @@
 // be-contracts-layers.mts - an app environment file knows no feature; the application layer of a feature knows no transport, direct or through imports.
 import { allowsFile } from '../../../../slot/allows.mjs';
-import { reachedFrom } from '../../../reach.mjs';
+import { leadingTo, reachedFrom } from '../../../reach.mjs';
 import type { Judging, TreeRule } from '../../../rule.mjs';
 import type { Link } from '../../../leads.mjs';
 import type { SideTree, TreeFile } from '../../../side-tree.mjs';
@@ -117,12 +117,11 @@ const reexported = (tree: SideTree, first: Link): string | null => {
   return null;
 };
 
-const reachesTransport = (tree: SideTree, first: string): boolean => [...reachedFrom(tree, [first])].some(file => isIn(tree, file, 'transport'));
-
 export const LAYER_RULES: readonly TreeRule[] = [{
   codes: [COMPOSITION, IMPORTS, FRAMEWORK], sides: ['be'],
   judge(judging) {
     const { tree } = judging;
+    const reachesTransport = leadingTo(tree, [...tree.files.keys()].filter(rel => isIn(tree, rel, 'transport')));
     for (const file of tree.files.values()) {
       judgeEnvironment(judging, file.rel);
       if (!isIn(tree, file.rel, 'application')) continue;
@@ -132,7 +131,7 @@ export const LAYER_RULES: readonly TreeRule[] = [{
         if (detail !== null) judging.report(FRAMEWORK, file.rel, link.at, `Feature application code imports protocol surface ${detail} through an internal re-export. Keep protocol decorators and types under transport/.`);
         // an import into another feature is the tier rule's line
         const isForeign = judging.ask.tierOf(link.to) === 'feature' && judging.ask.ownerOf(link.to) !== judging.ask.ownerOf(file.rel);
-        if (!isForeign && reachesTransport(tree, link.to)) judging.report(IMPORTS, file.rel, link.at, 'Feature application code cannot depend on transport adapters or DTOs, including through a type import or barrel.');
+        if (!isForeign && reachesTransport.has(link.to)) judging.report(IMPORTS, file.rel, link.at, 'Feature application code cannot depend on transport adapters or DTOs, including through a type import or barrel.');
       }
     }
   },

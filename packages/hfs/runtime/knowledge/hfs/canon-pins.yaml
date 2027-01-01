@@ -19,8 +19,8 @@ pins:
     side: fe
     source: packages/next-data/package.json
   '@starci/grammar':
-    version: 0.65.1
-    range: '~0.65.1'
+    version: 0.66.0
+    range: '~0.66.0'
     side: fe
     source: packages/grammar/package.json
   '@starci/next-i18n':
@@ -33,17 +33,17 @@ pins:
     side: be
     source: packages/eslint-canon-be/package.json
   '@starci/eslint-canon-fe':
-    version: 9.23.1
-    range: '~9.23.1'
+    version: 9.23.2
+    range: '~9.23.2'
     side: fe
     source: packages/eslint-canon-fe/package.json
   '@starci/eslint-grammar':
-    version: 0.65.1
-    range: '~0.65.1'
+    version: 0.66.0
+    range: '~0.66.0'
     side: fe
     source: packages/eslint-grammar/package.json
   '@starci/stylelint-canon':
-    version: 2.10.12
+    version: 2.10.13
     side: fe
     source: packages/stylelint-canon/package.json
   '@starci/tsconfig':
@@ -88,7 +88,7 @@ pins:
     side: both
     source: packages/seed/package.json
   '@starci/gallery':
-    version: 0.2.1
+    version: 0.2.2
     side: fe
     source: packages/gallery/package.json
   '@starci/monitor':
@@ -116,7 +116,7 @@ pins:
     side: be
     source: packages/steps/package.json
   '@starci/hfs':
-    version: 6.19.1
+    version: 6.19.2
     side: both
     source: packages/hfs/package.json
   # --- tooling

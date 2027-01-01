@@ -423,9 +423,61 @@ function scopeFindings({ repoRoot, root, harness, pins, repo, resolver, files, a
 export interface CheckRepoInput {
   repoRoot: string; root?: string; harness?: Harness | undefined; pins?: CanonPins | undefined; declaration?: unknown; files?: string[]; only?: string[]; extraFindings?: CheckFinding[];
   tree?: boolean; manifest?: CheckManifest; surface?: string; phase?: string
+  /** What of the check was judged already. */
+  judged?: JudgedParts | undefined
 }
 
-export function checkRepo({ repoRoot, root = skillRoot, harness, pins, declaration, files, only, extraFindings = [], tree = files === undefined, manifest = loadSlotManifest({ root }), phase = 'workspace', surface }: CheckRepoInput): CheckResult {
+/** The parts of an app that are judged by themselves: its root and each side. */
+export type Scope = 'root' | Side;
+/** What a run judged ahead, on threads of their own: the findings of a scope, and the molds of a side. */
+export interface JudgedParts { readonly scopes: ReadonlyMap<Scope, CheckFinding[]>; readonly molds: ReadonlyMap<Side, Judgement> }
+
+interface ScopesInput { repoRoot: string; root: string; harness: Harness | undefined; pins: CanonPins | undefined; manifest: CheckManifest; repo: CheckRepo; resolver: CheckResolver; tracked: string[]; only: string[] | undefined; surface: string | undefined; phase: string }
+
+/** The findings of one scope of an app: the rules over its own files, and the packages they take. */
+function findingsOfScope(scope: Scope, { repoRoot, root, harness, pins, manifest, repo, resolver, tracked, only, surface, phase }: ScopesInput): CheckFinding[] {
+  const scoped = only ? new Set(only) : null;
+  if (scope === 'root') {
+    const own = tracked.filter((file) => resolver.sideOf!(file) === null);
+    return [
+      ...(surface !== 'secrets' && resolver.sides?.be ? workspaceCommandFindings(repoRoot, own, manifest.ruleParams.be, only) : []),
+      ...scopeFindings({ repoRoot, root, harness, pins, repo, resolver, files: own, all: tracked, scoped, manifest, phase }),
+    ];
+  }
+  const findings: CheckFinding[] = [];
+  const prefix = `${scope}/`;
+  const sideRoot = path.join(repoRoot, scope);
+  const sideFiles = tracked.filter((file) => file.startsWith(prefix)).map((file) => file.slice(prefix.length));
+  const sideScoped = scoped ? new Set([...scoped].filter((file) => file.startsWith(prefix)).map((file) => file.slice(prefix.length))) : null;
+  if (surface !== 'secrets' && (!scoped || sideScoped?.size || scoped.has('package.json') || scoped.has('hfs.json'))) {
+    const rows = collectPackageFacts(sideRoot, sideFiles);
+    findings.push(...judgePackages({ root: repoRoot, side: scope, params: manifest.ruleParams.be, rows, editionChecked: true, scope: sideScoped ?? undefined, metadata: only }));
+  }
+  const sideFindings = scopeFindings({ repoRoot: sideRoot, root, harness, pins, repo: repo.sides![scope], resolver: resolver.sides![scope], files: sideFiles, scoped: sideScoped, manifest, appSide: true, withDeclaration: false, phase });
+  const message = appRelativeMessages(scope, sideRoot);
+  findings.push(...sideFindings.map((finding) => ({ ...finding, side: scope, path: onSide(scope, finding.path), message: message(finding.message as string) })));
+  return findings;
+}
+
+/** The findings of one scope of the app at `repoRoot`, whose declaration is valid: what checkRepo gathers, for a run that judges the scopes side by side. */
+export function checkScope({ repoRoot, root = skillRoot, harness, scope, tracked }: { repoRoot: string; root?: string; harness?: Harness | undefined; scope: Scope; tracked: string[] }): CheckFinding[] {
+  const manifest = loadSlotManifest({ root });
+  const repo = readRepoDeclaration(manifest, repoRoot);
+  return findingsOfScope(scope, { repoRoot, root, harness, pins: undefined, manifest, repo, resolver: createSlotResolver(manifest, repo), tracked, only: undefined, surface: 'check', phase: 'workspace' });
+}
+
+/** The molds of one side of the app at `repoRoot`. */
+export const checkMolds = (repoRoot: string, side: Side): Judgement => judgedSide(judgeSide, { repositoryRoot: path.join(repoRoot, side) });
+
+/** The declared sides of the app at `repoRoot`; none when it is no app or its declaration is not valid, which the check itself reports. */
+export const sidesOfApp = (repoRoot: string): readonly Side[] => {
+  try {
+    const repo = readRepoDeclaration(loadSlotManifest(), repoRoot);
+    return repo.profile === APP_SCOPE ? declaredAppSides(repo) : [];
+  } catch { return []; }
+};
+
+export function checkRepo({ repoRoot, root = skillRoot, harness, pins, declaration, files, only, extraFindings = [], tree = files === undefined, manifest = loadSlotManifest({ root }), phase = 'workspace', surface, judged: ahead }: CheckRepoInput): CheckResult {
   if (!['source', 'workspace'].includes(phase)) throw new Error(`unknown HFS inspection phase ${phase}`);
   const why = readWhy(root);
   let repo: CheckRepo;
@@ -438,28 +490,13 @@ export function checkRepo({ repoRoot, root = skillRoot, harness, pins, declarati
   }
   const resolver = createSlotResolver(manifest, repo);
   const tracked = files ?? trackedFiles(repoRoot);
-  const scoped = only ? new Set(only) : null;
   const findings: CheckFinding[] = [];
   // `starci app check` leaves to the lint canon the per-path findings that sit on an existing TypeScript file (hfs-path-findings.mjs).
   if (repo.profile === APP_SCOPE) {
-    const own = tracked.filter((file) => resolver.sideOf!(file) === null);
-    if (surface !== "secrets" && resolver.sides?.be) findings.push(...workspaceCommandFindings(repoRoot, own, manifest.ruleParams.be, only ?? undefined));
-    findings.push(...scopeFindings({ repoRoot, root, harness, pins, repo, resolver, files: own, all: tracked, scoped, manifest, phase }));
-    for (const side of declaredAppSides(repo)) {
-      const prefix = `${side}/`;
-      const sideRoot = path.join(repoRoot, side);
-      const sideFiles = tracked.filter((file) => file.startsWith(prefix)).map((file) => file.slice(prefix.length));
-      const sideScoped = scoped ? new Set([...scoped].filter((file) => file.startsWith(prefix)).map((file) => file.slice(prefix.length))) : null;
-      if (surface !== 'secrets' && (!scoped || sideScoped?.size || scoped.has('package.json') || scoped.has('hfs.json'))) {
-        const rows = collectPackageFacts(sideRoot, sideFiles);
-        findings.push(...judgePackages({ root: repoRoot, side, params: manifest.ruleParams.be, rows, editionChecked: true, scope: sideScoped ?? undefined, metadata: only }));
-      }
-      const sideFindings = scopeFindings({ repoRoot: sideRoot, root, harness, pins, repo: repo.sides![side], resolver: resolver.sides![side], files: sideFiles, scoped: sideScoped, manifest, appSide: true, withDeclaration: false, phase });
-      const message = appRelativeMessages(side, sideRoot);
-      findings.push(...sideFindings.map((finding) => ({ ...finding, side, path: onSide(side, finding.path), message: message(finding.message as string) })));
-    }
+    const input: ScopesInput = { repoRoot, root, harness, pins, manifest, repo, resolver, tracked, only, surface, phase };
+    for (const scope of ['root', ...declaredAppSides(repo)] as const) findings.push(...ahead?.scopes.get(scope) ?? findingsOfScope(scope, input));
   } else {
-    findings.push(...scopeFindings({ repoRoot, root, harness, pins, repo, resolver, files: tracked, scoped, manifest, phase }));
+    findings.push(...scopeFindings({ repoRoot, root, harness, pins, repo, resolver, files: tracked, scoped: only ? new Set(only) : null, manifest, phase }));
   }
   // A managed file that is missing is reported once, by the finding that carries its whole expected text.
   const shown = new Set(extraFindings.filter((finding) => typeof finding['difference'] === 'string').map((finding) => finding.path));
@@ -501,17 +538,17 @@ function judgedSide(judge: SideJudge, options: JudgeOptions): Judgement {
  */
 export interface CheckRepositoryInput {
   repoRoot: string; root?: string; harness?: Harness | undefined; pins?: CanonPins | undefined; extraFindings?: CheckFinding[];
-  manifest?: CheckManifest; judge?: SideJudge; wiring?: boolean; coverageFrom?: string | undefined
+  manifest?: CheckManifest; judge?: SideJudge; wiring?: boolean; coverageFrom?: string | undefined; judged?: JudgedParts | undefined
 }
 
-export function checkRepository({ repoRoot, root = skillRoot, harness, pins, extraFindings = [], manifest = loadSlotManifest({ root }), judge = judgeSide, wiring = false, coverageFrom }: CheckRepositoryInput): RepositoryResult {
-  const tree = checkRepo({ repoRoot, root, harness, pins, manifest, extraFindings, surface: 'check' });
+export function checkRepository({ repoRoot, root = skillRoot, harness, pins, extraFindings = [], manifest = loadSlotManifest({ root }), judge = judgeSide, wiring = false, coverageFrom, judged: ahead }: CheckRepositoryInput): RepositoryResult {
+  const tree = checkRepo({ repoRoot, root, harness, pins, manifest, extraFindings, surface: 'check', judged: ahead });
   if (tree.profile === null) return { ...tree, molds: { status: 'skipped', reason: 'hfs.json is not valid' } };
   const repo = readRepoDeclaration(manifest, repoRoot);
   const sides: readonly (Side | null)[] = repo.profile === APP_SCOPE ? declaredAppSides(repo) : [null];
   const judged = sides.map((side) => {
     const sideRoot = side === null ? repoRoot : path.join(repoRoot, side);
-    const judgement = judgedSide(judge, { repositoryRoot: sideRoot });
+    const judgement = (side === null ? undefined : ahead?.molds.get(side)) ?? judgedSide(judge, { repositoryRoot: sideRoot });
     return { ...judgement, findings: moldFindings(judgement, side, sideRoot) };
   });
   const found = judged.flatMap((side) => side.findings);

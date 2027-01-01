@@ -9,7 +9,7 @@ import { completedNode, runHeavyNode, type HeavyNodeRun } from '../runtime/scrip
 import { skillRoot } from '../runtime/engine/runtime-root.mjs';
 import { WIRE_GENERATED } from '../runtime/scripts/hfs/rules/fe/frontend-tree.mjs';
 import type { Unmade } from './prepare.mjs';
-import { checkRepo, checkRepository, readWhy, trackedFiles, type CheckFinding, type RepositoryResult } from '../runtime/scripts/hfs/check/check-structure.mjs';
+import { checkRepo, checkRepository, checkScope, readWhy, sidesOfApp, trackedFiles, type CheckFinding, type RepositoryResult, type Scope } from '../runtime/scripts/hfs/check/check-structure.mjs';
 import { withoutBootProof } from '../runtime/scripts/hfs/rules/be/boot-proof.mjs';
 import { contractEmitFindingsAsync } from '../runtime/scripts/hfs/rules/be/contract.mjs';
 import { loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slot/slots.mjs';
@@ -17,6 +17,9 @@ import { emitContractsAsync } from '../emit/contracts.mjs';
 import { summarize, withWhy } from '../runtime/scripts/hfs/check/check-results.mjs';
 import { managedFindings } from '../managed/managed.mjs';
 import type { Presets } from '../managed/index.mjs';
+import { shareReading, SourceReading, withReading, type SharedReading } from '../runtime/scripts/hfs/tree/source-reading.mjs';
+import { shareTexts, TreeTexts, withTexts, type SharedTexts } from '../runtime/scripts/lib/tree-texts.mjs';
+import { judgeApart, partsOf, rulesThreads } from './hfs-threads.mjs';
 import { SECRET_CODES } from '../runtime/scripts/lib/secret-codes.mjs';
 import type { CheckSession, FamilyId } from './types.mjs';
 
@@ -55,21 +58,38 @@ export interface RulesJob { readonly answer: string; readonly input: RulesInput 
 /** What the child answers: what it judged, or the error the rules threw. */
 export type RulesAnswer = { readonly result: RepositoryResult } | { readonly error: { readonly message: string; readonly code?: string | undefined } };
 
-/** The child's half: the rules over the tree and the molds of each side. */
-export async function judgeRules({ repoRoot, harness, presets, tracked = trackedFiles(repoRoot), hfs }: RulesInput): Promise<RepositoryResult> {
-  if (!hfs) return withoutBootProof(() => ({ ...checkRepo({ repoRoot, harness, surface: 'secrets' }), molds: { status: 'skipped', reason: 'the secrets alone were asked for' } }));
-  const extraFindings = await managedFindings({ repoRoot, tracked: [...tracked], presets }) as CheckFinding[];
-  return withoutBootProof(() => checkRepository({ repoRoot, harness, extraFindings }));
-}
+/** Runs `run` with the texts of the tracked files and the reading of the sources held for its length, in the form its threads can share. */
+const inRun = <T,>(repoRoot: string, run: (shared: { texts: SharedTexts; reading: SharedReading }) => Promise<T>): Promise<T> => {
+  const texts = shareTexts(repoRoot, trackedFiles(repoRoot)), reading = shareReading(texts.files.length);
+  return withTexts(new TreeTexts(texts), () => withReading(new SourceReading(reading), () => run({ texts, reading })));
+};
 
+/** The child's half: the rules over the tree and the molds of each side. */
+export const judgeRules = ({ repoRoot, harness, presets, tracked = trackedFiles(repoRoot), hfs }: RulesInput): Promise<RepositoryResult> => inRun(repoRoot, async (shared) => {
+  if (!hfs) return withoutBootProof(() => ({ ...checkRepo({ repoRoot, harness, surface: 'secrets' }), molds: { status: 'skipped', reason: 'the secrets alone were asked for' } }));
+  const parts = partsOf(sidesOfApp(repoRoot)), threads = rulesThreads(parts.length);
+  if (threads === 0) {
+    const extraFindings = await managedFindings({ repoRoot, tracked, presets }) as CheckFinding[];
+    return withoutBootProof(() => checkRepository({ repoRoot, harness, extraFindings }));
+  }
+  // The root is judged here: its rules load the extension of the project, whose codes the answer names.
+  const { root, managed, molds, scopes } = await judgeApart({ repoRoot, harness, presets, tracked, ...shared, parts }, threads, () => withoutBootProof(() => checkScope({ repoRoot, harness, scope: 'root', tracked: [...shared.texts.files] })));
+  return withoutBootProof(() => checkRepository({ repoRoot, harness, extraFindings: managed, judged: { molds, scopes: new Map<Scope, CheckFinding[]>([['root', root], ...scopes]) } }));
+});
+
+/**
+ * What keeps the child below a gigabyte on an app of twenty thousand sources. The parser of PostgreSQL is WebAssembly, and optimizing its code takes half a gigabyte for a few
+ * seconds of parsing; a heap left to itself grows to several times what it holds, once for every thread.
+ */
+const MEMORY = ['--liftoff-only', '--heap-growing-percent=40', '--max-semi-space-size=8'];
 const WORKER = fileURLToPath(new URL('./hfs-worker.mjs', import.meta.url));
 
-async function judgeApart({ execute, repoRoot, harness, presets, tracked, hfs }: PassInput): Promise<RepositoryResult> {
+async function judgeInChild({ execute, repoRoot, harness, presets, tracked, hfs }: PassInput): Promise<RepositoryResult> {
   const folder = makeTempDir('hfs-rules-');
   try {
     const answer = path.join(folder, 'answer.json'), job = path.join(folder, 'job.json'), label = 'app check hfs rules';
     fs.writeFileSync(job, JSON.stringify({ answer, input: { repoRoot, harness, presets, tracked, hfs } } satisfies RulesJob));
-    const ran = completedNode(await runHeavyNode(execute, { kind: 'tsc', cacheMode: 'no-cache', label, args: [WORKER, job], cwd: repoRoot, maxBuffer: 64 * 1024 * 1024 }), label);
+    const ran = completedNode(await runHeavyNode(execute, { kind: 'tsc', cacheMode: 'no-cache', label, args: [...MEMORY, WORKER, job], cwd: repoRoot, maxBuffer: 64 * 1024 * 1024 }), label);
     if (ran.status !== 0) throw Object.assign(new Error(`${label} did not complete (exit ${String(ran.status)}): ${ran.stderr.trim().split('\n').slice(-5).join(' | ')}`), { code: 'HFS_NODE_INCOMPLETE' });
     const judged = JSON.parse(fs.readFileSync(answer, 'utf8')) as RulesAnswer;
     if ('error' in judged) throw Object.assign(new Error(judged.error.message), judged.error.code === undefined ? {} : { code: judged.error.code });
@@ -100,7 +120,7 @@ export async function structurePass(session: CheckSession, input: PassInput): Pr
   // The children say nothing until they have ended; the tick keeps the running line of the step alive.
   const alive = setInterval(() => step.tick(0, 0, 0), 5_000);
   try {
-    const [judged, { contracts, findings: emitted }] = await Promise.all([judgeApart(input), judgeContracts(input)]);
+    const [judged, { contracts, findings: emitted }] = await Promise.all([judgeInChild(input), judgeContracts(input)]);
     const said = withWhy(emitted, readWhy(skillRoot, [...new Set(emitted.map((finding) => finding.code))])) as CheckFinding[];
     const findings = [...judged.findings, ...said].filter((finding) => (input.hfs ? input.unmade !== 'generated code' || finding.code !== WIRE_GENERATED : SECRET_CODES.has(finding.code)));
     const counts = summarize(findings);

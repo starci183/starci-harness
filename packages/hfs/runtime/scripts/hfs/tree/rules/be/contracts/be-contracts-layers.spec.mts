@@ -38,3 +38,14 @@ test('the application layer imports no transport surface and no transport file',
   assert.match(findings.find(item => item.path?.endsWith('c.handler.ts'))?.message ?? '', /surface UsePipes re-exported from @nestjs\/common through/u);
   assert.match(findings.find(item => item.path?.endsWith('d.handler.ts'))?.message ?? '', /surface body re-exported from express through/u);
 });
+
+test('the application layer reaches no transport through files in between, and a ring of imports ends', (t) => {
+  const findings = judged(t, LAYER_RULES, { files: {
+    [`${TRANSPORT}/pay.request.ts`]: 'export class PayRequest {}\n',
+    'src/modules/domain/web/near.ts': "import { far } from './far';\nexport const near = far;\n",
+    'src/modules/domain/web/far.ts': `import { near } from './near';\nimport { PayRequest } from '../../../../${TRANSPORT}/pay.request';\nexport const far = [near, PayRequest];\n`,
+    'src/modules/domain/web/apart.ts': 'export const apart = 1;\n',
+    [`${APPLICATION}/a.handler.ts`]: "import { apart } from '../../../../modules/domain/web/apart';\nimport { near } from '../../../../modules/domain/web/near';\nexport const used = [apart, near];\n",
+  } });
+  assert.deepEqual(said(findings), [`BE_APPLICATION_IMPORTS_TRANSPORT ${APPLICATION}/a.handler.ts:2`]);
+});

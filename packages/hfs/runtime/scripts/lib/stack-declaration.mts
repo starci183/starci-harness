@@ -7,6 +7,7 @@ import { isPlainObject as plain } from '../../engine/plain-object.mjs';
 import { parseYaml } from '../../engine/yaml.mjs';
 import { isDir, isFile } from './fs-kind.mjs';
 import { posixPath } from './path-key.mjs';
+import { heldText } from './tree-texts.mjs';
 
 export const DECLARATION = 'application-stacks.yaml';
 /** The exact identifier required by both application stack gates. */
@@ -19,7 +20,7 @@ const MAX_BYTES = 2 * 1024 * 1024;
 export const text = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value.trim() : null);
 
 /** The text of `file`, or null when it is absent or larger than 2 MiB. */
-export const readText = (file: string): string | null => { try { return fs.statSync(file).size > MAX_BYTES ? null : fs.readFileSync(file, 'utf8'); } catch { return null; } };
+export const readText = (file: string): string | null => { try { return heldText(file) ?? (fs.statSync(file).size > MAX_BYTES ? null : fs.readFileSync(file, 'utf8')); } catch { return null; } };
 
 /** A parsed YAML mapping (the declaration document). */
 export type DeclarationDoc = Record<string, unknown>;

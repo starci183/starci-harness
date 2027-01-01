@@ -354,3 +354,11 @@ test('a citation names a catalog rule or a truth file', () => {
   for (const truth of TRUTHS.truths) assert.deepEqual(problems(truth.cite.rule), [], truth.id);
   for (const rule of ['R999', 'unknown-rule']) assert.ok(problems(rule).some((problem) => problem.includes('gateLimits')));
 });
+
+test('a caller that judges the bypass markers itself is given every other loosening and none of them', () => {
+  const form = FORBIDDEN.find(({ kind }) => kind === 'bypass') as (typeof FORBIDDEN)[number], other = FORBIDDEN.find(({ kind }) => kind !== 'bypass') as (typeof FORBIDDEN)[number];
+  const tree: Record<string, string> = { [form.file]: form.text, [`other/${other.file}`]: other.text, [other.file]: other.text };
+  const judged = (markers: boolean) => stateFindings({ files: Object.keys(tree), read: (file) => tree[file] ?? null, truths: TRUTHS, canon: {}, markers });
+  assert.ok(judged(true).some(({ kind }) => kind === 'bypass'));
+  assert.deepEqual(judged(false).map(findingLine), judged(true).filter(({ kind }) => kind !== 'bypass').map(findingLine));
+});

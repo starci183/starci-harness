@@ -41,6 +41,7 @@ import { TS_STRICT_FILE, tsStrictFindings } from './ts-strict.mjs';
 import { nestedLockDrift, nestedLockFix } from './nested-lock.mjs';
 import { readDeclaredStack } from './stack-images.mjs';
 import { declaredLintFiles } from '../runtime/scripts/lib/project-ext.mjs';
+import { heldText } from '../runtime/scripts/lib/tree-texts.mjs';
 import type { CanonPins } from '../runtime/scripts/hfs/check/canon-pins.mjs';
 
 // reason: the stack declaration is YAML parsed from disk
@@ -81,7 +82,7 @@ const TOOL_FLAGS = [
 const readText = (root: string, file: string): string | null => {
   try {
     const target = path.join(root, file);
-    return fs.statSync(target).size > MAX_SCANNED_BYTES ? null : fs.readFileSync(target, 'utf8');
+    return heldText(target) ?? (fs.statSync(target).size > MAX_SCANNED_BYTES ? null : fs.readFileSync(target, 'utf8'));
   } catch {
     return null;
   }

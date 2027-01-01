@@ -239,9 +239,9 @@ export function dataProblems(source: string, doc: Readonly<Record<string, unknow
 }
 
 /** The problems of the text of a record, each with its line. */
-export function recordTextProblems(source: string, kind: ShapeKind, world: RecordWorld, planned = false): string[] {
-  let doc: unknown;
-  try { doc = parseYaml(source); } catch (error) { return [`is not YAML: ${error instanceof Error ? error.message : String(error)}`]; }
+export function recordTextProblems(source: string, kind: ShapeKind, world: RecordWorld, planned = false, read: Record<string, unknown> | null = null): string[] {
+  let doc: unknown = read;
+  if (doc === null) try { doc = parseYaml(source); } catch (error) { return [`is not YAML: ${error instanceof Error ? error.message : String(error)}`]; }
   if (!plain(doc)) return ['is not a map'];
   return recordProblems(doc as Record<string, unknown>, kind, world, planned).map((problem) => withLine(source, problem));
 }

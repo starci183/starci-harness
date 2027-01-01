@@ -320,11 +320,23 @@ function readmeBadgeText(text: string, manifestText: string | undefined): string
   return text.slice(0, start) + block + text.slice(end);
 }
 
+/**
+ * What stands in every text one of the patterns can match: the head of a provider's token, the `://` of a connection string, or a word for a secret in a name
+ * that is given a value. Nearly every line has none of it, and one look at a whole file then answers for all its lines. A spec holds every pattern to it.
+ */
+const PROVIDER_HEAD = String.raw`-----BEGIN |AKIA|gh[pousr]_|github_pat_|sk-|xox|AIza|:AA|[sr]k_live_|eyJ|sbp_|sb_|AGE-SECRET|://`;
+const WORD = 'passw|passphrase|secret|credential|token|key';
+const MAY_HOLD = new RegExp(String.raw`${PROVIDER_HEAD}|password\s|(?:${WORD})[\w$.-]*\s*[:=]`, 'i');
+/** In a JSON file a string is read decoded: an escape can stand between the name and its value, and can spell either, or a slash. */
+const MAY_HOLD_JSON = new RegExp(String.raw`${PROVIDER_HEAD}|${WORD}|\\[u/]`, 'i');
+
 /** Whole-file secret judgement exempts only declared public badge values and preserves original line numbers and every provider shape. */
 export function secretHitsInFile(file: string, fullText: string, { manifestText }: { manifestText?: string | undefined } = {}): { line: number; pattern: string }[] {
   const normalized = file.replaceAll('\\', '/');
   let text = fullText;
   if (/(?:^|\/)\.starcistacks\/application-stacks\.yaml$/.test(normalized)) text = manifestBadgeText(text);
   if (/(?:^|\/)README\.md$/.test(normalized)) text = readmeBadgeText(text, manifestText);
-  return text.split(/\r?\n/).flatMap((line, index) => secretHits(file, line).map(pattern => ({ line: index + 1, pattern })));
+  const mayHold = JSON_FILE.test(file) ? MAY_HOLD_JSON : MAY_HOLD;
+  if (!mayHold.test(text)) return [];
+  return text.split(/\r?\n/).flatMap((line, index) => (mayHold.test(line) ? secretHits(file, line) : []).map(pattern => ({ line: index + 1, pattern })));
 }

@@ -1,6 +1,7 @@
 // `capability-wiring`. Only an app's own production imports, glue or declared patterns select a capability.
-import { readJson } from "../read.mjs"
-import { applicationSource, collectPackageFacts, type Use } from "./package-facts.mjs"
+import { readJson, readText } from "../read.mjs"
+import type { Use } from "../../tree/package-uses.mjs"
+import { applicationSource, collectPackageFacts } from "./package-facts.mjs"
 import { buildingConcern, stackCatalog } from "../fe/fe-stack.mjs"
 import type { Finding, Parsed } from "../rule-types.mjs"
 
@@ -9,7 +10,7 @@ interface Input {
     root: string
     side: string
     params: Parsed
-    rows: Map<string, { uses: Use[] }>
+    rows: Map<string, { uses: readonly Use[] }>
     scope?: Set<string> | undefined
     metadata?: string[] | undefined
     editionChecked?: boolean
@@ -194,19 +195,30 @@ export function workspaceCommandFindings(root: string, tracked: string[], params
     const declared = new Map<string, { pkg: Parsed, alias: Map<string, string> }>()
     const rootAliases = aliases(readJson(root, "package.json"))
     const missing = new Set<string>()
-    for (const [name, row] of collectPackageFacts(root, files)) {
-        const file = manifestOf(name)
+    const entryOf = (file: string) => {
         let entry = declared.get(file)
         if (!entry) {
             const pkg = readJson(root, file)
             entry = { pkg, alias: aliases(pkg) }
             declared.set(file, entry)
         }
+        return entry
+    }
+    const isDriver = (target: string) => drivers.has(target.replace(/^node:/u, ""))
+    /** Whether a file spells a driver, or a name that stands for one in its manifest: no other can import one. An escape could spell it. */
+    const mayRunCommands = (name: string): boolean => {
+        const text = readText(root, name) ?? ""
+        const names = [...entryOf(manifestOf(name)).alias, ...rootAliases].filter(([, target]) => target === key || isDriver(target)).map(([alias]) => alias)
+        return /\\[ux]/u.test(text) || [key, ...drivers, ...names].some(word => text.includes(word))
+    }
+    for (const [name, row] of collectPackageFacts(root, files.filter(mayRunCommands))) {
+        const file = manifestOf(name)
+        const entry = entryOf(file)
         for (const use of row.uses) {
             if (!use.runtime) continue
             const raw = bare(use.specifier)
             const target = entry.alias.get(raw) ?? rootAliases.get(raw) ?? raw
-            if (drivers.has(target.replace(/^node:/u, ""))) results.push({
+            if (isDriver(target)) results.push({
                 code: "HFS_PACKAGE_BYPASS", level: "error", path: name, line: use.line,
                 message: "Run commands through " + key + " in the workspace process adapter. This file imports " + target + " directly.",
             })

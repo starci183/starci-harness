@@ -1,7 +1,6 @@
 // owners.mts - an owner is entered through its entry, and an entry names what it hands out.
 import type { OwnerRecord } from '../../architecture/config.mjs';
 import { globExpression } from '../../../lib/glob.mjs';
-import { sameOrUnder } from '../../../lib/path-key.mjs';
 import { isRegistry, mayImportRegistry } from '../registry.mjs';
 import type { Judging, TreeRule } from '../rule.mjs';
 import { atOf } from '../skeleton.mjs';
@@ -38,11 +37,15 @@ const judgeEntries = ({ tree, report }: Judging, owners: readonly Owner[]): void
 
 const judgeImports = (judging: Judging, owners: readonly Owner[]): void => {
   const { tree, ask, report } = judging;
-  const known = new Map<string, Owner | null>();
+  const byRoot = new Map<string, Owner>();
+  for (const owner of owners) if (!byRoot.has(owner.root)) byRoot.set(owner.root, owner);
+  /** The owner whose root is the nearest at or above the file. */
   const ownerOf = (rel: string): Owner | null => {
-    let owner = known.get(rel);
-    if (owner === undefined) known.set(rel, owner = owners.find(item => sameOrUnder(rel, item.root)) ?? null);
-    return owner;
+    for (let at = rel.length; at > 0; at = rel.lastIndexOf('/', at - 1)) {
+      const owner = byRoot.get(rel.slice(0, at));
+      if (owner) return owner;
+    }
+    return null;
   };
   for (const link of tree.links) {
     const owner = ownerOf(link.to);

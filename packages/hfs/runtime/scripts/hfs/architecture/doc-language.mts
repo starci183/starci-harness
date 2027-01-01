@@ -1,10 +1,10 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import type { ArchitectureConfig } from './config.mjs';
 import type { ArchitectureViolation } from './hfs-graph.mjs';
 import { treeOf } from './required-files.mjs';
 import { documentLanguageHits, isDocument, isLocalizedDataFile } from '../../lib/language.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
+import { fileText } from '../../lib/tree-texts.mjs';
 
 /**
  * `doc-not-english` `doc-language` (HFS_DOC_NOT_ENGLISH). Every Markdown and YAML document under knowledge/, docs/, src/ and apps/ is English:
@@ -38,7 +38,7 @@ export function checkDocLanguage({ config, graph }: { config: ArchitectureConfig
     const dataSlot = classified.status === 'owned' ? classified.slot : null;
     if (dataSlot !== null && isLocalizedDataFile(file, dataSlot)) continue;
     let text: string;
-    try { text = fs.readFileSync(path.join(config.root, ...file.split('/')), 'utf8'); } catch { continue; }
+    try { text = fileText(path.join(config.root, ...file.split('/'))); } catch { continue; }
     files += 1;
     const hits = documentLanguageHits(file, text);
     const [first] = hits;

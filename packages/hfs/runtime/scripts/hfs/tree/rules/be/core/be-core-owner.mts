@@ -8,17 +8,29 @@ const SLOT_OWNER = 'slot:';
 
 // -- the owners of infrastructure libraries ----------------------------------------------------------------------
 
+type Table = Readonly<Record<string, readonly string[]>>;
+
 /** The longest key of the table a specifier is, or is a subpath of; a `node:` builtin also by its bare name. */
-const keyOf = (table: Readonly<Record<string, readonly string[]>>, specifier: string): string | null => {
+const keyIn = (table: Table, specifier: string): string | null => {
   const variants = [specifier, specifier.startsWith('node:') ? specifier.slice(5) : `node:${specifier}`];
   const keys = variants.flatMap(variant => Object.keys(table).filter(key => variant === key || variant.startsWith(`${key}/`)));
   return keys.reduce<string | null>((best, key) => (best === null || key.length > best.length ? key : best), null);
 };
 
+/** The files of a side import the same few modules, so each is looked up once. */
+const keysOf = (table: Table): ((specifier: string) => string | null) => {
+  const known = new Map<string, string | null>();
+  return (specifier) => {
+    let key = known.get(specifier);
+    if (key === undefined) known.set(specifier, key = keyIn(table, specifier));
+    return key;
+  };
+};
+
 interface Capability { readonly drivers: readonly string[]; readonly runtimeDriversOnly?: boolean }
 
 /** The package that owns a driver (catalog/params/be/package-use.yaml), with the glue that registers it. */
-const replacementOf = (ask: Judging['ask'], table: Readonly<Record<string, readonly string[]>>, key: string): { readonly message: string; readonly runtimeOnly: boolean } | null => {
+const replacementOf = (ask: Judging['ask'], table: Table, key: string): { readonly message: string; readonly runtimeOnly: boolean } | null => {
   const uses = (ask.params as unknown as { packageUse: Readonly<Record<string, Capability>> }).packageUse;
   const found = Object.entries(uses).find(([, item]) => item.drivers.includes(key.replace(/^node:/u, '')));
   if (!found) return null;
@@ -27,13 +39,12 @@ const replacementOf = (ask: Judging['ask'], table: Readonly<Record<string, reado
   return { message: `use ${name}${owner ? ` through ${owner}` : ''}`, runtimeOnly: item.runtimeDriversOnly === true };
 };
 
-const judgeImports = ({ ask, report }: Judging, { rel, skeleton, package: inPackage }: TreeFile): void => {
-  const table = (ask.params as unknown as { infraOwners: Readonly<Record<string, readonly string[]>> }).infraOwners;
+const judgeImports = ({ ask, report }: Judging, table: Table, keyOf: (specifier: string) => string | null, { rel, skeleton, package: inPackage }: TreeFile): void => {
   const root = ask.ownerOf(rel);
   const here = root === null ? null : root.split('/').slice(-2).join('/');
   const isWorld = inTestWorld(ask, rel);
   for (const use of skeleton.uses) {
-    const key = use.form === 'import-type' ? null : keyOf(table, use.specifier);
+    const key = use.form === 'import-type' ? null : keyOf(use.specifier);
     const owners = key !== null && Object.hasOwn(table, key) ? table[key] : undefined;
     if (!owners) continue;
     const isOwned = owners.some(owner => (owner.startsWith(SLOT_OWNER) ? ask.slotOf(rel) === owner.slice(SLOT_OWNER.length) : owner === here));
@@ -55,8 +66,7 @@ const judgeImports = ({ ask, report }: Judging, { rel, skeleton, package: inPack
 export const BE_CORE_OWNER_RULES: readonly TreeRule[] = [{
   codes: ['BE_INFRA_OWNER'], sides: ['be'],
   judge(judging) {
-    for (const file of judgedFiles(judging.tree)) {
-      judgeImports(judging, file);
-    }
+    const table = (judging.ask.params as unknown as { infraOwners: Table }).infraOwners, keyOf = keysOf(table);
+    for (const file of judgedFiles(judging.tree)) judgeImports(judging, table, keyOf, file);
   },
 }];

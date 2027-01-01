@@ -31,181 +31,225 @@ export const langOf = (file: string): LexLanguage => {
 };
 
 const NOT_A_BREAK = new RegExp(String.raw`[^\n\r${LINE_SEPARATOR}${PARAGRAPH_SEPARATOR}]`, 'g');
-const blank = (text: string): string => text.replace(NOT_A_BREAK, ' ');
+const HAS_BREAK = new RegExp(String.raw`[\n\r${LINE_SEPARATOR}${PARAGRAPH_SEPARATOR}]`);
+const blank = (text: string): string => (HAS_BREAK.test(text) ? text.replace(NOT_A_BREAK, ' ') : ' '.repeat(text.length));
 
-/** The index right after the last non-blank character before `end` (a scan back over blanks only, so a long source stays linear). */
-function contentEnd(code: string, end: number): number {
-  let stop = end;
-  while (stop > 0 && /\s/.test(code.charAt(stop - 1))) stop -= 1;
-  return stop;
-}
+/** What a character means to the reader, by its code: nothing (a plain character of the code), a blank, a break of the line, or one that may open another layer. */
+const PLAIN = 0, BLANK = 1, BREAK = 2, OPENER = 3, BRACKET = 4;
+const ASCII = Uint8Array.from({ length: 128 }, (_, code) => {
+  const char = String.fromCodePoint(code);
+  if (isBreak(char)) return BREAK;
+  if (/\s/.test(char)) return BLANK;
+  if ('/"\'`'.includes(char)) return OPENER;
+  return char === '(' || char === ')' ? BRACKET : PLAIN;
+});
+const meaningOf = (code: number): number => {
+  if (code < 128) return ASCII[code] as number;
+  if (code === 0x2028 || code === 0x2029) return BREAK;
+  return /\s/.test(String.fromCharCode(code)) ? BLANK : PLAIN;
+};
+const isWordCode = (code: number): boolean => (code >= 97 && code <= 122) || (code >= 65 && code <= 90) || (code >= 48 && code <= 57) || code === 95 || code === 36;
 
-/** The word that ends at `end` of `code` (letters, digits, `$`, `_`). */
-function wordBefore(code: string, end: number): string {
-  let start = end;
-  while (start > 0 && /[\w$]/.test(code.charAt(start - 1))) start -= 1;
-  return code.slice(start, end);
-}
+const SLASH = 47, STAR = 42, BACKSLASH = 92, DOLLAR = 36, OPEN_BRACE = 123, CLOSE_BRACE = 125, BACKTICK = 96, CARRIAGE = 13, FEED = 10;
 
+/** Reads one source. The code is never built a character at a time: a run of it is one slice, and what is no code is one blank piece. */
 class Reader {
-  text: string;
-  lang: string;
-  at: number;
-  line: number;
-  code: string;
-  comments: LexComment[];
-  strings: LexString[];
-  lastSignificant: string;
-  heads: boolean[];
-  headClosed: boolean;
+  private readonly text: string;
+  private at = 0;
+  private line = 1;
+  private readonly pieces: string[] = [];
+  private readonly comments: LexComment[] = [];
+  private readonly strings: LexString[] = [];
+  /** Where the run of code being read began. */
+  private codeFrom = 0;
+  private lastSignificant = '';
+  /** The last character of the code that is no blank, and where its run of code began: a word ends there. */
+  private lastAt = -1;
+  private lastRun = 0;
+  private readonly heads: boolean[] = [];
+  private headClosed = false;
+  private readonly isScript: boolean;
+  private readonly hasLineComments: boolean;
 
   constructor(text: string, lang: string) {
     this.text = text;
-    this.lang = lang;
-    this.at = 0;
-    this.line = 1;
-    this.code = '';
-    this.comments = [];
-    this.strings = [];
-    this.lastSignificant = '';
-    this.heads = [];
-    this.headClosed = false;
+    this.isScript = lang === 'script';
+    this.hasLineComments = lang !== 'css';
   }
 
-  /** Consumes `count` characters as non-code (blanked in `code`). */
-  skip(count: number): void {
-    const piece = this.text.slice(this.at, this.at + count);
-    this.code += blank(piece);
-    this.advanceLines(piece);
-    this.at += count;
-  }
-
-  advanceLines(piece: string): void {
-    for (let index = 0; index < piece.length; index += 1) {
-      if (piece[index] === '\r' && piece[index + 1] === '\n') continue;
-      if (isBreak(piece[index])) this.line += 1;
+  /** Consumes the source up to `end` as no code: blanked in the code, its lines counted. */
+  private skipTo(end: number): void {
+    const { text, at } = this;
+    if (this.codeFrom < at) this.pieces.push(text.slice(this.codeFrom, at));
+    const piece = text.slice(at, end);
+    this.pieces.push(blank(piece));
+    if (HAS_BREAK.test(piece)) {
+      for (let index = 0; index < piece.length; index += 1) {
+        if (piece[index] === '\r' && piece[index + 1] === '\n') continue;
+        if (isBreak(piece[index])) this.line += 1;
+      }
     }
+    this.at = end;
+    this.codeFrom = end;
   }
 
-  /** Consumes one code character. */
-  take(): void {
-    const char = this.text.charAt(this.at);
-    this.code += char;
-    if (isBreak(char)) { if (!(char === '\r' && this.text[this.at + 1] === '\n')) this.line += 1; } else if (!/\s/.test(char)) this.trackParens(char);
+  /** The word the code ends with, blanks and everything blanked out behind it left aside. */
+  private lastWord(): string {
+    let start = this.lastAt + 1;
+    while (start > this.lastRun && isWordCode(this.text.charCodeAt(start - 1))) start -= 1;
+    return this.text.slice(start, this.lastAt + 1);
+  }
+
+  /** One character of the code that is no blank. */
+  private significant(char: string): void {
+    this.headClosed = false;
+    // Which parenthesis closes the head of an if, while, for or with: a statement, and so possibly a regular expression, follows it.
+    if (char === '(') this.heads.push(HEAD_KEYWORDS.has(this.lastWord()));
+    else if (char === ')') this.headClosed = this.heads.pop() === true;
+    this.lastSignificant = char;
+    this.lastAt = this.at;
+    this.lastRun = this.codeFrom;
     this.at += 1;
   }
 
-  /** Remembers which parenthesis closes the head of an if, while, for or with: a statement, and so possibly a regular expression, follows it. */
-  trackParens(char: string): void {
-    this.headClosed = false;
-    if (char === '(') this.heads.push(HEAD_KEYWORDS.has(wordBefore(this.code, contentEnd(this.code, this.code.length - 1))));
-    else if (char === ')') this.headClosed = this.heads.pop() === true;
-    this.lastSignificant = char;
-  }
-
-  regexAllowed(): boolean {
+  private regexAllowed(): boolean {
     if (this.lastSignificant === ')') return this.headClosed;
-    if (!REGEX_AFTER.has(this.lastSignificant)) return REGEX_KEYWORDS.has(wordBefore(this.code, contentEnd(this.code, this.code.length)));
-    return true;
+    return REGEX_AFTER.has(this.lastSignificant) || REGEX_KEYWORDS.has(this.lastWord());
   }
 
-  lineEnd(from: number): number {
-    let end = from;
-    while (end < this.text.length && !isBreak(this.text[end])) end += 1;
-    return end;
+  private lineComment(): void {
+    const { text, at } = this;
+    let stop = at;
+    while (stop < text.length && meaningOf(text.charCodeAt(stop)) !== BREAK) stop += 1;
+    this.comments.push({ line: this.line, text: text.slice(at + 2, stop), first: true, last: true, block: false });
+    this.skipTo(stop);
   }
 
-  lineComment(): void {
-    const stop = this.lineEnd(this.at);
-    this.comments.push({ line: this.line, text: this.text.slice(this.at + 2, stop), first: true, last: true, block: false });
-    this.skip(stop - this.at);
+  private blockComment(): void {
+    const { text, at } = this;
+    const close = text.indexOf('*/', at + 2);
+    const stop = close < 0 ? text.length : close + 2;
+    const body = text.slice(at + 2, close < 0 ? stop : close);
+    const lines = body.split(LINE_SPLIT);
+    lines.forEach((piece, index) => this.comments.push({ line: this.line + index, text: piece, first: index === 0, last: index === lines.length - 1, block: true }));
+    this.skipTo(stop);
   }
 
-  blockComment(): void {
-    const close = this.text.indexOf('*/', this.at + 2);
-    const stop = close < 0 ? this.text.length : close + 2;
-    const body = this.text.slice(this.at + 2, close < 0 ? stop : close);
-    const pieces = body.split(LINE_SPLIT);
-    pieces.forEach((piece, index) => this.comments.push({ line: this.line + index, text: piece, first: index === 0, last: index === pieces.length - 1, block: true }));
-    this.skip(stop - this.at);
-  }
-
-  quoted(quote: string): void {
-    let end = this.at + 1;
-    while (end < this.text.length && this.text[end] !== quote && !isBreak(this.text[end])) end += this.text[end] === '\\' ? 2 : 1;
-    if (this.text[end] !== quote) { this.take(); return; }
-    this.strings.push({ line: this.line, at: this.at + 1, text: this.text.slice(this.at + 1, end) });
-    this.skip(end + 1 - this.at);
+  private quoted(quote: string): void {
+    const { text, at } = this, mark = quote.charCodeAt(0);
+    let end = at + 1;
+    while (end < text.length) {
+      const code = text.charCodeAt(end);
+      if (code === mark || meaningOf(code) === BREAK) break;
+      end += code === BACKSLASH ? 2 : 1;
+    }
+    if (text.charCodeAt(end) !== mark) { this.significant(quote); return; }
+    this.strings.push({ line: this.line, at: at + 1, text: text.slice(at + 1, end) });
+    this.skipTo(end + 1);
     this.lastSignificant = quote;
   }
 
-  regex(): void {
+  private regex(): void {
+    const { text } = this;
     let end = this.at + 1;
     let inClass = false;
-    while (end < this.text.length && !isBreak(this.text[end])) {
-      const char = this.text[end];
+    while (end < text.length && !isBreak(text[end])) {
+      const char = text[end];
       if (char === '\\') end += 1;
       else if (char === '[') inClass = true;
       else if (char === ']') inClass = false;
       else if (char === '/' && !inClass) break;
       end += 1;
     }
-    if (this.text[end] !== '/') { this.take(); return; }
+    if (text[end] !== '/') { this.significant('/'); return; }
     end += 1;
-    while (/[a-z]/i.test(this.text[end] ?? '')) end += 1;
-    this.skip(end - this.at);
+    while (/[a-z]/i.test(text[end] ?? '')) end += 1;
+    this.skipTo(end);
     this.lastSignificant = '/';
   }
 
   /** A template literal: the text pieces are strings, each `${ ... }` is code again. */
-  template(): void {
-    this.skip(1);
-    let piece = '';
-    let from = this.at;
-    const flush = () => { this.strings.push({ line: this.line, at: from, text: piece }); piece = ''; };
-    while (this.at < this.text.length && this.text[this.at] !== '`') {
-      if (this.text[this.at] === '\\') { piece += this.text.slice(this.at, this.at + 2); this.skip(2); continue; }
-      if (this.text[this.at] === '$' && this.text[this.at + 1] === '{') {
+  private template(): void {
+    const { text } = this;
+    this.skipTo(this.at + 1);
+    let from = this.at, end = from;
+    // A piece counts each break of its text by itself, a carriage return before a line feed too.
+    const flush = (): void => {
+      const piece = text.slice(from, end);
+      if (this.at < end) {
+        this.pieces.push(blank(piece));
+        for (let index = from; index < end; index += 1) if (meaningOf(text.charCodeAt(index)) === BREAK) this.line += 1;
+        this.at = end;
+        this.codeFrom = end;
+      }
+      this.strings.push({ line: this.line, at: from, text: piece });
+    };
+    while (end < text.length) {
+      const code = text.charCodeAt(end);
+      if (code === BACKTICK) break;
+      if (code === BACKSLASH) { end += 2; continue; }
+      if (code === DOLLAR && text.charCodeAt(end + 1) === OPEN_BRACE) {
         flush();
-        this.skip(2);
+        this.skipTo(end + 2);
         this.expression();
         from = this.at;
+        end = from;
         continue;
       }
-      piece += this.text[this.at];
-      this.skip(1);
+      end += 1;
     }
     flush();
-    if (this.text[this.at] === '`') this.skip(1);
+    if (text.charCodeAt(this.at) === BACKTICK) this.skipTo(this.at + 1);
     this.lastSignificant = '`';
   }
 
   /** Code up to the `}` that closes the current `${`. */
-  expression(): void {
+  private expression(): void {
     let depth = 0;
     while (this.at < this.text.length) {
-      const char = this.text[this.at];
-      if (char === '}' && depth === 0) { this.skip(1); return; }
-      if (char === '{') depth += 1;
-      else if (char === '}') depth -= 1;
+      const code = this.text.charCodeAt(this.at);
+      if (code === CLOSE_BRACE && depth === 0) { this.skipTo(this.at + 1); return; }
+      if (code === OPEN_BRACE) depth += 1;
+      else if (code === CLOSE_BRACE) depth -= 1;
       this.step();
     }
   }
 
-  step(): void {
+  private step(): void {
+    const code = this.text.charCodeAt(this.at);
+    const meaning = meaningOf(code);
+    if (meaning === BLANK) this.at += 1;
+    else if (meaning === BREAK) {
+      if (!(code === CARRIAGE && this.text.charCodeAt(this.at + 1) === FEED)) this.line += 1;
+      this.at += 1;
+    } else if (meaning === OPENER) this.opener(code);
+    else if (meaning === BRACKET) this.significant(code === 40 ? '(' : ')');
+    else {
+      this.headClosed = false;
+      this.lastSignificant = this.text.charAt(this.at);
+      this.lastAt = this.at;
+      this.lastRun = this.codeFrom;
+      this.at += 1;
+    }
+  }
+
+  private opener(code: number): void {
     const char = this.text.charAt(this.at);
-    const next = this.text[this.at + 1];
-    if (char === '/' && next === '*') this.blockComment();
-    else if (char === '/' && next === '/' && this.lang !== 'css') this.lineComment();
-    else if (char === '"' || char === "'") this.quoted(char);
-    else if (char === '`' && this.lang === 'script') this.template();
-    else if (char === '/' && this.lang === 'script' && this.regexAllowed()) this.regex();
-    else this.take();
+    if (code === SLASH) {
+      const next = this.text.charCodeAt(this.at + 1);
+      if (next === STAR) this.blockComment();
+      else if (next === SLASH && this.hasLineComments) this.lineComment();
+      else if (this.isScript && this.regexAllowed()) this.regex();
+      else this.significant(char);
+    } else if (code !== BACKTICK) this.quoted(char);
+    else if (this.isScript) this.template();
+    else this.significant(char);
   }
 
   run(): LexedSource {
     while (this.at < this.text.length) this.step();
-    return { code: this.code, comments: this.comments, strings: this.strings };
+    if (this.codeFrom < this.text.length) this.pieces.push(this.text.slice(this.codeFrom));
+    return { code: this.pieces.join(''), comments: this.comments, strings: this.strings };
   }
 }
 

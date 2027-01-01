@@ -269,6 +269,8 @@ function executableExpression(expression: Parsed) {
   return `SELECT ${query}`;
 }
 
+/** A function of pg_cron bears its schema in the text, unless the name is written in Unicode escapes: SQL with neither schedules nothing, and need not be parsed. */
+const MAY_NAME_CRON = /cron|u&"/i;
 const PG_CRON_CALL = /\bcron\s*\.\s*(?:schedule|unschedule|schedule_in_database|alter_job)\b/i;
 
 /**
@@ -294,6 +296,7 @@ function doSqlObservations(statement: Parsed, file: string) {
 }
 
 function sqlObservations(text: string, file: string) {
+  if (!MAY_NAME_CRON.test(text)) return [];
   const tree = parseSql(text);
   if (!tree) return unparsedSchedule(text, file);
   const observations: Parsed[] = [];
@@ -370,6 +373,12 @@ function templateObservations(node: Parsed, file: string) {
   return sqlObservations(named, file);
 }
 
+/** What stands in every source that says anything of recurring work, so that no other is parsed: a scheduling call, a keyed definition, or SQL that names pg_cron or a function only the run knows; an escape could spell any of it. */
+const SCHEDULING_CALL = /\b(?:Cron|Interval|setInterval|upsertJobScheduler|addJobScheduler)\b|@nestjs\/schedule|\\[uxco\r\n]/;
+const DEFINITION = /\b(?:everyMs|cron|pattern)\b/;
+const SQL_RUN = /\b(?:query|execute|sql)\b/;
+const mayRecur = (text: string): boolean => SCHEDULING_CALL.test(text) || (DEFINITION.test(text) && /\bid\b/.test(text)) || (SQL_RUN.test(text) && (text.includes('${') || MAY_NAME_CRON.test(text)));
+
 /** What one file says about recurring work: its pg_cron observations and the issues of its source. A function of the file's bytes, and the manifest. */
 interface FileObservations { observations: Parsed[]; issues: Parsed[] }
 
@@ -379,6 +388,7 @@ function observationsOf({ declared, repoRoot, file, sql }: { declared: { jobs: P
   if (sql) return { observations: sqlObservations(text, file), issues: [] };
   ts ??= loadTypescript(repoRoot, HERE);
   if (!ts) return { observations: [], issues: [scheduleIssue(file, 'TypeScript is required to inspect recurring application work')] };
+  if (!mayRecur(text)) return { observations: [], issues: [] };
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const issues = sourceObservationIssues(declared, file, source, sourceBindings(source));
   return { observations: sourceSqlObservations(source, file), issues };

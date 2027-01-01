@@ -2,10 +2,11 @@
 // never a throw (the JSON twin is ./json.mts readJsonFile, the YAML twin ./read-yaml.mjs).
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileText } from './tree-texts.mjs';
 
 /** The text of `rel` under `root` ('/'-separated rel), or null when it is missing or unreadable. */
 export const readTextFile = (root: string, rel: unknown): string | null => {
-  try { return fs.readFileSync(path.join(root, ...String(rel).split('/')), 'utf8'); } catch { return null; }
+  try { return fileText(path.join(root, ...String(rel).split('/'))); } catch { return null; }
 };
 
 /** `file` read and parsed by `parse`, or `fallback` when it is missing, unreadable or malformed. */

@@ -377,7 +377,7 @@ export function readRepoDeclaration(manifest: SlotManifest, repoRoot: string): R
 function createScopeResolver(manifest: SlotManifest, repo: RepoView): ScopeResolver {
   const profile = repo.profile;
   const slots = manifest.slots.filter((s) => s.managedOnly !== true && s.profiles.includes(profile)).map((s) => effectiveSlot(s, profile));
-  const scope: Scope = { manifest, repo, profile, slots, byId: new Map(slots.map((s): [string, Slot] => [s.id, s])), variants: slots.flatMap(variantsOf), appKind: new Map(repo.apps.map((a): [string, string] => [a.name, a.kind])), declared: new Map([[NIVOOS_SIDE, new Set((repo.nivoosPackages ?? []).map((entry) => entry.name))], [DOCS_KEY, new Set((repo.docsSites ?? []).map((site) => site.name))], [DATABASES_KEY, new Set((repo.databases ?? []).map((database) => database.name))]]) };
+  const scope: Scope = { manifest, repo, profile, slots, byId: new Map(slots.map((s): [string, Slot] => [s.id, s])), variants: slots.flatMap(variantsOf), appKind: new Map(repo.apps.map((a): [string, string] => [a.name, a.kind])), declared: new Map([[NIVOOS_SIDE, new Set((repo.nivoosPackages ?? []).map((entry) => entry.name))], [DOCS_KEY, new Set((repo.docsSites ?? []).map((site) => site.name))], [DATABASES_KEY, new Set((repo.databases ?? []).map((database) => database.name))]]), places: new Map(), owners: new Map() };
   const classifyPath = (input: string): ClassifiedPath => classifyIn(scope, input);
   /** tracked | ignored | external for the slot owning `p`, or null when no slot owns it. */
   const trackingOf = (p: string): SlotTracking | null => classifyPath(p).tracking ?? null;
