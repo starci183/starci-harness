@@ -1,5 +1,6 @@
 // One job for each shape of the records: what its frame draws, at which address, and what it is answered with. Every answer is finished here.
 import fs from "node:fs"
+import path from "node:path"
 import { expandShared, isRecord } from "../records.ts"
 import type { ShapeDraw, Thing } from "../records.ts"
 import type { GalleryUser } from "../config.ts"
@@ -8,7 +9,8 @@ import { standing } from "../shape.ts"
 import type { Job } from "../frame/job.ts"
 import { answersOf } from "./answers.ts"
 import type { Complete } from "./answers.ts"
-import { pagesRoot, routeOf } from "./routes.ts"
+import { pagesOf, pagesRoot, routeOf, specialsOf } from "./routes.ts"
+import type { AppRoute } from "./routes.ts"
 
 export interface JobContext {
     /** The app's folder. */
@@ -20,6 +22,13 @@ export interface JobContext {
     readonly user: GalleryUser
     /** Paths of this origin a frame may read. */
     readonly assets: readonly string[]
+    /** Whether a file of the app takes something from a record's folder. */
+    readonly renders: (file: string, folder: string) => boolean
+}
+
+interface AppContext extends JobContext {
+    /** Every `page` of the app. */
+    readonly written: readonly string[]
 }
 
 export interface Jobs {
@@ -54,10 +63,28 @@ export function addressOf(draw: ShapeDraw, sample: Readonly<Record<string, unkno
         if (typeof given === "string") return given
         return key === "workspaceId" && workspace !== null ? workspace : all
     })
-    return workspace === null ? filled : filled.replace(/^\/workspaces\/ws(?=\/|$|\?)/u, `/workspaces/${workspace}`)
+    return workspace === null ? filled : filled.replace(/^\/workspaces\/ws(?=\/|$|[?#])/u, `/workspaces/${workspace}`)
 }
 
-function jobOf(shape: Shape, draw: ShapeDraw, context: JobContext): Job {
+/** The file a shape is drawn through: the one its address names after `#`, else, for a page no route draws, the nearest that draws it. */
+function specialOf(folder: string, draw: ShapeDraw, address: string, route: AppRoute, context: AppContext): Job["special"] {
+    if (draw.kind === "layout") return null
+    const root = pagesRoot(context.app)
+    const named = /#(?:(error|global-error)(-without-digest)?|(loading|not-found))$/u.exec(address)
+    const kind = named?.[1] ?? named?.[3]
+    if (kind !== undefined) {
+        const found = specialsOf(root, route).find((one) => one.kind === kind)
+        if (found === undefined) throw new Error(`no ${kind} file stands over ${address}`)
+        return { ...found, isTried: false, hasDigest: named?.[2] === undefined }
+    }
+    const draws = (page: string): boolean => context.renders(path.posix.normalize(`${root}/${page}`), folder)
+    // a wait may be the page itself, drawn without its data
+    if (draw.kind !== "page" || route.page === null || context.written.some(draws)) return null
+    const found = specialsOf(root, route).find((one) => draws(one.page))
+    return found === undefined ? null : { ...found, isTried: found.kind === "error" || found.kind === "global-error", hasDigest: true }
+}
+
+function jobOf(folder: string, shape: Shape, draw: ShapeDraw, context: AppContext): Job {
     const sample = expandShared(draw.sample, context.shared) as Record<string, unknown>
     const mock = isRecord(sample.mock) ? sample.mock : {}
     const address = addressOf(draw, sample, workspaceOf(mock, context.answers))
@@ -74,6 +101,7 @@ function jobOf(shape: Shape, draw: ShapeDraw, context: JobContext): Job {
         errors: route.errors,
         outer: route.outer,
         missing: draw.kind === "layout" ? null : route.missing,
+        special: specialOf(folder, draw, address, route, context),
         now: typeof sample.now === "string" ? sample.now : null,
         guest: sample.guest === true,
         storage: isRecord(sample.storage) ? sample.storage : {},
@@ -88,6 +116,7 @@ function jobOf(shape: Shape, draw: ShapeDraw, context: JobContext): Job {
 
 /** The jobs of the things one app draws. */
 export function jobsOf(things: readonly Thing[], context: JobContext): Jobs {
+    const inApp: AppContext = { ...context, written: pagesOf(pagesRoot(context.app)) }
     const jobs = new Map<string, Job>()
     const broken = new Map<string, string>()
     const pages = new Set<string>()
@@ -101,9 +130,9 @@ export function jobsOf(things: readonly Thing[], context: JobContext): Jobs {
             const draw = draws[shape.id]
             if (draw === undefined) return cannot(shape, "the record has no data of it")
             try {
-                const job = jobOf(shape, draw, context)
+                const job = jobOf(doc.folder, shape, draw, inApp)
                 jobs.set(shape.file, job)
-                for (const page of [job.page, job.missing?.page ?? null, ...job.errors, ...job.outer, ...(job.missing?.errors ?? [])]) if (page !== null) pages.add(page)
+                for (const page of [job.page, job.missing?.page ?? null, ...job.errors, ...job.outer, ...(job.missing?.errors ?? []), job.special?.page ?? null]) if (page !== null) pages.add(page)
                 for (const layout of job.layouts) layouts.add(layout)
                 return shape
             } catch (error) {

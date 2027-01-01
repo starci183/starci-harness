@@ -7,8 +7,10 @@ import type { InlineConfig, Plugin } from "vite"
 import type { GalleryConfig } from "../config.ts"
 import { viteCacheOf } from "./cache.ts"
 import { facesOf, fontClasses, fontStub, fontsOf } from "./fonts.ts"
+import { addressesOf, inStyle } from "../frame/public.ts"
 import { aliasesOf, appFiles, definesOf, sourceFolders, sourcesOf } from "./project.ts"
 import type { Alias, AppFiles, Project } from "./project.ts"
+import { publicBase, publicFiles } from "./public.ts"
 import { pagesRoot } from "./routes.ts"
 import { writeStubs } from "./stubs.ts"
 
@@ -39,7 +41,7 @@ export interface Frames {
     readonly vite: InlineConfig
 }
 
-function appModule(project: Project, files: AppFiles, config: GalleryConfig, drawn: () => Drawn): Plugin {
+function appModule(project: Project, files: AppFiles, config: GalleryConfig, drawn: () => Drawn, base: string, moved: readonly string[]): Plugin {
     const root = pagesRoot(files.dir)
     const map = (names: ReadonlySet<string>): string => `{${[...names].sort().map((name) => `${JSON.stringify(name)}: () => import(${JSON.stringify(path.posix.normalize(`${root}/${name}`))})`).join(",\n")}}`
     return {
@@ -68,6 +70,8 @@ function appModule(project: Project, files: AppFiles, config: GalleryConfig, dra
                 providers,
                 `import words from ${JSON.stringify(files.words)}`,
                 "export const messages = words",
+                `export const publicBase = ${JSON.stringify(base)}`,
+                `export const movedFiles = ${JSON.stringify(moved)}`,
                 `export const locale = ${JSON.stringify(config.locale)}`,
                 `export const timeZone = ${config.timeZone === undefined ? "Intl.DateTimeFormat().resolvedOptions().timeZone" : JSON.stringify(config.timeZone)}`,
                 `export const pages = ${map(pages)}`,
@@ -116,12 +120,14 @@ export async function framesOf(project: Project, app: string, config: GalleryCon
     const base = `/frames/${app}/`
     fs.writeFileSync(`${work}/shape.html`, html(config.locale, fontClasses(faces), base, `/data/${app}`))
     fs.writeFileSync(`${work}/entry.js`, `import ${JSON.stringify(own("frame/entry"))}\n`)
+    const moved = publicFiles(project).moved.get(app) ?? []
+    const change = addressesOf(publicBase(app), moved, "http://gallery.invalid")
     const fonts = await fontsOf(faces, `${cache}/fonts`, out)
     return {
         app,
         files,
         work,
-        css: async () => [fonts, STILL_CSS, await styleOf(files), ...files.sheets.map((file) => fs.readFileSync(file, "utf8"))].join("\n"),
+        css: async () => [fonts, STILL_CSS, inStyle([await styleOf(files), ...files.sheets.map((file) => fs.readFileSync(file, "utf8"))].join("\n"), change)].join("\n"),
         vite: {
             configFile: false,
             root: work,
@@ -130,7 +136,7 @@ export async function framesOf(project: Project, app: string, config: GalleryCon
             publicDir: false,
             logLevel: "warn",
             base,
-            plugins: [appModule(project, files, config, drawn)],
+            plugins: [appModule(project, files, config, drawn, publicBase(app), moved)],
             resolve: { alias: [...stubs, ...reactOf(files), ...aliasesOf(project, app)] },
             define: definesOf(sources, config),
             esbuild: { jsx: "automatic", keepNames: true, legalComments: "none" },

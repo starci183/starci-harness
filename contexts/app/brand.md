@@ -28,6 +28,6 @@ A supplied photo names its source and permission in the commit; a real person on
 
 ## Shapes
 
-`shape.yaml` and `shape.json` lie beside the component, are written in English and change with it. `starci check shape-pick` checks them. Every page, layout, overlay and block has its `shape.yaml`, and no push leaves without: a record that is not good yet still counts. A page keeps it in `features/pages/<Name>/`. `shape.json` is there when the screen draws data.
+`shape.yaml` and `shape.json` lie beside the component, are written in English and change with it. `starci check shape-pick` checks them. Every page, layout, overlay and block has its `shape.yaml`, and no push leaves without: a record that is not good yet still counts. A page keeps it in `features/pages/<Name>/`. `shape.json` is there when the screen draws data. Where one record holds shapes of several special files, the `at` of a shape names its file: `/orders#global-error`, `#error`, `#error-without-digest`, `#loading` or `#not-found`.
 
 A canvas drawing the new page made untrue is named in the report; removing it is asked.

@@ -123,6 +123,25 @@ export function workspaceAliases(root: string): Alias[] {
 
 export const aliasesOf = (project: Project, app: string): Alias[] => [...pathAliases(`${project.fe}/apps/${app}`), ...workspaceAliases(project.root)]
 
+/** Whether a file of an app takes something from the folder of a record, which is named from `fe`: what it draws stands there. */
+export function rendererOf(project: Project, app: string): (file: string, folder: string) => boolean {
+    const aliases = aliasesOf(project, app)
+    const known = new Map<string, readonly string[]>()
+    const taken = (file: string): readonly string[] => {
+        const names = [...fs.readFileSync(file, "utf8").matchAll(/\b(?:from|import)\s+["']([^"']+)["']/gu)].map((found) => found[1] ?? "")
+        return names.flatMap((name) => {
+            if (name.startsWith(".")) return [slash(path.resolve(path.dirname(file), name))]
+            const alias = aliases.find((one) => one.find.test(name))
+            return alias === undefined ? [] : [name.replace(alias.find, alias.replacement)]
+        })
+    }
+    return (file, folder) => {
+        let all = known.get(file)
+        if (all === undefined) known.set(file, (all = taken(file)))
+        return all.some((one) => one === `${project.fe}/${folder}` || one.startsWith(`${project.fe}/${folder}/`))
+    }
+}
+
 /** What `process.env` reads of in a frame: every public value answers nothing unless the config sets it, and no `.env` is read. */
 export function definesOf(sources: readonly string[], config: GalleryConfig): Record<string, string> {
     const names = new Set(sources.join("\n").match(/NEXT_PUBLIC_[A-Z0-9_]+/gu) ?? [])

@@ -6,6 +6,7 @@ import type { Door } from "./door.ts"
 import type { Box, FrameMessage, Job } from "./job.ts"
 import { boundaryOf, errorProps, isNotFound, isSignal, nestOf, reasonOf, servedError } from "./crash.ts"
 import { calm, memoryOf } from "./quiet.ts"
+import { addressesOf, redirect } from "./public.ts"
 import { act, find, isVisible, sleep, until } from "./runner.ts"
 import { spaced } from "./selector.ts"
 import { fill, labelsFor } from "../labels.ts"
@@ -107,7 +108,9 @@ async function draw(id: string): Promise<void> {
     Object.defineProperty(window, "localStorage", { value: memoryOf(job.storage), configurable: true })
     calm(job.now)
     const app = await import("virtual:starci-gallery/app")
-    const door = install(window, job, defaults)
+    const fileOf = addressesOf(app.publicBase, app.movedFiles, location.origin)
+    if (app.movedFiles.length > 0) redirect(window, fileOf)
+    const door = install(window, job, defaults, fileOf)
     const still = stillOf(door)
     window.__route = job.route
     window.__intl = { locale: app.locale, messages: app.messages, timeZone: app.timeZone }
@@ -161,9 +164,9 @@ async function draw(id: string): Promise<void> {
     const params = Promise.resolve(job.route.params)
     const searchParams = Promise.resolve(Object.fromEntries(new URLSearchParams(job.route.search)))
     /** What was thrown where an error file is drawn instead. */
-    const crashes: string[] = []
-    const onCrash = (error: unknown): void => {
-        crashes.push(reasonOf(error))
+    const crashes: { readonly file: string; readonly why: string }[] = []
+    const onCrash = (file: string) => (error: unknown): void => {
+        crashes.push({ file, why: reasonOf(error) })
     }
     const Boundary = boundaryOf(React)
     /** An error file, loaded when something throws: most frames never need it. */
@@ -179,11 +182,11 @@ async function draw(id: string): Promise<void> {
     const nested = async (page: ReactNode, layouts: readonly string[], errors: readonly string[]): Promise<ReactNode> => {
         let element = page
         for (const { file, isError } of nestOf(layouts, errors)) {
-            element = isError ? React.createElement(Boundary, { file: errorFile(file), onCrash }, element) : await called(await moduleOf(app.layouts, file), { params, children: await settle(element) })
+            element = isError ? React.createElement(Boundary, { file: errorFile(file), onCrash: onCrash(file) }, element) : await called(await moduleOf(app.layouts, file), { params, children: await settle(element) })
         }
         return settle(element)
     }
-    const pageOf = async (file: string): Promise<ReactNode> => settle(await called(await moduleOf(app.pages, file), { params, searchParams }))
+    const pageOf = async (file: string, props: Readonly<Record<string, unknown>> = { params, searchParams }): Promise<ReactNode> => settle(await called(await moduleOf(app.pages, file), props))
     interface Drawing {
         readonly element: ReactNode
         /** It stands above the app's providers and may bring its own document. */
@@ -203,9 +206,22 @@ async function draw(id: string): Promise<void> {
         if (job.missing === null) throw new Error("no page and no not-found answers the address")
         return missing(job.missing)
     }
-    const first = await whole()
+    /** The file the record is one of, as Next draws it: an error file with an error, which stays when it is asked to try again. */
+    const through = async ({ kind, page, layouts, errors, isBare, hasDigest }: NonNullable<Job["special"]>): Promise<Drawing> => {
+        const isError = kind === "error" || kind === "global-error"
+        const failure = new Error("the page of this address failed")
+        const element = isError ? React.createElement(await moduleOf(app.pages, page), errorProps(hasDigest ? servedError(failure) : failure, () => undefined)) : await pageOf(page, {})
+        return { element: await nested(element, layouts, errors), isBare }
+    }
+    const { special } = job
+    let first: Drawing | null
+    if (special === null) first = await whole()
+    else if (!special.isTried) first = await through(special)
+    // whatever the page of a tried one does, the file of the record is drawn in the end
+    else first = await whole().catch(() => null)
 
     let fatal: string | null = null
+    const isFatal = (): boolean => fatal !== null
     const say = (error: unknown): void => {
         thrown.push(reasonOf(error).slice(0, 200))
     }
@@ -254,25 +270,40 @@ async function draw(id: string): Promise<void> {
             fatal = `the code threw${isSignal(error) || job.errors.length + job.outer.length > 0 ? "" : " and no error file stands over it"}: ${thrown[0] ?? ""}`
             return
         }
-        onCrash(error)
+        onCrash(file)(error)
         const again = (): void => {
             leave()
             outer = [...job.outer]
-            show(first)
+            if (first !== null) show(first)
         }
         show({ element: React.createElement(await moduleOf(app.pages, file), errorProps(error, again)), isBare: true })
     }
-    show(first)
+    if (first !== null) show(first)
+    if (special?.isTried === true) {
+        await frame()
+        await still(6000, 250)
+        if (isFatal() || !crashes.some((one) => one.file === special.page)) {
+            leave()
+            // what the page did before is nothing of this shape
+            fatal = null
+            outer = [...job.outer]
+            for (const left of [crashes, thrown]) left.length = 0
+            door.unanswered.clear()
+            first = await through(special)
+            show(first)
+        }
+    }
     const sound = (): void => {
         if (fatal !== null) throw new Error(fatal)
     }
+    const isWaiting = special?.kind === "loading"
     await frame()
     await document.fonts.ready
     // a shape no act changes is shown as soon as its content stands, before the quiet the check below waits for
     if (framed && job.actions.length === 0 && job.waitFor === null && job.kind !== "overlay" && !masksPage(job)) {
         await still(6000, 60)
         sound()
-        const early = earlyBox(job, door)
+        const early = earlyBox(job, door, isWaiting)
         if (early !== null) tell({ t: "shape", phase: "paint", box: early, ground: groundOf(early, false) })
     }
     await still(10_000, 250)
@@ -289,17 +320,18 @@ async function draw(id: string): Promise<void> {
 
     const box = boxOf(job, door)
     const text = spaced(document.body.innerText)
-    if (text.length < 8) throw new Error("the shape drew no words")
-    const warn = warnings(text, door, stood.isMissing || crashes.length > 0)
-    if (crashes[0] !== undefined) warn.push(`the code threw and its error file is drawn: ${crashes[0].slice(0, 200)}`)
+    // a wait may have no words at all, and is its own skeleton
+    if (text.length < 8 && !isWaiting) throw new Error("the shape drew no words")
+    const warn = warnings(text, door, stood.isMissing || crashes.length > 0 || special !== null, isWaiting)
+    if (crashes[0] !== undefined) warn.push(`the code threw and its error file is drawn: ${crashes[0].why.slice(0, 200)}`)
     const ground = groundOf(box, job.kind === "overlay")
     window.__shape = { ok: true, box, warn, text }
     tell({ t: "shape", phase: "done", ok: true, box, ground, warn, ms: performance.now() - started })
 }
 
 /** The box of a shape that is still settling, or null while it shows a skeleton or cannot be found yet. */
-function earlyBox(job: Job, door: Door): Box | null {
-    if (document.querySelector('[class*="skeleton"]') !== null || (document.body.innerText.trim().length < 8)) return null
+function earlyBox(job: Job, door: Door, isWaiting: boolean): Box | null {
+    if (!isWaiting && (document.querySelector('[class*="skeleton"]') !== null || document.body.innerText.trim().length < 8)) return null
     try {
         return boxOf(job, door, true)
     } catch {
@@ -328,10 +360,10 @@ function boxOf(job: Job, door: Door, isMeasureOnly = false): Box {
 }
 
 /** What is drawn but should be looked at: a skeleton left, the words of an error, a read nothing answers. */
-function warnings(text: string, door: Door, isExpected: boolean): string[] {
+function warnings(text: string, door: Door, isExpected: boolean, isWaiting: boolean): string[] {
     const warn: string[] = []
     const skeletons = [...document.querySelectorAll('[class*="skeleton"]')].filter((one) => one.getBoundingClientRect().height > 0 && one.checkVisibility({ visibilityProperty: true })).length
-    if (skeletons > 0) warn.push(`skeleton (${String(skeletons)})`)
+    if (skeletons > 0 && !isWaiting) warn.push(`skeleton (${String(skeletons)})`)
     const shown = /Không tìm thấy [^.]{0,40}|Đã (?:xảy ra|có) lỗi[^.]{0,40}|Không (?:tải|đọc|mở) được[^.]{0,40}|Chưa (?:tải|đọc) được[^.]{0,40}|Something went wrong[^.]{0,40}|Could not (?:load|read|open)[^.]{0,40}|gallery: no answer[^.]{0,60}/iu.exec(text)
     // a missing page and an error file say just that
     if (shown !== null && !isExpected) warn.push(`error words on screen: ${shown[0]}`)

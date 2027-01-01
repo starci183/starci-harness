@@ -33,6 +33,16 @@ export interface Job {
     readonly outer: readonly string[]
     /** Drawn in place of the page when it calls `notFound()`, in its own layouts; a bare one without the app's providers. */
     readonly missing: { readonly page: string; readonly layouts: readonly string[]; readonly errors: readonly string[]; readonly isBare: boolean } | null
+    /** Drawn in place of the page because the record is one of that file. `isTried`: the page has its turn first, and its own throw that reaches the file wins. */
+    readonly special: {
+        readonly kind: "error" | "global-error" | "loading" | "not-found"
+        readonly page: string
+        readonly layouts: readonly string[]
+        readonly errors: readonly string[]
+        readonly isBare: boolean
+        readonly isTried: boolean
+        readonly hasDigest: boolean
+    } | null
     readonly now: string | null
     readonly guest: boolean
     /** What the browser remembers when the app starts; words as they are, any other value as JSON. */

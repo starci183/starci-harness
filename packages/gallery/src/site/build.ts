@@ -8,8 +8,9 @@ import type { GalleryConfig } from "../config.ts"
 import { isRecord } from "../records.ts"
 import { bookVite } from "./book.ts"
 import { framesOf } from "./bundle.ts"
-import { brokenOf, contentOf, isPublicFile, publicNames } from "./content.ts"
+import { brokenOf, contentOf } from "./content.ts"
 import { projectOf } from "./project.ts"
+import { copyPublic, publicFiles } from "./public.ts"
 
 export interface BuildReport {
     readonly things: number
@@ -75,7 +76,7 @@ export async function build(gallery: string): Promise<BuildReport> {
     fs.rmSync(out, { recursive: true, force: true })
     fs.mkdirSync(out, { recursive: true })
     const content = contentOf(project, config)
-    for (const [name, file] of publicNames(project)) fs.cpSync(file, `${out}/${name}`, { recursive: true, filter: isPublicFile })
+    copyPublic(publicFiles(project), out)
     for (const [app, jobs] of content.apps) {
         const data = `${out}/data/${app}`
         fs.mkdirSync(data, { recursive: true })

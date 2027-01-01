@@ -105,8 +105,8 @@ class SilentChannel extends EventTarget {
     }
 }
 
-/** Puts the door on a window. `defaults` are the answers of `answers.json`. */
-export function install(scope: Scope, job: Job, defaults: Readonly<Record<string, unknown>>): Door {
+/** Puts the door on a window. `defaults` are the answers of `answers.json`; `fileOf` is the address a public file of the app has in the site. */
+export function install(scope: Scope, job: Job, defaults: Readonly<Record<string, unknown>>, fileOf: (address: string) => string = (address) => address): Door {
     const door: Door = { pending: 0, unanswered: new Set() }
     const real = scope.fetch.bind(scope)
     const answered = new Set<string>()
@@ -189,7 +189,8 @@ export function install(scope: Scope, job: Job, defaults: Readonly<Record<string
         if (rest !== undefined) return reply(rest.status ?? 200, rest.json)
         if (/\/auth\/(?:session|refresh)$/u.test(url.pathname)) return job.guest ? reply(401, {}) : reply(200, grant(job.user))
         if (new Headers(init?.headers ?? request?.headers).get("accept")?.includes("text/event-stream") === true) return silent(init?.signal ?? request?.signal)
-        if (isOwn(url)) return real(input, init)
+        const file = new URL(fileOf(url.href), scope.location.href)
+        if (isOwn(file)) return file.href === url.href ? real(input, init) : real(file, init)
         door.unanswered.add(`${method} ${url.pathname}`)
         return reply(404, {})
     }

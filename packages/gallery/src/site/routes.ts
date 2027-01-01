@@ -16,6 +16,13 @@ export interface Missing {
     readonly isBare: boolean
 }
 
+export type SpecialKind = "error" | "global-error" | "loading" | "not-found"
+
+/** A file Next draws in place of a page, in the layouts that stand over that file. Its own `errors` are the ones above it. */
+export interface Special extends Missing {
+    readonly kind: SpecialKind
+}
+
 export interface AppRoute {
     /** Paths from the pages' root, with `/`. Null when no page answers the address: `missing` is drawn. */
     readonly page: string | null
@@ -83,6 +90,33 @@ function missingOf(root: string, page: string, layouts: readonly string[]): Miss
     const [file] = over(root, folderOf(page), "not-found")
     if (file === undefined) return rootMissing(root)
     return { page: file, layouts: layouts.filter((layout) => `${folderOf(file)}/`.startsWith(`${folderOf(layout)}/`)), errors: over(root, folderOf(file), "error"), isBare: false }
+}
+
+/** Every page of the app. */
+export function pagesOf(root: string, folder = ""): string[] {
+    const dir = folder === "" ? root : `${root}/${folder}`
+    if (!fs.existsSync(dir)) return []
+    const file = fileIn(dir, "page")
+    const inside = (name: string): string => (folder === "" ? name : `${folder}/${name}`)
+    return [...(file === null ? [] : [inside(file)]), ...folders(dir).flatMap((name) => pagesOf(root, inside(name)))]
+}
+
+/** The files that can stand in for the page of a route, the nearest first. */
+export function specialsOf(root: string, route: AppRoute): Special[] {
+    const found: Special[] = []
+    for (let at = route.page === null ? null : folderOf(route.page); at !== null; at = at === "" ? null : folderOf(at)) {
+        const folder = at
+        for (const kind of ["error", "loading", "not-found"] as const) {
+            const file = fileIn(folder === "" ? root : `${root}/${folder}`, kind)
+            if (file === null) continue
+            const layouts = route.layouts.filter((layout) => `${folder}/`.startsWith(`${folderOf(layout)}/`))
+            const errors = kind !== "error" ? over(root, folder, "error") : folder === "" ? [] : over(root, folderOf(folder), "error")
+            found.push({ kind, page: folder === "" ? file : `${folder}/${file}`, layouts, errors, isBare: false })
+        }
+    }
+    const last = rootMissing(root)
+    if (last !== null && !found.some((one) => one.page === last.page)) found.push({ kind: "not-found", ...last })
+    return [...found, ...route.outer.map((page): Special => ({ kind: page.includes("global-error") ? "global-error" : "error", page, layouts: [], errors: [], isBare: true }))]
 }
 
 /** The route of an address, or null when neither a page nor a root `not-found` of the app answers it. */

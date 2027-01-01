@@ -34,9 +34,14 @@ silent; no request leaves the frame. `storage` (`{ "<key>": <value> }`) is what 
 action never reloads the page. A path key is `/<path>` or `<METHOD> /<path>`, a regular expression over the whole path.
 
 **What a page that is not there or fails is drawn as.** As in Next: `notFound()` gives the nearest `not-found`, an address no route answers the one of `src/app`, and code that throws
-the nearest `error` file above it, then `global-error`. To draw a failed page, give the shape an answer its page cannot read. What was thrown is a warning on the shape; with no error file
-above it the frame says it instead. `global-error` and a `not-found` above `[locale]` are drawn without the app's providers. A file address (`/gone.svg`) that the `matcher` of `proxy.ts` leaves
+the nearest `error` file above it, then `global-error`. What was thrown is a warning on the shape; with no error file above it the frame says it instead. `global-error` and a `not-found` above `[locale]` are drawn without the app's providers. A file address (`/gone.svg`) that the `matcher` of `proxy.ts` leaves
 out gets no locale, so `[locale]` does not answer it.
+
+**A record of an `error`, `global-error`, `loading` or `not-found` page** is drawn through the nearest such file over its `at` that imports the record's folder, when no `page` of the app
+does: in the layouts over that file, an error file with an error that has a `digest`. An answer its page cannot read still wins: then the error file gets what the page threw. Where several
+files draw one record, or a `page` does too, the `at` of the shape names the file: `/orders#global-error`, `#error`, `#loading`, `#not-found`, and `#error-without-digest`.
+
+**Public files.** The frames of an app have that app's `public/`. The root of the site holds the files of the first app; what another app has otherwise lies in `/public/<app>/`, and its frames ask there.
 
 **What a shape holds.** A page is what the page itself draws; a layout is the window with a striped place for its page; a block is itself with a small margin; an
 overlay is itself alone.

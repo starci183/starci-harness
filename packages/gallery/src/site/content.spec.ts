@@ -6,7 +6,8 @@ import path from "node:path"
 import { test } from "node:test"
 import { bookData } from "./book.ts"
 import { leaksOf } from "./build.ts"
-import { brokenOf, contentOf, isPublicFile, publicNames } from "./content.ts"
+import { brokenOf, contentOf } from "./content.ts"
+import { isPublicFile, publicFiles } from "./public.ts"
 import type { LoadedShapes } from "../shape.ts"
 import { appFiles, definesOf, projectOf, workspaceAliases } from "./project.ts"
 
@@ -104,7 +105,7 @@ test("a schema, a token or a path of this computer in the folder is found", () =
 
 test("a dot file or a link of an app's public folder never reaches the built folder", () => {
     const root = tree({ "package.json": "{}", "fe/apps/web/src/app/page.tsx": "", "fe/apps/web/public/logo.svg": "", "fe/apps/web/public/.env": "A=1", "fe/apps/web/public/.well-known/x": "", "fe/apps/web/public/brand/.hidden": "" })
-    assert.deepEqual([...publicNames(projectOf(path.join(root, "fe", "gallery"))).keys()].sort(), ["brand", "logo.svg"])
+    assert.deepEqual([...publicFiles(projectOf(path.join(root, "fe", "gallery"))).names].sort(), ["logo.svg"])
     assert.deepEqual(["brand", "brand/.hidden"].map((file) => isPublicFile(path.join(root, "fe/apps/web/public", file))), [true, false])
     fs.rmSync(root, { recursive: true, force: true })
 })
@@ -121,7 +122,7 @@ test("the media of the repository and the sheets of the root layout reach the fr
         "fe/gallery/gallery.config.ts": "",
     })
     const project = projectOf(path.join(root, "fe", "gallery"))
-    assert.deepEqual([...publicNames(project).keys()], ["statics"])
+    assert.deepEqual(publicFiles(project).names, ["statics"])
     assert.deepEqual(["a.png", "a.prompt.yaml"].map((file) => isPublicFile(path.join(root, "statics/vendors", file))), [true, false])
     const config = { title: "Demo", locale: "vi" }
     assert.deepEqual(appFiles(project, "web", config).sheets.map((file) => path.basename(file)), ["site.fragment.css"])
@@ -149,5 +150,39 @@ test("the frames of an app hold its error files, and a name two apps use stays s
     assert.deepEqual([...(web?.pages ?? [])].sort(), ["../global-error.tsx", "../not-found.tsx"])
     assert.equal(web?.broken.get("Shell__root"), "no page of the app answers /no-such", "a layout needs a page under it")
     assert.equal(content.apps.get("site")?.broken.get("NotFoundPage__root"), "no page of the app answers /no-such")
+    fs.rmSync(root, { recursive: true, force: true })
+})
+
+test("a record of a page no route draws is drawn through the file that draws it, and its address may name the file", () => {
+    const pages = "fe/apps/web/src/features/pages"
+    const draws = (name: string): string => `import { ${name} } from "@/features/pages/${name}"\n`
+    const root = tree({
+        "package.json": "{}",
+        "fe/apps/web/tsconfig.json": JSON.stringify({ compilerOptions: { paths: { "@/*": ["./src/*"] } } }),
+        "fe/apps/web/src/app/global-error.tsx": draws("FailedPage"),
+        "fe/apps/web/src/app/[locale]/(pages)/layout.tsx": "",
+        "fe/apps/web/src/app/[locale]/(pages)/error.tsx": draws("FailedPage"),
+        "fe/apps/web/src/app/[locale]/(pages)/loading.tsx": draws("WaitPage"),
+        "fe/apps/web/src/app/[locale]/(pages)/orders/layout.tsx": "",
+        "fe/apps/web/src/app/[locale]/(pages)/orders/page.tsx": draws("OrdersPage"),
+        "fe/apps/web/src/app/[locale]/(pages)/orders/loading.tsx": draws("OrdersPage"),
+        "fe/apps/web/src/app/[locale]/(pages)/about/page.tsx": "",
+        [`${pages}/FailedPage/shape.yaml`]: "title: x\nat: /orders\nshapes: { failed: {}, no-digest: { at: '/orders#error-without-digest' }, whole: { at: '/orders#global-error' }, gone: { at: '/orders#not-found' } }\n",
+        [`${pages}/WaitPage/shape.yaml`]: "title: x\nat: /orders\nshapes: { wait: {} }\n",
+        [`${pages}/OrdersPage/shape.yaml`]: "title: x\nat: /orders\nshapes: { list: {}, other: { at: /about }, wait: { at: '/orders#loading' } }\n",
+    })
+    const content = contentOf(projectOf(path.join(root, "fe", "gallery")), { title: "Demo", locale: "vi" })
+    const web = content.apps.get("web")
+    const special = (name: string): unknown => web?.jobs.get(name)?.special
+    const layouts = ["(pages)/layout.tsx"]
+    const failed = { kind: "error", page: "(pages)/error.tsx", layouts, errors: [], isBare: false, isTried: true, hasDigest: true }
+    assert.deepEqual(special("FailedPage__failed"), failed)
+    assert.deepEqual(special("FailedPage__no-digest"), { ...failed, isTried: false, hasDigest: false })
+    assert.deepEqual(special("FailedPage__whole"), { kind: "global-error", page: "../global-error.tsx", layouts: [], errors: [], isBare: true, isTried: false, hasDigest: true })
+    assert.equal(web?.broken.get("FailedPage__gone"), "no not-found file stands over /orders#not-found")
+    assert.deepEqual(special("WaitPage__wait"), { kind: "loading", page: "(pages)/loading.tsx", layouts, errors: ["(pages)/error.tsx"], isBare: false, isTried: false, hasDigest: true })
+    assert.deepEqual([special("OrdersPage__list"), special("OrdersPage__other")], [null, null], "a page some route draws is that page, also where its loading file draws it too")
+    assert.deepEqual((special("OrdersPage__wait") as { page: string }).page, "(pages)/orders/loading.tsx")
+    assert.ok(web.pages.has("(pages)/loading.tsx"), "the frames hold the file")
     fs.rmSync(root, { recursive: true, force: true })
 })

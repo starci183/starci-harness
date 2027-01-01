@@ -5,7 +5,10 @@ Earlier release notes are in Git at `85624cbbe`.
 ## 0.2.6 - 2027-01-01
 
 - Fixed: a page whose code throws is drawn as Next does it: its nearest `error` file with `error`, `reset`, `retry` and `unstable_retry`, inside the layouts that stand over that file, then `global-error`. An error of a server component has a `digest`. The shape says with a warning what was thrown; with no error file above it, or when a block is not there because of it, the frame says so.
-  App follow-up: a `review` that kept "the gallery never mounts the error file" is out of date; give the shape data its page cannot read.
+  App follow-up: a `review` that kept "the gallery never mounts the error file" is out of date; look at the shape again.
+- Fixed: a record whose page only an `error`, `global-error`, `loading` or `not-found` file draws is drawn through that file at its `at`, in the layouts over it, with an error of a server component; it showed the sound page of the address. Data its page cannot read still wins. The `at` of a shape may name the file: `#error`, `#error-without-digest`, `#global-error`, `#loading`, `#not-found`.
+  App follow-up: where one record holds shapes of several files, name the file in their `at`; look again at the records that said the gallery never mounts a loading file.
+- Fixed: a shape gets the `public/` files of its own app, also where two apps have another file at the same path; only the folders of the first app were served. App follow-up: none.
 - Fixed: an address no route answers is drawn as the `not-found` of `src/app`; so is a file address the `matcher` of the app's `proxy.ts` leaves out, which went to the catch-all of `[locale]`. A file above `[locale]` is drawn without the app's providers and may bring its own `<html>`. App follow-up: none.
 - Fixed: a shape whose folder name another app uses too has its short name in the frames of its app (`shape.html?s=NotFoundPage__console`) and in `#/sheet?things=`; it answered "no shape named". App follow-up: none.
 - Fixed: Vite's parts are bundled again when the app's lockfile changes, or a `@starci` package linked from outside the repository is built again at the same version; Vite itself saw only the gallery's own install. App follow-up: none.
