@@ -19,6 +19,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 0.67.1 - 2027-01-01
 
+- Look: the two controls that page a strip of `Tabs` or a `HorizontalScrollRegion` are bare carets of 16, with no edge and no fill, each in a gutter of 28 beside the content. They were bordered circles of 40, and in a region they lay over the content. The press area stays 40, and 44 by touch. App follow-up: drop a style that took the edge or the fill off them, and a test that finds them as an `IconButton`.
 - Fixed: the six cells of an `OtpInput` never scroll, so no arrow stands over the first and the last one: in a row that centres it they stood there all the time. In a column under 268 (a dialog on a 320 screen) the cells narrow together, and its loading shape does too. App follow-up: drop a fixed width put round the field to keep the arrows away.
 
 ## 0.67.0 - 2027-01-01
