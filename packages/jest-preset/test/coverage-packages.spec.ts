@@ -92,20 +92,6 @@ test('a root package file below 100 fails the per-file threshold of the unit run
   assert.match(output, /pick\.ts.*coverage threshold for branches \(100%\) not met/is);
 });
 
-test('the per-spec coverage names a package spec and its sources from the jest root, as the back end names its own', async (t) => {
-  const app = fixture(t, { covered: true });
-  const dir = path.join(app, 'records');
-  const result = await node([jestBin, '--selectProjects', 'unit', '--coverage', '--ci', '--runInBand', '--no-cache'], { cwd: path.join(app, 'be'), timeout: 300_000, env: { ...process.env, STARCI_SPEC_COVERAGE_DIR: dir } });
-  assert.equal(result.status, 0, `${result.stdout}
-${result.stderr}`);
-  const records = fs.readdirSync(dir).map((name) => JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')) as { spec: string; passed: boolean; sources: Record<string, unknown> });
-  const own = records.find((record) => record.spec === '../packages/sdk/src/pick.spec.ts');
-  assert.ok(own, JSON.stringify(records.map((record) => record.spec)));
-  assert.equal(own.passed, true);
-  assert.deepEqual(Object.keys(own.sources), ['../packages/sdk/src/pick.ts']);
-  assert.ok(records.some((record) => record.spec === 'src/modules/domain/cart/cart.service.spec.ts'));
-});
-
 test('a CI shard measures the package files its specs load, for the merged proof', async (t) => {
   const app = fixture(t, { covered: true });
   const result = await node([jestBin, '--selectProjects', 'unit', '--coverage', '--ci', '--runInBand', '--no-cache', '--shard=1/1'], { cwd: path.join(app, 'be'), timeout: 300_000, env: { ...process.env, STARCI_COVERAGE_SHARD: '1' } });

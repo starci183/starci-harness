@@ -22,7 +22,7 @@ const FILES: Record<string, string> = {
 };
 
 /** Straightens `source` as `src/app/one.ts` of an app that holds `FILES` and `more`. */
-function straighten(t: { after(run: () => void): void }, source: string, more: Record<string, string> = {}): { text: string; targets: string[]; passed: string[]; imports: string } {
+function straighten(t: { after(run: () => void): void }, source: string, more: Record<string, string> = {}): { text: string; targets: string[]; passed: string[] } {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'preset-straight-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const [file, text] of Object.entries({ ...FILES, ...more, 'src/app/one.ts': source })) {
@@ -73,7 +73,7 @@ const AS_WRITTEN: ReadonlyArray<readonly [string, string, Record<string, string>
 ];
 for (const [name, source, more] of AS_WRITTEN) {
   test(`stays as written: ${name}`, (t) => {
-    assert.deepEqual(straighten(t, source, more), { text: source, imports: '', targets: [], passed: [] });
+    assert.deepEqual(straighten(t, source, more), { text: source, targets: [], passed: [] });
   });
 }
 

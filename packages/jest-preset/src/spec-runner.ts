@@ -40,7 +40,7 @@ const specRunner: Runner = async (globalConfig, config, environment, runtime, te
   environment.letGo()
   environments.runAlone(testPath)
   const own = await runTest(testPath, globalConfig, config, runtime._resolver, runtime._coverageOptions)
-  runtime.answerWith(own.v8Coverage ?? [], isGreen(own) ? files.length : 0)
+  runtime.answerWith(own.v8Coverage ?? [])
   const console = environment.global.console as Console & { _buffer?: unknown }
   // What the spec printed is what it printed alone.
   if ("_buffer" in console) console._buffer = own.console ?? []

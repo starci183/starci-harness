@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 3.2.0 - 2027-01-01
+
+- Removed: `STARCI_SPEC_COVERAGE_DIR`, the reporter it switched on and the sub-path `@starci/jest-preset/spec-coverage`. They wrote the coverage and the reads of each spec file for the kept results of `@starci/hfs`, which keeps none since 6.20.0; the shared runtime notes no reads any more. `straightImportsOf` no longer returns `imports`.
+  App follow-up: none.
+
 ## 3.1.0 - 2027-01-01
 
 - Removed: the sub-paths `./mock`, `./clock`, `./query-builder`, `./ids`, `./matchers`, `./cache`, `./lock`, `./event-bus`, `./queue`, `./inbox` and `./builders`; the doubles come from `@starci/jest-preset`. App follow-up: `git grep "@starci/jest-preset/"` and import from the root.

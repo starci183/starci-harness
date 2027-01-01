@@ -55,7 +55,7 @@ pins:
     side: both
     source: packages/prettier-config/package.json
   '@starci/jest-preset':
-    version: 3.1.0
+    version: 3.2.0
     side: be
     source: packages/jest-preset/package.json
   '@starci/test-world':

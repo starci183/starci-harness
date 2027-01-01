@@ -1,6 +1,6 @@
 {
   "name": "@starci/jest-preset",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "The StarCi jest config for Nest repositories (unit, integration, e2e and contract projects, ts-jest with diagnostics off, per-file coverage of *.service.ts only) and the one shared unit-test double kit: typed mock<T>(), mockEntityManager(), fakeTransaction(), fakeQueryBuilder(), queueQueryBuilders(), fakeCache(), fakeLock(), recordingEventBus(), recordingQueueOutbox(), fakeInbox(), FakeClock, fakeIds(), builder() and the Outcome matchers toBeRefused/toSucceedWith.",
   "license": "MIT",
   "author": "starci183",
@@ -33,10 +33,6 @@
     "./straight-imports": {
       "types": "./dist/straight-imports.d.ts",
       "default": "./dist/straight-imports.js"
-    },
-    "./spec-coverage": {
-      "types": "./dist/spec-coverage.d.ts",
-      "default": "./dist/spec-coverage.js"
     }
   },
   "files": [

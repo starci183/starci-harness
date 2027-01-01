@@ -1,19 +1,12 @@
 // shared-runtime.ts - the Jest runtime of the unit project: Jest's own, in which the libraries under node_modules are loaded once per process (shared-state.ts) and
 // the app's files once per spec, as Jest does. A spec that resets the modules, or puts a mock on a library, gets libraries of its own from there on. The runtime also
 // decides what a straight import loads (straight-imports.ts): the file that defines the name or, in a spec that mocks a file of the app, what the source says.
-//
-// In the unit run of the check (STARCI_SPEC_COVERAGE_DIR) it records what the spec read: the source of each module it requires, whoever loaded a shared one, and what
-// its code and the libraries read through Node's own modules (noting.ts). At teardown, before the spec's result leaves the worker, it writes them reduced by
-// `loadedOf` to `<dir>/loaded/<specCoverageFileName(spec)>`; the reporter moves that list onto the spec's file, and the cache keys the spec's record on it.
 import fs from "node:fs"
 import path from "node:path"
 import { createRequire } from "node:module"
 import type { TestResult } from "@jest/test-result"
 import type { Change } from "./kept-objects.ts"
 import { redo } from "./kept-objects.ts"
-import { LOADED_FOLDER, loadedOf, specCoverageFileName } from "./spec-coverage.ts"
-import { notedModule } from "./noting.ts"
-import type { Noter } from "./noting.ts"
 import type { SharedState } from "./shared-state.ts"
 import { straightSpecifier } from "./straight-imports.ts"
 
@@ -36,7 +29,6 @@ interface RuntimeBase {
   readonly _coverageOptions: unknown
   _isolatedModuleRegistry: Registry | null
   _resolver: ResolverLike
-  readFileBuffer(filename: string): Buffer
   requireModule(from: string, moduleName?: string, options?: RequireOptions, isRequireActual?: boolean): unknown
   requireModuleOrMock(from: string, moduleName: string): unknown
   requireInternalModule(from: string, to?: string): unknown
@@ -44,13 +36,12 @@ interface RuntimeBase {
   getAllV8CoverageInfoCopy(): V8Coverage
   teardown(): void
   _resolveCjsModule(from: string, to?: string): string
-  _requireCoreModule(moduleName: string, supportPrefix?: boolean): unknown
   _createRequireImplementation(from: ModuleObject, options?: RequireOptions): Require
   _createJestObjectFor(from: string): JestObject
 }
-interface EnvironmentLike { readonly shared?: SharedState; readonly global?: { readonly process?: { getBuiltinModule?: unknown } } }
+interface EnvironmentLike { readonly shared?: SharedState; readonly global?: object }
 /** jest-runtime's constructor arguments, as jest-runner passes them. */
-type RuntimeArgs = [config: unknown, environment: EnvironmentLike, resolver: unknown, transformer: unknown, cacheFS: unknown, coverageOptions: unknown, testPath: string, globalConfig: { readonly rootDir: string }]
+type RuntimeArgs = [config: unknown, environment: EnvironmentLike, resolver: unknown, transformer: unknown, cacheFS: unknown, coverageOptions: unknown, testPath: string, globalConfig: unknown]
 const JestRuntime = (fromRunner("jest-runtime") as { default: new (...args: RuntimeArgs) => RuntimeBase }).default
 
 /** The preset's own files (its setup files, the doubles a spec imports) are the spec's, not a library's. */
@@ -62,32 +53,10 @@ const PER_FILE = /[\\/]node_modules[\\/](?:jest-circus|expect|@jest[\\/]expect|j
 const MATCHERS = Symbol.for("$$jest-matchers-object")
 const MOCKS = ["mock", "doMock", "setMock", "unstable_mockModule"] as const
 
-/** What a runtime read, created on the first read, which comes while the base constructor runs: a path, `!list:<folder>` or `!child:<kind>`. */
-const reads = new WeakMap<object, Set<string>>()
-const readsOf = (runtime: object): Set<string> => {
-  let entries = reads.get(runtime)
-  if (entries === undefined) reads.set(runtime, (entries = new Set()))
-  return entries
-}
-
-/** The files on the call stack, the nearest first. */
-function callers(): string[] {
-  const { prepareStackTrace } = Error
-  try {
-    Error.prepareStackTrace = (_error, sites) => sites.map((site) => site.getFileName() ?? "").filter((file) => file !== "")
-    return new Error("callers").stack as unknown as string[]
-  } finally {
-    Error.prepareStackTrace = prepareStackTrace
-  }
-}
-
 class SharedRuntime extends JestRuntime {
   private readonly state: SharedState | undefined
   private readonly global: EnvironmentLike["global"]
   private readonly testPath: string
-  private readonly root: string
-  /** Where the list of what the spec read goes, undefined when nobody asked for one. */
-  private readonly listFile: string | undefined
   /** The shared library files the spec reached, whoever loaded them. */
   private readonly reached = new Set<string>()
   /** The app's registry while a library is being loaded into the shared one. */
@@ -101,35 +70,27 @@ class SharedRuntime extends JestRuntime {
   private matchersKept = false
   /** A file of the app is mocked: imports lead where the source says. */
   private asWritten = false
-  private readonly copies: Map<string, unknown>
-  private answer: { readonly coverage: V8Coverage; readonly greenAlone: number } | undefined
+  private ownCoverage: V8Coverage | undefined
 
   constructor(...args: RuntimeArgs) {
     super(...args)
-    const [, environment, , , , , testPath, globalConfig] = args
+    const [, environment, , , , , testPath] = args
     this.state = environment.shared
     this.global = environment.global
     this.testPath = testPath
-    this.root = globalConfig.rootDir
-    const dir = process.env["STARCI_SPEC_COVERAGE_DIR"]
-    if (dir) {
-      this.listFile = path.join(dir, LOADED_FOLDER, specCoverageFileName(path.relative(this.root, testPath).split(path.sep).join("/")))
-      this.noteBuiltins()
-    }
-    this.copies = this.state?.copies ?? new Map<string, unknown>()
     if (this.state === undefined) return
     this.state.current = this
     for (const file of this.state.internals.keys()) if (PER_FILE.test(file)) this.state.internals.delete(file)
     this._internalModuleRegistry = this.state.internals
   }
 
-  /** The spec's verdict and coverage come from a run of its own (spec-runner.ts); `greenAlone` says after how many others it had failed when only that run is green. */
-  answerWith(coverage: V8Coverage, greenAlone: number): void {
-    this.answer = { coverage, greenAlone }
+  /** The spec's verdict and coverage come from a run of its own (spec-runner.ts). */
+  answerWith(coverage: V8Coverage): void {
+    this.ownCoverage = coverage
   }
 
   override getAllV8CoverageInfoCopy(): V8Coverage {
-    return this.answer?.coverage ?? super.getAllV8CoverageInfoCopy()
+    return this.ownCoverage ?? super.getAllV8CoverageInfoCopy()
   }
 
   override requireModuleOrMock(from: string, moduleName: string): unknown {
@@ -140,7 +101,7 @@ class SharedRuntime extends JestRuntime {
   override requireModule(from: string, moduleName?: string, options?: RequireOptions, isRequireActual?: boolean): unknown {
     const load = (): unknown => super.requireModule(from, moduleName, options, isRequireActual)
     const { state } = this
-    if (state !== undefined && options?.isInternalModule === true) return this.keepMatchers(state, this.loadInternal(state, from, moduleName, load))
+    if (state !== undefined && options?.isInternalModule === true) return this.keepMatchers(state, load())
     // From here on the app's code runs; what is on the globals for good by now is Jest's own.
     if (from === this.testPath && moduleName === undefined) state?.globals.acceptFixed()
     if (state === undefined || this.apart || this._isolatedModuleRegistry !== null) return load()
@@ -211,24 +172,7 @@ class SharedRuntime extends JestRuntime {
     return jestObject
   }
 
-  override _requireCoreModule(moduleName: string, supportPrefix?: boolean): unknown {
-    if (this.listFile === undefined) return super._requireCoreModule(moduleName, supportPrefix)
-    const name = moduleName.replace(/^node:/u, "")
-    if (this.copies.has(name)) return this.copies.get(name)
-    const noted = notedModule(name, (id) => super._requireCoreModule(id, supportPrefix), this.noter())
-    if (noted === undefined) return super._requireCoreModule(moduleName, supportPrefix)
-    this.copies.set(name, noted)
-    if (typeof noted === "object" && noted !== null) this.state?.globals.hold(noted)
-    return noted
-  }
-
-  override readFileBuffer(filename: string): Buffer {
-    this.note(filename)
-    return super.readFileBuffer(filename)
-  }
-
   override teardown(): void {
-    this.writeList()
     // The base clears both registries, and the shared one stays.
     if (this.state !== undefined) this._internalModuleRegistry = new Map()
     super.teardown()
@@ -252,27 +196,6 @@ class SharedRuntime extends JestRuntime {
       })
       if (made.length > 0) this.attribute(state, file, loaded, made)
       state.globals.acceptFixed()
-    }
-  }
-
-  /** A module of Jest's own is every spec's that reaches it, whoever loaded it, so that what a spec records does not hang on the order of the files. */
-  private loadInternal(state: SharedState, from: string, moduleName: string | undefined, load: () => unknown): unknown {
-    if (this.listFile === undefined || (moduleName !== undefined && this._resolver.isCoreModule(moduleName))) return load()
-    let file: string
-    try {
-      file = this._resolveCjsModule(from, moduleName)
-    } catch {
-      return load()
-    }
-    const inner = this.stack.at(-1)
-    if (inner !== undefined) state.moduleOf(inner).children.add(file)
-    if (state.internals.has(file)) this.reach(state, file)
-    else this.reached.add(file)
-    this.stack.push(file)
-    try {
-      return load()
-    } finally {
-      this.stack.pop()
     }
   }
 
@@ -359,60 +282,6 @@ class SharedRuntime extends JestRuntime {
     }
     if (file === undefined || isLibrary(file)) this.takeLibraries()
     else this.asWritten = true
-  }
-
-  private note(entry: string): void {
-    readsOf(this).add(entry)
-    const inner = this.stack?.at(-1)
-    if (inner !== undefined) this.state?.moduleOf(inner).reads.add(entry)
-  }
-
-  /** A read through Node's own modules while no library is being loaded: when a library's code asked, it may answer the next spec from memory. */
-  private noteCalled(entry: string): void {
-    this.note(entry)
-    if (this.state === undefined || this.stack.length > 0) return
-    const asking = callers().find((file) => !file.startsWith(PRESET) && !file.startsWith("node:"))
-    if (asking !== undefined && this.state.libraries.has(asking)) this.state.moduleOf(asking).reads.add(entry)
-  }
-
-  private noter(): Noter {
-    // The copies stay with the environment, so they report to the runtime of the file that runs.
-    const current = (): SharedRuntime => (this.state?.current as SharedRuntime | undefined) ?? this
-    return {
-      read: (file) => current().noteCalled(file),
-      list: (folder) => current().noteCalled(`!list:${folder}`),
-      hidden: (reason) => current().note(`!child:${reason}`),
-    }
-  }
-
-  /** Node hands its built-ins out by `process.getBuiltinModule` too, past the registry. */
-  private noteBuiltins(): void {
-    const own = this.global?.process
-    if (own === undefined || typeof own.getBuiltinModule !== "function") return
-    const builtin = own.getBuiltinModule as (id: string) => unknown
-    own.getBuiltinModule = (id: string): unknown => (builtin.call(process, id) === undefined ? undefined : this._requireCoreModule(id, true))
-  }
-
-  private writeList(): void {
-    if (this.listFile === undefined) return
-    if (this.answer !== undefined && fs.existsSync(this.listFile)) {
-      // The run of its own wrote the list already.
-      if (this.answer.greenAlone === 0) return
-      const list = JSON.parse(fs.readFileSync(this.listFile, "utf8")) as string[]
-      fs.writeFileSync(this.listFile, JSON.stringify([`!alone:${String(this.answer.greenAlone)}`, ...list]))
-      return
-    }
-    const entries = new Set(readsOf(this))
-    for (const file of this.reached) for (const entry of [file, ...(this.state?.modules.get(file)?.reads ?? [])]) entries.add(entry)
-    const all = [...entries]
-    const said = [
-      "!noted",
-      // A hidden read records only its kind, never arguments or paths.
-      ...all.filter((entry) => entry.startsWith("!child:")).sort(),
-      ...all.filter((entry) => entry.startsWith("!list:")).map((entry) => `!list:${path.relative(this.root, entry.slice("!list:".length)).split(path.sep).join("/")}`).sort(),
-    ]
-    fs.mkdirSync(path.dirname(this.listFile), { recursive: true })
-    fs.writeFileSync(this.listFile, JSON.stringify([...said, ...loadedOf(all.filter((entry) => !entry.startsWith("!")), this.root)]))
   }
 }
 

@@ -13,7 +13,6 @@ const SCOPE = { coverage: { roots: ['src/modules/domain/*/'], roles: ['service']
 
 interface Result extends Ran {
   readonly be: string;
-  records(): Record<string, { passed: boolean; loaded: string[] }>;
 }
 
 /** Runs `specs` (one text a file, in the order of their names) over an app that holds `files`, in one process and one after the other. */
@@ -34,15 +33,11 @@ for (const project of config.projects) {
 }
 module.exports = { ...config, testSequencer: ${JSON.stringify(path.join(be, 'order.js'))} }
 `);
-  const dir = path.join(root, 'records');
   const jestPackage = require.resolve('jest/package.json');
   const ran = await node([path.join(path.dirname(jestPackage), 'bin', 'jest.js'), '--selectProjects', 'unit', '--ci', '--runInBand', '--coverage', '--coverageThreshold={}', '--cacheDirectory', path.join(root, 'cache')], {
-    cwd: be, env: { ...process.env, NODE_PATH: path.dirname(path.dirname(jestPackage)), STARCI_SPEC_COVERAGE_DIR: dir, ...env }, timeout: 180_000,
+    cwd: be, env: { ...process.env, NODE_PATH: path.dirname(path.dirname(jestPackage)), ...env }, timeout: 180_000,
   });
-  return {
-    ...ran, be,
-    records: () => Object.fromEntries(fs.readdirSync(dir).filter((file) => file.endsWith('.json')).map((file) => JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'))).map((record) => [path.basename(record.spec, '.spec.ts'), record])),
-  };
+  return { ...ran, be };
 }
 
 const said = (ran: Ran): string => ran.stdout + ran.stderr;
@@ -145,10 +140,6 @@ test("finds nothing of it", async () => {
     assert.match(said(ran), /JEST_PRESET_SHARED_STATE: this spec failed after 1 spec file/u);
     assert.match(said(ran), /taken: a/u);
     assert.match(said(ran), /Tests: +1 failed, 2 passed/u);
-    const records = ran.records();
-    assert.deepEqual([records['a']?.passed, records['b']?.passed, records['c']?.passed], [true, true, false]);
-    assert.ok(records['b']?.loaded.includes('!alone:1'), JSON.stringify(records['b']?.loaded));
-    assert.equal(records['a']?.loaded.some((entry) => entry.startsWith('!alone')), false);
   });
 
   test('run each in an environment of its own when STARCI_SPEC_ALONE says so', async (t) => {
@@ -158,29 +149,9 @@ test("finds nothing of it", async () => {
     assert.deepEqual(loads(ran.be), ['sized', 'sized']);
   });
 
-  test('record what a shared library read and required, whoever loaded it', async (t) => {
-    const libraries = { ...library('deep', 'exports.text = require("fs").readFileSync(require("path").join(process.cwd(), "note.txt"), "utf8");'), ...library('top', 'exports.text = require("deep").text; exports.late = () => require("late");'), ...library('late', ''), 'note.txt': 'one\n' };
-    const spec = 'import { text } from "top";\ntest("one", () => expect(text).toBe("one\\n"));\n';
-    const ran = await run(t, { a: spec, b: spec, c: 'import { late } from "top";\ntest("late", () => { late() });\n', d: 'test("none", () => undefined);\n' }, libraries);
-    assert.equal(ran.status, 0, said(ran));
-    const records = ran.records();
-    for (const name of ['a', 'b', 'c']) for (const file of ['node_modules/top', 'node_modules/deep', 'note.txt']) assert.ok(records[name]?.loaded.includes(file), `${name}: ${file}`);
-    assert.ok(records['c']?.loaded.includes('node_modules/late'));
-    assert.equal(records['a']?.loaded.includes('node_modules/late'), false);
-    assert.equal(records['d']?.loaded.some((file) => /node_modules\/(?:top|deep)$|note\.txt/u.test(file)), false);
-  });
-
-  test('record a file a library read for an earlier spec and answers from memory', async (t) => {
-    const libraries = { ...library('memo', 'let kept; exports.text = () => (kept ??= require("fs").readFileSync(require("path").join(process.cwd(), "note.txt"), "utf8"));'), 'note.txt': 'one\n' };
-    const spec = 'import { text } from "memo";\ntest("one", () => expect(text()).toBe("one\\n"));\n';
-    const ran = await run(t, { a: spec, b: spec, c: 'test("none", () => undefined);\n' }, libraries);
-    assert.equal(ran.status, 0, said(ran));
-    const records = ran.records();
-    assert.deepEqual(['a', 'b', 'c'].map((name) => records[name]?.loaded.includes('note.txt')), [true, true, false]);
-    assert.deepEqual(records['b']?.loaded.map((file) => file.replace('b.spec', 'a.spec')), records['a']?.loaded, 'what a spec records does not hang on its place in the run');
-  });
-
   test('take a name straight from its file, and from the barrel when they mock it', async (t) => {
+    // `require.cache` of a spec lists what its own registry holds: the files of the app that were loaded for it
+    const loaded = (...names: string[]): string => `expect(Object.keys(require.cache).flatMap((file) => /modules.(.*)[.]ts$/.exec(file)?.[1]?.replaceAll("\\\\", "/") ?? []).sort()).toEqual(${JSON.stringify(names)})`;
     const files = {
       'src/modules/shop/index.ts': 'export { price } from "./price"\nexport { heavy } from "./heavy"\n',
       'src/modules/shop/price.ts': 'export const price = () => 1\n',
@@ -188,15 +159,10 @@ test("finds nothing of it", async () => {
       'src/modules/cart.ts': 'import { price } from "@modules/shop"\nexport const total = (count: number) => count * price()\n',
     };
     const ran = await run(t, {
-      a: 'import { total } from "@modules/cart";\ntest("real", () => expect(total(3)).toBe(3));\n',
-      b: 'import { total } from "@modules/cart";\njest.mock("@modules/shop", () => ({ price: () => 5 }));\ntest("mocked barrel", () => expect(total(3)).toBe(15));\n',
-      c: 'import { total } from "@modules/cart";\njest.mock("./modules/shop/price", () => ({ price: () => 7 }));\ntest("mocked file", () => expect(total(3)).toBe(21));\n',
+      a: `import { total } from "@modules/cart";\ntest("real", () => { expect(total(3)).toBe(3); ${loaded('cart', 'shop/price')} });\n`,
+      b: `import { total } from "@modules/cart";\njest.mock("@modules/shop", () => ({ price: () => 5 }));\ntest("mocked barrel", () => { expect(total(3)).toBe(15); ${loaded('cart')} });\n`,
+      c: `import { total } from "@modules/cart";\njest.mock("./modules/shop/price", () => ({ price: () => 7 }));\ntest("mocked file", () => { expect(total(3)).toBe(21); ${loaded('cart', 'shop/heavy', 'shop/index')} });\n`,
     }, files);
     assert.equal(ran.status, 0, said(ran));
-    const records = ran.records();
-    const own = (name: string): string[] => (records[name]?.loaded ?? []).filter((file) => file.startsWith('src/modules/'));
-    assert.deepEqual(own('a'), ['src/modules/cart.ts', 'src/modules/shop/price.ts']);
-    assert.deepEqual(own('b'), ['src/modules/cart.ts']);
-    assert.deepEqual(own('c'), ['src/modules/cart.ts', 'src/modules/shop/heavy.ts', 'src/modules/shop/index.ts']);
   });
 });

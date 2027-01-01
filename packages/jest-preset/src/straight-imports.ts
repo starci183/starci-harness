@@ -1,7 +1,7 @@
 // straight-imports.ts - straight imports at test time: `import { X } from "@modules/domain/workspaces"` names a barrel, an index.ts that only hands on what other
 // files define, and loading it loads every service of the module and of the modules those use. The unit transform (unit-metadata.ts) turns such an import into one of
 // the file that defines X, so a spec loads what it uses; the app's code stays as it is, and so does the import when any name on the way cannot be followed for certain.
-// The check (@starci/hfs, `check/test-family.mts`) follows the same imports through `straightImportsOf`, so the key of a spec and what the spec loads are one answer.
+// The check (@starci/hfs, `check/related-specs.mts`) follows the same imports through `straightImportsOf`, so the specs it runs for a named file are those that load it.
 import fs from "node:fs"
 import path from "node:path"
 import type TS from "typescript"
@@ -58,8 +58,6 @@ interface Definition {
 /** One file with its imports made straight. */
 export interface Straightened {
   readonly text: string
-  /** The import statements that were made straight, as they stand in the text: where the names lead. */
-  readonly imports: string
   /** The files its rewritten imports load, sorted; a file it only takes types from is not loaded. */
   readonly targets: readonly string[]
   /** The files it names and does not load, barrels and files it only takes types from: no other statement of the file names them. */
@@ -89,13 +87,12 @@ export class StraightImports {
 
   /** The text of `file` with every import of a barrel that can be followed made straight. A line keeps its number; only the import statement itself changes. */
   straighten(file: string, source: string): Straightened {
-    const untouched: Straightened = { text: source, imports: "", targets: [], passed: [] }
+    const untouched: Straightened = { text: source, targets: [], passed: [] }
     if (!SOURCE.test(file) || DECLARATION.test(file) || !/\bimport\b/u.test(source)) return untouched
     const { ts } = this
     const parsed = this.parse(file, source)
     const targets = new Set<string>()
     const passed = new Set<string>()
-    const written: string[] = []
     let text = ""
     let end = 0
     for (const statement of parsed.statements) {
@@ -108,14 +105,13 @@ export class StraightImports {
       const lines = source.slice(start, statement.end).split("\n").length - 1
       text += source.slice(end, start) + straight.text + "\n".repeat(lines)
       end = statement.end
-      written.push(straight.text)
       for (const target of straight.targets) targets.add(target)
       passed.add(barrel)
     }
     if (passed.size === 0) return untouched
     text += source.slice(end)
     for (const barrel of this.namedIn(file, text)) passed.delete(barrel)
-    return { text, imports: written.join("\n"), targets: [...targets].sort(), passed: [...passed].sort() }
+    return { text, targets: [...targets].sort(), passed: [...passed].sort() }
   }
 
   /** The files `specifier` leads to from `file` the way Jest resolves it, when that is a TypeScript source of the app; undefined for a package, a core module or nothing. */
@@ -353,7 +349,7 @@ export function straightImportsOf(ts: TypeScript, config: StraightConfig): (file
     try {
       return straight.straighten(file, fs.readFileSync(file, "utf8"))
     } catch {
-      return { text: "", imports: "", targets: [], passed: [] }
+      return { text: "", targets: [], passed: [] }
     }
   }
 }

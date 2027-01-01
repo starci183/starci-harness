@@ -11,8 +11,6 @@ const isObject = (value: unknown): value is object => (typeof value === "object"
 export interface SharedModule {
   /** The library files it requires. */
   readonly children: Set<string>
-  /** What was read while it was being loaded, and by its own code after that, in the entries of `SharedRuntime.reads`: it may remember the answer. */
-  readonly reads: Set<string>
   /** What loading it changed on the globals or on another library (reflect-metadata adds to Reflect, a dayjs plugin to dayjs). */
   changes: readonly Change[]
 }
@@ -34,8 +32,6 @@ export class SharedState {
   readonly exported = new KeptObjects()
   /** The library files the app has been given, each with the objects that are kept for it. */
   private readonly handedOut = new Map<string, object[]>()
-  /** The copies of Node's own modules the files are handed (noting.ts). */
-  readonly copies = new Map<string, unknown>()
   /** The runtime of the file that runs now: a library loaded for an earlier file requires through it. */
   current: CurrentRuntime | undefined
   /** The spec files this environment has run. */
@@ -107,7 +103,7 @@ export class SharedState {
   /** The record of a library file, made when it is first asked for. */
   moduleOf(file: string): SharedModule {
     let module = this.modules.get(file)
-    if (module === undefined) this.modules.set(file, (module = { children: new Set(), reads: new Set(), changes: [] }))
+    if (module === undefined) this.modules.set(file, (module = { children: new Set(), changes: [] }))
     return module
   }
 }
