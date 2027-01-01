@@ -2,13 +2,13 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
-## 6.19.0 - Removed: the gallery of screens, the root folder `gallery/`: its slots, managed files and `managedWhen: screen-gallery`, the checks of `screen.yaml`, `explain.md`, `links.json`, `flows.json` and `.starcistacks/canvas/design.json` with their codes, and the `pick` key of a `shape.yaml`. App follow-up: delete the root `gallery/`, `design.json` and every `pick` of a `shape.yaml`, then `starci app sync`.
+## 6.19.0 - 2027-01-01
+
+- Removed: the gallery of screens, the root folder `gallery/`: its slots, managed files and `managedWhen: screen-gallery`, the checks of `screen.yaml`, `explain.md`, `links.json`, `flows.json` and `.starcistacks/canvas/design.json` with their codes, and the `pick` key of a `shape.yaml`. App follow-up: delete the root `gallery/`, `design.json` and every `pick` of a `shape.yaml`, then `starci app sync`.
 - Removed: the dotenv sealed member `<member>.enc`; a member is `<member>.enc.yaml`, and the sops-free bootstrap sealer writes sops YAML. App follow-up: before this release's `hfs`, move each `.enc` member to `.enc.yaml` with the previous one (`starci app secret split --execute`).
 - Removed: `packages/<name>/slots.yaml`, the `ext/hfs/`, `ext/lint/` and `ext/checks/` spellings of an extension and `rules/<name>.mts` under the engine's old folder. App follow-up: declare a package's slots in `ext/manifest.json` `packages`; extension files stand under `ext/rules/{hfs,eslint,project}/`.
 - Removed: the refusals written for a form that is gone (`db.appRole`, `db.destructiveRulings`, `db.baselineReset`, `starci.errorBase`, `app check --level`, per-database files, `reads` and `refs` of a project check): each is now an unknown key, an unknown flag or the ordinary line. App follow-up: delete any you still have.
 - Removed: the backfill files of the inbox pattern (`client-outcome-backfill`, `delivery-claim-backfill`, `delivery-claim-release`). App follow-up: none.
-- 2027-01-01
-
 - Changed: `HFS_BYPASS_MARKER` reports every suppression comment of a TypeScript source too: Sonar, coverage and Prettier ones beside those of ESLint and TypeScript. App follow-up: fix the cause and delete the comment.
 - Changed: a path the shape refuses gets one line; only the findings about a secret, money, customer data or a server stay beside it. App follow-up: none.
 - Changed (back end, app root): a required or unknown file, folder or app is told by the slot alone, one line for an unknown folder. Removed: `HFS_ROOT_ENTRY_FORBIDDEN`, `HFS_ROOT_ENTRY_MISSING`, `HFS_SRC_LAYOUT_INVALID`, `HFS_APP_LAYOUT_INVALID`, `HFS_MODULE_TIER_INVALID`, `BE_FEATURE_LAYOUT_INVALID`. App follow-up: none.

@@ -18,7 +18,9 @@ Earlier release notes are in Git at `85624cbbe`.
 - Removed: second names of one export. App follow-up: write `ListRowData` for `SectionRow`, `TileActivity` for `StepCardActivity`, `LayoutPort` for `StepBarPort`, `GROUP_TONES` for `CLUSTER_TONES`, and `COMMON_SPACING_SCALE`, `CommonSpacingStep`, `CommonSpacingValue` for the `STARCI_CORE_` / `StarCiCore` and `OFFSET_POP_` / `OffsetPop` ones.
 - Removed: second names of one CSS value. App follow-up: write `--grammar-text-xs` for `--grammar-text-2xs`, `--grammar-text-md` for `--grammar-text-sm`, `--grammar-leading-md` for `--grammar-leading-sm`, and `--info*` for `--informative*`, which left `GRAMMAR_THEME_CONTRACT`.
 
-## 0.64.143 - Look, Core: Core is HeroUI. `core/theme.css` sets only the brand accent pair, the font and the Terminal tokens: every grey, status hue, shadow and field token is HeroUI's own, light and dark.
+## 0.64.143 - 2026-12-31
+
+- Look, Core: Core is HeroUI. `core/theme.css` sets only the brand accent pair, the font and the Terminal tokens: every grey, status hue, shadow and field token is HeroUI's own, light and dark.
 - Fixed, both families: in a step graph laid by `layoutSteps` the road into a step that wears an edit tag is long enough for its "+" to stand clear of the tag. The boxes say it (`stepCardBox`, `stepShapeSize`, `loopNodeBox` give `hasTag` from the props they are given).
 - Added: `PlacedGraph` takes `fitWidth`: the first view fits the frame's width, so a tall flow opens at up to 1 and runs on below. Off unless asked, as the canvas is.
 - Fixed, both families: on a phone a `PaneHeader` with one button beside its "..." keeps both beside the name: the name takes up to two lines, broken between words, and the line under it is one line; only a word wider than its room sends them under. Core: the arrow back stands on the pane's inset.
@@ -102,7 +104,6 @@ Earlier release notes are in Git at `85624cbbe`.
 - Alert in a MessageBubble: its one button stays at the end of the row at every width, centred on the mark and the words; from 48rem the card is as wide as its words need.
 - ListRow (Core): the line between rows with a command of their own stands on the white only; on the grey there is none.
 - Look, Core: words of somebody else (`Quote`, a quote in `Markdown` or a rich note, `ReplyStrip`) stand behind one thin neutral line, without a mark or a block, in the body's type and colour; the line of a reply keeps its author's tone.
-- 2026-12-31
 - Look, Core, every width, light and dark: the console has four type sizes (24, 18, 14, 12) and two weights (400, 500). `title.page` is 18 / 26 (was 22) and `label.field` 12 (was 13): table heads, graph card subtitles and counts, Markdown labels, the code block's path. `title.section` is 14 / 500 (was 16) where it heads a group: `Section`, `SurfaceCard` label, `Label`, `Heading` 2 and 3, a side pane's `PaneHeader`, `Wizard` step, `Board` column, `PlaceholderSlot`, an empty state in a section or card; in the white pane a `PaneHeader`, an opening `Heading` and an empty state are 18. The title of `Dialog`, `AlertDialog` and `Drawer` is 18 (was 16), of `PageHeader` 18 (was 24; `titleScale="title"` stays 24). The `amounts` `RadioGroup` label and a `FunnelChart` step count are 14 (were 16), the letters of a large `Avatar` 18. The current name of `BottomNav` is 500 (was 600). `Footer`, articles, code, the reading and site roles and Offset Pop are unchanged.
 - Look, Core: the white pane keeps its full size however little it holds, and reaches the foot of the window, on a phone too and with no `Page` round the grid.
 - Added: `Pane content="narrow"` (both families), one column of 560 in the middle of the pane, for few rows, settings or an empty state.
