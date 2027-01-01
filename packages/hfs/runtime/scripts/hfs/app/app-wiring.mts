@@ -63,7 +63,7 @@ export type WorkerRun = (command: string, args: string[], options: object) => Wo
 /** The public fixture contract: what buildWiringProof(AppModule) returns. */
 export interface WiringProof { options?: unknown; overrides?: { token: unknown; value: unknown }[]; request?: unknown }
 /** The repository descriptor (hfs.json) fields this check reads. */
-export interface WiringRepo { profile?: string | undefined; kind?: string | undefined; sides?: { be?: { apps?: readonly { name: string }[] | undefined } | undefined }; apps?: readonly { name: string }[] | undefined }
+export interface WiringRepo { profile?: string | undefined; kind?: string | undefined; sides?: { be?: { apps?: readonly { name: string; kind?: string | undefined }[] | undefined } | undefined }; apps?: readonly { name: string; kind?: string | undefined }[] | undefined }
 /** The shape of an appWiring run. */
 export interface WiringResult {
   ok: boolean; status: string; findings: WiringFinding[]; apps: string[];
@@ -274,7 +274,33 @@ interface CompilableModule { _compile(code: string, filename: string): void }
 /** Node's private module resolver hook, as far as the source loader overrides it. */
 interface ResolverInternals { _resolveFilename(request: string, parent: { filename?: string } | undefined, ...rest: unknown[]): string }
 
-interface WorkerInput { repoRoot: string; app: string; fixture: string | null; timeout: number }
+/** The kinds of app a person runs as a command line: nest-commander starts them, never Nest alone. */
+const COMMAND_KINDS = new Set(['cli', 'client-cli']);
+
+/** The root as the app starts it: nest-commander puts its own module, which provides `Commander`, around the root of a command line app (CommandFactory.run). */
+// reason: nest-commander is dynamically required from the app's own installed packages.
+export function startedRoot(require: NodeJS.Require, kind: string | undefined, root: unknown): unknown {
+  if (kind === undefined || !COMMAND_KINDS.has(kind)) return root;
+  const { CommandRunnerModule } = require('nest-commander');
+  return (root as { module?: unknown } | null)?.module === CommandRunnerModule ? root : CommandRunnerModule.forModule(root);
+}
+
+/**
+ * Keeps stdout for the worker's one answer: what the app's source prints from here on goes to stderr. Answers the writer of that answer, which
+ * stands on a line of its own because a logger may write to the descriptor itself.
+ */
+export function answerOnly(): (answer: unknown, done?: () => void) => void {
+  const write = process.stdout.write.bind(process.stdout);
+  process.stdout.write = process.stderr.write.bind(process.stderr);
+  return (answer, done) => { write(`\n${JSON.stringify(answer)}\n`, () => done?.()); };
+}
+
+/** The answer a worker wrote, the last line of its stdout, or undefined when that line is none. */
+export function answerOf(stdout: string | undefined): unknown {
+  try { return JSON.parse((stdout ?? '').trimEnd().split('\n').at(-1) ?? ''); } catch { return undefined; }
+}
+
+interface WorkerInput { repoRoot: string; app: string; kind: string | undefined; fixture: string | null; timeout: number }
 
 /** Disables the network entry points before application source loads: a resource without a double (or a stub) is a refusal, never a connection. */
 export function blockNetwork(): void {
@@ -291,7 +317,7 @@ export function blockNetwork(): void {
 }
 
 /** The worker's proof: the provider rings of the root (the compile is not started when there is one), or none once the root compiled. */
-async function wiringWorker({ repoRoot, app, fixture, timeout }: WorkerInput): Promise<ProviderRing[]> {
+async function wiringWorker({ repoRoot, app, kind, fixture, timeout }: WorkerInput): Promise<ProviderRing[]> {
   blockNetwork();
   const entry = path.join(repoRoot, modulePath(app));
   const fixtureFile = fixture ? path.join(repoRoot, fixture) : null;
@@ -303,7 +329,7 @@ async function wiringWorker({ repoRoot, app, fixture, timeout }: WorkerInput): P
   // The scan reads the real graph: the fixture's doubles replace providers only for the compile, never in what boots in production.
   const rings = await withinDeadline(scanProviderRings(root, require, sourceIndex(require.cache, repoRoot)), timeout);
   if (rings.length > 0) return rings;
-  await compileAppModule({ root, overrides: proof.overrides, request: proof.request,
+  await compileAppModule({ root: startedRoot(require, kind, root), overrides: proof.overrides, request: proof.request,
     Test: require('@nestjs/testing').Test, Nest: require('@nestjs/core'), timeout });
   return [];
 }
@@ -317,25 +343,24 @@ function wiringApps(repo: WiringRepo, files: readonly string[] | undefined, pref
   return [...new Set([...declared, ...observed])];
 }
 
-interface FindingInput { repoRoot: string; beRoot: string; prefix: string; app: string; files: string[] | undefined; fixtures: Record<string, string>; timeout: number }
+interface FindingInput { repoRoot: string; beRoot: string; prefix: string; app: string; files: string[] | undefined; fixtures: Record<string, string>; timeout: number; kind: string | undefined }
 
 interface WorkerCommand { args: string[]; options: { cwd: string; encoding: 'utf8'; env: NodeJS.ProcessEnv; windowsHide: boolean; timeout: number } }
 
-function* appWiringFinding({ repoRoot, beRoot, prefix, app, files, fixtures, timeout }: FindingInput): Generator<WorkerCommand, WiringFinding[], WorkerResult> {
+function* appWiringFinding({ repoRoot, beRoot, prefix, app, kind, files, fixtures, timeout }: FindingInput): Generator<WorkerCommand, WiringFinding[], WorkerResult> {
   const file = `${prefix}${modulePath(app)}`;
   if (!/^[a-z][a-z0-9-]*$/.test(app) || !fs.existsSync(path.join(repoRoot, file)) || (files && !files.includes(file))) {
     return [refusal(file, 'app module is missing')];
   }
   const fixture = fixtures[app] ?? wiringFixturePath(app);
   const fixtureExists = fs.existsSync(path.join(beRoot, fixture)) && (!files || files.includes(`${prefix}${fixture}`));
-  const args = [WORKER, '--worker', JSON.stringify({ repoRoot: beRoot, app, fixture: fixtureExists ? fixture : null, timeout })];
+  const args = [WORKER, '--worker', JSON.stringify({ repoRoot: beRoot, app, kind, fixture: fixtureExists ? fixture : null, timeout } satisfies WorkerInput)];
   const budget = workerBudget(timeout);
   const options = { cwd: beRoot, encoding: 'utf8' as const, env: {}, windowsHide: true, timeout: budget };
   let result = yield { args, options };
   if (isTimeout(result)) result = yield { args, options };
   if (isTimeout(result)) return [timedOut(file, budget)];
-  let proof: { ok?: boolean; reason?: string; detail?: unknown; rings?: unknown } | undefined;
-  try { proof = JSON.parse(result?.stdout ?? ''); } catch { /* Output from app source cannot serve as a proof. */ }
+  const proof = answerOf(result?.stdout) as { ok?: boolean; reason?: string; detail?: unknown; rings?: unknown } | null | undefined;
   const rings = result?.status === 0 && proof?.reason === RING_REASON ? safeRings(proof.rings) : null;
   if (rings) return rings.map((ring) => ringFinding(file, app, prefix, ring));
   if (result?.status !== 0 || proof?.ok !== true) {
@@ -355,9 +380,10 @@ function* wiringProgram({ repoRoot, repo = readJson(repoRoot, 'hfs.json'), files
   const beRoot = appRoot ? path.join(repoRoot, 'be') : repoRoot;
   const prefix = appRoot ? 'be/' : '';
   const apps = wiringApps(repo, files, prefix);
+  const kinds = new Map((repo.sides?.be?.apps ?? repo.apps ?? []).map((app) => [app.name, app.kind]));
   const findings: WiringFinding[] = [];
   for (const app of apps) {
-    findings.push(...yield* appWiringFinding({ repoRoot, beRoot, prefix, app, files, fixtures, timeout }));
+    findings.push(...yield* appWiringFinding({ repoRoot, beRoot, prefix, app, kind: kinds.get(app), files, fixtures, timeout }));
   }
   return { ok: findings.length === 0, status: 'checked', apps, findings };
 }
@@ -390,14 +416,15 @@ export async function appWiringAsync(input: Omit<AppWiringInput, 'run'> & { exec
 
 if (isMain(import.meta.url)) {
   if (process.argv[2] === '--worker') {
+    const answer = answerOnly();
     let root = process.cwd();
     try {
       const input = JSON.parse(process.argv[3] as string) as WorkerInput;
       root = input.repoRoot;
       const rings = await wiringWorker(input);
-      process.stdout.write(JSON.stringify(rings.length > 0 ? { ok: false, reason: RING_REASON, rings } : { ok: true }));
+      answer(rings.length > 0 ? { ok: false, reason: RING_REASON, rings } : { ok: true });
     }
-    catch (error) { process.stdout.write(JSON.stringify({ ok: false, reason: failureReason(error), detail: error instanceof ProofRefusal ? {} : failureDetail(error, root) })); }
+    catch (error) { answer({ ok: false, reason: failureReason(error), detail: error instanceof ProofRefusal ? {} : failureDetail(error, root) }); }
   } else {
     process.stderr.write('Run starci app ci boot through the CLI.\n');
     process.exitCode = 2;

@@ -114,6 +114,18 @@ test('BE_APP_BOOT_PROOF_MISSING: dynamic fixture options compile the real root w
   assert.deepEqual(report.findings, []);
 });
 
+test('BE_APP_BOOT_PROOF_MISSING: a command line app compiles in the module nest-commander puts around it, and what it prints is no answer', t => {
+  const source = `import { Module, Inject, Injectable } from '@nestjs/common';
+import { InjectCommander } from 'nest-commander';
+console.log('composing');
+@Injectable() class Verbs { constructor(@InjectCommander() readonly commander: unknown) { console.log('a verb'); } }
+@Module({ providers: [Verbs] }) export class AppModule {}`;
+  const context = fixture(t, { [APP_MODULE]: source });
+  const as = (kind: string): typeof context => ({ ...context, repo: { profile: 'be', apps: [{ name: 'api', kind }] } });
+  assert.deepEqual(appWiring(as('cli')).findings, []);
+  assert.equal(appWiring(as('api')).findings[0]!.reason, 'unresolved DI provider');
+});
+
 test('BE_APP_BOOT_PROOF_MISSING: an override cannot invent a missing registered token', t => {
   const source = `import { Module, Inject, Injectable } from '@nestjs/common';
 @Injectable() class Subject { constructor(@Inject('absent') readonly absent: unknown) {} }

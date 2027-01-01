@@ -20,7 +20,7 @@ const onlyOf = (repo: BootRepo, entry: BootEntry): BootRepo => ({ ...repo, sides
 const finding = (item: WiringFinding): CheckFinding => ({ code: item.code, level: item.level, path: item.path, message: item.message });
 
 /**
- * Runs the declared boot entries: their findings (a Nest wiring error, an error; a failure outside the wiring, a warning) and one line per declared app,
+ * Runs the declared boot entries: their findings (a Nest wiring error, an error; a failure outside the wiring, an error too: nobody judged the entry) and one line per declared app,
  * `boot entry <app>: green|red|not judged`. `boot` replaces the run (a spec's seam). An app that declares none runs nothing.
  */
 export async function runBootEntryChecks({ repoRoot, execute, boot }: { repoRoot: string; execute?: HeavyNodeRun | undefined; boot?: ((repo: BootRepo) => Promise<BootResult> | BootResult) | undefined }): Promise<{ findings: CheckFinding[]; lines: string[] }> {

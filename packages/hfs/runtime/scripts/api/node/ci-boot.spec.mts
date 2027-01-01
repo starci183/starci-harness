@@ -24,7 +24,7 @@ function app(t: TestContext, off = false): string {
   return gitAdd(root);
 }
 
-async function run(cwd: string, wiringOk: boolean, entry: 'green' | 'red' | 'warning', args: string[] = []) {
+async function run(cwd: string, wiringOk: boolean, entry: 'green' | 'red' | 'unjudged', args: string[] = []) {
   const calls: CommandStep[] = [];
   const orchestrate = orchestrateWith(async (step) => {
     calls.push(step);
@@ -60,9 +60,9 @@ test('turning wiring off does not suppress the command boot or reuse its verdict
   const red = await run(cwd, false, 'red');
   assert.equal(red.status, 1);
   assert.match(red.output, /BE_BOOT_ENTRY_FAILED/u);
-  const warning = await run(cwd, false, 'warning');
-  assert.equal(warning.status, 0);
-  assert.match(warning.output, /BE_BOOT_ENTRY_UNJUDGED/u);
+  const unjudged = await run(cwd, false, 'unjudged');
+  assert.equal(unjudged.status, 1);
+  assert.match(unjudged.output, /BE_BOOT_ENTRY_UNJUDGED/u);
 });
 
 test('ci boot refuses options and operands before running a child and never echoes them', async (t) => {

@@ -77,14 +77,14 @@ import net from 'node:net';
   assert.deepEqual(report.findings, []);
 });
 
-test('a failure outside the wiring is a warning that names it with the declared values masked, never an error', async (t) => {
+test('a failure outside the wiring leaves the entry unjudged, which is no proof: an error that names it with the declared values masked', async (t) => {
   const source = `import { Module, Injectable } from '@nestjs/common';
 @Injectable() class Config { constructor() { throw new Error('bad config ' + process.env.DATABASE_URL + ' via postgres://admin:' + 'top' + 'secret' + '@h/x'); } }
 @Module({ providers: [Config] }) export class AppModule {}`;
   const report = await appBootAsync(fixture(t, { [MODULE]: source }));
-  assert.equal(report.ok, true);
+  assert.equal(report.ok, false);
   assert.equal(report.findings[0]?.code, BOOT_ENTRY_UNJUDGED);
-  assert.equal(report.findings[0]?.level, 'warning');
+  assert.equal(report.findings[0]?.level, 'error');
   assert.match(report.findings[0]?.message ?? '', /bad config/u);
   assert.doesNotMatch(report.findings[0]?.message ?? '', new RegExp(`${SECRET}|topsecret`, 'u'));
 });
@@ -99,13 +99,25 @@ export const bootRoot = async () => Root;`;
   assert.equal(bootEntries({ sides: { be: { apps: [{ name: 'api', boot: { env: { PORT: '3000' } } }] } } })[0]?.module, 'apps/api/src/app.module.ts');
 });
 
-test('a worker that died, or that ran out of its time twice, reached no verdict: a warning, never a green', async (t) => {
+test('a worker that died, or that ran out of its time twice, reached no verdict, never a green: the dead one is an error, the late one a warning to run again', async (t) => {
   const context = fixture(t, { [MODULE]: 'export class AppModule {}\n' });
   const answering = (error?: NodeJS.ErrnoException): HeavyNodeRun => async () => ({ status: error === undefined ? 134 : null, signal: null, stdout: '', stderr: '', error });
   const died = await appBootAsync({ ...context, execute: answering() });
-  assert.deepEqual([died.states, died.findings.map((item) => [item.code, item.level])], [[{ app: 'api', state: 'not judged' }], [[BOOT_ENTRY_UNJUDGED, 'warning']]]);
+  assert.deepEqual([died.states, died.findings.map((item) => [item.code, item.level])], [[{ app: 'api', state: 'not judged' }], [[BOOT_ENTRY_UNJUDGED, 'error']]]);
   const late = await appBootAsync({ ...context, execute: answering(Object.assign(new Error('late'), { code: 'ETIMEDOUT' })) });
   assert.deepEqual([late.states, late.findings.map((item) => [item.code, item.level])], [[{ app: 'api', state: 'not judged' }], [[BOOT_PROOF_TIMEOUT, 'warning']]]);
+});
+
+test('a command line app is composed as nest-commander starts it, and what an app prints on the way is not its answer', async (t) => {
+  const source = `import { Module, Injectable, Inject } from '@nestjs/common';
+import { InjectCommander } from 'nest-commander';
+console.log('composing');
+@Injectable() class Verbs { constructor(@InjectCommander() readonly commander: unknown) { console.log('a verb'); } }
+@Module({ providers: [Verbs] }) export class AppModule {}`;
+  const context = fixture(t, { [MODULE]: source });
+  const as = (kind: string): typeof context => ({ ...context, repo: { ...context.repo, sides: { be: { apps: context.repo.sides.be.apps.map((app) => ({ ...app, kind })) } } } });
+  assert.deepEqual((await appBootAsync(as('cli'))).findings, []);
+  assert.match((await appBootAsync(as('api'))).findings[0]?.message ?? '', /Commander/u);
 });
 
 test('a missing module file is an error and an app that declares no boot entry is not run', async (t) => {

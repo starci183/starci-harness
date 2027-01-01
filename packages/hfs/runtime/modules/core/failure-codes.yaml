@@ -169,7 +169,7 @@ BE_BOOT_ENTRY_FAILED:
 BE_BOOT_ENTRY_UNJUDGED:
   title: "A declared back-end boot entry failed before its wiring was judged"
   title_vi: "Điểm khởi động back-end đã khai báo lỗi trước khi xét được ghép nối"
-  meaning_vi: "Dựng gốc khởi động thất bại vì một lỗi không phải lỗi ghép nối Nest (import ném lỗi, bộ đọc cấu hình không chấp nhận biến môi trường giả). Đây là cảnh báo: nó không nói gì về đồ thị phụ thuộc nên không làm gate đỏ, nhưng điểm khởi động chưa được chứng minh."
+  meaning_vi: "Dựng gốc khởi động thất bại vì một lỗi không phải lỗi ghép nối Nest (import ném lỗi, bộ đọc cấu hình không chấp nhận biến môi trường giả). Chưa ai xét được đồ thị phụ thuộc, nên điểm khởi động chưa được chứng minh và gate đỏ."
   nextStep_vi: "Khai báo biến còn thiếu trong boot.env bằng giá trị giả không phải bí mật, hoặc sửa import, rồi chạy lại starci app ci boot."
 
 BE_CLI_CLIENT:
