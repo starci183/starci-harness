@@ -810,7 +810,7 @@ async function checkRun({ io, selected: requested, fresh = false, coverageFrom, 
   // What the families and the contract emit could not judge, in one line, so that a run never reads as their verdict.
   const unread = [...notJudged, ...(parts.pass?.skipped ?? [])];
   if (unmade !== undefined && unread.length > 0) lines.push(`  not judged: ${unread.sort().join(', ')}; the ${unmade} they read could not be made`);
-  // The commits since the base, the index and the work tree are the judged set of the gallery coupling: a screen.yaml that drops a region of its base version is refused wherever hfs runs.
+  // The commits since the base, the index and the work tree are the judged set of the gallery coupling: a shape.yaml that drops a part of its base version is refused wherever hfs runs.
   if (session !== undefined && selected.has('hfs')) {
     const landing = landingBase(repoRoot, io.env, profile.branch);
     const galleryBase = landing.base;

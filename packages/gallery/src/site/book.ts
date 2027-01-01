@@ -11,8 +11,6 @@ import { viteCacheOf } from "./cache.ts"
 
 const VIRTUAL_DATA = "virtual:starci-gallery/data"
 
-const NO_SCREENS = { areas: [], screens: {}, flows: [], counts: { total: 0, matches: 0, differs: 0, stale: 0, unrecorded: 0, notCoded: 0, hidden: 0 } }
-
 /** A thing without the notes of its review and why it is drawn so. */
 const withoutReviews = (thing: LoadedShapes): LoadedShapes => ({
     ...thing,
@@ -28,7 +26,7 @@ export function bookData(config: GalleryConfig, things: readonly LoadedShapes[],
     const showsReviews = !isBuilt || config.publicReviews === true
     const shown = showsReviews ? things : things.map(withoutReviews)
     const shapes = isBuilt ? shown.map((thing) => ({ ...thing, folder: "", at: null })) : shown
-    return `export default ${JSON.stringify({ app: config.title, locale: galleryLocale(config.locale), devUrl: null, showsReviews, model: NO_SCREENS, shapes })}`
+    return `export default ${JSON.stringify({ app: config.title, locale: galleryLocale(config.locale), showsReviews, shapes })}`
 }
 
 /** `things` is asked each time the data is loaded, so the server that follows the code can change them. */

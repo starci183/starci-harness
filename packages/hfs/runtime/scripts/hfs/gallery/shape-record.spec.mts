@@ -17,8 +17,8 @@ area: harness
 at: /use
 purpose: Chọn công cụ trước khi chạy.
 parts:
-  tool: {title: Công cụ, component: Select, pick: "select.choose.role:words"}
-  intro: {title: Lời dẫn, component: Text, pick: none, why: Không dòng nào nói về một câu dẫn}
+  tool: {title: Công cụ, component: Select}
+  intro: {title: Lời dẫn, component: Text, why: Không dòng nào nói về một câu dẫn}
 shapes:
   main: {title: Đủ, has: [tool, intro], loading: false}
 considered: []
@@ -43,11 +43,10 @@ function repo(t: TestContext, files: Record<string, string> = {}): string {
 const problems = (yaml: string): string => recordProblems(recordOf(yaml) as Record<string, unknown>, 'block', ANY).join('; ');
 
 test('every record says what it is for, and every drawn part what draws it', () => {
-  const tool = 'component: Select, pick: "select.choose.role:words"';
+  const tool = 'component: Select';
   const said = (more: string): string => problems(YAML.replace(tool, more));
   assert.equal(problems(YAML), '');
   assert.equal(said('component: Select'), '', 'a part names its component alone');
-  assert.equal(said('component: Select, pick: hai phím có logo'), '', 'an old pick is read by nothing');
   assert.match(problems(YAML.replace('purpose: Chọn công cụ trước khi chạy.\n', '')), /needs purpose.*contexts\/app\/brand\.md/u);
   assert.match(problems(YAML.replace('purpose: Chọn công cụ trước khi chạy.', 'purpose: [a]')), /purpose is not a text/u);
   assert.match(said('why: chưa biết'), /parts\.tool has no component.*contexts\/app\/brand\.md/u);
@@ -70,7 +69,6 @@ parts:
     title: Open until 21:00
     place: open
     component: Section
-    pick: data-views.choose.view:figures
     why: The question they came with, on most visits the only one
   holiday:
     title: 1 January has no hours yet
@@ -78,7 +76,6 @@ parts:
     urgent: true
     actions: [Set the hours]
     component: Dialog
-    pick: ["list-table.choose.role:list", "button.choose.role:text", "dialog-drawer.choose.role:short"]
     not: { Alert: "nothing broke; one thing waits for an answer" }
     why: Customers would stand before a closed door. The notice to them is written while setting the hours, so it is no part of its own
   week:
@@ -87,7 +84,6 @@ parts:
     answer: "Mon to Fri 8:00-21:00, weekend 9:00-22:00"
     actions: [Change]
     component: Section
-    pick: list-table.choose.role:list
     not: { DataTable: "seven days in two patterns are two lines, there is nothing to compare" }
     why: Changed twice a year, read in passing
   history:
@@ -142,5 +138,8 @@ test('the review is one flat block: who looked, when, the shapes seen and what w
     ['seen: [main], findings: [{shape: gone, says: x, verdict: open}]', /shape is gone, which the record does not have/u],
   ] as const) assert.match(problems(reviewed(more)), said, more);
   assert.equal(problems(reviewed('seen: [main], findings: [{shape: gone, says: x, verdict: fixed}]')), '', 'a mend may take the shape away');
-  assert.match(problems(YAML.replace('review: null', 'review: {by: a, at: yesterday, seen: [main], findings: []}')), /review\.at is not an ISO timestamp/u);
+  const at = (value: string): string => problems(YAML.replace('review: null', `review: {by: a, at: ${value}, seen: [main], findings: []}`));
+  assert.match(at('yesterday'), /review\.at is not an ISO timestamp/u);
+  assert.match(at('"2026-12-30T03:00:00"'), /review\.at is not an ISO timestamp/u, 'a time with no zone names no instant');
+  assert.equal(at('"2026-12-30 03:00:00.425000+00:00"'), '', 'the form PyYAML writes back is still an instant with its zone');
 });

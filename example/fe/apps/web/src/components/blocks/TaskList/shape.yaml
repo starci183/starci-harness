@@ -8,25 +8,21 @@ parts:
     shows: Task titles and whether each is done
     actions: [Add task, Complete, Reopen]
     component: Section
-    pick: "list-table.choose.role:list"
     why: Titles identify tasks without a comparison table.
   menu:
     title: More actions for this task
     actions: [Rename, Delete]
     component: DropdownMenu
-    pick: "menu.choose.placement:overflow"
     why: The frequent completion command keeps its own button.
   more:
     title: Next tasks
     actions: [Show more, Try again]
     component: Button
-    pick: "button.choose.role:text"
     why: The cursor tells us if another page exists.
   first:
     title: No tasks yet
     actions: [Add task]
     component: EmptyNotice
-    pick: "empty-state.choose.cause:empty"
     why: The first task can be added directly from the empty list.
 shapes:
   tasks:

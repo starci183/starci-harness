@@ -99,14 +99,12 @@ test("a default export that is unknown or empty is refused in one line", () => {
     }
 })
 
-test("an app without the package, a missing module, a bad width, an out folder beside records and hand markup are refused before a browser", async () => {
+test("an app without the package, a missing module, a bad width and a missing tool are refused before a browser", async () => {
     assert.throws(() => packageFolder("not-a-package", [scratch]), /not-a-package is not installed/u)
     const root = app("five", { grammar: "core", apps: [{ name: "web", kind: "next" }] })
     const module = write("draft/plain.tsx", "export default {}\n")
     const run = (over: object): Promise<unknown> => runDraftShooter({ repoRoot: root, draft: module, out: join(scratch, "pics"), widths: [1440], ...over })
     await assert.rejects(run({ draft: "none.tsx" }), /no draft module/u)
     await assert.rejects(run({ widths: [800] }), /1440 and 390 only/u)
-    await assert.rejects(run({ out: join(root, "gallery", "shapes", "x") }), /never lie in the gallery/u)
-    await assert.rejects(run({ out: join(root, "gallery", "pictures") }), /never lie in the gallery/u)
     await assert.rejects(run({}), /typescript is not installed/u)
 })

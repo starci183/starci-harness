@@ -1,9 +1,0 @@
-data:
-  order: 390
-  profiles: [app]
-  # Local seeded Playwright storageState sessions and lock files used by `@starci/gallery/shooter`; never committed.
-  path: gallery/.session/**
-  presence: optional
-  tracked: ignored
-  tier: none
-  tests: none

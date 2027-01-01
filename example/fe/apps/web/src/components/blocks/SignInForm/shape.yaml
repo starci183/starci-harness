@@ -7,7 +7,6 @@ parts:
     title: Email, password and the sign-in button
     actions: [Sign in]
     component: Form
-    pick: "entry-frame.choose.role:ordinary"
 shapes:
   asking:
     title: Waiting for the reader

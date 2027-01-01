@@ -2,7 +2,6 @@
 import { Badge, Cluster, EmptyNotice, Grid, PaneSection, PlainPressable, Section, Stack, Text } from "@starci/grammar/core"
 import type { ReactElement } from "react"
 import type { KindGroup } from "../book.ts"
-import type { Flow } from "../explain.ts"
 import { fill } from "../labels.ts"
 import type { Labels } from "../labels.ts"
 import type { LoadedShapes } from "../shape.ts"
@@ -74,41 +73,6 @@ export function BookWall({ groups, labels, onOpen, onReset }: BookWallProps): Re
                 return (
                     <PaneSection key={group.kind}>
                         {groups.length === 1 ? grid : <Section title={labels.shapeKinds[group.kind]} headingLevel={2}>{grid}</Section>}
-                    </PaneSection>
-                )
-            })}
-        </>
-    )
-}
-
-export interface BookFlowsProps {
-    readonly flows: readonly Flow[]
-    readonly things: readonly LoadedShapes[]
-    readonly labels: Labels
-    readonly onOpen: (id: string) => void
-}
-
-/** The named flows of `flows.json` as their pages in order, each its cover. */
-export function BookFlows({ flows, things, labels, onOpen }: BookFlowsProps): ReactElement {
-    const isPhone = useMedia(PHONE_QUERY)
-    if (flows.length === 0) {
-        return (
-            <PaneSection>
-                <EmptyNotice message={labels.noFlows} />
-            </PaneSection>
-        )
-    }
-    return (
-        <>
-            {flows.map((flow) => {
-                const steps = flow.screens.flatMap((id) => things.filter((thing) => thing.id === id))
-                return steps.length === 0 ? null : (
-                    <PaneSection key={flow.name}>
-                        <Section title={cap(flow.name)} headingLevel={2}>
-                            <Grid kind="cards" columns={3} size={isPhone ? "card" : "tile"} align="start">
-                                {steps.map((thing, index) => <Cover key={thing.id} thing={thing} name={`${String(index + 1)}. ${thing.title}`} labels={labels} onOpen={onOpen} />)}
-                            </Grid>
-                        </Section>
                     </PaneSection>
                 )
             })}

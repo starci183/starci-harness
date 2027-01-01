@@ -34,8 +34,8 @@ function inWords(message: string): string | null {
   const split = /^\$\.?(.*?): (.*)$/su.exec(message);
   if (split === null) return message;
   const [, at = '', says = ''] = split;
-  // a pick and the one component of a part are judged in code, which names the choice they are made by
-  if (/^(?:views\.[^.]+\.)?parts\.[^.]+\.(?:pick(?:\[\d+\])?|component)$/u.test(at) && !says.startsWith('empty')) return null;
+  // the one component of a part is judged in code, which says what to write
+  if (/^(?:views\.[^.]+\.)?parts\.[^.]+\.component$/u.test(at) && !says.startsWith('empty')) return null;
   const said = (text: string): string => (at === '' ? text : `${at} ${text}`);
   const missing = /^missing (.+)$/u.exec(says)?.[1];
   if (missing !== undefined) return said(MISSING[missing] ?? `needs ${missing}`);
@@ -81,7 +81,7 @@ const indentOf = (line: string): number => line.length - line.trimStart().length
 const isBlank = (line: string): boolean => line.trim() === '' || line.trimStart().startsWith('#');
 
 /**
- * The line a path such as `views.add.parts.tool.pick` or `review.findings[1].why` stands on, counted from 1; the line of the last part of it that is found (a map written on one
+ * The line a path such as `views.add.parts.tool.why` or `review.findings[1].why` stands on, counted from 1; the line of the last part of it that is found (a map written on one
  * line holds the rest), or null when not even its first key is.
  */
 export function lineOf(source: string, at: string): number | null {

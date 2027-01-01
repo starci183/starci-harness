@@ -2,12 +2,11 @@ data:
   order: 750
   profiles: [app]
   # The design canvas of the app: drawings of screens made earlier, one fragment per page, the shared kit, the
-  # briefs, the assembled canvas and design.json, the status of every designed gallery screen. Nothing new is drawn on it; never rendered by sync;
+  # briefs and the assembled canvas. Nothing new is drawn on it; never rendered by sync;
   # outside every lint and format scope (.prettierignore ignores .starcistacks/, eslint and stylelint judge the sides only).
   path: ".starcistacks/canvas/"
   presence: optional
   tracked: tracked
   tier: none
   tests: none
-  allows: ["design.json", "tokens.css", "canvas.css", "briefs/<page>.md", "pages/<page>.html", "<app>-design.html"]
-  rules: [HFS_APP_GALLERY_DESIGN_MANIFEST]
+  allows: ["tokens.css", "canvas.css", "briefs/<page>.md", "pages/<page>.html", "<app>-design.html"]

@@ -21,11 +21,10 @@ test("an address names a place, a thing or one shape of a thing, and reads back"
     assert.deepEqual(readAddress("blocks"), { place: { type: "kind", kind: "block" }, thing: null, shape: null })
     assert.deepEqual(readAddress("status/open"), { place: { type: "status", status: "open" }, thing: null, shape: null })
     assert.deepEqual(readAddress("area/alpha"), { place: { type: "area", area: "alpha" }, thing: null, shape: null })
-    assert.deepEqual(readAddress("flows"), { place: { type: "flows" }, thing: null, shape: null })
     assert.deepEqual(readAddress("blocks/Alpha/empty"), { place: null, thing: "blocks/Alpha", shape: "empty" })
     assert.deepEqual(readAddress("blocks/Alpha/confirm/open"), { place: null, thing: "blocks/Alpha", shape: "confirm/open" })
     assert.deepEqual(readAddress("status/nothing"), { place: null, thing: null, shape: null })
-    for (const address of ["blocks", "status/stale", "area/alpha", "flows"]) assert.equal(addressOf(readAddress(address).place ?? { type: "flows" }), address)
+    for (const address of ["blocks", "status/stale", "area/alpha"]) assert.equal(addressOf(readAddress(address).place ?? { type: "area", area: "" }), address)
 })
 
 test("a place holds its things kind by kind, pages first, and the system pages last", () => {

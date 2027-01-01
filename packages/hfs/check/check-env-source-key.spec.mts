@@ -62,7 +62,7 @@ test('a source change yields different keys in either build', (t) => {
   assert.notEqual(keyWithReads('base', reads, readsContext(before, () => undefined)), keyWithReads('base', reads, readsContext(npmAfter, () => undefined)));
 });
 
-const EXPECTED_LOCAL_ONLY = ['FE_I18N_LOCALE_MISSING', 'HFS_APP_GALLERY_ROUTE_AMBIGUOUS', 'HFS_BRAND_PROMPT_INVALID', 'HFS_CANON_PIN_DRIFT', 'HFS_CONCEPT_UNCATALOGUED', 'HFS_MCP_TOOLS_SNAPSHOT_MISSING', 'HFS_SOPS_CATCH_ALL', 'HFS_SOPS_MEMBER_RECIPIENTS', 'HFS_SOPS_RECIPIENTS', 'HFS_SOPS_RECIPIENT_UNDECLARED'];
+const EXPECTED_LOCAL_ONLY = ['FE_I18N_LOCALE_MISSING', 'HFS_BRAND_PROMPT_INVALID', 'HFS_CANON_PIN_DRIFT', 'HFS_CONCEPT_UNCATALOGUED', 'HFS_MCP_TOOLS_SNAPSHOT_MISSING', 'HFS_SOPS_CATCH_ALL', 'HFS_SOPS_MEMBER_RECIPIENTS', 'HFS_SOPS_RECIPIENTS', 'HFS_SOPS_RECIPIENT_UNDECLARED'];
 
 test('the local-only finding set is the one list of failure-codes.yaml', () => {
   assert.deepEqual([...localOnlyCodes()].sort(), [...EXPECTED_LOCAL_ONLY].sort());

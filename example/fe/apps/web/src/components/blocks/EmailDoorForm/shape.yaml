@@ -7,16 +7,13 @@ parts:
     title: The fields of the door and its send button
     actions: [Send]
     component: Form
-    pick: "card.choose.role:form"
   outcome:
     title: The sentence after the form was sent
     component: Text
-    pick: none
     why: No row speaks of one sentence that answers a sent form
   links:
     title: The ways to the other doors
     component: Link
-    pick: "button.choose.role:link"
 shapes:
   asking:
     title: Waiting for the reader

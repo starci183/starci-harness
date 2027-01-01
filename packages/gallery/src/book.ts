@@ -8,12 +8,11 @@ export const BOOK_KINDS: readonly ShapeKind[] = ["page", "block", "overlay", "la
 /** The order a coordinator reads them: what is wrong, what the owner must answer, what is to be looked at again, what waits, what nobody looked at, what is done. */
 export const BOOK_STATUSES: readonly ShapeStatus[] = ["open", "owner", "stale", "waiting", "none", "reviewed"]
 
-/** One entry of the menu that shows things: a kind, a review status, an area, or the flows. */
+/** One entry of the menu that shows things: a kind, a review status or an area. */
 export type Place =
     | { readonly type: "kind"; readonly kind: ShapeKind }
     | { readonly type: "status"; readonly status: ShapeStatus }
     | { readonly type: "area"; readonly area: string }
-    | { readonly type: "flows" }
 
 /** What an address of the book names: a place of the menu, or a thing and perhaps one shape of it. */
 export interface Address {
@@ -28,7 +27,7 @@ const NOWHERE: Address = { place: null, thing: null, shape: null }
 export function addressOf(place: Place): string {
     if (place.type === "kind") return `${place.kind}s`
     if (place.type === "status") return `status/${place.status}`
-    return place.type === "area" ? `area/${place.area}` : "flows"
+    return `area/${place.area}`
 }
 
 /** Reads the part of the address after `#/shapes/`; what names nothing reads as the start of the book. */
@@ -38,7 +37,6 @@ export function readAddress(address: string): Address {
     if (kind !== undefined) {
         return second === undefined ? { ...NOWHERE, place: { type: "kind", kind } } : { place: null, thing: `${first}/${second}`, shape: rest.length === 0 ? null : rest.join("/") }
     }
-    if (first === "flows") return { ...NOWHERE, place: { type: "flows" } }
     if (first === "area" && second !== undefined) return { ...NOWHERE, place: { type: "area", area: second } }
     const status = BOOK_STATUSES.find((one) => one === second)
     return first === "status" && status !== undefined ? { ...NOWHERE, place: { type: "status", status } } : NOWHERE
@@ -53,7 +51,7 @@ const inOrder = (one: LoadedShapes, other: LoadedShapes): number =>
 const isAt = (thing: LoadedShapes, place: Place): boolean => {
     if (place.type === "kind") return thing.kind === place.kind
     if (place.type === "status") return thing.status === place.status
-    return place.type === "area" && thing.area === place.area
+    return thing.area === place.area
 }
 
 export interface KindGroup {

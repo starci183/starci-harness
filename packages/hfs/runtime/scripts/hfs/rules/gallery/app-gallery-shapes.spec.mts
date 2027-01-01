@@ -14,7 +14,7 @@ import { kindOfFolder, shapeFindings, shapeRecords } from './gallery-shapes.mjs'
 import { dataProblems, recordTextProblems, type ShapeKind } from '../../gallery/shape-yaml.mjs';
 
 const ANY = { exists: () => true, shared: () => ({ value: {} }) };
-const PART = 'component: Section, pick: "list-table.choose.role:list"';
+const PART = 'component: Section';
 /** A record with the parts qr, cancel and closed, holding `shapes`. */
 const record = (shapes: string, more = ''): string => `title: Đơn
 area: checkout
@@ -227,6 +227,7 @@ test('against the base: a lost part is named', (t) => {
   const lost = (): string[] => regionLostFindings({ repoRoot: root, base, changed: changedSince(root, base) }).map((finding) => String(finding.message));
   const file = path.join(root, ORDER, 'shape.yaml');
   assert.deepEqual(lost(), [], 'an untouched record');
+  assert.deepEqual(changedSince(root, null), [], 'no base, nothing changed');
   const gone = WITH.replace(/ {2}cancel: .*\n/u, '').replace('has: [qr, cancel]', 'has: [qr]');
   fs.writeFileSync(file, gone);
   assert.equal(lost().length, 1);

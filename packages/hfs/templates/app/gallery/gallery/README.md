@@ -1,3 +1,0 @@
-# {{galleryTitle}}
-
-{{galleryReadme}}

@@ -8,7 +8,6 @@ parts:
     shows: Current title or a blank field for a new task
     actions: [Cancel, Add, Save]
     component: Dialog
-    pick: ["dialog-drawer.choose.role:short", "entry-frame.choose.role:ordinary", "text-field.choose.role:line"]
     why: Both operations need one line of text.
 shapes:
   edit:

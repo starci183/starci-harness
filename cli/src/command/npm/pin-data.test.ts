@@ -1,4 +1,4 @@
-// The pin data hfs ships (runtime/knowledge/hfs/canon-pins.yaml) is what the managed templates render into an app's package.json files: gallery/package.json's
+// The pin data hfs ships (runtime/knowledge/hfs/canon-pins.yaml) is what the managed templates render into an app's package.json files: fe/gallery/package.json's
 // @starci/gallery, the Grammar, the canons. A publish copy of hfs carries the batch's versions in it by the rule of its manifest pins, so hfs
 // 6.17.9-dev.1 renders the gallery 0.1.21-dev.1 published beside it instead of the committed 0.1.20. The committed file is never written.
 import assert from "node:assert/strict"
@@ -41,10 +41,10 @@ void test("a dev copy of hfs names the batch's gallery, Grammar and hfs in its p
 
 void test("a real-version copy moves exact versions only, and a sibling outside the batch moves to the tree's version the registry serves", () => {
     const grammar = rowOf(committed, "@starci/grammar")?.version ?? ""
-    const tree = new Map([["@starci/gallery", "0.1.99"]])
-    const pins = dataPins(committed, new Map([["@starci/grammar", grammar.replace(/\d+$/u, (patch) => String(Number(patch) + 1))]]), tree, (name, version) => name === "@starci/gallery" && version === "0.1.99")
+    const tree = new Map([["@starci/gallery", "0.2.99"]])
+    const pins = dataPins(committed, new Map([["@starci/grammar", grammar.replace(/\d+$/u, (patch) => String(Number(patch) + 1))]]), tree, (name, version) => name === "@starci/gallery" && version === "0.2.99")
     const copy = pinnedData(committed, pins, false)
-    assert.equal(rowOf(copy, "@starci/gallery")?.version, "0.1.99")
+    assert.equal(rowOf(copy, "@starci/gallery")?.version, "0.2.99")
     assert.equal(rowOf(copy, "@starci/grammar")?.range, rowOf(committed, "@starci/grammar")?.range, "a release keeps its same-minor range")
     assert.equal(dataPins(committed, new Map(), tree, () => false).size, 0, "a tree version no registry serves is never pinned")
 })
@@ -83,7 +83,7 @@ interface HfsSync {
     readonly render: (text: string, vars: Record<string, string>) => string
 }
 
-void test("the hfs copy of a batch of hfs, gallery and Grammar renders gallery/package.json pinning the batch's gallery", async () => {
+void test("the hfs copy of a batch of hfs, gallery and Grammar renders fe/gallery/package.json pinning the batch's gallery", async () => {
     const data = "runtime/knowledge/hfs/canon-pins.yaml"
     const packed = gzipSync(Buffer.concat([entry("package/package.json", '{"name":"@starci/hfs","version":"6.17.8"}'), entry(`package/${data}`, committed), entry("package/README.md", "readme"), Buffer.alloc(1024)]))
     const copy = withManifest(packed, (text) => text.replace("6.17.8", "6.17.9-dev.1"), devDataEdit(BATCH, undefined))
@@ -98,8 +98,8 @@ void test("the hfs copy of a batch of hfs, gallery and Grammar renders gallery/p
         const hfsRoot = dirname(createRequire(import.meta.url).resolve("@starci/hfs/package.json"))
         const pinsModule = (await import(pathToFileURL(join(hfsRoot, "runtime", "scripts", "hfs", "check", "canon-pins.mjs")).href)) as HfsRuntime
         const syncModule = (await import(pathToFileURL(join(hfsRoot, "managed", "index.mjs")).href)) as HfsSync
-        const template = readFileSync(join(hfsRoot, "templates", "app", "gallery", "gallery", "package.json"), "utf8")
-        const rendered = syncModule.render(template, { project: "app", galleryPort: "3550", galleryVite: "6.3.5", galleryPackage: pinsModule.bundledPins(runtime)["@starci/gallery"]?.version ?? "" })
+        const template = readFileSync(join(hfsRoot, "templates", "fe", "gallery", "gallery", "package.json"), "utf8")
+        const rendered = syncModule.render(template, { project: "app", galleryPort: "3550", galleryVite: "6.3.5", galleryHostFlags: "", galleryPackage: pinsModule.bundledPins(runtime)["@starci/gallery"]?.version ?? "" })
         const manifest = JSON.parse(rendered) as { devDependencies: Record<string, string> }
         assert.equal(manifest.devDependencies["@starci/gallery"], "0.1.21-dev.1")
     } finally {

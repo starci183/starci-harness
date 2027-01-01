@@ -2,7 +2,7 @@
 // A product keeps every back-end service as a Nest app at `be/apps/<service>/` of the one repository, sharing the `be/src` libraries and
 // the one package.json; the services it does not own stay pinned images in the stack. Five tree checks:
 //   `service-placement` HFS_SERVICE_PLACEMENT      a service root (a Dockerfile, or a package.json other than the app's own and a workspace package's:
-//                                   fe/apps/<app>, fe/packages/<pkg> or a root packages/<name>, the screenshot gallery's of `app-gallery-invalid`, or the
+//                                   fe/apps/<app>, fe/packages/<pkg> or a root packages/<name>, the gallery site's of `app-gallery-invalid`, or the
 //                                   agent workbench's of a package: packages/<pkg>/workbench/<app>/, a standalone front-end app with exact
 //                                   dependency versions, outside the npm workspaces; or the manifest of a documentation site the app declares
 //                                   in hfs.json `docs.sites`, `docs/<site>/package.json`, which `docs-site-undeclared` requires; or a manifest that is data and
@@ -115,8 +115,8 @@ function isContentManifest({ repoRoot, file, files }: { repoRoot: string; file: 
 function servicePlacementFindings({ repoRoot, files, repo }: { repoRoot: string; files: string[]; repo: Repo }) {
   const findings = [];
   const clientCliManifests = new Set((repo.sides?.be?.apps ?? []).filter((app: Parsed) => app.kind === CLIENT_CLI_KIND && typeof app.name === 'string').map((app: Parsed) => `be/apps/${String(app.name)}/package.json`));
-  const { dir, site } = galleryParams(); // the gallery is a standalone site, not a service (`app-gallery-invalid`)
-  const galleries = new Set([`${dir}/package.json`, `${site}/package.json`]);
+  const { site } = galleryParams(); // the gallery is a standalone site, not a service (`app-gallery-invalid`)
+  const gallery = `${site}/package.json`;
   // a declared documentation site is a standalone docs app with its own manifest (`docs-site-undeclared`, contexts/app/docs.md), not a service; an undeclared docs/<x>/package.json stays a finding
   const docsManifests = new Set(((repo.docsSites as readonly DocsSite[] | undefined) ?? []).map((site) => `${siteFolder(site.name)}package.json`));
   for (const file of files) {
@@ -127,7 +127,7 @@ function servicePlacementFindings({ repoRoot, files, repo }: { repoRoot: string;
       if (problems.length > 0) findings.push(found(SERVICE_PLACEMENT, file, `${file} is the manifest of an agent workbench (packages/<pkg>/workbench/<app>/), a standalone front-end app, but ${problems.join('; ')}.`));
       continue;
     }
-    const manifest = path.posix.basename(file) === 'package.json' && file !== 'package.json' && !galleries.has(file) && !WORKSPACE_PACKAGE_JSON.test(file) && !clientCliManifests.has(file) && !docsManifests.has(file) && !isContentManifest({ repoRoot, file, files });
+    const manifest = path.posix.basename(file) === 'package.json' && file !== 'package.json' && file !== gallery && !WORKSPACE_PACKAGE_JSON.test(file) && !clientCliManifests.has(file) && !docsManifests.has(file) && !isContentManifest({ repoRoot, file, files });
     const rootDockerfile = file === 'Dockerfile';
     if (!dockerfile && !manifest && !rootDockerfile) continue;
     const what = manifest ? 'a package.json of its own' : 'a Dockerfile';
