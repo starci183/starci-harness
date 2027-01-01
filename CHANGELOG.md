@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 2.2.5 - 2027-01-01
 
+- Changed: the CLI requires @starci/hfs@6.20.5, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).
+
 - Fixed: a link of a mail that was cut short is answered as an unknown one (`@starci/hfs` 6.20.5). App follow-up: in its changelog.
 
 ## 2.2.4 - 2027-01-01
