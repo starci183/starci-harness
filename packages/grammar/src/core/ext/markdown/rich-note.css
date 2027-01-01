@@ -246,11 +246,11 @@
         text-decoration: line-through;
     }
 
-    /* Quotes and callouts. */
+    /* Quotes and callouts: one quiet box, no line at its start. The tone of a callout is the ink of its title. */
     .starci-rich-note-content blockquote {
-        padding-inline-start: var(--grammar-inset);
-        border-inline-start: var(--grammar-ring-width) solid var(--border);
-        color: var(--muted);
+        padding: var(--grammar-inset-nested);
+        border-radius: var(--grammar-radius-item);
+        background: var(--surface-secondary);
     }
 
     .starci-rich-note-content blockquote > * + * {
@@ -258,33 +258,22 @@
     }
 
     .starci-rich-note-content blockquote[data-callout] {
-        --_callout-edge: var(--info);
         --_callout-ink: var(--info);
-        padding: var(--grammar-inline-gap) var(--grammar-inset);
-        border-inline-start-color: var(--_callout-edge);
-        border-start-end-radius: var(--grammar-radius-item);
-        border-end-end-radius: var(--grammar-radius-item);
-        background: var(--surface-secondary);
-        color: var(--foreground);
     }
 
     .starci-rich-note-content blockquote[data-tone="success"] {
-        --_callout-edge: var(--success);
         --_callout-ink: var(--success);
     }
 
     .starci-rich-note-content blockquote[data-tone="warning"] {
-        --_callout-edge: var(--warning);
         --_callout-ink: var(--warning);
     }
 
     .starci-rich-note-content blockquote[data-tone="danger"] {
-        --_callout-edge: var(--danger);
         --_callout-ink: var(--danger);
     }
 
     .starci-rich-note-content blockquote[data-tone="neutral"] {
-        --_callout-edge: var(--border);
         --_callout-ink: var(--foreground);
     }
 

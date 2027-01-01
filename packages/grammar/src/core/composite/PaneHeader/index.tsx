@@ -35,7 +35,7 @@ export type PaneHeaderBack = {
 export type PaneHeaderProps = NoChildren & {
     /** The pane's name: the subject it shows (a list's name, the opened item's name). Text, one line, truncated. */
     readonly title: string
-    /** `1` when this pane holds the page's subject (the opened item), `2` for a list or a side panel. Default `2`. */
+    /** `1` when this pane holds the page's subject (the opened item), `2` for a list or a side panel. Default `2`. Core draws a name of level 1 at the size of a page's name in every pane. */
     readonly headingLevel?: 1 | 2
     /** The one muted supporting line under the title (a channel and a time, a count). */
     readonly description?: string
@@ -126,6 +126,7 @@ export const PaneHeader = ({ title, headingLevel = 2, description, meta, mark, s
             data-tier="composite"
             data-component="PaneHeader"
             className="starci-core-pane-header"
+            data-grammar-heading-level={headingLevel}
             {...(isLoading ? { "data-loading": "true", "aria-busy": true } : {})}
         >
             <div className="starci-core-pane-header-lead">

@@ -943,10 +943,11 @@
     /*
      * --- Fieldset and Form ---
      * THE FIELD RULE for a group: the legend is the group's label, so legend -> fields is the inline 8 (with the group's
-     * description, if any, between them: 8 above and 8 below, as a RadioGroup's). The fields stand a section step (32) apart.
-     * The actions are the group's own commands, not a field: they stand a section step (32) below whatever ends the group
-     * (the last field, or the group's error), so a button row never reads as the help text of the last field. The Form
-     * stacks its children, fields and actions alike, a section step apart.
+     * description, if any, between them: 8 above and 8 below, as a RadioGroup's). The fields stand 16 apart.
+     * The legend takes the group label's type in the muted ink, so the three sizes of a form stay told apart: the title of the
+     * page or section, the quiet name of a group, the name of a field in the foreground.
+     * The actions are the group's own commands, not a field: they stand 16 below whatever ends the group
+     * (the last field, or the group's error), so a button row never reads as the help text of the last field.
      */
     .starci-core-fieldset {
         display: flex;
@@ -1684,6 +1685,12 @@
     }
     .starci-core-fieldset {
         border: 0 !important;
+    }
+    .starci-core-fieldset-legend {
+        color: var(--muted) !important;
+        font-size: var(--grammar-type-label-group-size) !important;
+        font-weight: var(--grammar-type-label-group-weight) !important;
+        line-height: var(--grammar-type-label-group-line) !important;
     }
     .starci-core-form-fieldset {
         border: 0 !important;

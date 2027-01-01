@@ -968,16 +968,18 @@
     .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]):not(:has(> .starci-core-alert-actions > [data-component="Button"]:not(:only-child))) { align-items: center; }
     .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]):has(> .starci-core-alert-actions > [data-component="Button"]:only-child)::after { content: none; }
     .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]):not(:has(> .starci-core-alert-actions > [data-component="Button"]:not(:only-child))) > .starci-core-alert-content { flex: 1 1 0; min-inline-size: 0; }
-    .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]):has(> .starci-core-alert-actions > [data-component="Button"]:only-child) > .starci-core-alert-actions { display: inline-flex; flex: none; }
+    .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]):has(> .starci-core-alert-actions > [data-component="Button"]:only-child) > .starci-core-alert-actions { display: inline-flex; flex: none; margin-inline-start: 0; }
     .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]):has(> .starci-core-alert-actions > [data-component="Button"]:only-child) > .starci-core-alert-actions > [data-component="Button"] { order: 0; flex: none; }
+    /* Words longer than the room beside the button, with no 12rem there, send it under them: they ask for their own length, up to 12rem, and grow from there. */
+    .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]):not(:has(> .starci-core-alert-actions > [data-component="Button"]:not(:only-child))) > .starci-core-alert-content { flex-basis: auto; inline-size: auto; }
+    .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]) > .starci-core-alert-content > :is(.starci-core-alert-title, .starci-core-alert-description) { inline-size: max-content; max-inline-size: 12rem; min-inline-size: 100%; }
     @media (min-width: 48rem) {
         .starci-core-message-bubble .starci-core-alert { inline-size: min(100%, 25rem); }
+        .starci-core-message-bubble[data-grammar-bubble-side="incoming"] :is(.starci-core-message-bubble-stack, .starci-core-message-bubble-line):has(.starci-core-message-bubble-body > .starci-core-alert) { inline-size: 100%; }
+        .starci-core-message-bubble[data-grammar-bubble-side="incoming"] .starci-core-message-bubble-body:has(> .starci-core-alert) { inline-size: min(100%, calc(25rem + 2 * var(--grammar-inset))); }
     }
     @media (max-width: 47.999rem) {
         .starci-core-message-bubble[data-grammar-bubble-side="incoming"] :is(.starci-core-message-bubble-stack, .starci-core-message-bubble-line, .starci-core-message-bubble-body):has(.starci-core-alert) { inline-size: 100%; }
-        /* Words longer than the room beside the button, with no 12rem there, send it under them: they ask for their own length, up to 12rem, and grow from there. */
-        .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]):not(:has(> .starci-core-alert-actions > [data-component="Button"]:not(:only-child))) > .starci-core-alert-content { flex-basis: auto; inline-size: auto; }
-        .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]) > .starci-core-alert-content > :is(.starci-core-alert-title, .starci-core-alert-description) { inline-size: max-content; max-inline-size: 12rem; min-inline-size: 100%; }
     }
     /* @grammar-owner: Alert */
 

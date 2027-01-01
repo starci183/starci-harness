@@ -108,3 +108,17 @@ export const CardAndNoticeInAMessage: Story = {
     </G.Stack>
   ),
 };
+
+/** A thread that is narrow on a wide screen: the words wrap and a button with no room goes under them, and a card or a list in the words of a message takes the message's width. */
+export const CardsInANarrowThread: Story = {
+  globals: { grammarFamily: 'core', grammarTheme: 'light' },
+  render: () => (
+    <div style={{ inlineSize: 340, maxInlineSize: '100%' }}>
+      <G.Stack gap="row">
+        <G.MessageBubble side="incoming" author="Assistant" body={<G.Alert kind="callout" leading={<G.IconTile size="row" source={HeroDocumentText} />} title="The morning order waits for an answer" description="The customer asked to move the delivery to Thursday." action={{ label: 'Connect again', onAction: () => undefined }} />} />
+        <G.MessageBubble side="incoming" author="Assistant" body={<G.SurfaceCard label="New delivery day" headingLevel={3} actions={<><G.Button variant="border">Change it</G.Button><G.Button>Agree</G.Button></>}><G.Text>Thursday at 14:00, the same address.</G.Text></G.SurfaceCard>} />
+        <G.MessageBubble side="incoming" author="Assistant" body={<G.Section kind="list" ariaLabel="Files" empty={null} items={[{ id: 'prices', title: 'Price list of the week', description: 'Twelve prices changed since Monday', action: { label: 'Review', press: () => undefined } }]} />} />
+      </G.Stack>
+    </div>
+  ),
+};

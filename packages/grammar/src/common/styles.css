@@ -2855,7 +2855,7 @@
      * THE ALIGNED TRAIL (`Section kind="list" trail="aligned"`): the rows' ends stand in shared columns down the list. The list is a grid of
      * named tracks (leading, copy, value, meta, chips, commands), each end track as wide as its widest row; each row spans it as a subgrid, so the time, the status
      * chip and the command of every row line up. The row keeps its padding, divider and hover; an empty track takes no room (the gaps are margins of the
-     * parts that are there). Lists that stand together in one column are told the widest of each track (`core/sharedTrail.ts`). Below 30rem of the list's width the rows keep the narrow layout, each spanning the list.
+     * parts that are there). Lists that stand together in one column are told the widest of each track (`core/sharedTrail.ts`). Columns need room: at 40rem of the list's width or less every row lays itself out, each part beside the next with no track for what it does not carry, and the words keep 12rem before any end.
      */
     .starci-core-section-list[data-grammar-list-trail="aligned"] {
         --_trail-value: 0px;
@@ -2864,12 +2864,12 @@
         --_trail-act: 0px;
 
         display: grid;
-        grid-template-columns: [lead-start] auto [lead-end copy-start] minmax(0, 1fr) [copy-end value-start] minmax(var(--_trail-value), auto) [value-end meta-start] minmax(var(--_trail-meta), auto) [meta-end chips-start] minmax(var(--_trail-chips), auto) [chips-end act-start] minmax(var(--_trail-act), auto) [act-end];
+        grid-template-columns: [lead-start] auto [lead-end copy-start] minmax(12rem, 1fr) [copy-end value-start] minmax(var(--_trail-value), auto) [value-end meta-start] minmax(var(--_trail-meta), auto) [meta-end chips-start] minmax(var(--_trail-chips), auto) [chips-end act-start] minmax(var(--_trail-act), auto) [act-end];
     }
 
     .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row { grid-column: 1 / -1; }
 
-    @container starci-core-surface (min-width: 30.001rem) {
+    @container starci-core-surface (min-width: 40.001rem) {
         .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row {
             display: grid !important;
             grid-template-columns: subgrid !important;
@@ -2910,9 +2910,9 @@
     /* A state beside a value or two commands would leave the copy a few words a line in a reading column: the state stands under the copy, the commands keep their one line. */
     @container starci-core-surface (min-width: 30.001rem) and (max-width: 40rem) {
         /* One list, one place: when one row's state stands under its words, every row's does. */
-        :not([data-grammar-list-trail="aligned"]):has(> .starci-core-list-row[data-grammar-trail="true"]:is([data-grammar-actions-multi="true"], [data-grammar-value="true"][data-grammar-actions="true"]):not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-chevron-only="true"])) > .starci-core-list-row[data-grammar-trail="true"]:not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-row-pressable="true"]) { --_row-track-trail: ; }
-        :not([data-grammar-list-trail="aligned"]):has(> .starci-core-list-row[data-grammar-trail="true"]:is([data-grammar-actions-multi="true"], [data-grammar-value="true"][data-grammar-actions="true"]):not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-chevron-only="true"])) > .starci-core-list-row[data-grammar-trail="true"]:not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-row-pressable="true"]) > .starci-core-list-row-trail { grid-column: var(--_row-copy-line) / -1; grid-row: 2; justify-content: flex-start; }
-        :not([data-grammar-list-trail="aligned"]):has(> .starci-core-list-row[data-grammar-trail="true"]:is([data-grammar-actions-multi="true"], [data-grammar-value="true"][data-grammar-actions="true"]):not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-chevron-only="true"])) > .starci-core-list-row[data-grammar-trail="true"]:not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-row-pressable="true"]) > .starci-core-list-row-actions { grid-column: -2 / -1; grid-row: 1; flex-wrap: nowrap; }
+        :has(> .starci-core-list-row[data-grammar-trail="true"]:is([data-grammar-actions-multi="true"], [data-grammar-value="true"][data-grammar-actions="true"]):not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-chevron-only="true"])) > .starci-core-list-row[data-grammar-trail="true"]:not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-row-pressable="true"]) { --_row-track-trail: ; }
+        :has(> .starci-core-list-row[data-grammar-trail="true"]:is([data-grammar-actions-multi="true"], [data-grammar-value="true"][data-grammar-actions="true"]):not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-chevron-only="true"])) > .starci-core-list-row[data-grammar-trail="true"]:not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-row-pressable="true"]) > .starci-core-list-row-trail { grid-column: var(--_row-copy-line) / -1; grid-row: 2; justify-content: flex-start; }
+        :has(> .starci-core-list-row[data-grammar-trail="true"]:is([data-grammar-actions-multi="true"], [data-grammar-value="true"][data-grammar-actions="true"]):not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-chevron-only="true"])) > .starci-core-list-row[data-grammar-trail="true"]:not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-row-pressable="true"]) > .starci-core-list-row-actions { grid-column: -2 / -1; grid-row: 1; flex-wrap: nowrap; }
     }
 
     /*
@@ -3401,8 +3401,9 @@
         padding: var(--grammar-inset);
     }
 
+    /* Words of somebody else stand in the quiet box of a Quote: ground, corner and inset, never a line at their start. */
     .starci-core-markdown-article blockquote {
-        padding-inline-start: var(--grammar-inset);
+        padding: var(--grammar-inset-nested);
     }
 
     .starci-core-markdown-article table,
@@ -7329,6 +7330,10 @@
     /* content="card": the body is a structured card on the surface face; the stack keeps the bubble measure, so a card is never full width. */
     .starci-core-message-bubble[data-grammar-bubble-content="card"] .starci-core-message-bubble-stack { width: var(--grammar-bubble-measure-standard); }
     .starci-core-message-bubble[data-grammar-bubble-content="card"][data-grammar-bubble-measure="wide"] .starci-core-message-bubble-stack { width: var(--grammar-bubble-measure-wide); }
+    /* A card or a list measures its own room, so it asks for none: a message of words that holds one is as wide as a card message. */
+    .starci-core-message-bubble .starci-core-message-bubble-stack:has(.starci-core-message-bubble-body :is(.starci-core-surface, .starci-core-section-list)) { inline-size: var(--grammar-bubble-measure-standard); }
+    .starci-core-message-bubble[data-grammar-bubble-measure="wide"] .starci-core-message-bubble-stack:has(.starci-core-message-bubble-body :is(.starci-core-surface, .starci-core-section-list)) { inline-size: var(--grammar-bubble-measure-wide); }
+    .starci-core-message-bubble-body:has(.starci-core-surface, .starci-core-section-list) { inline-size: 100%; }
     .starci-core-message-bubble { --_card-face-inset: var(--grammar-inset-card); }
     /* @grammar-owner: MessageBubble */
 
@@ -7593,12 +7598,12 @@
         padding: var(--grammar-inset-nested);
     }
 
-    /* `--starci-core-quote` (fill, default `--surface-secondary`) and `--starci-core-quote-edge` (a `border` value on the start edge, default `0`). */
+    /* `--starci-core-quote`: the fill, default `--surface-secondary`. */
 
     /*
      * Quote (M13 removed variant="line" in favour of ReplyStrip):
      * a pull quote with the quote mark in the accent in its own column, the words one step above the body (lg),
-     * a straight 3px accent rule on the start edge, and square corners (a rule is never rounded).
+     * in a quiet box: the secondary ground, the item corner and the nested inset, never a line at the start.
      */
     blockquote.starci-core-quote {
         display: grid;
@@ -7614,7 +7619,7 @@
     /*
      * A nested quote speaks at the body (law DNA-COMMON-TYPE-NESTED-NOT-LARGER): inside an
      * Accordion or Disclosure body, a Section within a Section, or a card, the block's heading is an item label (14 / 500), so words at `lg`
-     * (16) read as that block's heading. There they take the body role (14, its line, 400) and stay prominent by the accent rule and the
+     * (16) read as that block's heading. There they take the body role (14, its line, 400) and stay prominent by the box and the
      * quote mark. A quote standing on the page (a lesson's opening mentor quote) keeps `lg`. Context only, no prop: :where() keeps the
      * rule at the base rule's weight and it wins by order.
      */
@@ -9059,8 +9064,9 @@
     }
 
     .starci-core-markdown-article blockquote{
-        border-inline-start: 3px solid var(--border) !important;
-        color: var(--muted) !important;
+        border-radius: var(--grammar-radius-item) !important;
+        background: var(--surface-secondary) !important;
+        color: var(--foreground) !important;
     }
     /* @grammar-owner: MarkdownArticle */
 
@@ -11076,13 +11082,7 @@
     }
 
     .starci-core-quote{
-        border-inline-start: var(--starci-core-quote-edge, 0) !important;
         background: var(--starci-core-quote, var(--surface-secondary)) !important;
-    }
-
-    blockquote.starci-core-quote{
-        border-inline-start: 3px solid var(--accent) !important;
-        border-radius: 0 !important;
     }
 
     .starci-core-quote-mark{ color: var(--accent) !important;

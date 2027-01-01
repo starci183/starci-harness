@@ -1,4 +1,4 @@
 wrappers:
   - file: core/frame/Fieldset/index.tsx
     wraps: [ Fieldset ]
-    overrides: [ { kind: style, target: "Fieldset.Actions:padding", reason: "fieldset actions row sits on Grammar spacing scale" } ]
+    overrides: [ { kind: style, target: "Fieldset.Actions:padding", reason: "fieldset actions row sits on Grammar spacing scale" }, { kind: style, target: "Fieldset.Legend:font", reason: "the name of a group takes the group label's type, under the title of the page and apart from a field's label" }, { kind: style, target: "Fieldset.Legend:color", reason: "the name of a group is in the muted ink of every group label, so a field's label reads first" } ]

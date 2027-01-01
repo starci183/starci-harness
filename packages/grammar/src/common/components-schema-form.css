@@ -195,7 +195,7 @@
     }
     .starci-core-schema-group { border: 0 !important;
     }
-    .starci-core-schema-group-title { color: var(--foreground) !important; font-size: var(--grammar-text-md) !important; font-weight: var(--grammar-weight-medium) !important; line-height: var(--grammar-leading-md) !important;
+    .starci-core-schema-group-title { color: var(--muted) !important; font-size: var(--grammar-type-label-group-size) !important; font-weight: var(--grammar-type-label-group-weight) !important; line-height: var(--grammar-type-label-group-line) !important;
     }
     .starci-core-schema-rows-title { color: var(--foreground) !important; font-size: var(--grammar-text-md) !important; font-weight: var(--grammar-weight-medium) !important; line-height: var(--grammar-leading-md) !important;
     }

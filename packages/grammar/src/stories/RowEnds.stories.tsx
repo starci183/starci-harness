@@ -132,3 +132,22 @@ export const AlignedListsOneColumn: Story = {
     </G.Stack>
   ),
 };
+
+const MANY_ENDS: readonly G.ListRowData[] = [
+  { id: 'report', title: 'Morning report', description: 'Every morning at seven', leading: { avatar: { name: 'Alex Morgan' } }, value: 'Waits for an answer since yesterday', meta: { text: '3 tasks' } },
+  { id: 'prices', title: 'Price list of the week', description: 'Kim Lee, the shop', leading: { avatar: { name: 'Kim Lee' } }, badges: [{ label: 'Needs you', tone: 'warning' }], action: { label: 'Review', press: noop } },
+  { id: 'answers', title: 'Answers to the customers', description: 'Reads and answers the mail', leading: { avatar: { name: 'Sam Carter' } }, meta: { text: '09:41' } },
+];
+
+/** An aligned list keeps columns only where it is wider than 40rem; in a narrower one a row leaves no room empty for an end it does not carry, and the words keep 12rem. */
+export const AlignedListNarrow: Story = {
+  render: () => (
+    <G.Stack gap="section">
+      {[500, 620, 720].map((width) => (
+        <div key={width} style={{ inlineSize: width, maxInlineSize: '100%' }}>
+          <G.Section kind="list" trail="aligned" title={`${String(width)} wide`} items={MANY_ENDS} empty={null} />
+        </div>
+      ))}
+    </G.Stack>
+  ),
+};

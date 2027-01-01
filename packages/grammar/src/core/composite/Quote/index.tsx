@@ -30,8 +30,8 @@ export type QuoteProps = {
 }
 
 /**
- * `Quote`: words taken from a source, as a `<blockquote>`. Core draws one thin
- * neutral line at its start and the words in the body's type and colour; Offset Pop draws a pull quote with its mark. It is not a surface: no shadow, no outline and no action, so it stands in a pane, a card or a
+ * `Quote`: words taken from a source, as a `<blockquote>`. A quiet box (ground, corner,
+ * inset), never a line at its start: Core draws the words in the body's type and colour, Offset Pop a pull quote with its mark. It is not a surface: no shadow, no outline and no action, so it stands in a pane, a card or a
  * drawer without nesting a surface in a surface. Use it to show what was said or stored, never an outcome (that is `Alert`) and never a replied-to chat message (that is `ReplyStrip`).
  */
 const QuoteInner = ({ children, text, source, byline, isLoading = false }: QuoteProps) => {
@@ -79,8 +79,8 @@ const QuoteInner = ({ children, text, source, byline, isLoading = false }: Quote
 /**
  * Use when words are taken from a source the reader can name; not for the page's own words (`Text`), an outcome (`Alert`) or a replied-to message (`ReplyStrip`).
  *
- * `Quote`: words taken from a source, as a `<blockquote>`. Core draws one thin
- * neutral line at its start and the words in the body's type and colour; Offset Pop draws a pull quote with its mark. It is not a surface: no shadow, no outline and no action, so it stands in a pane, a card or a
+ * `Quote`: words taken from a source, as a `<blockquote>`. A quiet box (ground, corner,
+ * inset), never a line at its start: Core draws the words in the body's type and colour, Offset Pop a pull quote with its mark. It is not a surface: no shadow, no outline and no action, so it stands in a pane, a card or a
  * drawer without nesting a surface in a surface. Use it to show what was said or stored, never an outcome (that is `Alert`).
  */
 export const Quote = withRegionLoading(QuoteInner)

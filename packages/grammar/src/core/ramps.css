@@ -25,8 +25,9 @@
         --grammar-bubble-measure-wide: calc(100% - 1.5rem);
     }
 
-    /* The head of the white pane (its PaneHeader, a Heading that opens it, an empty state that is all it holds) is the open item's heading. */
+    /* The head of the white pane (its PaneHeader, a Heading that opens it, an empty state that is all it holds) is the open item's heading. So is the head that holds the page's one name (`headingLevel` 1), whichever pane it stands in. */
     /* @grammar-owner: PaneHeader, Heading, EmptyNotice */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-pane .starci-core-pane-header[data-grammar-heading-level="1"]:not(.starci-core-surface *),
     .grammar-common-root[data-grammar-family="core"] .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]) .starci-core-pane-header:not(.starci-core-pane:not(:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"])) *, .starci-core-surface *),
     .grammar-common-root[data-grammar-family="core"] .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]) .starci-core-pane-section:first-child > [data-component="Heading"]:first-child:not(.starci-core-pane:not(:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"])) *, .starci-core-surface *),
     .grammar-common-root[data-grammar-family="core"] .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]) .starci-core-empty-notice:not([data-grammar-in-section], .starci-core-pane:not(:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"])) *, .starci-core-surface *) {

@@ -305,3 +305,40 @@ export const NarrowNameWithStatus: Story = {
     </div>
   ),
 }
+
+const views = (selected: string) => <G.Tabs kind="views" label="Inbox" selectedKey={selected} onSelect={noop} items={[{ id: "messages", label: "Messages" }, { id: "mail", label: "Mail" }]} />
+
+/** The name of a list pane (level 1) has the size of a page's name, and its views stand at one height whether a chat or a page to read stands beside them. */
+export const ListNameWithViews: Story = {
+    globals: { grammarFamily: "core" },
+    render: () => (
+        <Matrix>
+            {["messages", "mail"].map((view) => (
+                <State key={view} label={view === "mail" ? "Beside a page to read" : "Beside a chat"} direction="column">
+                    <div style={{ blockSize: "20rem", display: "flex" }}>
+                        <G.PaneGrid label={view} areas={{ base: ["list"], medium: ["list main"] }} columns={{ base: ["fill"], medium: ["list", "fill"] }}>
+                            <G.Pane area="list" content="full" scroll label="Inbox">
+                                <G.PaneSection gap="row">
+                                    <G.PaneHeader title="Inbox" headingLevel={1} actions={actions} />
+                                    {views(view)}
+                                    <G.Text tone="muted">The list.</G.Text>
+                                </G.PaneSection>
+                            </G.Pane>
+                            {view === "mail" ? (
+                                <G.Pane area="main" content="full" label="Mail">
+                                    <G.PaneSection align="center"><G.PaneHeader title="Alex Morgan" headingLevel={2} description="Mail" /></G.PaneSection>
+                                </G.Pane>
+                            ) : (
+                                <G.Pane area="main" content="chat" label="Chat">
+                                    <G.ChatFrame label="Chat" header={<G.PaneHeader title="Alex Morgan" headingLevel={2} description="Online" />} footer={<G.Text tone="muted">The composer.</G.Text>}>
+                                        {null}
+                                    </G.ChatFrame>
+                                </G.Pane>
+                            )}
+                        </G.PaneGrid>
+                    </div>
+                </State>
+            ))}
+        </Matrix>
+    ),
+}

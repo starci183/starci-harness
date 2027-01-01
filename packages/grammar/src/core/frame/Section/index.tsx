@@ -62,7 +62,7 @@ type ListSection = {
     /**
      * `aligned` (a rows list whose rows end in a time, a status chip and a command: threads, runs): the ends of every row stand in the same
      * columns down the list, one track each for the `meta` (time), the `badges` (status chip) and the commands (`action`, `menu`, the chevron), each track
-     * as wide as its widest row, so the list reads as columns and never ragged; aligned lists that stand together in one column share those widths. Below 30rem of the list's width the rows keep the phone layout.
+     * as wide as its widest row, so the list reads as columns and never ragged; aligned lists that stand together in one column share those widths. At 40rem of the list's width or less there are no columns: every row lays itself out (at 30rem or less as on a phone), and the words keep 12rem before any end.
      */
     readonly trail?: "aligned"
     readonly items: readonly ListRowData[]

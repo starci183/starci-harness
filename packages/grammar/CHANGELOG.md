@@ -2,6 +2,15 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.66.3 - 2027-01-01
+
+- Look, both families: words of somebody else stand in a quiet box (the secondary ground, the item corner, the nested inset) with no line at their start: a `Quote`, a quote in a `Markdown` article, a quote and a callout in a `RichNoteSurface`. A callout keeps its tone in its title. Removed with the line: the CSS value `--starci-core-quote-edge`. App follow-up: none.
+- Look, Core: a list pane whose name has views under it starts at the same height beside a chat as beside a page to read. The views moved by 12 between the two (4 on a phone). App follow-up: none.
+- Look, Core: a `PaneHeader` with `headingLevel={1}` draws its name at the size of a page's name (18 on a 26 line) in every pane. It was 14 in the pane of a list. App follow-up: a pane that is not named by the page's own name takes level 2.
+- Look, both families: the legend of a `Fieldset` and the title of a group in a `SchemaForm` take the group label's type (12 on a 16 line) and the muted ink; they were 16 and 14. The title of a form, the name of a group and the name of a field are told apart again. App follow-up: none.
+- Fixed: in a `MessageBubble` the words of an `Alert` wrap and its one button goes under them wherever the message is narrow, no longer on a narrow screen only; a `SurfaceCard` or a `Section` list in the words of a message takes the message's width, no longer none. App follow-up: none.
+- Look, both families: a `Section kind="list" trail="aligned"` has columns only where the list is wider than 40rem, no longer 30rem. In a narrower one a row keeps no room for an end it does not carry, and the words keep 12rem at every width. App follow-up: none.
+
 ## 0.66.2 - 2027-01-01
 
 - Fixed: a `TextAction` in a `Text`, a paragraph, a `Timeline` title or a `DescriptionList` is as tall as its words, so one of two lines no longer lies over what follows it. Its press area is unchanged. App follow-up: none.

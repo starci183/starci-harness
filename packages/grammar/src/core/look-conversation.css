@@ -125,9 +125,9 @@
         background: var(--fill) !important;
     }
 
-    /* @grammar-owner: Quote, MarkdownArticle, RichNoteSurface, ReplyStrip */
-    /* Words of somebody else stand behind one thin line in the ink of their ground: no block, no mark, the body's own type and colour. A reply's line may carry its author's tone. */
-    .grammar-common-root[data-grammar-family="core"] :is(blockquote.starci-core-quote.starci-core-quote, .starci-core-markdown-article blockquote, .starci-rich-note-content blockquote:not([data-callout]), .starci-core-reply-strip) {
+    /* @grammar-owner: ReplyStrip */
+    /* The message a reply answers stands behind one thin line in the ink of its ground: no block, the body's own type and colour. The line may carry its author's tone. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-reply-strip {
         padding-block: 0 !important;
         padding-inline: var(--grammar-inset) 0 !important;
         border-inline-start: var(--grammar-ring-width) solid color-mix(in oklab, currentcolor 24%, transparent) !important;
@@ -140,6 +140,8 @@
 
     /* @grammar-owner: Quote */
     .grammar-common-root[data-grammar-family="core"] .starci-core-quote-mark { display: none !important; }
+    /* On the grey of the reader's own bubble the box is the surface, as a tag there is. */
+    .grammar-common-root[data-grammar-family="core"] blockquote.starci-core-quote.starci-core-quote[data-grammar-bubble-body="outgoing"] { background: var(--surface) !important; }
     .grammar-common-root[data-grammar-family="core"] blockquote.starci-core-quote > :not(.starci-core-quote-mark) { grid-column: 1 / -1 !important; }
     .grammar-common-root[data-grammar-family="core"] blockquote.starci-core-quote.starci-core-quote .starci-core-quote-words { font-size: var(--grammar-text-md) !important; line-height: var(--grammar-leading-md) !important; }
 
@@ -308,6 +310,15 @@
 
         /* So does any other command where the title has the row to itself. */
         .grammar-common-root[data-grammar-family="core"] .starci-core-pane-grid-tracks:not([data-grammar-head-row-size="tab"], .starci-core-pane *):not(:has(.starci-core-pane-grid, .starci-core-chat-frame, [data-grammar-pane-host^="pane-head-slot"])):has(> .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"]):not([data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"])) .starci-core-pane-stack:not(.starci-core-pane-footer *) > .starci-core-pane-section:first-child:has(> :is(.starci-core-pane-header, [data-component="Heading"]):first-child) > .starci-core-pane-header > .starci-core-pane-header-actions > * { margin-block: calc((var(--grammar-type-title-section-line) - var(--starci-core-control-min-size)) / 2) !important; }
+    }
+
+    /* A name with the views of its pane under it is no bar beside a chat either, nor where it stands alone: the views keep their place while the reader goes between them, whatever the pane beside them shows. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-pane-grid-tracks:not([data-grammar-head-row-size="tab"], .starci-core-pane *) > .starci-core-pane:not([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]) .starci-core-pane-stack:not(.starci-core-pane-footer *) > .starci-core-pane-section:first-child:has(> .starci-core-pane-header:first-child + .starci-core-tabs-frame) { padding-block-start: var(--starci-core-pane-inset-block-start) !important; }
+
+    @container starci-core-pane-grid (min-width: 48rem) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-pane-grid-tracks:not([data-grammar-head-row-size="tab"], .starci-core-pane *) > .starci-core-pane:not([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]) .starci-core-pane-stack:not(.starci-core-pane-footer *) > .starci-core-pane-section:first-child:has(> .starci-core-pane-header:first-child + .starci-core-tabs-frame) { padding-block-start: var(--grammar-inset-open) !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-pane-grid-tracks:not([data-grammar-head-row-size="tab"], .starci-core-pane *) > .starci-core-pane:not([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]) .starci-core-pane-stack:not(.starci-core-pane-footer *) > .starci-core-pane-section:first-child:has(> .starci-core-pane-header:first-child + .starci-core-tabs-frame) > .starci-core-pane-header { min-height: 0 !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-pane-grid-tracks:not([data-grammar-head-row-size="tab"], .starci-core-pane *) > .starci-core-pane:not([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]) .starci-core-pane-stack:not(.starci-core-pane-footer *) > .starci-core-pane-section:first-child:has(> .starci-core-pane-header:first-child + .starci-core-tabs-frame) > .starci-core-pane-header > .starci-core-pane-header-actions > * { margin-block: calc((var(--grammar-type-title-section-line) - var(--starci-core-control-min-size)) / 2) !important; }
     }
 
     /*
