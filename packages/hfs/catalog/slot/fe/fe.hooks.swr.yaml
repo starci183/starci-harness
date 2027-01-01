@@ -16,4 +16,4 @@ data:
   rules: [FE_HOOKS_ARE_HOOKS, FE_TRANSPORT_OWNER]
   # A hook file exports its hook and wraps one request hook of SWR. The name of the hook need not be that of the file.
   molds:
-    - {file: "api/**/use<Name>Swr.ts", rule: FE_HOOKS_ARE_HOOKS, export: ["use*Swr"], imports: {must: [[swr, swr/mutation, swr/immutable, swr/subscription]]}}
+    - {file: "api/**/use<Name>Swr.ts", rule: FE_HOOKS_ARE_HOOKS, export: ["use*Swr"], imports: {must: [[swr, swr/infinite, swr/mutation, swr/immutable, swr/subscription]]}}

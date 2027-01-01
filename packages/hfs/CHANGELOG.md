@@ -7,6 +7,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Changed: the boot proofs of `starci app ci boot` start an app of kind `cli` or `client-cli` as nest-commander does, with its module around the app's root; what an app prints while it is composed no longer hides the answer. App follow-up: none.
 - Changed: `BE_BOOT_ENTRY_UNJUDGED` is an error: an entry nobody could judge is no proof. App follow-up: give `boot.env` the stub values the entry reads.
 - Changed: the two managed tsconfig files of the back end leave `fixtures/e2e/packages` out where an app has such packages. App follow-up: `starci app check`, then make the two files what it says.
+- Fixed: a request hook that reads page after page with `swr/infinite` is a request hook (`FE_HOOKS_ARE_HOOKS`). App follow-up: none.
 - Fixed: a clock time on a drawn page, a brand file or a debt file is no cron line, and a loop that pauses under ten seconds brings a process back and is no schedule (`HFS_HOST_CRON`, `HFS_DEPLOY_SCHEDULER`). App follow-up: none.
 
 ## 6.19.0 - 2027-01-01
