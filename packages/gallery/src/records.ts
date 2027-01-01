@@ -16,6 +16,8 @@ export interface ShapeDraw {
     readonly component: string
     readonly select: string | null
     readonly at: string | null
+    /** The skeleton of the thing borrows this shape (`loading: true`). */
+    readonly isLoading: boolean
     readonly sample: Sample
 }
 
@@ -183,6 +185,7 @@ export function readThings(found: readonly RecordFiles[], fallbackApp: string, a
                     component: text(holder.component) ?? base,
                     select: text(shape.select) ?? text(holder.select),
                     at: text(shape.at) ?? text(holder.at) ?? text(doc.at),
+                    isLoading: shape.loading === true,
                     sample: joined(data.shared, data[id]),
                 }
             }

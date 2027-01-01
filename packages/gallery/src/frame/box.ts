@@ -52,6 +52,13 @@ const isPainted = (colour: string): boolean => colour !== "transparent" && colou
 /** The dimmed layer behind a dialog: laid on every element behind the block it would add up to black. */
 const isSeeThrough = (colour: string): boolean => /^rgba\(|\/ /u.test(colour) && !/(?:, |\/ )1\)$/u.test(colour)
 
+/** Whether something of a wait without words is seen: a logo that loaded, a drawing, a spinner, a skeleton. */
+export const hasMark = (place: Element): boolean =>
+    [...place.querySelectorAll('img,svg,canvas,video,[class*="skeleton"],[class*="spinner"]')].some((one) => {
+        const { width, height } = one.getBoundingClientRect()
+        return width >= 8 && height >= 8 && one.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !("naturalWidth" in one && one.naturalWidth === 0)
+    })
+
 /** A block's margin can reach past the pane it stands in: all that stands behind the block takes the nearest ground, without edge or shadow. */
 function onGround(block: Element): void {
     const behind: HTMLElement[] = []

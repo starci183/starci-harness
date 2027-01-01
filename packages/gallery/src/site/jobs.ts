@@ -102,6 +102,7 @@ function jobOf(folder: string, shape: Shape, draw: ShapeDraw, context: AppContex
         outer: route.outer,
         missing: draw.kind === "layout" ? null : route.missing,
         special: specialOf(folder, draw, address, route, context),
+        isLoading: draw.isLoading,
         now: typeof sample.now === "string" ? sample.now : null,
         guest: sample.guest === true,
         storage: isRecord(sample.storage) ? sample.storage : {},

@@ -1,6 +1,6 @@
 // One shape, drawn from the app's code: `shape.html?s=<job>`.
 import type { ReactElement, ReactNode } from "react"
-import { blockBox, groundOf, maskPage, masksPage, overlayBox, PLACE_STYLE, withMargin } from "./box.ts"
+import { blockBox, groundOf, hasMark, maskPage, masksPage, overlayBox, PLACE_STYLE, withMargin } from "./box.ts"
 import { install } from "./door.ts"
 import type { Door } from "./door.ts"
 import type { Box, FrameMessage, Job } from "./job.ts"
@@ -320,8 +320,10 @@ async function draw(id: string): Promise<void> {
 
     const box = boxOf(job, door)
     const text = spaced(document.body.innerText)
-    // a wait may have no words at all, and is its own skeleton
-    if (text.length < 8 && !isWaiting) throw new Error("the shape drew no words")
+    // the frame round a waiting page has words of its own
+    const place = isWaiting && job.kind === "page" ? (document.querySelector("main") ?? document.body) : document.body
+    const mayBeMute = isWaiting || job.isLoading
+    if (spaced(place.innerText).length < 8 && !(mayBeMute && hasMark(place))) throw new Error(mayBeMute ? "the wait drew no words, mark, spinner or skeleton" : "the shape drew no words")
     const warn = warnings(text, door, stood.isMissing || crashes.length > 0 || special !== null, isWaiting)
     if (crashes[0] !== undefined) warn.push(`the code threw and its error file is drawn: ${crashes[0].why.slice(0, 200)}`)
     const ground = groundOf(box, job.kind === "overlay")

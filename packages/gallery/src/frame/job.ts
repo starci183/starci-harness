@@ -43,6 +43,8 @@ export interface Job {
         readonly isTried: boolean
         readonly hasDigest: boolean
     } | null
+    /** It may stand for a wait, which may have no words. */
+    readonly isLoading: boolean
     readonly now: string | null
     readonly guest: boolean
     /** What the browser remembers when the app starts; words as they are, any other value as JSON. */
