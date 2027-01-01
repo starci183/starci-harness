@@ -11,6 +11,7 @@ type Reply = number | "refused" | "page"
 const build = (first: Reply) => {
     let reply = first
     let sends = 0
+    let nowMs = 1_000_000
     const client = createAuthClient({
         apiOrigin: "https://api.example.test",
         fetch: () => {
@@ -19,6 +20,7 @@ const build = (first: Reply) => {
             if (reply === "page") return Promise.resolve(new Response("<html>a portal</html>", { status: 200 }))
             return Promise.resolve(new Response(reply === 200 ? JSON.stringify(grant) : "{}", { status: reply }))
         },
+        now: () => nowMs,
         sleep: () => Promise.resolve(),
     })
     const events: [AuthEvent, string | null][] = []
@@ -28,7 +30,9 @@ const build = (first: Reply) => {
         events,
         sends: () => sends,
         notices: () => notices,
+        /** What the door says from now on, once the client's pause after a failure is over. */
         answer: (next: Reply) => {
+            nowMs += 30_000
             reply = next
         },
         listen: () => client.subscribe((event, id) => events.push([event, id])),

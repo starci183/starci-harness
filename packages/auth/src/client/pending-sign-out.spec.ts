@@ -40,7 +40,7 @@ Object.assign(globalThis, {
 let worlds = 0
 const backEnd = () => {
     const origin = `https://api${String((worlds += 1))}.example.test`
-    const world = { away: false, logout: 200, live: true, asked: [] as string[] }
+    const world = { away: false, logout: 200, live: true, nowMs: 1_000_000, asked: [] as string[] }
     const fetcher: typeof fetch = (input) => {
         const door = (input instanceof Request ? input.url : String(input)).split("/").at(-1) ?? ""
         world.asked.push(door)
@@ -52,7 +52,7 @@ const backEnd = () => {
         if (door === "login") world.live = true
         return Promise.resolve(world.live ? json(200, grant) : json(401, { code: "no-session" }))
     }
-    const tab = () => createAuthClient({ apiOrigin: origin, fetch: fetcher, sleep: () => Promise.resolve() })
+    const tab = () => createAuthClient({ apiOrigin: origin, fetch: fetcher, now: () => world.nowMs, sleep: () => Promise.resolve() })
     const signedIn = async () => {
         const client = tab()
         await client.signIn({ email: "ada", password: "x" })
@@ -126,6 +126,7 @@ describe("a sign-out the server never heard", () => {
         world.logout = 503
         assert.equal(await client.signOut(), "pending")
         world.logout = 401
+        world.nowMs += 400
         await client.renew()
         assert.equal(stateOf(client), "signed-out")
     })

@@ -2,6 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.11.1 - 2027-01-01
+
+- Fixed, in `createAuthClient`: while a sign-out waited, or a refresh was answered 429, every request that needed a token asked the door again at once, so a rate limit never let go. After a 429 or a 503 the client now leaves that door alone for the `Retry-After` it named (5 minutes at most). Without one, and after any other 5xx or a lost or cut connection, it pauses: `retryBaseMs` first, doubled each time up to 30 seconds. Meanwhile `renew()` and `accessToken()` send nothing and answer as for an unreachable server; nobody is signed out. A grant, a refusal or an ended sign-out ends the wait, and the browser's `online` event ends a pause.
+- Changed: `signIn` and `signOut` skip the pause, but not a `Retry-After` of the logout door: then a sign-in fails as `sign-out-pending` and a sign-out answers `pending`, with nothing sent.
+  App follow-up: an API on another origin than the page lists `Retry-After` in the `exposedHeaders` of its CORS options, or the browser hides it and the client only pauses. A spec that fails a refresh and calls `renew()` again moves the injected `now` past the pause first.
+
 ## 0.11.0 - 2027-01-01
 
 - Removed: the entries `@starci/auth/client/react` and `@starci/auth/client/oidc`, with the types and codes only they used. No app imports them: a browser keeps its session with `createAuthClient`, and an outside identity provider is reached through the server.

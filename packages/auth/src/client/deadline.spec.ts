@@ -116,13 +116,16 @@ describe("a back end that never answers", () => {
 
     it("announces the person when a later refresh is answered", async () => {
         let answer = false
-        const { client, events, listen } = clientOf((_input, init) =>
-            answer ? Promise.resolve(new Response(JSON.stringify(grant), { status: 200 })) : hang(init),
+        let nowMs = 0
+        const { client, events, listen } = clientOf(
+            (_input, init) => (answer ? Promise.resolve(new Response(JSON.stringify(grant), { status: 200 })) : hang(init)),
+            { now: () => nowMs },
         )
         listen()
         await within(client.renew())
         await later(LIMIT)
         answer = true
+        nowMs += 400
         assert.equal(await within(client.renew()), "a.b.c")
         assert.equal(client.getSnapshot().status, "signed-in")
         assert.deepEqual(events, ["INITIAL_SESSION"])
@@ -166,10 +169,12 @@ describe("what the limit must not do", () => {
 
     it("tells the listeners of a later refusal after two cuts", async () => {
         let refuse = false
-        const { client, events, listen } = clientOf((_input, init) => (refuse ? Promise.resolve(new Response("{}", { status: 401 })) : hang(init)))
+        let nowMs = 0
+        const { client, events, listen } = clientOf((_input, init) => (refuse ? Promise.resolve(new Response("{}", { status: 401 })) : hang(init)), { now: () => nowMs })
         listen()
         await within(client.renew())
         refuse = true
+        nowMs += 400
         await within(client.renew())
         assert.deepEqual(events, ["INITIAL_SESSION"])
         assert.equal(client.getSnapshot().status, "signed-out")

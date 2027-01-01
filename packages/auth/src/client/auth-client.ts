@@ -1,5 +1,6 @@
 import { AUTH_DOORS } from "../contracts/index.ts"
 import type { AccessGrant, AuthDoorName, AuthOutcome, SessionUser } from "../contracts/index.ts"
+import { createDoorWait } from "./door-wait.ts"
 import { authFailure, authOk, failureOfStatus, isSignedOutStatus, isTransientStatus } from "./outcome.ts"
 import type { StatusCodes } from "./outcome.ts"
 import { createPendingSignOut, saysSignOutPending } from "./pending-sign-out.ts"
@@ -57,6 +58,9 @@ const COOKIE_LOCK = "starci-auth-cookie"
 /** The longest a request waits for that lock before it is sent anyway. */
 const COOKIE_LOCK_WAIT_MS = 2_000
 
+/** The longest told `Retry-After` a refresh sits out between its own tries; for a longer one it gives up, so that no request hangs on it. */
+const TOLD_RETRY_MAX_MS = 3_000
+
 /** The part of the Web Locks API used here; a browser without it has none. */
 interface CookieLocks {
     request(name: string, options: { readonly mode: "shared" | "exclusive"; readonly signal: AbortSignal }, held: () => Promise<void>): Promise<unknown>
@@ -74,7 +78,7 @@ export interface AuthClientOptions {
     readonly refreshAheadMs?: number | undefined
     /** Tries a refresh makes before it gives up on a busy or unreachable back end (4). */
     readonly retryAttempts?: number | undefined
-    /** The base of the linear backoff between tries, in milliseconds (400). */
+    /** The base of the linear backoff between tries, in milliseconds (400), and the first pause after a door was given up; that one doubles up to 30 seconds. */
     readonly retryBaseMs?: number | undefined
     /** The longest a refresh, a sign-in, a sign-up or a sign-out waits for its answer (20 seconds). Keep it well under the back end's `reuseGraceMs`; 0 or `Infinity`: no limit. */
     readonly refreshTimeoutMs?: number | undefined
@@ -101,12 +105,15 @@ export interface AuthClient {
     /**
      * Ends the session of the cookie and forgets the token; the token is forgotten even when the door cannot be reached. Then the
      * answer is `pending`, the snapshot says `signOutPending`, and the door is asked again before any refresh or sign-in (also when the
-     * browser comes back online, and after a reload) until it answers.
+     * browser comes back online, and after a reload) until it answers. Between two of those the client pauses (see `renew`). A call by
+     * hand skips its own pause, but not a `Retry-After` the door named: then nothing is sent and the answer is `pending`.
      */
     signOut(): Promise<SignOutOutcome>
     /**
      * Refreshes through the httpOnly cookie. Overlapping calls share one refresh. `undefined` when it cannot be refreshed. It is also
-     * how to try again while the snapshot says `unreachable`.
+     * how to try again while the snapshot says `unreachable`. After a 429, a 5xx or a lost connection the door is left alone for the
+     * `Retry-After` it named (5 minutes at most), else for a pause that grows from `retryBaseMs` to 30 seconds: a call within that time
+     * sends nothing and answers `undefined`.
      */
     renew(): Promise<string | undefined>
     /** The access token of the current session, refreshed when missing or about to expire; `undefined` when signed out. */
@@ -196,6 +203,12 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
     let announced = false
     let user: SessionUser | null = null
     const pendingSignOut = createPendingSignOut(originOf)
+    // When each of these doors may be asked again without a person asking for it; whatever settles the session ends both waits.
+    const waits = { refresh: createDoorWait(now, retryBaseMs), logout: createDoorWait(now, retryBaseMs) }
+    const endWaits = (): void => {
+        waits.refresh.clear()
+        waits.logout.clear()
+    }
     // Counts what settled the session (a grant, a refusal, a sign-out), so a refresh knows whether anything did while it ran.
     let answers = 0
     // The refresh in flight is cut through this; sign-in, sign-up and sign-out take turns, and no refresh is sent meanwhile.
@@ -222,6 +235,7 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
         running.abort(new Overtaken())
         // Only a new grant reaches this while a sign-out waits: the sign-in replaced the old cookie and its session.
         pendingSignOut.clear()
+        endWaits()
         user = userOf(grant)
         store.signedIn(user)
         store.emit(event, user?.id ?? null)
@@ -270,6 +284,7 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
                 ...(get ? {} : { body: JSON.stringify(body ?? {}) }),
                 ...(limit === undefined && overtaken === undefined ? {} : { signal: cut.signal }),
             })
+            if (name === "refresh" || name === "logout") waits[name].hear(response.status, response.headers.get("retry-after"))
             const parsed: unknown = await response.json().catch(() => {
                 // A body cut halfway reads as unreadable: then it is the limit that ended it. A whole answer is kept, however late.
                 cut.signal.throwIfAborted()
@@ -327,19 +342,28 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
 
     // A cut send is followed at once by one more, whatever `retryAttempts` says, so a rotation whose answer was lost gets its
     // successor inside the back end's grace window. `since` is `answers` when the refresh began: once it moved, or the refresh was
-    // cut, neither a grant nor a refusal of this refresh counts and nothing is sent again.
+    // cut, neither a grant nor a refusal of this refresh counts and nothing is sent again. Once given up, the door is left alone a while.
     const requestRefresh = async (since: number, overtaken: AbortSignal, attempt = 1, isResent = false): Promise<string | undefined> => {
         const isStale = (): boolean => overtaken.aborted || answers !== since || pendingSignOut.isSet()
         const retry = async (): Promise<string | undefined> => {
-            await pause(retryBaseMs * attempt)
+            const backoffMs = retryBaseMs * attempt
+            const toldMs = waits.refresh.toldMs()
+            if (attempt >= attemptsMax || toldMs > Math.max(backoffMs, TOLD_RETRY_MAX_MS)) {
+                waits.refresh.giveUp()
+                return undefined
+            }
+            await pause(Math.max(backoffMs, toldMs))
             return isStale() ? undefined : requestRefresh(since, overtaken, attempt + 1, isResent)
         }
         try {
             const answer = await inCookieOrder("shared", () => door("refresh", undefined, undefined, overtaken), overtaken)
             if (isStale()) return undefined
             if (answer.status < 200 || answer.status >= 300) {
-                if (isSignedOutStatus(answer.status)) drop()
-                else if (isTransientStatus(answer.status) && attempt < attemptsMax) return await retry()
+                if (isTransientStatus(answer.status)) return await retry()
+                if (isSignedOutStatus(answer.status)) {
+                    endWaits()
+                    drop()
+                }
                 return undefined
             }
             if (!isGrant(answer.body)) return undefined
@@ -347,8 +371,10 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
             return answer.body.accessToken
         } catch (error) {
             if (isStale()) return undefined
-            if (error instanceof DoorTimeout) return isResent ? undefined : requestRefresh(since, overtaken, attempt, true)
-            return attempt < attemptsMax ? retry() : undefined
+            if (!(error instanceof DoorTimeout)) return retry()
+            if (!isResent) return requestRefresh(since, overtaken, attempt, true)
+            waits.refresh.giveUp()
+            return undefined
         }
     }
 
@@ -360,11 +386,15 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
             while (turn !== undefined) await turn
             // A sign-out the server has not heard comes first: no refresh is sent while one waits.
             if (pendingSignOut.isSet()) {
-                await inTurn(finishSignOut)
+                await inTurn(() => finishSignOut(waits.logout.isHeld()))
                 drop()
                 return undefined
             }
             if (answers !== before) return token
+            if (waits.refresh.isHeld()) {
+                store.unreachable()
+                return undefined
+            }
             running = new AbortController()
             const { signal } = running
             const held = await requestRefresh(before, signal)
@@ -418,7 +448,7 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
         name === "signup" ? inTurn(() => ask(name, body, fallbacks)) : ask(name, body, fallbacks)
 
     const enter = async (body: object): Promise<AuthOutcome<SessionUser>> => {
-        if (pendingSignOut.isSet() && !(await finishSignOut())) return authFailure("unavailable", "sign-out-pending")
+        if (pendingSignOut.isSet() && !(await finishSignOut(waits.logout.toldMs() > 0))) return authFailure("unavailable", "sign-out-pending")
         const outcome = await ask("login", body)
         if (!outcome.success) return outcome
         if (!isGrant(outcome.data)) return authFailure("unavailable", "grant")
@@ -429,23 +459,30 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
 
     const signIn: AuthClient["signIn"] = (body) => inTurn(() => enter(body))
 
-    // Asks the logout door while a sign-out waits; true once none does. The lock and the second look make one tab send it.
-    const finishSignOut = (): Promise<boolean> =>
-        inCookieOrder("exclusive", async () => {
+    // Asks the logout door while a sign-out waits; true once none does. The lock and the second look make one tab send it. `isHeld`: the
+    // door is to be left alone now, so nothing is sent and the sign-out goes on waiting.
+    const finishSignOut = (isHeld: boolean): Promise<boolean> => {
+        if (isHeld) return Promise.resolve(false)
+        return inCookieOrder("exclusive", async () => {
             if (!pendingSignOut.isSet()) return true
-            try {
-                if (isTransientStatus((await door("logout")).status)) return false
-            } catch {
+            const isHeard = await door("logout").then(
+                ({ status }) => !isTransientStatus(status),
+                () => false,
+            )
+            if (!isHeard) {
+                waits.logout.giveUp()
                 return false
             }
             pendingSignOut.clear()
+            endWaits()
             return true
         })
+    }
 
     const leave = async (): Promise<SignOutOutcome> => {
         // Remembered before the request leaves, so that a page closed meanwhile finishes it later.
         pendingSignOut.set()
-        const ended = await finishSignOut()
+        const ended = await finishSignOut(waits.logout.toldMs() > 0)
         drop()
         return ended ? "ended" : "pending"
     }
@@ -454,9 +491,12 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
 
     // The other tabs follow: signed out when one begins to sign out, the wait over when one finishes it.
     pendingSignOut.watch(() => {
+        if (!pendingSignOut.isSet()) waits.logout.clear()
         if (pendingSignOut.isSet() || store.getSnapshot().signOutPending === true) drop()
     })
     ;(globalThis as { readonly addEventListener?: (type: string, listener: () => void) => void }).addEventListener?.("online", () => {
+        waits.refresh.endPause()
+        waits.logout.endPause()
         if (pendingSignOut.isSet()) void renew()
     })
 

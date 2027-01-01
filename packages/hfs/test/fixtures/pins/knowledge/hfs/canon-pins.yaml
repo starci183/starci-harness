@@ -55,7 +55,7 @@ pins:
     version: 0.2.12
     side: be
   '@starci/auth':
-    version: 0.10.0
+    version: 0.11.1
     side: both
   '@starci/object-storage':
     version: 0.3.7
