@@ -43,6 +43,8 @@ files draw one record, or a `page` does too, the `at` of the shape names the fil
 
 **Public files.** The frames of an app have that app's `public/`. The root of the site holds the files of the first app; what another app has otherwise lies in `/public/<app>/`, and its frames ask there.
 
+**Which Grammar.** The frames draw with the `@starci/grammar` the app's code resolves. The copy this package brings into `fe/gallery/node_modules` draws the book round them alone. A running `live` is started again after an install.
+
 **What a shape holds.** A page is what the page itself draws; a layout is the window with a striped place for its page; a block is itself with a small margin; an
 overlay is itself alone.
 

@@ -88,15 +88,24 @@ interface Processor {
     process: (css: string, options: { from: string }) => Promise<{ css: string }>
 }
 
+/** A stylesheet that imports one of a workspace package takes its source, as the code does: no package needs to be built first. */
+export const fromSource = (css: string, file: string, aliases: readonly Alias[]): string =>
+    css.replaceAll(/(@import\s+)(["'])([^"']+\.css)\2/gu, (all, start: string, quote: string, name: string) => {
+        const alias = aliases.find((one) => one.find.test(name))
+        if (alias === undefined) return all
+        const inside = path.relative(path.dirname(file), name.replace(alias.find, alias.replacement)).replaceAll("\\", "/")
+        return `${start}${quote}${inside.startsWith(".") ? inside : `./${inside}`}${quote}`
+    })
+
 /** The app's `globals.css` through the app's own Tailwind. */
-async function styleOf(files: AppFiles): Promise<string> {
+async function styleOf(files: AppFiles, aliases: readonly Alias[]): Promise<string> {
     if (files.css === null) return ""
     const fromApp = createRequire(`${files.dir}/package.json`)
     const tailwindFile = fromApp.resolve("@tailwindcss/postcss")
     const tailwind = fromApp(tailwindFile) as { default?: (options: unknown) => unknown }
     const make = tailwind.default ?? (tailwind as unknown as (options: unknown) => unknown)
     const postcss = createRequire(tailwindFile)("postcss") as (plugins: unknown[]) => Processor
-    return (await postcss([make({ base: files.dir, optimize: true })]).process(fs.readFileSync(files.css, "utf8"), { from: files.css })).css
+    return (await postcss([make({ base: files.dir, optimize: true })]).process(fromSource(fs.readFileSync(files.css, "utf8"), files.css, aliases), { from: files.css })).css
 }
 
 const html = (locale: string, classes: string, base: string, jobs: string): string =>
@@ -127,7 +136,7 @@ export async function framesOf(project: Project, app: string, config: GalleryCon
         app,
         files,
         work,
-        css: async () => [fonts, STILL_CSS, inStyle([await styleOf(files), ...files.sheets.map((file) => fs.readFileSync(file, "utf8"))].join("\n"), change)].join("\n"),
+        css: async () => [fonts, STILL_CSS, inStyle([await styleOf(files, aliasesOf(project, app)), ...files.sheets.map((file) => fs.readFileSync(file, "utf8"))].join("\n"), change)].join("\n"),
         vite: {
             configFile: false,
             root: work,
