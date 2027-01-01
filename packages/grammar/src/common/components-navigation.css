@@ -88,8 +88,13 @@
         :is([data-component="Text"] *, p *, li:not(nav *, footer *) > *).starci-core-link[data-grammar-link-content="text"][data-grammar-link-variant="inline"]:not([data-grammar-link-host]) { display: inline; min-block-size: 0; }
     }
 
-    /* A command in a sentence keeps its press height and lends the line none of it, so the lines stand as they do without it. */
-    :is([data-component="Text"] *, p *).starci-core-text-action { margin-block: calc((1lh - var(--starci-core-control-min-size)) / 2); }
+    /* A command in a sentence or among the facts is as tall as its words, one line or several, so what follows stands where it does without it. Its press height is laid round it, unseen. */
+    :is([data-component="Text"] *, p *, .starci-core-description-value *).starci-core-text-action { position: relative; min-block-size: 1lh; }
+    :is([data-component="Text"] *, p *, .starci-core-description-value *).starci-core-text-action::before {
+        position: absolute;
+        inset: min(0px, calc((100% - var(--starci-core-control-min-size)) / 2)) 0;
+        content: "";
+    }
 
     /* ---------- Breadcrumbs ---------- */
     .starci-core-breadcrumbs {
@@ -2016,8 +2021,8 @@
         margin: 0;
     }
 
-    /* A command among the facts keeps its press height and lends the row none of it, so a fact with a link is as tall as a fact of words. */
-    .starci-core-description-value :is(.starci-core-text-action, .starci-core-button[data-grammar-variant="link"]) {
+    /* A quiet button among the facts keeps its press height and lends the row none of it, so a fact with one is as tall as a fact of words. */
+    .starci-core-description-value .starci-core-button[data-grammar-variant="link"] {
         margin-block: calc((1lh - var(--starci-core-control-min-size)) / 2);
     }
     /* A quiet button paints nothing round its words, so its words start where the other values start. */

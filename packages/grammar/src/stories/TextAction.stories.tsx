@@ -47,3 +47,20 @@ export const SeveralLines: Story = {
     </div>
   ),
 };
+
+/** A command of several lines in a sentence pushes what follows it down, as plain words do. */
+export const TwoLinesInASentence: Story = {
+  globals: { grammarFamily: 'core', grammarTheme: 'light' },
+  render: () => (
+    <div style={{ inlineSize: '12rem' }}>
+      <G.Timeline label="Các bước" items={[
+        { id: 'a', title: <G.TextAction onPress={() => undefined}>Gửi báo giá cho chị Thu Trang và chờ trả lời</G.TextAction>, description: '09:41' },
+        { id: 'b', title: <G.TextAction onPress={() => undefined}>Duyệt</G.TextAction>, description: '09:45' },
+      ]} />
+      <G.DescriptionList items={[
+        { id: 'c', term: 'Nguồn', description: <G.TextAction onPress={() => undefined}>Khách hỏi trên trang Facebook của tiệm hôm qua</G.TextAction> },
+        { id: 'd', term: 'Người giữ', description: 'Hà Phạm' },
+      ]} />
+    </div>
+  ),
+};

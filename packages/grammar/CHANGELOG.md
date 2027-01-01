@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.66.2 - 2027-01-01
+
+- Fixed: a `TextAction` in a `Text`, a paragraph, a `Timeline` title or a `DescriptionList` is as tall as its words, so one of two lines no longer lies over what follows it. Its press area is unchanged. App follow-up: none.
+
 ## 0.66.1 - 2027-01-01
 
 - Fixed: a closed overlay (Drawer, Dialog, menu, tooltip) leaves no hidden element beside its trigger, so what stands before it is the last of its pane again: an `EmptyNotice` in a page with a Drawer stands in the middle. App follow-up: none.
