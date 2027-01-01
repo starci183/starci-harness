@@ -3,10 +3,9 @@ import { IsString, MaxLength, MinLength } from "class-validator"
 
 /** The posted link token and new password. */
 export class ResetRequest {
-    /** The token the link carries. */
+    /** The token the link carries. A link cut short in the mail is looked up as any other and told the same way, so no least length is asked. */
     @IsString()
-    @MinLength(16)
-    @MaxLength(256)
+    @MaxLength(2048)
     token!: string
 
     /** The new password. */

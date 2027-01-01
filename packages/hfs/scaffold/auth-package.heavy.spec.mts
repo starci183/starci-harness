@@ -102,6 +102,14 @@ test('the starter\'s passport integration is the glue the slot lists and its fro
   assert.ok(fs.readFileSync(path.join(auth, 'email-doors.ts'), 'utf8').startsWith('// Managed by @starci/hfs (slot fe.modules.auth.client)'));
 });
 
+test('a mailed link cut short reaches the look-up, which answers as for any link that is not one: its token has no least length', () => {
+  const dto = path.resolve(import.meta.dirname, '../templates/be/auth/src/features/api/auth/transport/http/dto');
+  for (const name of ['token', 'reset']) {
+    const field = /@IsString\(\)\n([^]*?)\n {4}token!: string/u.exec(fs.readFileSync(path.join(dto, `${name}.request.ts`), 'utf8'))?.[1];
+    assert.equal(field?.trim(), '@MaxLength(2048)', name);
+  }
+});
+
 test('the identity libraries are owned by no app file, and each entry of @starci/auth by its own glue', () => {
   const owners = loadSlotManifest().ruleParams.be.infraOwners;
   for (const library of IDENTITY_LIBRARIES) assert.deepEqual(owners[library], [], library);
