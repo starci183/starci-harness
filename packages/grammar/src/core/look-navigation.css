@@ -30,12 +30,6 @@
             margin-block-end: 0 !important;
             padding-block-end: 0 !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-horizontal-scroll-frame > .starci-horizontal-scroll-prev {
-            inset-inline-start: 0 !important;
-        }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-horizontal-scroll-frame > .starci-horizontal-scroll-next {
-            inset-inline-end: 0 !important;
-        }
         /* Every tab fills its track, the one control height less the 4 above and below it (32 on a desk, 36 on a phone), with 16 each side, the first one too (the track, not the label, stands on the content edge). */
         .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs .tabs__tab {
             --_tab-padding-start: var(--grammar-inset-card) !important;

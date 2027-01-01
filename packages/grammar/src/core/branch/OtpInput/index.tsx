@@ -2,10 +2,8 @@
 
 import { FieldSkeletonScope } from "../../leaf/Field/index.js"
 import { withRegionLoading } from "../../regionScope.js"
-import { useCallback, useId, useRef } from "react"
+import { useId } from "react"
 import { InputOTP, Label as HeroLabel, REGEXP_ONLY_DIGITS } from "@heroui/react"
-import { horizontalScrollRegionClassName } from "../../classNames.js"
-import { HorizontalScrollFrame } from "../../HorizontalScrollFrame.js"
 import type { NoChildren } from "../../tier.js"
 
 export type OtpInputProps = NoChildren & {
@@ -32,36 +30,19 @@ export type OtpInputProps = NoChildren & {
 }
 
 /**
- * Own the conventional six-digit OTP control and its intrinsic-width overflow treatment.
+ * Own the conventional six-digit OTP control.
  *
  * The slot strip is a `role="group"` named by `label` (or `labelledBy`), and the single hidden
  * `<input>` that receives the code carries the same name, so the control is announced as, e.g.,
- * "Verification code, group" and "Verification code, edit text". The strip scrolls only the slots,
- * which the focused input already reaches, so the region adds no extra Tab stop.
+ * "Verification code, group" and "Verification code, edit text". The slots never scroll: in a
+ * column under their 268 they give way together, so the whole code is in view while it is typed.
  */
 const OtpInputControl = (props: Omit<OtpInputProps, "isLoading">) => {
-    const regionRef = useRef<HTMLDivElement>(null)
     const generatedLabelId = useId()
-    const onChange = useCallback((nextValue: string) => {
-        props.onValueChange?.(nextValue)
-        window.requestAnimationFrame(() => {
-            const slots = regionRef.current?.querySelectorAll<HTMLElement>("[data-slot='input-otp-slot']")
-            if (!slots?.length) return
-            const activeIndex = Math.min(nextValue.length, slots.length - 1)
-            slots.item(activeIndex).scrollIntoView({ block: "nearest", inline: "nearest" })
-        })
-    }, [props.onValueChange])
-
     const labelId = props.label === undefined ? props.labelledBy : generatedLabelId
     const control = (
-        <HorizontalScrollFrame
-            ref={regionRef}
-            className={horizontalScrollRegionClassName}
-            data-grammar-overflow="always"
-            hideScrollBar
-            orientation="horizontal"
-            scrollPreviousLabel="Scroll left"
-            scrollNextLabel="Scroll right"
+        <div
+            className="starci-core-otp-control"
             {...(props.label === undefined ? { "data-component": "OtpInput", "data-tier": "branch" } : {})}
             {...(labelId === undefined ? {} : { role: "group", "aria-labelledby": labelId })}
         >
@@ -78,7 +59,7 @@ const OtpInputControl = (props: Omit<OtpInputProps, "isLoading">) => {
                 aria-invalid={props.isInvalid === true ? true : undefined}
                 aria-describedby={props.describedBy}
                 {...(labelId === undefined ? {} : { "aria-labelledby": labelId })}
-                onChange={onChange}
+                onChange={(nextValue) => props.onValueChange?.(nextValue)}
             >
                 <InputOTP.Group>
                     {Array.from({ length: 6 }, (_, index) => (
@@ -86,7 +67,7 @@ const OtpInputControl = (props: Omit<OtpInputProps, "isLoading">) => {
                     ))}
                 </InputOTP.Group>
             </InputOTP>
-        </HorizontalScrollFrame>
+        </div>
     )
 
     if (props.label === undefined) return control
@@ -105,12 +86,12 @@ const OtpInputControl = (props: Omit<OtpInputProps, "isLoading">) => {
 }
 
 /**
- * Own the conventional six-digit OTP control and its intrinsic-width overflow treatment.
+ * Own the conventional six-digit OTP control.
  *
  * The slot strip is a `role="group"` named by `label` (or `labelledBy`), and the single hidden
  * `<input>` that receives the code carries the same name, so the control is announced as, e.g.,
- * "Verification code, group" and "Verification code, edit text". The strip scrolls only the slots,
- * which the focused input already reaches, so the region adds no extra Tab stop.
+ * "Verification code, group" and "Verification code, edit text". The slots never scroll: in a
+ * column under their 268 they give way together, so the whole code is in view while it is typed.
  */
 const OtpInputRegion = ({ isLoading = false, ...props }: OtpInputProps) => isLoading
     ? <FieldSkeletonScope component="OtpInput" field={props} control={{ kind: "marks", count: 6 }} />
