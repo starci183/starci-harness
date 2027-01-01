@@ -31,7 +31,8 @@ import { Stand } from "./standingContext.js"
  * - `failed` (default): the server did not answer, or answered with a failure. While the browser says it is offline this reads as `offline`.
  * - `offline`: the reader's own connection is gone.
  * - `forbidden`: the reader has no right to see it. No retry: asking again gives the same answer.
- * - `missing`: the record was deleted or never existed. No retry.
+ * - `missing`: the record was deleted or never existed, on a page that is there (the ordinary 404). No retry; its way on is `back`. An address nothing answers is the
+ *   not-found page of `EmptyNotice`, the one with a picture.
  */
 export type ErrorReason = "failed" | "offline" | "forbidden" | "missing"
 

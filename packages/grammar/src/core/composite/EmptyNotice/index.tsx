@@ -20,7 +20,7 @@ import type { NoChildren } from "../../tier.js"
 import { Stand } from "../../standingContext.js"
 
 /**
- * The picture of the two system pages, the 404 and the 500: decorative art the app delivers
+ * The picture of the two pages Next.js itself falls back to, an address nothing answers (404) and an app that is gone (500): decorative art the app delivers
  * as a statics key (or a resolved `src`), drawn by `Illustration` at the state step: 160px, 120px below 48rem. It is
  * decorative (`aria-hidden`): the title says the state. A file that does not load, or a key nothing resolves, gives its place to the icon of the
  * reason (`missing` for the 404, `failed` for the 500): when the server is down the statics may be down with it.
@@ -39,9 +39,9 @@ type EmptyNoticeIcon = { readonly icon: IconSource; readonly illustration?: neve
 
 /**
  * The notice's one mark, by the scope of the state. A `region` (the default) is a state inside a page (an empty Section, a list or a
- * table, a no-match after a filter, a panel); a `page` is the whole page's state. Both wear an `icon`. Art stands on two pages only, the
- * not-found (404) and the server error (500: the whole app is gone, its frame too), and the caller says which one it draws: the type refuses an `illustration` without `systemPage`,
- * and on a region, so the rule is held by the compiler.
+ * table, a no-match after a filter, a panel); a `page` is the whole page's state. Both wear an `icon`. Art stands only where Next.js itself falls back: `not-found.tsx`
+ * (`not-found`: no page is at this address) and `global-error.tsx` (`server-error`: the whole app is gone, its frame too). The type refuses an `illustration` without
+ * `systemPage`, and on a region. A 404 the server answers about a record (deleted, never existed, an old link) on a page that is there is no such page: `isError reason="missing"`.
  */
 type EmptyNoticeMedia =
     | {
@@ -173,8 +173,9 @@ export type EmptyNoticeProps = EmptyNoticeBase & (EmptyNoticeRegular | EmptyNoti
  *
  * The one empty state of the Grammar: a centred stack of media, title, description and actions (one primary and at most one
  * secondary). Settled answer for a region with nothing, a page that has never held content, a no-match, or a page-level
- * failure. Every state takes an icon; only the 404 and the 500 that took the app's whole frame take an illustration. One page that failed while the frame
- * round it stands is `scope="page" isError`: the icon of its reason.
+ * failure. Every state takes an icon; an illustration stands only on the two pages Next.js falls back to: an address nothing answers (`not-found.tsx`, in the app's frame or
+ * without it) and the whole app gone (`global-error.tsx`). On a page that is there, a record that is not is `isError reason="missing"`, and a page that failed while
+ * the frame round it stands is `scope="page" isError`: both wear the icon of their reason.
  */
 export const EmptyNotice = ({
     message,
