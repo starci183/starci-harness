@@ -17,6 +17,10 @@ Earlier release notes are in Git at `85624cbbe`.
 - Look: an `EmptyNotice` stands in the middle of its region, with its icon or as a line (`mark="none"`). The line stood at the start edge. App follow-up: drop a wrapper that centred a line.
 - Added: `EntryHead identity` takes two marks, `{ marks: [<Mark />, <img ... />], name: "Northstar and Cedar Thread" }` (the type `EntryHeadPair`): each 56, the second 8 over the first, read out as one image by its `name`. One mark stays 40 and decorative. App follow-up: two logos the app laid over each other above an `EntryHead` go into `identity`.
 
+## 0.67.2 - 2027-01-01
+
+- Fixed: a title of `EntryHead` that takes two lines stands in the middle, as the mark and the line under it; it stood at the start. App follow-up: none.
+
 ## 0.67.1 - 2027-01-01
 
 - Look: the two controls that page a strip of `Tabs` or a `HorizontalScrollRegion` are bare carets of 16, with no edge and no fill, each in a gutter of 28 beside the content. They were bordered circles of 40, and in a region they lay over the content. The press area stays 40, and 44 by touch. App follow-up: drop a style that took the edge or the fill off them, and a test that finds them as an `IconButton`.

@@ -2,12 +2,16 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
-## 6.20.2 - 2027-01-01
+## 6.20.3 - 2027-01-01
 
 - Fixed: `starci app check --gate hfs --files` judges the `shape.yaml` and `shape.json` beside a named file. A wrong record passed there and was first refused by the check of the whole repository. App follow-up: none.
-- Changed: the pins of `@starci/grammar`, `@starci/eslint-grammar` 0.68.0, `@starci/eslint-canon-fe` 9.23.6, `@starci/stylelint-canon` 2.10.15 and `@starci/gallery` 0.2.8, and of `@starci/jest-preset` 3.2.0. App follow-up: none.
+- Changed: the pins of `@starci/grammar`, `@starci/eslint-grammar` 0.68.0, `@starci/eslint-canon-fe` 9.23.6, `@starci/stylelint-canon` 2.10.15 and `@starci/gallery` 0.2.9, and of `@starci/jest-preset` 3.2.0. App follow-up: none.
 - Fixed: the progress of the `test` gate counts the spec files Jest has finished, where it stood at 0 until the run ended. A step that cannot count, as the `hfs` gate or the `test` gate beside a CLI before 2.2.1, says `running` and for how long. App follow-up: none.
 - Removed: the priority of the steps of `app check`, which the CLI no longer reads, and the list of generated files that went into the keys of kept results. App follow-up: none.
+
+## 6.20.2 - 2027-01-01
+
+- Changed: the pins of `@starci/grammar` 0.67.2 and `@starci/gallery` 0.2.8. App follow-up: none.
 
 ## 6.20.1 - 2027-01-01
 
