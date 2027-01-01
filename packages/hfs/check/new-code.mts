@@ -31,6 +31,6 @@ export function newCodeCoverageFindings(predictions: readonly Prediction[], bran
   return predictions.flatMap((prediction) => {
     if (prediction.provider !== 'sonar' || prediction.metric !== 'new-code coverage' || prediction.value === undefined || prediction.minPercent === undefined || prediction.value >= prediction.minPercent) return [];
     return [{ code: COVERAGE_NEW_CODE, level: 'error', path: 'sonar-project.properties',
-      message: `the predicted new-code coverage is ${String(prediction.value)}% (${prediction.basis}), below the ${String(prediction.minPercent)}% main's Sonar gate holds it to: on ${branch} the server's gate and Codecov report only, the coverage of the changed lines does not (a local prediction from the unit-spec records)` }];
+      message: `the predicted new-code coverage is ${String(prediction.value)}% (${prediction.basis}), below the ${String(prediction.minPercent)}% main's Sonar gate holds it to: on ${branch} the server's gate and Codecov report only, the coverage of the changed lines does not (a local prediction from the unit specs of this run)` }];
   });
 }

@@ -62,5 +62,5 @@ test('a child whose threads fill their heap ends in the message that names the c
   fs.mkdirSync(path.join(root, 'node_modules'));
   fs.symlinkSync(prettierRoot, path.join(root, 'node_modules', 'prettier'), 'junction');
   const execute = async (request: HeavyNodeRequest) => nativeTestNode({ ...request, env: { ...process.env, NODE_OPTIONS: '--max-old-space-size=48' } });
-  await assert.rejects(formatFindings({ repoRoot: root, files: Object.keys(files).filter((f) => f.endsWith('.ts')), execute }), { code: 'HFS_NODE_INCOMPLETE', message: /ran out of its JavaScript heap, so nothing was judged\. The cap is caps\.eslint\.capMb/u });
+  await assert.rejects(formatFindings({ repoRoot: root, files: Object.keys(files).filter((f) => f.endsWith('.ts')), execute }), { code: 'HFS_NODE_INCOMPLETE', message: /ran out of its JavaScript heap, so nothing was judged\. NODE_OPTIONS=--max-old-space-size=<MiB> sets another/u });
 });
