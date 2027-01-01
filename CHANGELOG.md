@@ -6,7 +6,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 - Fixed: in 2.1.3 the `hfs` gate of an app reached no verdict (`HFS_STEP_FAILED`): `starci npm exec -- node` refused the options that stand before the file. An app goes from 2.1.2 to 2.1.4; the CLI's own tests now run the gate through the built CLI.
 - Fixed: the gallery draws the not-found pages of an app and says why a page is broken (@starci/gallery 0.2.3).
-- Fixed: a closed overlay leaves no hidden element beside its trigger, and a warning in a message puts its button under the words where there is no room beside them (@starci/grammar 0.66.1).
+- Fixed: a closed overlay leaves no hidden element beside its trigger, and a card in a message puts its button under the words when they have no room beside it (@starci/grammar 0.66.1).
 
 ## 2.1.3 - 2027-01-01
 
