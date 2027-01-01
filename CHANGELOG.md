@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 2.1.7 - 2027-01-01
 
+- Changed: the CLI requires @starci/hfs@6.19.6, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).
+
 - Changed: a field and a border button are outlined on white and raised on the grey, and a sign-in stands straight on the grey: its head in the middle over the form, the providers under it (@starci/grammar 0.67.0, breaking for `EntryFrame layout="centred"` and `SocialSignIn`).
 - Added: the `hfs` gate refuses a `package-lock.json`, the root one or a nested one, that is behind its `package.json` (@starci/hfs 6.19.6).
 - Fixed: the gallery draws failed, missing and loading pages through the app's own files, and follows a raised package by itself (@starci/gallery 0.2.6).
