@@ -850,10 +850,14 @@
         block-size: var(--grammar-icon-control);
     }
 
-    /* The provider buttons and their "or" divider (`SocialSignIn`): one column, the item gap (12) between them. */
+    /* The "or" divider and the provider buttons under it (`SocialSignIn`): one column, 8 between two buttons, 16 under the divider. */
     .starci-core-social-sign-in {
         display: grid;
-        gap: var(--grammar-item-gap);
+        gap: var(--grammar-inline-gap);
+    }
+
+    .starci-core-social-sign-in > [data-grammar-divider="labelled"] {
+        margin-block-end: var(--grammar-inline-gap);
     }
 
     /* The places a link can be sent to (`ShareTargets`): equal cells that share the width, each cell the whole press target, its mark over its name. */

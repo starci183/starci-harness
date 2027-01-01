@@ -14,8 +14,8 @@ export type SocialSignInProvider = {
 export type SocialSignInProps = NoChildren & {
     /** The providers in the order they stand (Google, then GitHub). */
     readonly providers: ReadonlyArray<SocialSignInProvider>
-    /** The word that divides the provider buttons from the credential form ("hoặc"), in the app's language. */
-    readonly dividerLabel: string
+    /** The word that divides the form above from the provider buttons ("or"), in the app's language. Left out where no form stands above them: then there is no divider. */
+    readonly dividerLabel?: string
     /** The provider the browser is leaving for, or undefined; every button is disabled while one is pending. */
     readonly pendingId?: string | undefined
     /** The label the pending button shows in place of its own; it names the provider ("Đang chuyển sang Google…"). */
@@ -27,14 +27,15 @@ export type SocialSignInProps = NoChildren & {
 const isBrand = (id: string): id is BrandMarkName => id === "google" || id === "github"
 
 /**
- * Use when a sign-in offers identity providers above its fields; not as a hand-built row of brand buttons.
+ * Use when a sign-in offers identity providers, under its form or alone; not as a hand-built row of brand buttons.
  *
- * `SocialSignIn`: sign in with an identity provider, the one block every app uses. A full-width border `Button` per provider with the provider's
+ * `SocialSignIn`: sign in with an identity provider, the one block every app uses. First the labelled divider that leads on from the form, then a full-width border `Button` per provider with the provider's
  * logo at its start (`startBrand`: Google's four-colour "G", GitHub's monochrome mark) and the app's label; the pressed provider shows a spinner and the app's
- * `pendingLabel`, and every button is disabled while one is pending; then the labelled divider that leads to the credential form. All words come from the app.
+ * `pendingLabel`, and every button is disabled while one is pending. All words come from the app.
  */
 export const SocialSignIn = ({ providers, dividerLabel, pendingId, pendingLabel, isDisabled = false, onChoose }: SocialSignInProps) => (
     <div className="starci-core-social-sign-in" data-component="SocialSignIn" data-tier="composite">
+        {dividerLabel === undefined ? null : <Divider label={dividerLabel} />}
         {providers.map((provider) => {
             const isPending = pendingId === provider.id
             return (
@@ -51,6 +52,5 @@ export const SocialSignIn = ({ providers, dividerLabel, pendingId, pendingLabel,
                 </Button>
             )
         })}
-        <Divider label={dividerLabel} />
     </div>
 )

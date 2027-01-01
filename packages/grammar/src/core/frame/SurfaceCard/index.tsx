@@ -82,7 +82,7 @@ type Shell = {
     readonly isHighlight?: boolean
     /**
      * Grammar-owned width contract. `content` (default): the card fills its host. `narrow`: capped at 30rem, left-aligned. A card
-     * inside a message is `MessageBubble content="card"`, never a SurfaceCard. `formCompact`: the centred form measure of the one form that has no page around it (sign-in).
+     * inside a message is `MessageBubble content="card"`, never a SurfaceCard. `formCompact`: the centred form measure of a form on a card with no page around it (an invitation to accept); a sign-in stands in an `EntryFrame`, with no card.
      */
     readonly measure?: SurfaceCardMeasure
 }

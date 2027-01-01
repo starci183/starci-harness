@@ -5,9 +5,13 @@ Earlier release notes are in Git at `85624cbbe`.
 ## 0.67.0 - 2027-01-01
 
 - Fixed, Core: the views (`Tabs`) under the name of a side pane have no line under them where nothing follows them in their `PaneSection`, and what stands below keeps 16 from them. Their height is the one they have with a list after them. App follow-up: drop a `Stack` that wraps the `PaneHeader` and the `Tabs` only to keep that line away.
-
 - Look, Core: a field (`Input`, `Textarea`, `Select`, `SearchField` and the rest) and a `Button variant="border"` follow the ground they stand on, everywhere. On white (a card, the white pane, a dialog, a drawer, a popover) they are outlined: clear, with one line. On the grey (the page, a pane or a rail beside the white one, an `Inset`, a card inside a card) they are raised: white with the thin shadow of a field. They were a grey fill there. A bordered icon button, the composer, the segmented views and a control in an `Alert` or a message keep their look. The heights are the same. App follow-up: none.
 - Fixed, Core: a `Select appearance="pill"` or `"compact"` wears the same edge as every other field; the first cell of an `OtpInput` shows its whole line; in forced colours every field shows its edge. App follow-up: none.
+- Added: `EntryHead` (`identity`, `title`, `description`, `isLoading`), the head of a page that stands before the app: the mark held 48 high, the h1 at 24, one muted line, all centred, with 32 under it. The mark is the app's logo (an `img` or an `svg`) or an `Avatar shape="rounded"`, which draws two letters.
+- Breaking: `EntryFrame layout="centred"` takes no `identity`. App follow-up: `identity={<Mark />}` and the `Heading` in the form become one `<EntryHead identity={<Mark />} title="..." description="..." />`, the first child of the form.
+- Look, both families: the form column of a centred `EntryFrame` spaces its children by 16. Under an `EntryHead` the whole stands in the middle of the window, and a form taller than the window starts at its top. App follow-up: drop the `Stack` that only spaced the head, the notice, the form and the links.
+- Look, Core: a centred entry with no card in it stands straight on the grey, 360 wide. With a `SurfaceCard` it stays 424. App follow-up: in a sign-in and a sign-up, drop the `SurfaceCard` in the `EntryFrame`.
+- Changed: `SocialSignIn` stands under the form: the divider first, then the buttons, 8 apart. `dividerLabel` is optional. App follow-up: move `<SocialSignIn>` from above the `Form` to under it; where no form stands above it, delete `dividerLabel`.
 
 ## 0.66.3 - 2027-01-01
 

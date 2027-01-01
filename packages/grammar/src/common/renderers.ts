@@ -2,6 +2,7 @@
 // folder of its tier under src/core: leaf, branch, composite or frame.
 export { GrammarRoot, type GrammarRootProps } from "../core/frame/GrammarRoot/index.js"
 export { EntryFrame, type EntryFrameProps } from "../core/frame/EntryFrame/index.js"
+export { EntryHead, type EntryHeadProps } from "../core/composite/EntryHead/index.js"
 export { AgentName, type AgentNameProps } from "../core/leaf/AgentName/index.js"
 export { Badge, type BadgeProps, type BadgeTone } from "../core/leaf/Badge/index.js"
 export { Button, type ButtonLook, type ButtonProps, type ButtonSize, type ButtonTone, type ButtonType, type ButtonVariant } from "../core/leaf/Button/index.js"

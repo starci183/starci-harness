@@ -1,6 +1,6 @@
 /*
  * The ramp steps Core takes where it differs from Common (common/ramps.css). The console has four type sizes and two weights (400, 500):
- * 24 for a key figure and the heading of a sign-in card; 18 / 26 for the one heading of a page or of the open item in the white pane;
+ * 24 for a key figure and the title of an entry (`EntryHead`); 18 / 26 for the one heading of a page or of the open item in the white pane;
  * 14 for row names, group headings, buttons (500) and running text (400); 12 muted for secondary text, times, group labels and table heads.
  * The reading and site groups keep Common's values, as Offset Pop does.
  */
@@ -54,11 +54,12 @@
         --grammar-type-label-field-line: 1rem;
     }
 
-    /* One white card in the middle of the ground: a centred entry's form is 424 wide. */
+    /* A centred entry stands straight on the ground, a column 360 wide. With a card in it the column is 424 wide, and the whole width on a phone. */
     /* @grammar-owner: EntryFrame */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-entry-frame[data-grammar-entry-layout="centred"] { --grammar-entry-form-measure: 26.5rem; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-entry-frame[data-grammar-entry-layout="centred"] { --grammar-entry-form-measure: 22.5rem; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-entry-frame[data-grammar-entry-layout="centred"]:has(.starci-core-entry-form .starci-core-surface-card) { --grammar-entry-form-measure: 26.5rem; }
 
     @media (max-width: 47.999rem) {
-        .grammar-common-root[data-grammar-family="core"] .starci-core-entry-frame[data-grammar-entry-layout="centred"] { --grammar-entry-form-measure: 100%; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-entry-frame[data-grammar-entry-layout="centred"]:has(.starci-core-entry-form .starci-core-surface-card) { --grammar-entry-form-measure: 100%; }
     }
 }

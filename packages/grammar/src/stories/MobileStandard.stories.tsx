@@ -75,34 +75,27 @@ const SignIn = ({ invalid = false }: { readonly invalid?: boolean }) => {
   const [name, setName] = useState('');
   const [secret, setSecret] = useState('khoa-quan-tri-rat-dai-1234567890');
   return (
-    <G.EntryFrame layout="centred" label="Đăng nhập Launch" identity={<G.Cluster gap="inline" align="center"><G.Text isStrong>NIVO</G.Text><G.Badge tone="accent">Launch</G.Badge></G.Cluster>} tools={<LanguageSwitch />} footer={null}>
-      <G.SurfaceCard ariaLabel="Đăng nhập Launch">
-        <G.Stack gap="region">
-          <G.Stack gap="row">
-            <G.Heading level={1}>Đăng nhập Launch</G.Heading>
-            <G.Text tone="muted">Dành cho nhân viên NIVO cài và cập nhật NIVO trên VPS của khách.</G.Text>
-          </G.Stack>
-          <G.Form label="Đăng nhập Launch" onSubmit={noop}>
-            <G.Stack gap="row">
-              <G.Input id="mobile-operator" name="operator" label="Tên của bạn" placeholder="Ví dụ: Mai Anh" description="Tên này được ghi vào mọi biên bản bàn giao bạn tạo." isRequired value={name} onValueChange={setName} />
-              <G.Input
-                id="mobile-master-key"
-                name="masterKey"
-                kind="password"
-                label="Khoá quản trị"
-                description="Khoá chỉ nằm trong bộ nhớ của trang. Tải lại trang là phải nhập lại."
-                revealLabel="Hiện khoá"
-                hideLabel="Ẩn khoá"
-                isRequired
-                value={secret}
-                onValueChange={setSecret}
-                {...(invalid ? { isInvalid: true, errorMessage: 'Khoá không đúng.' } : {})}
-              />
-              <G.Button variant="primary" width="fill" type="submit">Đăng nhập</G.Button>
-            </G.Stack>
-          </G.Form>
+    <G.EntryFrame layout="centred" label="Đăng nhập quản trị" tools={<LanguageSwitch />} footer={null}>
+      <G.EntryHead identity={<G.Avatar name="Quản Trị" shape="rounded" tone="strong" isDecorative />} title="Đăng nhập quản trị" description="Dành cho nhân viên cài và cập nhật máy chủ của khách." />
+      <G.Form label="Đăng nhập quản trị" onSubmit={noop}>
+        <G.Stack gap="row">
+          <G.Input id="mobile-operator" name="operator" label="Tên của bạn" placeholder="Ví dụ: Mai Anh" description="Tên này được ghi vào mọi biên bản bàn giao bạn tạo." isRequired value={name} onValueChange={setName} />
+          <G.Input
+            id="mobile-master-key"
+            name="masterKey"
+            kind="password"
+            label="Khoá quản trị"
+            description="Khoá chỉ nằm trong bộ nhớ của trang. Tải lại trang là phải nhập lại."
+            revealLabel="Hiện khoá"
+            hideLabel="Ẩn khoá"
+            isRequired
+            value={secret}
+            onValueChange={setSecret}
+            {...(invalid ? { isInvalid: true, errorMessage: 'Khoá không đúng.' } : {})}
+          />
+          <G.Button variant="primary" width="fill" type="submit">Đăng nhập</G.Button>
         </G.Stack>
-      </G.SurfaceCard>
+      </G.Form>
     </G.EntryFrame>
   );
 };

@@ -43,31 +43,107 @@ export const LongCopy: Story = { render: () => <EntryDemo long /> };
 export const LoadingForm: Story = { render: () => <EntryDemo state="loading" /> };
 export const ErrorForm: Story = { render: () => <EntryDemo state="error" /> };
 
-/** The centred entry: no context pane, the identity and tools on one bar, the form alone in the middle of the page. */
+const noop = (): void => undefined;
+const PROVIDERS = [
+  { id: 'google', label: 'Continue with Google' },
+  { id: 'github', label: 'Continue with GitHub' },
+] as const;
+
+const Mark = () => <G.Avatar name="Cedar Thread" shape="rounded" tone="strong" isDecorative />;
+const Language = () => <G.Link href="#language">Language and region</G.Link>;
+const Legal = () => (
+  <G.NavLandmark label="Legal information" layout="bar">
+    <G.Link href="#privacy">Privacy</G.Link>
+    <G.Link href="#terms">Terms</G.Link>
+  </G.NavLandmark>
+);
+
+const SignInForm = ({ isInvalid = false }: { readonly isInvalid?: boolean }) => (
+  <G.Form label="Sign in with email" onSubmit={noop}>
+    <G.Stack gap="row">
+      <G.Input id="centred-email" name="email" label="Email address" kind="email" placeholder="you@company.com" {...(isInvalid ? { isInvalid: true, errorMessage: 'This address has no account here.' } : {})} />
+      <G.Input id="centred-password" name="password" label="Password" kind="password" revealLabel="Show password" hideLabel="Hide password" />
+      <G.Button type="submit" variant="primary" width="fill">Sign in</G.Button>
+    </G.Stack>
+  </G.Form>
+);
+
+const OtherWays = () => (
+  <G.Cluster gap="row" justify="between">
+    <G.Link href="#forgot">Forgot password?</G.Link>
+    <G.Link href="#sign-up">Sign up</G.Link>
+  </G.Cluster>
+);
+
+/** A sign-in: the head, the form, the other ways in, the links, straight on the ground. The form column spaces them. */
 export const Centred: Story = {
   render: () => (
-    <G.EntryFrame
-      layout="centred"
-      label="Access your workspace"
-      identity={<G.Text isStrong>Northstar</G.Text>}
-      tools={<G.Link href="#language">Language and region</G.Link>}
-      footer={
-        <G.NavLandmark label="Legal information" layout="bar">
-          <G.Link href="#privacy">Privacy</G.Link>
-          <G.Link href="#terms">Terms</G.Link>
-        </G.NavLandmark>
-      }
-    >
-      <G.SurfaceCard ariaLabel="Sign in">
-        <G.Stack gap="row">
-          <G.Stack gap="inline">
-            <G.Heading level={1} scale="title">Sign in</G.Heading>
-            <G.Text tone="muted">Use your workspace email to continue.</G.Text>
-          </G.Stack>
-          <G.Input id="centred-email" name="email" label="Email address" kind="email" />
-          <G.Input id="centred-password" name="password" label="Password" kind="password" />
-          <G.Button variant="primary" width="fill">Continue</G.Button>
-        </G.Stack>
+    <G.EntryFrame layout="centred" label="Sign in" tools={<Language />} footer={<Legal />}>
+      <G.EntryHead identity={<Mark />} title="Sign in" description="Cedar Thread" />
+      <SignInForm />
+      <G.SocialSignIn providers={PROVIDERS} dividerLabel="or" pendingLabel="Leaving for Google…" onChoose={noop} />
+      <OtherWays />
+    </G.EntryFrame>
+  ),
+};
+
+/** One way in only: no divider, and the whole stands in the middle of the window. */
+export const CentredOneProvider: Story = {
+  render: () => (
+    <G.EntryFrame layout="centred" label="Sign in" tools={<Language />} footer={null}>
+      <G.EntryHead identity={<Mark />} title="Sign in" description="Cedar Thread" />
+      <G.SocialSignIn providers={PROVIDERS.slice(0, 1)} pendingLabel="Leaving for Google…" onChoose={noop} />
+    </G.EntryFrame>
+  ),
+};
+
+/** It failed: the notice stands between the head and the form, and the field says what is wrong with it. */
+export const CentredFailed: Story = {
+  render: () => (
+    <G.EntryFrame layout="centred" label="Sign in" tools={<Language />} footer={<Legal />}>
+      <G.EntryHead identity={<Mark />} title="Sign in" description="Cedar Thread" />
+      <G.Alert tone="negative" title="You are not in yet" description="This Google account does not belong to company.com. Choose the company's account." />
+      <SignInForm isInvalid />
+      <G.SocialSignIn providers={PROVIDERS} dividerLabel="or" pendingLabel="Leaving for Google…" onChoose={noop} />
+      <OtherWays />
+    </G.EntryFrame>
+  ),
+};
+
+/** The workspace is not read yet: the head holds its height. */
+export const CentredLoadingHead: Story = {
+  render: () => (
+    <G.EntryFrame layout="centred" label="Sign in" tools={<Language />} footer={<Legal />}>
+      <G.EntryHead identity={<Mark />} title="Sign in" description="Cedar Thread" isLoading />
+      <SignInForm />
+    </G.EntryFrame>
+  ),
+};
+
+/** The head keeps its 32 as the first child of a `Form` and of a `Stack` too: the two columns of fields start at the same height. */
+export const HeadInAFormAndAStack: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <G.Grid kind="cards">
+      <G.Form label="In a form" onSubmit={noop}>
+        <G.EntryHead identity={<Mark />} title="In a form" description="Cedar Thread" />
+        <G.Input id="in-form" name="in-form" label="Email address" kind="email" />
+      </G.Form>
+      <G.Stack gap="row">
+        <G.EntryHead identity={<Mark />} title="In a Stack" description="Cedar Thread" />
+        <G.Input id="in-stack" name="in-stack" label="Email address" kind="email" />
+      </G.Stack>
+    </G.Grid>
+  ),
+};
+
+/** A task kept on a card: the card under the head, 424 wide, and edge to edge on a phone. */
+export const CentredCard: Story = {
+  render: () => (
+    <G.EntryFrame layout="centred" label="Accept the invitation" tools={<Language />} footer={<Legal />}>
+      <G.EntryHead identity={<Mark />} title="Join Cedar Thread" description="Alex Morgan invited you" />
+      <G.SurfaceCard ariaLabel="Your account">
+        <SignInForm />
       </G.SurfaceCard>
     </G.EntryFrame>
   ),

@@ -3,9 +3,9 @@ import { useState } from 'react';
 import * as G from '../common/index.js';
 
 /**
- * SIGN IN WITH A PROVIDER. A full-width border button per provider with the provider's logo at its
+ * SIGN IN WITH A PROVIDER. Under the form: the "or" divider first, then a full-width border button per provider with the provider's logo at its
  * start (Google's four-colour "G", GitHub's monochrome mark, Grammar's own SVG at the 16 control icon size), the app's label, a pending state that names the provider
- * while every button is disabled, then the "hoặc" divider that leads to the credential form. Every word is the app's.
+ * while every button is disabled. With no form above it, no `dividerLabel` and no divider. Every word is the app's.
  */
 const meta: Meta = { title: 'Controls/Social sign-in (0.64.30)', parameters: { layout: 'padded' } };
 export default meta;
@@ -29,7 +29,7 @@ export const Block: Story = {
   },
 };
 
-/** The three fixed states side by side: rest, Google pending, GitHub pending, and the whole block disabled. */
+/** The three fixed states side by side: rest, Google pending, GitHub pending, the whole block disabled, and alone with no divider. */
 export const States: Story = {
   render: () => (
     <G.Grid kind="cards">
@@ -44,6 +44,9 @@ export const States: Story = {
       </G.Stack>
       <G.Stack gap="section" measure="form">
         <G.SocialSignIn providers={PROVIDERS} dividerLabel="hoặc" pendingLabel="" isDisabled onChoose={() => undefined} />
+      </G.Stack>
+      <G.Stack gap="section" measure="form">
+        <G.SocialSignIn providers={PROVIDERS} pendingLabel="Đang chuyển sang Google…" onChoose={() => undefined} />
       </G.Stack>
     </G.Grid>
   ),

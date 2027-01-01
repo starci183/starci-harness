@@ -67,16 +67,104 @@
         max-inline-size: min(100%, var(--grammar-entry-form-measure));
     }
 
-    /* Centred: one column at every width; the identity leads the bar the tools close. */
+    /* Centred: one column at every width, the tools at the trailing end of the top. */
     .starci-core-entry-bar {
         display: flex;
         min-inline-size: 0;
         align-items: center;
-        justify-content: space-between;
-        gap: var(--grammar-row-gap);
+        justify-content: flex-end;
     }
 
-    .starci-core-entry-bar-identity,
+    /* The form column spaces what the app puts in it: the notice, the form, the other ways in, the links. */
+    .starci-core-entry-frame[data-grammar-entry-layout="centred"] .starci-core-entry-form {
+        --starci-core-flow-gap: var(--grammar-row-gap);
+
+        display: flex;
+        flex-direction: column;
+        gap: var(--starci-core-flow-gap);
+    }
+
+    .starci-core-entry-form > * {
+        min-inline-size: 0;
+    }
+
+    /*
+     * Under a head the task stands in the middle of the window: the top and the foot share what is left in equal parts, whatever each holds, and never get
+     * smaller than what they hold, so a form taller than the window starts under the tools and the page scrolls.
+     */
+    .starci-core-entry-frame[data-grammar-entry-layout="centred"] .starci-core-entry-task:has(.starci-core-entry-head) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(min-content, 1fr) auto minmax(min-content, 1fr);
+    }
+
+    .starci-core-entry-task:has(.starci-core-entry-head) > .starci-core-entry-bar {
+        align-self: start;
+    }
+
+    .starci-core-entry-task:has(.starci-core-entry-head) > .starci-core-entry-center {
+        padding-block: var(--grammar-inset-open);
+    }
+
+    .starci-core-entry-task:has(.starci-core-entry-head) > .starci-core-entry-footer {
+        align-self: end;
+    }
+
+    /* The head of an entry: the mark, the title, one muted line. 16 under the mark and 8 under the title. */
+    .starci-core-entry-head {
+        --_gap-after: 0rem;
+
+        display: flex;
+        min-inline-size: 0;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+        margin-block-end: calc(var(--grammar-section-gap) - var(--_gap-after));
+        text-align: center;
+    }
+
+    /* The 32 under a head counts in the gap of the column, the Stack or the Form it is a child of. */
+    :is(.starci-core-entry-form, .starci-core-stack) > .starci-core-entry-head {
+        --_gap-after: var(--starci-core-flow-gap);
+    }
+
+    .starci-core-form:not([data-grammar-form-layout="inline"]) > .starci-core-entry-head {
+        --_gap-after: var(--grammar-row-gap);
+    }
+
+    .starci-core-form:has(> :is(.starci-core-fieldset, .starci-core-section)) > .starci-core-entry-head {
+        --_gap-after: var(--grammar-section-gap);
+    }
+
+    .starci-core-entry-head:last-child {
+        margin-block-end: 0;
+    }
+
+    .starci-core-entry-head-mark {
+        display: flex;
+        max-inline-size: 100%;
+        block-size: var(--grammar-entry-mark-size);
+        align-items: center;
+        justify-content: center;
+        margin-block-end: var(--grammar-inline-gap);
+    }
+
+    .starci-core-entry-head-mark > :is(img, svg) {
+        inline-size: auto;
+        max-inline-size: 100%;
+        block-size: 100%;
+        object-fit: contain;
+    }
+
+    /* The mark of a workspace in letters: the same 48, with the corner of a field. */
+    .starci-core-entry-head-mark > .starci-core-avatar[data-grammar-avatar-size] {
+        --avatar-size: var(--grammar-entry-mark-size);
+        --grammar-radius-chip: var(--grammar-radius-field);
+
+        inline-size: var(--grammar-entry-mark-size);
+        block-size: var(--grammar-entry-mark-size);
+    }
+
     .starci-core-entry-bar-tools {
         display: flex;
         min-inline-size: 0;
