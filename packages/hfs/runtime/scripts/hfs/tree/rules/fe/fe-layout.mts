@@ -43,7 +43,16 @@ const unknownLayer = (fe: FeTree, file: FeFile): string | null => {
   return folder === 'src' && rest.length > 0 ? layer ?? null : null;
 };
 
-/** With two or more apps the shared package stops below the block, and an app holds no layer the declared package owns. */
+/** Whether a file of this component's folder uses something of its app, a type included: a package cannot reach it, so the component stays in the app. */
+const usesItsApp = (fe: FeTree, file: FeFile): boolean => fe.sources
+  .filter(other => other.root === file.root && other.slot === file.slot)
+  .some(other => other.skeleton.uses.some(({ specifier }) => specifier.startsWith('@/')
+    || (specifier.startsWith('.') && !`${path.posix.join(path.posix.dirname(other.rel), specifier)}/`.startsWith(`${file.root}/`))));
+
+/**
+ * With two or more apps the shared package stops below the block, and a component that uses nothing of its app lies in that package. One that
+ * uses a type, a hook or a module of its app stays there, in the layer it is.
+ */
 const sideOfTier = ({ tree }: Judging, fe: FeTree, file: FeFile): string | null => {
   const { config } = tree;
   if (config.apps.length < 2) return null;
@@ -59,9 +68,9 @@ const sideOfTier = ({ tree }: Judging, fe: FeTree, file: FeFile): string | null 
   const tier = file.kind;
   if (file.slot !== 'fe.components' || tier === null || !sharedKinds.includes(tier)) return null;
   const root = (shared?.path ?? '').replace(/<[^>]+>/gu, 'probe').replace(/\/$/u, '');
-  return fe.place(`${root}/package.json`).status === 'owned'
-    ? `\`${tier}/\` knows no feature, and this repository has multiple apps, so one copy belongs to every app. Move it to \`packages/ui/src/${tier}/\`.`
-    : null;
+  if (fe.place(`${root}/package.json`).status !== 'owned' || usesItsApp(fe, file)) return null;
+  const home = config.frontend.components.find(folder => folder.startsWith('packages/')) ?? 'packages/<family>-ui/src';
+  return `This component uses nothing of its app, and the repository has more than one app, so one copy serves them all. Move it to \`${home}/${tier}/\`.`;
 };
 
 /** The default exports of a file with where they stand, a null name for an anonymous one. */

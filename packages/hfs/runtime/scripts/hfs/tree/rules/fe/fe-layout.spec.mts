@@ -26,11 +26,18 @@ test('a component tree holds folders of components, their own names, and reads n
   ]);
 });
 
-test('with two apps a layer that knows no feature lies in the shared package, and one that does lies in its app', (t) => {
+test('with two apps a component that uses nothing of its app lies in the shared package, and one that does lies in its app', (t) => {
   const apps = [{ name: 'web', kind: 'next' }, { name: 'admin', kind: 'next' }];
   const two = (files: FileMap): string[] => said(judged(t, RULES, { profile: 'fe', files, apps, declaration: { optionalSlots: ['repo.packages', 'fe.package.ui'], grammar: 'core' } }).filter(item => item.ruleId === 'FE_SOURCE_FORM'));
   const shared = { '../package.json': JSON.stringify({ private: true, workspaces: ['fe/apps/*', 'fe/packages/*'] }), 'packages/fixture-ui/package.json': JSON.stringify({ name: '@fixture/ui' }) };
   assert.deepEqual(two({ ...shared, [`${S}/components/blocks/Card/index.tsx`]: 'export const Card = 1;\n' }), []);
+  const part = `${S}/components/composites/CardHead`;
+  for (const from of ['@/modules/types/card', '../../../modules/types/card']) {
+    assert.deepEqual(two({ ...shared, [`${S}/modules/types/card.ts`]: 'export type Card = string;\n', [`${part}/index.tsx`]: `import type { Card } from '${from}';\nexport const CardHead = (card: Card) => card;\n`, [`${part}/classNames.ts`]: 'export const NAMES = {};\n' }), [], from);
+  }
+  assert.deepEqual(two({ ...shared, [`${part}/index.tsx`]: "import { NAMES } from './classNames';\nexport const CardHead = NAMES;\n", [`${part}/classNames.ts`]: 'export const NAMES = {};\n' }), [
+    `FE_SOURCE_FORM ${part}/classNames.ts:1`, `FE_SOURCE_FORM ${part}/index.tsx:1`,
+  ]);
   assert.deepEqual(two({ ...shared, [`${S}/components/leaves/Mark/index.tsx`]: 'export const Mark = 1;\n', 'packages/fixture-ui/src/blocks/Card/index.tsx': 'export const Card = 1;\n' }), [
     `FE_SOURCE_FORM ${S}/components/leaves/Mark/index.tsx:1`, 'FE_SOURCE_FORM packages/fixture-ui/src/blocks/Card/index.tsx:1',
   ]);
