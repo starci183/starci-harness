@@ -192,7 +192,7 @@ export const CentredConsent: Story = {
 export const CentredCard: Story = {
   render: () => (
     <G.EntryFrame layout="centred" label="Accept the invitation" footer={<Languages />}>
-      <G.EntryHead identity={<Mark />} title="Join Cedar Thread" description="Alex Morgan invited you" />
+      <G.EntryHead identity={<Mark />} title="Join Cedar Thread Hotels and Residences" description="Alex Morgan invited you" />
       <G.SurfaceCard ariaLabel="Your account">
         <SignInForm />
       </G.SurfaceCard>

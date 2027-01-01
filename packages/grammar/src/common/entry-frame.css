@@ -216,3 +216,9 @@
         .starci-core-entry-task { padding: var(--grammar-inset-wide); }
     }
 }
+@layer starci-grammar-lock {
+    /* The vendor's Typography sets its own start alignment; a title of two lines stands on the axis of the mark and the line under it. */
+    .starci-core-entry-head > [data-component="Heading"] {
+        text-align: inherit !important;
+    }
+}
