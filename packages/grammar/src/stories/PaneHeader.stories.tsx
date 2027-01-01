@@ -342,3 +342,30 @@ export const ListNameWithViews: Story = {
         </Matrix>
     ),
 }
+
+/** Nothing stands under the views where the list is empty: the notice is in the other pane. The views keep their height and have no line under them, as with a list after them. */
+export const ListNameWithViewsAlone: Story = {
+    globals: { grammarFamily: "core" },
+    render: () => (
+        <Matrix>
+            {[false, true].map((hasList) => (
+                <State key={String(hasList)} label={hasList ? "A list after the views" : "The views end the pane"} direction="column">
+                    <div style={{ blockSize: "20rem", display: "flex" }}>
+                        <G.PaneGrid label={hasList ? "With a list" : "Without a list"} areas={{ base: ["list", "main"], medium: ["list main"] }} columns={{ base: ["fill"], medium: ["list", "fill"] }} rows={{ base: ["auto", "fill"], medium: ["fill"] }}>
+                            <G.Pane area="list" content="full" label="Inbox">
+                                <G.PaneSection gap="row">
+                                    <G.PaneHeader title="Inbox" headingLevel={1} actions={actions} />
+                                    {views("mail")}
+                                    {hasList ? <G.Text tone="muted">The list.</G.Text> : null}
+                                </G.PaneSection>
+                            </G.Pane>
+                            <G.Pane area="main" content="full" label="Mail">
+                                <G.PaneSection align="center" grow><G.EmptyNotice scope="page" message="No mail yet" description="A new mail shows here." /></G.PaneSection>
+                            </G.Pane>
+                        </G.PaneGrid>
+                    </div>
+                </State>
+            ))}
+        </Matrix>
+    ),
+}

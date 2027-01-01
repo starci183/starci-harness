@@ -136,6 +136,11 @@
             border-block-end: 0 !important;
             padding-block-end: var(--grammar-inline-gap);
         }
+        /* So does the name of a side pane with its views as the last thing under it: the line stays only where a list scrolls under them. What follows stands where a list would. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-pane-section:has(> .starci-core-pane-header + .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"][data-grammar-tabs-pane="side"]:last-child):not(:has(~ .starci-core-pane-section[data-grammar-pane-section-scroll="true"])) {
+            border-block-end: 0 !important;
+            padding-block-end: var(--grammar-row-gap) !important;
+        }
         /* @grammar-owner: TopBar */
         /* The shell bars stand on the grey page with no hairline. */
         /* @grammar-owner: TopBar, WorkspaceShell */

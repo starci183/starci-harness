@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.66.4 - 2027-01-01
+
+- Fixed, Core: the views (`Tabs`) under the name of a side pane have no line under them where nothing follows them in their `PaneSection`, and what stands below keeps 16 from them. Their height is the one they have with a list after them. App follow-up: drop a `Stack` that wraps the `PaneHeader` and the `Tabs` only to keep that line away.
+
 ## 0.66.3 - 2027-01-01
 
 - Look, both families: words of somebody else stand in a quiet box (the secondary ground, the item corner, the nested inset) with no line at their start: a `Quote`, a quote in a `Markdown` article, a quote and a callout in a `RichNoteSurface`. A callout keeps its tone in its title. Removed with the line: the CSS value `--starci-core-quote-edge`. App follow-up: none.
