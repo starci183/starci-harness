@@ -10,13 +10,15 @@ const LIMIT = 25
 
 const grant = { accessToken: "a.b.c", expiresIn: 900, expiresAt: "2026-01-01T00:15:00.000Z", user: { id: "user-1", email: "a@example.test" } }
 
-/** A request nobody answers: it ends only when the caller's signal cuts it, as `fetch` does. */
+/** A request nobody answers: it ends only when the caller's signal cuts it, at once if it was cut before, as `fetch` does. */
 const hang = (init: RequestInit | undefined): Promise<never> =>
     new Promise((_resolve, reject) => {
         const signal = init?.signal
-        signal?.addEventListener("abort", () => {
-            reject(signal.reason as Error)
-        })
+        const cut = (): void => {
+            reject(signal?.reason as Error)
+        }
+        if (signal?.aborted === true) cut()
+        else signal?.addEventListener("abort", cut)
     })
 
 const clientOf = (fetcher: typeof fetch, extra: Partial<AuthClientOptions> = {}) => {
