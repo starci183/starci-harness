@@ -6,6 +6,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 - Changed: `BE_SCHEMA_PLACE` tells the parts of a schema file from logic: a table of zod schemas, an arrow function whose written result is a `z.ZodType` and a constant the file's own schemas read are parts of the declaration. What reads the world, parses, throws or computes a value for others stays refused, and a chain that parses, which passed for a schema, is refused now. App follow-up: old: `export const readOrder = order.safeParse(input)` in `<name>.schema.ts`; new: the schema alone there; edit: move the parse to the reader that imports the schema.
 - Fixed: a spec that names zod is no schema: `BE_SCHEMA_PLACE` leaves `*.spec.ts` alone. App follow-up: none.
+- Changed: `HFS_NIVOOS_UNDECLARED` names a root package on the nivoos SDK that holds an entry `<name>.package.ts`, a cell or a flow. A library on the SDK builds no seed: it is a plain root package. App follow-up: old: such a library under hfs.json `sides.nivoos.packages`, without an entry to build; new: not listed there; edit: take its line out and run `starci app sync`.
 
 ## 6.19.6 - 2027-01-01
 

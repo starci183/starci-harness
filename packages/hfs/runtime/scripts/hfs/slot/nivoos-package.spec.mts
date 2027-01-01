@@ -104,7 +104,7 @@ test('`nivoos-package-missing` the tree: a declared package has its files, and a
   write('packages/other/package.json', JSON.stringify({ name: '@demo/other', dependencies: { '@nivoos-lite/nivoos-sdk': '0.1.0' } }));
   write('packages/shared/package.json', JSON.stringify({ name: '@demo/shared', dependencies: { zod: '4.6.7' } }));
   const repo = declare({ be: BE, nivoos: NIVOOS });
-  const all = ['packages/biz/package.json', 'packages/biz/tsconfig.json', 'packages/other/package.json', 'packages/shared/package.json'];
+  const all = ['packages/biz/package.json', 'packages/biz/tsconfig.json', 'packages/other/package.json', 'packages/other/src/greet.cell.ts', 'packages/shared/package.json'];
   const found = nivoosFindings({ repoRoot, files: all, repo });
   assert.deepEqual(found.map((finding) => [finding.code, finding.path]), [
     ['HFS_NIVOOS_PACKAGE_MISSING', 'packages/biz/src/biz.package.ts'],
@@ -112,6 +112,10 @@ test('`nivoos-package-missing` the tree: a declared package has its files, and a
   ], 'the entry is missing, the SDK package nobody declared is refused, the shared package and the declared one are not');
   assert.match(found[1]!.message, /add \{ "name": "other" \} to sides\.nivoos\.packages/);
   assert.deepEqual(nivoosFindings({ repoRoot, files: [...all, 'packages/biz/src/biz.package.ts'].filter((file) => !file.includes('other')), repo }), []);
+  const library = ['packages/other/src/index.ts', 'packages/other/src/mail/mail.mcp.ts'];
+  const held = (...sources: string[]) => nivoosFindings({ repoRoot, files: [...all.filter((file) => !file.startsWith('packages/other/src/')), 'packages/biz/src/biz.package.ts', ...sources], repo }).map((finding) => finding.path);
+  assert.deepEqual(held(...library), [], 'a library on the SDK builds no seed: it is a plain root package');
+  for (const source of ['other.package.ts', 'greet.cell.ts', 'sell/sell.workflow.ts']) assert.deepEqual(held(...library, `packages/other/src/${source}`), ['packages/other/package.json'], source);
   assert.equal(dependsOnNivoosSdk({ devDependencies: { nivoos: '1.0.0' } }), true);
   assert.equal(dependsOnNivoosSdk({ dependencies: { '@nivoos/sdk': '1.0.0' } }), true);
   assert.equal(dependsOnNivoosSdk({ devDependencies: { '@starci/nivoos-cli': '1.0.0' } }), true);
@@ -126,7 +130,7 @@ test('`nivoos-package-missing` publishes: the published packages of the platform
   write('packages/nivoos-cli/package.json', JSON.stringify({ name: '@nivoos-lite/nivoos-cli', dependencies: { '@nivoos-lite/nivoos-sdk': '0.1.0' } }));
   write('packages/provider-templates/package.json', JSON.stringify({ name: '@nivoos-lite/provider-templates', dependencies: { '@nivoos-lite/nivoos-sdk': '0.1.0' } }));
   write('packages/biz/package.json', JSON.stringify({ name: '@demo/biz', dependencies: { '@nivoos-lite/nivoos-sdk': '0.1.0' } }));
-  const files = ['packages/nivoos-sdk/package.json', 'packages/nivoos-cli/package.json', 'packages/provider-templates/package.json', 'packages/biz/package.json'];
+  const files = ['nivoos-sdk', 'nivoos-cli', 'provider-templates', 'biz'].flatMap((name) => [`packages/${name}/package.json`, `packages/${name}/src/greet.cell.ts`]);
   const withPublishes = resolveRepoDeclaration(manifest, { ...declarationOf({ be: BE }), publishes: ['packages/nivoos-sdk', 'packages/nivoos-cli', 'packages/provider-templates'] });
   assert.deepEqual(nivoosFindings({ repoRoot, files, repo: withPublishes }).map((finding) => finding.path), ['packages/biz/package.json'], 'only the unlisted business package is refused');
   const without = declare({ be: BE });

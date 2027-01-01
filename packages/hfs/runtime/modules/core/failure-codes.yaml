@@ -2201,10 +2201,10 @@ HFS_NIVOOS_PACKAGE_MISSING:
   nextStep_vi: "Commit gói vào packages/<tên>/, khai báo `entry` đúng đường dẫn trong hfs.json, hoặc xoá gói khỏi sides.nivoos.packages."
 
 HFS_NIVOOS_UNDECLARED:
-  title: "A package that depends on the nivoos SDK is not declared"
-  title_vi: "Gói phụ thuộc SDK nivoos nhưng chưa được khai báo"
-  meaning_vi: "Một gói gốc packages/<tên>/ phụ thuộc vào SDK nivoos hoặc CLI nivoos, nên là gói nghiệp vụ, nhưng hfs.json không liệt kê nó trong sides.nivoos.packages; lint chuẩn của back end sẽ xét mã SDK (export mặc định, nội dung tiếng Việt) và từ chối."
-  nextStep_vi: "Thêm { \"name\": \"<tên>\" } vào sides.nivoos.packages của hfs.json, hoặc bỏ phụ thuộc vào SDK nếu đó không phải gói nghiệp vụ."
+  title: "A business package on the nivoos SDK is not declared"
+  title_vi: "Gói nghiệp vụ trên SDK nivoos chưa được khai báo"
+  meaning_vi: "Một gói gốc packages/<tên>/ phụ thuộc vào SDK nivoos hoặc CLI nivoos và trong src/ có tệp mà `nivoos build` dựng (entry <tên>.package.ts, cell hoặc flow), nên là gói nghiệp vụ, nhưng hfs.json không liệt kê nó trong sides.nivoos.packages; lint chuẩn của back end sẽ xét mã SDK (export mặc định, nội dung tiếng Việt) và từ chối."
+  nextStep_vi: "Thêm { \"name\": \"<tên>\" } vào sides.nivoos.packages của hfs.json. Thư viện dùng SDK mà không có entry, cell hay flow là gói gốc thường (có src/index.ts và bản build), không cần khai báo."
 
 HFS_NIVOOS_SPEC_MISSING:
   title: "A cell or flow of a business package has no spec"
