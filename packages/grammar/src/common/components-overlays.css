@@ -961,21 +961,23 @@
     }
 
     /*
-     * A thing named in a message: its one button stays at the end of the row at every width, centred on the mark and the words, which take the rest and wrap.
+     * A thing named in a message: its one button stays at the end of the row, centred on the mark and the words, which take the rest and wrap.
      * Where there is room every card has one width, so a run of them stands in line; on a phone it is as wide as the message may be.
-     * A warning or a failure names no thing, it gives a reason: it keeps the Alert's own rule, its button under the words where they have no 16rem beside it.
      */
     /* @grammar-owner: Alert, MessageBubble */
-    .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"], [data-grammar-tone="cautionary"], [data-grammar-tone="negative"]):not(:has(> .starci-core-alert-actions > [data-component="Button"]:not(:only-child))) { align-items: center; }
-    .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"], [data-grammar-tone="cautionary"], [data-grammar-tone="negative"]):has(> .starci-core-alert-actions > [data-component="Button"]:only-child)::after { content: none; }
-    .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"], [data-grammar-tone="cautionary"], [data-grammar-tone="negative"]):not(:has(> .starci-core-alert-actions > [data-component="Button"]:not(:only-child))) > .starci-core-alert-content { flex: 1 1 0; min-inline-size: 0; }
-    .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"], [data-grammar-tone="cautionary"], [data-grammar-tone="negative"]):has(> .starci-core-alert-actions > [data-component="Button"]:only-child) > .starci-core-alert-actions { display: inline-flex; flex: none; }
-    .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"], [data-grammar-tone="cautionary"], [data-grammar-tone="negative"]):has(> .starci-core-alert-actions > [data-component="Button"]:only-child) > .starci-core-alert-actions > [data-component="Button"] { order: 0; flex: none; }
+    .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]):not(:has(> .starci-core-alert-actions > [data-component="Button"]:not(:only-child))) { align-items: center; }
+    .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]):has(> .starci-core-alert-actions > [data-component="Button"]:only-child)::after { content: none; }
+    .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]):not(:has(> .starci-core-alert-actions > [data-component="Button"]:not(:only-child))) > .starci-core-alert-content { flex: 1 1 0; min-inline-size: 0; }
+    .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]):has(> .starci-core-alert-actions > [data-component="Button"]:only-child) > .starci-core-alert-actions { display: inline-flex; flex: none; }
+    .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]):has(> .starci-core-alert-actions > [data-component="Button"]:only-child) > .starci-core-alert-actions > [data-component="Button"] { order: 0; flex: none; }
     @media (min-width: 48rem) {
-        .starci-core-message-bubble .starci-core-alert:not([data-grammar-tone="cautionary"], [data-grammar-tone="negative"]) { inline-size: min(100%, 25rem); }
+        .starci-core-message-bubble .starci-core-alert { inline-size: min(100%, 25rem); }
     }
     @media (max-width: 47.999rem) {
         .starci-core-message-bubble[data-grammar-bubble-side="incoming"] :is(.starci-core-message-bubble-stack, .starci-core-message-bubble-line, .starci-core-message-bubble-body):has(.starci-core-alert) { inline-size: 100%; }
+        /* Words longer than the room beside the button, with no 12rem there, send it under them: they ask for their own length, up to 12rem, and grow from there. */
+        .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]):not(:has(> .starci-core-alert-actions > [data-component="Button"]:not(:only-child))) > .starci-core-alert-content { flex-basis: auto; inline-size: auto; }
+        .starci-core-message-bubble .starci-core-alert:not([data-grammar-alert-form="true"]) > .starci-core-alert-content > :is(.starci-core-alert-title, .starci-core-alert-description) { inline-size: max-content; max-inline-size: 12rem; min-inline-size: 100%; }
     }
     /* @grammar-owner: Alert */
 

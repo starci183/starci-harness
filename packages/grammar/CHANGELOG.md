@@ -5,7 +5,7 @@ Earlier release notes are in Git at `85624cbbe`.
 ## 0.66.1 - 2027-01-01
 
 - Fixed: a closed overlay (Drawer, Dialog, menu, tooltip) leaves no hidden element beside its trigger, so what stands before it is the last of its pane again: an `EmptyNotice` in a page with a Drawer stands in the middle. App follow-up: none.
-- Fixed: a warning or a failure `Alert` in a `MessageBubble` keeps the Alert's own rule: its one button goes under the words where they have no room beside it. A card that names a thing keeps its button at the end of the row. App follow-up: none.
+- Fixed: in a `MessageBubble` the one button of an `Alert` goes under the words when they are longer than the room beside it and have no 12rem there; a short name keeps the button at the end of its row. App follow-up: none.
 
 ## 0.66.0 - 2027-01-01
 

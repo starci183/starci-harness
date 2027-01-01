@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
+import { HeroDocumentText } from '../core/leaf/Icon/heroicons.js';
 import { Matrix } from './fixtures.js';
 import { State } from './fixtures.js';
 
@@ -97,13 +98,13 @@ export const FooterKeepsTheWidth: Story = {
   },
 };
 
-/** A thing named in a message keeps its button at the end of the row. A warning or a failure gives a reason: where the words have no room beside it, the button stands under them. */
+/** A short name keeps the button at the end of its row; a long reason with no room beside the button sends it under the words. */
 export const CardAndNoticeInAMessage: Story = {
   globals: { grammarFamily: 'core', grammarTheme: 'light' },
   render: () => (
     <G.Stack gap="row">
-      <G.MessageBubble side="incoming" author="Sales" body={<G.Alert kind="callout" title="Báo giá chị Thu Trang" description="8.640.000 đ, còn 2 giờ" action={{ label: 'Xem', onAction: () => undefined }} />} />
-      <G.MessageBubble side="incoming" author="Sales" body={<G.Alert kind="callout" tone="cautionary" title="Em chưa trả lời được vì lượt dùng AI của tháng này đã hết, anh chị tăng hạn mức rồi gửi lại giúp em." action={{ label: 'Gửi lại', onAction: () => undefined }} />} />
+      <G.MessageBubble side="incoming" author="Sales" body={<G.Alert kind="callout" leading={<G.IconTile size="row" source={HeroDocumentText} />} title="Báo giá chị Thu Trang" description="8.640.000 đ, còn 2 giờ" action={{ label: 'Xem', onAction: () => undefined }} />} />
+      <G.MessageBubble side="incoming" author="Sales" body={<G.Alert kind="callout" leading={<G.IconTile size="row" tone="danger" source={HeroDocumentText} />} title="Gửi báo giá" description="Em chưa trả lời được vì lượt dùng AI của tháng này đã hết, anh chị tăng hạn mức rồi gửi lại giúp em." action={{ label: 'Gửi lại', onAction: () => undefined }} />} />
     </G.Stack>
   ),
 };
