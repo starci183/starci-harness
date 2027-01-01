@@ -31,3 +31,33 @@ export const Reasons: Story = {
     </G.Stack>
   ),
 };
+
+const SAVE_REASON = 'Fill in the account number first.';
+const Cancel = () => <G.Button onPress={noop}>Cancel</G.Button>;
+const Save = ({ width }: { readonly width?: 'fill-narrow' }) => <G.Button variant="primary" isDisabled disabledReason={SAVE_REASON} onPress={noop} {...(width === undefined ? {} : { width })}>Save changes</G.Button>;
+
+/** The two actions of a form on a phone: both at the full width, the way out first and the commit last, the reason in words under the commit. */
+export const InAFormFoot: Story = {
+  render: () => (
+    <G.Dialog title="Bank account" trigger={<G.Button>Open</G.Button>} defaultOpen closeLabel="Close" footer={<G.Cluster gap="inline"><Cancel /><Save /></G.Cluster>}>
+      <G.Input id="reason-account" name="account" label="Account number" />
+    </G.Dialog>
+  ),
+};
+
+/** The same pair in every foot a form has. */
+export const InEveryFoot: Story = {
+  render: () => (
+    <G.Stack gap="section" measure="form">
+      <G.Dialog presentation="inline" title="Two buttons" footer={<><Cancel /><Save /></>} />
+      <G.Dialog presentation="inline" title="Two buttons in a row" footer={<G.Cluster gap="inline"><Cancel /><Save /></G.Cluster>} />
+      <G.Form label="Account">
+        <G.Input id="reason-owner" name="owner" label="Owner" />
+        <G.Cluster gap="inline"><G.Button width="fill-narrow" onPress={noop}>Cancel</G.Button><Save width="fill-narrow" /></G.Cluster>
+      </G.Form>
+      <G.Fieldset legend="Bank" actions={<><Cancel /><Save /></>}>
+        <G.Input id="reason-bank" name="bank" label="Bank" />
+      </G.Fieldset>
+    </G.Stack>
+  ),
+};

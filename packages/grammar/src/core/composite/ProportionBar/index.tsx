@@ -1,7 +1,7 @@
 "use client"
 
 import type { CSSProperties, ReactNode } from "react"
-import { Skeleton } from "../../leaf/Skeleton/index.js"
+import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { ErrorView, LOADING_ROWS, type ErrorData } from "../../loadingState.js"
 import { useIsLoading, useRegionOwnsBusy } from "../../regionScope.js"
 import { BarFill, BarTrack } from "../../barTrack.js"
@@ -50,7 +50,7 @@ export type ProportionBarProps = NoChildren & {
     readonly rest?: ProportionBarRest
     /** What shows in place of the bar when there is nothing to measure: the parts' sum is zero and there is no `total`. Required: a bar answers for its empty state. */
     readonly empty: ReactNode
-    /** The first read has no data yet: one shimmering track with a legend of as many rows as it was given (three when none). */
+    /** The first read has no data yet: one grey track, and the legend's rows at the size of their own words (three rows of the usual size when no part is known). Nothing wears a tone: no amount is known. */
     readonly isLoading?: boolean
     /** The read failed: this takes the bar's place. Loading comes first, then error, then empty. */
     readonly error?: ErrorData
@@ -59,6 +59,19 @@ export type ProportionBarProps = NoChildren & {
 }
 
 const SEQUENCE: readonly ProportionBarTone[] = ["accent", "success", "warning", "danger", "neutral"]
+
+/** One row of the legend. While it loads its words are laid out and not seen, so the row, and the line it wraps to, is the one that comes. */
+const LegendRow = ({ isLoading, tone, label, value }: { readonly isLoading: boolean; readonly tone: ProportionBarTone | "rest"; readonly label: string; readonly value: string }) => (
+    <li className="starci-core-proportion-item">
+        <span
+            className="starci-core-proportion-dot"
+            aria-hidden="true"
+            {...(isLoading ? {} : tone === "rest" ? { "data-grammar-proportion-rest": "true" } : { "data-grammar-tone": tone })}
+        />
+        <span className="starci-core-proportion-label">{isLoading ? <SkeletonPlaceholder>{label}</SkeletonPlaceholder> : label}</span>
+        <span className="starci-core-proportion-value">{isLoading ? value === "" ? null : <SkeletonPlaceholder>{value}</SkeletonPlaceholder> : value}</span>
+    </li>
+)
 
 type SegmentStyle = CSSProperties & { readonly "--starci-core-proportion-share": string }
 
@@ -78,7 +91,7 @@ export const ProportionBar = ({ label, parts, total, rest, empty, isLoading: own
     if (!isLoading && whole === 0) return <>{empty}</>
     const left = whole - sum
     const shown: readonly ProportionBarPart[] = isLoading && parts.length === 0
-        ? Array.from({ length: LOADING_ROWS }, (_, index) => ({ id: `loading-${index}`, label: " ", value: 1 }))
+        ? Array.from({ length: LOADING_ROWS }, (_, index) => ({ id: `loading-${index}`, label: "", value: 1, valueLabel: "" }))
         : parts
     return (
         <div
@@ -105,18 +118,10 @@ export const ProportionBar = ({ label, parts, total, rest, empty, isLoading: own
             </BarTrack>
             <ul className="starci-core-proportion-legend" aria-label={label}>
                 {shown.map((part, index) => (
-                    <li key={part.id} className="starci-core-proportion-item">
-                        <span className="starci-core-proportion-dot" aria-hidden="true" data-grammar-tone={part.tone ?? SEQUENCE[index % SEQUENCE.length]} />
-                        <span className="starci-core-proportion-label">{isLoading ? <Skeleton shape="text" /> : part.label}</span>
-                        <span className="starci-core-proportion-value">{isLoading ? null : part.valueLabel ?? String(part.value)}</span>
-                    </li>
+                    <LegendRow key={part.id} isLoading={isLoading} tone={part.tone ?? SEQUENCE[index % SEQUENCE.length] ?? "neutral"} label={part.label} value={part.valueLabel ?? String(part.value)} />
                 ))}
-                {rest === undefined || isLoading || left === 0 ? null : (
-                    <li className="starci-core-proportion-item">
-                        <span className="starci-core-proportion-dot" aria-hidden="true" data-grammar-proportion-rest="true" />
-                        <span className="starci-core-proportion-label">{rest.label}</span>
-                        <span className="starci-core-proportion-value">{rest.valueLabel ?? String(left)}</span>
-                    </li>
+                {rest === undefined || (left === 0 && !(isLoading && sum === 0)) ? null : (
+                    <LegendRow isLoading={isLoading} tone="rest" label={rest.label} value={rest.valueLabel ?? String(left)} />
                 )}
             </ul>
         </div>

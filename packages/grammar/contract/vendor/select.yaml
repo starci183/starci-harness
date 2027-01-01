@@ -1,6 +1,6 @@
 wrappers:
   - file: core/branch/Select/index.tsx
-    wraps: [ Description, Label, ListBox, Select, Spinner ]
+    wraps: [ Description, Input, Label, ListBox, Select, Spinner, TextField ]
     overrides:
       - kind: style
         target: "Select.Trigger:shadow"

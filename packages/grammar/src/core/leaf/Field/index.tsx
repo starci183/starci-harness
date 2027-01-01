@@ -94,9 +94,9 @@ export const FieldLabel = ({ children, isHidden, isRequired }: {
     </HeroLabel>
 )
 
-/** Description slot; the vendor wires it into the control's `aria-describedby`. */
-export const FieldDescription = ({ children }: { readonly children?: ReactNode }) => (children == null ? null : (
-    <HeroDescription className="starci-core-field-description" data-grammar-field-description="true">
+/** Description slot; the vendor wires it into the control's `aria-describedby`, or a control outside its fields names it by `id`. */
+export const FieldDescription = ({ id, children }: { readonly id?: string; readonly children?: ReactNode }) => (children == null ? null : (
+    <HeroDescription className="starci-core-field-description" data-grammar-field-description="true" {...(id === undefined ? {} : { id })}>
         {children}
     </HeroDescription>
 ))

@@ -102,7 +102,7 @@ export const InputCopyable: Story = {
   ),
 }
 
-/** OtpInput's `label` names the slot group and the input; `describedBy` wires the error text. */
+/** OtpInput's `label` names the slot group and the input; `errorMessage` stands under the cells. */
 const LabelledOtp = ({ id, ...props }: { readonly id: string; readonly label: string } & Omit<G.OtpInputProps, 'id' | 'name'>) => (
   <G.OtpInput id={id} name={id} {...props} />
 );
@@ -117,8 +117,7 @@ export const OtpInput: Story = {
         <LabelledOtp id="otp-filled" label="Partly entered code" defaultValue="428" />
       </State>
       <State label="Invalid">
-        <LabelledOtp id="otp-invalid" label="Rejected code" defaultValue="111111" isInvalid describedBy="otp-invalid-error" />
-        <G.Text id="otp-invalid-error" live="polite">That code has expired.</G.Text>
+        <LabelledOtp id="otp-invalid" label="Rejected code" defaultValue="111111" errorMessage="That code has expired." />
       </State>
       <State label="Disabled">
         <LabelledOtp id="otp-disabled" label="Code (locked)" isDisabled />

@@ -93,3 +93,27 @@ export const SelectWithIcon: Story = {
 }
 
 SelectWithIcon.parameters = { ...{ layout: "padded" }, ...SelectWithIcon.parameters };
+
+const countries = [{ id: "vn", label: "Vietnam" }, { id: "jp", label: "Japan" }]
+
+/** Read only: the value looks as an `Input`'s does, takes the focus, is read out as read only, goes with its form, and nothing opens. */
+export const SelectReadOnly: Story = {
+  render: () => (
+    <Matrix maxWidth={360}>
+      <State label="beside an Input" direction="column">
+        <G.Input id="readonly-name" name="readonlyName" label="Company" defaultValue="Cedar Thread" description="Set by the owner." isReadOnly />
+        <G.Select label="Country" name="country" options={countries} defaultValue="vn" description="Set by the owner." isReadOnly />
+      </State>
+      <State label="required, with a mark, in a pill, nothing chosen" direction="column">
+        <G.Select label="Country" options={countries} value="jp" isRequired isReadOnly />
+        <G.Select label="Assistant" options={[{ id: "claude", label: "Claude", logo: "claude" }]} value="claude" isReadOnly />
+        <G.Select label="Period" appearance="pill" icon={HeroCalendar} prefix="Period:" options={[{ id: "week", label: "This week" }]} value="week" isReadOnly />
+        <G.Select label="Country" options={countries} placeholder="Not chosen" isReadOnly />
+      </State>
+      <State label="for comparison: open to change, disabled" direction="column">
+        <G.Select label="Country" options={countries} defaultValue="vn" />
+        <G.Select label="Country" options={countries} defaultValue="vn" isDisabled />
+      </State>
+    </Matrix>
+  ),
+}

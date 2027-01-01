@@ -771,14 +771,11 @@
 
         .starci-core-page-header-actions:has(.starci-core-icon-button) { flex: none; }
 
-        /* A lone command beside a bare heading: it shares the title's line whenever both fit, and the description and the facts take the whole width under them. */
+        /* A lone command beside a bare heading stands at the end of the whole copy, as on a wide screen, so the facts keep their step under the title however tall the command is. */
         .starci-core-page-header-row:not(:has(.starci-core-page-header-mark, .starci-core-page-header-status, .starci-core-page-header-eyebrow)):has(> .starci-core-page-header-actions :is(.starci-core-page-header-actions > .starci-core-button, .starci-core-page-header-actions > .starci-core-skeleton-placeholder > .starci-core-button):not(.starci-core-icon-button):only-child) { row-gap: var(--grammar-inline-gap); }
-        .starci-core-page-header-row:not(:has(.starci-core-page-header-mark, .starci-core-page-header-status, .starci-core-page-header-eyebrow)):has(> .starci-core-page-header-actions :is(.starci-core-page-header-actions > .starci-core-button, .starci-core-page-header-actions > .starci-core-skeleton-placeholder > .starci-core-button):not(.starci-core-icon-button):only-child) > .starci-core-page-header-lead,
-        .starci-core-page-header-row:not(:has(.starci-core-page-header-mark, .starci-core-page-header-status, .starci-core-page-header-eyebrow)):has(> .starci-core-page-header-actions :is(.starci-core-page-header-actions > .starci-core-button, .starci-core-page-header-actions > .starci-core-skeleton-placeholder > .starci-core-button):not(.starci-core-icon-button):only-child) > .starci-core-page-header-lead > .starci-core-page-header-copy { display: contents; }
-        .starci-core-page-header-row:not(:has(.starci-core-page-header-mark, .starci-core-page-header-status, .starci-core-page-header-eyebrow)):has(> .starci-core-page-header-actions :is(.starci-core-page-header-actions > .starci-core-button, .starci-core-page-header-actions > .starci-core-skeleton-placeholder > .starci-core-button):not(.starci-core-icon-button):only-child) > .starci-core-page-header-lead > .starci-core-page-header-copy > .starci-core-page-header-title-line { flex: 1 1 auto; }
-        .starci-core-page-header-row:not(:has(.starci-core-page-header-mark, .starci-core-page-header-status, .starci-core-page-header-eyebrow)):has(> .starci-core-page-header-actions :is(.starci-core-page-header-actions > .starci-core-button, .starci-core-page-header-actions > .starci-core-skeleton-placeholder > .starci-core-button):not(.starci-core-icon-button):only-child) > .starci-core-page-header-lead > .starci-core-page-header-copy > :is(.starci-core-page-header-description, .starci-core-page-header-meta) { order: 1; flex: 1 0 100%; }
-        /* The two do not fit on one line: the command stands after the facts, never between the title and them. */
-        .starci-core-page-header-row[data-grammar-page-header-command="under"] > .starci-core-page-header-actions { order: 2; }
+        .starci-core-page-header-row:not(:has(.starci-core-page-header-mark, .starci-core-page-header-status, .starci-core-page-header-eyebrow)):has(> .starci-core-page-header-actions :is(.starci-core-page-header-actions > .starci-core-button, .starci-core-page-header-actions > .starci-core-skeleton-placeholder > .starci-core-button):not(.starci-core-icon-button):only-child) > .starci-core-page-header-lead { flex: 1 1 0; }
+        /* The title would take a second line beside the command (measured, useCommandUnderFacts.ts): the copy takes the whole width and the command stands after the facts. */
+        .starci-core-page-header-row[data-grammar-page-header-command="under"] > .starci-core-page-header-lead { flex: 1 0 100% !important; }
     }
 
     .starci-core-page-header-mark {
@@ -1377,22 +1374,16 @@
      */
     /* @grammar-owner: HorizontalScrollRegion, MarkdownArticle, WorkspaceShell */
 
-    /* OtpInput with a drawn label: the label stacks above the slot strip, which keeps its own scroll. */
-    .starci-core-otp-field {
-        display: flex;
+    /* The strip of a code pads its cells for their focus ring; that room is not the field's, so the field is as tall as an Input. */
+    .starci-core-otp-control {
+        display: flow-root;
         min-width: 0;
-        flex-direction: column;
-        gap: var(--grammar-inline-gap);
     }
+
+    .starci-core-otp-control > .starci-horizontal-scroll-frame { margin-block: calc(var(--grammar-identity-gap) * -1); }
 
     /* A cell of a code is a field: the one control height. */
     .starci-core-otp-field .input-otp__slot { block-size: var(--starci-core-field-min-height); }
-
-    /* The drawn label is one block in that stack; a long name wraps instead of widening the field. */
-    .starci-core-otp-label {
-        display: block;
-        min-width: 0;
-    }
 
     .starci-core-visually-hidden {
         position: absolute;
@@ -2252,6 +2243,8 @@
      */
     /* @grammar-owner: ProportionBar */
     .starci-core-proportion-item { display: inline-flex; align-items: start; gap: var(--grammar-identity-gap); }
+    /* A row whose part is not known yet: the length of a short name. */
+    .starci-core-proportion-label > .starci-core-skeleton-placeholder:empty { inline-size: var(--grammar-skeleton-line-s); }
     .starci-core-proportion-dot { flex: none; inline-size: 0.5rem; block-size: 0.5rem; --_dot-size: 0.5rem; margin-block-start: calc((1lh - var(--_dot-size)) / 2); }
 
     /* A compact search field spans up to 26rem and stays at the start (a list pane's search above its tabs). */
@@ -2543,27 +2536,13 @@
 
     /*
      * THE PLAIN LINE (`mark="none"`): a no-match, an empty panel, a palette with no result, an empty sub-section.
-     * No tile, no picture, no card: one muted 14 / 400 line and its hint at the region's start edge, the small action after it, the row inset (12) above and below (the illustration rule).
+     * No tile, no picture, no card: one muted 14 / 400 line and its hint, the action under it, the row inset (12) above and below (the illustration rule). It stands in the middle of its
+     * region like every notice; only the mark is gone.
      */
     /* @grammar-owner: EmptyNotice */
     .starci-core-empty-notice[data-grammar-empty-mark="none"] {
-        align-items: flex-start;
         gap: var(--grammar-inline-gap);
         padding: var(--grammar-row-inset-block) 0 !important;
-        text-align: start;
-    }
-
-    .starci-core-empty-notice[data-grammar-empty-mark="none"] > .starci-core-notice-actions { justify-content: flex-start; }
-
-    /*
-     * The line that is all a pane says (a growing band with nothing else in it, the pane's only band or the one under its head) stands in the middle, as a notice with an icon does. A line under
-     * a filter, in a list or in a band that does not grow stays where the content will be.
-     */
-    :is(.starci-core-pane-stack > .starci-core-pane-section[data-grammar-pane-section-grow="true"]:is(:only-child, :first-child:last-child, .starci-core-pane-section:first-child:has(> .starci-core-pane-header:only-child) + :last-child), .starci-core-pane-section[data-grammar-pane-section-scroll="true"]:is(:only-child, .starci-core-pane-section:first-child:has(> .starci-core-pane-header:only-child) + :last-child) > .starci-core-pane-section-content) > .starci-core-empty-notice[data-grammar-empty-mark="none"]:only-child {
-        flex: 1 0 auto;
-        align-items: center;
-        justify-content: safe center;
-        text-align: center;
     }
 
     /*
@@ -4449,16 +4428,16 @@
      * A notice that ends a pane stands in the middle of the room left in it: alone, under the pane's head, under tabs, in a band that grows, scrolls or does neither.
      * It fills that room, so its own stack is what is centred, and no app asks for it. `safe` keeps the first line in reach when the notice is taller than the room.
      */
-    .starci-core-pane-section[data-grammar-pane-section-scroll="true"]:has(> .starci-core-pane-section-content > .starci-core-empty-notice:last-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"])) { display: flex; flex-direction: column; }
+    .starci-core-pane-section[data-grammar-pane-section-scroll="true"]:has(> .starci-core-pane-section-content > .starci-core-empty-notice:last-child:not([data-grammar-error-layout="band"], [data-grammar-error-layout="row"])) { display: flex; flex-direction: column; }
 
-    .starci-core-pane-section[data-grammar-pane-section-scroll="true"] > .starci-core-pane-section-content:has(> .starci-core-empty-notice:last-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"])),
-    .starci-core-pane-section[data-grammar-pane-section-scroll="true"] > .starci-core-pane-section-content > .starci-core-empty-notice:last-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
-    .starci-core-pane-stack > .starci-core-pane-section:last-child:not([data-grammar-pane-section-grow="true"]):has(> .starci-core-empty-notice:last-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"])),
-    .starci-core-pane-stack > .starci-core-pane-section:last-child > .starci-core-empty-notice:last-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]) { flex: 1 0 auto; }
+    .starci-core-pane-section[data-grammar-pane-section-scroll="true"] > .starci-core-pane-section-content:has(> .starci-core-empty-notice:last-child:not([data-grammar-error-layout="band"], [data-grammar-error-layout="row"])),
+    .starci-core-pane-section[data-grammar-pane-section-scroll="true"] > .starci-core-pane-section-content > .starci-core-empty-notice:last-child:not([data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
+    .starci-core-pane-stack > .starci-core-pane-section:last-child:not([data-grammar-pane-section-grow="true"]):has(> .starci-core-empty-notice:last-child:not([data-grammar-error-layout="band"], [data-grammar-error-layout="row"])),
+    .starci-core-pane-stack > .starci-core-pane-section:last-child > .starci-core-empty-notice:last-child:not([data-grammar-error-layout="band"], [data-grammar-error-layout="row"]) { flex: 1 0 auto; }
 
-    .starci-core-pane-section[data-grammar-pane-section-grow="true"] > .starci-core-empty-notice:last-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
-    .starci-core-pane-section[data-grammar-pane-section-grow="true"] > .starci-core-pane-section-content > .starci-core-empty-notice:last-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
-    .starci-core-pane-stack > .starci-core-pane-section:last-child > .starci-core-empty-notice:last-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]) { justify-content: safe center; }
+    .starci-core-pane-section[data-grammar-pane-section-grow="true"] > .starci-core-empty-notice:last-child:not([data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
+    .starci-core-pane-section[data-grammar-pane-section-grow="true"] > .starci-core-pane-section-content > .starci-core-empty-notice:last-child:not([data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
+    .starci-core-pane-stack > .starci-core-pane-section:last-child > .starci-core-empty-notice:last-child:not([data-grammar-error-layout="band"], [data-grammar-error-layout="row"]) { justify-content: safe center; }
 
     .starci-core-pane[data-grammar-pane-footer="true"] > .starci-core-pane-scroll {
         min-height: 0;
@@ -5622,6 +5601,10 @@
     /* @grammar-owner: Select */
     .starci-core-select-icon { display: inline-flex; flex: none; align-items: center; margin-inline-end: var(--grammar-identity-gap); }
     .starci-core-select-prefix { flex: none; margin-inline-end: var(--grammar-identity-gap); }
+    /* A choice that is only read: its mark, its words and the value in a read-only input, on one line. */
+    .starci-core-select-held { display: flex; min-width: 0; align-items: center; }
+    .starci-core-select-held-value { min-inline-size: 0; flex: 1 1 0; cursor: text; }
+    .starci-core-select:is([data-grammar-select-appearance="pill"], [data-grammar-select-appearance="compact"]) .starci-core-select-held-value { flex: 0 1 auto; field-sizing: content; }
     /* An option's logo: the plain mark at 20 before the name, in the list and, for the chosen one, in the trigger. */
     .starci-core-option-logo { display: inline-flex; flex: none; margin-inline-end: var(--grammar-inline-gap); vertical-align: middle; }
     .starci-core-list-option > .starci-core-option-logo { margin-inline-end: 0; }
@@ -6052,7 +6035,7 @@
         }
 
         /* A row of buttons that centres its peers keeps them on one top edge instead: the line hangs under its own button, never lifting the others. */
-        :is(.starci-core-cluster[data-grammar-align="center"], .starci-core-overlay-footer, .starci-core-alert-actions, .starci-core-page-header-actions, .starci-core-pane-header-actions, .starci-core-pinned-action-bar-actions):has(> .starci-core-tooltip-disabled-trigger > .starci-core-button-reason) {
+        :is(.starci-core-cluster[data-grammar-align="center"], .starci-core-overlay-footer, .starci-core-fieldset-actions, .starci-core-alert-actions, .starci-core-page-header-actions, .starci-core-pane-header-actions, .starci-core-pinned-action-bar-actions):has(> .starci-core-tooltip-disabled-trigger > .starci-core-button-reason) {
             align-items: flex-start;
         }
         /* @grammar-owner: Button */
@@ -8390,10 +8373,6 @@
         outline-offset: -2px !important;
     }
 
-    .starci-core-otp-label{
-        overflow-wrap: anywhere !important;
-    }
-
     .starci-core-visually-hidden{
         white-space: nowrap !important;
         border: 0 !important;
@@ -8648,6 +8627,10 @@
     .starci-core-proportion-dot{ border-radius: var(--grammar-radius-round) !important; background: var(--accent) !important;
     }
 
+    /* No amount is known yet, so no dot says one. */
+    .starci-core-proportion-bar[data-loading="true"] .starci-core-proportion-dot{ background: var(--grammar-bar-track) !important;
+    }
+
     .starci-core-proportion-label{ color: var(--muted) !important;
     }
 
@@ -8706,7 +8689,17 @@
         border-radius: 0 !important;
         background: transparent !important;
         box-shadow: none !important;
-        text-align: start !important;
+    }
+    /* @grammar-owner: EntryHead */
+
+    /* The plate of each of two marks, for a logo drawn on nothing; the one in front is cut free by a line of the ground it stands on. */
+    .starci-core-entry-head-plate{
+        border-radius: var(--grammar-radius-field) !important;
+        background: var(--surface) !important;
+    }
+
+    .starci-core-entry-head-plate + .starci-core-entry-head-plate{
+        box-shadow: 0 0 0 var(--grammar-ring-width) var(--background) !important;
     }
     /* @grammar-owner: ListRow */
 
