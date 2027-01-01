@@ -38,6 +38,8 @@ export const STEP_ROW = {
     words: 72,
     under: 8,
     actions: 40,
+    /** What the frame's line and the rounding of a measured width take from a row that must hold its words on one line. */
+    slack: 4,
 } as const
 
 /** The width of a run of words in px: the page's own font through a canvas, or about 0.55em a character where there is no canvas (a server, jsdom). */
@@ -90,6 +92,14 @@ const endWidth = (text: StepCardText, width: TextWidth): number => {
     return parts.length === 0 ? 0 : parts.reduce((sum, part) => sum + part, 0) + (parts.length - 1) * chip.gap
 }
 
+/** The width a row needs so that its name and its line stand on one line each beside what is at its end. */
+export const stepRowWidth = (text: StepCardText, width: TextWidth = stepTextWidth): number => {
+    const { start, end, gap, tile, title, line, words, slack } = STEP_ROW
+    const atEnd = endWidth(text, width)
+    const across = Math.max(words, width(text.title, title.size, title.weight), text.subtitle === undefined ? 0 : width(text.subtitle, line.size, line.weight))
+    return start + tile + gap + Math.ceil(across) + (atEnd === 0 ? 0 : atEnd + gap) + end + slack
+}
+
 /** How a row lays itself out at its width: the lines its name and its line take, and whether its words stand under the tile (`isStacked`): no room beside its end, or a step beside it has none. */
 export interface StepRowLines {
     readonly title: 1 | 2
@@ -134,6 +144,8 @@ export interface StepRowBox {
     readonly isStacked?: boolean
     /** An edit tag stands on its top edge: the layout keeps the road into it long enough for the tag under the road's insert button. */
     readonly hasTag?: boolean
+    /** The width at which its words stand on one line each (`stepRowWidth`): the columns of a fork grow towards it where there is room. */
+    readonly oneLine?: number
 }
 
 /** Whether a step's top edge wears an edit tag (a run state takes the slot first). */
@@ -146,7 +158,7 @@ export const hasEditTag = (text: Pick<StepCardText, "status" | "tags"> | undefin
 export const stepCardBox = (rows: number, text?: StepCardText): StepRowBox => ({
     width: text?.width ?? STEP_CARD.width,
     height: stepCardHeight(rows, text),
-    ...(text === undefined ? {} : { isStacked: stepRowLines(text).isStacked }),
+    ...(text === undefined ? {} : { isStacked: stepRowLines(text).isStacked, oneLine: stepRowWidth(text) }),
     ...(hasEditTag(text) ? { hasTag: true } : {}),
 })
 

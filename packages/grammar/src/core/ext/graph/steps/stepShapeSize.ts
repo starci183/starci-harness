@@ -1,4 +1,4 @@
-import { type StepCardText, type StepRowBox, type TextWidth, STEP_CARD, STEP_PILL, hasEditTag, linesOf, stepRowHeight, stepRowLines, stepTextWidth } from "../stepCardSize.js"
+import { type StepCardText, type StepRowBox, type TextWidth, STEP_CARD, STEP_PILL, hasEditTag, linesOf, stepRowHeight, stepRowLines, stepRowWidth, stepTextWidth } from "../stepCardSize.js"
 import { triggersWords } from "./triggersWords.js"
 import { hasModeBadge } from "./stateRules.js"
 import type { StepShapeKind, StepShapeText, StepShapePort } from "./StepShape.js"
@@ -51,7 +51,7 @@ export const stepShapeFrame = (shape: StepShapeKind, text?: StepShapeText, measu
     const base = STEP_SHAPE[shape]
     const width = Math.min(base.width, text?.width ?? base.width)
     if (text === undefined || shape === "end") return { width, height: base.height }
-    if (shape === "wait") return { width, height: stepRowHeight(rowText(text), measure), isStacked: stepRowLines(rowText(text), measure).isStacked }
+    if (shape === "wait") return { width, height: stepRowHeight(rowText(text), measure), isStacked: stepRowLines(rowText(text), measure).isStacked, oneLine: stepRowWidth(rowText(text), measure) }
     const across = acrossOf(shape, width)
     const line = shapeLine(text)
     const words = Math.max(1, linesOf(text.title, across, 14, 500, 2, measure)) * 18 + (line === "" ? 0 : 1 + linesOf(line, across, 12, 400, 2, measure) * 16)

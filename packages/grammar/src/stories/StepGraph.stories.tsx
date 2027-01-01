@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, type ReactNode } from 'react';
 import { expect } from 'storybook/test';
-import { FlowGraph, findOverlaps, layoutSteps, type GraphEdge, type StepRunStatus } from '../core/ext/graph/index.js';
+import { FlowGraph, STEP_CARD, findOverlaps, layoutSteps, stepRowLines, type GraphEdge, type StepRunStatus } from '../core/ext/graph/index.js';
 import { Pane, PaneGrid, PaneSection } from '../core/index.js';
 import { nodeOf, StepFlow, type FlowRoad, type FlowStep } from './stepFlow.js';
 import { morePeople, PARLEY, PEOPLE, REMINDER_ROADS, REMINDER_STEPS, STAYLINE } from './stepFlowData.js';
@@ -34,6 +34,36 @@ export const Reading: Story = {
       const sized = REMINDER_STEPS.map((step) => ({ id: step.id, width: layout.boxes[step.id]?.width ?? 0, height: layout.boxes[step.id]?.height ?? 0 }));
       await expect(findOverlaps(sized, links, layout)).toEqual([]);
     }
+  },
+};
+
+/** A fork whose two steps have more to say than a column of its own holds: one says who it is given to, one what is running. */
+const LONG_STEPS: readonly FlowStep[] = [
+  { id: 'kept', shape: { shape: 'if', title: 'Booking kept?', subtitle: 'By the reply' } },
+  { id: 'record', card: { kind: 'action', title: 'Write it into the appointment book', subtitle: 'The book at the front desk', state: { label: '1 running' } } },
+  { id: 'offer', card: { kind: 'action', title: 'Offer the guest a new time', subtitle: 'Asks first, then sends it', state: { label: '2 waiting' } } },
+];
+const LONG_ROADS: readonly FlowRoad[] = [{ id: 'yes', source: 'kept', target: 'record', label: 'Yes' }, { id: 'no', source: 'kept', target: 'offer', label: 'No' }];
+
+/**
+ * Look at: on a wide screen the two branches are as wide as the longer of their names needs, never wider than a step of the main road, so each name and each line
+ * stands on one line beside what ends its row; on a phone they share the width and stack as before.
+ */
+export const BranchesAsWideAsTheirWords: Story = {
+  render: () => <White><StepFlow label="Two branches with long names" steps={LONG_STEPS} roads={LONG_ROADS} /></White>,
+  play: async () => {
+    const { layout } = layoutSteps(LONG_STEPS.map(nodeOf), LONG_ROADS);
+    const [record, offer] = [layout.boxes['record'], layout.boxes['offer']];
+    await expect(record?.width).toBe(offer?.width);
+    await expect(record?.width).toBeGreaterThan(STEP_CARD.branch);
+    await expect(record?.width).toBeLessThanOrEqual(STEP_CARD.width);
+    for (const step of LONG_STEPS) {
+      if (!('card' in step)) continue;
+      const lines = stepRowLines({ ...step.card, width: layout.boxes[step.id]?.width ?? 0 });
+      await expect([lines.title, lines.line, lines.isStacked]).toEqual([1, 1, false]);
+    }
+    const phone = layoutSteps(LONG_STEPS.map(nodeOf), LONG_ROADS, { across: 358 });
+    await expect(phone.layout.boxes['record']?.width).toBeLessThan(STEP_CARD.branch);
   },
 };
 
