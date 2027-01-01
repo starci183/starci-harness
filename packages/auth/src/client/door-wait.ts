@@ -1,8 +1,8 @@
 /** The longest a told `Retry-After` is honoured (5 minutes): a server that says an hour is asked again after this. */
 export const TOLD_WAIT_MAX_MS = 300_000
 
-/** The longest pause the client takes by itself when the server named none. */
-export const OWN_PAUSE_MAX_MS = 30_000
+/** The longest pause the client takes by itself when the server named none: short, for a person who tries again by hand meets it too. */
+export const OWN_PAUSE_MAX_MS = 8_000
 
 /** The time before which the client does not ask one door again by itself. This tab alone remembers it. */
 export interface DoorWait {

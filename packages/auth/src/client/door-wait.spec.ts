@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { beforeEach, describe, it } from "node:test"
 import { createAuthClient } from "./auth-client.ts"
 import type { AuthClientOptions } from "./auth-client.ts"
-import { createDoorWait, OWN_PAUSE_MAX_MS, TOLD_WAIT_MAX_MS } from "./door-wait.ts"
+import { createDoorWait, TOLD_WAIT_MAX_MS } from "./door-wait.ts"
 
 const START = Date.UTC(2027, 0, 1)
 
@@ -106,7 +106,7 @@ describe("the wait of one door", () => {
             while (door.isHeld()) nowMs += 100
             return nowMs - from
         }
-        assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8, 9].map(pauseMs), [400, 800, 1600, 3200, 6400, 12_800, 25_600, OWN_PAUSE_MAX_MS, OWN_PAUSE_MAX_MS])
+        assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map(pauseMs), [400, 800, 1600, 3200, 6400, 8000, 8000])
         door.clear()
         assert.equal(pauseMs(), 400)
     })

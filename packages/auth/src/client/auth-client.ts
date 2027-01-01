@@ -78,7 +78,7 @@ export interface AuthClientOptions {
     readonly refreshAheadMs?: number | undefined
     /** Tries a refresh makes before it gives up on a busy or unreachable back end (4). */
     readonly retryAttempts?: number | undefined
-    /** The base of the linear backoff between tries, in milliseconds (400), and the first pause after a door was given up; that one doubles up to 30 seconds. */
+    /** The base of the linear backoff between tries, in milliseconds (400), and the first pause after a door was given up; that one doubles up to 8 seconds. */
     readonly retryBaseMs?: number | undefined
     /** The longest a refresh, a sign-in, a sign-up or a sign-out waits for its answer (20 seconds). Keep it well under the back end's `reuseGraceMs`; 0 or `Infinity`: no limit. */
     readonly refreshTimeoutMs?: number | undefined
@@ -112,7 +112,7 @@ export interface AuthClient {
     /**
      * Refreshes through the httpOnly cookie. Overlapping calls share one refresh. `undefined` when it cannot be refreshed. It is also
      * how to try again while the snapshot says `unreachable`. After a 429, a 5xx or a lost connection the door is left alone for the
-     * `Retry-After` it named (5 minutes at most), else for a pause that grows from `retryBaseMs` to 30 seconds: a call within that time
+     * `Retry-After` it named (5 minutes at most), else for a pause that grows from `retryBaseMs` to 8 seconds: a call within that time
      * sends nothing and answers `undefined`.
      */
     renew(): Promise<string | undefined>
