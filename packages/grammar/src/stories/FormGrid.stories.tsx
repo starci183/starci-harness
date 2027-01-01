@@ -110,3 +110,23 @@ export const RepeatedRows: Story = {
     await expect((fields[0]?.top ?? 0) - (names[1]?.bottom ?? 0)).toBeLessThan(before);
   },
 };
+
+/** A field left alone on its row takes the row, so three fields leave no hole; on a narrow owner every field has its row. */
+export const OddCounts: Story = {
+  render: () => (
+    <div style={{ maxWidth: 720 }}>
+      <G.Stack gap="section">
+        {[1, 3, 5].map((count) => (
+          <G.Grid key={count} kind="form">
+            {['Name', 'Phone', 'Address', 'City', 'Note'].slice(0, count).map((label) => <G.Input key={label} id={`odd-${count}-${label}`} name={label} label={label} />)}
+          </G.Grid>
+        ))}
+        <G.Grid kind="form">
+          <G.Input id="odd-loading-name" name="name" label="Name" isLoading />
+          <G.Input id="odd-loading-phone" name="phone" label="Phone" isLoading />
+          <G.Input id="odd-loading-address" name="address" label="Address" isLoading />
+        </G.Grid>
+      </G.Stack>
+    </div>
+  ),
+};

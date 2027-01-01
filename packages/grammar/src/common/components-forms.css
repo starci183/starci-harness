@@ -322,8 +322,6 @@
     [data-component="Rating"] > .starci-core-field-skeleton-control { gap: var(--grammar-identity-gap); }
     [data-component="Rating"] .starci-core-field-skeleton-bone[data-part="mark"] { margin: calc((var(--starci-core-control-min-size) - var(--grammar-skeleton-mark-size)) / 2); }
 
-    /* The cells of a code keep the room their focus ring takes. */
-    [data-component="OtpInput"] > .starci-core-field-skeleton-control { padding-block: var(--grammar-identity-gap); }
     [data-component="OtpInput"] .starci-core-field-skeleton-bone[data-part="mark"] {
         inline-size: 2.375rem;
         block-size: var(--starci-core-control-min-size);
@@ -1689,6 +1687,20 @@
     }
     .starci-core-input:not([data-grammar-family="offset-pop"] *) > .starci-core-input-control > input.starci-core-input-field:read-only:not(:disabled, [data-grammar-schema-state="writing"]):focus-visible,
     .starci-core-textarea:not([data-grammar-in-composer], [data-grammar-family="offset-pop"] *) textarea.starci-core-textarea-control:read-only:not(:disabled, [data-grammar-composer], [data-grammar-schema-state="writing"]):focus-visible {
+        outline: var(--starci-core-field-ring-width, var(--grammar-ring-width)) solid var(--starci-core-field-ring, var(--focus)) !important;
+    }
+    /* @grammar-owner: Select */
+    /* The value of a read-only Select is words in both families: in Offset Pop the box stands around it and its mark. */
+    .starci-core-select-held > input.starci-core-select-held-value {
+        min-block-size: 0 !important;
+        block-size: auto !important;
+        border-color: transparent !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        text-overflow: ellipsis !important;
+    }
+    .starci-core-select:not([data-grammar-family="offset-pop"] *) input.starci-core-select-held-value:focus-visible {
         outline: var(--starci-core-field-ring-width, var(--grammar-ring-width)) solid var(--starci-core-field-ring, var(--focus)) !important;
     }
     .starci-core-fieldset {

@@ -1,6 +1,13 @@
 "use client"
 
-import { FieldSkeletonScope } from "../../leaf/Field/index.js"
+import {
+    FieldDescription,
+    FieldSkeletonScope,
+    StaticFieldError,
+    fieldStateAttributes,
+    isFieldInvalid,
+    type FieldControlProps,
+} from "../../leaf/Field/index.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { useCallback, useId, useRef } from "react"
 import { InputOTP, Label as HeroLabel, REGEXP_ONLY_DIGITS } from "@heroui/react"
@@ -8,112 +15,116 @@ import { horizontalScrollRegionClassName } from "../../classNames.js"
 import { HorizontalScrollFrame } from "../../HorizontalScrollFrame.js"
 import type { NoChildren } from "../../tier.js"
 
-export type OtpInputProps = NoChildren & {
-    /** In a `Grid kind="form"` (`FormGrid`): `full` makes the field stand alone on its own row across every column. The control itself ignores it. */
-    readonly span?: "full"
-    /** Unresolved: the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
-    readonly isLoading?: boolean
+/** The field contract every control shares; a code is never read only, so that one state is not taken. */
+export type OtpInputProps = NoChildren & Omit<FieldControlProps, "isReadOnly" | "name"> & {
     readonly id: string
     readonly name: string
-    /**
-     * Visible name of the code, e.g. "Verification code". It is drawn above the slots as a
-     * `<label for={id}>` and names both the slot group (`role="group"`) and the one real input.
-     */
-    readonly label?: string
-    /** Keep `label` as the accessible name but hide the drawn text. */
-    readonly isLabelHidden?: boolean
-    /** Id of an app-owned element (a Field label, a heading) that names the code instead of `label`. */
-    readonly labelledBy?: string
     readonly defaultValue?: string
-    readonly isDisabled?: boolean
-    readonly isInvalid?: boolean
-    readonly describedBy?: string
+    /** The code the app holds: `""` empties the cells (a wrong code, a new one sent). With it, `onValueChange` must write it back. */
+    readonly value?: string
     readonly onValueChange?: (value: string) => void
+    /** Puts the cursor in the first empty cell when the field mounts (a page or a dialog whose one job is the code). */
+    readonly autoFocus?: boolean
+    /** Unresolved: the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
+    readonly isLoading?: boolean
+}
+
+const LENGTH = 6
+
+/**
+ * A code is pasted as it was written in the message: "123 456", "123-456". The vendor cuts a paste to the cells only after this, so what is no digit goes first. Words with no digit
+ * in them are handed on as they are, and the vendor's pattern refuses them.
+ */
+const digitsOf = (pasted: string): string => {
+    const digits = pasted.replace(/\D/g, "")
+    return digits === "" ? pasted : digits
 }
 
 /**
- * Own the conventional six-digit OTP control and its intrinsic-width overflow treatment.
- *
- * The slot strip is a `role="group"` named by `label` (or `labelledBy`), and the single hidden
- * `<input>` that receives the code carries the same name, so the control is announced as, e.g.,
- * "Verification code, group" and "Verification code, edit text". The strip scrolls only the slots,
- * which the focused input already reaches, so the region adds no extra Tab stop.
+ * The cells are a `role="group"` named by the label, and the one real `<input>` under them carries the same name, the description and the error. The strip scrolls only the cells,
+ * which the focused input already reaches, so it adds no Tab stop.
  */
-const OtpInputControl = (props: Omit<OtpInputProps, "isLoading">) => {
+const OtpInputControl = ({
+    id, name, label, isLabelHidden, description, errorMessage, isInvalid, isRequired, isDisabled, defaultValue, value, onValueChange, autoFocus = false,
+}: Omit<OtpInputProps, "isLoading">) => {
     const regionRef = useRef<HTMLDivElement>(null)
-    const generatedLabelId = useId()
+    const labelId = useId()
+    const invalid = isFieldInvalid({ isInvalid, errorMessage })
+    const descriptionId = description == null ? undefined : `${id}-description`
+    const errorId = errorMessage == null ? undefined : `${id}-error`
+    const describedBy = [descriptionId, errorId].filter((part) => part !== undefined).join(" ")
     const onChange = useCallback((nextValue: string) => {
-        props.onValueChange?.(nextValue)
+        onValueChange?.(nextValue)
         window.requestAnimationFrame(() => {
             const slots = regionRef.current?.querySelectorAll<HTMLElement>("[data-slot='input-otp-slot']")
             if (!slots?.length) return
             const activeIndex = Math.min(nextValue.length, slots.length - 1)
             slots.item(activeIndex).scrollIntoView({ block: "nearest", inline: "nearest" })
         })
-    }, [props.onValueChange])
+    }, [onValueChange])
 
-    const labelId = props.label === undefined ? props.labelledBy : generatedLabelId
-    const control = (
-        <HorizontalScrollFrame
-            ref={regionRef}
-            className={horizontalScrollRegionClassName}
-            data-grammar-overflow="always"
-            hideScrollBar
-            orientation="horizontal"
-            scrollPreviousLabel="Scroll left"
-            scrollNextLabel="Scroll right"
-            {...(props.label === undefined ? { "data-component": "OtpInput", "data-tier": "branch" } : {})}
-            {...(labelId === undefined ? {} : { role: "group", "aria-labelledby": labelId })}
-        >
-            <InputOTP
-                id={props.id}
-                name={props.name}
-                maxLength={6}
-                pattern={REGEXP_ONLY_DIGITS}
-                autoComplete="one-time-code"
-                inputMode="numeric"
-                defaultValue={props.defaultValue}
-                isDisabled={props.isDisabled === true}
-                isInvalid={props.isInvalid === true}
-                aria-invalid={props.isInvalid === true ? true : undefined}
-                aria-describedby={props.describedBy}
-                {...(labelId === undefined ? {} : { "aria-labelledby": labelId })}
-                onChange={onChange}
-            >
-                <InputOTP.Group>
-                    {Array.from({ length: 6 }, (_, index) => (
-                        <InputOTP.Slot key={index} index={index} />
-                    ))}
-                </InputOTP.Group>
-            </InputOTP>
-        </HorizontalScrollFrame>
-    )
-
-    if (props.label === undefined) return control
     return (
-        <div className="starci-core-otp-field" data-grammar-otp-field="true" data-component="OtpInput" data-tier="branch">
+        <div
+            className="starci-core-field starci-core-otp-field"
+            data-component="OtpInput"
+            data-tier="branch"
+            {...fieldStateAttributes({ isInvalid: invalid, isDisabled, isRequired })}
+        >
             <HeroLabel
-                className={props.isLabelHidden === true ? "starci-core-visually-hidden" : "starci-core-otp-label"}
-                htmlFor={props.id}
+                className={isLabelHidden === true ? "starci-core-field-label starci-core-form-label--screen-reader" : "starci-core-field-label"}
+                data-grammar-field-label="true"
+                htmlFor={id}
                 id={labelId}
+                {...(isRequired === true ? { isRequired: true } : {})}
             >
-                {props.label}
+                {label}
             </HeroLabel>
-            {control}
+            <div className="starci-core-otp-control" data-grammar-field-control="true">
+                <HorizontalScrollFrame
+                    ref={regionRef}
+                    className={horizontalScrollRegionClassName}
+                    data-grammar-overflow="always"
+                    hideScrollBar
+                    orientation="horizontal"
+                    scrollPreviousLabel="Scroll left"
+                    scrollNextLabel="Scroll right"
+                    role="group"
+                    aria-labelledby={labelId}
+                >
+                    <InputOTP
+                        id={id}
+                        name={name}
+                        maxLength={LENGTH}
+                        pattern={REGEXP_ONLY_DIGITS}
+                        pasteTransformer={digitsOf}
+                        autoComplete="one-time-code"
+                        inputMode="numeric"
+                        isDisabled={isDisabled === true}
+                        isInvalid={invalid}
+                        aria-labelledby={labelId}
+                        {...(value === undefined ? defaultValue === undefined ? {} : { defaultValue } : { value })}
+                        {...(describedBy === "" ? {} : { "aria-describedby": describedBy })}
+                        {...(invalid ? { "aria-invalid": true } : {})}
+                        {...(isRequired === true ? { required: true } : {})}
+                        {...(autoFocus ? { autoFocus: true } : {})}
+                        onChange={onChange}
+                    >
+                        <InputOTP.Group>
+                            {Array.from({ length: LENGTH }, (_, index) => (
+                                <InputOTP.Slot key={index} index={index} />
+                            ))}
+                        </InputOTP.Group>
+                    </InputOTP>
+                </HorizontalScrollFrame>
+            </div>
+            {descriptionId === undefined ? null : <FieldDescription id={descriptionId}>{description}</FieldDescription>}
+            {errorId === undefined ? null : <StaticFieldError id={errorId}>{errorMessage}</StaticFieldError>}
         </div>
     )
 }
 
-/**
- * Own the conventional six-digit OTP control and its intrinsic-width overflow treatment.
- *
- * The slot strip is a `role="group"` named by `label` (or `labelledBy`), and the single hidden
- * `<input>` that receives the code carries the same name, so the control is announced as, e.g.,
- * "Verification code, group" and "Verification code, edit text". The strip scrolls only the slots,
- * which the focused input already reaches, so the region adds no extra Tab stop.
- */
 const OtpInputRegion = ({ isLoading = false, ...props }: OtpInputProps) => isLoading
-    ? <FieldSkeletonScope component="OtpInput" field={props} control={{ kind: "marks", count: 6 }} />
+    ? <FieldSkeletonScope component="OtpInput" field={props} control={{ kind: "marks", count: LENGTH }} />
     : <OtpInputControl {...props} />
 
 /** Use for the short code just sent to the reader; not another number: `NumberField`; a code of another length: `Input kind="code"`. */

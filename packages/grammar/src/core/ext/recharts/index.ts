@@ -11,6 +11,6 @@ export { DEFAULT_DONUT_SIZE, DEFAULT_OTHER_LABEL, DONUT_MAX_SEGMENTS, DONUT_RING
 export { LineChart, type LineChartProps } from "./LineChart.js"
 export { Sparkline, type SparklineProps } from "./Sparkline.js"
 export { SPARKLINE_HEIGHT } from "./sparklineHeight.js"
-export { CHART_CATEGORY_TONES, CHART_QUIET_INK, CHART_QUIET_MUTED, CHART_TONES, CHART_TONE_TOKEN, chartCategoryTone, chartToneColor, chartToneSoftColor, type ChartTone } from "./tokens.js"
+export { CHART_CATEGORY_TONES, CHART_QUIET_BAR, CHART_QUIET_INK, CHART_QUIET_MUTED, CHART_TONES, CHART_TONE_TOKEN, chartCategoryTone, chartToneColor, chartToneSoftColor, type ChartTone } from "./tokens.js"
 export type { ChartAxisProps } from "./Axes.js"
 export type { ChartBaseProps, ChartFormatters, ChartLegendItem, ChartRow } from "./shared.js"

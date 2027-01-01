@@ -169,6 +169,33 @@
         block-size: var(--grammar-entry-mark-size);
     }
 
+    /* Two marks: each on its own plate, the second in front, 8 over the first: enough to stand together, and the first is still read whole. */
+    .starci-core-entry-head-mark[data-grammar-entry-mark="pair"] { block-size: var(--grammar-entry-pair-size); }
+
+    .starci-core-entry-head-plate {
+        --avatar-size: var(--grammar-entry-pair-size);
+        --grammar-radius-chip: var(--grammar-radius-field);
+
+        /* Each plate stacks as a whole, in the order written: an avatar's own layers would else lift it over the plate in front. */
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex: none;
+        inline-size: var(--grammar-entry-pair-size);
+        block-size: var(--grammar-entry-pair-size);
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .starci-core-entry-head-plate + .starci-core-entry-head-plate { margin-inline-start: calc(var(--grammar-inline-gap) * -1); }
+
+    .starci-core-entry-head-plate > :is(img, svg, .starci-core-avatar[data-grammar-avatar-size]) {
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: contain;
+    }
+
     .starci-core-entry-bar-tools {
         display: flex;
         min-inline-size: 0;

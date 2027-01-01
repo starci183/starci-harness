@@ -199,3 +199,17 @@ export const CentredCard: Story = {
     </G.EntryFrame>
   ),
 };
+
+/** Two names meet before the sign-in: the two marks lap, named together; a mark alone stays 40 and silent. */
+export const CentredPair: Story = {
+  render: () => (
+    <G.EntryFrame layout="centred" label="Connect" footer={<Languages />}>
+      <G.EntryHead
+        identity={{ marks: [<Mark key="product" />, <img key="customer" src={placeholderImage('CT', 200)} alt="" />], name: 'Northstar and Cedar Thread' }}
+        title="Sign in"
+        description="Northstar for Cedar Thread"
+      />
+      <SignInForm />
+    </G.EntryFrame>
+  ),
+};

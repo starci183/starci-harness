@@ -8,9 +8,9 @@ const useIsoLayoutEffect = typeof window === "undefined" ? () => {} : useLayoutE
 const UNDER = "data-grammar-page-header-command"
 
 /**
- * On a phone a lone command shares the title's line when both fit. When they do not, it must not come between the title and the facts: it stands after them.
- * CSS cannot tell that a flex line wrapped, so the row is measured in its beside layout and marked `data-grammar-page-header-command="under"`; the
- * stylesheet then sends the command to the end. The mark moves the command only, never a width, so measuring again gives the same answer.
+ * On a phone a lone command stands beside the copy while the title keeps its one line there. When the title would wrap, the copy takes the whole width and the command stands after the
+ * facts. CSS cannot tell that a line wrapped, so the row is measured in its beside layout and marked `data-grammar-page-header-command="under"`. Each measure starts from the unmarked row,
+ * so measuring again gives the same answer.
  */
 export const useCommandUnderFacts = (hasActions: boolean): RefObject<HTMLDivElement | null> => {
     const ref = useRef<HTMLDivElement>(null)
@@ -22,9 +22,10 @@ export const useCommandUnderFacts = (hasActions: boolean): RefObject<HTMLDivElem
         if (!hasActions || row == null || lead == null || line == null || actions == null) return undefined
         const measure = () => {
             row.removeAttribute(UNDER)
-            // Only the shared line dissolves the lead; everywhere else the command already stands beside or under the whole copy.
-            if (getComputedStyle(lead).display !== "contents") return
-            if (actions.getBoundingClientRect().top >= line.getBoundingClientRect().bottom) row.setAttribute(UNDER, "under")
+            // Only the phone's rule for a lone command gives the lead no basis of its own; everywhere else the row wraps by itself.
+            if (getComputedStyle(lead).flexBasis !== "0px") return
+            const oneLine = Number.parseFloat(getComputedStyle(line.firstElementChild ?? line).lineHeight)
+            if (line.getBoundingClientRect().height > oneLine * 1.5) row.setAttribute(UNDER, "under")
         }
         measure()
         if (typeof ResizeObserver === "undefined") return undefined

@@ -50,12 +50,18 @@ export const EmptyAndError: Story = {
     ),
 }
 
-/** Loading state draws a shimmering track with skeleton legend rows. */
+/** Loading is grey and keeps the box of the bar it stands for: the parts it was given, or three rows when it knows none. */
 export const Loading: Story = {
     render: () => (
         <Matrix maxWidth={640}>
-            <State label="Loading" direction="column">
-                <G.ProportionBar label="Công nợ đang tải" parts={parts} isLoading empty={<G.EmptyNotice message="Trống" />} />
+            <State label="Ready" direction="column">
+                <G.ProportionBar label="Công nợ" parts={parts} total={120} rest={{ label: "Chưa xuất hoá đơn", valueLabel: "20 triệu" }} empty={<G.EmptyNotice message="Trống" />} />
+            </State>
+            <State label="Loading, its parts known" direction="column">
+                <G.ProportionBar label="Công nợ đang tải" parts={parts} total={120} rest={{ label: "Chưa xuất hoá đơn", valueLabel: "20 triệu" }} isLoading empty={<G.EmptyNotice message="Trống" />} />
+            </State>
+            <State label="Loading, no part known" direction="column">
+                <G.ProportionBar label="Công nợ chưa biết" parts={[]} isLoading empty={<G.EmptyNotice message="Trống" />} />
             </State>
         </Matrix>
     ),

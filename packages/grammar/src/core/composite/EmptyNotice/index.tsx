@@ -61,7 +61,7 @@ type EmptyNoticeMedia =
 
 /**
  * THE PLAIN LINE (the illustration rule): a no-match after a filter or a search, an empty panel, a palette with no result, an empty sub-section.
- * No tile and no picture: one muted 14 line (and its optional hint) at the start edge of the region, the action, if any, a small button after it.
+ * No tile and no picture: one muted 14 line (and its optional hint), the action, if any, a small button under it. It drops the picture and not the place: like every notice it stands in the middle of its region.
  * Only on a region; the type refuses `media` with it, and a page-level state keeps its mark.
  */
 type EmptyNoticeLine = {
@@ -171,8 +171,8 @@ export type EmptyNoticeProps = EmptyNoticeBase & (EmptyNoticeRegular | EmptyNoti
 /**
  * Use when a page, region or value has nothing to show or could not be read (one notice for several parts with one cause); not when content is there and something is wrong with it: `Alert`.
  *
- * The one empty state of the Grammar: a centred stack of media, title, description and actions (one primary and at most one
- * secondary). Settled answer for a region with nothing, a page that has never held content, a no-match, or a page-level
+ * The one empty state of the Grammar: a stack of media, title, description and actions (one primary and at most one
+ * secondary), centred both ways in the region it speaks for, with its mark or as one line. Settled answer for a region with nothing, a page that has never held content, a no-match, or a page-level
  * failure. Every state takes an icon; an illustration stands only on the two pages Next.js falls back to: an address nothing answers (`not-found.tsx`, in the app's frame or
  * without it) and the whole app gone (`global-error.tsx`). On a page that is there, a record that is not is `isError reason="missing"`, and a page that failed while
  * the frame round it stands is `scope="page" isError`: both wear the icon of their reason.

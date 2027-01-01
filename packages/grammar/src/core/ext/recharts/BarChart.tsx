@@ -1,10 +1,11 @@
 "use client"
 
-import { Bar, BarChart as RechartsBarChart, Cell, LabelList, ReferenceLine, ResponsiveContainer } from "recharts"
+import { Bar, BarChart as RechartsBarChart, Cell, LabelList, ResponsiveContainer } from "recharts"
 import { cartesianParts, type ChartAxisProps } from "./Axes.js"
 import { ChartFrame, asNumberText, asText, readY, type ChartBaseProps, type ChartRow } from "./shared.js"
 import { readX } from "./rows.js"
-import { CHART_QUIET_INK, CHART_QUIET_MUTED, CHART_TEXT_FILL, CHART_TEXT_STYLE, chartToneColor, type ChartTone } from "./tokens.js"
+import { CHART_QUIET_BAR, chartToneColor, type ChartTone } from "./tokens.js"
+import { CAPACITY_LABEL, capacityLine, capacityMargin } from "./capacityLine.js"
 import type { NoChildren } from "../../tier.js"
 import { barFills, barMarkFills, DEFAULT_CHART_HEIGHT } from "./bars.js"
 
@@ -15,7 +16,7 @@ export type BarChartHighlight<Row extends ChartRow> = readonly (string | number)
 export type BarChartCapacity = {
     /** The level, on the y scale. The scale always reaches it, so a line above every bar is still drawn. */
     readonly value: number
-    /** What the line is, in the app's words, e.g. "Capacity 9". It is drawn at the line's end and ends the chart's accessible name. */
+    /** What the line is, in the app's words, e.g. "Capacity 9". It is drawn over the plot, at its end, clear of every bar, and ends the chart's accessible name. */
     readonly label: string
 }
 
@@ -25,32 +26,30 @@ export type BarChartProps<Row extends ChartRow> = NoChildren & ChartBaseProps<Ro
     /** The chart's height in px. Default 240; the width is the container's. */
     readonly height?: number
     /**
-     * Sets the latest period apart: the last bar in the full tone, the others in its soft tone, and the chart's accessible name ends with the
-     * latest value ("Orders per week, 2026-11-16: 120", through `formatX` and `formatY`). Default false: every bar in the full tone.
+     * Sets the latest period apart: the last bar in the ink, the others in the tone as ever, and the chart's accessible name ends with the
+     * latest value ("Orders per week, 2026-11-16: 120", through `formatX` and `formatY`). Default false.
      */
     readonly highlightLast?: boolean
     /**
-     * Sets the CHOSEN bars apart (the days that need attention): they take `highlightTone` (default `tone`), the others the quiet muted step. A list of x values or a test on a row; none
-     * chosen draws every bar in the full tone. It replaces `highlightLast` when both are given.
+     * Sets the CHOSEN bars apart (the days that need attention): they take `highlightTone`, by default the ink. A list of x values or a test on a row. The other bars keep
+     * the chart's one look, whether some are chosen or none is. It replaces `highlightLast` when both are given.
      */
     readonly highlight?: BarChartHighlight<Row>
-    /** The tone of the chosen bars when it differs from `tone`, e.g. `danger` for the days that are nearly empty. */
+    /** The tone of the chosen bars when the ink does not say enough, e.g. `danger` for the days that are nearly empty. */
     readonly highlightTone?: ChartTone
     /** A dashed line across the chart at a level (see `BarChartCapacity`). */
     readonly capacity?: BarChartCapacity
     /** Writes each bar's value above it (through `formatY`), so the reading never depends on the grid. Default false. */
     readonly showValues?: boolean
     /**
-     * The quiet colour mode: the bars are the ink and the muted step, never an accent or a status tone, except the chosen bars when `highlightTone` is given (the one mark on the screen
-     * that asks for the eye). Keeps a screen of several charts within the 10% accent budget. With `highlight` and no `highlightTone` the chosen bars are the ink and the rest muted.
+     * The quiet colour mode: every bar is one grey and a chosen one the ink, never an accent or a status tone, except the chosen bars when `highlightTone` is given (the one mark on the
+     * screen that asks for the eye). Keeps a screen of several charts within the 10% accent budget.
      */
     readonly quiet?: boolean
 }
 
 /** The width a chart assumes before its container is measured (the server render and the first paint): the drawing then fills the container. */
 export const INITIAL_WIDTH = 320
-
-export const CAPACITY_LABEL = { fill: CHART_TEXT_FILL, ...CHART_TEXT_STYLE } as const
 
 /**
  * Use when one amount per category or period is read by name; not when the shape over many dates matters: `AreaChart`.
@@ -89,18 +88,10 @@ export const BarChart = <Row extends ChartRow>({
     return (
         <ChartFrame component="BarChart" ariaLabel={name} emptyLabel={emptyLabel} isLoading={isLoading} isEmpty={data.length === 0} height={height}>
             <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: INITIAL_WIDTH, height }}>
-                <RechartsBarChart data={[...data]} margin={{ top: showValues || capacity !== undefined ? 24 : 8, right: 8, bottom: 0, left: 0 }}>
+                <RechartsBarChart data={[...data]} margin={{ top: capacityMargin(capacity, showValues ? 24 : 8), right: 8, bottom: 0, left: 0 }}>
                     {cartesianParts(axes, xKey, undefined, yValues)}
-                    {capacity === undefined ? null : (
-                        <ReferenceLine
-                            y={capacity.value}
-                            stroke={CHART_QUIET_MUTED}
-                            strokeDasharray="4 4"
-                            ifOverflow="extendDomain"
-                            label={{ value: capacity.label, position: "insideTopRight", offset: 6, ...CAPACITY_LABEL }}
-                        />
-                    )}
-                    <Bar dataKey={(row: Row) => readY(row, yKey)} fill={quiet ? CHART_QUIET_INK : chartToneColor(tone)} isAnimationActive={false}>
+                    {capacityLine(capacity)}
+                    <Bar dataKey={(row: Row) => readY(row, yKey)} fill={quiet ? CHART_QUIET_BAR : chartToneColor(tone)} isAnimationActive={false}>
                         {painted ? fills.map((fill, index) => <Cell key={index} fill={fill} />) : null}
                         {showValues ? <LabelList dataKey={(row: Row) => readY(row, yKey)} position="top" formatter={(value: unknown) => (typeof value === "number" ? formatY(value) : "")} {...CAPACITY_LABEL} /> : null}
                     </Bar>

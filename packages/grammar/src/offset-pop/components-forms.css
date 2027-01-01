@@ -44,6 +44,12 @@
         block-size: var(--starci-core-field-min-height);
         padding-block: 0;
     }
+    /* A read-only Select keeps the box of the family, as a read-only Input does. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-select-held {
+        box-sizing: border-box;
+        block-size: var(--starci-core-field-min-height);
+        padding-inline: calc(var(--grammar-inline-gap) + var(--grammar-identity-gap));
+    }
 
     /*
      * A ComboBox draws its box on the input group (ink outline, surface paint, control radius, the one field height of

@@ -28,7 +28,7 @@ export const CHART_TONE_TOKEN: Readonly<Record<ChartTone, string>> = {
 /** The CSS colour of a tone (a `var()` of its token). An unknown tone from an untyped caller falls back to the accent. */
 export const chartToneColor = (tone: ChartTone): string => CHART_TONE_TOKEN[tone] ?? CHART_TONE_TOKEN.accent
 
-/** A tone's soft pair for a mark set back (the bars before the latest of a `highlightLast` BarChart): the tone mixed into the surface. */
+/** A tone's soft pair for a mark set back: the tone mixed into the surface. */
 export const chartToneSoftColor = (tone: ChartTone): string => `color-mix(in oklab, ${chartToneColor(tone)} 32%, var(--surface))`
 
 /**
@@ -42,10 +42,11 @@ export const CHART_CATEGORY_TONES: readonly ChartTone[] = GROUP_HUES
 export const chartCategoryTone = (index: number): ChartTone => CHART_CATEGORY_TONES[index] ?? "default"
 
 /**
- * The quiet colour mode: the series the reader should follow is the ink (the foreground at a soft step) and everything else the muted step, so a chart adds no accent of its own and a screen
- * keeps to the 10% accent budget. Both are mixes of the foreground into the surface, so they hold in every theme.
+ * The quiet colour mode: every bar is one grey and the bar the reader should look at is the ink, so a chart adds no accent of its own and a screen keeps to the 10% accent budget. The grey
+ * keeps 3:1 on the surface, for a bar is read and not only seen, and stands far enough from the ink. The muted step is for what is no reading (a part that says nothing).
  */
-export const CHART_QUIET_INK = "color-mix(in oklab, var(--foreground) 72%, var(--surface))"
+export const CHART_QUIET_INK = "var(--foreground)"
+export const CHART_QUIET_BAR = "color-mix(in oklab, var(--foreground) 45%, var(--surface))"
 export const CHART_QUIET_MUTED = "color-mix(in oklab, var(--foreground) 22%, var(--surface))"
 
 /** An area's soft fill: its series token at the faded opacity at the top, thinning to none (or to the dimmed opacity when stacked). */

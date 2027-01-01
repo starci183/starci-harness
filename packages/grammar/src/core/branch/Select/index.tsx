@@ -5,13 +5,16 @@ import { useCollectionItemPresentation, type ItemDescriptionLines } from "../../
 import { useInSectionFilter } from "../../sectionFilterContext.js"
 import {
     Description as HeroDescription,
+    Input as HeroInput,
     Label as HeroLabel,
     ListBox as HeroListBox,
     Select as HeroSelect,
     Spinner as HeroSpinner,
+    TextField as HeroTextField,
     type Key,
 } from "@heroui/react"
 import { selectionTick } from "../../selectionTick.js"
+import { useSchemaFieldState } from "../../schemaFieldContext.js"
 import { useState, type ReactNode } from "react"
 import {
     FieldDescription,
@@ -101,7 +104,7 @@ export const ListOptions = ({ options }: { readonly options: ReadonlyArray<Selec
                 className="starci-core-list-option"
                 data-grammar-option="true"
             >
-                {option.logo === undefined && option.icon === undefined ? null : <span className="starci-core-option-logo" aria-hidden="true">{option.icon === undefined ? <BrandMark name={option.logo as LogoSource} /> : <Icon source={option.icon} usage="control" />}</span>}
+                <OptionMark option={option} />
                 {option.description == null ? <HeroLabel>{option.label}</HeroLabel> : (
                     <div data-grammar-option-copy="true">
                         <HeroLabel>{option.label}</HeroLabel>
@@ -136,14 +139,80 @@ const loadingWords = ({ prefix, options, value, defaultValue, placeholder, label
     return prefix === undefined ? chosen : `${prefix} ${chosen}`
 }
 
+/** The mark of an option, before its label: in the list, in the trigger once chosen, and beside a value that is only read. */
+const OptionMark = ({ option }: { readonly option: SelectOption }) => option.logo === undefined && option.icon === undefined ? null : (
+    <span className="starci-core-option-logo" aria-hidden="true">{option.icon === undefined ? <BrandMark name={option.logo as LogoSource} /> : <Icon source={option.icon} usage="control" />}</span>
+)
+
+/** What stands before the value in the trigger: the glyph, then the muted words. */
+const TriggerLead = ({ icon, prefix }: { readonly icon: IconSource | undefined; readonly prefix: string | undefined }) => (
+    <>
+        {icon === undefined ? null : <span className="starci-core-select-icon" data-grammar-select-icon="true" aria-hidden="true"><Icon source={icon} usage="control" /></span>}
+        {prefix === undefined ? null : <span className="starci-core-select-prefix" aria-hidden="true">{prefix}</span>}
+    </>
+)
+
+/**
+ * A choice that is only read. The vendor select has no such mode, and a button that opens nothing tells nobody why, so the value stands in a read-only text input, as in
+ * `Input`: no box and no caret in Core, focusable, selectable, and read out as read only. The form still sends the option's id.
+ */
+const SelectHeld = ({
+    options, placeholder, prefix, icon, appearance = "field", value, name, ...field
+}: Omit<SelectProps, "isLoading" | "isPending" | "defaultValue" | "onValueChange">) => {
+    const inSectionFilter = useInSectionFilter()
+    const chosen = options.find((option) => option.id === value)
+    return (
+        <HeroTextField
+            data-tier="branch"
+            data-component="Select"
+            className="starci-core-select"
+            data-grammar-select-appearance={appearance}
+            {...(inSectionFilter ? { "data-grammar-in-section-filter": "true" } : {})}
+            fullWidth
+            {...vendorFieldProps(field)}
+            isReadOnly
+            value={chosen?.label ?? ""}
+        >
+            <FieldLabel isHidden={field.isLabelHidden} isRequired={field.isRequired}>{field.label}</FieldLabel>
+            <div className="starci-core-select-held" data-grammar-field-control="true">
+                <TriggerLead icon={icon} prefix={prefix} />
+                {chosen === undefined ? null : <OptionMark option={chosen} />}
+                <HeroInput className="starci-core-select-held-value" {...(placeholder === undefined ? {} : { placeholder })} />
+            </div>
+            {name === undefined ? null : <input type="hidden" name={name} value={value ?? ""} />}
+            <FieldDescription>{field.description}</FieldDescription>
+            <FieldErrorText>{field.errorMessage}</FieldErrorText>
+        </HeroTextField>
+    )
+}
+
+/** The choice is kept here, so a field that turns read only, or back, keeps what was chosen in it. */
+const SelectControl = ({ defaultValue, onValueChange, ...props }: Omit<SelectProps, "isLoading">) => {
+    const [chosen, setChosen] = useState<string | null>(props.value ?? defaultValue ?? null)
+    // A field an agent is writing holds its value in its box, and a disabled one is not read but off: both keep the trigger.
+    const isWriting = useSchemaFieldState() === "writing"
+    if (props.isReadOnly === true && props.isDisabled !== true && !isWriting) {
+        const { isPending: _pending, ...held } = props
+        return <SelectHeld {...held} value={props.value === undefined ? chosen : props.value} />
+    }
+    return (
+        <SelectTrigger
+            {...props}
+            {...(chosen === null ? {} : { defaultValue: chosen })}
+            onValueChange={(next) => {
+                setChosen(next)
+                onValueChange?.(next)
+            }}
+        />
+    )
+}
+
 /**
  * A single choice from a closed list, opened from a field-shaped trigger.
  *
- * Keyboard, typeahead, listbox semantics and focus return are the vendor's. Read-only keeps the
- * trigger focusable and announced but holds the value and never opens the list; the vendor select
- * has no read-only mode of its own.
+ * Keyboard, typeahead, listbox semantics and focus return are the vendor's.
  */
-const SelectControl = ({
+const SelectTrigger = ({
     options,
     placeholder,
     prefix,
@@ -155,14 +224,12 @@ const SelectControl = ({
     isPending = false,
     ...field
 }: Omit<SelectProps, "isLoading">) => {
-    const [heldValue] = useState<string | null>(value ?? defaultValue ?? null)
+    // The value the trigger opened with: the vendor takes it as the default a form resets to, so a later choice never moves it.
+    const [firstValue] = useState<string | null>(value ?? defaultValue ?? null)
     const { anchor, portalProps } = useGrammarPortal()
     const inSectionFilter = useInSectionFilter()
     const readOnly = field.isReadOnly === true
-    const selection = readOnly
-        ? { value: value === undefined ? heldValue : value }
-        : value === undefined ? defaultValue === undefined ? {} : { defaultValue } : { value }
-
+    const selection = value !== undefined ? { value } : readOnly ? { value: firstValue } : firstValue === null ? {} : { defaultValue: firstValue }
 
     return (
         <HeroSelect
@@ -190,8 +257,7 @@ const SelectControl = ({
                 data-grammar-field-control="true"
                 isPending={isPending}
             >
-                {icon === undefined ? null : <span className="starci-core-select-icon" data-grammar-select-icon="true" aria-hidden="true"><Icon source={icon} usage="control" /></span>}
-                {prefix === undefined ? null : <span className="starci-core-select-prefix" aria-hidden="true">{prefix}</span>}
+                <TriggerLead icon={icon} prefix={prefix} />
                 <HeroSelect.Value />
                 {isPending
                     ? <HeroSpinner size="sm" color="current" aria-hidden="true" className="starci-core-field-spinner" />

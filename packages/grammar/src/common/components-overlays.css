@@ -359,17 +359,15 @@
 
         .starci-core-overlay-footer > :is(.starci-core-cluster, .starci-core-stack) > [data-component="Button"] { width: 100%; }
 
-        /* A disabled button with its reason stands in a wrapper: it fills the row like the plain button. */
-        .starci-core-overlay-footer > .starci-core-tooltip-disabled-trigger:has(> [data-component="Button"]),
-        .starci-core-overlay-footer > [data-grammar-overlay-action] > .starci-core-tooltip-disabled-trigger:has(> [data-component="Button"]) {
+        /* A disabled button with its reason stands in a wrapper: wherever the plain button fills the row, so does it, and the reason hangs under it. */
+        :is(.starci-core-overlay-footer, .starci-core-overlay-footer > :is([data-grammar-overlay-action], .starci-core-cluster, .starci-core-stack)) > .starci-core-tooltip-disabled-trigger:has(> [data-component="Button"]) {
             display: flex;
             flex-direction: column;
             align-self: stretch;
             align-items: stretch;
         }
 
-        .starci-core-overlay-footer > .starci-core-tooltip-disabled-trigger > [data-component="Button"],
-        .starci-core-overlay-footer > [data-grammar-overlay-action] > .starci-core-tooltip-disabled-trigger > [data-component="Button"] {
+        :is(.starci-core-overlay-footer, .starci-core-overlay-footer > :is([data-grammar-overlay-action], .starci-core-cluster, .starci-core-stack)) > .starci-core-tooltip-disabled-trigger > [data-component="Button"] {
             width: 100%;
         }
     }
@@ -442,15 +440,15 @@
      * A notice alone in the body stands in its middle, straight in it or as the one thing of a headless section or stack. It fills a body taller than it; a sheet as tall as its
      * content has no room to give, so it stays compact. `safe` keeps the first line in reach when the notice is the taller one.
      */
-    .starci-core-drawer > .starci-core-overlay-body:has(> .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]), > :is(.starci-core-section, .starci-core-stack):only-child > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"])),
-    .starci-core-drawer > .starci-core-overlay-body > :is(.starci-core-section, .starci-core-stack):only-child:has(> .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"])) { display: flex; flex-direction: column; }
+    .starci-core-drawer > .starci-core-overlay-body:has(> .starci-core-empty-notice:only-child:not([data-grammar-error-layout="band"], [data-grammar-error-layout="row"]), > :is(.starci-core-section, .starci-core-stack):only-child > .starci-core-empty-notice:only-child:not([data-grammar-error-layout="band"], [data-grammar-error-layout="row"])),
+    .starci-core-drawer > .starci-core-overlay-body > :is(.starci-core-section, .starci-core-stack):only-child:has(> .starci-core-empty-notice:only-child:not([data-grammar-error-layout="band"], [data-grammar-error-layout="row"])) { display: flex; flex-direction: column; }
 
-    .starci-core-drawer > .starci-core-overlay-body > :is(.starci-core-section, .starci-core-stack):only-child:has(> .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"])),
-    .starci-core-drawer > .starci-core-overlay-body > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
-    .starci-core-drawer > .starci-core-overlay-body > :is(.starci-core-section, .starci-core-stack):only-child > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]) { flex: 1 0 auto; }
+    .starci-core-drawer > .starci-core-overlay-body > :is(.starci-core-section, .starci-core-stack):only-child:has(> .starci-core-empty-notice:only-child:not([data-grammar-error-layout="band"], [data-grammar-error-layout="row"])),
+    .starci-core-drawer > .starci-core-overlay-body > .starci-core-empty-notice:only-child:not([data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
+    .starci-core-drawer > .starci-core-overlay-body > :is(.starci-core-section, .starci-core-stack):only-child > .starci-core-empty-notice:only-child:not([data-grammar-error-layout="band"], [data-grammar-error-layout="row"]) { flex: 1 0 auto; }
 
-    .starci-core-drawer > .starci-core-overlay-body > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
-    .starci-core-drawer > .starci-core-overlay-body > :is(.starci-core-section, .starci-core-stack):only-child > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]) { justify-content: safe center; }
+    .starci-core-drawer > .starci-core-overlay-body > .starci-core-empty-notice:only-child:not([data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
+    .starci-core-drawer > .starci-core-overlay-body > :is(.starci-core-section, .starci-core-stack):only-child > .starci-core-empty-notice:only-child:not([data-grammar-error-layout="band"], [data-grammar-error-layout="row"]) { justify-content: safe center; }
 
     .starci-core-drawer-handle {
         display: flex;
