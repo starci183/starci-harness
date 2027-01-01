@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.68.1 - 2027-01-02
+
+- Look: the two marks of `EntryHead identity` lap over each other: each 36 in a square of 56, the first at the top left, the second at the bottom right and in front, parted by an edge of 3 in the colour of the page. They stood side by side, each 56 on a white plate. App follow-up: a pair of logos the app lapped itself goes into `identity`.
+- Added: `OtpInput align="center"`, for a step whose one thing is the code: the label, the cells, the help and the error stand in the middle of the column, and a long error wraps under the cells without moving them. App follow-up: an error drawn in a centred `Text` under the cells becomes `errorMessage`, so that a screen reader ties it to the field.
+
 ## 0.68.0 - 2027-01-01
 
 - Added: `OtpInput` keeps the contract of every other field: `value` (the app holds the code, and `""` empties the cells), `errorMessage` and `description` under the cells, `isRequired`, `isLabelHidden`, `span` and `autoFocus`. Its label stands 8 over the cells and its help 4 under them, so in a `Grid kind="form"` it is level with the `Input` beside it. App follow-up: an error written in a `Text` under the cells becomes `errorMessage`; a `key` that changes only to empty the code becomes `value`; a script that puts the cursor in the first cell becomes `autoFocus`.

@@ -23,6 +23,8 @@ export type OtpInputProps = NoChildren & Omit<FieldControlProps, "isReadOnly" | 
     readonly onValueChange?: (value: string) => void
     /** Puts the cursor in the first empty cell when the field mounts (a page or a dialog whose one job is the code). */
     readonly autoFocus?: boolean
+    /** `center` where the code is the one thing of a page in the middle (an `EntryFrame` of its own step): the label, the cells, the help and the error each stand in the middle of the column, and long words wrap in it without moving the cells. */
+    readonly align?: "start" | "center"
     /** Unresolved: the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
     readonly isLoading?: boolean
 }
@@ -43,7 +45,7 @@ const digitsOf = (pasted: string): string => {
  * never scroll: in a column under their 268 they give way together, so the whole code is in view while it is typed.
  */
 const OtpInputControl = ({
-    id, name, label, isLabelHidden, description, errorMessage, isInvalid, isRequired, isDisabled, defaultValue, value, onValueChange, autoFocus = false,
+    id, name, label, isLabelHidden, description, errorMessage, isInvalid, isRequired, isDisabled, defaultValue, value, onValueChange, autoFocus = false, align = "start",
 }: Omit<OtpInputProps, "isLoading">) => {
     const labelId = useId()
     const invalid = isFieldInvalid({ isInvalid, errorMessage })
@@ -56,6 +58,7 @@ const OtpInputControl = ({
             className="starci-core-field starci-core-otp-field"
             data-component="OtpInput"
             data-tier="branch"
+            {...(align === "center" ? { "data-grammar-align": "center" } : {})}
             {...fieldStateAttributes({ isInvalid: invalid, isDisabled, isRequired })}
         >
             <HeroLabel
@@ -100,7 +103,7 @@ const OtpInputControl = ({
 }
 
 const OtpInputRegion = ({ isLoading = false, ...props }: OtpInputProps) => isLoading
-    ? <FieldSkeletonScope component="OtpInput" field={props} control={{ kind: "marks", count: LENGTH }} />
+    ? <FieldSkeletonScope component="OtpInput" field={props} control={{ kind: "marks", count: LENGTH, ...(props.align === "center" ? { align: "center" } : {}) }} />
     : <OtpInputControl {...props} />
 
 /** Use for the short code just sent to the reader; not another number: `NumberField`; a code of another length: `Input kind="code"`. */

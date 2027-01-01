@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.20.6 - 2027-01-02
+
+- Changed: the pin of `@starci/grammar` is 0.68.1. App follow-up: none.
+
 ## 6.20.5 - 2027-01-01
 
 - Fixed: the doors `/auth/reset` and `/auth/confirm` ask no least length of the token of a link, and at most 2048 characters. A link the mail program cut short answered 400, which no page knows; it is now looked up and answered as any link that is not one. App follow-up: an app with the sign-up by mail takes the two managed files the app check shows.

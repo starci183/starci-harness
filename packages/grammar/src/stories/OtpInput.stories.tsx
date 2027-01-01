@@ -109,6 +109,21 @@ export const PasteAsWritten: Story = {
   },
 };
 
+/** The code is the one thing of the step: cells, help and error in the middle of the column, a long error wraps under the cells and moves none of them. */
+export const InTheMiddle: Story = {
+  render: () => (
+    <G.Stack gap="section" measure="form">
+      <G.OtpInput id="otp-mid" name="otpMid" label="Code" isLabelHidden align="center" description="Checking the code…" />
+      <G.OtpInput id="otp-mid-error" name="otpMidError" label="Code" isLabelHidden align="center" defaultValue="482913" errorMessage="This code is wrong. You can try 2 more times, then ask for a new one and read the last message." />
+      <G.OtpInput id="otp-mid-loading" name="otpMidLoading" label="Code" isLabelHidden align="center" isLoading />
+    </G.Stack>
+  ),
+  play: async ({ canvasElement }) => {
+    const middles = [...canvasElement.querySelectorAll<HTMLElement>('.input-otp__group')].map((group) => { const box = group.getBoundingClientRect(); return Math.round(box.left + box.width / 2); });
+    await expect(new Set(middles).size).toBe(1);
+  },
+};
+
 /** The same label, control, help and error as an Input, line for line, in every state. */
 export const BesideAnInput: Story = {
   render: () => (

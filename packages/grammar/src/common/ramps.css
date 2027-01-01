@@ -364,6 +364,8 @@
         --grammar-entry-form-measure: 24rem;
         --grammar-entry-mark-size: 2.5rem;
         --grammar-entry-pair-size: 3.5rem;
+        --grammar-entry-plate-size: 2.25rem;
+        --grammar-entry-pair-edge: 0.1875rem;
         --grammar-entry-intro-measure: 36rem;
         --starci-core-rail-compact-min: 14rem;
         --starci-core-rail-standard-min: 16rem;

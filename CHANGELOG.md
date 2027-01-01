@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.2.6 - 2027-01-02
+
+- Look: two logos over a sign-in lap over each other, and a code field can stand in the middle (`@starci/grammar` 0.68.1). App follow-up: in its changelog.
+
 ## 2.2.5 - 2027-01-01
 
 - Fixed: a link of a mail that was cut short is answered as an unknown one (`@starci/hfs` 6.20.5). App follow-up: in its changelog.

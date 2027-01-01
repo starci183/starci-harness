@@ -1376,6 +1376,11 @@
 
     .starci-core-otp-control { min-width: 0; }
 
+    /* A code in the middle of its column: every part keeps the whole width to wrap in, and the cells stay where they are however long the help is. */
+    :is(.starci-core-otp-field, .starci-core-field-skeleton)[data-grammar-align="center"] { align-items: center; text-align: center; }
+    .starci-core-otp-field[data-grammar-align="center"] > :is(.starci-core-otp-control, .starci-core-field-description, .starci-core-field-error) { max-inline-size: 100%; }
+    .starci-core-otp-field[data-grammar-align="center"] > .starci-core-field-error { justify-content: center; }
+
     /* A cell of a code is a field: the one control height. */
     .starci-core-otp-field .input-otp__slot { block-size: var(--starci-core-field-min-height); }
 
@@ -8669,12 +8674,13 @@
 
     /* The plate of each of two marks, for a logo drawn on nothing; the one in front is cut free by a line of the ground it stands on. */
     .starci-core-entry-head-plate{
-        border-radius: var(--grammar-radius-field) !important;
-        background: var(--surface) !important;
+        border-radius:var(--grammar-radius-field) !important;
     }
 
+    /* The mark in front stands on the ground of the page, and so does its edge: it parts the two and is seen nowhere else. */
     .starci-core-entry-head-plate + .starci-core-entry-head-plate{
-        box-shadow: 0 0 0 var(--grammar-ring-width) var(--background) !important;
+        background:var(--background) !important;
+        box-shadow:0 0 0 var(--grammar-entry-pair-edge) var(--background) !important;
     }
     /* @grammar-owner: ListRow */
 

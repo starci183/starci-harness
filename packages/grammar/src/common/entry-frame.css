@@ -169,26 +169,31 @@
         block-size: var(--grammar-entry-mark-size);
     }
 
-    /* Two marks: each on its own plate, the second in front, 8 over the first: enough to stand together, and the first is still read whole. */
-    .starci-core-entry-head-mark[data-grammar-entry-mark="pair"] { block-size: var(--grammar-entry-pair-size); }
+    /* Two marks of 36 in a square of 56: the first at the top start, the second at the bottom end and in front, 16 over it both ways. */
+    .starci-core-entry-head-mark[data-grammar-entry-mark="pair"] {
+        position: relative;
+        inline-size: var(--grammar-entry-pair-size);
+        block-size: var(--grammar-entry-pair-size);
+    }
 
     .starci-core-entry-head-plate {
-        --avatar-size: var(--grammar-entry-pair-size);
+        --avatar-size: var(--grammar-entry-plate-size);
         --grammar-radius-chip: var(--grammar-radius-field);
 
         /* Each plate stacks as a whole, in the order written: an avatar's own layers would else lift it over the plate in front. */
-        position: relative;
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
         isolation: isolate;
         display: flex;
-        flex: none;
-        inline-size: var(--grammar-entry-pair-size);
-        block-size: var(--grammar-entry-pair-size);
+        inline-size: var(--grammar-entry-plate-size);
+        block-size: var(--grammar-entry-plate-size);
         align-items: center;
         justify-content: center;
         overflow: hidden;
     }
 
-    .starci-core-entry-head-plate + .starci-core-entry-head-plate { margin-inline-start: calc(var(--grammar-inline-gap) * -1); }
+    .starci-core-entry-head-plate + .starci-core-entry-head-plate { inset: auto 0 0 auto; }
 
     .starci-core-entry-head-plate > :is(img, svg, .starci-core-avatar[data-grammar-avatar-size]) {
         inline-size: 100%;

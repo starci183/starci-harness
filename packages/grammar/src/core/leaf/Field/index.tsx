@@ -284,7 +284,7 @@ export type FieldSkeletonControl =
     /** A row of chips or buttons (TagGroup): `count` pills. */
     | { readonly kind: "pills"; readonly count: number }
     /** A row of small boxes (Rating stars, OTP cells): `count` of them. */
-    | { readonly kind: "marks"; readonly count: number }
+    | { readonly kind: "marks"; readonly count: number; /** The parts of the field stand in the middle of its column. */ readonly align?: "center" }
     /** A Slider track. */
     | { readonly kind: "slider" }
     /** A drop zone's box; `frame`: the square of a one-image zone, by its size. */
@@ -350,6 +350,7 @@ export const FieldSkeletonScope = ({ component, field, control }: { readonly com
     return (
         <div
             className="starci-core-field starci-core-field-skeleton"
+            {...(control.kind === "marks" && control.align !== undefined ? { "data-grammar-align": control.align } : {})}
             data-component={component}
             data-grammar-skeleton-of={component}
             data-grammar-field-skeleton="true"

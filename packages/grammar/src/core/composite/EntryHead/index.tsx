@@ -8,7 +8,7 @@ import type { NoChildren } from "../../tier.js"
 
 /** Two marks for one door, the product's and its customer's: the second stands in front of the first. */
 export type EntryHeadPair = {
-    /** The product's mark, then the customer's: an `img`, an `svg` or an `Avatar shape="rounded"`. Each fills a plate of 56; the second overlaps the first by 8. */
+    /** The product's mark, then the customer's: an `img`, an `svg` or an `Avatar shape="rounded"`. Each is 36 in a square of 56: the first at the top start, the second at the bottom end, over it. */
     readonly marks: readonly [ReactNode, ReactNode]
     /** Both names, in the reader's language ("Northstar and Cedar Thread"): the pair is one image to a screen reader, for the title does not say who stands together. */
     readonly name: string
