@@ -47,10 +47,10 @@ jobs:
       TAG: ${{ inputs.tag }}
       NAME: ${{ matrix.image }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: actions/checkout@v7
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -66,7 +66,7 @@ jobs:
             echo "::error::ghcr.io/starci183/$NAME:$TAG already exists; a tag is never reused, raise -starci.<n>"; exit 1
           fi
       - id: push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: images/${{ matrix.image }}
           file: images/${{ matrix.image }}/Dockerfile
