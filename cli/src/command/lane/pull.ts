@@ -66,7 +66,7 @@ const WORK = /^\.starcistacks\/(?:(?:brand|canvas|concepts|tech-debt|uat|writing
 const GALLERY = /^fe\/(?:gallery\/|(?:.*\/)?shape\.(?:yaml|json)$)/
 
 /** Files no running process reads: a change of these alone restarts nothing. */
-const INERT = (file: string): boolean => file.endsWith(".md") || WORK.test(file) || GALLERY.test(file) || file.startsWith(".github/") || file.startsWith("gallery/")
+const INERT = (file: string): boolean => file.endsWith(".md") || WORK.test(file) || GALLERY.test(file) || file.startsWith(".github/")
 
 /**
  * The sides a set of changed files touches: be/ is the api, fe/ the web, anything else a process reads (root manifests, packages/, db/, the stack
@@ -98,7 +98,7 @@ export const overlayFiles = (record: InstallRecord | undefined, unitOf: (file: s
         ? []
         : [...new Set([...record.packages.flatMap((one) => one.pins.flatMap((pin) => [pin.file, unitLockfile(unitOf(pin.file))])), LOCKFILE])].toSorted((left, right) => (left < right ? -1 : left > right ? 1 : 0))
 
-/** The lockfile of an install unit: the root's, or the one of a subfolder package with its own lockfile (an app's gallery). Pure. */
+/** The lockfile of an install unit: the root's, or the one of a subfolder package with its own lockfile (an app's fe/gallery). Pure. */
 const unitLockfile = (folder: string): string => (folder === "" ? LOCKFILE : `${folder}/${LOCKFILE}`)
 
 /** What one `lane pull` did or would do. */
