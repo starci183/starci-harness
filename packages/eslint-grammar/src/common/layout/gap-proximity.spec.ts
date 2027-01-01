@@ -60,6 +60,9 @@ test("GAP-PROXIMITY: a child stands at least one step closer than its parent", (
       // a row stack or a form grid repeats the form's own step
       { filename: BLOCK, code: code("<Form><Stack gap=\"row\"><Input label=\"Name\" /><Text>Hi</Text></Stack></Form>") },
       { filename: BLOCK, code: code("<Fieldset><Grid kind=\"form\" /></Fieldset>") },
+      { filename: BLOCK, code: code("<Dialog title=\"Edit\"><Stack gap=\"row\"><Input label=\"Name\" /><Grid kind=\"form\" /></Stack></Dialog>") },
+      // fields beside a section are groups
+      { filename: BLOCK, code: code("<Stack gap=\"section\"><RadioGroup label=\"Plan\" /><RadioGroup label=\"Term\" /><Section /></Stack>") },
       // the fields of a dialog stand a row apart; one field spaces nothing
       { filename: BLOCK, code: code("<Dialog title=\"Edit\"><Stack gap=\"row\"><Input label=\"Name\" /><Input label=\"Mail\" /><Button>Send</Button></Stack></Dialog>") },
       // main-rail is compared with nothing, in either direction
