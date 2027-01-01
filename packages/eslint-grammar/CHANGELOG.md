@@ -2,7 +2,7 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
-## 0.67.0 - 2027-01-01
+## 0.66.2 - 2027-01-01
 
 - `card-is-object`: its words send a sign-in form straight into the `EntryFrame`, with no card, as Grammar 0.67.0 draws it. What it refuses is unchanged. App follow-up: none.
 
