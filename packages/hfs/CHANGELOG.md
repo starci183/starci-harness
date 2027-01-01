@@ -5,6 +5,7 @@ Earlier release notes are in Git at `85624cbbe`.
 ## 6.19.6 - 2027-01-01
 
 - Added: `HFS_LOCKFILE_STALE`: the `hfs` gate refuses a tracked `package-lock.json`, the root one or a nested one, whose own entries state other ranges than the `package.json` files they stand for, which `npm ci` refuses only at install. App follow-up: old: a lock left behind its manifest; new: a lock that states its ranges; edit: `npm install --package-lock-only` in the folder the finding names, and commit the lock.
+- Fixed: `HFS_DEP_VERSION_SKEW` reads a root lock of any size; above 1 MB it looked for no nested copy and said nothing.
 
 ## 6.19.5 - 2027-01-01
 

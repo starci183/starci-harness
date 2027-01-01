@@ -31,3 +31,12 @@ test(`${CODE}@reject a conflicting dependency and accept the aligned version`, (
   fs.writeFileSync(path.join(repoRoot, WORKSPACE), JSON.stringify({ name: '@proof/ui', dependencies: { 'left-pad': '1.3.0' } }));
   assert.deepEqual(depFindings(args), []);
 });
+
+test(`${CODE}@reject a nested copy in a root lock larger than a source file may be`, (t) => {
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-large-lock-'));
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(repoRoot, 'package.json'), JSON.stringify({ private: true, dependencies: { 'left-pad': '1.3.0' } }));
+  const packages = { 'node_modules/left-pad': { version: '1.3.0' }, 'node_modules/other': { version: '1.0.0', integrity: 'x'.repeat(1_100_000) }, 'node_modules/other/node_modules/left-pad': { version: '1.0.0' } };
+  fs.writeFileSync(path.join(repoRoot, 'package-lock.json'), JSON.stringify({ packages }));
+  assert.deepEqual(depFindings({ repoRoot, files: ['package.json', 'package-lock.json'] }).map((finding) => finding.code), [CODE]);
+});

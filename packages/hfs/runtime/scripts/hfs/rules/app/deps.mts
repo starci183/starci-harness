@@ -8,6 +8,7 @@
 //     `node_modules/<a>/node_modules/<name>` or `apps/<app>/node_modules/<name>` next to the hoisted `node_modules/<name>`. A
 //     bundled copy (`inBundle`: it ships inside its parent's tarball, its bundleDependencies) is not one: no range, override or
 //     dedupe of the workspace can move it, so it is the parent's, not a second copy the workspace keeps.
+import { lockEntries } from '../../../../../check/lockfile.mjs';
 import { siteOfPath } from '../../slot/docs-sites.mjs';
 import { found, readJson } from '../read.mjs';
 import type { Finding, Parsed } from '../rule-types.mjs';
@@ -80,11 +81,10 @@ function nestedCopyFinding(key: string, entry: Parsed, declared: Parsed, hoisted
   return found(DEP_VERSION_SKEW, 'package-lock.json', `${key} is a nested copy of ${name}${versionNote}${hoistedNote}; the workspace keeps one copy (align the ranges or add a root override)`, { dependency: name, lockPath: key, version: entry.version });
 }
 
-function nestedLockFindings(specs: Parsed, lock: Parsed) {
-  if (!lock?.packages) return [];
+function nestedLockFindings(specs: Parsed, packages: Parsed) {
   const declared = new Set(specs.keys());
-  const hoisted = hoistedVersions(lock.packages);
-  return Object.entries<Parsed>(lock.packages).map(([key, entry]) => nestedCopyFinding(key, entry, declared, hoisted)).filter((finding): finding is Finding => Boolean(finding));
+  const hoisted = hoistedVersions(packages);
+  return Object.entries<Parsed>(packages).map(([key, entry]) => nestedCopyFinding(key, entry, declared, hoisted)).filter((finding): finding is Finding => Boolean(finding));
 }
 
 /** The findings of `dep-version-skew` over the tracked paths `files` of `repoRoot`. */
@@ -94,7 +94,7 @@ export function depFindings({ repoRoot, files }: { repoRoot: string; files: stri
   const findings = versionSkewFindings(specs);
   const overrides = readJson(repoRoot, 'package.json')?.overrides;
   findings.push(...overrideFindings(specs, overrides));
-  const lock = files.includes('package-lock.json') ? readJson(repoRoot, 'package-lock.json') : null;
-  findings.push(...nestedLockFindings(specs, lock));
+  // The lock's own reader, which has no size limit: the one of source files would pass over a lock above 1 MB without a word.
+  if (files.includes('package-lock.json')) findings.push(...nestedLockFindings(specs, lockEntries(repoRoot)));
   return findings;
 }
