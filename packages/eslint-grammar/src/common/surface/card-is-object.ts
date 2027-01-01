@@ -24,7 +24,7 @@ import { leavesFragments } from "../../lib/leaves-fragments.ts"
  * A card (any kind but `tile`) whose body holds MORE than one collection, form or chart, at any depth, is refused too (`many`): the second is no part of the
  * object and stands flat in its own `Section`.
  *
- * WHAT IT LEAVES ALONE. A card with `measure="formCompact"` (the sign-in form with no page around it), a `kind="tile"` card, a body card with more than one
+ * WHAT IT LEAVES ALONE. A card with `measure="formCompact"` (a form with no page around it), a `kind="tile"` card, a body card with more than one
  * content (an object's name or facts beside a control is an object), a card with a JSX spread, a non-Grammar `SurfaceCard`, and non-product source.
  * On the public site (`isSiteFile`), a card whose one content is a `Form` that sends (it holds a Grammar `Button type="submit"`) is the site's
  * request: a contact, sign-up or quote request standing beside its pitch, which the visitor fills and sends as one message (CARD-OBJECT case-2).
@@ -44,11 +44,11 @@ const TABLE: Replacement = {
 }
 const FORM: Replacement = {
   content: "a form",
-  fix: "Put the form flat under a Section (`<Section title ...><Form .../></Section>`); a sign-in form with no page around it keeps `measure=\"formCompact\"`.",
+  fix: "Put the form flat under a Section (`<Section title ...><Form .../></Section>`); a sign-in form stands straight in the `EntryFrame`, with no card.",
 }
 const FIELD: Replacement = {
   content: "one field",
-  fix: "Put the field in a Section (`<Section title ...><Form><Input .../></Form></Section>`); a sign-in form with no page around it keeps `measure=\"formCompact\"`.",
+  fix: "Put the field in a Section (`<Section title ...><Form><Input .../></Form></Section>`); a sign-in form stands straight in the `EntryFrame`, with no card.",
 }
 const CHART: Replacement = {
   content: "a chart",

@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.67.0 - 2027-01-01
+
+- `card-is-object`: its words send a sign-in form straight into the `EntryFrame`, with no card, as Grammar 0.67.0 draws it. What it refuses is unchanged. App follow-up: none.
+
 ## 0.66.1 - 2027-01-01
 
 - `rows-in-card`: a `DescriptionList density="compact"` that follows other content in its container is the facts under the words of a card and needs no `Section` of its own; `gap-proximity` refuses one there. App follow-up: none.
