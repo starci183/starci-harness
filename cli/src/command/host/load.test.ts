@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
+import { listProcesses } from "../../shared/process-table.js"
 import type { HostProcess } from "../../shared/process-table.js"
 import type { VerbContext } from "../../shared/verb.js"
 import { describeLoad, hostLoadVerb, loadsOf, programOf } from "./load.js"
@@ -12,6 +13,7 @@ void test("a program is the package of its script, else the script, else its own
     assert.equal(programOf({ name: "node.exe", commandLine: String.raw`"C:\node\node.exe" --max-old-space-size=4096 D:\a\node_modules\eslint\bin\eslint.js .` }), "node eslint")
     assert.equal(programOf({ name: "node", commandLine: "node /a/node_modules/@scope/tool/cli.mjs" }), "node @scope/tool")
     assert.equal(programOf({ name: "node", commandLine: "/usr/bin/node /srv/app/dist/main.js --port 1" }), "node dist/main.js")
+    assert.equal(programOf({ name: "MainThread", commandLine: "node /srv/app/dist/main.js" }), "node dist/main.js")
     assert.equal(programOf({ name: "node.exe", commandLine: "" }), "node")
     assert.equal(programOf({ name: "postgres.exe", commandLine: "" }), "postgres")
 })
@@ -54,5 +56,6 @@ void test("on this computer it sees the process that asks, with its memory, and 
     assert.ok(data.freeMemoryMb > 0 && data.freeMemoryMb < data.memoryMb)
     const mine = data.loads.filter(({ worktree, memoryMb }) => worktree !== null && memoryMb > 10)
     assert.ok(mine.some(({ command }) => command.startsWith("node")), JSON.stringify(data.loads.slice(0, 5)))
-    assert.ok(data.loads.some(({ cores }) => cores > 0))
+    const table = await listProcesses(false)
+    assert.ok(typeof table !== "string" && (table.find(({ pid }) => pid === process.pid)?.cpuMs ?? 0) > 0)
 })

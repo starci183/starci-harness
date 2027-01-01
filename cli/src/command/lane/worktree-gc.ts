@@ -8,9 +8,11 @@ import { inOrder } from "../../shared/sequential.js"
 import { busyDue, busyRecordOf, clearBusy, recordBusy, recordWorktreeEvent } from "./worktree-busy.js"
 import { listProcesses } from "../../shared/process-table.js"
 import { processBlockReason } from "./worktree-reap.js"
+import { landedWorktrees } from "./worktree-landed.js"
 import { inspectRemnant, preserveCheckout, quarantineRemnant } from "./worktree-preserve.js"
 
-export type WorktreeKind = "orphan"
+/** `orphan`: of a retired project or no longer listed by git. `linked`: a worktree of this repository, collected when its work is in the trunk. */
+export type WorktreeKind = "orphan" | "linked"
 
 /** One worktree the collector judged: whose it is, why it is due (or why it stays), and what a gc did to it. */
 export interface GcEntry {
@@ -186,12 +188,42 @@ const busyHold = (root: string, entry: GcEntry, now: boolean): GcEntry | undefin
     return undefined
 }
 
+/** The linked worktrees of the repository, each with the reason it may go or stays. */
+const linkedWorktrees = async (root: string, selection: GcSelection, only?: string): Promise<Collected[]> => {
+    const processes = await listProcesses(true)
+    if (typeof processes === "string") throw new Refusal("LANE_GC_BLOCKED", `the processes of this computer could not be read, so nobody can say which worktree is in use: ${processes}`)
+    const callers = [canonical(process.cwd()), canonical(selection.caller ?? process.cwd())]
+    const found = await landedWorktrees(root, { processes, callers, ...(only === undefined ? {} : { only }) })
+    return found.map(({ path, branch, due, reason }) => ({ path, kind: "linked", owner: branch, due, reason, preserved: null, removed: false, detail: "" }))
+}
+
+/** Removes a worktree whose work is in the trunk, judged once more right before: it holds nothing to preserve, and its branch stays. */
+const collectLinked = async (root: string, entry: GcEntry, selection: GcSelection): Promise<GcEntry> => {
+    const removal = await removeWorktreeFolder(root, entry.path, async () => {
+        const fresh = (await linkedWorktrees(root, selection, entry.path))[0]
+        if (fresh?.due !== true) throw new Refusal("LANE_GC_BLOCKED", fresh?.reason ?? "git no longer lists it")
+    })
+    const result = { ...entry, ...removal }
+    if (removal.busy) recordBusy(root, { path: entry.path, repo: root, owner: entry.owner, kind: entry.kind, holders: removal.detail, detail: removal.detail })
+    const db = openExistingLedger(root)
+    try {
+        if (db !== undefined) {
+            if (removal.removed) clearBusy(db, entry.path, removal.detail)
+            recordWorktreeEvent(db, "worktree-gc", entry.owner, result)
+        }
+    } finally {
+        db?.close()
+    }
+    return result
+}
+
 /** Keep a live checkout in place. Check it again after making the recovery copy. */
 const collect = async (root: string, collected: Collected, selection: GcSelection, now: boolean): Promise<GcEntry> => {
     const entry = reported(collected)
     if (!entry.due) return entry
     const waiting = busyHold(root, entry, now)
     if (waiting !== undefined) return waiting
+    if (entry.kind === "linked") return collectLinked(root, entry, selection)
     const blocked = await blockedNow(root, collected, selection)
     if (blocked !== undefined) return blocked
     if (collected.remnant === true) {
@@ -233,13 +265,20 @@ const stateCheckouts = (root: string, listed: readonly Listed[]): GcEntry[] => {
         .map(({ path }) => ({ path, kind: "orphan", owner: null, due: true, reason: "its project is retired", preserved: null, removed: false, detail: "" }))
 }
 
-/** An explicit selection is exclusive. Automatic collection is limited to the state checkouts of a retired project and to remnants. */
+/** What a run without a selection judges. */
+const collectable = async (root: string, listed: readonly Listed[], selection: GcSelection, now: boolean): Promise<Collected[]> => {
+    const state = retired(root) ? stateCheckouts(root, listed) : []
+    const linked = listed.length === state.length ? [] : await linkedWorktrees(root, selection)
+    return [...state, ...remnantsUnder(root, listed, now), ...linked.filter(({ path }) => !state.some((entry) => samePath(entry.path, path)))]
+}
+
+/** An explicit selection is exclusive. Without one every linked worktree is judged, with the state checkouts of a retired project and the remnants. */
 export const worktreeGc = async (root: string, dryRun: boolean, now = false, selection: GcSelection = {}): Promise<GcEntry[]> => {
     const listed = await listWorktrees(root)
     const explicit = (selection.paths?.length ?? 0) > 0
     const judged = explicit
         ? await selectedPaths(root, listed, selection)
-        : [...(retired(root) ? stateCheckouts(root, listed) : []), ...remnantsUnder(root, listed, now)]
+        : await collectable(root, listed, selection, now)
     if (dryRun || (explicit && judged.some((entry) => entry.blocked === true))) return judged.map(reported)
     const done = await inOrder(judged, async (entry) => collect(root, entry, selection, now))
     return done

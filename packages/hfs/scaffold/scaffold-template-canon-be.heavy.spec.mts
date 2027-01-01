@@ -34,8 +34,9 @@ const NEST_KIT = path.resolve(HFS, '..', 'nest-kit');
 const COMMON = path.resolve(HFS, '..', 'common');
 const SEED = path.resolve(HFS, '..', 'seed');
 const JOBS = path.resolve(HFS, '..', 'jobs');
+const MONITOR = path.resolve(HFS, '..', 'monitor');
 /** Where the types a skeleton file imports are installed: this package's dev dependencies and the kit's (jest's globals). */
-const INSTALLS = [path.join(HFS, 'node_modules'), path.join(KIT, 'node_modules'), path.join(AUTH, 'node_modules'), path.join(MAIL, 'node_modules'), path.join(NEST_KIT, 'node_modules'), path.join(JOBS, 'node_modules')];
+const INSTALLS = [path.join(HFS, 'node_modules'), path.join(KIT, 'node_modules'), path.join(AUTH, 'node_modules'), path.join(MAIL, 'node_modules'), path.join(NEST_KIT, 'node_modules'), path.join(JOBS, 'node_modules'), path.join(MONITOR, 'node_modules')];
 
 const lockedOk = (root: string): LockResult => {
   fs.writeFileSync(path.join(root, 'package-lock.json'), '{}\n');
@@ -86,6 +87,11 @@ const installMail = (root: string) => {
 /** The jobs package, built, where a back end with a queue installs it: the glue registers it, and the rules of the jobs recognise its types by this declaration. */
 const installJobs = (root: string) => {
   for (const part of ['package.json', 'dist']) fs.cpSync(path.join(JOBS, part), path.join(root, 'node_modules', '@starci', 'jobs', part), { recursive: true });
+};
+
+/** The monitor, built, where an app installs it: every program registers it. */
+const installMonitor = (root: string) => {
+  for (const part of ['package.json', 'dist']) fs.cpSync(path.join(MONITOR, part), path.join(root, 'node_modules', '@starci', 'monitor', part), { recursive: true });
 };
 
 /** Adds one job, its queue, the worker and the cli group the way `starci app add` does, and composes the job as its author does; the starter stack gains the worker service the Redis needs. */
@@ -155,7 +161,7 @@ test(`the skeleton's platform capabilities pass the starci-be canon`, { timeout:
   installSeed(root);
   // The machine's molds read the side's own tsconfig, not the canon one: what they compare types of has to be installed where an app installs it.
   fs.symlinkSync(path.resolve(HFS, '..', 'test-world', 'node_modules', '@nestjs'), path.join(root, 'node_modules', '@nestjs'), 'junction');
-  installAuth(root); installMail(root); installJobs(root);
+  installAuth(root); installMail(root); installJobs(root); installMonitor(root);
   const be = path.join(root, 'be');
   const project = lintProject(be);
   // reason: the canon answers typescript-eslint's FlatConfig blocks; they are eslint's flat config, but under exactOptionalPropertyTypes its

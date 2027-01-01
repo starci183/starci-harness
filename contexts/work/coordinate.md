@@ -9,7 +9,7 @@ For whoever starts agents, and for an agent whose command is slow. The page of t
 - What lands next goes first. Before a whole check, ask whether a landing within the hour makes its result old. Then leave it.
 - A whole check runs once, on the joined tree, not once in each lane.
 
-## It is slow: look before you wait
+## Processor and memory: look before you wait
 
 ```sh
 starci host load            # processor and memory by worktree and command, the heaviest first, with the run that owns each
@@ -26,6 +26,17 @@ starci host load            # processor and memory by worktree and command, the 
 
 Say what you found in one line to the owner: which command, whose, how much. Never "the machine is slow".
 
+## Worktrees
+
+```sh
+starci lane gc              # every worktree of the repository: may it go, and why it stays
+starci lane gc --execute    # removes the ones that may
+```
+
+A worktree goes when its work is in `origin/dev`, nothing in it is uncommitted, no process runs in it, no other worktree uses its `node_modules`, and two hours have passed. Its branch stays. The checkouts of `main` and `dev` and one locked with `git worktree lock` always stay. The coordinator runs it after each landing and at the end of the day, whoever made the worktrees: the command judges, not a guess.
+
+"Holds work that is not in origin/dev" and nobody knows whose: ask the session that made it, or the owner. Never remove it by hand.
+
 ## Clean up after yourself
 
 At the end of each task, and not only of the session:
@@ -36,6 +47,6 @@ At the end of each task, and not only of the session:
 4. Delete your own files in the temporary folder.
 5. An agent that has reported is closed by the one who started it, and its tree goes with its landing.
 
-The coordinator, after each landing: `starci lane gc` and `starci lane reap`, read both plans, then `--execute`.
+The coordinator, after each landing: `starci lane reap` too, read the plan, then `--execute`.
 
-What you did not start you do not clean: name it in the report.
+Any other thing you did not start you do not clean: name it in the report.

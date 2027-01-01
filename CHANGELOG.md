@@ -5,6 +5,7 @@ Earlier release notes are in Git at `85624cbbe`.
 ## 2.2.4 - 2027-01-01
 
 - Added: a session that sends out work reads `contexts/work/coordinate.md`: how it splits the work, looks after the computer and cleans up what it started.
+- Changed: `starci lane gc` judges every worktree of the repository, where it saw only those of a retired project: one whose work is in `origin/dev`, that is clean, in no use and two hours untouched goes with `--execute`; every other says why it stays. The branch stays. App follow-up: none.
 - Added: `starci host load` names what holds the processor and the memory of this computer now, each process tree with its command, its folder and its age. It stops nothing.
 - Added: `HFS_MONITOR_MISSING` (`@starci/hfs` 6.20.4), a warning for a program, a Next app or a prod unit that nothing watches. App follow-up: in its changelog.
 

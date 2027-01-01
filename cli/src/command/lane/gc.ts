@@ -6,7 +6,7 @@ import { defineVerb } from "../../shared/verb.js"
 /** Collect retired project checkouts, or exclusively the paths selected for review. */
 export const laneGcVerb = defineVerb({
     path: ["lane", "gc"],
-    summary: "collect retired project worktrees or exclusively selected --path checkouts; preserve Git work and refs, quarantine proven project remnants whole, and block selected live, primary, caller or foreign folders (dry until --execute)",
+    summary: "judge every worktree of this repository and remove the ones nobody needs: the work is in origin/dev, nothing is uncommitted, no process runs in it, two hours untouched; the branch stays. The same run collects the checkouts of a retired project. With --path only the selected checkouts, Git work preserved and remnants quarantined (dry until --execute)",
     effect: "local-write",
     roles: ["owner", "debug", "agent"],
     schema: "starci/lane-gc",
@@ -27,7 +27,7 @@ export const laneGcVerb = defineVerb({
             return entry.removed ? "removed" : "left"
         }
         const rows = entries.map((entry) => [entry.kind, entry.path, state(entry), entry.preserved ?? "-", entry.reason + (entry.detail === "" ? "" : `; ${entry.detail}`)])
-        const message = entries.length === 0 ? "no harness worktree of this repository" : formatTable([["KIND", "WORKTREE", "STATE", "PRESERVED", "WHY"], ...rows])
+        const message = entries.length === 0 ? "this repository has no linked worktree" : formatTable([["KIND", "WORKTREE", "STATE", "PRESERVED", "WHY"], ...rows])
         // A folder left busy is no failure of the collector: it is recorded and retried with backoff.
         return { data: { dryRun: !flags.execute, entries }, message, exitCode: entries.some((entry) => entry.blocked === true || (flags.execute && entry.due && !entry.removed && entry.busy !== true)) ? 1 : 0 }
     },

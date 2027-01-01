@@ -34,6 +34,7 @@ const LINKED: Readonly<Record<string, string>> = {
   common: '../../common/dist',
   'nest-kit': '../../nest-kit/dist',
   mail: '../../mail/dist',
+  monitor: '../../monitor/dist',
   seed: '../../seed/dist',
 };
 const PACKAGES = path.resolve(import.meta.dirname, '..', '..');

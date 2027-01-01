@@ -1,4 +1,4 @@
-import { existsSync, readlinkSync } from "node:fs"
+import { existsSync, readFileSync, readlinkSync } from "node:fs"
 import { join } from "node:path"
 import { captureTool, captureToolSync } from "./exec.js"
 import { listHost } from "./host-reader.js"
@@ -58,6 +58,18 @@ const procCwd = (pid: number): string | null => {
     }
 }
 
+/** The CPU time of a process from /proc, in the hundredths of a second Linux counts; `ps` tells whole seconds there. Null when it has ended or there is no /proc. */
+const procCpuMs = (pid: number): number | null => {
+    try {
+        // The name of the process stands in brackets and may hold anything; what follows its last bracket is a plain row, user and kernel time the 12th and 13th of it.
+        const fields = (readFileSync(`/proc/${String(pid)}/stat`, "utf8").split(")").at(-1) ?? "").trim().split(" ")
+        const used = Number(fields[11]) + Number(fields[12])
+        return Number.isFinite(used) ? used * 10 : null
+    } catch {
+        return null
+    }
+}
+
 const listPosix = async (withCwd: boolean): Promise<HostProcess[] | string> => {
     const run = await captureTool("ps", ["-eo", "pid=,ppid=,etime=,time=,rss=,comm=,args="], process.cwd(), { timeoutMs: 30_000 }).catch((error: unknown) => (error instanceof Error ? error.message : String(error)))
     if (typeof run === "string") return `ps: ${run}`
@@ -72,7 +84,7 @@ const listPosix = async (withCwd: boolean): Promise<HostProcess[] | string> => {
         const elapsed = psTimeMs(match[3] ?? "")
         let cwd: string | null = null
         if (withCwd) cwd = proc ? procCwd(pid) : (cwds.get(pid) ?? null)
-        return [{ pid, ppid: Number(match[2]), name: match[6] ?? "", commandLine: match[7] ?? "", cpuMs: psTimeMs(match[4] ?? ""), memoryBytes: Number(match[5]) * 1024, startedMs: elapsed === null ? null : at - elapsed, cwd }]
+        return [{ pid, ppid: Number(match[2]), name: match[6] ?? "", commandLine: match[7] ?? "", cpuMs: (proc ? procCpuMs(pid) : null) ?? psTimeMs(match[4] ?? ""), memoryBytes: Number(match[5]) * 1024, startedMs: elapsed === null ? null : at - elapsed, cwd }]
     })
 }
 

@@ -47,7 +47,8 @@ const MB = 1_048_576
 
 /** The program a process runs: the script of a node, else its own name. Pure. */
 export const programOf = ({ name, commandLine }: Pick<HostProcess, "name" | "commandLine">): string => {
-    const own = basename(name.replaceAll("\\", "/")).replace(/\.exe$/iu, "")
+    // Linux names a process after its main thread, which node calls MainThread.
+    const own = basename(name.replaceAll("\\", "/")).replace(/\.exe$/iu, "").replace(/^(?:node-)?MainThread$/u, "node")
     if (own !== "node") return own === "" ? "unknown" : own
     const words = [...commandLine.matchAll(/"([^"]*)"|(\S+)/gu)].slice(1).map((word) => (word[1] ?? word[2] ?? "").replaceAll("\\", "/"))
     const script = words.find((word) => /\.[cm]?[jt]s$/u.test(word) && !word.startsWith("-"))
