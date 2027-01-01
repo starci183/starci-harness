@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.67.2 - 2027-01-01
+
+- Fixed: a title of `EntryHead` that takes two lines stands in the middle, as the mark and the line under it; it stood at the start. App follow-up: none.
+
 ## 0.67.1 - 2027-01-01
 
 - Look: the two controls that page a strip of `Tabs` or a `HorizontalScrollRegion` are bare carets of 16, with no edge and no fill, each in a gutter of 28 beside the content. They were bordered circles of 40, and in a region they lay over the content. The press area stays 40, and 44 by touch. App follow-up: drop a style that took the edge or the fill off them, and a test that finds them as an `IconButton`.

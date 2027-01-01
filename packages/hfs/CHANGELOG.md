@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.20.2 - 2027-01-01
+
+- Changed: the pins of `@starci/grammar` 0.67.2 and `@starci/gallery` 0.2.8. App follow-up: none.
+
 ## 6.20.1 - 2027-01-01
 
 - Changed: the pins of `@starci/grammar` 0.67.1 and `@starci/gallery` 0.2.7. App follow-up: none.
