@@ -27,7 +27,7 @@ void test("the harness checkout and every worktree of it resolve the main checko
 })
 
 void test("a CLI installed in an app's node_modules reaches the same store through the host pointer, from any folder", () => {
-    // Whatever store the pointer names, an older CLI's too, only its folder counts.
+    // Whatever store the pointer names, another copy's too, only its folder counts.
     const pointed = join("D:/.claude", ".runtime", "core.sqlite")
     const store = join("D:/.claude", ".runtime", HOST_FILE)
     const installed = machineStoreOf({ ...host, checkout: undefined, stateBase: "D:/Repositories/app/node_modules/starci-harness/.runtime", pointed, pointedExists: true })

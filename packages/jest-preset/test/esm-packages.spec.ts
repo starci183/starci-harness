@@ -6,9 +6,9 @@ import { REPOSITORY, compiles, pkg, workspace } from './esm-fixture.ts';
 import type { Files } from './esm-fixture.ts';
 
 /**
- * The packages of the hand-kept list this preset used to carry (`ESM_ONLY_DEPENDENCIES`, deleted: detection is the only mechanism). Each must be found from its own package.json.
- * The @starci ones are read from this repository's packages/<name>/package.json and the test fails when one is missing. The third-party ones are not installed in this
- * repository's tree, so each keeps the real package.json shape (type, main, exports) of the version named beside it, copied from the install of packages/auth and bus.
+ * Packages whose module shape a run must tell from their own package.json. The @starci ones are read from this repository's packages/<name>/package.json and the test
+ * fails when one is missing. The third-party ones are not installed in this repository's tree, so each keeps the real package.json shape (type, main, exports) of the
+ * version named beside it, copied from the install of packages/auth and bus.
  */
 const THIRD_PARTY: ReadonlyArray<{ name: string; version: string; esmOnly: boolean; shape: Record<string, unknown> }> = [
   { name: 'jose', version: '6.2.12', esmOnly: true, shape: { type: 'module', main: './dist/webapi/index.js', exports: { '.': { types: './dist/types/index.d.ts', default: './dist/webapi/index.js' }, './key/import': { types: './dist/types/key/import.d.ts', default: './dist/webapi/key/import.js' }, './jwks/remote': { types: './dist/types/jwks/remote.d.ts', default: './dist/webapi/jwks/remote.js' } } } },
@@ -19,7 +19,7 @@ const THIRD_PARTY: ReadonlyArray<{ name: string; version: string; esmOnly: boole
   { name: 'nats', version: '2.29.3', esmOnly: false, shape: { main: 'index.js' } },
 ];
 
-/** The @starci packages of the old list, and whether each is ESM-only for a `require`: `common` ships a CommonJS build under dist/cjs (its own package.json says so), the rest ESM only. */
+/** The @starci packages judged, and whether each is ESM-only for a `require`: `common` ships a CommonJS build under dist/cjs (its own package.json says so), the rest ESM only. */
 const STARCI: ReadonlyArray<{ name: string; esmOnly: boolean }> = [
   { name: 'ai-router', esmOnly: true },
   { name: 'auth', esmOnly: true },
@@ -32,7 +32,7 @@ const STARCI: ReadonlyArray<{ name: string; esmOnly: boolean }> = [
   { name: 'kubernetes', esmOnly: true },
 ];
 
-test('every package of the old hand-kept list is judged from its own package.json: ESM-only ones are detected, the CommonJS ones (nats 2.x, @starci/common\'s dist/cjs) are rightly left alone', (t) => {
+test('every package is judged from its own package.json: ESM-only ones are detected, the CommonJS ones (nats 2.x, @starci/common\'s dist/cjs) are rightly left alone', (t) => {
   const files: Files = {};
   for (const { name, shape } of THIRD_PARTY) Object.assign(files, pkg('be', name, shape));
   for (const { name } of STARCI) {

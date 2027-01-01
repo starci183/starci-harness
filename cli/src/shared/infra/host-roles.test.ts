@@ -157,7 +157,7 @@ void test("ci is a role of its own: a machine takes monitor, ci or both; ci.jenk
 void test("a toggle settings.yaml holds for a service the catalog no longer has is refused naming the command, and that command drops it", (t) => {
     withState(t)
     registerMachine({ name: "box-1", host: "203.0.113.7", user: "root", roles: "monitor" }, infraDir)
-    // The entry as an older catalog wrote it: Jenkins turned on as a monitor service.
+    // An entry that turns Jenkins on as a monitor service, which the catalog does not hold there.
     const read = readMachines()
     const box = read.doc.machines["box-1"]
     assert.ok(box !== undefined)

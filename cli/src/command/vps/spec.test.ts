@@ -40,7 +40,7 @@ void test("VPS charges each shared guest once and omits disabled services", () =
     assert.deepEqual(minimal.verify, [])
 })
 
-void test("VPS rejects mixed legacy, CI, credential and unknown keys without reflecting their values", () => {
+void test("VPS rejects another schema, CI, credential and unknown keys without reflecting their values", () => {
     rejected({ ...host, schema: "starci/another" })
     rejected({ ...host, schema: host.schema + "@1" })
     rejected({ ...host, schema: host.schema + "@2" })

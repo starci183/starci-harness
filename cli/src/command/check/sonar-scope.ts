@@ -9,7 +9,7 @@ import { catalogDir, readHfsSlots } from "../../shared/hfs-source.js"
 /** The first line of the generated Sonar block of an app's sonar-project.properties. */
 export const SONAR_BEGIN = "# starci:sonar-scope begin (managed: derived from packages/hfs/catalog/slot)"
 
-/** What names the first line: the note behind it is the template's and an app that pins an older @starci/hfs carries its wording. */
+/** What names the first line: the note behind it is the template's, worded as the app's own @starci/hfs pin has it. */
 const SONAR_BEGIN_NAME = "# starci:sonar-scope begin"
 
 const isBegin = (line: string): boolean => line.startsWith(SONAR_BEGIN_NAME)

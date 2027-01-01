@@ -26,18 +26,10 @@ export interface WaitForOptions {
 /** A capability module of a `{ modules }` world, built from the wiring of the run (the databases and fakes it needs). */
 export type ModuleFactory = (wiring: WorldWiring) => DynamicModule
 
-/** What a spec may say about an app it boots: nothing (`true`), or a per-spec override kept for specs written before the declaration moved into `test-world.config.ts`. */
-export interface AppOverride {
-    /** Ignored when equal to the declared module; the declaration is the composition root. */
-    readonly module?: unknown
-    /** Ignored: `listen` is declared once per app. */
-    readonly listen?: boolean
-}
-
 /** An apps world: real apps of the declaration booted in process, by name. */
 export interface AppsWorldSpec<TName extends string = string> {
     /** The apps to boot: names, or an object keyed by name. */
-    readonly apps: ReadonlyArray<TName> | { readonly [K in TName]?: true | AppOverride }
+    readonly apps: ReadonlyArray<TName> | { readonly [K in TName]?: true }
     /** The jest timeout of every hook and step of the spec, in milliseconds. */
     readonly testTimeoutMs?: number
     /**

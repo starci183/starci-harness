@@ -6,6 +6,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 - Removed: the entry `@starci/ai-router/langchain`. Every app builds `ChatOpenAI` and `OpenAIEmbeddings` with the gateway as its `baseURL`, and that is the one way now.
   App follow-up: find `git grep -n "ai-router/langchain"`; build the client with `configuration.baseURL` of the gateway.
+- Changed: the design note on key health says only how a record is stored and read. App follow-up: none.
 
 ## 0.13.0 - 2026-12-31
 

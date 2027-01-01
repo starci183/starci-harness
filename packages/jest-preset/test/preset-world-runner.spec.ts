@@ -103,7 +103,7 @@ test('a state file of another test-world protocol is a typed pair mismatch namin
       const pkg: { version: string } = require('../package.json');
       const version = pkg.version.replaceAll('.', String.raw`\.`);
       assert.match(output, new RegExp(`@starci/jest-preset@${version}`));
-      assert.match(output, state.library === undefined ? /@starci\/test-world before 1\.1\.0/ : /@starci\/test-world@9\.0\.0/);
+      assert.match(output, state.library === undefined ? /a writer that names no version/ : /@starci\/test-world@9\.0\.0/);
       assert.match(output, /canon-pins/);
       assert.equal(fs.existsSync(path.join(root, 'timeline.log')), false, 'no file ran');
     } finally {

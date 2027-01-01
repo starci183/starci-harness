@@ -137,7 +137,7 @@ void test("the host secret file lives in .config/ alone: a secret.env at the har
     assert.equal(secretEnvIn(home), join(home, ".config", "secret.env"))
     writeFileSync(join(home, "secret.env"), `SOPS_AGE_KEY=${FIXTURE_KEY}\n`)
     writeFileSync(join(installed, "secret.env"), `SOPS_AGE_KEY=${OWN_KEY}\n`)
-    assert.ok(hostAgeIdentity(app, installed).read() === undefined, "the old root path is no fallback")
+    assert.ok(hostAgeIdentity(app, installed).read() === undefined, "the harness root is no fallback")
     assert.match(secretHome("TELEGRAM_BOT_TOKEN"), /\.config\/secret\.env \(see \.config\.example\/secret\.env\.example\)/u)
 })
 

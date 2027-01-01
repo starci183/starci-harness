@@ -35,7 +35,7 @@ const age = (file: string, days: number): void => {
     for (const path of [file, `${file}-wal`]) if (existsSync(path)) utimesSync(path, at, at)
 }
 
-void test("the core.sqlite of an older CLI stays byte for byte beside the new store, which starts empty, and so does any file that is no store of this kind", (t) => {
+void test("the core.sqlite of another CLI copy stays byte for byte beside the new store, which starts empty, and so does any file that is no store of this kind", (t) => {
     const dir = folderOf(t)
     const old = join(dir, "core.sqlite")
     const db = connect(old)

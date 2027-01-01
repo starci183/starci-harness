@@ -9,6 +9,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Changed: in the unit project an import of a barrel loads the file that defines the name, not the whole barrel. A spec that mocks a file of the app keeps the imports as written.
 - Added: `@starci/jest-preset/straight-imports`, which `@starci/hfs` reads for the key of a spec.
   App follow-up: none.
+- Changed: the refusal of a mismatched state file and the comments say only what the pair reads and writes. App follow-up: none.
 
 ## 3.0.4 - 2026-12-31
 

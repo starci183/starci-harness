@@ -157,7 +157,7 @@ costs nothing and follows.
 - **Where it lives.** The key's `HealthRecord` in the pool's `StateStore`: `disabledUntil`, `disabledReason`
   (`auth`, `missing`, `quota`), `disabledCode` (the provider's code) and `fingerprint`. With `openSqliteStateStore`
   (one host) or `redisStateStore` (several) a restart reads it back, so a dead key is not hammered again; the default
-  memory store forgets it. A record written by 0.4 reads with the new fields empty.
+  memory store forgets it.
 - **Until when.** A quota uses, in order: the window the answer names (next UTC month for Anthropic's spend cap and
   OpenAI's monthly limits, next Pacific midnight for Gemini's daily quota, next UTC midnight for OpenRouter's free daily
   cap), Groq's `x-ratelimit-reset-requests` when the request limit is at 0, else `resilience.quotaBlacklistMs` (default 6

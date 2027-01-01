@@ -73,7 +73,6 @@ export type {
 export type { GraphqlSubscription } from "./nest/subscription"
 export type {
     AppHandle,
-    AppOverride,
     AppsWorldSpec,
     FakeHandles,
     DatabaseOutageHandle,

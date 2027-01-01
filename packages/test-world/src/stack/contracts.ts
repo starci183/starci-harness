@@ -193,8 +193,8 @@ export interface RunKeycloak extends ProxiedEndpoint {
     readonly clientId: string
     readonly adminUser: string
     readonly adminPassword: string
-    /** The secret the realm import gave each confidential client, by clientId (absent for a run provisioned before 1.0.5). */
-    readonly clientSecrets?: Readonly<Record<string, string>>
+    /** The secret the realm import gave each confidential client, by clientId */
+    readonly clientSecrets: Readonly<Record<string, string>>
     /**
      * Each user id the realm file pins, to the id this namespace's realm stores it under (Keycloak ids are unique per server,
      * so every slot's realm gets its own); the seeds of the slot are applied with the same rewrite.

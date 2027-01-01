@@ -169,7 +169,7 @@ export const stackKindOf = (placement: Placement): "ci" | undefined => (placemen
 
 /**
  * Refuses a choice that names an unknown role or service, or lists no role at all. A toggle settings.yaml still holds for a
- * service the catalog no longer has (one that moved to another role, or was removed) is refused naming the command that drops it (`name`: the machine).
+ * service the catalog does not have under that role is refused naming the command that drops it (`name`: the machine).
  */
 export const validateChoice = (catalog: HostRoles, choice: RoleChoice, name = "<name>"): void => {
     if (choice.roles.length === 0) throw new Refusal("HOST_ROLES_EMPTY", `a machine hosts at least one role (${Object.keys(catalog.roles).join(", ")})`)
@@ -213,7 +213,7 @@ export const applyRoles = (catalog: HostRoles, current: RoleChoice | undefined, 
     }
     for (const part of parts.filter((one) => one.includes("."))) {
         const written = part.replace(/^[+-]/, "")
-        // `-role.service` of a toggle the entry holds for a service the catalog no longer has drops that toggle: the way out of a retired service.
+        // `-role.service` of a toggle the entry holds for a service the catalog does not have drops that toggle: the way out of that refusal.
         if (part.startsWith("-") && SERVICE_ID.test(written) && serviceOf(catalog.roles, written) === undefined && services[written] !== undefined) {
             services = Object.fromEntries(Object.entries(services).filter(([key]) => key !== written))
             continue

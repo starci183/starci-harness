@@ -58,7 +58,7 @@ const GREEN = 'test("is green", () => { expect(1).toBe(1) })\n';
 
 // Every run has a scratch repository of its own: two cases run at a time.
 describe('a call that ends the process', { concurrency: 2 }, () => {
-test('a process.exit(0) in one spec used to end the run green without a report, with a red spec beside it; now both are red and the call is named', { timeout: 240_000 }, async () => {
+test('a process.exit(0) in one spec, which alone ends the run green without a report, is red beside the red spec, and the call is named', { timeout: 240_000 }, async () => {
   const files = { 'src/a-exits.spec.ts': 'test("stops", () => { process.exit(0) })\n', 'src/b-red.spec.ts': RED };
   for (const args of [['--runInBand'], ['--runInBand', '--forceExit']]) {
     const before = await jest(files, { without: true, args });

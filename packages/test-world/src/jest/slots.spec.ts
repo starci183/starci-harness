@@ -53,7 +53,7 @@ test("a process with no slot, or a slot the run does not have, is a PairMismatch
     assert.throws(() => readRunContext(), (cause: unknown) => code(cause) === TestWorldErrorCode.PairMismatch && /none of the run's 2 slot/.test(String(cause)))
 })
 
-test("a state file of another protocol (test-world before 1.1.0) is a PairMismatch naming both sides", () => {
+test("a state file of another protocol is a PairMismatch naming both sides", () => {
     const path = join(tmpdir(), `tw-v1-${process.pid}.json`)
     writeFileSync(path, JSON.stringify({ version: 1, runId: "x" }))
     process.env[STATE_FILE_ENV] = path

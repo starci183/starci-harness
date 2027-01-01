@@ -39,7 +39,7 @@ import type { TestResult } from "@jest/test-result"
 import { kindOf } from "./world-kind"
 import { REPORT_ENV, appRootOf, isExclusive, reportLine, summary, verdictOf, type ReportLine } from "./world-report"
 
-/** The state-file protocol of `@starci/test-world` this runner speaks (test-world 1.1 and later). */
+/** The state-file protocol of `@starci/test-world` this runner speaks. */
 const WORLD_STATE_VERSION = 2
 /** The variable that carries the path of the world's state file (set by its globalSetup in this process). */
 const STATE_FILE_ENV = "STARCI_TEST_WORLD_STATE"
@@ -74,7 +74,7 @@ interface WorldState {
 /** The state the world published. */
 function worldState(env: NodeJS.ProcessEnv = process.env): WorldState {
   const file = env[STATE_FILE_ENV]
-  const fix = `pin @starci/test-world and @starci/jest-preset together as knowledge/hfs/canon-pins.yaml pairs them (${PRESET} speaks state protocol ${WORLD_STATE_VERSION}, as @starci/test-world 1.1 and later write it)`
+  const fix = `pin @starci/test-world and @starci/jest-preset together as knowledge/hfs/canon-pins.yaml pairs them (${PRESET} speaks state protocol ${WORLD_STATE_VERSION})`
   if (file === undefined || file === "") {
     throw runnerError(WORLD_PAIR_MISMATCH, `${STATE_FILE_ENV} is not set: the world's globalSetup published no state file for ${PRESET}; ${fix}`)
   }
@@ -85,7 +85,7 @@ function worldState(env: NodeJS.ProcessEnv = process.env): WorldState {
     throw runnerError(WORLD_PAIR_MISMATCH, `the world state file ${file} cannot be read (${cause instanceof Error ? cause.message : String(cause)}); ${fix}`)
   }
   const published = fieldOf(state, "library")
-  const library = typeof published === "string" ? published : "@starci/test-world before 1.1.0"
+  const library = typeof published === "string" ? published : "a writer that names no version"
   const slots = fieldOf(state, "slots")
   if (fieldOf(state, "version") !== WORLD_STATE_VERSION || !Array.isArray(slots) || slots.length < 1) {
     throw runnerError(WORLD_PAIR_MISMATCH, `${library} wrote state protocol ${String(fieldOf(state, "version"))}, ${PRESET} needs ${WORLD_STATE_VERSION}; ${fix}`)

@@ -46,11 +46,7 @@ void test("a part with no component, or one the Grammar does not export, is red"
     assert.match(found[1] ?? "", /^b: is drawn with Nope, which @starci\/grammar\/core does not export/)
 })
 
-void test("an old `pick` is read by nothing and is said once; without a Grammar no name is checked", async () => {
-    const old = app(part("a", "component: DataList, pick: 'x.choose.y:z'") + part("b", "component: Table, pick: none"))
-    const report = await judgeShapePicks(old, true)
-    assert.deepEqual(report.findings, [])
-    assert.match(report.notices.join(), /^2 part\(s\) still carry `pick`/)
+void test("without a Grammar no name is checked, and the run says so", async () => {
     const bare = folder({ "hfs.json": JSON.stringify({ sides: { fe: { grammar: "core" } } }), "fe/apps/web/src/components/blocks/One/shape.yaml": record(part("a", "component: Nope")) })
     const unchecked = await judgeShapePicks(bare, true)
     assert.deepEqual(unchecked.findings, [])

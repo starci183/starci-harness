@@ -81,7 +81,7 @@ void test("a repository collection cannot remove another repository's worktree o
 
 void test("explicit collection preserves restorable dirty binary, staged, untracked and ignored bytes, refs and junction targets", async (t) => {
     const { base, a, b } = fixture(t)
-    const path = linked(a, base, "legacy-a")
+    const path = linked(a, base, "outside-a")
     writeFileSync(join(path, "source.txt"), "unique committed source\n")
     git(path, "add", "source.txt")
     git(path, "commit", "-qm", "unmerged work")
@@ -110,7 +110,7 @@ void test("explicit collection preserves restorable dirty binary, staged, untrac
     assert.ok(preserved)
     assert.equal(existsSync(path), false)
     assert.equal(readFileSync(join(external, "sentinel.txt"), "utf8"), "keep the install\n")
-    assert.equal(git(a, "rev-parse", "refs/heads/legacy-a"), head)
+    assert.equal(git(a, "rev-parse", "refs/heads/outside-a"), head)
     assert.deepEqual(readFileSync(join(preserved, "ignored/local.config")), Buffer.from([255, 0, 25, 0, 42]))
     assert.equal(readFileSync(join(preserved, "untracked/notes.txt"), "utf8"), "untracked note\n")
     assert.equal(readFileSync(join(preserved, "tracked/hidden.txt"), "utf8"), "working bytes hidden from Git diff\n")
@@ -211,7 +211,7 @@ void test("unlisted existing remnants and nested repositories refuse deletion un
 
 void test("explicit project remnants quarantine every regular byte and unlink dependency links without entering their targets", async (t) => {
     const { base, a } = fixture(t)
-    const path = join(projectDir(a), "worktrees", "legacy-remnant")
+    const path = join(projectDir(a), "worktrees", "stray-remnant")
     mkdirSync(join(path, "node_modules", "local-package"), { recursive: true })
     mkdirSync(join(path, "coverage"))
     writeFileSync(join(path, "local.config"), Buffer.from([0, 255, 23, 0]))

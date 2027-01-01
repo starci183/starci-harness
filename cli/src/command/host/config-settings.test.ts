@@ -33,8 +33,8 @@ void test("config reads shipped settings, writes sparse private overrides and re
         setSetting("heavy.smoke.maxSeconds", 60, tree)
         assert.deepEqual(readHeavyRules().smoke, { ...initial.smoke, maxSeconds: 60 }, "a private field keeps the rest of its block")
         assert.throws(() => setSetting("heavy.smoke.kinds", ["install"], tree), /refused/u, "a stopped install leaves work behind")
-        // The word the first heavy.yaml is most likely to be written with by hand: the old name of the limit.
-        writeFileSync(written.file, "memoryLimitMb: 2")
+        // A file written by hand with a key no setting has.
+        writeFileSync(written.file, "unknownKey: 2")
         assert.throws(() => readHeavyRules(), /heavy\.yaml/u)
     } finally {
         if (saved === undefined) delete process.env.STARCI_LOCAL_ROOT

@@ -61,19 +61,16 @@ const partsOf = (record: Readonly<Record<string, unknown>> | undefined): readonl
     return [...Object.entries(own ?? {}), ...views.flatMap(([view, held]) => Object.entries(mapOf(mapOf(held)?.parts) ?? {}).map(([part, value]) => [`${view}/${part}`, value] as const))]
 }
 
-/** One drawn part of the records read: what is wrong with it, and whether it still carries a `pick`. */
-const recordFaults = (file: string, text: string, exported: ReadonlySet<string> | undefined, family: string): { readonly findings: readonly ShapePickFinding[]; readonly picks: number } => {
+/** What is wrong with each part of one record. */
+const recordFaults = (file: string, text: string, exported: ReadonlySet<string> | undefined, family: string): readonly ShapePickFinding[] => {
     const parts = partsOf(mapOf(recordOf(text)))
-    if (parts === undefined) return { findings: [{ file, part: "-", says: "is not a record with a map of parts (contexts/app/brand.md)" }], picks: 0 }
-    let picks = 0
-    const findings = parts.flatMap(([part, value]) => {
+    if (parts === undefined) return [{ file, part: "-", says: "is not a record with a map of parts (contexts/app/brand.md)" }]
+    return parts.flatMap(([part, value]) => {
         const held = mapOf(value)
         if (held === undefined) return [{ file, part, says: "is not a map" }]
         if (NOT_DRAWN.has(held.place)) return []
-        if (held.pick !== undefined) picks += 1
         return partFaults(held, exported, family).map((says) => ({ file, part, says }))
     })
-    return { findings, picks }
 }
 
 /** Every text of a record, the names of its parts and shapes included; a comment is none. */
@@ -184,17 +181,12 @@ export const judgeShapePicks = async (root: string, all: boolean): Promise<Shape
     const family = familyOf(root)
     const exported = exportedBy(root, family)
     const fresh = base === null ? new Set<string>() : await newRecords(root, base, files)
-    const read = files.map((file) => {
+    const findings = files.flatMap((file) => {
         const text = readFileSync(join(root, file), "utf8")
-        const parts = recordFaults(file, text, exported, family)
-        return { picks: parts.picks, findings: [...(fresh.has(file) ? newRecordFaults(root, file, text) : []), ...parts.findings] }
+        return [...(fresh.has(file) ? newRecordFaults(root, file, text) : []), ...recordFaults(file, text, exported, family)]
     })
-    const picks = read.reduce((sum, one) => sum + one.picks, 0)
-    const notices = [
-        ...(picks === 0 ? [] : [`${String(picks)} part(s) still carry \`pick\`, which nothing reads: the component's doc comment says when to use it, and \`why\` says it in plain words`]),
-        ...(exported === undefined ? ["no @starci/grammar is installed here, so no component name was checked"] : []),
-    ]
-    return { base, judged: files.length, findings: read.flatMap((one) => one.findings), notices }
+    const notices = exported === undefined ? ["no @starci/grammar is installed here, so no component name was checked"] : []
+    return { base, judged: files.length, findings, notices }
 }
 
 /** `starci check shape-pick [--all]`, in an app. */

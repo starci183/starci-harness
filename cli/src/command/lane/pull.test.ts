@@ -52,7 +52,7 @@ const IMAGE_FILES: Record<string, string> = {
     ".starcistacks/images/sidecar/Dockerfile": "FROM scratch\n",
 }
 
-void test("dev compose inputs come from relative bind mounts and custom service build blocks, with no legacy db or storage image builds", () => {
+void test("dev compose inputs come from relative bind mounts and custom service build blocks, with no db or storage image builds", () => {
     const inputs = declaredImageInputs((path) => IMAGE_FILES[path], "dev")
     assert.deepEqual(inputs.map((input) => `${input.service} ${input.path} ${String(input.only)}`), [
         "storage-init statics/ true",

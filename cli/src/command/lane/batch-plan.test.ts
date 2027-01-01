@@ -65,7 +65,7 @@ void test("off by default: a devSync without laneBatch, or with an empty one, is
     assert.deepEqual(laneBatchOf(bare), { enabled: false, maxLanes: 10 })
     assert.deepEqual(laneBatchOf(devSyncSchema.parse({ laneBatch: {} })), { enabled: false, maxLanes: 10 })
     assert.deepEqual(laneBatchOf(devSyncSchema.parse({ laneBatch: { enabled: true, maxLanes: 4 } })), { enabled: true, maxLanes: 4 })
-    assert.equal(devSyncSchema.safeParse({ laneBatch: { enabled: true, maxParallelGates: 2 } }).success, false, "no number of gates is a limit, and the old key is refused")
+    assert.equal(devSyncSchema.safeParse({ laneBatch: { enabled: true, unknownKey: 2 } }).success, false, "an unknown key is refused")
 })
 
 /** A fake gate: red when the group holds a bad lane, recording every group it gated and the most gates that ran at once. */
