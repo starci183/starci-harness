@@ -5,7 +5,7 @@ Earlier release notes are in Git at `85624cbbe`.
 ## 6.19.4 - 2027-01-01
 
 - Fixed: `TYPES_PACKAGE_BUILD_FAILED` tells the last lines of the build itself, not the ones npm closes with, which say where it ran and not why.
-- Changed: the pins of @starci/grammar 0.66.2 and @starci/eslint-canon-fe 9.23.3. App follow-up: none.
+- Changed: the pins of @starci/grammar 0.66.2, @starci/gallery 0.2.4 and @starci/eslint-canon-fe 9.23.3. App follow-up: none.
 
 ## 6.19.3 - 2027-01-01
 

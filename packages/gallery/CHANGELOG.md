@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.2.4 - 2027-01-01
+
+- Changed: it is built and checked on `@starci/grammar` 0.66.2. App follow-up: none.
+
 ## 0.2.3 - 2027-01-01
 
 - Changed: requires `@starci/grammar` 0.66.1. App follow-up: none.

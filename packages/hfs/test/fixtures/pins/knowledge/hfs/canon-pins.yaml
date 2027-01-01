@@ -67,7 +67,7 @@ pins:
     version: 0.3.7
     side: both
   '@starci/gallery':
-    version: 0.2.3
+    version: 0.2.4
     side: fe
   '@starci/monitor':
     version: 1.0.0
