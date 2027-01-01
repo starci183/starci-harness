@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 9.23.5 - 2027-01-01
+
+- The peer range follows `@starci/hfs` 6.20. App follow-up: raise both in one change.
+
 ## 9.23.4 - 2027-01-01
 
 - The line follows `@starci/eslint-grammar` 0.67. App follow-up: raise both in one change.

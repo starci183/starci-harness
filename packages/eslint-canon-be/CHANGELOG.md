@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 3.29.2 - 2027-01-01
+
+- The peer range follows `@starci/hfs` 6.20. App follow-up: raise both in one change.
+
 ## 3.29.1 - 2027-01-01
 
 - Fixed: the lockfile holds `@starci/seed` 0.4.0 as npm serves it. App follow-up: none.
