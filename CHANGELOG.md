@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 2.2.6 - 2027-01-02
 
+- Changed: the CLI requires @starci/hfs@6.20.6, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).
+
 - Look: two logos over a sign-in lap over each other, and a code field can stand in the middle (`@starci/grammar` 0.68.1). App follow-up: in its changelog.
 
 ## 2.2.5 - 2027-01-01
