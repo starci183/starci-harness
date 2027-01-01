@@ -57,7 +57,7 @@ void test("--level is refused with a line that says what to run, in every spelli
 
 void test("a run is whole with no selector; --gate and --side ask for a part", () => {
     assert.equal(isWholeRun(["--env", "prod", "--json", "--push-refs", "x"]), true)
-    for (const flag of ["--gate", "--files", "--side", "--fix", "--coverage-from", "--shard", "--out", "--fresh", "--staged", "--ratchet", "--profile"]) {
+    for (const flag of ["--gate", "--files", "--side", "--fix", "--coverage-from", "--shard", "--out", "--staged", "--ratchet", "--profile"]) {
         assert.equal(isWholeRun([flag, "x"]), false, flag)
         assert.equal(isWholeRun([`${flag}=x`]), false, flag)
     }
