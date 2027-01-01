@@ -134,7 +134,7 @@ export const starciBeConfig = ({ hfs }: { hfs?: HfsView | null | undefined }): T
 ]
 
 /**
- * The lint rules of the project's extension (ext/manifest.json and ext/lint/, contexts/work/lane.md) for one scope: the one sanctioned way a
+ * The lint rules of the project's extension (ext/manifest.json and ext/rules/eslint/, contexts/work/lane.md) for one scope: the one sanctioned way a
  * project adds a lint law, loaded by this factory so no tool config of the app defines a rule. A refused extension throws (HFS_EXT_INVALID): a lint run never guesses.
  *
  * @param hfs - The HFS view the config was built for (its repoRoot is the folder of the eslint.config.mjs).

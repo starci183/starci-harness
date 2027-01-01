@@ -1,5 +1,5 @@
 /**
- * The lint rules of a project's extension (ext/manifest.json and ext/lint/, contexts/work/lane.md): the canon factory loads them, so a
+ * The lint rules of a project's extension (ext/manifest.json and ext/rules/eslint/, contexts/work/lane.md): the canon factory loads them, so a
  * project adds a lint law without a local rule in its tool config, and a refused extension stops the lint run instead of being guessed around.
  */
 import assert from "node:assert/strict"
@@ -14,7 +14,7 @@ import { packagesHfsFromDeclaration } from "./lib/hfs.ts"
 import { appDeclaration } from "../fixtures/app.ts"
 
 const DECLARATION = appDeclaration("be", { apps: [{ name: "core", kind: "api" }] })
-const RULE = { id: "ACME-PKG-1", code: "ACME_NO_TODO_EXPORT", severity: "error", doc: "https://example.invalid/acme-pkg-1", appliesTo: ["packages/sdk/src/**/*.ts", "fe/src/**"], lint: { tool: "eslint", file: "no-todo-export.mts" } }
+const RULE = { id: "ACME-PKG-1", code: "ACME_NO_TODO_EXPORT", severity: "error", doc: "https://example.invalid/acme-pkg-1", appliesTo: ["packages/sdk/src/**/*.ts", "fe/src/**"], lint: { tool: "eslint", file: "rules/eslint/no-todo-export.mts" } }
 const RULE_MODULE = `export default { meta: { type: "problem", schema: [], messages: { todo: "an export named todo" } },
   create: (context) => ({ ExportNamedDeclaration(node) { if (node.declaration?.declarations?.[0]?.id?.name === "todo") context.report({ node, messageId: "todo" }) } }) }
 `
@@ -32,7 +32,7 @@ const appWith = (rule: Record<string, unknown>) => {
     write("packages/sdk/tsconfig.json", JSON.stringify({ compilerOptions: { target: "ES2022", module: "ESNext", moduleResolution: "Bundler", strict: true, noEmit: true, skipLibCheck: true, jsx: "preserve" }, include: ["src"] }))
     write("packages/sdk/src/index.ts", "export const sdk: number = 1\n")
     write("ext/manifest.json", JSON.stringify({ schema: "starci/project-ext", api: 1, rules: [rule] }))
-    write("ext/lint/no-todo-export.mts", RULE_MODULE)
+    write("ext/rules/eslint/no-todo-export.mts", RULE_MODULE)
     return { root, hfs: packagesHfsFromDeclaration(DECLARATION, root), cleanup: () => rmSync(root, { recursive: true, force: true }) }
 }
 

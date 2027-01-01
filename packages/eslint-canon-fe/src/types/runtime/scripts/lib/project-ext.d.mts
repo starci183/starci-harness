@@ -8,7 +8,7 @@ export interface ExtEslintConfig {
 }
 
 /**
- * The flat-config blocks that load the lint rules of the project's extension (ext/manifest.json, ext/lint/) in the config at `start` (the folder of
+ * The flat-config blocks that load the lint rules of the project's extension (ext/manifest.json, ext/rules/eslint/) in the config at `start` (the folder of
  * the eslint.config.mjs), for one scope. Throws HFS_EXT_INVALID or HFS_EXT_API_MISMATCH when the extension is refused.
  */
 export declare function extEslintConfigs(start: string, scope: "be" | "fe" | "packages"): ExtEslintConfig[]

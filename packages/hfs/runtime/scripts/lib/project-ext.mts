@@ -234,9 +234,7 @@ function judgeRule(appRoot: string, entry: unknown, at: number): { rule?: ExtRul
   return { rule: { id: id as string, code: code as string, severity: severity as ExtSeverity, doc: doc as string, appliesTo: globs as string[], ...(hfs === undefined ? {} : { hfs }), ...(lint === undefined ? {} : { lint }) }, problems: [] };
 }
 
-/** What a check declared while its verdict was kept: a key that says nothing now. */
-
-/** The problems of the manifest's `checks` list, and the checks when it is sound: each { id, run, why }, ids and files unique. */
+/** The problems of the manifest's `checks` list, and the checks when it is sound: each { id, run, why }, ids unique. */
 export function judgeChecks(declared: unknown): { checks: ExtCheck[]; problems: string[] } {
   if (declared === undefined) return { checks: [], problems: [] };
   const shape = 'checks is a list of { id, run, why }: a unique kebab-case id, run a unique ext/rules/project/<id>.mts file and what the check guards, nothing else';
@@ -246,7 +244,6 @@ export function judgeChecks(declared: unknown): { checks: ExtCheck[]; problems: 
   for (const [at, entry] of declared.entries()) {
     if (!plain(entry) || Object.keys(entry).some((key) => !['id', 'run', 'why'].includes(key)) || typeof entry['id'] !== 'string' || !CHECK_ID.test(entry['id']) || typeof entry['run'] !== 'string' || !checkRun(entry['id'], entry['run']) || text(entry['why']) === null) { problems.push(`check ${String(at)}: ${shape}`); continue; }
     if (checks.some((other) => other.id === entry['id'])) problems.push(`check ${entry['id']}: the id is declared twice`);
-    if (checks.some((other) => other.run === entry['run'])) problems.push(`check ${entry['id']}: ${entry['run']} is the file of another check too`);
     checks.push({ id: entry['id'], run: entry['run'], why: text(entry['why']) as string });
   }
   return problems.length > 0 ? { checks: [], problems } : { checks, problems };
