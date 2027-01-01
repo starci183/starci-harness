@@ -69,6 +69,15 @@ test("an unrelated service or a test dependency does not activate jobs", t => {
     assert.deepEqual(codes(), ["HFS_PACKAGE_UNUSED:warning"])
     assert.deepEqual(codes(["package.json"]), codes())
 })
+test("an app with its own manifest lists what the shared modules it ships use", t => {
+    const shared = "be/src/modules/integrations/process/command.adapter.ts"
+    const pinned = JSON.stringify({ dependencies: { "@starci/execa": "0.1.0" } })
+    const { codes, edit } = project(t, { [mail]: "", "package.json": pinned, "be/apps/tool/package.json": pinned,
+        "be/apps/tool/src/main.ts": "import '@modules/integrations/process'", [shared]: "import { run } from '@starci/execa'" })
+    assert.deepEqual(codes(), [])
+    edit("be/apps/tool/package.json", dependency)
+    assert.deepEqual(codes(), ["HFS_PACKAGE_UNUSED:warning"], "a package nothing of the side uses")
+})
 test("a declared job needs both a registered package and Redis, even in a package-only check", t => {
     const config = JSON.parse(FILES["hfs.json"]!)
     config.sides.be.patterns = ["queue"]

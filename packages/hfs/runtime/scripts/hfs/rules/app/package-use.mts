@@ -170,9 +170,12 @@ export function judgePackages({ root, side, params, rows, scope, metadata = [], 
             }
         }
     }
+    // An app of the back end with a manifest of its own ships the shared modules it imports, and what they use is what its manifest lists.
+    const isUsed = (file: string, key: string) => activated.get(file)?.has(key) || used.get(file)?.has(key)
+    const reaches = (file: string, key: string) => isUsed(file, key) || (side === "be" && file.startsWith("be/apps/") && isUsed("package.json", key))
     for (const [file, { pkg }] of manifests) {
         for (const key of catalog.keys()) if (!(side === "fe" && file === "package.json" && declaration && Object.hasOwn(params.packageUse, key)) &&
-            wants(file, key) && !activated.get(file)?.has(key) && !used.get(file)?.has(key) &&
+            wants(file, key) && !reaches(file, key) &&
             sections.some(section => Object.hasOwn(pkg?.[section] ?? {}, key))) {
             report("HFS_PACKAGE_UNUSED", file, "No production use of " + key + " in " + file)
         }
