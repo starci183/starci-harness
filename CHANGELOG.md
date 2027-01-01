@@ -8,6 +8,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 2.2.4 - 2027-01-01
 
+- Changed: the CLI requires @starci/hfs@6.20.4, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).
+
 - Added: a session that sends out work reads `contexts/work/coordinate.md`: how it splits the work, looks after the computer and cleans up what it started.
 - Changed: `starci lane gc` judges every worktree of the repository, where it saw only those of a retired project: one whose work is in `origin/dev`, that is clean, in no use and two hours untouched goes with `--execute`; every other says why it stays. The branch stays. App follow-up: none.
 - Added: `starci host load` says whether this computer is out of processor or memory now, and who has it, by worktree and command with the run that owns each. It stops nothing and holds nothing back.
