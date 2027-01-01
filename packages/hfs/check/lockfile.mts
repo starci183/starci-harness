@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { hashText } from './hash.mjs';
 
-export type LockEntry = { version?: string; integrity?: string; link?: boolean; resolved?: string; dependencies?: Record<string, string>; peerDependencies?: Record<string, string>; optionalDependencies?: Record<string, string>; os?: readonly string[]; cpu?: readonly string[]; libc?: readonly string[] };
+export type LockEntry = { version?: string; integrity?: string; link?: boolean; resolved?: string; dependencies?: Record<string, string>; devDependencies?: Record<string, string>; peerDependencies?: Record<string, string>; optionalDependencies?: Record<string, string>; os?: readonly string[]; cpu?: readonly string[]; libc?: readonly string[] };
 
 /** A JSON object read from `file`, undefined when it cannot be read or holds none. */
 export function readJson(file: string): Record<string, unknown> | undefined {

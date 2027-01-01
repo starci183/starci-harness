@@ -6,4 +6,4 @@ data:
   tracked: tracked
   tier: none
   tests: none
-  rules: [HFS_PACKAGE_MANAGER_MIXED, HFS_DEP_VERSION_SKEW]
+  rules: [HFS_PACKAGE_MANAGER_MIXED, HFS_DEP_VERSION_SKEW, HFS_LOCKFILE_STALE]

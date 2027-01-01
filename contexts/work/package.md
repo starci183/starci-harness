@@ -9,6 +9,8 @@ starci npm install <package>@<version>        # in the folder of the package.jso
 starci app audit --omit-dev                   # a production dependency came or went up
 ```
 
+Where a `package-lock.json` lies beside the changed `package.json`, as in a docs site or an image's own folder, it changes with it: `npm install --package-lock-only` in that folder.
+
 Only the owner writes an exception (`.starcistacks/security/audit-exceptions.yaml`, at most 14 days, only while no fix exists).
 
 ## Taking a new `@starci` or harness version

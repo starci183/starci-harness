@@ -1336,6 +1336,12 @@ HFS_SECRET_CUSTODY:
   meaning_vi: "`<path>` là root `.env*`, `secrets.env`, `.secrets/`, file `.enc.yaml` ngoài `.starcistacks/<env>/<stack>/secrets`, hoặc fe/supabase chứa token Supabase/JWT hay connection string có mật khẩu."
   nextStep_vi: "Không đọc hay in giá trị. Gỡ secret khỏi cây, xoay secret nếu đã lộ, rồi niêm phong bằng sops tại `.starcistacks/<env>/<stack>/secrets/<slug>.enc.yaml`."
 
+HFS_LOCKFILE_STALE:
+  title: "A package-lock.json is behind its package.json"
+  title_vi: "package-lock.json không khớp package.json"
+  meaning_vi: "Một `package-lock.json` được git theo dõi ghi khoảng phiên bản khác với `package.json` mà nó đại diện (tệp cạnh nó hoặc của một workspace), nên `npm ci` trong thư mục đó sẽ thất bại."
+  nextStep_vi: "Chạy `npm install --package-lock-only` trong thư mục của lockfile rồi commit lockfile."
+
 HFS_MANAGED_FILE_DRIFT:
   title: "A managed file equals its template render"
   title_vi: "Tệp do .claude quản lý bị lệch"

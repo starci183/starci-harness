@@ -4,14 +4,14 @@ import { APP_SCOPE } from '../slot/slots.mjs';
 import { siteOfPath } from '../slot/docs-sites.mjs';
 import type { CanonPin, CanonPins } from './canon-pins.mjs';
 import { pinMiss } from '../../lib/pin-range.mjs';
-import { lockEntries, lockPackageName, resolvedOnThisMachine } from '../../../../check/lockfile.mjs';
+import { lockEntries, lockPackageName, resolvedOnThisMachine, type LockEntry } from '../../../../check/lockfile.mjs';
 
 const DEP_SECTIONS = ['dependencies', 'devDependencies'];
 // A pin row may carry a same-minor `range` (the Grammar family and the two canons): an exact version inside it meets it.
 /** The versions of each package the app's lockfile resolved from a registry on this machine (`starci npm install-local`): a pin naming one is met by that build, and only the restore returns it to npm's. */
-const lockedHere = (repoRoot: string): ReadonlyMap<string, ReadonlySet<string>> => {
+const lockedHere = (entries: Readonly<Record<string, LockEntry>>): ReadonlyMap<string, ReadonlySet<string>> => {
   const here = new Map<string, Set<string>>();
-  for (const [key, entry] of Object.entries(lockEntries(repoRoot))) {
+  for (const [key, entry] of Object.entries(entries)) {
     const name = lockPackageName(key);
     if (name === null || entry.version === undefined || !resolvedOnThisMachine(entry.resolved)) continue;
     here.set(name, (here.get(name) ?? new Set<string>()).add(entry.version));
@@ -45,9 +45,9 @@ export const pinnedManifests = (files: readonly string[], profile: string, only?
   files.filter((f) => (f === 'package.json' || (f.endsWith('/package.json') && (profile !== APP_SCOPE || siteOfPath(f) === null))) && (!only || only.has(f)));
 
 /** The canon-pin findings of every manifest the pins judge (`pinnedManifests`). */
-export function pinFindings({ repoRoot, files, profile, pins, only }: { repoRoot: string; files: string[]; profile: string; pins: CanonPins; only?: Set<string> | null }): PinFinding[] {
+export function pinFindings({ repoRoot, files, profile, pins, only, lock }: { repoRoot: string; files: string[]; profile: string; pins: CanonPins; only?: Set<string> | null; lock?: () => Readonly<Record<string, LockEntry>> }): PinFinding[] {
   const findings: PinFinding[] = [];
-  const local = lockedHere(repoRoot);
+  const local = lockedHere(lock?.() ?? lockEntries(repoRoot));
   for (const file of pinnedManifests(files, profile, only)) {
     findings.push(...pinFileFindings(repoRoot, file, profile, pins, local));
   }
