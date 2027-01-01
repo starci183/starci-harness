@@ -55,7 +55,7 @@
 
     .starci-graph-empty {
         margin: 0;
-        padding: 2rem 0.75rem;
+        padding: var(--grammar-inset-wide) var(--grammar-inset);
     }
 
     /* The handles only anchor the edges: neither seen nor hit. */
@@ -149,8 +149,8 @@
     .starci-graph-edge-words {
         display: inline-flex;
         align-items: center;
-        gap: 0.25rem;
-        padding-inline: 0.5rem;
+        gap: var(--grammar-identity-gap);
+        padding-inline: var(--grammar-inset-nested);
     }
 
     /* The words of an edge stand above every line (a frame's children raise their edges), on an opaque ground. */
@@ -162,11 +162,11 @@
     .starci-graph-zoom {
         display: flex;
         align-items: center;
-        gap: 0.25rem;
+        gap: var(--grammar-identity-gap);
     }
 
     .starci-graph .react-flow__panel.starci-graph-zoom-panel {
-        margin: 0.75rem;
+        margin: var(--grammar-item-gap);
     }
 
     /* The overview map: the cards as small muted blocks, the part in view cut out of a veil, in the surface and border tokens. */
@@ -185,16 +185,16 @@
     .starci-graph-legend {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem 0.75rem;
+        gap: var(--grammar-inline-gap) var(--grammar-item-gap);
         margin: 0;
-        padding: 0.5rem 0.75rem;
+        padding: var(--grammar-inset-nested) var(--grammar-inset);
         list-style: none;
     }
 
     .starci-graph-legend-item {
         display: inline-flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--grammar-inline-gap);
     }
 
     .starci-graph-legend-loop {
@@ -220,7 +220,7 @@
     .starci-graph-skeleton-column {
         display: flex;
         flex-direction: column;
-        gap: 2rem;
+        gap: var(--grammar-section-gap);
     }
 
     .starci-graph-skeleton-line {
@@ -231,16 +231,16 @@
         box-sizing: border-box;
         display: flex;
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--grammar-item-gap);
         inline-size: 248px;
         block-size: 64px;
-        padding-inline: 0.75rem;
+        padding-inline: var(--grammar-inset);
     }
 
     .starci-graph-skeleton-lines {
         display: flex;
         flex-direction: column;
-        gap: 0.5rem;
+        gap: var(--grammar-inline-gap);
     }
 
     .starci-graph-skeleton-tile {
@@ -380,10 +380,10 @@
         align-self: flex-end;
         display: flex;
         align-items: center;
-        gap: 0.75rem;
-        margin-block: 0 0.5rem;
-        margin-inline: 0.75rem;
-        padding: 0.25rem 0.5rem;
+        gap: var(--grammar-item-gap);
+        margin-block: 0 var(--grammar-inline-gap);
+        margin-inline: var(--grammar-item-gap);
+        padding: var(--grammar-identity-gap) var(--grammar-inset-nested);
         list-style: none;
     }
 
@@ -392,7 +392,7 @@
 
         display: inline-flex;
         align-items: center;
-        gap: 0.25rem;
+        gap: var(--grammar-identity-gap);
     }
 
     .starci-graph-wire-legend-swatch {

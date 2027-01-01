@@ -40,10 +40,10 @@
     .starci-erd-head {
         display: flex;
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--grammar-item-gap);
         box-sizing: border-box;
         block-size: 64px;
-        padding-inline: 0.75rem;
+        padding-inline: var(--grammar-inset);
     }
 
     .starci-erd-text {
@@ -55,7 +55,7 @@
     .starci-erd-rows {
         box-sizing: border-box;
         margin: 0;
-        padding: 4px 0.75rem;
+        padding: var(--grammar-identity-gap) var(--grammar-inset);
         list-style: none;
     }
 
@@ -63,11 +63,11 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 0.5rem;
+        gap: var(--grammar-inline-gap);
         box-sizing: border-box;
         block-size: 32px;
-        margin-inline: -0.5rem;
-        padding-inline: 0.5rem;
+        margin-inline: calc(-1 * var(--grammar-inline-gap));
+        padding-inline: var(--grammar-inset-nested);
     }
 
     .starci-erd-field {
@@ -94,14 +94,14 @@
     .starci-erd-type {
         display: inline-flex;
         align-items: center;
-        gap: 0.25rem;
+        gap: var(--grammar-identity-gap);
     }
 
 
     .starci-erd-type .starci-core-text {
         display: inline-flex;
         align-items: center;
-        gap: 0.25rem;
+        gap: var(--grammar-identity-gap);
     }
 
     /* On a phone the panel is a window onto the same map: about 70vh high, so the page still scrolls past it; a finger drags the map and two fingers zoom it. */

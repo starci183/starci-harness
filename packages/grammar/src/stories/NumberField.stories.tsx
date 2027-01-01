@@ -10,7 +10,7 @@ type Story = StoryObj;
 
 export const Default: Story = {
   render: () => (
-    <G.Stack gap="section" measure="form">
+    <G.Stack gap="row" measure="form">
       <G.NumberField label="Số lượng nhân sự vận hành" defaultValue={12} minValue={1} maxValue={500} />
       <G.NumberField
         label="Ngân sách quảng cáo tháng"
@@ -24,7 +24,7 @@ export const Default: Story = {
 
 export const States: Story = {
   render: () => (
-    <G.Stack gap="section" measure="form">
+    <G.Stack gap="row" measure="form">
       <G.NumberField
         label="Tỷ lệ chiết khấu"
         defaultValue={0.85}

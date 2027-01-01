@@ -11,7 +11,7 @@
     /* Breadcrumbs: ink ancestors, pink-marked current page. */
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Breadcrumbs"] [data-grammar-breadcrumb][data-grammar-current="true"] {
-        padding-inline: 0.5rem;
+        padding-inline: var(--grammar-inset-nested);
     }
 
     /* Pagination: outlined pills; the current page is pink and raised. */

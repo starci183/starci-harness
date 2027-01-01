@@ -10,7 +10,7 @@ type Story = StoryObj;
 
 export const Default: Story = {
   render: () => (
-    <G.Stack gap="section" measure="form">
+    <G.Stack gap="row" measure="form">
       <G.DatePicker label="Ngày hẹn tư vấn" description="Chọn ngày làm việc còn trống trong tháng." />
       <G.DatePicker label="Ngày xuất hoá đơn" isRequired />
     </G.Stack>
@@ -19,7 +19,7 @@ export const Default: Story = {
 
 export const States: Story = {
   render: () => (
-    <G.Stack gap="section" measure="form">
+    <G.Stack gap="row" measure="form">
       <G.DatePicker label="Ngày bắt đầu chiến dịch" errorMessage="Vui lòng chọn ngày bắt đầu hợp lệ." />
       <G.DatePicker label="Ngày chốt báo cáo quý" isDisabled description="Kỳ báo cáo đã được khoá." />
       <G.SurfaceCard label="Lịch hẹn trên thẻ">

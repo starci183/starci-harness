@@ -25,7 +25,7 @@ const EntryDemo = ({ state = 'ready', long = false }: { readonly state?: 'ready'
       </G.NavLandmark>
     }
   >
-    <G.Stack gap="section">
+    <G.Stack gap="row">
       <G.Stack gap="inline">
         <G.Heading level={2}>Sign in</G.Heading>
         <G.Text tone="muted">{long ? 'Use the address your organisation invited so the right workspace and access remain connected.' : 'Use your workspace email to continue.'}</G.Text>
@@ -59,7 +59,7 @@ export const Centred: Story = {
       }
     >
       <G.SurfaceCard ariaLabel="Sign in">
-        <G.Stack gap="section">
+        <G.Stack gap="row">
           <G.Stack gap="inline">
             <G.Heading level={1} scale="title">Sign in</G.Heading>
             <G.Text tone="muted">Use your workspace email to continue.</G.Text>

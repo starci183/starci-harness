@@ -16,18 +16,16 @@ import { leavesFragments } from "../../lib/leaves-fragments.ts"
  * fragments, `{cond ? <x/> : null}`, `{cond && <x/>}` and `{items.map(() => <x/>)}`, never through another element.
  * Roles: `Stack` and `Cluster` are their `gap` literal (a non-literal gap has no role and is skipped); `PaneSection` is
  * its `gap`, default `inline`; `Section` is `row` (its head, filter and body stand 16 apart); `Grid` by kind (`cards`,
- * `week`, `week-summary` inline; `sections`, `pair`, `featured`, `form` section; `main-rail` region); `Form` and
- * `Fieldset` are section (their fields stand 32 apart).
+ * `week`, `week-summary` inline; `sections`, `pair`, `featured` section; `form` row; `main-rail` region); `Form` and
+ * `Fieldset` are row (their fields stand 16 apart), and a `Form` that holds a `Fieldset` or a `Section` is section (its groups stand 32 apart).
  *
  * WHAT IT LEAVES ALONE.
  * - A `SurfaceCard`, `Drawer`, `Dialog`, `AlertDialog` or `Popover` is a reset: a surface is its own edge, so what
  *   stands inside it is not compared with anything outside it.
- * - A field stack: a `Stack gap="section"` whose children are all form controls (Input, Select, Textarea, NumberField,
- *   ComboBox, Autocomplete, CheckboxGroup, RadioGroup, Switch, DatePicker, DateField, TimeField,
- *   SearchField, Slider, CopyField, Fieldset, Field), directly inside a `Form` or a `Fieldset` (a Drawer body is
- *   a reset already). Fields stand 32 apart; that is the Field rule's own rhythm.
+ * - A `Stack gap="row"` or a `Grid kind="form"` directly in a `Form` or a `Fieldset`: it repeats the form's own step, so every field and the button
+ *   after them stand 16 apart.
  * - A `Form` or `Fieldset` directly in a `Section`: a form on a page. A Section's 16 is its head to its body, not a gap between the things
- *   in the body, so the fields' 32 reads against the sections around it, and the heading still stands nearer its first field than a field to
+ *   in the body, so the fields' 16 reads against the sections around it, and the heading still stands nearer its first field than a field to
  *   the next.
  * - `Grid kind="main-rail"`: nothing in it is compared with it, and it is not compared with a region parent. It fixes
  *   its own role and region is the top of the scale, so there is nothing to step down to.
@@ -36,6 +34,8 @@ import { leavesFragments } from "../../lib/leaves-fragments.ts"
  * - The props of a Grid (`main`, `rail`, `featured`...) are not children.
  *
  * Region is the top of the scale: any other region child in a region parent is still reported (the app steps it down).
+ *
+ * THE FIELDS OF A FORM stand 16 apart. A `Stack` with two fields or more and a wider gap is refused wherever it stands, in a Dialog too.
  *
  * WHAT IT ADVISES. Only a gap the component takes (`GAPS`), of the child or of the parent; where neither has one that fits, not to nest.
  *
@@ -52,10 +52,13 @@ const LAYOUTS = new Set(["Stack", "Cluster", "PaneSection", "Section", "Grid", "
 /** The elements that are a surface of their own: nothing inside is compared with anything outside. */
 const RESETS = new Set(["SurfaceCard", "Drawer", "Dialog", "AlertDialog", "Popover"])
 /** What a field stack holds. */
-const FIELD_CHILDREN: ReadonlySet<string> = new Set([...FORM_CONTROLS, "Fieldset", "Field"])
+const FIELD_CHILDREN: ReadonlySet<string> = new Set([...FORM_CONTROLS, "Field"])
+
+/** The groups of a form. */
+const FORM_GROUPS: ReadonlySet<string> = new Set(["Fieldset", "Section"])
 
 const GRID_ROLES: Readonly<Record<string, RoleName>> = {
-  cards: "inline", week: "inline", "week-summary": "inline", sections: "section", pair: "section", featured: "section", form: "section", "main-rail": "region",
+  cards: "inline", week: "inline", "week-summary": "inline", sections: "section", pair: "section", featured: "section", form: "row", "main-rail": "region",
 }
 
 /** The values the `gap` prop of a component takes in the Grammar's types; one that is not here fixes its own role. */
@@ -63,7 +66,6 @@ const GAPS: Readonly<Record<string, readonly RoleName[]>> = {
   Stack: ROLES,
   Cluster: ["identity", "inline", "row", "section"],
   PaneSection: ["inline", "row", "section"],
-  'Grid kind="form"': ["row", "section"],
 }
 /** The grids whose portions are sections in their own right. */
 const SECTION_GRIDS: ReadonlySet<string> = new Set(['Grid kind="pair"', 'Grid kind="sections"', 'Grid kind="featured"'])
@@ -93,15 +95,11 @@ const roleOf = (context: Context, element: TSESTree.JSXElement): Role | null => 
   if (name === "Section") return { name, role: "row" }
   if (name === "Grid") {
     const kind = stringProp(opening, "kind")
-    // A form grid takes a `gap` of its own (`FormGridGap`): the written role is its gap.
-    if (kind === "form" && attributeOf(opening, "gap") !== undefined) {
-      const gap = stringProp(opening, "gap")
-      return isRole(gap) ? { name: `${name} kind="${kind}"`, role: gap } : null
-    }
     const role = kind === null ? undefined : GRID_ROLES[kind]
     return role === undefined || kind === null ? null : { name: `${name} kind="${kind}"`, role }
   }
-  return { name, role: "section" }
+  // a form of groups stands its groups a section apart, as the Grammar draws it
+  return { name, role: name === "Form" && renderedChildren(element.children).some((child) => child.type === "JSXElement" && FORM_GROUPS.has(elementNameOf(child) ?? "")) ? "section" : "row" }
 }
 
 /** True when the `.map` call-back is a function passed to a `.map` call. */
@@ -151,15 +149,13 @@ const parentElement = (node: Node): TSESTree.JSXElement | null => {
   return null
 }
 
-/** True when every child a `Stack gap="section"` renders is a form control (and it renders at least one). */
-const holdsOnlyFields = (context: Context, stack: TSESTree.JSXElement): boolean => {
-  const children = renderedChildren(stack.children)
-  return children.length > 0 && children.every((child) => {
+/** How many form controls a stack renders as its own children: two or more, and it is what spaces the fields of a form. */
+const fieldsOf = (context: Context, stack: TSESTree.JSXElement): number =>
+  renderedChildren(stack.children).filter((child) => {
     if (child.type !== "JSXElement") return false
     const name = elementNameOf(child)
     return name !== null && FIELD_CHILDREN.has(name) && grammarName(context, child.openingElement) !== null
-  })
-}
+  }).length
 
 /** True when `child` stands close enough in `parent`: at least one step closer, or the side-by-side sections of a pane at the pane's own section gap. */
 const fits = (child: Role, parent: Role): boolean =>
@@ -182,6 +178,8 @@ export const gapProximity: Rule.RuleModule = defineRule({
     docs: { description: "GAP-PROXIMITY: a Grammar layout element stands at least one gap step closer than the layout element that contains it." },
     schema: [],
     messages: {
+      fields:
+        "The fields of a form stand 16px apart, and this `Stack` puts them {{pixels}}px apart. Give it gap=\"row\"; fields of another group go in a `Fieldset` of their own.",
       wide:
         "`{{child}}` ({{childRole}}, {{childPixels}}px) stands directly in `{{parent}}` ({{parentRole}}, {{parentPixels}}px): the children of a container stand at least one step closer than the container stands to its siblings, or the grouping disappears (identity 4 < inline 8 < row 16 < section 32 < region 48). {{advice}}",
     },
@@ -192,6 +190,10 @@ export const gapProximity: Rule.RuleModule = defineRule({
       JSXElement(element) {
         const child = roleOf(context, element)
         if (child === null) return
+        if (child.name === "Stack" && ROLES.indexOf(child.role) > ROLES.indexOf("row") && fieldsOf(context, element) > 1) {
+          context.report({ node: element.openingElement, messageId: "fields", data: { pixels: PIXELS[child.role] } })
+          return
+        }
         const container = parentElement(element)
         if (container === null) return
         const containerName = grammarName(context, container.openingElement)
@@ -201,8 +203,8 @@ export const gapProximity: Rule.RuleModule = defineRule({
         if (fits(child, parent)) return
         // A main-rail grid fixes its own role and region is the top of the scale: nothing is compared with it, in either direction.
         if (parent.name === 'Grid kind="main-rail"' || child.name === 'Grid kind="main-rail"') return
-        // A field stack (fields 32 apart) is the Field rule's own rhythm inside a Form or a Fieldset.
-        if (child.name === "Stack" && child.role === "section" && (containerName === "Form" || containerName === "Fieldset") && holdsOnlyFields(context, element)) return
+        // A row stack or a form grid in a Form or a Fieldset repeats the form's own step: the fields and what follows them stand 16 apart.
+        if (child.role === "row" && parent.role === "row" && (containerName === "Form" || containerName === "Fieldset") && child.name !== "Section" && child.name !== "Fieldset") return
         // A form on a page is a Section and a Form: the Section's gap is head to body, the Form's is field to field.
         if (containerName === "Section" && (child.name === "Form" || child.name === "Fieldset")) return
         context.report({

@@ -90,7 +90,7 @@ export const RepeatedRows: Story = {
         {['Cảnh 1', 'Cảnh 2'].map((name) => (
           <G.Stack key={name} gap="row">
             <G.Heading level={3}>{name}</G.Heading>
-            <G.Grid kind="form" gap="row">
+            <G.Grid kind="form">
               <G.Input id={`${name}-line`} name={`${name}-line`} label="Lời thoại" defaultValue="Xin chào" />
               <G.Input id={`${name}-seconds`} name={`${name}-seconds`} label="Số giây" defaultValue="8" />
               <G.Input id={`${name}-note`} name={`${name}-note`} label="Ghi chú" />

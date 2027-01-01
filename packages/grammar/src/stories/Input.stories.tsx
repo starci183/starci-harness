@@ -10,7 +10,7 @@ type Story = StoryObj;
 
 export const Default: Story = {
   render: () => (
-    <G.Stack gap="section" measure="form">
+    <G.Stack gap="row" measure="form">
       <G.Input id="input-workspace-name" name="workspaceName" label="Tên không gian làm việc" placeholder="Chuỗi Cà Phê Sài Gòn" />
       <G.Input id="input-email" name="email" kind="email" label="Email nhận báo cáo" defaultValue="vanhanh@nivo.vn" />
       <G.Input id="input-password" name="password" kind="password" label="Mật khẩu xác thực" defaultValue="MatKhauAnToan123" />
@@ -20,7 +20,7 @@ export const Default: Story = {
 
 export const States: Story = {
   render: () => (
-    <G.Stack gap="section" measure="form">
+    <G.Stack gap="row" measure="form">
       <G.Input
         id="input-error"
         name="phone"

@@ -1,5 +1,5 @@
 import { Children, type ReactNode } from "react"
-import { FormGrid, type FormGridColumns, type FormGridGap } from "../FormGrid/index.js"
+import { FormGrid, type FormGridColumns } from "../FormGrid/index.js"
 import { PrimaryRailLayout, type PrimaryRailLayoutProps } from "../PrimaryRailLayout/index.js"
 import { FeaturedSurface } from "../../surfaceContext.js"
 import type { NoChildren } from "../../tier.js"
@@ -37,8 +37,6 @@ type GridFormProps = {
     readonly kind: "form"
     readonly children: ReactNode
     readonly columns?: FormGridColumns
-    /** `section` (default, 32) between the fields of a form; `row` (16) between the fields of one repeated row under its own name. */
-    readonly gap?: FormGridGap
     /** `beside`: names in one column and their controls in the next, 8 apart, one field per row (a list of keys). Default `above`. */
     readonly labels?: "above" | "beside"
 }

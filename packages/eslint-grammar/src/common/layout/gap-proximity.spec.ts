@@ -35,7 +35,7 @@ test("GAP-PROXIMITY: a child stands at least one step closer than its parent", (
       { filename: BLOCK, code: code("<PaneSection><Cluster gap=\"identity\" /></PaneSection>") },
       { filename: BLOCK, code: code("<PaneSection gap=\"section\"><Stack gap=\"row\" /></PaneSection>") },
       // grids by kind
-      { filename: BLOCK, code: code("<Stack gap=\"section\"><Grid kind=\"form\" gap=\"row\" /></Stack>") },
+      { filename: BLOCK, code: code("<Stack gap=\"section\"><Grid kind=\"form\" /></Stack>") },
       { filename: BLOCK, code: code("<Stack gap=\"region\"><Grid kind=\"sections\" /></Stack>") },
       { filename: BLOCK, code: code("<Grid kind=\"cards\"><Cluster gap=\"identity\" /></Grid>") },
       // a non-literal gap has no role
@@ -48,12 +48,20 @@ test("GAP-PROXIMITY: a child stands at least one step closer than its parent", (
       { filename: BLOCK, code: code("<Drawer title=\"Edit\"><Stack gap=\"section\"><Input label=\"Name\" /></Stack></Drawer>") },
       { filename: BLOCK, code: code("<Dialog title=\"Edit\"><Stack gap=\"section\" /></Dialog>") },
       // a field stack is correct in a Form, a Fieldset and a Drawer
-      { filename: BLOCK, code: code("<Form><Stack gap=\"section\"><Input label=\"Name\" /><Select label=\"Role\" /></Stack></Form>") },
-      { filename: BLOCK, code: code("<Fieldset><Stack gap=\"section\"><Field label=\"A\" /><G.Input label=\"B\" /></Stack></Fieldset>") },
-      { filename: BLOCK, code: code("<Form>{ok && <Stack gap=\"section\"><Input label=\"Name\" /></Stack>}</Form>") },
+      { filename: BLOCK, code: code("<Form><Stack gap=\"row\"><Input label=\"Name\" /><Select label=\"Role\" /></Stack></Form>") },
+      { filename: BLOCK, code: code("<Fieldset><Stack gap=\"row\"><Field label=\"A\" /><G.Input label=\"B\" /></Stack></Fieldset>") },
+      { filename: BLOCK, code: code("<Form>{ok && <Stack gap=\"row\"><Input label=\"Name\" /></Stack>}</Form>") },
       // a form on a page is a Section and a Form (or a Fieldset): the section's gap is its head to its body
-      { filename: BLOCK, code: code("<Section><Form><Stack gap=\"section\"><Input label=\"Name\" /></Stack></Form></Section>") },
+      { filename: BLOCK, code: code("<Section><Form><Stack gap=\"row\"><Input label=\"Name\" /></Stack></Form></Section>") },
       { filename: BLOCK, code: code("<Section>{ok && <Fieldset />}</Section>") },
+      // a form of groups: the groups stand a section apart
+      { filename: BLOCK, code: code("<Form><Fieldset /><Fieldset /></Form>") },
+      { filename: BLOCK, code: code("<Form><Section /><Section /></Form>") },
+      // a row stack or a form grid repeats the form's own step
+      { filename: BLOCK, code: code("<Form><Stack gap=\"row\"><Input label=\"Name\" /><Text>Hi</Text></Stack></Form>") },
+      { filename: BLOCK, code: code("<Fieldset><Grid kind=\"form\" /></Fieldset>") },
+      // the fields of a dialog stand a row apart; one field spaces nothing
+      { filename: BLOCK, code: code("<Dialog title=\"Edit\"><Stack gap=\"row\"><Input label=\"Name\" /><Input label=\"Mail\" /><Button>Send</Button></Stack></Dialog>") },
       // main-rail is compared with nothing, in either direction
       { filename: BLOCK, code: code("<Grid kind=\"main-rail\" rail={<Stack gap=\"region\" />}><Stack gap=\"region\" /></Grid>") },
       { filename: BLOCK, code: code("<Stack gap=\"region\"><Grid kind=\"main-rail\" /></Stack>") },
@@ -82,18 +90,18 @@ test("GAP-PROXIMITY: a child stands at least one step closer than its parent", (
       // PaneSection default inline
       { filename: BLOCK, code: code("<PaneSection><Cluster gap=\"inline\" /></PaneSection>"), errors: [wide] },
       // Grid by kind, Form, Fieldset
-      // a form grid's written gap is its role, its kind's own only without one
-      { filename: BLOCK, code: code("<Stack gap=\"row\"><Grid kind=\"form\" gap=\"section\" /></Stack>"), errors: [wide] },
       { filename: BLOCK, code: code("<Stack gap=\"row\"><Grid kind=\"form\" /></Stack>"), errors: [wide] },
       { filename: BLOCK, code: code("<Stack gap=\"section\"><Grid kind=\"pair\" /></Stack>"), errors: [wide] },
       { filename: BLOCK, code: code("<Stack gap=\"row\"><Form /></Stack>"), errors: [wide] },
-      { filename: BLOCK, code: code("<Form><Fieldset /></Form>"), errors: [wide] },
       // a section stack of non-field children in a section stack
       { filename: BLOCK, code: code("<Stack gap=\"section\"><Stack gap=\"section\"><Text>A</Text></Stack></Stack>"), errors: [wide] },
       // a field stack in a plain section stack is not the exemption
       { filename: BLOCK, code: code("<Stack gap=\"section\"><Stack gap=\"section\"><Input label=\"Name\" /></Stack></Stack>"), errors: [wide] },
       // a stack of section gap mixing fields and other children in a Form
       { filename: BLOCK, code: code("<Form><Stack gap=\"section\"><Input label=\"Name\" /><Text>Hi</Text></Stack></Form>"), errors: [wide] },
+      // the fields of a form stand a row apart, wherever the stack stands
+      { filename: BLOCK, code: code("<Dialog title=\"Edit\"><Stack gap=\"section\"><Input label=\"Name\" /><Input label=\"Mail\" /><Button>Send</Button></Stack></Dialog>"), errors: [{ messageId: "fields" }] },
+      { filename: BLOCK, code: code("<Form><Stack gap=\"region\"><Input label=\"Name\" />{ok ? <Select label=\"Role\" /> : null}</Stack></Form>"), errors: [{ messageId: "fields" }] },
       // the region ceiling
       { filename: BLOCK, code: code("<Stack gap=\"region\"><Stack gap=\"region\" /></Stack>"), errors: [wide] },
       // identity cannot hold an identity child
@@ -109,7 +117,7 @@ test("side-by-side sections of a pane stand at the pane's own section gap, and n
       { filename: BLOCK, code: code("<PaneSection><Grid kind=\"pair\" /></PaneSection>"), errors: [wide] },
       { filename: BLOCK, code: code("<PaneSection gap=\"row\"><Grid kind=\"pair\" /></PaneSection>"), errors: [wide] },
       { filename: BLOCK, code: code("<PaneSection gap=\"section\"><Stack gap=\"section\"><Text>A</Text></Stack></PaneSection>"), errors: [wide] },
-      { filename: BLOCK, code: code("<PaneSection gap=\"section\"><Grid kind=\"form\" /></PaneSection>"), errors: [wide] },
+      { filename: BLOCK, code: code("<PaneSection gap=\"row\"><Grid kind=\"form\" /></PaneSection>"), errors: [wide] },
       { filename: BLOCK, code: code("<Section><Grid kind=\"pair\" /></Section>"), errors: [wide] },
     ],
   })
@@ -120,14 +128,13 @@ test("the message asks only for a gap the component's type takes", () => {
   const taken = (file: string, type: RegExp): string[] => [...(type.exec(readFileSync(resolve(import.meta.dirname, "../../../../grammar/src", file), "utf8"))?.[1] ?? "").matchAll(/"(\w+)"/g)].map((found) => found[1] ?? "")
   const gaps = {
     PaneSection: taken("core/frame/PaneSection/index.tsx", /readonly gap\?: ([^\n]+)/),
-    "Grid kind=\"form\"": taken("core/frame/FormGrid/index.tsx", /type FormGridGap = ([^\n]+)/),
     Stack: ["identity", "inline", "row", "section", "region"],
     Cluster: ["identity", "inline", "row", "section"],
   }
   assert.deepEqual(taken("core/frame/Cluster/index.tsx", /type ClusterGap = Exclude<GapRole, ([^>]+)>/), ["region"])
   const linter = new Linter({ cwd: at("") })
   const open = (name: string, gap: string): string => `<${name}${gap === "" ? "" : ` gap="${gap}"`}`
-  const kinds = [...Object.entries(gaps).flatMap(([name, all]) => all.map((gap) => [name, gap] as const)), ["Section", ""], ["Form", ""], ["Grid kind=\"pair\"", ""], ["Grid kind=\"cards\"", ""]] as const
+  const kinds = [...Object.entries(gaps).flatMap(([name, all]) => all.map((gap) => [name, gap] as const)), ["Section", ""], ["Form", ""], ["Grid kind=\"form\"", ""], ["Grid kind=\"pair\"", ""], ["Grid kind=\"cards\"", ""]] as const
   let asked = 0
   for (const [parent, outer] of kinds) for (const [child, inner] of kinds) {
     const text = code(`${open(parent, outer)}>${open(child, inner)} /></${parent.split(" ")[0] ?? ""}>`)

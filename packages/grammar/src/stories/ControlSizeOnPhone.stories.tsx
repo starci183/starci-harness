@@ -140,7 +140,7 @@ const MarksRow = () => {
     const [tab, setTab] = useState("order")
     const [when, setWhen] = useState("morning")
     return (
-        <G.Stack gap="section">
+        <G.Stack gap="row">
             <G.TagGroup
                 label="Đang lọc"
                 items={[{ id: "farm", label: "Trại Tấn Dũng" }, { id: "waiting", label: "Chờ giao" }, { id: "today", label: "Hôm nay" }, { id: "order", label: "DH0123" }]}

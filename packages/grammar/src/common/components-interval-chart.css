@@ -64,7 +64,7 @@
         box-sizing: border-box;
         inline-size: 1rem;
         block-size: 1rem;
-        margin-inline-start: -0.5rem;
+        margin-inline-start: calc(-1 * var(--grammar-inline-gap));
     }
 
     /* The reference line runs the row's whole height, through its padding, so the rows read as one dashed line. */

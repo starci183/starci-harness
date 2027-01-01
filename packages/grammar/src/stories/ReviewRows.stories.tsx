@@ -6,7 +6,7 @@ export default meta;
 
 export const SwitchToolAndProgress: StoryObj = {
   render: () => (
-    <Stack gap="section">
+    <Stack gap="row">
       <RadioGroup label="Công cụ bạn dùng" value="a" options={[{ value: 'a', label: 'Sổ kho', logo: 'google' }, { value: 'b', label: 'Sổ nợ', logo: 'github' }]} />
       <Switch label="Chỉ đơn chưa giao" description="Ẩn các đơn anh Bảy đã nhận." />
       <Section

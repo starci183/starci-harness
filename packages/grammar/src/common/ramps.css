@@ -67,7 +67,7 @@
         --grammar-type-label-item-line: 1.25rem;
         --grammar-type-label-item-weight: var(--grammar-weight-medium);
         --grammar-type-body-size: 0.875rem;
-        --grammar-type-body-line: 1.375rem;
+        --grammar-type-body-line: var(--grammar-leading-md);
         --grammar-type-body-weight: var(--grammar-weight-regular);
         --grammar-type-label-field-size: 0.8125rem;
         --grammar-type-label-field-line: 1.125rem;

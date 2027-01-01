@@ -57,7 +57,7 @@ const CHOICES = [{ value: 'a', label: 'Every morning' }, { value: 'b', label: 'E
 
 export const ChoiceColumns: Story = {
   render: () => (
-    <G.Stack gap="section">
+    <G.Stack gap="row">
       <G.CheckboxGroup label="When to send" options={CHOICES} defaultValue={['a']} />
       <G.RadioGroup label="How often" appearance="plain" options={CHOICES} defaultValue="a" />
     </G.Stack>

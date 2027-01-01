@@ -25,7 +25,7 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-name { min-inline-size: 0; overflow-wrap: anywhere; font-size: var(--grammar-text-lg); font-weight: var(--grammar-weight-bold); line-height: var(--grammar-leading-lg); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-meta { color: var(--muted); font-size: var(--grammar-type-caption-size); line-height: var(--grammar-type-caption-line); font-variant-numeric: tabular-nums; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-description { color: var(--muted); font-size: var(--grammar-text-md); line-height: var(--grammar-leading-md); overflow-wrap: anywhere; }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-state { display: inline-flex; align-items: center; gap: 0.25rem; font-size: var(--grammar-text-md); font-weight: var(--grammar-weight-black); line-height: var(--grammar-leading-md); }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-state { display: inline-flex; align-items: center; gap: var(--grammar-identity-gap); font-size: var(--grammar-text-md); font-weight: var(--grammar-weight-black); line-height: var(--grammar-leading-md); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-state[data-grammar-step-state="error"] { color: var(--danger); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-pawn { display: block; transform-origin: 50% 100%; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-pawn[data-grammar-pawn-pose="fall"] .starci-op-art { transform: rotate(24deg); transform-origin: 50% 85%; }
@@ -34,9 +34,9 @@
     /* ---------------------------------------------------------------- Journey, the road */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-road { --_stop-mid: 1.75rem; position: relative; margin: 0; padding: 0; list-style: none; --_marker-column: 5rem; }
     /* The pawn stands taller than its stop: only a journey at its first stop needs the headroom. */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-road:has(> .starci-op-journey-stop:first-child .starci-op-journey-pawn) { padding-block-start: 2rem; }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-road[data-grammar-journey-long="true"] { max-block-size: min(34rem, 70vh); overflow-y: auto; overscroll-behavior: contain; padding-block-end: 0.5rem; padding-inline-end: 0.5rem; }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-stop { --_stop-x: 1.75rem; position: relative; min-inline-size: 0; min-block-size: 4.5rem; padding-block-end: 0.75rem; padding-inline-start: var(--_marker-column); }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-road:has(> .starci-op-journey-stop:first-child .starci-op-journey-pawn) { padding-block-start: var(--grammar-inset-wide); }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-road[data-grammar-journey-long="true"] { max-block-size: min(34rem, 70vh); overflow-y: auto; overscroll-behavior: contain; padding-block-end: var(--grammar-inset-nested); padding-inline-end: var(--grammar-inset-nested); }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-stop { --_stop-x: 1.75rem; position: relative; min-inline-size: 0; min-block-size: 4.5rem; padding-block-end: var(--grammar-inset); padding-inline-start: var(--_marker-column); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-stop[data-grammar-journey-side="far"] { --_stop-x: 3.25rem; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-stop:last-child { min-block-size: 3.5rem; padding-block-end: 0; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-way { position: absolute; inset-block-start: var(--_stop-mid); inset-inline-start: 0; inline-size: var(--_marker-column); block-size: 100%; overflow: visible; pointer-events: none; }
@@ -57,8 +57,8 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-road .starci-op-journey-pawn[data-grammar-pawn-pose="fall"] { inset-block-end: 0.75rem; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-road .starci-op-journey-pawn[data-grammar-journey-hop="true"] { --_hop-lift: 3rem; animation: offset-pop-journey-hop var(--offset-pop-act) var(--offset-pop-ease-drop) both; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-barrier { position: absolute; z-index: 1; inset-block-end: 0; inset-inline-start: calc(2.5rem - 1.0625rem); inline-size: 2.125rem; block-size: 1.625rem; pointer-events: none; }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-body { display: flex; min-inline-size: 0; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-head { display: flex; flex-wrap: wrap; align-items: center; align-content: center; column-gap: 0.5rem; align-self: stretch; min-block-size: 3.5rem; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-body { display: flex; min-inline-size: 0; flex-direction: column; align-items: flex-start; gap: var(--grammar-identity-gap); }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-head { display: flex; flex-wrap: wrap; align-items: center; align-content: center; column-gap: var(--grammar-inline-gap); align-self: stretch; min-block-size: 3.5rem; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-head > :first-child { flex: 1 1 8rem; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-stop[data-grammar-step-state="upcoming"] .starci-op-journey-name { color: var(--muted); font-weight: var(--grammar-weight-regular); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-open { min-inline-size: 0; min-block-size: var(--grammar-touch-size); margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
@@ -69,13 +69,13 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-open:focus-visible::after { outline: 2px solid var(--focus); outline-offset: -2px; }
 
     /* The current stop speaks: the one card of the road, with the one action. */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-stop[data-grammar-journey-card="true"] .starci-op-journey-body { position: relative; margin-block-end: var(--offset-pop-shadow-y); margin-inline-end: var(--offset-pop-shadow-x); padding: 0.75rem var(--grammar-inset-card) var(--grammar-inset-card); border: var(--offset-pop-outline-width) solid var(--border); border-radius: var(--offset-pop-surface-radius); background: var(--surface); box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-y) 0 var(--offset-pop-shadow-ink, var(--foreground)); }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-stop[data-grammar-journey-card="true"] .starci-op-journey-body { position: relative; margin-block-end: var(--offset-pop-shadow-y); margin-inline-end: var(--offset-pop-shadow-x); padding: var(--grammar-inset) var(--grammar-inset-card) var(--grammar-inset-card); border: var(--offset-pop-outline-width) solid var(--border); border-radius: var(--offset-pop-surface-radius); background: var(--surface); box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-y) 0 var(--offset-pop-shadow-ink, var(--foreground)); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-stop[data-grammar-journey-card="true"] .starci-op-journey-body::before { position: absolute; inset-block-start: 1.125rem; inset-inline-start: -0.5rem; inline-size: 0.875rem; block-size: 0.875rem; border-block-end: var(--offset-pop-outline-width) solid var(--border); border-inline-start: var(--offset-pop-outline-width) solid var(--border); background: var(--surface); content: ""; transform: rotate(45deg); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-stop[data-grammar-journey-card="true"] .starci-op-journey-body:dir(rtl)::before { transform: rotate(-45deg); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-stop[data-grammar-journey-card="true"] .starci-op-journey-head { min-block-size: 0; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-stop[data-grammar-journey-card="true"] .starci-op-journey-name { color: var(--foreground); font-size: var(--grammar-text-xl); font-weight: var(--grammar-weight-black); line-height: var(--grammar-leading-lg); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-stop[data-grammar-step-state="error"][data-grammar-journey-card="true"] .starci-op-journey-body { border-style: dashed; }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-action { display: flex; flex-direction: column; align-self: stretch; gap: 0.5rem; margin-block-start: 0.5rem; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-action { display: flex; flex-direction: column; align-self: stretch; gap: var(--grammar-inline-gap); margin-block-start: var(--grammar-inline-gap); }
 
     /* Loading: what is not here yet is dashed, in the ready shape. */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey[data-loading="true"] .starci-op-journey-body { align-items: stretch; }
@@ -83,8 +83,8 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey[data-loading="true"] .starci-op-journey-head > :first-child { max-inline-size: 70%; }
 
     /* ---------------------------------------------------------------- Journey, the strip */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey[data-grammar-journey-kind="strip"] { display: flex; flex-direction: column; gap: 0.5rem; }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-tiles { display: flex; gap: 0.25rem; margin: 0; padding: 0; padding-block-start: 2rem; list-style: none; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey[data-grammar-journey-kind="strip"] { display: flex; flex-direction: column; gap: var(--grammar-inline-gap); }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-tiles { display: flex; gap: var(--grammar-identity-gap); margin: 0; padding: 0; padding-block-start: var(--grammar-inset-wide); list-style: none; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-segment { position: relative; min-inline-size: 0; flex: 1 1 0; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-press { display: flex; align-items: center; inline-size: 100%; min-block-size: 1.75rem; margin: 0; padding: 0; border: 0; border-radius: var(--grammar-radius-chip); background: none; color: inherit; font: inherit; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-tiles:has(button) .starci-op-journey-press { min-block-size: var(--grammar-touch-size); }
@@ -97,9 +97,9 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-segment[data-grammar-step-state="error"] .starci-op-journey-tile { background: var(--danger); color: var(--danger-foreground); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-segment[data-grammar-step-state="paused"] .starci-op-journey-tile { background: repeating-linear-gradient(115deg, var(--warning) 0 6px, var(--surface) 6px 12px); color: var(--foreground); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-tiles .starci-op-journey-pawn { position: absolute; z-index: 1; inset-block-end: calc(50% + 0.25rem); inset-inline-start: calc(50% - 1rem); inline-size: 2rem; block-size: 2.4rem; pointer-events: none; }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-caption { display: flex; align-items: flex-start; gap: 0.5rem; min-inline-size: 0; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-caption { display: flex; align-items: flex-start; gap: var(--grammar-inline-gap); min-inline-size: 0; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-caption .starci-op-journey-pawn { flex: none; inline-size: 2rem; block-size: 2.4rem; }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-copy { display: flex; min-inline-size: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-copy { display: flex; min-inline-size: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: var(--grammar-identity-gap); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey[data-loading="true"] .starci-op-journey-caption > * { inline-size: 60%; }
     /* Too narrow for its stops: the tiles stay for a screen reader, the reader sees the count and the current name. */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey[data-grammar-journey-narrow="true"] .starci-op-journey-tiles { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; padding: 0; clip-path: inset(50%); white-space: nowrap; }
@@ -138,7 +138,7 @@
     /* ---------------------------------------------------------------- Timeline: a stamp per state, footprints for the line, no pawn */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline { --_timeline-tile: 2.25rem; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-marker { block-size: var(--_timeline-tile); }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-copy { min-inline-size: 0; padding-block-start: 0.5rem; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-copy { min-inline-size: 0; padding-block-start: var(--grammar-inset-nested); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item:not(:last-child)::before { inset-inline-start: calc(var(--_timeline-tile) / 2 - 0.4375rem); top: calc(var(--_timeline-tile) + 0.25rem); bottom: 0.25rem; inline-size: 0.875rem; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='22'%3E%3Cellipse cx='4' cy='5' rx='2.6' ry='4' transform='rotate(-12 4 5)'/%3E%3Cellipse cx='10' cy='16' rx='2.6' ry='4' transform='rotate(12 10 16)'/%3E%3C/svg%3E") center top / 0.875rem 1.375rem repeat-y; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-size="item"][data-grammar-marker-host="timeline"] { position: relative; box-sizing: border-box; inline-size: var(--_timeline-tile); block-size: var(--_timeline-tile); width: var(--_timeline-tile); height: var(--_timeline-tile); overflow: visible; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-size="item"][data-grammar-marker-host="timeline"] .starci-core-status-glyph { position: relative; z-index: 1; width: 1.25rem; height: 1.25rem; stroke-width: 4; }
@@ -148,7 +148,7 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item[data-grammar-attention="true"] { margin-inline: 0; margin-block-end: 0; padding: 0; padding-block-end: calc(2 * var(--grammar-item-gap)); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item[data-grammar-attention="true"]:last-child { padding-block-end: var(--offset-pop-shadow-y); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item[data-grammar-attention="true"]:not(:last-child)::before { inset-inline-start: calc(var(--_timeline-tile) / 2 - 0.4375rem); top: calc(var(--_timeline-tile) + 0.25rem); bottom: 0.25rem; }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item[data-grammar-attention="true"] .starci-core-timeline-copy { position: relative; margin-inline: 0.25rem; padding: 0.5rem 0.75rem; border: var(--offset-pop-outline-width) solid var(--border); border-radius: var(--offset-pop-control-radius); background: var(--surface); box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-shadow-ink, var(--foreground)); }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item[data-grammar-attention="true"] .starci-core-timeline-copy { position: relative; margin-inline: var(--grammar-identity-gap); padding: var(--grammar-inset-nested) var(--grammar-inset); border: var(--offset-pop-outline-width) solid var(--border); border-radius: var(--offset-pop-control-radius); background: var(--surface); box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-shadow-ink, var(--foreground)); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item[data-grammar-attention="true"] .starci-core-timeline-copy::before { position: absolute; inset-block-start: 0.75rem; inset-inline-start: -0.5rem; inline-size: 0.75rem; block-size: 0.75rem; border-block-end: var(--offset-pop-outline-width) solid var(--border); border-inline-start: var(--offset-pop-outline-width) solid var(--border); background: var(--surface); content: ""; transform: rotate(45deg); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item[data-grammar-attention="true"] .starci-core-timeline-copy:dir(rtl)::before { transform: rotate(-45deg); }
 

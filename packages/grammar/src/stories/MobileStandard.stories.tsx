@@ -117,7 +117,7 @@ export const SecretFieldStates: Story = {
   ...at('phone375'),
   render: () => (
     <div style={{ padding: 16 }}>
-      <G.Stack gap="section">
+      <G.Stack gap="row">
         <G.Input id="secret-rest" name="secretRest" kind="password" label="Khoá quản trị" revealLabel="Hiện khoá" hideLabel="Ẩn khoá" defaultValue="khoa-quan-tri-1234" description="Chữ phụ bên dưới mới là muted." />
         <G.Input id="secret-copy" name="secretCopy" kind="password" label="API key" revealLabel="Hiện khoá" hideLabel="Ẩn khoá" isCopyable copyLabel="Sao chép" copiedLabel="Đã sao chép" defaultValue="key_b564bbce026c88a12f034ecfbee4387" />
         <G.Input id="secret-invalid" name="secretInvalid" kind="password" label="Khoá quản trị" revealLabel="Hiện khoá" hideLabel="Ẩn khoá" defaultValue="sai" isInvalid errorMessage="Khoá không đúng." />

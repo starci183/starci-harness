@@ -23,7 +23,7 @@
         }
         .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs .tabs__list {
             align-items: center !important;
-            padding: 0.25rem !important;
+            padding: var(--grammar-identity-gap) !important;
         }
         .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs .starci-horizontal-scroll-frame > :first-child {
             border-radius: var(--grammar-radius-pill);
@@ -86,13 +86,13 @@
         .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs-more {
             align-self: center !important;
             margin-inline-start: var(--grammar-identity-gap) !important;
-            padding: 0.25rem !important;
+            padding: var(--grammar-identity-gap) !important;
             border-radius: var(--grammar-radius-pill) !important;
             background: var(--fill) !important;
         }
         .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs-more-label {
             min-height: calc(var(--starci-core-control-min-size) - 2 * var(--grammar-identity-gap)) !important;
-            padding-inline: 0.5rem !important;
+            padding-inline: var(--grammar-inset-nested) !important;
             border-radius: var(--grammar-radius-pill) !important;
         }
         .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs-more[data-grammar-tabs-more-selected="true"] {
@@ -378,10 +378,10 @@
         font-weight: var(--grammar-weight-medium) !important;
     }
     .grammar-common-root[data-grammar-family="core"] .starci-core-breadcrumbs-list {
-        gap: 0.5rem !important;
+        gap: var(--grammar-inline-gap) !important;
     }
     .grammar-common-root[data-grammar-family="core"] .starci-core-breadcrumbs-list .starci-core-breadcrumb {
-        gap: 0.25rem !important;
+        gap: var(--grammar-identity-gap) !important;
     }
     .grammar-common-root[data-grammar-family="core"] .starci-core-breadcrumbs-list .starci-core-breadcrumb-label[data-grammar-current="true"] {
         color: var(--link, var(--foreground)) !important;
@@ -395,8 +395,8 @@
     /* @grammar-owner: Pagination */
     @media (min-width: 30.0625rem) {
         .grammar-common-root[data-grammar-family="core"] .starci-core-pagination-step {
-            gap: 0.5rem !important;
-            padding-inline: 0.75rem !important;
+            gap: var(--grammar-inline-gap) !important;
+            padding-inline: var(--grammar-inset) !important;
         }
 
     }

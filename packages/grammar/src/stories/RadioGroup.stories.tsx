@@ -6,7 +6,7 @@ export default meta;
 type Story = StoryObj;
 
 const Scene = () => (
-  <G.Stack gap="section">
+  <G.Stack gap="row">
     <G.RadioGroup
       label="Quyền truy cập trợ lý"
       defaultValue="team"

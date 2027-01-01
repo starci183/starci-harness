@@ -11,7 +11,7 @@ type Story = StoryObj;
 
 export const Default: Story = {
   render: () => (
-    <G.Stack gap="section" measure="form">
+    <G.Stack gap="row" measure="form">
       <G.Textarea
         label="Ghi chú bàn giao ca"
         description="Tóm tắt các đầu việc cần ca sau tiếp nhận."
@@ -28,7 +28,7 @@ export const Default: Story = {
 
 export const States: Story = {
   render: () => (
-    <G.Stack gap="section" measure="form">
+    <G.Stack gap="row" measure="form">
       <G.Textarea
         label="Lý do từ chối duyệt"
         errorMessage="Vui lòng nêu rõ lý do tối thiểu 10 ký tự."

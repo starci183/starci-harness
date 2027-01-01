@@ -118,7 +118,7 @@ export const HeadWithDanger: Story = {
 /** A choice that is off is still read: the person has to know which one it is. */
 export const SegmentOff: Story = {
   render: () => (
-    <G.Stack gap="section">
+    <G.Stack gap="row">
       <G.RadioGroup label="Lặp lại" options={[{ value: 'h', label: 'Mỗi giờ', isDisabled: true }, { value: 'd', label: 'Mỗi ngày' }, { value: 'w', label: 'Mỗi tuần' }]} defaultValue="d" />
       <G.RadioGroup label="Tất cả tắt" isDisabled options={[{ value: 'd', label: 'Mỗi ngày' }, { value: 'w', label: 'Mỗi tuần' }]} defaultValue="d" />
     </G.Stack>
@@ -167,7 +167,7 @@ export const ToolbarOpenAtFirst: Story = {
 /** Choices as rows and as boxes, plain and with a sentence. */
 export const ChoicesApart: Story = {
   render: () => (
-    <G.Stack gap="section">
+    <G.Stack gap="row">
       <G.CheckboxGroup label="Báo khi nào" options={[{ value: 'a', label: 'Sách về', description: 'Gửi ngay trong ngày' }, { value: 'b', label: 'Sắp hết hạn' }, { value: 'c', label: 'Quá hạn' }]} defaultValue={['a']} />
       <G.RadioGroup label="Gửi qua" appearance="rows" options={[{ value: 'a', label: 'Tin nhắn' }, { value: 'b', label: 'Gọi điện' }]} defaultValue="a" />
     </G.Stack>
@@ -177,7 +177,7 @@ export const ChoicesApart: Story = {
 /** A recording that is played: the bar spends no accent beside the page's one main act, and says the time instead of a number. */
 export const QuietSlider: Story = {
   render: () => (
-    <G.Stack gap="section">
+    <G.Stack gap="row">
       <G.Slider label="Bản ghi cuộc gọi" defaultValue={134} maxValue={402} valueText="02:14 / 06:42" tone="foreground" />
       <G.Slider label="Âm lượng" defaultValue={40} />
       <G.Cluster gap="row"><G.Button variant="primary" onPress={noop}>Lưu lại</G.Button></G.Cluster>

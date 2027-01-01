@@ -158,8 +158,8 @@
         box-sizing: border-box;
         display: flex;
         align-items: center;
-        gap: 0.5rem;
-        padding: 0 0.75rem;
+        gap: var(--grammar-inline-gap);
+        padding: 0 var(--grammar-inset);
         pointer-events: none;
     }
 
@@ -246,7 +246,7 @@
         position: relative;
         z-index: 3;
         align-self: flex-start;
-        margin: 0.5rem 0 0 0.5rem;
+        margin: var(--grammar-inline-gap) 0 0 var(--grammar-inline-gap);
     }
 
     /* The legend swatches. */
@@ -274,7 +274,7 @@
 
     .starci-knowledge-empty {
         margin: 0;
-        padding: 2rem 0.75rem;
+        padding: var(--grammar-inset-wide) var(--grammar-inset);
     }
 
     /* Loading: bubble-shaped bones, no text. */

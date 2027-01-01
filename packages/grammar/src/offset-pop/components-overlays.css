@@ -61,7 +61,7 @@
     /* ---------------------------------------------------------------- toast */
     /* Stacked toasts leave room for each hard shadow. */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Toaster"] > ol {
-        gap: calc(var(--offset-pop-shadow-y) + 0.5rem);
+        gap: calc(var(--offset-pop-shadow-y) + var(--grammar-inline-gap));
     }
     /* ---------------------------------------------------------------- kbd */
     /* @grammar-owner: Kbd */

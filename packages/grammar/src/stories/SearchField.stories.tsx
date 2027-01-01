@@ -13,7 +13,7 @@ type Story = StoryObj;
 
 export const Default: Story = {
   render: () => (
-    <G.Stack gap="section" measure="form">
+    <G.Stack gap="row" measure="form">
       <G.SearchField label="Tìm đơn hàng hoặc khách hàng" placeholder="Nhập mã đơn, tên hoặc số điện thoại" clearLabel="Xoá từ khoá" />
       <G.SearchField label="Lọc danh sách" measure="compact" defaultValue="Nguyễn Minh" clearLabel="Xoá từ khoá" />
       <G.SearchField label="Tìm nhanh trên thanh công cụ" measure="toolbar" placeholder="Tìm nhanh" clearLabel="Xoá từ khoá" />
@@ -23,7 +23,7 @@ export const Default: Story = {
 
 export const States: Story = {
   render: () => (
-    <G.Stack gap="section" measure="form">
+    <G.Stack gap="row" measure="form">
       <G.SearchField label="Đang tìm kiếm" defaultValue="Đơn giao gấp" isPending clearLabel="Xoá từ khoá" />
       <G.SearchField label="Tìm kiếm bị khoá" defaultValue="Lưu trữ 2025" isDisabled clearLabel="Xoá từ khoá" />
       <G.SurfaceCard label="Ô tìm kiếm trong thẻ">

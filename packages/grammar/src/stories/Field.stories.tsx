@@ -10,7 +10,7 @@ type Story = StoryObj;
 
 export const Default: Story = {
   render: () => (
-    <G.Stack gap="section" measure="form">
+    <G.Stack gap="row" measure="form">
       <G.Field
         label="Mã chi nhánh nội bộ"
         description="Dùng để đồng bộ chứng từ với phần mềm kế toán."
@@ -27,7 +27,7 @@ export const Default: Story = {
 
 export const States: Story = {
   render: () => (
-    <G.Stack gap="section" measure="form">
+    <G.Stack gap="row" measure="form">
       <G.Field
         label="Mã số thuế doanh nghiệp"
         errorMessage="Mã số thuế gồm 10 hoặc 13 chữ số."

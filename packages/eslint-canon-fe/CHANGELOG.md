@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 9.23.2 - 2027-01-01
+
+- The line follows `@starci/eslint-grammar` 0.66. App follow-up: raise both in one change.
+
 ## 9.23.1 - 2027-01-01
 
 - Fixed: the lockfile holds `@starci/seed` 0.4.0 as npm serves it. App follow-up: none.

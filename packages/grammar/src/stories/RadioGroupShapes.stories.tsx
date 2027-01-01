@@ -46,7 +46,7 @@ const SEND: readonly G.RadioOption[] = [{ value: 'turn', label: 'Lần lượt' 
 export const Seen: Story = {
   render: () => (
     <G.SurfaceCard>
-      <G.Stack gap="section">
+      <G.Stack gap="row">
         <G.RadioGroup label="Giao diện mặc định" defaultValue="system" options={THEMES} />
         <G.RadioGroup label="Màu chính" defaultValue="#e11d48" options={COLORS} ownColor={{ label: 'Màu riêng' }} />
         <G.RadioGroup label="Màu riêng đang chọn" defaultValue="#7c3aed" options={COLORS.slice(0, 3)} ownColor={{ label: 'Màu riêng' }} />
@@ -66,7 +66,7 @@ export const Amounts: Story = {
 export const Sentences: Story = {
   render: () => (
     <G.SurfaceCard>
-      <G.Stack gap="section">
+      <G.Stack gap="row">
         <G.RadioGroup label="Cách trả tiền" defaultValue="key" options={PAYMENT} />
         <G.RadioGroup label="Cách chọn kết nối" defaultValue="turn" options={SEND} />
         <G.RadioGroup
@@ -87,7 +87,7 @@ export const Sentences: Story = {
 export const StatesAndLoading: Story = {
   render: () => (
     <G.SurfaceCard>
-      <G.Stack gap="section">
+      <G.Stack gap="row">
         <G.RadioGroup label="Đã khoá" isDisabled defaultValue="turn" options={SEND} />
         <G.RadioGroup label="Chữ dài" defaultValue="a" options={[{ value: 'a', label: 'Tự động hoàn toàn' }, { value: 'b', label: 'Hỏi ý kiến trước' }, { value: 'c', label: 'Không bao giờ' }]} />
         <G.RadioGroup label="Đang tải giao diện" isLoading options={THEMES} />

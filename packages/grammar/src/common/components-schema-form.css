@@ -6,7 +6,9 @@
  * lines, not blocks. The `kv` layout is a card of facts: the label in a column beside its value or control. Every colour is a semantic token; every gap a spacing step.
  */
 @layer starci-grammar-common {
-    .starci-core-schema-form { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-section-gap); container: starci-core-schema / inline-size; }
+    .starci-core-schema-form { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-row-gap); container: starci-core-schema / inline-size; }
+    /* A form of groups: a group stands a section from the next, so its own fields (16) read together. */
+    .starci-core-schema-form:has(> .starci-core-schema-group) { gap: var(--grammar-section-gap); }
 
     .starci-core-schema-field { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); }
 
@@ -43,7 +45,7 @@
     .starci-core-schema-decision-actions { display: flex; max-width: 100%; flex: 0 1 auto; flex-wrap: wrap; gap: var(--grammar-inline-gap); }
 
     /* A group of fields is a fieldset: the legend is its title, the fields keep the form's gap. */
-    .starci-core-schema-group { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-section-gap); margin: 0; padding: 0; }
+    .starci-core-schema-group { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-row-gap); margin: 0; padding: 0; }
     .starci-core-schema-group-title { padding: 0; margin-block-end: var(--grammar-inline-gap); }
 
     /* A list: its title, its items, then the add button with its limit and the total, or a meter. The commands of every item are as many, so the columns of the lines meet. */

@@ -252,17 +252,11 @@
         gap: var(--grammar-row-gap) !important;
     }
 
+    /* The close button stands on the middle of the title's line and adds no height to the head: what follows the title is spaced from the words, never from the button. */
     .starci-core-overlay-header > [data-component="IconButton"] {
         flex: none;
+        margin-block: calc((var(--grammar-type-title-page-line) - var(--starci-core-control-min-size)) / 2) !important;
         margin-inline-start: auto;
-    }
-
-    /* Beside a close button the title block is at least as tall as it, so a lone title stands on the button's middle; a title with a description is taller and starts at the top. */
-    .starci-core-overlay-header:has(> [data-component="IconButton"]) > .starci-core-overlay-heading-group {
-        display: flex;
-        min-block-size: var(--starci-core-control-min-size);
-        flex-direction: column;
-        justify-content: center;
     }
 
     /* A leading mark (avatar, logo) sits before the title block; the title block then takes the room up to the close button. */
@@ -275,12 +269,17 @@
         flex: 1 1 auto;
     }
 
+    /* Beside a mark the head is as tall as the mark: the words and the close button stand on its middle. */
+    .starci-core-overlay-header:has(> .starci-core-overlay-leading) {
+        align-items: center !important;
+    }
+
     .starci-core-overlay-heading-group {
         display: flex;
         min-width: 0;
         flex: 1;
         flex-direction: column;
-        gap: 0.25rem;
+        gap: var(--grammar-identity-gap);
     }
 
     .starci-core-overlay-title {
@@ -456,7 +455,7 @@
     .starci-core-drawer-handle {
         display: flex;
         justify-content: center;
-        margin-block: -0.75rem -0.25rem;
+        margin-block: calc(-1 * var(--grammar-item-gap)) calc(-1 * var(--grammar-identity-gap));
         cursor: grab;
         touch-action: none;
     }
@@ -1338,7 +1337,7 @@
         display: flex !important;
         overflow: visible !important;
         height: var(--grammar-bar-sm) !important;
-        gap: 0.25rem;
+        gap: var(--grammar-identity-gap);
     }
 
     .starci-core-meter-segment {
@@ -1419,8 +1418,8 @@
     }
     .starci-core-overlay-description {
         color: var(--muted) !important;
-        font-size: var(--grammar-text-md) !important;
-        line-height: var(--grammar-leading-normal) !important;
+        font-size: var(--grammar-type-body-size) !important;
+        line-height: var(--grammar-type-body-line) !important;
     }
     /* @grammar-owner: Button */
     [data-grammar-overlay-action="confirm"][data-grammar-tone="negative"] > [data-component="Button"] {
@@ -1484,7 +1483,7 @@
     /* @grammar-owner: Popover */
     .starci-core-popover-dialog {
         font-size: var(--grammar-text-md) !important;
-        line-height: var(--grammar-leading-normal) !important;
+        line-height: var(--grammar-type-body-line) !important;
     }
     .starci-core-popover-body {
         overflow-wrap: anywhere !important;
@@ -1506,7 +1505,7 @@
         background: var(--surface) !important;
         color: var(--muted) !important;
         font-size: var(--grammar-text-md) !important;
-        line-height: var(--grammar-leading-snug) !important;
+        line-height: var(--grammar-type-body-line) !important;
         box-shadow: var(--surface-shadow) !important;
     }
     /* @grammar-owner: Toast */
@@ -1531,14 +1530,14 @@
     .starci-core-toast-title {
         font-size: var(--grammar-text-md) !important;
         font-weight: var(--grammar-weight-medium) !important;
-        line-height: var(--grammar-leading-snug) !important;
+        line-height: var(--grammar-type-body-line) !important;
         overflow-wrap: anywhere !important;
     }
     .starci-core-toast-description {
         color: var(--muted) !important;
         font-size: var(--grammar-text-md) !important;
         font-weight: var(--grammar-weight-regular) !important;
-        line-height: var(--grammar-leading-snug) !important;
+        line-height: var(--grammar-type-body-line) !important;
         overflow-wrap: anywhere !important;
     }
     .starci-core-toast[data-grammar-toast-ground="soft"] .starci-core-toast-description {

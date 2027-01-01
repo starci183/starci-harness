@@ -106,12 +106,12 @@
         display: flex;
         flex: 1 1 auto;
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--grammar-item-gap);
         box-sizing: border-box;
         inline-size: 100%;
         min-block-size: 3.75rem;
         min-inline-size: 0;
-        padding: 0.5rem var(--_step-inset-end) 0.5rem var(--_step-inset);
+        padding: var(--grammar-inset-nested) var(--_step-inset-end) var(--grammar-inset-nested) var(--_step-inset);
     }
 
     .starci-step-row-words {
@@ -134,7 +134,7 @@
         flex: none;
         align-items: center;
         justify-content: flex-end;
-        gap: 0.5rem;
+        gap: var(--grammar-inline-gap);
         margin-inline-start: auto;
     }
 
@@ -142,7 +142,7 @@
     .starci-step-row[data-stacked="true"] {
         flex-wrap: wrap;
         align-content: center;
-        row-gap: 0.5rem;
+        row-gap: var(--grammar-inline-gap);
         padding-block: var(--_step-inset);
     }
 
@@ -150,7 +150,7 @@
         flex: 1 0 100%;
         order: 1;
         box-sizing: border-box;
-        padding-inline-start: 0.25rem;
+        padding-inline-start: var(--grammar-identity-gap);
     }
 
     /* A provider's logo in the tile: 20 across, a one-colour one in its brand's ink. */
@@ -204,7 +204,7 @@
         display: inline-flex;
         flex: none;
         align-items: center;
-        gap: 0.25rem;
+        gap: var(--grammar-identity-gap);
         box-sizing: border-box;
         block-size: 1.375rem;
         margin: 0;
@@ -252,7 +252,7 @@
         box-sizing: border-box;
         max-inline-size: 100%;
         min-inline-size: 0;
-        padding-inline: 0.75rem;
+        padding-inline: var(--grammar-inset);
     }
 
     /* A diamond's words keep to its middle, a hexagon's clear of its points. */
@@ -262,13 +262,13 @@
     }
 
     .starci-step-shape[data-shape="switch"] .starci-step-shape-words {
-        padding-inline: 1.5rem;
+        padding-inline: var(--grammar-inset-open);
     }
 
     .starci-step-shape-words > .starci-step-count,
     .starci-step-shape-words > .starci-step-chip,
     .starci-step-shape-words > .starci-step-card-mode {
-        margin-block-start: 0.25rem;
+        margin-block-start: var(--grammar-identity-gap);
     }
 
     /* An end: a dot in a ring at the top of its box (`STEP_END`), its reason as one muted line 4 under it. */
@@ -301,7 +301,7 @@
 
     .starci-step-state[data-state] {
         block-size: 1.375rem;
-        padding-inline: 0.25rem 0.5rem;
+        padding-inline: var(--grammar-identity-gap) var(--grammar-inset-nested);
     }
 
     /* A port's point: the app's handle sits centred on it. */
@@ -322,7 +322,7 @@
         position: absolute;
         inset-block-start: 100%;
         inset-inline-start: calc(50% + 0.625rem);
-        padding-block-start: 0.25rem;
+        padding-block-start: var(--grammar-identity-gap);
     }
 
     /* A loop: a card with a second one behind it, 6 to the right and 6 down (`LOOP_NODE.behind`). */
@@ -382,7 +382,7 @@
         box-sizing: border-box;
         inline-size: 100%;
         margin: 0;
-        padding: 0 0.75rem;
+        padding: 0 var(--grammar-inset);
         cursor: pointer;
     }
 
@@ -390,7 +390,7 @@
     .starci-round-strip {
         display: flex;
         flex-direction: column;
-        gap: 0.25rem;
+        gap: var(--grammar-identity-gap);
         min-inline-size: 0;
     }
 
@@ -398,14 +398,14 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--grammar-inline-gap);
     }
 
     .starci-round-strip-rounds {
         display: flex;
         flex-wrap: wrap;
         align-items: flex-start;
-        gap: 0.25rem;
+        gap: var(--grammar-identity-gap);
         margin: 0;
         padding: 0;
         list-style: none;
@@ -417,26 +417,26 @@
         align-items: center;
         gap: 0;
         min-inline-size: 2rem;
-        padding: 0.25rem;
+        padding: var(--grammar-identity-gap);
         cursor: pointer;
     }
 
     .starci-round-strip-gap {
         align-self: center;
-        padding-inline: 0.25rem;
+        padding-inline: var(--grammar-identity-gap);
     }
 
     .starci-round-strip-foot {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--grammar-item-gap);
     }
 
     .starci-round-strip-counts {
         display: inline-flex;
         flex-wrap: wrap;
-        gap: 0.75rem;
+        gap: var(--grammar-item-gap);
     }
 
     .starci-round-strip-count {

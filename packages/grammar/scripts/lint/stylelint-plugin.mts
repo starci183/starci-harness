@@ -6,7 +6,8 @@
  *                                 or opacity, and no `var()` fallback that is a literal. It reads a token or a ramp. A corner
  *                                 names one of the seven roles of ramps.css "CORNERS"; a deleted corner token is never declared or read.
  *   starci-grammar/spacing-scale a padding, margin, gap or inset is on the scale 0 4 8 12 16 24 32 48 (src/common/spacing.ts), never
- *                                 fluid, the judgement `@starci/stylelint-canon` `starci/spacing-scale` makes of these same sheets.
+ *                                 fluid and never written as a length: a rule names the step by its role, so one distance has one number. The gap tokens of
+ *                                 styles.css hold the numbers of spacing.ts. The judgement `@starci/stylelint-canon` `starci/spacing-scale` makes of these same sheets.
  *   starci-grammar/soft-ground   a surface, card, tile, figure, pane or other large ground never takes a `--grammar-soft-*` ramp as its
  *                                 background: those ramps are for chips, badges and tone marks; a ground reads a semantic surface token.
  *
@@ -18,7 +19,7 @@ import type { Plugin, PostcssResult } from "stylelint"
 import type { AtRule, ChildNode, Container, Declaration, Document, Root } from "postcss"
 import valueParser from "postcss-value-parser"
 import type { Node as ValueNode } from "postcss-value-parser"
-import { COMMON_SPACING_SCALE } from "../../src/common/spacing.ts"
+import { COMMON_GAP_ROLES, COMMON_SPACING_SCALE } from "../../src/common/spacing.ts"
 
 const { createPlugin, utils } = stylelint
 
@@ -94,6 +95,8 @@ const inForcedColors = (node: ChildNode): boolean => {
 const messages = (ruleName: string) => utils.ruleMessages(ruleName, {
     literal: (property: string, what: string, hint: string) => `\`${property}\` holds ${what}. ${hint}`,
     fallback: (token: string, fallback: string) => `\`var(${token}, ${fallback})\` falls back to a literal. Define \`${token}\` once on the root (a ramp in src/common/ramps.css) and read it bare.`,
+    named: (property: string, length: string) => `\`${property}: ${length}\` is a distance written in place. Name the relation: a gap token (--grammar-identity-gap 4, inline 8, item 12, row 16, section 32, region 48) or an inset (--grammar-inset-nested 8, inset 12, inset-card 16, inset-open 24, inset-wide 32).`,
+    drift: (token: string, value: string, step: string) => `\`${token}: ${value}\` is not the step src/common/spacing.ts gives this role (${step}). The number is changed there, and here with it.`,
     off: (property: string, length: string) => `\`${property}: ${length}\` is not a step of the spacing scale (0 4 8 12 16 24 32 48). Name the step by its role through a --grammar-* token.`,
     fluid: (property: string, what: string) => `\`${property}\` is fluid (\`${what}\`). A spacing value steps by breakpoint; it never follows the viewport.`,
 })
@@ -209,6 +212,8 @@ const spacingMessages = messages(spacingRuleName)
 const SCALE_REM: readonly number[] = Object.values(COMMON_SPACING_SCALE).map((value) => (value === "0" ? 0 : Number.parseFloat(value)))
 const STROKES_PX: readonly number[] = [1, 2]
 const SPACING_PROPERTY = /^(?:padding|margin|scroll-padding|scroll-margin)(?:-[a-z-]+)?$|^(?:gap|row-gap|column-gap)$/
+/** The gap tokens and the length `spacing.ts` gives each. */
+const GAP_TOKENS: ReadonlyMap<string, string> = new Map(Object.entries(COMMON_GAP_ROLES).map(([role, step]) => [`--grammar-${role}-gap`, COMMON_SPACING_SCALE[step]]))
 const SPACING_TOKEN = /^--[\w-]*(?:gap|inset|padding|gutter)[\w-]*$/
 const VIEWPORT = new Set(["vw", "vh", "vi", "vb", "vmin", "vmax", "svw", "svh", "lvw", "lvh", "dvw", "dvh"])
 
@@ -222,7 +227,14 @@ const spacingScaleBase = (primary: unknown) => (root: Root, result: PostcssResul
     if (!utils.validateOptions(result, spacingRuleName, { actual: primary, possible: [true] })) return
     root.walkDecls((decl) => {
         const prop = decl.prop.toLowerCase()
-        if (!SPACING_PROPERTY.test(prop) && !SPACING_TOKEN.test(prop)) return
+        const step = GAP_TOKENS.get(prop)
+        if (step !== undefined && decl.value.trim() !== step) {
+            utils.report({ result, ruleName: spacingRuleName, message: spacingMessages.drift(decl.prop, decl.value, step), node: decl, word: decl.value })
+            return
+        }
+        // a custom property carries a step; a property that places content names one
+        const places = SPACING_PROPERTY.test(prop)
+        if (!places && !SPACING_TOKEN.test(prop)) return
         valueParser(decl.value).walk((node) => {
             if (node.type === "function" && node.value.toLowerCase() === "clamp") {
                 utils.report({ result, ruleName: spacingRuleName, message: spacingMessages.fluid(decl.prop, "clamp()"), node: decl, word: "clamp" })
@@ -235,6 +247,7 @@ const spacingScaleBase = (primary: unknown) => (root: Root, result: PostcssResul
             const amount = Number.parseFloat(parsed.number)
             if (VIEWPORT.has(unit)) utils.report({ result, ruleName: spacingRuleName, message: spacingMessages.fluid(decl.prop, node.value), node: decl, word: node.value })
             else if ((unit === "px" || unit === "rem") && !onScale(amount, unit)) utils.report({ result, ruleName: spacingRuleName, message: spacingMessages.off(decl.prop, node.value), node: decl, word: node.value })
+            else if (places && amount !== 0 && (unit === "rem" || (unit === "px" && !STROKES_PX.includes(Math.abs(amount))))) utils.report({ result, ruleName: spacingRuleName, message: spacingMessages.named(decl.prop, node.value), node: decl, word: node.value })
         })
     })
 }

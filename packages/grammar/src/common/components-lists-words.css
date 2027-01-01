@@ -29,7 +29,7 @@
     /* @grammar-owner: MessageBubble */
 
     /* What stands under a message's words (rows, a card of them) stands one inline step from them: the stack's own gap and this make 8. */
-    .starci-core-message-bubble-footer { margin-block-start: 0.25rem; }
+    .starci-core-message-bubble-footer { margin-block-start: var(--grammar-identity-gap); }
     
     /* A quiet fold between a name and an answer is one line of the talk; it keeps the control's height to the finger, round the line. */
     .starci-core-message-bubble-body .starci-core-disclosure[data-grammar-disclosure-kind="quiet"] .starci-core-disclosure-trigger { position: relative; }
@@ -46,7 +46,7 @@
 
     /* A phone: one block for each row, its first cell the title, the others in one muted line under it. */
     @media (max-width: 40rem) {
-        .starci-core-message-bubble-body .starci-core-markdown-table-frame tr { display: flex; flex-wrap: wrap; column-gap: 0.25rem; padding-block: var(--grammar-inline-gap); }
+        .starci-core-message-bubble-body .starci-core-markdown-table-frame tr { display: flex; flex-wrap: wrap; column-gap: var(--grammar-identity-gap); padding-block: var(--grammar-inline-gap); }
         .starci-core-message-bubble-body .starci-core-markdown-table-frame td { display: inline; width: auto; }
         .starci-core-message-bubble-body .starci-core-markdown-table-frame td:first-child { flex: 0 0 100%; }
         .starci-core-message-bubble-body .starci-core-markdown-table-frame td:not(:first-child):not(:last-child)::after { content: " ·"; }
@@ -66,7 +66,7 @@
     /* @grammar-owner: ListBox */
 
     /* On the ground of a pane, and in an open row of an Accordion, the words of a list start on the edge of the title over them, and the fill under the pointer reaches past it by the row's own inset. A pane that is the page on a phone draws the list as a card, which keeps the page's edge. */
-    :is(.starci-core-pane-section:not([data-grammar-pane-ground="page"] *), .starci-core-generic-accordion-body) > .starci-core-list-box[data-grammar-list-inset="panel"] { margin-inline: -0.5rem; inline-size: calc(100% + 1rem); max-inline-size: none; }
+    :is(.starci-core-pane-section:not([data-grammar-pane-ground="page"] *), .starci-core-generic-accordion-body) > .starci-core-list-box[data-grammar-list-inset="panel"] { margin-inline: calc(-1 * var(--grammar-inline-gap)); inline-size: calc(100% + 1rem); max-inline-size: none; }
 
     /* @grammar-owner: DescriptionList */
 
@@ -118,7 +118,7 @@
     .starci-core-markdown-article[data-grammar-in-bubble] { line-height: inherit !important; }
     .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame { border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; max-width: 100% !important; }
     .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame :is(table, thead, tr, th, td) { background: transparent !important; border-inline: 0 !important; }
-    .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame :is(th, td) { padding-inline: 0 1rem !important; border-block: 0 !important; border-block-end: var(--grammar-hairline) solid var(--separator) !important; }
+    .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame :is(th, td) { padding-inline: 0 var(--grammar-inset-card) !important; border-block: 0 !important; border-block-end: var(--grammar-hairline) solid var(--separator) !important; }
     .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame :is(th, td):last-child { padding-inline-end: 0 !important; }
     .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame tr:last-child td { border-block-end: 0 !important; }
     @media (max-width: 40rem) {

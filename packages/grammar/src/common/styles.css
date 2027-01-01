@@ -528,7 +528,7 @@
     .starci-core-product-frame-stage { --_head-flat: 1; }
 
     /* A kicker takes the line above the title, so the command goes down by it. */
-    .starci-core-section-header[data-grammar-section-has-eyebrow="true"] > :is(.starci-core-section-action, .starci-core-section-meta) { margin-block-start: calc(1rem + var(--grammar-identity-gap)); }
+    .starci-core-section-header[data-grammar-section-has-eyebrow="true"] > :is(.starci-core-section-action, .starci-core-section-meta) { margin-block-start: calc(var(--grammar-leading-xs) + var(--grammar-identity-gap)); }
 
     /*
      * The filter row of a section, a list's or a region's alike: ONE flat wrapping row in the order given, the controls on one bottom
@@ -791,7 +791,7 @@
         min-width: 0;
         flex: 1 1 auto;
         flex-direction: column;
-        gap: 0.25rem;
+        gap: var(--grammar-identity-gap);
     }
 
     .starci-core-page-header-eyebrow {
@@ -1365,7 +1365,7 @@
         display: flex;
         min-width: 0;
         flex-direction: column;
-        gap: 0.5rem;
+        gap: var(--grammar-inline-gap);
     }
 
     /* A cell of a code is a field: the one control height. */
@@ -1508,8 +1508,8 @@
         height: var(--starci-core-control-min-size);
         align-items: center;
         justify-content: space-between;
-        gap: 0.5rem;
-        padding-inline: 0.75rem;
+        gap: var(--grammar-inline-gap);
+        padding-inline: var(--grammar-inset);
         cursor: pointer;
         transition:
             background-color var(--starci-core-motion-duration) var(--starci-core-motion-easing),
@@ -1527,7 +1527,7 @@
         display: inline-flex;
         min-width: 0;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--grammar-inline-gap);
     }
 
     .starci-core-pressable-field-placeholder {
@@ -1571,7 +1571,7 @@
 
     .starci-core-pressable-field-shortcut {
         flex-shrink: 0;
-        padding: 0.25rem;
+        padding: var(--grammar-identity-gap);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1650,7 +1650,7 @@
     .starci-core-horizontal-scroll-region {
         width: 100%;
         min-width: 0;
-        padding-block: 0.25rem;
+        padding-block: var(--grammar-identity-gap);
         overflow-x: auto;
         overflow-y: hidden;
         overscroll-behavior-inline: contain;
@@ -2092,7 +2092,7 @@
     }
 
     .starci-core-tabs-frame[data-grammar-tabs-inset="page"] {
-        padding-inline: 1.5rem;
+        padding-inline: var(--grammar-inset-open);
     }
     /* @grammar-owner: Tabs */
 
@@ -2282,7 +2282,7 @@
      */
     /* @grammar-owner: ProportionBar */
     .starci-core-proportion-item { display: inline-flex; align-items: start; gap: var(--grammar-identity-gap); }
-    .starci-core-proportion-dot { flex: none; inline-size: 0.5rem; block-size: 0.5rem; margin-block-start: calc((1lh - 0.5rem) / 2); }
+    .starci-core-proportion-dot { flex: none; inline-size: 0.5rem; block-size: 0.5rem; --_dot-size: 0.5rem; margin-block-start: calc((1lh - var(--_dot-size)) / 2); }
 
     /* A compact search field spans up to 26rem and stays at the start (a list pane's search above its tabs). */
     .starci-core-search-field[data-grammar-search-measure="compact"] { max-inline-size: 26rem; }
@@ -2751,7 +2751,8 @@
         align-self: flex-start;
         width: 0.5rem;
         height: 0.5rem;
-        margin-block-start: calc((var(--grammar-leading-md) - 0.5rem) / 2);
+        --_dot-size: 0.5rem;
+        margin-block-start: calc((var(--grammar-leading-md) - var(--_dot-size)) / 2);
     }
 
     /* A pressable row: the title is the one focusable button and its hit area is the whole row; commands and the menu sit above it. */
@@ -3283,7 +3284,7 @@
 
     .starci-core-markdown-article[data-grammar-markdown-measure="compact"] {
         max-width: 72ch;
-        gap: 0.75rem;
+        gap: var(--grammar-item-gap);
     }
 
     .starci-core-markdown-article > :first-child {
@@ -3337,7 +3338,7 @@
     }
 
     .starci-core-markdown-article :where(ul, ol) {
-        padding-inline-start: 1.5rem;
+        padding-inline-start: var(--grammar-inset-open);
     }
 
     .starci-core-markdown-article ul { list-style: disc; }
@@ -3425,8 +3426,8 @@
         min-width: 0;
         align-items: center;
         justify-content: space-between;
-        gap: 0.75rem;
-        padding: 0 0 0.5rem;
+        gap: var(--grammar-item-gap);
+        padding: 0 0 var(--grammar-inset-nested);
     }
 
     .starci-core-fenced-code-header :where(button) {
@@ -3841,7 +3842,7 @@
         display: flex;
         block-size: 4rem;
         align-items: center;
-        padding-block: 0.5rem;
+        padding-block: var(--grammar-inset-nested);
         padding-inline: var(--grammar-page-inset);
     }
 
@@ -3905,7 +3906,7 @@
         align-items: center;
         gap: var(--grammar-inline-gap);
         padding-inline: var(--grammar-page-inset);
-        padding-block: 0.5rem;
+        padding-block: var(--grammar-inset-nested);
     }
 
     .starci-core-workspace-shell-compact-header.starci-core-workspace-shell-opener {
@@ -3984,7 +3985,7 @@
         display: flex;
         justify-content: flex-start;
         margin-block-start: auto;
-        padding: 0.5rem;
+        padding: var(--grammar-inset-nested);
     }
 
     .starci-core-sidebar[data-collapsed="true"] .starci-core-sidebar-toggle {
@@ -3994,8 +3995,8 @@
     /* The header slot owns its top inset: the rail's own 12, the list's inset, so a brand mark never sits flush on the rail's top edge. */
     .starci-core-sidebar-header {
         min-width: 0;
-        padding-inline: 0.75rem;
-        padding-block: 0.75rem;
+        padding-inline: var(--grammar-inset);
+        padding-block: var(--grammar-inset);
     }
 
     .starci-core-sidebar-list {
@@ -4004,9 +4005,9 @@
         min-width: 0;
         flex: 1 1 0%;
         flex-direction: column;
-        gap: 0.25rem;
+        gap: var(--grammar-identity-gap);
         overflow-y: auto !important;
-        padding: var(--starci-core-sidebar-list-start) 0.75rem 0.75rem !important;
+        padding: var(--starci-core-sidebar-list-start) var(--grammar-inset) var(--grammar-inset) !important;
     }
 
     .starci-core-sidebar[data-collapsed="true"] .starci-core-sidebar-list {
@@ -4019,7 +4020,7 @@
         display: flex;
         min-width: 0;
         flex-direction: column;
-        gap: 0.25rem !important;
+        gap: var(--grammar-identity-gap) !important;
     }
 
     .starci-core-sidebar-section[data-grammar-sidebar-end-start="true"] {
@@ -4031,8 +4032,8 @@
     }
 
     .starci-core-sidebar-section-label {
-        padding-inline: 0.5rem;
-        padding-block: 0.75rem 0.25rem !important;
+        padding-inline: var(--grammar-inset-nested);
+        padding-block: var(--grammar-inset) var(--grammar-identity-gap) !important;
     }
 
     /* A collapsed rail keeps the group name for assistive technology and drops it from the paint. */
@@ -4115,8 +4116,8 @@
         display: flex;
         min-width: 0;
         flex-direction: column;
-        gap: 0.25rem;
-        padding: 0.25rem 0.75rem 0.75rem;
+        gap: var(--grammar-identity-gap);
+        padding: var(--grammar-identity-gap) var(--grammar-inset) var(--grammar-inset);
     }
 
     .starci-core-sidebar[data-collapsed="true"] .starci-core-sidebar-more {
@@ -4164,7 +4165,7 @@
     }
     .starci-core-sidebar-footer {
         min-width: 0;
-        padding: 0.75rem;
+        padding: var(--grammar-inset);
         padding-block-start: 0;
     }
 
@@ -4999,7 +5000,7 @@
     .starci-core-pane-section[data-grammar-pane-section-bleed="inline"] .starci-core-horizontal-scroll-region {
         padding-inline: var(--starci-core-pane-inset-inline-start) var(--starci-core-pane-inset-inline-end);
         scroll-padding-inline: var(--starci-core-pane-inset-inline-start) var(--starci-core-pane-inset-inline-end);
-        padding-block: 0.25rem;
+        padding-block: var(--grammar-identity-gap);
     }
 
     /*
@@ -5084,7 +5085,7 @@
         min-height: var(--starci-core-control-min-size);
         align-items: center;
         justify-content: center;
-        padding-inline: 0.75rem;
+        padding-inline: var(--grammar-inset);
     }
 
     .starci-core-pane-drawer-content {
@@ -5778,7 +5779,7 @@
         min-width: 0;
         flex-direction: row;
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--grammar-item-gap);
     }
 
     .starci-core-divider > span { display: flex; }
@@ -6038,7 +6039,7 @@
     .starci-core-nav-landmark { --_scroll-fade-size: 0px; }
 
     .starci-core-nav-landmark[data-grammar-nav-layout="scrolling"] {
-        gap: 0.25rem;
+        gap: var(--grammar-identity-gap);
         overflow-x: auto;
     }
 
@@ -6118,7 +6119,7 @@
         flex-flow: row wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 0.75rem;
+        gap: var(--grammar-item-gap);
     }
 
     .starci-core-pinned-action-bar-summary {
@@ -6142,7 +6143,7 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: flex-end;
-        gap: 0.5rem;
+        gap: var(--grammar-inline-gap);
         /* at the end of its line, beside the summary or under it */
         margin-inline-start: auto;
     }
@@ -6358,13 +6359,13 @@
     .starci-core-button:is([data-width="fill"], [data-width="wrap"])[data-size="md"] {
         block-size: auto !important;
         min-block-size: var(--starci-core-control-min-size) !important;
-        padding-block: 0.5rem;
+        padding-block: var(--grammar-inset-nested);
     }
 
     .starci-core-button:is([data-width="fill"], [data-width="wrap"])[data-size="lg"] {
         block-size: auto !important;
         min-block-size: 3rem !important;
-        padding-block: 0.5rem;
+        padding-block: var(--grammar-inset-nested);
     }
 
     /*
@@ -6701,7 +6702,7 @@
     .starci-core-progress-steps {
         display: grid;
         width: 100%;
-        gap: 0.25rem;
+        gap: var(--grammar-identity-gap);
     }
 
     /* The tone of the fill: the bar's fill variable (the vendor reads it) and the steps' shared `--_bar-fill` (Decision 9: default `--accent`). */
@@ -6857,7 +6858,7 @@
     .starci-core-text[data-start-content="true"] {
         display: inline-flex;
         align-items: flex-start;
-        gap: 0.5rem;
+        gap: var(--grammar-inline-gap);
     }
 
     /* The mark stands on the middle of the first line; the words wrap beside it (a hanging indent). */
@@ -6928,7 +6929,7 @@
         min-block-size: var(--starci-core-control-min-size);
         flex: none;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--grammar-inline-gap);
         /* Words that take several lines start at the start edge: a button's own centring is never kept (a long row title read as two centred lines). */
         text-align: start;
     }
@@ -6964,7 +6965,7 @@
     /* A destructive text command (sign out of the other devices, remove): underlined, in the danger pair's foreground, no pill. */
 
     .starci-core-text-action[data-appearance="choice"] {
-        padding: 0.25rem 0.5rem;
+        padding: var(--grammar-identity-gap) var(--grammar-inset-nested);
     }
 
     /*
@@ -6977,16 +6978,16 @@
      * so 44px fits with headroom and `--starci-core-band-height` is untouched.
      */
     .starci-core-text-action[data-appearance="route"] {
-        padding: 0.5rem 0.75rem;
+        padding: var(--grammar-inset-nested) var(--grammar-inset);
         min-block-size: var(--starci-core-control-min-size);
     }
 
     .starci-core-text-action[data-appearance="section"] {
-        padding: 0.5rem 0.75rem;
+        padding: var(--grammar-inset-nested) var(--grammar-inset);
     }
 
     .starci-core-text-action[data-appearance="tab"] {
-        padding-block: 0.75rem;
+        padding-block: var(--grammar-inset);
     }
 
     /*
@@ -7105,14 +7106,14 @@
         .starci-core-button[data-width="fill-narrow"][data-size="md"] {
             block-size: auto !important;
             min-block-size: var(--starci-core-control-min-size) !important;
-            padding-block: 0.5rem;
+            padding-block: var(--grammar-inset-nested);
         }
 
 
         .starci-core-button[data-width="fill-narrow"][data-size="lg"] {
             block-size: auto !important;
             min-block-size: 3rem !important;
-            padding-block: 0.5rem;
+            padding-block: var(--grammar-inset-nested);
         }
 
         .starci-core-tooltip-disabled-trigger:has(> [data-component="Button"][data-width="fill-narrow"]) {
@@ -7188,7 +7189,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 0.25rem;
+        padding: var(--grammar-identity-gap);
     }
 
     /* The echo is a ring outside the dot (a box-shadow, no fill), so the dot keeps its full tone under it. */
@@ -7335,14 +7336,14 @@
     }
 
     .starci-core-terminal-title {
-        padding: 0.5rem 0.75rem;
+        padding: var(--grammar-inset-nested) var(--grammar-inset);
     }
 
     .starci-core-terminal-log {
         max-height: 16rem;
         min-height: 4rem;
         overflow: auto;
-        padding: 0.5rem 0.75rem;
+        padding: var(--grammar-inset-nested) var(--grammar-inset);
     }
 
 
@@ -7352,7 +7353,7 @@
         display: flex;
         min-width: 0;
         align-items: flex-start;
-        gap: 0.5rem;
+        gap: var(--grammar-inline-gap);
     }
 
     .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] { flex-direction: row-reverse; }
@@ -7366,7 +7367,7 @@
         max-width: var(--grammar-bubble-measure-standard);
         flex-direction: column;
         align-items: flex-start;
-        gap: 0.25rem;
+        gap: var(--grammar-identity-gap);
     }
 
     .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-stack { align-items: flex-end; }
@@ -7401,13 +7402,13 @@
         min-width: 0;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--grammar-inline-gap);
     }
 
     .starci-core-message-bubble-body {
         min-width: 0;
         max-width: 100%;
-        padding: 0.5rem 0.75rem;
+        padding: var(--grammar-inset-nested) var(--grammar-inset);
     }
 
     /*
@@ -7431,7 +7432,7 @@
     }
 
     .starci-core-message-bubble[data-grammar-bubble-avatar="true"] { align-items: flex-end; }
-    .starci-core-message-bubble[data-grammar-bubble-avatar="true"][data-grammar-bubble-reactions="true"] > .starci-core-message-bubble-avatar { margin-block-end: 0.75rem; }
+    .starci-core-message-bubble[data-grammar-bubble-avatar="true"][data-grammar-bubble-reactions="true"] > .starci-core-message-bubble-avatar { margin-block-end: var(--grammar-item-gap); }
     .starci-core-message-bubble-avatar[data-grammar-avatar-spacer="true"] { visibility: hidden; pointer-events: none; }
 
     /* The other party's message and a card bubble are the flat surface: `--surface`, `--foreground`, the edge line, no shadow. */
@@ -7450,7 +7451,7 @@
     .starci-core-message-bubble-line > .starci-core-message-bubble-face { flex: 1 1 auto; }
 
     /* --- Reactions: the pill on the bubble's bottom corner and the burst. --- */
-    .starci-core-message-bubble[data-grammar-bubble-reactions="true"] > .starci-core-message-bubble-stack { margin-block-end: 0.75rem; }
+    .starci-core-message-bubble[data-grammar-bubble-reactions="true"] > .starci-core-message-bubble-stack { margin-block-end: var(--grammar-item-gap); }
 
     .starci-core-reaction-pill {
         position: absolute;
@@ -7458,9 +7459,9 @@
         inset-block-end: -0.75rem;
         display: inline-flex;
         align-items: center;
-        gap: 0.25rem;
+        gap: var(--grammar-identity-gap);
         block-size: 1.5rem;
-        padding-inline: 0.5rem;
+        padding-inline: var(--grammar-inset-nested);
         cursor: pointer;
     }
 
@@ -7745,7 +7746,7 @@
         inset-block-start: calc(100% + 0.25rem);
         max-height: 16rem;
         margin: 0;
-        padding: 0.25rem;
+        padding: var(--grammar-identity-gap);
         overflow-y: auto;
         list-style: none;
     }
@@ -7762,7 +7763,7 @@
         min-width: 0;
         flex-direction: column;
         gap: var(--grammar-identity-gap);
-        padding: 0.5rem 0.75rem;
+        padding: var(--grammar-inset-nested) var(--grammar-inset);
         cursor: pointer;
     }
 }
@@ -8255,7 +8256,7 @@
     .starci-core-media-caption{
         color: var(--muted) !important;
         font-size: var(--grammar-text-md) !important;
-        line-height: var(--grammar-leading-normal) !important;
+        line-height: var(--grammar-type-body-line) !important;
         overflow-wrap: anywhere !important;
     }
 
@@ -8375,7 +8376,7 @@
     .starci-core-page-header-description{
         color: var(--muted) !important;
         font-size: var(--grammar-text-md) !important;
-        line-height: var(--grammar-leading-normal) !important;
+        line-height: var(--grammar-type-body-line) !important;
         overflow-wrap: anywhere !important;
     }
     /* @grammar-owner: PageToolbar */

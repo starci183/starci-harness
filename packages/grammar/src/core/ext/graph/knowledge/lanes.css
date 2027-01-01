@@ -224,7 +224,7 @@
 
     .starci-knowledge-lanes-empty {
         margin: 0;
-        padding: 2rem 0.75rem;
+        padding: var(--grammar-inset-wide) var(--grammar-inset);
     }
 
     /* Loading: rows of bones (the core's Skeleton) in the grid's shape. */

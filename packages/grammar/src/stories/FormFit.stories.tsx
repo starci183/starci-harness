@@ -129,7 +129,7 @@ export const ListReadOnly: Story = {
 export const WordsHeight: Story = {
   render: () => (
     <WhitePane>
-      <G.Stack gap="section">
+      <G.Stack gap="row">
         <G.Textarea label="Trống" placeholder="Viết vài lời cho người đọc" />
         <G.Textarea label="Một dòng" defaultValue="Bốn giờ sáng, lò bánh đã đỏ lửa." />
         <G.Textarea label="Nhiều đoạn" defaultValue={'Cuối năm ai cũng vội. Lò bánh vẫn để bột nghỉ đủ mười hai tiếng, vì vỏ bánh chỉ giòn khi men đã làm xong việc của nó.\n\nMẻ đầu ra lò lúc sáu giờ, mẻ thứ hai lúc chín giờ.\nNghỉ ngày thứ hai đầu tháng.'} />
@@ -255,7 +255,7 @@ export const ChoiceInDialog: Story = {
 export const ChoiceMark: Story = {
   render: () => (
     <WhitePane width={640}>
-      <G.Stack gap="section">
+      <G.Stack gap="row">
         <G.RadioGroup label="Đưa phim sang" options={PLACES} defaultValue="pho" />
         <G.RadioGroup label="Ai viết lời" options={MIXED} defaultValue="claude" />
         <G.RadioGroup label="Nơi làm" options={PLACES.map(({ value, label, avatar }) => ({ value, label, avatar }) as G.RadioOption)} defaultValue="ben" />
@@ -271,7 +271,7 @@ const DAYS_LONG = [{ value: 'a', label: 'Thư mỗi sáng', description: 'Gửi 
 export const Checkboxes: Story = {
   render: () => (
     <WhitePane width={640}>
-      <G.Stack gap="section">
+      <G.Stack gap="row">
         <G.CheckboxGroup label="Nhắc tôi" options={DAYS} defaultValue={['a']} />
         <G.CheckboxGroup label="Cách nhắc" options={DAYS_LONG} defaultValue={['b']} />
         <G.CheckboxGroup label="Cách nhắc" description="Chọn bao nhiêu cũng được." options={DAYS_LONG} defaultValue={['b']} />

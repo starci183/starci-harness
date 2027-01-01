@@ -19,7 +19,7 @@
 
     .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="outgoing"]:not([data-grammar-bubble-content="card"]) .starci-core-message-bubble-body {
         --starci-core-control-face: color-mix(in oklab, var(--default), var(--foreground) 6%); --starci-core-field-face: var(--fill); --starci-core-control-line: transparent;
-        padding: .5rem var(--grammar-inset-card) !important;
+        padding: var(--grammar-inset-nested) var(--grammar-inset-card) !important;
         background: var(--default) !important;
         color: var(--foreground) !important;
         line-height: var(--grammar-leading-relaxed) !important;
@@ -255,11 +255,11 @@
     /* From 48rem the main pane stands off the ground; every pane of its grid takes the same block margin so the heads stay level. */
     @container starci-core-pane-grid (min-width: 48rem) {
         .grammar-common-root[data-grammar-family="core"] .starci-core-pane-grid-tracks:not(.starci-core-surface *):has(> :is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"])) > .starci-core-pane {
-            margin-block: var(--starci-core-pane-over) 1rem !important;
+            margin-block: var(--starci-core-pane-over) var(--grammar-row-gap) !important;
         }
 
         .grammar-common-root[data-grammar-family="core"] .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not(:has(.starci-core-pane-grid), [data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"], .starci-core-surface *) {
-            margin-inline: .5rem !important;
+            margin-inline: var(--grammar-inline-gap) !important;
             border-radius: var(--grammar-radius-surface) !important;
             box-shadow: var(--surface-shadow) !important;
         }
@@ -282,7 +282,7 @@
 
     /* @grammar-owner: PaneHeader, Section */
     /* HeroUI's button is padded 16 at its sides, Common's 12: the words of a `link` Button that ends a head come out by that much. */
-    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-pane-header-actions > .starci-core-pane-header-primary:last-child, .starci-core-section-action) > .starci-core-button[data-grammar-variant="link"]:last-child { margin-inline-end: -1rem !important; }
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-pane-header-actions > .starci-core-pane-header-primary:last-child, .starci-core-section-action) > .starci-core-button[data-grammar-variant="link"]:last-child { margin-inline-end: calc(-1 * var(--grammar-row-gap)) !important; }
 
     /* @grammar-owner: PaneGrid, Pane, PaneSection */
     /*
@@ -345,7 +345,7 @@
         .grammar-common-root[data-grammar-family="core"] .starci-core-page[data-grammar-page-chrome="panes"][data-grammar-page-header="true"] .starci-core-pane-grid:not(.starci-core-pane *, .starci-core-surface *) > .starci-core-pane-grid-tracks:has(> .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"])) {
             --grammar-pane-outer-inset-inline: .5rem !important;
             box-sizing: border-box !important;
-            padding-inline: calc(var(--grammar-page-inset) - .5rem) !important;
+            padding-inline: calc(var(--grammar-page-inset) - var(--grammar-inset-nested)) !important;
         }
 
         .grammar-common-root[data-grammar-family="core"] .starci-core-page[data-grammar-page-chrome="panes"][data-grammar-page-header="true"] .starci-core-pane-grid .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not(:has(.starci-core-pane-grid)) {
@@ -369,7 +369,7 @@
 
     @media (min-width: 48rem) {
         .grammar-common-root[data-grammar-family="core"] .starci-core-split-pane:not(.starci-core-pane *, .starci-core-surface *) > .starci-core-split-region[data-grammar-split-region="primary"]:not(:has(.starci-core-pane-grid)) {
-            margin: .5rem !important;
+            margin: var(--grammar-inline-gap) !important;
             border-radius: var(--grammar-radius-surface) !important;
             box-shadow: var(--surface-shadow) !important;
         }
@@ -384,7 +384,7 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-vault-center { --starci-core-control-face: transparent; --starci-core-field-face: var(--surface); --starci-core-control-line: var(--border); background: var(--surface) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-vault-frame > .starci-core-vault-ribbon .starci-core-ribbon { background: transparent !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-vault-frame[data-phone="false"] > .starci-core-vault-center {
-        margin: .5rem !important;
+        margin: var(--grammar-inline-gap) !important;
         overflow: hidden !important;
         border-radius: var(--grammar-radius-surface) !important;
         box-shadow: var(--surface-shadow) !important;

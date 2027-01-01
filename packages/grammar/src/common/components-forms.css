@@ -85,7 +85,7 @@
     .starci-core-choice {
         gap: var(--grammar-identity-gap) !important;
     }
-    .starci-core-choice > .starci-core-choice-content + .starci-core-field-description { padding-inline-start: calc(1rem + var(--grammar-inline-gap)); }
+    .starci-core-choice > .starci-core-choice-content + .starci-core-field-description { --_mark-size: 1rem; padding-inline-start: calc(var(--_mark-size) + var(--grammar-inline-gap)); }
 
     /*
      * A field's label is plain text: the body size and the regular
@@ -94,7 +94,7 @@
      */
 
     .starci-core-field-required {
-        margin-inline-start: 0.25rem;
+        margin-inline-start: var(--grammar-identity-gap);
     }
 
     /* Helper and description text: the caption role (12 / 16 / 400, muted). */
@@ -134,7 +134,7 @@
         width: 100%;
         min-width: 0;
         min-height: var(--starci-core-field-min-height);
-        padding: 0.5rem 0.75rem;
+        padding: var(--grammar-inset-nested) var(--grammar-inset);
         box-sizing: border-box;
     }
 
@@ -196,7 +196,7 @@
         gap: var(--grammar-identity-gap) var(--grammar-inline-gap) !important;
     }
     .starci-core-field-skeleton[data-row="check"] > .starci-core-field-skeleton-text { display: contents; }
-    :is(.starci-core-field-skeleton[data-row="check"], .starci-core-field-skeleton-choice) .starci-core-field-skeleton-description { grid-column: 1 / -1; padding-inline-start: calc(1rem + var(--grammar-inline-gap)); }
+    :is(.starci-core-field-skeleton[data-row="check"], .starci-core-field-skeleton-choice) .starci-core-field-skeleton-description { grid-column: 1 / -1; --_mark-size: 1rem; padding-inline-start: calc(var(--_mark-size) + var(--grammar-inline-gap)); }
     @media (pointer: coarse), (max-width: 40rem) {
         .starci-core-field-skeleton[data-row="check"],
         .starci-core-field-skeleton-choice { grid-template-rows: minmax(var(--starci-core-control-min-size), auto); }
@@ -271,7 +271,7 @@
         visibility: hidden;
         overflow: hidden;
         /* The trigger's side padding and its chevron. */
-        padding-inline: 0.75rem 2rem;
+        padding-inline: var(--grammar-inset) var(--grammar-inset-wide);
         font-size: var(--grammar-text-md);
         white-space: nowrap;
     }
@@ -395,7 +395,7 @@
         flex: 1 1 auto;
         align-items: center;
         align-self: stretch;
-        padding-inline: 0.75rem 0.25rem;
+        padding-inline: var(--grammar-inset) var(--grammar-identity-gap);
         overflow: hidden;
         /* What is copied is a command, a key or a code: it reads in the code face. */
         cursor: text;
@@ -426,23 +426,18 @@
      * description, error); each field (or the field a skeleton scope wraps) spans them as a subgrid and places its own
      * parts by role, so a description, an error or a two-line label in one field never moves its neighbour's control.
      * The label carries the inline 8 to the control (THE FIELD RULE above) and the description and error carry the
-     * identity 4 as start margins, so an absent description or error adds no space. Rows stand a section step (32)
-     * apart, columns a section step apart, and below the container width one row is one column and its fields stack a
-     * section step apart: the grid, not the field, sets field -> field.
+     * identity 4 as start margins, so an absent description or error adds no space. Rows stand a row step (16)
+     * apart, columns a row step apart, and below the container width one row is one column and its fields stack a
+     * row step apart: the grid, not the field, sets field -> field.
      */
     .starci-core-form-grid {
-        --_form-grid-gap: var(--grammar-section-gap);
+        --_form-grid-gap: var(--grammar-row-gap);
         display: flex;
         inline-size: 100%;
         min-width: 0;
         flex-direction: column;
         gap: var(--_form-grid-gap);
         container-type: inline-size;
-    }
-
-    /* The fields of one repeated row under its own name (a scene, a price line): a row step apart, so the name stands with them and the next row stays a section away. */
-    .starci-core-form-grid[data-grammar-form-grid-gap="row"] {
-        --_form-grid-gap: var(--grammar-row-gap);
     }
 
     .starci-core-form-grid-row {
@@ -609,7 +604,7 @@
     }
 
     .starci-core-list-empty {
-        padding: 0.5rem 0.75rem;
+        padding: var(--grammar-inset-nested) var(--grammar-inset);
     }
 
     /* --- Choices: Checkbox, Radio, Switch --- */
@@ -982,10 +977,10 @@
         display: flex;
         min-width: 0;
         flex-direction: column;
-        gap: var(--grammar-section-gap);
+        gap: var(--grammar-row-gap);
     }
 
-    /* !important: the vendor fieldset group spaces its children with `space-y-4` margins (16) on top of the section gap. */
+    /* !important: the vendor fieldset group spaces its children with `space-y-4` margins (16) on top of the row gap. */
     .starci-core-fieldset-fields > * {
         margin-block: 0 !important;
     }
@@ -1000,8 +995,8 @@
         flex-wrap: wrap;
         justify-content: flex-end;
         gap: var(--grammar-inline-gap);
-        margin-block-start: var(--grammar-section-gap);
-        /* !important: the vendor actions row carries `pt-1` (4); the section step above is the only space. */
+        margin-block-start: var(--grammar-row-gap);
+        /* !important: the vendor actions row carries `pt-1` (4); the row step above is the only space. */
         padding: 0 !important;
     }
 
@@ -1009,6 +1004,11 @@
         display: flex;
         min-width: 0;
         flex-direction: column;
+        gap: var(--grammar-row-gap);
+    }
+
+    /* A form of groups: a group stands a section from the next, so its own fields (16) read together. */
+    .starci-core-form:has(> :is(.starci-core-fieldset, .starci-core-section)) {
         gap: var(--grammar-section-gap);
     }
 
@@ -1090,7 +1090,7 @@
         min-width: 0;
         flex-direction: column;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--grammar-inline-gap);
         pointer-events: none;
     }
 
@@ -1251,7 +1251,8 @@
 
         /* So does the title of a tab: the tab's own gap is a part of the room. */
         .starci-core-note-tab-end {
-            margin-inline-start: calc(var(--starci-core-control-min-size) - 1.5rem - var(--grammar-identity-gap) - var(--grammar-inline-gap));
+            --_mark-size: 1.5rem;
+            margin-inline-start: calc(var(--starci-core-control-min-size) - var(--_mark-size) - var(--grammar-identity-gap) - var(--grammar-inline-gap));
         }
 
         /* A chip's cross has the chip's own edge and the gap to the next chip behind it, and the chip's words before it. */
@@ -1265,7 +1266,7 @@
         }
 
         /* A pressed reply strip keeps the author above it and the words under it clear of its room. */
-        button.starci-core-reply-strip { margin-block: calc((var(--starci-core-control-min-size) - 1.5rem) / 2 - var(--grammar-identity-gap)); }
+        button.starci-core-reply-strip { --_strip-size: 1.5rem; margin-block: calc((var(--starci-core-control-min-size) - var(--_strip-size)) / 2 - var(--grammar-identity-gap)); }
 
         /* The steps of a bar share its width, so a step's room is as wide as the step. */
         .starci-core-stepper[data-grammar-stepper-kind="bar"] .starci-core-step-control::before { inset-inline: 0; }
@@ -1275,7 +1276,8 @@
 
         .starci-core-message-bubble[data-grammar-bubble-reactions="true"] > .starci-core-message-bubble-stack,
         .starci-core-message-bubble[data-grammar-bubble-avatar="true"][data-grammar-bubble-reactions="true"] > .starci-core-message-bubble-avatar {
-            margin-block-end: calc(var(--starci-core-control-min-size) - 1.5rem);
+            --_face-size: 1.5rem;
+            margin-block-end: calc(var(--starci-core-control-min-size) - var(--_face-size));
         }
 
         /* A file's facts and its source stand under the room of its name. */
@@ -1284,7 +1286,7 @@
         }
 
         /* The colours to pick stand apart by the room of each. */
-        .starci-core-color-presets { gap: calc(var(--starci-core-control-min-size) - 2rem); }
+        .starci-core-color-presets { --_swatch-size: 2rem; gap: calc(var(--starci-core-control-min-size) - var(--_swatch-size)); }
     }
 
     /*

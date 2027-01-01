@@ -112,7 +112,7 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-pane-header-copy { gap: 0; }
     /* A narrow head: the way back is a bare arrow, so the arrow itself stands on the pane's inset and the name starts sooner after it. */
     @container (max-width: 36rem) {
-        .grammar-common-root[data-grammar-family="core"] .starci-core-pane-header-back { margin-inline: -0.75rem -0.5rem; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-pane-header-back { margin-inline: calc(-1 * var(--grammar-item-gap)) calc(-1 * var(--grammar-inline-gap)); }
     }
 
     /* @grammar-owner: DescriptionList */

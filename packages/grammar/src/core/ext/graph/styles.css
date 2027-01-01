@@ -72,8 +72,8 @@
         display: flex;
         flex-direction: column;
         justify-content: center;
-        gap: 0.25rem;
-        padding: 0.5rem calc(0.75rem + var(--grammar-ring-width)) 0.5rem calc(0.5rem + var(--grammar-ring-width));
+        gap: var(--grammar-identity-gap);
+        padding: var(--grammar-inset-nested) calc(var(--grammar-inset) + var(--grammar-ring-width)) var(--grammar-inset-nested) calc(var(--grammar-inset-nested) + var(--grammar-ring-width));
     }
 
     /* A step card fills the node: `StepCard` keeps its own insets and rows, counted from the node's outer edge. */
@@ -95,7 +95,7 @@
     .starci-graph-node-head {
         display: flex;
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--grammar-item-gap);
         min-inline-size: 0;
     }
 
@@ -142,14 +142,14 @@
     .starci-graph-chips {
         display: flex;
         flex-wrap: nowrap;
-        gap: 0.25rem;
+        gap: var(--grammar-identity-gap);
         min-inline-size: 0;
     }
 
     .starci-graph-agent {
         display: flex;
         align-items: center;
-        gap: 0.25rem;
+        gap: var(--grammar-identity-gap);
         min-inline-size: 0;
     }
 
@@ -157,9 +157,9 @@
     .starci-graph-entity-head {
         display: flex;
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--grammar-item-gap);
         block-size: 56px;
-        padding-inline: 0.75rem;
+        padding-inline: var(--grammar-inset);
     }
 
     .starci-graph-entity-count {
@@ -168,14 +168,14 @@
 
     .starci-graph-entity-fields {
         margin: 0;
-        padding: 0 0.75rem 0.5rem;
+        padding: 0 var(--grammar-inset) var(--grammar-inset-nested);
         list-style: none;
     }
 
     .starci-graph-entity-field {
         display: flex;
         justify-content: space-between;
-        gap: 0.5rem;
+        gap: var(--grammar-inline-gap);
         block-size: 24px;
         align-items: center;
     }
@@ -207,7 +207,7 @@
         align-items: center;
         justify-content: center;
         min-inline-size: 0;
-        padding-inline: 0.5rem;
+        padding-inline: var(--grammar-inset-nested);
     }
 
     /* A decision diamond: its outline is an SVG polygon, its label inside, the label of each port beside the vertex its branch leaves. */
@@ -240,7 +240,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 0.25rem;
+        gap: var(--grammar-identity-gap);
     }
 
     .starci-graph-diamond-link {
@@ -281,7 +281,7 @@
         box-sizing: border-box;
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--grammar-inline-gap);
         block-size: 2.5rem;
         padding-inline: var(--grammar-inset-card);
         min-inline-size: 0;
@@ -332,7 +332,7 @@
      */
 
     .starci-graph-node[data-shape="pill"] .starci-graph-node-body {
-        padding-inline: 0.75rem;
+        padding-inline: var(--grammar-inset);
     }
 
     /*
@@ -343,12 +343,12 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 0.25rem;
+        gap: var(--grammar-identity-gap);
     }
 
     .starci-graph-node[data-shape="end"][data-direction="LR"] {
         flex-direction: row;
-        gap: 0.5rem;
+        gap: var(--grammar-inline-gap);
     }
 
     .starci-graph-end-mark {
@@ -365,7 +365,7 @@
     }
 
     .starci-graph-node:is([data-shape="hexagon"], [data-shape="call"]) .starci-graph-node-body {
-        padding-inline: 1.5rem;
+        padding-inline: var(--grammar-inset-open);
     }
 
     .starci-graph-shape-outline {
@@ -428,11 +428,11 @@
         position: relative;
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--grammar-inline-gap);
         block-size: 2rem;
         box-sizing: border-box;
         margin-inline: var(--_step-line-width);
-        padding: 0 0.75rem;
+        padding: 0 var(--grammar-inset);
         min-inline-size: 0;
     }
 
@@ -483,7 +483,7 @@
         align-items: center;
         gap: var(--grammar-identity-gap);
         block-size: 2.5rem;
-        padding-inline: 0.5rem;
+        padding-inline: var(--grammar-inset-nested);
     }
 }
 
