@@ -26,15 +26,15 @@ pins:
     range: '~3.29.1'
     side: be
   '@starci/eslint-canon-fe':
-    version: 9.23.3
-    range: '~9.23.3'
+    version: 9.23.4
+    range: '~9.23.4'
     side: fe
   '@starci/eslint-grammar':
-    version: 0.66.2
-    range: '~0.66.2'
+    version: 0.67.0
+    range: '~0.67.0'
     side: fe
   '@starci/stylelint-canon':
-    version: 2.10.13
+    version: 2.10.14
     side: fe
   '@starci/tsconfig':
     version: 2.1.5

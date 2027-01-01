@@ -12,7 +12,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Added: `HFS_LOCKFILE_STALE`: the `hfs` gate refuses a tracked `package-lock.json`, the root one or a nested one, whose own entries state other ranges than the `package.json` files they stand for, which `npm ci` refuses only at install. App follow-up: old: a lock left behind its manifest; new: a lock that states its ranges; edit: `npm install --package-lock-only` in the folder the finding names, and commit the lock.
 - Fixed: `HFS_DEP_VERSION_SKEW` reads a root lock of any size; above 1 MB it looked for no nested copy and said nothing.
 - Fixed: `HFS_PACKAGE_UNUSED` reads the manifest of a back-end app with what the shared modules it ships use. App follow-up: none.
-- Changed: the pins of @starci/grammar 0.67.0, @starci/eslint-grammar 0.66.2 and @starci/gallery 0.2.6. App follow-up: none.
+- Changed: the pins of @starci/grammar 0.67.0, @starci/eslint-grammar 0.67.0, @starci/eslint-canon-fe 9.23.4, @starci/stylelint-canon 2.10.14 and @starci/gallery 0.2.6. App follow-up: none.
 
 ## 6.19.5 - 2027-01-01
 

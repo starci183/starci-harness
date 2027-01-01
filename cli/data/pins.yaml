@@ -30,9 +30,9 @@ pins:
   '@starci/grammar': {version: 0.67.0, range: '~0.67.0', group: starci, side: fe, install: registry, why: "the grammar package an app composes (grammars core and offset-pop)"}
   '@starci/next-i18n': {version: 0.2.0, group: starci, side: fe, install: registry, why: "the next-intl stack of a front end: defineI18n, the locale proxy, the navigation, the request config and the locale read of the [locale] layout; the app keeps its catalogs"}
   '@starci/eslint-canon-be': {version: 3.29.1, range: '~3.29.1', group: starci, side: be, install: registry, why: "the back-end ESLint canon"}
-  '@starci/eslint-canon-fe': {version: 9.23.3, range: '~9.23.3', group: starci, side: fe, install: registry, why: "the universal front-end ESLint canon"}
-  '@starci/eslint-grammar': {version: 0.66.2, range: '~0.66.2', group: starci, side: fe, install: registry, why: "the Grammar component API lint, one package for every family: every Grammar API check and the Fragment law, versioned with @starci/grammar"}
-  '@starci/stylelint-canon': {version: 2.10.13, group: starci, side: fe, install: registry, why: "the front-end stylelint canon"}
+  '@starci/eslint-canon-fe': {version: 9.23.4, range: '~9.23.4', group: starci, side: fe, install: registry, why: "the universal front-end ESLint canon"}
+  '@starci/eslint-grammar': {version: 0.67.0, range: '~0.67.0', group: starci, side: fe, install: registry, why: "the Grammar component API lint, one package for every family: every Grammar API check and the Fragment law, versioned with @starci/grammar"}
+  '@starci/stylelint-canon': {version: 2.10.14, group: starci, side: fe, install: registry, why: "the front-end stylelint canon"}
   '@starci/tsconfig': {version: 2.1.6, group: starci, side: both, install: registry}
   '@starci/prettier-config': {version: 1.1.4, group: starci, side: both, install: registry}
   '@starci/jest-preset': {version: 3.1.0, group: starci, side: be, install: registry, why: "the back-end Jest preset; pairs exactly with @starci/test-world"}

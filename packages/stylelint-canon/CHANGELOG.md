@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.10.14 - 2027-01-01
+
+- The line follows `@starci/eslint-grammar` 0.67. App follow-up: raise both in one change.
+
 ## 2.10.13 - 2027-01-01
 
 - The line follows `@starci/eslint-grammar` 0.66. App follow-up: raise both in one change.

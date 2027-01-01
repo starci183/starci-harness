@@ -2,7 +2,7 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
-## 0.66.2 - 2027-01-01
+## 0.67.0 - 2027-01-01
 
 - Fixed: `gap-proximity` reads `Grid kind="cards"` at the gap it draws (16 or wider; 8 only with `gap="inline"`), and leaves three places alone: what stands in a `Cluster justify="between"`, whose ends the free room parts; a `Grid` of cards with the card gap inside another layout; and the one body (`row` or `section`) under the title of a `Stack gap="inline"`, where the 8 is title to body. App follow-up: none.
 - `card-is-object`: its words send a sign-in form straight into the `EntryFrame`, with no card, as Grammar 0.67.0 draws it. What it refuses is unchanged. App follow-up: none.
