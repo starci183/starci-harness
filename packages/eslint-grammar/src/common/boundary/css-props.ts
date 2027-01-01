@@ -5,7 +5,7 @@
  * Looked at: the members of every props type of a component file, the fields of its interfaces included, and the `Omit` and `Pick` that hand a CSS
  * prop on by its name. A leaf may offer `gap`, `padding`, `align` and `justify`: it is the one place that turns a word into a class.
  *
- * WHAT IT LETS THROUGH: a CSS prop taken over whole from a type of another file (`type Props = BoxProps`), since this file does not say what it holds.
+ * WHAT IT LETS THROUGH: a `style` typed as words (`"primary" | "danger"`), which is a variant; a CSS prop taken over whole from a type of another file (`type Props = BoxProps`), since this file does not say what it holds.
  */
 import type { TSESTree } from "@typescript-eslint/utils"
 import { defineRule } from "../../shared/rule.ts"
@@ -27,6 +27,9 @@ const spelledNames = (type: TSESTree.TypeNode | undefined): readonly string[] =>
   return type?.type === "TSLiteralType" && type.literal.type === "Literal" && typeof type.literal.value === "string" ? [type.literal.value] : []
 }
 
+/** Whether a type is words alone: `"a"`, or a union of such. */
+const namesWordsOnly = (type: TSESTree.TypeNode): boolean => spelledNames(type).length === (type.type === "TSUnionType" ? type.types.length : 1)
+
 /** A component offers named variants, never CSS. */
 export const noPublicFrameCssProps = defineRule({
   meta: {
@@ -42,7 +45,12 @@ export const noPublicFrameCssProps = defineRule({
       if (prop !== null && (STYLE_PROP.test(prop) || (!isLeaf && FRAME_PROPS.has(prop)))) context.report({ node, messageId: "css", data: { prop } })
     }
     return {
-      TSPropertySignature(node) { judge(node, keyText(node.key)) },
+      TSPropertySignature(node) {
+        const prop = keyText(node.key)
+        // `style: "primary" | "danger"` names a variant by words, and a stored record may well call it so; a CSS `style` is an object
+        if (prop === "style" && node.typeAnnotation !== undefined && namesWordsOnly(node.typeAnnotation.typeAnnotation)) return
+        judge(node, prop)
+      },
       TSTypeReference(node) {
         if (node.typeName.type !== "Identifier" || !PICKING_TYPES.has(node.typeName.name)) return
         for (const name of spelledNames(node.typeArguments?.params[1])) judge(node, name)

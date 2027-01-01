@@ -81,7 +81,7 @@ export const noRawTypeSize: Rule.RuleModule = defineRule({
     const reported = new Set<TSESTree.Node>()
     const report = (node: TSESTree.Node, messageId: "utility" | "fontSize" | "family" | "css", token?: string): void => {
       // a `style` is `no-raw-brand-value`'s one finding, and an element drawn by hand is `no-hand-built-lookalike`'s
-      if (reported.has(node) || inRefusedStyle(node) || underLookalike(context, node)) return
+      if (reported.has(node) || inRefusedStyle(context, node) || underLookalike(context, node)) return
       reported.add(node)
       context.report({ node: node as never, messageId, data: token === undefined ? {} : { token } })
     }

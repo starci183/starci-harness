@@ -233,7 +233,7 @@ export const noGrammarInternals: Rule.RuleModule = defineRule({
         if (node.parent.type !== "ObjectExpression" || isTypePosition(node)) return
         const key = staticString(node.key)
         // inside a `style` the `style` is the finding (`no-raw-brand-value`)
-        if (key !== null && isPrivateGrammarToken(key) && !inRefusedStyle(node)) reportToken(node.key, key)
+        if (key !== null && isPrivateGrammarToken(key) && !inRefusedStyle(context, node)) reportToken(node.key, key)
       },
 
       Literal(node: TSESTree.Literal) {

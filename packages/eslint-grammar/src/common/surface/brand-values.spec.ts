@@ -64,9 +64,19 @@ test("no-raw-brand-value: a style, on an element or on a DOM node", () => {
 test("no-raw-brand-value: a Fragment region keeps its own classes and lengths, and no style and no hex", () => {
   const region = (inside: string) => `${GRAMMAR}export const A = () => <Fragment reason="own: seat map">${inside}</Fragment>`
   plainTester().run("no-raw-brand-value", rule, {
-    valid: [valid(region('<i className="bg-red-500" title="12px" />')), valid(region('<svg><path stroke="red" /></svg>'))],
+    valid: [valid(region('<i className="bg-red-500" title="12px" />')), valid(region('<svg><path stroke="red" /></svg>')),
+      // a place the browser measured goes to the fragment's sheet as custom properties
+      valid(region('<i style={{ "--left": left, "--top": top } as CSSProperties} />')),
+      valid(`${GRAMMAR}export const A = ({ left }) => { const place = { "--left": left }; return <Fragment reason="own: seat map"><i style={place} /></Fragment> }`),
+    ],
     invalid: [
       refused(region("<i style={{ width: 0 }} />"), "style"),
+      refused(region('<i style={{ "--left": left, width: 0 }} />'), "style"),
+      refused(region('<i style={{ "--left": left, ...rest }} />'), "style"),
+      refused(region("<i style={{}} />"), "style"),
+      refused(region("<i style={props.place} />"), "style"),
+      refused(region('<i style={{ "--ink": "#123456" }} />'), "color"),
+      refused('const E = () => <i style={{ "--left": left }} />', "style"),
       refused(region('<svg><path stroke="#123456" /></svg>'), "color"),
       refused(`${GRAMMAR}export const A = () => <><i title="12px" /><Fragment reason="own: seat map"><i title="12px" /></Fragment></>`, "length"),
     ],

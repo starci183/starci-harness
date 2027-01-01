@@ -4,7 +4,8 @@
  * brand, the theme or the density.
  *
  * Everywhere, inside a `<Fragment>` too: the JSX `style` attribute, a style written on a DOM node, a hex and a colour function. A region's own look stands
- * in its `*.fragment.css`, moved by `data-*` attributes. Outside a `<Fragment>` also: a palette class, a colour by name, a pixel length.
+ * in its `*.fragment.css`, moved by `data-*` attributes, and by custom properties for what only the browser can measure: inside a `<Fragment>` a `style`
+ * whose every key is a `--name` is taken. Outside a `<Fragment>` also: a palette class, a colour by name, a pixel length.
  *
  * WHAT IT LETS THROUGH: a component's colour word (`tone="danger"`), a fragment link or an id (`href="#fee"`), a `data:` or http URL, a pixel length in the
  * brackets of a class (`no-arbitrary-value` says it), and the content files.
@@ -16,7 +17,7 @@ import { inFragment } from "../../shared/fragment.ts"
 import { COLOR_FUNCTION, HEX_COLOR, NAMED_COLORS, PIXEL_LENGTH } from "../../shared/brand-value.ts"
 import { isProductSource } from "../../shared/scope.ts"
 import { underLookalike } from "../boundary/no-hand-built-lookalike.ts"
-import { inRefusedStyle } from "../../shared/refused-style.ts"
+import { handsMeasures, inRefusedStyle } from "../../shared/refused-style.ts"
 import { CSS_FONT_SIZE_DECLARATION, isTokenFile } from "../type/no-raw-type-size.ts"
 import { isGlobalName, keyText, memberName, unwrapped } from "../../shared/names.ts"
 import { defineRule, type Node } from "../../shared/rule.ts"
@@ -68,7 +69,7 @@ export const noRawBrandValue = defineRule({
     schema: [],
     messages: {
       style:
-        "`style` on an element is a look beside the Grammar's. Use a prop of the Grammar component; inside a `<Fragment>`, a class of its `*.fragment.css`, moved by a `data-*` attribute.",
+        "`style` on an element is a look beside the Grammar's. Use a prop of the Grammar component; inside a `<Fragment>`, a class of its `*.fragment.css`, moved by a `data-*` attribute, or by a `style` of `--name` properties alone for a value measured at run time.",
       domStyle:
         "`{{what}}` writes a look the Grammar cannot follow. Set a prop or a `data-*` attribute and let the stylesheet read it.",
       color:
@@ -81,7 +82,7 @@ export const noRawBrandValue = defineRule({
     if (isContentFile(context)) return {}
     const scan = (node: Node, text: string | null | undefined): void => {
       // a `style` is one finding, and an element drawn by hand is `no-hand-built-lookalike`'s
-      if (inRefusedStyle(node) || underLookalike(context, node)) return
+      if (inRefusedStyle(context, node) || underLookalike(context, node)) return
       if (!text || text.startsWith("data:") || /^https?:\/\//i.test(text) || isModuleSpecifier(node) || NON_COLOR_ATTRS.has(attributeOfText(node))) return
       const outside = !inFragment(context, node)
       const color = HEX_COLOR.exec(text) ?? COLOR_FUNCTION.exec(text) ?? (outside ? ARBITRARY_NAMED_COLOR.exec(text) ?? PALETTE_CLASS.exec(text) : null)
@@ -101,7 +102,7 @@ export const noRawBrandValue = defineRule({
       },
       JSXAttribute(node: TSESTree.JSXAttribute) {
         const name = node.name.type === "JSXIdentifier" ? node.name.name : null
-        if (name === "style") return context.report({ node, messageId: "style" })
+        if (name === "style") return handsMeasures(context, node) ? undefined : context.report({ node, messageId: "style" })
         if (!PAINT_ATTRS.has(name) || inFragment(context, node)) return
         const paint = staticString(node.value?.type === "JSXExpressionContainer" ? node.value.expression : node.value)
         if (paint !== null && NAMED_PAINT.test(paint)) context.report({ node, messageId: "color", data: { value: paint } })
