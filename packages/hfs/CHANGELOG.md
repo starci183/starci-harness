@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.19.5 - 2027-01-01
+
+- Changed: the pins of @starci/grammar 0.66.3, @starci/eslint-grammar 0.66.1 and @starci/gallery 0.2.5. No rule changed. App follow-up: none.
+
 ## 6.19.4 - 2027-01-01
 
 - Fixed: `TYPES_PACKAGE_BUILD_FAILED` tells the last lines of the build itself, not the ones npm closes with, which say where it ran and not why.

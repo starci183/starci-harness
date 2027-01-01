@@ -2,6 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.1.6 - 2027-01-01
+
+- Changed: quotes and callouts are quiet boxes with no edge, a page's name is one size in every pane, a group's label is the small muted one, and a list keeps its words wide before it lines its ends up (@starci/grammar 0.66.3).
+- Fixed: the words of a card in a message wrap at every width, and long words beside an `if` stand clear of its diamond (@starci/grammar 0.66.3).
+- Fixed: two lint rules no longer contradict each other on the facts under a card's words (@starci/eslint-grammar 0.66.1).
+
 ## 2.1.5 - 2027-01-01
 
 - Changed: the CLI requires @starci/hfs@6.19.4, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).

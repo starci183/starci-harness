@@ -10,6 +10,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Look, both families: the legend of a `Fieldset` and the title of a group in a `SchemaForm` take the group label's type (12 on a 16 line) and the muted ink; they were 16 and 14. The title of a form, the name of a group and the name of a field are told apart again. App follow-up: none.
 - Fixed: in a `MessageBubble` the words of an `Alert` wrap and its one button goes under them wherever the message is narrow, no longer on a narrow screen only; a `SurfaceCard` or a `Section` list in the words of a message takes the message's width, no longer none. App follow-up: none.
 - Look, both families: a `Section kind="list" trail="aligned"` has columns only where the list is wider than 40rem, no longer 30rem. In a narrower one a row keeps no room for an end it does not carry, and the words keep 12rem at every width. App follow-up: none.
+- Fixed: in a step graph, long words on the two sides of an `if` stand clear of its diamond. App follow-up: none.
 
 ## 0.66.2 - 2027-01-01
 
