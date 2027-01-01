@@ -1,12 +1,13 @@
 "use client"
 
 import { useId } from "react"
-import { Area, AreaChart as RechartsAreaChart, ReferenceLine, ResponsiveContainer } from "recharts"
+import { Area, AreaChart as RechartsAreaChart, ResponsiveContainer } from "recharts"
 import { cartesianParts, type ChartAxisProps } from "./Axes.js"
-import { CAPACITY_LABEL, INITIAL_WIDTH, type BarChartCapacity } from "./BarChart.js"
+import { INITIAL_WIDTH, type BarChartCapacity } from "./BarChart.js"
+import { capacityLine, capacityMargin } from "./capacityLine.js"
 import { DEFAULT_CHART_HEIGHT } from "./bars.js"
 import { ChartFrame, ChartLegend, asNumberText, readY, type ChartBaseProps, type ChartRow } from "./shared.js"
-import { CHART_AREA_FILL_STACKED_BOTTOM, CHART_AREA_FILL_TOP, CHART_MARK_GAP_STROKE, CHART_QUIET_MUTED, chartCategoryTone, chartToneColor, type ChartTone } from "./tokens.js"
+import { CHART_AREA_FILL_STACKED_BOTTOM, CHART_AREA_FILL_TOP, CHART_MARK_GAP_STROKE, chartCategoryTone, chartToneColor, type ChartTone } from "./tokens.js"
 import type { NoChildren } from "../../tier.js"
 
 /** A further series of an `AreaChart`, read from the same rows: its key, its name (legend and tooltip) and its tone. */
@@ -79,14 +80,14 @@ export const AreaChart = <Row extends ChartRow>({
     return (
         <ChartFrame component="AreaChart" ariaLabel={name} emptyLabel={emptyLabel} isLoading={isLoading} isEmpty={data.length === 0} height={height} legend={legend}>
             <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: INITIAL_WIDTH, height }}>
-                <RechartsAreaChart data={[...data]}>
+                <RechartsAreaChart data={[...data]} margin={{ top: capacityMargin(capacity, 5), right: 5, bottom: 5, left: 5 }}>
                     <defs>
                         {drawn.map(({ key, color }, index) => (
                             <AreaFill key={key} id={`${gradientBase}-area-${index}`} color={color} stacked={stacked} />
                         ))}
                     </defs>
                     {cartesianParts(axes, xKey, isMulti ? drawn.map(({ label }) => label) : undefined, yValues)}
-                    {capacity === undefined ? null : <ReferenceLine y={capacity.value} stroke={CHART_QUIET_MUTED} strokeDasharray="4 4" ifOverflow="extendDomain" label={{ value: capacity.label, position: "insideTopRight", offset: 6, ...CAPACITY_LABEL }} />}
+                    {capacityLine(capacity)}
                     {drawn.map(({ key, label, color, read }, index) => (
                         <Area
                             key={key}

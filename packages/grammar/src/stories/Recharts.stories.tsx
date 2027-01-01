@@ -38,7 +38,7 @@ export const BarChart: Story = {
   ),
 };
 
-/** highlightLast: the latest week in the full tone, the weeks before it in the soft tone; the chart's name ends with the latest value. */
+/** highlightLast: the latest week in the ink, the weeks before it in the tone as ever; the chart's name ends with the latest value. */
 export const BarChartHighlightLast: Story = {
   render: () => (
     <Matrix maxWidth={720}>
@@ -187,9 +187,9 @@ const bookings: readonly Booked[] = [
 ];
 
 /**
- * Chosen bars, a capacity line and the quiet colour mode. `highlight` sets the chosen bars apart (the days that need attention) in `highlightTone`, the rest in the muted step;
+ * Chosen bars, a capacity line and the quiet colour mode. `highlight` sets the chosen bars apart (the days that need attention) in `highlightTone` or the ink, the rest as they always look;
  * `capacity` draws a dashed line at a level the bars are read against, labelled, and the scale always reaches it; `showValues` writes each bar's value above it; `quiet` keeps the
- * bars to the ink and the muted step so a screen of several charts spends its accent once.
+ * bars to one grey and the ink so a screen of several charts spends its accent once.
  */
 export const BarChartChosenBarsAndCapacity: Story = {
   render: () => (
@@ -202,6 +202,38 @@ export const BarChartChosenBarsAndCapacity: Story = {
       </State>
       <State label="Quiet only: every bar the ink" direction="column">
         <E.BarChart data={bookings} xKey="day" yKey="booked" quiet height={160} ariaLabel="Bookings per day" emptyLabel="No bookings yet" />
+      </State>
+    </Matrix>
+  ),
+};
+
+/** A bar has one look: marking one changes that one, and the others look as they do in a chart that marks none. */
+export const BarChartOneLook: Story = {
+  render: () => (
+    <Matrix maxWidth={720}>
+      {(['quiet', 'accent'] as const).map((look) => (
+        <State key={look} label={look === 'quiet' ? 'Quiet: no mark, none chosen, one chosen' : 'In a tone: no mark, none chosen, one chosen'} direction="column">
+          {[undefined, [], ['Wed']].map((highlight, index) => (
+            <E.BarChart key={index} data={bookings} xKey="day" yKey="booked" quiet={look === 'quiet'} {...(highlight === undefined ? {} : { highlight })} height={120} ariaLabel="Bookings per day" emptyLabel="No bookings yet" />
+          ))}
+        </State>
+      ))}
+    </Matrix>
+  ),
+};
+
+/** The name of a limit stands over the drawing, never on a bar, also when every bar is taller than the line, and clear of the values over the bars. */
+export const BarChartLimitUnderTheBars: Story = {
+  render: () => (
+    <Matrix maxWidth={720}>
+      <State label="A limit every day passes" direction="column">
+        <E.BarChart data={weekly} xKey="week" yKey="orders" quiet capacity={{ value: 30, label: 'Planned 30 orders a week' }} height={200} ariaLabel="Orders per week" emptyLabel="No orders yet" formatX={day} />
+      </State>
+      <State label="The same with its values" direction="column">
+        <E.BarChart data={weekly} xKey="week" yKey="orders" quiet showValues capacity={{ value: 30, label: 'Planned 30 orders a week' }} height={200} ariaLabel="Orders per week" emptyLabel="No orders yet" formatX={day} />
+      </State>
+      <State label="A limit on an area" direction="column">
+        <E.AreaChart data={weekly} xKey="week" yKey="orders" capacity={{ value: 30, label: 'Planned 30 orders a week' }} height={200} ariaLabel="Orders per week" emptyLabel="No orders yet" formatX={day} />
       </State>
     </Matrix>
   ),
