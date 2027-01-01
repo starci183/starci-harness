@@ -212,14 +212,16 @@ const layLeaf = <L>(shape: Shape<L>, own: Rect & { readonly id: string }, on: Ro
     const words = leaf.words
     let beside: Block<L>
     if (isIf && isWide(shape) && node !== undefined) {
-        // Level with the diamond's right vertex.
+        // Level with the diamond's right vertex. An end whose road has words hangs just under it instead: its box is wider than its dot, and the words would lie in it.
         const box = node.box(STEP_CARD.width)
         const run = Math.max(40, (words?.width ?? 0) + 24)
         const left = isJump ? half + run : Math.max(half + 8, half + run + ring - box.width / 2)
-        const top = height / 2 - (isJump ? box.height / 2 : ring)
-        const end = isJump ? left : left + box.width / 2 - ring
+        const isHung = !isJump && words !== undefined
+        const top = isHung ? height / 2 + words.height / 2 + GAP.column / 2 : height / 2 - (isJump ? box.height / 2 : ring)
+        const end = isJump ? left : left + box.width / 2 - (isHung ? 0 : ring)
         const rect = { id: leaf.target, l: left, r: left + box.width, t: top, b: top + box.height }
-        beside = withWires({ nodes: [rect], wires: [], solid: [rect], open: [] }, [{ road: leaf, points: [{ x: half, y: height / 2 }, { x: end, y: height / 2 }], ...wordsAt(words, (half + end) / 2, height / 2) }])
+        const points = [{ x: half, y: height / 2 }, { x: end, y: height / 2 }, ...(isHung ? [{ x: end, y: top }] : [])]
+        beside = withWires({ nodes: [rect], wires: [], solid: [rect], open: [] }, [{ road: leaf, points, ...wordsAt(words, (half + end - (isHung ? ring : 0)) / 2, height / 2) }])
     } else {
         // Hung under the source's right half, or under a diamond's right vertex, inside the room across.
         const room = isWide(shape) ? Number.POSITIVE_INFINITY : shape.across / 2
@@ -277,7 +279,9 @@ const layRow = <L>(shape: Shape<L>, own: Rect & { readonly id: string }, ways: r
             if (isSplit) {
                 const side = Math.sign(x)
                 const run = Math.abs(x) - half
-                return joined(block, stood(way, [{ x: side * half, y: height / 2 }, { x, y: height / 2 }, { x, y: top }], wordsAt(words, side * (half + Math.min(74, (run - 12) / 2)), height / 2)))
+                // In the middle of the run, never further than 74 from the vertex unless long words would then reach back into the diamond's box.
+                const out = Math.min((run - 12) / 2, Math.max(74, (words?.width ?? 0) / 2 + GAP.column / 2))
+                return joined(block, stood(way, [{ x: side * half, y: height / 2 }, { x, y: height / 2 }, { x, y: top }], wordsAt(words, side * (half + out), height / 2)))
             }
             const points = kind === "bar" || x === 0 ? [{ x, y: height }, { x, y: top }] : [{ x: 0, y: height }, { x: 0, y: height + GAP.trunk }, { x, y: height + GAP.trunk }, { x, y: top }]
             return joined(block, stood(way, points, wordsAt(words, x, kind === "bar" ? (height + top) / 2 : height + GAP.trunk + 27)))
