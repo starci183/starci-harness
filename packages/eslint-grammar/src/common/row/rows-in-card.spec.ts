@@ -25,10 +25,14 @@ test("ROWS-IN-CARD: key-value and disclosure rows stand in a Section or in the b
       { filename: BLOCK, code: code("<Section title=\"Facts\"><DescriptionList isDivided items={[]} /></Section>") },
       { filename: BLOCK, code: code("<Card body={<DescriptionList items={[]} />} />") },
       { filename: BLOCK, code: code("<ListBox label=\"Rooms\" items={[]} />") },
+      { filename: BLOCK, code: code("<Stack gap=\"row\"><p>Words</p>{facts.length === 0 ? null : <DescriptionList density=\"compact\" items={[]} />}</Stack>") },
       { filename: SCRIPT, code: code("<DescriptionList items={[]} />") },
     ],
     invalid: [
       { filename: BLOCK, code: code("<Stack><DescriptionList items={[]} /></Stack>"), errors: [{ messageId: "bare" }] },
+      { filename: BLOCK, code: code("<Stack gap=\"row\"><DescriptionList density=\"compact\" items={[]} /></Stack>"), errors: [{ messageId: "bare" }] },
+      { filename: BLOCK, code: code("<Stack gap=\"row\"><p>Words</p><DescriptionList items={[]} /></Stack>"), errors: [{ messageId: "bare" }] },
+      { filename: BLOCK, code: code("<Stack gap=\"row\">{/* words */}<DescriptionList density=\"compact\" items={[]} /></Stack>"), errors: [{ messageId: "bare" }] },
       { filename: BLOCK, code: code("<DescriptionList items={[]} />"), errors: [{ messageId: "bare" }] },
     ],
   })

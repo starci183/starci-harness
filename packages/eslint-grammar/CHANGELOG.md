@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.66.1 - 2027-01-01
+
+- `rows-in-card`: a `DescriptionList density="compact"` that follows other content in its container is the facts under the words of a card and needs no `Section` of its own; `gap-proximity` refuses one there. App follow-up: none.
+
 ## 0.66.0 - 2027-01-01
 
 - `gap-proximity`: a `Stack` with two fields or more and a gap wider than `row` is an error, in a Dialog too: the fields of a form stand 16 apart. `Form`, `Fieldset` and `Grid kind="form"` are row; a `Form` or a `Stack` that holds `Fieldset`s or `Section`s spaces groups and may be section. App follow-up: write `gap="row"`. A `Section` of `items` with no head is one block and may stand in a row stack.
