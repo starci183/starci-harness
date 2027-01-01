@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 3.29.1 - 2027-01-01
+
+- Fixed: the lockfile holds `@starci/seed` 0.4.0 as npm serves it. App follow-up: none.
+
 ## 3.29.0 - 2027-01-01
 
 - Removed: `no-inline-suppression`; `noInlineConfig` stays and hfs reports every suppression comment (`HFS_BYPASS_MARKER`). App follow-up: delete the rule name.

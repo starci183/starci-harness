@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 9.23.1 - 2027-01-01
+
+- Fixed: the lockfile holds `@starci/seed` 0.4.0 as npm serves it. App follow-up: none.
+
 ## 9.23.0 - 2027-01-01
 
 - Added: `use-intl-formatter` and `browser-global-owner`. App follow-up: `starci app check --gate lint` names what is written another way.

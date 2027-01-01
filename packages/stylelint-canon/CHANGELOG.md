@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.10.12 - 2027-01-01
+
+- Fixed: the lockfile holds `@starci/seed` 0.4.0 as npm serves it. App follow-up: none.
+
 ## 2.10.11 - 2027-01-01
 
 - `starci/token-only` leaves: a colour, a type value and an unpublished `var()` are `raw-brand-value`'s, a distance `spacing-scale`'s (a step written as a length included), a corner `radius-role`'s. App follow-up: delete `starci/token-only` from a config or a disable comment that names it.

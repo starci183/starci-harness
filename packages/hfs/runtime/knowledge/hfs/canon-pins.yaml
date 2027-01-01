@@ -28,22 +28,22 @@ pins:
     side: fe
     source: packages/next-i18n/package.json
   '@starci/eslint-canon-be':
-    version: 3.29.0
-    range: '~3.29.0'
+    version: 3.29.1
+    range: '~3.29.1'
     side: be
     source: packages/eslint-canon-be/package.json
   '@starci/eslint-canon-fe':
-    version: 9.23.0
-    range: '~9.23.0'
+    version: 9.23.1
+    range: '~9.23.1'
     side: fe
     source: packages/eslint-canon-fe/package.json
   '@starci/eslint-grammar':
-    version: 0.65.0
-    range: '~0.65.0'
+    version: 0.65.1
+    range: '~0.65.1'
     side: fe
     source: packages/eslint-grammar/package.json
   '@starci/stylelint-canon':
-    version: 2.10.11
+    version: 2.10.12
     side: fe
     source: packages/stylelint-canon/package.json
   '@starci/tsconfig':

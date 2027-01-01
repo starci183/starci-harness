@@ -22,19 +22,19 @@ pins:
     version: 0.1.5
     side: fe
   '@starci/eslint-canon-be':
-    version: 3.29.0
-    range: '~3.29.0'
+    version: 3.29.1
+    range: '~3.29.1'
     side: be
   '@starci/eslint-canon-fe':
-    version: 9.23.0
-    range: '~9.23.0'
+    version: 9.23.1
+    range: '~9.23.1'
     side: fe
   '@starci/eslint-grammar':
-    version: 0.65.0
-    range: '~0.65.0'
+    version: 0.65.1
+    range: '~0.65.1'
     side: fe
   '@starci/stylelint-canon':
-    version: 2.10.11
+    version: 2.10.12
     side: fe
   '@starci/tsconfig':
     version: 2.1.5

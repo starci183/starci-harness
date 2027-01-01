@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.65.1 - 2027-01-01
+
+- Fixed: the lockfile holds `@starci/seed` 0.4.0 as npm serves it. App follow-up: none.
+
 ## 0.65.0 - 2027-01-01
 
 - Joined: `no-native-form-control`, `no-native-anchor`, `no-raw-media` into `no-raw-structural-element`; `control-height`, `navbar-control-size` into `one-control-size`; `no-raw-font` into `no-raw-type-size`; `no-fractional-step` into `no-arbitrary-value`; `no-app-inline-style`, `brand-theme-props` into `no-raw-brand-value`; `card-one-content` into `card-is-object`; `no-label-description` into `no-card-lead-description`; `page-tabs-in-header` into `tabs-in-well`; `fragment-has-reason` into `fragment-reason-form`; `slot-status-through-slotview` into `starci-fe/region-reads-through-slot`.
