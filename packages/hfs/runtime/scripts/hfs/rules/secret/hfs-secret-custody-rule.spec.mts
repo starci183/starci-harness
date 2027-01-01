@@ -75,9 +75,9 @@ test('the untracked custody warning applies only to the app root, with no warnin
 });
 
 test('HFS_SECRET_CUSTODY: a sealed file outside the starcistacks secret home is refused; root env and custody names are `plaintext-secret`\'s', t => {
-  const files = ['.env.example', 'secrets.env', '.secrets/ci.key', 'backup.enc', '.starcistacks/dev/app/secrets/app.enc'];
+  const files = ['.env.example', 'secrets.env', '.secrets/ci.key', 'backup.enc.yaml', '.starcistacks/dev/app/secrets/app.enc.yaml'];
   const root = tree(t, Object.fromEntries(files.map(file => [file, 'fixture'])));
-  assert.deepEqual(sealedSecretCustodyFindings({ files, repo: app() }).map(item => [item.path, item.code]), [['backup.enc', 'HFS_SECRET_CUSTODY']]);
+  assert.deepEqual(sealedSecretCustodyFindings({ files, repo: app() }).map(item => [item.path, item.code]), [['backup.enc.yaml', 'HFS_SECRET_CUSTODY']]);
   const plaintext = secretFindings({ repoRoot: root, files, resolver });
   // .env.example is refused by its path, from the slot manifest (app.plaintext-env): the case is in check/refused-place.spec.mts and the app check's specs
   for (const file of ['secrets.env', '.secrets/ci.key']) assert.deepEqual(plaintext.filter(item => item.path === file).map(item => item.code), ['HFS_PLAINTEXT_SECRET'], file);
@@ -86,7 +86,7 @@ test('HFS_SECRET_CUSTODY: a sealed file outside the starcistacks secret home is 
 test('HFS_SECRET_CUSTODY: direct sealed stack members and ordinary source files pass', t => {
   const encrypted = 'ENC[AES256_GCM,data:AA==,iv:AA==,tag:AA==,type:str]';
   const contents = {
-    '.starcistacks/dev/app/secrets/app.enc': JSON.stringify({ data: encrypted, sops: { mac: encrypted } }),
+    '.starcistacks/dev/app/secrets/app.enc.yaml': JSON.stringify({ data: encrypted, sops: { mac: encrypted } }),
     'be/apps/api/src/main.ts': 'export const port = 3000;\n',
   };
   const root = tree(t, contents);

@@ -658,7 +658,7 @@ DB_VIEW_UNSAFE:
 ENV_DUPLICATE:
   title: "One env key is sealed in two members"
   title_vi: "Một khoá env bị niêm phong trong hai member"
-  meaning_vi: "Cùng một khoá môi trường xuất hiện trong hai member `.enc` khác nhau, nên giá trị nào được dùng không còn rõ."
+  meaning_vi: "Cùng một khoá môi trường xuất hiện trong hai member `.enc.yaml` khác nhau, nên giá trị nào được dùng không còn rõ."
   nextStep_vi: "Giữ khoá ở đúng một member và gỡ nó khỏi member còn lại (`starci app secret set` rồi chỉnh lại member thừa)."
 
 ENV_EXAMPLE_DRIFT:
@@ -676,19 +676,19 @@ ENV_PLAIN_UNREAD:
 ENV_PUBLIC_SEALED:
   title: "A NEXT_PUBLIC_* key is in sealed custody"
   title_vi: "Khoá NEXT_PUBLIC_* nằm trong khu vực niêm phong"
-  meaning_vi: "Một member `.enc` giữ khoá `NEXT_PUBLIC_*`: giá trị public của front end là cấu hình công khai, không bao giờ vào custody bí mật."
+  meaning_vi: "Một member `.enc.yaml` giữ khoá `NEXT_PUBLIC_*`: giá trị public của front end là cấu hình công khai, không bao giờ vào custody bí mật."
   nextStep_vi: "Gỡ khoá `NEXT_PUBLIC_*` khỏi member và khai báo nó như public config (stack/`KEYS.md`)."
 
 ENV_REQUIRED_UNSET:
   title: "A required env key is neither sealed nor declared"
   title_vi: "Khoá môi trường bắt buộc chưa được niêm phong hay khai báo"
-  meaning_vi: "Mã nguồn đọc một khoá môi trường bắt buộc qua EnvSource nhưng khoá đó không nằm trong member `.enc` nào của `.starcistacks/<env>/<stack>/secrets` cũng không được stack hay `KEYS.md` khai báo."
+  meaning_vi: "Mã nguồn đọc một khoá môi trường bắt buộc qua EnvSource nhưng khoá đó không nằm trong member `.enc.yaml` nào của `.starcistacks/<env>/<stack>/secrets` cũng không được stack hay `KEYS.md` khai báo."
   nextStep_vi: "Niêm phong khoá bằng `starci app secret set --env <env> <slug> <KEY>` hoặc khai báo nó trong `.starcistacks/<env>/<stack>/runtime/env/KEYS.md` / phần `environment:` của stack."
 
 ENV_SEALED_UNREAD:
   title: "A sealed key is read by nobody"
   title_vi: "Khoá niêm phong không ai đọc"
-  meaning_vi: "Một member `.enc` trong `.starcistacks/<env>/<stack>/secrets` giữ một khoá mà không có EnvSource reader nào đọc và không có consumer nào được khai báo (stack hay `KEYS.md`)."
+  meaning_vi: "Một member `.enc.yaml` trong `.starcistacks/<env>/<stack>/secrets` giữ một khoá mà không có EnvSource reader nào đọc và không có consumer nào được khai báo (stack hay `KEYS.md`)."
   nextStep_vi: "Gỡ khoá khỏi member, sửa tên cho khớp khoá code đọc, hoặc khai báo consumer của nó trong `KEYS.md` / stack."
   cutoverTolerant: kept
 
@@ -1370,8 +1370,8 @@ HFS_LINT_SUPPRESSION_FILE:
 HFS_SECRET_CUSTODY:
   title: "Secret material or a forbidden custody path is present"
   title_vi: "Có bí mật hoặc đường dẫn lưu bí mật bị cấm"
-  meaning_vi: "`<path>` là root `.env*`, `secrets.env`, `.secrets/`, file `.enc` ngoài `.starcistacks/<env>/<stack>/secrets`, hoặc fe/supabase chứa token Supabase/JWT hay connection string có mật khẩu."
-  nextStep_vi: "Không đọc hay in giá trị. Gỡ secret khỏi cây, xoay secret nếu đã lộ, rồi niêm phong bằng sops tại `.starcistacks/<env>/<stack>/secrets/<slug>.enc`."
+  meaning_vi: "`<path>` là root `.env*`, `secrets.env`, `.secrets/`, file `.enc.yaml` ngoài `.starcistacks/<env>/<stack>/secrets`, hoặc fe/supabase chứa token Supabase/JWT hay connection string có mật khẩu."
+  nextStep_vi: "Không đọc hay in giá trị. Gỡ secret khỏi cây, xoay secret nếu đã lộ, rồi niêm phong bằng sops tại `.starcistacks/<env>/<stack>/secrets/<slug>.enc.yaml`."
 
 HFS_MANAGED_FILE_DRIFT:
   title: "A managed file equals its template render"
@@ -1441,10 +1441,10 @@ HFS_PACKAGE_MANAGER_MIXED:
   nextStep_vi: "Đưa packageManager về npm rồi kiểm tra lại."
 
 HFS_PLAINTEXT_SECRET:
-  title: "Secrets exist only as `.starcistacks/<env>/<stack>/secrets/<slug>.enc`"
+  title: "Secrets exist only as `.starcistacks/<env>/<stack>/secrets/<slug>.enc.yaml`"
   title_vi: "Bí mật dạng rõ trong kho"
-  meaning_vi: "Tìm thấy bí mật dạng rõ ở `<path>`. Bí mật chỉ được nằm ở `.starcistacks/<env>/<stack>/secrets/<slug>.enc` (sops). Không đọc, không in giá trị."
-  nextStep_vi: "Không đọc và không in giá trị. Chủ kho mã hoá bí mật bằng sops vào .starcistacks/<môi-trường>/secrets/<slug>.enc, sau đó xoá tệp rõ; agent không tạo hay xoay khoá."
+  meaning_vi: "Tìm thấy bí mật dạng rõ ở `<path>`. Bí mật chỉ được nằm ở `.starcistacks/<env>/<stack>/secrets/<slug>.enc.yaml` (sops). Không đọc, không in giá trị."
+  nextStep_vi: "Không đọc và không in giá trị. Chủ kho mã hoá bí mật bằng sops vào .starcistacks/<môi-trường>/secrets/<slug>.enc.yaml, sau đó xoá tệp rõ; agent không tạo hay xoay khoá."
 
 HFS_README_INVALID:
   title: "README breaks its standard shape"

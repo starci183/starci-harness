@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { claimFile } from "../../api/fs/claim-file.mjs";
 import { isSopsEnvelope } from "../../lib/sops-envelope.mjs";
 import { byCodeUnit } from "../../lib/list.mjs";
-import { LEGACY_SUFFIX, isLegacyName, isSealedName, memberFile } from "../../lib/sealed-member.mjs";
+import { isSealedName, memberFile } from "../../lib/sealed-member.mjs";
 import {
   type SecretEnvelope,
   envelopeOf,
@@ -96,19 +96,17 @@ function sealSecretMap({
   sops: SecretSops;
 }): string {
   let map: Record<string, string> = Object.create(null);
-  let recipients = age;
-  const legacy = isLegacyName(path.basename(file));
+  const recipients = age;
   if (fs.existsSync(file)) {
     const envelope = envelopeOf(fs.readFileSync(file, "utf8"));
     if (!envelope.keys.every((key) => Object.hasOwn(values, key)))
       map = sops.decrypt(file, envelope.format);
-    if (!age.length && legacy) recipients = envelope.recipients;
   }
   validateMap(map);
   map = { ...map, ...values };
   // A member is sops YAML, its values double-quoted scalars kept byte for byte, sealed to the recipients its environment's
-  // .sops.yaml rule names (so a re-seal follows a recipients change); a legacy member stays dotenv to its own recipients.
-  const format = legacy ? "dotenv" : "yaml";
+  // .sops.yaml rule names (so a re-seal follows a recipients change).
+  const format = "yaml";
   const sealed = sops.seal({ inputType: format, plaintext: plaintextOf(format, map), recipients, filenameOverride: file });
   let parsed: SecretEnvelope;
   try { parsed = envelopeOf(sealed); }
@@ -173,10 +171,7 @@ export function writeSecret({
   } finally { held.release(); }
 }
 
-/**
- * Update named keys through the same canonical sealed-secret owner used by the CLI. `legacy` creates a new member as a dotenv
- * `.enc`, for the sops-free bootstrap sealer of a fresh scaffold, which writes only that format; `migrate` moves it later.
- */
+/** Update named keys through the same canonical sealed-secret owner used by the CLI. */
 export function setSecretValues(
   repoRoot: string,
   {
@@ -193,18 +188,15 @@ export function setSecretValues(
     age = [],
     processEnv = process.env,
     write,
-    legacy = false,
   }: {
     sops?: SecretSops | null | undefined;
     age?: string[] | undefined;
     processEnv?: NodeJS.ProcessEnv | undefined;
     write?: ((file: string, sealed: string) => void) | undefined;
-    legacy?: boolean | undefined;
   } = {},
 ): { file: string; via: string } {
   const directory = secretsDirectory(repoRoot, env);
-  const existing = fileOf(directory, slug);
-  const file = legacy && !fs.existsSync(existing) ? path.join(directory, `${slug}${LEGACY_SUFFIX}`) : existing;
+  const file = fileOf(directory, slug);
   if (
     !values ||
     typeof values !== "object" ||

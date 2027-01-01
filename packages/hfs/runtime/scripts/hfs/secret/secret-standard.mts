@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parseYaml } from "../../../engine/yaml.mjs";
 import { lsFiles } from "../../api/git/ls-files.mjs";
-import { CI_MEMBER, MEMBER_SUFFIX, isLegacyName, memberOfName } from "../../lib/sealed-member.mjs";
+import { CI_MEMBER, MEMBER_SUFFIX, memberOfName } from "../../lib/sealed-member.mjs";
 import { configuredRecipients } from "./secret-init.mjs";
 import { type SecretEnvelope, envelopeOf, validateMap } from "./secret-document.mjs";
 import { deleteSealed, fileOf, sealedFiles, writeSecret } from "./secret-store.mjs";
@@ -167,7 +167,7 @@ const recipientsFor = (repoRoot: string, file: string): string[] => {
 const regroup = (env: string, member: string, keys: readonly string[], target: string): string => `starci app secret split --env ${env} ${member} ${keys.map((key) => `--group ${key}=${target}`).join(" ")} --execute`;
 
 /**
- * Every deviation of the app at `repoRoot` (one environment, else each with a secrets folder): LEGACY_MEMBER, MIXED_PROVIDERS,
+ * Every deviation of the app at `repoRoot` (one environment, else each with a secrets folder): MIXED_PROVIDERS,
  * RECIPIENT_DRIFT, UNDECLARED_KEY (only where application-stacks.yaml declares the environment), UNTRACKED. Names only.
  */
 export function auditSecrets(repoRoot: string, environment: string | null = null): AuditFinding[] {
@@ -193,12 +193,11 @@ export function auditSecrets(repoRoot: string, environment: string | null = null
       const envelope = envelopeOf(fs.readFileSync(file, "utf8"));
       const add = (code: string, detail: string): number => findings.push({ code, env, member: name, detail });
       const providers = [...new Set(envelope.keys.map(providerOf))];
-      if (isLegacyName(name)) add("LEGACY_MEMBER", `is a dotenv .enc member; ${regroup(env, member, envelope.keys, '<provider>')}`);
       const serviceKeys = declaredServiceKeys(stacks, repository, env, member);
       if (providers.length > 1 && !declaredGroup(spec, member, envelope.keys) && !envelope.keys.every((key) => serviceKeys.includes(key)))
         add("MIXED_PROVIDERS", `holds keys of ${providers.length} providers by their first word (${providers.join(", ")}) that the stack does not group in it; split it (starci app secret split --env ${env} ${member} [--group KEY=member] --execute) or declare its keys in environments.${env}.secrets (an entry naming ${member} with keys: [...])`);
       const wanted = recipientsFor(repoRoot, path.join(directory, `${member}${MEMBER_SUFFIX}`));
-      if (!isLegacyName(name) && wanted.length && !sameSet(wanted, envelope.recipients))
+      if (wanted.length && !sameSet(wanted, envelope.recipients))
         add("RECIPIENT_DRIFT", `is sealed to ${keyList(envelope.recipients)}, its environment's rule names ${keyList(wanted)}; seal it again: ${regroup(env, member, envelope.keys, member)}`);
       if (spec) {
         const declared = [...declaredKeys(spec, member, envelope.keys), ...serviceKeys];
@@ -443,7 +442,7 @@ function plannedMember(directory: string, member: string): { file: string; envel
 
 /**
  * Each target of a move: its keys, whether it is the source member itself (`own`, re-sealed in place) and whether it is another
- * member that already exists (`existing`, merged into only with --into-existing, never a legacy one). Refuses before any read.
+ * member that already exists (`existing`, merged into only with --into-existing). Refuses before any read.
  */
 function plannedTargets({
   directory,
@@ -462,10 +461,9 @@ function plannedTargets({
 }): PlannedTarget[] {
   return [...groups].map(([target, keys]) => {
     const resolved = fileOf(directory, target);
-    const own = resolved === file && !isLegacyName(path.basename(file));
+    const own = resolved === file;
     const existing = resolved !== file && fs.existsSync(resolved);
     const label = `${environment}/${path.basename(resolved)}`;
-    if (existing && isLegacyName(path.basename(resolved))) throw new SecretError(`${label} is a dotenv .enc member; split it into its .enc.yaml first, then merge into it`);
     if (existing && !intoExisting) throw new SecretError(`${label} already exists; ${verb} merges into it only with --into-existing`);
     const held = existing ? envelopeOf(fs.readFileSync(resolved, "utf8")).keys : [];
     const overlap = keys.filter((key) => held.includes(key));
@@ -570,7 +568,7 @@ export function splitMember({ repoRoot, directory, environment, member, groups: 
   }
   const own = `${member}${MEMBER_SUFFIX}`;
   const wanted = recipientsFor(repoRoot, path.join(directory, own));
-  // One group under the member's own name moves nothing; it is a seal again when the envelope is dotenv or sealed to others than its rule.
+  // One group under the member's own name moves nothing; it is a seal again when the envelope is sealed to others than its rule.
   if (groups.size < 2 && groups.has(member) && path.basename(file) === own && (wanted.length === 0 || sameSet(wanted, envelope.recipients)))
     throw new SecretError(`${environment}/${member} holds one group's keys, sealed to its rule; nothing to split (--group KEY=<member> for each key moves them to another member)`);
   const targets = plannedTargets({ directory, environment, file, groups, intoExisting, verb: "split" });

@@ -64,6 +64,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Fixed: `shape.json` may say `storage`, what the browser remembers when the app starts, as `@starci/gallery` 0.1.92 reads it; it was told as an unknown key. App follow-up: none.
 - Fixed: a package of the author SDK under `be/src/tests/fixtures/e2e/packages/` is judged as a package: its steps are no job steps and its own media may lie beside it. App follow-up: none.
 - Fixed: `null` or `undefined` beside a named type (`View | null`) is a named contract, for `BE_PUBLIC_CONTRACT_FORM`; `const { useRouter } = navigation` takes a hook and declares none, for `FE_CUSTOM_HOOK_LOCATION`. App follow-up: none.
+- Removed: `starci app stack ingress` (plan, attach, takeover, publish) and the `deploy.ingress` block; `prepare --fix-live-restore` proves the hosts of the shared edge routes. App follow-up: none.
 
 ## 6.18.136 - 2026-12-31
 

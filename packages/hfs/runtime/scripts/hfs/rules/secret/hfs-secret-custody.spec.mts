@@ -33,14 +33,8 @@ const OTHER_KEY = `AGE-SECRET-KEY-1${"P".repeat(58)}`;
 const ENC = "ENC[AES256_GCM,data:AA==,iv:AA==,tag:AA==,type:str]";
 const AGE_PAYLOAD =
   "-----BEGIN AGE ENCRYPTED FILE-----\nYWdlLWJsb2Nr\n-----END AGE ENCRYPTED FILE-----";
-const sealedDotenv = (keys: string[], recipient = RECIPIENT) => {
-  const members = keys.map((key) => `${key}=${ENC}`).join("\n");
-  const payload = AGE_PAYLOAD.replaceAll("\n", String.raw`\n`);
-  return `${members}\n` +
-    `sops_age__list_0__map_recipient=${recipient}\n` +
-    `sops_age__list_0__map_enc=${payload}\n` +
-    `sops_mac=${ENC}\nsops_version=3.13.2\nsops_lastmodified=2026-01-01T00:00:00Z\n`;
-};
+const sealedMember = (keys: string[], recipient = RECIPIENT) =>
+  `${keys.map((key) => `${key}: ${ENC}`).join("\n")}\nsops:\n  age:\n    - recipient: ${recipient}\n      enc: |\n${AGE_PAYLOAD.split("\n").map((line) => `        ${line}`).join("\n")}\n  lastmodified: "2026-01-01T00:00:00Z"\n  mac: ${ENC}\n  version: 3.13.2\n`;
 
 const write = (root: string, file: string, text: string | Buffer = "x\n") => {
   const target = path.join(root, file);
@@ -278,12 +272,12 @@ test(`HFS_PLAINTEXT_SECRET: every plaintext secret-file form is refused`, (t) =>
 
 test(`HFS_PLAINTEXT_SECRET: sealed custody, examples and config-only env files pass`, (t) => {
   const { root } = app(t);
-  write(root, ".starcistacks/dev/app/secrets/app.enc", sealedDotenv(["TOKEN"]));
+  write(root, ".starcistacks/dev/app/secrets/app.enc.yaml", sealedMember(["TOKEN"]));
   write(root, "deploy/prod.env.example", "DB_PASSWORD=replace-me\n");
   write(root, "deploy/prod.env", "PORT=3000\nPASSWORD_MIN_LENGTH=16\n");
   write(root, "docs/readme.md");
   const files = [
-    ".starcistacks/dev/app/secrets/app.enc",
+    ".starcistacks/dev/app/secrets/app.enc.yaml",
     "deploy/prod.env.example",
     "deploy/prod.env",
     "docs/readme.md",
@@ -293,8 +287,8 @@ test(`HFS_PLAINTEXT_SECRET: sealed custody, examples and config-only env files p
     [],
     `clean tree`,
   );
-  // The invalid named-.enc still belongs to `plaintext-secret`: a custody path is not what is judged here.
-  const findings = secretFileFindings({ file: "x/bad.enc", text: "plain\n" });
+  // The invalid named-.enc.yaml still belongs to `plaintext-secret`: a custody path is not what is judged here.
+  const findings = secretFileFindings({ file: "x/bad.enc.yaml", text: "plain\n" });
   assert.deepEqual(codes(findings), ["HFS_PLAINTEXT_SECRET"]);
 });
 
@@ -359,20 +353,20 @@ test(`HFS_PLAINTEXT_SECRET: other plaintext members of a package secrets/ direct
   assert.deepEqual(codes(plain(root, files)), Array(4).fill("HFS_PLAINTEXT_SECRET"));
 });
 
-test("HFS_SECRET_OUTSIDE_ENC: an off-home .enc is already HFS_SECRET_CUSTODY, so the package judge stays silent", (t) => {
+test("HFS_SECRET_OUTSIDE_ENC: an off-home .enc.yaml is already HFS_SECRET_CUSTODY, so the package judge stays silent", (t) => {
   const { root } = app(t);
-  write(root, "x/app.enc", sealedDotenv(["TOKEN"]));
+  write(root, "x/app.enc.yaml", sealedMember(["TOKEN"]));
   assert.deepEqual(
-    secretCustodyOnlyFindings(ctx(root, ["x/app.enc"])),
+    secretCustodyOnlyFindings(ctx(root, ["x/app.enc.yaml"])),
     [],
   );
 });
 
 test(`sealed custody: nested envelopes are refused and direct members pass`, (t) => {
   const { root } = app(t);
-  const nested = ".starcistacks/dev/app/secrets/nested/app.enc";
-  const direct = ".starcistacks/dev/app/secrets/app.enc";
-  for (const file of [nested, direct]) write(root, file, sealedDotenv(["TOKEN"]));
+  const nested = ".starcistacks/dev/app/secrets/nested/app.enc.yaml";
+  const direct = ".starcistacks/dev/app/secrets/app.enc.yaml";
+  for (const file of [nested, direct]) write(root, file, sealedMember(["TOKEN"]));
   const input = ctx(root, [nested, direct]);
   const findings = sealedSecretCustodyFindings(input);
   assert.deepEqual(findings.map((finding) => [finding.path, finding.code]),
@@ -445,7 +439,7 @@ const selectedTools = (calls: Call[]): SecretToolOverrides => ({
     if (args[0] === "--disable-version-check") return ok("sops 3.13.2\n");
     if (args[0] === "--version") return ok("1.3.1\n");
     if (args[0] === "-y") return ok(`${RECIPIENT}\n`);
-    if (args[0] === "decrypt") return ok("TOKEN=kept-private\n");
+    if (args[0] === "decrypt") return ok('{"TOKEN":"kept-private"}\n');
     return {
       status: 1,
       signal: null,
@@ -464,7 +458,7 @@ const keyNeverVisible = (calls: Call[], result: { out: string; err: string }, ke
 
 test("SOPS_AGE_KEY of .claude/secret.env reaches the sops child env only, and wins over keys.txt", async (t) => {
   const { root, dir, env } = app(t);
-  write(dir, "app.enc", sealedDotenv(["TOKEN"]));
+  write(dir, "app.enc.yaml", sealedMember(["TOKEN"]));
   const keys = secretRoots(env, process.platform).identity;
   fs.mkdirSync(path.dirname(keys), { recursive: true });
   fs.writeFileSync(keys, `${OTHER_KEY}\n`, { mode: 0o600 });
@@ -486,7 +480,7 @@ test("SOPS_AGE_KEY of .claude/secret.env reaches the sops child env only, and wi
 
 test("an explicit environment SOPS_AGE_KEY is not displaced by secret.env", async (t) => {
   const { root, dir, env } = app(t);
-  write(dir, "app.enc", sealedDotenv(["TOKEN"]));
+  write(dir, "app.enc.yaml", sealedMember(["TOKEN"]));
   env.SOPS_AGE_KEY = OTHER_KEY;
   const calls: Call[] = [];
   const result = await run(["get", "--env", "dev/app", "app", "TOKEN", "--to-file"], {
@@ -500,9 +494,9 @@ test("an explicit environment SOPS_AGE_KEY is not displaced by secret.env", asyn
   keyNeverVisible(calls, result, [PRIVATE_KEY, OTHER_KEY]);
 });
 
-test("the CLI loads .claude/secret.env itself before considering legacy keys.txt", async (t) => {
+test("the CLI loads .claude/secret.env itself before considering keys.txt", async (t) => {
   const { root, dir, env } = app(t);
-  write(dir, "app.enc", sealedDotenv(["TOKEN"]));
+  write(dir, "app.enc.yaml", sealedMember(["TOKEN"]));
   write(root, ".claude/secret.env", `SOPS_AGE_KEY=${PRIVATE_KEY}\n`);
   const keys = secretRoots(env, process.platform).identity;
   fs.mkdirSync(path.dirname(keys), { recursive: true });
@@ -523,7 +517,7 @@ test("the CLI loads .claude/secret.env itself before considering legacy keys.txt
 
 test("an empty SOPS_AGE_KEY in secret.env refuses instead of falling back to keys.txt", async (t) => {
   const { root, dir, env } = app(t);
-  write(dir, "app.enc", sealedDotenv(["TOKEN"]));
+  write(dir, "app.enc.yaml", sealedMember(["TOKEN"]));
   const keys = secretRoots(env, process.platform).identity;
   fs.mkdirSync(path.dirname(keys), { recursive: true });
   fs.writeFileSync(keys, `${OTHER_KEY}\n`, { mode: 0o600 });

@@ -77,7 +77,7 @@ function app(change: (model: Model) => void = () => {}) {
   if (model.declaration) write(DECLARATION, model.declaration);
   if (model.stack) write('.starcistacks/prod/app/infra/swarm/stack.yaml', model.stack);
   for (const [relative, content] of Object.entries(model.extra)) write(`.starcistacks/prod/app/${relative}`, content);
-  for (const member of model.members) write(`.starcistacks/prod/app/secrets/${member}.enc`, 'sealed');
+  for (const member of model.members) write(`.starcistacks/prod/app/secrets/${member}.enc.yaml`, 'sealed');
   const files = [DECLARATION];
   return { repoRoot, files, all: files, repo: { kind: 'app' }, isRoot: true };
 }
@@ -97,11 +97,11 @@ const PROBLEMS: [string, (m: Model) => void, string, string?][] = [
   ['a volume that breaks its pattern', (m) => { deployOf(m).volumes = ['-bad']; }, 'environments.prod/app.deploy.volumes[0]: must match'],
   ['a config file that is missing', (m) => { deployOf(m).configs[0].file = 'infra/swarm/none.yml'; }, 'environments.prod/app.deploy.configs[0].file: infra/swarm/none.yml does not exist'],
   ['a public env file that is missing', (m) => { deployOf(m).environment.api.files = ['infra/swarm/gone.env']; }, 'environments.prod/app.deploy.environment.api.files[0]'],
-  ['a config path that leaves the environment directory', (m) => { deployOf(m).configs[0].file = '../secrets/api.enc'; }, 'must be a relative path inside the environment directory'],
+  ['a config path that leaves the environment directory', (m) => { deployOf(m).configs[0].file = '../secrets/api.enc.yaml'; }, 'must be a relative path inside the environment directory'],
   ['an image for a service the stack does not run', (m) => { deployOf(m).images.ghost = { app: 'ghost' }; }, 'environments.prod/app.deploy.images.ghost: ghost is not a service of the stack source'],
   ['a grant for an unknown service', (m) => { deployOf(m).secrets.grants[1].service = 'ghost'; }, 'environments.prod/app.deploy.secrets.grants[1].service: ghost is not a service'],
   ['a verify exec check on an unknown service', (m) => { deployOf(m).verify.exec[0].service = 'ghost'; }, 'environments.prod/app.deploy.verify.exec[0].service: ghost is not a service'],
-  ['a sealed member without a secrets file', (m) => { deployOf(m).secrets.grants[0].from[0].member = 'missing'; }, 'sealed member missing has no .starcistacks/<env>/<stack>/secrets/missing.enc', MEMBER_MISSING],
+  ['a sealed member without a secrets file', (m) => { deployOf(m).secrets.grants[0].from[0].member = 'missing'; }, 'sealed member missing has no .starcistacks/<env>/<stack>/secrets/missing.enc.yaml', MEMBER_MISSING],
   ['a build argument from an unknown sealed member', (m) => { deployOf(m).images.web.buildArgs.sealed.member = 'nowhere'; }, 'sealed member nowhere has no', MEMBER_MISSING],
   ['an all-zero placeholder backup image', (m) => { deployOf(m).backup.image = `alpine:3.21@sha256:${'0'.repeat(64)}`; }, 'environments.prod/app.deploy.backup.image: must be a digest-pinned image reference'],
   ['an unpinned backup image', (m) => { deployOf(m).backup.image = 'alpine:3.21'; }, 'environments.prod/app.deploy.backup.image'],

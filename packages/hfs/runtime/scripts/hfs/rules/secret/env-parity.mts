@@ -1,5 +1,5 @@
 // env-parity.mts - `env-required-unset` HFS_ENV_PARITY (OPS K5/K11): the environment keys a back end reads, the
-// keys sealed under `.starcistacks/<env>/<stack>/secrets/*.enc` and the keys the stack declares or passes are one set,
+// keys sealed under `.starcistacks/<env>/<stack>/secrets/*.enc.yaml` and the keys the stack declares or passes are one set,
 // compared by name only (every back-end app reads its environment only through the typed
 // `EnvSource` of `<app>.env.ts` and the capability `*.config.ts` parse helpers).
 //   R = keys the typed `EnvSource` readers consume, found by a static TypeScript walk of `*.env.ts`, `*.config.ts`
@@ -48,7 +48,7 @@ export const ENVIRONMENT_TOKENS = Object.freeze(['DEV', 'PROD', 'PRODUCTION', 'S
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ENV_SOURCE = /(?:\.env|\.config)\.ts$/u;
 const APP_MAIN = /(?:^|\/)apps\/[^/]+\/src\/main\.ts$/u;
-const SEALED_MEMBER = new RegExp(String.raw`^${UNIT_PATH_SOURCE}secrets/[^/]+\.enc(?:\.yaml)?$`, 'u');
+const SEALED_MEMBER = new RegExp(String.raw`^${UNIT_PATH_SOURCE}secrets/[^/]+\.enc\.yaml$`, 'u');
 const KEYS_ROSTER = new RegExp(String.raw`^${UNIT_PATH_SOURCE}runtime/env/KEYS\.md$`, 'u');
 /** A yaml of the stacks themselves; the Work beside them (brand, concepts, writing, the journeys, the Master Plan, the canvas) declares no key. */
 const STACK_YAML = /^\.starcistacks\/(?!(?:brand|canvas|concepts|uat|writing)\/|master-plan\.yaml$).+\.ya?ml$/u;
@@ -326,7 +326,7 @@ function declaredKeys(repoRoot: string, all: string[]) {
 function addRequiredFindings(reads: Parsed, sealed: Parsed, declared: Parsed, findings: Finding[]) {
   for (const read of reads.values()) {
     if (read.required && !sealed.has(read.key) && !declared.has(read.key)) {
-      findings.push(found(ENV_REQUIRED_UNSET, read.file, `${read.file} reads required ${read.key}, which is neither sealed under .starcistacks/<env>/<stack>/secrets/*.enc nor declared by the stack or KEYS.md`));
+      findings.push(found(ENV_REQUIRED_UNSET, read.file, `${read.file} reads required ${read.key}, which is neither sealed under .starcistacks/<env>/<stack>/secrets/*.enc.yaml nor declared by the stack or KEYS.md`));
     }
   }
 }

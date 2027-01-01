@@ -100,7 +100,7 @@ function scene(t: TestContext) {
   const config = {
     stack: 'shop', env: 'production', project: 'shop', repoRoot: root, stackFile: null, services: new Set(['db', 'api']),
     remote: { host: 'vps', releasesBase: posix(path.join(dir, 'base')), serverRecipient: null },
-    backup: { image: 'alpine', keepDays: 7, dir: posix(path.join(dir, 'backups')), volumes: [] }, ingress: null,
+    backup: { image: 'alpine', keepDays: 7, dir: posix(path.join(dir, 'backups')), volumes: [] },
     tasks: { sync: { service: 'api', command: ['node', 'sync.js'], timeoutSeconds: 30 } }, postDeploy: ['sync'],
     jobs: { service: 'api', command: ['node', 'jobs.js'] }, verify: { http: [], exec: [{ service: 'api', name: 'health', command: ['node', 'health.js'] }] },
   } as unknown as DeployConfig;

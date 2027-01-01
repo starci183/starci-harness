@@ -30,7 +30,7 @@ export const SOPS_MEMBER_RECIPIENTS = 'HFS_SOPS_MEMBER_RECIPIENTS';
 const SOPS_FILE = '.sops.yaml';
 const STACK_FILE = '.starcistacks/application-stacks.yaml';
 /** A sealed member of a unit, `.starcistacks/<env>/<stack>/secrets/<member>.enc.yaml`, capturing the unit id. */
-const MEMBER = new RegExp(String.raw`^${UNIT_PATH_SOURCE}secrets/[^/]+\.enc(?:\.yaml)?$`, 'u');
+const MEMBER = new RegExp(String.raw`^${UNIT_PATH_SOURCE}secrets/[^/]+\.enc\.yaml$`, 'u');
 const short = (recipient: string): string => `${recipient.slice(0, 12)}…`;
 
 /** What each recipient that does not belong in `env`'s set is, in words. */

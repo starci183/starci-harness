@@ -64,7 +64,7 @@ test('CI environment secrets and both kinds of variable name the same unit as th
 test('service credential custody follows the unit member parser and keeps operator references separate', () => {
   const schema = provisionOperationSchema().$defs.serviceCredential;
   const accepts = (file: string) => validateAgainstSchema({ ...CREDENTIAL, custody: { ...CREDENTIAL.custody, path: file } }, schema).length === 0;
-  for (const file of [MEMBER, '.starcistacks/staging/api-2/secrets/analysis.enc', '.starcistacks/prod/web/secrets/sonar-profile.enc.yaml']) {
+  for (const file of [MEMBER, '.starcistacks/staging/api-2/secrets/analysis.enc.yaml', '.starcistacks/prod/web/secrets/sonar-profile.enc.yaml']) {
     assert.ok(serviceMemberPath(file), file);
     assert.ok(accepts(file), file);
   }
@@ -144,9 +144,9 @@ test('missing, ambiguous, wrong-project or unopenable custody fails without read
   assert.equal(await ciMain(argv, { ...options, stdin: () => { reads += 1; return VALUE; } }), 2);
   assert.equal(reads, 0); assert.equal(contacts, 0);
   doc.services.sonar.credentials[0]!.custody.repository = 'project-a'; write();
-  fs.writeFileSync(path.join(root, '.starcistacks/dev/app/secrets/sonar.enc'), 'synthetic legacy duplicate');
+  fs.writeFileSync(path.join(root, '.starcistacks/dev/app/secrets/sonar.enc.yaml'), 'synthetic legacy duplicate');
   assert.equal(await ciMain(argv.slice(0, -1), options), 2);
-  fs.unlinkSync(path.join(root, '.starcistacks/dev/app/secrets/sonar.enc'));
+  fs.unlinkSync(path.join(root, '.starcistacks/dev/app/secrets/sonar.enc.yaml'));
   fs.writeFileSync(path.join(root, MEMBER), envelope(['OTHER_KEY']));
   assert.equal(await ciMain(argv.slice(0, -1), options), 2, 'a known missing key refuses without a decrypt');
   fs.unlinkSync(path.join(root, MEMBER));

@@ -126,8 +126,8 @@ function checkReleasesDirectory(run: Runner, report: Report, config: DeployConfi
   else report.bad(`releases directory ${base} is missing (create it once, owned by the deploy user)`);
 }
 
-/** The folders a deploy and `backup` write to on the manager: the unit's backups, its database backups under them, and the ingress stores. */
-const backupDirectories = (config: DeployConfig): string[] => [...new Set([backupBase(config), backupFolder(config), config.ingress?.backup?.dir].filter((dir): dir is string => typeof dir === 'string'))];
+/** The folders a deploy and `backup` write to on the manager: the unit's backups and its database backups under them. */
+const backupDirectories = (config: DeployConfig): string[] => [...new Set([backupBase(config), backupFolder(config)].filter((dir): dir is string => typeof dir === 'string'))];
 
 /** Each backup folder takes a file, or can still be made, by the deploy user, and age is there: what a migration's backup needs, said before a deploy. */
 function checkBackupFolders(run: Runner, report: Report, config: DeployConfig): void {

@@ -315,7 +315,7 @@ test('`stacks-secret-not-external` config reads reject secret paths, parent trav
   ingress.configs = ['routes'];
   const config = '.starcistacks/prod/app/infra/swarm/Caddyfile';
   value.put(config, 'app.example.test {\n  reverse_proxy api:3000\n}\n');
-  for (const file of ['../../secrets/routes.enc', '../../../../routes', path.join(value.root, config)]) {
+  for (const file of ['../../secrets/routes.enc.yaml', '../../../../routes', path.join(value.root, config)]) {
     value.model.configs = { routes: { file } };
     assert.ok(issuesFor(value, 'STACKS_INGRESS_INVALID/host').length > 0);
   }

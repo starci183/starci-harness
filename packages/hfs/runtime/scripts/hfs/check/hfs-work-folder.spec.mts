@@ -55,7 +55,7 @@ test(`HFS_STACKS_SHAPE: the Work in .starcistacks/ holds what its slots list and
   const at = (file: string) => `.starcistacks/${file}`;
   const legal = ['master-plan.yaml', 'brand/brand.md', 'brand/index.yaml', 'brand/assets/direction/list.html', 'concepts/README.md', 'concepts/orders.md',
     'concepts/index.yaml', 'concepts/orders/index.yaml', 'writing/README.md', 'writing/shared/voice.md', 'writing/items/part-1/rules.md', 'uat/sign-in.yaml'].map(at);
-  const refused = ['concepts/orders/notes.md', 'concepts/run.log', 'writing/items/data.yaml', 'writing/secrets/x.enc', 'uat/1-390.png', 'uat/sign-in/result.json', 'index.yaml'].map(at);
+  const refused = ['concepts/orders/notes.md', 'concepts/run.log', 'writing/items/data.yaml', 'writing/secrets/x.enc.yaml', 'uat/1-390.png', 'uat/sign-in/result.json', 'index.yaml'].map(at);
   const folders = ['features/orders/index.yaml', 'evidence/look/a.png'].map(at); // one finding a folder
   put(...legal, ...refused, ...folders);
   const named = (files: string[]) => run(files).filter((finding) => finding.code === 'HFS_STACKS_SHAPE' && files.some((file) => file === finding.path || file.startsWith(`${String(finding.path)}/`))).map(({ path: file }) => String(file));

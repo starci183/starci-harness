@@ -188,7 +188,7 @@ test('BACKUP_PROOF_MISSING: absent, untracked and unsafe proof references fail',
   const windowsRestore = path.win32.resolve('C:', os.tmpdir(), 'restore.md').replaceAll(path.win32.sep, '/');
   const references = [undefined, '', 'missing.md', '../restore.md', '/restore.md', windowsRestore,
     'evidence/../restore.md', 'evidence//restore.md', 'evidence/./restore.md',
-    '.starcistacks/prod/app/secrets/proof.enc', '.claude/proof.md', '.env', 'evidence/private.key',
+    '.starcistacks/prod/app/secrets/proof.enc.yaml', '.claude/proof.md', '.env', 'evidence/private.key',
     ['evidence', 'restore.md'].join(String.fromCodePoint(92))];
   for (const reference of references) withFixture((value: Fixture) => {
     value.spec.backup[0].restoreProof = reference;

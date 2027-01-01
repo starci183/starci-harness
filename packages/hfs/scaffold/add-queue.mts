@@ -482,7 +482,7 @@ export function planQueue({ repoRoot, repo, noun, patterns, now, pins }: { repoR
 /** Seals a placeholder redis-password member to the app's configured recipient; without one, `starci app secret init` seals it. */
 function sealRedisMembers(repoRoot: string, environments: readonly string[]): string[] {
   if (!environments.length || !fs.existsSync(path.join(repoRoot, '.sops.yaml'))) return [];
-  const recipients = (env: string) => configuredRecipients(repoRoot, path.join(repoRoot, '.starcistacks', env, 'secrets', `${MEMBER}.enc`));
+  const recipients = (env: string) => configuredRecipients(repoRoot, path.join(repoRoot, '.starcistacks', env, 'secrets', `${MEMBER}.enc.yaml`));
   let single: boolean;
   try { single = environments.every((env) => recipients(env).length === 1); } catch { single = false; }
   if (!single) return [];

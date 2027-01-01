@@ -242,7 +242,7 @@ test('the deploy runs the seed step between convergence and verification, and it
   } as unknown as Partial<DeployDeps>;
   // reason: the deploy reads only these members of the context.
   const ctx = { env: {}, cwd: root, now: () => 1000, spawn: () => ({ status: 0, stdout: '', stderr: '' }) } as unknown as StackContext;
-  const config = { stack: 'shop', project: 'shop', env: 'prod/app', repoRoot: root, remote: { serverRecipient: null }, backup: null, ingress: null, tasks: {}, postDeploy: [], services: new Set(['api', 'db']) } as unknown as DeployConfig;
+  const config = { stack: 'shop', project: 'shop', env: 'prod/app', repoRoot: root, remote: { serverRecipient: null }, backup: null, tasks: {}, postDeploy: [], services: new Set(['api', 'db']) } as unknown as DeployConfig;
   const dry = await deployRelease(ctx, config, { sourceSha: 'f'.repeat(40), out }, deps);
   assert.match(dry.lines.join('\n'), /seed after convergence, each entry unless its receipt/u);
   const result = await deployRelease(ctx, config, { sourceSha: 'f'.repeat(40), execute: true, out }, deps);

@@ -56,7 +56,7 @@ function sealedStarter(t: TestContext, grow: (root: string) => void = () => unde
   const values = new Map(members.map((member) => [member.slug, Object.fromEntries(member.keys.map((key) => [key, `throwaway-${key}`]))]));
   fs.mkdirSync(path.join(root, '.starcistacks', 'prod', 'app', 'secrets'), { recursive: true });
   const envelopes = members.map((member) => {
-    const file = `.starcistacks/prod/app/secrets/${member.slug}.enc`;
+    const file = `.starcistacks/prod/app/secrets/${member.slug}.enc.yaml`;
     fs.writeFileSync(path.join(root, file), `${member.keys.map((key) => `${key}=ENC[AES256_GCM,data:fixture,type:str]`).join('\n')}\nsops_age__list_0__map_recipient=age1fixtureaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n`);
     return file;
   });
@@ -83,7 +83,7 @@ async function provisionedRender({ root, values }: ReturnType<typeof sealedStart
   const created: string[] = [];
   const ctx = {
     env: { STARCI_SECRET_VERSION_KEY: 'throwaway-version-key' }, now: () => 0,
-    sops: { decrypt: (file: string) => values.get(path.basename(file, '.enc')) },
+    sops: { decrypt: (file: string) => values.get(path.basename(file, '.enc.yaml')) },
     spawn: (_command: string, args: readonly string[]) => {
       if (args[0] === 'stack') {
         override = stackConfigModels(args)[1] as unknown as Model;

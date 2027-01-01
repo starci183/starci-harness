@@ -150,7 +150,7 @@ async function run(t: TestContext, scenario: Scenario = {}) {
   const env = { SOPS_AGE_KEY_FILE: identity, DATABASE_URL: 'postgresql://owner:s3cret@db.example:5432/app' };
   // reason: deployRelease reads only spawn, env, now and cwd of the context, repoRoot, stack, project, remote, backup, ingress, tasks and postDeploy of the config, and the seams the doubles replace.
   const ctx = { spawn, env, now: () => Date.now(), cwd: root } as unknown as StackContext;
-  const config = { stack: 'shop', env: 'production', project: 'shop', repoRoot: root, remote: { serverRecipient: null }, backup: null, ingress: null, tasks: {}, postDeploy: [], ...(scenario.services ? { services: new Set(scenario.services) } : {}) } as unknown as DeployConfig;
+  const config = { stack: 'shop', env: 'production', project: 'shop', repoRoot: root, remote: { serverRecipient: null }, backup: null, tasks: {}, postDeploy: [], ...(scenario.services ? { services: new Set(scenario.services) } : {}) } as unknown as DeployConfig;
   const result = await deployRelease(ctx, config, { sourceSha: 'f'.repeat(40), execute: scenario.execute ?? true, out, skipPublic: scenario.skipPublic, dbUrlEnv: scenario.dbUrlEnv }, deps as unknown as Partial<DeployDeps>);
   const steps = ((result.data?.steps ?? []) as { step: string; ok: boolean }[]).map((entry) => entry.step);
   return { result, order, rolesAfter, steps, root, ctx, config, deps, state, records, psql, rolesSql };

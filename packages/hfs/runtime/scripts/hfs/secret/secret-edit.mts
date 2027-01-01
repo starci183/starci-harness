@@ -212,11 +212,11 @@ function removeMember({
       `${label} still holds ${keyCount(envelope.keys.length)} (${envelope.keys.join(", ")}); unset them first, or pass --force-nonempty to delete the whole member`,
     );
   if (!execute) {
-    stdout(`dry run: would remove ${label}.enc (${keyCount(envelope.keys.length)}); add --execute\n`);
+    stdout(`dry run: would remove ${label}.enc.yaml (${keyCount(envelope.keys.length)}); add --execute\n`);
     return 0;
   }
   deleteSealed(file);
-  stdout(`removed ${label}.enc (${keyCount(envelope.keys.length)})\n`);
+  stdout(`removed ${label}.enc.yaml (${keyCount(envelope.keys.length)})\n`);
   return 0;
 }
 

@@ -256,7 +256,7 @@ function declarationLine(environment: string, { declared, byHand, grant, tooling
   return "";
 }
 
-/** The app root of a sealed member: `<root>/.starcistacks/<env>/<stack>/secrets/<slug>.enc`. */
+/** The app root of a sealed member: `<root>/.starcistacks/<env>/<stack>/secrets/<slug>.enc.yaml`. */
 const appRootOf = (file: string): string => path.resolve(path.dirname(file), "..", "..", "..", "..");
 
 /**

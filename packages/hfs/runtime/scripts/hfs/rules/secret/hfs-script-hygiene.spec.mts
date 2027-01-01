@@ -56,7 +56,7 @@ test(`HFS_SCRIPT_PLAINTEXT_LOAD: accepts sealed CLI and metadata operations with
     'tests/custody.spec.mjs': 'source secrets.env\n',
     'secrets.env': 'content must never be read by this finder',
     '.claude/secret.env': 'content must never be read by this finder',
-    '.starcistacks/production/secrets/api.enc': 'content must never be read by this finder',
+    '.starcistacks/production/secrets/api.enc.yaml': 'content must never be read by this finder',
   });
   const original = fs.readFileSync;
   const reads: string[] = [];
@@ -67,7 +67,7 @@ test(`HFS_SCRIPT_PLAINTEXT_LOAD: accepts sealed CLI and metadata operations with
   let findings;
   try { findings = scriptHygieneFindings(context); } finally { fs.readFileSync = original; }
   assert.deepEqual(findings, []);
-  assert.equal(reads.some((file) => file.endsWith('/secrets.env') || file.endsWith('/secret.env') || file.endsWith('.enc')), false);
+  assert.equal(reads.some((file) => file.endsWith('/secrets.env') || file.endsWith('/secret.env') || file.endsWith('.enc.yaml')), false);
 });
 
 test(`HFS_SCRIPT_XTRACE: refuses set, shell invocation, shebang, workflows and reveal`, (t) => {

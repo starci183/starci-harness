@@ -5,7 +5,7 @@ import {
 } from 'node:crypto';
 
 // Bootstrap only; interoperable with https://c2sp.org/age and getsops/sops.
-// See SOPS aes/cipher.go, sops.go, stores/dotenv/store.go, stores/flatten.go.
+// See SOPS aes/cipher.go, sops.go, stores/yaml/store.go, stores/flatten.go.
 const ALPHABET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
 const GENERATORS = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
 const PRIVATE_PREFIX = Buffer.from('302e020100300506032b656e04220420', 'hex');
@@ -157,20 +157,20 @@ function sopsEncrypt(
 
 function bootstrapEntries(values: unknown): [string, string][] {
   if (!values || typeof values !== 'object' || Array.isArray(values)) {
-    throw new Error('Bootstrap values must be a dotenv key/value object');
+    throw new Error('Bootstrap values must be a key/value object');
   }
   const entries = Object.entries(values);
   if (!entries.length) throw new Error('Bootstrap requires at least one value');
   for (const [name, value] of entries) {
     if (!/^[A-Za-z_]\w*$/.test(name) || name.startsWith('sops_') || name.endsWith('_unencrypted')) {
-      throw new Error('Bootstrap contains an invalid or reserved dotenv key');
+      throw new Error('Bootstrap contains an invalid or reserved key');
     }
     if (typeof value !== 'string' || !value.length) throw new Error('Bootstrap values must be nonempty strings');
   }
   return entries;
 }
 
-/** Encrypt bootstrap values to the app's public key; no private key is needed. */
+/** Encrypt bootstrap values to the app's public key as a sops YAML document; no private key is needed. */
 export function sealBootstrapValues({
   values,
   recipient,
@@ -186,17 +186,20 @@ export function sealBootstrapValues({
     const digest = createHash('sha512');
     const lines = entries.map(([name, value]) => {
       digest.update(value, 'utf8');
-      return name + '=' + sopsEncrypt(value, dataKey, name + ':');
+      return name + ': ' + sopsEncrypt(value, dataKey, name + ':');
     });
     const mac = sopsEncrypt(digest.digest('hex').toUpperCase(), dataKey, modified);
-    const wrapped = armor(ageSealDataKey(dataKey, recipientBytes)).replaceAll('\n', String.raw`\n`);
+    const wrapped = armor(ageSealDataKey(dataKey, recipientBytes)).trimEnd().split('\n').map((line) => '                ' + line);
     lines.push(
-      'sops_age__list_0__map_enc=' + wrapped,
-      'sops_age__list_0__map_recipient=' + recipient,
-      'sops_lastmodified=' + modified,
-      'sops_mac=' + mac,
-      'sops_unencrypted_suffix=_unencrypted',
-      'sops_version=3.9.4',
+      'sops:',
+      '    age:',
+      '        - recipient: ' + recipient,
+      '          enc: |',
+      ...wrapped,
+      '    lastmodified: "' + modified + '"',
+      '    mac: ' + mac,
+      '    unencrypted_suffix: _unencrypted',
+      '    version: 3.9.4',
     );
     return lines.join('\n') + '\n';
   } finally {

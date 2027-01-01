@@ -21,7 +21,7 @@ test('the managed .gitattributes keeps binaries binary under the LF text rule of
     return Object.fromEntries(out.trim().split(/\r?\n/u).map((line) => { const [, name, value] = line.split(': '); return [name, value]; }));
   };
   for (const file of ['.starcistacks/brand/references/chip.png', '.starcistacks/brand/assets/logo.webp', '.starcistacks/images/web/font.woff2',
-    'fe/apps/web/public/hero.jpg', '.starcistacks/prod/secrets/app.enc']) {
+    'fe/apps/web/public/hero.jpg']) {
     const got = attrs(file);
     assert.equal(got.text, 'unset', `${file} is not text`);
     assert.equal(got.diff, 'unset', `${file} has no text diff`);

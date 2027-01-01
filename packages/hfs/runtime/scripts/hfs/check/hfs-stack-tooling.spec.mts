@@ -144,7 +144,7 @@ test(`${CODE}: accepts comments, documents, specs, credentials and the managed w
   const command = 'docker stack deploy -c stack.yaml shop\n';
   const files = {
     'src/app.mjs': command, 'deploy/README.md': command, 'deploy/notes.txt': command, 'scripts/guide.md': command,
-    'scripts/ship.spec.mjs': command, 'scripts/ship.test.js': command, 'deploy/secrets.env': command, 'deploy/secrets/token.enc': command,
+    'scripts/ship.spec.mjs': command, 'scripts/ship.test.js': command, 'deploy/secrets.env': command, 'deploy/secrets/token.enc.yaml': command,
     'deploy/.env.production': command, '.github/workflows/stack-deploy.yml': workflow('docker stack deploy -c stack.yaml shop'),
     'deploy/swarm/render.md': command, 'deploy/swarm/render.mjs.txt': command, 'deploy/swarm/prepare': 'docker stack rm shop\n',
     'deploy/swarm/comments.sh': '# docker swarm init\n  # docker volume create x\n',

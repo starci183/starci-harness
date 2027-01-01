@@ -229,7 +229,7 @@ async function deploy(t: TestContext, world: World = {}, options: Record<string,
     verifyStack: step('verify', world.verifyOk !== false),
     postDeployStack: step('post-deploy'),
   } as unknown as Partial<DeployDeps>;
-  const config = configOf({ stack: 'shop', env: 'production', ingress: null, tasks: {}, postDeploy: [] });
+  const config = configOf({ stack: 'shop', env: 'production', tasks: {}, postDeploy: [] });
   const ctx = contextOf({ spawn, env: {}, now: (() => { let clock = Date.UTC(2026, 9, 31, 10, 0, 0); return () => (clock += 1000); })(), sleep: async () => {}, ...ctxExtra });
   const run = () => deployRelease(ctx, config, { sourceSha: SHA, execute: true, out, ...options }, deps);
   return { run, records, order, stored, pulls };
@@ -411,7 +411,7 @@ test('an urgent deploy is an attempt of its own trigger, journals its floor refu
   const ctx = contextOf({ cwd: root, env: { SOPS_AGE_KEY_FILE: identity, STARCI_ROLE: 'owner' }, now: Date.now, sleep: async () => {}, spawn });
   const out = path.join(root, 'out');
   fs.mkdirSync(out);
-  const config = configOf({ repoRoot: root, project: 'shop', stack: 'shop', env: 'production', ingress: null, tasks: {}, postDeploy: [], remote: { serverRecipient: null }, backup: null });
+  const config = configOf({ repoRoot: root, project: 'shop', stack: 'shop', env: 'production', tasks: {}, postDeploy: [], remote: { serverRecipient: null }, backup: null });
   const rendered = { renderRelease: async (_c: unknown, _k: unknown, o: { out: string }) => { fs.writeFileSync(path.join(o.out, 'stack.yaml'), NEW_STACK); fs.writeFileSync(path.join(o.out, 'release.json'), JSON.stringify({ sourceSha: sha })); return { ok: true, lines: [] }; } };
   const result = await deployRelease(ctx, config, { sourceSha: sha, execute: true, urgent: true, out, reason: 'tonight' }, { ...deps, ...rendered } as Partial<DeployDeps>);
   assert.equal(result.ok, false);

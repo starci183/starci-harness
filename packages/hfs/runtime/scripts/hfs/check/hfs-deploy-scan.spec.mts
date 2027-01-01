@@ -169,7 +169,7 @@ test('deploy scan findings never expose source values and skip credential files,
     'deploy/release.sh': 'psql "synthetic-do-not-report"\n',
     'deploy/secrets.env': 'crontab synthetic-only\n',
     'scripts/.env': 'crontab synthetic-only\n',
-    'deploy/secrets/db.enc': 'crontab synthetic-only\n',
+    'deploy/secrets/db.enc.yaml': 'crontab synthetic-only\n',
     'deploy/binary.sh': 'crontab\0data',
     'deploy/large.sh': `crontab\n${' '.repeat(1024 * 1024)}`,
   };

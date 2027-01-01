@@ -8,7 +8,6 @@ import { decrypt as sopsDecrypt } from "../../api/sops/decrypt.mjs";
 import { seal as sopsSeal } from "../../api/sops/seal.mjs";
 import type { SopsResult } from "../../api/sops/lib.mjs";
 import { updateKeys as sopsUpdateKeys } from "../../api/sops/update-keys.mjs";
-import { isLegacyName } from "../../lib/sealed-member.mjs";
 import { invocationDir } from "../../lib/roots.mjs";
 import { unitOfPath } from "../../lib/stack-units.mjs";
 import { envelopeOf } from "./secret-document.mjs";
@@ -142,7 +141,7 @@ function identityMissing(
 function unruledMessage(repoRoot: string, file: string): string {
   const relative = path.relative(repoRoot, file).split(path.sep).join("/");
   const environment = unitOfPath(relative) ?? "<env>/<stack>";
-  return `SECRET_SOPS_RULE_MISSING: no creation rule of .sops.yaml matches ${relative} (a rule that ends in .enc$ does not match .enc.yaml), so sops cannot seal it; run starci app secret init --env ${environment}, which writes the per-environment rules`;
+  return `SECRET_SOPS_RULE_MISSING: no creation rule of .sops.yaml matches ${relative}, so sops cannot seal it; run starci app secret init --env ${environment}, which writes the per-environment rules`;
 }
 
 function sealRecipients(
@@ -151,8 +150,8 @@ function sealRecipients(
   named: string[],
 ): { recipients: string[]; ruled: boolean } {
   try {
-    const rule = configuredRecipients(repoRoot, file);
     if (!sopsFindsRule(repoRoot, file)) throw new SecretError(unruledMessage(repoRoot, file), "SECRET_SOPS_RULE_MISSING");
+    const rule = configuredRecipients(repoRoot, file);
     return { recipients: named.length ? named : rule, ruled: true };
   } catch (error) {
     const existing = named.length ? named : fs.existsSync(file) ? recipientsOf(file) : [];
@@ -262,15 +261,11 @@ export function defaultSops(
       const result = sopsDecrypt(binary, ["decrypt", "--input-type", type, "--output-type", type, file], { env: selectedEnv, cwd: repoRoot, invocation });
       if (result.status !== 0) throw refuse(`open ${path.basename(file)}; is the age identity a recipient of it?`, result, file, type);
     },
-    /**
-     * The KEY map of a member. A YAML or JSON member decrypts to JSON, so every value comes back byte for byte (a multi-line
-     * key, a trailing newline, a carriage return); a legacy dotenv member decrypts to dotenv, whose LF is escaped.
-     */
+    /** The KEY map of a member: decrypted to JSON, so every value comes back byte for byte (a multi-line key, a trailing newline, a carriage return). */
     decrypt(file: string, format: string): Record<string, string> {
-      const exact = format === "yaml" || format === "json";
       const result = sopsDecrypt(
         binary,
-        ["decrypt", "--input-type", format, "--output-type", exact ? "json" : "dotenv", file],
+        ["decrypt", "--input-type", format, "--output-type", "json", file],
         { env: selectedEnv, cwd: repoRoot, invocation },
       );
       if (result.status !== 0)
@@ -280,16 +275,7 @@ export function defaultSops(
           file,
           format,
         );
-      if (exact) return exactMap(result.stdout);
-      const map: Record<string, string> = Object.create(null);
-      for (const line of String(result.stdout).split(/\r?\n/u)) {
-        if (!line || line.startsWith("#")) continue;
-        const match = /^([A-Za-z_]\w*)=(.*)$/u.exec(line);
-        if (!match || Object.hasOwn(map, match[1] as string))
-          throw new SecretError("sops returned an invalid dotenv document");
-        map[match[1] as string] = (match[2] as string).replaceAll(String.raw`\n`, "\n");
-      }
-      return map;
+      return exactMap(result.stdout);
     },
     decryptTree(file: string): unknown {
       const result = sopsDecrypt(
@@ -336,11 +322,11 @@ export function defaultSops(
     updateKeys(file: string): void {
       const result = sopsUpdateKeys(
         binary,
-        { file: path.resolve(file), config: path.join(path.resolve(repoRoot), ".sops.yaml"), inputType: isLegacyName(file) ? "dotenv" : "yaml" },
+        { file: path.resolve(file), config: path.join(path.resolve(repoRoot), ".sops.yaml"), inputType: "yaml" },
         { env: selectedEnv, cwd: repoRoot, invocation },
       );
       if (result.status !== 0)
-        throw refuse(`update the keys of ${path.basename(file)}; is the age identity a recipient of it?`, result, file, isLegacyName(file) ? "dotenv" : "yaml");
+        throw refuse(`update the keys of ${path.basename(file)}; is the age identity a recipient of it?`, result, file, "yaml");
     },
     seal(request: SealRequest): string {
       const { recipients, ruled } = publicStorage(() => sealRecipients(repoRoot, request.filenameOverride, request.recipients));

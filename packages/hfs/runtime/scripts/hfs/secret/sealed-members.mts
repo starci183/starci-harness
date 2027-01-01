@@ -22,7 +22,7 @@ export interface SealedMember {
 // reason: a declaration is parsed YAML/JSON from disk (a slug string, or {where | name, keys?})
 type ParsedDocument = any;
 
-const MEMBER = /^secrets\/([a-z0-9][a-z0-9-]*)(?:\.enc(?:\.yaml)?)?$/u;
+const MEMBER = /^secrets\/([a-z0-9][a-z0-9-]*)(?:\.enc\.yaml)?$/u;
 const KEY = /^[A-Z][A-Z0-9_]*$/u;
 
 function readDocument(file: string, format: 'json' | 'yaml'): ParsedDocument {
@@ -47,7 +47,7 @@ function rosterKeys(repoRoot: string, member: { env: string; slug: string }): st
   for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/u)) {
     const key = /^\|\s*`([A-Z][A-Z0-9_]*)`\s*\|/u.exec(line)?.[1];
     if (!key) continue;
-    const locations = [...line.matchAll(/(?:secrets\/|\/run\/secrets\/)([a-z0-9][a-z0-9-]*)(?:\.enc(?:\.yaml)?)?/gu)];
+    const locations = [...line.matchAll(/(?:secrets\/|\/run\/secrets\/)([a-z0-9][a-z0-9-]*)(?:\.enc\.yaml)?/gu)];
     if (locations.some((match) => match[1] === member.slug)) keys.push(key);
   }
   return keys;
@@ -131,8 +131,7 @@ export function materializeDeclaredPlaceholders(repoRoot: string, { recipient, r
   for (const member of declaredSealedMembers(repoRoot).filter((declared) => only(declared))) {
     const directory = path.join(repoRoot, '.starcistacks', member.env, 'secrets');
     if (fs.existsSync(memberFile(directory, member.slug))) continue;
-    // The sops-free bootstrap sealer writes dotenv only, so its placeholder is a legacy `.enc` until `migrate` moves it.
-    const file = sops ? memberFile(directory, member.slug) : path.join(directory, `${member.slug}.enc`);
+    const file = memberFile(directory, member.slug);
     const relative = path.relative(repoRoot, file).split(path.sep).join('/');
     const age = (recipientsForFile?.(file) ?? [recipient]) as string[];
     if (!age.length || age.some((value) => !/^age1[a-z0-9]+$/u.test(value ?? '')))
@@ -141,7 +140,7 @@ export function materializeDeclaredPlaceholders(repoRoot: string, { recipient, r
     const values = Object.fromEntries(member.keys.map((key) => [key, placeholderValue(key)]));
     const adapter = (sops ?? { seal: () => sealBootstrapValues({ values, recipient: age[0] as string }) }) as unknown as SecretSops;
     setSecretValues(repoRoot, { slug: member.slug, values, env: member.env }, {
-      age, processEnv, sops: adapter, write, legacy: !sops,
+      age, processEnv, sops: adapter, write,
     });
     members.push(relative);
   }

@@ -43,35 +43,6 @@ export interface BackupBlock { image: string; keepDays: number; dir: string | nu
 export interface NotifyBlock { webhook: { member: string; key: string }; on: string[] }
 export interface RegistryBlock { host: string; visibility: string; namespace?: string | undefined; pushSecret?: PushSecret | undefined; pullSecret?: PullSecret | undefined; mirrorGhcr?: true | undefined }
 
-export interface IngressLegacy { dir: string; dynamicDir: string; container: string }
-export interface IngressUpstream {
-  name: string; hosts: string[]; container: string | null; hostAddress: string | null; port: number; aliases: string[]; middlewares: string[];
-}
-export interface IngressVerify { host: string; path: string; status: number | null }
-export interface IngressRedirect { host: string; to: string; status: number }
-export interface IngressPublish { file: string; supersedes: string[] }
-export interface RehearsalPorts { http: number; https: number }
-export interface IngressTakeover { gateSeconds: number; rehearsalPorts: RehearsalPorts }
-/** The normalised `deploy.ingress` block (stack-ingress-config.mts). */
-export interface IngressConfig {
-  name: string;
-  image: string | null;
-  args: string[] | null;
-  service: string;
-  network: string;
-  acmeVolume: string;
-  legacy: IngressLegacy;
-  upstreams: IngressUpstream[];
-  routes: string | null;
-  middlewares: Record<string, Record<string, unknown>>;
-  verify: IngressVerify[];
-  drop: string[];
-  redirects: IngressRedirect[];
-  backup: { dir: string } | null;
-  publish: IngressPublish | null;
-  takeover: IngressTakeover;
-}
-
 /** The normalised `deploy` block of one environment (stack-deploy-config.mts). */
 export interface DeployBlock {
   /** deploy.kind: swarm (default) or k3s (contexts/work/release.md). */
@@ -100,7 +71,6 @@ export interface DeployBlock {
   postDeploy: string[];
   backup: BackupBlock | null;
   notify: NotifyBlock | null;
-  ingress: IngressConfig | null;
   registry: RegistryBlock;
   /** Only an explicit public GHCR declaration can use the shared image build path. */
   sharedImages?: boolean;

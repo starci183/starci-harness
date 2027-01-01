@@ -42,7 +42,7 @@ Production browser build values live in `.starcistacks/application-stacks.yaml` 
 
 `npm test` runs the back end's unit specs with per-file coverage. Optional integration specs run with `npm run test:integration`, and e2e flows with `npm run test:e2e`, against the local database (`npm run db:start`, then `npm run db:push`); both run on request only, on the slots `.starcistacks/application-stacks.yaml` declares under `tests:` (one file at a time when absent), and a spec whose inputs are unchanged since its last green run is skipped and reported cached (`starci test integration` and `starci test e2e`, `--full` ignores the cache, `--spec <path>` runs one regardless).
 
-The public runtime template tracks only sealed member names. Scaffolding creates this app's own age recipient and encrypts generated placeholder values into the declared `.starcistacks/<env>/<stack>/secrets/*.enc` members. Keep the matching host age identity in untracked local custody, then use `starci app secret set` to replace each placeholder with an actual value before deployment. Product apps retain sealed member custody. Runtime specs use disposable copies with ephemeral identities and remove them afterwards.
+The public runtime template tracks only sealed member names. Scaffolding creates this app's own age recipient and encrypts generated placeholder values into the declared `.starcistacks/<env>/<stack>/secrets/*.enc.yaml` members. Keep the matching host age identity in untracked local custody, then use `starci app secret set` to replace each placeholder with an actual value before deployment. Product apps retain sealed member custody. Runtime specs use disposable copies with ephemeral identities and remove them afterwards.
 
 ## Database changes
 

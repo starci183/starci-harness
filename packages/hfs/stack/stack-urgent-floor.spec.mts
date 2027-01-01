@@ -241,7 +241,7 @@ const STACK = [
   '  agent:', `    image: registry.example/agent@sha256:${DIGEST}`, '    deploy:', '      mode: global',
   '',
 ].join('\n');
-const DEPLOY_CONFIG = { stack: 'shop', ingress: null, tasks: {}, postDeploy: [] };
+const DEPLOY_CONFIG = { stack: 'shop', tasks: {}, postDeploy: [] };
 
 /** deployRelease over stubbed collaborators and a recording docker; `order` holds the phases, `deploys` the files each `docker stack deploy` read. */
 async function firstDeploy(t: TestContext, { stepOk = true, plain = false, db = 'postgres' }: { stepOk?: boolean; plain?: boolean; db?: string } = {}) {

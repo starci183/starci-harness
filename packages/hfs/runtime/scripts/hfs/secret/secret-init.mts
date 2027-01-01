@@ -21,14 +21,11 @@ import {
 } from "./secret-files.mjs";
 
 /** The app-wide rule: the members of every unit `.starcistacks/<env>/<stack>/secrets/` (scripts/lib/stack-units.mts). */
-const PATH_RULE = String.raw`\.starcistacks[/\\][^/\\]+[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$`;
-/** The rule an earlier init wrote, which matches legacy `.enc` members only; init and recipients treat it as the app's own. */
-const LEGACY_PATH_RULE = String.raw`\.starcistacks[/\\][^/\\]+[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc$`;
-/** The path_regex of one unit's rule (`environment` is the unit id `<env>/<stack>`, its slash matching either separator): its members, current or legacy. */
+const PATH_RULE = String.raw`\.starcistacks[/\\][^/\\]+[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc\.yaml$`;
+/** The path_regex of one unit's rule (`environment` is the unit id `<env>/<stack>`, its slash matching either separator): its members. */
 export const environmentRule = (environment: string): string =>
-  String.raw`\.starcistacks[/\\]` + environment.split('/').join(String.raw`[/\\]`) + String.raw`[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$`;
+  String.raw`\.starcistacks[/\\]` + environment.split('/').join(String.raw`[/\\]`) + String.raw`[/\\]secrets[/\\][^/\\]+\.enc\.yaml$`;
 const AGE_IDENTITY_NAME = /^SOPS_AGE_KEY(?:_FILE)?$/i;
-const INITIALIZATION_PATH_RULES: readonly (string | undefined)[] = [PATH_RULE, LEGACY_PATH_RULE];
 const MANAGED_HEADER = "# Managed by starci app secret init and recipients: one rule per environment, public age recipients only.\n";
 
 /** One creation rule of an app's .sops.yaml. */
@@ -83,6 +80,11 @@ export interface PolicyRules {
   skipped: string[];
 }
 
+/** The app's stack declaration, or null when it cannot be read. */
+const stackDocOf = (repoRoot: string): unknown => {
+  try { return parseYaml(fs.readFileSync(path.join(repoRoot, ".starcistacks", "application-stacks.yaml"), "utf8")); } catch { return null; }
+};
+
 /**
  * The creation rules of the recipient policy (model B; lib/sops-recipients.mts): one rule per environment the stack declares,
  * written before any app-wide rule. A dev environment gets the harness recipient alone; a deployed one its server key plus the server's backup,
@@ -90,8 +92,7 @@ export interface PolicyRules {
  * never rotates a recipient. One whose set cannot be resolved yet gets no rule, and the reason is returned.
  */
 export function policyCreationRules(repoRoot: string, rules: readonly SopsRule[], policy: RecipientPolicy = recipientPolicy()): PolicyRules {
-  let stackDoc: unknown = null;
-  try { stackDoc = parseYaml(fs.readFileSync(path.join(repoRoot, ".starcistacks", "application-stacks.yaml"), "utf8")); } catch { stackDoc = null; }
+  const stackDoc = stackDocOf(repoRoot);
   // The units the declaration declares; a key that is no unit id is refused by the shape rule and gets no rule.
   const environments = declaredUnits(stackDoc).sort();
   const next: SopsRule[] = [...rules];
@@ -100,7 +101,7 @@ export function policyCreationRules(repoRoot: string, rules: readonly SopsRule[]
     if (firstRuleFor(next as CreationRule[], memberProbe(environment)) >= 0) { result.kept.push(environment); continue; }
     const expected = expectedRecipients(policy, environment, serverRecipientOf(stackDoc, environment), policyAppOf(repoRoot));
     if (expected.unresolved.length) { result.skipped.push(`${environment}: ${expected.unresolved.join("; ")}`); continue; }
-    const appWide = next.findIndex((rule) => !rule?.path_regex || INITIALIZATION_PATH_RULES.includes(rule.path_regex));
+    const appWide = next.findIndex((rule) => !rule?.path_regex || rule.path_regex === PATH_RULE);
     next.splice(appWide < 0 ? next.length : appWide, 0, { path_regex: environmentRule(environment), age: expected.recipients.join(",") });
     result.written.push(environment);
   }
@@ -220,16 +221,12 @@ export function configuredRecipients(repoRoot: string, file: string): string[] {
     throw new Error(
       ".sops.yaml requires creation_rules; run starci app secret init",
     );
-  // A `.enc.yaml` member also matches a rule written for the legacy `.enc` spelling, so an app's existing .sops.yaml keeps
-  // sealing until `starci app secret recipients` rewrites it.
-  const spellings = [relative, ...(relative.endsWith(".enc.yaml") ? [relative.slice(0, -".yaml".length)] : [])];
   const rule = config.creation_rules.find((entry) => {
     try {
       return (
         !entry.path_regex ||
-        spellings.some((spelling) =>
-          new RegExp(entry.path_regex as string).test(spelling) ||
-          new RegExp(entry.path_regex as string).test(spelling.replaceAll("/", "\\")))
+        new RegExp(entry.path_regex as string).test(relative) ||
+        new RegExp(entry.path_regex as string).test(relative.replaceAll("/", "\\"))
       );
     } catch {
       throw new Error(".sops.yaml has an invalid path_regex");
@@ -251,8 +248,7 @@ export function configuredRecipients(repoRoot: string, file: string): string[] {
 
 /**
  * Whether sops itself finds a creation rule for `file`: the first rule whose path_regex matches the path as written (sops reads the file's own
- * name, so a `.enc.yaml` member is not matched by a rule written for the legacy `.enc` spelling, which configuredRecipients tolerates when it
- * only reads recipients). A rule with no path_regex matches everything.
+ * name). A rule with no path_regex matches everything.
  */
 export function sopsFindsRule(repoRoot: string, file: string): boolean {
   let config: SopsConfig | null | undefined; // reason: parsed YAML boundary, read from disk
@@ -459,10 +455,12 @@ export function environmentRecipients(
   }
   if (!next.length) throw new Error(`${environment} keeps at least one recipient`);
   const regex = environmentRule(environment);
-  const own = rules.findIndex((rule) => rule?.path_regex === regex);
-  if (own >= 0) rules[own] = { ...rules[own], age: next.join(",") };
+  // The unit's own rule is the one sops reads for its members, when it reaches no other unit's (an app-wide rule does).
+  const read = firstRuleFor(rules as CreationRule[], memberProbe(environment));
+  const own = read >= 0 && rules[read]?.path_regex && [...declaredUnits(stackDocOf(repoRoot)).filter((other) => other !== environment), 'undeclared/unit'].every((other) => firstRuleFor([rules[read]] as CreationRule[], memberProbe(other)) < 0) ? read : -1;
+  if (own >= 0) rules[own] = { ...rules[own], path_regex: regex, age: next.join(",") };
   else {
-    const appWide = rules.findIndex((rule) => !rule?.path_regex || INITIALIZATION_PATH_RULES.includes(rule.path_regex));
+    const appWide = rules.findIndex((rule) => !rule?.path_regex || rule.path_regex === PATH_RULE);
     rules.splice(appWide < 0 ? rules.length : appWide, 0, { path_regex: regex, age: next.join(",") });
   }
   if (!execute) {

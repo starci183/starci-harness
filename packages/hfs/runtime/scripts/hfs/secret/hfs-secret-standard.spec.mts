@@ -21,9 +21,6 @@ const FAKE = ["fake-merchant-1", "fake-ipn-2", "fake-signing-3"] as const;
 const sealedYaml = (keys: readonly string[], recipients: readonly string[] = [OWNER]) =>
   `${keys.map((key) => `${key}: ${ENC}`).join("\n")}\nsops:\n  age:\n${recipients.map((recipient) => `    - recipient: ${recipient}\n      enc: |\n        -----BEGIN AGE ENCRYPTED FILE-----\n        YWdl\n        -----END AGE ENCRYPTED FILE-----\n`).join("")}  lastmodified: "2026-10-29T00:00:00Z"\n  mac: ${ENC}\n  version: 3.13.2\n`;
 
-/** A legacy sops dotenv envelope naming `keys`. */
-const sealedDotenv = (keys: readonly string[]) =>
-  `${keys.map((key) => `${key}=${ENC}`).join("\n")}\nsops_age__list_0__map_recipient=${OWNER}\nsops_age__list_0__map_enc=-----BEGIN AGE ENCRYPTED FILE-----\\nYWdl\\n-----END AGE ENCRYPTED FILE-----\nsops_mac=${ENC}\nsops_version=3.13.2\n`;
 
 /** The keys of a YAML plaintext the fake seal received, parsed as sops would read it. */
 const plainMap = (plaintext: string): Record<string, string> => parseYaml(plaintext);
@@ -36,15 +33,15 @@ interface Seal { format: string; map: Record<string, string>; recipients: string
 const fakeSops = (seals: Seal[], stored: Record<string, string> = {}): SecretSops => ({
   decrypt: () => ({ ...stored }),
   seal: (request: { inputType: string; plaintext: string; recipients: string[]; filenameOverride: string }) => {
-    const map = request.inputType === "yaml" ? plainMap(request.plaintext) : Object.fromEntries(request.plaintext.split("\n").filter(Boolean).map((line): [string, string] => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1)]));
+    const map = plainMap(request.plaintext);
     seals.push({ format: request.inputType, map, recipients: request.recipients, file: path.basename(request.filenameOverride) });
-    return request.inputType === "yaml" ? sealedYaml(Object.keys(map)) : sealedDotenv(Object.keys(map));
+    return sealedYaml(Object.keys(map));
   },
 }) as unknown as SecretSops;
 
 const sopsConfig = (root: string, rules: [string, string][]) =>
   fs.writeFileSync(path.join(root, ".sops.yaml"), `creation_rules:\n${rules.map(([regex, age]) => `  - path_regex: '${regex}'\n    age: ${age}\n`).join("")}`);
-const APP_WIDE = String.raw`\.starcistacks[/\\][^/\\]+[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc$`;
+const APP_WIDE = String.raw`\.starcistacks[/\\][^/\\]+[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc\.yaml$`;
 
 test("set creates <member>.enc.yaml as sops YAML whose values keep every byte, and --from-file reads a key byte for byte", async (t) => {
   const { root, dir, env } = app(t);
@@ -74,23 +71,11 @@ test("--from-file names a key of this set once, and an empty file seals nothing"
   assert.equal(fs.existsSync(path.join(dir, "gateway.enc.yaml")), false);
 });
 
-test("a legacy dotenv member stays dotenv to its own recipients until split moves it", async (t) => {
-  const { root, dir, env } = app(t);
-  fs.writeFileSync(path.join(dir, "gateway.enc"), sealedDotenv(["GATEWAY_MERCHANT_ID"]));
-  const seals: Seal[] = [];
-  const result = await run(["set", "--env", "dev/app", "gateway", "GATEWAY_IPN_SECRET_KEY"], { cwd: root, env, stdin: () => FAKE[1], sops: fakeSops(seals, { GATEWAY_MERCHANT_ID: FAKE[0] }) });
-  assert.equal(result.code, 0, result.err);
-  assert.equal(seals[0]?.format, "dotenv");
-  assert.equal(seals[0]?.file, "gateway.enc");
-  assert.deepEqual(seals[0]?.recipients, [OWNER]);
-  assert.equal(memberFile(dir, "gateway"), path.join(dir, "gateway.enc"));
-});
-
 test("recipients writes one rule per environment before the app-wide rule, public keys only, and refuses an emptied rule", async (t) => {
   const { root, env } = app(t);
   sopsConfig(root, [[APP_WIDE, OWNER]]);
   const shown = await run(["recipients", "--env", "prod/app"], { cwd: root, env });
-  assert.equal(shown.out, `prod/app: ${OWNER}\n`, "an existing app-wide rule written for .enc matches an .enc.yaml member");
+  assert.equal(shown.out, `prod/app: ${OWNER}\n`, "the app-wide rule matches a member");
   const dry = await run(["recipients", "--env", "prod/app", "--add", SERVER], { cwd: root, env });
   assert.equal(dry.code, 0, dry.err);
   assert.match(dry.out, /^dry run: would set the prod\/app recipients of \.sops\.yaml to .*; add --execute\n$/u);
@@ -121,18 +106,17 @@ test("a member is sealed to its environment's rule, so a set after a recipients 
   assert.ok(dir);
 });
 
-test("audit names legacy members, mixed providers, recipient drift and undeclared keys, names only", async (t) => {
+test("audit names mixed providers, recipient drift and undeclared keys, names only", async (t) => {
   const { root, dir, env } = app(t);
   sopsConfig(root, [[APP_WIDE, OWNER]]);
   fs.writeFileSync(path.join(root, ".starcistacks", "application-stacks.yaml"),
     "schema: starci/application-stacks\nstacks:\n  app:\n    summary: the app\nenvironments:\n  dev/app:\n    secrets:\n      - {name: gateway-merchant-id, member: gateway, key: GATEWAY_MERCHANT_ID, where: secrets/gateway, recipientPolicy: rule, keyCustody: harness}\n");
   fs.writeFileSync(path.join(dir, "gateway.enc.yaml"), sealedYaml(["GATEWAY_MERCHANT_ID", "GATEWAY_IPN_SECRET_KEY"]));
-  fs.writeFileSync(path.join(dir, "ai.enc"), sealedDotenv(["OPENROUTER_API_KEY"]));
+  fs.writeFileSync(path.join(dir, "ai.enc.yaml"), sealedYaml(["OPENROUTER_API_KEY"]));
   fs.writeFileSync(path.join(dir, "ops.enc.yaml"), sealedYaml(["VPS_HOST", "SUPABASE_TOKEN"], [SERVER]));
   const result = await run(["audit", "--env", "dev/app"], { cwd: root, env });
   assert.equal(result.code, 1);
   const codes = result.out.trim().split("\n").map((line) => line.split(":")[0]);
-  assert.ok(codes.includes("LEGACY_MEMBER dev/app/ai.enc"), result.out);
   assert.ok(codes.includes("MIXED_PROVIDERS dev/app/ops.enc.yaml"), result.out);
   assert.ok(codes.includes("RECIPIENT_DRIFT dev/app/ops.enc.yaml"), result.out);
   assert.ok(result.out.includes("UNDECLARED_KEY dev/app/gateway.enc.yaml: holds GATEWAY_IPN_SECRET_KEY"), result.out);
@@ -155,18 +139,18 @@ test("the sealed VPS member and a member whose entry lists its keys are groups, 
   assert.deepEqual(mixed.map((line) => line.split(":")[0]), ["MIXED_PROVIDERS dev/app/mail.enc.yaml"], result.out);
 });
 
-test("split with one target for every key is a dry run naming keys only, then moves a legacy member to <slug>.enc.yaml and removes the old file", async (t) => {
+test("split with one target for every key is a dry run naming keys only, then moves the key to <slug>.enc.yaml and removes the old file", async (t) => {
   const { root, dir, env } = app(t);
-  fs.writeFileSync(path.join(dir, "ai.enc"), sealedDotenv(["OPENROUTER_API_KEY"]));
+  fs.writeFileSync(path.join(dir, "ai.enc.yaml"), sealedYaml(["OPENROUTER_API_KEY"]));
   const seals: Seal[] = [];
   const sops = fakeSops(seals, { OPENROUTER_API_KEY: FAKE[2] });
   const dry = await run(["split", "--env", "dev/app", "ai", "--group", "OPENROUTER_API_KEY=openrouter"], { cwd: root, env, sops });
-  assert.equal(dry.out, "dry run: would split dev/app/ai.enc into dev/app/openrouter.enc.yaml (OPENROUTER_API_KEY); add --execute\n");
+  assert.equal(dry.out, "dry run: would split dev/app/ai.enc.yaml into dev/app/openrouter.enc.yaml (OPENROUTER_API_KEY); add --execute\n");
   assert.equal(seals.length, 0);
   const done = await run(["split", "--env", "dev/app", "ai", "--group", "OPENROUTER_API_KEY=openrouter", "--execute"], { cwd: root, env, sops });
   assert.equal(done.code, 0, done.err);
   assert.deepEqual(seals.map((seal) => [seal.format, seal.file, seal.map]), [["yaml", "openrouter.enc.yaml", { OPENROUTER_API_KEY: FAKE[2] }]]);
-  assert.equal(fs.existsSync(path.join(dir, "ai.enc")), false);
+  assert.equal(fs.existsSync(path.join(dir, "ai.enc.yaml")), false);
   assert.deepEqual(envelopeOf(fs.readFileSync(path.join(dir, "openrouter.enc.yaml"), "utf8")).keys, ["OPENROUTER_API_KEY"]);
   privateAbsent(done, [FAKE[2]]);
 });
@@ -203,14 +187,6 @@ test("split divides a member by provider into one <provider>.enc.yaml each and m
   fs.writeFileSync(path.join(dir, "mixed.enc.yaml"), sealedYaml(["GATEWAY_X", "OPENROUTER_Y"]));
   const refused = await run(["split", "--env", "dev/app", "mixed", "--execute"], { cwd: root, env, sops });
   assert.match(refused.err, /already exists; split merges into it only with --into-existing/u);
-});
-
-test("a member sealed twice (.enc.yaml and a legacy .enc) is refused rather than read from either", async (t) => {
-  const { root, dir, env } = app(t);
-  fs.writeFileSync(path.join(dir, "gateway.enc.yaml"), sealedYaml(["K1"]));
-  fs.writeFileSync(path.join(dir, "gateway.enc"), sealedDotenv(["K1"]));
-  const result = await run(["get", "--env", "dev/app", "gateway", "K1", "--to-file"], { cwd: root, env, sops: fakeSops([]) });
-  assert.match(result.err, /gateway is sealed twice/u);
 });
 
 test("set declares each key of a compose environment in its stack secrets: once, and names the grant a swarm environment's keys wait for", async (t) => {

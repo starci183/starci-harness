@@ -7,7 +7,7 @@ import { UNIT_PATH_SOURCE } from '../../../lib/stack-units.mjs';
 
 const SECRET_CUSTODY = 'HFS_SECRET_CUSTODY';
 
-const SEALED_HOME = new RegExp(String.raw`^${UNIT_PATH_SOURCE}secrets/[^/]+\.enc(?:\.yaml)?$`, 'iu');
+const SEALED_HOME = new RegExp(String.raw`^${UNIT_PATH_SOURCE}secrets/[^/]+\.enc\.yaml$`, 'iu');
 
 function custodyPathFinding(file: string, repo: Repo, findings: Finding[]) {
   if (!/\.enc(?:\.yaml)?$/iu.test(file)) return;

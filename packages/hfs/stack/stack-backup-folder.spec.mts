@@ -58,7 +58,7 @@ const managerWith = (state: string, age = 'yes'): Runner => Object.assign(((comm
 }) as Runner, { cleanup: () => undefined, notes: [] });
 
 test('doctor says before a deploy what the deploy would say, and passes a folder that is ready or can be made', async () => {
-  const config = { ...configOf(null), volumes: [], ingress: null, remote: { host: 'vps', releasesBase: null } } as unknown as DeployConfig; // reason: the checks read these fields only
+  const config = { ...configOf(null), volumes: [], remote: { host: 'vps', releasesBase: null } } as unknown as DeployConfig; // reason: the checks read these fields only
   const linesOf = async (run: Runner) => (await doctorHost(CTX, config, {}, { ssh: run })).lines.filter((line) => /backup folder|age is/u.test(line));
   assert.deepEqual(await linesOf(managerWith('ready')), ['ok    backup folder /srv/shop/backups takes a file of the user deploy', 'ok    backup folder /srv/shop/backups/db takes a file of the user deploy']);
   assert.ok((await linesOf(managerWith('absent'))).every((line) => line.startsWith('ok    ') && line.includes('can make it')));

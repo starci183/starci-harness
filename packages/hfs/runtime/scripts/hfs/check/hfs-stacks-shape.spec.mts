@@ -27,7 +27,7 @@ function judge(t: TestContext, invalid: boolean) {
     '.starcistacks/dev/app/environment.json': '{}',
     // the sealed member `app secret set` writes, and a legacy dotenv member
     '.starcistacks/dev/app/secrets/ai.enc.yaml': 'sops: {}\n',
-    '.starcistacks/dev/app/secrets/legacy.enc': 'sops_version=3\n',
+    '.starcistacks/dev/app/secrets/legacy.enc.yaml': 'sops_version=3\n',
     ...(invalid ? { '.starcistacks/DESIGN.md': '# misplaced design' } : {}),
   };
   for (const [file, content] of Object.entries(files)) {

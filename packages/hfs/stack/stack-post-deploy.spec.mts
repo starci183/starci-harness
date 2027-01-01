@@ -108,7 +108,7 @@ const release = async (t: TestContext, { postDeploy, failPost = false }: { postD
     pruneStack: ok('prune'),
   } as unknown as Partial<DeployDeps>;
   const spawn = (_command: string, args: readonly string[]) => { if (args[0] === 'stack') order.push(args.includes('-c') ? 'stack-deploy' : 'other'); return { status: 0, stdout: '', stderr: '' }; };
-  const config = { stack: 'shop', ingress: null, tasks, postDeploy } as unknown as DeployConfig;
+  const config = { stack: 'shop', tasks, postDeploy } as unknown as DeployConfig;
   const result = await deployRelease(contextOf({ spawn, env: {}, now: () => 1000 }), config, { sourceSha: 'f'.repeat(40), execute: true, out }, deps);
   return { result, order };
 };

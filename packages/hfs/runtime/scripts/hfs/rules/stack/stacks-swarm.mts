@@ -235,7 +235,7 @@ function publicRoutingIssues(input: Parsed, add: Parsed) {
   for (const host of new Set([...declared, ...routed])) {
     if (!dns.some((entry: Parsed) => hostOf(entry?.host) === host && present(entry.owner) && present(entry.receipt)))
       add('STACKS_INGRESS_INVALID', `environments.${input.environment}.dns`, 'Each public host must declare its DNS owner and receipt');
-    // An external shared ingress routes the hosts from its own dynamic files (published by `starci app stack ingress publish`), not from labels here.
+    // An external shared ingress routes the hosts from its own dynamic files, not from labels here.
     if (!declared.has(host) || (externalIngressStack(spec) === null && !edge && !routed.has(host)))
       add('STACKS_INGRESS_INVALID', `environments.${input.environment}.ingress.hosts`, 'Each public host must be declared and bound by an actual ingress route');
   }

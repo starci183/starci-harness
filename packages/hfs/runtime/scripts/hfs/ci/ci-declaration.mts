@@ -66,7 +66,7 @@ export function runtimeGranted(doc: ParsedDoc, environment: string, member: stri
     && list<ParsedDoc>(grant.from).some((source) => source?.member === member && (source.keys === undefined || list(source.keys).includes(key))));
 }
 
-const MEMBER_PATH = new RegExp(String.raw`^\.starcistacks/(${UNIT_SOURCE})/secrets/([a-z][a-z0-9-]*)\.enc(?:\.yaml)?$`, 'u');
+const MEMBER_PATH = new RegExp(String.raw`^\.starcistacks/(${UNIT_SOURCE})/secrets/([a-z][a-z0-9-]*)\.enc\.yaml$`, 'u');
 
 /** Read an actual member path (`.starcistacks/<env>/<stack>/secrets/<member>.enc.yaml`; `environment` is the unit id), without guessing a plaintext twin. */
 export function serviceMemberPath(value: unknown): { environment: string; member: string; path: string } | null {
@@ -221,12 +221,8 @@ export function sealedKeyNames(root: string, { fs }: { fs: CiFsSeam }): Array<{ 
     for (const member of entries(path.join(base, env.name, 'secrets'), fs).filter((entry) => entry.isFile() && isSealedName(entry.name))) {
       const file = `.starcistacks/${env.name}/secrets/${member.name}`;
       const source = fs.readFileSync(path.join(root, file), 'utf8');
-      const dotenv = [...source.matchAll(/^([A-Za-z_]\w*)=ENC\[/gm)].map((match) => match[1] as string).filter((key) => !key.startsWith('sops_'));
-      let keys: string[] = dotenv;
-      if (!dotenv.length) {
-        const doc = parseYaml(source);
-        keys = doc && typeof doc === 'object' && !Array.isArray(doc) ? Object.keys(doc).filter((key) => key !== 'sops' && !key.startsWith('sops_')) : [];
-      }
+      const doc = parseYaml(source);
+      const keys = doc && typeof doc === 'object' && !Array.isArray(doc) ? Object.keys(doc).filter((key) => key !== 'sops' && !key.startsWith('sops_')) : [];
       for (const key of keys) out.push({ env: env.name, member: memberOfName(member.name), key, file });
     }
   }

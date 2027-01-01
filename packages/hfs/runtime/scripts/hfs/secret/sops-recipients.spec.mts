@@ -19,8 +19,8 @@ const HARNESS = 'age1harnessaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 const SERVER = 'age1serveraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 const BACKUP = 'age1backupaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 const APP_ONLY = 'age1apponlyaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
-const ENV_RULE = (env: string): string => String.raw`\.starcistacks[/\\]` + env.split('/').join(String.raw`[/\\]`) + String.raw`[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$`;
-const CATCH_ALL = String.raw`\.starcistacks[/\\][^/\\]+[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$`;
+const ENV_RULE = (env: string): string => String.raw`\.starcistacks[/\\]` + env.split('/').join(String.raw`[/\\]`) + String.raw`[/\\]secrets[/\\][^/\\]+\.enc\.yaml$`;
+const CATCH_ALL = String.raw`\.starcistacks[/\\][^/\\]+[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc\.yaml$`;
 
 const policy = (backup: string | null = BACKUP, { enforce = true, server }: { enforce?: boolean; server?: boolean } = {}): RecipientPolicy => recipientPolicyOf({
   schema: 'starci/sops-recipients', harness: HARNESS, enforce, servers: { 'sv-1': { server: SERVER, backup, ...(server === undefined ? {} : { enforce: server }) } }, environments: { dev: ['harness'] }, otherwise: ['server', 'backup'],

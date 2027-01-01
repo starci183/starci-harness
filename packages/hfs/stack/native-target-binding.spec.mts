@@ -126,7 +126,7 @@ test('only a bound stack tool boundary removes AGE aliases while preserving lazy
 test('a native stack binding refuses ambient Docker routing and preserves explicitly selected native verification', t => {
   const f = files(t), config = { repoRoot: f.root, env: 'staging/app', stack: 'fixture', secretsDir: f.root,
     remote: { sealed: { ops: 'ops', sshKey: 'key', knownHosts: 'known' } }, verify: { http: [] } };
-  for (const name of ['ops', 'key', 'known']) f.write(`${name}.enc`, 'synthetic');
+  for (const name of ['ops', 'key', 'known']) f.write(`${name}.enc.yaml`, 'synthetic');
   assert.throws(() => bindStackTarget({ env: { DOCKER_HOST: 'ssh://other.example' } }, asConfig(config), STACK));
   const selected = { ...config, verify: { http: [{ method: 'POST' }], exec: [{ command: ['declared-command'] }] } };
   assert.deepEqual(bindStackTarget({ env: {} }, asConfig(selected), STACK).verify, selected.verify);
@@ -145,10 +145,10 @@ test('losing a declared sealed member after admission cannot select ambient Dock
 
 test('a bound custody path cannot traverse a directory junction outside its app', t => {
   const f = files(t);
-  f.write('outside/member.enc', 'synthetic envelope');
+  f.write('outside/member.enc.yaml', 'synthetic envelope');
   fs.mkdirSync(path.join(f.root, 'app'));
   fs.symlinkSync(path.join(f.root, 'outside'), path.join(f.root, 'app', 'secrets'), 'junction');
-  assert.throws(() => assertBoundCustody(path.join(f.root, 'app'), path.join(f.root, 'app', 'secrets', 'member.enc')));
+  assert.throws(() => assertBoundCustody(path.join(f.root, 'app'), path.join(f.root, 'app', 'secrets', 'member.enc.yaml')));
 });
 
 test('a stack binding carries no undeclared fields', () => {

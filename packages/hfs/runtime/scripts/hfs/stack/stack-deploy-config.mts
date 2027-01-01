@@ -4,7 +4,6 @@
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { closedFields, collector, patternField, treeFile, type Collector, type StackProblem, type TreeProbe } from './stack-config-kit.mjs';
 import { list } from '../../lib/list.mjs';
-import { normalizeIngress, type IngressConfig } from './stack-ingress-config.mjs';
 import { DEFAULT_REGISTRY_HOST, type ImagesRegistry, type PullSecret, type PushSecret } from './stack-images-registry.mjs';
 import { isUnitId } from '../../lib/stack-units.mjs';
 
@@ -125,7 +124,6 @@ export interface DeployConfig {
   backup: BackupConfig | null;
   /** deploy.notify: one webhook message per deploy outcome; null (off) unless declared. */
   notify: NotifyConfig | null;
-  ingress: IngressConfig | null;
   registry: RegistryConfig;
   /** deploy.renamedFrom: present only when declared, so a project without it normalises exactly as before. */
   renamedFrom?: RenamedFrom | undefined;
@@ -186,7 +184,7 @@ const FIELDS = {
   k3sProbe: ['name', 'url', 'tcp'],
   k3sSecret: ['name', 'member', 'keys'],
   k3sCommand: ['deployment', 'container', 'argv', 'args', 'stdin', 'recipients'],
-  deploy: ['kind', 'k3s', 'stack', 'remote', 'images', 'volumes', 'secrets', 'environment', 'configs', 'passEnv', 'auto', 'dispatch', 'approval', 'custody', 'platforms', 'postDeploy', 'verify', 'jobs', 'tasks', 'backup', 'notify', 'ingress', 'registry', 'renamedFrom', 'dbUpgrade'],
+  deploy: ['kind', 'k3s', 'stack', 'remote', 'images', 'volumes', 'secrets', 'environment', 'configs', 'passEnv', 'auto', 'dispatch', 'approval', 'custody', 'platforms', 'postDeploy', 'verify', 'jobs', 'tasks', 'backup', 'notify', 'registry', 'renamedFrom', 'dbUpgrade'],
   remote: ['host', 'releasesBase', 'sealed', 'serverRecipient'],
   image: ['app', 'image', 'buildArgs', 'runtimePublicEnv'],
   buildArgs: ['values', 'sealed'],
@@ -327,7 +325,7 @@ export function runtimePublicArgs(entry: ImageArgsSource): ImageBuildArgs {
 function memberRef(c: Collector, at: string, member: unknown, members: Set<string>): void {
   if (!nameField(c, at, member)) return;
   // A member the declaration names but the environment has not sealed yet is a finding of its own, so a pending cutover (contexts/app/stack.md) can report it.
-  if (members.size > 0 && !members.has(member as string)) c.problem(at, `sealed member ${member} has no .starcistacks/<env>/<stack>/secrets/${member}.enc`, SEALED_MEMBER_MISSING);
+  if (members.size > 0 && !members.has(member as string)) c.problem(at, `sealed member ${member} has no .starcistacks/<env>/<stack>/secrets/${member}.enc.yaml`, SEALED_MEMBER_MISSING);
 }
 
 function images(c: Collector, block: Block, services: Set<string>, members: Set<string>): Record<string, ImageEntry> {
@@ -630,15 +628,8 @@ function dbUpgrade(c: Collector, block: Block, volumes: string[]): DbUpgrade | n
   return { volumes: { [next]: old } };
 }
 
-function ingress(c: Collector, block: Block, probe: DeployProbe): IngressConfig | null {
-  if (block === undefined) return null;
-  const result = normalizeIngress(block, { probe });
-  for (const item of result.problems as StackProblem[]) c.problem(item.at, item.message);
-  return result.ingress;
-}
-
 /** The deploy fields only a Swarm environment has; a k3s one declares none of them (its chart and values hold what they did). */
-const SWARM_ONLY = ['stack', 'volumes', 'secrets', 'environment', 'configs', 'passEnv', 'postDeploy', 'jobs', 'tasks', 'backup', 'notify', 'ingress', 'renamedFrom', 'dbUpgrade'];
+const SWARM_ONLY = ['stack', 'volumes', 'secrets', 'environment', 'configs', 'passEnv', 'postDeploy', 'jobs', 'tasks', 'backup', 'notify', 'renamedFrom', 'dbUpgrade'];
 const DNS_LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/u;
 const CHART_PATH = /^[A-Za-z0-9._][A-Za-z0-9._/-]*$/u;
 const KUBECONFIG_PATH = /^\/[A-Za-z0-9._/-]+$/u;
@@ -824,7 +815,7 @@ function k3sDeploy(c: Collector, block: Block, probe: DeployProbe, members: Set<
     kind: 'k3s', stack: k3s?.release ?? 'k3s', remote: remote(c, block.remote), images: images(c, block.images, new Set(), members), volumes: [], secrets: { grants: [], settings: [] },
     environment: {}, configs: [], passEnv: [], auto: flag(c, 'deploy.auto', block.auto, false), approval: choice(c, 'deploy.approval', block.approval, APPROVALS, 'none') as DeployConfig['approval'],
     custody: custody(c, block.custody, block.approval), platforms: platforms(c, block.platforms), verify: checks, jobs: null, tasks: {}, postDeploy: [], backup: null, notify: null,
-    ingress: null, registry: registry(c, block.registry, imagesRegistry),
+    registry: registry(c, block.registry, imagesRegistry),
   };
   if (k3s) out.k3s = { ...k3s, remote: block.remote !== undefined };
   return out;
@@ -871,7 +862,6 @@ export function normalizeDeploy(block: Block, { project, probe, imagesRegistry =
     postDeploy: postDeploy(c, block.postDeploy, tasks),
     backup: backup(c, block.backup),
     notify: notify(c, block.notify, members),
-    ingress: ingress(c, block.ingress, probe),
     registry: registry(c, block.registry, imagesRegistry),
   };
   if (block.stack === undefined && !NAME.test(String(project))) c.problem('deploy.stack', `the stack name ${project} must match ${NAME}`);

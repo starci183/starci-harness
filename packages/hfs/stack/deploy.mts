@@ -146,23 +146,6 @@ const IMAGE_LINE = /^[ \t]+image:[ \t]*(\S+)[ \t]*$/gmu;
 const QUOTE = /^["']|["']$/gu;
 const IMAGE_REF = /^[A-Za-z0-9][A-Za-z0-9./_:@-]*$/u;
 
-/** Every network alias the services of a rendered stack claim: [{ service, alias }]. */
-function stackAliases(bytes: string): { service: string; alias: string }[] {
-  // reason: the rendered stack, parsed YAML read defensively
-  const services: Record<string, any> = parseYaml(bytes)?.services ?? {};
-  return Object.entries(services).flatMap(([service, entry]) => Object.values<any>(entry?.networks ?? {}).flatMap((network) => (network?.aliases ?? []).map((alias: string) => ({ service, alias }))));
-}
-
-/**
- * A swarm service must never claim an alias that a live (compose) upstream of the declared ingress still answers to: on the shared overlay both would
- * share the name and the old route would round-robin into the new service BEFORE the routes are published. Refused before anything is changed.
- */
-function refuseSharedAliases(config: DeployConfig, bytes: string): void {
-  const live = new Map((config.ingress?.upstreams ?? []).filter((upstream) => upstream.container !== null).flatMap((upstream) => upstream.aliases.map((alias): [string, string] => [alias, upstream.name])));
-  const clash = stackAliases(bytes).find(({ alias }) => live.has(alias));
-  if (clash) throw refusal('STACK_DEPLOY_ALIAS_SHARED', `service ${clash.service} claims the network alias ${clash.alias}, which the live upstream ${live.get(clash.alias)} of deploy.ingress.upstreams still answers to: give the swarm service its own alias (for example ${clash.alias}-swarm) and point the published routes at it; nothing was changed`);
-}
-
 /**
  * Read-only preflight on the live edge networks: the implicit short name of a service (`api` for shop_api) must not equal a name another container or
  * service of the same external network resolves (docker stack deploy adds it as an alias, and the other tenant's `http://api` would reach this stack).
@@ -174,9 +157,8 @@ async function refuseEdgeCollisions(ctx: StackContext, config: DeployConfig, byt
 }
 
 /** The release id (first 16 hex of the sha256 of the rendered stack bytes) and the distinct images of a rendered release. */
-function inspectRendered(out: string, config: DeployConfig): { releaseId: string; images: string[]; bytes: string } {
+function inspectRendered(out: string): { releaseId: string; images: string[]; bytes: string } {
   const bytes = fs.readFileSync(path.join(out, 'stack.yaml'), 'utf8');
-  refuseSharedAliases(config, bytes);
   if (hasPlaceholderDigest(bytes)) throw refusal('STACK_DEPLOY_PLACEHOLDER', 'the rendered stack still carries a placeholder digest; nothing was changed');
   const images = [...new Set([...bytes.matchAll(IMAGE_LINE)].map((match) => (match[1] as string).replaceAll(QUOTE, '')))];
   const unsafe = images.find((image) => !IMAGE_REF.test(image));
@@ -383,7 +365,7 @@ async function prepareRelease(ctx: StackContext, config: DeployConfig, options: 
   rec.note({ previous: previous || null });
   const prepared = await rec.phase('render', async () => {
     const rendered = await d.renderRelease(ctx, config, renderOptions(options, out, previous || null));
-    const inspected = inspectRendered(out, config);
+    const inspected = inspectRendered(out);
     await refuseEdgeCollisions(ctx, config, inspected.bytes);
     return { rendered, ...inspected };
   });
@@ -468,7 +450,7 @@ async function deployExecute(ctx: StackContext, config: DeployConfig, options: D
   ], lines, steps, rec);
   if (!failed && skipPublic) {
     data.pendingAccept = true;
-    return { ok: true, lines: [...lines, ...(phase && !first ? ['db: the contract migrations (if any) run when the release is accepted'] : []), `deployed release ${releaseId}: converged and verified inside the stack; the public hosts were NOT checked and the release is NOT accepted yet`, `next: starci app stack ingress publish --env ${config.env} --execute, then starci app stack accept --env ${config.env} --release ${releaseId} --execute`], data };
+    return { ok: true, lines: [...lines, ...(phase && !first ? ['db: the contract migrations (if any) run when the release is accepted'] : []), `deployed release ${releaseId}: converged and verified inside the stack; the public hosts were NOT checked and the release is NOT accepted yet`, `next: once the public hosts answer, starci app stack accept --env ${config.env} --release ${releaseId} --execute`], data };
   }
   if (!failed) {
     await housekeeping(ctx, config, d, store, { previous, out }, lines);
@@ -504,7 +486,7 @@ const triggerOf = (options: Pick<DeployOptions, 'urgent' | 'ciRun'>): AttemptMet
 
 /**
  * Deploys a release: `options` = { images, sourceSha, execute, out, timeoutSeconds, retrySeconds, skipPublic, sshCmd, urgent, dbUrlEnv, backupOut, ciRun, redeploy }.
- * skipPublic (the first deploy into a shared ingress, whose public routes exist only after `ingress publish`): the verification checks only what runs
+ * skipPublic (the public routes are not served yet): the verification checks only what runs
  * inside the stack, and the release stays PENDING (stored and deployed, pointer not moved) until `acceptRelease` has verified it in full.
  * With `execute` the run is one recorded attempt under the deploy lock (journal.mts); the accepted release that already runs this commit ends it green
  * as `already-current` unless `redeploy` is set.
@@ -522,7 +504,7 @@ export async function deployRelease(ctx: StackContext, config: DeployConfig, opt
     // The local render and its inspection: a release that cannot render is refused before anything remote happens.
     const render = async () => {
       const rendered = await d.renderRelease(ctx, config, renderOptions(options, out, null));
-      return { rendered, releaseId: inspectRendered(out, config).releaseId };
+      return { rendered, releaseId: inspectRendered(out).releaseId };
     };
     const dryRun = async () => {
       const { rendered, releaseId } = await render();
@@ -532,7 +514,7 @@ export async function deployRelease(ctx: StackContext, config: DeployConfig, opt
       const backupPlan = options.urgent === true ? `a verified backup ${where} (always: the urgent floor)` : `a verified backup ${where} only when a migration is pending`;
       const databasePlan = database ? `; database (${database.target === 'stack' ? `inside the ${database.service} container, no URL held` : 'external, by --db-url-env'}): migrate preview, ${backupPlan}, the expand migrations before the deploy, the contract migrations after the accept, and an automatic first start on an empty database${hasSeedEntries(config.repoRoot, config.env) ? `; ${seedPlanLine(config.repoRoot, config.env)}` : ''}` : '';
       const plan = options.skipPublic
-        ? `dry run: release ${releaseId} would be provisioned, stored, pre-pulled, deployed, converged,${post} and verified inside the stack (public hosts skipped); it would stay pending until ingress publish and stack accept${databasePlan}`
+        ? `dry run: release ${releaseId} would be provisioned, stored, pre-pulled, deployed, converged,${post} and verified inside the stack (public hosts skipped); it would stay pending until stack accept${databasePlan}`
         : `dry run: release ${releaseId} would be provisioned, stored, pre-pulled, deployed, converged,${post} verified, accepted${databasePlan}`;
       const from = config.renamedFrom;
       const adoptPlan = options.adopt === true && from ? [`dry run: --adopt takes over the data of ${from.stack} (volumes ${Object.entries(from.volumes).map(([next, old]) => `${old} -> ${next}`).join(', ')}): it proves the new volumes exist and are filled, ${from.stack} is in standby and has an accepted release, ${database?.target === 'stack' ? `starts ${database.service} alone on the copied volume, proves its migration history and runs the plain database path there, ` : ''}then deploys; a failure puts ${config.stack} in standby and resumes ${from.stack}`] : [];

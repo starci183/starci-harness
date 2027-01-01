@@ -26,7 +26,7 @@ const WORK_SLOTS: ReadonlyMap<string, string> = new Map([['concepts', 'app.starc
 /** The folder of the known debts: every file of it is judged by its own rule (rules/tech-debt.mts, `tech-debt`). */
 const DEBT_FOLDER = 'tech-debt';
 const HOST_SONAR_ROOT = '.claude/ext/sonar';
-const INSIDE_SECRETS = new RegExp(String.raw`^${UNIT_SOURCE}/secrets/[^/]+\.enc(?:\.yaml)?$`, 'u');
+const INSIDE_SECRETS = new RegExp(String.raw`^${UNIT_SOURCE}/secrets/[^/]+\.enc\.yaml$`, 'u');
 /** The folders of .starcistacks/ that are no environment, each with what it holds: the one list every stack check reads. */
 export const RESERVED_STACK_FOLDERS: ReadonlyMap<string, string> = new Map([['brand', 'the brand sheet the images are prompted from (contexts/app/brand.md)'], ['concepts', 'the concepts the owner ruled (contexts/app/docs.md)'], ['writing', "how the app's agents write its content (PROJECT-WORK)"], ['canvas', 'the design canvas drawn before code'], ['uat', 'the journeys a walk of the running app follows (contexts/code/test.md)'], ['security', 'the time-boxed audit exceptions (contexts/work/lane.md)'], [DEBT_FOLDER, 'the known debts of the app (contexts/app/docs.md)'], ['images', 'the image folders of the services the app customises'], ['seeds', 'the shared seed level']]);
 

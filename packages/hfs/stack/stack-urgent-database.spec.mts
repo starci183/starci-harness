@@ -123,7 +123,7 @@ async function urgent(t: TestContext, scenario: Scenario = {}) {
   };
   // reason: deployRelease reads only spawn, env, now and cwd of the context and repoRoot, stack, env, project, remote, backup, ingress, tasks and postDeploy of the config.
   const ctx = { spawn, env: { STARCI_ROLE: 'owner', ...(scenario.env ?? {}) }, now: () => Date.now(), sleep: async () => {}, cwd: root } as unknown as StackContext;
-  const config = { stack: 'shop', env: 'production', project: 'shop', repoRoot: root, remote: { serverRecipient: null }, backup: null, ingress: null, tasks: {}, postDeploy: [], services: new Set(['db', 'api']) } as unknown as DeployConfig;
+  const config = { stack: 'shop', env: 'production', project: 'shop', repoRoot: root, remote: { serverRecipient: null }, backup: null, tasks: {}, postDeploy: [], services: new Set(['db', 'api']) } as unknown as DeployConfig;
   const options = { sourceSha: SHA, execute: scenario.execute ?? true, out, urgent: true, reason: 'tonight', firstStart: scenario.firstStart, dbService: scenario.dbService };
   const result = await deployRelease(ctx, config, options, deps as unknown as Partial<DeployDeps>);
   const steps = ((result.data?.steps ?? []) as { step: string }[]).map((entry) => entry.step);

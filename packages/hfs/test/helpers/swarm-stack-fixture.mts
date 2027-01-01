@@ -78,12 +78,12 @@ export function swarmFixture(t: Pick<TestContext, 'after'>): SwarmFixture {
     put(stackFile, stringifyYaml(model));
     fs.writeFileSync(path.join(root, 'rendered.json'), JSON.stringify(model));
   };
-  put('.gitignore', '.starcistacks/**\n!.starcistacks/**/\n!.starcistacks/*/*/README.md\n!.starcistacks/**/*.enc\n');
+  put('.gitignore', '.starcistacks/**\n!.starcistacks/**/\n!.starcistacks/*/*/README.md\n!.starcistacks/**/*.enc.yaml\n');
   put('.starcistacks/prod/app/README.md', RUNBOOK);
   put('.starcistacks/prod/app/environment.json', '{}\n');
   put('.starcistacks/prod/app/secrets/.gitkeep', '');
   const encrypted = 'ENC[AES256_GCM,data:YWJj,iv:ZGVm,tag:Z2hp,type:str]';
-  put('.starcistacks/prod/app/secrets/database-url.enc', JSON.stringify({ data: encrypted, sops: { mac: encrypted, age: [] } }));
+  put('.starcistacks/prod/app/secrets/database-url.enc.yaml', JSON.stringify({ data: encrypted, sops: { mac: encrypted, age: [] } }));
   put('.starcistacks/prod/app/infra/swarm/Caddyfile', 'app.example.test {\n  reverse_proxy api:3000\n}\n');
   for (const record of ['images.lock', 'current.json', 'previous.json', 'db-restore.md', 'dns.md', 'tls.md'])
     put(`evidence/${record}`, 'Public fixture evidence for the declared release and recovery contract.\n');

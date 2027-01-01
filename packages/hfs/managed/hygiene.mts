@@ -1,6 +1,6 @@
 // starci app check --staged: the guard for the tree an app tracks besides source, the app root's .starcistacks. A file of its Work (concepts/, writing/, uat/, or an entry
 // that is neither a reserved folder nor an environment) must be product content (the managed .gitignore block admits it, so agent output is refused), and no
-// file there may be a plaintext secret (only *.enc is sealed). It is also the secrets guard of the commit: every staged file, in
+// file there may be a plaintext secret (only *.enc.yaml is sealed). It is also the secrets guard of the commit: every staged file, in
 // any tree, is read from the index and judged with the one secret judgement of `starci app check` (scripts/hfs/rules/secret/secrets.mts: a secret by
 // being, an .enc that is no sops envelope, a line that matches a secret pattern), so no plaintext secret reaches the history whatever
 // .gitignore says (`git add -f`, a path tracked before a rule tightened). There is no override. It also
@@ -84,8 +84,8 @@ export function hygieneFindings(files: readonly string[], ignored: ReadonlySet<s
       findings.push({ file, code: 'HFS_WORK_AGENT_DATA', message: 'is agent output, which the .gitignore block of .starcistacks refuses; keep it in the scratchpad or the blob store' });
     }
     if (file.startsWith(STACKS) && !/\.enc(?:\.yaml)?$/.test(file) && !file.endsWith('.env.example') && !file.endsWith('/secrets/.gitkeep')) {
-      if (file.includes('/secrets/')) findings.push({ file, code: 'HFS_PLAINTEXT_SECRET', message: 'sits under secrets/ but is not sealed; only <slug>.enc may be tracked' });
-      else if (PLAINTEXT_NAME.test(file)) findings.push({ file, code: 'HFS_PLAINTEXT_SECRET', message: 'is a plaintext secret; seal it to .starcistacks/<env>/<stack>/secrets/<slug>.enc' });
+      if (file.includes('/secrets/')) findings.push({ file, code: 'HFS_PLAINTEXT_SECRET', message: 'sits under secrets/ but is not sealed; only <slug>.enc.yaml may be tracked' });
+      else if (PLAINTEXT_NAME.test(file)) findings.push({ file, code: 'HFS_PLAINTEXT_SECRET', message: 'is a plaintext secret; seal it to .starcistacks/<env>/<stack>/secrets/<slug>.enc.yaml' });
     }
   }
   return findings;

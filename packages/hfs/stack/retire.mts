@@ -1,8 +1,7 @@
 // retire.mts - `starci app stack retire --project <compose project>... [--execute]`: stops the containers of the OLD docker compose projects once the swarm
 // stack has taken over, WITHOUT removing anything. Each container gets `--restart=no` first (a restart policy or a reboot would otherwise start the old
 // model again beside the new one), then `docker stop`; applications first, data stores last (the reverse of the recovery order). Containers, volumes,
-// images and networks stay, so the old model can be started again for a rollback. The legacy edge container is never touched here (it is kept stopped
-// by the takeover for its own retention), and a project that holds it is refused.
+// images and networks stay, so the old model can be started again for a rollback.
 import type { DeployConfig } from './config.mjs';
 import type { StackContext } from './context.mjs';
 import { refusal } from './errors.mjs';
@@ -34,8 +33,6 @@ export async function retireCompose(ctx: StackContext, config: DeployConfig, { p
   checkProjects(config, projects);
   return withRunner(ctx, config, { sshCmd }, deps, (run, notes): ActionResult => {
     const containers = selected(run, projects);
-    const edge = config.ingress?.legacy?.container;
-    if (edge && containers.some((entry) => entry.name === edge)) throw refusal('STACK_RETIRE_EDGE', `the project of ${edge} (the legacy edge) is not retired here: the takeover keeps that container stopped for its own retention`);
     const lines = [...notes, `${containers.length} running container(s) in ${projects.join(', ')}: ${containers.map((entry) => entry.name).join(', ') || 'none'}`];
     if (containers.length === 0) return { ok: true, lines: [...lines, 'nothing to retire'], data: { stopped: [], failed: [] } };
     if (!execute) return { ok: true, lines: [...lines, 'dry run: each would get --restart=no and then be stopped (nothing is removed)'], data: { stopped: [], failed: [] } };

@@ -1,7 +1,7 @@
 // proves: HFS_PLAINTEXT_SECRET
 // proves: HFS_PLAINTEXT_SECRET
 // `starci app secret set` seals a `.enc.yaml` member: sops finds its creation rule by the file's own name, so an app whose `.sops.yaml` has only an
-// `.enc$` rule is refused with SECRET_SOPS_RULE_MISSING (naming the path and the remedy) before sops runs. Public recipients only; every value here is a fake.
+// `.enc.yaml$` rule is refused with SECRET_SOPS_RULE_MISSING (naming the path and the remedy) before sops runs. Public recipients only; every value here is a fake.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,8 +12,8 @@ import { defaultSops } from './secret-sops.mjs';
 import { app } from '../../../../test/helpers/hfs-secret-fixture.mjs';
 
 const RECIPIENT = `age1${'q'.repeat(58)}`;
-const ENC_ONLY = String.raw`\.starcistacks[/\\][^/\\]+[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc$`;
-const CURRENT = String.raw`\.starcistacks[/\\][^/\\]+[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$`;
+const ELSEWHERE = String.raw`\.starcistacks[/\\]prod[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc\.yaml$`;
+const CURRENT = String.raw`\.starcistacks[/\\][^/\\]+[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc\.yaml$`;
 const MEMBER = '.starcistacks/dev/app/secrets/sonar.enc.yaml';
 
 const rules = (...regexes: Array<string | null>): string => `creation_rules:\n${regexes.map((regex) => `  - ${regex === null ? '' : `path_regex: '${regex}'\n    `}age: ${RECIPIENT}`).join('\n')}\n`;
@@ -37,11 +37,10 @@ function sopsOf(root: string, env: NodeJS.ProcessEnv, programs: string[][]): Ret
 
 const seal = (sops: ReturnType<typeof defaultSops>, root: string) => sops.seal({ inputType: 'yaml', plaintext: 'SONAR_TOKEN: fake-value\n', recipients: [], filenameOverride: path.join(root, MEMBER) });
 
-test('1. sops finds a rule by the file name as written: the `.enc$` rule does not reach a .enc.yaml member', (t) => {
+test('1. sops finds a rule by the file name as written', (t) => {
   const fixture = app(t, {});
-  fs.writeFileSync(path.join(fixture.root, '.sops.yaml'), rules(ENC_ONLY));
+  fs.writeFileSync(path.join(fixture.root, '.sops.yaml'), rules(ELSEWHERE));
   assert.equal(sopsFindsRule(fixture.root, path.join(fixture.root, MEMBER)), false);
-  assert.equal(sopsFindsRule(fixture.root, path.join(fixture.root, '.starcistacks/dev/app/secrets/sonar.enc')), true);
   fs.writeFileSync(path.join(fixture.root, '.sops.yaml'), rules(CURRENT));
   assert.equal(sopsFindsRule(fixture.root, path.join(fixture.root, MEMBER)), true);
   fs.writeFileSync(path.join(fixture.root, '.sops.yaml'), rules(null));
@@ -52,7 +51,7 @@ test('1. sops finds a rule by the file name as written: the `.enc$` rule does no
 
 test('2. a new member the rules do not reach is refused before sops runs, naming the path and the remedy', (t) => {
   const fixture = app(t, {});
-  fs.writeFileSync(path.join(fixture.root, '.sops.yaml'), rules(ENC_ONLY));
+  fs.writeFileSync(path.join(fixture.root, '.sops.yaml'), rules(ELSEWHERE));
   const programs: string[][] = [];
   const sops = sopsOf(fixture.root, fixture.env, programs);
   const before = programs.length;

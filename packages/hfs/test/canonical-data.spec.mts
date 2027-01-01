@@ -17,7 +17,7 @@ import { parseYaml } from '../runtime/engine/yaml.mjs';
 const OWNER = `age1${'q'.repeat(58)}`;
 const SERVER = `age1${'s'.repeat(58)}`;
 const ENC = 'ENC[AES256_GCM,data:AA==,iv:AA==,tag:AA==,type:str]';
-const APP_WIDE = String.raw`\.starcistacks[/\\][^/\\]+[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc$`;
+const APP_WIDE = String.raw`\.starcistacks[/\\][^/\\]+[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc.yaml$`;
 const SECRET_VALUE = 'fake-secret-value-not-to-print';
 
 /** Runs main and collects both streams. */

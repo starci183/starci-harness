@@ -69,14 +69,14 @@ async function renderedOverride(root: string, spec: any, model: any): Promise<{ 
   // so the fixture stands in for each declared one, its value supplied by the decrypt double below.
   fs.mkdirSync(path.join(envDir, 'secrets'), { recursive: true });
   for (const [slug, values] of Object.entries(fixtureMembers)) {
-    const file = path.join(envDir, 'secrets', `${slug}.enc`);
+    const file = path.join(envDir, 'secrets', `${slug}.enc.yaml`);
     if (!fs.existsSync(file)) fs.writeFileSync(file, `${Object.keys(values).map((key) => `${key}=ENC[AES256_GCM,data:fixture,type:str]`).join('\n')}\nsops_age__list_0__map_recipient=age1fixtureaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n`);
   }
   // reason: the render only reads env, now, sops.decrypt and spawn of the stack context; the doubles below carry just those.
   let override: RenderedOverride | undefined;
   let configName: string | undefined;
   const result = await renderRelease({ env: { STARCI_SECRET_VERSION_KEY: 'fixture-version-value' }, now: () => 0,
-    sops: { decrypt: (file: string) => fixtureMembers[path.basename(file, '.enc') as keyof typeof fixtureMembers] },
+    sops: { decrypt: (file: string) => fixtureMembers[path.basename(file, '.enc.yaml') as keyof typeof fixtureMembers] },
     spawn: (command: string, args: readonly string[], options?: { env?: NodeJS.ProcessEnv | undefined }) => {
       assert.equal(command, 'docker');
       assert.deepEqual(args.slice(0, 2), ['stack', 'config']);

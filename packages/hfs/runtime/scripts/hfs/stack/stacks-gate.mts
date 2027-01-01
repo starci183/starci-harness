@@ -297,19 +297,19 @@ const checkSecret=(secret: Parsed,at: string,{envDir,root,tracked,secretNames,ad
   if(!object(secret))return;
   if(secretNames.has(secret.name))add('secret-duplicate',`${at}.name`,'secret names must be unique');else secretNames.add(secret.name);
   const plain=nonempty(secret.where)?resolvedPath(envDir,secret.where):null;
-  // The member of `where` is `<where>.enc.yaml`, or a legacy `<where>.enc` (scripts/lib/sealed-member.mts); an entry naming `key`
+  // The member of `where` is `<where>.enc.yaml` (scripts/lib/sealed-member.mts); an entry naming `key`
   // declares that one key of the member, which its envelope must hold.
-  const member=nonempty(secret.where)?[`${secret.where}.enc.yaml`,`${secret.where}.enc`].map(name=>resolvedPath(envDir,name)).find(file=>file&&regular(file,{root:envDir})):null;
-  const enc=member??(nonempty(secret.where)?resolvedPath(envDir,`${secret.where}.enc.yaml`):null);
+  const enc=nonempty(secret.where)?resolvedPath(envDir,`${secret.where}.enc.yaml`):null;
+  const member=enc&&regular(enc,{root:envDir})?enc:null;
   // A member the declaration names that is not in the tree yet, or a key its envelope does not hold yet, is STACKS_SEALED_MEMBER_MISSING: the one
   // shape a pending cutover reports (contexts/app/stack.md); a file that is there but no envelope stays encrypted-ref-invalid.
   // An environment that cannot be sealed yet (`sops-recipients`: no rule reaches it and its recipient set is unresolved, e.g. a new app's production before its
   // server and backup keys exist) reports that once as HFS_SOPS_RECIPIENT_UNDECLARED; its absent members are not each a finding of their own.
   if(nonempty(secret.where)&&!member&&enc&&!fs.existsSync(enc)){
-    if(!unsealable)add(SEALED_MEMBER_MISSING,`${at}.where`,`the member at ${secret.where} is not sealed: no ${secret.where}.enc.yaml (or a legacy ${secret.where}.enc) below the environment directory`);
+    if(!unsealable)add(SEALED_MEMBER_MISSING,`${at}.where`,`the member at ${secret.where} is not sealed: no ${secret.where}.enc.yaml below the environment directory`);
   }
   else if(!enc||!regular(enc,{root:envDir})||!sopsEnvelope(enc))
-    add('encrypted-ref-invalid',`${at}.where`,'secret must resolve to <where>.enc.yaml (or a legacy <where>.enc) as a recognizable SOPS envelope, an existing regular file below the environment directory');
+    add('encrypted-ref-invalid',`${at}.where`,'secret must resolve to <where>.enc.yaml as a recognizable SOPS envelope, an existing regular file below the environment directory');
   else if(nonempty(secret.key)&&!envelopeOf(fs.readFileSync(enc,'utf8')).keys.includes(secret.key))
     add(SEALED_MEMBER_MISSING,`${at}.key`,`the member at ${secret.where} holds no ${secret.key}`);
   else if(Array.isArray(secret.keys)){

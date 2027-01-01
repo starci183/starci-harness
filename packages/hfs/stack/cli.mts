@@ -95,7 +95,7 @@ type Handler = (ctx: StackContext, config: DeployConfig, options: Record<string,
 /** The actions that drive the docker CLI of the operator machine (pointed at the manager by docker-transport.mts when the key is sealed). */
 const DOCKER_ACTIONS = new Set(['deploy', 'accept', 'converge', 'verify', 'rollback', 'prune', 'status', 'volume', 'standby', 'resume', 'db-upgrade', 'jobs', 'task']);
 
-export const ACTIONS = Object.freeze(['prepare', 'connect', 'disconnect', 'build-args', 'render', 'deploy', 'converge', 'verify', 'rollback', 'prune', 'backup', 'jobs', 'task', 'ingress', 'retire', 'build', 'accept', 'status', 'ci-key', 'volume', 'standby', 'resume', 'db-upgrade', 'rotate-login', 'run-command', 'preflight', 'seed'] as const);
+export const ACTIONS = Object.freeze(['prepare', 'connect', 'disconnect', 'build-args', 'render', 'deploy', 'converge', 'verify', 'rollback', 'prune', 'backup', 'jobs', 'task', 'retire', 'build', 'accept', 'status', 'ci-key', 'volume', 'standby', 'resume', 'db-upgrade', 'rotate-login', 'run-command', 'preflight', 'seed'] as const);
 
 /** One action of `starci app stack`. */
 export type Action = (typeof ACTIONS)[number];
@@ -126,7 +126,6 @@ export const FLAGS: Readonly<Record<Action, string[]>> = Object.freeze({
   backup: ['--swarm-state', '--execute', ...SSH],
   jobs: ['--execute', ...SSH],
   task: ['--execute', ...SSH],
-  ingress: ['--execute', ...SSH],
   retire: ['--project', '--execute', ...SSH],
   build: ['--push', '--execute', '--builder-host'],
   accept: ['--release', '--execute', '--retry', '--db-url-env', ...SSH],
@@ -143,7 +142,7 @@ export const FLAGS: Readonly<Record<Action, string[]>> = Object.freeze({
 });
 
 /** The operands of the actions that take any, as the usage prints them. */
-export const OPERANDS: Readonly<Partial<Record<Action, string>>> = Object.freeze({ jobs: '<action> [<arg>...]', task: '<name> [<arg>...]', ingress: '<action> [<arg>...]', volume: '<copy|verify>' });
+export const OPERANDS: Readonly<Partial<Record<Action, string>>> = Object.freeze({ jobs: '<action> [<arg>...]', task: '<name> [<arg>...]', volume: '<copy|verify>' });
 
 /** The read-only actions, whose `--env` defaults to the one prod unit (resolveUnit 'prod'). Every action with an effect names its unit, so none reaches prod by omission. */
 export const READ_ONLY: readonly string[] = Object.freeze(['build-args', 'render', 'verify', 'status', 'ci-key']);
@@ -227,7 +226,6 @@ const OPTIONS: Record<Action, (input: OptionInput) => Record<string, unknown>> =
   rollback: ({ flags }) => ({ release: flags.release ?? null, execute: flags.execute === true, timeoutSeconds: number(flags, 'timeout'), dataAcknowledged: flags['data-acknowledged'] === true }),
   prune: ({ flags, cwd }) => ({ keepFiles: (flags.keep ?? []).map((file) => path.resolve(cwd, file)), execute: flags.execute === true }),
   backup: ({ flags }) => ({ swarmState: flags['swarm-state'] === true, execute: flags.execute === true }),
-  ingress: ({ flags, positional }) => ({ action: positional[0], execute: flags.execute === true, args: positional.slice(1) }),
   build: ({ flags }) => ({ push: flags.push === true, execute: flags.execute === true, builderHost: flags['builder-host'] }),
   accept: ({ flags }) => ({ release: flags.release ?? null, execute: flags.execute === true, retrySeconds: number(flags, 'retry'), dbUrlEnv: flags['db-url-env'] }),
   status: () => ({}),
@@ -269,7 +267,6 @@ const MODULES: Record<Action, [string, string]> = {
   deploy: ['./deploy.mjs', 'deployRelease'], converge: ['./converge.mjs', 'convergeStack'],
   verify: ['./verify.mjs', 'verifyStack'], rollback: ['./deploy.mjs', 'rollbackRelease'],
   prune: ['./prune.mjs', 'pruneStack'], backup: ['./backup.mjs', 'backupVolumes'], jobs: ['./jobs.mjs', 'runJobs'], task: ['./task.mjs', 'runTask'],
-  ingress: ['./ingress.mjs', 'runIngress'],
   retire: ['./retire.mjs', 'retireCompose'],
   build: ['./build.mjs', 'buildImages'],
   accept: ['./deploy.mjs', 'acceptRelease'],

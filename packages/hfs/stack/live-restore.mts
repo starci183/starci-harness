@@ -92,15 +92,9 @@ async function waitUntil(ctx: Pick<StackContext, 'now' | 'sleep'>, seconds: numb
   return done();
 }
 
-/** The hosts to prove, from the declared ingress: the verify list, else every upstream host (path /). */
-function hostsToProve(config: DeployConfig): HostProbe[] {
-  const ingress = config.ingress;
-  if (!ingress) return [];
-  const verify = ingress.verify.map((item) => ({ host: item.host, path: item.path }));
-  const seen = new Set(verify.map((item) => item.host));
-  const plain = ingress.upstreams.flatMap((entry) => entry.hosts).filter((host) => !seen.has(host) && !ingress.drop.includes(host));
-  return [...verify, ...[...new Set(plain)].map((host) => ({ host, path: '/' }))];
-}
+/** The hosts to prove: every public host of the shared edge routes, at /. */
+const hostsToProve = (config: DeployConfig): HostProbe[] =>
+  [...new Set((config.edge?.routes ?? []).map((route) => route.host))].map((host) => ({ host, path: '/' }));
 
 const probeClass = (run: Runner, entry: HostProbe): number => {
   const target = `https://${entry.host}${entry.path}`;

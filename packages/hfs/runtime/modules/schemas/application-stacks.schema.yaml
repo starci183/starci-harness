@@ -1230,9 +1230,6 @@ $defs:
       registry: {$ref: '#/$defs/deployRegistry'}
       renamedFrom: {$ref: '#/$defs/deployRenamedFrom'}
       dbUpgrade: {$ref: '#/$defs/deployDbUpgrade'}
-      ingress:
-        description: The shared host ingress (stack-ingress-config.mjs is the authority for the fields; starci app check `stacks-deploy-config-invalid` judges them).
-        type: object
   deployName:
     type: string
     pattern: '^[a-z][a-z0-9-]*$'

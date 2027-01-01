@@ -21,23 +21,17 @@ const MAIN_KEY = `AGE-SECRET-KEY-1${"M".repeat(58)}`;
 const ENC = "ENC[AES256_GCM,data:AA==,iv:AA==,tag:AA==,type:str]";
 const FAKE = ["fake-signing-value-1", "fake-ipn-value-2", "fake-third-value-3"] as const;
 
-const sealedDotenv = (keys: string[], recipient = RECIPIENT): string =>
-  `${keys.map((key) => `${key}=${ENC}`).join("\n")}\n` +
-  `sops_age__list_0__map_recipient=${recipient}\n` +
-  `sops_age__list_0__map_enc=-----BEGIN AGE ENCRYPTED FILE-----\\nYWdl\\n-----END AGE ENCRYPTED FILE-----\n` +
-  `sops_mac=${ENC}\nsops_version=3.13.2\nsops_lastmodified=2026-01-01T00:00:00Z\n`;
-
 /** A sops YAML envelope naming `keys` (what a new member is sealed as). */
-const sealedYaml = (keys: string[]): string =>
-  `${keys.map((key) => `${key}: ${ENC}`).join("\n")}\nsops:\n  age:\n    - recipient: ${RECIPIENT}\n      enc: |\n        -----BEGIN AGE ENCRYPTED FILE-----\n        YWdl\n        -----END AGE ENCRYPTED FILE-----\n  mac: ${ENC}\n  version: 3.13.2\n`;
+const sealedYaml = (keys: string[], recipient = RECIPIENT): string =>
+  `${keys.map((key) => `${key}: ${ENC}`).join("\n")}\nsops:\n  age:\n    - recipient: ${recipient}\n      enc: |\n        -----BEGIN AGE ENCRYPTED FILE-----\n        YWdl\n        -----END AGE ENCRYPTED FILE-----\n  lastmodified: "2026-01-01T00:00:00Z"\n  mac: ${ENC}\n  version: 3.13.2\n`;
 
-/** A sops seam double: records each seal's keys and values (YAML for a member, dotenv for a legacy one), returns its envelope. */
+/** A sops seam double: records each seal's keys and values , returns its envelope. */
 const fakeSeal = (seals: Array<Record<string, string>>) => (request: SealRequest): string => {
   const map = request.inputType === "yaml"
     ? parseYaml(request.plaintext)
     : Object.fromEntries(request.plaintext.split("\n").filter(Boolean).map((line: string) => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1)]));
   seals.push(map);
-  return request.inputType === "yaml" ? sealedYaml(Object.keys(map)) : sealedDotenv(Object.keys(map));
+  return sealedYaml(Object.keys(map));
 };
 
 // reason: the set command only calls decrypt and seal on this seam; the double leaves the other SecretSops members out.
@@ -64,7 +58,7 @@ const selectedTools = (calls: Array<{ args: string[]; ageKey: string | undefined
     if (args[0] === "--disable-version-check") return ok("sops 3.13.2\n");
     if (args[0] === "--version") return ok("1.3.1\n");
     if (args[0] === "-y") return ok(`${RECIPIENT}\n`);
-    if (args[0] === "decrypt") return ok("TOKEN=kept-private\n");
+    if (args[0] === "decrypt") return ok('{"TOKEN":"kept-private"}\n');
     return { status: 1, signal: null, error: null, stdout: Buffer.alloc(0), stderr: Buffer.alloc(0) };
   },
 });
@@ -179,7 +173,7 @@ test("--generate names its byte count when it is missing or when a key stands wh
 
 test("adding to an existing member with no identity anywhere refuses before any prompt, naming every place and the fix", async (t) => {
   const { root, dir, env } = app(t);
-  fs.writeFileSync(path.join(dir, "gateway.enc"), sealedDotenv(["GATEWAY_IPN_SECRET_KEY"]));
+  fs.writeFileSync(path.join(dir, "gateway.enc.yaml"), sealedYaml(["GATEWAY_IPN_SECRET_KEY"]));
   const calls: Array<{ args: string[]; ageKey: string | undefined }> = [];
   const labels: string[] = [];
   const host = { label: path.join(root, "..", "harness", "secret.env"), read: () => undefined };
@@ -189,7 +183,7 @@ test("adding to an existing member with no identity anywhere refuses before any 
   assert.equal(result.code, 2);
   assert.deepEqual(labels, [], "no value is asked for");
   assert.equal(calls.length, 0, "no sops process runs");
-  assert.match(result.err, /no age identity opens gateway\.enc, sealed to age1q+/u);
+  assert.match(result.err, /no age identity opens gateway\.enc.yaml, sealed to age1q+/u);
   assert.ok(result.err.includes(path.join(root, ".claude", "secret.env")), "names the app's secret.env");
   assert.ok(result.err.includes(host.label), "names the harness secret.env");
   assert.match(result.err, /Fix: add the line SOPS_AGE_KEY=/u);
@@ -197,7 +191,7 @@ test("adding to an existing member with no identity anywhere refuses before any 
 
 test("the harness secret.env's SOPS_AGE_KEY opens an existing member when the environment and the app hold none", async (t) => {
   const { root, dir, env } = app(t);
-  fs.writeFileSync(path.join(dir, "gateway.enc"), sealedDotenv(["TOKEN"]));
+  fs.writeFileSync(path.join(dir, "gateway.enc.yaml"), sealedYaml(["TOKEN"]));
   const calls: Array<{ args: string[]; ageKey: string | undefined }> = [];
   const seals: Array<Record<string, string>> = [];
   const host = { label: "/harness/secret.env", read: () => HOST_KEY };
@@ -220,17 +214,17 @@ test("the harness secret.env's SOPS_AGE_KEY opens an existing member when the en
 test("an identity that is not the member's recipient is refused naming where it came from and the member's recipient", async (t) => {
   const { root, dir, env } = app(t);
   const other = `age1${"p".repeat(58)}`;
-  fs.writeFileSync(path.join(dir, "gateway.enc"), sealedDotenv(["GATEWAY_MERCHANT_ID"], other));
+  fs.writeFileSync(path.join(dir, "gateway.enc.yaml"), sealedYaml(["GATEWAY_MERCHANT_ID"], other));
   const host = { label: "/harness/secret.env", read: () => HOST_KEY };
   const result = await run(["get", "--env", "dev/app", "gateway", "GATEWAY_MERCHANT_ID", "--to-file"], { cwd: root, env, tools: selectedTools([]), hostIdentity: host });
   assert.equal(result.code, 2);
-  assert.ok(result.err.includes(`the age identity of /harness/secret.env (SOPS_AGE_KEY) (recipient ${RECIPIENT}) does not open gateway.enc, sealed to ${other}`), result.err);
+  assert.ok(result.err.includes(`the age identity of /harness/secret.env (SOPS_AGE_KEY) (recipient ${RECIPIENT}) does not open gateway.enc.yaml, sealed to ${other}`), result.err);
   privateAbsent(result, [HOST_KEY]);
 });
 
 test("the app's own .claude/secret.env wins over the harness's, and a worktree reads its main checkout's", async (t) => {
   const { root, dir, env } = app(t);
-  fs.writeFileSync(path.join(dir, "gateway.enc"), sealedDotenv(["TOKEN"]));
+  fs.writeFileSync(path.join(dir, "gateway.enc.yaml"), sealedYaml(["TOKEN"]));
   const main = path.join(path.dirname(root), "main");
   fs.mkdirSync(path.join(main, ".git", "worktrees", "app"), { recursive: true });
   fs.mkdirSync(path.join(main, ".claude"));
@@ -277,7 +271,7 @@ test("with no stdin port, a terminal stdin gets the masked prompt instead of a r
     const seals = [];
     const code = await secretMain(["set", "--env", "dev/app", "gateway", "GATEWAY_SIGNING_SECRET_KEY"], {
       cwd: ${JSON.stringify(root)},
-      sops: { decrypt: () => ({}), seal: (request) => { seals.push(request.plaintext); return ${JSON.stringify(sealedDotenv(["GATEWAY_SIGNING_SECRET_KEY"]))}; } },
+      sops: { decrypt: () => ({}), seal: (request) => { seals.push(request.plaintext); return ${JSON.stringify(sealedYaml(["GATEWAY_SIGNING_SECRET_KEY"]))}; } },
     });
     fs.writeFileSync(${JSON.stringify(out)}, JSON.stringify({ code, seals }));
   `;
