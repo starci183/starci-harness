@@ -82,13 +82,15 @@ async function fit(still: ReturnType<typeof stillOf>): Promise<void> {
     }
 }
 
+/** What the stub of `next/navigation` throws for `notFound()`, by the mark Next gives it. */
+const isNotFound = (error: unknown): boolean => error instanceof Error && "digest" in error && error.digest === "NEXT_HTTP_ERROR_FALLBACK;404"
+
 async function read<T>(real: typeof fetch, url: string): Promise<T> {
     const answer = await real(url)
-    if (!answer.ok) {
-        const said = (await answer.json().catch(() => null)) as { readonly error?: string } | null
-        throw new Error(said?.error ?? `the build has no ${url}`)
-    }
-    return (await answer.json()) as T
+    const said: unknown = await answer.json().catch(() => null)
+    const why = typeof said === "object" && said !== null && "error" in said && typeof said.error === "string" ? said.error : null
+    if (!answer.ok || said === null || why !== null) throw new Error(why ?? `the build has no ${url}`)
+    return said as T
 }
 
 async function draw(id: string): Promise<void> {
@@ -131,9 +133,24 @@ async function draw(id: string): Promise<void> {
     }
     const params = Promise.resolve(job.route.params)
     const searchParams = Promise.resolve(Object.fromEntries(new URLSearchParams(job.route.search)))
-    let element: ReactNode = job.page === null ? React.createElement("div", { "data-gallery-slot": "", style: PLACE_STYLE }) : await (await moduleOf(app.pages, job.page))({ params, searchParams })
-    for (const layout of [...job.layouts].reverse()) element = await (await moduleOf(app.layouts, layout))({ params, children: await settle(element) })
-    element = await settle(element)
+    const inLayouts = async (page: ReactNode, layouts: readonly string[]): Promise<ReactNode> => {
+        let element = page
+        for (const layout of [...layouts].reverse()) element = await (await moduleOf(app.layouts, layout))({ params, children: await settle(element) })
+        return settle(element)
+    }
+    const pageOf = async (file: string): Promise<ReactNode> => settle(await (await moduleOf(app.pages, file))({ params, searchParams }))
+    let isMissing = false
+    const whole = async (): Promise<ReactNode> => {
+        if (job.page === null) return inLayouts(React.createElement("div", { "data-gallery-slot": "", style: PLACE_STYLE }), job.layouts)
+        try {
+            return await inLayouts(await pageOf(job.page), job.layouts)
+        } catch (error) {
+            if (job.missing === null || !isNotFound(error)) throw error
+            isMissing = true
+            return inLayouts(await pageOf(job.missing.page), job.missing.layouts)
+        }
+    }
+    const element = await whole()
 
     const thrown: string[] = []
     let isFatal = false
@@ -176,7 +193,7 @@ async function draw(id: string): Promise<void> {
     const box = boxOf(job, door)
     const text = spaced(document.body.innerText)
     if (text.length < 8) throw new Error("the shape drew no words")
-    const warn = warnings(text, door)
+    const warn = warnings(text, door, isMissing)
     const ground = groundOf(box, job.kind === "overlay")
     window.__shape = { ok: true, box, warn, text }
     tell({ t: "shape", phase: "done", ok: true, box, ground, warn, ms: performance.now() - started })
@@ -213,12 +230,13 @@ function boxOf(job: Job, door: Door, isMeasureOnly = false): Box {
 }
 
 /** What is drawn but should be looked at: a skeleton left, the words of an error, a read nothing answers. */
-function warnings(text: string, door: Door): string[] {
+function warnings(text: string, door: Door, isMissing: boolean): string[] {
     const warn: string[] = []
     const skeletons = [...document.querySelectorAll('[class*="skeleton"]')].filter((one) => one.getBoundingClientRect().height > 0 && one.checkVisibility({ visibilityProperty: true })).length
     if (skeletons > 0) warn.push(`skeleton (${String(skeletons)})`)
     const shown = /Không tìm thấy [^.]{0,40}|Đã (?:xảy ra|có) lỗi[^.]{0,40}|Không (?:tải|đọc|mở) được[^.]{0,40}|Chưa (?:tải|đọc) được[^.]{0,40}|Something went wrong[^.]{0,40}|Could not (?:load|read|open)[^.]{0,40}|gallery: no answer[^.]{0,60}/iu.exec(text)
-    if (shown !== null) warn.push(`error words on screen: ${shown[0]}`)
+    // a missing page says just that
+    if (shown !== null && !isMissing) warn.push(`error words on screen: ${shown[0]}`)
     if (door.unanswered.size > 0) warn.push(`no answer: ${[...door.unanswered].join(", ")}`)
     return warn
 }

@@ -23,10 +23,12 @@ export interface Job {
     readonly kind: ShapeKind
     readonly component: string
     readonly select: string | null
-    readonly route: { readonly pathname: string; readonly search: string; readonly params: Readonly<Record<string, string>>; readonly segments: readonly string[] }
+    readonly route: { readonly pathname: string; readonly search: string; readonly params: Readonly<Record<string, string | readonly string[]>>; readonly segments: readonly string[] }
     /** Null when the frame draws a layout: the place of the page is striped. */
     readonly page: string | null
     readonly layouts: readonly string[]
+    /** Drawn in place of the page when it calls `notFound()`, in its own layouts. */
+    readonly missing: { readonly page: string; readonly layouts: readonly string[] } | null
     readonly now: string | null
     readonly guest: boolean
     /** What the browser remembers when the app starts; words as they are, any other value as JSON. */

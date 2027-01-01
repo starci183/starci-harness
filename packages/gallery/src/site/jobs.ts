@@ -25,6 +25,8 @@ export interface JobContext {
 export interface Jobs {
     /** By job file name. */
     readonly jobs: ReadonlyMap<string, Job>
+    /** Why a shape has no job, by the same name. */
+    readonly broken: ReadonlyMap<string, string>
     /** The things with what is broken written on their shapes. */
     readonly things: readonly LoadedShapes[]
     readonly pages: ReadonlySet<string>
@@ -69,6 +71,7 @@ function jobOf(shape: Shape, draw: ShapeDraw, context: JobContext): Job {
         route: { pathname: route.pathname, search: route.search, params: route.params, segments: route.segments },
         page: draw.kind === "layout" ? null : route.page,
         layouts: route.layouts,
+        missing: draw.kind === "layout" ? null : route.missing,
         now: typeof sample.now === "string" ? sample.now : null,
         guest: sample.guest === true,
         storage: isRecord(sample.storage) ? sample.storage : {},
@@ -84,26 +87,32 @@ function jobOf(shape: Shape, draw: ShapeDraw, context: JobContext): Job {
 /** The jobs of the things one app draws. */
 export function jobsOf(things: readonly Thing[], context: JobContext): Jobs {
     const jobs = new Map<string, Job>()
+    const broken = new Map<string, string>()
     const pages = new Set<string>()
     const layouts = new Set<string>()
+    const cannot = (shape: Shape, why: string): Shape => {
+        broken.set(shape.file, why)
+        return { ...shape, broken: why }
+    }
     const done = things.map(({ doc, draws }) => {
         const shapes = doc.shapes.map((shape): Shape => {
             const draw = draws[shape.id]
-            if (draw === undefined) return { ...shape, broken: "the record has no data of it" }
+            if (draw === undefined) return cannot(shape, "the record has no data of it")
             try {
                 const job = jobOf(shape, draw, context)
                 jobs.set(shape.file, job)
                 if (job.page !== null) pages.add(job.page)
+                if (job.missing !== null) pages.add(job.missing.page)
                 for (const layout of job.layouts) layouts.add(layout)
                 return shape
             } catch (error) {
                 const why = error instanceof Error ? (error.message.split("\n")[0] ?? "") : String(error)
-                return { ...shape, broken: why.replaceAll(context.app, "app") }
+                return cannot(shape, why.replaceAll(context.app, "app"))
             }
         })
         return standing({ ...doc, shapes })
     })
-    return { jobs, things: done, pages, layouts }
+    return { jobs, broken, things: done, pages, layouts }
 }
 
 /** The answers of `fe/gallery/shared/answers.json`, empty when there is none. */

@@ -80,6 +80,7 @@ export async function build(gallery: string): Promise<BuildReport> {
         const data = `${out}/data/${app}`
         fs.mkdirSync(data, { recursive: true })
         for (const [name, job] of jobs.jobs) fs.writeFileSync(`${data}/${name}.json`, JSON.stringify(job))
+        for (const [name, error] of jobs.broken) fs.writeFileSync(`${data}/${name}.json`, JSON.stringify({ error }))
         fs.writeFileSync(`${data}/answers.json`, JSON.stringify(jobs.defaults))
         const frames = await framesOf(project, app, config, cache, out, () => jobs)
         const target = `${out}/frames/${app}`

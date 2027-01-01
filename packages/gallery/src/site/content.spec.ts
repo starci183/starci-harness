@@ -37,6 +37,7 @@ test("each shape gets a job with its finished answers, and one that cannot be dr
     const job = web?.jobs.get("Order__waiting")
     assert.deepEqual([job?.route.pathname, job?.page, (job?.mock.Order as { data: { order: unknown } }).data.order], ["/orders/D1", "(pages)/orders/[code]/page.tsx", { __typename: "Order", code: "D9", note: null }])
     assert.deepEqual(brokenOf(content), ["apps/web/src/components/blocks/Order#gone: no page of the app answers /nowhere"])
+    assert.equal(web?.broken.get("Order__gone"), "no page of the app answers /nowhere", "the frame can say why it has nothing to draw")
     const data = bookData({ title: "Demo", locale: "vi" }, content.things, true)
     assert.match(data, /"app":"Demo"/u)
     assert.doesNotMatch(data, /\$shared|__typename|D9/u, "the book carries no sample and no answer")

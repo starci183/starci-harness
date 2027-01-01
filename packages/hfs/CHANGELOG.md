@@ -4,7 +4,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 6.19.2 - 2027-01-01
 
-- Changed: the `hfs` gate reads and parses each file once and judges the sides of an app on two threads more, as far as the cores and the free memory allow. On an app of 14,600 files it takes 24 seconds where it took 202, on a small one 5 where it took 17, with the same findings and no more memory. App follow-up: none.
+- Changed: the `hfs` gate reads and parses each file once and judges the sides of an app on two threads more, as far as the cores and the free memory allow. On an app of 14,600 files it takes 24 to 34 seconds where it took 108, on a small one 5 where it took 17, with the same findings and no more memory. App follow-up: none.
 - Changed: `FE_SOURCE_FORM` tells a component's place by what it uses: one that uses something of its app stays in the app, one that uses nothing of it lies in the shared package. App follow-up: none.
 
 ## 6.19.1 - 2027-01-01

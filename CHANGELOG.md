@@ -8,7 +8,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 - Changed: one distance and one line height for each relation (@starci/grammar 0.66.0): 8 from a title to what follows it, 14px text on a line of 20, the fields of a form 16 apart and its groups 32. `gap-proximity` of @starci/eslint-grammar 0.66.0 names each place an app has to change.
 - Removed: the coloured bar at the start of a row, in every family: `edgeTone`, `verdict` and the type `RowEdgeTone`; and `gap` of `Grid kind="form"` with `FormGridGap`. App follow-up: delete the props; the state stands in the row's mark and words.
-- Changed: the `hfs` gate is about eight times faster on a large app, with the same findings (@starci/hfs 6.19.2).
+- Changed: the `hfs` gate is three to four times faster on a large app, with the same findings (@starci/hfs 6.19.2).
 
 ## 2.1.2 - 2027-01-01
 
