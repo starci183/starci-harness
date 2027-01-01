@@ -13,6 +13,7 @@
   "db/db-drift-bootstrap.heavy.spec.mts": 20,
   "db/db-drift-docker.heavy.spec.mts": 14,
   "db/db-dump-restore.heavy.spec.mts": 31,
+  "db/db-migrate-one-client.heavy.spec.mts": 12,
   "db/db-shared-bootstrap.heavy.spec.mts": 8,
   "emit/input-bounds-emit.heavy.spec.mts": 33,
   "emit/operations-emit.heavy.spec.mts": 9,

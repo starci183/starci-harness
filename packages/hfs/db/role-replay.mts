@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import type { DatabaseScope } from '../runtime/scripts/hfs/database/databases.mjs';
 import { refusal } from '../stack/errors.mjs';
@@ -37,18 +36,8 @@ export function replaySql(database: DatabaseScope, file: string, bytes: Buffer):
   return lines.join('\n');
 }
 
-/** Keep psql file semantics for long migrations, including the database-container client. */
-export function withReplayFile(database: DatabaseScope, original: string, apply: (file: string) => void): void {
-  const file = path.basename(original);
-  if (database.bootstrapRoleReplay?.file !== file) return apply(original);
-  const sql = replaySql(database, file, fs.readFileSync(original));
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-role-replay-'));
-  const copy = path.join(dir, file);
-  try {
-    fs.writeFileSync(copy, sql, { flag: 'wx', mode: 0o600 });
-    apply(copy);
-  } finally {
-    fs.rmSync(copy, { force: true });
-    fs.rmdirSync(dir);
-  }
+/** The bytes psql runs for the migration at `original`: its own, or the replayed check of the historical role preamble. */
+export function migrationBytes(database: DatabaseScope, original: string): Buffer {
+  const file = path.basename(original), bytes = fs.readFileSync(original);
+  return database.bootstrapRoleReplay?.file === file ? Buffer.from(replaySql(database, file, bytes)) : bytes;
 }

@@ -11,6 +11,7 @@ import { buildModel, isContractMigration, loadDatabase, migrateDatabase } from '
 import type { MigrationPhase } from './migrate.mjs';
 import { stackContext } from '../stack/context.mjs';
 import type { Spawn } from '../stack/context.mjs';
+import { playScript, scriptOf } from '../test/helpers/psql-script-double.mjs';
 
 /** The hfs.json every app of these proofs carries: one database, `core`, with its chain in db/migrations/core/. */
 const HFS = JSON.stringify({ hfs: 3, kind: 'app', project: 'proof', databases: { core: { schema: 'public', apps: ['api'] } } });
@@ -34,12 +35,7 @@ function world(t: TestContext, history: string[] = [], files: Record<string, str
   const applied: string[] = [];
   const spawn = ((_command: string, args: readonly string[]) => {
     const sql = String(args[args.indexOf('-c') + 1] ?? '');
-    if (args.includes('-1')) {
-      const file = args[args.indexOf('-f') + 1];
-      const version = /values \('(\d+)'/u.exec(args.filter((_arg, index) => args[index - 1] === '-c').at(-1) ?? '')?.[1];
-      if (file && version) { applied.push(path.basename(file)); versions.add(version); }
-      return { status: 0, stdout: '', stderr: '' };
-    }
+    if (scriptOf(args) !== undefined) return playScript(args, (file, version) => { applied.push(file); versions.add(version); });
     if (sql.includes('to_regclass')) return { status: 0, stdout: `[{"present":${versions.size > 0}}]`, stderr: '' };
     if (sql.includes('order by version')) return { status: 0, stdout: JSON.stringify([...versions].sort().map((version) => ({ version }))), stderr: '' };
     return { status: 0, stdout: '[]', stderr: '' };

@@ -11,6 +11,7 @@ import type { SpawnSyncOptions } from 'node:child_process';
 import { main } from '../src/main.mjs';
 import { app } from './helpers/hfs-secret-fixture.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
+import { playScript, scriptOf } from './helpers/psql-script-double.mjs';
 import { sha256 } from '../runtime/engine/digest.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 
@@ -197,7 +198,7 @@ function dbApp(t: TestContext, { second = `select cron.schedule('${TICK.name}', 
   return root;
 }
 
-/** A psql double over a small database: the history, the cron jobs and the queues it holds; a `-1` transaction that marks a version applied records it. */
+/** A psql double over a small database: the history, the cron jobs and the queues it holds; the script of `migrate --execute` records its versions. */
 function psqlDouble({ history, cron = [], queues = [] }: { history: string[]; cron?: object[]; queues?: object[] }) {
   const calls: { command: string; args: string[] }[] = [];
   const state = { history: [...history], cron, queues };
@@ -205,10 +206,7 @@ function psqlDouble({ history, cron = [], queues = [] }: { history: string[]; cr
     calls.push({ command, args: [...args] });
     const sql = args.at(-1) as string;
     const answer = (rows: unknown) => ({ status: 0, stdout: JSON.stringify(rows), stderr: '' });
-    if (args.includes('-1')) {
-      for (const argument of args) for (const match of argument.matchAll(/insert into starci_migrations\."core" \(version, name\) values \('(\d{14})'/gu)) state.history.push(match[1] as string);
-      return { status: 0, stdout: '', stderr: '' };
-    }
+    if (scriptOf(args) !== undefined) return playScript(args, (_file, version) => { state.history.push(version); });
     if (sql.includes('as present')) return answer([{ present: true }]);
     if (sql.includes('as migrations,')) return answer([{ migrations: true, cron: true, queues: true }]);
     if (sql.includes('from starci_migrations."core"')) return answer(state.history.map((version) => ({ version })));
@@ -237,7 +235,7 @@ test('db migrate without --execute prints the plan and exits 0 when the reposito
   assert.match(result.out, /^migrations: repo 2, remote 2, missing 0, unexpected 0, changed 0$/mu);
   assert.match(result.out, /^cron: repo 1, remote 1, missing 0, unexpected 0, changed 0$/mu);
   assert.match(result.out, /^queues: repo 1, remote 1, missing 0, unexpected 0, changed 0$/mu);
-  assert.ok(double.calls.every((call) => call.args.includes('-c') && !call.args.includes('-1')), 'read-only: no transaction');
+  assert.ok(double.calls.every((call) => call.args.includes('-c') && scriptOf(call.args) === undefined), 'read-only: no script');
   const json = await migrate(root, ['migrate', '--json'], agreeing());
   assert.equal(json.code, 0, json.err);
   const payload = JSON.parse(json.out);
@@ -257,7 +255,7 @@ test('db migrate without --execute exits 1 on drift: a migration still to apply,
   assert.match(behind.out, /^forward +1 migration\(s\): 20260102000000_jobs\.sql$/mu);
   assert.match(behind.out, /^read-only database plan: drift detected$/mu);
   assert.match(behind.out, /^cron: repo 1, remote 0, missing 1, unexpected 0, changed 0$/mu);
-  assert.ok(!pending.calls.some((call) => call.args.includes('-1')), 'a dry run applies nothing');
+  assert.ok(pending.calls.every((call) => call.args.includes('-c') && !call.args.includes('-1')), 'a dry run applies nothing');
   const changed = psqlDouble({ history: [FIRST, SECOND], cron: [{ name: TICK.name, schedule: '*/5 * * * *', commandHash: sha256(TICK.command), active: true }], queues: [{ name: 'events' }] });
   const cron = await migrate(root, ['migrate'], changed);
   assert.equal(cron.code, 1, cron.err);

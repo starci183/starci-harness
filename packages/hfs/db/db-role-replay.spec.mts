@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { replaySql, withReplayFile } from './role-replay.mjs';
+import { migrationBytes, replaySql } from './role-replay.mjs';
 import { databasesOf } from '../runtime/scripts/hfs/database/databases.mjs';
+import { mkdtemp } from '../test/helpers/tmpdir.mjs';
 
 const file = '20260101120000_baseline.sql';
 const alter = 'alter role shop_app login noinherit nocreatedb nocreaterole;';
@@ -35,22 +35,12 @@ test('a changed hash, active prefix, repeated statement, other role or attribute
     assert.throws(() => replaySql(scope(text), file, Buffer.from(text)), /original migration/u);
   }
 });
-test('a failed transaction receives the same input as drift and leaves the original alone', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'role-replay-spec-'));
-  const source = path.join(dir, file);
+test('the transaction receives the same input as drift, and the original stays as it is', (t) => {
+  const source = path.join(mkdtemp(t, 'role-replay-spec-'), file);
   fs.writeFileSync(source, sql);
-  let copy = '';
-  try {
-    assert.throws(() => withReplayFile(scope(sql), source, input => {
-      copy = input;
-      assert.notEqual(copy, source);
-      assert.equal(fs.readFileSync(copy, 'utf8'), replaySql(scope(sql), file, Buffer.from(sql)));
-      throw new Error('transaction failed');
-    }), /transaction failed/u);
-    assert.equal(fs.existsSync(copy), false);
-    assert.equal(fs.readFileSync(source, 'utf8'), sql);
-  } finally {
-    fs.unlinkSync(source);
-    fs.rmdirSync(dir);
-  }
+  assert.equal(migrationBytes(scope(sql), source).toString('utf8'), replaySql(scope(sql), file, Buffer.from(sql)));
+  assert.equal(fs.readFileSync(source, 'utf8'), sql);
+  const other = path.join(path.dirname(source), 'other.sql');
+  fs.writeFileSync(other, 'select 1;');
+  assert.deepEqual(migrationBytes(scope(sql), other), Buffer.from('select 1;'));
 });

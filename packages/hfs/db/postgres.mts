@@ -7,6 +7,8 @@ import path from 'node:path';
 import { failure, refusal } from '../stack/errors.mjs';
 import { firstLine, tool } from '../stack/context.mjs';
 import { clientImageArgs } from './client-image.mjs';
+import { psqlScript, type ScriptTransaction } from './psql-script.mjs';
+import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
 import { LEDGER_SCHEMA } from '../runtime/scripts/hfs/database/databases.mjs';
 import type { SpawnResult, VerbContext } from '../release/index.mjs';
 
@@ -164,7 +166,7 @@ function imageRun(ctx: VerbContext, target: DbTarget, command: string, args: rea
 }
 
 /** A line that opens an error report of a PostgreSQL client: `ERROR:  ...` (psql prefixes it `psql:<file>:<line>: ` for a script), `FATAL:  ...` or `psql: error: ...`. */
-const ERROR_LINE = /^(?:psql:[^\s:]+:\d+: |psql: )?(?:ERROR|FATAL|PANIC|error):/u;
+const ERROR_LINE = /^(?:psql:.+?:\d+: |psql: )?(?:ERROR|FATAL|PANIC|error):/u;
 /** The lines that belong to the error above them: DETAIL, HINT, LINE n (the statement text), CONTEXT, QUERY, STATEMENT, and the indented caret line. */
 const ERROR_CONTINUATION = /^(?:DETAIL|HINT|LINE \d+|CONTEXT|QUERY|STATEMENT|LOCATION):/u;
 
@@ -183,12 +185,12 @@ export function pgErrorSummary(stderr: string | undefined | null): string {
     inside = false;
   }
   if (kept.length > 0) return kept.join(' | ');
-  const quiet = lines.filter((line) => line.trim() !== '' && !/^(?:psql:[^\s:]+:\d+: )?(?:NOTICE|WARNING|INFO|DEBUG\d?|LOG):/u.test(line));
+  const quiet = lines.filter((line) => line.trim() !== '' && !/^(?:psql:.+?:\d+: )?(?:NOTICE|WARNING|INFO|DEBUG\d?|LOG):/u.test(line));
   return firstLine(quiet.join('\n') || String(stderr ?? ''));
 }
 
-/** Runs a PostgreSQL client tool against `target`; a failure names the ERROR lines of stderr (pgErrorSummary) with every secret scrubbed (or withholds it). */
-export function pgTool(ctx: VerbContext, target: DbTarget, command: string, args: readonly string[], { withhold = false, code = 'DB_CLI_FAILED' }: { withhold?: boolean; code?: string } = {}): { stdout: string; text: string } {
+/** How a PostgreSQL client tool ended against `target`; one that could not be started is refused. */
+function clientRun(ctx: VerbContext, target: DbTarget, command: string, args: readonly string[]): SpawnResult {
   // The host's own binary first; with none on the host the pinned postgres image runs it (docker run --rm), so a machine without PostgreSQL tools reaches any database it can connect to.
   let run = target.container ? containerRun(ctx, target as DbTarget & { container: string }, command, args) : tool(ctx, command, args, { cwd: ctx.cwd, env: { ...ctx.env, ...target.env } });
   if (!target.container && missingOnHost(run)) {
@@ -196,6 +198,12 @@ export function pgTool(ctx: VerbContext, target: DbTarget, command: string, args
     if (run.error) throw failure('DB_CLI_MISSING', `cannot run ${command}: the host has no PostgreSQL client tools and docker cannot run the pinned postgres image (install the client tools or start Docker)`);
   }
   if (run.error) throw failure('DB_CLI_MISSING', target.container ? `cannot run docker exec ${command} in container ${target.container.slice(0, 12)}` : `cannot run ${command}; install the PostgreSQL client tools (psql, pg_dump)`);
+  return run;
+}
+
+/** Runs a PostgreSQL client tool against `target`; a failure names the ERROR lines of stderr (pgErrorSummary) with every secret scrubbed (or withholds it). */
+export function pgTool(ctx: VerbContext, target: DbTarget, command: string, args: readonly string[], { withhold = false, code = 'DB_CLI_FAILED' }: { withhold?: boolean; code?: string } = {}): { stdout: string; text: string } {
+  const run = clientRun(ctx, target, command, args);
   if (run.status !== 0) throw failure(code, withhold ? `${command} failed; output withheld` : `${command} failed: ${scrub(pgErrorSummary(run.stderr), target.secrets)}`);
   return { stdout: run.stdout ?? '', text: `${run.stdout ?? ''}${run.stderr ?? ''}` };
 }
@@ -206,6 +214,37 @@ const PSQL = ['-X', '-q', '-v', 'ON_ERROR_STOP=1'];
 export function psqlTransaction(ctx: VerbContext, target: DbTarget, steps: readonly ({ sql: string; file?: undefined } | { file: string; sql?: undefined })[], options: { withhold?: boolean; code?: string } = {}): { stdout: string; text: string } {
   const args = [...PSQL, '-1', '-d', target.url, ...steps.flatMap((step) => (step.file !== undefined ? ['-f', step.file] : ['-c', step.sql as string]))];
   return pgTool(ctx, target, 'psql', args, options);
+}
+
+/** The prefix of a line psql says about a script. */
+const SCRIPT_LINE = /^psql:.+?:(\d+): /u;
+
+/**
+ * Applies `transactions` in order through ONE psql, each in a transaction and a session of its own (psql-script.mts). The first red one ends the run: it is rolled back, the ones
+ * before it stay committed, and the failure names it, the line of its file and how many came before it.
+ */
+export function psqlTransactions(ctx: VerbContext, target: DbTarget, transactions: readonly ScriptTransaction[]): void {
+  if (transactions.length === 0) return;
+  const script = psqlScript(transactions);
+  const folder = makeTempDir('starci-db-', { env: ctx.env });
+  try {
+    const file = path.join(folder, 'transactions.sql');
+    fs.writeFileSync(file, script.text);
+    const run = clientRun(ctx, target, 'psql', [...PSQL, '-d', target.url, '-f', file]);
+    const committed = script.committed(run.stdout ?? '');
+    if (run.status === 0 && committed === transactions.length) return;
+    const said = String(run.stderr ?? '').split(/\r?\n/u);
+    const red = said.find((line) => SCRIPT_LINE.test(line) && ERROR_LINE.test(line));
+    // They commit in order, so the red one is the first that did not; a connection that was refused is no fault of a file.
+    const name = run.status === 0 || red !== undefined ? transactions[committed]?.name : undefined;
+    const place = red === undefined ? undefined : script.placeOf(Number(SCRIPT_LINE.exec(red)?.[1]));
+    const where = name === undefined ? '' : ` in ${name}${place?.name === name && place.line !== undefined ? `, line ${String(place.line)}` : ''}`;
+    const kept = committed === 0 ? '' : ` (${String(committed)} before it applied and recorded)`;
+    const why = run.status === 0 ? 'the script ended before its commit (an open comment or quote)' : scrub(pgErrorSummary(said.map((line) => line.replace(SCRIPT_LINE, '')).join('\n')), target.secrets);
+    throw failure('DB_CLI_FAILED', `psql failed${where}${kept}: ${why}`);
+  } finally {
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
 }
 
 /** The rows of one read-only query as plain objects (json_agg on the server, so no psql formatting is parsed). */

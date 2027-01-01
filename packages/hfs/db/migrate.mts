@@ -1,8 +1,8 @@
 // migrate.mts - `starci app db migrate`: puts a self-hosted database's migration history in the state the app's repository declares, idempotently.
 // An app declares its databases BY NAME (hfs.json `databases`, `db-databases-missing`, runtime/scripts/hfs/database/databases.mts): each is migrated on its own, from
 // db/migrations/<name>/, into its own ledger (starci_migrations."<name>"), through its own URL (`<NAME>_DB_URL`, or the variable `--db-url-env` names) and
-// inside its own schema. Without `--database` every declared database runs, in declaration order. psql applies each migration and records it in the ledger
-// in ONE transaction (db/postgres.mts).
+// inside its own schema. Without `--database` every declared database runs, in declaration order. One psql applies every pending migration, each
+// with its row in the ledger in ONE transaction (db/postgres.mts).
 // The optional `database:` block of .starcistacks/application-stacks.yaml says where the databases run for a deploy (target, service) and the sealed password
 // their first start gives the app role (appPassword); its `databases.<name>` entries name, per database, the baseline migration, the optional second baseline
 // (standard), the held-back migrations (applied later by `db post-cutover`), the restamp pairs and the adopt history tables. The plan, from the ledger:
@@ -22,10 +22,10 @@ import { DbVerbError } from '../runtime/scripts/hfs/database/db-errors.mjs';
 import { planInventory, summaryDrifts, summaryLine } from '../runtime/scripts/hfs/database/db-plan-verb.mjs';
 import type { Kind, PlanInventory, Summary } from '../runtime/scripts/hfs/database/db-plan-verb.mjs';
 import { databasesOf, chooseDatabase, type DatabaseScope } from '../runtime/scripts/hfs/database/databases.mjs';
-import { historyDdl, schemaTableCount, dbTarget, historyVersions, markApplied, markReverted, psqlTransaction, queryRows, quoteIdent } from './postgres.mjs';
+import { historyDdl, schemaTableCount, dbTarget, historyVersions, markApplied, markReverted, psqlTransaction, psqlTransactions, queryRows, quoteIdent } from './postgres.mjs';
 import type { DbTarget } from './postgres.mjs';
 import { cdcGrantsSql } from './roles-sql.mjs';
-import { withReplayFile } from './role-replay.mjs';
+import { migrationBytes } from './role-replay.mjs';
 import { localDatabaseTarget, localHeldScopes } from './local-target.mjs';
 import type { FlagSpec, VerbContext, VerbIo, VerbResult } from '../release/index.mjs';
 
@@ -350,17 +350,19 @@ const dataOf = (model: MigrationModel, plan: MigrationPlan, remote: ReadonlySet<
 
 /* ---- applying */
 
-/** Applies `versions` in order: each file and its history row in one transaction, so a failure leaves the history true. */
-export function applyVersions(session: MigrationSession, versions: string[]): string[] {
-  const { ctx, target, model } = session;
-  for (const version of versions) {
+/** Applies `versions` in order through one psql: each file and its history row in one transaction, so a failure leaves the history true. */
+export function applyVersions({ ctx, target, model }: MigrationSession, versions: string[]): string[] {
+  const { database, migrationsDir } = model.decl;
+  psqlTransactions(ctx, target, versions.map((version) => {
     const file = fileOf(model, version);
-    const { ledger, schema } = model.decl.database;
-    // The migration runs inside the database's own schema: an unqualified name lands there, the ledger row is written in the same transaction.
-    withReplayFile(model.decl.database, path.join(model.root, model.decl.migrationsDir, file), (input) => {
-      psqlTransaction(ctx, target, [asOwner(model.decl.database), { sql: historyDdl(ledger) }, { sql: `set local search_path to ${quoteIdent(schema)}, public` }, { file: input }, { sql: markApplied(ledger, version, nameOf(file)) }]);
-    });
-  }
+    return {
+      name: file,
+      // The migration runs inside the database's own schema: an unqualified name lands there, the ledger row is written in the same transaction.
+      before: [asOwner(database).sql, historyDdl(database.ledger), `set local search_path to ${quoteIdent(database.schema)}, public`],
+      file: migrationBytes(database, path.join(model.root, migrationsDir, file)),
+      after: [markApplied(database.ledger, version, nameOf(file))],
+    };
+  }));
   return versions;
 }
 
