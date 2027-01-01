@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.2.7 - 2027-01-01
+
+- Changed: it is built and checked on `@starci/grammar` 0.68.0. App follow-up: none.
+
 ## 0.2.6 - 2027-01-01
 
 - Fixed: a page whose code throws is drawn as Next does it: its nearest `error` file with `error`, `reset`, `retry` and `unstable_retry`, inside the layouts that stand over that file, then `global-error`. An error of a server component has a `digest`. The shape says with a warning what was thrown; with no error file above it, or when a block is not there because of it, the frame says so.

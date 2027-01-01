@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.2.1 - 2027-01-01
+
+- Changed: `@starci/grammar` 0.68.0: `OtpInput` keeps the contract of every other field and takes a pasted code with spaces, a bar of a chart has one look, `EntryHead` draws two marks as one, a read-only `Select` is a field, an `EmptyNotice` stands in the middle. App follow-up: in its changelog.
+- Fixed: `starci app check --gate hfs --files` judges the shape record beside a named file (`@starci/hfs` 6.20.1). App follow-up: none.
+
 ## 2.2.0 - 2027-01-01
 
 - Changed: the CLI requires @starci/hfs@6.20.0, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).

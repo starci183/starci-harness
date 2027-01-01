@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.68.0 - 2027-01-01
+
+- The line follows `@starci/grammar` 0.68. No rule changed. App follow-up: raise both in one change.
+
 ## 0.67.1 - 2027-01-01
 
 - The peer range follows `@starci/hfs` 6.20. App follow-up: raise both in one change.

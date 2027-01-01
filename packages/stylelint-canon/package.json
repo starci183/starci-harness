@@ -1,6 +1,6 @@
 {
   "name": "@starci/stylelint-canon",
-  "version": "2.10.14",
+  "version": "2.10.15",
   "description": "The StarCi CSS lint canon (HFS `fe-style-token-only`): grammar tokens only, raw brand values only in brand.css, no !important, a global sheet that only imports and declares tokens, and no token redefined outside brand.css.",
   "type": "module",
   "license": "MIT",
@@ -34,7 +34,7 @@
     "node": ">=22.13.0"
   },
   "peerDependencies": {
-    "@starci/eslint-grammar": "~0.67.0",
+    "@starci/eslint-grammar": "~0.68.0",
     "postcss-value-parser": ">=4",
     "stylelint": ">=17"
   },

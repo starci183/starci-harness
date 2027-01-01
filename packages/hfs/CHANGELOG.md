@@ -5,6 +5,7 @@ Earlier release notes are in Git at `85624cbbe`.
 ## 6.20.1 - 2027-01-01
 
 - Fixed: `starci app check --gate hfs --files` judges the `shape.yaml` and `shape.json` beside a named file. A wrong record passed there and was first refused by the check of the whole repository. App follow-up: none.
+- Changed: the pins of `@starci/grammar`, `@starci/eslint-grammar` 0.68.0, `@starci/eslint-canon-fe` 9.23.6, `@starci/stylelint-canon` 2.10.15 and `@starci/gallery` 0.2.7. App follow-up: none.
 
 ## 6.20.0 - 2027-01-01
 
