@@ -6,7 +6,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 - Added: a session that sends out work reads `contexts/work/coordinate.md`: how it splits the work, looks after the computer and cleans up what it started.
 - Added: `starci host load` names what holds the processor and the memory of this computer now, each process tree with its command, its folder and its age. It stops nothing.
-- Added: `HFS_MONITOR_MISSING` (`@starci/hfs` 6.21.0), a warning for a program, a Next app or a prod unit that nothing watches. App follow-up: in its changelog.
+- Added: `HFS_MONITOR_MISSING` (`@starci/hfs` 6.20.4), a warning for a program, a Next app or a prod unit that nothing watches. App follow-up: in its changelog.
 
 ## 2.2.3 - 2027-01-01
 
