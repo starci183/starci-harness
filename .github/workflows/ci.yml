@@ -43,10 +43,10 @@ jobs:
       has_parts: ${{ steps.plan.outputs.has_parts }}
       harness: ${{ steps.plan.outputs.harness }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -93,7 +93,7 @@ jobs:
           cp -R cli/dist "$RUNNER_TEMP/cli-siblings/"
           cd "$RUNNER_TEMP/cli-siblings"
           find . -type f ! -name manifest -print0 | sort -z | xargs -0 sha256sum > manifest
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: cli-built-${{ github.sha }}
           path: ${{ runner.temp }}/cli-siblings/
@@ -135,7 +135,7 @@ jobs:
             require("fs").writeFileSync("ci-plan.json", JSON.stringify({ ...(judged ?? plan), sha: process.env.GITHUB_SHA }))
           '
       - name: Hand the plan to publish.yml
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ci-plan
           path: ci-plan.json
@@ -179,8 +179,8 @@ jobs:
     # publish.yml reads the `repo` gates by this name's prefix.
     name: gate (${{ matrix.scope }}) ${{ matrix.gate }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -226,8 +226,8 @@ jobs:
     # publish.yml reads each leg by this name.
     name: package (${{ matrix.name }})
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -261,7 +261,7 @@ jobs:
       # Named by package, version and commit (the tarball's own name is package-version).
       - name: Keep the tarball for publish.yml
         if: steps.pack.outputs.name != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: tarball-${{ steps.pack.outputs.name }}-${{ github.sha }}
           path: ${{ runner.temp }}/tarballs/${{ steps.pack.outputs.name }}.tgz
@@ -285,8 +285,8 @@ jobs:
     # publish.yml reads each leg by this name.
     name: package (${{ matrix.name }}, ${{ matrix.part }})
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -306,7 +306,7 @@ jobs:
       # What packages/hfs/test/heavy-seconds.json is written from when the parts no longer end together.
       - name: Keep the seconds of each spec file
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: spec-seconds-${{ strategy.job-index }}
           path: ${{ runner.temp }}/spec-seconds.json
@@ -323,8 +323,8 @@ jobs:
     if: needs.plan.outputs.harness == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -351,8 +351,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -372,19 +372,19 @@ jobs:
     if: (github.base_ref || github.ref_name) == 'main'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Sonar reads the history to find new code.
           fetch-depth: 0
       - name: Restore Sonar analyzers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.sonar/cache
           key: sonar-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('sonar-project.properties', '.github/workflows/ci.yml') }}
           restore-keys: |
             sonar-${{ runner.os }}-${{ runner.arch }}-
       - name: Sonar (new-code gate, cli/data/quality.yaml sonarNewCode)
-        uses: SonarSource/sonarqube-scan-action@v5
+        uses: SonarSource/sonarqube-scan-action@v9
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: https://sonarcloud.io
