@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 2.2.7 - 2027-01-02
 
+- Changed: the CLI requires @starci/hfs@6.20.7, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).
+
 - Added: a field that searches people shows their avatar, lists what the server found, and says so when it found nobody (`@starci/grammar` 0.68.2). App follow-up: in its changelog.
 - Changed: `starci app db migrate` refuses a migration whose stamp is no UTC time (`@starci/hfs` 6.20.7). App follow-up: in its changelog.
 - Fixed: the time of a refused sign-in does not tell whether the address has an account, at any `bcryptCost` (`@starci/auth` 0.11.2). App follow-up: none at the cost 10.
