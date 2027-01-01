@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.19.3 - 2027-01-01
+
+- Changed: the pins of @starci/grammar 0.66.1 and @starci/gallery 0.2.3. No rule changed. App follow-up: none.
+
 ## 6.19.2 - 2027-01-01
 
 - Changed: the `hfs` gate reads and parses each file once and judges the sides of an app on two threads more, as far as the cores and the free memory allow. On an app of 14,600 files it takes 24 to 34 seconds where it took 108, on a small one 5 where it took 17, with the same findings and no more memory. App follow-up: none.

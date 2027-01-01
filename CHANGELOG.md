@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.1.4 - 2027-01-01
+
+- Fixed: the gallery draws the not-found pages of an app and says why a page is broken (@starci/gallery 0.2.3).
+- Fixed: a closed overlay leaves no hidden element beside its trigger, and a warning in a message puts its button under the words where there is no room beside them (@starci/grammar 0.66.1).
+
 ## 2.1.3 - 2027-01-01
 
 - Changed: the CLI requires @starci/hfs@6.19.2, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).

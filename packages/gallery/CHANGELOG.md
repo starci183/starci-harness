@@ -4,6 +4,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 0.2.3 - 2027-01-01
 
+- Changed: requires `@starci/grammar` 0.66.1. App follow-up: none.
 - Fixed: an address that only a `[...name]` or `[[...name]]` page answers is drawn, after a written name and `[name]`. App follow-up: none.
 - Fixed: a page that calls `notFound()` is drawn as its nearest `not-found`, in the layouts that stand over that file. App follow-up: none.
 - Fixed: the frame of a shape that cannot be drawn says why, in the words of the record's check. App follow-up: none.
