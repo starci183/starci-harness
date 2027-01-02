@@ -6,8 +6,32 @@ For whoever starts agents, and for an agent whose command is slow. The page of t
 
 - One agent, one branch, one list of files. Two agents never write the same file: the second brings a patch to the first.
 - Reading and editing run side by side without a limit. What fills the machine is shared out by the coordinator: a whole lint, a whole type check, a build, a test on a database. The coordinator says who goes, and the brief says "named files only" for everybody else.
-- What lands next goes first. Before a whole check, ask whether a landing within the hour makes its result old. Then leave it.
-- A whole check runs once, on the joined tree, not once in each lane.
+- A whole check runs once, on the joined tree, not once in each lane. Before it starts, ask whether a landing within the hour makes its result old. Then leave it.
+
+## Land little by little
+
+`dev` is the work; a branch is only on its way there. A branch lands as soon as one thing in it works by itself, the same day, and the rest goes on in a new branch from the new `dev`. Never collect finished branches for one large landing, and never start a branch from another that has not landed.
+
+After each landing the coordinator runs `starci lane gc` and goes through what it says of each worktree:
+
+| It says | Do |
+| --- | --- |
+| committed, ready to land | land it now, the fewest files first |
+| half done | leave the code as it is. Its session commits, takes the new `dev` in, and lands the part that works already |
+| files in conflict | its session merges `dev` today; each landing it waits makes this longer |
+| half done and no session works on it | ask its session or the owner: go on, or stop. Never throw it away yourself |
+
+## Who goes first
+
+| Turn | Work | How much at once |
+| --- | --- | --- |
+| 1 | what the owner waits for, and a red `dev` | everything it needs |
+| 2 | the check and the landing of a branch that is ready | one at a time |
+| 3 | a branch that others wait for | its own files only |
+| 4 | everything else that is half done | its own files only; no build, no whole check |
+| 5 | pictures, audits, tidying up | when nothing above runs |
+
+When `starci host load` is red, the lowest turn stops first. Reading and editing never wait.
 
 ## Processor and memory: look before you wait
 
@@ -35,7 +59,7 @@ starci lane gc --execute    # removes the ones that may
 
 A worktree goes when its work is in `origin/dev`, nothing in it is uncommitted, no process runs in it, no other worktree uses its `node_modules`, and two hours have passed. Its branch stays. The checkouts of `main` and `dev` and one locked with `git worktree lock` always stay. The coordinator runs it after each landing and at the end of the day, whoever made the worktrees: the command judges, not a guess.
 
-"Holds work that is not in origin/dev" and nobody knows whose: ask the session that made it, or the owner. Never remove it by hand.
+"Its .git is gone": a removal stopped half way. Look at what it still holds; nothing worth keeping: `starci lane gc --path <worktree> --execute`. Never remove a worktree by hand.
 
 ## Clean up after yourself
 

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
@@ -59,7 +59,7 @@ void test("a worktree goes when its work is in the trunk: merged, landed as one 
     write(own, "d.txt", "d\n")
     publish()
     const gone = "goes: everything in it is in origin/dev"
-    assert.deepEqual(await verdicts(root), { merged: gone, landed: gone, copied: gone, own: "stays: holds work that is not in origin/dev" })
+    assert.deepEqual(await verdicts(root), { merged: gone, landed: gone, copied: gone, own: "stays: committed, ready to land: 1 files for origin/dev, 0 of them in conflict, 0 commits behind" })
 })
 
 void test("a worktree stays while somebody may need it", async () => {
@@ -89,4 +89,18 @@ void test("a repository without a trunk of its remote judges nothing", async () 
     add("one")
     git(root, "update-ref", "-d", "refs/remotes/origin/dev")
     assert.deepEqual(await verdicts(root), {})
+})
+
+void test("work the trunk does not have says whether it is half done, and a folder without its .git stops nobody else's judging", async () => {
+    const { root, add, publish } = repository()
+    const half = add("half")
+    write(half, "e.txt", "e\n")
+    writeFileSync(join(half, "e.txt"), "half\n")
+    const broken = add("broken")
+    rmSync(join(broken, ".git"))
+    publish()
+    assert.deepEqual(await verdicts(root), {
+        half: "stays: half done, 1 files not committed: 1 files for origin/dev, 0 of them in conflict, 0 commits behind",
+        broken: "stays: its .git is gone: look at what it still holds, then name it with --path",
+    })
 })

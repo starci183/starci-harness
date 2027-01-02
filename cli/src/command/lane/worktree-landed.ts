@@ -1,4 +1,4 @@
-import { lstatSync, readdirSync, readlinkSync, realpathSync, statSync } from "node:fs"
+import { existsSync, lstatSync, readdirSync, readlinkSync, realpathSync, statSync } from "node:fs"
 import { join, relative, resolve } from "node:path"
 import { captureGit, git, isAncestor, mainCheckout, refExists, samePath } from "../../shared/git.js"
 import { LANDED_TRAILER } from "../../shared/lane/lane-state.js"
@@ -86,8 +86,20 @@ const lastUsed = async (path: string): Promise<number> => {
     return Math.max(...["HEAD", "index", "logs/HEAD"].map((name) => statSync(join(folder, name), { throwIfNoEntry: false })?.mtimeMs ?? 0))
 }
 
+/** Work the trunk does not have: what landing it would change and how far the trunk went on without it, so the coordinator sees which branch to land next. */
+const unlanded = async ({ root, trunk }: Ground, one: Linked, changed: number): Promise<string> => {
+    const merged = await captureGit(["merge-tree", "--write-tree", "--no-messages", "--name-only", trunk, one.head], root)
+    const [tree = "", ...conflicts] = merged.stdout.split(/\r?\n/u).filter((line) => line !== "")
+    const files = (await git(root, ["diff", "--name-only", trunk, tree])).split("\n").filter((line) => line !== "").length
+    const behind = (await git(root, ["rev-list", "--count", `${one.head}..${trunk}`])).trim()
+    const state = changed > 0 ? `half done, ${String(changed)} files not committed` : "committed, ready to land"
+    return `${state}: ${String(files)} files for ${trunk}, ${String(conflicts.length)} of them in conflict, ${behind} commits behind`
+}
+
 /** Why a worktree stays; undefined when it may go. The cheap questions come first. */
 const keptFor = async (ground: Ground, one: Linked): Promise<string | undefined> => {
+    // A removal by hand leaves such a folder; git answers no question in it, and one of them must not stop the judging of the others.
+    if (!existsSync(join(one.path, ".git"))) return "its .git is gone: look at what it still holds, then name it with --path"
     if (one.locked) return "locked in git by the one who made it"
     if (one.branch === "main" || one.branch === "dev") return `the checkout of ${one.branch}`
     if (ground.callers.some((caller) => within(one.path, caller))) return "this command runs in it"
@@ -95,8 +107,8 @@ const keptFor = async (ground: Ground, one: Linked): Promise<string | undefined>
     if (held !== undefined) return held
     const quiet = ground.now - (await lastUsed(one.path))
     if (quiet < LANDED_QUIET_MS) return `used ${String(Math.round(quiet / 60_000))} minutes ago`
-    if (!(await isIn(ground, one.head))) return `holds work that is not in ${ground.trunk}`
     const changed = (await git(one.path, ["--no-optional-locks", "status", "--porcelain"])).split("\n").filter((line) => line !== "").length
+    if (!(await isIn(ground, one.head))) return unlanded(ground, one, changed)
     if (changed > 0) return `${String(changed)} files of it are not committed`
     const borrower = ground.borrowed.find(({ by, target }) => !samePath(by, one.path) && within(realpathSync(one.path), target))
     return borrower === undefined ? undefined : `${borrower.by} uses its node_modules`
