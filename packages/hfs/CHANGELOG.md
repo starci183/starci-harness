@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.20.21 - 2027-01-03
+
+- Changed: the pins name `@starci/grammar` 0.68.12. App follow-up: none.
+
 ## 6.20.20 - 2027-01-02
 
 - Added: `images.yml` builds a Dockerfile that declares `ARG APP_COMMIT` with the commit it is built at, so a running image can say which code it is (`@starci/monitor` reads `APP_COMMIT`). It is no part of the source key: a reused image keeps the commit that built it, the same source but maybe an older commit than its `sha-` tag. App follow-up: `starci app sync` writes `images.yml` again; to use it, `ARG APP_COMMIT=unknown` and `ENV APP_COMMIT=$APP_COMMIT` last in the final stage of the Dockerfile.
