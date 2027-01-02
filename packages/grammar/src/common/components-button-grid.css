@@ -1,0 +1,101 @@
+@layer starci-grammar-common {
+    /*
+     * ButtonGrid: buttons joined into one block. The frame is the block's, one seam wide (`--grammar-seam-width`: a hairline in Core, the 2px ink line in
+     * Offset Pop) with half the control size as its corner; the lines between the cells are the block's own ground seen through a gap of the same width, so they are right for
+     * any number of columns, for a last cell that fills its row and from right to left. A cell at an outer corner carries the inner corner of the frame, so
+     * its ground and its focus ring, which lies inside the cell, follow the frame and are never cut.
+     */
+    /* @grammar-owner: ButtonGrid */
+    .starci-core-button-grid {
+        --_grid-line: var(--border);
+        /* Inside the block the surface corner is half a control, and the item corner the same less the frame: the block's and its cells'. */
+        --grammar-radius-surface: calc(var(--starci-core-control-min-size) / 2);
+        --grammar-radius-item: calc(var(--grammar-radius-surface) - var(--grammar-seam-width));
+
+        display: grid;
+        box-sizing: border-box;
+        inline-size: fit-content;
+        max-inline-size: 100%;
+        grid-template-columns: repeat(var(--_grid-columns), auto);
+        gap: var(--grammar-seam-width);
+    }
+
+    .starci-core-button-grid-cell {
+        display: flex;
+        box-sizing: border-box;
+        min-inline-size: 0;
+        min-block-size: var(--starci-core-control-min-size);
+        align-items: center;
+        justify-content: center;
+        gap: var(--grammar-item-gap);
+        margin: 0;
+        padding-block: var(--grammar-identity-gap);
+        padding-inline: var(--grammar-inset-card);
+        cursor: pointer;
+        transition: background-color var(--starci-core-motion-duration) var(--starci-core-motion-easing);
+    }
+
+    .starci-core-button-grid-cell:last-child { grid-column-end: span var(--_grid-last-span); }
+
+    .starci-core-button-grid-cell[data-grammar-cell-face="icon"] {
+        min-inline-size: var(--starci-core-control-min-size);
+        padding-inline: 0;
+    }
+
+    .starci-core-button-grid-cell[data-disabled="true"] { cursor: default; }
+
+    .starci-core-button-grid-label { min-inline-size: 0; }
+
+    .starci-core-button-grid-cell[data-grammar-cell-face="ended"] > .starci-core-button-grid-label { flex: 1 1 auto; }
+
+    .starci-core-button-grid-detail { flex: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .starci-core-button-grid-cell { transition: none; }
+    }
+}
+@layer starci-grammar-lock {
+    .starci-core-button-grid {
+        border: var(--grammar-seam-width) solid var(--_grid-line) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--_grid-line) !important;
+    }
+    .starci-core-button-grid-cell {
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: var(--surface) !important;
+        box-shadow: none !important;
+        color: var(--foreground) !important;
+        font: inherit !important;
+        font-size: var(--grammar-type-body-size) !important;
+        font-weight: var(--grammar-type-body-weight) !important;
+        line-height: var(--grammar-type-body-line) !important;
+        text-align: center !important;
+        outline: none !important;
+    }
+    .starci-core-button-grid-cell[data-grammar-cell-corners~="start-start"] { border-start-start-radius: var(--grammar-radius-item) !important; }
+    .starci-core-button-grid-cell[data-grammar-cell-corners~="start-end"] { border-start-end-radius: var(--grammar-radius-item) !important; }
+    .starci-core-button-grid-cell[data-grammar-cell-corners~="end-start"] { border-end-start-radius: var(--grammar-radius-item) !important; }
+    .starci-core-button-grid-cell[data-grammar-cell-corners~="end-end"] { border-end-end-radius: var(--grammar-radius-item) !important; }
+    .starci-core-button-grid-cell[data-grammar-cell-face="ended"] { text-align: start !important; }
+    .starci-core-button-grid-cell:is([data-hovered="true"], [aria-pressed="true"]) { background: var(--default) !important; }
+    .starci-core-button-grid-cell[data-pressed="true"] { background: var(--default-hover) !important; }
+    .starci-core-button-grid-cell[data-focus-visible="true"] {
+        outline: var(--grammar-ring-width) solid var(--focus) !important;
+        outline-offset: calc(-1 * var(--grammar-ring-width)) !important;
+    }
+    .starci-core-button-grid-cell[data-disabled="true"] > * { opacity: var(--disabled-opacity) !important; }
+    .starci-core-button-grid-label { overflow-wrap: anywhere !important; }
+    .starci-core-button-grid-detail {
+        color: var(--muted) !important;
+        font-variant-numeric: tabular-nums !important;
+    }
+    /* The reader's own colours flatten every ground: the lines are their text colour, and the chosen cell is ringed. */
+    @media (forced-colors: active) {
+        .starci-core-button-grid { background: CanvasText !important; }
+        .starci-core-button-grid-cell[aria-pressed="true"]:not([data-focus-visible="true"]) {
+            outline: var(--grammar-ring-width) solid Highlight !important;
+            outline-offset: calc(-1 * var(--grammar-ring-width)) !important;
+        }
+    }
+}
