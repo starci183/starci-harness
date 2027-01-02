@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.20.11 - 2027-01-02
+
+- Changed: the pin of `@starci/grammar` is 0.68.4. App follow-up: none.
+
 ## 6.20.10 - 2027-01-02
 
 - Changed: the pin of `@starci/grammar` is 0.68.3. App follow-up: none.

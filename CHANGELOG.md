@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.2.11 - 2027-01-02
+
+- Fixed: the menu behind the `more` item of a `Sidebar` stands beside the sidebar and keeps the mark of a page (`@starci/grammar` 0.68.4). App follow-up: in its changelog.
+
 ## 2.2.10 - 2027-01-02
 
 - Look: the name of a group of options stands 16 over the first one and the options stand 8 apart, where the name stood 8 and the options 12 (`@starci/grammar` 0.68.3). App follow-up: in its changelog.
