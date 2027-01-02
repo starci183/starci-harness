@@ -79,9 +79,8 @@ export interface ProviderLink {
 }
 
 /**
- * The account doors: the SECURITY DEFINER functions of the baseline migration (the provider doors: of auth-provider-doors.sql, which an
- * older app adds as a forward migration) through which the application role reads and writes auth.users and auth.identities. It holds
- * no grant on schema auth, so no other path reaches an account.
+ * The account doors: the SECURITY DEFINER functions of db/migrations through which the application role reads and writes auth.users and
+ * auth.identities. It holds no grant on schema auth, so no other path reaches an account.
  */
 export const accountDoors = {
     /** The account of an exact address, or undefined. */
