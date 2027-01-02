@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.20.8 - 2027-01-02
+
+- Changed: the pin of `@starci/eslint-canon-be` is 3.29.3. App follow-up: none.
+
 ## 6.20.7 - 2027-01-02
 
 - Changed: `starci app db migrate` refuses with `DB_MIGRATION_NAME` a migration whose stamp is no UTC time (a minute 60, a month 13), before it asks the database anything. Only the structure check said so. App follow-up: none; `starci app db new` stamps a migration.

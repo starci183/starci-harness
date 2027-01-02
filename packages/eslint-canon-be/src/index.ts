@@ -24,6 +24,7 @@ import { recommended as buildersRecommended, rules as buildersRules } from "./te
 import { recommended as commentsRecommended, rules as commentsRules } from "./code/comments.ts"
 import { recommended as noRawSqlRecommended, rules as noRawSqlRules } from "./data/no-raw-sql.ts"
 import { recommended as dataAccessRecommended, rules as dataAccessRules } from "./data/data-access.ts"
+import { recommended as querySafetyRecommended, rules as querySafetyRules } from "./data/query-safety.ts"
 import { recommended as defaultDenyRecommended, rules as defaultDenyRules } from "./auth/default-deny.ts"
 import { recommended as e2eFlowRecommended, rules as e2eFlowRules } from "./testing/e2e-flow.ts"
 import { recommended as namingRecommended, rules as namingRules } from "./code/naming.ts"
@@ -37,6 +38,8 @@ import { recommended as typeSafetyRecommended, rules as typeSafetyRules } from "
 import { recommended as unitSpecRecommended, rules as unitSpecRules } from "./testing/unit-spec.ts"
 import { recommended as featureLogicRoleRecommended, rules as featureLogicRoleRules } from "./architecture/feature-logic-role.ts"
 import { recommended as errorHandlingRecommended, rules as errorHandlingRules } from "./api/error-handling.ts"
+import { recommended as textInputRecommended, rules as textInputRules } from "./api/text-input.ts"
+import { recommended as flowFailureRecommended, rules as flowFailureRules } from "./jobs/flow-failure.ts"
 import { recommended as loggingRecommended, rules as loggingRules } from "./ops/logging.ts"
 import { recommended as networkRecommended, rules as networkRules } from "./ops/network.ts"
 import { recommended as environmentRecommended, rules as environmentRules } from "./ops/environment.ts"
@@ -69,6 +72,7 @@ const CONTRIBUTIONS: Contribution[] = [
     { law: "comments", rules: commentsRules, recommended: commentsRecommended },
     { law: "no-raw-sql", rules: noRawSqlRules, recommended: noRawSqlRecommended },
     { law: "data-access", rules: dataAccessRules, recommended: dataAccessRecommended },
+    { law: "query-safety", rules: querySafetyRules, recommended: querySafetyRecommended },
     { law: "default-deny", rules: defaultDenyRules, recommended: defaultDenyRecommended },
     { law: "e2e-flow", rules: e2eFlowRules, recommended: e2eFlowRecommended },
     { law: "naming", rules: namingRules, recommended: namingRecommended },
@@ -82,6 +86,8 @@ const CONTRIBUTIONS: Contribution[] = [
     { law: "feature-logic-role", rules: featureLogicRoleRules, recommended: featureLogicRoleRecommended },
     { law: "edge-hardening", rules: edgeHardeningRules, recommended: edgeHardeningRecommended },
     { law: "error-handling", rules: errorHandlingRules, recommended: errorHandlingRecommended },
+    { law: "text-input", rules: textInputRules, recommended: textInputRecommended },
+    { law: "flow-failure", rules: flowFailureRules, recommended: flowFailureRecommended },
     { law: "logging", rules: loggingRules, recommended: loggingRecommended },
     { law: "network", rules: networkRules, recommended: networkRecommended },
     { law: "environment", rules: environmentRules, recommended: environmentRecommended },

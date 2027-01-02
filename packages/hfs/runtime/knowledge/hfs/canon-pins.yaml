@@ -28,8 +28,8 @@ pins:
     side: fe
     source: packages/next-i18n/package.json
   '@starci/eslint-canon-be':
-    version: 3.29.2
-    range: '~3.29.2'
+    version: 3.29.3
+    range: '~3.29.3'
     side: be
     source: packages/eslint-canon-be/package.json
   '@starci/eslint-canon-fe':
@@ -116,7 +116,7 @@ pins:
     side: be
     source: packages/steps/package.json
   '@starci/hfs':
-    version: 6.20.7
+    version: 6.20.8
     side: both
     source: packages/hfs/package.json
   # --- tooling

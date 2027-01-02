@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 3.29.3 - 2027-01-02
+
+- Added, as the owner decided on 2027-01-02: `query-needs-limit`, `text-input-bounded` and `job-failure-reaches-runner`. Each holds one way where people took several: the bound stands at the read and at the property, and the runner answers a failure. `query-needs-limit` lets a read by `id` through, which its form before 3.29.0 did not. App follow-up: `starci app check --gate lint` names each place. `manager.find(Order, { where })` becomes `manager.find(Order, { where, order, take })`, page by page where every row is needed; `@IsString() name` becomes `@IsString() @MaxLength(120) name`; `catch { return ok() }` in a job goes, or names the failure it answers and throws the rest.
+
 ## 3.29.2 - 2027-01-01
 
 - The peer range follows `@starci/hfs` 6.20. App follow-up: raise both in one change.

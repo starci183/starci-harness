@@ -37,7 +37,7 @@ Say `notMade` only when you know nothing left the process. A timeout, a reset or
 
 ## Failure
 
-- Let it throw to the runner. The job's ladder is `waited` when a person is waiting, else `background`.
+- The job's ladder is `waited` when a person is waiting, else `background`.
 - What it needs is full: throw `JobNotNow` before the first act. It costs no try.
 - The app binds `FlowAlerts`, so a job set aside reaches a person.
 - A job whose failure shows on its owner's screen declares `resume: 'person'`. The button calls `JobRetries` in the transaction that resets the app's row; the service first proves the job belongs to that person, because the door checks no right.
