@@ -255,8 +255,14 @@ describe("OriginGuard: a door that reads a cookie of its own", () => {
     })
 
     it.each([
-        { name: "a page of another host", headers: { origin: "https://other.sites.test", host: "shop.sites.test", cookie } },
-        { name: "an allowed origin of the console", headers: { origin: "https://app.test", host: "shop.sites.test", cookie } },
+        {
+            name: "a page of another host",
+            headers: { origin: "https://other.sites.test", host: "shop.sites.test", cookie },
+        },
+        {
+            name: "an allowed origin of the console",
+            headers: { origin: "https://app.test", host: "shop.sites.test", cookie },
+        },
         { name: "a page without TLS", headers: { origin: "http://shop.sites.test", host: "shop.sites.test", cookie } },
         { name: "no Origin", headers: { host: "shop.sites.test", cookie } },
     ])("refuses $name", async ({ headers }) => {
