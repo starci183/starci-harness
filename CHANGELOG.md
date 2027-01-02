@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 2.2.20 - 2027-01-02
 
+- Changed: the CLI requires @starci/hfs@6.20.19, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).
+
 - Added: a secondary button that stands on the grey may be grey itself (`@starci/grammar` 0.68.11). App follow-up: none; the look of a button without it stays.
 - Fixed: every button of Core shows a ring under the keyboard's focus (`@starci/grammar` 0.68.11). App follow-up: none.
 
