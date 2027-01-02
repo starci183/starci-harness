@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 2.2.19 - 2027-01-02
 
+- Changed: the CLI requires @starci/hfs@6.20.18, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).
+
 - Fixed: the pictures of a draft no longer say "nothing was drawn" of an open drawer or dialog (`@starci/gallery` 0.2.10). App follow-up: none.
 - Fixed: a pane that folds to a drawer opens from its own side (`@starci/grammar` 0.68.10). App follow-up: none.
 
