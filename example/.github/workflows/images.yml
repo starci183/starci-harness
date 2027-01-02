@@ -9,6 +9,8 @@
 #              image the checks ran beside is the image that ships. No mutable environment tag is ever written or deployed.
 #   evidence   an SBOM and provenance (mode=max) are attached to the pushed digest; a build that is not pushed only proves the Dockerfile builds.
 #   values     build arguments are public values (the browser receives them); a secret never enters an image build.
+#   commit     a Dockerfile with `ARG APP_COMMIT` gets the commit it is built at (declare it last in the final stage, with `ENV APP_COMMIT=$APP_COMMIT`, so no step
+#              before it is built again). A reused image keeps the commit that built it: the same source, but maybe an older commit than the sha- tag it runs under.
 #   parallel   at most ci.imageMaxParallel (default 4) images build at once (strategy.max-parallel; fail-fast false): one job per image would open that many ssh and
 #              buildx connections to a remote BuildKit at the same moment.
 #   retry      a TRANSIENT failure (network, the builder connection, a registry 5xx or 429) of the install, the key, a registry call or the build is retried twice (30 s, then 60 s)
@@ -296,6 +298,7 @@ jobs:
             return "$status"
           }
           flags=()
+          if grep -qsE '^ARG APP_COMMIT([=[:space:]]|$)' "$DOCKERFILE"; then flags+=(--build-arg "APP_COMMIT=$GITHUB_SHA"); fi
           while IFS= read -r line; do if [[ -n "$line" ]]; then flags+=(--build-arg "$line"); fi; done <<<"$BUILD_ARGS"
           tags=(--tag "$REPO:sha-$GITHUB_SHA")
           if [[ -n "$IN_TAG" ]]; then tags+=(--tag "$IN_TAG"); fi

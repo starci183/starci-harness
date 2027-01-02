@@ -349,6 +349,12 @@ function imageCacheLines(cache: 'gha' | 'registry', publishes = true): string[] 
 /** The loop that runs the checks of the matrix entry on one image reference, `name=script` each: a red script fails the step, so what follows it never runs. */
 const RUN_CHECKS = 'for check in $CHECKS; do echo "check of ${check%%=*}: ${check#*=} $ref"; IMAGE_NAME="${check%%=*}" bash "${check#*=}" "$ref"; done';
 
+/**
+ * The commit the image is built at, as the build argument `APP_COMMIT`, for a Dockerfile that declares it; no other build changes. It is not in the source key, or every
+ * push would build every image again: an image that is reused keeps the commit that built it, whose inputs are the same. A value the app declares itself comes later and wins.
+ */
+const COMMIT_FLAG = `if grep -qsE '^ARG APP_COMMIT([=[:space:]]|$)' "$DOCKERFILE"; then flags+=(--build-arg "APP_COMMIT=$GITHUB_SHA"); fi`;
+
 /** The platform a check runs: the runner's own when the app builds it, else the first one it builds. */
 const checkedPlatform = (platforms: readonly string[]): string => (platforms.includes('linux/amd64') ? 'linux/amd64' : platforms[0]!);
 
@@ -371,6 +377,7 @@ function checkStep(options: ImageJobOptions): string[] {
     '    set -euo pipefail',
     ...retryLibrary('    '),
     '    flags=()',
+    `    ${COMMIT_FLAG}`,
     '    while IFS= read -r line; do if [[ -n "$line" ]]; then flags+=(--build-arg "$line"); fi; done <<<"$BUILD_ARGS"',
     '    if [[ -n "$CACHE_FROM" ]]; then flags+=(--cache-from "$CACHE_FROM"); fi',
     '    ref="starci-check:$NAME"',
@@ -763,6 +770,7 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], opt
     '    set -euo pipefail',
     ...retryLibrary('    '),
     '    flags=()',
+    `    ${COMMIT_FLAG}`,
     '    while IFS= read -r line; do if [[ -n "$line" ]]; then flags+=(--build-arg "$line"); fi; done <<<"$BUILD_ARGS"',
     // Immutable and per commit; the release name v<version> is added below without a rebuild, so the digest the checks proved is the one that ships.
     '    tags=(--tag "$REPO:sha-$GITHUB_SHA")',

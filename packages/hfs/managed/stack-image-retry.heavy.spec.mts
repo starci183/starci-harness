@@ -185,6 +185,29 @@ test('the build step retries a builder connection failure with the same flags, a
   assert.doesNotMatch(notPushed.out, /--push|--label|--cache-to|:in-/u, 'a pull request run pushes nothing and writes no source tag');
 });
 
+test('a Dockerfile that declares APP_COMMIT is built with the commit, before the values of the app; any other is built as it was', { skip: !hasBash && 'bash is not installed here' }, () => {
+  const images: Doc = parseWorkflow(rendered(STACK)['images']!);
+  const steps: Doc[] = images.jobs.image.steps;
+  const build = steps.find((step: Doc) => step.name === BUILD)!;
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'app-commit-'));
+  try {
+    const built = (dockerfile: string, args = ''): string => {
+      const file = path.join(folder, 'Dockerfile');
+      fs.writeFileSync(file, dockerfile);
+      const run = runStep(build.run, fakeCommand('docker', '', []), { DOCKERFILE: file.replaceAll('\\', '/'), BUILD_ARGS: args, PUSH: 'false', REPO: 'r', IN_TAG: '', LABEL: '', CACHE_FROM: '', CACHE_TO: '', GITHUB_SHA: 'deadbeef' });
+      assert.equal(run.status, 0, run.out);
+      return run.out;
+    };
+    for (const line of ['ARG APP_COMMIT', 'ARG APP_COMMIT=""', 'ARG APP_COMMIT=unknown']) assert.match(built(`FROM scratch\n${line}\nENV APP_COMMIT=$APP_COMMIT\n`), /--build-arg APP_COMMIT=deadbeef/u, line);
+    assert.match(built('FROM scratch\nARG APP_COMMIT\n', 'APP_COMMIT=own'), /--build-arg APP_COMMIT=deadbeef --build-arg APP_COMMIT=own/u, 'the value the app declares is the last one');
+    for (const line of ['', 'ARG NEXT_PUBLIC_APP_COMMIT', 'ARG APP_COMMITTER', '# ARG APP_COMMIT']) assert.doesNotMatch(built(`FROM scratch\n${line}\n`), /APP_COMMIT=/u, line);
+  } finally {
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
+  const key = steps.find((step: Doc) => step.id === 'key')!;
+  assert.doesNotMatch(key.run, /APP_COMMIT/u, 'the commit is no part of the source key');
+});
+
 test('each image logs what happened to it: reused <digest> (fingerprint match) and retagged, or rebuilt', { skip: !hasBash && 'bash is not installed here' }, () => {
   const images: Doc = parseWorkflow(rendered(STACK)['images']!);
   const reuse = images.jobs.image.steps.find((step: Doc) => step.name === 'reuse the build of this source');
