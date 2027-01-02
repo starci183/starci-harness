@@ -8,6 +8,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 2.2.10 - 2027-01-02
 
+- Changed: the CLI requires @starci/hfs@6.20.10, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).
+
 - Look: the name of a group of options stands 16 over the first one and the options stand 8 apart, where the name stood 8 and the options 12 (`@starci/grammar` 0.68.3). App follow-up: in its changelog.
 
 ## 2.2.9 - 2027-01-02
