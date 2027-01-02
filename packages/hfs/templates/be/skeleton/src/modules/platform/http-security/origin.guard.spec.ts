@@ -235,3 +235,31 @@ describe("OriginGuard: a door that takes its own page only", () => {
         expect(() => guard.canActivate(context)).toThrow(HttpSecurityErrorCode.OriginRejected)
     })
 })
+
+class TalkDoor {
+    @SameHostOrigin({ takesCookie: true })
+    say(): undefined {
+        return undefined
+    }
+}
+
+describe("OriginGuard: a door that reads a cookie of its own", () => {
+    const cookie = "talk=opaque"
+    const sent = async (headers: Request["headers"]) => {
+        const { guard, context } = await build("POST", headers, TalkDoor, TalkDoor.prototype.say)
+        return () => guard.canActivate(context)
+    }
+
+    it.each([{ cookie }, {}])("takes its own page, with the cookie and without (%o)", async (held) => {
+        expect((await sent({ origin: "https://shop.sites.test", host: "shop.sites.test", ...held }))()).toBe(true)
+    })
+
+    it.each([
+        { name: "a page of another host", headers: { origin: "https://other.sites.test", host: "shop.sites.test", cookie } },
+        { name: "an allowed origin of the console", headers: { origin: "https://app.test", host: "shop.sites.test", cookie } },
+        { name: "a page without TLS", headers: { origin: "http://shop.sites.test", host: "shop.sites.test", cookie } },
+        { name: "no Origin", headers: { host: "shop.sites.test", cookie } },
+    ])("refuses $name", async ({ headers }) => {
+        expect(await sent(headers)).toThrow(HttpSecurityErrorCode.OriginRejected)
+    })
+})

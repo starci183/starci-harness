@@ -3,7 +3,7 @@ import type { Reflector } from "@nestjs/core"
 import { InjectReflector } from "@modules/platform/composition"
 import { HttpSecurityError, HttpSecurityErrorCode } from "./errors/http-security.error"
 import { requestOf } from "./execution-request.mapper"
-import { InjectHttpSecurityOptions, REQUIRE_ORIGIN_KEY, SAME_HOST_ORIGIN_KEY } from "./http-security.decorators"
+import { InjectHttpSecurityOptions, REQUIRE_ORIGIN_KEY, SAME_HOST_ORIGIN_KEY, type SameHostOriginMark } from "./http-security.decorators"
 import type { HttpSecurityOptions } from "./http-security.options"
 
 const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"])
@@ -45,13 +45,12 @@ export class OriginGuard implements CanActivate {
     canActivate(context: ExecutionContext): boolean {
         const request = requestOf(context)
         if (SAFE_METHODS.has(request.method)) return true
-        if (
-            this.reflector.getAllAndOverride<boolean | undefined>(SAME_HOST_ORIGIN_KEY, [
-                context.getHandler(),
-                context.getClass(),
-            ]) === true
-        ) {
-            if (request.headers.cookie === undefined && fromOwnHost(request.headers.origin, request.headers.host))
+        const ownPage = this.reflector.getAllAndOverride<SameHostOriginMark | undefined>(SAME_HOST_ORIGIN_KEY, [
+            context.getHandler(),
+            context.getClass(),
+        ])
+        if (ownPage !== undefined) {
+            if ((request.headers.cookie === undefined || ownPage.takesCookie) && fromOwnHost(request.headers.origin, request.headers.host))
                 return true
             throw new HttpSecurityError({ code: HttpSecurityErrorCode.OriginRejected })
         }

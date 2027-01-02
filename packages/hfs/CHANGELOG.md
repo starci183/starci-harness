@@ -5,6 +5,7 @@ Earlier release notes are in Git at `85624cbbe`.
 ## 6.20.17 - 2027-01-02
 
 - Changed: the pin of `@starci/grammar` is 0.68.9. App follow-up: none.
+- Added: `@SameHostOrigin({ takesCookie: true })` in the back end skeleton (`platform/http-security`): a door that takes its own page only may say that it reads a cookie of its own, and then takes a request that carries one. The page still has to be an `https` page of the very host; without the word such a door refuses every cookie as before, and no other door changes. App follow-up: `starci app sync` brings the new `origin.guard.ts`; an app that has the decorator takes `SameHostOriginMark` and `SameHostOrigin` of `http-security.decorators.ts` from the skeleton with it.
 
 ## 6.20.16 - 2027-01-02
 
