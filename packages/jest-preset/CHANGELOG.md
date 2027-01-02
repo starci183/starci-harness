@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 3.2.1 - 2027-01-02
+
+- Changed: the cache of jest lies in the checkout, `be/node_modules/.cache/jest`, and goes when the checkout is removed; it was one folder of the whole machine that nothing emptied. `--cacheDirectory` on the command line wins as before. App follow-up: none.
+
 ## 3.2.0 - 2027-01-01
 
 - Removed: `STARCI_SPEC_COVERAGE_DIR`, the reporter it switched on and the sub-path `@starci/jest-preset/spec-coverage`. They wrote the coverage and the reads of each spec file for the kept results of `@starci/hfs`, which keeps none since 6.20.0; the shared runtime notes no reads any more. `straightImportsOf` no longer returns `imports`.

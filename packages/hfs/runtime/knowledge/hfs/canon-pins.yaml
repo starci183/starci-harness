@@ -55,11 +55,11 @@ pins:
     side: both
     source: packages/prettier-config/package.json
   '@starci/jest-preset':
-    version: 3.2.0
+    version: 3.2.1
     side: be
     source: packages/jest-preset/package.json
   '@starci/test-world':
-    version: 2.3.0
+    version: 2.4.0
     side: be
     source: packages/test-world/package.json
   '@starci/ai-router':
@@ -116,7 +116,7 @@ pins:
     side: be
     source: packages/steps/package.json
   '@starci/hfs':
-    version: 6.20.15
+    version: 6.20.16
     side: both
     source: packages/hfs/package.json
   # --- tooling
