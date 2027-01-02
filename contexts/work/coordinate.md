@@ -10,15 +10,25 @@ For whoever starts agents, and for an agent whose command is slow. The page of t
 
 ## Land little by little
 
-`dev` is the work; a branch is only on its way there. A branch lands as soon as one thing in it works by itself, the same day, and the rest goes on in a new branch from the new `dev`. Never collect finished branches for one large landing, and never start a branch from another that has not landed.
+**`dev` is the centre.** Every other branch takes `dev` in and lands on `dev`: never on `main`, never on another branch. `main` takes only `dev`, and only after the whole `app check` is green on that commit. Both go on all day, so `main` stays close behind `dev`.
 
-After each landing the coordinator runs `starci lane gc` and goes through what it says of each worktree:
+```text
+lane/a ─┐
+lane/b ─┼─► dev ── app check, whole and green ──► main
+lane/c ─┘    └─► back into every branch still open
+```
+
+A branch lands as soon as one thing in it works by itself, the same day, and the rest goes on in a new branch from the new `dev`. Never collect finished branches for one large landing, and never start a branch from another that has not landed.
+
+After a landing, once no other is under way, the coordinator moves `main` up, in a clean detached checkout of `dev`'s tip: `starci app push origin HEAD:refs/heads/main`. It runs the whole check first and pushes nothing when it is red: red is mended on `dev`, before the next branch lands. `main` is no release: a tag and production are [work/release](release.md).
+
+Then the coordinator runs `starci lane gc` and goes through what it says of each worktree:
 
 | It says | Do |
 | --- | --- |
 | committed, ready to land | land it now, the fewest files first |
 | half done | leave the code as it is. Its session commits, takes the new `dev` in, and lands the part that works already |
-| files in conflict | its session merges `dev` today; each landing it waits makes this longer |
+| must take `origin/dev` in first | its session merges `dev` today: each landing it waits brings more conflicts. Nearly every file in conflict: look first whether the work is in `dev` already by another way |
 | half done and no session works on it | ask its session or the owner: go on, or stop. Never throw it away yourself |
 
 ## Who goes first

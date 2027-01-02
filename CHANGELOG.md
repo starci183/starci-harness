@@ -2,6 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.2.12 - 2027-01-02
+
+- Fixed: `starci lane gc` judges every worktree when the folder of one has lost its `.git`; it stopped at the first. It took over four minutes with 77 worktrees and takes under one. App follow-up: none.
+- Changed: `starci lane gc` says of work that is not in `dev` whether it is half done or ready to land, how many files it brings, how many of them are in conflict and how far it is behind; a branch joined into one that landed counts as landed. App follow-up: none.
+- Added: [contexts/work/coordinate.md](contexts/work/coordinate.md) says that `dev` is the centre and `main` follows it after each green check, that branches land little by little, and whose turn comes first. App follow-up: none.
+
 ## 2.2.11 - 2027-01-02
 
 - Fixed: the menu behind the `more` item of a `Sidebar` stands beside the sidebar and keeps the mark of a page (`@starci/grammar` 0.68.4). App follow-up: in its changelog.

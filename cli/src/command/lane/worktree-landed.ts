@@ -1,6 +1,6 @@
 import { existsSync, lstatSync, readdirSync, readlinkSync, realpathSync, statSync } from "node:fs"
 import { join, relative, resolve } from "node:path"
-import { captureGit, git, isAncestor, mainCheckout, refExists, samePath } from "../../shared/git.js"
+import { captureGit, git, mainCheckout, refExists, samePath } from "../../shared/git.js"
 import { LANDED_TRAILER } from "../../shared/lane/lane-state.js"
 import { atOnce } from "../../shared/sequential.js"
 import type { HostProcess } from "../../shared/process-table.js"
@@ -73,11 +73,19 @@ const within = (folder: string, path: string): boolean => {
     return rel === "" || (!rel.startsWith("..") && !rel.includes(":"))
 }
 
-/** Whether everything a commit holds is in the trunk: as its ancestor, as the head a landing names, or because merging it would change nothing. */
-const isIn = async ({ root, trunk, tree, heads }: Ground, head: string): Promise<boolean> => {
-    if (heads.has(head) || (await isAncestor(root, head, trunk))) return true
-    const merged = await captureGit(["merge-tree", "--write-tree", "--no-messages", trunk, head], root)
-    return merged.exitCode === 0 && merged.stdout.trim() === tree
+/** What merging a commit into the trunk would give: its tree and the files in conflict. Renames are not looked for: that search took 20 seconds a worktree. */
+const mergeOf = async ({ root, trunk }: Ground, head: string): Promise<{ readonly tree: string; readonly conflicts: number }> => {
+    const merged = await captureGit(["merge-tree", "--write-tree", "--no-messages", "--name-only", "-X", "no-renames", trunk, head], root)
+    const [tree = "", ...conflicts] = merged.stdout.split(/\r?\n/u).filter((line) => line !== "")
+    return { tree, conflicts: conflicts.length }
+}
+
+/** Whether every commit of a branch is in the trunk or in a branch that landed there: a landing is one commit, so its branch and those joined into it are known by its name only. */
+const isIn = async ({ root, trunk, heads }: Ground, head: string): Promise<boolean> => {
+    if (heads.has(head)) return true
+    // By its input and not by its arguments: a repository names a thousand landings, longer than a command line may be.
+    const left = await captureGit(["rev-list", "--max-count=1", "--ignore-missing", "--stdin"], root, { input: [head, `^${trunk}`, ...[...heads].map((sha) => `^${sha}`), ""].join("\n") })
+    return left.exitCode === 0 && left.stdout.trim() === ""
 }
 
 /** When git last wrote for this worktree: a commit, a checkout, an add. */
@@ -87,13 +95,12 @@ const lastUsed = async (path: string): Promise<number> => {
 }
 
 /** Work the trunk does not have: what landing it would change and how far the trunk went on without it, so the coordinator sees which branch to land next. */
-const unlanded = async ({ root, trunk }: Ground, one: Linked, changed: number): Promise<string> => {
-    const merged = await captureGit(["merge-tree", "--write-tree", "--no-messages", "--name-only", trunk, one.head], root)
-    const [tree = "", ...conflicts] = merged.stdout.split(/\r?\n/u).filter((line) => line !== "")
+const unlanded = async ({ root, trunk }: Ground, one: Linked, { tree, conflicts, changed }: { readonly tree: string; readonly conflicts: number; readonly changed: number }): Promise<string> => {
     const files = (await git(root, ["diff", "--name-only", trunk, tree])).split("\n").filter((line) => line !== "").length
     const behind = (await git(root, ["rev-list", "--count", `${one.head}..${trunk}`])).trim()
-    const state = changed > 0 ? `half done, ${String(changed)} files not committed` : "committed, ready to land"
-    return `${state}: ${String(files)} files for ${trunk}, ${String(conflicts.length)} of them in conflict, ${behind} commits behind`
+    const committed = conflicts > 0 ? `committed, but must take ${trunk} in first` : "committed, ready to land"
+    const state = changed > 0 ? `half done, ${String(changed)} files not committed` : committed
+    return `${state}: ${String(files)} files for ${trunk}, ${String(conflicts)} of them in conflict, ${behind} commits behind`
 }
 
 /** Why a worktree stays; undefined when it may go. The cheap questions come first. */
@@ -108,7 +115,10 @@ const keptFor = async (ground: Ground, one: Linked): Promise<string | undefined>
     const quiet = ground.now - (await lastUsed(one.path))
     if (quiet < LANDED_QUIET_MS) return `used ${String(Math.round(quiet / 60_000))} minutes ago`
     const changed = (await git(one.path, ["--no-optional-locks", "status", "--porcelain"])).split("\n").filter((line) => line !== "").length
-    if (!(await isIn(ground, one.head))) return unlanded(ground, one, changed)
+    if (!(await isIn(ground, one.head))) {
+        const merged = await mergeOf(ground, one.head)
+        if (merged.conflicts > 0 || merged.tree !== ground.tree) return unlanded(ground, one, { ...merged, changed })
+    }
     if (changed > 0) return `${String(changed)} files of it are not committed`
     const borrower = ground.borrowed.find(({ by, target }) => !samePath(by, one.path) && within(realpathSync(one.path), target))
     return borrower === undefined ? undefined : `${borrower.by} uses its node_modules`

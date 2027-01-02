@@ -47,9 +47,13 @@ void test("a worktree goes when its work is in the trunk: merged, landed as one 
     write(merged, "a.txt", "a\n")
     git(root, "merge", "-q", "--no-edit", "merged")
     const landed = add("landed")
+    write(landed, "b.txt", "first\n")
+    const part = git(landed, "rev-parse", "HEAD")
     write(landed, "b.txt", "b\n")
     git(root, "merge", "-q", "--squash", "landed")
     git(root, "commit", "-qm", `land lane landed onto dev\n\nLanded-lane: landed ${git(landed, "rev-parse", "HEAD")}`)
+    // A branch joined into one that landed is in the trunk too, though no landing names it.
+    git(add("joined"), "reset", "-q", "--hard", part)
     // The trunk has written over it since, so only the name of the landing tells.
     write(root, "b.txt", "later\n")
     const copied = add("copied")
@@ -59,7 +63,7 @@ void test("a worktree goes when its work is in the trunk: merged, landed as one 
     write(own, "d.txt", "d\n")
     publish()
     const gone = "goes: everything in it is in origin/dev"
-    assert.deepEqual(await verdicts(root), { merged: gone, landed: gone, copied: gone, own: "stays: committed, ready to land: 1 files for origin/dev, 0 of them in conflict, 0 commits behind" })
+    assert.deepEqual(await verdicts(root), { merged: gone, landed: gone, joined: gone, copied: gone, own: "stays: committed, ready to land: 1 files for origin/dev, 0 of them in conflict, 0 commits behind" })
 })
 
 void test("a worktree stays while somebody may need it", async () => {
