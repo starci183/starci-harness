@@ -63,7 +63,7 @@ pins:
     side: be
     source: packages/test-world/package.json
   '@starci/ai-router':
-    version: 0.14.0
+    version: 0.15.0
     side: be
     source: packages/ai-router/package.json
   '@starci/nest-kit':
@@ -116,7 +116,7 @@ pins:
     side: be
     source: packages/steps/package.json
   '@starci/hfs':
-    version: 6.20.8
+    version: 6.20.9
     side: both
     source: packages/hfs/package.json
   # --- tooling

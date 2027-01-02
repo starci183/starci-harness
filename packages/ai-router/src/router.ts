@@ -509,7 +509,7 @@ function buildRouter<P extends string>(config: PoolConfig<P>, live: boolean): { 
     }
 
     function headers(lane: Lane, secret: string | undefined, call: Call, options: CallOptions<P>, accept: string): Record<string, string> {
-        const wire = wireOf(lane.provider)
+        const wire = wireOf(lane.provider, lane.model)
         const out: Record<string, string> = {}
         // Neither the provider's headers nor the caller's may carry or replace the secret's header.
         for (const [name, value] of Object.entries({ ...lane.provider.headers, ...options.headers })) {
@@ -533,7 +533,7 @@ function buildRouter<P extends string>(config: PoolConfig<P>, live: boolean): { 
         // A self-hosted endpoint may need no key: an unset one sends no credentials and is never blacklisted as missing.
         if (secret === undefined && !presetOf(pick.lane.provider).local) throw new AttemptError("auth", `key ${pick.lane.key.alias} resolved to no value`, { missingKey: true })
         scope.secret = secret
-        const wire = wireOf(pick.lane.provider)
+        const wire = wireOf(pick.lane.provider, pick.lane.model)
         // A chat request is shaped for the model that serves this attempt: the next lane may need another shape.
         const streaming = operation === "stream"
         const truncating = pick.lane.model.truncate !== undefined
@@ -545,7 +545,7 @@ function buildRouter<P extends string>(config: PoolConfig<P>, live: boolean): { 
                 ? wire.embeddings(embedBody, pick.lane.model.id)
                 : native
                   ? nativeRequest(shapeRequest(body, pick.lane.model, true), pick.lane.model, streaming)
-                  : wire.chat(shapeRequest(body, pick.lane.model), pick.lane.model, streaming, pick.lane.provider)
+                  : wire.chat(shapeRequest(body, pick.lane.model), pick.lane.model, streaming, pick.lane.provider, options.memoryScope)
         const post = async (sent: WireRequest): Promise<Response> => {
             const base = baseUrlOf(pick.lane.provider)
             scope.sent = true
@@ -703,7 +703,7 @@ function buildRouter<P extends string>(config: PoolConfig<P>, live: boolean): { 
 
     /** A provider stream as OpenAI chunks: the lane's adapter translates, and a chunk with content is the first token. */
     async function* chatItems(lane: Lane, events: AsyncIterable<SseEvent>, context: unknown): AsyncGenerator<Streamed<ChatCompletionChunk>, void, undefined> {
-        for await (const event of wireOf(lane.provider).chunks(events, context)) {
+        for await (const event of wireOf(lane.provider, lane.model).chunks(events, context)) {
             if (event.kind !== "chunk") {
                 yield event
                 continue
@@ -795,7 +795,7 @@ function buildRouter<P extends string>(config: PoolConfig<P>, live: boolean): { 
             delete body.stream
             const { start } = prepare("chat", request.model, options, (policy) => chatNeed(request, false, policy))
             const { value, routing } = await unary(start(), "chat", body, options, (json, lane, context) => {
-                const completion = readCompletion(wireOf(lane.provider).chatResponse(json, context))
+                const completion = readCompletion(wireOf(lane.provider, lane.model).chatResponse(json, context))
                 if (completion === undefined) throw new AttemptError("transient", "the provider answered a completion without choices")
                 return { value: completion, usage: completion.usage }
             })
@@ -849,7 +849,7 @@ function buildRouter<P extends string>(config: PoolConfig<P>, live: boolean): { 
                 dimensions: request.dimensions ?? null,
             }))
             const { value, routing } = await unary(start(), "embeddings", { ...request }, options, (json, lane, context) => {
-                const embeddings = readEmbeddings(wireOf(lane.provider).embeddingsResponse?.(json, context) ?? json)
+                const embeddings = readEmbeddings(wireOf(lane.provider, lane.model).embeddingsResponse?.(json, context) ?? json)
                 if (embeddings === undefined) throw new AttemptError("transient", "the provider answered embeddings without a list of vectors")
                 if (lane.model.truncate !== undefined) {
                     // The vectors are cut to the asked length (else the model's), then scaled to unit length: a prefix of an MRL vector, renormalized.

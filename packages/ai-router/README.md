@@ -669,10 +669,11 @@ the options the same way (`AiRouterModuleOptions<"strict">`) to keep the two in 
 | `reset(target?)` | closes breakers, lifts blacklists and clears headroom for everything, one provider or one key |
 | `catalog()` | the pool's profiles (resolved model and fallbacks) and models (ids, aliases, providers), with no key |
 
-`options` is `{ profile?, policy?, signal?, requestId?, headers? }`. `requestId` (generated when absent) is sent as
+`options` is `{ profile?, policy?, signal?, requestId?, headers?, memoryScope? }`. `requestId` (generated when absent) is sent as
 `x-request-id` and `idempotency-key` on every attempt of the call. No provider's page promises to deduplicate by it, so the
 router never counts on that.
-`headers` adds headers to this call; it can never replace `authorization`.
+`headers` adds headers to this call; it can never replace `authorization`. `memoryScope` says whose call it is, where a
+model [keeps something between calls](#one-models-shape-never-the-apps); the gateway sends the virtual key's id.
 
 Every failure is an `AiRouterError`, a `DomainError` of `@starci/common` whose `code` is `AI_ROUTER_` and its class in upper case
 (`AI_ROUTER_QUOTA`; the table is `AI_ROUTER_ERROR_CODES`) and whose `message` is the sentence. It carries `errorClass`, `outcome`, `retryable` (never `true` when the outcome is `unknown`), `status`, `provider`, `key` (alias), `model`,
@@ -798,7 +799,7 @@ has it. Hand `createGateway` the live router itself, not a wrapper of it: `repla
 | `providers[].thinking` | on an `anthropic` provider: `drop` never sends an answer's thinking blocks back; `replay` sends a tool-calling turn back as it was received | `drop` |
 | `providers[].budget` | `{ costPerDay?, costPerMonth? }` in the models' cost unit; past it the provider is out until the next UTC day or month | none |
 | `providers[].keys[]` | `{ alias, env }` or `{ alias, resolve }`, plus `weight`, `maxConcurrency` (`keysFromEnv` builds them) | at least one |
-| `providers[].models[]` | `{ id, aliases?, contextWindow?, cost?, capabilities?, weight?, identity?, dimensions?, params?, omit?, forcedToolUse?, cacheControl? }` | at least one |
+| `providers[].models[]` | `{ id, aliases?, contextWindow?, cost?, capabilities?, weight?, identity?, dimensions?, params?, omit?, forcedToolUse?, cacheControl?, api? }` | at least one |
 | `defaults` | the policy every call starts from | none |
 | `profiles` | named policies a call selects with `{ profile }` | none |
 | `resilience.keyBreaker` | `{ failureThreshold, cooldownMs, maxCooldownMs }` per key | 3, 15000, 300000 |
@@ -818,7 +819,7 @@ has it. Hand `createGateway` the live router itself, not a wrapper of it: `repla
 A model's `id` is the name sent to the provider; a caller may name it by `id` or any alias, and an alias shared by
 several providers makes them interchangeable for that call. `cost` is per one million tokens, `input` and `output`
 plus the optional `cacheRead`, `cacheWrite` and `cacheWrite1h` (each `input` when left out), in whatever unit you
-budget in. `params`, `omit`, `forcedToolUse` and `cacheControl` shape the request for that model
+budget in. `params`, `omit`, `forcedToolUse`, `cacheControl` and `api` shape the request for that model
 ([One model's shape](#one-models-shape-never-the-apps)). `capabilities` defaults to `chat`, `streaming`, `tools` and `json`; an embeddings model
 declares `["embeddings"]` (refused on a kind with no embeddings API: `anthropic`, `deepseek`, `groq`). `identity` names
 one model served under different ids (`openai/text-embedding-3-small` at OpenRouter is `text-embedding-3-small`), and
@@ -881,6 +882,21 @@ A request that fails over reaches the next model in that model's own shape, from
 
 With `forcedToolUse: false` a call is not guaranteed, so the caller checks that one was made and retries when none
 was, as it would for any optional tool call.
+
+An OpenAI model that refuses tools in chat completions ("function tools conflict with the default 'reasoning_effort'")
+declares the API that takes them:
+
+```ts
+{ id: "gpt-6.2-sol", api: "responses" } // POST /v1/responses; without it, POST /v1/chat/completions
+```
+
+The caller changes nothing: it sends a chat request and reads a chat answer or its chunks, in process and through the
+gateway. The reasoning of an answer that called tools is kept in this process and goes back with the next request of
+the loop, under the same virtual key (`memoryScope` in process) and for six hours after its last use; another process, or
+this one after a restart, continues the loop without it. `n` above 1, `stop`, custom
+tools, the old `functions`, `web_search_options` and audio answers have no counterpart there and are refused.
+[docs/design.md](docs/design.md#the-responses-adapter) maps every field. Only `openai` and `openai-compatible`
+providers take it.
 
 On an `anthropic` provider, `thinking: "replay"` keeps the thinking blocks of an answer that calls tools in this
 process and sends the turn back exactly as it was received on the next request of the loop, while the conversation

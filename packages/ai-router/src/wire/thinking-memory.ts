@@ -22,29 +22,39 @@ export interface RememberedTurn {
 export const THINKING_MEMORY_LIMIT = 2000
 
 /** Assistant turns by the ids of the tool calls they made, least recently used first. */
-export class ThinkingMemory {
-    readonly #turns = new Map<string, RememberedTurn>()
+export class ThinkingMemory<Turn = RememberedTurn> {
+    readonly #turns = new Map<string, { readonly turn: Turn; readonly usedAt: number }>()
     readonly #limit: number
+    readonly #maxAgeMs: number
 
-    constructor(limit: number = THINKING_MEMORY_LIMIT) {
+    /** `maxAgeMs`: how long a turn is kept after it was last used; without it, only the limit forgets. */
+    constructor(limit: number = THINKING_MEMORY_LIMIT, maxAgeMs = Infinity) {
         this.#limit = limit
+        this.#maxAgeMs = maxAgeMs
     }
 
     /** The turn that made these tool calls, when it is still remembered. */
-    get(key: string): RememberedTurn | undefined {
-        const turn = this.#turns.get(key)
-        if (turn === undefined) return undefined
-        this.#turns.delete(key)
-        this.#turns.set(key, turn)
-        return turn
+    get(key: string): Turn | undefined {
+        this.#forgetOld()
+        const kept = this.#turns.get(key)
+        if (kept !== undefined) this.set(key, kept.turn)
+        return kept?.turn
     }
 
     /** Remembers a turn, forgetting the least recently used one past the limit. */
-    set(key: string, turn: RememberedTurn): void {
+    set(key: string, turn: Turn): void {
         this.#turns.delete(key)
-        this.#turns.set(key, turn)
-        const oldest: string | undefined = this.#turns.size > this.#limit ? this.#turns.keys().next().value : undefined
-        if (oldest !== undefined) this.#turns.delete(oldest)
+        this.#turns.set(key, { turn, usedAt: Date.now() })
+        this.#forgetOld()
+    }
+
+    /** The turns stand in the order of their last use, so the first one young enough ends the search. */
+    #forgetOld(): void {
+        const oldestAllowed = Date.now() - this.#maxAgeMs
+        for (const [key, { usedAt }] of this.#turns) {
+            if (this.#turns.size <= this.#limit && usedAt >= oldestAllowed) return
+            this.#turns.delete(key)
+        }
     }
 
     /** How many turns are remembered. */

@@ -29,8 +29,8 @@ export interface Wire {
     readonly secretHeaders: readonly string[]
     /** The auth and protocol headers of one attempt. */
     headers(secret: string, provider: ProviderConfig): Record<string, string>
-    /** A chat request; throws an `AttemptError` (`invalid_request`) when the request cannot be expressed. */
-    chat(body: Record<string, unknown>, model: ModelConfig, stream: boolean, provider: ProviderConfig): WireRequest
+    /** A chat request; throws an `AttemptError` (`invalid_request`) when the request cannot be expressed. `memoryScope` is the call's own (`CallOptions`). */
+    chat(body: Record<string, unknown>, model: ModelConfig, stream: boolean, provider: ProviderConfig, memoryScope?: string): WireRequest
     /** An embeddings request. */
     embeddings(body: Record<string, unknown>, model: string): WireRequest
     /** The request to send when the first embeddings path answers 404 (the endpoint is absent), in the server's own API; absent: no second path. */

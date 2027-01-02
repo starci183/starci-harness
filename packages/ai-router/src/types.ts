@@ -72,6 +72,12 @@ export interface ModelConfig {
      * `anthropic/*` models on `openrouter`, false elsewhere, where the markers are removed before the request is sent.
      */
     readonly cacheControl?: boolean
+    /**
+     * The OpenAI API this model's chat requests go to. `responses`: `POST /responses`, for a model that refuses tools in
+     * chat completions; the caller still sends and reads chat completions. Only on an `openai` or `openai-compatible`
+     * provider. Default `chat`: `POST /chat/completions`.
+     */
+    readonly api?: "chat" | "responses"
 }
 
 /** Returns the secret of a key at the moment of an attempt; an empty or missing answer disables the key. */
@@ -513,6 +519,11 @@ export interface CallOptions<Profiles extends string = string> {
     readonly requestId?: string
     /** Extra headers for this call; they cannot replace the provider's auth header. */
     readonly headers?: Readonly<Record<string, string>>
+    /**
+     * Whose call this is. What a model with `api: "responses"` keeps of an answer for the next request of its tool loop
+     * is found only under the same scope. The gateway sends the id of the virtual key; absent: one scope for all such calls.
+     */
+    readonly memoryScope?: string
 }
 
 /** Whether a second request may be paid twice: `not_made`, the provider surely did not do what it was asked, or says that it does not bill it; `unknown`, it may have done and billed it, and its answer was lost. */

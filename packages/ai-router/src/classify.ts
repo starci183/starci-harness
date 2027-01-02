@@ -80,7 +80,9 @@ const AUTH_CODES = new Set(["invalid_api_key", "authentication_error", "authenti
 const AUTH_MESSAGE = /reported as leaked|incorrect api key|invalid api key|api key (?:not valid|is invalid|expired)|invalid authentication/i
 
 /** Codes that mean the request was refused for what it is, not for the key: no retry. */
-const INVALID_CODES = new Set(["context_length_exceeded", "invalid_request", "invalid_request_error", "invalidparameter", "datainspectionfailed", "modelnotfound", "model_not_found", "not_found", "not_found_error", "parameter_unknown", "request_too_large"])
+const INVALID_CODES = new Set(["context_length_exceeded", "invalid_request", "invalid_request_error", "invalidparameter", "datainspectionfailed", "modelnotfound", "model_not_found", "not_found", "not_found_error", "parameter_unknown", "request_too_large",
+    // What a Responses answer that failed says of the request itself: its picture, or what it asks for.
+    "image_too_large", "image_too_small", "image_parse_error", "image_file_too_large", "empty_image_file", "unsupported_image_media_type", "failed_to_download_image", "image_content_policy_violation", "bio_policy", "misalignment_policy_violation"])
 
 /** Codes of a rate limit: a short cooldown of the key and model. */
 const RATE_CODES = new Set(["rate_limit_exceeded", "rate_limit_error", "too_many_requests", "slow_down", "throttling", "throttling.ratequota", "throttling.allocationquota", "throttling.burstrate", "openrouter_in_flight_budget", "resource_exhausted"])

@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.20.9 - 2027-01-02
+
+- Changed: the pin of `@starci/ai-router` is 0.15.0. App follow-up: none.
+
 ## 6.20.8 - 2027-01-02
 
 - Changed: the pin of `@starci/eslint-canon-be` is 3.29.3. App follow-up: none.

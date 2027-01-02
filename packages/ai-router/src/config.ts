@@ -261,6 +261,9 @@ export function validateConfig(config: PoolConfig, { allowEmpty = false }: { rea
                 // Without its messages or its model a request is no request; every other field is the model's to refuse.
                 if (field === "" || field === "messages" || field === "model") throw configError(`model "${model.id}" cannot omit "${field}"`)
             }
+            // A config written in code is not checked against the type when it is read from elsewhere.
+            if (!["chat", "responses", undefined].includes(model.api)) throw configError(`model "${model.id}" api must be one of chat, responses`)
+            if (model.api === "responses" && preset.kind !== "openai" && preset.kind !== "openai-compatible") throw configError(`provider "${provider.id}" (${preset.kind}) has no Responses API, so model "${model.id}" cannot declare api "responses"`)
             if (model.dimensions !== undefined && (!Number.isInteger(model.dimensions) || model.dimensions < 1)) throw configError(`model "${model.id}" dimensions must be a positive integer`)
             if (model.truncate !== undefined) {
                 if (model.dimensions === undefined) throw configError(`model "${model.id}" truncates to its dimensions: declare them`)

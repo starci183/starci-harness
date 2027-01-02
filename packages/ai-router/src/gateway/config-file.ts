@@ -105,6 +105,7 @@ const FILE: Schema = {
                                 omit: { list: "string" },
                                 forcedToolUse: "boolean",
                                 cacheControl: "boolean",
+                                api: { enum: ["chat", "responses"] },
                                 capabilities: CAPABILITIES,
                                 weight: "number",
                                 identity: "string",

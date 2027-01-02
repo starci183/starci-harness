@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.15.0 - 2027-01-02
+
+- Added: `api: "responses"` on a model of an `openai` or `openai-compatible` provider, in code and in the gateway's config file. Its chat requests go to `POST /v1/responses`, whole and streamed, and the caller still sends and reads chat completions. It is for OpenAI models that refuse function tools in chat completions (400, "function tools conflict with the default 'reasoning_effort'"). The reasoning of an answer that called tools goes back with the next request of the loop, in one process, under one virtual key, for six hours. `CallOptions.memoryScope` says whose call it is for a caller in process. App follow-up: a model answered with that 400 declares `api: "responses"`; a request to it that sends `stop` drops it, or the model declares `omit: ["stop"]`.
+- Fixed: an answer that failed for the picture or the content of its request (`image_too_large`, `bio_policy` and their kind) is `invalid_request`, not `transient`: it is not tried again and does not rest the key. App follow-up: none.
+
 ## 0.14.0 - 2027-01-01
 
 - Removed: the entry `@starci/ai-router/langchain`. Every app builds `ChatOpenAI` and `OpenAIEmbeddings` with the gateway as its `baseURL`, and that is the one way now.

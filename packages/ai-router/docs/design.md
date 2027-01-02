@@ -275,6 +275,51 @@ config ("A model's own request shape"), never the app's; prefill has no replacem
 The adapter sends `anthropic-version: 2023-06-01`, the version it is written against; a provider header overrides it.
 `2026-10-21` refuses `temperature`, `top_p` and `top_k` at any value.
 
+## The Responses adapter
+
+`src/wire/responses.ts` translates OpenAI chat-completions to `POST /v1/responses` and back, for a model that declares
+`api: "responses"`. OpenAI's newer reasoning models refuse function tools in chat completions unless the effort is
+`none`, and some refuse `none` too. The model's config says which API it takes; the router never reads it from a model's
+name. Read at developers.openai.com on 2027-01-02.
+
+| chat request | Responses request |
+|---|---|
+| `system`, `developer` and `user` messages | `input` messages of the same role, in their order |
+| content parts `text`, `image_url`, `file`, `input_audio` | `input_text`, `input_image`, `input_file`, `input_audio` with a data URL; each keeps its `prompt_cache_breakpoint` |
+| `assistant` content (or `refusal`) and `tool_calls` | an `assistant` message, then one `function_call` a call; or the remembered items (below) |
+| `tool` messages | `function_call_output` |
+| `tools` (`function`) | the flat form, with `strict` always said: left out, this API tries strict mode, which chat does not; other types pass as they are |
+| `tool_choice` | the same words; a named function and `allowed_tools` in their flat form |
+| `response_format`, `verbosity` | `text.format`, `text.verbosity`, over a `text` object of the model's `params` |
+| `max_completion_tokens` / `max_tokens` | `max_output_tokens`, 16 at least (the API's floor) |
+| `reasoning_effort` | `reasoning.effort`, over a `reasoning` object of the caller or the model's `params` (`{ summary: "auto" }`) |
+| `store` | `false` unless the caller says `true`: this API keeps an answer 30 days by default. With `false`, `include` asks for the encrypted reasoning |
+| `temperature`, `top_p`, `parallel_tool_calls`, `metadata`, `user`, `service_tier`, `safety_identifier`, `prompt_cache_*`, `truncation`, `max_tool_calls`, `moderation` | as they are |
+| `n` above 1, `stop`, custom tools, `functions`, `web_search_options`, audio answers | refused, `invalid_request`: leaving one out would change the answer |
+| `seed`, penalties, `logit_bias`, `logprobs`, `prediction`, `stream_options`, a message's `name` | dropped |
+
+Answers: messages join into `content` (a blank line between two), `function_call` items become `tool_calls` under their
+`call_id`, a reasoning summary becomes `reasoning_content`, a refusal `message.refusal`. A message of the phase
+`commentary` is part of `content`, except where the caller asked for JSON: there it goes to `reasoning_content`, so the
+content still parses. The citations of a hosted `web_search` are not carried over. `finish_reason` is `tool_calls` when a call was made, `length` or `content_filter` for an
+`incomplete` answer, else `stop`. Usage keeps its numbers under chat's names: `prompt_tokens_details.cached_tokens` and
+`cache_write_tokens`, `completion_tokens_details.reasoning_tokens`.
+
+Streams: `response.created` becomes the role chunk, text, refusal, summary and argument deltas chat deltas,
+`response.completed` or `response.incomplete` the finish reason and a usage chunk. Any other event only restarts the
+idle timeout. `response.failed` and `error` are classified like an error status (a `failed` answer inside a unary 200
+too), and a stream that ends before its last event is a failed attempt.
+
+**Reasoning between tool calls.** OpenAI asks for every output item of the answer back with the tool results, in order:
+the encrypted reasoning, the message phases and the calls. Chat completions has no field for the first two, so the
+router keeps the items of an answer that called tools, and sends them in place of the assistant message that carries the
+same calls. It finds them by the virtual key (`CallOptions.memoryScope` in process), base URL, model, the conversation before it (instructions left out) and each call's id, name and arguments,
+so a request gets back only a turn it already holds; a message whose text or calls were edited goes as the caller wrote it. The API itself leaves out
+reasoning whose history was changed. The memory is one process's: the 2000 turns used last, each for six hours after its
+last use. Past that, in another process or after a restart, the loop goes on with the text and the calls alone. A call is
+then sent without the item id (`fc_...`) that would tie it to the missing reasoning, so nothing in the request points at
+an item that is not there: the model answers, without its earlier reasoning.
+
 ## Prompt caching
 
 A provider caches a prompt prefix either on its own (DeepSeek, OpenAI, Gemini, Groq, most OpenAI-compatible endpoints)
@@ -361,6 +406,7 @@ translated for that lane, so a request that fails over reaches the next model in
 | `omit` | request fields never sent (`["temperature", "top_p", "top_k"]` for Sonnet 5.5, which refuses non-default sampling) |
 | `forcedToolUse: false` | `tool_choice` `required` or a named function becomes `auto` plus a system instruction to make the call, for models that refuse a forced choice (Opus 5.5, Sonnet 5.5, Fable 5.1 and later); `auto` guarantees no call, so the caller checks one was made |
 | `cacheControl` | whether its provider takes cache breakpoints (above) |
+| `api: "responses"` | its chat requests go to OpenAI's Responses API ("The Responses adapter") |
 
 ## The native Anthropic route
 

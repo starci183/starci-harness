@@ -514,7 +514,7 @@ export function createGateway(router: AiRouter, options: GatewayOptions): AiRout
 
     async function unary(response: ServerResponse, operation: "chat" | "embeddings", { key, body, target: routed, started, requestId }: Prepared): Promise<void> {
         const headers = { "x-request-id": requestId }
-        const options: CallOptions = { ...routed.options, requestId, signal: controllerFor(response).signal }
+        const options: CallOptions = { ...routed.options, requestId, signal: controllerFor(response).signal, memoryScope: key.id }
         inflight.add(requestId)
         try {
             const result =
@@ -548,7 +548,7 @@ export function createGateway(router: AiRouter, options: GatewayOptions): AiRout
         let outcome = "success"
         let iterator: AsyncIterator<ChatCompletionChunk> | undefined
         try {
-            iterator = router.stream(call, { ...routed.options, requestId, signal: controller.signal })[Symbol.asyncIterator]()
+            iterator = router.stream(call, { ...routed.options, requestId, signal: controller.signal, memoryScope: key.id })[Symbol.asyncIterator]()
             // Nothing is sent before the first chunk, so a pool failure before the first token is an ordinary error response.
             let next = await iterator.next()
             response.writeHead(200, { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache", connection: "keep-alive", "x-accel-buffering": "no", ...headers })
