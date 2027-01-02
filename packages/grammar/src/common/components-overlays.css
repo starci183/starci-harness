@@ -528,7 +528,46 @@
         .starci-core-popover .starci-core-popover-arrow {
             display: none;
         }
+
+        /* @grammar-owner: DropdownMenu */
+        /* A menu that asks for it (`phoneSheet`) is the same sheet, its head over the rows while they scroll. */
+        .starci-core-menu-sheet {
+            position: fixed !important;
+            inset: auto 0 0 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            max-height: 85dvh !important;
+            padding-block-end: env(safe-area-inset-bottom) !important;
+            transform: none !important;
+            mask-image: none !important;
+        }
     }
+    /* @grammar-owner: DropdownMenu */
+    /* A heading divides its group from the one over it by room alone. */
+    [data-grammar-menu-item] + [data-grammar-menu-section] > [data-slot="header"]:first-child,
+    [data-grammar-menu-section] + [data-grammar-menu-section] > [data-slot="header"]:first-child {
+        margin-block-start: var(--grammar-inline-gap);
+    }
+
+    .starci-core-menu-sheet-head { display: none; }
+
+    @media (max-width: 30rem) {
+        .starci-core-menu-sheet-head {
+            position: sticky;
+            z-index: 1;
+            inset-block-start: 0;
+            display: flex;
+            flex: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--grammar-row-gap);
+            padding-block: var(--grammar-inline-gap) 0;
+            padding-inline: var(--grammar-inset-card) var(--grammar-inline-gap);
+            background: inherit;
+        }
+    }
+
+    .starci-core-menu-sheet-title { min-width: 0; margin: 0; }
     /* @grammar-owner: Popover */
 
     .starci-core-popover-dialog {
@@ -1482,6 +1521,19 @@
             border-radius: var(--grammar-radius-overlay) var(--grammar-radius-overlay) 0 0 !important;
             box-shadow: var(--grammar-shadow-scrim) !important;
         }
+        /* @grammar-owner: DropdownMenu */
+        .starci-core-menu-sheet {
+            border-width: 1px 0 0 !important;
+            border-radius: var(--grammar-radius-overlay) var(--grammar-radius-overlay) 0 0 !important;
+            box-shadow: var(--grammar-shadow-scrim) !important;
+        }
+    }
+    /* @grammar-owner: DropdownMenu */
+    .starci-core-menu-sheet-title {
+        overflow-wrap: anywhere !important;
+        font-size: var(--grammar-type-title-card-size) !important;
+        line-height: var(--grammar-type-title-page-line) !important;
+        font-weight: var(--grammar-weight-medium) !important;
     }
     /* @grammar-owner: Popover */
     .starci-core-popover-dialog {

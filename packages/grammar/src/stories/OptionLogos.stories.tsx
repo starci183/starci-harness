@@ -3,6 +3,7 @@ import { expect, userEvent, waitFor } from 'storybook/test';
 import * as G from '../common/index.js';
 import { CHANNEL_LOGOS } from '../core/logos/channelLogos.js';
 import { CORE_LOGOS } from '../core/logos/coreLogos.js';
+import { AGENT_LOGOS } from '../core/logos/agentLogos.js';
 import { TECH_LOGOS } from '../core/logos/techLogos.js';
 
 /** The logo of what an option names, plain beside the name: a `RadioGroup` of tiles or cards, a `Select`'s list and trigger. */
@@ -11,8 +12,8 @@ export default meta;
 type Story = StoryObj;
 
 const TOOLS: readonly G.RadioOption[] = [
-  { value: 'claude', label: 'Claude Code', logo: 'claude' },
-  { value: 'codex', label: 'Codex', logo: 'openai' },
+  { value: 'claude', label: 'Claude Code', logo: G.claudeCodeLogo },
+  { value: 'codex', label: 'Codex', logo: G.codexLogo },
 ];
 const HOSTS: readonly G.RadioOption[] = [...TOOLS, { value: 'github', label: 'GitHub Actions', logo: 'github' }];
 const CHANNELS: readonly G.RadioOption[] = [
@@ -22,17 +23,17 @@ const CHANNELS: readonly G.RadioOption[] = [
   { value: 'x', label: 'X', logo: G.xLogo, isDisabled: true },
 ];
 const DESCRIBED: readonly G.RadioOption[] = [
-  { value: 'claude', label: 'Claude Code', logo: 'claude', description: 'Chạy trong terminal của bạn.' },
-  { value: 'codex', label: 'Codex', logo: 'openai', description: 'Chạy bằng tài khoản ChatGPT.' },
+  { value: 'claude', label: 'Claude Code', logo: G.claudeCodeLogo, description: 'Chạy trong terminal của bạn.' },
+  { value: 'codex', label: 'Codex', logo: G.codexLogo, description: 'Chạy bằng tài khoản ChatGPT.' },
   { value: 'github', label: 'GitHub Actions', logo: 'github', disabledReason: 'Cần nối kho mã trước.' },
 ];
 const SELECT: readonly G.SelectOption[] = [
-  { id: 'claude', label: 'Claude Code', logo: 'claude', description: 'Anthropic' },
-  { id: 'codex', label: 'Codex', logo: 'openai', description: 'OpenAI' },
+  { id: 'claude', label: 'Claude Code', logo: G.claudeCodeLogo, description: 'Anthropic' },
+  { id: 'codex', label: 'Codex', logo: G.codexLogo, description: 'OpenAI' },
   { id: 'next', label: 'Next.js', logo: G.nextdotjsLogo },
 ];
 
-const LOGOS: readonly G.Logo[] = Object.values({ ...CORE_LOGOS, ...CHANNEL_LOGOS, ...TECH_LOGOS });
+const LOGOS: readonly G.Logo[] = Object.values({ ...CORE_LOGOS, ...AGENT_LOGOS, ...CHANNEL_LOGOS, ...TECH_LOGOS });
 
 // The set is closed: a name `LogoSource` takes though it must not turns `true` into a type error (`tsc -p tsconfig.stories.json`).
 type Refused<Name extends string> = Name extends G.LogoSource ? never : true;
@@ -73,7 +74,7 @@ export const RadioTiles: Story = {
     // A press on the logo chooses its option.
     await userEvent.click(group(canvasElement, 'two').querySelector('[data-grammar-brand-mark="openai"]') as Element);
     await waitFor(() => expect(radios[1]).toBeChecked());
-    await userEvent.click(group(canvasElement, 'two').querySelector('[data-grammar-brand-mark="claude"]') as Element);
+    await userEvent.click(group(canvasElement, 'two').querySelector('[data-grammar-brand-mark="claudecode"]') as Element);
     // The loading tiles stand where the ready ones will.
     const bones = [...group(canvasElement, 'loading').querySelectorAll('.starci-core-field-skeleton-choice')].map((bone) => bone.getBoundingClientRect().width);
     await expect(Math.abs((bones[0] ?? 0) - (rows('two')[0]?.width ?? 0))).toBeLessThan(2);
@@ -104,7 +105,7 @@ export const SelectWithLogos: Story = {
   play: async ({ canvasElement }) => {
     const trigger = (name: string) => group(canvasElement, name).querySelector('.starci-core-select-trigger') as HTMLElement;
     await expect(trigger('field').querySelector('[data-grammar-brand-mark="openai"]')).not.toBeNull();
-    await expect(trigger('pill').querySelector('[data-grammar-brand-mark="claude"]')).not.toBeNull();
+    await expect(trigger('pill').querySelector('[data-grammar-brand-mark="claudecode"]')).not.toBeNull();
     await expect(trigger('none').querySelector('[data-grammar-brand-mark]')).toBeNull();
     await expect(Math.abs(trigger('field').getBoundingClientRect().height - trigger('none').getBoundingClientRect().height)).toBeLessThan(1);
     const mark = trigger('field').querySelector('.starci-core-brand-mark')?.getBoundingClientRect() as DOMRect;

@@ -2,6 +2,14 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.68.7 - 2027-01-02
+
+- Added: the logos of three coding agents, `claudeCodeLogo`, `codexLogo` and `antigravityLogo`, for an option's `logo`, a menu item's and a `Button endCaret`'s `startBrand`. An agent is drawn by its own mark: Claude Code is not `claude` and Codex is not `openai`. App follow-up: an option that names one of the three takes its constant.
+- Added: `DropdownMenuItem logo`, as an option's of a `Select`, and `startBrand` on a `Button endCaret` with any logo of the Grammar. App follow-up: none.
+- Added: `DropdownMenu phoneSheet` with a title and the words of its close button: at most 480 wide the menu is a sheet on the bottom edge. Without it a menu stands at its trigger everywhere. App follow-up: none.
+- Look: a group of a `DropdownMenu` that has a heading is divided from what is over it by room alone; a line stands where a part without a heading follows. App follow-up: none.
+- Look: two choices in a composer's foot (`Textarea footStart`) share its row on a phone: a short name keeps its room, the long ones are cut. App follow-up: none.
+
 ## 0.68.6 - 2027-01-02
 
 - Look, Core: on the white a line stands between rows that are only read, as between rows with a command, so the lists of one page are one look. A row that is itself pressed still has none. App follow-up: none.

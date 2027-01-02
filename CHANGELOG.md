@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.2.15 - 2027-01-02
+
+- Added: the logos of Claude Code, Codex and Antigravity, and a menu that is a sheet on a phone (`@starci/grammar` 0.68.7). App follow-up: in its changelog.
+
 ## 2.2.14 - 2027-01-02
 
 - Fixed: a group of choices inside a choice shows what is ticked again (`@starci/grammar` 0.68.6). App follow-up: none.

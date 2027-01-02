@@ -348,7 +348,7 @@
 
     /* @grammar-owner: DropdownMenu */
     /* HeroUI's menu panel corner: the surface role (24), the nearest to its 22. */
-    .grammar-common-root[data-grammar-family="core"] .dropdown__popover { border-radius: var(--grammar-radius-surface) !important; }
+    .grammar-common-root[data-grammar-family="core"] .dropdown__popover:not(.starci-core-menu-sheet) { border-radius: var(--grammar-radius-surface) !important; }
 
     /* @grammar-owner: Tooltip */
     .grammar-common-root[data-grammar-family="core"] [data-component="Tooltip"] { border-radius: var(--grammar-radius-field) !important; }

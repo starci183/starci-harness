@@ -179,9 +179,9 @@
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item][data-grammar-tone="danger"] {
         color: var(--danger) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-section] + [data-grammar-menu-section],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-section] + [data-grammar-menu-section]:not(:has(> [data-slot="header"]:first-child)),
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-section] + [data-grammar-menu-item],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item] + [data-grammar-menu-section] {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item] + [data-grammar-menu-section]:not(:has(> [data-slot="header"]:first-child)) {
         border-block-start: var(--offset-pop-outline-width) solid var(--separator) !important;
     }
     /* @grammar-owner: Kbd */

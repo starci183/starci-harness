@@ -67,6 +67,15 @@
         padding-inline: var(--grammar-button-icon-padding);
     }
 
+    /* Two choices side by side in a composer's foot on a phone stand closer, so their names keep the room. */
+    @media (max-width: 30rem) {
+        .starci-core-textarea-foot > .starci-core-button[data-grammar-button-caret]:not(:only-child) {
+            --grammar-button-icon-padding: var(--grammar-inline-gap);
+
+            gap: var(--grammar-identity-gap) !important;
+        }
+    }
+
     /* The glyph of a thing named by a button is the row's 20. */
     .starci-core-button[data-grammar-button-reference="true"] > :is(svg, .starci-core-icon):first-child { inline-size: 1.25rem !important; block-size: 1.25rem !important; }
 

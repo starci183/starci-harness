@@ -4,12 +4,15 @@ import { LoadingScope } from "../../regionScope.js"
 import { Description as HeroDescription, Dropdown as HeroDropdown, Header as HeroHeader, Kbd as HeroKbd, Label as HeroLabel, Separator as HeroSeparator, Switch as HeroSwitch } from "@heroui/react"
 import { selectionTick } from "../../selectionTick.js"
 import { HeroChevronRight } from "../../leaf/Icon/heroicons.js"
-import { useId, type ReactNode } from "react"
+import { useContext, useId, type ReactNode } from "react"
+import { OverlayTriggerStateContext } from "react-aria-components/Dialog"
 import { useCollectionItemPresentation, type ItemDescriptionLines } from "../../collectionItem.js"
 import { overlayOpenProps, useOverlayContainer, type OverlayOpenState } from "../../overlayScope.js"
+import type { LogoSource } from "../../logos/logo.js"
 import { Badge } from "../../leaf/Badge/index.js"
+import { BrandMark } from "../../leaf/BrandMark/index.js"
 import { Icon, type IconSource } from "../../leaf/Icon/index.js"
-import { iconButtonBadgeText } from "../../leaf/IconButton/index.js"
+import { IconButton, iconButtonBadgeText } from "../../leaf/IconButton/index.js"
 import { KbdChord } from "../../leaf/Kbd/KbdChord.js"
 import type { NavigationBadgeTone } from "../../navigationBadgeTone.js"
 import type { NoChildren } from "../../tier.js"
@@ -53,11 +56,19 @@ export type DropdownMenuItem = {
         /** App-owned glyph; Grammar supplies the canon leading icon size (20px). Mutually exclusive with `mark`. */
         readonly iconSource?: IconSource
         readonly mark?: never
+        readonly logo?: never
     }
     | {
         readonly iconSource?: never
         /** Decorative identity artwork in the same leading icon box. The item's label supplies its name. */
         readonly mark?: ReactNode
+        readonly logo?: never
+    }
+    | {
+        readonly iconSource?: never
+        readonly mark?: never
+        /** The logo of what the item names, as an option's of a `Select`: a core logo's name or another logo's constant (`codexLogo`). */
+        readonly logo?: LogoSource
     }
 )
 
@@ -101,6 +112,12 @@ export type DropdownMenuEntry = DropdownMenuItem | DropdownMenuSection | Dropdow
 /** `end` stands the menu beside its trigger, where the whole height of the window is free: for a long menu of a sidebar. */
 export type DropdownMenuPlacement = "bottom start" | "bottom end" | "top start" | "top end" | "end"
 
+/** The head of a menu that is a sheet on a phone: what is chosen here, and the words of its close button. */
+export type DropdownMenuSheet = {
+    readonly title: string
+    readonly closeLabel: string
+}
+
 export type DropdownMenuProps = NoChildren & OverlayOpenState & {
     /**
      * A Common `Button`/`IconButton` (any React Aria pressable) that opens the menu. It also NAMES the
@@ -113,6 +130,22 @@ export type DropdownMenuProps = NoChildren & OverlayOpenState & {
     readonly placement?: DropdownMenuPlacement
     /** `nav`: every row stands on the nav item box (the sidebar's tokens), for a menu of destinations. */
     readonly rows?: "nav"
+    /**
+     * On a phone (at most 480) the menu is a sheet on the bottom edge, as a `Popover` is, with this title and a close button over its rows: for a menu of choices that need reading. Wider it
+     * stands at its trigger and has no head. Without it the menu stands at its trigger everywhere: right for the few commands of a "…" button.
+     */
+    readonly phoneSheet?: DropdownMenuSheet
+}
+
+/** The head of the phone's sheet; `components-overlays.css` draws it at a phone's width alone. */
+const SheetHead = ({ title, closeLabel }: DropdownMenuSheet) => {
+    const overlay = useContext(OverlayTriggerStateContext)
+    return (
+        <div className="starci-core-menu-sheet-head">
+            <h2 className="starci-core-menu-sheet-title">{title}</h2>
+            <IconButton variant="border" label={closeLabel} onPress={() => overlay?.close()} />
+        </div>
+    )
 }
 
 const isSection = (entry: DropdownMenuEntry): entry is DropdownMenuSection => entry.kind === "section"
@@ -144,6 +177,7 @@ export const DropdownMenu = ({
     onAction,
     placement = "bottom start",
     rows,
+    phoneSheet,
     ...openState
 }: DropdownMenuProps) => {
     const presentation = useCollectionItemPresentation()
@@ -158,9 +192,10 @@ export const DropdownMenu = ({
 
     const renderItem = (item: DropdownMenuItem, selectionMode?: DropdownMenuSelection["mode"]): ReactNode => {
         const tone = item.tone ?? "neutral"
+        const mark = item.logo === undefined ? item.mark : <BrandMark name={item.logo} />
         const icon = item.iconSource !== undefined ? <Icon source={item.iconSource} usage="control" />
-            : item.mark === undefined || item.mark === null || item.mark === false || item.mark === "" ? null : (
-                <span aria-hidden="true" className="starci-core-icon" data-usage="control" data-grammar-menu-mark="true">{item.mark}</span>
+            : mark === undefined || mark === null || mark === false || mark === "" ? null : (
+                <span aria-hidden="true" className="starci-core-icon" data-usage="control" data-grammar-menu-mark="true">{mark}</span>
             )
         const badgeText = iconButtonBadgeText(item.badge)
         const trailingId = item.trailing == null ? undefined : `${menuId}-trailing-${item.id.replaceAll(/\s/gu, "-")}`
@@ -193,7 +228,7 @@ export const DropdownMenu = ({
                 textValue={item.label}
                 variant={tone === "danger" ? "danger" : "default"}
                 isDisabled={item.isDisabled ?? false}
-                {...(item.isDisabled === true && item.description !== undefined && item.iconSource === undefined && item.onAction === undefined && item.href === undefined && item.submenu === undefined && onAction === undefined ? { "data-grammar-menu-static": "true" } : {})}
+                {...(item.isDisabled === true && item.description !== undefined && item.iconSource === undefined && item.logo === undefined && item.onAction === undefined && item.href === undefined && item.submenu === undefined && onAction === undefined ? { "data-grammar-menu-static": "true" } : {})}
                 {...(item.href === undefined ? {} : { href: item.href })}
                 data-grammar-menu-item="true"
                 data-grammar-tone={tone}
@@ -290,10 +325,10 @@ export const DropdownMenu = ({
         )
     }
 
-    /** HeroUI divides sections with its own `Separator` between two entries when either one is a section. */
+    /** HeroUI's own `Separator` divides a section from what stands beside it, unless the section has a heading: the heading divides it from what is over it. */
     const renderEntries = (list: readonly DropdownMenuEntry[]): ReactNode[] => list.flatMap((entry, index) => {
         const previous = list[index - 1]
-        const needsSeparator = previous !== undefined && (isSection(entry) || isSection(previous))
+        const needsSeparator = previous !== undefined && (isSection(entry) ? entry.label === undefined : isSection(previous))
         return needsSeparator ? [<HeroSeparator key={`separator-${index}`} />, renderEntry(entry)] : [renderEntry(entry)]
     })
 
@@ -306,7 +341,9 @@ export const DropdownMenu = ({
                     UNSTABLE_portalContainer={container}
                     placement={placement}
                     data-grammar-overlay-surface="menu"
+                    {...(phoneSheet === undefined ? {} : { className: "starci-core-menu-sheet" })}
                 ><StandingReset><LoadingScope isLoading={false}>
+                    {phoneSheet === undefined ? null : <SheetHead {...phoneSheet} />}
                     <HeroDropdown.Menu
                         onAction={handleAction}
                         data-tier="branch"

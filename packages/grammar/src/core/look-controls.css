@@ -92,6 +92,10 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-button:is([data-size="md"], [data-size="lg"]):not([data-grammar-in-key]) {
         padding-inline: var(--grammar-inset-card) !important;
     }
+    /* Beside another choice in a composer's foot on a phone it gives room to the two names. */
+    @media (max-width: 30rem) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-textarea-foot > .starci-core-button[data-grammar-button-caret]:not(:only-child, [data-grammar-in-key]) { padding-inline: var(--grammar-inline-gap) !important; }
+    }
     /* On a phone the bar's switcher gives a step of its padding to its name, and a card foot with three buttons or more gives one so they keep one line. */
     @media (max-width: 47.999rem) {
         .grammar-common-root[data-grammar-family="core"] .starci-core-top-bar-brand .starci-core-button:is([data-size="md"], [data-size="lg"]):not([data-grammar-in-key]) { padding-inline: var(--grammar-inline-gap) !important; }
