@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 2.2.14 - 2027-01-02
 
+- Fixed: a group of choices inside a choice shows what is ticked again (`@starci/grammar` 0.68.6). App follow-up: none.
+- Added: a message field has a foot for who answers, and a button that opens what is chosen now (`@starci/grammar` 0.68.6). App follow-up: none.
 - Changed: lists that are only read have lines between their rows, and bars that say their values stand without grid and scale (`@starci/grammar` 0.68.6). App follow-up: in its changelog.
 - Fixed: `app stack status` is no longer red for a gallery nobody started (`@starci/hfs` 6.20.13). App follow-up: none.
 
