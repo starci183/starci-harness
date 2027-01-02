@@ -261,7 +261,7 @@ export interface StackStatus {
 
 /** The behaviors the rest of the library needs from layer (a). Implemented by `stack/index.ts`. */
 export interface StackApi {
-    /** Starts every missing shared container the images name (idempotent, serialised across processes by a lock), waits until healthy, and answers the status. A service of a data slot's own (mail, nats, debezium) is started by that slot's attach, never here. The CLI `up`. */
+    /** Starts every missing shared container the images name (idempotent, serialised across processes by a lock), waits until healthy, keeps them until `down`, and answers the status. A service of a data slot's own (mail, nats, debezium) is started by that slot's attach, never here. The CLI `up`. */
     up(services: ReadonlyArray<StackImageRequest>, k3d?: K3dRequest & { readonly root: string }): Promise<StackStatus>
     /** Stops and removes the shared containers that no live lease uses; with `force`, all of them. The CLI `down`. */
     down(options?: { readonly force?: boolean }): Promise<StackStatus>
@@ -269,8 +269,10 @@ export interface StackApi {
     status(): Promise<StackStatus>
     /** Attaches a run: `up` for what is missing, provisions the namespace's databases, realm, prefixes and proxies, registers a lease. */
     attach(request: AttachRequest): Promise<RunInfra>
-    /** Detaches a run: drops its databases, realm, redis DB, buckets, collections, topics, namespaces and proxies; removes the lease. Shared containers stay warm. */
+    /** Detaches a run: drops its databases, realm, redis DB, buckets, collections, topics, namespaces and proxies; removes the lease. The shared containers are `release`'s. */
     detach(request: { readonly namespace: Namespace; readonly runId: string; readonly infra: RunInfra }): Promise<void>
+    /** Ends a run after its last detach: removes the shared containers and their data when no run holds a lease and `up` does not keep them. The k3d cluster stays. */
+    release(): Promise<void>
     /** Empties what a spec may have written, keeping the schema: called before every spec file by the world. */
     reset(request: { readonly namespace: Namespace; readonly infra: RunInfra; readonly keepTables: Readonly<Record<string, ReadonlyArray<string>>> }): Promise<void>
 }

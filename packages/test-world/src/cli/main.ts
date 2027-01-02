@@ -42,7 +42,7 @@ export const EXIT_LEASED = 2
 export const USAGE = `Usage: starci test world <up|down|status> [options]
 
 Commands:
-  up        start (or find) the shared warm containers of the stack definition
+  up        start (or find) the shared containers of the stack definition and keep them for the runs that follow, until down
   status    list the shared containers and the live leases (always exit 0)
   down      stop the shared containers; refused while leases exist unless --force
 

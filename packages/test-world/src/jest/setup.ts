@@ -259,6 +259,12 @@ export const disposeSlot = async (slot: SlotHandles): Promise<ReadonlyArray<unkn
     return failures
 }
 
+/** Ends the run's hold on the stack once its slots are disposed: the last run out removes the containers and their data. */
+export const releaseStack = async (): Promise<void> => {
+    const { stack } = lazyRequire<typeof import("../stack")>("./stack")
+    await stack.release()
+}
+
 /** Provisions one slot: its fakes, its stack attachment, its siblings, migrate and seeds, and the tables the reset keeps. */
 const setupSlot = async (plan: SlotPlan, slot: number): Promise<SlotHandles> => {
     const { config, root } = plan
@@ -339,6 +345,7 @@ export const setupWorld = async (config: AnyTestWorldConfig, rootDirectory: stri
         return { runId: plan.runId, slots, config }
     } catch (cause) {
         for (const made of slots) await disposeSlot(made)
+        await releaseStack().catch(() => undefined)
         throw cause
     }
 }

@@ -62,6 +62,7 @@ const fakeStack = (status: StackStatus): { stack: StackApi; calls: Calls } => {
         status: () => Promise.resolve(status),
         attach: unused,
         detach: unused,
+        release: unused,
         reset: unused,
     }
     return { stack, calls }

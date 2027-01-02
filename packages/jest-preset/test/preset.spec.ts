@@ -49,6 +49,10 @@ test('a repository without a test world and without proof specs gets the unit pr
   assert.deepEqual(preset.starciJestConfig(OPTIONS).projects.map((p) => p.displayName), ['unit', 'integration', 'e2e', 'contract']);
 });
 
+test('every project keeps its cache inside the checkout, so it goes when the checkout goes', () => {
+  for (const project of preset.starciJestConfig(OPTIONS).projects) assert.equal(project.cacheDirectory, path.join(process.cwd(), 'node_modules', '.cache', 'jest'), String(project.displayName));
+});
+
 function proofConfig(be: string): ReturnType<typeof preset.starciJestConfig> {
   const previous = process.cwd();
   process.chdir(be);

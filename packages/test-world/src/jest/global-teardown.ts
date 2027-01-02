@@ -1,6 +1,6 @@
 /**
  * The jest globalTeardown of the test world (default export, Jest API): disposes exactly what the globalSetup created.
- * `src/tests/world/global-teardown.ts` re-exports it as a one-liner. Shared containers of the stack stay warm.
+ * `src/tests/world/global-teardown.ts` re-exports it as a one-liner. The last run out removes the shared containers, unless `starci test world up` keeps them.
  */
 import { TestWorldErrorCode, worldError } from "../errors"
 import { setupHandles } from "./global-setup"

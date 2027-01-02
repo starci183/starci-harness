@@ -75,6 +75,8 @@ export const defaultStackHome = (): string => process.env.STARCI_TEST_STACK_HOME
 
 const HOST = "127.0.0.1"
 const UP_LOCK_TIMEOUT_MS = 15 * 60_000
+/** The registry note `up` leaves and `down` takes away: the containers outlive the runs that use them. */
+const KEPT_NOTE = "stack:kept"
 
 interface Ensured {
     readonly service: InfraName
@@ -319,8 +321,30 @@ export const createStack = (dependencies: StackDependencies = {}): StackApi => {
         if (first !== undefined) throw first instanceof Error ? first : worldError(TestWorldErrorCode.InfrastructureFailed, String(first as string))
     }
 
+    /** Removes the shared containers, with their data, that `inUse` does not name; the caller holds the `up` lock. */
+    const removeContainers = async (inUse: ReadonlySet<string>): Promise<void> => {
+        const removed: Array<string> = []
+        let remaining = 0
+        for (const listed of await listContainers()) {
+            if (inUse.has(listed.name)) {
+                remaining += 1
+                continue
+            }
+            await docker.remove(listed.name)
+            removed.push(listed.name)
+        }
+        if (remaining === 0) await docker.try(["network", "rm", STACK_NETWORK])
+        await registry().update((fresh) => {
+            for (const [name, lease] of Object.entries(fresh.proxyPorts)) {
+                if (lease.container !== null && removed.includes(lease.container)) delete fresh.proxyPorts[name]
+                if (lease.runId !== null && removed.some((container) => container.startsWith(`starci-ts-${TOXIPROXY_SERVICE}-`))) delete fresh.proxyPorts[name]
+            }
+        })
+    }
+
     return {
         async up(services, k3d) {
+            await registry().update((data) => { data.notes[KEPT_NOTE] = new Date().toISOString() })
             // A namespace-scoped service belongs to a run's slot: its attach starts it, so there is nothing to keep warm.
             await ensureStack(services.filter((request) => SERVICE_DEFINITIONS[request.service].scope !== "namespace"))
             if (k3d !== undefined) await (await clusterApi()).up()
@@ -334,24 +358,8 @@ export const createStack = (dependencies: StackDependencies = {}): StackApi => {
                 "up",
                 async () => {
                     const data = registry().read()
-                    const inUse = new Set(force ? [] : data.leases.flatMap((lease) => lease.containers))
-                    const removed: Array<string> = []
-                    let remaining = 0
-                    for (const listed of await listContainers()) {
-                        if (inUse.has(listed.name)) {
-                            remaining += 1
-                            continue
-                        }
-                        await docker.remove(listed.name)
-                        removed.push(listed.name)
-                    }
-                    if (remaining === 0) await docker.try(["network", "rm", STACK_NETWORK])
-                    await registry().update((fresh) => {
-                        for (const [name, lease] of Object.entries(fresh.proxyPorts)) {
-                            if (lease.container !== null && removed.includes(lease.container)) delete fresh.proxyPorts[name]
-                            if (lease.runId !== null && removed.some((container) => container.startsWith(`starci-ts-${TOXIPROXY_SERVICE}-`))) delete fresh.proxyPorts[name]
-                        }
-                    })
+                    await removeContainers(new Set(force ? [] : data.leases.flatMap((lease) => lease.containers)))
+                    await registry().update((fresh) => { delete fresh.notes[KEPT_NOTE] })
                 },
                 { timeoutMs: UP_LOCK_TIMEOUT_MS },
             )
@@ -448,6 +456,19 @@ export const createStack = (dependencies: StackDependencies = {}): StackApi => {
         },
 
         detach: detachRun,
+
+        async release() {
+            await reclaimDead()
+            await registry().lock(
+                "up",
+                async () => {
+                    // A run holds its lease before it waits for this lock, so one that is only starting is counted too and finds its containers or makes them anew.
+                    const { leases, notes } = registry().read()
+                    if (leases.length === 0 && notes[KEPT_NOTE] === undefined) await removeContainers(new Set())
+                },
+                { timeoutMs: UP_LOCK_TIMEOUT_MS },
+            )
+        },
 
         async reset(request) {
             const { namespace, infra, keepTables } = request

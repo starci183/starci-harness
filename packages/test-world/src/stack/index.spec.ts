@@ -309,6 +309,49 @@ describe("stack attach", () => {
         assert.equal(docker.containers.size, 0)
     })
 
+    it("the last run out removes the containers; a run still holding a lease keeps them", async () => {
+        const { stack, docker } = harness()
+        const one = namespace("shop_aaaaaa")
+        const two = namespace("blog_bbbbbb")
+        const first = await stack.attach(request(one, "run1"))
+        const second = await stack.attach(request(two, "run2"))
+        await stack.detach({ namespace: one, runId: "run1", infra: first })
+        await stack.release()
+        assert.equal(docker.containers.size, 3, "run2 still uses them")
+        await stack.detach({ namespace: two, runId: "run2", infra: second })
+        await stack.release()
+        assert.equal(docker.containers.size, 0)
+        await stack.attach(request(one, "run3"))
+        assert.equal(docker.containers.size, 3, "the next run starts its own")
+    })
+
+    it("a run that is only starting keeps the containers", async () => {
+        const home = join(scratch, `home${(counter += 1)}`)
+        const { stack, docker } = harness([], { home })
+        const ns = namespace("shop_aaaaaa")
+        const infra = await stack.attach(request(ns, "run1"))
+        await stack.detach({ namespace: ns, runId: "run1", infra })
+        await new Registry({ dir: home }).update((data) => void data.leases.push({ namespace: "blog_bbbbbb", runId: "starting", pid: process.pid, since: "2026-01-01T00:00:00.000Z", containers: [] }))
+        await stack.release()
+        assert.equal(docker.containers.size, 3)
+    })
+
+    it("up keeps the containers for the runs that follow, until down", async () => {
+        const { stack, docker } = harness()
+        const ns = namespace("shop_aaaaaa")
+        await stack.up(request(ns, "run1").services)
+        const infra = await stack.attach(request(ns, "run1"))
+        await stack.detach({ namespace: ns, runId: "run1", infra })
+        await stack.release()
+        assert.equal(docker.containers.size, 3, "kept")
+        await stack.down()
+        assert.equal(docker.containers.size, 0)
+        const again = await stack.attach(request(ns, "run2"))
+        await stack.detach({ namespace: ns, runId: "run2", infra: again })
+        await stack.release()
+        assert.equal(docker.containers.size, 0, "down ends the keeping")
+    })
+
     describe("debezium", () => {
         const postgresImage = "pgvector/pgvector:pg16"
         const cdcRequest = (ns: Namespace, runId: string, extra: Partial<NonNullable<AttachRequest["debezium"]>> = {}): AttachRequest => ({

@@ -498,12 +498,13 @@ function packagesOf(options: unknown): StarciPackagesScope {
 function packageUnitProjects(
   root: string,
   packages: StarciPackagesScope,
-  shared: { preset: string; transformIgnorePatterns: string[] },
+  shared: { preset: string; cacheDirectory: string; transformIgnorePatterns: string[] },
 ): StarciJestProject[] {
   const every = [...new Set([...packages.folders, ...(packages.tests ?? [])])]
   const own = every.filter((folder) => existsSync(join(root, APP_ROOT, folder, "tsconfig.json")))
   const common = {
     preset: shared.preset,
+    cacheDirectory: shared.cacheDirectory,
     rootDir: APP_ROOT,
     transformIgnorePatterns: shared.transformIgnorePatterns,
     displayName: "unit",
@@ -542,6 +543,8 @@ function starciJestConfig(options: StarciJestOptions): StarciJestConfig {
   const world = hasTestWorld(root)
   const shared = {
     preset: "ts-jest",
+    // Jest's default is one folder for the whole machine, where the cache of a checkout outlives it: inside node_modules it goes with the checkout.
+    cacheDirectory: join(root, "node_modules", ".cache", "jest"),
     testEnvironment: "node",
     rootDir: ".",
     roots: ["<rootDir>/src", "<rootDir>/apps"],
