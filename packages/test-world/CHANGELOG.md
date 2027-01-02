@@ -4,7 +4,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 2.4.0 - 2027-01-02
 
-- Changed: the last run out removes the shared containers and their data. `starci test world up` keeps them for the runs that follow, until `down`. App follow-up: none.
+- Changed: the last run out removes the shared containers that hold data. `starci test world up` keeps them for the runs that follow, until `down`. App follow-up: none.
 
 ## 2.3.0 - 2027-01-01
 

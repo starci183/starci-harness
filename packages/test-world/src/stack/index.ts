@@ -189,8 +189,10 @@ export const createStack = (dependencies: StackDependencies = {}): StackApi => {
                     const existing = await client.listProxies()
                     for (const listener of listeners) {
                         const name = kafkaProxyName(kafka.image, listener)
-                        if (existing.some((proxy) => proxy.name === name)) continue
-                        await client.createProxy({ name, listenPort: listenerPorts[listener - 1] ?? 0, upstream: `${container}:${slotListenerPort(listener)}` })
+                        const listenPort = listenerPorts[listener - 1] ?? 0
+                        // A proxy of a broker that was removed may still listen on the port it had then: it is made anew.
+                        if (existing.some((proxy) => proxy.name === name && proxy.listen.endsWith(`:${listenPort}`))) continue
+                        await client.createProxy({ name, listenPort, upstream: `${container}:${slotListenerPort(listener)}` })
                     }
                 }
                 return { toxiproxy, ensured }
@@ -457,7 +459,8 @@ export const createStack = (dependencies: StackDependencies = {}): StackApi => {
                 async () => {
                     // A run holds its lease before it waits for this lock, so one that is only starting is counted too and finds its containers or makes them anew.
                     const { leases, notes } = registry().read()
-                    if (leases.length === 0 && notes[KEPT_NOTE] === undefined) await removeContainers(new Set())
+                    // Toxiproxy holds no data, and its published port range makes it slow to remove and to start: it stays until `down`.
+                    if (leases.length === 0 && notes[KEPT_NOTE] === undefined) await removeContainers(new Set([containerName(TOXIPROXY_SERVICE, TOXIPROXY_IMAGE)]))
                 },
                 { timeoutMs: UP_LOCK_TIMEOUT_MS },
             )

@@ -271,7 +271,7 @@ export interface StackApi {
     attach(request: AttachRequest): Promise<RunInfra>
     /** Detaches a run: drops its databases, realm, redis DB, buckets, collections, topics, namespaces and proxies; removes the lease. The shared containers are `release`'s. */
     detach(request: { readonly namespace: Namespace; readonly runId: string; readonly infra: RunInfra }): Promise<void>
-    /** Ends a run after its last detach: removes the shared containers and their data when no run holds a lease and `up` does not keep them. The k3d cluster stays. */
+    /** Ends a run after its last detach: removes the shared containers that hold data when no run holds a lease and `up` does not keep them. Toxiproxy and the k3d cluster stay. */
     release(): Promise<void>
     /** Empties what a spec may have written, keeping the schema: called before every spec file by the world. */
     reset(request: { readonly namespace: Namespace; readonly infra: RunInfra; readonly keepTables: Readonly<Record<string, ReadonlyArray<string>>> }): Promise<void>

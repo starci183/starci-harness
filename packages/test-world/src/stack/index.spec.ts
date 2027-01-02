@@ -320,7 +320,7 @@ describe("stack attach", () => {
         assert.equal(docker.containers.size, 3, "run2 still uses them")
         await stack.detach({ namespace: two, runId: "run2", infra: second })
         await stack.release()
-        assert.equal(docker.containers.size, 0)
+        assert.deepEqual([...docker.containers.keys()].map((name) => name.split("-")[2]), ["toxiproxy"], "what holds data is gone")
         await stack.attach(request(one, "run3"))
         assert.equal(docker.containers.size, 3, "the next run starts its own")
     })
@@ -349,7 +349,7 @@ describe("stack attach", () => {
         const again = await stack.attach(request(ns, "run2"))
         await stack.detach({ namespace: ns, runId: "run2", infra: again })
         await stack.release()
-        assert.equal(docker.containers.size, 0, "down ends the keeping")
+        assert.deepEqual([...docker.containers.keys()].map((name) => name.split("-")[2]), ["toxiproxy"], "down ends the keeping")
     })
 
     describe("debezium", () => {
