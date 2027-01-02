@@ -8,6 +8,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 2.2.9 - 2027-01-02
 
+- Changed: the CLI requires @starci/hfs@6.20.9, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).
+
 - Added: a model may declare `api: "responses"`, so an OpenAI model that refuses tools in chat completions is served through `/v1/responses` while its callers stay on chat completions (`@starci/ai-router` 0.15.0). App follow-up: in its changelog.
 
 ## 2.2.8 - 2027-01-02
