@@ -29,3 +29,21 @@ const Scene = () => (
 
 export const CoreLight: Story = { globals: { grammarFamily: 'core', grammarTheme: 'light' }, render: () => <Scene /> };
 export const OffsetPop: Story = { globals: { grammarFamily: 'offset-pop', grammarTheme: 'light' }, render: () => <Scene /> };
+
+/** The "add" over a bare list: white with a line as every secondary on the grey, and grey with no line (`face="grey"`), where it asks for less. */
+const OnGrey = () => (
+  <div style={{ display: 'flex', gap: '2rem', padding: '1.5rem', background: 'var(--background)' }}>
+    {[undefined, 'grey' as const].map((face) => (
+      <div key={face ?? 'line'} style={{ inlineSize: 240, display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+        <G.Button startGlyph="plus" width="fill" {...(face === undefined ? {} : { face })}>Thêm khách</G.Button>
+        <G.Button startGlyph="plus" width="fill" isDisabled {...(face === undefined ? {} : { face })}>Thêm khách</G.Button>
+        <G.Button startGlyph="plus" width="fill" isPending {...(face === undefined ? {} : { face })}>Thêm khách</G.Button>
+        <G.Button href="#new" width="fill" {...(face === undefined ? {} : { face })}>Mở trang thêm khách</G.Button>
+      </div>
+    ))}
+  </div>
+);
+
+export const OnGreyLight: Story = { globals: { grammarFamily: 'core', grammarTheme: 'light' }, render: () => <OnGrey /> };
+export const OnGreyDark: Story = { globals: { grammarFamily: 'core', grammarTheme: 'dark' }, render: () => <OnGrey /> };
+export const OnGreyOffsetPop: Story = { globals: { grammarFamily: 'offset-pop', grammarTheme: 'light' }, render: () => <OnGrey /> };

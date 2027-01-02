@@ -7785,6 +7785,15 @@
         font-weight: var(--grammar-type-label-item-weight) !important;
     }
 
+    /* @grammar-owner: Button, IconButton */
+    /* The lock above, and that of a circle on a band, also take the vendor's focus ring, which is a shadow: the keyboard's ring is an outline. */
+    .starci-core-button:focus-visible,
+    .starci-core-icon-button[data-grammar-host-ground="band"]:focus-visible {
+        outline: var(--grammar-ring-width) solid var(--focus) !important;
+        outline-offset: var(--grammar-ring-width) !important;
+    }
+    /* @grammar-owner: Button */
+
     .starci-core-button[data-grammar-variant="primary"] {
         background-color: var(--accent) !important;
         color: var(--accent-foreground) !important;

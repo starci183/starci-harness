@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.68.11 - 2027-01-02
+
+- Added: `face="grey"` of a `border` `Button`: on the grey of the page it is filled in a grey a step darker than the ground, with no line, light and dark. Without it the button is white with a line there, as before. Core paints it; Offset Pop keeps its outline. App follow-up: none.
+- Fixed: a `Button` of Core shows the ring of `--focus` under the keyboard's focus in every look; only `link` and a button on a coloured band had one. So does the circle inside a field or a composer. App follow-up: none.
+
 ## 0.68.10 - 2027-01-02
 
 - Fixed: a pane of a `PaneGrid` on the right that folds to a drawer opens against the right edge; it stood at the left. App follow-up: none.

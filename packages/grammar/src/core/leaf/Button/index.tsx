@@ -16,7 +16,8 @@ import { useStanding } from "../../standingContext.js"
  * A Button is exactly one of:
  *
  *   - `primary`: solid, the ONE main action of a card or region (the CTA; at most one per region, law `DNA-COMMON-ONE-PRIMARY-PER-REGION`);
- *   - `border`: every secondary action, one thin line on the ground's look: clear on white, white on the grey (the default; a retry, a cancel, a row action, a head action);
+ *   - `border`: every secondary action, one thin line on the ground's look: clear on white, white on the grey (the default; a retry, a cancel, a row action, a head action).
+ *     On the grey it may be grey instead, a step darker than the ground and without the line (`face="grey"`), where a white pill would ask for more than it is worth;
  *   - `danger`: a destructive action (delete, disconnect, stop for good);
  *   - `link`: paints nothing in any state (no background, border, shadow or hover tint): its content is clear at rest and dims to 0.6 on hover and press,
  *     the cursor is a pointer, keyboard focus keeps the focus ring, selected (`isActive`) is the accent ink, disabled is 0.3. ONLY for a button in a TIGHT
@@ -52,11 +53,23 @@ export type ButtonLook =
          * no success, warning or info variant, so Grammar paints its primary). Default: the accent. Not with `ground`.
          */
         readonly tone?: ButtonTone
+        readonly face?: never
+    }
+    | {
+        readonly variant?: "border"
+        readonly tone?: never
+        /**
+         * A `border` button that stands on the grey of the page (the "add" over a bare list): filled in a grey a step darker than that ground, no line. Without it the
+         * button is white with a line there. Never on a white pane, where the line is the look. Core paints it; Offset Pop keeps its outline. Not with `ground`.
+         */
+        readonly face?: "grey"
+        readonly ground?: never
     }
     | {
         /** `border` (default): any secondary action. `danger`: the press destroys or cannot be undone, and is confirmed first. `link`: paints nothing, only in a tight spot (a repeated row action, a narrow head, inside a control). A computed look takes this branch, untoned. */
         readonly variant?: ButtonVariant
         readonly tone?: never
+        readonly face?: never
     }
 
 type ButtonBase = {
@@ -335,6 +348,7 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
                     : {}
     const tone = props.ground === undefined && props.variant === "primary" ? props.tone : undefined
     const toneAttr = tone === undefined ? {} : { "data-grammar-button-tone": tone }
+    const faceAttr = props.face === undefined ? {} : { "data-grammar-button-face": props.face }
     const startContent = givenStart ?? (startBrand !== undefined ? <BrandMark name={startBrand} /> : startGlyph === undefined ? undefined : <Icon source={glyphSource(startGlyph)} usage="control" />)
     const endContent = endCaret ? <Icon source={glyphSource("chevron-down")} usage="control" /> : givenEnd ?? (endArrow ? <span className="starci-core-button-arrow" data-grammar-button-arrow="true"><Icon source={glyphSource("arrow-end")} usage="control" /></span> : undefined)
     const unavailable = isDisabled || isPending || isLoading
@@ -366,6 +380,7 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
                 {...alertAttr}
                 {...slotAttr}
                 {...toneAttr}
+                {...faceAttr}
                 data-size={size}
                 {...glyphSides}
                 data-element={unavailable ? "span" : "a"}
@@ -399,6 +414,7 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
                 {...alertAttr}
                 {...slotAttr}
             {...toneAttr}
+            {...faceAttr}
             data-size={size}
             {...glyphSides}
             data-element="button"

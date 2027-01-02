@@ -26,6 +26,12 @@
         background-color: color-mix(in oklab, var(--starci-core-control-face), var(--foreground) 4%) !important;
     }
 
+    /* `face="grey"`: on the grey, a grey a step darker than the ground and no line (the reader's own colours keep their line). */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-button-face="grey"][data-grammar-variant="border"]:not([data-grammar-button-ground], [data-grammar-in-key], [data-grammar-host-ground="alert"]) {
+        --starci-core-control-face: color-mix(in oklab, var(--default), var(--foreground) 2%);
+        --starci-core-control-line: transparent;
+    }
+
     /* A choice in a bar or a composer's foot is bare, as the icon buttons beside it, and has a ground while it is pointed at or its menu is open. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-button-caret][data-grammar-host-ground="band"][data-grammar-variant="border"] {
         border-color: transparent !important;

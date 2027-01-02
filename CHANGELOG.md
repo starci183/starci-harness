@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.2.20 - 2027-01-02
+
+- Added: a secondary button that stands on the grey may be grey itself (`@starci/grammar` 0.68.11). App follow-up: none; the look of a button without it stays.
+- Fixed: every button of Core shows a ring under the keyboard's focus (`@starci/grammar` 0.68.11). App follow-up: none.
+
 ## 2.2.19 - 2027-01-02
 
 - Fixed: the pictures of a draft no longer say "nothing was drawn" of an open drawer or dialog (`@starci/gallery` 0.2.10). App follow-up: none.
