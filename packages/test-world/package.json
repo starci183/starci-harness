@@ -76,7 +76,7 @@
     }
   },
   "devDependencies": {
-    "@nestjs/common": "^11.1.0",
+    "@nestjs/common": "^12.7.6",
     "@nestjs/core": "^11.1.0",
     "@nestjs/cqrs": "^11.0.0",
     "@nestjs/platform-express": "11.2.7",
