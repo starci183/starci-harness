@@ -230,3 +230,39 @@ export const BoardAndDrawerLoading: Story = {
 };
 
 BoardAndDrawerLoading.parameters = { ...{ layout: 'padded' }, ...BoardAndDrawerLoading.parameters };
+
+const LONG_STAGE = ['Count the towels', 'Call tomorrow\u2019s guests', 'Check the store room', 'Mend the lamp of room 2', 'Order massage oil', 'Print the price list', 'Wash the curtains'];
+
+const LongBesideShort = () => {
+  const [stages, setStages] = useState<Stages>({ todo: LONG_STAGE, doing: ['Send the price list'], done: [] });
+  const columns = Object.entries({ todo: 'To do', doing: 'Doing', done: 'Done' }).map(([id, title]): G.BoardColumn => {
+    const items = (stages[id] ?? []).map((name) => ({ id: name, title: name, description: 'Nobody yet' }));
+    return { id, title, count: items.length, items, empty: <G.EmptyNotice message="Nothing here" /> };
+  });
+  return (
+    <G.Board
+      label="Work"
+      columns={columns}
+      onMove={({ itemId, fromColumnId, toColumnId }) => setStages((current) => ({ ...current, [fromColumnId]: (current[fromColumnId] ?? []).filter((id) => id !== itemId), [toColumnId]: [itemId, ...(current[toColumnId] ?? [])] }))}
+    />
+  );
+};
+
+/** At rest each lane is as tall as its cards. While a card is held every lane is as tall as the longest, so the last card of a long stage can be dropped straight across, below the cards of a short one. */
+export const LongStageBesideShort: Story = { render: () => <LongBesideShort /> };
+
+/** The last card of the long stage held beside the short one, below its cards: the lane under it takes the drop. */
+export const LongStageMidDrag: Story = {
+  render: () => <LongBesideShort />,
+  play: async ({ canvasElement }) => {
+    const last = boxOf(canvasElement, `[data-grammar-row-id="${LONG_STAGE.at(-1) ?? ''}"]`);
+    const doing = boxOf(canvasElement, '[data-grammar-board-column="doing"]');
+    const transfer = new DataTransfer();
+    last.dispatchEvent(dragEvent('dragstart', transfer));
+    await settle();
+    last.scrollIntoView({ block: 'nearest' });
+    const row = last.getBoundingClientRect();
+    const lane = doing.getBoundingClientRect();
+    document.elementFromPoint(lane.left + lane.width / 2, row.top + row.height / 2)?.dispatchEvent(dragEvent('dragover', transfer));
+  },
+};
