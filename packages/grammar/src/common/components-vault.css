@@ -242,16 +242,15 @@
         overflow: hidden;
     }
 
-    /* A row with a hint: the name keeps at least half of the row and the hint is cut first. */
-    .starci-core-file-tree-name:has(~ .starci-core-file-tree-hint) {
-        min-inline-size: 50%;
-    }
+    /* A hint stands whole beside a name that leaves it room. In a row too narrow for both it gives way first, down to one word and never below it, so a count
+       is always whole; then the name is cut. */
     .starci-core-file-tree-hint {
-        flex: 0 1 auto;
-        min-inline-size: 0;
+        display: -webkit-box;
+        min-inline-size: min-content;
+        flex: 0 1000 auto;
         overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 1;
     }
 
     .starci-core-file-tree-rename {

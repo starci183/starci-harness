@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.68.12 - 2027-01-02
+
+- Fixed: the count beside a long name in a `FileTree` is whole; "45" read "4". A `hint` of words gives way before the name, down to one word, and is whole where the row has room; a row no longer runs out of a pane 240 wide. App follow-up: none.
+
 ## 0.68.11 - 2027-01-02
 
 - Added: `face="grey"` of a `border` `Button`: on the grey of the page it is filled in a grey a step darker than the ground, with no line, light and dark. Without it the button is white with a line there, as before. Core paints it; Offset Pop keeps its outline. App follow-up: none.

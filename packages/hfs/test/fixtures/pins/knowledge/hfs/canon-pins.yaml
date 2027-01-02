@@ -15,8 +15,8 @@ pins:
     version: 0.2.5
     side: fe
   '@starci/grammar':
-    version: 0.68.11
-    range: '~0.68.11'
+    version: 0.68.12
+    range: '~0.68.12'
     side: fe
   '@starci/next-i18n':
     version: 0.1.5

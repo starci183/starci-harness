@@ -83,3 +83,24 @@ export const Loading: Story = {
     </Frame>
   ),
 };
+
+const LONG_NAMES: readonly G.FileTreeNode[] = [
+  { id: 'l0', name: 'Bảng giá và chương trình khuyến mãi cả năm', kind: 'folder', hint: '45', children: [
+    { id: 'l1', name: 'Chương trình dành cho khách quen lâu năm', kind: 'folder', hint: '128', children: [
+      { id: 'l2', name: 'Quà tặng theo từng mùa trong năm', kind: 'folder', hint: '45', children: [
+        { id: 'l3', name: 'Danh sách khách đã nhận quà mùa hè', kind: 'folder', hint: '1.024', children: [] },
+        { id: 'l4', name: 'Ghi chú của quầy về quà mùa hè', kind: 'note', hint: 'Sửa lúc chín giờ sáng hôm qua' },
+      ] },
+    ] },
+    { id: 'l5', name: 'Giá lẻ', kind: 'folder', hint: '3', children: [] },
+  ] },
+];
+
+/** Long names beside a count: the name is cut, the count is whole. A hint of many words gives way first, down to a word. */
+export const LongNamesWithCounts: Story = {
+  render: () => (
+    <Frame>
+      <G.FileTree label="Tệp kho kiến thức" nodes={LONG_NAMES} selectedId="l4" defaultExpandedIds={['l0', 'l1', 'l2']} menuLabel="Thêm thao tác" menuFor={() => [{ id: 'rename', label: 'Đổi tên' }]} onOpen={() => undefined} />
+    </Frame>
+  ),
+};
