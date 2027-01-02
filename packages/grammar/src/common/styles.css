@@ -27,6 +27,7 @@
 @import "./components-avatar-group.css";
 @import "./components-message-actions.css";
 @import "./components-reply-strip.css";
+@import "./components-button-grid.css";
 @import "./components-card-keyboard.css";
 @import "./components-choice-card.css";
 @import "./components-choices.css";
@@ -8519,6 +8520,11 @@
         border-radius: inherit !important;
         background: transparent !important;
         color: inherit !important;
+    }
+
+    /* The card that is open now: two pixels of ink inside its edge. */
+    [data-grammar-whole-action][aria-current]{
+        box-shadow: inset 0 0 0 var(--grammar-ring-width) var(--foreground) !important;
     }
 
     [data-grammar-whole-action]:focus-visible{

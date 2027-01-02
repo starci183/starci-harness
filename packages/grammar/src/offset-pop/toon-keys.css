@@ -1,5 +1,5 @@
 /*
- * Offset Pop, what a finger touches: Button, IconButton, Switch, Checkbox, RadioGroup, ChoiceCard, GradedChoice, Input, Textarea, SearchField,
+ * Offset Pop, what a finger touches: Button, IconButton, ButtonGrid, Switch, Checkbox, RadioGroup, ChoiceCard, GradedChoice, Input, Textarea, SearchField,
  * NumberField, Badge; PickRow, TokenBank, CheckBar. Three materials: what is pressed stands
  * on a wall, what is filled is carved, what is read is flat. Everything stands in the family lock layer, over Common's and the older family rules.
  */
@@ -110,6 +110,14 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-back-to-top-button.starci-core-back-to-top-button:is(:active, [data-pressed="true"]) {
         translate: 0 var(--offset-pop-wall) !important;
         box-shadow: 0 0 0 0 var(--foreground) !important;
+    }
+
+    /* buttons joined into one block are one key: ink round it and between its cells, and one wall under the whole */
+    /* @grammar-owner: ButtonGrid */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-button-grid {
+        --_grid-line: var(--foreground) !important;
+        margin-block-end: var(--offset-pop-wall) !important;
+        box-shadow: 0 calc(var(--offset-pop-wall) - var(--offset-pop-line)) 0 var(--offset-pop-line-out) var(--accent-soft), 0 var(--offset-pop-wall) 0 0 var(--foreground) !important;
     }
     /* @grammar-owner: Button */
 

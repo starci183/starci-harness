@@ -2,6 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.2.16 - 2027-01-02
+
+- Fixed: a message field on the grey of a page is white with one line, no longer grey on grey (`@starci/grammar` 0.68.8). App follow-up: none.
+- Added: `wholeAction.isCurrent` of a `SurfaceCard` rings the card that is open now in ink (`@starci/grammar` 0.68.8). App follow-up: none.
+- Added: `ButtonGrid`, buttons joined into one block of rows and columns (`@starci/grammar` 0.68.8). App follow-up: in its changelog.
+
 ## 2.2.15 - 2027-01-02
 
 - Changed: the CLI requires @starci/hfs@6.20.14, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).

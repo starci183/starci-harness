@@ -6,16 +6,20 @@
      * THE GROUND UNDER A CONTROL. A `border` button and a field follow it. On white they are outlined: a clear face and one line of the border. On the grey they are raised: a white face and the same line.
      * A host names its ground in one word: `--starci-core-on-white` empty is white, `initial` is grey, and the nearest host wins. The two looks are written here once, in inherited properties the controls paint from
      * (look-controls.css, look-fields.css); every class that names a ground stands in this list, for the look is worked out there. A line that only white needs (between rows, round an Alert) is `--starci-core-ground-line`.
+     * A composer is filled where a field is clear: the soft grey with no line on white, and on the grey it is raised as a field is (`--starci-core-composer-face`, `--starci-core-composer-line`).
      */
     /* @grammar-owner: SurfaceCard, Pane, Alert, EmptyNotice, ListBox, FileTree, DataTable, Section, Accordion, ChatFrame, MessageBubble, CardKeyboard, Inset, SplitPane, ProductFrame, SchemaForm */
     .grammar-common-root[data-grammar-family="core"],
     .grammar-common-root[data-grammar-family="core"] :where(.starci-core-surface, .starci-core-dialog, .starci-core-drawer, .starci-core-popover, .starci-core-toast, [data-grammar-overlay-surface]:not([data-grammar-overlay-surface="lightbox"]), .popover, .dropdown__popover, .select__popover, .combo-box__popover, .date-picker__popover, .date-range-picker__popover, .starci-core-mention-list, .starci-core-caret-menu, .starci-core-selection-toolbar, .starci-core-list-row[data-grammar-board-card], .starci-core-data-table-card, .starci-core-product-frame, .starci-core-wizard, .starci-core-dropzone-zone, .starci-core-dropzone-list, .starci-core-code-block, .starci-core-figure-frame-content, .starci-core-empty-notice:not([data-grammar-empty-frame="none"], [data-grammar-error-layout]), .starci-core-pane, .starci-core-alert > *, .starci-core-empty-notice > *, .starci-core-list-box, .starci-core-list-box > [role="group"], .starci-core-file-tree, .starci-core-data-table-list, .starci-core-section-list, .starci-core-generic-accordion, .starci-core-chat-frame, .starci-core-chat-frame-footer, .starci-core-message-bubble-body, .starci-core-card-keyboard, .starci-core-inset, .starci-core-split-region, .starci-core-vault-center, .starci-core-product-frame-bar, .starci-core-schema-decision) {
         --_white-face: var(--starci-core-on-white) transparent;
         --_white-line: var(--starci-core-on-white) var(--border);
+        --_white-fill: var(--starci-core-on-white) var(--fill);
         --starci-core-control-face: var(--_white-face, var(--surface));
         --starci-core-field-face: var(--_white-face, var(--surface));
         --starci-core-control-line: var(--border);
         --starci-core-ground-line: var(--_white-line, transparent);
+        --starci-core-composer-face: var(--_white-fill, var(--surface));
+        --starci-core-composer-line: var(--_white-face, var(--border));
     }
     .grammar-common-root[data-grammar-family="core"] { --starci-core-on-white: initial; }
     /* @grammar-owner: SurfaceCard, Dialog, AlertDialog, Drawer, Popover, DropdownMenu, Toast, Select, ComboBox, DatePicker, DateRangePicker, MentionInput, RichTextEditor, ListRow, DataTable, ProductFrame, Wizard, Dropzone, CodeBlock, FigureFrame, EmptyNotice */

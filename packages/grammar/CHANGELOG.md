@@ -2,6 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.68.8 - 2027-01-02
+
+- Added: `ButtonGrid` (`label`, `columns`, `items`), buttons joined into one block: one frame with round outer corners, square cells that touch, one line between them, each cell the one control height (40, 44 on a phone) and a glyph alone a square. The rows follow from the number of items, and the last cell fills a short last row. Each item has its own `onPress`, or the grid has one chosen cell: `selectedId` (`null` for none) and `onSelect`. A cell shows its `label`, a glyph alone (`isIconOnly`, `source`), or the label at the start with a `detail` and an `endSource` at the end. The cell under the pointer and the chosen one take the family's neutral ground (light grey in Core, never the accent). In Offset Pop the block is one key: ink lines of 2 and one wall under it. App follow-up: bordered `Button`s or `IconButton`s that the app put side by side in a rounded box of its own (zoom in and out, the views of a room) become one `ButtonGrid`, and the box goes.
+- Look, Core: a composer (`Textarea` that sends, or stands in a chat) follows the ground it stands on, as a field does: on the grey of a page it is white with one line, in a white pane or card it stays the soft grey. It was grey on grey in a pane without a white of its own. App follow-up: none.
+- Added: `wholeAction.isCurrent` of a `SurfaceCard`: what the card opens is open now. The card is ringed in the ink of its words and its press carries `aria-current` (`true` on a button, `page` on a link). App follow-up: a box an app put round a card to say so goes.
+
 ## 0.68.7 - 2027-01-02
 
 - Added: the logos of three coding agents, `claudeCodeLogo`, `codexLogo` and `antigravityLogo`, for an option's `logo`, a menu item's and a `Button endCaret`'s `startBrand`. An agent is drawn by its own mark: Claude Code is not `claude` and Codex is not `openai`. App follow-up: an option that names one of the three takes its constant.
@@ -39,7 +45,6 @@ Earlier release notes are in Git at `85624cbbe`.
 - Look: the options of a `RadioGroup`, a `CheckboxGroup` and a `GradedChoice` stand 8 apart, and the name of a group (or its guidance) stands 16 over the first of them, in both families, with a mouse and by touch. The name stood 8 over them and they stood 12 apart, so it read as one more option. Options along one line keep 12 between them. A `segments` bar of Core stands 8 under its name, as an input does. App follow-up: none; an app that corrected the distance itself takes its correction out.
 - Fixed, on a phone: while a group of `rows`, `tiles` or `segments` loads, its boxes stand as far apart as the options that follow. They touched. App follow-up: none.
 - Added: the style rule `group-gap-order` of this package refuses options that stand as far apart as their name. App follow-up: none.
-
 ## 0.68.2 - 2027-01-02
 
 - Added: an option of a `Select` or a `ComboBox` takes `avatar: { src, seed, kind }`: the picture of the person it names, or the initials of its label (`{}`), in the list and in the control once chosen. An option of a `ComboBox` takes `logo` and `icon` too. App follow-up: none.

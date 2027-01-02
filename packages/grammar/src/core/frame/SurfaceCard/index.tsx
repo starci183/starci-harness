@@ -174,6 +174,7 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             aria-disabled={disabled || undefined}
             aria-label={wholeAction.label}
             data-grammar-whole-action="link"
+            aria-current={wholeAction.isCurrent === true ? "page" : undefined}
             href={disabled ? undefined : wholeAction.href}
             tabIndex={disabled ? -1 : undefined}
         />
@@ -181,6 +182,7 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
         <button
             aria-label={wholeAction.label}
             data-grammar-whole-action="button"
+            aria-current={wholeAction.isCurrent === true ? "true" : undefined}
             disabled={disabled}
             onClick={wholeAction.press}
             type="button"

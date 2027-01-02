@@ -117,12 +117,15 @@
     }
 
     /* @grammar-owner: Textarea */
-    /* A composer (what is written is sent, or it stands in a chat) is one soft field with no outline; the focus ring and the invalid edge stay. On a form the box is a field (look-fields.css). */
+    /* A composer (what is written is sent, or it stands in a chat) is one soft field with no outline on white, and white with one line on the grey; the focus ring and the invalid edge stay. On a form the box is a field (look-fields.css). */
     .grammar-common-root[data-grammar-family="core"] .starci-core-textarea-box[data-grammar-composer-box="own"][data-grammar-composer-of="chat"] {
         --starci-core-control-face: var(--surface);
         border-color: transparent !important;
         border-radius: var(--grammar-radius-item) !important;
-        background: var(--fill) !important;
+        background: var(--starci-core-composer-face) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-textarea-box[data-grammar-composer-box="own"][data-grammar-composer-of="chat"]:not([data-invalid="true"] *, [data-grammar-invalid="true"] *, :focus-within) {
+        box-shadow: 0 0 0 var(--grammar-hairline) var(--starci-core-composer-line) !important;
     }
 
     /* @grammar-owner: ReplyStrip */
