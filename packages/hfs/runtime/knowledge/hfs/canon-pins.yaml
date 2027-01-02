@@ -19,8 +19,8 @@ pins:
     side: fe
     source: packages/next-data/package.json
   '@starci/grammar':
-    version: 0.68.11
-    range: '~0.68.11'
+    version: 0.68.12
+    range: '~0.68.12'
     side: fe
     source: packages/grammar/package.json
   '@starci/next-i18n':
@@ -116,7 +116,7 @@ pins:
     side: be
     source: packages/steps/package.json
   '@starci/hfs':
-    version: 6.20.20
+    version: 6.20.21
     side: both
     source: packages/hfs/package.json
   # --- tooling

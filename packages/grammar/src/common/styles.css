@@ -5317,6 +5317,9 @@
         gap: var(--grammar-row-gap);
     }
 
+    /* While a card is held every lane is as tall as the longest: a card from the foot of a long stage lands straight across, below the cards of a short one, and the lane under it lights up. */
+    [data-grammar-board-dragging="true"] .starci-core-board-columns { align-items: stretch; }
+
     .starci-core-board-column {
         min-width: 0;
         scroll-snap-align: start;
