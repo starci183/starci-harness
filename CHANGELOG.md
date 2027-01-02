@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.2.13 - 2027-01-02
+
+- Changed: `Timeline` and `Stepper` are one look, a border button may carry the plus of a new thing, and two answers share a narrow card in halves (`@starci/grammar` 0.68.5). App follow-up: in its changelog.
+- Fixed: the name of a variant in `style` is no CSS (`@starci/eslint-grammar` 0.68.1). App follow-up: in its changelog.
+
 ## 2.2.12 - 2027-01-02
 
 - Fixed: `starci lane gc` judges every worktree when the folder of one has lost its `.git`; it stopped at the first. It took over four minutes with 77 worktrees and takes under one. App follow-up: none.

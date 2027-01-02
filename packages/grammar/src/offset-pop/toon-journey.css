@@ -139,7 +139,7 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline { --_timeline-tile: 2.25rem; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-marker { block-size: var(--_timeline-tile); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-copy { min-inline-size: 0; padding-block-start: var(--grammar-inset-nested); }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item:not(:last-child)::before { inset-inline-start: calc(var(--_timeline-tile) / 2 - 0.4375rem); top: calc(var(--_timeline-tile) + 0.25rem); bottom: 0.25rem; inline-size: 0.875rem; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='22'%3E%3Cellipse cx='4' cy='5' rx='2.6' ry='4' transform='rotate(-12 4 5)'/%3E%3Cellipse cx='10' cy='16' rx='2.6' ry='4' transform='rotate(12 10 16)'/%3E%3C/svg%3E") center top / 0.875rem 1.375rem repeat-y; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item:not(:last-child)::after { inset-inline-start: calc(var(--_timeline-tile) / 2 - 0.4375rem); top: calc(var(--_timeline-tile) + 0.25rem); bottom: 0.25rem; inline-size: 0.875rem; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='22'%3E%3Cellipse cx='4' cy='5' rx='2.6' ry='4' transform='rotate(-12 4 5)'/%3E%3Cellipse cx='10' cy='16' rx='2.6' ry='4' transform='rotate(12 10 16)'/%3E%3C/svg%3E") center top / 0.875rem 1.375rem repeat-y; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-size="item"][data-grammar-marker-host="timeline"] { position: relative; box-sizing: border-box; inline-size: var(--_timeline-tile); block-size: var(--_timeline-tile); width: var(--_timeline-tile); height: var(--_timeline-tile); overflow: visible; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-size="item"][data-grammar-marker-host="timeline"] .starci-core-status-glyph { position: relative; z-index: 1; width: 1.25rem; height: 1.25rem; stroke-width: 4; }
     /* @grammar-owner: Timeline */
@@ -147,7 +147,7 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-skeleton-marker > .starci-core-skeleton { visibility: hidden; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item[data-grammar-attention="true"] { margin-inline: 0; margin-block-end: 0; padding: 0; padding-block-end: calc(2 * var(--grammar-item-gap)); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item[data-grammar-attention="true"]:last-child { padding-block-end: var(--offset-pop-shadow-y); }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item[data-grammar-attention="true"]:not(:last-child)::before { inset-inline-start: calc(var(--_timeline-tile) / 2 - 0.4375rem); top: calc(var(--_timeline-tile) + 0.25rem); bottom: 0.25rem; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item[data-grammar-attention="true"]:not(:last-child)::after { inset-inline-start: calc(var(--_timeline-tile) / 2 - 0.4375rem); top: calc(var(--_timeline-tile) + 0.25rem); bottom: 0.25rem; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item[data-grammar-attention="true"] .starci-core-timeline-copy { position: relative; margin-inline: var(--grammar-identity-gap); padding: var(--grammar-inset-nested) var(--grammar-inset); border: var(--offset-pop-outline-width) solid var(--border); border-radius: var(--offset-pop-control-radius); background: var(--surface); box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-shadow-ink, var(--foreground)); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item[data-grammar-attention="true"] .starci-core-timeline-copy::before { position: absolute; inset-block-start: 0.75rem; inset-inline-start: -0.5rem; inline-size: 0.75rem; block-size: 0.75rem; border-block-end: var(--offset-pop-outline-width) solid var(--border); border-inline-start: var(--offset-pop-outline-width) solid var(--border); background: var(--surface); content: ""; transform: rotate(45deg); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item[data-grammar-attention="true"] .starci-core-timeline-copy:dir(rtl)::before { transform: rotate(-45deg); }
@@ -167,7 +167,7 @@
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-stop[data-grammar-journey-card="true"] .starci-op-journey-body, .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-stop[data-grammar-journey-card="true"] .starci-op-journey-body::before { border-color: CanvasText; box-shadow: none; }
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-segment[data-grammar-step-state] .starci-op-journey-tile { forced-color-adjust: none; border-color: CanvasText; background: Canvas; color: CanvasText; box-shadow: none; }
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-segment[data-grammar-step-state][data-grammar-current="true"] .starci-op-journey-tile { background: Highlight; color: HighlightText; }
-        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item:not(:last-child)::before { forced-color-adjust: none; }
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item:not(:last-child)::after { forced-color-adjust: none; }
     }
 }
 
@@ -183,9 +183,9 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress-step[data-grammar-progress-step="done"] { background: var(--_bar-fill, var(--accent)) !important; box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-x) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important; }
 
     /* @grammar-owner: Timeline */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item:not(:last-child)::before,
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item[data-grammar-mark-state]:not(:last-child)::before,
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline[data-loading="true"] .starci-core-timeline-item:not(:last-child)::before { border-radius: 0 !important; background: var(--muted) !important; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item:not(:last-child)::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item[data-grammar-mark-state]:not(:last-child)::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline[data-loading="true"] .starci-core-timeline-item:not(:last-child)::after { border-radius: 0 !important; background: var(--muted) !important; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item[data-grammar-attention="true"] { background: transparent !important; }
 
     /* The stamps. Each state is a different outline and a different sign, so it reads with the colour gone. */
@@ -224,7 +224,7 @@
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress-step { box-shadow: none !important; }
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress-step[data-grammar-progress-step="done"] { background: Highlight !important; }
         /* @grammar-owner: Timeline */
-        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item:not(:last-child)::before { background: CanvasText !important; }
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item:not(:last-child)::after { background: CanvasText !important; }
         /* @grammar-owner: IconTile */
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-state] { forced-color-adjust: none !important; border-color: CanvasText !important; color: CanvasText !important; background: Canvas !important; }
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-grammar-marker-host="timeline"][data-grammar-mark-state="error"]::before { background: CanvasText !important; }

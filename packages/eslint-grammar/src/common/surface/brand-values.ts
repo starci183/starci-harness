@@ -17,7 +17,7 @@ import { inFragment } from "../../shared/fragment.ts"
 import { COLOR_FUNCTION, HEX_COLOR, NAMED_COLORS, PIXEL_LENGTH } from "../../shared/brand-value.ts"
 import { isProductSource } from "../../shared/scope.ts"
 import { underLookalike } from "../boundary/no-hand-built-lookalike.ts"
-import { handsMeasures, inRefusedStyle } from "../../shared/refused-style.ts"
+import { handsMeasures, inRefusedStyle, namesVariant } from "../../shared/refused-style.ts"
 import { CSS_FONT_SIZE_DECLARATION, isTokenFile } from "../type/no-raw-type-size.ts"
 import { isGlobalName, keyText, memberName, unwrapped } from "../../shared/names.ts"
 import { defineRule, type Node } from "../../shared/rule.ts"
@@ -102,7 +102,7 @@ export const noRawBrandValue = defineRule({
       },
       JSXAttribute(node: TSESTree.JSXAttribute) {
         const name = node.name.type === "JSXIdentifier" ? node.name.name : null
-        if (name === "style") return handsMeasures(context, node) ? undefined : context.report({ node, messageId: "style" })
+        if (name === "style") return namesVariant(node) || handsMeasures(context, node) ? undefined : context.report({ node, messageId: "style" })
         if (!PAINT_ATTRS.has(name) || inFragment(context, node)) return
         const paint = staticString(node.value?.type === "JSXExpressionContainer" ? node.value.expression : node.value)
         if (paint !== null && NAMED_PAINT.test(paint)) context.report({ node, messageId: "color", data: { value: paint } })

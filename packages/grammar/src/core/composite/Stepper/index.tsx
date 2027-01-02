@@ -10,6 +10,7 @@ import { Icon } from "../../leaf/Icon/index.js"
 import { HeroPause } from "../../leaf/Icon/heroicons.js"
 import { IconTile } from "../../leaf/IconTile/index.js"
 import { MarkerContext } from "../../markerContext.js"
+import { stepLine } from "../../stepLine.js"
 import type { NoChildren } from "../../tier.js"
 import { Stand } from "../../standingContext.js"
 import { stepStateFor } from "./stepState.js"
@@ -48,7 +49,7 @@ type StepperBaseProps = NoChildren & {
     /**
      * The flow is loading: step labels stay real text when given (an empty label draws a Skeleton text line), each
      * marker becomes a static Skeleton circle, descriptions are not drawn, no step is current or a button, and the landmark is `aria-busy`.
-     * The horizontal connector lines keep the border colour, since no step is complete.
+     * The connector lines stay grey, since no step is complete.
      */
     readonly isLoading?: boolean
 }
@@ -83,8 +84,8 @@ export type StepperProps = MarkerStepperProps | BarStepperProps
 /**
  * A multi-step flow's progress. The current step carries `aria-current="step"`; each step exposes
  * `data-grammar-step-state`. With `onStepSelect` the steps are buttons and the arrow keys move
- * between them. A horizontal stepper centres each marker over its label and joins the markers with a connector line
- * (darker grey after a completed step); when they do not all fit whole it names only the current step.
+ * between them. A horizontal stepper centres each marker over its label and joins the markers with the line `Timeline` has too
+ * (green after a completed step, red after a failed one, grey ahead); when they do not all fit whole it names only the current step.
  */
 const StepperInner = (props: StepperProps) => {
     if (props.kind === "bar") return <StepperBar {...props} states={props.steps.map((_, index) => stepStateFor(props.steps, props.currentStepId, index))} />
@@ -96,7 +97,7 @@ export const stepperMarkState = (state: StepperStepState): MarkState | "current"
 
 /**
  * The marker of one step: the round 20 item tile (a number is always 20): the current step, the reader's own, is its number (or
- * `renderMarker`) on the filled ink circle, the one strong mark of the bar; a complete step the check on a grey plate; an error the bare x on the danger soft plate;
+ * `renderMarker`) on the filled ink circle, the one strong mark of the bar; a complete step the check on the success soft plate; an error the bare x on the danger soft plate (both as on a `Timeline`);
  * a paused step the empty outline circle; a step not reached yet its number in the outline circle, no plate, no ring inside. A dense stepper (a list row) wears the same marks, only its names are 12px.
  */
 const markerOf = (
@@ -189,7 +190,7 @@ const StepperMarkers = ({
     >
         <ol className="starci-core-stepper-list">
             {steps.map((step) => (
-                <li key={step.id} className="starci-core-step" data-grammar-step-state="upcoming" data-grammar-current="false" data-grammar-skeleton="true">
+                <li key={step.id} className="starci-core-step" {...stepLine("notRun", orientation === "vertical" ? "block" : "inline")} data-grammar-step-state="upcoming" data-grammar-current="false" data-grammar-skeleton="true">
                     <span className="starci-core-step-body">
                         <span aria-hidden="true" className="starci-core-step-marker starci-core-step-skeleton-marker" data-grammar-step-marker="true"><Skeleton shape="circle" size="sm" /></span>
                         <span className="starci-core-step-copy">
@@ -239,6 +240,7 @@ const StepperMarkers = ({
                         key={step.id}
                         aria-current={isHere ? "step" : undefined}
                         className="starci-core-step"
+                        {...stepLine(stepperMarkState(state), isVertical ? "block" : "inline")}
                         data-grammar-step-state={state}
                         data-grammar-current={isHere ? "true" : "false"}
                         data-grammar-step-mark={face}
@@ -270,7 +272,7 @@ const StepperMarkers = ({
  *
  * A multi-step flow's progress. The current step carries `aria-current="step"`; each step exposes
  * `data-grammar-step-state`. With `onStepSelect` the steps are buttons and the arrow keys move
- * between them. A horizontal stepper centres each marker over its label and joins the markers with a connector line
- * (darker grey after a completed step); when they do not all fit whole it names only the current step.
+ * between them. A horizontal stepper centres each marker over its label and joins the markers with the line `Timeline` has too
+ * (green after a completed step, red after a failed one, grey ahead); when they do not all fit whole it names only the current step.
  */
 export const Stepper = withRegionInert(StepperInner)

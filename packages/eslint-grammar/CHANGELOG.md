@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.68.1 - 2027-01-02
+
+- Fixed: `brand-values` lets a component take `style` with the name of a variant (`<RelativeTime style="compact" />`). It read the word as CSS. App follow-up: remove the exception an app wrote for it.
+- Changed: `section-head-action` refuses `startGlyph` on the button of a section's head too, now that a border button may have a plus elsewhere. App follow-up: none.
+
 ## 0.68.0 - 2027-01-01
 
 - The line follows `@starci/grammar` 0.68. No rule changed. App follow-up: raise both in one change.

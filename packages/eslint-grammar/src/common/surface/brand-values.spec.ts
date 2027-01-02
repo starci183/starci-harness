@@ -50,6 +50,9 @@ test("no-raw-brand-value: a style, on an element or on a DOM node", () => {
     invalid: [
       refused("const E = () => <div style={{ width: 0 }} />", "style"),
       refused("const E = () => <Card style={look} />", "style"),
+      refused('const E = () => <div style="compact" />', "style"),
+      refused('const E = () => <Card style={isShort ? "compact" : look} />', "style"),
+      refused('const E = () => <Card style="#123456" />', "color"),
       refused("const E = () => <Card {...{ style: look }} />", "style"),
       refused("element.style.width = value", "domStyle"),
       refused("ref.current!.style.width = value", "domStyle"),
@@ -67,6 +70,8 @@ test("no-raw-brand-value: a Fragment region keeps its own classes and lengths, a
     valid: [valid(region('<i className="bg-red-500" title="12px" />')), valid(region('<svg><path stroke="red" /></svg>')),
       // a place the browser measured goes to the fragment's sheet as custom properties
       valid(region('<i style={{ "--left": left, "--top": top } as CSSProperties} />')),
+      valid('const E = () => <RelativeTime dateTime={at} style="compact" />'),
+      valid('const E = () => <G.RelativeTime dateTime={at} style={isShort ? "compact" : "long"} />'),
       valid(`${GRAMMAR}export const A = ({ left }) => { const place = { "--left": left }; return <Fragment reason="own: seat map"><i style={place} /></Fragment> }`),
     ],
     invalid: [

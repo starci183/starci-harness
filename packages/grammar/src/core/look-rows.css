@@ -210,7 +210,7 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-code-block .starci-core-code-block-code code { line-height: var(--grammar-leading-md) !important; }
 
     /* @grammar-owner: Timeline */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-timeline-item:not(:last-child, [data-grammar-mark-state="done"])::before { background: var(--separator) !important; }
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-step-line="ahead"]:not(:last-child)::after { background: color-mix(in oklab, var(--foreground) 14%, transparent) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-timeline-item[data-grammar-mark-state="waiting"]:not([data-grammar-timeline-plain="true"], [data-grammar-attention="true"]) .starci-core-timeline-title { color: var(--foreground) !important; font-weight: var(--grammar-type-label-item-weight) !important; }
 
     /* @grammar-owner: IconTile */
@@ -247,6 +247,9 @@
     /* @grammar-owner: Timeline */
     /* What comes next is read as a whole step: an empty dashed circle, its title in full ink. The line between two steps is pale, so the marks lead. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-timeline-item:not([data-grammar-attention="true"]) { padding-block-end: calc(var(--grammar-inset-card) + var(--grammar-identity-gap)); }
+    /* @grammar-owner: Stepper */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="vertical"]:not([data-grammar-stepper-size="dense"], [data-grammar-stepper-interactive="true"]) { --_step-gap: calc(var(--grammar-inset-card) + var(--grammar-identity-gap)); }
+    /* @grammar-owner: Timeline */
     .grammar-common-root[data-grammar-family="core"] .starci-core-timeline-item:last-child:not([data-grammar-attention="true"]) { padding-block-end: 0; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-timeline-copy { gap: 0; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-timeline-item[data-grammar-mark-state="waiting"]:not([data-grammar-timeline-plain="true"], [data-grammar-attention="true"]) { --_timeline-mark: transparent; --_timeline-ring: var(--grammar-hairline) dashed var(--muted); }

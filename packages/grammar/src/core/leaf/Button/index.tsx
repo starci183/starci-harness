@@ -109,9 +109,9 @@ type ButtonBase = {
 }
 
 /**
- * THE BUTTON-ICON RULE. Only the PRIMARY button (`variant="primary"`, the CTA) carries a leading icon: it may show what
- * it does at its start (`startGlyph`, or the app's own `startContent`). Every other Button (`border`, `danger`, a suggestion pill, a row
- * action) is text only, and the types refuse a start icon on it. A Button that LEADS somewhere ends with
+ * THE BUTTON-ICON RULE. The PRIMARY button (`variant="primary"`, the CTA) may show what it does at its start (`startGlyph`, or the app's own
+ * `startContent`). A `border` button that makes a NEW thing ("New conversation") may start with the plus, and with nothing else. Every other Button
+ * (`danger`, a suggestion pill, a row action) is text only, and the types refuse a start icon on it. A Button that LEADS somewhere ends with
  * Grammar's arrow (`endArrow`); the arrow is not an icon under this rule, so any look may use it, but a Button never carries the
  * arrow and a start icon together. `IconButton` (icon only, named by its label) is unaffected.
  * Both glyphs take the same inline gap (8) and the control's glyph padding on their side.
@@ -142,6 +142,15 @@ type ButtonPrimaryDoes = {
     readonly endArrow?: false
 }
 
+/** A `border` button that makes a new thing: the plus before its label, never another glyph. It leads nowhere, so it takes no arrow. */
+type ButtonMakes = {
+    readonly variant?: "border"
+    readonly startGlyph: "plus"
+    readonly startContent?: never
+    readonly startBrand?: never
+    readonly endArrow?: false
+}
+
 /**
  * A thing named in a talk or a sentence of the page (a quote, a post, a file), opened by the press: its glyph, its name and its state, a `Badge`. It is no command, so
  * the glyph says what the thing is, and the state is always there: the types refuse the glyph without it.
@@ -155,8 +164,8 @@ type ButtonReference = {
     readonly endArrow?: never
 }
 
-/** What a Button shows beside its label: nothing or the arrow of where it goes (any look), on the primary alone the glyph of what it does, or the glyph and the state of a thing it names. */
-export type ButtonIcons = ButtonText | ButtonPrimaryDoes | ButtonReference
+/** What a Button shows beside its label: nothing or the arrow of where it goes (any look), on the primary the glyph of what it does, on a border button the plus of a new thing, or the glyph and the state of a thing it names. */
+export type ButtonIcons = ButtonText | ButtonPrimaryDoes | ButtonMakes | ButtonReference
 
 /**
  * A real browser destination wearing the button appearance. It renders an anchor, so the platform

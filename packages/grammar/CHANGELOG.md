@@ -2,6 +2,13 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.68.5 - 2027-01-02
+
+- Look: `Timeline` and `Stepper` draw one line and one set of marks. The line is 2 wide, green after a step that is done, red after one that failed, grey ahead; a done step is the check on the soft green plate, a running one the amber ring. The line of a `Stepper` was a grey hairline, dashed ahead, and its done step a grey plate; the line of a `Timeline` was grey after a failure. In a column the two have the same distances and the same small line under a name. `kind="bar"` is as it was. App follow-up: none.
+- Look: the small turning ring of `IconTile state="running" size="item"` is amber everywhere, as on a `Timeline`. It was blue outside one. App follow-up: none.
+- Added: a `border` `Button` that makes a new thing takes `startGlyph="plus"`, and no other glyph. App follow-up: none.
+- Added: `Cluster justify="equal"` puts exactly two buttons side by side in equal halves of a narrow card; on a wide one each stops at 14rem. App follow-up: none.
+
 ## 0.68.4 - 2027-01-02
 
 - Fixed: the menu behind the `more` item of a `Sidebar` stands beside the sidebar and uses the whole height of the window. It opened upwards over the sidebar and the top bar, and a long one had to be scrolled to its last page. In a drawer it opens as before. App follow-up: none.

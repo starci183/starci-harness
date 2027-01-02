@@ -217,16 +217,8 @@
         }
 
         /* @grammar-owner: Stepper */
-        /* HeroUI's chain: a check on a faint plate, the reader's step on ink, what is ahead a dashed ring; the line is a hairline, dashed after the last finished step. */
+        /* The reader's own symbol step and a numbered step the system works on stand on the quiet plate; every other mark and the line are the common ones. */
         /* @grammar-owner: IconTile */
-        .grammar-common-root[data-grammar-family="core"] .starci-core-icon-tile[data-grammar-marker-host="stepper"][data-grammar-marker-host]:is([data-grammar-mark-state="done"], [data-grammar-step-progress="done"]) {
-            background: var(--default) !important;
-            color: var(--muted) !important;
-        }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-icon-tile[data-grammar-marker-host="stepper"][data-grammar-marker-host]:is([data-grammar-step-progress="todo"], [data-grammar-mark-state="notRun"]) {
-            border: var(--grammar-hairline) dashed var(--muted) !important;
-            box-shadow: none !important;
-        }
         .grammar-common-root[data-grammar-family="core"] .starci-core-icon-tile[data-grammar-marker-host="stepper"][data-grammar-marker-host][data-grammar-marker-host][data-grammar-host-step-mark="symbol"][data-grammar-host-step-state="current"] {
             background: var(--default) !important;
             color: var(--foreground) !important;
@@ -235,19 +227,12 @@
             background: var(--default) !important;
             color: var(--foreground) !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-icon-tile[data-grammar-marker-host="stepper"][data-grammar-marker-host][data-grammar-marker-host][data-grammar-host-step-state="running"][data-grammar-mark-state="running"] {
-            border-color: var(--foreground) var(--foreground) var(--border) var(--border) !important;
-            background: transparent !important;
-        }
         /* @grammar-owner: Stepper */
         .grammar-common-root[data-grammar-family="core"] .starci-core-stepper .starci-core-step-label {
             font-weight: var(--grammar-weight-medium) !important;
         }
         .grammar-common-root[data-grammar-family="core"] .starci-core-stepper .starci-core-step[data-grammar-current="true"] .starci-core-step-label { color: var(--foreground) !important; }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper .starci-core-step[data-grammar-step-state="complete"] .starci-core-step-label {
-            color: var(--foreground) !important;
-            font-weight: var(--grammar-weight-regular) !important;
-        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper .starci-core-step[data-grammar-step-state="complete"] .starci-core-step-label { color: var(--foreground) !important; }
         .grammar-common-root[data-grammar-family="core"] .starci-core-stepper .starci-core-step[data-grammar-step-state="upcoming"] .starci-core-step-label {
             font-weight: var(--grammar-weight-regular) !important;
         }
@@ -269,24 +254,10 @@
         .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step-marker { margin-block-start: calc((var(--_step-line) - var(--grammar-tile-item-size)) / 2) !important; }
         .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step:not(:last-child)::after {
             position: static !important;
-            block-size: 0 !important;
             min-inline-size: var(--grammar-inset) !important;
             flex: 1 1 0% !important;
-            margin-block-start: calc(var(--_step-pad) + var(--_step-line) / 2) !important;
-            border-block-start: var(--grammar-hairline) dashed color-mix(in oklab, var(--foreground) 24%, transparent) !important;
-            border-radius: 0 !important;
-            background: transparent !important;
+            margin-block-start: calc(var(--_step-pad) + var(--_step-line) / 2 - 1px) !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step[data-grammar-step-state="complete"]:not(:last-child)::after { border-block-start-style: solid !important; }
-        /* In a column the line runs from one mark to the next. */
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="vertical"] .starci-core-step:not(:last-child)::after {
-            position: absolute !important;
-            inset-block: calc(var(--_step-pad) + var(--grammar-identity-gap) + (var(--_step-line) + var(--grammar-tile-item-size)) / 2) calc(0px - var(--grammar-item-gap) - (var(--_step-line) - var(--grammar-tile-item-size)) / 2) !important;
-            inset-inline-start: calc(var(--_step-pad) + var(--grammar-tile-item-size) / 2) !important;
-            border-inline-start: var(--grammar-hairline) dashed color-mix(in oklab, var(--foreground) 24%, transparent) !important;
-            content: "" !important;
-        }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="vertical"] .starci-core-step[data-grammar-step-state="complete"]:not(:last-child)::after { border-inline-start-style: solid !important; }
     }
     /* @grammar-owner: Tabs */
     /* On a phone a tab is pressed over the whole height of its track, 44: the hit area reaches into the track's padding. */

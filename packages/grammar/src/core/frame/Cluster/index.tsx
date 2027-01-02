@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import type { ReactElement, ReactNode } from "react"
 import type { GapRole } from "../../../common/spacing.js"
 
 /** The relations a cluster's items can have: a cluster never holds regions. */
@@ -8,14 +8,12 @@ export type ClusterAlign = "start" | "center" | "baseline" | "end"
 /** How the items share the line. Default `start`. */
 export type ClusterJustify = "start" | "center" | "end" | "between"
 
-export type ClusterProps = {
-    readonly children: ReactNode
+type ClusterBase = {
     /** One relation on both axes: a wrapped line is the same set, so the row gap equals the column gap. */
     readonly gap: ClusterGap
     /** Default true; `false` keeps one line (a toolbar group whose own owner scrolls or truncates). */
     readonly wrap?: boolean
     readonly align?: ClusterAlign
-    readonly justify?: ClusterJustify
     /**
      * Names the row as one labelled group (`role="group"`, `aria-label`) when separate controls stand together and mean one thing: a
      * less/more pair, a row of actions on one record. Not attached buttons: the controls stay separate, spaced buttons; the label only
@@ -23,6 +21,16 @@ export type ClusterProps = {
      */
     readonly label?: string
 }
+
+export type ClusterProps = ClusterBase & (
+    | { readonly children: ReactNode; readonly justify?: ClusterJustify }
+    | {
+        /** Exactly two buttons, the two answers to what a card asks ("Decline", "Approve"). */
+        readonly children: readonly [ReactElement, ReactElement]
+        /** The two take the line in equal halves, and each stops growing at 14rem, so on a wide card they stay a pair of buttons and not two bars. */
+        readonly justify: "equal"
+    }
+)
 
 /**
  * Use when items share a line and wrap; not when fields must stay aligned: `Grid kind="form"`.

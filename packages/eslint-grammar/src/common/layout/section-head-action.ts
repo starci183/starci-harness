@@ -15,15 +15,14 @@ import { endContentIsArrow } from "../control/button-arrow.ts"
  * WHAT IT READS. A Grammar `Section` in product source whose `action` prop holds:
  *   - a Grammar `Button` that is not a `border` (the default look, or `variant="border"`; message `button`: a primary or a danger is refused; `size="lg"` is
  *     `one-control-size`'s);
- *   - a `Button` that carries an icon (`startContent`, `icon`, an `endContent` that is no arrow; message `icon`. An arrow as `endContent` is `button-arrow`'s,
- *     and the Button's type refuses `startGlyph` on a border Button);
+ *   - a `Button` that carries an icon (`startContent`, `startGlyph`, `icon`, an `endContent` that is no arrow; message `icon`. An arrow as `endContent` is `button-arrow`'s);
  *   - more than one Grammar `Button`, `Link`, `IconButton` or `TextAction` (message `many`): the head has room for one.
  *
  * WHAT IT LEAVES ALONE. A `Section` with no `action`, an `action` that holds one Link, one IconButton or one border text Button, other components, and non-product source.
  */
 
 const COMMANDS: ReadonlySet<string> = new Set(["Button", "Link", "IconButton", "TextAction"])
-const ICON_PROPS = ["startContent", "endContent", "icon", "iconSource"] as const
+const ICON_PROPS = ["startContent", "startGlyph", "endContent", "icon", "iconSource"] as const
 
 type Found = { readonly name: string; readonly node: TSESTree.JSXOpeningElement }
 

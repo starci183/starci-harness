@@ -181,9 +181,10 @@ export const IconTile = (props: IconTileProps) => {
     if (props.state !== undefined && props.isLoading !== true && props.artwork == null) {
         const { state, source, ariaLabel, image } = props
         const isItem = props.size === "item"
-        // Timeline marker host (A13-02): IconTile owns the dot-and-arc / check / x presentation directly via MarkerContext. A running step is amber
-        // here (the owner's rule for a step timeline); a badge keeps the running tone of `MARK_STATE_TONE`.
-        if (markerHost === "timeline" && isItem && source === undefined && image === undefined) {
+        // The mark of a step, on a `Timeline` and on a `Stepper` alike (A13-02): IconTile owns the dot-and-arc / check / x presentation directly via MarkerContext.
+        // A running step is amber here (the owner's rule for a list of steps); a badge keeps the running tone of `MARK_STATE_TONE`. A paused step of a `Stepper`
+        // keeps its warning ring, so it is never read as a step that is only ahead.
+        if ((markerHost === "timeline" || (markerHost === "stepper" && state !== "waiting")) && isItem && source === undefined && image === undefined) {
             const timelineTone = state === "done" ? "success" : state === "running" ? "warning" : state === "error" ? "danger" : "neutral"
             return (
                 <StatusTile tone={timelineTone} state={state} label={ariaLabel} size="item">

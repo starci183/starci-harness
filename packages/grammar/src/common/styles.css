@@ -5821,6 +5821,8 @@
     .starci-core-cluster[data-grammar-justify="end"] { justify-content: flex-end; }
     .starci-core-cluster[data-grammar-justify="center"] { justify-content: center; }
     .starci-core-cluster[data-grammar-justify="between"] { justify-content: space-between; }
+    /* Two answers in a narrow card: equal halves of the line; a label longer than its half puts the two under each other. */
+    .starci-core-cluster[data-grammar-justify="equal"] > * { min-inline-size: min-content; max-inline-size: 14rem; flex: 1 1 0%; }
 
     /* A heading over a grid of cards sits 16 above it, further than the cards are from each other: every Section's own
        gap gives it, so no override is needed here. */
@@ -6497,7 +6499,7 @@
 
     /* A numbered step not reached yet (`IconTile step progress="todo"`): the outline circle alone, no plate, the number inside it in the muted ink. */
 
-    /* Running at 20: the empty circle whose edge turns, an info arc on the outline going round (still under reduced motion: a full ring). */
+    /* Running at 20: the empty circle whose edge turns, an amber arc on its pale ring going round, as on a `Timeline` (still under reduced motion: a full ring). */
     .starci-core-icon-tile[data-size="item"][data-grammar-mark-subject="false"][data-artwork="false"][data-loading="false"][data-grammar-mark-state="running"] {
         animation: starci-core-spin var(--grammar-loop-spin) var(--grammar-loop-easing) infinite;
     }
@@ -6507,22 +6509,22 @@
     }
 
     /*
-     * MarkerContext (Law 7): when an item IconTile sits inside a Timeline marker (`data-grammar-in-marker`, `data-grammar-marker-host="timeline"`),
+     * MarkerContext (Law 7): when an item IconTile sits inside the marker of a Timeline or a Stepper (`data-grammar-in-marker`, `data-grammar-marker-host`),
      * IconTile itself owns the dot-and-arc presentation: waiting/skipped/notRun draw the bare grey dot without a plate or ring, and running draws
      * the dot with a thin arc turning around it, both amber (warning) (still under reduced motion).
      */
-    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"] .starci-core-icon-tile-dot {
+    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker]:is([data-grammar-marker-host="timeline"], [data-grammar-marker-host="stepper"]) .starci-core-icon-tile-dot {
         display: block;
         inline-size: var(--_timeline-dot);
         block-size: var(--_timeline-dot);
     }
 
-    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-state="running"] {
+    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker]:is([data-grammar-marker-host="timeline"], [data-grammar-marker-host="stepper"])[data-grammar-mark-state="running"] {
         position: relative;
         animation: none;
     }
 
-    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-state="running"]::before {
+    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker]:is([data-grammar-marker-host="timeline"], [data-grammar-marker-host="stepper"])[data-artwork="false"][data-grammar-mark-state="running"]::before {
         position: absolute;
         inset: 0;
         box-sizing: border-box;
@@ -6530,15 +6532,15 @@
         animation: starci-core-spin var(--grammar-loop-spin) var(--grammar-loop-easing) infinite;
     }
     /* The entry the reader is at, not something running: the dot in its plate, no arc. */
-    [data-grammar-timeline-still] .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-state="running"]::before { content: none; }
+    [data-grammar-timeline-still] .starci-core-icon-tile[data-size="item"][data-grammar-in-marker]:is([data-grammar-marker-host="timeline"], [data-grammar-marker-host="stepper"])[data-artwork="false"][data-grammar-mark-state="running"]::before { content: none; }
 
-    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-state="running"] .starci-core-icon-tile-dot {
+    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker]:is([data-grammar-marker-host="timeline"], [data-grammar-marker-host="stepper"])[data-grammar-mark-state="running"] .starci-core-icon-tile-dot {
         inline-size: 0.5rem;
         block-size: 0.5rem;
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-state="running"]::before { animation: none; }
+        .starci-core-icon-tile[data-size="item"][data-grammar-in-marker]:is([data-grammar-marker-host="timeline"], [data-grammar-marker-host="stepper"])[data-artwork="false"][data-grammar-mark-state="running"]::before { animation: none; }
     }
 
     /* StateMark host (A13-02): IconTile renders the bare check mark at item size without a plate in Common. */
@@ -10053,58 +10055,53 @@
     .starci-core-icon-tile[data-size="item"][data-grammar-mark-subject="false"][data-artwork="false"][data-loading="false"][data-grammar-mark-state="running"]{
         background: transparent !important;
         box-shadow: none !important;
-        border: var(--grammar-ring-width) solid var(--border) !important;
-        border-block-start-color: var(--info) !important;
+        border: var(--grammar-ring-width) solid var(--warning-soft) !important;
+        border-block-start-color: var(--warning) !important;
     }
 
     @media (prefers-reduced-motion: reduce){
         /* @grammar-owner: IconTile */
 
-        .starci-core-icon-tile[data-size="item"][data-grammar-mark-state="running"]{ border-color: var(--info) !important;
+        .starci-core-icon-tile[data-size="item"][data-grammar-mark-state="running"]{ border-color: var(--warning) !important;
         }
     }
 
-    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"] .starci-core-icon-tile-dot{
+    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker]:is([data-grammar-marker-host="timeline"], [data-grammar-marker-host="stepper"]) .starci-core-icon-tile-dot{
         border-radius: var(--grammar-radius-round) !important;
         background: var(--_timeline-mark, var(--_quiet-mark, color-mix(in oklab, var(--muted) 70%, var(--border)))) !important;
     }
 
-    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-subject="false"][data-artwork="false"]:is([data-grammar-mark-state="waiting"], [data-grammar-mark-state="skipped"], [data-grammar-mark-state="notRun"]){
+    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker]:is([data-grammar-marker-host="timeline"], [data-grammar-marker-host="stepper"])[data-grammar-mark-subject="false"][data-artwork="false"]:is([data-grammar-marker-host="timeline"][data-grammar-mark-state="waiting"], [data-grammar-mark-state="skipped"], [data-grammar-mark-state="notRun"]){
         border: 0 !important;
         background: transparent !important;
         box-shadow: none !important;
     }
 
-    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-subject="false"][data-artwork="false"][data-grammar-mark-state="running"]{
+    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker]:is([data-grammar-marker-host="timeline"], [data-grammar-marker-host="stepper"])[data-grammar-mark-subject="false"][data-artwork="false"][data-grammar-mark-state="running"]{
         border: 0 !important;
         background: transparent !important;
         box-shadow: none !important;
     }
 
-    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-state="running"]::before{
+    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker]:is([data-grammar-marker-host="timeline"], [data-grammar-marker-host="stepper"])[data-artwork="false"][data-grammar-mark-state="running"]::before{
         border: var(--grammar-ring-width) solid var(--warning-soft) !important;
         border-block-start-color: var(--warning) !important;
         border-radius: var(--grammar-radius-round) !important;
     }
 
-    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-state="running"] .starci-core-icon-tile-dot{
+    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker]:is([data-grammar-marker-host="timeline"], [data-grammar-marker-host="stepper"])[data-grammar-mark-state="running"] .starci-core-icon-tile-dot{
         background: var(--warning) !important;
     }
 
     @media (forced-colors: active){
         /* @grammar-owner: IconTile */
 
-        .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"] .starci-core-icon-tile-dot{ background: CanvasText !important;
+        .starci-core-icon-tile[data-size="item"][data-grammar-in-marker]:is([data-grammar-marker-host="timeline"], [data-grammar-marker-host="stepper"]) .starci-core-icon-tile-dot{ background: CanvasText !important;
         }
     }
 
-    /* On a `Stepper` the reader's step is the one strong mark, the filled ink circle; what is done steps back to a grey plate and what is ahead is the grey ring, never a colour per state. Only a step that failed or waits keeps its tone. */
-    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="stepper"]:is([data-grammar-mark-state="done"], [data-grammar-step-progress="done"]){
-        background: color-mix(in oklab, var(--foreground) 14%, var(--background)) !important;
-        color: var(--foreground) !important;
-    }
-
-    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="stepper"]:is([data-grammar-step-progress="current"], [data-grammar-mark-state="running"]){
+    /* On a `Stepper` the reader's step is the one strong mark, the filled ink circle. Done, failed, running and ahead are the marks of a `Timeline`. */
+    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="stepper"]:is([data-grammar-step-progress="current"], [data-artwork="true"][data-grammar-mark-state="running"]){
         background: var(--foreground) !important;
         box-shadow: none !important;
         color: var(--background) !important;

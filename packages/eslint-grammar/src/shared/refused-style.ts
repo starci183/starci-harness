@@ -25,12 +25,26 @@ const holdsOnlyCustomProperties = (context: Context, value: TSESTree.Node): bool
 export const handsMeasures = (context: Context, attribute: TSESTree.JSXAttribute): boolean =>
   attribute.value?.type === "JSXExpressionContainer" && inFragment(context, attribute) && holdsOnlyCustomProperties(context, attribute.value.expression)
 
+/** Whether a value is words written in place: a string, or a choice between two. */
+const isWords = (value: TSESTree.Node | null): boolean => {
+  if (value === null) return false
+  const node = unwrapped(value.type === "JSXExpressionContainer" ? value.expression : value)
+  return node.type === "ConditionalExpression" ? isWords(node.consequent) && isWords(node.alternate) : node.type === "Literal" && typeof node.value === "string"
+}
+
+/** Whether a `style` attribute names a variant of a component by words (`<RelativeTime style="compact" />`): the CSS one of React is an object, and an element of HTML has no variant. */
+export const namesVariant = (attribute: TSESTree.JSXAttribute): boolean => {
+  const element = attribute.parent.type === "JSXOpeningElement" ? attribute.parent.name : undefined
+  const isComponent = element?.type === "JSXMemberExpression" || (element?.type === "JSXIdentifier" && /^[A-Z]/u.test(element.name))
+  return isComponent && isWords(attribute.value)
+}
+
 /** Whether a node lies inside the value of a refused `style` attribute, or inside the `style` of a spread onto an element. */
 export const inRefusedStyle = (context: Context, node: TSESTree.Node): boolean => {
   let child: TSESTree.Node = node
   for (let current: TSESTree.Node | undefined = node.parent; current; child = current, current = current.parent) {
     if (current.type === "JSXAttribute") {
-      return current.name.type === "JSXIdentifier" && current.name.name === "style" && child === current.value && !handsMeasures(context, current)
+      return current.name.type === "JSXIdentifier" && current.name.name === "style" && child === current.value && !namesVariant(current) && !handsMeasures(context, current)
     }
     if (current.type === "Property" && !current.computed && child === current.value && current.parent.parent?.type === "JSXSpreadAttribute"
       && current.key.type === "Identifier" && current.key.name === "style") return true

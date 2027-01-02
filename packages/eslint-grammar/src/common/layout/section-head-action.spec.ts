@@ -35,6 +35,7 @@ test("SECTION-HEAD-ACTION: one Link, one IconButton or one border text Button; n
       { filename: BLOCK, code: "export const A = () => <Section title=\"Runs\" action={<Button>Add</Button>}>x</Section>" },
     ],
     invalid: [
+      { filename: BLOCK, code: code("<Section title=\"Runs\" action={<Button startGlyph=\"plus\" onPress={go}>Add</Button>}>x</Section>"), errors: [{ messageId: "icon" }] },
       { filename: BLOCK, code: code("<Section title=\"Runs\" action={<Button startContent={<PlusIcon />} onPress={go}>Add</Button>}>x</Section>"), errors: [{ messageId: "icon" }] },
       { filename: BLOCK, code: code("<Section title=\"Runs\" action={<Button variant=\"danger\" size=\"sm\" onPress={go}>Remove</Button>}>x</Section>"), errors: [{ messageId: "button" }] },
       { filename: BLOCK, code: code("<Section title=\"Runs\" action={<Button variant=\"primary\" size=\"sm\" onPress={go}>Add</Button>}>x</Section>"), errors: [{ messageId: "button" }] },

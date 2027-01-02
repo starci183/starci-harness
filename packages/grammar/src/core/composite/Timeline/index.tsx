@@ -9,6 +9,7 @@ import type { NoChildren } from "../../tier.js"
 import type { MarkState } from "../../statusMark.js"
 import { IconTile } from "../../leaf/IconTile/index.js"
 import { MarkerContext } from "../../markerContext.js"
+import { stepLine } from "../../stepLine.js"
 
 export type TimelineItem = {
     readonly id: string
@@ -81,9 +82,9 @@ const DEFAULT_ENTRIES: ReadonlyArray<TimelineItem> = Array.from({ length: LOADIN
  * Use when events happened in order, or one run's steps have results; not when entries last from a start to an end: `ScheduleGrid`, or branch: `FlowGraph`.
  *
  * An ordered history of events. Each entry exposes `data-grammar-timeline-state` from the Common
- * presentation states and `data-grammar-current`; the connector line is drawn by the stylesheet.
- * Each marker is one round 20 tile (the step-progress design): a check, an x, the turning info dot or a grey dot; the 2px connector
- * under a done step is the success tone, under any other the separator. The title names the step; one muted meta line follows it.
+ * presentation states and `data-grammar-current`; the connector line is the one `Stepper` has too (`stepLine`).
+ * Each marker is one round 20 tile (the step-progress design): a check, an x, the turning info dot or a grey dot; the 2px line
+ * under a done step is green, under a failed one red, under any other grey. The title names the step; one muted meta line follows it.
  */
 export const Timeline = ({ label, items, isLoading: ownLoading, error }: TimelineProps) => {
     const isLoading = useIsLoading(ownLoading)
@@ -100,7 +101,7 @@ export const Timeline = ({ label, items, isLoading: ownLoading, error }: Timelin
         data-tier="composite"
     >
         {isLoading ? (items.length > 0 ? items : DEFAULT_ENTRIES).map((entry) => (
-            <li key={entry.id} aria-hidden="true" className="starci-core-timeline-item" data-grammar-timeline-state="neutral" data-grammar-current="false" data-grammar-skeleton="true">
+            <li key={entry.id} aria-hidden="true" className="starci-core-timeline-item" {...stepLine("notRun")} data-grammar-timeline-state="neutral" data-grammar-current="false" data-grammar-skeleton="true">
                 <span aria-hidden="true" className="starci-core-timeline-marker starci-core-timeline-skeleton-marker" data-grammar-timeline-marker="true"><Skeleton shape="circle" size="sm" /></span>
                 <div className="starci-core-timeline-copy">
                     <div className="starci-core-timeline-title"><Skeleton shape="text" /></div>
@@ -120,6 +121,7 @@ export const Timeline = ({ label, items, isLoading: ownLoading, error }: Timelin
                     key={item.id}
                     aria-current={item.isCurrent ? "step" : undefined}
                     className="starci-core-timeline-item"
+                    {...stepLine(mark)}
                     data-grammar-timeline-state={state}
                     data-grammar-current={item.isCurrent ? "true" : "false"}
                     data-grammar-attention={item.isAttention ? "true" : undefined}

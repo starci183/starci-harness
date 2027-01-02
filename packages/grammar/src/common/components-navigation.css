@@ -315,7 +315,7 @@
     /*
      * Horizontal track: each step is an equal column with its marker centred over its
      * label, and a connector line runs from one marker to the next through the markers' centres, leaving a small gap at
-     * each circle. The line before a completed step is the accent, the rest the border colour.
+     * each circle. Its width and colours are THE STEP LINE's.
      */
     .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step-body {
         inline-size: 100%;
@@ -328,20 +328,21 @@
         align-items: center;
     }
 
-    .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step:not(:last-child)::after {
-        position: absolute;
+    .starci-core-stepper .starci-core-step[data-grammar-step-line-axis="inline"]:not(:last-child)::after {
         /* Aimed at the 20 marker's centre: the body's 4 padding plus half the tile down, half the tile plus the inline gap off each side. */
         inset-block-start: calc(var(--grammar-identity-gap) + var(--grammar-tile-item-size) / 2 - 1px);
         inset-inline-start: calc(50% + var(--grammar-tile-item-size) / 2 + var(--grammar-inline-gap));
         inset-inline-end: calc(-50% + var(--grammar-tile-item-size) / 2 + var(--grammar-inline-gap));
-        block-size: 2px;
-        content: "";
     }
 
     .starci-core-stepper[data-grammar-stepper-orientation="vertical"] .starci-core-stepper-list {
         flex-direction: column;
-        gap: var(--grammar-item-gap);
+        gap: var(--_step-gap);
     }
+
+    /* In a column a step stands as an entry of a `Timeline` does: the same room between two marks, the same gap from the mark to the words. */
+    .starci-core-stepper[data-grammar-stepper-orientation="vertical"]:not([data-grammar-stepper-size="dense"]) .starci-core-step-body { gap: var(--grammar-mark-gap); padding: 0; }
+    .starci-core-stepper[data-grammar-stepper-orientation="vertical"]:not([data-grammar-stepper-size="dense"]) .starci-core-step-copy { gap: 0; }
 
     .starci-core-step {
         position: relative;
@@ -368,8 +369,8 @@
     }
 
     /*
-     * The marker (the status-mark rule, case 1 "how far along is it?", a number is always 20): the round 20 item tile, grey but for
-     * the current step (green marks on a brand line read as three signals): complete is the check on a grey plate and its line grey; the
+     * The marker (the status-mark rule, case 1 "how far along is it?", a number is always 20): the round 20 item tile, in the
+     * colours of a `Timeline`: complete is the check on success soft and its line green; the
      * current step, the reader's own, its number on the filled ink circle; error the bare x on danger soft; paused the empty outline circle; upcoming its number inside the outline circle, no plate. The step's label names the step.
      */
     .starci-core-step-marker {
@@ -397,15 +398,19 @@
     .starci-core-step-meta { flex: none; }
     .starci-core-step-action {
         padding-block: var(--grammar-inline-gap);
-        padding-inline-start: calc(var(--grammar-identity-gap) + var(--grammar-tile-item-size) + var(--grammar-inline-gap));
+        padding-inline-start: calc(var(--_step-pad) + var(--grammar-tile-item-size) + var(--grammar-mark-gap));
     }
 
     /* The 20 marker meets the centre of the copy's first line (the 24 label line). */
     .starci-core-stepper[data-grammar-stepper-orientation="vertical"]:not([data-grammar-stepper-size="dense"]) .starci-core-step-marker { margin-block-start: calc((var(--grammar-leading-md) - var(--grammar-tile-item-size)) / 2); }
 
     /* Dense (a list row): the same marks and lines as the full bar, 12px names on a 20px line, no padding of its own. */
-    .starci-core-stepper { --_step-line: var(--grammar-leading-md); --_step-pad: var(--grammar-identity-gap); }
+    .starci-core-stepper { --_timeline-dot: 0.375rem; --_step-line: var(--grammar-leading-md); --_step-pad: var(--grammar-identity-gap); --_step-gap: var(--grammar-item-gap); }
+    /* A pressed step is a control high already, so its column keeps the smaller room. */
+    .starci-core-stepper[data-grammar-stepper-orientation="vertical"] { --_step-pad: 0rem; }
+    .starci-core-stepper[data-grammar-stepper-orientation="vertical"]:not([data-grammar-stepper-size="dense"], [data-grammar-stepper-interactive="true"]) { --_step-gap: calc(2 * var(--grammar-item-gap)); }
     .starci-core-stepper[data-grammar-stepper-size="dense"] { --_step-line: var(--grammar-tile-item-size); --_step-pad: 0rem; }
+    .starci-core-stepper .starci-core-step { --_line-lead: var(--_step-pad); --_line-start: var(--_step-pad); --_line-trail: calc(var(--_step-gap) + var(--_step-pad)); }
     .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-label { line-height: var(--_step-line); }
     /*
      * kind="bar": equal segments in one row, filled up to and including the current step; the current step's words stand under them. A
@@ -414,7 +419,6 @@
     .starci-core-stepper[data-grammar-stepper-kind="bar"] { display: flex; flex-direction: column; gap: var(--grammar-inline-gap); }
     .starci-core-stepper[data-grammar-stepper-kind="bar"] .starci-core-stepper-list { gap: var(--grammar-identity-gap); }
     .starci-core-stepper[data-grammar-stepper-kind="bar"] .starci-core-step { min-width: 0; flex: 1 1 0; }
-    .starci-core-stepper[data-grammar-stepper-kind="bar"] .starci-core-step::after { content: none; }
     .starci-core-stepper[data-grammar-stepper-kind="bar"] .starci-core-step-body { display: flex; width: 100%; min-block-size: 0; padding: 0; align-items: center; }
     .starci-core-stepper[data-grammar-stepper-kind="bar"] .starci-core-step-control { min-block-size: var(--grammar-touch-size); padding-block: 0; }
     .starci-core-step-bar {
@@ -434,7 +438,7 @@
     .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-body { padding: 0; gap: var(--grammar-identity-gap); }
     .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-copy { gap: 0; }
     .starci-core-stepper[data-grammar-stepper-size="dense"][data-grammar-stepper-orientation="horizontal"] .starci-core-step:not(:last-child)::after {
-        inset-block-start: calc(0.625rem - 1px);
+        inset-block-start: calc(var(--grammar-tile-item-size) / 2 - 1px);
         inset-inline-start: calc(50% + 1rem);
         inset-inline-end: calc(-50% + 1rem);
     }
@@ -2791,13 +2795,14 @@
     /* ---------- Timeline ---------- */
     /*
      * THE STEP PROGRESS (the approved step design): one round 20 tile per step in a 20 column, the title (label.item,
-     * 14 / 20 / 500) on the tile's centre line and one muted meta line under it (caption). A 2px connector runs from under one tile to the next:
-     * the success tone under a done step, a quiet grey seen at 3:1 under any other. It holds at a 360 phone: the copy column shrinks and wraps, nothing
+     * 14 / 20 / 500) on the tile's centre line and one muted meta line under it (caption). THE STEP LINE runs from under one tile to the next:
+     * green under a done step, red under a failed one, grey under any other. It holds at a 360 phone: the copy column shrinks and wraps, nothing
      * reaches past the list.
      */
     .starci-core-timeline {
         --_timeline-tile: var(--grammar-tile-item-size);
         --_timeline-dot: 0.375rem;
+        --_line-tile: var(--_timeline-tile);
         display: flex;
         min-width: 0;
         max-width: 100%;
@@ -2819,13 +2824,18 @@
     .starci-core-timeline-item:last-child { padding-block-end: 0; }
     /* @grammar-owner: Timeline */
 
-    .starci-core-timeline-item:not(:last-child)::before {
-        position: absolute;
-        top: calc(var(--_timeline-tile) + var(--grammar-identity-gap));
-        bottom: var(--grammar-identity-gap);
-        inset-inline-start: calc(var(--_timeline-tile) / 2 - 1px);
-        width: 2px;
-        content: "";
+    /*
+     * THE STEP LINE: one 2px line from under one mark to the next, for every list of steps (`stepLine` puts `data-grammar-step-line` on the `<li>`). In a column it
+     * starts 4 under its mark and ends 4 over the next. A host says only where its mark stands: `--_line-lead` and `--_line-start` from the corner of its own box,
+     * `--_line-trail` how far past that box the next mark is. In a row the host places it.
+     */
+    [data-grammar-step-line] { --_line-lead: 0rem; --_line-start: 0rem; --_line-trail: 0rem; }
+    [data-grammar-step-line]:not(:last-child)::after { position: absolute; content: ""; }
+    [data-grammar-step-line][data-grammar-step-line-axis="inline"]:not(:last-child)::after { block-size: 2px; }
+    [data-grammar-step-line][data-grammar-step-line-axis="block"]:not(:last-child)::after {
+        inline-size: 2px;
+        inset-block: calc(var(--_line-lead) + var(--_line-tile, var(--grammar-tile-item-size)) + var(--grammar-identity-gap)) calc(var(--grammar-identity-gap) - var(--_line-trail));
+        inset-inline-start: calc(var(--_line-start) + var(--_line-tile, var(--grammar-tile-item-size)) / 2 - 1px);
     }
 
     /* The tile sits on the title's centre line: the 20 line of the label.item role. */
@@ -2863,11 +2873,7 @@
     .starci-core-timeline-item[data-grammar-attention="true"][data-grammar-timeline-state="affirmative"] { --_timeline-attention-tone: var(--success); }
     .starci-core-timeline-item[data-grammar-attention="true"][data-grammar-timeline-state="informative"] { --_timeline-attention-tone: var(--info); }
 
-    .starci-core-timeline-item[data-grammar-attention="true"]:not(:last-child)::before {
-        top: calc(0.5rem + var(--_timeline-tile) + var(--grammar-identity-gap));
-        bottom: calc(var(--grammar-identity-gap) - var(--grammar-inline-gap));
-        inset-inline-start: calc(0.5rem + var(--_timeline-tile) / 2 - 1px);
-    }
+    .starci-core-timeline-item[data-grammar-attention="true"] { --_line-lead: 0.5rem; --_line-start: 0.5rem; --_line-trail: var(--grammar-inline-gap); }
 
     /* Loading timeline: a static 20 circle and a connector tint, the title and meta lines as Skeleton text. */
     .starci-core-timeline-skeleton-marker > .starci-core-skeleton { inline-size: var(--_timeline-tile); block-size: var(--_timeline-tile); }
@@ -3152,13 +3158,6 @@
     .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step-body {
         text-align: center !important;
     }
-    .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step:not(:last-child)::after {
-        border-radius: var(--grammar-radius-pill) !important;
-        background: var(--border) !important;
-    }
-    .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step[data-grammar-step-state="complete"]:not(:last-child)::after {
-        background: color-mix(in oklab, var(--foreground) 38%, var(--background)) !important;
-    }
     .starci-core-step-body {
         border: 0 !important;
         border-radius: var(--grammar-radius-item) !important;
@@ -3235,15 +3234,17 @@
         line-height: var(--grammar-leading-md) !important;
     }
     .starci-core-step-ring {
-        border: var(--grammar-ring-width) solid transparent !important;
-        border-block-start-color: var(--foreground) !important;
-        border-inline-end-color: var(--foreground) !important;
+        border: var(--grammar-ring-width) solid var(--warning-soft) !important;
+        border-block-start-color: var(--warning) !important;
         border-radius: var(--grammar-radius-round) !important;
     }
     .starci-core-step-description {
         color: var(--muted) !important;
         font-size: var(--grammar-text-md) !important;
     }
+    /* In a column the words of a step are those of a `Timeline` entry: the name on a 20 line, one caption under it. */
+    .starci-core-stepper[data-grammar-stepper-orientation="vertical"]:not([data-grammar-stepper-size="dense"]) .starci-core-step-label { line-height: var(--grammar-leading-md) !important; }
+    .starci-core-stepper[data-grammar-stepper-orientation="vertical"]:not([data-grammar-stepper-size="dense"]) .starci-core-step-description { font-size: var(--grammar-text-xs) !important; line-height: var(--grammar-leading-xs) !important; }
     .starci-core-stepper[data-grammar-stepper-orientation="horizontal"][data-grammar-stepper-names="current"] .starci-core-step:not([data-grammar-current="true"]) .starci-core-step-copy { white-space: nowrap !important; }
     @media (max-width: 30rem) {
         .starci-core-stepper[data-grammar-stepper-orientation="horizontal"]:not([data-grammar-stepper-names]) .starci-core-step:not([data-grammar-current="true"]) .starci-core-step-copy {
@@ -3971,21 +3972,21 @@
         fill: currentColor !important;
     }
     /* @grammar-owner: Timeline */
-    .starci-core-timeline-item:not(:last-child)::before {
+    /* THE STEP LINE: done green, failed red, ahead grey. */
+    [data-grammar-step-line]:not(:last-child)::after {
         border-radius: var(--grammar-radius-pill) !important;
         background: var(--_quiet-mark, color-mix(in oklab, var(--muted) 70%, var(--border))) !important;
     }
-    .starci-core-timeline-item[data-grammar-mark-state="done"]:not(:last-child)::before { background: var(--success) !important;
-    }
+    [data-grammar-step-line="done"]:not(:last-child)::after { background: var(--success) !important; }
+    [data-grammar-step-line="error"]:not(:last-child)::after { background: var(--danger) !important; }
     @media (forced-colors: active) {
-        .starci-core-timeline-item:not(:last-child)::before { background: CanvasText !important;
-        }
+        [data-grammar-step-line]:not(:last-child)::after { background: CanvasText !important; }
     }
     .starci-core-timeline-item[data-grammar-attention="true"] {
         border-radius: var(--grammar-radius-item) !important;
         background: color-mix(in oklab, var(--_timeline-attention-tone) 14%, transparent) !important;
     }
-    .starci-core-timeline[data-loading="true"] .starci-core-timeline-item:not(:last-child)::before { background: color-mix(in srgb, var(--foreground) 9%, transparent) !important;
+    [data-loading="true"] [data-grammar-step-line][data-grammar-skeleton="true"]:not(:last-child)::after { background: color-mix(in srgb, var(--foreground) 9%, transparent) !important;
     }
     .starci-core-timeline-title {
         color: var(--foreground) !important;
