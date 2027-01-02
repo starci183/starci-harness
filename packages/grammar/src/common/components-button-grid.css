@@ -68,7 +68,7 @@
         color: var(--foreground) !important;
         font: inherit !important;
         font-size: var(--grammar-type-body-size) !important;
-        font-weight: var(--grammar-type-body-weight) !important;
+        font-weight: var(--grammar-weight-medium) !important;
         line-height: var(--grammar-type-body-line) !important;
         text-align: center !important;
         outline: none !important;
@@ -88,6 +88,7 @@
     .starci-core-button-grid-label { overflow-wrap: anywhere !important; }
     .starci-core-button-grid-detail {
         color: var(--muted) !important;
+        font-weight: var(--grammar-type-body-weight) !important;
         font-variant-numeric: tabular-nums !important;
     }
     /* The reader's own colours flatten every ground: the lines are their text colour, and the chosen cell is ringed. */

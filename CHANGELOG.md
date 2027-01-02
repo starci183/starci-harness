@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.2.16 - 2027-01-02
+
+- Added: `ButtonGrid`, buttons joined into one block of rows and columns (`@starci/grammar` 0.68.8). App follow-up: in its changelog.
+
 ## 2.2.15 - 2027-01-02
 
 - Added: the logos of Claude Code, Codex and Antigravity, and a menu that is a sheet on a phone (`@starci/grammar` 0.68.7). App follow-up: in its changelog.

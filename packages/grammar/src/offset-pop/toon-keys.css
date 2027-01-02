@@ -115,7 +115,7 @@
     /* buttons joined into one block are one key: ink round it and between its cells, and one wall under the whole */
     /* @grammar-owner: ButtonGrid */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-button-grid {
-        --_grid-line: var(--foreground);
+        --_grid-line: var(--foreground) !important;
         margin-block-end: var(--offset-pop-wall) !important;
         box-shadow: 0 calc(var(--offset-pop-wall) - var(--offset-pop-line)) 0 var(--offset-pop-line-out) var(--accent-soft), 0 var(--offset-pop-wall) 0 0 var(--foreground) !important;
     }
