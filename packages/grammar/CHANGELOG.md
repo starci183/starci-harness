@@ -6,6 +6,10 @@ Earlier release notes are in Git at `85624cbbe`.
 
 - Look, Core: on the white a line stands between rows that are only read, as between rows with a command, so the lists of one page are one look. A row that is itself pressed still has none. App follow-up: none.
 - Look: a `BarChart` with `showValues` draws no grid and no numbers at the side, which said each value twice; with `quiet` its resting bars are a light grey and the chosen one the ink. A capacity line passes behind the values, and a value keeps to one line. App follow-up: give `formatY` short words ("1.5 m"); drop a `yAxisLabel` on a chart with `showValues`, it is not drawn.
+- Fixed: a `CheckboxGroup` or a `RadioGroup` in the `reveal` of a `RadioGroup` kept no mark and was drawn as the cards around it, so nobody saw what was ticked. The rules of a look now reach the group's own rows alone, in both families. App follow-up: none.
+- Added: `Textarea footStart`, a place at the start of a composer's foot, for who answers. The box then always has two rows: the words over its whole width, and the foot with this at the start and the commands at the end. App follow-up: none.
+- Added: `Button endCaret`, the trigger of a `DropdownMenu` that shows what is chosen now: a small mark (`startContent`), the name, cut with an ellipsis where it is narrow, and the caret. In a bar or a composer's foot it is bare. App follow-up: none.
+- Look, Core: the tick of a `DropdownMenu` stands at the end of its row, and the one chosen of several has a ground. App follow-up: none.
 - Added: `AvatarGroup total`, the number of people the group really has when `items` holds only some: "+N", `overflowLabel` and `describe` count from it, and the member list ends with a line for those it cannot name. App follow-up: none.
 - Look: the bars of every `BarChart` have round tops and grow no wider than 56. App follow-up: none.
 

@@ -288,6 +288,7 @@
     @media (min-width: 40rem) {
         .starci-core-field-skeleton-bone[data-part="area"] { font-size: var(--grammar-text-md); line-height: var(--grammar-leading-md); }
     }
+    .starci-core-field-skeleton-bone[data-part="composer-foot"] { inline-size: 100%; block-size: calc(2 * var(--starci-core-control-min-size) + var(--grammar-identity-gap) + 2 * var(--starci-core-composer-inset)); }
     .starci-core-field-skeleton-bone[data-part="composer"] { inline-size: 100%; block-size: calc(var(--starci-core-control-min-size) + 2 * var(--starci-core-composer-inset)); }
     /* The bar stands in the middle of the line its thumb needs. */
     .starci-core-field-skeleton-control[data-kind="slider"] { min-block-size: 1.25rem; }
@@ -762,7 +763,7 @@
     }
     /* @grammar-owner: RadioGroup */
 
-    [data-grammar-radio-appearance="rows"] .starci-core-choice-row {
+    [data-grammar-radio-appearance="rows"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row {
         display: flex;
         box-sizing: border-box;
         min-inline-size: 0;
@@ -772,22 +773,22 @@
         cursor: pointer;
     }
 
-    [data-grammar-radio-appearance="rows"] .starci-core-choice-row[data-disabled="true"] { cursor: default; }
+    [data-grammar-radio-appearance="rows"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-disabled="true"] { cursor: default; }
 
     /* The keyboard ring is the row's, inset so the card's edge and seams never move; the control keeps no ring of its own. */
 
     /* !important: the vendor rings the control in its own focus rule; in the card the row carries the one ring. */
 
-    [data-grammar-radio-appearance="rows"] .starci-core-radio {
+    [data-grammar-radio-appearance="rows"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > .starci-core-radio {
         box-sizing: border-box;
         inline-size: 100%;
         min-inline-size: 0;
         padding: 0;
     }
 
-    [data-grammar-radio-appearance="rows"] .starci-core-radio > .starci-core-choice-content { inline-size: 100%; }
+    [data-grammar-radio-appearance="rows"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > .starci-core-radio > .starci-core-choice-content { inline-size: 100%; }
 
-    [data-grammar-radio-appearance="rows"] .starci-core-radio > [data-slot="description"] {
+    [data-grammar-radio-appearance="rows"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > .starci-core-radio > [data-slot="description"] {
         padding-inline-start: var(--_choice-indent);
     }
 
@@ -1161,10 +1162,12 @@
         :is([data-component="CheckboxGroup"], [data-component="Checkbox"], [data-grammar-radio-appearance="plain"]):not([data-grammar-family="offset-pop"] *) {
             --_choice-room: calc((var(--starci-core-control-min-size) - var(--grammar-leading-md)) / 2);
         }
-        :is([data-component="CheckboxGroup"], [data-component="Checkbox"], [data-grammar-radio-appearance="plain"]):not([data-grammar-family="offset-pop"] *) .starci-core-choice-content { padding-block: var(--_choice-room); }
+        :is([data-component="CheckboxGroup"], [data-component="Checkbox"]):not([data-grammar-family="offset-pop"] *) .starci-core-choice-content,
+        [data-grammar-radio-appearance="plain"]:not([data-grammar-family="offset-pop"] *) > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) > .starci-core-choice-content { padding-block: var(--_choice-room); }
         :is([data-component="CheckboxGroup"], [data-grammar-radio-appearance="plain"]):not([data-grammar-family="offset-pop"] *)[data-grammar-orientation="horizontal"] > .starci-core-choice-group-options { margin-block-start: calc(-1 * var(--_choice-room)); }
         :is([data-component="CheckboxGroup"], [data-grammar-radio-appearance="plain"]):not([data-grammar-family="offset-pop"] *)[data-grammar-orientation="horizontal"] > :not(.starci-core-form-label--screen-reader) + .starci-core-choice-group-options { margin-block-start: calc(var(--grammar-row-gap) - var(--grammar-inline-gap) - var(--_choice-room)); }
-        :is([data-component="CheckboxGroup"], [data-component="Checkbox"], [data-grammar-radio-appearance="plain"]):not([data-grammar-family="offset-pop"] *) .starci-core-choice-content + .starci-core-field-description {
+        :is([data-component="CheckboxGroup"], [data-component="Checkbox"]):not([data-grammar-family="offset-pop"] *) .starci-core-choice-content + .starci-core-field-description,
+        [data-grammar-radio-appearance="plain"]:not([data-grammar-family="offset-pop"] *) > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) > .starci-core-choice-content + .starci-core-field-description {
             margin-block-start: calc(-1 * var(--_choice-room));
             pointer-events: none;
         }
@@ -1490,7 +1493,7 @@
     [data-shape="swatches"] .starci-core-field-skeleton-bone[data-part="line"] { border-radius: var(--grammar-radius-round) !important; }
     .starci-core-field-skeleton-bone[data-part="field"] { border-radius: var(--grammar-radius-field) !important;
     }
-    .starci-core-field-skeleton-bone:is([data-part="area"], [data-part="composer"]) { border-radius: var(--grammar-radius-field) !important;
+    .starci-core-field-skeleton-bone:is([data-part="area"], [data-part="composer"], [data-part="composer-foot"]) { border-radius: var(--grammar-radius-field) !important;
     }
     .starci-core-field-skeleton-bone[data-part="slider"] { border-radius: var(--grammar-radius-pill) !important;
     }
@@ -1606,40 +1609,40 @@
         background: transparent !important;
     }
     /* @grammar-owner: RadioGroup */
-    [data-grammar-radio-appearance="rows"] .starci-core-choice-row {
+    [data-grammar-radio-appearance="rows"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row {
         color: var(--foreground) !important;
     }
-    [data-grammar-radio-appearance="rows"] .starci-core-choice-row + .starci-core-choice-row {
+    [data-grammar-radio-appearance="rows"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row + .starci-core-choice-row {
         border-block-start: var(--grammar-seam-width) solid var(--separator) !important;
     }
-    [data-grammar-radio-appearance="rows"] .starci-core-choice-row:has([data-slot="radio-content"][data-focus-visible="true"]) {
+    [data-grammar-radio-appearance="rows"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row:has(> :where(.starci-core-radio) [data-slot="radio-content"][data-focus-visible="true"]) {
         box-shadow: inset 0 0 0 var(--starci-core-field-ring-width, var(--grammar-ring-width)) var(--starci-core-field-ring, var(--focus)) !important;
     }
-    [data-grammar-radio-appearance="rows"] .starci-core-choice-row:first-child { border-start-start-radius: inherit !important; border-start-end-radius: inherit !important;
+    [data-grammar-radio-appearance="rows"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row:first-child { border-start-start-radius: inherit !important; border-start-end-radius: inherit !important;
     }
-    [data-grammar-radio-appearance="rows"] .starci-core-choice-row:last-child { border-end-start-radius: inherit !important; border-end-end-radius: inherit !important;
+    [data-grammar-radio-appearance="rows"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row:last-child { border-end-start-radius: inherit !important; border-end-end-radius: inherit !important;
     }
-    [data-grammar-radio-appearance="rows"] .starci-core-radio[data-selected="true"] [data-slot="radio-content"][data-focus-visible="true"] [data-grammar-choice-control="radio"] {
+    [data-grammar-radio-appearance="rows"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > .starci-core-radio[data-selected="true"] [data-slot="radio-content"][data-focus-visible="true"] [data-grammar-choice-control="radio"] {
         box-shadow: none !important;
     }
-    [data-grammar-radio-appearance="rows"] .starci-core-radio:not([data-selected]) [data-slot="radio-content"][data-focus-visible="true"] [data-grammar-choice-control="radio"] {
+    [data-grammar-radio-appearance="rows"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > .starci-core-radio:not([data-selected]) [data-slot="radio-content"][data-focus-visible="true"] [data-grammar-choice-control="radio"] {
         box-shadow: inset 0 0 0 var(--grammar-ring-width) var(--grammar-choice-ring, var(--muted)) !important;
     }
-    [data-grammar-radio-appearance="rows"] .starci-core-radio {
+    [data-grammar-radio-appearance="rows"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > .starci-core-radio {
         border: 0 !important;
         background: transparent !important;
         color: inherit !important;
     }
-    [data-grammar-radio-appearance="rows"] .starci-core-radio .starci-core-choice-content [data-grammar-field-label] {
+    [data-grammar-radio-appearance="rows"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > .starci-core-radio .starci-core-choice-content [data-grammar-field-label] {
         color: var(--foreground) !important;
         font-size: var(--grammar-text-md) !important;
         font-weight: var(--grammar-weight-regular) !important;
         line-height: var(--grammar-leading-md) !important;
     }
-    [data-grammar-radio-appearance="rows"] .starci-core-radio[data-selected="true"] .starci-core-choice-content [data-grammar-field-label] {
+    [data-grammar-radio-appearance="rows"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > .starci-core-radio[data-selected="true"] .starci-core-choice-content [data-grammar-field-label] {
         font-weight: var(--grammar-weight-medium) !important;
     }
-    [data-grammar-radio-appearance="rows"] .starci-core-radio > [data-slot="description"] {
+    [data-grammar-radio-appearance="rows"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > .starci-core-radio > [data-slot="description"] {
         color: var(--muted) !important;
         font-size: var(--grammar-text-xs) !important;
         line-height: var(--grammar-leading-xs) !important;

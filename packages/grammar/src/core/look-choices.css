@@ -1,12 +1,14 @@
 /* Core's choices and uploads: cards, tiles, swatches, the segmented control, the image frame and the wide drop zone. Offset Pop keeps Common's paints. */
 @layer starci-grammar-lock-core {
     /* @grammar-owner: RadioGroup */
+    /* Every rule of a look reaches the group's own rows, child by child: a group that stands in a `reveal` is drawn by its own look. */
     /* The chosen one is told by a shape (ink edge, check, raised pill), so Core draws no dot. */
-    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="logos"], [data-grammar-radio-appearance="swatches"], [data-grammar-radio-appearance="segments"]) .starci-core-choice-control {
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="logos"], [data-grammar-radio-appearance="swatches"], [data-grammar-radio-appearance="segments"]) > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) .starci-core-choice-control {
         display: none !important;
     }
     /* A locked choice stays readable: its reason is the point. */
-    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="logos"]) :is(.starci-core-radio, .starci-core-radio :not(.starci-core-choice-logo)) {
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="logos"]) > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > .starci-core-radio,
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="logos"]) > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > .starci-core-radio :not(.starci-core-choice-logo) {
         opacity: 1 !important;
     }
 
@@ -17,49 +19,49 @@
         border: 0 !important;
         background: transparent !important;
     }
-    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="logos"]) .starci-core-choice-row {
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="logos"]) > :where(.starci-core-choice-group-options) > .starci-core-choice-row {
         position: relative !important;
         border: var(--grammar-hairline) solid var(--border) !important;
         border-radius: var(--grammar-radius-item) !important;
         background: var(--surface) !important;
         color: var(--foreground) !important;
     }
-    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="logos"]) .starci-core-choice-row[data-selected="true"] {
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="logos"]) > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-selected="true"] {
         border-color: var(--foreground) !important;
         box-shadow: 0 0 0 var(--grammar-hairline) var(--foreground) !important;
     }
-    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="logos"]) .starci-core-choice-row[data-disabled="true"] {
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="logos"]) > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-disabled="true"] {
         background: color-mix(in oklab, var(--default) 50%, var(--surface)) !important;
         cursor: default !important;
     }
-    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="logos"]) .starci-core-choice-row:has([data-focus-visible="true"]) {
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="logos"]) > :where(.starci-core-choice-group-options) > .starci-core-choice-row:has(> :where(.starci-core-radio) [data-focus-visible="true"]) {
         outline: var(--grammar-ring-width) solid var(--focus) !important;
         outline-offset: var(--grammar-ring-width) !important;
         box-shadow: none !important;
     }
-    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="logos"]) .starci-core-choice-row[data-selected="true"]:has([data-focus-visible="true"]) {
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="logos"]) > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-selected="true"]:has(> :where(.starci-core-radio) [data-focus-visible="true"]) {
         box-shadow: 0 0 0 var(--grammar-hairline) var(--foreground) !important;
     }
-    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="logos"]) .starci-core-choice-content [data-grammar-field-label] {
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="logos"]) > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) .starci-core-choice-content [data-grammar-field-label] {
         color: var(--foreground) !important;
         font-weight: var(--grammar-weight-medium) !important;
     }
-    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="logos"]) .starci-core-choice-row[data-disabled="true"] [data-grammar-field-label] {
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="logos"]) > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-disabled="true"] > :where(.starci-core-radio) [data-grammar-field-label] {
         color: var(--muted) !important;
     }
 
     /* The whole box is the target, so its label line keeps no touch height of its own: the second line stays under it. */
-    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="logos"]) .starci-core-choice-content {
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="logos"]) > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) .starci-core-choice-content {
         min-block-size: 0 !important;
     }
 
     /* A card that needs a sentence. */
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="rows"] .starci-core-choice-row {
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="rows"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row {
         padding: var(--grammar-inset-card) !important;
         padding-inline-end: calc(var(--grammar-inset-card) * 3) !important;
         --_choice-indent: 0px;
     }
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="rows"] .starci-core-radio > [data-slot="description"] {
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="rows"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > .starci-core-radio > [data-slot="description"] {
         padding-inline-start: 0 !important;
         font-size: var(--grammar-text-md) !important;
         line-height: var(--grammar-leading-md) !important;
@@ -80,12 +82,13 @@
     }
 
     /* The check of a card or a picture tile stands on the box's corner, so the radio and its row are not its containing block. */
-    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"]) :is(.starci-core-radio, .starci-core-choice-content) {
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"]) > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > .starci-core-radio,
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"]) > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) > .starci-core-choice-content {
         position: static !important;
     }
 
     /* The check of a card or a picture tile. */
-    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"]) .starci-core-choice-row[data-selected="true"] .starci-core-choice-check {
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"]) > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-selected="true"] > :where(.starci-core-radio) .starci-core-choice-check {
         position: absolute !important;
         z-index: 1 !important;
         inset-block-start: var(--grammar-inset) !important;
@@ -106,7 +109,7 @@
     }
 
     /* Picture tiles. */
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="tiles"] .starci-core-choice-row {
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="tiles"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row {
         padding: var(--grammar-inline-gap) !important;
     }
     .grammar-common-root[data-grammar-family="core"] .starci-core-choice-preview {
@@ -114,24 +117,24 @@
     }
 
     /* Amounts. */
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="amounts"] .starci-core-choice-row {
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="amounts"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row {
         padding: var(--grammar-inset) var(--grammar-inline-gap) !important;
         text-align: center !important;
     }
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="amounts"] .starci-core-choice-content {
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="amounts"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) .starci-core-choice-content {
         justify-content: center !important;
     }
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="amounts"] .starci-core-choice-content [data-grammar-field-label] {
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="amounts"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) .starci-core-choice-content [data-grammar-field-label] {
         font-size: var(--grammar-text-md) !important;
         font-weight: var(--grammar-weight-medium) !important;
     }
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="amounts"] .starci-core-radio > [data-slot="description"] {
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="amounts"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > .starci-core-radio > [data-slot="description"] {
         font-size: var(--grammar-text-md) !important;
         font-variant-numeric: tabular-nums !important;
     }
 
     /* Logo tiles: a row high enough for a finger; the ink edge alone marks the chosen one. */
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="logos"] .starci-core-choice-row {
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="logos"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row {
         min-block-size: 3rem !important;
         padding: var(--grammar-inline-gap) var(--grammar-inset) !important;
     }
@@ -140,12 +143,12 @@
     }
 
     /* Swatches: the chosen one wears an ink ring around a gap. An outline, so forced colors keep it. */
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="swatches"] .starci-core-choice-row[data-selected="true"] .starci-core-choice-swatch,
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="swatches"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-selected="true"] > :where(.starci-core-radio) .starci-core-choice-swatch,
     .grammar-common-root[data-grammar-family="core"] .starci-core-choice-own[data-selected="true"] > .starci-core-choice-swatch {
         outline: var(--grammar-ring-width) solid var(--foreground) !important;
         outline-offset: 3px !important;
     }
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="swatches"] .starci-core-choice-row:has([data-focus-visible="true"]) .starci-core-choice-swatch {
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="swatches"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row:has(> :where(.starci-core-radio) [data-focus-visible="true"]) > :where(.starci-core-radio) .starci-core-choice-swatch {
         outline: var(--grammar-ring-width) solid var(--focus) !important;
         outline-offset: 3px !important;
     }
@@ -154,7 +157,7 @@
         color: var(--muted) !important;
     }
     /* A hairline on the colour itself, so black on a dark ground (or white on a light one) still has a shape. */
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="swatches"] .starci-core-choice-row .starci-core-choice-swatch {
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="swatches"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row > :where(.starci-core-radio) .starci-core-choice-swatch {
         box-shadow: inset 0 0 0 var(--grammar-hairline) color-mix(in oklab, var(--foreground) 24%, transparent) !important;
     }
     /* The gap around the ring. */
@@ -178,26 +181,26 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-control[data-shape="segments"] {
         margin-block-start: 0 !important;
     }
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-row {
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row {
         display: flex !important;
         min-inline-size: 0 !important;
         border-radius: var(--grammar-radius-pill) !important;
     }
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-content {
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) .starci-core-choice-content {
         justify-content: center !important;
         min-block-size: calc(var(--starci-core-control-min-size) - 2 * var(--grammar-identity-gap)) !important;
         padding-inline: var(--grammar-inset-open) !important;
         cursor: pointer !important;
     }
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-content [data-grammar-field-label] {
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) .starci-core-choice-content [data-grammar-field-label] {
         color: var(--muted) !important;
         font-weight: var(--grammar-weight-medium) !important;
         white-space: nowrap !important;
     }
     /* On a phone an option is pressed over the whole height of its track. */
     @media (pointer: coarse), (max-width: 40rem) {
-        .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-content { position: relative; }
-        .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-content::before {
+        .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) .starci-core-choice-content { position: relative; }
+        .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) .starci-core-choice-content::before {
             position: absolute;
             inset-block: calc(-1 * var(--grammar-identity-gap));
             inset-inline: 0;
@@ -207,26 +210,27 @@
     /* On a phone the bar takes the field's width and its words the room of the padding, so each stays on one line. */
     @media (max-width: 47.999rem) {
         .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] > .starci-core-choice-group-options { inline-size: 100% !important; }
-        .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-row { flex: 1 1 auto !important; }
-        .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-row > .starci-core-radio { flex: 1 1 auto !important; }
-        .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-content { inline-size: 100% !important; padding-inline: var(--grammar-inline-gap) !important; }
+        .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row { flex: 1 1 auto !important; }
+        .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row > .starci-core-radio { flex: 1 1 auto !important; }
+        .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) .starci-core-choice-content { inline-size: 100% !important; padding-inline: var(--grammar-inline-gap) !important; }
     }
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-row[data-selected="true"] {
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-selected="true"] {
         background: var(--segment) !important;
         box-shadow: var(--surface-shadow) !important;
     }
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-row[data-selected="true"] [data-grammar-field-label] {
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-selected="true"] > :where(.starci-core-radio) [data-grammar-field-label] {
         color: var(--segment-foreground) !important;
     }
     /* An option that is off is read: the person has to know which one it is. The vendor fades the option and its words again inside it. */
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-row[data-disabled="true"] :is(.starci-core-radio, .starci-core-choice-content, [data-grammar-field-label]) {
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-disabled="true"] > .starci-core-radio,
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-disabled="true"] > :where(.starci-core-radio) :is(.starci-core-choice-content, [data-grammar-field-label]) {
         opacity: 1 !important;
     }
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-row[data-disabled="true"] [data-grammar-field-label] {
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-disabled="true"] > :where(.starci-core-radio) [data-grammar-field-label] {
         color: color-mix(in oklab, var(--muted) 80%, var(--fill)) !important;
         font-weight: var(--grammar-weight-regular) !important;
     }
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-row:has([data-focus-visible="true"]) {
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row:has(> :where(.starci-core-radio) [data-focus-visible="true"]) {
         outline: var(--grammar-ring-width) solid var(--focus) !important;
     }
 
@@ -257,6 +261,23 @@
         inline-size: 6rem !important;
         block-size: calc(var(--starci-core-control-min-size) - 2 * var(--grammar-identity-gap)) !important;
         border-radius: var(--grammar-radius-pill) !important;
+    }
+
+    /* A group in a reveal stands a row under the sentence of its choice, as a field under a field. */
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="rows"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > .starci-core-choice-reveal {
+        margin-block-start: var(--grammar-inline-gap) !important;
+    }
+
+    /* @grammar-owner: DropdownMenu */
+    /* The tick of a menu stands at the row's end, as in a `Select`: the icons and the words of every row begin on one line. The one chosen of several has a ground too. */
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-menu-item]:not([data-grammar-menu-switch]):has(> [data-slot="menu-item-indicator"]) {
+        padding-inline: calc(var(--spacing) * 2.5) calc(var(--spacing) * 9) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-menu-item]:not([data-grammar-menu-switch]) > [data-slot="menu-item-indicator"] {
+        inset-inline: auto calc(var(--spacing) * 2.5) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-menu-item][role="menuitemradio"][aria-checked="true"] {
+        background: var(--default) !important;
     }
 
     /* @grammar-owner: FileDropzone */

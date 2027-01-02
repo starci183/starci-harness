@@ -391,7 +391,7 @@
         border: var(--offset-pop-outline-width) dashed var(--foreground) !important;
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray [data-component="RadioGroup"] .starci-core-choice-row[data-disabled] :is(.starci-core-field-label, .starci-offset-pop-tray-struck) {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-disabled] > :where(.starci-core-radio) :is(.starci-core-field-label, .starci-offset-pop-tray-struck) {
         color: var(--foreground) !important;
         opacity: 1 !important;
     }
@@ -468,22 +468,22 @@
     /* A wrong answer is yellow, its edge torn into dashes and its words struck; red stays for destroying. */
 
     /* @grammar-owner: RadioGroup */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray [data-component="RadioGroup"] .starci-core-choice-row[data-disabled] {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-disabled] {
         border-style: dashed !important;
         background: color-mix(in oklab, var(--warning) 35%, var(--surface)) !important;
         box-shadow: none !important;
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray [data-component="RadioGroup"] .starci-core-choice-row[data-disabled] .starci-core-choice-content {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-disabled] > :where(.starci-core-radio) .starci-core-choice-content {
         cursor: not-allowed !important;
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray [data-component="RadioGroup"] .starci-core-choice-row[data-disabled] .starci-core-choice-control {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-disabled] > :where(.starci-core-radio) .starci-core-choice-control {
         background: linear-gradient(45deg, transparent 47%, currentcolor 47% 53%, transparent 53%), linear-gradient(-45deg, transparent 47%, currentcolor 47% 53%, transparent 53%), var(--surface) !important;
         color: var(--foreground) !important;
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray [data-component="RadioGroup"] .starci-core-choice-row[data-disabled] .starci-core-choice-control::before {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-disabled] > :where(.starci-core-radio) .starci-core-choice-control::before {
         content: none !important;
     }
 

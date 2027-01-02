@@ -7665,6 +7665,19 @@
     .starci-core-textarea-box[data-grammar-composer-box="own"] > .starci-core-icon-button + .starci-core-textarea-control { padding-inline-start: var(--grammar-identity-gap); }
     .starci-core-textarea-end { display: flex; flex: none; align-items: flex-end; gap: var(--grammar-identity-gap); }
 
+    /* A composer with a foot (`footStart`) has two rows at every width: the words over the whole box, and under them what it is written with at the start and its commands at the end. */
+    .starci-core-textarea-box[data-grammar-composer-foot] { flex-wrap: wrap; }
+    .starci-core-textarea-box[data-grammar-composer-foot] > .starci-core-textarea-control { order: -1; flex-basis: 100%; }
+    .starci-core-textarea-box[data-grammar-composer-box="own"][data-grammar-composer-foot] > .starci-core-textarea-control { padding-inline: calc(var(--grammar-inset-card) - var(--starci-core-composer-inset)); }
+    .starci-core-textarea-foot { display: flex; flex: 1 1 0; min-inline-size: 0; align-items: center; gap: var(--grammar-identity-gap); }
+
+    /* @grammar-owner: Button */
+    /* A choice (`Button endCaret`) gives way where its place is narrow: the name is cut, the mark and the caret stay. */
+    .starci-core-button[data-grammar-button-caret] { min-inline-size: 0; max-inline-size: 100%; flex-shrink: 1; }
+    .starci-core-button[data-grammar-button-caret] > [data-grammar-button-label] { min-inline-size: 0; overflow: hidden; }
+    .starci-core-button[data-grammar-button-caret] > :not([data-grammar-button-label]) { flex: none; }
+
+    /* @grammar-owner: Textarea */
     /* On a phone, words that run over one line take the composer's width; its commands stand on a row under them, the start one at the start, the others at the end. */
     @media (max-width: 40rem) {
         .starci-core-textarea-box[data-grammar-composer-stacked] { flex-wrap: wrap; }
@@ -10661,6 +10674,12 @@
         background: var(--default) !important;
     }
 
+    /* @grammar-owner: Button */
+    .starci-core-button[data-grammar-button-caret] > [data-grammar-button-label] {
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+    /* @grammar-owner: Tabs */
     .starci-core-tabs .tabs__tab[data-focus-visible="true"]:not(:focus-visible){
         outline: none !important;
     }

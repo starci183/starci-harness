@@ -13,6 +13,8 @@ const { createPlugin, utils } = stylelint
 const ruleName = "starci-grammar/group-gap-order"
 
 const OPTIONS = /-options(?![\w-])/
+/** The options are what the rule draws: its last part, and not a box it passes on the way to a row in them. */
+const DRAWN = /-options(?![\w-])[^\s>+~]*$/
 const ALONG = /data-grammar-orientation="horizontal"/
 const CLOSE: ReadonlySet<string> = new Set(["0", "var(--grammar-inline-gap)", "var(--grammar-identity-gap)"])
 
@@ -20,8 +22,11 @@ const messages = utils.ruleMessages(ruleName, {
     wide: (value: string) => `\`gap: ${value}\` parts the options of a group as far as its name or further. Take var(--grammar-inline-gap), a smaller step, or 0 with a line between them.`,
 })
 
+/** A selector without what stands in its brackets, `:where(.a-options) > .b` read as `:where > .b`. */
+const bare = (selector: string): string => { const next = selector.replace(/\([^()]*\)/g, ""); return next === selector ? next : bare(next) }
+
 const isColumn = (rule: Rule): boolean => {
-    const isNamed = rule.selector.split(",").some((part) => OPTIONS.test(part) && !ALONG.test(part))
+    const isNamed = bare(rule.selector).split(",").some((part) => DRAWN.test(part.trim()) && !ALONG.test(part))
     return isNamed && !rule.some((node) => node.type === "decl" && node.prop === "flex-flow" && node.value.startsWith("row"))
 }
 

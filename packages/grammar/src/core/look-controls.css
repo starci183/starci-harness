@@ -26,6 +26,16 @@
         background-color: color-mix(in oklab, var(--starci-core-control-face), var(--foreground) 4%) !important;
     }
 
+    /* A choice in a bar or a composer's foot is bare, as the icon buttons beside it, and has a ground while it is pointed at or its menu is open. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-button-caret][data-grammar-host-ground="band"][data-grammar-variant="border"] {
+        border-color: transparent !important;
+        background-color: transparent !important;
+        box-shadow: none !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-button-caret][data-grammar-host-ground="band"][data-grammar-variant="border"]:is(:hover, [data-hovered="true"], :active, [data-pressed="true"], [aria-expanded="true"]):not(:disabled, [data-disabled="true"]) {
+        background-color: color-mix(in oklab, var(--foreground) 6%, transparent) !important;
+    }
+
     .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-variant="primary"]:is(:hover, [data-hovered="true"], :active, [data-pressed="true"]):not([data-grammar-button-ground], [data-grammar-button-tone], [data-grammar-in-key], [data-grammar-host-ground]) {
         background-color: var(--accent-hover) !important;
     }

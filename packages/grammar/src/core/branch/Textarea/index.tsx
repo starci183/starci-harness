@@ -144,6 +144,11 @@ type TextTextareaProps = TextareaBaseProps & FieldControlProps & {
     readonly startAction?: TextareaStartAction
     /** The composer's other commands, inside the box before its send: `IconButton`s (attach, voice, a "more" menu's trigger). They stand bare, 4 apart, level with the last line. */
     readonly endActions?: ReactNode
+    /**
+     * What the message is written with, at the start of the composer's foot: the `Button endCaret` of a `DropdownMenu` that picks who answers. With it the box always has two rows: the words
+     * over its whole width, and under them the foot, this at its start and the commands with the send at its end.
+     */
+    readonly footStart?: ReactNode
     readonly mentions?: TextareaMentions
 }
 
@@ -170,6 +175,7 @@ export type SecretTextareaProps = TextareaBaseProps & Omit<FieldControlProps, "n
     readonly send?: never
     readonly startAction?: never
     readonly endActions?: never
+    readonly footStart?: never
     readonly mentions?: never
 }
 
@@ -205,12 +211,12 @@ export const filterMentionOptions = (options: ReadonlyArray<TextareaMentionOptio
 const rowsOf = ({ rows, isCode, kind }: { readonly [K in "rows" | "isCode" | "kind"]?: TextareaProps[K] | undefined }): number => rows ?? (isCode === true || kind === "secret" ? DEFAULT_BLOCK_ROWS : DEFAULT_ROWS)
 
 /** A chat composer: what is written is sent, or the box holds commands of its own. */
-const isComposerOf = (props: Pick<TextareaProps, "onSubmitShortcut" | "send" | "startAction" | "endActions">): boolean =>
-    props.onSubmitShortcut !== undefined || props.send !== undefined || props.startAction !== undefined || props.endActions !== undefined
+const isComposerOf = (props: Pick<TextareaProps, "onSubmitShortcut" | "send" | "startAction" | "endActions" | "footStart">): boolean =>
+    props.onSubmitShortcut !== undefined || props.send !== undefined || props.startAction !== undefined || props.endActions !== undefined || props.footStart !== undefined
 
 /** The box a loading text area holds: its own lines, or the one line of a composer with its commands. */
 const loadingBoxOf = (props: TextareaProps): FieldSkeletonControl => isComposerOf(props)
-    ? { kind: "field", isComposer: true }
+    ? { kind: "field", isComposer: true, ...(props.footStart === undefined ? {} : { hasFoot: true as const }) }
     : rowsOf(props) === 1 ? { kind: "field" } : { kind: "field", rows: rowsOf(props) }
 
 /**
@@ -235,6 +241,7 @@ const TextareaControl = ({
     send,
     startAction,
     endActions,
+    footStart,
     maxLength,
     isCountShown = false,
     minLength,
@@ -311,7 +318,7 @@ const TextareaControl = ({
         }
     }
 
-    const isComposer = isComposerOf({ onSubmitShortcut, send, startAction, endActions } as Pick<TextareaProps, "onSubmitShortcut" | "send" | "startAction" | "endActions">)
+    const isComposer = isComposerOf({ onSubmitShortcut, send, startAction, endActions, footStart } as Pick<TextareaProps, "onSubmitShortcut" | "send" | "startAction" | "endActions" | "footStart">)
     const rows = rowsOf({ rows: givenRows, isCode })
     // A text area is as tall as its words by the sheet (`field-sizing`); a browser that lacks it gets the height here.
     useEffect(() => {
@@ -384,7 +391,7 @@ const TextareaControl = ({
         >
             <FieldLabel isHidden={field.isLabelHidden} isRequired={field.isRequired}>{field.label}</FieldLabel>
             <div className="starci-core-textarea-anchor">
-                <div className="starci-core-textarea-box" {...(isComposer ? { "data-grammar-composer-box": inComposer ? "hosted" : "own" } : {})} {...(isComposer && isOfChat ? { "data-grammar-composer-of": "chat" } : {})}>
+                <div className="starci-core-textarea-box" {...(isComposer ? { "data-grammar-composer-box": inComposer ? "hosted" : "own" } : {})} {...(isComposer && isOfChat ? { "data-grammar-composer-of": "chat" } : {})} {...(footStart === undefined ? {} : { "data-grammar-composer-foot": "true" })}>
                     {startAction === undefined ? null : (
                         <GroundScope value={{ kind: "band" }}>
                             <IconButton
@@ -446,6 +453,7 @@ const TextareaControl = ({
                             ))}
                         </ul>
                     )}
+                    {footStart === undefined ? null : <GroundScope value={{ kind: "band" }}><span className="starci-core-textarea-foot">{footStart}</span></GroundScope>}
                     {endActions === undefined ? null : <GroundScope value={{ kind: "band" }}><span className="starci-core-textarea-end">{endActions}</span></GroundScope>}
                     {send === undefined ? null : (
                         <IconButton

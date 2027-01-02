@@ -275,7 +275,7 @@ const FieldControl = ({
 /** The control part of a loading field: the box it stands for, as HeroUI Skeleton shapes. */
 export type FieldSkeletonControl =
     /** A field box of the control size: an input, a select, a date, a number, a search, a combo box, a copy field, a pressable field. `rows`: a text area of that many lines. */
-    | { readonly kind: "field"; readonly rows?: number; /** A composer: one line that grows, in the box that holds its commands. */ readonly isComposer?: true; /** The words the ready box holds, laid out unseen: a box sized by its words (a picker in a toolbar) keeps its width. */ readonly words?: string }
+    | { readonly kind: "field"; readonly rows?: number; /** A composer: one line that grows, in the box that holds its commands. */ readonly isComposer?: true; /** The composer has a foot: a second row for its commands. */ readonly hasFoot?: true; /** The words the ready box holds, laid out unseen: a box sized by its words (a picker in a toolbar) keeps its width. */ readonly words?: string }
     /** A Switch track at the end of its row: `compact` 32x18 or `toggle`, 72 wide and the control size tall. */
     | { readonly kind: "switch"; readonly size: "compact" | "toggle" }
     /** A Checkbox: its box beside its label line. */
@@ -307,7 +307,7 @@ const controlBones = (control: FieldSkeletonControl): ReactNode => {
     switch (control.kind) {
     case "field":
         return control.words === undefined
-            ? control.rows === undefined ? <Bone part={control.isComposer === true ? "composer" : "field"} /> : <Bone part="area" rows={control.rows} />
+            ? control.rows === undefined ? <Bone part={control.isComposer === true ? control.hasFoot === true ? "composer-foot" : "composer" : "field"} /> : <Bone part="area" rows={control.rows} />
             : <><Bone part="field" /><span className="starci-core-field-skeleton-words">{control.words}</span></>
     case "switch":
         return <Bone part={control.size === "compact" ? "switch-compact" : "switch-toggle"} />

@@ -117,6 +117,7 @@ type ButtonBase = {
  * Both glyphs take the same inline gap (8) and the control's glyph padding on their side.
  */
 type ButtonText = {
+    readonly endCaret?: never
     readonly startContent?: never
     readonly startGlyph?: never
     /**
@@ -134,6 +135,7 @@ type ButtonText = {
 
 type ButtonPrimaryDoes = {
     readonly variant: "primary"
+    readonly endCaret?: never
     /** Decorative or explanatory content before the label: what the action does. Product icon identity stays with the app. Primary only. */
     readonly startContent?: ReactNode
     /** A glyph of Grammar's own closed vocabulary at the start (`plus`, `upload`, `send`, `pencil`, ...); `startContent` wins when both are given. Primary only. */
@@ -146,6 +148,7 @@ type ButtonPrimaryDoes = {
 type ButtonMakes = {
     readonly variant?: "border"
     readonly startGlyph: "plus"
+    readonly endCaret?: never
     readonly startContent?: never
     readonly startBrand?: never
     readonly endArrow?: false
@@ -157,6 +160,7 @@ type ButtonMakes = {
  */
 type ButtonReference = {
     readonly variant?: "border"
+    readonly endCaret?: never
     readonly startContent: ReactNode
     readonly endContent: ReactNode
     readonly startGlyph?: never
@@ -164,8 +168,22 @@ type ButtonReference = {
     readonly endArrow?: never
 }
 
-/** What a Button shows beside its label: nothing or the arrow of where it goes (any look), on the primary the glyph of what it does, on a border button the plus of a new thing, or the glyph and the state of a thing it names. */
-export type ButtonIcons = ButtonText | ButtonPrimaryDoes | ButtonMakes | ButtonReference
+/**
+ * What is chosen now, and the press that opens the menu to change it (the trigger of a `DropdownMenu`): the small mark of the choice, its name, and Grammar's caret. Its name is cut with an
+ * ellipsis where the place is narrow. In the foot of a composer (`Textarea footStart`) it stands bare, as the icon buttons beside it, with a ground while it is pointed at or open.
+ */
+type ButtonChoice = {
+    readonly variant?: "border"
+    readonly endCaret: true
+    readonly startContent?: ReactNode
+    readonly endContent?: never
+    readonly startGlyph?: never
+    readonly startBrand?: never
+    readonly endArrow?: never
+}
+
+/** What a Button shows beside its label: the mark and the caret of a choice it opens, nothing or the arrow of where it goes (any look), on the primary the glyph of what it does, on a border button the plus of a new thing, or the glyph and the state of a thing it names. */
+export type ButtonIcons = ButtonText | ButtonPrimaryDoes | ButtonMakes | ButtonReference | ButtonChoice
 
 /**
  * A real browser destination wearing the button appearance. It renders an anchor, so the platform
@@ -284,6 +302,7 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
         startBrand,
         endContent: givenEnd,
         endArrow = false,
+        endCaret = false,
         isDisabled = false,
         isLoading = false,
         isPending = false,
@@ -305,6 +324,8 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
                 }
               : props.ground !== undefined
                 ? {}
+                : hostGround.kind === "band" && endCaret
+                  ? { "data-grammar-host-ground": "band" }
                 : hostGround.kind === "toast"
                   ? { "data-grammar-host-ground": "toast" }
                   : hostGround.kind === "alert" && hostGround.isLoading !== true
@@ -313,11 +334,12 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
     const tone = props.ground === undefined && props.variant === "primary" ? props.tone : undefined
     const toneAttr = tone === undefined ? {} : { "data-grammar-button-tone": tone }
     const startContent = givenStart ?? (startBrand !== undefined ? <BrandMark name={startBrand} /> : startGlyph === undefined ? undefined : <Icon source={glyphSource(startGlyph)} usage="control" />)
-    const endContent = givenEnd ?? (endArrow ? <span className="starci-core-button-arrow" data-grammar-button-arrow="true"><Icon source={glyphSource("arrow-end")} usage="control" /></span> : undefined)
+    const endContent = endCaret ? <Icon source={glyphSource("chevron-down")} usage="control" /> : givenEnd ?? (endArrow ? <span className="starci-core-button-arrow" data-grammar-button-arrow="true"><Icon source={glyphSource("arrow-end")} usage="control" /></span> : undefined)
     const unavailable = isDisabled || isPending || isLoading
     // The side a glyph stands on takes the control's glyph padding (one step less): the glyph carries its own room.
     const isReference = variant === "border" && givenStart != null && givenEnd != null
     const glyphSides = {
+        "data-grammar-button-caret": endCaret ? "true" : undefined,
         "data-grammar-button-reference": isReference ? "true" : undefined,
         "data-grammar-button-start": (isPending && !isLoading) || startContent != null ? "glyph" : undefined,
         "data-grammar-button-end": !(isPending && !isLoading) && endContent != null ? "glyph" : undefined,

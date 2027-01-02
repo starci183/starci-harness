@@ -1,0 +1,10 @@
+import fs from "node:fs"; import { chromium } from "playwright"
+const out="C:/Users/Hi/AppData/Local/Temp/claude/s/683312950219/scratchpad/radio-"+process.argv[2]+".json"
+
+const want=["forms--radio-group","forms--radio-group-grouped-card","forms-radiogroup-shapes--seen","forms-radiogroup-shapes--amounts","forms-radiogroup-shapes--sentences","forms-radiogroup-shapes--states-and-loading","catalog-gradedchoice--offset-pop-light","catalog-gradedchoice--one-try"]
+const b=await chromium.launch({channel:"chrome"}); const res={}
+const jobs=want.flatMap(id=>[["core",1100],["core",390],["offset-pop",1100],["offset-pop",390]].map(([f,w])=>[id,f,w]))
+const work=async()=>{const p=await b.newPage();for(let j;(j=jobs.shift());){const[id,f,w]=j;await p.setViewportSize({width:w,height:900});try{await p.goto(`http://localhost:6127/iframe.html?id=${id}&viewMode=story&globals=grammarFamily:${f}`,{waitUntil:"load"});await p.waitForSelector("[data-component=RadioGroup]",{timeout:15000})}catch{continue}
+ await p.waitForTimeout(250);await p.keyboard.press("Tab")
+ res[j.join()]=await p.evaluate(()=>{const o=[];for(const g of document.querySelectorAll("[data-component=RadioGroup]")){if(g.closest("[data-grammar-choice-reveal]"))continue;for(const e of [g,...g.querySelectorAll("*")]){if(e.closest("[data-grammar-choice-reveal]"))continue;for(const q of ["","::before","::after"]){const c=getComputedStyle(e,q);if(q&&c.content==="none")continue;const s={};for(const k of ["display","position","opacity","color","background-color","background-image","border-top","border-right","border-bottom","border-left","border-radius","box-shadow","outline","outline-offset","padding","margin","gap","width","height","font","text-align","justify-content","align-items","flex","flex-direction","grid-template-columns","inset","min-height","cursor","transform","overflow","white-space","z-index"])s[k]=c.getPropertyValue(k);o.push([(e.getAttribute("class")||e.tagName)+q,s])}}}return o})}}
+await Promise.all([1,2,3].map(work));await b.close();fs.writeFileSync(out,JSON.stringify(res));console.log(want.length,Object.keys(res).length,Object.values(res).reduce((a,x)=>a+x.length,0))

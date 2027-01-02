@@ -53,7 +53,8 @@
         font-weight: var(--grammar-weight-black) !important;
         white-space: normal !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"] [data-grammar-button-label] {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-grammar-button-caret] [data-grammar-button-label] { font-weight: var(--grammar-weight-black) !important; }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"] [data-grammar-button-label]:not(:where([data-grammar-button-caret] *)) {
         font-weight: var(--grammar-weight-black) !important;
         overflow: visible !important;
         min-inline-size: min-content !important;
@@ -722,7 +723,7 @@
         display: grid !important;
     }
     /* @grammar-owner: RadioGroup, GradedChoice, ChoiceCard */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell {
         --_lift: var(--offset-pop-wall);
@@ -739,21 +740,21 @@
         translate: 0 calc(var(--offset-pop-wall) - var(--_lift)) !important;
         transition: translate var(--offset-pop-beat) var(--offset-pop-ease-pop), box-shadow var(--offset-pop-fast) var(--offset-pop-ease-drop), background-color var(--offset-pop-fast) var(--offset-pop-ease-drop) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row {
         display: block !important;
         flex: 1 1 auto !important;
         padding: 0 !important;
         cursor: pointer !important;
         counter-increment: offset-pop-pick !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-radio {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > .starci-core-radio {
         --_letter: 1.875rem;
         display: block !important;
         inline-size: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row .starci-core-choice-content {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row > :where(.starci-core-radio) .starci-core-choice-content {
         display: flex !important;
         box-sizing: border-box !important;
         inline-size: 100% !important;
@@ -762,7 +763,7 @@
         gap: var(--grammar-item-gap) !important;
         padding: var(--grammar-inset-nested) var(--grammar-inset) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"][data-grammar-radio-appearance="logos"] .starci-core-choice-row .starci-core-choice-content {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"][data-grammar-radio-appearance="logos"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row > :where(.starci-core-radio) .starci-core-choice-content {
         gap: var(--grammar-inline-gap) !important;
         padding-inline: var(--grammar-inset-nested) !important;
     }
@@ -776,20 +777,20 @@
             flex-basis: 100% !important;
         }
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row .starci-core-choice-content [data-grammar-field-label] {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row > :where(.starci-core-radio) .starci-core-choice-content [data-grammar-field-label] {
         flex: 1 1 auto !important;
         min-inline-size: 0 !important;
         overflow-wrap: break-word !important;
         font-weight: var(--grammar-weight-black) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-radio > [data-slot="description"] {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > .starci-core-radio > [data-slot="description"] {
         display: block !important;
         margin: 0 !important;
         padding-block: 0 var(--grammar-inset-nested) !important;
         /* Under the label's words: after the key's inset, the letter and the gaps, and the mark where the option has one. */
         padding-inline: calc(var(--_letter) + 2 * var(--grammar-item-gap)) var(--grammar-inset) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-lead="true"] .starci-core-radio > [data-slot="description"] {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-grammar-choice-lead="true"] > .starci-core-radio > [data-slot="description"] {
         padding-inline-start: calc(var(--_letter) + var(--grammar-avatar-md-size) + 3 * var(--grammar-item-gap)) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] [data-grammar-choice-control="radio"] {
@@ -822,33 +823,33 @@
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] [data-grammar-choice-control="radio"]::after {
         content: none !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-selected="true"] {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-selected="true"] {
         --_lift: var(--offset-pop-line);
         --_face: var(--accent-soft);
         box-shadow: inset 0 var(--offset-pop-wall-small) 0 color-mix(in srgb, var(--accent) 35%, var(--accent-soft)), 0 var(--_lift) 0 0 var(--foreground) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-selected="true"] [data-grammar-choice-control="radio"] {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-selected="true"] > :where(.starci-core-radio) [data-grammar-choice-control="radio"] {
         background: var(--foreground) !important;
         color: var(--background) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-selected="true"]:focus-within [data-grammar-choice-control="radio"] {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-selected="true"]:focus-within > :where(.starci-core-radio) [data-grammar-choice-control="radio"] {
         animation: offset-pop-squash var(--offset-pop-beat) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row:not([data-disabled="true"], [data-grammar-choice-result]):active,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row:not([data-disabled="true"], [data-grammar-choice-result]):active,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="open"]:active,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell:not(:disabled):active {
         --_lift: 0px;
         box-shadow: 0 0 0 0 var(--foreground) !important;
         scale: 1.01 0.97 !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row:has([data-focus-visible="true"], input:focus-visible),
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row:has(> :where(.starci-core-radio) :is([data-focus-visible="true"], input:focus-visible)),
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option:focus-visible,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell:focus-visible {
         outline: 3px solid var(--focus) !important;
         outline-offset: 0.25rem !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-disabled="true"],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"]:is([data-grammar-disabled="true"], [data-disabled="true"]) .starci-core-choice-row,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-disabled="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"]:is([data-grammar-disabled="true"], [data-disabled="true"]) > :where(.starci-core-choice-group-options) > .starci-core-choice-row,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="spent"],
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell:disabled:not([data-chosen="true"]) {
         --_lift: 0px;
@@ -864,16 +865,16 @@
         cursor: progress !important;
     }
     /* graded */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"][data-grammar-graded="true"] .starci-core-choice-row {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"][data-grammar-graded="true"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row {
         cursor: default !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="answer"] {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-grammar-choice-result="answer"] {
         border: 0.25rem dashed var(--foreground) !important;
         box-shadow: none !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-verdict[data-grammar-choice-verdict="answer"],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-verdict[data-grammar-choice-verdict="right"],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-verdict[data-grammar-choice-verdict="wrong"] {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) .starci-core-choice-verdict[data-grammar-choice-verdict="answer"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) .starci-core-choice-verdict[data-grammar-choice-verdict="right"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) .starci-core-choice-verdict[data-grammar-choice-verdict="wrong"] {
         position: absolute !important;
         overflow: hidden !important;
         inline-size: 1px !important;
@@ -881,21 +882,21 @@
         clip-path: inset(50%) !important;
         white-space: nowrap !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row:is([data-grammar-choice-result="right"], [data-grammar-choice-result="wrong"]) .starci-core-choice-content,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row:is([data-grammar-choice-result="right"], [data-grammar-choice-result="wrong"]) > :where(.starci-core-radio) .starci-core-choice-content,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option:is([data-grammar-graded-state="correct"], [data-grammar-graded-state="wrong"]) {
         padding-inline-end: var(--offset-pop-stamp-room) !important;
     }
     /* the stamp at the end of a graded key: an ink star, its fill one line inside it, then the mark (a tick, or a cross) */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="right"] .starci-core-choice-content::before,
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"] .starci-core-choice-content::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-grammar-choice-result="right"] > :where(.starci-core-radio) .starci-core-choice-content::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-grammar-choice-result="wrong"] > :where(.starci-core-radio) .starci-core-choice-content::before,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="correct"] .starci-core-graded-option-key::before,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] .starci-core-graded-option-key::before,
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="right"] .starci-core-choice-content::after,
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"] .starci-core-choice-content::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-grammar-choice-result="right"] > :where(.starci-core-radio) .starci-core-choice-content::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-grammar-choice-result="wrong"] > :where(.starci-core-radio) .starci-core-choice-content::after,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="correct"] .starci-core-graded-option-key::after,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] .starci-core-graded-option-key::after,
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="right"] [data-grammar-choice-control="radio"]::after,
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"] [data-grammar-choice-control="radio"]::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-grammar-choice-result="right"] > :where(.starci-core-radio) [data-grammar-choice-control="radio"]::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-grammar-choice-result="wrong"] > :where(.starci-core-radio) [data-grammar-choice-control="radio"]::after,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="correct"] .starci-core-graded-option-main::after,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] .starci-core-graded-option-main::after {
         content: "" !important;
@@ -909,8 +910,8 @@
         mask: var(--offset-pop-mask-seal) no-repeat center / contain !important;
         rotate: -6deg !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="right"] .starci-core-choice-content::after,
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"] .starci-core-choice-content::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-grammar-choice-result="right"] > :where(.starci-core-radio) .starci-core-choice-content::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-grammar-choice-result="wrong"] > :where(.starci-core-radio) .starci-core-choice-content::after,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="correct"] .starci-core-graded-option-key::after,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] .starci-core-graded-option-key::after {
         inset-block-start: calc(50% - 1.5625rem) !important;
@@ -919,12 +920,12 @@
         block-size: 3.125rem !important;
         background: var(--success) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"] .starci-core-choice-content::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-grammar-choice-result="wrong"] > :where(.starci-core-radio) .starci-core-choice-content::after,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] .starci-core-graded-option-key::after {
         background: var(--surface) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="right"] [data-grammar-choice-control="radio"]::after,
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"] [data-grammar-choice-control="radio"]::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-grammar-choice-result="right"] > :where(.starci-core-radio) [data-grammar-choice-control="radio"]::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-grammar-choice-result="wrong"] > :where(.starci-core-radio) [data-grammar-choice-control="radio"]::after,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="correct"] .starci-core-graded-option-main::after,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] .starci-core-graded-option-main::after {
         inset-block-start: calc(50% - 0.875rem) !important;
@@ -935,17 +936,17 @@
         background: var(--success-foreground) !important;
         mask-image: var(--offset-pop-mask-check) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"] [data-grammar-choice-control="radio"]::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-grammar-choice-result="wrong"] > :where(.starci-core-radio) [data-grammar-choice-control="radio"]::after,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] .starci-core-graded-option-main::after {
         background: var(--foreground) !important;
         mask-image: var(--offset-pop-mask-cross) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="right"]:focus-within .starci-core-choice-content::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-grammar-choice-result="right"]:focus-within > :where(.starci-core-radio) .starci-core-choice-content::before,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="correct"]:focus .starci-core-graded-option-key::before {
         animation: offset-pop-stamp var(--offset-pop-act) var(--offset-pop-ease-drop) !important;
     }
     /* wrong: yellow, a torn bottom edge, the words struck through */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-grammar-choice-result="wrong"],
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] {
         --_lift: 0px;
         margin-block-end: var(--grammar-item-gap) !important;
@@ -958,8 +959,8 @@
         box-shadow: none !important;
         translate: none !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"]::before,
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"]::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-grammar-choice-result="wrong"]::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-grammar-choice-result="wrong"]::after,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"]::before,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"]::after {
         content: "" !important;
@@ -970,12 +971,12 @@
         background: var(--warning) !important;
         mask: var(--offset-pop-mask-tear) repeat-x left top !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"]::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-grammar-choice-result="wrong"]::after,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"]::after {
         background: var(--foreground) !important;
         mask-image: var(--offset-pop-mask-tear-line) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"] [data-grammar-field-label],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-grammar-choice-result="wrong"] > :where(.starci-core-radio) [data-grammar-field-label],
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] .starci-core-graded-option-label {
         color: var(--warning-foreground) !important;
         text-decoration: line-through !important;
@@ -1410,7 +1411,7 @@
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"]:not([data-variant="link"]),
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="PickRow"],
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="NumberField"] .starci-core-number-field-step,
-        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row,
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row,
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option,
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell,
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token,
@@ -1427,7 +1428,7 @@
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar::before {
             background: Canvas !important;
         }
-        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-selected="true"],
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-selected="true"],
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell[data-chosen="true"],
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-selected="true"] [data-grammar-switch-thumb] {
             outline: var(--offset-pop-line) solid Highlight !important;
@@ -1452,7 +1453,7 @@
             background: Canvas !important;
         }
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result] [data-grammar-choice-control="radio"] {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-grammar-choice-result] > :where(.starci-core-radio) [data-grammar-choice-control="radio"] {
         position: static !important;
     }
 }

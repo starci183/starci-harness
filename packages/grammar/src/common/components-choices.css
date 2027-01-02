@@ -80,12 +80,12 @@
     .starci-core-choice-logo { display: inline-flex; flex: none; }
     .starci-core-choice-logo > .starci-core-brand-mark { inline-size: var(--grammar-tile-item-size); block-size: var(--grammar-tile-item-size); }
     .starci-core-choice-row[data-disabled="true"] .starci-core-choice-logo { opacity: var(--disabled-opacity); }
-    [data-grammar-radio-appearance="logos"] .starci-core-choice-row > .starci-core-choice {
+    [data-grammar-radio-appearance="logos"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row > .starci-core-choice {
         inline-size: 100%;
         min-inline-size: 0;
         flex: 1 1 auto;
     }
-    [data-grammar-radio-appearance="logos"] .starci-core-choice-content { inline-size: 100%; flex: 1 1 auto; }
+    [data-grammar-radio-appearance="logos"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) .starci-core-choice-content { inline-size: 100%; flex: 1 1 auto; }
     @media (max-width: 30rem) {
         [data-grammar-radio-appearance="logos"] > .starci-core-choice-group-options:has(> :nth-child(3)):not(:has(> :nth-child(4))) .starci-core-choice-content {
             flex-direction: column;
@@ -101,12 +101,12 @@
         flex-flow: row wrap;
         gap: var(--grammar-inset-card);
     }
-    [data-grammar-radio-appearance="people"] .starci-core-choice-content {
+    [data-grammar-radio-appearance="people"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) .starci-core-choice-content {
         flex-direction: column;
         align-items: center;
         gap: calc(2 * var(--grammar-ring-width) + var(--grammar-hairline)) !important;
     }
-    [data-grammar-radio-appearance="people"] .starci-core-choice-control { display: none; }
+    [data-grammar-radio-appearance="people"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) .starci-core-choice-control { display: none; }
 
     [data-grammar-radio-appearance="swatches"] > .starci-core-choice-group-options {
         display: flex;
@@ -114,7 +114,7 @@
         gap: var(--grammar-item-gap);
     }
 
-    :is([data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="swatches"], [data-grammar-radio-appearance="people"], [data-grammar-radio-appearance="logos"]) .starci-core-choice-row {
+    :is([data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="swatches"], [data-grammar-radio-appearance="people"], [data-grammar-radio-appearance="logos"]) > :where(.starci-core-choice-group-options) > .starci-core-choice-row {
         position: relative;
         display: flex;
         min-inline-size: 0;
@@ -123,18 +123,18 @@
         overflow-wrap: anywhere;
     }
 
-    :is([data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"]) .starci-core-choice-row > .starci-core-choice {
+    :is([data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"]) > :where(.starci-core-choice-group-options) > .starci-core-choice-row > .starci-core-choice {
         inline-size: 100%;
         min-inline-size: 0;
         align-items: center;
         text-align: center;
     }
 
-    :is([data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"]) .starci-core-choice-row > .starci-core-choice > [data-slot="description"] {
+    :is([data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"]) > :where(.starci-core-choice-group-options) > .starci-core-choice-row > .starci-core-choice > [data-slot="description"] {
         padding-inline-start: 0;
     }
 
-    [data-grammar-radio-appearance="tiles"] .starci-core-choice-content {
+    [data-grammar-radio-appearance="tiles"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) .starci-core-choice-content {
         display: flex;
         flex-flow: row wrap;
         justify-content: center;
@@ -142,7 +142,7 @@
     }
 
     /* A swatch's name is for assistive technology: it stays in the tree, out of sight. */
-    [data-grammar-radio-appearance="swatches"] .starci-core-choice-content [data-grammar-field-label] {
+    [data-grammar-radio-appearance="swatches"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) .starci-core-choice-content [data-grammar-field-label] {
         position: absolute;
         inline-size: 1px;
         block-size: 1px;
@@ -381,20 +381,20 @@
     }
     /* @grammar-owner: RadioGroup */
     /* The chosen face wears a ring round a gap, an outline, so forced colours keep it; its name is in full ink. */
-    [data-grammar-radio-appearance="people"] .starci-core-choice-logo { border-radius: var(--grammar-radius-round) !important; }
-    [data-grammar-radio-appearance="people"] .starci-core-choice-row[data-selected="true"] .starci-core-choice-logo {
+    [data-grammar-radio-appearance="people"] > :where(.starci-core-choice-group-options) > :where(.starci-core-choice-row) > :where(.starci-core-radio) .starci-core-choice-logo { border-radius: var(--grammar-radius-round) !important; }
+    [data-grammar-radio-appearance="people"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-selected="true"] > :where(.starci-core-radio) .starci-core-choice-logo {
         outline: var(--grammar-ring-width) solid var(--foreground) !important;
         outline-offset: var(--grammar-ring-width) !important;
     }
-    [data-grammar-radio-appearance="people"] .starci-core-choice-row:has([data-focus-visible="true"]) .starci-core-choice-logo {
+    [data-grammar-radio-appearance="people"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row:has(> :where(.starci-core-radio) [data-focus-visible="true"]) > :where(.starci-core-radio) .starci-core-choice-logo {
         outline: var(--grammar-ring-width) solid var(--focus) !important;
         outline-offset: var(--grammar-ring-width) !important;
     }
-    [data-grammar-radio-appearance="people"] .starci-core-choice-row [data-grammar-field-label] {
+    [data-grammar-radio-appearance="people"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row > :where(.starci-core-radio) [data-grammar-field-label] {
         color: var(--muted) !important;
         font-size: var(--grammar-type-caption-size) !important;
         font-weight: var(--grammar-weight-regular) !important;
         line-height: var(--grammar-type-caption-line) !important;
     }
-    [data-grammar-radio-appearance="people"] .starci-core-choice-row[data-selected="true"] [data-grammar-field-label] { color: var(--foreground) !important; }
+    [data-grammar-radio-appearance="people"] > :where(.starci-core-choice-group-options) > .starci-core-choice-row[data-selected="true"] > :where(.starci-core-radio) [data-grammar-field-label] { color: var(--foreground) !important; }
 }
