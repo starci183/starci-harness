@@ -463,7 +463,7 @@
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-field-skeleton-bone[data-part="switch-toggle"] { block-size: 3.25rem !important; border-radius: var(--grammar-radius-item) !important; }
     /* Every option of a RadioGroup is a key here, whatever its shape elsewhere. */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > .starci-core-field-skeleton-control[data-kind="choices"] { gap: var(--grammar-item-gap) !important; padding: 0 !important; }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > .starci-core-field-skeleton-control[data-kind="choices"] { gap: var(--grammar-inline-gap) !important; padding: 0 !important; }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-field-skeleton-choice {
         box-sizing: border-box !important;
         display: grid !important;
@@ -705,7 +705,7 @@
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > .starci-core-choice-group-options {
         display: flex !important;
         overflow: visible !important;
-        gap: var(--grammar-item-gap) !important;
+        gap: var(--grammar-inline-gap) !important;
         border: 0 !important;
         border-radius: 0 !important;
         background: transparent !important;
@@ -1017,7 +1017,7 @@
         font-weight: var(--grammar-weight-black) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-choice-options {
-        gap: var(--grammar-item-gap) !important;
+        gap: var(--grammar-inline-gap) !important;
     }
 
     /* ChoiceCard: the answers are separate keys on the card */

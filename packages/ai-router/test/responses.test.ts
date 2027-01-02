@@ -252,6 +252,23 @@ describe("the answer, whole and streamed", () => {
         assert.deepEqual(asked.message, { role: "assistant", content: '{"city":"Hue"}', reasoning_content: "Looking." })
     })
 
+    test("a JSON answer with no tool in the request: the schema and the effort go along, and the content parses", async (t) => {
+        const request: ChatCompletionRequest = { model: "tools", messages: ask.messages, reasoning_effort: "low", response_format: { type: "json_schema", json_schema: { name: "city", schema, strict: true } } }
+        const output = [reasoning(1), message('{"city":"Hue"}', "final_answer")]
+        const answer = await both(t, output, {}, request)
+        assert.deepEqual(answer.message, { role: "assistant", content: '{"city":"Hue"}' })
+        assert.equal(answer.finish, "stop")
+        const { server, router } = await serve(t, [{ body: answerOf(output) }, { events: eventsOf(output) }])
+        await router.chat(request)
+        await drain(router.stream(request))
+        for (const { path, body } of server.seen) {
+            assert.equal(path, "/v1/responses")
+            assert.deepEqual(body.text, { format: { type: "json_schema", name: "city", schema, strict: true } })
+            assert.deepEqual(body.reasoning, { effort: "low" })
+            assert.ok(!("tools" in body) && !("tool_choice" in body) && !("response_format" in body))
+        }
+    })
+
     test("a refusal is a refusal", async (t) => {
         const answer = await both(t, [{ id: "msg_r", type: "message", role: "assistant", content: [{ type: "refusal", refusal: "I cannot." }] }])
         assert.deepEqual(answer.message, { role: "assistant", content: null, refusal: "I cannot." })

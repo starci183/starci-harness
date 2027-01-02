@@ -130,7 +130,7 @@
      * Large answer plates, one under another: the round key, then the answer at the reading size. A wrong pick is the danger soft plate
      * with its edge, locked; the right one the success soft plate, its key filled with the check; the answers left open after it dim.
      */
-    .starci-core-graded-choice-options { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-item-gap); }
+    .starci-core-graded-choice-options { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); }
     /* @grammar-owner: GradedChoice */
 
     .starci-core-graded-option {

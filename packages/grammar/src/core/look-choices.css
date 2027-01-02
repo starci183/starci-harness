@@ -12,7 +12,7 @@
 
     /* Cards, tiles and amounts: separate pressable boxes, the chosen one with a 2px ink edge. */
     .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="rows"] > .starci-core-choice-group-options {
-        gap: var(--grammar-item-gap) !important;
+        gap: var(--grammar-inline-gap) !important;
         overflow: visible !important;
         border: 0 !important;
         background: transparent !important;
@@ -172,6 +172,11 @@
         padding: var(--grammar-identity-gap) !important;
         border-radius: var(--grammar-radius-pill) !important;
         background: var(--fill) !important;
+    }
+    /* One bar is one control: it stands under its name as an input does. */
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] > .starci-core-choice-group-options,
+    .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-control[data-shape="segments"] {
+        margin-block-start: 0 !important;
     }
     .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-row {
         display: flex !important;

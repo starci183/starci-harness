@@ -2,6 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.68.3 - 2027-01-02
+
+- Look: the options of a `RadioGroup`, a `CheckboxGroup` and a `GradedChoice` stand 8 apart, and the name of a group (or its guidance) stands 16 over the first of them, in both families, with a mouse and by touch. The name stood 8 over them and they stood 12 apart, so it read as one more option. Options along one line keep 12 between them. A `segments` bar of Core stands 8 under its name, as an input does. App follow-up: none; an app that corrected the distance itself takes its correction out.
+- Fixed, on a phone: while a group of `rows`, `tiles` or `segments` loads, its boxes stand as far apart as the options that follow. They touched. App follow-up: none.
+- Added: the style rule `group-gap-order` of this package refuses options that stand as far apart as their name. App follow-up: none.
+
 ## 0.68.2 - 2027-01-02
 
 - Added: an option of a `Select` or a `ComboBox` takes `avatar: { src, seed, kind }`: the picture of the person it names, or the initials of its label (`{}`), in the list and in the control once chosen. An option of a `ComboBox` takes `logo` and `icon` too. App follow-up: none.

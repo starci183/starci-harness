@@ -42,21 +42,21 @@
         align-self: stretch;
         align-content: start;
         inline-size: 100%;
-        gap: var(--grammar-item-gap);
+        gap: var(--grammar-inline-gap);
     }
 
     /* A price with its period ("14.990.000 ₫ / tháng") takes a wider tile, so the figure never breaks. */
     .starci-core-choice-group[data-grammar-radio-appearance="amounts"][data-grammar-amounts-wide="true"] > .starci-core-choice-group-options {
-        grid-template-columns: repeat(auto-fill, minmax(max(8.5rem, calc(25% - var(--grammar-item-gap))), 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(max(8.5rem, calc(25% - var(--grammar-inline-gap))), 1fr));
     }
 
     [data-grammar-radio-appearance="amounts"] > .starci-core-choice-group-options {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(max(6.5rem, calc(25% - var(--grammar-item-gap))), 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(max(6.5rem, calc(25% - var(--grammar-inline-gap))), 1fr));
         align-self: stretch;
         align-content: start;
         inline-size: 100%;
-        gap: var(--grammar-item-gap);
+        gap: var(--grammar-inline-gap);
     }
 
     /*
@@ -70,7 +70,7 @@
         grid-auto-flow: column;
         align-self: stretch;
         inline-size: 100%;
-        gap: var(--grammar-item-gap);
+        gap: var(--grammar-inline-gap);
     }
     [data-grammar-radio-appearance="logos"] > .starci-core-choice-group-options:has(> :nth-child(4)),
     .starci-core-field-skeleton-control[data-shape="logos"]:has(> :nth-child(4)) {
@@ -188,8 +188,9 @@
     .starci-core-field-skeleton-control[data-shape="swatches"] {
         display: flex;
         flex-flow: row wrap;
-        gap: var(--grammar-item-gap);
+        gap: var(--grammar-inline-gap);
     }
+    .starci-core-field-skeleton-control[data-shape="swatches"] { gap: var(--grammar-item-gap); }
 
     /* An option of these shapes is one box, its words inside it. */
     :is([data-shape="tiles"], [data-shape="amounts"], [data-shape="swatches"], [data-shape="people"], [data-shape="logos"]) > .starci-core-field-skeleton-choice { display: block !important; }

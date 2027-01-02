@@ -66,9 +66,13 @@
         margin-block-end: var(--grammar-inline-gap);
     }
 
-    /* A plain column of choices keeps one step: from the label (or the guidance) to the first row as far as from row to row. */
-    @media not (pointer: coarse) {
-        :is([data-component="CheckboxGroup"], [data-grammar-radio-appearance="plain"]):not([data-grammar-orientation="horizontal"]) > .starci-core-choice-group-options { margin-block-start: calc(var(--grammar-item-gap) - var(--starci-core-field-gap)); }
+    /*
+     * The options of a group stand the inline step (8) apart and the row step (16) under its name or its guidance, so the name is over all of them
+     * and never reads as one more.
+     */
+    .starci-core-choice-group > :not(.starci-core-form-label--screen-reader) + .starci-core-choice-group-options,
+    .starci-core-field-skeleton > * + .starci-core-field-skeleton-control[data-kind="choices"] {
+        margin-block-start: calc(var(--grammar-row-gap) - var(--grammar-inline-gap));
     }
 
     /* The vendor puts `mt-4` on every option of a checkbox or radio group: the options stand on their own gap and the first one on the label's step. */
@@ -200,10 +204,10 @@
     @media (pointer: coarse), (max-width: 40rem) {
         .starci-core-field-skeleton[data-row="check"],
         .starci-core-field-skeleton-choice { grid-template-rows: minmax(var(--starci-core-control-min-size), auto); }
-        /* As the ready options: the sentence stands under the words, and the first words under the group's name, inside the room for the finger. */
+        /* As the ready options: the sentence stands under the words, inside the room for the finger. */
         [data-component="CheckboxGroup"]:not([data-grammar-family="offset-pop"] *) .starci-core-field-skeleton-choice { --_choice-room: calc((var(--starci-core-control-min-size) - var(--grammar-leading-md)) / 2); }
         [data-component="CheckboxGroup"]:not([data-grammar-family="offset-pop"] *) .starci-core-field-skeleton-choice > .starci-core-field-skeleton-description { margin-block-start: calc(-1 * var(--_choice-room)); }
-        [data-component="CheckboxGroup"]:not([data-grammar-family="offset-pop"] *) .starci-core-field-skeleton-choice:first-child { margin-block-start: calc(-1 * var(--_choice-room)); }
+        [data-component="CheckboxGroup"]:not([data-grammar-family="offset-pop"] *) > * + .starci-core-field-skeleton-control[data-orientation="horizontal"] { --_choice-room: calc((var(--starci-core-control-min-size) - var(--grammar-leading-md)) / 2); margin-block-start: calc(var(--grammar-row-gap) - var(--grammar-inline-gap) - var(--_choice-room)); }
     }
 
     /* The bones stand on the ready label's line and step, so the field is the same height before and after. */
@@ -230,16 +234,16 @@
     .starci-core-field-skeleton-control[data-kind="choices"] {
         flex-flow: column nowrap;
         align-items: stretch;
-        gap: var(--grammar-item-gap);
+        gap: var(--grammar-inline-gap);
     }
     .starci-core-field-skeleton-control[data-kind="choices"][data-orientation="horizontal"] {
         flex-flow: row wrap;
         gap: var(--grammar-item-gap);
     }
     @media (pointer: coarse), (max-width: 40rem) {
-        .starci-core-field-skeleton-control[data-kind="choices"][data-orientation="horizontal"] { gap: 0 var(--grammar-inset-card); }
+        .starci-core-field-skeleton-control[data-kind="choices"][data-orientation="horizontal"]:not([data-shape]) { gap: 0 var(--grammar-inset-card); }
         /* A column of options a finger tall each needs no room between them: each row already carries it around its line. */
-        .starci-core-field-skeleton-control[data-kind="choices"]:not([data-orientation="horizontal"]) { gap: 0; }
+        .starci-core-field-skeleton-control[data-kind="choices"]:not([data-orientation="horizontal"], [data-shape]) { gap: 0; }
     }
     .starci-core-field-skeleton:has(> [data-kind="choices"]) > .starci-core-field-skeleton-description { margin-block-end: var(--grammar-inline-gap); }
 
@@ -804,7 +808,7 @@
         display: flex;
         min-width: 0;
         flex-direction: column;
-        gap: var(--grammar-item-gap);
+        gap: var(--grammar-inline-gap);
     }
 
     [data-grammar-orientation="horizontal"] > .starci-core-choice-group-options {
@@ -1158,10 +1162,7 @@
             --_choice-room: calc((var(--starci-core-control-min-size) - var(--grammar-leading-md)) / 2);
         }
         :is([data-component="CheckboxGroup"], [data-component="Checkbox"], [data-grammar-radio-appearance="plain"]):not([data-grammar-family="offset-pop"] *) .starci-core-choice-content { padding-block: var(--_choice-room); }
-        /* Where the rows are a press tall, the words of two rows stand two rooms apart, or one under a described row; the label stands as far from the first words. */
-        :is([data-component="CheckboxGroup"], [data-grammar-radio-appearance="plain"]):not([data-grammar-family="offset-pop"] *):not([data-grammar-orientation="horizontal"]) > .starci-core-choice-group-options { margin-block-start: calc(var(--_choice-room) - var(--starci-core-field-gap)); }
-        :is([data-component="CheckboxGroup"], [data-grammar-radio-appearance="plain"]):not([data-grammar-family="offset-pop"] *):not([data-grammar-orientation="horizontal"]) > .starci-core-choice-group-options:has(.starci-core-field-description) { margin-block-start: calc(-1 * var(--starci-core-field-gap)); }
-        :is([data-component="CheckboxGroup"], [data-grammar-radio-appearance="plain"]):not([data-grammar-family="offset-pop"] *)[data-grammar-orientation="horizontal"] > .starci-core-choice-group-options { margin-block-start: calc(-1 * var(--_choice-room)); }
+        :is([data-component="CheckboxGroup"], [data-grammar-radio-appearance="plain"]):not([data-grammar-family="offset-pop"] *)[data-grammar-orientation="horizontal"] > * + .starci-core-choice-group-options { margin-block-start: calc(var(--grammar-row-gap) - var(--grammar-inline-gap) - var(--_choice-room)); }
         :is([data-component="CheckboxGroup"], [data-component="Checkbox"], [data-grammar-radio-appearance="plain"]):not([data-grammar-family="offset-pop"] *) .starci-core-choice-content + .starci-core-field-description {
             margin-block-start: calc(-1 * var(--_choice-room));
             pointer-events: none;
