@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 2.2.13 - 2027-01-02
 
+- Changed: the CLI requires @starci/hfs@6.20.12, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).
+
 - Changed: `Timeline` and `Stepper` are one look, a border button may carry the plus of a new thing, and two answers share a narrow card in halves (`@starci/grammar` 0.68.5). App follow-up: in its changelog.
 - Fixed: the name of a variant in `style` is no CSS (`@starci/eslint-grammar` 0.68.1). App follow-up: in its changelog.
 
