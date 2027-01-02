@@ -9,6 +9,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 2.2.22 - 2027-01-03
 
+- Changed: the CLI requires @starci/hfs@6.20.21, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).
+
 - Fixed: a card dropped below the cards of a short `Board` stage lands in it, and the count beside a long name in a `FileTree` is whole (`@starci/grammar` 0.68.12). App follow-up: none.
 
 ## 2.2.21 - 2027-01-02
