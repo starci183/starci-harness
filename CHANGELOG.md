@@ -15,6 +15,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 2.2.11 - 2027-01-02
 
+- Changed: the CLI requires @starci/hfs@6.20.11, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).
+
 - Fixed: the menu behind the `more` item of a `Sidebar` stands beside the sidebar and keeps the mark of a page (`@starci/grammar` 0.68.4). App follow-up: in its changelog.
 
 ## 2.2.10 - 2027-01-02
