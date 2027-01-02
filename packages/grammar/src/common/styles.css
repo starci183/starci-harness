@@ -5483,8 +5483,11 @@
         list-style: none;
     }
     /* A keyboard or screen-reader drag focuses the place it would drop on; a place with no drop state of its own (its own stage) still shows where the focus is. */
-    /* The end band: a wide dashed place under the columns, there only while a card is dragged. */
+    /* The end band: a wide dashed place under the columns, there only while a card is dragged. Under a board taller than the screen it stands at the foot of what is seen, over the cards. */
     .starci-core-board-band {
+        position: sticky;
+        z-index: 2;
+        inset-block-end: var(--grammar-row-gap);
         display: flex;
         min-block-size: 3.5rem;
         align-items: center;
@@ -9669,6 +9672,7 @@
     .starci-core-board-band{
         border: 1.5px dashed var(--border) !important;
         border-radius: var(--grammar-radius-surface) !important;
+        box-shadow: var(--grammar-shadow-popover) !important;
         background: var(--surface) !important;
         color: var(--muted) !important;
         font-size: var(--grammar-text-md) !important;
@@ -11314,8 +11318,9 @@
         }
     }
 
-    /* The head sits inside the pane's scroll region, so the scroll shadow would fade it: a pane with a head draws no edge fade. */
-    .starci-core-pane[data-grammar-pane-head="true"] :is(.starci-core-pane-scroll, .scroll-shadow) {
+    /* The head sits inside the pane's scroll region, so the scroll shadow would fade it: a pane with a head draws no edge fade, nor does one whose board holds out its end band. */
+    .starci-core-pane[data-grammar-pane-head="true"] :is(.starci-core-pane-scroll, .scroll-shadow),
+    .scroll-shadow:has(.starci-core-board-band) {
         mask-image: none;
         -webkit-mask-image: none;
     }

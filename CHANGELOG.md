@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.2.23 - 2027-01-03
+
+- Fixed: the end band of a `Board` taller than the screen can be reached with a card in hand (`@starci/grammar` 0.68.13). App follow-up: none.
+- Changed: the template `account-doors.port.ts` tells no history (`@starci/hfs` 6.20.22). App follow-up: in its changelog.
+
 ## 2.2.22 - 2027-01-03
 
 - Fixed: a card dropped below the cards of a short `Board` stage lands in it, and the count beside a long name in a `FileTree` is whole (`@starci/grammar` 0.68.12). App follow-up: none.

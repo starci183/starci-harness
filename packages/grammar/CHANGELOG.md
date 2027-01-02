@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.68.13 - 2027-01-03
+
+- Fixed: the `endBand` of a `Board` taller than the screen stands at the foot of what is seen while a card is held, over the cards and with a shadow; it lay below the last card, out of reach. Under a board that fits it stands where it did. App follow-up: none.
+
 ## 0.68.12 - 2027-01-03
 
 - Fixed: the count beside a long name in a `FileTree` is whole; "45" read "4". A `hint` of words gives way before the name, down to one word, and is whole where the row has room; a row no longer runs out of a pane 240 wide. App follow-up: none.

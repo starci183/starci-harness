@@ -113,11 +113,12 @@
         .starci-core-workspace-shell:not(:has(> .starci-core-workspace-shell-compact-navigation > .starci-core-bottom-nav)) .starci-core-chat-frame-footer { padding-block-end: calc(var(--grammar-pane-inset-block-end-outer) + env(safe-area-inset-bottom, 0px)); }
     }
 
-    /* Over a phone's bottom bar the bar keeps the safe area; where the window scrolls both are pinned to its foot, and the action bar stands on the navigation. */
+    /* Over a phone's bottom bar the bar keeps the safe area; where the window scrolls both are pinned to its foot, and the action bar, the foot of a pane and the end band of a board stand on the navigation. */
     @media (max-width: 47.999rem) {
         .starci-core-workspace-shell:has(> .starci-core-workspace-shell-compact-navigation > .starci-core-bottom-nav) .starci-core-pinned-action-bar { padding-block-end: var(--_bar-foot); }
         .starci-core-workspace-shell[data-grammar-workspace-viewport="flow"] .starci-core-pinned-action-bar { inset-block-end: var(--starci-core-bottom-bar-room); }
         .starci-core-workspace-shell[data-grammar-workspace-viewport="flow"] .starci-core-pane-grid[data-grammar-pane-stacked="grow"] .starci-core-pane-footer { inset-block-end: var(--starci-core-bottom-bar-room); }
+        .starci-core-workspace-shell[data-grammar-workspace-viewport="flow"] .starci-core-board-band { inset-block-end: calc(var(--grammar-row-gap) + var(--starci-core-bottom-bar-room)); }
     }
 
     /* A page body already stands in the gutter: the bar adds none, so its line and its command share the content's two edges. */

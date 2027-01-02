@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.20.22 - 2027-01-03
+
+- Changed: the comment of the template `account-doors.port.ts` says only how the doors work today. App follow-up: `starci app sync` writes the file again.
+- Changed: the pins name `@starci/grammar` 0.68.13. App follow-up: none.
+
 ## 6.20.21 - 2027-01-03
 
 - Changed: the pins name `@starci/grammar` 0.68.12. App follow-up: none.

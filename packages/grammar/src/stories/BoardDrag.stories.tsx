@@ -233,7 +233,7 @@ BoardAndDrawerLoading.parameters = { ...{ layout: 'padded' }, ...BoardAndDrawerL
 
 const LONG_STAGE = ['Count the towels', 'Call tomorrow\u2019s guests', 'Check the store room', 'Mend the lamp of room 2', 'Order massage oil', 'Print the price list', 'Wash the curtains'];
 
-const LongBesideShort = () => {
+const LongBesideShort = ({ endBand }: { readonly endBand?: G.BoardEndBand }) => {
   const [stages, setStages] = useState<Stages>({ todo: LONG_STAGE, doing: ['Send the price list'], done: [] });
   const columns = Object.entries({ todo: 'To do', doing: 'Doing', done: 'Done' }).map(([id, title]): G.BoardColumn => {
     const items = (stages[id] ?? []).map((name) => ({ id: name, title: name, description: 'Nobody yet' }));
@@ -243,6 +243,7 @@ const LongBesideShort = () => {
     <G.Board
       label="Work"
       columns={columns}
+      {...(endBand === undefined ? {} : { endBand })}
       onMove={({ itemId, fromColumnId, toColumnId }) => setStages((current) => ({ ...current, [fromColumnId]: (current[fromColumnId] ?? []).filter((id) => id !== itemId), [toColumnId]: [itemId, ...(current[toColumnId] ?? [])] }))}
     />
   );
@@ -266,3 +267,37 @@ export const LongStageMidDrag: Story = {
     document.elementFromPoint(lane.left + lane.width / 2, row.top + row.height / 2)?.dispatchEvent(dragEvent('dragover', transfer));
   },
 };
+
+const noop = (): void => undefined;
+
+/** The work page of an app: the shell takes the screen and the board scrolls in its pane. */
+const WorkPage = () => (
+  <G.WorkspaceShell
+    viewport="fixed"
+    header={<G.TopBar position="static" brand={<G.IdentityLockup title="Studio" subtitle="Owner" />} actions={<G.Avatar name="Alex Morgan" size="md" onPress={noop} />} />}
+    navigation={<G.Sidebar label="Workspace" groups={[{ id: 'main', items: [{ id: 'work', label: 'Work', href: '#work' }] }]} selectedKey="work" />}
+    navigationLabel="Workspace navigation"
+    navigationVisibility="wide"
+    primaryLabel="Work"
+    primary={
+      <G.Page chrome="panes" layout="workspace" header={{ title: 'Work' }}>
+        <G.PaneGrid label="Work" areas={['main']}>
+          <G.Pane area="main" scroll label="Board"><G.PaneSection><LongBesideShort endBand={{ id: 'drop', label: 'Drop here to call it off' }} /></G.PaneSection></G.Pane>
+        </G.PaneGrid>
+      </G.Page>
+    }
+  />
+);
+
+/** A board taller than its pane, a card held: the end band stands at the foot of what is seen, over the cards, wherever the pane is scrolled. */
+export const EndBandInTallBoard: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: () => <WorkPage />,
+  play: async ({ canvasElement }) => {
+    boxOf(canvasElement, `[data-grammar-row-id="${LONG_STAGE[1] ?? ''}"]`).dispatchEvent(dragEvent('dragstart', new DataTransfer()));
+    await settle();
+  },
+};
+
+/** The same page at rest, to drag by hand. */
+export const TallBoardAtRest: Story = { parameters: { layout: 'fullscreen' }, render: () => <WorkPage /> };
