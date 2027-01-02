@@ -323,17 +323,10 @@ export const createStack = (dependencies: StackDependencies = {}): StackApi => {
 
     /** Removes the shared containers, with their data, that `inUse` does not name; the caller holds the `up` lock. */
     const removeContainers = async (inUse: ReadonlySet<string>): Promise<void> => {
-        const removed: Array<string> = []
-        let remaining = 0
-        for (const listed of await listContainers()) {
-            if (inUse.has(listed.name)) {
-                remaining += 1
-                continue
-            }
-            await docker.remove(listed.name)
-            removed.push(listed.name)
-        }
-        if (remaining === 0) await docker.try(["network", "rm", STACK_NETWORK])
+        const listed = (await listContainers()).map(({ name }) => name)
+        const removed = listed.filter((name) => !inUse.has(name))
+        await Promise.all(removed.map((name) => docker.remove(name)))
+        if (removed.length === listed.length) await docker.try(["network", "rm", STACK_NETWORK])
         await registry().update((fresh) => {
             for (const [name, lease] of Object.entries(fresh.proxyPorts)) {
                 if (lease.container !== null && removed.includes(lease.container)) delete fresh.proxyPorts[name]
