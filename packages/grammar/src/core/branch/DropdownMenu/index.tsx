@@ -4,7 +4,7 @@ import { LoadingScope } from "../../regionScope.js"
 import { Description as HeroDescription, Dropdown as HeroDropdown, Header as HeroHeader, Kbd as HeroKbd, Label as HeroLabel, Separator as HeroSeparator, Switch as HeroSwitch } from "@heroui/react"
 import { selectionTick } from "../../selectionTick.js"
 import { HeroChevronRight } from "../../leaf/Icon/heroicons.js"
-import type { ReactNode } from "react"
+import { useId, type ReactNode } from "react"
 import { useCollectionItemPresentation, type ItemDescriptionLines } from "../../collectionItem.js"
 import { overlayOpenProps, useOverlayContainer, type OverlayOpenState } from "../../overlayScope.js"
 import { Badge } from "../../leaf/Badge/index.js"
@@ -36,6 +36,11 @@ export type DropdownMenuItem = {
     readonly badgeLabel?: string
     /** The tone of the count: `neutral` (default) or the tones of a navigation count. */
     readonly badgeTone?: NavigationBadgeTone
+    /**
+     * A mark at the item's end, as a navigation item's: a lock, a `StatusDot`. The item's name is its label, so the mark is announced
+     * as its description: give it words (`Icon ariaLabel`).
+     */
+    readonly trailing?: ReactNode
     /** The item is the page the person is on: drawn in the accent soft pair, `aria-current="page"`. */
     readonly isCurrent?: boolean
     /** A destination: the item renders a real link. */
@@ -93,7 +98,8 @@ export type DropdownMenuSwitch = {
 
 export type DropdownMenuEntry = DropdownMenuItem | DropdownMenuSection | DropdownMenuSwitch
 
-export type DropdownMenuPlacement = "bottom start" | "bottom end" | "top start" | "top end"
+/** `end` stands the menu beside its trigger, where the whole height of the window is free: for a long menu of a sidebar. */
+export type DropdownMenuPlacement = "bottom start" | "bottom end" | "top start" | "top end" | "end"
 
 export type DropdownMenuProps = NoChildren & OverlayOpenState & {
     /**
@@ -143,6 +149,7 @@ export const DropdownMenu = ({
     const presentation = useCollectionItemPresentation()
     const { anchor, container } = useOverlayContainer("DropdownMenu")
     const items = collectItems(entries)
+    const menuId = useId()
     const handleAction = (key: string | number) => {
         const id = String(key)
         items.get(id)?.onAction?.()
@@ -156,6 +163,7 @@ export const DropdownMenu = ({
                 <span aria-hidden="true" className="starci-core-icon" data-usage="control" data-grammar-menu-mark="true">{item.mark}</span>
             )
         const badgeText = iconButtonBadgeText(item.badge)
+        const trailingId = item.trailing == null ? undefined : `${menuId}-trailing-${item.id.replaceAll(/\s/gu, "-")}`
         const content = (
             <>
                 {selectionMode === undefined ? null : <HeroDropdown.ItemIndicator>{selectionTick}</HeroDropdown.ItemIndicator>}
@@ -167,6 +175,7 @@ export const DropdownMenu = ({
                     </div>
                 )}
                 {badgeText === null ? null : <span aria-hidden="true" className="starci-core-menu-item-badge" data-grammar-menu-badge="true" data-grammar-badge-tone={item.badgeTone ?? "neutral"}><Badge kind="count" tone={item.badgeTone ?? "neutral"}>{badgeText}</Badge></span>}
+                {trailingId === undefined ? null : <span id={trailingId} className="starci-core-menu-item-trailing" data-grammar-menu-trailing="true">{item.trailing}</span>}
                 {item.shortcut === undefined ? null : (
                     <HeroKbd data-grammar-menu-shortcut="true" slot="keyboard" variant="light"><KbdChord keys={item.shortcut} /></HeroKbd>
                 )}
@@ -179,6 +188,7 @@ export const DropdownMenu = ({
                 id={item.id}
                 aria-label={badgeText === null ? item.label : `${item.label}, ${item.badgeLabel ?? badgeText}`}
                 aria-current={item.isCurrent === true ? "page" : undefined}
+                {...(trailingId === undefined ? {} : { "aria-describedby": trailingId })}
                 data-grammar-current={item.isCurrent === true ? "true" : undefined}
                 textValue={item.label}
                 variant={tone === "danger" ? "danger" : "default"}

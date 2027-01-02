@@ -2,6 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.68.4 - 2027-01-02
+
+- Fixed: the menu behind the `more` item of a `Sidebar` stands beside the sidebar and uses the whole height of the window. It opened upwards over the sidebar and the top bar, and a long one had to be scrolled to its last page. In a drawer it opens as before. App follow-up: none.
+- Fixed: the `trailing` of a page behind `more` (a lock, a status dot) is drawn at the end of its row and read out as its description, as in the sidebar itself. It was dropped. App follow-up: an app that wrote the reason into the page's label moves it back into `trailing`.
+- Added: an item of a `DropdownMenu` takes `trailing`, and the menu takes `placement="end"`. App follow-up: none.
+
 ## 0.68.3 - 2027-01-02
 
 - Look: the options of a `RadioGroup`, a `CheckboxGroup` and a `GradedChoice` stand 8 apart, and the name of a group (or its guidance) stands 16 over the first of them, in both families, with a mouse and by touch. The name stood 8 over them and they stood 12 apart, so it read as one more option. Options along one line keep 12 between them. A `segments` bar of Core stands 8 under its name, as an input does. App follow-up: none; an app that corrected the distance itself takes its correction out.

@@ -4095,11 +4095,14 @@
     }
     /* @grammar-owner: Icon */
 
-    .starci-core-menu-item-badge {
+    .starci-core-menu-item-badge,
+    .starci-core-menu-item-trailing {
         display: inline-flex;
         flex: none;
         margin-inline-start: auto;
     }
+    /* Beside a count the mark follows it. */
+    .starci-core-menu-item-badge + .starci-core-menu-item-trailing { margin-inline-start: 0; }
     .starci-core-sidebar-footer {
         min-width: 0;
         padding: var(--grammar-inset);

@@ -88,3 +88,23 @@ export const PhoneHeaderDrawer: Story = {
     );
   },
 };
+
+/** A destination behind "More" the person may not open: its lock ends the row and says why, as in the sidebar itself. */
+const MORE_LONG: G.SidebarMore = {
+  ...MORE,
+  groups: ['operate', 'setup', 'admin'].map((group) => ({
+    id: group,
+    label: group,
+    items: [1, 2, 3, 4].map((place) => ({
+      id: `${group}-${String(place)}`,
+      label: `Page ${String(place)}`,
+      source: UserGlyph,
+      ...(place === 2 ? { isDisabled: true, trailing: <G.Icon source={SettingsGlyph} usage="control" ariaLabel="You have no right to open this page" /> } : {}),
+      ...(place === 3 ? { badge: 3 } : {}),
+    })),
+  })),
+};
+
+/** Twelve destinations behind "More": the menu stands beside the sidebar and covers none of it. */
+export const LongMenuBeside: Story = { render: () => <SidebarPreview isCollapsed={false} start="overview" more={MORE_LONG} /> };
+export const LongMenuBesideRail: Story = { render: () => <SidebarPreview isCollapsed start="overview" more={MORE_LONG} /> };

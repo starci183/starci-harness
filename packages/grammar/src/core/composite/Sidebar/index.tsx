@@ -180,6 +180,7 @@ export const Sidebar = ({
             ...(item.badge === undefined ? {} : { badge: item.badge }),
             ...(item.badgeLabel === undefined ? {} : { badgeLabel: item.badgeLabel }),
             ...(item.badgeTone === undefined ? {} : { badgeTone: item.badgeTone }),
+            ...(item.trailing == null ? {} : { trailing: item.trailing }),
             ...(item.isDisabled === undefined ? {} : { isDisabled: item.isDisabled }),
             ...(item.href === undefined ? {} : { href: item.href }),
             isCurrent: item.id === selectedKey,
@@ -273,7 +274,8 @@ export const Sidebar = ({
                     <Separator />
                     <DropdownMenu
                         rows="nav"
-                        placement={presentation === "rail" ? "bottom start" : "top start"}
+                        /* Beside the sidebar, where the whole height of the window is free; a drawer has no room beside it. */
+                        placement={presentation === "drawer" ? "top start" : "end"}
                         entries={moreEntries}
                         onAction={(id) => { hideTooltip(); onAction?.(id); if (presentation === "drawer") overlayState?.close() }}
                         trigger={
