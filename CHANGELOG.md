@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 2.2.21 - 2027-01-02
 
+- Changed: the CLI requires @starci/hfs@6.20.20, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).
+
 - Added: an image can carry the commit it was built at (`@starci/hfs` 6.20.20). App follow-up: in its changelog.
 
 ## 2.2.20 - 2027-01-02
