@@ -10,9 +10,10 @@ type Story = StoryObj;
 
 const noop = () => undefined;
 const KEYS = [{ id: 'auto', label: 'Tự chọn', description: 'Loại vừa đủ cho từng việc' }, { id: 'hard', label: 'Loại lớn', description: 'Việc khó, trả lời chậm hơn' }];
+const AGENTS = [{ id: 'code', label: 'Claude Code', description: 'Còn 62% gói', logo: G.claudeCodeLogo }, { id: 'codex', label: 'Codex', description: 'Còn 88% gói', logo: G.codexLogo }, { id: 'gravity', label: 'Antigravity', description: 'Chưa đăng nhập trên máy này', logo: G.antigravityLogo, isDisabled: true }];
 const DESKS = [{ id: 'desk', label: 'Máy bàn ở quầy thư viện tầng hai', description: 'Đang mở' }, { id: 'laptop', label: 'Máy xách tay', description: 'Máy đang tắt', isDisabled: true }];
 
-const Composer = ({ first, isOpen, value }: { readonly first: string; readonly isOpen?: boolean; readonly value?: string }) => {
+const Composer = ({ first, isOpen, isPair, value }: { readonly first: string; readonly isOpen?: boolean; readonly isPair?: boolean; readonly value?: string }) => {
   const [id, setId] = useState(first);
   const all = [...KEYS, ...DESKS];
   const selection = { mode: 'single' as const, selectedIds: [id], onChange: (ids: readonly string[]) => setId(ids[0] ?? id) };
@@ -20,6 +21,7 @@ const Composer = ({ first, isOpen, value }: { readonly first: string; readonly i
   const picker = (
     <G.DropdownMenu
       placement="top start"
+      phoneSheet={{ title: 'AI nào trả lời?', closeLabel: 'Đóng' }}
       {...(isOpen === true ? { defaultOpen: true } : {})}
       trigger={<G.Button endCaret startContent={<G.Icon source={isDesk ? HeroServer : HeroSparkles} usage="control" />}>{all.find((one) => one.id === id)?.label ?? ''}</G.Button>}
       entries={[
@@ -29,7 +31,23 @@ const Composer = ({ first, isOpen, value }: { readonly first: string; readonly i
       ]}
     />
   );
-  return <G.Textarea label="Tin nhắn" isLabelHidden placeholder="Hỏi về sách, lịch, phiếu mượn" {...(value === undefined ? {} : { defaultValue: value })} onSubmitShortcut={noop} footStart={picker} endActions={<G.IconButton glyph="attach" label="Đính kèm" onPress={noop} />} send={{ label: 'Gửi', onPress: noop }} />;
+  const desk = (
+    <G.DropdownMenu
+      placement="top start"
+      phoneSheet={{ title: 'Trả lời ở đâu?', closeLabel: 'Đóng' }}
+      trigger={<G.Button endCaret startContent={<G.Icon source={HeroServer} usage="control" />}>Máy chung của thư viện</G.Button>}
+      entries={[{ kind: 'section', id: 'places', label: 'Máy của bạn', selection: { mode: 'single', selectedIds: ['shared'], onChange: noop }, items: [{ id: 'shared', label: 'Máy chung của thư viện', iconSource: HeroServer }] }]}
+    />
+  );
+  const agent = (
+    <G.DropdownMenu
+      placement="top start"
+      phoneSheet={{ title: 'AI nào trên máy này?', closeLabel: 'Đóng' }}
+      trigger={<G.Button endCaret startBrand={AGENTS.find((one) => one.id === first)?.logo ?? G.antigravityLogo}>{AGENTS.find((one) => one.id === first)?.label ?? 'Antigravity'}</G.Button>}
+      entries={[{ kind: 'section', id: 'agents', label: 'AI trên máy này', selection: { mode: 'single', selectedIds: [first], onChange: noop }, items: AGENTS }]}
+    />
+  );
+  return <G.Textarea label="Tin nhắn" isLabelHidden placeholder="Hỏi về sách, lịch, phiếu mượn" {...(value === undefined ? {} : { defaultValue: value })} onSubmitShortcut={noop} footStart={isPair === true ? <>{desk}{AGENTS.some((one) => one.id === first) ? agent : picker}</> : picker} endActions={<G.IconButton glyph="attach" label="Đính kèm" onPress={noop} />} send={{ label: 'Gửi', onPress: noop }} />;
 };
 
 const RIGHTS = [{ value: 'read', label: 'Xem sách' }, { value: 'lend', label: 'Cho mượn' }, { value: 'money', label: 'Thu tiền phạt' }];
@@ -52,6 +70,10 @@ const Scene = ({ isOpen = false }: { readonly isOpen?: boolean }) => (
   <G.Stack gap="section">
     <Nested />
     <Composer first="desk" />
+    <Composer first="desk" isPair />
+    <Composer first="code" isPair />
+    <Composer first="codex" isPair />
+    <Composer first="gravity" isPair />
     <Composer first="auto" value={'Tìm giúp những cuốn sách về lịch sử vùng đất phương Nam còn trên kệ, rồi soạn một tin nhắn gửi bạn đọc đang chờ'} />
     <G.Textarea label="Tin nhắn" isLabelHidden isLoading onSubmitShortcut={noop} footStart={<span />} />
     <Composer first="auto" isOpen={isOpen} />
@@ -60,4 +82,5 @@ const Scene = ({ isOpen = false }: { readonly isOpen?: boolean }) => (
 
 export const CoreLight: Story = { globals: { grammarFamily: 'core', grammarTheme: 'light' }, render: () => <G.SurfaceCard><Scene isOpen /></G.SurfaceCard> };
 export const CoreDark: Story = { globals: { grammarFamily: 'core', grammarTheme: 'dark' }, render: () => <G.SurfaceCard><Scene /></G.SurfaceCard> };
+export const Phone: Story = { globals: { grammarFamily: 'core', grammarTheme: 'light' }, parameters: { layout: 'fullscreen' }, render: () => <div style={{ padding: 16, background: 'var(--surface)' }}><G.Stack gap="section"><Composer first="desk" isPair /><Composer first="code" isPair /><Composer first="codex" isPair /><Composer first="gravity" isPair /></G.Stack></div> };
 export const OffsetPop: Story = { globals: { grammarFamily: 'offset-pop' }, render: () => <Scene /> };

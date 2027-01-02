@@ -7669,7 +7669,8 @@
     .starci-core-textarea-box[data-grammar-composer-foot] { flex-wrap: wrap; }
     .starci-core-textarea-box[data-grammar-composer-foot] > .starci-core-textarea-control { order: -1; flex-basis: 100%; }
     .starci-core-textarea-box[data-grammar-composer-box="own"][data-grammar-composer-foot] > .starci-core-textarea-control { padding-inline: calc(var(--grammar-inset-card) - var(--starci-core-composer-inset)); }
-    .starci-core-textarea-foot { display: flex; flex: 1 1 0; min-inline-size: 0; align-items: center; gap: var(--grammar-identity-gap); }
+    /* Several choices share the foot: a short name keeps its room and the long ones divide what is left. */
+    .starci-core-textarea-foot { display: grid; flex: 1 1 0; grid-auto-columns: minmax(0, max-content); grid-auto-flow: column; justify-content: start; min-inline-size: 0; align-items: center; gap: var(--grammar-identity-gap); }
 
     /* @grammar-owner: Button */
     /* A choice (`Button endCaret`) gives way where its place is narrow: the name is cut, the mark and the caret stay. */

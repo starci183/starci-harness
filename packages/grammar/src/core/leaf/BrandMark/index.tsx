@@ -1,3 +1,6 @@
+"use client"
+
+import { useId } from "react"
 import { CORE_LOGOS } from "../../logos/coreLogos.js"
 import type { Logo, LogoSource } from "../../logos/logo.js"
 import type { NoChildren } from "../../tier.js"
@@ -23,11 +26,28 @@ export type BrandMarkProps = NoChildren & {
  */
 export const BrandMark = ({ name }: BrandMarkProps) => {
     const logo = typeof name === "string" ? CORE_LOGOS[name] : name
-    const { viewBox = "0 0 24 24", path, color, hex, isBlack = false, more = [] }: Logo = logo
-    const fill = color ?? (hex === undefined || isBlack ? undefined : `#${hex}`)
+    const { viewBox = "0 0 24 24", path, color, hex, isBlack = false, more = [], fade, glows }: Logo = logo
+    const id = useId()
+    const fill = fade !== undefined ? `url(#${id}fade)` : color ?? (hex === undefined || isBlack ? undefined : `#${hex}`)
     return (
         <svg className="starci-core-brand-mark" data-component="BrandMark" data-grammar-brand-mark={logo.name} data-tier="leaf" viewBox={viewBox} fill="currentColor" aria-hidden="true" focusable="false">
             <path d={path} {...(fill === undefined ? {} : { style: { fill } })} />
+            {fade === undefined ? null : (
+                <linearGradient id={`${id}fade`} x1="0" y1="0" x2="0" y2="1">{fade.map((stop) => <stop key={stop.at} offset={stop.at} stopColor={`#${stop.hex}`} />)}</linearGradient>
+            )}
+            {glows === undefined ? null : (
+                <>
+                    <clipPath id={`${id}cut`}><path d={path} /></clipPath>
+                    <g clipPath={`url(#${id}cut)`}>
+                        {glows.map((glow, index) => (
+                            <g key={glow.path}>
+                                <filter id={`${id}glow${index}`} x="-100%" y="-100%" width="300%" height="300%" colorInterpolationFilters="sRGB"><feGaussianBlur stdDeviation={glow.blur} /></filter>
+                                <path d={glow.path} style={{ fill: `#${glow.hex}` }} filter={`url(#${id}glow${index})`} />
+                            </g>
+                        ))}
+                    </g>
+                </>
+            )}
             {more.map((part) => <path key={part.path} d={part.path} style={{ fill: part.color }} />)}
         </svg>
     )

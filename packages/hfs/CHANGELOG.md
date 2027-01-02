@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.20.14 - 2027-01-02
+
+- Changed: the pin of `@starci/grammar` is 0.68.7. App follow-up: none.
+
 ## 6.20.13 - 2027-01-02
 
 - Fixed: `app stack status` and `app stack verify` of a dev environment name no gallery that nobody started. `up` leaves it out on purpose, and the table still called it a failure. App follow-up: none.

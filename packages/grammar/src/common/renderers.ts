@@ -39,6 +39,7 @@ export { TextAction, type TextActionAppearance, type TextActionProps, type TextA
 export { BrandMark, type BrandMarkName, type BrandMarkProps, type CoreLogoName, type Logo, type LogoName, type LogoSource } from "../core/leaf/BrandMark/index.js"
 // The logos no page carries unless it names one: hand the constant to an option (`logo: redisLogo`).
 export { instagramLogo, facebookLogo, whatsappLogo, telegramLogo, tiktokLogo, gmailLogo, lineLogo, viberLogo, wechatLogo, xLogo, youtubeLogo, discordLogo, googlechatLogo } from "../core/logos/channelLogos.js"
+export { claudeCodeLogo, codexLogo, antigravityLogo } from "../core/logos/agentLogos.js"
 export { postgresqlLogo, mongodbLogo, mysqlLogo, redisLogo, expressLogo, nestjsLogo, nodedotjsLogo, dockerLogo, kubernetesLogo, rabbitmqLogo, apachekafkaLogo, nginxLogo, graphqlLogo, typescriptLogo, javascriptLogo, goLogo, pythonLogo, reactLogo, nextdotjsLogo, elasticsearchLogo, minioLogo, jestLogo, rustLogo } from "../core/logos/techLogos.js"
 export { ShareTargets, type ShareTarget, type ShareTargetsProps } from "../core/composite/ShareTargets/index.js"
 export { SocialSignIn, type SocialSignInProps, type SocialSignInProvider } from "../core/composite/SocialSignIn/index.js"

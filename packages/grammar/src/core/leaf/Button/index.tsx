@@ -6,7 +6,7 @@ import { useId, type ReactNode } from "react"
 import { useGroundContext } from "../../groundContext.js"
 import { useOverlayContainer } from "../../overlayScope.js"
 import { tooltipContentClassName } from "../../tooltipClassName.js"
-import { BrandMark, type BrandMarkName } from "../BrandMark/index.js"
+import { BrandMark, type BrandMarkName, type LogoSource } from "../BrandMark/index.js"
 import { Icon } from "../Icon/index.js"
 import { glyphSource, type GlyphName } from "../Icon/glyphs.js"
 import { useStanding } from "../../standingContext.js"
@@ -175,12 +175,14 @@ type ButtonReference = {
 type ButtonChoice = {
     readonly variant?: "border"
     readonly endCaret: true
-    readonly startContent?: ReactNode
     readonly endContent?: never
     readonly startGlyph?: never
-    readonly startBrand?: never
     readonly endArrow?: never
-}
+} & (
+    | { readonly startContent?: ReactNode; readonly startBrand?: never }
+    /** The choice is a product with a logo: a core logo's name or another logo's constant (`codexLogo`), as an option's `logo`. */
+    | { readonly startContent?: never; readonly startBrand?: LogoSource }
+)
 
 /** What a Button shows beside its label: the mark and the caret of a choice it opens, nothing or the arrow of where it goes (any look), on the primary the glyph of what it does, on a border button the plus of a new thing, or the glyph and the state of a thing it names. */
 export type ButtonIcons = ButtonText | ButtonPrimaryDoes | ButtonMakes | ButtonReference | ButtonChoice
