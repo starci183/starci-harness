@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 2.2.17 - 2027-01-02
 
+- Changed: the CLI requires @starci/hfs@6.20.16, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).
+
 - Changed: tests leave nothing behind. The last integration, e2e or contract run removes the test databases (`@starci/test-world` 2.4.0), and the cache of jest lies in the checkout and goes with it (`@starci/jest-preset` 3.2.1). App follow-up: none.
 - Fixed: a spec of the CLI starts an npm install again that never exits. App follow-up: none.
 
