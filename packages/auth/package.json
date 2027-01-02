@@ -82,7 +82,7 @@
     "@nestjs/passport": "11.0.5",
     "@starci/common": "1.0.4",
     "bcryptjs": "3.0.3",
-    "jose": "6.2.12",
+    "jose": "6.3.1",
     "passport": "0.7.0",
     "passport-google-oauth20": "2.0.0",
     "passport-local": "1.0.0",
@@ -120,7 +120,7 @@
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.72.0"
+    "typescript-eslint": "8.79.0"
   },
   "publishConfig": {
     "access": "public",
