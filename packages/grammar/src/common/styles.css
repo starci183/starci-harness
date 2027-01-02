@@ -4885,9 +4885,9 @@
         overflow: hidden;
     }
 
-    /* A narrow head keeps the name whole: the state beside it takes the next line before it costs the name its own. */
+    /* A narrow head keeps the name whole: the state beside it takes the next line before it costs the name its own. A button there acts on the name, so it stays beside it and the name is cut. */
     @container (max-width: 36rem) {
-        .starci-core-pane-header-title-line { flex-wrap: wrap; row-gap: var(--grammar-identity-gap); }
+        .starci-core-pane-header-title-line:not(:has(> .starci-core-pane-header-status [data-component="IconButton"])) { flex-wrap: wrap; row-gap: var(--grammar-identity-gap); }
     }
 
     .starci-core-pane-header-status { display: inline-flex; flex: none; }
@@ -9437,6 +9437,7 @@
             -webkit-box-orient: vertical;
             -webkit-line-clamp: 2;
             white-space: normal !important;
+            text-wrap: balance !important;
         }
     }
 
@@ -10383,8 +10384,8 @@
         line-height: var(--grammar-leading-tight) !important;
     }
 
-    /* No word stands alone on a heading's last line: a heading that wraps shares its words between its lines. */
-    .grammar-common-root [data-component="Heading"][data-scale],
+    /* No word stands alone on a heading's last line: a heading that wraps shares its words between its lines. The name in a pane's head is one line, so it is not one of them. */
+    .grammar-common-root [data-component="Heading"][data-scale]:not([data-grammar-in-pane-header]),
     .starci-core-page-header-title,
     :is(.starci-type-display-hero, .starci-type-display-section){
         text-wrap: balance !important;

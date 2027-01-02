@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.20.17 - 2027-01-02
+
+- Changed: the pin of `@starci/grammar` is 0.68.9. App follow-up: none.
+
 ## 6.20.16 - 2027-01-02
 
 - Changed: the pins of `@starci/jest-preset` and `@starci/test-world` are 3.2.1 and 2.4.0. App follow-up: none.

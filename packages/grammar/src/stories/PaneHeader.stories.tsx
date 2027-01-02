@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect } from "storybook/test"
 import * as G from "../common/index.js"
-import { EllipsisGlyph, Matrix, SettingsGlyph, State, noop } from "./fixtures.js"
+import { CaretDownGlyph, EllipsisGlyph, Matrix, SettingsGlyph, State, noop } from "./fixtures.js"
 
 /*
  * The head of a pane: the heads of a grid row share one height, the back control
@@ -69,6 +69,28 @@ export const LongTitlePhone: Story = {
         <Matrix>
             <State label="Title, tag and two actions" direction="column">
                 <G.PaneHeader title="Chăm sóc khách hàng thân thiết" description="Private room with this agent" status={<G.Badge>Agent</G.Badge>} actions={actions} back={{ label: "Back to the list", onPress: noop }} headingLevel={1} />
+            </State>
+        </Matrix>
+    ),
+}
+
+const switcher = <G.IconButton variant="link" source={CaretDownGlyph} label="Open another one" />
+
+/** The button that changes what the head names (`status`) stays beside the name: the name is cut before it, so heads side by side keep one height. A state in words still takes the next line of a narrow head. */
+export const LongTitleWithSwitcher: Story = {
+    render: () => (
+        <Matrix>
+            <State label="Three narrow heads side by side" direction="column">
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(16rem, 1fr))", gap: "1rem", alignItems: "start" }}>
+                    <G.PaneHeader title="Orders" status={switcher} actions={actions} />
+                    <G.PaneHeader title="Every order of the spring season that is still waiting for a reply" status={switcher} actions={actions} />
+                    <G.PaneHeader title="Replies" actions={actions} />
+                </div>
+            </State>
+            <State label="A state in words" direction="column">
+                <div style={{ inlineSize: "20rem" }}>
+                    <G.PaneHeader title="Every order of the spring season" status={<G.Badge tone="warning">Needs a decision</G.Badge>} actions={actions} />
+                </div>
             </State>
         </Matrix>
     ),

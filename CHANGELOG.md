@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.2.18 - 2027-01-02
+
+- Fixed: the name in a pane's head is one line with its button beside it, and a capacity line never runs through a bar's value (`@starci/grammar` 0.68.9). App follow-up: none.
+
 ## 2.2.17 - 2027-01-02
 
 - Changed: the CLI requires @starci/hfs@6.20.16, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).

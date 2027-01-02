@@ -2,6 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.68.9 - 2027-01-02
+
+- Fixed: a long name in a `PaneHeader` is one line, cut with an ellipsis, from 48rem up; it took a second line, for the rule that shares a heading's words between its lines won over it. App follow-up: none.
+- Fixed: an `IconButton` in the `status` of a `PaneHeader` stays beside the name in a narrow head, so heads side by side keep one height. A `Badge` or `StatusDot` takes the next line as before. App follow-up: none.
+- Look: a value of a `BarChart` that a capacity line would run through stands over the line, and no value has a white edge any more. App follow-up: none.
+
 ## 0.68.8 - 2027-01-02
 
 - Added: `ButtonGrid` (`label`, `columns`, `items`), buttons joined into one block: one frame with round outer corners, square cells that touch, one line between them, each cell the one control height (40, 44 on a phone) and a glyph alone a square. The rows follow from the number of items, and the last cell fills a short last row. Each item has its own `onPress`, or the grid has one chosen cell: `selectedId` (`null` for none) and `onSelect`. A cell shows its `label`, a glyph alone (`isIconOnly`, `source`), or the label at the start with a `detail` and an `endSource` at the end. The cell under the pointer and the chosen one take the family's neutral ground (light grey in Core, never the accent). In Offset Pop the block is one key: ink lines of 2 and one wall under it. App follow-up: bordered `Button`s or `IconButton`s that the app put side by side in a rounded box of its own (zoom in and out, the views of a room) become one `ButtonGrid`, and the box goes.

@@ -15,8 +15,8 @@ pins:
     version: 0.2.5
     side: fe
   '@starci/grammar':
-    version: 0.68.8
-    range: '~0.68.8'
+    version: 0.68.9
+    range: '~0.68.9'
     side: fe
   '@starci/next-i18n':
     version: 0.1.5
@@ -88,7 +88,7 @@ pins:
     version: 1.0.0
     side: be
   '@starci/hfs':
-    version: 6.20.16
+    version: 6.20.17
     side: both
   typescript:
     version: 5.9.3

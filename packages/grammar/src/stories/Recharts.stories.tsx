@@ -222,6 +222,20 @@ export const BarChartOneLook: Story = {
   ),
 };
 
+const nearLimit = [0.93, 1.02, 0.97, 1.4, 0.99, 0.6, 1.08].map((value, index) => ({ day: `D${index + 1}`, value }));
+const millions = (value: number) => `${value.toLocaleString('vi-VN')} tr`;
+
+/** Values just under, on and over the limit: the line never runs through a number, and a number keeps its unit on its line, on a phone too. */
+export const BarChartValuesNearTheLimit: Story = {
+  render: () => (
+    <Matrix maxWidth={720}>
+      <State label="The line beside the values" direction="column">
+        <E.BarChart data={nearLimit} xKey="day" yKey="value" quiet showValues capacity={{ value: 1, label: 'Limit 1 tr' }} height={200} ariaLabel="Spent per day" emptyLabel="Nothing yet" formatY={millions} />
+      </State>
+    </Matrix>
+  ),
+};
+
 /** The name of a limit stands over the drawing, never on a bar, also when every bar is taller than the line, and clear of the values over the bars. */
 export const BarChartLimitUnderTheBars: Story = {
   render: () => (

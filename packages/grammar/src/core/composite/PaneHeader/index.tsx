@@ -43,7 +43,7 @@ export type PaneHeaderProps = NoChildren & {
     readonly meta?: ReactNode
     /** The identity mark left of the title: an `Avatar`, an `IconTile`, or for a group room an `AvatarGroup layout="grid"` (the Zalo-style cluster, the size of an Avatar). */
     readonly mark?: ReactNode
-    /** Settled facts beside the title: one `Badge` or `StatusDot`. */
+    /** Settled facts beside the title: one `Badge` or `StatusDot`, which takes the next line in a narrow head; or the one `IconButton` that changes what the title names, which stays beside it. */
     readonly status?: ReactNode
     /**
      * The pane's commands at the trailing end, never shrunk: icon buttons and at most one `Button` (the primary one). Further text commands are `secondary`,
