@@ -30,7 +30,21 @@ const sibling = (version: string, files: Readonly<Record<string, string>>): Prom
     packed(`sibling-${version}`, { "package.json": JSON.stringify({ name: "@starci/spec-sibling", version, type: "module", exports: { "./*": "./*" } }), ...files })
 const cli = (version: string, needs: string, files: Readonly<Record<string, string>>): Promise<string> =>
     packed(`cli-${version}`, { "package.json": JSON.stringify({ name: "spec-cli", version, type: "module", dependencies: { "@starci/spec-sibling": `file:${needs.replaceAll("\\", "/")}` } }), ...files })
-const loads = (tarball: string): Promise<void> => assertCliLoads({ tarball, name: "spec-cli", registry: ["--offline"] })
+
+/**
+ * The real install of these two small packages takes about a second. npm may finish it and never exit (run 53274621581), and the budget of an install, a quarter of an
+ * hour, is for a whole tree: here it is ended after half a minute without working and started again, three times at most, so npm's own hang is no red test.
+ */
+const installs = async (request: RunRequest): Promise<RunResult> => {
+    let ran = await runProcess({ ...request, timeoutMs: 30_000 })
+    for (let tried = 1; tried < 3 && ran.reason === TIMED_OUT; tried += 1) {
+        rmSync(join(request.cwd, "node_modules"), { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
+        ran = await runProcess({ ...request, timeoutMs: 30_000 })
+    }
+    return ran
+}
+const quiet = { run: installs, say: () => undefined, wait: () => Promise.resolve() }
+const loads = (tarball: string): Promise<void> => assertCliLoads({ tarball, name: "spec-cli", registry: ["--offline"] }, quiet)
 
 void test("a CLI whose pinned sibling has all it imports may be published; one whose sibling lacks a module is refused, whether it is loaded at the start or late", async () => {
     const whole = await sibling("2.0.0", { "plan.mjs": "export const plan = 1\n", "late.mjs": "export const late = 1\n" })
@@ -68,7 +82,7 @@ void test("an install ended for not working is started once more in an emptied f
         if (start === 1) return Promise.resolve(hung(request))
         assert.equal(existsSync(join(request.cwd, "node_modules")), false, "what the hung install left is removed")
         assert.equal(existsSync(join(request.cwd, "package.json")), true)
-        return runProcess(request)
+        return installs(request)
     })
     await once.done
     assert.equal(once.starts(), 2)
@@ -85,7 +99,7 @@ void test("an install ended for not working is started once more in an emptied f
     assert.equal(failing.said.length, 0)
 
     const unserved = (request: RunRequest): RunResult => ({ ...hung(request), state: "failed", exitCode: 1, reason: "exit 1", stderr: "npm error code E404" })
-    const late = await told((request, start) => start < 3 ? Promise.resolve(unserved(request)) : runProcess(request))
+    const late = await told((request, start) => start < 3 ? Promise.resolve(unserved(request)) : installs(request))
     await late.done
     assert.equal(late.starts(), 3)
     assert.deepEqual(late.waited, [30_000, 30_000])
