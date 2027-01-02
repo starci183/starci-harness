@@ -76,6 +76,15 @@ export function shapesOf(state: DraftState | null, draft: string, errors: readon
     return state.keys
 }
 
+/** Whether a shape is seen on its page: `#root` has a height, or an element of the page is seen: a drawer or a dialog hangs over the page and gives
+ * `#root` none. What only a screen reader gets is one pixel large, so it is not. It runs in the page: it may use nothing of this module. */
+export const isSomethingDrawn = (): boolean =>
+    (document.getElementById("root")?.getBoundingClientRect().height ?? 0) > 0 ||
+    [...document.body.querySelectorAll("*")].some((one) => {
+        const { width, height } = one.getBoundingClientRect()
+        return width >= 8 && height >= 8 && one.checkVisibility({ visibilityProperty: true, opacityProperty: true })
+    })
+
 /** One picture of a shape at a width. */
 export interface DraftShot {
     readonly id: string
@@ -154,7 +163,7 @@ export async function runDraftShooter(options: RunDraftOptions): Promise<DraftRe
                     if (!(await waitStill(page))) errors.push("the page never stood still")
                     await fitViewportToScrollers(page, width, SHOT_HEIGHTS[width])
                     await waitStill(page)
-                    if (await page.evaluate(() => (document.getElementById("root")?.getBoundingClientRect().height ?? 0) === 0)) errors.push("nothing was drawn")
+                    if (!(await page.evaluate(isSomethingDrawn))) errors.push("nothing was drawn")
                     await page.screenshot({ path: file, fullPage: true, animations: "disabled", timeout: 60000 })
                     errors.push(...((await stateOfPage(page))?.errors ?? []).map(oneLine))
                     const notes = [...new Set(errors)]

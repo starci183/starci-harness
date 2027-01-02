@@ -1,6 +1,6 @@
 {
   "name": "@starci/gallery",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "description": "The gallery of a StarCi app's shapes: every block, page, layout and overlay drawn live from the code, with what its review found. Built with the StarCi Grammar.",
   "keywords": [
     "starci",

@@ -67,7 +67,7 @@ pins:
     version: 0.3.7
     side: both
   '@starci/gallery':
-    version: 0.2.9
+    version: 0.2.10
     side: fe
   '@starci/monitor':
     version: 1.0.0
@@ -88,7 +88,7 @@ pins:
     version: 1.0.0
     side: be
   '@starci/hfs':
-    version: 6.20.17
+    version: 6.20.18
     side: both
   typescript:
     version: 5.9.3

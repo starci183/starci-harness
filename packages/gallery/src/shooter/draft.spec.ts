@@ -4,7 +4,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { after, test } from "node:test"
 import ts from "typescript"
-import { handMarkup, runDraftShooter, shapesOf } from "./draft.ts"
+import { handMarkup, isSomethingDrawn, runDraftShooter, shapesOf } from "./draft.ts"
 import { findFrontEnd, packageFolder, resolveFromFrontEnd, tsAliases } from "./render.ts"
 
 const scratch = mkdtempSync(join(tmpdir(), "draft-spec-"))
@@ -107,4 +107,21 @@ test("an app without the package, a missing module, a bad width and a missing to
     await assert.rejects(run({ draft: "none.tsx" }), /no draft module/u)
     await assert.rejects(run({ widths: [800] }), /1440 and 390 only/u)
     await assert.rejects(run({}), /typescript is not installed/u)
+})
+
+test("a drawer or a dialog over a #root without height is drawn, an empty page and a word for a screen reader alone are not", () => {
+    const element = (width: number, height: number, isSeen = true): object => ({ getBoundingClientRect: () => ({ width, height }), checkVisibility: () => isSeen })
+    const isDrawnWith = (rootHeight: number, ...beside: readonly object[]): boolean => {
+        const root = element(1440, rootHeight)
+        Object.assign(globalThis, { document: { getElementById: () => root, body: { querySelectorAll: () => [root, ...beside] } } })
+        try {
+            return isSomethingDrawn()
+        } finally {
+            Reflect.deleteProperty(globalThis, "document")
+        }
+    }
+    assert.equal(isDrawnWith(40), true)
+    assert.equal(isDrawnWith(0, element(480, 900)), true)
+    assert.equal(isDrawnWith(0), false)
+    assert.equal(isDrawnWith(0, element(1, 1), element(480, 900, false)), false)
 })
