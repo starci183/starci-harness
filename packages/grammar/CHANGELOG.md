@@ -6,6 +6,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 - Look, Core: on the white a line stands between rows that are only read, as between rows with a command, so the lists of one page are one look. A row that is itself pressed still has none. App follow-up: none.
 - Look: a `BarChart` with `showValues` draws no grid and no numbers at the side, which said each value twice; with `quiet` its resting bars are a light grey and the chosen one the ink. A capacity line passes behind the values, and a value keeps to one line. App follow-up: give `formatY` short words ("1.5 m"); drop a `yAxisLabel` on a chart with `showValues`, it is not drawn.
+- Added: `AvatarGroup total`, the number of people the group really has when `items` holds only some: "+N", `overflowLabel` and `describe` count from it, and the member list ends with a line for those it cannot name. App follow-up: none.
 - Look: the bars of every `BarChart` have round tops and grow no wider than 56. App follow-up: none.
 
 ## 0.68.5 - 2027-01-02

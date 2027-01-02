@@ -49,6 +49,11 @@ export type AvatarGroupProps = NoChildren & {
     readonly label: string
     readonly items: ReadonlyArray<AvatarGroupItem>
     /**
+     * How many people the group really has, when `items` holds only some of them (a server that sends three faces and the number 47). "+N", `overflowLabel` and `describe` count from it, and
+     * the member list ends with `overflowLabel` of those it cannot name. Left out, or under the number of `items`, the items are everyone.
+     */
+    readonly total?: number
+    /**
      * `row` (default) overlaps the items in a line, for providers and channels beside a name; `grid` is the group's identity, the size of a single Avatar, drawn the
      * way Zalo draws it: NOT one big circle cut into tiles, but small round member avatars set close in a 2 by 2 cluster (two members stand on
      * the diagonal, three are two over one, four or more are three members and a count cell that reads the number of members). The cluster is never clipped by an
@@ -188,7 +193,7 @@ const useMemberList = () => {
 }
 
 /** The member list's rows: every member, its avatar (`md` over two lines, else `sm`), its name, its line and an agent's Chip, under the list's own title. */
-const MemberList = ({ id, label, title, items, agentLabel }: { readonly id: string; readonly label: string; readonly title: string | undefined; readonly items: ReadonlyArray<AvatarGroupItem>; readonly agentLabel: string | undefined }) => (
+const MemberList = ({ id, label, title, items, unnamed, agentLabel }: { readonly id: string; readonly label: string; readonly title: string | undefined; readonly items: ReadonlyArray<AvatarGroupItem>; readonly unnamed: string | undefined; readonly agentLabel: string | undefined }) => (
     <>
     {title === undefined || title === "" ? null : <span aria-hidden="true" className="starci-core-avatar-group-members-title">{title}</span>}
     <ul id={id} aria-label={label} className="starci-core-avatar-group-members" data-grammar-avatar-members="true">
@@ -211,6 +216,7 @@ const MemberList = ({ id, label, title, items, agentLabel }: { readonly id: stri
                 </span>
             </li>
         ))}
+        {unnamed === undefined ? null : <li className="starci-core-avatar-group-members-row" data-grammar-avatar-unnamed="true"><span className="starci-core-avatar-group-members-line">{unnamed}</span></li>}
     </ul>
     </>
 )
@@ -219,14 +225,14 @@ const MemberList = ({ id, label, title, items, agentLabel }: { readonly id: stri
  * A group of round items, people and marks together: an overlapping `row` or one Zalo-style `grid` identity. Items past `max - 1` collapse into one "+N" tile.
  * The group shows alone (no member names beside it); hover, focus or a tap opens the member list.
  */
-const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", photo, faces, overflowLabel, describe, agentLabel, hasMemberList = true, listTitle }: AvatarGroupProps) => {
+const AvatarGroupInner = ({ label, items, total, layout = "row", max = 4, size = "md", photo, faces, overflowLabel, describe, agentLabel, hasMemberList = true, listTitle }: AvatarGroupProps) => {
     const raisedAttr = useStanding().isRaised === true ? { "data-grammar-on-raised": "true" } : {}
-    const cells = layout === "grid" ? avatarClusterCells(items.length) : []
-    const { shown, hidden } = layout === "grid"
-        ? { shown: cells.filter((cell) => cell.kind === "member").length, hidden: items.length >= 4 ? items.length - 3 : 0 }
-        : faces !== undefined
-          ? { shown: Math.min(items.length, faces), hidden: Math.max(0, items.length - faces) }
-          : avatarGroupSlots(items.length, max)
+    const everyone = Math.max(items.length, Math.floor(total ?? 0))
+    // Under four the cluster has no count cell, so it is laid out for the faces there are.
+    const cells = layout === "grid" && items.length > 0 ? avatarClusterCells(everyone >= 4 ? everyone : items.length) : []
+    const room = layout === "grid" ? cells.filter((cell) => cell.kind === "member").length : faces ?? avatarGroupSlots(everyone, max).shown
+    const shown = Math.min(items.length, room)
+    const hidden = everyone - shown
     const visible = items.slice(0, shown)
     const groupName = describe !== undefined ? describe(visible.map((item) => item.name), hidden) : label
     const listId = useId()
@@ -246,8 +252,8 @@ const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", 
         >
             {photo !== undefined ? <Avatar name={label} src={photo} size={size} isDecorative /> : items.length === 0 ? <Avatar name={label} size={size} isDecorative /> : cells.map((cell) => {
                 if (cell.kind === "count") return (
-                    <span aria-label={overflowLabel(cell.hidden)} className="starci-core-avatar-group-count" data-grammar-avatar-count="true" data-grammar-cluster-slot={cell.slot} {...raisedAttr} key="count" role="img">
-                        <OverflowCount count={cell.hidden} text={String(cell.total)} />
+                    <span aria-label={overflowLabel(hidden)} className="starci-core-avatar-group-count" data-grammar-avatar-count="true" data-grammar-cluster-slot={cell.slot} {...raisedAttr} key="count" role="img">
+                        <OverflowCount count={hidden} text={String(cell.total)} />
                     </span>
                 )
                 const item = items[cell.index]
@@ -327,7 +333,7 @@ const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", 
                     data-grammar-overlay-surface="popover"
                     data-grammar-avatar-popover="true"
                 >
-                    <StandingReset isInOverlay isRaised><MemberList id={listId} label={label} title={listTitle} items={items} agentLabel={agentLabel} /></StandingReset>
+                    <StandingReset isInOverlay isRaised><MemberList id={listId} label={label} title={listTitle} items={items} unnamed={everyone > items.length ? overflowLabel(everyone - items.length) : undefined} agentLabel={agentLabel} /></StandingReset>
                 </AriaPopover>
             ) : null}
         </span>

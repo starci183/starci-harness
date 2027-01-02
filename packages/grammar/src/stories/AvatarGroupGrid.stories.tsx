@@ -51,6 +51,13 @@ export const Grid: Story = {
       <State label="Empty member data uses the named group's initials">
         <G.AvatarGroup label="Study group" layout="grid" items={[]} overflowLabel={overflowLabel} />
       </State>
+      <State label="Three faces sent, 47 people in all: the count and the last line of the list come from total">
+        <G.AvatarGroup label="Everyone" items={members.slice(0, 3)} total={47} overflowLabel={overflowLabel} />
+        <G.AvatarGroup label="Everyone" size="sm" items={members.slice(0, 3)} total={47} overflowLabel={overflowLabel} />
+        <G.AvatarGroup label="Everyone" layout="grid" items={members.slice(0, 3)} total={47} overflowLabel={overflowLabel} />
+        <G.AvatarGroup label="Everyone" layout="grid" items={members.slice(0, 2)} total={3} overflowLabel={overflowLabel} />
+        <G.AvatarGroup label="Everyone" items={members.slice(0, 3)} total={2} overflowLabel={overflowLabel} />
+      </State>
       <State label="The member row still stacks and takes the md size">
         <G.AvatarGroup label="Study group members" size="md" items={members} max={4} overflowLabel={overflowLabel} />
       </State>
