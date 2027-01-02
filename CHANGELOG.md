@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.2.10 - 2027-01-02
+
+- Look: the name of a group of options stands 16 over the first one and the options stand 8 apart, where the name stood 8 and the options 12 (`@starci/grammar` 0.68.3). App follow-up: in its changelog.
+
 ## 2.2.9 - 2027-01-02
 
 - Added: a model may declare `api: "responses"`, so an OpenAI model that refuses tools in chat completions is served through `/v1/responses` while its callers stay on chat completions (`@starci/ai-router` 0.15.0). App follow-up: in its changelog.
