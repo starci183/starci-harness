@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { useState } from "react"
 import * as G from "../common/index.js"
 import { Matrix, State, UploadGlyph, noop } from "./fixtures.js"
 
@@ -274,4 +275,23 @@ const DrawerSpacingDemo = () => (
 /** The same pane as a wide aside and opened as a drawer: the drawer is portalled into the Grammar root, so sections, rows and text keep the same spacing. */
 export const PaneDrawerSpacing: Story = {
     render: () => <DrawerSpacingDemo />,
+}
+
+const DrawerSidesDemo = () => {
+    const [open, setOpen] = useState<"nav" | "info" | null>(null)
+    const side = (area: "nav" | "info") => ({ area, isOpen: open === area, onOpenChange: (isOpen: boolean) => { setOpen(isOpen ? area : null) } })
+    return (
+        <div style={{ height: "26rem", display: "flex", maxWidth: "46rem" }}>
+            <G.PaneGrid label="Sides" areas={["nav main info"]} columns={["standard", "fill", "standard"]}>
+                <G.Pane {...side("nav")} label="Customers" collapse="drawer" openLabel="Open the customers" collapseLabel="Customers" closeLabel="Close"><DrawerPaneContent /></G.Pane>
+                <G.Pane area="main" label="Main"><G.PaneSection><G.Text>Main</G.Text></G.PaneSection></G.Pane>
+                <G.Pane {...side("info")} label="Details" collapse="drawer" openLabel="Open the details" collapseLabel="Customer info" closeLabel="Close"><DrawerPaneContent /></G.Pane>
+            </G.PaneGrid>
+        </div>
+    )
+}
+
+/** A grid narrow enough to fold both sides: the first column opens from the left edge, the last from the right, each against its own edge. */
+export const PaneDrawerSides: Story = {
+    render: () => <DrawerSidesDemo />,
 }

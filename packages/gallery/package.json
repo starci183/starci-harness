@@ -65,7 +65,7 @@
     "@heroicons/react": "2.2.0",
     "@heroui/react": "3.2.9",
     "@heroui/styles": "3.2.9",
-    "@starci/grammar": "0.68.0",
+    "@starci/grammar": "0.68.10",
     "@tailwindcss/postcss": "4.3.3",
     "graphql": "16.14.2",
     "react": "19.2.3",

@@ -4,7 +4,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 6.20.18 - 2027-01-02
 
-- Changed: the pin of `@starci/gallery` is 0.2.10. App follow-up: none.
+- Changed: the pins of `@starci/gallery` and `@starci/grammar` are 0.2.10 and 0.68.10. App follow-up: none.
 
 ## 6.20.17 - 2027-01-02
 

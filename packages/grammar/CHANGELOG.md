@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.68.10 - 2027-01-02
+
+- Fixed: a pane of a `PaneGrid` on the right that folds to a drawer opens against the right edge; it stood at the left. App follow-up: none.
+
 ## 0.68.9 - 2027-01-02
 
 - Fixed: a long name in a `PaneHeader` is one line, cut with an ellipsis, from 48rem up; it took a second line, for the rule that shares a heading's words between its lines won over it. App follow-up: none.

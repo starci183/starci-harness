@@ -5,6 +5,7 @@ Earlier release notes are in Git at `85624cbbe`.
 ## 0.2.10 - 2027-01-02
 
 - Fixed: the pictures of a draft said "nothing was drawn" of a drawer or a dialog alone, whose picture was right: it hangs over the page and gives `#root` no height. What is seen on the page counts now; a shape that draws nothing is still named. App follow-up: words added to a draft only to get past it can go.
+- Changed: it is built and checked on `@starci/grammar` 0.68.10. App follow-up: none.
 
 ## 0.2.9 - 2027-01-01
 

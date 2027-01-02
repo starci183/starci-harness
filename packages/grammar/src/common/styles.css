@@ -5034,6 +5034,15 @@
         max-width: calc(100dvw - 1rem) !important;
     }
 
+    /* The vendor content is `inset: 0`, so a sized one keeps to the start: each side releases the opposite edge, as in Drawer. */
+    .starci-core-pane-drawer-content[data-placement="right"] {
+        inset-inline-start: auto;
+    }
+
+    .starci-core-pane-drawer-content[data-placement="left"] {
+        inset-inline-end: auto;
+    }
+
     .starci-core-pane-drawer-dialog {
         width: 100% !important;
         height: 100% !important;
