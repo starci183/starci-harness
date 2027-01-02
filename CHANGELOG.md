@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 2.2.8 - 2027-01-02
 
+- Changed: the CLI requires @starci/hfs@6.20.8, its pin in cli/data/pins.yaml (CONTRIBUTING.md, the cli-follow step of publish.yml).
+
 - Added: three back-end lint rules the owner asked back: a list read has a limit, a text a door takes in has a length, and a failure inside a job reaches the runner (`@starci/eslint-canon-be` 3.29.3). App follow-up: in its changelog.
 
 ## 2.2.7 - 2027-01-02
