@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## Unreleased
+
+- Added: `ButtonGrid` (`label`, `columns`, `items`), buttons joined into one block: one frame with round outer corners, square cells that touch, one line between them, each cell the one control height (40, 44 on a phone) and a glyph alone a square. The rows follow from the number of items, and the last cell fills a short last row. Each item has its own `onPress`, or the grid has one chosen cell: `selectedId` (`null` for none) and `onSelect`. A cell shows its `label`, a glyph alone (`isIconOnly`, `source`), or the label at the start with a `detail` and an `endSource` at the end. The cell under the pointer and the chosen one take the family's neutral ground (light grey in Core, never the accent). In Offset Pop the block is one key: ink lines of 2 and one wall under it. App follow-up: bordered `Button`s or `IconButton`s that the app put side by side in a rounded box of its own (zoom in and out, the views of a room) become one `ButtonGrid`, and the box goes.
+
 ## 0.68.2 - 2027-01-02
 
 - Added: an option of a `Select` or a `ComboBox` takes `avatar: { src, seed, kind }`: the picture of the person it names, or the initials of its label (`{}`), in the list and in the control once chosen. An option of a `ComboBox` takes `logo` and `icon` too. App follow-up: none.

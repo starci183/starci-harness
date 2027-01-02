@@ -112,6 +112,7 @@ const TOKEN_ONLY_SHEETS = /(?:^|\/)(?:ramps|brand|theme|layers|tones-[^/]+)\.css
 /** Single-owner Grammar stylesheets where the filename itself declares the section owner. */
 const SINGLE_OWNER_FILES: Readonly<Record<string, string>> = Object.freeze({
   "components-avatar-group.css": "AvatarGroup",
+  "components-button-grid.css": "ButtonGrid",
   "components-card-keyboard.css": "CardKeyboard",
   "components-choice-card.css": "ChoiceCard",
   "components-dropzone.css": "FileDropzone",
@@ -140,6 +141,7 @@ const CLASS_PREFIX_OWNERS: readonly (readonly [string, string])[] = [
   ["starci-core-board-card", "BoardCard"],
   ["starci-core-bottom-nav", "BottomNav"],
   ["starci-core-brand-mark", "PageHeader"],
+  ["starci-core-button-grid", "ButtonGrid"],
   ["starci-core-card-keyboard", "CardKeyboard"],
   ["starci-core-chat-frame", "ChatFrame"],
   ["starci-core-choice-card", "ChoiceCard"],

@@ -40,6 +40,7 @@ export { BrandMark, type BrandMarkName, type BrandMarkProps, type CoreLogoName, 
 // The logos no page carries unless it names one: hand the constant to an option (`logo: redisLogo`).
 export { instagramLogo, facebookLogo, whatsappLogo, telegramLogo, tiktokLogo, gmailLogo, lineLogo, viberLogo, wechatLogo, xLogo, youtubeLogo, discordLogo, googlechatLogo } from "../core/logos/channelLogos.js"
 export { postgresqlLogo, mongodbLogo, mysqlLogo, redisLogo, expressLogo, nestjsLogo, nodedotjsLogo, dockerLogo, kubernetesLogo, rabbitmqLogo, apachekafkaLogo, nginxLogo, graphqlLogo, typescriptLogo, javascriptLogo, goLogo, pythonLogo, reactLogo, nextdotjsLogo, elasticsearchLogo, minioLogo, jestLogo, rustLogo } from "../core/logos/techLogos.js"
+export { ButtonGrid, type ButtonGridChoice, type ButtonGridCommand, type ButtonGridItem, type ButtonGridProps } from "../core/composite/ButtonGrid/index.js"
 export { ShareTargets, type ShareTarget, type ShareTargetsProps } from "../core/composite/ShareTargets/index.js"
 export { SocialSignIn, type SocialSignInProps, type SocialSignInProvider } from "../core/composite/SocialSignIn/index.js"
 export { CheckList, type CheckListItem, type CheckListItemKind, type CheckListProps, type CheckListTone } from "../core/composite/CheckList/index.js"
