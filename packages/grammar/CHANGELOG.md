@@ -5,6 +5,8 @@ Earlier release notes are in Git at `85624cbbe`.
 ## 0.68.8 - 2027-01-02
 
 - Added: `ButtonGrid` (`label`, `columns`, `items`), buttons joined into one block: one frame with round outer corners, square cells that touch, one line between them, each cell the one control height (40, 44 on a phone) and a glyph alone a square. The rows follow from the number of items, and the last cell fills a short last row. Each item has its own `onPress`, or the grid has one chosen cell: `selectedId` (`null` for none) and `onSelect`. A cell shows its `label`, a glyph alone (`isIconOnly`, `source`), or the label at the start with a `detail` and an `endSource` at the end. The cell under the pointer and the chosen one take the family's neutral ground (light grey in Core, never the accent). In Offset Pop the block is one key: ink lines of 2 and one wall under it. App follow-up: bordered `Button`s or `IconButton`s that the app put side by side in a rounded box of its own (zoom in and out, the views of a room) become one `ButtonGrid`, and the box goes.
+- Look, Core: a composer (`Textarea` that sends, or stands in a chat) follows the ground it stands on, as a field does: on the grey of a page it is white with one line, in a white pane or card it stays the soft grey. It was grey on grey in a pane without a white of its own. App follow-up: none.
+- Added: `wholeAction.isCurrent` of a `SurfaceCard`: what the card opens is open now. The card is ringed in the ink of its words and its press carries `aria-current` (`true` on a button, `page` on a link). App follow-up: a box an app put round a card to say so goes.
 
 ## 0.68.7 - 2027-01-02
 

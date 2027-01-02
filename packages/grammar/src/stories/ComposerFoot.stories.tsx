@@ -82,5 +82,18 @@ const Scene = ({ isOpen = false }: { readonly isOpen?: boolean }) => (
 
 export const CoreLight: Story = { globals: { grammarFamily: 'core', grammarTheme: 'light' }, render: () => <G.SurfaceCard><Scene isOpen /></G.SurfaceCard> };
 export const CoreDark: Story = { globals: { grammarFamily: 'core', grammarTheme: 'dark' }, render: () => <G.SurfaceCard><Scene /></G.SurfaceCard> };
+/** The composer on the grey of a page, in a pane with no white of its own and straight on it, beside the white pane: raised there, filled here. */
+const Grounds = () => (
+  <G.Page chrome="panes"><G.PaneGrid label="Hỏi đáp" areas={{ base: ['list room'] }} columns={{ base: ['list', 'fill'] }}>
+    <G.Pane area="list" content="chat" label="Hỏi trợ lý">
+      <G.ChatFrame label="Tin nhắn" header={<G.PaneHeader headingLevel={2} title="Trợ lý" />} footer={<Composer first="auto" />}><G.MessageBubble author="Trợ lý" body="Bạn muốn tìm sách nào?" /></G.ChatFrame>
+    </G.Pane>
+    <G.Pane area="room" content="chat" label="Cả nhóm">
+      <G.ChatFrame label="Tin nhắn của nhóm" header={<G.PaneHeader headingLevel={2} title="Cả nhóm" />} footer={<Composer first="auto" />}><G.MessageBubble author="Hà Phạm" body="Kệ số ba vừa có sách mới." /></G.ChatFrame>
+    </G.Pane>
+  </G.PaneGrid></G.Page>
+);
+export const GroundsLight: Story = { globals: { grammarFamily: 'core', grammarTheme: 'light' }, parameters: { layout: 'fullscreen' }, render: () => <Grounds /> };
+export const GroundsDark: Story = { globals: { grammarFamily: 'core', grammarTheme: 'dark' }, parameters: { layout: 'fullscreen' }, render: () => <Grounds /> };
 export const Phone: Story = { globals: { grammarFamily: 'core', grammarTheme: 'light' }, parameters: { layout: 'fullscreen' }, render: () => <div style={{ padding: 16, background: 'var(--surface)' }}><G.Stack gap="section"><Composer first="desk" isPair /><Composer first="code" isPair /><Composer first="codex" isPair /><Composer first="gravity" isPair /></G.Stack></div> };
 export const OffsetPop: Story = { globals: { grammarFamily: 'offset-pop' }, render: () => <Scene /> };

@@ -8522,6 +8522,11 @@
         color: inherit !important;
     }
 
+    /* The card that is open now: two pixels of ink inside its edge. */
+    [data-grammar-whole-action][aria-current]{
+        box-shadow: inset 0 0 0 var(--grammar-ring-width) var(--foreground) !important;
+    }
+
     [data-grammar-whole-action]:focus-visible{
         outline: 2px solid var(--focus) !important;
         outline-offset: -2px !important;

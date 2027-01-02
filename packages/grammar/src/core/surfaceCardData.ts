@@ -321,9 +321,17 @@ export type CardHead = {
     readonly headingLevel?: SurfaceHeadingLevel
 }
 
-export type WholeCardAction =
-    | { readonly kind: "link"; readonly href: string; readonly label: string }
-    | { readonly kind: "button"; readonly press: () => void; readonly label: string }
+export type WholeCardAction = (
+    | { readonly kind: "link"; readonly href: string }
+    | { readonly kind: "button"; readonly press: () => void }
+) & {
+    readonly label: string
+    /**
+     * What this press opens is open now: the one card of a group whose subject stands beside it. The card is ringed in the ink of its words, as a chosen card of a `RadioGroup`, never in the
+     * accent or a status colour, and its press carries `aria-current`. It is where the reader is, no state of the subject (`tone`) and no value of a form (`RadioGroup`).
+     */
+    readonly isCurrent?: boolean
+}
 
 /** What a tile is marked with: a logo, a glyph or a person. */
 export type TileMark =
