@@ -8,12 +8,14 @@ import type { LocalConfig } from './local-config.mjs';
 import { ownedProcess, probe, stateOf } from './local-run.mjs';
 import type { LocalDeps } from './local-run.mjs';
 import { readRecord } from './local-state.mjs';
+import { withOnDemand } from './local-up.mjs';
 import { probeRoutes } from './local-tunnel.mjs';
 
-/** `verify` for a dev environment. */
-export async function verifyLocal(ctx: StackContext, local: LocalConfig, _options: Record<string, unknown> = {}, deps: LocalDeps = {}): Promise<ActionResult> {
-  if (local.verify.length === 0) throw refusal('STACK_LOCAL_VERIFY_UNDECLARED', `environment ${local.env} declares no local.verify journey: a liveness probe alone is not verification`);
-  const record = readRecord(stateOf(ctx, local));
+/** `verify` for a dev environment. An on-demand process nobody started is not missing from it, as in `status`. */
+export async function verifyLocal(ctx: StackContext, declared: LocalConfig, _options: Record<string, unknown> = {}, deps: LocalDeps = {}): Promise<ActionResult> {
+  if (declared.verify.length === 0) throw refusal('STACK_LOCAL_VERIFY_UNDECLARED', `environment ${declared.env} declares no local.verify journey: a liveness probe alone is not verification`);
+  const record = readRecord(stateOf(ctx, declared));
+  const local = withOnDemand(declared, Object.keys(record.processes));
   const down: typeof local.processes = [];
   for (const run of local.processes) {
     const entry = record.processes[run.name];

@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.2.14 - 2027-01-02
+
+- Changed: lists that are only read have lines between their rows, and bars that say their values stand without grid and scale (`@starci/grammar` 0.68.6). App follow-up: in its changelog.
+- Fixed: `app stack status` is no longer red for a gallery nobody started (`@starci/hfs` 6.20.13). App follow-up: none.
+
 ## 2.2.13 - 2027-01-02
 
 - Changed: `Timeline` and `Stepper` are one look, a border button may carry the plus of a new thing, and two answers share a narrow card in halves (`@starci/grammar` 0.68.5). App follow-up: in its changelog.

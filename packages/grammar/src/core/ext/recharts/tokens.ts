@@ -47,7 +47,14 @@ export const chartCategoryTone = (index: number): ChartTone => CHART_CATEGORY_TO
  */
 export const CHART_QUIET_INK = "var(--foreground)"
 export const CHART_QUIET_BAR = "color-mix(in oklab, var(--foreground) 45%, var(--surface))"
+/** The resting bar when each bar says its own value: the number is the reading, so the bar steps back and the chosen one stands out. */
+export const CHART_QUIET_SAID = "color-mix(in oklab, var(--foreground) 18%, var(--surface))"
 export const CHART_QUIET_MUTED = "color-mix(in oklab, var(--foreground) 22%, var(--surface))"
+
+/** The corners of a bar in px: top start, top end, bottom end, bottom start. */
+export const CHART_BAR_RADIUS: [number, number, number, number] = [6, 6, 2, 2]
+/** A bar never grows wider than this, so a chart of few bars stays bars and not blocks. */
+export const CHART_BAR_MAX = 56
 
 /** An area's soft fill: its series token at the faded opacity at the top, thinning to none (or to the dimmed opacity when stacked). */
 export const CHART_AREA_FILL_TOP = "var(--grammar-opacity-faded)"

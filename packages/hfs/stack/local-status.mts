@@ -5,14 +5,15 @@ import type { StackContext } from './context.mjs';
 import { firstLine } from './context.mjs';
 import type { ActionResult } from './remote.mjs';
 import type { LocalConfig } from './local-config.mjs';
-import { migrationsDigest } from './local-up.mjs';
+import { migrationsDigest, withOnDemand } from './local-up.mjs';
 import { compose, ownedProcess, probe, stateOf } from './local-run.mjs';
 import type { LocalDeps } from './local-run.mjs';
 import { readRecord } from './local-state.mjs';
 
-/** `status` for a dev environment. */
-export async function statusLocal(ctx: StackContext, local: LocalConfig, _options: Record<string, unknown> = {}, deps: LocalDeps = {}): Promise<ActionResult> {
-  const record = readRecord(stateOf(ctx, local));
+/** `status` for a dev environment. An on-demand process (the gallery) that nobody started is no part of it: `up` leaves it out on purpose, so it is no failure. */
+export async function statusLocal(ctx: StackContext, declared: LocalConfig, _options: Record<string, unknown> = {}, deps: LocalDeps = {}): Promise<ActionResult> {
+  const record = readRecord(stateOf(ctx, declared));
+  const local = withOnDemand(declared, Object.keys(record.processes));
   const lines: string[] = [];
   let ok = true;
   const mark = (good: boolean, text: string): void => { ok &&= good; lines.push(`${good ? 'ok    ' : 'FAIL  '}${text}`); };

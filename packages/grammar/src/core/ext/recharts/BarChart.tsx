@@ -4,7 +4,7 @@ import { Bar, BarChart as RechartsBarChart, Cell, LabelList, ResponsiveContainer
 import { cartesianParts, type ChartAxisProps } from "./Axes.js"
 import { ChartFrame, asNumberText, asText, readY, type ChartBaseProps, type ChartRow } from "./shared.js"
 import { readX } from "./rows.js"
-import { CHART_QUIET_BAR, chartToneColor, type ChartTone } from "./tokens.js"
+import { CHART_BAR_MAX, CHART_BAR_RADIUS, chartToneColor, type ChartTone } from "./tokens.js"
 import { CAPACITY_LABEL, capacityLine, capacityMargin } from "./capacityLine.js"
 import type { NoChildren } from "../../tier.js"
 import { barFills, barMarkFills, DEFAULT_CHART_HEIGHT } from "./bars.js"
@@ -39,7 +39,10 @@ export type BarChartProps<Row extends ChartRow> = NoChildren & ChartBaseProps<Ro
     readonly highlightTone?: ChartTone
     /** A dashed line across the chart at a level (see `BarChartCapacity`). */
     readonly capacity?: BarChartCapacity
-    /** Writes each bar's value above it (through `formatY`), so the reading never depends on the grid. Default false. */
+    /**
+     * Writes each bar's value above it (through `formatY`). The grid and the numbers at the side then go, since they would say it twice, and `yAxisLabel` with them; in the quiet mode the
+     * resting bars are a light grey, so the chosen one is what the eye meets. A capacity line passes behind the values. A value keeps to one line: for a handful of bars, in short words ("1.5 m"). Default false.
+     */
     readonly showValues?: boolean
     /**
      * The quiet colour mode: every bar is one grey and a chosen one the ink, never an accent or a status tone, except the chosen bars when `highlightTone` is given (the one mark on the
@@ -47,6 +50,9 @@ export type BarChartProps<Row extends ChartRow> = NoChildren & ChartBaseProps<Ro
      */
     readonly quiet?: boolean
 }
+
+/** The value over a bar, in the ink, on an edge of the surface's colour that parts it from a capacity line behind it. */
+const VALUE_LABEL = { ...CAPACITY_LABEL, fill: "var(--foreground)", stroke: "var(--surface)", strokeWidth: 6, paintOrder: "stroke" } as const
 
 /** The width a chart assumes before its container is measured (the server render and the first paint): the drawing then fills the container. */
 export const INITIAL_WIDTH = 320
@@ -78,7 +84,7 @@ export const BarChart = <Row extends ChartRow>({
     const formatY = axes.formatY ?? asNumberText
     const hasMarks = highlight !== undefined || highlightTone !== undefined || quiet
     const fills: readonly string[] = hasMarks
-        ? barMarkFills(data, xKey, { tone, ...(highlight === undefined && highlightLast ? { highlight: (_row: Row, index: number) => index === data.length - 1 } : highlight === undefined ? {} : { highlight }), ...(highlightTone === undefined ? {} : { highlightTone }), quiet })
+        ? barMarkFills(data, xKey, { tone, isSaid: showValues, ...(highlight === undefined && highlightLast ? { highlight: (_row: Row, index: number) => index === data.length - 1 } : highlight === undefined ? {} : { highlight }), ...(highlightTone === undefined ? {} : { highlightTone }), quiet })
         : barFills(data.length, tone, highlightLast)
     const painted = hasMarks || highlightLast
     const last = highlightLast && highlight === undefined ? data.at(-1) : undefined
@@ -89,11 +95,11 @@ export const BarChart = <Row extends ChartRow>({
         <ChartFrame component="BarChart" ariaLabel={name} emptyLabel={emptyLabel} isLoading={isLoading} isEmpty={data.length === 0} height={height}>
             <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: INITIAL_WIDTH, height }}>
                 <RechartsBarChart data={[...data]} margin={{ top: capacityMargin(capacity, showValues ? 24 : 8), right: 8, bottom: 0, left: 0 }}>
-                    {cartesianParts(axes, xKey, undefined, yValues)}
+                    {cartesianParts(axes, xKey, undefined, yValues, showValues)}
                     {capacityLine(capacity)}
-                    <Bar dataKey={(row: Row) => readY(row, yKey)} fill={quiet ? CHART_QUIET_BAR : chartToneColor(tone)} isAnimationActive={false}>
+                    <Bar dataKey={(row: Row) => readY(row, yKey)} fill={chartToneColor(tone)} radius={CHART_BAR_RADIUS} maxBarSize={CHART_BAR_MAX} isAnimationActive={false}>
                         {painted ? fills.map((fill, index) => <Cell key={index} fill={fill} />) : null}
-                        {showValues ? <LabelList dataKey={(row: Row) => readY(row, yKey)} position="top" formatter={(value: unknown) => (typeof value === "number" ? formatY(value) : "")} {...CAPACITY_LABEL} /> : null}
+                        {showValues ? <LabelList dataKey={(row: Row) => readY(row, yKey)} position="top" formatter={(value: unknown) => (typeof value === "number" ? formatY(value).replaceAll(" ", "\u00a0") : "")} {...VALUE_LABEL} /> : null}
                     </Bar>
                 </RechartsBarChart>
             </ResponsiveContainer>

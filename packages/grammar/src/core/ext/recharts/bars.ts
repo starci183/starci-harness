@@ -1,6 +1,6 @@
 import { type ChartRow } from "./shared.js"
 import { readX } from "./rows.js"
-import { type ChartTone, CHART_QUIET_BAR, CHART_QUIET_INK, chartToneColor } from "./tokens.js"
+import { type ChartTone, CHART_QUIET_BAR, CHART_QUIET_INK, CHART_QUIET_SAID, chartToneColor } from "./tokens.js"
 import type { BarChartHighlight } from "./BarChart.js"
 
 // The height of a chart and the fill of its bars: plain values, which a server component can read too.
@@ -22,10 +22,10 @@ const isChosen = <Row extends ChartRow>(highlight: BarChartHighlight<Row>, row: 
 export const barMarkFills = <Row extends ChartRow>(
     rows: readonly Row[],
     xKey: keyof Row & string,
-    options: { readonly tone: ChartTone; readonly highlight?: BarChartHighlight<Row>; readonly highlightTone?: ChartTone; readonly quiet?: boolean },
+    options: { readonly tone: ChartTone; readonly highlight?: BarChartHighlight<Row>; readonly highlightTone?: ChartTone; readonly quiet?: boolean; readonly isSaid?: boolean },
 ): readonly string[] => {
-    const { tone, highlight, highlightTone, quiet = false } = options
-    const resting = quiet ? CHART_QUIET_BAR : chartToneColor(tone)
+    const { tone, highlight, highlightTone, quiet = false, isSaid = false } = options
+    const resting = quiet ? (isSaid ? CHART_QUIET_SAID : CHART_QUIET_BAR) : chartToneColor(tone)
     const chosen = highlightTone === undefined ? CHART_QUIET_INK : chartToneColor(highlightTone)
     return rows.map((row, index) => (highlight !== undefined && isChosen(highlight, row, index, xKey) ? chosen : resting))
 }

@@ -2,6 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.68.6 - 2027-01-02
+
+- Look, Core: on the white a line stands between rows that are only read, as between rows with a command, so the lists of one page are one look. A row that is itself pressed still has none. App follow-up: none.
+- Look: a `BarChart` with `showValues` draws no grid and no numbers at the side, which said each value twice; with `quiet` its resting bars are a light grey and the chosen one the ink. A capacity line passes behind the values, and a value keeps to one line. App follow-up: give `formatY` short words ("1.5 m"); drop a `yAxisLabel` on a chart with `showValues`, it is not drawn.
+- Look: the bars of every `BarChart` have round tops and grow no wider than 56. App follow-up: none.
+
 ## 0.68.5 - 2027-01-02
 
 - Look: `Timeline` and `Stepper` draw one line and one set of marks. The line is 2 wide, green after a step that is done, red after one that failed, grey ahead; a done step is the check on the soft green plate, a running one the amber ring. The line of a `Stepper` was a grey hairline, dashed ahead, and its done step a grey plate; the line of a `Timeline` was grey after a failure. In a column the two have the same distances and the same small line under a name. `kind="bar"` is as it was. App follow-up: none.

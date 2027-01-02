@@ -3,8 +3,13 @@
 // are left out of `up` unless named in `--with`, their readiness rows with them.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { withOnDemand } from './local-up.mjs';
 import { ownedProcess } from './local-run.mjs';
+import { stateDirectory, writeRecord } from './local-state.mjs';
+import { statusLocal } from './local-status.mjs';
 import type { StackContext } from './context.mjs';
 import type { LocalConfig } from './local-config.mjs';
 
@@ -34,4 +39,27 @@ test('the on-demand processes start only when named, and a left-out gallery take
   const asked = withOnDemand(local, ['gallery']);
   assert.deepEqual(asked.processes.map((one) => one.name), ['api', 'web', 'gallery']);
   assert.deepEqual(asked.ready.map((row) => row.name), ['api-live', 'gallery-live']);
+});
+
+test('status names no gallery that nobody started, and names it once it was started', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stack-status-'));
+  try {
+    const run = (name: string, onDemand?: boolean) => ({ name, argv: [], port: name, ...(onDemand === undefined ? {} : { onDemand }) });
+    const local = {
+      project: 'demo', env: 'dev', repoRoot: root, services: [], database: null, ports: {},
+      processes: [run('api'), run('gallery', true)],
+      ready: [{ name: 'gallery-live', url: 'http://127.0.0.1:1/', method: 'GET', status: 200, contains: null }],
+    } as unknown as LocalConfig;
+    const host = { now: () => NOW, env: { STARCI_LOCAL_ROOT: root }, fetch: () => Promise.reject(new Error('silent')) } as unknown as StackContext;
+    const deps = { alive: () => true, commandLine: () => entry.command, tcpOpen: () => Promise.resolve(true) };
+    const dir = stateDirectory(host.env, 'demo', 'dev');
+    const started = { ports: {}, receipts: { seed: {}, setup: {} } };
+    writeRecord(dir, { ...started, processes: { api: entry } });
+    const plain = await statusLocal(host, local, {}, deps);
+    assert.deepEqual([plain.ok, plain.lines.filter((line) => line.includes('gallery'))], [true, []]);
+    writeRecord(dir, { ...started, processes: { api: entry, gallery: entry } });
+    const asked = await statusLocal(host, local, {}, deps);
+    assert.equal(asked.ok, false, 'a gallery that was started and does not answer is a failure');
+    assert.equal(asked.lines.filter((line) => line.includes('gallery')).length, 2);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });

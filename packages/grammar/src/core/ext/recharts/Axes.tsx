@@ -37,29 +37,31 @@ export const roundTicks = (values: readonly number[]): readonly number[] | undef
 
 /**
  * The grid, the two axes and the tooltip of a cartesian chart, in tokens: keyed children for the recharts chart to read. `seriesLabels`
- * names each series of a chart with several, in the order they are drawn.
+ * names each series of a chart with several, in the order they are drawn. `isSaid`: every mark says its own value, so the scale is kept but not drawn (no grid, no numbers at the side).
  */
 export const cartesianParts = (
     { formatX = asText, formatY = asNumberText, xAxisLabel, yAxisLabel, seriesLabel }: ChartAxisProps,
     xKey: string,
     seriesLabels?: readonly string[],
     yValues?: readonly number[],
+    isSaid = false,
 ) => {
     const ticks = yValues === undefined ? undefined : roundTicks(yValues)
     return [
-    <CartesianGrid key="grid" vertical={false} stroke={CHART_GRID_STROKE} />,
+    ...(isSaid ? [] : [<CartesianGrid key="grid" vertical={false} stroke={CHART_GRID_STROKE} />]),
     <XAxis
         key="x"
         dataKey={xKey}
         tick={TICK}
         tickLine={false}
-        axisLine={{ stroke: CHART_AXIS_STROKE }}
+        axisLine={isSaid ? false : { stroke: CHART_AXIS_STROKE }}
         tickFormatter={(value: string | number) => formatX(value)}
         height={xAxisLabel === undefined ? X_HEIGHT : X_HEIGHT_TITLED}
         {...(xAxisLabel === undefined ? {} : { label: { value: xAxisLabel, position: "insideBottom", style: AXIS_LABEL_STYLE } })}
     />,
     <YAxis
         key="y"
+        hide={isSaid}
         tick={TICK}
         tickLine={false}
         axisLine={false}
